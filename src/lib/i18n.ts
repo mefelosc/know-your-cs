@@ -69,6 +69,7 @@ const dict = {
   video: { pt: 'Vídeos', en: 'Videos' },
   reading: { pt: 'Leituras', en: 'Readings' },
   book: { pt: 'Livros', en: 'Books' },
+  go_deeper: { pt: 'Aprofunde-se', en: 'Go deeper' },
   why_matters: { pt: 'Por que importa', en: 'Why it matters' },
   explain_check: { pt: 'Você consegue explicar isso?', en: 'Can you explain this?' },
   explain_prompt: { pt: 'Se consegue explicar em voz alta, marque “Sei explicar”.', en: 'If you can explain it out loud, mark “I can explain”.' },

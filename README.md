@@ -66,7 +66,13 @@ Edite `data/curriculum.pt.json` e espelhe os **mesmos IDs** em `curriculum.en.js
 }
 ```
 
-Contratos: `options` sempre com 4 itens; `correctIndex` 0–3; IDs de quiz únicos; contagens pt/en iguais (o checklist de vistos usa índice).
+Contratos: `options` sempre com 4 itens únicos; `correctIndex` 0–3 **distribuído** (teste exige 14–40% por letra); IDs de quiz únicos; contagens pt/en iguais (o checklist de vistos usa índice).
+
+## Lições e quizzes: fluxo de conteúdo
+
+- **Lições estilo wiki**: `data/articles.{pt,en}.json` (`{topicId: ContentBlock[]}`) → mesclado em `topic.content` via `python3 tools/apply_curriculum.py`. Blocos: `lede, heading, paragraph, list, image, video (youtubeId), callout, code`. Render: `src/lib/components/ArticleBody.svelte`. Imagens: só com URL verificada (Wikimedia Commons, domínio público) + crédito.
+- **Quizzes v2** (`data/quiz-v2.*.json`, mesmos IDs): distratores plausíveis da mesma categoria (números vizinhos, conceitos adjacentes, confusões históricas reais) + gabarito distribuído.
+- **Quizzes restantes**: embaralhamento determinístico por `qid` (mesma permutação em pt/en) feito pelo script — sem mais “sempre letra A”. O padrão para refinar uma área: adicionar o tópico em `quiz-v2` e rodar o script.
 
 Cadeia atual (28 tópicos): `comeco` (história → hardware/software → bits/bytes → como estudar) → fundamentos → matemática → DSA → sistemas → banco de dados → engenharia → teoria → eletivas.
 

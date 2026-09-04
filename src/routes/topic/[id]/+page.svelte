@@ -4,6 +4,7 @@
   import { getTopic, getArea, orderedTopicIds, resourceCounts } from '$lib/curriculum';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicUnlocked, isTopicDone } from '$lib/progress';
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
+  import ArticleBody from '$lib/components/ArticleBody.svelte';
 
   let tab: 'learn' | 'quiz' = 'learn';
   let quizKey = 0;
@@ -94,7 +95,14 @@
           <p class="text-[15px] leading-relaxed">{topic.why}</p>
         </div>
 
+        {#if topic.content?.length}
+          <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-5 sm:p-7">
+            <ArticleBody blocks={topic.content} />
+          </div>
+        {/if}
+
         <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-5">
+          <p class="font-bold text-sm mb-3">📚 {tt($locale, 'go_deeper')}</p>
           {#each [['video', tt($locale, 'video')], ['reading', tt($locale, 'reading')], ['book', tt($locale, 'book')]] as [kind, label]}
             <p class="font-semibold text-sm mt-4 first:mt-0 mb-2">{label}</p>
             {#each resources.filter((r) => r.kind === kind) as r}

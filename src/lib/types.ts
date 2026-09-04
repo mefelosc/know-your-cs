@@ -6,6 +6,16 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export type ContentBlock =
+  | { type: 'lede'; text: string }
+  | { type: 'heading'; text: string }
+  | { type: 'paragraph'; text: string }
+  | { type: 'list'; ordered?: boolean; items: string[] }
+  | { type: 'image'; src: string; alt: string; caption: string; credit?: string; creditUrl?: string }
+  | { type: 'video'; youtubeId: string; title: string }
+  | { type: 'callout'; title?: string; text: string }
+  | { type: 'code'; language?: string; code: string };
+
 export interface TopicResource {
   title: string;
   url: string;
@@ -25,6 +35,8 @@ export interface Topic {
   title: string;
   why: string;
   explainPrompt: string;
+  /** Lição estilo wiki (blocos). Ausente = tópico ainda sem lição escrita. */
+  content?: ContentBlock[];
   videos: TopicResource[];
   readings: TopicResource[];
   books: TopicBook[];
