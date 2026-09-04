@@ -5,8 +5,12 @@
   import { createEventDispatcher } from 'svelte';
 
   export let questions: QuizQuestion[];
+  export let reviewLabel = 'Revisar o conteúdo';
 
-  const dispatch = createEventDispatcher<{ finish: { score: number; correct: number; total: number } }>();
+  const dispatch = createEventDispatcher<{
+    finish: { score: number; correct: number; total: number };
+    review: void;
+  }>();
 
   let idx = 0;
   let selected: number | null = null;
@@ -75,8 +79,8 @@
           on:click={() => choose(i)}
           disabled={checked}
           class="text-left rounded-lg border px-4 py-3 text-sm transition-colors disabled:cursor-default
-            {showRight ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900' : ''}
-            {showWrong ? 'border-red-500 bg-red-50 text-red-900 dark:bg-red-950 dark:text-red-200' : ''}
+            {showRight ? 'border-emerald-600 bg-emerald-600 text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-stone-950' : ''}
+            {showWrong ? 'border-red-600 bg-red-50 text-red-900 dark:border-red-500 dark:bg-red-950 dark:text-red-200' : ''}
             {!checked && isSel ? 'border-stone-900 bg-stone-100 dark:border-stone-100 dark:bg-stone-800' : ''}
             {!checked && !isSel ? 'border-stone-200 bg-transparent hover:border-stone-400 dark:border-stone-800 dark:hover:border-stone-600' : ''}"
         >
@@ -91,11 +95,16 @@
     </div>
 
     {#if checked}
-      <div class="animate-pop-in mt-4 rounded-lg border border-stone-200 dark:border-stone-800 px-4 py-3 text-sm">
-        <p class="font-semibold mb-1 {isCorrect ? '' : 'text-red-700 dark:text-red-300'}">
-          {isCorrect ? ($locale === 'pt' ? 'Correto.' : 'Correct.') : ($locale === 'pt' ? 'Incorreto. Porquê:' : 'Incorrect. Why:')}
+      <div class="animate-pop-in mt-4 rounded-lg border px-4 py-3 text-sm {isCorrect ? 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/40' : 'border-red-600/50 bg-red-50 dark:bg-red-950/40'}">
+        <p class="font-semibold mb-1 {isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
+          {isCorrect ? ($locale === 'pt' ? '✓ Correto.' : '✓ Correct.') : ($locale === 'pt' ? '✗ Incorreto. Porquê:' : '✗ Incorrect. Why:')}
         </p>
         <p class="leading-relaxed text-stone-600 dark:text-stone-400">{q.explanation}</p>
+        {#if !isCorrect}
+          <button on:click={() => dispatch('review')} class="mt-2.5 rounded-lg border border-red-600/40 dark:border-red-500/40 text-red-800 dark:text-red-200 text-[13px] font-semibold px-3.5 py-2 hover:bg-red-600/10 transition-colors">
+            📖 {reviewLabel}
+          </button>
+        {/if}
       </div>
     {/if}
 
@@ -118,7 +127,7 @@
   <div class="text-center py-6">
     <p class="mono text-4xl font-bold tabular-nums">{finalScore}%</p>
     <p class="text-sm text-stone-500 mt-1 tabular-nums">{correctCount}/{questions.length} {$locale === 'pt' ? 'corretas' : 'correct'}</p>
-    <p class="text-sm mt-3 font-medium {passed ? '' : 'text-red-700 dark:text-red-300'}">
+    <p class="text-sm mt-3 font-medium {passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
       {passed ? tt($locale, 'passed') : tt($locale, 'failed')}
     </p>
     <slot name="actions" />

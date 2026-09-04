@@ -28,8 +28,12 @@
 
   <div class="mt-6 flex flex-wrap items-center gap-3">
     {#if nextTopic}
-      <a href="/topic/{nextTopic.topic.id}" class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-3 hover:opacity-90 transition-opacity">
-        {hasStarted ? `${$t('cta_continue')}: ${nextTopic.topic.title} →` : `${$t('cta_start')} →`}
+      <a href="/topic/{nextTopic.topic.id}" class="group rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-[15px] pl-6 pr-5 py-3.5 hover:opacity-90 transition-opacity inline-flex items-center gap-2">
+        {hasStarted ? `${$t('cta_continue')}: ${nextTopic.topic.title}` : $t('cta_start')}
+        <span class="group-hover:translate-x-1 transition-transform">→</span>
+      </a>
+      <a href="#jornada" class="rounded-lg border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-3.5 hover:border-stone-500 transition-colors">
+        {$locale === 'pt' ? 'Ver a jornada ↓' : 'See the journey ↓'}
       </a>
     {:else}
       <span class="rounded-lg border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-3">{$t('all_done')}</span>
@@ -57,7 +61,7 @@
 </section>
 
 <!-- JORNADA -->
-<section class="max-w-4xl mx-auto px-4 py-6">
+<section class="max-w-4xl mx-auto px-4 py-6" id="jornada">
   <h2 class="text-lg font-bold tracking-tight">{$t('path_title')}</h2>
   <p class="mono text-xs text-stone-500 mt-0.5 mb-5">{$t('path_sub')}</p>
   <ol class="relative border-l border-stone-200 dark:border-stone-800 ml-2 space-y-1">

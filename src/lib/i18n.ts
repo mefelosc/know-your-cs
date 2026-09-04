@@ -28,14 +28,14 @@ export function toggleLocale() {
 const dict = {
   nav_tracks: { pt: 'Trilhas', en: 'Tracks' },
   nav_path: { pt: 'Jornada', en: 'Journey' },
-  hero_badge: { pt: 'Currículo sequencial · estilo faculdade/OSSU', en: 'Sequential curriculum · college/OSSU style' },
-  hero_title_a: { pt: 'Comece do zero.', en: 'Start from zero.' },
-  hero_title_b: { pt: 'Termine sem dúvida.', en: 'Finish without doubt.' },
+  hero_badge: { pt: 'Aprenda · Pratique · Domine', en: 'Learn · Practice · Master' },
+  hero_title_a: { pt: 'Aprenda. Pratique.', en: 'Learn. Practice.' },
+  hero_title_b: { pt: 'Prove que sabe.', en: 'Prove you know.' },
   hero_sub: {
-    pt: 'Uma cadeia única de tópicos — da história da computação aos sistemas distribuídos. Cada etapa desbloqueia a próxima só com quiz 100% + todo o conteúdo visto.',
-    en: 'A single chain of topics — from computing history to distributed systems. Each step unlocks the next only with a 100% quiz + all content seen.'
+    pt: 'Uma jornada guiada do bit ao sistema distribuído: estude cada tema a fundo, crave 100% no quiz e desbloqueie a próxima etapa. Sem pular, sem decoreba — só domínio de verdade, construído um tópico por vez.',
+    en: 'A guided journey from bits to distributed systems: study each topic deeply, nail 100% on the quiz, and unlock the next step. No skipping, no cramming — real mastery, one topic at a time.'
   },
-  cta_start: { pt: 'Começar do início', en: 'Start from the beginning' },
+  cta_start: { pt: 'Começar minha jornada', en: 'Start my journey' },
   cta_continue: { pt: 'Continuar', en: 'Continue' },
   how_1_t: { pt: '1. Ordem fixa', en: '1. Fixed order' },
   how_1_d: {

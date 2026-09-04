@@ -9,6 +9,13 @@
   let quizKey = 0;
 
   $: id = $page.params.id ?? '';
+  // SvelteKit reaproveita a página ao navegar entre tópicos:
+  // volta sempre para o conteúdo, nunca cai direto no quiz da próxima etapa
+  $: resetForTopic(id);
+  function resetForTopic(_id: string) {
+    tab = 'learn';
+    quizKey += 1;
+  }
   $: found = getTopic($locale, id);
   $: topic = found?.topic;
   $: area = found ? getArea($locale, found.area.id) : undefined;
@@ -133,7 +140,12 @@
     {:else}
       <div class="mt-5 rounded-xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
         {#key quizKey}
-          <QuizPlayer questions={topic.quiz} on:finish={onFinish}>
+          <QuizPlayer
+            questions={topic.quiz}
+            reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste tópico' : 'Review this topic’s content'}
+            on:finish={onFinish}
+            on:review={() => (tab = 'learn')}
+          >
             <div slot="actions" class="mt-4 flex gap-2 justify-center">
               <button on:click={retry} class="rounded-lg border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
               {#if found.next}
