@@ -1,99 +1,95 @@
 # know-your-cs
 
-Projeto educacional de Ciência da Computação — **saia da dúvida e compile seu conhecimento**.
+Currículo sequencial de Ciência da Computação — **comece do zero, termine sem dúvida**.
 
-Você está quase formando e ainda duvida do que sabe? Aqui você **descobre seu nível real por área** com quizzes de múltipla escolha estilo Duolingo, estuda com curadoria (vídeo + leitura + livro) e sobe de rank:
+Cadeia única de tópicos, estilo faculdade/OSSU: da história da computação aos sistemas distribuídos. Cada etapa desbloqueia a próxima **só com quiz 100% + todo o conteúdo marcado como visto**. Rank global único:
 
 `Calouro → Graduando → Bacharel → Especialista → Mestre → Turing`
 
-> MVP local e privado. Dados só no seu navegador (`localStorage`). Sem backend.
+> Local e privado. Dados só no seu navegador (`localStorage`). Sem backend.
 
 Inspirado em [OSSU](https://github.com/ossu/computer-science), [TeachYourselfCS](https://teachyourselfcs.com/) e [roadmap.sh](https://roadmap.sh/).
 
-## Stack (MVP)
+## Stack
 
-- **SvelteKit + Svelte 5 + TypeScript** (você pediu Svelte — mantido)
-- **Tailwind CSS v4** (via `@tailwindcss/vite`, UI dark moderna)
-- **Conteúdo como dados**: `data/curriculum.pt.json` + `data/curriculum.en.json` (mesmos IDs, fácil de ajustar)
-- **i18n PT-BR/EN** com switch no header (`src/lib/i18n.ts`, persistido)
-- **Progresso local**: `src/lib/progress.ts` + `localStorage` (`kyc-progress-v1`)
-- **Testes**: Vitest (`src/lib/progress.test.ts`)
-- **Docker**: só para dev (`Dockerfile.dev` + `docker-compose.yml`), não precisa em prod (app estática)
+- **SvelteKit + Svelte 5 + TypeScript**
+- **Tailwind CSS v4** — visual minimalista, **claro + escuro** (toggle no header, `src/lib/theme.ts`, sem flash via script em `src/app.html`)
+- **Conteúdo como dados**: `data/curriculum.pt.json` + `data/curriculum.en.json` — **a ordem do JSON é a ordem do curso** (pré-requisito)
+- **i18n PT-BR/EN** com switch no header (`src/lib/i18n.ts`)
+- **Progresso local**: `src/lib/progress.ts` (`kyc-progress-v1`)
+- **Testes**: Vitest · **Check**: svelte-check
+- **Docker**: só dev (`Dockerfile.dev` + `docker-compose.yml`)
 
 ## Rodar local
 
 ```bash
 cd know-your-cs
 npm install
-npm run dev
-# → http://localhost:5173
+npm run dev      # http://localhost:5173
+npm test         # 7 testes (ranks + progressão linear)
+npm run check    # 0 erros
+npm run build && npm run preview
 ```
 
-Com Docker (opcional):
+## Regras de progressão (o coração do app)
 
-```bash
-docker compose up --build
+Definidas em `src/lib/progress.ts` (puras e testadas):
+
+- `PASS_SCORE = 100` — quiz exige 100%, sem exceção
+- `isTopicDone` = quiz 100% **e** todos os recursos (vídeos + leituras + livros) marcados como vistos
+- `isTopicUnlocked` = sequencial: o tópico 0 é livre; o tópico N exige o N−1 concluído
+- `globalScore` = % de tópicos concluídos → rank global (`src/lib/ranks.ts`). **Sem rank por área.**
+- `nextTopicId` = primeiro tópico desbloqueado e não concluído (botão Continuar)
+
+Na página do tópico (`src/routes/topic/[id]/+page.svelte`):
+
+1. Aba **Estudar**: cada recurso tem checkbox de visto; quiz bloqueado até `vistos == total`
+2. Aba **Quiz**: múltipla escolha uma por vez, explicação imediata; 100% conclui e desbloqueia a próxima etapa
+3. Tópico bloqueado mostra de qual etapa anterior depende, com link direto
+
+## Adicionar conteúdo (a cadeia cresce aqui)
+
+Edite `data/curriculum.pt.json` e espelhe os **mesmos IDs** em `curriculum.en.json`.
+**Posição no arquivo = posição na jornada.** Para inserir um passo lógico entre dois tópicos, coloque-o entre eles.
+
+```json
+{
+  "id": "meu-topico",
+  "areaId": "fundamentos",
+  "title": "...",
+  "why": "por que importa",
+  "explainPrompt": "o que deve conseguir explicar em voz alta",
+  "videos": [{ "title": "...", "url": "...", "meta": "duração/fonte" }],
+  "readings": [{ "title": "...", "url": "..." }],
+  "books": [{ "title": "...", "author": "...", "chapter": "...", "url": "..." }],
+  "quiz": [{ "id": "...", "question": "...", "options": ["a", "b", "c", "d"], "correctIndex": 0, "explanation": "..." }]
+}
 ```
 
-Build estático + testes:
+Contratos: `options` sempre com 4 itens; `correctIndex` 0–3; IDs de quiz únicos; contagens pt/en iguais (o checklist de vistos usa índice).
 
-```bash
-npm test
-npm run build
-npm run preview
-```
-
-## Como funciona (UX)
-
-1. **Home**: hero + `Descobrir meu nível` (diagnóstico) ou `Começar do zero` (trilhas).
-2. **Diagnóstico** (`/diagnostic`): 16 questões (2 por área), uma por vez, feedback imediato com explicação → rank por área + global.
-3. **Trilha** (`/area/[id]`): 3 tópicos por área, status (✓ ≥70%), % e badge de rank.
-4. **Tópico** (`/topic/[id]`): aba `Aprender` (vídeo + leitura + livro + auto-check “sei explicar”) e aba `Quiz` (Duolingo-like: A/B/C/D → verificar → explicação → próxima).
-5. **Ranks**: média dos quizzes da área; global = média das 8 áreas. Thresholds em `src/lib/ranks.ts`.
+Cadeia atual (28 tópicos): `comeco` (história → hardware/software → bits/bytes → como estudar) → fundamentos → matemática → DSA → sistemas → banco de dados → engenharia → teoria → eletivas.
 
 ## Estrutura
 
 ```
 know-your-cs/
-  data/curriculum.pt.json / curriculum.en.json  # << edite o conteúdo aqui
+  data/curriculum.pt.json / curriculum.en.json
   src/
-    routes/+page.svelte            # home / dashboard
-    routes/diagnostic/+page.svelte # diagnóstico 16Q
-    routes/area/[id]/+page.svelte  # trilha
-    routes/topic/[id]/+page.svelte # aprender + quiz
-    lib/ranks.ts                   # Calouro..Turing
-    lib/progress.ts                # localStorage + médias
-    lib/i18n.ts                    # PT/EN
-    lib/curriculum.ts              # loader + IDs
+    routes/+page.svelte              # jornada linear (timeline) + rank global
+    routes/area/[id]/+page.svelte    # área com estados 🔒/atual/concluído
+    routes/topic/[id]/+page.svelte   # estudar (checklist) + quiz 100%
+    lib/progress.ts lib/curriculum.ts lib/ranks.ts lib/i18n.ts lib/theme.ts
     lib/components/QuizPlayer.svelte, RankBadge.svelte, ProgressBar.svelte
 ```
 
-## Ajustar conteúdo (você pediu)
+## Roadmap
 
-Edite `data/curriculum.pt.json` e espelhe o `id` em `curriculum.en.json`. Cada tópico:
-
-```json
-{
-  "id": "meu-topico",
-  "title": "...",
-  "why": "por que importa",
-  "explainPrompt": "o que deve conseguir explicar",
-  "videos": [{ "title": "...", "url": "..." }],
-  "readings": [{ "title": "...", "url": "..." }],
-  "books": [{ "title": "...", "author": "...", "chapter": "..." }],
-  "quiz": [{ "id": "...", "question": "...", "options": ["a","b","c","d"], "correctIndex": 0, "explanation": "..." }]
-}
-```
-
-Ranks em `src/lib/ranks.ts`. Textos de UI em `src/lib/i18n.ts`.
-
-## Roadmap pós-MVP
-
-- [ ] Mais tópicos/questões por área (contribuição `good first issue`)
-- [ ] Fila de revisão (espaçamento simples dos erros)
+- [ ] Expandir tópicos por área (ex: mais CS básico entre `comeco` e `fundamentos`)
+- [ ] Fila de revisão dos erros
 - [ ] Export/import JSON do progresso
-- [ ] PWA offline + streak/XP
-- [ ] Abrir o repo (templates, CoC, CI lint+test+build)
+- [ ] PWA offline + streak
+- [ ] Abrir o repo (templates, CoC, CI)
 
 ## Licença
 

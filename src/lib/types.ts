@@ -45,7 +45,5 @@ export type SelfCheck = 'yes' | 'maybe' | 'no';
 export interface ProgressState {
   quizBest: Record<string, number>; // topicId -> best score 0..100
   selfCheck: Record<string, SelfCheck>;
-  diagnosticBest: Record<string, number>; // areaId -> 0..100
-  diagnosticDone: boolean;
-  startedFromZero: boolean;
+  viewed: Record<string, true>; // `${topicId}#${resourceIndex}` -> visto
 }

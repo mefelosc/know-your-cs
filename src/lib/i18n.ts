@@ -27,49 +27,48 @@ export function toggleLocale() {
 
 const dict = {
   nav_tracks: { pt: 'Trilhas', en: 'Tracks' },
-  nav_diagnostic: { pt: 'Diagnóstico', en: 'Diagnostic' },
-  nav_how: { pt: 'Como funciona', en: 'How it works' },
-  hero_badge: { pt: 'MVP educacional · open-source em breve', en: 'Educational MVP · open-source soon' },
-  hero_title_a: { pt: 'Você sabe mais CS', en: 'You know more CS' },
-  hero_title_b: { pt: 'do que imagina. Prove.', en: 'than you think. Prove it.' },
+  nav_path: { pt: 'Jornada', en: 'Journey' },
+  hero_badge: { pt: 'Currículo sequencial · estilo faculdade/OSSU', en: 'Sequential curriculum · college/OSSU style' },
+  hero_title_a: { pt: 'Comece do zero.', en: 'Start from zero.' },
+  hero_title_b: { pt: 'Termine sem dúvida.', en: 'Finish without doubt.' },
   hero_sub: {
-    pt: 'Quiz estilo Duolingo + trilhas por área para sair da dúvida: descubra seu nível real, revise o que falta e compile seu conhecimento até Turing.',
-    en: 'Duolingo-style quizzes + area tracks to end self-doubt: find your real level, review gaps, and compile your knowledge up to Turing.'
+    pt: 'Uma cadeia única de tópicos — da história da computação aos sistemas distribuídos. Cada etapa desbloqueia a próxima só com quiz 100% + todo o conteúdo visto.',
+    en: 'A single chain of topics — from computing history to distributed systems. Each step unlocks the next only with a 100% quiz + all content seen.'
   },
-  cta_diagnostic: { pt: 'Descobrir meu nível', en: 'Find my level' },
-  cta_zero: { pt: 'Começar do zero', en: 'Start from scratch' },
-  cta_continue: { pt: 'Continuar de onde parei', en: 'Continue where I left off' },
-  how_1_t: { pt: '1. Diagnóstico curto', en: '1. Short diagnostic' },
+  cta_start: { pt: 'Começar do início', en: 'Start from the beginning' },
+  cta_continue: { pt: 'Continuar', en: 'Continue' },
+  how_1_t: { pt: '1. Ordem fixa', en: '1. Fixed order' },
   how_1_d: {
-    pt: '16 perguntas de múltipla escolha, 2 por área. Sem código, sem pegadinha — só o essencial do bacharelado.',
-    en: '16 multiple-choice questions, 2 per area. No coding, no tricks — just bachelor essentials.'
+    pt: 'Sem atalho: história → hardware → software → fundamentos → matemática → algoritmos → sistemas → dados → engenharia → teoria → eletivas.',
+    en: 'No shortcuts: history → hardware → software → fundamentals → math → algorithms → systems → data → engineering → theory → electives.'
   },
-  how_2_t: { pt: '2. Rank por área', en: '2. Rank per area' },
+  how_2_t: { pt: '2. Desbloqueio com prova', en: '2. Proof to unlock' },
   how_2_d: {
-    pt: 'Calouro → Graduando → Bacharel → Especialista → Mestre → Turing. Média das áreas vira seu rank global.',
-    en: 'Freshman → Undergraduate → Bachelor → Specialist → Master → Turing. Area average becomes your global rank.'
+    pt: 'Marque cada vídeo, leitura e livro como visto e acerte 100% do quiz. Só assim o próximo tópico abre.',
+    en: 'Mark each video, reading and book as seen and score 100% on the quiz. Only then does the next topic open.'
   },
-  how_3_t: { pt: '3. Estude e reavalie', en: '3. Study and re-take' },
+  how_3_t: { pt: '3. Rank global único', en: '3. Single global rank' },
   how_3_d: {
-    pt: 'Cada tópico tem vídeo + leitura + livro + quiz. Acertou ≥70%? Avança. Errou? Volta pra revisão.',
-    en: 'Each topic has video + reading + book + quiz. Score ≥70%? Move on. Missed? Back to review.'
+    pt: 'Calouro → Graduando → Bacharel → Especialista → Mestre → Turing, pela % de tópicos concluídos. Sem rank por área.',
+    en: 'Freshman → Undergraduate → Bachelor → Specialist → Master → Turing, by % of completed topics. No per-area rank.'
   },
-  tracks_title: { pt: 'As 8 áreas do bacharelado', en: 'The 8 bachelor areas' },
+  path_title: { pt: 'Sua jornada', en: 'Your journey' },
+  path_sub: { pt: 'Na ordem. Sem pular.', en: 'In order. No skipping.' },
+  tracks_title: { pt: 'Áreas do currículo', en: 'Curriculum areas' },
   tracks_sub: {
-    pt: 'Inspirado em OSSU, TeachYourselfCS e roadmap.sh — curadoria do essencial, sem enrolação.',
-    en: 'Inspired by OSSU, TeachYourselfCS and roadmap.sh — curated essentials, no fluff.'
+    pt: 'Agrupadas por tema, mas a progressão é uma cadeia única de tópicos.',
+    en: 'Grouped by theme, but progression is a single topic chain.'
   },
-  ranks_title: { pt: 'Ranks que dão vontade de subir', en: 'Ranks that make you want to climb' },
+  ranks_title: { pt: 'Ranks', en: 'Ranks' },
   global_rank: { pt: 'Rank global', en: 'Global rank' },
-  per_area: { pt: 'por área', en: 'per area' },
-  start_area: { pt: 'Abrir trilha', en: 'Open track' },
+  start_area: { pt: 'Abrir', en: 'Open' },
   topics: { pt: 'tópicos', en: 'topics' },
   questions: { pt: 'questões', en: 'questions' },
-  learn_tab: { pt: 'Aprender', en: 'Learn' },
+  learn_tab: { pt: 'Estudar', en: 'Study' },
   quiz_tab: { pt: 'Quiz', en: 'Quiz' },
-  video: { pt: 'Vídeo', en: 'Video' },
-  reading: { pt: 'Leitura', en: 'Reading' },
-  book: { pt: 'Livro', en: 'Book' },
+  video: { pt: 'Vídeos', en: 'Videos' },
+  reading: { pt: 'Leituras', en: 'Readings' },
+  book: { pt: 'Livros', en: 'Books' },
   why_matters: { pt: 'Por que importa', en: 'Why it matters' },
   explain_check: { pt: 'Você consegue explicar isso?', en: 'Can you explain this?' },
   explain_prompt: { pt: 'Se consegue explicar em voz alta, marque “Sei explicar”.', en: 'If you can explain it out loud, mark “I can explain”.' },
@@ -79,16 +78,33 @@ const dict = {
   check_answer: { pt: 'Verificar', en: 'Check' },
   next: { pt: 'Próxima', en: 'Next' },
   finish: { pt: 'Ver resultado', en: 'See result' },
-  retry: { pt: 'Tentar de novo', en: 'Try again' },
+  retry: { pt: 'Refazer o quiz', en: 'Retake the quiz' },
   back_area: { pt: 'Voltar para a área', en: 'Back to area' },
-  passed: { pt: 'Aprovado! Pode avançar.', en: 'Passed! You can move on.' },
-  failed: { pt: 'Revise e tente de novo (meta ≥70%).', en: 'Review and retry (goal ≥70%).' },
+  passed: { pt: '100% — etapa concluída e próxima desbloqueada.', en: '100% — step complete and next unlocked.' },
+  failed: { pt: 'Precisa de 100% para desbloquear a próxima. Revise e tente de novo.', en: 'You need 100% to unlock the next. Review and retry.' },
   reset: { pt: 'Zerar progresso local', en: 'Reset local progress' },
-  settings: { pt: 'Config', en: 'Settings' },
   language: { pt: 'Idioma', en: 'Language' },
+  theme: { pt: 'Tema', en: 'Theme' },
+  locked: { pt: 'Bloqueado', en: 'Locked' },
+  done_label: { pt: 'Concluído', en: 'Done' },
+  current_label: { pt: 'Atual', en: 'Current' },
+  locked_hint: { pt: 'Conclua o tópico anterior para desbloquear.', en: 'Complete the previous topic to unlock.' },
+  mark_seen: { pt: 'Marcar como visto', en: 'Mark as seen' },
+  mark_unseen: { pt: 'Desmarcar', en: 'Unmark' },
+  seen_of: { pt: 'vistos', en: 'seen' },
+  quiz_locked_hint: {
+    pt: 'Marque todo o conteúdo como visto para liberar o quiz.',
+    en: 'Mark all content as seen to unlock the quiz.'
+  },
+  up_next: { pt: 'Próximo', en: 'Up next' },
+  all_done: {
+    pt: 'Currículo completo. Você compilou tudo — Turing.',
+    en: 'Curriculum complete. You compiled it all — Turing.'
+  },
+  step_n_of: { pt: 'etapa', en: 'step' },
   footer_note: {
-    pt: 'Feito para quem está quase formando e ainda duvida. Dados só no seu navegador.',
-    en: 'Built for almost-graduates who still doubt themselves. Data stays in your browser.'
+    pt: 'Currículo sequencial. Dados só no seu navegador.',
+    en: 'Sequential curriculum. Data stays in your browser.'
   }
 } as const;
 

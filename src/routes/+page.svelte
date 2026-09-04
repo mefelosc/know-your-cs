@@ -1,130 +1,125 @@
 <script lang="ts">
-  import { locale, t, tt } from '$lib/i18n';
-  import { progress, areaScore, globalScore, markStartedFromZero } from '$lib/progress';
-  import { getAreas } from '$lib/curriculum';
+  import { locale, t } from '$lib/i18n';
+  import { progress, globalScore, isTopicDone, isTopicUnlocked, nextTopicId } from '$lib/progress';
+  import { getAreas, getOrderedTopics, orderedTopicIds, resourceCounts } from '$lib/curriculum';
   import { RANKS, getRank } from '$lib/ranks';
   import RankBadge from '$lib/components/RankBadge.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
-  import { goto } from '$app/navigation';
 
   $: areas = getAreas($locale);
-  $: areaStats = areas.map((a) => {
-    const ids = a.topics.map((t) => t.id);
-    const score = areaScore($progress, a.id, ids);
-    const done = ids.filter((id) => ($progress.quizBest[id] ?? 0) >= 70).length;
-    return { area: a, score, done, total: ids.length };
-  });
-  $: gScore = globalScore($progress, areas.map((a) => ({ id: a.id, topicIds: a.topics.map((t) => t.id) })));
+  $: ordered = getOrderedTopics($locale);
+  $: ids = orderedTopicIds($locale);
+  $: counts = resourceCounts($locale);
+  $: gScore = globalScore($progress, ids, counts);
   $: gRank = getRank(gScore);
-  $: hasStarted = Object.keys($progress.quizBest).length > 0 || $progress.diagnosticDone;
-
-  function startZero() {
-    markStartedFromZero();
-    const first = areas[0];
-    if (first) goto(`/area/${first.id}`);
-  }
+  $: doneCount = ids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length;
+  $: nextId = nextTopicId($progress, ids, counts);
+  $: nextTopic = ordered.find((o) => o.topic.id === nextId);
+  $: hasStarted = Object.keys($progress.quizBest).length > 0 || Object.keys($progress.viewed).length > 0;
 </script>
 
 <!-- HERO -->
-<section class="relative overflow-hidden">
-  <div class="absolute inset-0 bg-gradient-to-b from-violet-600/20 via-transparent to-transparent pointer-events-none"></div>
-  <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-cyan-500/10 blur-[100px] rounded-full pointer-events-none"></div>
-  <div class="max-w-6xl mx-auto px-4 pt-14 pb-10 relative">
-    <p class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-cyan-300 border border-cyan-300/25 bg-cyan-300/10 rounded-full px-3 py-1.5 mb-5">
-      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-      {$t('hero_badge')}
-    </p>
-    <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.05] max-w-3xl">
-      {$t('hero_title_a')}<br />
-      <span class="bg-gradient-to-r from-violet-400 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">{$t('hero_title_b')}</span>
-    </h1>
-    <p class="mt-5 text-slate-400 text-base sm:text-lg max-w-2xl leading-relaxed">{$t('hero_sub')}</p>
+<section class="max-w-4xl mx-auto px-4 pt-12 pb-8">
+  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-4">{$t('hero_badge')}</p>
+  <h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
+    {$t('hero_title_a')}<br />{$t('hero_title_b')}
+  </h1>
+  <p class="mt-4 text-stone-600 dark:text-stone-400 text-base max-w-2xl leading-relaxed">{$t('hero_sub')}</p>
 
-    <div class="mt-7 flex flex-wrap gap-3">
-      <a href="/diagnostic" class="rounded-xl bg-cyan-400 text-slate-950 font-extrabold text-sm px-6 py-3.5 hover:bg-cyan-300 hover:-translate-y-0.5 transition-all shadow-lg shadow-cyan-500/20">
-        ⚡ {$t('cta_diagnostic')}
+  <div class="mt-6 flex flex-wrap items-center gap-3">
+    {#if nextTopic}
+      <a href="/topic/{nextTopic.topic.id}" class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-3 hover:opacity-90 transition-opacity">
+        {hasStarted ? `${$t('cta_continue')}: ${nextTopic.topic.title} →` : `${$t('cta_start')} →`}
       </a>
-      {#if hasStarted}
-        <a href="/area/{areas[0]?.id}" class="rounded-xl bg-white/10 border border-white/15 font-bold text-sm px-6 py-3.5 hover:bg-white/15 transition-all">
-          {$t('cta_continue')} →
-        </a>
-      {:else}
-        <button on:click={startZero} class="rounded-xl bg-white/10 border border-white/15 font-bold text-sm px-6 py-3.5 hover:bg-white/15 transition-all">
-          {$t('cta_zero')} →
-        </button>
-      {/if}
-    </div>
-
-    {#if hasStarted}
-      <div class="mt-8 rounded-2xl border border-white/10 bg-white/[0.03] p-5 max-w-2xl flex items-center gap-4">
-        <div class="flex-1">
-          <p class="text-xs uppercase tracking-widest text-slate-500 font-bold mb-1.5">{$t('global_rank')}</p>
-          <div class="flex items-center gap-3 flex-wrap">
-            <RankBadge score={gScore} size="lg" />
-            <span class="text-xs text-slate-500">{$locale === 'pt' ? gRank.description_pt : gRank.description_en}</span>
-          </div>
-          <div class="mt-3"><ProgressBar value={gScore} color={gRank.color} /></div>
-        </div>
-      </div>
+    {:else}
+      <span class="rounded-lg border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-3">{$t('all_done')}</span>
     {/if}
-  </div>
-</section>
-
-<!-- HOW -->
-<section class="max-w-6xl mx-auto px-4 py-8">
-  <div class="grid sm:grid-cols-3 gap-3">
-    <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-white/20 transition-colors">
-      <div class="text-2xl mb-2">🎯</div>
-      <h3 class="font-bold text-[15px] mb-1.5">{$t('how_1_t')}</h3>
-      <p class="text-sm text-slate-400 leading-relaxed">{$t('how_1_d')}</p>
-    </div>
-    <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-white/20 transition-colors">
-      <div class="text-2xl mb-2">🏅</div>
-      <h3 class="font-bold text-[15px] mb-1.5">{$t('how_2_t')}</h3>
-      <p class="text-sm text-slate-400 leading-relaxed">{$t('how_2_d')}</p>
-    </div>
-    <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-white/20 transition-colors">
-      <div class="text-2xl mb-2">🔁</div>
-      <h3 class="font-bold text-[15px] mb-1.5">{$t('how_3_t')}</h3>
-      <p class="text-sm text-slate-400 leading-relaxed">{$t('how_3_d')}</p>
+    <div class="flex items-center gap-3">
+      <RankBadge score={gScore} size="md" />
+      <span class="mono text-xs text-stone-500 tabular-nums">{doneCount}/{ids.length} {$locale === 'pt' ? 'etapas' : 'steps'}</span>
     </div>
   </div>
+  <div class="mt-4 max-w-xl"><ProgressBar value={gScore} /></div>
+  <p class="text-xs text-stone-500 mt-2">{$locale === 'pt' ? gRank.description_pt : gRank.description_en}</p>
 </section>
 
-<!-- RANKS -->
-<section class="max-w-6xl mx-auto px-4 py-6">
-  <h2 class="text-xl font-extrabold tracking-tight mb-1">{$t('ranks_title')}</h2>
-  <p class="text-sm text-slate-500 mb-4">{$t('per_area')} · 0–100%</p>
-  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-    {#each RANKS as r}
-      <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 hover:-translate-y-0.5 transition-transform" style="border-top: 2px solid {r.color}">
-        <p class="font-extrabold text-sm" style="color: {r.color}">{$locale === 'pt' ? r.pt : r.en}</p>
-        <p class="text-[11px] text-slate-500 tabular-nums mt-0.5">{r.min}–{r.max}%</p>
-        <p class="text-xs text-slate-400 mt-2 leading-relaxed">{$locale === 'pt' ? r.description_pt : r.description_en}</p>
+<!-- COMO FUNCIONA -->
+<section class="max-w-4xl mx-auto px-4 py-6">
+  <div class="grid sm:grid-cols-3 gap-px rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-200 dark:bg-stone-800">
+    {#each [1, 2, 3] as n}
+      <div class="bg-stone-50 dark:bg-stone-950 p-5">
+        <p class="mono text-xs text-stone-400 mb-2">0{n}</p>
+        <h3 class="font-semibold text-sm mb-1">{$t(n === 1 ? 'how_1_t' : n === 2 ? 'how_2_t' : 'how_3_t')}</h3>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed">{$t(n === 1 ? 'how_1_d' : n === 2 ? 'how_2_d' : 'how_3_d')}</p>
       </div>
     {/each}
   </div>
 </section>
 
-<!-- TRACKS -->
-<section class="max-w-6xl mx-auto px-4 py-8" id="trilhas">
-  <h2 class="text-xl font-extrabold tracking-tight">{$t('tracks_title')}</h2>
-  <p class="text-sm text-slate-500 mt-1 mb-5">{$t('tracks_sub')}</p>
-  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-    {#each areaStats as { area, score, done, total }}
-      <a href="/area/{area.id}" class="group rounded-2xl border border-white/10 bg-white/[0.03] p-5 hover:border-cyan-300/40 hover:bg-white/[0.05] hover:-translate-y-0.5 transition-all">
-        <div class="flex items-start justify-between gap-2 mb-3">
-          <span class="text-3xl">{area.icon}</span>
-          <RankBadge {score} size="sm" />
+<!-- JORNADA -->
+<section class="max-w-4xl mx-auto px-4 py-6">
+  <h2 class="text-lg font-bold tracking-tight">{$t('path_title')}</h2>
+  <p class="mono text-xs text-stone-500 mt-0.5 mb-5">{$t('path_sub')}</p>
+  <ol class="relative border-l border-stone-200 dark:border-stone-800 ml-2 space-y-1">
+    {#each ordered as o}
+      {@const done = isTopicDone($progress, o.topic.id, counts[o.topic.id] ?? 0)}
+      {@const unlocked = isTopicUnlocked($progress, ids, counts, o.topic.id)}
+      {@const isNext = o.topic.id === nextId}
+      <li class="relative pl-8 py-2">
+        <span class="absolute -left-[7px] top-3 w-3.5 h-3.5 rounded-full border-2 {done ? 'bg-stone-900 border-stone-900 dark:bg-stone-100 dark:border-stone-100' : isNext ? 'border-stone-900 dark:border-stone-100 animate-soft-pulse bg-transparent' : unlocked ? 'border-stone-400 dark:border-stone-600 bg-transparent' : 'border-stone-300 dark:border-stone-800 bg-stone-200 dark:bg-stone-900'}"></span>
+        {#if unlocked}
+          <a href="/topic/{o.topic.id}" class="group flex items-baseline gap-3 flex-wrap">
+            <span class="mono text-xs text-stone-400 tabular-nums">{String(o.index + 1).padStart(2, '0')}</span>
+            <span class="text-[15px] font-medium {done ? 'text-stone-500 line-through decoration-stone-300 dark:decoration-stone-700' : 'group-hover:underline underline-offset-4'}">{o.topic.title}</span>
+            <span class="mono text-[11px] text-stone-400">{o.area.title}</span>
+            {#if done}<span class="mono text-[11px] text-stone-500">✓</span>{/if}
+            {#if isNext}<span class="mono text-[11px] font-bold">← {$t('current_label')}</span>{/if}
+          </a>
+        {:else}
+          <div class="flex items-baseline gap-3 flex-wrap opacity-45">
+            <span class="mono text-xs text-stone-400 tabular-nums">{String(o.index + 1).padStart(2, '0')}</span>
+            <span class="text-[15px]">{o.topic.title}</span>
+            <span class="mono text-[11px]">🔒 {$t('locked')}</span>
+          </div>
+        {/if}
+      </li>
+    {/each}
+  </ol>
+</section>
+
+<!-- ÁREAS -->
+<section class="max-w-4xl mx-auto px-4 py-6" id="areas">
+  <h2 class="text-lg font-bold tracking-tight">{$t('tracks_title')}</h2>
+  <p class="text-[13px] text-stone-500 mt-0.5 mb-4">{$t('tracks_sub')}</p>
+  <div class="grid sm:grid-cols-2 gap-3">
+    {#each areas as area, ai}
+      {@const tids = area.topics.map((t) => t.id)}
+      {@const done = tids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length}
+      {@const firstUnlocked = isTopicUnlocked($progress, ids, counts, tids[0])}
+      <a href="/area/{area.id}" class="rounded-xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors {firstUnlocked ? '' : 'opacity-60'}">
+        <div class="flex items-baseline gap-2.5">
+          <span class="mono text-xs text-stone-400">{String(ai + 1).padStart(2, '0')}</span>
+          <h3 class="font-semibold text-[15px]">{area.title}</h3>
+          <span class="mono ml-auto text-xs text-stone-500 tabular-nums">{done}/{tids.length}</span>
         </div>
-        <h3 class="font-bold text-[15px] leading-tight group-hover:text-cyan-200 transition-colors">{area.title}</h3>
-        <p class="text-xs text-slate-500 mt-1">{area.tagline}</p>
-        <div class="mt-3"><ProgressBar value={score} /></div>
-        <div class="mt-2.5 flex items-center justify-between text-xs">
-          <span class="text-slate-500 tabular-nums">{done}/{total} · {area.topics.reduce((n, t) => n + t.quiz.length, 0)} {$t('questions')}</span>
-          <span class="font-bold text-cyan-300 opacity-0 group-hover:opacity-100 transition-opacity">{$t('start_area')} →</span>
-        </div>
+        <p class="text-xs text-stone-500 mt-1 ml-8">{area.tagline}</p>
+        <div class="mt-3 ml-8"><ProgressBar value={tids.length ? Math.round((done / tids.length) * 100) : 0} /></div>
       </a>
+    {/each}
+  </div>
+</section>
+
+<!-- RANKS -->
+<section class="max-w-4xl mx-auto px-4 py-6">
+  <h2 class="text-lg font-bold tracking-tight mb-3">{$t('ranks_title')}</h2>
+  <div class="rounded-xl border border-stone-200 dark:border-stone-800 divide-y divide-stone-200 dark:divide-stone-800">
+    {#each RANKS as r, i}
+      <div class="flex items-baseline gap-3 px-4 py-2.5 text-sm">
+        <span class="mono text-xs text-stone-400 tabular-nums w-8">{String(i + 1).padStart(2, '0')}</span>
+        <span class="font-medium w-32">{$locale === 'pt' ? r.pt : r.en}</span>
+        <span class="mono text-xs text-stone-500 tabular-nums">{r.min}–{r.max}%</span>
+        <span class="text-[13px] text-stone-500 hidden sm:inline">{$locale === 'pt' ? r.description_pt : r.description_en}</span>
+      </div>
     {/each}
   </div>
 </section>

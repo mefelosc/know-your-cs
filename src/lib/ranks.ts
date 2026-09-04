@@ -18,8 +18,8 @@ export const RANKS: Rank[] = [
     pt: 'Calouro',
     en: 'Freshman',
     color: '#94a3b8',
-    description_pt: 'Ouviu falar. Hora de diagnosticar sem culpa.',
-    description_en: 'Heard of it. Time for a guilt-free diagnostic.'
+    description_pt: 'Ponto de partida. Todo mundo começa aqui.',
+    description_en: 'Starting point. Everyone begins here.'
   },
   {
     id: 'graduando',
