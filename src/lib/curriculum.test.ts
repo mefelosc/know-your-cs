@@ -47,6 +47,20 @@ describe('curriculum integrity', () => {
     expect(ids(langs.en)).toEqual(ids(langs.pt));
   });
 
+  it('every topic has at least one video with a valid URL', () => {
+    for (const areas of Object.values(langs)) {
+      for (const a of areas) {
+        for (const t of a.topics) {
+          expect(t.videos.length).toBeGreaterThanOrEqual(1);
+          for (const v of t.videos) {
+            expect(v.title.length).toBeGreaterThan(5);
+            expect(v.url).toMatch(/^https:\/\//);
+          }
+        }
+      }
+    }
+  });
+
   it('intro topics have wiki-style articles with media', () => {
     for (const areas of Object.values(langs)) {
       for (const tid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {

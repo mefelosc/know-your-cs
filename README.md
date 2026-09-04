@@ -68,9 +68,10 @@ Edite `data/curriculum.pt.json` e espelhe os **mesmos IDs** em `curriculum.en.js
 
 Contratos: `options` sempre com 4 itens únicos; `correctIndex` 0–3 **distribuído** (teste exige 14–40% por letra); IDs de quiz únicos; contagens pt/en iguais (o checklist de vistos usa índice).
 
-## Lições e quizzes: fluxo de conteúdo
+## Lições, quizzes e vídeos: fluxo de conteúdo
 
-- **Lições estilo wiki**: `data/articles.{pt,en}.json` (`{topicId: ContentBlock[]}`) → mesclado em `topic.content` via `python3 tools/apply_curriculum.py`. Blocos: `lede, heading, paragraph, list, image, video (youtubeId), callout, code`. Render: `src/lib/components/ArticleBody.svelte`. Imagens: só com URL verificada (Wikimedia Commons, domínio público) + crédito.
+- **Lições estilo wiki**: `data/articles.{pt,en}.json` (`{topicId: ContentBlock[]}`) → mesclado em `topic.content` via `python3 tools/apply_curriculum.py`. Blocos: `lede, heading, paragraph, list, image, video (youtubeId), callout, code`. Render: `src/lib/components/ArticleBody.svelte`. Imagens: só com URL verificada (Wikimedia Commons, domínio público) + crédito. **Embeds seguem o idioma**: `articles.pt.json` usa vídeos BR, `articles.en.json` usa vídeos EN.
+- **Vídeos por idioma**: `data/videos.pt.json` (28 tópicos, conteúdo brasileiro: Curso em Vídeo, Bóson, UNIVESP/USP, Matemática Rio, Código Fonte TV, Live de Python, Otávio Miranda, Gabriel Pato, IA Expert, Ciência Todo Dia, Jones Granatyr, TecMundo) e `data/videos.en.json` (só exceções; o padrão EN já é CS50/MIT/3B1B/freeCodeCamp). **Todo ID do YouTube é verificado via oEmbed antes de entrar** (título + autor conferem; ex: um “ID famoso” de sorting provou-se deletado e foi trocado pelo hub Sound of Sorting).
 - **Quizzes v2** (`data/quiz-v2.*.json`, mesmos IDs): distratores plausíveis da mesma categoria (números vizinhos, conceitos adjacentes, confusões históricas reais) + gabarito distribuído.
 - **Quizzes restantes**: embaralhamento determinístico por `qid` (mesma permutação em pt/en) feito pelo script — sem mais “sempre letra A”. O padrão para refinar uma área: adicionar o tópico em `quiz-v2` e rodar o script.
 
