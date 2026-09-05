@@ -17,6 +17,7 @@ Inspirado em [OSSU](https://github.com/ossu/computer-science), [TeachYourselfCS]
 - **Conteúdo como dados**: `data/curriculum.pt.json` + `data/curriculum.en.json` — **a ordem do JSON é a ordem do curso** (pré-requisito)
 - **i18n PT-BR/EN** com switch no header (`src/lib/i18n.ts`)
 - **Progresso local**: `src/lib/progress.ts` (`kyc-progress-v1`)
+- **Hero interativo**: `src/lib/components/HeroPlayground.svelte` (byte de 8 bits tocável: dec/bin/char) + lógica pura em `src/lib/bits.ts` (testada). Mantém o minimalismo monocromático.
 - **Testes**: Vitest · **Check**: svelte-check
 - **Docker**: só dev (`Dockerfile.dev` + `docker-compose.yml`)
 
@@ -70,8 +71,8 @@ Contratos: `options` sempre com 4 itens únicos; `correctIndex` 0–3 **distribu
 
 ## Lições, quizzes e vídeos: fluxo de conteúdo
 
-- **Lições estilo verbete wiki** (modelo: `historia-da-computacao`, 16 blocos): `lede → História → timeline → Contexto → Uso → keyTerms → video → callout`. Fontes `data/articles.{pt,en}.json` → `topic.content` via `python3 tools/apply_curriculum.py`. Blocos: `lede, heading, paragraph, list, image, video (youtubeId), callout, code` + `timeline {year,title,text}[]` + `keyTerms {term,definition}[]`. Render: `ArticleBody.svelte` (âncoras + timeline vertical + glossário); índice lateral e ficha via `extractToc` (`src/lib/article.ts`); “Aprofunde-se” em cards grandes (`ResourceCards.svelte`). Imagens: só URL verificada (Wikimedia, domínio público) + crédito. **Embeds seguem o idioma**.
-- **Vídeos por idioma**: `data/videos.pt.json` (28 tópicos, conteúdo brasileiro: Curso em Vídeo, Bóson, UNIVESP/USP, Matemática Rio, Código Fonte TV, Live de Python, Otávio Miranda, Gabriel Pato, IA Expert, Ciência Todo Dia, Jones Granatyr, TecMundo) e `data/videos.en.json` (só exceções; o padrão EN já é CS50/MIT/3B1B/freeCodeCamp). **Todo ID do YouTube é verificado via oEmbed antes de entrar** (título + autor conferem; ex: um “ID famoso” de sorting provou-se deletado e foi trocado pelo hub Sound of Sorting).
+- **Lições estilo verbete wiki** (modelo: `historia-da-computacao`, 18 blocos + capa): `lede → História → timeline → Contexto → Uso → empresas/atores (`figures`) → keyTerms → video → callout`. Fontes `data/articles.{pt,en}.json` + `data/covers.json` → `topic.content`/`topic.cover` via `python3 tools/apply_curriculum.py`. Blocos: `lede, heading, paragraph, list, image, video (youtubeId), callout, code` + `timeline {year,title,text}[]` + `keyTerms {term,definition}[]` + `figures {name,role,text,src…}[]`. Render: `ArticleBody.svelte` (âncoras + timeline vertical + cards de atores + glossário); capa 21:9 + índice lateral e ficha via `extractToc` (`src/lib/article.ts`); “Aprofunde-se” em cards grandes (`ResourceCards.svelte`). Imagens: só URL verificada (Wikimedia, domínio público) + crédito. **Embeds seguem o idioma**.
+- **Vídeos por idioma**: `data/videos.pt.json` (conteúdo brasileiro bem produzido) e `data/videos.en.json` (só exceções; o padrão EN já é CS50/MIT/3B1B/freeCodeCamp). Por tópico: explicador moderno + filmagem de época quando existir (ex: história tem Manual do Mundo/CrashCourse + ENIAC 1946 do Hagley). **Todo ID do YouTube é verificado via oEmbed antes de entrar**.
 - **Quizzes v2** (`data/quiz-v2.*.json`, mesmos IDs, mesmo `correctIndex` pt/en): distratores plausíveis da mesma categoria + gabarito distribuído. Modelo `historia-da-computacao` tem 6 questões em 3 partes (Conceitos → Aplicação → Pegadinhas); a prova mostra cronômetro e revisão questão por questão.
 - **Quizzes restantes**: embaralhamento determinístico por `qid` (mesma permutação em pt/en) feito pelo script — sem mais “sempre letra A”. O padrão para refinar uma área: adicionar o tópico em `quiz-v2` e rodar o script.
 

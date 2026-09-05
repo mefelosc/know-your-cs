@@ -16,7 +16,27 @@ export type ContentBlock =
   | { type: 'callout'; title?: string; text: string }
   | { type: 'code'; language?: string; code: string }
   | { type: 'timeline'; title?: string; items: { year: string; title: string; text: string }[] }
-  | { type: 'keyTerms'; title?: string; items: { term: string; definition: string }[] };
+  | { type: 'keyTerms'; title?: string; items: { term: string; definition: string }[] }
+  | { type: 'figures'; title?: string; items: FigureItem[] };
+
+export interface FigureItem {
+  name: string;
+  years?: string;
+  role: string;
+  text: string;
+  src?: string;
+  alt?: string;
+  credit?: string;
+  creditUrl?: string;
+}
+
+export interface TopicCover {
+  src: string;
+  alt: string;
+  caption?: string;
+  credit?: string;
+  creditUrl?: string;
+}
 
 export interface TopicResource {
   title: string;
@@ -39,6 +59,8 @@ export interface Topic {
   explainPrompt: string;
   /** Lição estilo wiki (blocos). Ausente = tópico ainda sem lição escrita. */
   content?: ContentBlock[];
+  /** Imagem de capa do verbete (16:9). Ausente = tópico ainda sem capa. */
+  cover?: TopicCover;
   videos: TopicResource[];
   readings: TopicResource[];
   books: TopicBook[];

@@ -31,12 +31,15 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
 
 - `data/curriculum.{pt,en}.json` é GERADO — nunca edite à mão. Fontes + script:
   `data/articles.*.json`, `data/quiz-v2.*.json`, `data/videos.*.json`,
+  `data/covers.json` (capas 21:9, mesmos `src` pt/en, `alt/caption` por idioma),
   `tools/apply_curriculum.py` (idempotente; re-execução não muda nada).
 - **Paridade pt/en**: mesmos `topic.id`, mesmos `quiz[].id` na mesma ordem, mesmas contagens
   (o checklist de vistos usa índice). Textos traduzidos, não copiados.
-- **Vídeos DIFEREM por idioma**: PT = conteúdo brasileiro (Curso em Vídeo, Bóson, UNIVESP/USP,
-  Matemática Rio, Código Fonte TV, Live de Python, Otávio Miranda, Gabriel Pato, IA Expert,
-  Ciência Todo Dia, TecMundo); EN = inglês (CS50, MIT OCW, 3B1B, freeCodeCamp, Corey Schafer…).
+- **Vídeos DIFEREM por idioma**: PT = conteúdo brasileiro bem produzido (Manual do Mundo,
+  Ciência Todo Dia, UNIVESP/USP, Curso em Vídeo, Bóson, Matemática Rio, Código Fonte TV,
+  Live de Python, Otávio Miranda, Gabriel Pato, IA Expert, TecMundo); EN = inglês (CS50,
+  MIT OCW, 3B1B, freeCodeCamp, Corey Schafer…).
+  Filmagem de época (ex: ENIAC 1946) pode ser o mesmo ID pt/en.
   Embeds das lições seguem o idioma (`articles.pt.json` ≠ `articles.en.json`).
 - **NUNCA invente URL/ID**: todo vídeo do YouTube é verificado via oEmbed (título + autor
   conferem); imagens só do Wikimedia Commons, domínio público, com crédito + `creditUrl`.
@@ -46,9 +49,15 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
   → lista de exemplos → keyTerms (Conceitos-chave) → video → callout de estudo`.
   Blocos (`ContentBlock` em `src/lib/types.ts`): `lede, heading, paragraph, list,
   image, video, callout, code` + `timeline {items: {year,title,text}[]}` +
-  `keyTerms {items: {term,definition}[]}`. Página do tópico tem ficha lateral +
+  `keyTerms {items: {term,definition}[]}` +
+  `figures {items: {name,years?,role,text,src?,alt?,credit?,creditUrl?}[]}` (atores:
+  pessoas + empresas, retratos verificados no Commons). Página do tópico tem capa
+  (`topic.cover`, 21:9, só Commons verificado) + ficha lateral +
   índice “Nesta página” (`src/lib/article.ts`: `slugify`, `extractToc`) e seção
   “Aprofunde-se” em cards grandes por tipo (`ResourceCards.svelte`).
+- **Vídeos por tópico**: explicador moderno por idioma (PT BR / EN) + filmagem de
+  época quando existir (mesmo ID pt/en, ex: ENIAC 1946 via Hagley). PT evita canais
+  amadores: prefira Manual do Mundo, Ciência Todo Dia, UNIVESP, Curso em Vídeo, Bóson.
 - **Prova da etapa** (`QuizPlayer.svelte`, estilo freeCodeCamp): provas longas (modelo 6
   questões) em 3 partes (`quizSection`: Conceitos → Aplicação → Pegadinhas),
   cronômetro `mm:ss` e tela de certificação com **revisão questão por questão**
@@ -69,9 +78,10 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
 ## Roadmap (ordem sugerida)
 
 1. Replicar o verbete modelo para os demais tópicos do `comeco` e depois por área
-   (`fundamentos` → …): cada um com História/Contexto/Uso, `timeline` + `keyTerms`,
-   imagens verificadas e prova de 6+ questões em 3 partes. `historia-da-computacao`
-   é a referência pronta (16 blocos, 6 questões pt/en).
+   (`fundamentos` → …): cada um com capa, História/Contexto/Uso, `timeline` +
+   `figures` (atores/empresas) + `keyTerms`, imagens verificadas e prova de 6+
+   questões em 3 partes. `historia-da-computacao` é a referência pronta (18 blocos,
+   capa, 2 vídeos, 6 questões pt/en).
 2. Perfis locais com código simples (multiusuário no mesmo navegador, sem backend).
 3. Backend (Supabase) com contas anônimas por código — SÓ quando abrir ao público.
 4. Abertura do repo (templates, CoC, CI).

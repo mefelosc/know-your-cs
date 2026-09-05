@@ -2,6 +2,7 @@
   import type { ContentBlock } from '$lib/types';
 
   export let blocks: ContentBlock[] = [];
+  export let locale: 'pt' | 'en' = 'pt';
 
   function slugify(text: string): string {
     return text
@@ -14,15 +15,15 @@
       .slice(0, 60);
   }
 
-  // IDs de âncora estáveis, na mesma ordem do extractToc (heading/timeline/keyTerms)
+  // IDs de âncora estáveis, na mesma ordem do extractToc (heading/timeline/keyTerms/figures)
   function anchorIds(bs: ContentBlock[]): (string | null)[] {
     const seen = new Map<string, number>();
     return bs.map((b) => {
-      if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'keyTerms') return null;
+      if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'keyTerms' && b.type !== 'figures') return null;
       const label =
         b.type === 'heading'
           ? b.text
-          : (b.title ?? (b.type === 'timeline' ? 'Linha do tempo' : 'Conceitos-chave'));
+          : (b.title ?? (b.type === 'timeline' ? 'Linha do tempo' : b.type === 'figures' ? 'Atores' : 'Conceitos-chave'));
       let base = slugify(label) || 'secao';
       const n = seen.get(base) ?? 0;
       seen.set(base, n + 1);
@@ -91,7 +92,7 @@
       <pre class="mono rounded-2xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-5 py-4 text-[13px] leading-relaxed overflow-x-auto tabular-nums">{b.code}</pre>
     {:else if b.type === 'timeline'}
       <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
-        <h2 class="text-lg font-bold tracking-tight mb-4">{b.title ?? 'Linha do tempo'}</h2>
+        <h2 class="text-lg font-bold tracking-tight mb-4">{b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline')}</h2>
         <ol class="relative ml-2 border-l border-stone-300 dark:border-stone-700 space-y-5">
           {#each b.items as item}
             <li class="pl-5 relative">
@@ -105,8 +106,8 @@
       </section>
     {:else if b.type === 'keyTerms'}
       <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
-        <h2 class="text-lg font-bold tracking-tight mb-1">{b.title ?? 'Conceitos-chave'}</h2>
-        <p class="text-[13px] text-stone-500 mb-4">O vocabulário mínimo para dizer que domina o tema.</p>
+        <h2 class="text-lg font-bold tracking-tight mb-1">{b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts')}</h2>
+        <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'O vocabulário mínimo para dizer que domina o tema.' : 'The minimum vocabulary to claim mastery.'}</p>
         <dl class="grid gap-3 sm:grid-cols-2">
           {#each b.items as item}
             <div class="rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3">
@@ -115,6 +116,30 @@
             </div>
           {/each}
         </dl>
+      </section>
+    {:else if b.type === 'figures'}
+      <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+        <h2 class="text-lg font-bold tracking-tight mb-1">{b.title ?? (locale === 'pt' ? 'Atores' : 'People')}</h2>
+        <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'Quem fez — pessoas e empresas por trás de cada salto.' : 'Who did it — people and companies behind each leap.'}</p>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {#each b.items as item}
+            <div class="rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+              {#if item.src}
+                <img src={item.src} alt={item.alt ?? item.name} loading="lazy" class="w-full aspect-[4/3] object-cover object-top bg-stone-200 dark:bg-stone-800" />
+              {/if}
+              <div class="px-4 py-3">
+                <p class="font-bold text-sm">{item.name}{#if item.years} <span class="mono font-normal text-[11px] text-stone-500 tabular-nums">· {item.years}</span>{/if}</p>
+                <p class="mono text-[11px] uppercase tracking-[0.15em] text-stone-500 mt-0.5">{item.role}</p>
+                <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1.5 leading-relaxed">{item.text}</p>
+                {#if item.credit}
+                  <p class="text-[11px] text-stone-400 mt-1.5">
+                    {@html item.creditUrl ? `<a href="${item.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${item.credit}</a>` : item.credit}
+                  </p>
+                {/if}
+              </div>
+            </div>
+          {/each}
+        </div>
       </section>
     {/if}
   {/each}

@@ -18,15 +18,24 @@ export interface TocEntry {
 }
 
 /** Extrai headings do verbete para o índice lateral. IDs estáveis por texto. */
-export function extractToc(blocks: ContentBlock[]): TocEntry[] {
+export function extractToc(blocks: ContentBlock[], locale: 'pt' | 'en' = 'pt'): TocEntry[] {
   const seen = new Map<string, number>();
   const out: TocEntry[] = [];
   for (const b of blocks) {
-    if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'keyTerms') continue;
-    const label =
-      b.type === 'heading'
-        ? b.text
-        : (b.title ?? (b.type === 'timeline' ? 'Linha do tempo' : 'Conceitos-chave'));
+    if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'keyTerms' && b.type !== 'figures') continue;
+    const fallback =
+      b.type === 'timeline'
+        ? locale === 'pt'
+          ? 'Linha do tempo'
+          : 'Timeline'
+        : b.type === 'figures'
+          ? locale === 'pt'
+            ? 'Atores'
+            : 'People'
+          : locale === 'pt'
+            ? 'Conceitos-chave'
+            : 'Key concepts';
+    const label = b.type === 'heading' ? b.text : (b.title ?? fallback);
     let base = slugify(label) || 'secao';
     const n = seen.get(base) ?? 0;
     seen.set(base, n + 1);

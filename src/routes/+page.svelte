@@ -5,6 +5,7 @@
   import { RANKS, getRank } from '$lib/ranks';
   import RankBadge from '$lib/components/RankBadge.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
+  import HeroPlayground from '$lib/components/HeroPlayground.svelte';
 
   $: areas = getAreas($locale);
   $: ordered = getOrderedTopics($locale);
@@ -19,7 +20,8 @@
 </script>
 
 <!-- HERO -->
-<section class="max-w-4xl mx-auto px-4 pt-12 pb-8">
+<section class="max-w-5xl mx-auto px-4 pt-12 pb-8 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
+  <div>
   <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-4">{$t('hero_badge')}</p>
   <h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
     {$t('hero_title_a')}<br />{$t('hero_title_b')}
@@ -45,6 +47,8 @@
   </div>
   <div class="mt-4 max-w-xl"><ProgressBar value={gScore} /></div>
   <p class="text-xs text-stone-500 mt-2">{$locale === 'pt' ? gRank.description_pt : gRank.description_en}</p>
+  </div>
+  <HeroPlayground locale={$locale} />
 </section>
 
 <!-- COMO FUNCIONA -->

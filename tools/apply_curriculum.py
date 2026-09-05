@@ -1,7 +1,8 @@
 """Curriculum maintenance (one-shot, re-runnable).
 
-Merges data/articles.{pt,en}.json + data/quiz-v2.{pt,en}.json into
-data/curriculum.{pt,en}.json, fixes known video URLs, and seeded-shuffles
+Merges data/articles.{pt,en}.json + data/quiz-v2.{pt,en}.json +
+data/videos.{pt,en}.json + data/covers.json into
+data/curriculum.{pt,en}.json, and seeded-shuffles
 the options of every quiz NOT covered by quiz-v2 (same permutation in
 pt/en, since question ids are stable across languages).
 
@@ -44,9 +45,11 @@ def main() -> None:
         quiz_v2 = json.loads((ROOT / "data" / f"quiz-v2.{lang}.json").read_text())
         videos_path = ROOT / "data" / f"videos.{lang}.json"
         videos = json.loads(videos_path.read_text()) if videos_path.exists() else {}
+        covers_path = ROOT / "data" / "covers.json"
+        covers = json.loads(covers_path.read_text()) if covers_path.exists() else {}
         curriculum = json.loads(cur_path.read_text())
 
-        n_articles = n_rewritten = n_shuffled = n_videos = 0
+        n_articles = n_rewritten = n_shuffled = n_videos = n_covers = 0
         pending: list[dict] = []
         for area in curriculum:
             for topic in area["topics"]:
@@ -55,6 +58,17 @@ def main() -> None:
                     assert videos[tid], f"empty videos for {tid} ({lang})"
                     topic["videos"] = videos[tid]
                     n_videos += 1
+                if tid in covers:
+                    c = covers[tid]
+                    assert c.get("src", "").startswith("https://"), f"cover sem src em {tid}"
+                    topic["cover"] = {
+                        "src": c["src"],
+                        "alt": c["alt"][lang],
+                        "caption": c.get("caption", {}).get(lang, ""),
+                        "credit": c.get("credit", ""),
+                        "creditUrl": c.get("creditUrl", ""),
+                    }
+                    n_covers += 1
                 if tid in articles:
                     topic["content"] = articles[tid]
                     n_articles += 1
@@ -108,7 +122,7 @@ def main() -> None:
                 for q in topic["quiz"]:
                     dist[q["correctIndex"]] += 1
         print(f"[{lang}] articles={n_articles} rewritten={n_rewritten} "
-              f"shuffled={n_shuffled} videos={n_videos} correctIndex dist={dist}")
+              f"shuffled={n_shuffled} videos={n_videos} covers={n_covers} correctIndex dist={dist}")
 
 
 if __name__ == "__main__":

@@ -9,18 +9,19 @@ describe('article helpers', () => {
     expect(slugify('Uso: para que serve hoje')).toBe('uso-para-que-serve-hoje');
   });
 
-  it('extractToc lists headings + timeline + keyTerms with stable ids', () => {
+  it('extractToc lists headings + timeline + figures + keyTerms with stable ids', () => {
     const blocks: ContentBlock[] = [
       { type: 'lede', text: 'x' },
       { type: 'heading', text: 'História' },
       { type: 'paragraph', text: 'y' },
       { type: 'timeline', title: 'Linha do tempo', items: [] },
       { type: 'heading', text: 'História' },
+      { type: 'figures', title: 'Atores', items: [] },
       { type: 'keyTerms', items: [] }
     ];
     const toc = extractToc(blocks);
-    expect(toc.map((t) => t.text)).toEqual(['História', 'Linha do tempo', 'História', 'Conceitos-chave']);
-    expect(toc.map((t) => t.id)).toEqual(['historia', 'linha-do-tempo', 'historia-2', 'conceitos-chave']);
+    expect(toc.map((t) => t.text)).toEqual(['História', 'Linha do tempo', 'História', 'Atores', 'Conceitos-chave']);
+    expect(toc.map((t) => t.id)).toEqual(['historia', 'linha-do-tempo', 'historia-2', 'atores', 'conceitos-chave']);
   });
 
   it('quizSection splits long exams into 3 parts, short stays single', () => {

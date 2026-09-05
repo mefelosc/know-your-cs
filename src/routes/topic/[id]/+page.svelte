@@ -31,7 +31,7 @@
   $: done = topic ? isTopicDone($progress, topic.id, resCount) : false;
   $: best = topic ? ($progress.quizBest[topic.id] ?? 0) : 0;
   $: self = topic ? $progress.selfCheck[topic.id] : undefined;
-  $: toc = topic?.content ? extractToc(topic.content) : [];
+  $: toc = topic?.content ? extractToc(topic.content, $locale) : [];
   $: resources = topic
     ? [
         ...topic.videos.map((v, i) => ({ kind: 'video' as const, title: v.title, url: v.url, meta: v.meta, idx: i })),
@@ -91,6 +91,22 @@
       >{tt($locale, 'quiz_tab')} · {topic.quiz.length} {#if !allSeen}🔒{/if}</button>
     </div>
 
+    {#if topic.cover}
+      <figure class="mt-5 rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800">
+        <img src={topic.cover.src} alt={topic.cover.alt} loading="eager" class="w-full aspect-[21/9] object-cover bg-stone-200 dark:bg-stone-800" />
+        {#if topic.cover.caption}
+          <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
+            {topic.cover.caption}
+            {#if topic.cover.credit}
+              <span class="opacity-80">
+                · {@html topic.cover.creditUrl ? `<a href="${topic.cover.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${topic.cover.credit}</a>` : topic.cover.credit}
+              </span>
+            {/if}
+          </figcaption>
+        {/if}
+      </figure>
+    {/if}
+
     {#if tab === 'learn'}
       <div class="mt-5 grid gap-5 lg:grid-cols-[1fr_260px] lg:items-start">
         <!-- Coluna principal: verbete -->
@@ -102,7 +118,7 @@
 
           {#if topic.content?.length}
             <article class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-8">
-              <ArticleBody blocks={topic.content} />
+              <ArticleBody blocks={topic.content} locale={$locale} />
             </article>
           {/if}
 

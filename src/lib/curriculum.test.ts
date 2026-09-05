@@ -61,19 +61,22 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('historia verbete is the full model (timeline + key terms + 6-question exam)', () => {
+  it('historia verbete is the full model (timeline + figures + key terms + cover + 6-question exam)', () => {
     for (const areas of Object.values(langs)) {
       const topic = areas.flatMap((a) => a.topics).find((t) => t.id === 'historia-da-computacao')!;
       const types = (topic.content ?? []).map((b) => b.type);
       expect(types).toContain('timeline');
+      expect(types).toContain('figures');
       expect(types).toContain('keyTerms');
       expect(types).toContain('video');
       expect(types.filter((t) => t === 'heading').length).toBeGreaterThanOrEqual(3);
       expect(topic.quiz.length).toBeGreaterThanOrEqual(6);
+      expect(topic.videos.length).toBeGreaterThanOrEqual(2);
+      expect(topic.cover?.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
     }
   });
 
-  it('verbete blocks are valid (timeline + keyTerms have content)', () => {
+  it('verbete blocks are valid (timeline + keyTerms + figures have content)', () => {
     for (const areas of Object.values(langs)) {
       for (const t of areas.flatMap((a) => a.topics)) {
         for (const b of t.content ?? []) {
@@ -92,11 +95,36 @@ describe('curriculum integrity', () => {
               expect(item.definition.length).toBeGreaterThan(10);
             }
           }
+          if (b.type === 'figures') {
+            expect(b.items.length).toBeGreaterThanOrEqual(3);
+            for (const item of b.items) {
+              expect(item.name.length).toBeGreaterThan(1);
+              expect(item.role.length).toBeGreaterThan(1);
+              expect(item.text.length).toBeGreaterThan(10);
+              if (item.src) {
+                expect(item.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
+                expect(item.creditUrl).toMatch(/^https:\/\//);
+              }
+            }
+          }
           if (b.type === 'image') {
-            expect(b.src).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
+            expect(b.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
             expect(b.creditUrl).toMatch(/^https:\/\//);
           }
         }
+        if (t.cover) {
+          expect(t.cover.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
+          expect(t.cover.alt.length).toBeGreaterThan(5);
+        }
+      }
+    }
+  });
+
+  it('intro topics have covers', () => {
+    for (const areas of Object.values(langs)) {
+      for (const tid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {
+        const topic = areas.flatMap((a) => a.topics).find((t) => t.id === tid);
+        expect(topic?.cover?.src).toMatch(/^https:\/\//);
       }
     }
   });
