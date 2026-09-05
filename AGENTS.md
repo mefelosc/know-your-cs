@@ -69,7 +69,8 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
   categoria (números vizinhos, conceitos adjacentes, confusões reais), gabarito distribuído
   (teste trava 14–40% por letra), `explanation` sempre preenchida. Posição do gabarito é
   a MESMA em pt/en (shuffle com seed do `qid`, salt compartilhado; teste trava
-  mesmos `quiz[].id` na mesma ordem + mesmo `correctIndex`).
+  mesmos `quiz[].id` na mesma ordem + mesmo `correctIndex`). Termos de
+  `keyTerms` com 2+ letras (`P` sozinho quebra o teste).
 
 ## Padrões de código
 
