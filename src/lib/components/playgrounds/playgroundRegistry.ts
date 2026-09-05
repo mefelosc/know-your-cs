@@ -9,7 +9,9 @@
  */
 import type { Component } from 'svelte';
 import BitsFlip from './BitsFlip.svelte';
+import SortingViz from './SortingViz.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
-  'bits-flip': BitsFlip
+  'bits-flip': BitsFlip,
+  'sorting-viz': SortingViz
 };
