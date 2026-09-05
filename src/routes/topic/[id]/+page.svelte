@@ -66,7 +66,8 @@
     </a>
   </div>
 {:else}
-  <div class="max-w-6xl mx-auto px-4 pt-10 pb-8">
+  <article class="max-w-6xl mx-auto px-4 pt-10 pb-8">
+    <!-- Retranca estilo enciclopédia -->
     <div class="mono flex items-center gap-2 text-xs text-stone-500">
       <a href="/" class="hover:underline underline-offset-4">know-your-cs</a>
       <span>/</span>
@@ -74,22 +75,24 @@
       <span class="ml-auto tabular-nums">{$locale === 'pt' ? 'etapa' : 'step'} {String(found.index + 1).padStart(2, '0')}/{String(found.total).padStart(2, '0')}</span>
     </div>
 
-    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mt-3">{topic.title}</h1>
-    <div class="mono mt-3 flex items-center gap-2 flex-wrap text-[11px]">
+    <!-- Manchete + lide -->
+    <h1 class="serif text-4xl sm:text-5xl font-bold leading-[1.05] mt-4 max-w-3xl">{topic.title}</h1>
+    <p class="text-lg text-stone-600 dark:text-stone-400 leading-relaxed mt-3 max-w-3xl">{topic.why}</p>
+
+    <div class="mono mt-4 flex items-center gap-2 flex-wrap text-[11px]">
       {#if done}<span class="px-2 py-0.5 rounded border border-stone-900 dark:border-stone-100 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
       {#if best > 0}<span class="px-2 py-0.5 rounded border border-stone-300 dark:border-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
       <span class="px-2 py-0.5 rounded border border-stone-300 dark:border-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
       {#if self === 'yes'}<span class="px-2 py-0.5 rounded border border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-400">✦ {tt($locale, 'can_explain')}</span>{/if}
-    </div>
-
-    <div class="mt-5 flex gap-1 p-1 rounded-lg bg-stone-200/60 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 w-fit">
-      <button on:click={() => (tab = 'learn')} class="px-5 py-2 rounded-md text-sm font-semibold transition-colors {tab === 'learn' ? 'bg-white dark:bg-stone-950 shadow-sm' : 'text-stone-500'}">{tt($locale, 'learn_tab')}</button>
-      <button
-        on:click={() => { if (quizOpen) tab = 'quiz'; }}
-        disabled={!quizOpen}
-        title={allSeen ? '' : tt($locale, 'quiz_locked_hint')}
-        class="px-5 py-2 rounded-md text-sm font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-500'} disabled:opacity-40 disabled:cursor-not-allowed"
-      >{tt($locale, 'quiz_tab')} · {topic.quiz.length} {#if !quizOpen}🔒{/if}</button>
+      <span class="ml-auto flex gap-1 p-1 rounded-lg bg-stone-200/60 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+        <button on:click={() => (tab = 'learn')} class="px-4 py-1.5 rounded-md text-xs font-semibold transition-colors {tab === 'learn' ? 'bg-white dark:bg-stone-950 shadow-sm' : 'text-stone-500'}">{tt($locale, 'learn_tab')}</button>
+        <button
+          on:click={() => { if (quizOpen) tab = 'quiz'; }}
+          disabled={!quizOpen}
+          title={quizOpen ? '' : tt($locale, 'quiz_locked_hint')}
+          class="px-4 py-1.5 rounded-md text-xs font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-500'} disabled:opacity-40 disabled:cursor-not-allowed"
+        >{tt($locale, 'quiz_tab')} · {topic.quiz.length} {#if !quizOpen}🔒{/if}</button>
+      </span>
     </div>
 
     {#if topic.cover}
@@ -109,18 +112,11 @@
     {/if}
 
     {#if tab === 'learn'}
-      <div class="mt-5 grid gap-5 lg:grid-cols-[1fr_260px] lg:items-start">
-        <!-- Coluna principal: verbete -->
-        <div class="grid gap-4 min-w-0">
-          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-1.5">{tt($locale, 'why_matters')}</p>
-            <p class="text-[15px] leading-relaxed">{topic.why}</p>
-          </div>
-
+      <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_280px] lg:items-start">
+        <!-- Coluna principal: verbete corrido -->
+        <div class="grid gap-6 min-w-0">
           {#if topic.content?.length}
-            <article class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-8">
-              <ArticleBody blocks={topic.content} locale={$locale} />
-            </article>
+            <ArticleBody blocks={topic.content} locale={$locale} />
           {/if}
 
           <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
@@ -143,21 +139,18 @@
               <button on:click={() => recordSelfCheck(topic.id, 'no')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'no' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'cannot')}</button>
             </div>
           </div>
-
-          <button on:click={() => { if (quizOpen) tab = 'quiz'; }} disabled={!quizOpen} class="rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 disabled:opacity-40 disabled:cursor-not-allowed">
-            {tt($locale, 'start_exam')} ({topic.quiz.length} {tt($locale, 'fact_questions')})
-          </button>
         </div>
 
-        <!-- Lateral estilo Wikipedia: ficha + índice -->
-        <aside class="grid gap-4 lg:sticky lg:top-6">
-          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5">
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">{tt($locale, 'fact_sheet')}</p>
-            <dl class="text-sm space-y-2">
-              <div class="flex justify-between gap-3"><dt class="text-stone-500">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
-              <div class="flex justify-between gap-3"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{found.index + 1}/{found.total}</dd></div>
-              <div class="flex justify-between gap-3"><dt class="text-stone-500">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
-              <div class="flex justify-between gap-3"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{topic.quiz.length} {tt($locale, 'fact_questions')}</dd></div>
+        <!-- Lateral: infobox + índice + prova -->
+        <aside class="grid gap-4 lg:sticky lg:top-20 content-start">
+          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+            <p class="serif font-bold text-base px-5 pt-4">{topic.title}</p>
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 px-5 mt-0.5 mb-3">{tt($locale, 'fact_sheet')}</p>
+            <dl class="text-sm border-t border-stone-200 dark:border-stone-800">
+              <div class="flex justify-between gap-3 px-5 py-2 border-b border-stone-100 dark:border-stone-800/60"><dt class="text-stone-500">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2 border-b border-stone-100 dark:border-stone-800/60"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{found.index + 1}/{found.total}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2 border-b border-stone-100 dark:border-stone-800/60"><dt class="text-stone-500">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{topic.quiz.length} {tt($locale, 'fact_questions')}</dd></div>
             </dl>
           </div>
           {#if toc.length}
@@ -170,6 +163,9 @@
               </ol>
             </nav>
           {/if}
+          <button on:click={() => { if (quizOpen) tab = 'quiz'; }} disabled={!quizOpen} class="rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm py-3.5 disabled:opacity-40 disabled:cursor-not-allowed">
+            {tt($locale, 'start_exam')} ({topic.quiz.length} {tt($locale, 'fact_questions')}) {#if !quizOpen}🔒{/if}
+          </button>
         </aside>
       </div>
     {:else}
@@ -199,5 +195,5 @@
         </div>
       </div>
     {/if}
-  </div>
+  </article>
 {/if}

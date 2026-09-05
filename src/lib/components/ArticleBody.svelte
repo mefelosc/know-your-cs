@@ -39,7 +39,7 @@
     {#if b.type === 'lede'}
       <p class="text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{b.text}</p>
     {:else if b.type === 'heading'}
-      <h2 id={ids[i]} class="text-xl font-bold tracking-tight pt-6 scroll-mt-24 flex items-baseline gap-2">
+      <h2 id={ids[i]} class="serif text-2xl font-bold pt-8 scroll-mt-24 flex items-baseline gap-2">
         {b.text}
         <a href="#{ids[i]}" aria-label="link" class="text-xs font-normal text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
       </h2>
@@ -92,7 +92,7 @@
       <pre class="mono rounded-2xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-5 py-4 text-[13px] leading-relaxed overflow-x-auto tabular-nums">{b.code}</pre>
     {:else if b.type === 'timeline'}
       <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
-        <h2 class="text-lg font-bold tracking-tight mb-4">{b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline')}</h2>
+        <h2 class="serif text-xl font-bold mb-4">{b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline')}</h2>
         <ol class="relative ml-2 border-l border-stone-300 dark:border-stone-700 space-y-5">
           {#each b.items as item}
             <li class="pl-5 relative">
@@ -106,7 +106,7 @@
       </section>
     {:else if b.type === 'keyTerms'}
       <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
-        <h2 class="text-lg font-bold tracking-tight mb-1">{b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts')}</h2>
+        <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts')}</h2>
         <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'O vocabulário mínimo para dizer que domina o tema.' : 'The minimum vocabulary to claim mastery.'}</p>
         <dl class="grid gap-3 sm:grid-cols-2">
           {#each b.items as item}
@@ -119,7 +119,7 @@
       </section>
     {:else if b.type === 'figures'}
       <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
-        <h2 class="text-lg font-bold tracking-tight mb-1">{b.title ?? (locale === 'pt' ? 'Atores' : 'People')}</h2>
+        <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Atores' : 'People')}</h2>
         <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'Quem fez — pessoas e empresas por trás de cada salto.' : 'Who did it — people and companies behind each leap.'}</p>
         <div class="grid gap-3 sm:grid-cols-2">
           {#each b.items as item}
