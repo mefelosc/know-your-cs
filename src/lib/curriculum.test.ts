@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import pt from '../../data/curriculum.pt.json';
 import en from '../../data/curriculum.en.json';
-import type { Area } from '$lib/types';
+import artsPt from '../../data/articles.pt.json';
+import artsEn from '../../data/articles.en.json';
+import type { Area, ContentBlock } from '$lib/types';
 
 const langs = { pt: pt as unknown as Area[], en: en as unknown as Area[] };
 
@@ -182,6 +184,25 @@ describe('curriculum integrity', () => {
             for (const bu of bookUrls) {
               expect(r.url.toLowerCase() === bu, `${t.id}: reading url == book url`).toBe(false);
             }
+          }
+        }
+      }
+    }
+  });
+
+  it('article embeds never repeat in aprofunde-se lists', () => {
+    for (const [lang, areas] of Object.entries(langs)) {
+      const arts = lang === 'pt' ? artsPt : artsEn;
+      for (const a of areas) {
+        for (const t of a.topics) {
+          const embeds = new Set(
+            ((arts as Record<string, ContentBlock[]>)[t.id] ?? [])
+              .filter((b) => b.type === 'video')
+              .map((b) => (b as { youtubeId: string }).youtubeId)
+          );
+          for (const v of t.videos) {
+            const m = v.url.match(/[?&]v=([A-Za-z0-9_-]{11})/);
+            if (m) expect(embeds.has(m[1]), `${t.id}: ${v.title}`).toBe(false);
           }
         }
       }

@@ -12,11 +12,13 @@ import SqlJoinVenn from './svg/SqlJoinVenn.svelte';
 import PipelineCpu from './svg/PipelineCpu.svelte';
 import BinarySearchRange from './svg/BinarySearchRange.svelte';
 import OsiModel from './svg/OsiModel.svelte';
+import StackHeapDiagram from './svg/StackHeapDiagram.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
   'sql-join-venn': SqlJoinVenn,
   'pipeline-cpu': PipelineCpu,
   'binary-search-range': BinarySearchRange,
-  'osi-model': OsiModel
+  'osi-model': OsiModel,
+  'stack-heap-diagram': StackHeapDiagram
 };

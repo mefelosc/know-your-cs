@@ -21,6 +21,8 @@ import RateLimiter from './RateLimiter.svelte';
 import GitMerge from './GitMerge.svelte';
 import BstInsert from './BstInsert.svelte';
 import TcpHandshake from './TcpHandshake.svelte';
+import StackHeap from './StackHeap.svelte';
+import MemoryLeak from './MemoryLeak.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -35,5 +37,7 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'rate-limiter': RateLimiter,
   'git-merge': GitMerge,
   'bst-insert': BstInsert,
-  'tcp-handshake': TcpHandshake
+  'tcp-handshake': TcpHandshake,
+  'stack-heap': StackHeap,
+  'memory-leak': MemoryLeak
 };
