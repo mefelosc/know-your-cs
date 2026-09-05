@@ -15,6 +15,7 @@ import GraphBfsDfs from './GraphBfsDfs.svelte';
 import DfaSimulator from './DfaSimulator.svelte';
 import SqlJoin from './SqlJoin.svelte';
 import PipelineCpu from './PipelineCpu.svelte';
+import ParsingTokens from './ParsingTokens.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -23,5 +24,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'graph-bfs-dfs': GraphBfsDfs,
   'dfa-simulator': DfaSimulator,
   'sql-join': SqlJoin,
-  'pipeline-cpu': PipelineCpu
+  'pipeline-cpu': PipelineCpu,
+  'parsing-tokens': ParsingTokens
 };
