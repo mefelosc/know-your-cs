@@ -120,6 +120,16 @@ describe('curriculum integrity', () => {
     }
   });
 
+  it('every resource (video/reading/book) has a one-line desc', () => {
+    for (const areas of Object.values(langs)) {
+      for (const t of areas.flatMap((a) => a.topics)) {
+        for (const r of [...t.videos, ...t.readings, ...t.books]) {
+          expect((r.desc ?? '').length, `${t.id}: ${r.title}`).toBeGreaterThan(10);
+        }
+      }
+    }
+  });
+
   it('intro topics have covers', () => {
     for (const areas of Object.values(langs)) {
       for (const tid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {
