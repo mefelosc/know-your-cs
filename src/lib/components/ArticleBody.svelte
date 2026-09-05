@@ -34,6 +34,9 @@
   }
 
   $: ids = anchorIds(blocks);
+
+  // flip-cards keyTerms: estado por bloco+termo
+  let flippedTerms: Record<string, boolean> = {};
 </script>
 
 <div class="space-y-6 text-[16px] leading-relaxed">
@@ -111,11 +114,24 @@
         <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts')}</h2>
         <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'O vocabulário mínimo para dizer que domina o tema.' : 'The minimum vocabulary to claim mastery.'}</p>
         <dl class="grid gap-3 sm:grid-cols-2">
-          {#each b.items as item}
-            <div class="rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3">
-              <dt class="font-bold text-sm">{item.term}</dt>
-              <dd class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{item.definition}</dd>
-            </div>
+          {#each b.items as item, ki}
+            {@const fkey = `${i}-${ki}`}
+            {@const flipped = flippedTerms[fkey] ?? false}
+            <button
+              type="button"
+              on:click={() => (flippedTerms[fkey] = !flipped)}
+              aria-pressed={flipped}
+              aria-label={item.term}
+              class="flip rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 text-left hover:border-stone-400 dark:hover:border-stone-600 transition-colors min-h-[88px]"
+            >
+              <span class="flip-inner block">
+                <span class="flip-face flip-front block">
+                  <span class="font-bold text-sm">{item.term}</span>
+                  <span class="mono block text-[11px] text-stone-500 dark:text-stone-400 mt-1">↻ {locale === 'pt' ? 'virar' : 'flip'}</span>
+                </span>
+                <span class="flip-face flip-back block text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed">{item.definition}</span>
+              </span>
+            </button>
           {/each}
         </dl>
       </section>
