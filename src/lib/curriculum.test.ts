@@ -47,6 +47,60 @@ describe('curriculum integrity', () => {
     expect(ids(langs.en)).toEqual(ids(langs.pt));
   });
 
+  it('pt/en quizzes share the same qids in the same order with the same answers', () => {
+    const flat = (areas: Area[]) => areas.flatMap((a) => a.topics);
+    const ptTopics = flat(langs.pt);
+    const enTopics = flat(langs.en);
+    expect(ptTopics.map((t) => t.id)).toEqual(enTopics.map((t) => t.id));
+    for (const ptTopic of ptTopics) {
+      const enTopic = enTopics.find((t) => t.id === ptTopic.id)!;
+      expect(enTopic.quiz.map((q) => q.id)).toEqual(ptTopic.quiz.map((q) => q.id));
+      for (let i = 0; i < ptTopic.quiz.length; i++) {
+        expect(enTopic.quiz[i].correctIndex).toBe(ptTopic.quiz[i].correctIndex);
+      }
+    }
+  });
+
+  it('historia verbete is the full model (timeline + key terms + 6-question exam)', () => {
+    for (const areas of Object.values(langs)) {
+      const topic = areas.flatMap((a) => a.topics).find((t) => t.id === 'historia-da-computacao')!;
+      const types = (topic.content ?? []).map((b) => b.type);
+      expect(types).toContain('timeline');
+      expect(types).toContain('keyTerms');
+      expect(types).toContain('video');
+      expect(types.filter((t) => t === 'heading').length).toBeGreaterThanOrEqual(3);
+      expect(topic.quiz.length).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it('verbete blocks are valid (timeline + keyTerms have content)', () => {
+    for (const areas of Object.values(langs)) {
+      for (const t of areas.flatMap((a) => a.topics)) {
+        for (const b of t.content ?? []) {
+          if (b.type === 'timeline') {
+            expect(b.items.length).toBeGreaterThanOrEqual(3);
+            for (const item of b.items) {
+              expect(item.year.length).toBeGreaterThan(0);
+              expect(item.title.length).toBeGreaterThan(0);
+              expect(item.text.length).toBeGreaterThan(10);
+            }
+          }
+          if (b.type === 'keyTerms') {
+            expect(b.items.length).toBeGreaterThanOrEqual(3);
+            for (const item of b.items) {
+              expect(item.term.length).toBeGreaterThan(1);
+              expect(item.definition.length).toBeGreaterThan(10);
+            }
+          }
+          if (b.type === 'image') {
+            expect(b.src).toMatch(/^https:\/\/upload\.wikimedia\.org\//);
+            expect(b.creditUrl).toMatch(/^https:\/\//);
+          }
+        }
+      }
+    }
+  });
+
   it('every topic has at least one video with a valid URL', () => {
     for (const areas of Object.values(langs)) {
       for (const a of areas) {

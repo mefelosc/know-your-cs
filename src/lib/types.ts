@@ -14,7 +14,9 @@ export type ContentBlock =
   | { type: 'image'; src: string; alt: string; caption: string; credit?: string; creditUrl?: string }
   | { type: 'video'; youtubeId: string; title: string }
   | { type: 'callout'; title?: string; text: string }
-  | { type: 'code'; language?: string; code: string };
+  | { type: 'code'; language?: string; code: string }
+  | { type: 'timeline'; title?: string; items: { year: string; title: string; text: string }[] }
+  | { type: 'keyTerms'; title?: string; items: { term: string; definition: string }[] };
 
 export interface TopicResource {
   title: string;

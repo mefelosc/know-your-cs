@@ -2,14 +2,46 @@
   import type { ContentBlock } from '$lib/types';
 
   export let blocks: ContentBlock[] = [];
+
+  function slugify(text: string): string {
+    return text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim()
+      .replace(/[\s_]+/g, '-')
+      .slice(0, 60);
+  }
+
+  // IDs de âncora estáveis, na mesma ordem do extractToc (heading/timeline/keyTerms)
+  function anchorIds(bs: ContentBlock[]): (string | null)[] {
+    const seen = new Map<string, number>();
+    return bs.map((b) => {
+      if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'keyTerms') return null;
+      const label =
+        b.type === 'heading'
+          ? b.text
+          : (b.title ?? (b.type === 'timeline' ? 'Linha do tempo' : 'Conceitos-chave'));
+      let base = slugify(label) || 'secao';
+      const n = seen.get(base) ?? 0;
+      seen.set(base, n + 1);
+      return n === 0 ? base : `${base}-${n + 1}`;
+    });
+  }
+
+  $: ids = anchorIds(blocks);
 </script>
 
-<div class="space-y-5 text-[15px] leading-relaxed">
-  {#each blocks as b}
+<div class="space-y-6 text-[16px] leading-relaxed">
+  {#each blocks as b, i}
     {#if b.type === 'lede'}
-      <p class="text-lg leading-relaxed text-stone-800 dark:text-stone-200">{b.text}</p>
+      <p class="text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{b.text}</p>
     {:else if b.type === 'heading'}
-      <h2 class="text-lg font-bold tracking-tight pt-2">{b.text}</h2>
+      <h2 id={ids[i]} class="text-xl font-bold tracking-tight pt-6 scroll-mt-24 flex items-baseline gap-2">
+        {b.text}
+        <a href="#{ids[i]}" aria-label="link" class="text-xs font-normal text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
+      </h2>
     {:else if b.type === 'paragraph'}
       <p class="text-stone-700 dark:text-stone-300">{b.text}</p>
     {:else if b.type === 'list'}
@@ -23,20 +55,20 @@
         </ul>
       {/if}
     {:else if b.type === 'image'}
-      <figure class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800">
+      <figure class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800">
         <img src={b.src} alt={b.alt} loading="lazy" class="w-full object-cover bg-stone-200 dark:bg-stone-800" />
-        <figcaption class="px-4 py-2.5 text-xs text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
+        <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
           {b.caption}
           {#if b.credit}
             <span class="opacity-80">
-              · {b.creditUrl ? `<a href="${b.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${b.credit}</a>` : b.credit}
+              · {@html b.creditUrl ? `<a href="${b.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${b.credit}</a>` : b.credit}
             </span>
           {/if}
         </figcaption>
       </figure>
     {:else if b.type === 'video'}
       <figure>
-        <div class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 aspect-video bg-stone-900">
+        <div class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 aspect-video bg-stone-900">
           <iframe
             class="w-full h-full"
             src="https://www.youtube-nocookie.com/embed/{b.youtubeId}"
@@ -46,17 +78,44 @@
             allowfullscreen
           ></iframe>
         </div>
-        <figcaption class="pt-1.5 text-xs text-stone-500">
+        <figcaption class="pt-1.5 text-[13px] text-stone-500">
           🎬 <a class="underline underline-offset-2" href="https://www.youtube.com/watch?v={b.youtubeId}" target="_blank" rel="noreferrer">{b.title}</a>
         </figcaption>
       </figure>
     {:else if b.type === 'callout'}
-      <aside class="rounded-xl border border-stone-300 dark:border-stone-700 bg-stone-100/70 dark:bg-white/[0.03] px-4 py-3.5">
+      <aside class="rounded-2xl border border-stone-300 dark:border-stone-700 bg-stone-100/70 dark:bg-white/[0.03] px-5 py-4">
         {#if b.title}<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-1">{b.title}</p>{/if}
-        <p class="text-sm text-stone-700 dark:text-stone-300">{b.text}</p>
+        <p class="text-[15px] text-stone-700 dark:text-stone-300">{b.text}</p>
       </aside>
     {:else if b.type === 'code'}
-      <pre class="mono rounded-xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-4 py-3.5 text-[13px] leading-relaxed overflow-x-auto tabular-nums">{b.code}</pre>
+      <pre class="mono rounded-2xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-5 py-4 text-[13px] leading-relaxed overflow-x-auto tabular-nums">{b.code}</pre>
+    {:else if b.type === 'timeline'}
+      <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+        <h2 class="text-lg font-bold tracking-tight mb-4">{b.title ?? 'Linha do tempo'}</h2>
+        <ol class="relative ml-2 border-l border-stone-300 dark:border-stone-700 space-y-5">
+          {#each b.items as item}
+            <li class="pl-5 relative">
+              <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-stone-900 dark:bg-stone-100"></span>
+              <p class="mono text-[11px] uppercase tracking-[0.15em] text-stone-500">{item.year}</p>
+              <p class="font-semibold text-[15px] mt-0.5">{item.title}</p>
+              <p class="text-sm text-stone-600 dark:text-stone-400 mt-0.5">{item.text}</p>
+            </li>
+          {/each}
+        </ol>
+      </section>
+    {:else if b.type === 'keyTerms'}
+      <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+        <h2 class="text-lg font-bold tracking-tight mb-1">{b.title ?? 'Conceitos-chave'}</h2>
+        <p class="text-[13px] text-stone-500 mb-4">O vocabulário mínimo para dizer que domina o tema.</p>
+        <dl class="grid gap-3 sm:grid-cols-2">
+          {#each b.items as item}
+            <div class="rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3">
+              <dt class="font-bold text-sm">{item.term}</dt>
+              <dd class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{item.definition}</dd>
+            </div>
+          {/each}
+        </dl>
+      </section>
     {/if}
   {/each}
 </div>

@@ -41,10 +41,23 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
 - **NUNCA invente URL/ID**: todo vídeo do YouTube é verificado via oEmbed (título + autor
   conferem); imagens só do Wikimedia Commons, domínio público, com crédito + `creditUrl`.
   Precedente: um “ID famoso” de sorting estava deletado e foi trocado pelo hub Sound of Sorting.
+- **Lições são verbetes wiki** (modelo: `historia-da-computacao`): estrutura fixa
+  `lede → História → timeline → Contexto (onde se encaixa) → Uso (para que serve)
+  → lista de exemplos → keyTerms (Conceitos-chave) → video → callout de estudo`.
+  Blocos (`ContentBlock` em `src/lib/types.ts`): `lede, heading, paragraph, list,
+  image, video, callout, code` + `timeline {items: {year,title,text}[]}` +
+  `keyTerms {items: {term,definition}[]}`. Página do tópico tem ficha lateral +
+  índice “Nesta página” (`src/lib/article.ts`: `slugify`, `extractToc`) e seção
+  “Aprofunde-se” em cards grandes por tipo (`ResourceCards.svelte`).
+- **Prova da etapa** (`QuizPlayer.svelte`, estilo freeCodeCamp): provas longas (modelo 6
+  questões) em 3 partes (`quizSection`: Conceitos → Aplicação → Pegadinhas),
+  cronômetro `mm:ss` e tela de certificação com **revisão questão por questão**
+  (sua resposta vs. correta + explicação). 100% segue obrigatório.
 - **Barra de qualidade dos quizzes**: 4 opções únicas, distratores plausíveis da mesma
   categoria (números vizinhos, conceitos adjacentes, confusões reais), gabarito distribuído
   (teste trava 14–40% por letra), `explanation` sempre preenchida. Posição do gabarito é
-  a MESMA em pt/en (shuffle com seed do `qid`, salt compartilhado).
+  a MESMA em pt/en (shuffle com seed do `qid`, salt compartilhado; teste trava
+  mesmos `quiz[].id` na mesma ordem + mesmo `correctIndex`).
 
 ## Padrões de código
 
@@ -55,8 +68,10 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
 
 ## Roadmap (ordem sugerida)
 
-1. Verbete wiki por tópico (História → Contexto → Uso → Conceitos-chave → imagens) + quiz
-   maior estilo freeCodeCamp — por área, começando de `fundamentos` (só `comeco` está pronto).
+1. Replicar o verbete modelo para os demais tópicos do `comeco` e depois por área
+   (`fundamentos` → …): cada um com História/Contexto/Uso, `timeline` + `keyTerms`,
+   imagens verificadas e prova de 6+ questões em 3 partes. `historia-da-computacao`
+   é a referência pronta (16 blocos, 6 questões pt/en).
 2. Perfis locais com código simples (multiusuário no mesmo navegador, sem backend).
 3. Backend (Supabase) com contas anônimas por código — SÓ quando abrir ao público.
 4. Abertura do repo (templates, CoC, CI).

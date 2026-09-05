@@ -98,6 +98,16 @@ const dict = {
     en: 'Mark all content as seen to unlock the quiz.'
   },
   up_next: { pt: 'Próximo', en: 'Up next' },
+  toc_title: { pt: 'Nesta página', en: 'On this page' },
+  fact_sheet: { pt: 'Ficha da etapa', en: 'Step facts' },
+  fact_area: { pt: 'Área', en: 'Area' },
+  fact_step: { pt: 'Etapa', en: 'Step' },
+  fact_resources: { pt: 'Recursos', en: 'Resources' },
+  fact_exam: { pt: 'Prova', en: 'Exam' },
+  fact_questions: { pt: 'questões', en: 'questions' },
+  exam_title: { pt: 'Prova da etapa', en: 'Step exam' },
+  exam_sub: { pt: 'Exige 100% — como certificação.', en: 'Requires 100% — like a certification.' },
+  start_exam: { pt: 'Fazer a prova (exige 100%) →', en: 'Take the exam (requires 100%) →' },
   all_done: {
     pt: 'Currículo completo. Você compilou tudo — Turing.',
     en: 'Curriculum complete. You compiled it all — Turing.'

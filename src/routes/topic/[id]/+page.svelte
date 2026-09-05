@@ -2,9 +2,11 @@
   import { page } from '$app/stores';
   import { locale, tt } from '$lib/i18n';
   import { getTopic, getArea, orderedTopicIds, resourceCounts } from '$lib/curriculum';
+  import { extractToc } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicUnlocked, isTopicDone } from '$lib/progress';
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
+  import ResourceCards from '$lib/components/ResourceCards.svelte';
 
   let tab: 'learn' | 'quiz' = 'learn';
   let quizKey = 0;
@@ -29,6 +31,7 @@
   $: done = topic ? isTopicDone($progress, topic.id, resCount) : false;
   $: best = topic ? ($progress.quizBest[topic.id] ?? 0) : 0;
   $: self = topic ? $progress.selfCheck[topic.id] : undefined;
+  $: toc = topic?.content ? extractToc(topic.content) : [];
   $: resources = topic
     ? [
         ...topic.videos.map((v, i) => ({ kind: 'video' as const, title: v.title, url: v.url, meta: v.meta, idx: i })),
@@ -62,7 +65,7 @@
     </a>
   </div>
 {:else}
-  <div class="max-w-3xl mx-auto px-4 pt-10 pb-8">
+  <div class="max-w-6xl mx-auto px-4 pt-10 pb-8">
     <div class="mono flex items-center gap-2 text-xs text-stone-500">
       <a href="/" class="hover:underline underline-offset-4">know-your-cs</a>
       <span>/</span>
@@ -70,7 +73,7 @@
       <span class="ml-auto tabular-nums">{$locale === 'pt' ? 'etapa' : 'step'} {String(found.index + 1).padStart(2, '0')}/{String(found.total).padStart(2, '0')}</span>
     </div>
 
-    <h1 class="text-3xl font-bold tracking-tight mt-3">{topic.title}</h1>
+    <h1 class="text-3xl sm:text-4xl font-bold tracking-tight mt-3">{topic.title}</h1>
     <div class="mono mt-3 flex items-center gap-2 flex-wrap text-[11px]">
       {#if done}<span class="px-2 py-0.5 rounded border border-stone-900 dark:border-stone-100 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
       {#if best > 0}<span class="px-2 py-0.5 rounded border border-stone-300 dark:border-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
@@ -89,81 +92,94 @@
     </div>
 
     {#if tab === 'learn'}
-      <div class="mt-5 grid gap-3">
-        <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-5">
-          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-1.5">{tt($locale, 'why_matters')}</p>
-          <p class="text-[15px] leading-relaxed">{topic.why}</p>
-        </div>
-
-        {#if topic.content?.length}
-          <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-5 sm:p-7">
-            <ArticleBody blocks={topic.content} />
+      <div class="mt-5 grid gap-5 lg:grid-cols-[1fr_260px] lg:items-start">
+        <!-- Coluna principal: verbete -->
+        <div class="grid gap-4 min-w-0">
+          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-1.5">{tt($locale, 'why_matters')}</p>
+            <p class="text-[15px] leading-relaxed">{topic.why}</p>
           </div>
-        {/if}
 
-        <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-5">
-          <p class="font-bold text-sm mb-3">📚 {tt($locale, 'go_deeper')}</p>
-          {#each [['video', tt($locale, 'video')], ['reading', tt($locale, 'reading')], ['book', tt($locale, 'book')]] as [kind, label]}
-            <p class="font-semibold text-sm mt-4 first:mt-0 mb-2">{label}</p>
-            {#each resources.filter((r) => r.kind === kind) as r}
-              {@const rid = `${topic.id}#${r.idx}`}
-              {@const isSeen = !!$progress.viewed[rid]}
-              <div class="flex items-start gap-3 rounded-lg border px-4 py-3 mb-2 {isSeen ? 'border-stone-300 dark:border-stone-700 bg-stone-100/60 dark:bg-white/[0.03]' : 'border-stone-200 dark:border-stone-800'}">
-                <button
-                  on:click={() => toggleViewed(rid)}
-                  aria-pressed={isSeen}
-                  title={isSeen ? tt($locale, 'mark_unseen') : tt($locale, 'mark_seen')}
-                  class="mono mt-0.5 w-5 h-5 rounded border flex items-center justify-center text-xs shrink-0 {isSeen ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-400 dark:border-stone-600 text-transparent'}"
-                >✓</button>
-                <div class="flex-1 min-w-0">
-                  {#if r.url}
-                    <a href={r.url} target="_blank" rel="noreferrer" class="text-sm font-medium hover:underline underline-offset-4 {isSeen ? 'text-stone-500' : ''}">{r.title} <span class="text-stone-400">↗</span></a>
-                  {:else}
-                    <p class="text-sm font-medium {isSeen ? 'text-stone-500' : ''}">{r.title}</p>
-                  {/if}
-                  {#if r.meta}<p class="text-xs text-stone-500 mt-0.5">{r.meta}</p>{/if}
-                </div>
-              </div>
-            {/each}
-          {/each}
-          {#if !allSeen}
-            <p class="mono text-[11px] text-stone-500 mt-3 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
+          {#if topic.content?.length}
+            <article class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-8">
+              <ArticleBody blocks={topic.content} />
+            </article>
           {/if}
-        </div>
 
-        <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-5">
-          <p class="font-semibold text-sm">🪞 {tt($locale, 'explain_check')}</p>
-          <p class="text-[13px] text-stone-500 mt-1">{topic.explainPrompt}</p>
-          <div class="flex gap-2 mt-3">
-            <button on:click={() => recordSelfCheck(topic.id, 'yes')} class="flex-1 rounded-lg text-sm font-semibold py-2.5 border transition-colors {self === 'yes' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'can_explain')}</button>
-            <button on:click={() => recordSelfCheck(topic.id, 'maybe')} class="flex-1 rounded-lg text-sm font-semibold py-2.5 border transition-colors {self === 'maybe' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'almost')}</button>
-            <button on:click={() => recordSelfCheck(topic.id, 'no')} class="flex-1 rounded-lg text-sm font-semibold py-2.5 border transition-colors {self === 'no' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'cannot')}</button>
+          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+            <div class="flex items-baseline gap-2 mb-4">
+              <p class="font-bold text-base">📚 {tt($locale, 'go_deeper')}</p>
+              <span class="mono text-[11px] text-stone-500 tabular-nums">{seen}/{resCount}</span>
+            </div>
+            <ResourceCards {resources} topicId={topic.id} viewed={$progress.viewed} locale={$locale} onToggle={(rid) => toggleViewed(rid)} />
+            {#if !allSeen}
+              <p class="mono text-[11px] text-stone-500 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
+            {/if}
           </div>
+
+          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+            <p class="font-semibold text-[15px]">🪞 {tt($locale, 'explain_check')}</p>
+            <p class="text-[13px] text-stone-500 mt-1">{topic.explainPrompt}</p>
+            <div class="flex gap-2 mt-3">
+              <button on:click={() => recordSelfCheck(topic.id, 'yes')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'yes' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'can_explain')}</button>
+              <button on:click={() => recordSelfCheck(topic.id, 'maybe')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'maybe' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'almost')}</button>
+              <button on:click={() => recordSelfCheck(topic.id, 'no')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'no' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'cannot')}</button>
+            </div>
+          </div>
+
+          <button on:click={() => { if (allSeen) tab = 'quiz'; }} disabled={!allSeen} class="rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 disabled:opacity-40 disabled:cursor-not-allowed">
+            {tt($locale, 'start_exam')} ({topic.quiz.length} {tt($locale, 'fact_questions')})
+          </button>
         </div>
 
-        <button on:click={() => { if (allSeen) tab = 'quiz'; }} disabled={!allSeen} class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm py-3.5 disabled:opacity-40 disabled:cursor-not-allowed">
-          {$locale === 'pt' ? 'Fazer o quiz (exige 100%) →' : 'Take the quiz (requires 100%) →'}
-        </button>
+        <!-- Lateral estilo Wikipedia: ficha + índice -->
+        <aside class="grid gap-4 lg:sticky lg:top-6">
+          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5">
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">{tt($locale, 'fact_sheet')}</p>
+            <dl class="text-sm space-y-2">
+              <div class="flex justify-between gap-3"><dt class="text-stone-500">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{found.index + 1}/{found.total}</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-stone-500">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
+              <div class="flex justify-between gap-3"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{topic.quiz.length} {tt($locale, 'fact_questions')}</dd></div>
+            </dl>
+          </div>
+          {#if toc.length}
+            <nav aria-label={tt($locale, 'toc_title')} class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5">
+              <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">{tt($locale, 'toc_title')}</p>
+              <ol class="space-y-1.5 text-sm">
+                {#each toc as entry, i}
+                  <li><a href="#{entry.id}" class="text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:underline underline-offset-4"><span class="mono text-[11px] text-stone-400 mr-1.5 tabular-nums">{i + 1}</span>{entry.text}</a></li>
+                {/each}
+              </ol>
+            </nav>
+          {/if}
+        </aside>
       </div>
     {:else}
-      <div class="mt-5 rounded-xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
-        {#key quizKey}
-          <QuizPlayer
-            questions={topic.quiz}
-            reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste tópico' : 'Review this topic’s content'}
-            on:finish={onFinish}
-            on:review={() => (tab = 'learn')}
-          >
-            <div slot="actions" class="mt-4 flex gap-2 justify-center">
-              <button on:click={retry} class="rounded-lg border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
-              {#if found.next}
-                <a href="/topic/{found.next.topicId}" class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {found.next.title} →</a>
-              {:else}
-                <a href="/" class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">know-your-cs ✓</a>
-              {/if}
-            </div>
-          </QuizPlayer>
-        {/key}
+      <div class="mt-5 max-w-3xl">
+        <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6 mb-4">
+          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{tt($locale, 'exam_title')} · {topic.quiz.length} {tt($locale, 'fact_questions')}</p>
+          <p class="font-bold text-lg mt-1">{tt($locale, 'exam_sub')}</p>
+        </div>
+        <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-8">
+          {#key quizKey}
+            <QuizPlayer
+              questions={topic.quiz}
+              reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste tópico' : 'Review this topic’s content'}
+              on:finish={onFinish}
+              on:review={() => (tab = 'learn')}
+            >
+              <div slot="actions" class="mt-5 flex gap-2 justify-center">
+                <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
+                {#if found.next}
+                  <a href="/topic/{found.next.topicId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {found.next.title} →</a>
+                {:else}
+                  <a href="/" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">know-your-cs ✓</a>
+                {/if}
+              </div>
+            </QuizPlayer>
+          {/key}
+        </div>
       </div>
     {/if}
   </div>

@@ -15,24 +15,8 @@ import random
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-VIDEO_FIX = {
-    "historia-da-computacao": {
-        "url": "https://www.youtube.com/watch?v=O5nskjZ_GoI",
-        "title": {
-            "pt": "Early Computing: Crash Course Computer Science #1",
-            "en": "Early Computing: Crash Course Computer Science #1",
-        },
-        "meta": {"pt": "YouTube · ~11 min", "en": "YouTube · ~11 min"},
-    },
-    "hardware-software": {
-        "url": "https://www.youtube.com/watch?v=FZGugFqdr60",
-        "title": {
-            "pt": "The Central Processing Unit (CPU): Crash Course Computer Science #7",
-            "en": "The Central Processing Unit (CPU): Crash Course Computer Science #7",
-        },
-        "meta": {"pt": "YouTube · ~12 min", "en": "YouTube · ~12 min"},
-    },
-}
+# Legado removido: vídeos vêm de data/videos.{pt,en}.json (BR em pt, EN em en).
+# Manter VIDEO_FIX vazio garante que o script nunca sobrescreva essa fonte.
 
 
 def seeded_perm(qid: str, salt: str = "") -> list[int]:
@@ -78,20 +62,15 @@ def main() -> None:
                     new_quiz = quiz_v2[tid]
                     old_ids = [q["id"] for q in topic["quiz"]]
                     new_ids = [q["id"] for q in new_quiz]
-                    assert old_ids == new_ids, f"qid mismatch in {tid} ({lang})"
+                    removed = set(old_ids) - set(new_ids)
+                    assert not removed, f"qid removido em {tid} ({lang}): {removed}"
+                    assert len(new_ids) == len(set(new_ids)), f"qid duplicado em {tid} ({lang})"
                     topic["quiz"] = new_quiz
                     topic.pop("quizShuffled", None)
                     n_rewritten += 1
                 elif not topic.get("quizShuffled"):
                     pending.extend(topic["quiz"])
                     topic["quizShuffled"] = True
-                if tid in VIDEO_FIX:
-                    fix = VIDEO_FIX[tid]
-                    topic["videos"][0] = {
-                        "title": fix["title"][lang],
-                        "url": fix["url"],
-                        "meta": fix["meta"][lang],
-                    }
 
         if pending and attempt is None:
             # encontra o salt que equilibra a distribuição total
