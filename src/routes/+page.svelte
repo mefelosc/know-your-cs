@@ -23,13 +23,13 @@
 <section class="relative overflow-hidden bg-stone-950 text-stone-50">
   <div
     class="absolute inset-0 bg-cover bg-center"
-    style="background-image: url('https://i.ytimg.com/vi/A2FGN80k7hA/maxresdefault.jpg')"
+    style="background-image: url('https://i.ytimg.com/vi/XvDZLjaCJuw/maxresdefault.jpg')"
   ></div>
   <iframe
     class="hero-video absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
     style="width: 100vw; height: 56.25vw; min-height: 100%; min-width: 177.78vh;"
-    src="https://www.youtube-nocookie.com/embed/A2FGN80k7hA?autoplay=1&mute=1&loop=1&playlist=A2FGN80k7hA&controls=0&rel=0&modestbranding=1&playsinline=1"
-    title="Evolution of Computer: From the Abacus to AI"
+    src="https://www.youtube-nocookie.com/embed/XvDZLjaCJuw?autoplay=1&mute=1&loop=1&playlist=XvDZLjaCJuw&controls=0&rel=0&modestbranding=1&playsinline=1"
+    title="UNIX: Making Computers Easier To Use — AT&T Archives (1982)"
     loading="lazy"
     allow="autoplay; encrypted-media; picture-in-picture"
   ></iframe>
