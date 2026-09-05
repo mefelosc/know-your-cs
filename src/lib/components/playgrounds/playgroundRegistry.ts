@@ -18,6 +18,7 @@ import PipelineCpu from './PipelineCpu.svelte';
 import ParsingTokens from './ParsingTokens.svelte';
 import ShannonEntropy from './ShannonEntropy.svelte';
 import RateLimiter from './RateLimiter.svelte';
+import GitMerge from './GitMerge.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -29,5 +30,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'pipeline-cpu': PipelineCpu,
   'parsing-tokens': ParsingTokens,
   'shannon-entropy': ShannonEntropy,
-  'rate-limiter': RateLimiter
+  'rate-limiter': RateLimiter,
+  'git-merge': GitMerge
 };
