@@ -13,6 +13,7 @@ import PipelineCpu from './svg/PipelineCpu.svelte';
 import BinarySearchRange from './svg/BinarySearchRange.svelte';
 import OsiModel from './svg/OsiModel.svelte';
 import StackHeapDiagram from './svg/StackHeapDiagram.svelte';
+import DpTable from './svg/DpTable.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -20,5 +21,6 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'pipeline-cpu': PipelineCpu,
   'binary-search-range': BinarySearchRange,
   'osi-model': OsiModel,
-  'stack-heap-diagram': StackHeapDiagram
+  'stack-heap-diagram': StackHeapDiagram,
+  'dp-table': DpTable
 };

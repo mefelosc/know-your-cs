@@ -23,6 +23,7 @@ import BstInsert from './BstInsert.svelte';
 import TcpHandshake from './TcpHandshake.svelte';
 import StackHeap from './StackHeap.svelte';
 import MemoryLeak from './MemoryLeak.svelte';
+import DpKnapsack from './DpKnapsack.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -39,5 +40,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bst-insert': BstInsert,
   'tcp-handshake': TcpHandshake,
   'stack-heap': StackHeap,
-  'memory-leak': MemoryLeak
+  'memory-leak': MemoryLeak,
+  'dp-knapsack': DpKnapsack
 };
