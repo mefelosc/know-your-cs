@@ -10,7 +10,7 @@
   let nextId = 0;
   let verts: V[] = [];
   let edges: [number, number][] = [];
-  let mode: 'start' | 'addV' | 'addE' = 'start';
+  let mode: 'start' | 'addE' = 'start';
   let algo: 'bfs' | 'dfs' = 'bfs';
   let startId: number | null = null;
   let selEdge: number | null = null;
@@ -18,15 +18,20 @@
   let frontier: number[] = [];
   let running = false;
 
+  const SLOTS = [
+    [90, 60],
+    [230, 40],
+    [370, 60],
+    [160, 170],
+    [310, 170],
+    [60, 120],
+    [400, 120],
+    [230, 110]
+  ];
+
   function resetGraph() {
     nextId = 0;
-    verts = [
-      { id: nextId++, x: 90, y: 60 },
-      { id: nextId++, x: 230, y: 40 },
-      { id: nextId++, x: 370, y: 60 },
-      { id: nextId++, x: 160, y: 170 },
-      { id: nextId++, x: 310, y: 170 }
-    ];
+    verts = SLOTS.slice(0, 5).map(([x, y]) => ({ id: nextId++, x, y }));
     edges = [
       [0, 1],
       [1, 2],
@@ -78,13 +83,10 @@
     mode = 'start';
   }
 
-  function onCanvas(e: MouseEvent) {
-    if (mode !== 'addV' || verts.length >= 8) return;
-    const el = e.currentTarget as SVGSVGElement;
-    const r = el.getBoundingClientRect();
-    const x = Math.round(((e.clientX - r.left) / r.width) * 460);
-    const y = Math.round(((e.clientY - r.top) / r.height) * 220);
-    verts = [...verts, { id: nextId++, x: Math.min(430, Math.max(30, x)), y: Math.min(195, Math.max(25, y)) }];
+  function addVertex() {
+    if (verts.length >= SLOTS.length) return;
+    const [x, y] = SLOTS[verts.length];
+    verts = [...verts, { id: nextId++, x, y }];
     visited = [];
     frontier = [];
     running = false;
@@ -124,10 +126,10 @@
   <button on:click={() => (algo = 'dfs')} aria-pressed={algo === 'dfs'} class="mono rounded-lg border px-3 py-1.5 text-xs font-bold {algo === 'dfs' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700'}">DFS</button>
   <span class="w-px bg-stone-200 dark:bg-stone-800 mx-1"></span>
   <button on:click={() => (mode = 'start')} aria-pressed={mode === 'start'} title={T.start} class="mono rounded-lg border px-3 py-1.5 text-xs font-bold {mode === 'start' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700'}">◎</button>
-  <button on:click={() => (mode = 'addV')} aria-pressed={mode === 'addV'} title={T.addV} class="mono rounded-lg border px-3 py-1.5 text-xs font-bold {mode === 'addV' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700'}">+○</button>
+  <button on:click={addVertex} disabled={verts.length >= SLOTS.length} title={T.addV} class="mono rounded-lg border px-3 py-1.5 text-xs font-bold border-stone-300 dark:border-stone-700 disabled:opacity-30">+○</button>
   <button on:click={() => (mode = 'addE')} aria-pressed={mode === 'addE'} title={T.addE} class="mono rounded-lg border px-3 py-1.5 text-xs font-bold {mode === 'addE' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700'}">○–○</button>
 </div>
-<svg viewBox="0 0 460 220" class="w-full h-auto rounded-lg bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800" on:click={onCanvas} role="application" aria-label="grafo">
+<svg viewBox="0 0 460 220" class="w-full h-auto rounded-lg bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800" role="img" aria-label="grafo">
   {#each edges as [a, b]}
     {@const va = verts.find((v) => v.id === a)}
     {@const vb = verts.find((v) => v.id === b)}
