@@ -16,6 +16,7 @@ import DfaSimulator from './DfaSimulator.svelte';
 import SqlJoin from './SqlJoin.svelte';
 import PipelineCpu from './PipelineCpu.svelte';
 import ParsingTokens from './ParsingTokens.svelte';
+import ShannonEntropy from './ShannonEntropy.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -25,5 +26,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'dfa-simulator': DfaSimulator,
   'sql-join': SqlJoin,
   'pipeline-cpu': PipelineCpu,
-  'parsing-tokens': ParsingTokens
+  'parsing-tokens': ParsingTokens,
+  'shannon-entropy': ShannonEntropy
 };
