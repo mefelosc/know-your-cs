@@ -20,6 +20,7 @@ import ShannonEntropy from './ShannonEntropy.svelte';
 import RateLimiter from './RateLimiter.svelte';
 import GitMerge from './GitMerge.svelte';
 import BstInsert from './BstInsert.svelte';
+import TcpHandshake from './TcpHandshake.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -33,5 +34,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'shannon-entropy': ShannonEntropy,
   'rate-limiter': RateLimiter,
   'git-merge': GitMerge,
-  'bst-insert': BstInsert
+  'bst-insert': BstInsert,
+  'tcp-handshake': TcpHandshake
 };
