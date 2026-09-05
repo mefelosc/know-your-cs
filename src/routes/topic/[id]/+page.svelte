@@ -3,7 +3,7 @@
   import { locale, tt } from '$lib/i18n';
   import { getTopic, getArea, orderedTopicIds, resourceCounts } from '$lib/curriculum';
   import { extractToc } from '$lib/article';
-  import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicUnlocked, isTopicDone } from '$lib/progress';
+  import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicUnlocked, isTopicDone, reviewMode } from '$lib/progress';
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
@@ -27,7 +27,8 @@
   $: resCount = topic ? counts[topic.id] ?? 0 : 0;
   $: seen = topic ? viewedCount($progress, topic.id, resCount) : 0;
   $: allSeen = resCount > 0 && seen >= resCount;
-  $: unlocked = topic ? isTopicUnlocked($progress, ids, counts, topic.id) : false;
+  $: unlocked = topic ? ($reviewMode || isTopicUnlocked($progress, ids, counts, topic.id)) : false;
+  $: quizOpen = $reviewMode || allSeen;
   $: done = topic ? isTopicDone($progress, topic.id, resCount) : false;
   $: best = topic ? ($progress.quizBest[topic.id] ?? 0) : 0;
   $: self = topic ? $progress.selfCheck[topic.id] : undefined;
@@ -84,11 +85,11 @@
     <div class="mt-5 flex gap-1 p-1 rounded-lg bg-stone-200/60 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 w-fit">
       <button on:click={() => (tab = 'learn')} class="px-5 py-2 rounded-md text-sm font-semibold transition-colors {tab === 'learn' ? 'bg-white dark:bg-stone-950 shadow-sm' : 'text-stone-500'}">{tt($locale, 'learn_tab')}</button>
       <button
-        on:click={() => { if (allSeen) tab = 'quiz'; }}
-        disabled={!allSeen}
+        on:click={() => { if (quizOpen) tab = 'quiz'; }}
+        disabled={!quizOpen}
         title={allSeen ? '' : tt($locale, 'quiz_locked_hint')}
         class="px-5 py-2 rounded-md text-sm font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-500'} disabled:opacity-40 disabled:cursor-not-allowed"
-      >{tt($locale, 'quiz_tab')} · {topic.quiz.length} {#if !allSeen}🔒{/if}</button>
+      >{tt($locale, 'quiz_tab')} · {topic.quiz.length} {#if !quizOpen}🔒{/if}</button>
     </div>
 
     {#if topic.cover}
@@ -143,7 +144,7 @@
             </div>
           </div>
 
-          <button on:click={() => { if (allSeen) tab = 'quiz'; }} disabled={!allSeen} class="rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 disabled:opacity-40 disabled:cursor-not-allowed">
+          <button on:click={() => { if (quizOpen) tab = 'quiz'; }} disabled={!quizOpen} class="rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 disabled:opacity-40 disabled:cursor-not-allowed">
             {tt($locale, 'start_exam')} ({topic.quiz.length} {tt($locale, 'fact_questions')})
           </button>
         </div>

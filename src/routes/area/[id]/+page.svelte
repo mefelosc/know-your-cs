@@ -2,7 +2,7 @@
   import { page } from '$app/stores';
   import { locale, t } from '$lib/i18n';
   import { getArea, getOrderedTopics, orderedTopicIds, resourceCounts } from '$lib/curriculum';
-  import { progress, isTopicDone, isTopicUnlocked } from '$lib/progress';
+  import { progress, isTopicDone, isTopicUnlocked, reviewMode } from '$lib/progress';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
 
   $: id = $page.params.id ?? '';
@@ -33,7 +33,7 @@
     <ol class="mt-8 relative border-l border-stone-200 dark:border-stone-800 ml-2 space-y-1">
       {#each ordered as o}
         {@const isDone = isTopicDone($progress, o.topic.id, counts[o.topic.id] ?? 0)}
-        {@const unlocked = isTopicUnlocked($progress, ids, counts, o.topic.id)}
+        {@const unlocked = $reviewMode || isTopicUnlocked($progress, ids, counts, o.topic.id)}
         <li class="relative pl-8 py-2">
           <span class="absolute -left-[7px] top-3 w-3.5 h-3.5 rounded-full border-2 {isDone ? 'bg-stone-900 border-stone-900 dark:bg-stone-100 dark:border-stone-100' : unlocked ? 'border-stone-900 dark:border-stone-100 animate-soft-pulse' : 'border-stone-300 dark:border-stone-800 bg-stone-200 dark:bg-stone-900'}"></span>
           {#if unlocked}

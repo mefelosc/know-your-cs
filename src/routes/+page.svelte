@@ -1,6 +1,6 @@
 <script lang="ts">
   import { locale, t } from '$lib/i18n';
-  import { progress, globalScore, isTopicDone, isTopicUnlocked, nextTopicId } from '$lib/progress';
+  import { progress, globalScore, isTopicDone, isTopicUnlocked, nextTopicId, reviewMode } from '$lib/progress';
   import { getAreas, getOrderedTopics, orderedTopicIds, resourceCounts } from '$lib/curriculum';
   import { RANKS, getRank } from '$lib/ranks';
   import RankBadge from '$lib/components/RankBadge.svelte';
@@ -71,7 +71,7 @@
   <ol class="relative border-l border-stone-200 dark:border-stone-800 ml-2 space-y-1">
     {#each ordered as o}
       {@const done = isTopicDone($progress, o.topic.id, counts[o.topic.id] ?? 0)}
-      {@const unlocked = isTopicUnlocked($progress, ids, counts, o.topic.id)}
+      {@const unlocked = $reviewMode || isTopicUnlocked($progress, ids, counts, o.topic.id)}
       {@const isNext = o.topic.id === nextId}
       <li class="relative pl-8 py-2">
         <span class="absolute -left-[7px] top-3 w-3.5 h-3.5 rounded-full border-2 {done ? 'bg-stone-900 border-stone-900 dark:bg-stone-100 dark:border-stone-100' : isNext ? 'border-stone-900 dark:border-stone-100 animate-soft-pulse bg-transparent' : unlocked ? 'border-stone-400 dark:border-stone-600 bg-transparent' : 'border-stone-300 dark:border-stone-800 bg-stone-200 dark:bg-stone-900'}"></span>
@@ -103,7 +103,7 @@
     {#each areas as area, ai}
       {@const tids = area.topics.map((t) => t.id)}
       {@const done = tids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length}
-      {@const firstUnlocked = isTopicUnlocked($progress, ids, counts, tids[0])}
+      {@const firstUnlocked = $reviewMode || isTopicUnlocked($progress, ids, counts, tids[0])}
       <a href="/area/{area.id}" class="rounded-xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors {firstUnlocked ? '' : 'opacity-60'}">
         <div class="flex items-baseline gap-2.5">
           <span class="mono text-xs text-stone-400">{String(ai + 1).padStart(2, '0')}</span>

@@ -2,8 +2,11 @@
   import '../app.css';
   import { locale, toggleLocale, t } from '$lib/i18n';
   import { theme, toggleTheme } from '$lib/theme';
-  import { resetProgress } from '$lib/progress';
+  import { resetProgress, reviewMode, setReviewMode, consumeReviewParam } from '$lib/progress';
   import { goto } from '$app/navigation';
+  import { onMount } from 'svelte';
+
+  onMount(() => consumeReviewParam());
 </script>
 
 <div class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
@@ -32,6 +35,13 @@
           title={$t('reset')}
           class="mono w-9 h-9 rounded-md text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
         >↺</button>
+        {#if $reviewMode}
+          <button
+            on:click={() => setReviewMode(false)}
+            title={$locale === 'pt' ? 'Sair do modo revisão (re-bloqueia as etapas)' : 'Exit review mode (re-locks steps)'}
+            class="mono ml-1 px-2.5 h-9 rounded-md bg-amber-400 text-stone-950 text-xs font-bold hover:bg-amber-300 transition-colors"
+          >{$locale === 'pt' ? 'REVISÃO ×' : 'REVIEW ×'}</button>
+        {/if}
       </nav>
     </div>
   </header>
