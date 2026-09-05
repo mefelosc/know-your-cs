@@ -21,7 +21,7 @@
     <button
       on:click={() => toggle(i)}
       aria-pressed={b}
-      aria-label="bit {8 - i}"
+      aria-label={locale === 'pt' ? `bit ${8 - i} de 8` : `bit ${8 - i} of 8`}
       class="mono aspect-square rounded-lg border text-lg font-bold tabular-nums transition-colors {b ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-400 hover:border-stone-500'}"
     >{b ? 1 : 0}</button>
   {/each}
