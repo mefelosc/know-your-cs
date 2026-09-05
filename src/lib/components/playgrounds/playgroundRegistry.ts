@@ -17,6 +17,7 @@ import SqlJoin from './SqlJoin.svelte';
 import PipelineCpu from './PipelineCpu.svelte';
 import ParsingTokens from './ParsingTokens.svelte';
 import ShannonEntropy from './ShannonEntropy.svelte';
+import RateLimiter from './RateLimiter.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -27,5 +28,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'sql-join': SqlJoin,
   'pipeline-cpu': PipelineCpu,
   'parsing-tokens': ParsingTokens,
-  'shannon-entropy': ShannonEntropy
+  'shannon-entropy': ShannonEntropy,
+  'rate-limiter': RateLimiter
 };
