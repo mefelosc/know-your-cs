@@ -35,7 +35,7 @@
         <li class="relative pl-8 py-2">
           <span class="absolute -left-[7px] top-3 w-3.5 h-3.5 rounded-full border-2 {isDone ? 'bg-stone-900 border-stone-900 dark:bg-stone-100 dark:border-stone-100' : 'border-stone-400 dark:border-stone-600 bg-transparent'}"></span>
           <a href="/topic/{o.topic.id}" class="group block">
-            <span class="mono text-xs text-stone-400 tabular-nums mr-2">{String(o.index + 1).padStart(2, '0')}</span>
+            <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums mr-2">{String(o.index + 1).padStart(2, '0')}</span>
             <span class="text-[15px] font-medium group-hover:underline underline-offset-4 {isDone ? 'text-stone-500 line-through decoration-stone-300 dark:decoration-stone-700' : ''}">{o.topic.title}</span>
             <span class="block text-[13px] text-stone-500 mt-0.5 ml-9">{o.topic.why}</span>
           </a>

@@ -15,7 +15,7 @@
 
   $: id = $page.params.id ?? '';
   // SvelteKit reaproveita a página ao navegar entre tópicos:
-  // volta sempre para o conteúdo, nunca cai direto no quiz da próxima etapa
+  // volta sempre para o conteúdo, nunca cai direto no quiz do próximo tópico
   $: resetForTopic(id);
   function resetForTopic(_id: string) {
     tab = 'learn';
@@ -127,7 +127,7 @@
           disabled={!quizOpen}
           title={quizOpen ? '' : tt($locale, 'quiz_locked_hint')}
           class="px-4 py-1.5 rounded-md text-xs font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-500'} disabled:opacity-40 disabled:cursor-not-allowed"
-        >{tt($locale, 'quiz_tab')} · {topic.quiz.length} {#if !quizOpen}🔒{/if}</button>
+        >{tt($locale, 'quiz_tab')} · {topic.quiz.length}</button>
       </span>
     </div>
 
@@ -194,29 +194,32 @@
               <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">{tt($locale, 'toc_title')}</p>
               <ol class="space-y-1.5 text-sm">
                 {#each toc as entry, i}
-                  <li><a href="#{entry.id}" class="hover:underline underline-offset-4 {entry.id === activeId ? 'font-bold text-stone-900 dark:text-stone-100' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'}"><span class="mono text-[11px] text-stone-400 mr-1.5 tabular-nums">{i + 1}</span>{entry.text}</a></li>
+                  <li><a href="#{entry.id}" class="hover:underline underline-offset-4 {entry.id === activeId ? 'font-bold text-stone-900 dark:text-stone-100' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'}"><span class="mono text-[11px] text-stone-500 dark:text-stone-400 mr-1.5 tabular-nums">{i + 1}</span>{entry.text}</a></li>
                 {/each}
               </ol>
             </nav>
           {/if}
           <button on:click={() => { if (quizOpen) tab = 'quiz'; }} disabled={!quizOpen} class="rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm py-3.5 disabled:opacity-40 disabled:cursor-not-allowed">
-            {tt($locale, 'start_exam')} ({topic.quiz.length} {tt($locale, 'fact_questions')}) {#if !quizOpen}🔒{/if}
+            {tt($locale, 'start_exam')} ({topic.quiz.length} {tt($locale, 'fact_questions')})
           </button>
+          {#if !quizOpen}
+            <p class="text-xs text-stone-500 dark:text-stone-400">{tt($locale, 'quiz_locked_hint')}</p>
+          {/if}
         </aside>
       </div>
 
-      <!-- Anterior / próxima etapa -->
+      <!-- Anterior / próximo tópico -->
       <nav class="mt-10 grid gap-3 sm:grid-cols-2">
         {#if prevEntry}
           <a href="/topic/{prevEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">← {$locale === 'pt' ? 'Anterior' : 'Previous'}</p>
-            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4"><span class="mono text-xs text-stone-400 tabular-nums mr-2">{String(prevEntry.index + 1).padStart(2, '0')}</span>{prevEntry.topic.title}</p>
+            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4"><span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums mr-2">{String(prevEntry.index + 1).padStart(2, '0')}</span>{prevEntry.topic.title}</p>
           </a>
         {:else}<span></span>{/if}
         {#if nextEntry}
           <a href="/topic/{nextEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$locale === 'pt' ? 'Próxima' : 'Next'} →</p>
-            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.topic.title} <span class="mono text-xs text-stone-400 tabular-nums ml-2">{String(nextEntry.index + 1).padStart(2, '0')}</span></p>
+            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.topic.title} <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums ml-2">{String(nextEntry.index + 1).padStart(2, '0')}</span></p>
           </a>
         {/if}
       </nav>

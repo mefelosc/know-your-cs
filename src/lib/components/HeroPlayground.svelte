@@ -30,7 +30,7 @@
         on:click={() => toggle(i)}
         aria-pressed={b}
         aria-label="bit {8 - i}"
-        class="mono aspect-square rounded-lg border text-lg font-bold tabular-nums transition-colors {b ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-400 hover:border-stone-500'}"
+        class="mono aspect-square rounded-lg border text-lg font-bold tabular-nums transition-colors {b ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 text-stone-500 dark:text-stone-400 hover:border-stone-500'}"
       >{b ? 1 : 0}</button>
     {/each}
   </div>
@@ -55,7 +55,7 @@
   </div>
   <p class="text-[13px] text-stone-500 mt-3 leading-relaxed">
     {locale === 'pt'
-      ? 'Texto, foto, música, programa: tudo vira 0s e 1s. A etapa 03 ensina o porquê.'
-      : 'Text, photos, music, programs: everything becomes 0s and 1s. Step 03 teaches why.'}
+      ? 'Texto, foto, música, programa: tudo vira 0s e 1s. O tópico Bits e bytes ensina o porquê.'
+      : 'Text, photos, music, programs: everything becomes 0s and 1s. The Bits and bytes topic teaches why.'}
   </p>
 </div>

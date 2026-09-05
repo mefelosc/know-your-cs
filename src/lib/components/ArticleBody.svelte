@@ -41,7 +41,7 @@
     {:else if b.type === 'heading'}
       <h2 id={ids[i]} class="serif text-2xl font-bold pt-8 scroll-mt-24 flex items-baseline gap-2">
         {b.text}
-        <a href="#{ids[i]}" aria-label="link" class="text-xs font-normal text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
+        <a href="#{ids[i]}" aria-label="link" class="text-xs font-normal text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
       </h2>
     {:else if b.type === 'paragraph'}
       <p class="text-stone-700 dark:text-stone-300">{b.text}</p>
@@ -132,7 +132,7 @@
                 <p class="mono text-[11px] uppercase tracking-[0.15em] text-stone-500 mt-0.5">{item.role}</p>
                 <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1.5 leading-relaxed">{item.text}</p>
                 {#if item.credit}
-                  <p class="text-[11px] text-stone-400 mt-1.5">
+                  <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1.5">
                     {@html item.creditUrl ? `<a href="${item.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${item.credit}</a>` : item.credit}
                   </p>
                 {/if}

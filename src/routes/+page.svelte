@@ -50,7 +50,7 @@
       <span><strong class="text-stone-50 text-base">100%</strong> {$locale === 'pt' ? 'para passar' : 'to pass'}</span>
     </div>
     <div class="mt-6 max-w-xl"><ProgressBar value={gScore} /></div>
-    <p class="text-xs text-stone-400 mt-2">{doneCount}/{ids.length} {$t('topics')} · {gScore}%</p>
+    <p class="text-xs text-stone-500 dark:text-stone-400 mt-2">{doneCount}/{ids.length} {$t('topics')} · {gScore}%</p>
   </div>
 </section>
 
@@ -76,7 +76,7 @@
   <div class="grid sm:grid-cols-3 gap-px rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-200 dark:bg-stone-800">
     {#each [1, 2, 3] as n}
       <div class="bg-stone-50 dark:bg-stone-950 p-5">
-        <p class="mono text-xs text-stone-400 mb-2">0{n}</p>
+        <p class="mono text-xs text-stone-500 dark:text-stone-400 mb-2">0{n}</p>
         <h3 class="font-semibold text-sm mb-1">{$t(n === 1 ? 'how_1_t' : n === 2 ? 'how_2_t' : 'how_3_t')}</h3>
         <p class="text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed">{$t(n === 1 ? 'how_1_d' : n === 2 ? 'how_2_d' : 'how_3_d')}</p>
       </div>
@@ -95,7 +95,7 @@
     {@const meta = level[$locale]}
     <div class="mb-8">
       <div class="flex items-baseline gap-3 flex-wrap">
-        <span class="mono text-xs text-stone-400 tabular-nums">{String(li + 1).padStart(2, '0')}</span>
+        <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums">{String(li + 1).padStart(2, '0')}</span>
         <h3 class="serif text-2xl font-bold">{meta.name}</h3>
         <span class="mono ml-auto text-xs text-stone-500 tabular-nums">{levelDone}/{levelTids.length} {$t('topics')}</span>
       </div>
@@ -108,7 +108,7 @@
           {@const done = tids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length}
           <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
             <div class="flex items-baseline gap-2.5">
-              <span class="mono text-xs text-stone-400">{area.icon}</span>
+              <span class="mono text-xs text-stone-500 dark:text-stone-400">{area.icon}</span>
               <a href="/area/{area.id}" class="font-semibold text-[15px] hover:underline underline-offset-4">{area.title}</a>
               <span class="mono ml-auto text-xs text-stone-500 tabular-nums">{done}/{tids.length}</span>
             </div>
@@ -117,7 +117,7 @@
               {#each area.topics as topic}
                 {@const tDone = isTopicDone($progress, topic.id, counts[topic.id] ?? 0)}
                 <li>
-                  <a href="/topic/{topic.id}" class="text-[13px] hover:underline underline-offset-4 {tDone ? 'text-stone-400 line-through decoration-stone-300 dark:decoration-stone-700' : 'text-stone-600 dark:text-stone-400'}">
+                  <a href="/topic/{topic.id}" class="text-[13px] hover:underline underline-offset-4 {tDone ? 'text-stone-500 dark:text-stone-400 line-through decoration-stone-300 dark:decoration-stone-700' : 'text-stone-600 dark:text-stone-400'}">
                     {#if tDone}<span class="mono text-[11px] mr-1">✓</span>{/if}{topic.title}
                   </a>
                 </li>
@@ -138,7 +138,7 @@
   <div class="grid sm:grid-cols-2 gap-3">
     {#each TIPS as tip, i}
       <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
-        <p class="mono text-xs text-stone-400 mb-1">0{i + 1}</p>
+        <p class="mono text-xs text-stone-500 dark:text-stone-400 mb-1">0{i + 1}</p>
         <h3 class="font-semibold text-sm mb-1">{$t(tip.t)}</h3>
         <p class="text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed">{$t(tip.d)}</p>
       </div>

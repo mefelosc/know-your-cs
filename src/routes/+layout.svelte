@@ -26,11 +26,13 @@
           on:click={toggleLocale}
           class="mono ml-1 px-2.5 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-xs font-bold hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
           title={$t('language')}
+          aria-label={$t('language')}
         >{$locale === 'pt' ? 'PT' : 'EN'}</button>
         <button
           on:click={() => { if (confirm($locale === 'pt' ? 'Zerar todo o progresso local?' : 'Reset all local progress?')) { resetProgress(); goto('/'); } }}
           title={$t('reset')}
-          class="mono w-9 h-9 rounded-md text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
+          aria-label={$t('reset')}
+          class="mono w-9 h-9 rounded-md text-stone-500 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
         >↺</button>
       </nav>
     </div>

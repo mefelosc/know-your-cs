@@ -105,12 +105,12 @@
                     <div class="mono w-8 h-8 rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 flex items-center justify-center text-base mb-2">{meta.icon}</div>
                   {/if}
                   {#if r.url}
-                    <a href={r.url} target="_blank" rel="noreferrer" class="text-[15px] font-semibold leading-snug hover:underline underline-offset-4 {isSeen ? 'text-stone-500' : ''}">{r.title} <span class="text-stone-400 font-normal">↗</span></a>
+                    <a href={r.url} target="_blank" rel="noreferrer" class="text-[15px] font-semibold leading-snug hover:underline underline-offset-4 {isSeen ? 'text-stone-500' : ''}">{r.title} <span class="text-stone-500 dark:text-stone-400 font-normal">↗</span></a>
                   {:else}
                     <p class="text-[15px] font-semibold leading-snug {isSeen ? 'text-stone-500' : ''}">{r.title}</p>
                   {/if}
                   {#if r.desc}<p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{r.desc}</p>{/if}
-                  {#if r.meta}<p class="mono text-[11px] uppercase tracking-[0.12em] text-stone-400 mt-2">{r.meta}</p>{/if}
+                  {#if r.meta}<p class="mono text-[11px] uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400 mt-2">{r.meta}</p>{/if}
                 </div>
               </div>
             </article>
