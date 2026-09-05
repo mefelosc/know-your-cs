@@ -43,7 +43,10 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
   Embeds das lições seguem o idioma (`articles.pt.json` ≠ `articles.en.json`).
 - **NUNCA invente URL/ID**: todo vídeo do YouTube é verificado via oEmbed (título + autor
   conferem); imagens só do Wikimedia Commons, domínio público, com crédito + `creditUrl`.
-  Precedente: um “ID famoso” de sorting estava deletado e foi trocado pelo hub Sound of Sorting.
+  Use a `thumburl` devolvida pela Commons API (`iiurlwidth`), nunca chute a largura:
+  `800px` passou a dar HTTP 400 em arquivos antigos (só larguras da tabela valem).
+  Precedentes: um “ID famoso” de sorting estava deletado e foi trocado pelo hub
+  Sound of Sorting; ENIAC + Hollerith `800px` quebraram e viraram `960px` via API.
 - **Lições são verbetes wiki** (modelo: `historia-da-computacao`): estrutura fixa
   `lede → História → timeline → Contexto (onde se encaixa) → Uso (para que serve)
   → lista de exemplos → keyTerms (Conceitos-chave) → video → callout de estudo`.
