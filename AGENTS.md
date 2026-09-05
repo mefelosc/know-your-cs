@@ -12,7 +12,7 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
 ## Stack e arquitetura
 
 - SvelteKit + Svelte 5 + TypeScript + Tailwind CSS v4 (`@tailwindcss/vite`), `adapter-static`.
-- **Sem backend**: progresso só em `localStorage` (`kyc-progress-v1`, `kyc-lang`, `kyc-theme`).
+- **Sem backend**: progresso só em `localStorage` (`kyc-progress-v2`, `kyc-lang`, `kyc-theme`).
 - Tema claro/escuro via classe (`.dark` + `@custom-variant` em `src/app.css`), com script
   anti-flash em `src/app.html`. Visual minimalista monocromático; verde/vermelho SÓ no
   feedback de quiz (acerto/erro).

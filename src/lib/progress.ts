@@ -2,7 +2,7 @@ import { writable } from 'svelte/store';
 import { browser } from '$app/environment';
 import type { ProgressState } from './types';
 
-const KEY = 'kyc-progress-v1';
+const KEY = 'kyc-progress-v2'; // v2: chaves por índice; mudou quando o embed saiu da lista de vídeos (v1 virou legado)
 
 export const PASS_SCORE = 100;
 
