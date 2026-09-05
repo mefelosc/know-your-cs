@@ -8,7 +8,8 @@
  * ~200–400 linhas. Cada playground = 1 commit (registro + bloco + teste).
  */
 import type { Component } from 'svelte';
+import BitsFlip from './BitsFlip.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
-  // Fase B preenche (bits-flip, sorting-viz, binary-search, ...). Vazio = fallback gracioso.
+  'bits-flip': BitsFlip
 };
