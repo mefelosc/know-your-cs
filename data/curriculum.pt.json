@@ -6838,6 +6838,311 @@
             "text": "Escreva em C: malloc, use, free, zere — depois esqueça o free de propósito e veja o leak no top. Memória entra pelo dedo. A prova exige 100%."
           }
         ]
+      },
+      {
+        "id": "sistemas-arquivos",
+        "areaId": "sistemas",
+        "title": "Arquivos e discos",
+        "why": "Inodes, journaling e backup: o persistente sem mistério.",
+        "explainPrompt": "Explique o que acontece ao salvar um arquivo.",
+        "videos": [
+          {
+            "title": "Curso GNU Linux - Aula 16 - Sistemas de arquivos (Paulo Kretcheu)",
+            "url": "https://www.youtube.com/watch?v=S7CV5-qCmD8",
+            "meta": "Curso GNU/Linux",
+            "desc": "Sistemas de arquivos no Linux, aula a aula."
+          }
+        ],
+        "readings": [
+          {
+            "title": "TeachYourselfCS — Sistemas",
+            "url": "https://teachyourselfcs.com/",
+            "desc": "O caminho de sistemas do guia."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 39–44: arquivos",
+            "desc": "OSTEP na parte persistente."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "fs-q1",
+            "question": "Apagou um arquivo. Ele…",
+            "options": [
+              "Sumiu para sempre na hora",
+              "Segue no disco até sobrescrito (só o ponteiro saiu)",
+              "Vai para a nuvem",
+              "Vira swap"
+            ],
+            "correctIndex": 1,
+            "explanation": "Unlink remove nome, não blocos: pare de escrever e recupere."
+          },
+          {
+            "id": "fs-q2",
+            "question": "Journaling serve para…",
+            "options": [
+              "Anotar intenção antes de escrever e sobreviver ao tombo",
+              "Criptografar",
+              "Comprimir",
+              "Acelerar leitura"
+            ],
+            "correctIndex": 0,
+            "explanation": "Replay do journal após queda: consistência sem scan total."
+          },
+          {
+            "id": "fs-q3",
+            "question": "“Sem espaço” com GB livres? Suspeite de…",
+            "options": [
+              "Vírus",
+              "RAM cheia",
+              "Inodes esgotados (`df -i`)",
+              "CPU lenta"
+            ],
+            "correctIndex": 2,
+            "explanation": "Milhões de arquivos minúsculos comem inodes, não bytes."
+          },
+          {
+            "id": "fs-q4",
+            "question": "Tudo é arquivo no Unix significa…",
+            "options": [
+              "Só texto existe",
+              "Não há pastas",
+              "Tudo é executável",
+              "Diretórios, devices e pipes usam a mesma interface"
+            ],
+            "correctIndex": 3,
+            "explanation": "open/read/write servem para quase tudo."
+          },
+          {
+            "id": "fs-q5",
+            "question": "Backup que nunca foi restaurado…",
+            "options": [
+              "É suficiente",
+              "Não existe: restore não testado é fé",
+              "É melhor que nada sempre",
+              "Dispensa monitoramento"
+            ],
+            "correctIndex": 1,
+            "explanation": "Backup só existe após restore bem-sucedido."
+          },
+          {
+            "id": "fs-q6",
+            "question": "Pegadinha: SSD acaba com toda otimização de disco?",
+            "options": [
+              "Sim, tudo igual agora",
+              "Só para banco",
+              "Não: escrita tem custo (wear), TRIM e over-provision importam",
+              "Só em RAID"
+            ],
+            "correctIndex": 2,
+            "explanation": "Sem seek, mas com desgaste e GC interno."
+          },
+          {
+            "id": "fs-q7",
+            "kind": "ordering",
+            "question": "Coloque em ordem cronológica:",
+            "items": [
+              "Tudo é arquivo",
+              "FAT",
+              "ext e NTFS",
+              "Nuvem"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Ordem da Linha do tempo do verbete."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Hard_disk_drive_platter%2C_Samsung_MP0402H.jpg/1920px-Hard_disk_drive_platter%2C_Samsung_MP0402H.jpg",
+          "alt": "Prato de HD Samsung",
+          "caption": "Prato magnético: bits em trilhas concêntricas girando a 7200 rpm.",
+          "credit": "Via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Hard_disk_drive_platter,_Samsung_MP0402H.jpg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "Salvar, achar, não perder: por baixo de toda pasta há inodes, journaling e escolhas de 40 anos. Sistemas de arquivos decidem como bits viram documentos — e o que sobrevive à queda de energia."
+          },
+          {
+            "type": "heading",
+            "text": "História"
+          },
+          {
+            "type": "paragraph",
+            "text": "O Unix declarou em 1969: tudo é arquivo — diretório, impressora, pipe. O FAT (1977) levou arquivos ao PC com tabela simples; o ext e o NTFS trouxeram journaling: anote a intenção antes de mexer, sobreviva ao tombo. ZFS e btrfs fecharam com checksum em tudo e snapshots de graça."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/3.5_inch_hard_disk_drive%2C_side_view.jpg/960px-3.5_inch_hard_disk_drive%2C_side_view.jpg",
+            "alt": "HD de 3,5 polegadas visto de lado",
+            "caption": "HD aberto de lado: pratos, cabeças e atuador — o disco antes do SSD.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:3.5_inch_hard_disk_drive,_side_view.jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "A anatomia: inode guarda metadados e aponta blocos; diretório mapeia nome → inode; journal registra intenção. Apagar raramente apaga — só desliga o ponteiro. Por isso “recuperar excluído” funciona até sobrescrever."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Andrew_S._Tanenbaum_2012.jpg/960px-Andrew_S._Tanenbaum_2012.jpg",
+            "alt": "Andrew Tanenbaum em 2012",
+            "caption": "Tanenbaum: o Minix ensinou arquivos didaticamente — inode por inode.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Andrew_S._Tanenbaum_2012.jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "A intuição operacional: disco mente sobre velocidade (SSD não tem seek, HD tem), e FS mente sobre durabilidade (cache escreve depois). fsync, backup 3-2-1 e monitoramento de inodes cheios valem mais que marca de disco."
+          },
+          {
+            "type": "timeline",
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "year": "1969",
+                "title": "Tudo é arquivo",
+                "text": "Unix: uma abstração para disco, pipe e device."
+              },
+              {
+                "year": "1977",
+                "title": "FAT",
+                "text": "Tabela simples leva arquivos ao PC."
+              },
+              {
+                "year": "1992–2001",
+                "title": "ext e NTFS",
+                "text": "Journaling: intenção anotada antes da escrita."
+              },
+              {
+                "year": "2005+",
+                "title": "ZFS/btrfs",
+                "text": "Checksum e snapshot: integridade verificável."
+              },
+              {
+                "year": "Hoje",
+                "title": "Nuvem",
+                "text": "Objeto (S3) ao lado de bloco e arquivo."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Contexto: onde isso se encaixa"
+          },
+          {
+            "type": "paragraph",
+            "text": "SO gerencia processos; aqui mora o persistente: arquivos, permissões e journaling explicam perda, lentidão e “disco cheio”. Prepara banco de dados (que mora em cima) e deploy — backup não é plano B, é parte 1."
+          },
+          {
+            "type": "heading",
+            "text": "Uso: para que serve hoje"
+          },
+          {
+            "type": "paragraph",
+            "text": "Quem lê inodes e monta com opção certa evita o clássico: disco com espaço e sem inode, SSD sem trim, backup que nunca foi testado."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "“Sem espaço” com GB livres? Inodes esgotados (`df -i`): milhões de arquivos minúsculos.",
+              "Apagou sem querer? Pare de escrever no disco AGORA: dado segue lá até sobrescrito.",
+              "Banco lento no HD? Seek mata: SSD ou mais RAM para cache.",
+              "Backup existe? Só se já restaurou uma vez: teste o restore."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Três nomes organizam esses bytes: Thompson declarou tudo-arquivo, Ritchie deu as syscalls e Tanenbaum ensinou inode a inode — abstração, chamada e escola."
+          },
+          {
+            "type": "figures",
+            "title": "Atores: pessoas e empresas",
+            "items": [
+              {
+                "name": "Ken Thompson",
+                "years": "1943–",
+                "role": "Unix FS · 1969",
+                "text": "Tudo é arquivo no Unix: diretório, dispositivo, pipe — a abstração que simplificou tudo.",
+                "src": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Ken_Thompson_and_Dennis_Ritchie--1973.jpg",
+                "alt": "Ken Thompson e Dennis Ritchie em 1973",
+                "credit": "Via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Ken_Thompson_and_Dennis_Ritchie--1973.jpg"
+              },
+              {
+                "name": "Andrew Tanenbaum",
+                "years": "1944–",
+                "role": "Minix FS · didático",
+                "text": "Sistema de arquivos didático e debatido: simplicidade que ensina, performance que se mede.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Andrew_S._Tanenbaum_2012.jpg/960px-Andrew_S._Tanenbaum_2012.jpg",
+                "alt": "Andrew Tanenbaum em 2012",
+                "credit": "Via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Andrew_S._Tanenbaum_2012.jpg"
+              },
+              {
+                "name": "Dennis Ritchie",
+                "years": "1941–2011",
+                "role": "C e Unix · Bell Labs",
+                "text": "Criou a linguagem C e co-criou o Unix: open/read/write/close nasceram com ele.",
+                "src": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Dennis_Ritchie.jpg",
+                "alt": "Dennis Ritchie",
+                "credit": "Via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Dennis_Ritchie.jpg"
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "term": "Inode",
+                "definition": "Metadados + ponteiros de blocos: o RG do arquivo."
+              },
+              {
+                "term": "Journaling",
+                "definition": "Anotar intenção antes de escrever: sobrevive ao tombo."
+              },
+              {
+                "term": "Permissões",
+                "definition": "rwx por dono/grupo/outros: a porta de cada arquivo."
+              },
+              {
+                "term": "Mount",
+                "definition": "Encaixar FS na árvore: tudo pendurado na raiz."
+              },
+              {
+                "term": "Snapshot",
+                "definition": "Foto instantânea com copy-on-write: volta no tempo."
+              },
+              {
+                "term": "Backup 3-2-1",
+                "definition": "3 cópias, 2 mídias, 1 fora: restore testado."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "71o6Tyh2MUk",
+            "title": "Todos os Sistemas de Arquivos: de FAT a ZFS (Fabio Akita)"
+          },
+          {
+            "type": "callout",
+            "title": "Como estudar este verbete",
+            "text": "Liste inodes, monte um loop device e simule queda com journal: FS se aprende quebrando sem medo (em VM). A prova exige 100%."
+          }
+        ]
       }
     ]
   },
