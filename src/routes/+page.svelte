@@ -3,7 +3,6 @@
   import { progress, globalScore, isTopicDone, isTopicUnlocked, nextTopicId, reviewMode } from '$lib/progress';
   import { getAreas, getOrderedTopics, orderedTopicIds, resourceCounts } from '$lib/curriculum';
   import { RANKS, getRank } from '$lib/ranks';
-  import RankBadge from '$lib/components/RankBadge.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import HeroPlayground from '$lib/components/HeroPlayground.svelte';
 
@@ -17,36 +16,67 @@
   $: nextId = nextTopicId($progress, ids, counts);
   $: nextTopic = ordered.find((o) => o.topic.id === nextId);
   $: hasStarted = Object.keys($progress.quizBest).length > 0 || Object.keys($progress.viewed).length > 0;
+  $: totalQuiz = ordered.reduce((n, o) => n + o.topic.quiz.length, 0);
 </script>
 
-<!-- HERO -->
-<section class="max-w-5xl mx-auto px-4 pt-12 pb-8 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
-  <div>
-  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-4">{$t('hero_badge')}</p>
-  <h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
-    {$t('hero_title_a')}<br />{$t('hero_title_b')}
-  </h1>
-  <p class="mt-4 text-stone-600 dark:text-stone-400 text-base max-w-2xl leading-relaxed">{$t('hero_sub')}</p>
+<!-- HERO cinematográfico: timelapse do ábaco à IA -->
+<section class="relative overflow-hidden bg-stone-950 text-stone-50">
+  <div
+    class="absolute inset-0 bg-cover bg-center"
+    style="background-image: url('https://i.ytimg.com/vi/A2FGN80k7hA/maxresdefault.jpg')"
+  ></div>
+  <iframe
+    class="hero-video absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+    style="width: 100vw; height: 56.25vw; min-height: 100%; min-width: 177.78vh;"
+    src="https://www.youtube-nocookie.com/embed/A2FGN80k7hA?autoplay=1&mute=1&loop=1&playlist=A2FGN80k7hA&controls=0&rel=0&modestbranding=1&playsinline=1"
+    title="Evolution of Computer: From the Abacus to AI"
+    loading="lazy"
+    allow="autoplay; encrypted-media; picture-in-picture"
+  ></iframe>
+  <div class="absolute inset-0 bg-gradient-to-b from-stone-950/85 via-stone-950/70 to-stone-950"></div>
+  <div class="relative max-w-5xl mx-auto px-4 pt-20 pb-16 sm:pt-28 sm:pb-24">
+    <p class="mono text-[11px] uppercase tracking-[0.25em] text-stone-300 mb-5">{$t('hero_badge')}</p>
+    <h1 class="serif text-5xl sm:text-7xl font-bold leading-[1.02] max-w-3xl">
+      {$t('hero_title_a')}<br />{$t('hero_title_b')}
+    </h1>
+    <p class="mt-5 text-stone-300 text-base sm:text-lg max-w-2xl leading-relaxed">{$t('hero_sub')}</p>
 
-  <div class="mt-6 flex flex-wrap items-center gap-3">
-    {#if nextTopic}
-      <a href="/topic/{nextTopic.topic.id}" class="group rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-[15px] pl-6 pr-5 py-3.5 hover:opacity-90 transition-opacity inline-flex items-center gap-2">
-        {hasStarted ? `${$t('cta_continue')}: ${nextTopic.topic.title}` : $t('cta_start')}
-        <span class="group-hover:translate-x-1 transition-transform">→</span>
-      </a>
-      <a href="#jornada" class="rounded-lg border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-3.5 hover:border-stone-500 transition-colors">
-        {$locale === 'pt' ? 'Ver a jornada ↓' : 'See the journey ↓'}
-      </a>
-    {:else}
-      <span class="rounded-lg border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-3">{$t('all_done')}</span>
-    {/if}
-    <div class="flex items-center gap-3">
-      <RankBadge score={gScore} size="md" />
-      <span class="mono text-xs text-stone-500 tabular-nums">{doneCount}/{ids.length} {$locale === 'pt' ? 'etapas' : 'steps'}</span>
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      {#if nextTopic}
+        <a href="/topic/{nextTopic.topic.id}" class="group rounded-lg bg-stone-50 text-stone-950 font-semibold text-[15px] pl-6 pr-5 py-3.5 hover:bg-white transition-colors inline-flex items-center gap-2">
+          {hasStarted ? `${$t('cta_continue')}: ${nextTopic.topic.title}` : $t('cta_start')}
+          <span class="group-hover:translate-x-1 transition-transform">→</span>
+        </a>
+        <a href="#jornada" class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5 hover:border-white/70 hover:bg-white/5 transition-colors">
+          {$locale === 'pt' ? 'Ver a jornada ↓' : 'See the journey ↓'}
+        </a>
+      {:else}
+        <span class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5">{$t('all_done')}</span>
+      {/if}
     </div>
+    <div class="mono mt-8 flex flex-wrap gap-x-8 gap-y-2 text-xs text-stone-300 tabular-nums">
+      <span><strong class="text-stone-50 text-base">{ids.length}</strong> {$locale === 'pt' ? 'etapas' : 'steps'}</span>
+      <span><strong class="text-stone-50 text-base">{totalQuiz}</strong> {$locale === 'pt' ? 'questões' : 'questions'}</span>
+      <span><strong class="text-stone-50 text-base">100%</strong> {$locale === 'pt' ? 'para passar' : 'to pass'}</span>
+    </div>
+    <div class="mt-6 max-w-xl"><ProgressBar value={gScore} /></div>
+    <p class="text-xs text-stone-400 mt-2">{doneCount}/{ids.length} {$locale === 'pt' ? 'etapas' : 'steps'} · {$locale === 'pt' ? gRank.description_pt : gRank.description_en}</p>
   </div>
-  <div class="mt-4 max-w-xl"><ProgressBar value={gScore} /></div>
-  <p class="text-xs text-stone-500 mt-2">{$locale === 'pt' ? gRank.description_pt : gRank.description_en}</p>
+</section>
+
+<!-- PRIMEIRO BYTE: experimente sem instalar nada -->
+<section class="max-w-4xl mx-auto px-4 py-10 grid gap-6 md:grid-cols-2 md:items-center">
+  <div>
+    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-2">{$locale === 'pt' ? 'Experimente agora' : 'Try it now'}</p>
+    <h2 class="serif text-3xl font-bold leading-tight">{$locale === 'pt' ? 'Seu primeiro byte, aqui mesmo' : 'Your first byte, right here'}</h2>
+    <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
+      {$locale === 'pt'
+        ? 'Toque nos bits e veja o número mudar: texto, foto e música são isso — 0s e 1s. A etapa 03 conta o resto.'
+        : 'Tap the bits and watch the number change: text, photos and music are just that — 0s and 1s. Step 03 tells the rest.'}
+    </p>
+    <a href="/topic/bits-bytes" class="inline-block mt-4 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
+      {$locale === 'pt' ? 'Ir para Bits e bytes →' : 'Go to Bits and bytes →'}
+    </a>
   </div>
   <HeroPlayground locale={$locale} />
 </section>

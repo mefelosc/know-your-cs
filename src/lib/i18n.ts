@@ -28,12 +28,12 @@ export function toggleLocale() {
 const dict = {
   nav_tracks: { pt: 'Trilhas', en: 'Tracks' },
   nav_path: { pt: 'Jornada', en: 'Journey' },
-  hero_badge: { pt: 'Aprenda · Pratique · Domine', en: 'Learn · Practice · Master' },
-  hero_title_a: { pt: 'Aprenda. Pratique.', en: 'Learn. Practice.' },
-  hero_title_b: { pt: 'Prove que sabe.', en: 'Prove you know.' },
+  hero_badge: { pt: 'Do ábaco à IA · 28 etapas', en: 'From the abacus to AI · 28 steps' },
+  hero_title_a: { pt: 'Saia da dúvida.', en: 'Quit doubting.' },
+  hero_title_b: { pt: 'Compile conhecimento.', en: 'Compile knowledge.' },
   hero_sub: {
-    pt: 'Uma jornada guiada do bit ao sistema distribuído: estude cada tema a fundo, crave 100% no quiz e desbloqueie a próxima etapa. Sem pular, sem decoreba — só domínio de verdade, construído um tópico por vez.',
-    en: 'A guided journey from bits to distributed systems: study each topic deeply, nail 100% on the quiz, and unlock the next step. No skipping, no cramming — real mastery, one topic at a time.'
+    pt: 'Uma jornada guiada do ábaco à inteligência artificial: estude cada tema a fundo, crave 100% no quiz e desbloqueie a próxima fase. Sem pular, sem decoreba — só domínio de verdade.',
+    en: 'A guided journey from the abacus to artificial intelligence: study each topic deeply, nail 100% on the quiz, and unlock the next stage. No skipping, no cramming — real mastery only.'
   },
   cta_start: { pt: 'Começar minha jornada', en: 'Start my journey' },
   cta_continue: { pt: 'Continuar', en: 'Continue' },
