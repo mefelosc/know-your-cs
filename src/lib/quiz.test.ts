@@ -1,0 +1,98 @@
+import { describe, it, expect } from 'vitest';
+import {
+  hashSeed,
+  seededShuffle,
+  initialOrder,
+  gradeOrdering,
+  shuffledRights,
+  gradeMatch,
+  hintLevel2,
+  gradeAnswer
+} from '$lib/quiz';
+import type { QuizQuestion } from '$lib/types';
+
+function base(over: Partial<QuizQuestion>): QuizQuestion {
+  return {
+    id: 'q1',
+    question: 'Q?',
+    options: ['a', 'b', 'c', 'd'],
+    correctIndex: 1,
+    explanation: 'Porque sim. Detalhe extra aqui.',
+    ...over
+  };
+}
+
+describe('seeded shuffle', () => {
+  it('é determinística e preserva elementos', () => {
+    const a = ['x', 'y', 'z', 'w'];
+    expect(seededShuffle(a, 'qid')).toEqual(seededShuffle(a, 'qid'));
+    expect([...seededShuffle(a, 'qid')].sort()).toEqual([...a].sort());
+    expect(hashSeed('a')).not.toBe(hashSeed('b'));
+  });
+});
+
+describe('ordering', () => {
+  const q = base({ kind: 'ordering', items: ['boot', 'kernel', 'init', 'shell'] });
+
+  it('ordem inicial estável por qid (paridade pt/en)', () => {
+    expect(initialOrder(q)).toEqual(initialOrder({ ...q, items: ['boot', 'kernel', 'init', 'shell'] }));
+  });
+
+  it('só a ordem exata passa', () => {
+    expect(gradeOrdering(q, ['boot', 'kernel', 'init', 'shell'])).toBe(true);
+    expect(gradeOrdering(q, ['kernel', 'boot', 'init', 'shell'])).toBe(false);
+    expect(gradeOrdering(q, ['boot', 'kernel'])).toBe(false);
+  });
+});
+
+describe('match', () => {
+  const q = base({
+    kind: 'match',
+    pairs: [
+      { id: 'p1', left: 'malloc', right: 'heap' },
+      { id: 'p2', left: 'mmap', right: 'páginas' }
+    ]
+  });
+
+  it('rights embaralhados estáveis; ids preservados', () => {
+    const r1 = shuffledRights(q);
+    const r2 = shuffledRights(q);
+    expect(r1).toEqual(r2);
+    expect(r1.map((r) => r.id).sort()).toEqual(['p1', 'p2']);
+  });
+
+  it('só o pareamento completo passa', () => {
+    expect(gradeMatch(q, { p1: 'heap', p2: 'páginas' })).toBe(true);
+    expect(gradeMatch(q, { p1: 'páginas', p2: 'heap' })).toBe(false);
+    expect(gradeMatch(q, { p1: 'heap' })).toBe(false);
+  });
+});
+
+describe('hints', () => {
+  it('nível 2 = primeira frase', () => {
+    expect(hintLevel2('Porque sim. Detalhe extra aqui.')).toBe('Porque sim.');
+    expect(hintLevel2('sem ponto final')).toBe('sem ponto final');
+  });
+});
+
+describe('gradeAnswer', () => {
+  it('multiple/editing/visual por correctIndex, com textos p/ revisão', () => {
+    const r = gradeAnswer(base({}), 1);
+    expect(r).toMatchObject({ kind: 'multiple', ok: true });
+    expect(r.userText).toContain('B ·');
+    expect(gradeAnswer(base({}), 0).ok).toBe(false);
+    expect(gradeAnswer(base({}), null).userText).toBe('—');
+  });
+
+  it('ordering/match com textos de revisão', () => {
+    const oq = base({ kind: 'ordering', items: ['a', 'b'] });
+    expect(gradeAnswer(oq, ['a', 'b']).ok).toBe(true);
+    expect(gradeAnswer(oq, ['b', 'a']).correctText).toBe('a → b');
+    const mq = base({
+      kind: 'match',
+      pairs: [{ id: 'p1', left: 'L', right: 'R' }]
+    });
+    expect(gradeAnswer(mq, { p1: 'R' }).ok).toBe(true);
+    expect(gradeAnswer(mq, { p1: 'X' }).ok).toBe(false);
+  });
+});

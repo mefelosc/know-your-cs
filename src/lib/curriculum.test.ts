@@ -76,6 +76,12 @@ describe('curriculum integrity', () => {
         if (kind !== 'ordering' && kind !== 'match') {
           expect(enTopic.quiz[i].correctIndex).toBe(ptTopic.quiz[i].correctIndex);
         }
+        if (kind === 'ordering') {
+          expect(enTopic.quiz[i].items?.length).toBe(ptTopic.quiz[i].items?.length);
+        }
+        if (kind === 'match') {
+          expect(enTopic.quiz[i].pairs?.map((p) => p.id)).toEqual(ptTopic.quiz[i].pairs?.map((p) => p.id));
+        }
       }
     }
   });
