@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Locale } from '$lib/i18n';
+  import { youtubeThumb } from '$lib/media';
 
   type ResourceKind = 'video' | 'reading' | 'book';
 
@@ -8,6 +9,7 @@
     title: string;
     url?: string;
     meta?: string;
+    desc?: string;
     idx: number;
   }
 
@@ -25,6 +27,11 @@
 
   function rid(idx: number): string {
     return `${topicId}#${idx}`;
+  }
+
+  function toggleLabel(isSeen: boolean): string {
+    if (locale === 'pt') return isSeen ? 'Desmarcar' : 'Marcar como visto';
+    return isSeen ? 'Unmark' : 'Mark as seen';
   }
 
   $: groups = (['video', 'reading', 'book'] as ResourceKind[]).map((kind) => ({
@@ -48,21 +55,45 @@
           {#each g.items as r}
             {@const id = rid(r.idx)}
             {@const isSeen = !!viewed[id]}
-            <article class="flex gap-3 rounded-2xl border p-4 transition-colors {isSeen ? 'border-stone-300 dark:border-stone-700 bg-stone-100/60 dark:bg-white/[0.03]' : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-transparent'}">
-              <button
-                on:click={() => onToggle(id)}
-                aria-pressed={isSeen}
-                title={isSeen ? (locale === 'pt' ? 'Desmarcar' : 'Unmark') : (locale === 'pt' ? 'Marcar como visto' : 'Mark as seen')}
-                class="mono mt-0.5 w-7 h-7 rounded-lg border flex items-center justify-center text-sm shrink-0 transition-colors {isSeen ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-400 dark:border-stone-600 text-transparent hover:border-stone-600'}"
-              >✓</button>
-              <div class="flex-1 min-w-0">
-                <div class="mono w-8 h-8 rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 flex items-center justify-center text-base mb-2">{meta.icon}</div>
-                {#if r.url}
-                  <a href={r.url} target="_blank" rel="noreferrer" class="text-[15px] font-semibold leading-snug hover:underline underline-offset-4 {isSeen ? 'text-stone-500' : ''}">{r.title} <span class="text-stone-400 font-normal">↗</span></a>
-                {:else}
-                  <p class="text-[15px] font-semibold leading-snug {isSeen ? 'text-stone-500' : ''}">{r.title}</p>
+            {@const thumb = r.kind === 'video' && r.url ? youtubeThumb(r.url) : null}
+            <article class="rounded-2xl border overflow-hidden transition-colors flex flex-col {isSeen ? 'border-stone-300 dark:border-stone-700 bg-stone-100/60 dark:bg-white/[0.03]' : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-transparent'}">
+              {#if thumb}
+                {@const thumbLabel = toggleLabel(isSeen)}
+                <a href={r.url} target="_blank" rel="noreferrer" class="relative block aspect-video bg-stone-900 group">
+                  <img src={thumb} alt="" loading="lazy" class="w-full h-full object-cover {isSeen ? 'opacity-60' : ''}" />
+                  <span class="absolute inset-0 flex items-center justify-center">
+                    <span class="w-11 h-11 rounded-full bg-black/60 text-white flex items-center justify-center text-lg group-hover:scale-110 transition-transform">▶</span>
+                  </span>
+                  <button
+                    on:click|preventDefault={() => onToggle(id)}
+                    aria-pressed={isSeen}
+                    title={thumbLabel}
+                    aria-label={thumbLabel}
+                    class="mono absolute top-2 right-2 w-7 h-7 rounded-lg border flex items-center justify-center text-sm transition-colors {isSeen ? 'bg-stone-100 text-stone-900 border-stone-100' : 'bg-black/60 text-transparent border-white/60 hover:border-white'}"
+                  >✓</button>
+                </a>
+              {/if}
+              <div class="flex gap-3 p-4 flex-1">
+                {#if !thumb}
+                  <button
+                    on:click={() => onToggle(id)}
+                    aria-pressed={isSeen}
+                    title={toggleLabel(isSeen)}
+                    class="mono mt-0.5 w-7 h-7 rounded-lg border flex items-center justify-center text-sm shrink-0 transition-colors {isSeen ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-400 dark:border-stone-600 text-transparent hover:border-stone-600'}"
+                  >✓</button>
                 {/if}
-                {#if r.meta}<p class="text-[13px] text-stone-500 mt-1">{r.meta}</p>{/if}
+                <div class="flex-1 min-w-0">
+                  {#if !thumb}
+                    <div class="mono w-8 h-8 rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 flex items-center justify-center text-base mb-2">{meta.icon}</div>
+                  {/if}
+                  {#if r.url}
+                    <a href={r.url} target="_blank" rel="noreferrer" class="text-[15px] font-semibold leading-snug hover:underline underline-offset-4 {isSeen ? 'text-stone-500' : ''}">{r.title} <span class="text-stone-400 font-normal">↗</span></a>
+                  {:else}
+                    <p class="text-[15px] font-semibold leading-snug {isSeen ? 'text-stone-500' : ''}">{r.title}</p>
+                  {/if}
+                  {#if r.desc}<p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{r.desc}</p>{/if}
+                  {#if r.meta}<p class="mono text-[11px] uppercase tracking-[0.12em] text-stone-400 mt-2">{r.meta}</p>{/if}
+                </div>
               </div>
             </article>
           {/each}

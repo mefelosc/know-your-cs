@@ -42,6 +42,8 @@ export interface TopicResource {
   title: string;
   url: string;
   meta?: string;
+  /** Uma linha: o que este recurso cobre e por que vale o tempo. */
+  desc?: string;
 }
 
 export interface TopicBook {
@@ -49,6 +51,8 @@ export interface TopicBook {
   author: string;
   chapter: string;
   url?: string;
+  /** Uma linha: o que estes capítulos entregam. */
+  desc?: string;
 }
 
 export interface Topic {
