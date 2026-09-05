@@ -6,8 +6,17 @@
  * 1 tópico = 1 entrada: importe o componente e registre pelo id usado
  * no bloco `{ type: 'svg', id }` do verbete.
  */
-import type { ComponentType } from 'svelte';
+import type { Component } from 'svelte';
+import FsmStates from './svg/FsmStates.svelte';
+import SqlJoinVenn from './svg/SqlJoinVenn.svelte';
+import PipelineCpu from './svg/PipelineCpu.svelte';
+import BinarySearchRange from './svg/BinarySearchRange.svelte';
+import OsiModel from './svg/OsiModel.svelte';
 
-export const SVG_REGISTRY: Record<string, ComponentType> = {
-  // Fase B preenche (stack-heap-diagram, tcp-handshake, ...). Vazio = fallback gracioso.
+export const SVG_REGISTRY: Record<string, Component> = {
+  'fsm-states': FsmStates,
+  'sql-join-venn': SqlJoinVenn,
+  'pipeline-cpu': PipelineCpu,
+  'binary-search-range': BinarySearchRange,
+  'osi-model': OsiModel
 };

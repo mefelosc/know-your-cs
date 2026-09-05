@@ -7,8 +7,8 @@
  * sem som, teclado navegável, prefers-reduced-motion desliga animação,
  * ~200–400 linhas. Cada playground = 1 commit (registro + bloco + teste).
  */
-import type { ComponentType } from 'svelte';
+import type { Component } from 'svelte';
 
-export const PLAYGROUND_REGISTRY: Record<string, ComponentType> = {
+export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   // Fase B preenche (bits-flip, sorting-viz, binary-search, ...). Vazio = fallback gracioso.
 };
