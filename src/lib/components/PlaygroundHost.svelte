@@ -1,0 +1,22 @@
+<script lang="ts">
+  import { PLAYGROUND_REGISTRY } from './playgrounds/playgroundRegistry';
+
+  export let id: string = '';
+  export let title: string = '';
+  export let caption: string | undefined = undefined;
+
+  $: component = PLAYGROUND_REGISTRY[id] ?? null;
+</script>
+
+<div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6 bg-white dark:bg-transparent">
+  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1">Interativo</p>
+  <p class="font-bold text-[15px] mb-4">{title}</p>
+  {#if component}
+    <svelte:component this={component} />
+  {:else}
+    <p class="mono text-xs text-stone-500 dark:text-stone-400">simulação: {id}</p>
+  {/if}
+  {#if caption}
+    <p class="text-[13px] text-stone-500 dark:text-stone-400 mt-3 leading-relaxed">{caption}</p>
+  {/if}
+</div>

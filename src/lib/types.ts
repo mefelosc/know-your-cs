@@ -1,9 +1,22 @@
 export interface QuizQuestion {
   id: string;
   question: string;
+  /** multiple = 4 opções (default quando ausente, legado); visual/editing usam options+correctIndex. */
+  kind?: 'multiple' | 'ordering' | 'match' | 'visual' | 'editing';
   options: [string, string, string, string];
   correctIndex: 0 | 1 | 2 | 3;
   explanation: string;
+  /** Dica nível 1 (2.4): keyTerm relacionado. Nível 2 = 1ª frase da explanation. */
+  hint?: string;
+  /** ordering: ORDEM CORRETA (player embaralha com seed do qid, igual pt/en). */
+  items?: string[];
+  /** match: pares com id estável (embaralha com seed do qid). */
+  pairs?: { id: string; left: string; right: string }[];
+  /** visual: imagem do enunciado (Commons verificada). */
+  image?: { src: string; alt: string; credit?: string; creditUrl?: string };
+  /** editing: código com 1 linha errada (opções = correções). */
+  code?: string;
+  language?: string;
 }
 
 export type ContentBlock =
@@ -17,7 +30,13 @@ export type ContentBlock =
   | { type: 'code'; language?: string; code: string }
   | { type: 'timeline'; title?: string; items: { year: string; title: string; text: string }[] }
   | { type: 'keyTerms'; title?: string; items: { term: string; definition: string }[] }
-  | { type: 'figures'; title?: string; items: FigureItem[] };
+  | { type: 'figures'; title?: string; items: FigureItem[] }
+  /** Diagrama inline (código do app, tema-aware) — exceção à regra Commons. */
+  | { type: 'svg'; id: string; alt: string; caption?: string }
+  /** Simulação interativa (registry de playgrounds). */
+  | { type: 'interactive'; id: string; title: string; caption?: string }
+  /** Mapa mental do tópico (P2): grade compacta antes do lede. */
+  | { type: 'overview'; title?: string; items: OverviewItem[] };
 
 export interface FigureItem {
   name: string;
@@ -28,6 +47,14 @@ export interface FigureItem {
   alt?: string;
   credit?: string;
   creditUrl?: string;
+}
+
+export interface OverviewItem {
+  label: string;
+  kind: 'term' | 'image' | 'year';
+  value?: string;
+  src?: string;
+  alt?: string;
 }
 
 export interface TopicCover {

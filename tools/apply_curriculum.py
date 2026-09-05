@@ -79,6 +79,19 @@ def main() -> None:
                     removed = set(old_ids) - set(new_ids)
                     assert not removed, f"qid removido em {tid} ({lang}): {removed}"
                     assert len(new_ids) == len(set(new_ids)), f"qid duplicado em {tid} ({lang})"
+                    for q in new_quiz:
+                        kind = q.get("kind", "multiple")
+                        assert kind in ("multiple", "ordering", "match", "visual", "editing"), f"qtype inválido em {tid}/{q.get('id')}"
+                        assert q.get("explanation"), f"sem explanation em {tid}/{q.get('id')}"
+                        if kind == "ordering":
+                            assert len(q.get("items", [])) >= 2, f"ordering sem items em {tid}/{q.get('id')}"
+                        if kind == "match":
+                            pairs = q.get("pairs", [])
+                            assert len(pairs) >= 2, f"match sem pairs em {tid}/{q.get('id')}"
+                            assert len({p["id"] for p in pairs}) == len(pairs), f"pair id duplicado em {tid}/{q.get('id')}"
+                        if kind in ("multiple", "visual", "editing"):
+                            assert len(q.get("options", [])) == 4, f"options!=4 em {tid}/{q.get('id')}"
+                            assert q.get("correctIndex") in (0, 1, 2, 3), f"correctIndex inválido em {tid}/{q.get('id')}"
                     topic["quiz"] = new_quiz
                     topic.pop("quizShuffled", None)
                     n_rewritten += 1

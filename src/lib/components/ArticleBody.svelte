@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { ContentBlock } from '$lib/types';
+  import InlineSvg from './InlineSvg.svelte';
+  import PlaygroundHost from './PlaygroundHost.svelte';
 
   export let blocks: ContentBlock[] = [];
   export let locale: 'pt' | 'en' = 'pt';
@@ -137,6 +139,27 @@
                   </p>
                 {/if}
               </div>
+            </div>
+          {/each}
+        </div>
+      </section>
+    {:else if b.type === 'svg'}
+      <InlineSvg id={b.id} alt={b.alt} caption={b.caption} />
+    {:else if b.type === 'interactive'}
+      <PlaygroundHost id={b.id} title={b.title} caption={b.caption} />
+    {:else if b.type === 'overview'}
+      <section class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+        <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Mapa do tópico' : 'Topic map')}</h2>
+        <p class="text-[13px] text-stone-500 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes do lede.' : 'The essentials before the lede.'}</p>
+        <div class="grid gap-2 sm:grid-cols-2">
+          {#each b.items as item}
+            <div class="rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 flex items-center gap-3">
+              {#if item.kind === 'image' && item.src}
+                <img src={item.src} alt={item.alt ?? item.label} loading="lazy" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+              {:else}
+                <span class="mono text-[11px] font-bold text-stone-500 dark:text-stone-400 tabular-nums shrink-0">{item.value ?? '•'}</span>
+              {/if}
+              <span class="text-sm">{item.label}</span>
             </div>
           {/each}
         </div>

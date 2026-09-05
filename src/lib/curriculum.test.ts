@@ -7,16 +7,27 @@ const langs = { pt: pt as unknown as Area[], en: en as unknown as Area[] };
 
 describe('curriculum integrity', () => {
   for (const [lang, areas] of Object.entries(langs)) {
-    it(`${lang}: every question has 4 unique options and a valid correctIndex`, () => {
+    it(`${lang}: every question is valid for its qtype`, () => {
       for (const a of areas) {
         for (const t of a.topics) {
           expect(t.quiz.length).toBeGreaterThanOrEqual(3);
           for (const q of t.quiz) {
-            expect(q.options).toHaveLength(4);
-            expect(q.correctIndex).toBeGreaterThanOrEqual(0);
-            expect(q.correctIndex).toBeLessThanOrEqual(3);
-            expect(new Set(q.options).size).toBe(4);
+            const kind = q.kind ?? 'multiple';
             expect(q.explanation.length).toBeGreaterThan(10);
+            if (kind === 'ordering') {
+              expect(q.items?.length ?? 0).toBeGreaterThanOrEqual(2);
+            } else if (kind === 'match') {
+              expect(q.pairs?.length ?? 0).toBeGreaterThanOrEqual(2);
+              expect(new Set((q.pairs ?? []).map((p) => p.id)).size).toBe((q.pairs ?? []).length);
+            } else {
+              expect(q.options).toHaveLength(4);
+              expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+              expect(q.correctIndex).toBeLessThanOrEqual(3);
+              expect(new Set(q.options).size).toBe(4);
+            }
+            if (kind === 'visual') {
+              expect(q.image?.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
+            }
           }
         }
       }
@@ -24,12 +35,15 @@ describe('curriculum integrity', () => {
   }
 
   it('correct answers are distributed across positions (no always-A)', () => {
+    // só multiple/visual entram no balanço (ordering/match não têm correctIndex; editing conta como multiple)
+    const counted = (q: { kind?: string }) => (q.kind ?? 'multiple') !== 'ordering' && q.kind !== 'match';
     for (const areas of Object.values(langs)) {
       const counts = [0, 0, 0, 0];
       let total = 0;
       for (const a of areas) {
         for (const t of a.topics) {
           for (const q of t.quiz) {
+            if (!counted(q)) continue;
             counts[q.correctIndex]++;
             total++;
           }
@@ -56,7 +70,12 @@ describe('curriculum integrity', () => {
       const enTopic = enTopics.find((t) => t.id === ptTopic.id)!;
       expect(enTopic.quiz.map((q) => q.id)).toEqual(ptTopic.quiz.map((q) => q.id));
       for (let i = 0; i < ptTopic.quiz.length; i++) {
-        expect(enTopic.quiz[i].correctIndex).toBe(ptTopic.quiz[i].correctIndex);
+        // ordering/match: paridade é de ids e ordem inicial (seed do qid); sem correctIndex
+        const kind = ptTopic.quiz[i].kind ?? 'multiple';
+        expect(enTopic.quiz[i].kind ?? 'multiple').toBe(kind);
+        if (kind !== 'ordering' && kind !== 'match') {
+          expect(enTopic.quiz[i].correctIndex).toBe(ptTopic.quiz[i].correctIndex);
+        }
       }
     }
   });
@@ -110,6 +129,15 @@ describe('curriculum integrity', () => {
           if (b.type === 'image') {
             expect(b.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
             expect(b.creditUrl).toMatch(/^https:\/\//);
+          }
+          if (b.type === 'svg' || b.type === 'interactive') {
+            expect(b.id.length).toBeGreaterThan(1);
+          }
+          if (b.type === 'overview') {
+            expect(b.items.length).toBeGreaterThanOrEqual(1);
+            for (const item of b.items) {
+              expect(item.label.length).toBeGreaterThan(1);
+            }
           }
         }
         if (t.cover) {

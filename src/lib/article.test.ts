@@ -24,6 +24,16 @@ describe('article helpers', () => {
     expect(toc.map((t) => t.id)).toEqual(['historia', 'linha-do-tempo', 'historia-2', 'atores', 'conceitos-chave']);
   });
 
+  it('ignores svg/interactive/overview blocks in TOC', () => {
+    const blocks: ContentBlock[] = [
+      { type: 'svg', id: 'x', alt: 'x' },
+      { type: 'interactive', id: 'y', title: 'Y' },
+      { type: 'overview', items: [{ label: 'Z', kind: 'term' }] },
+      { type: 'heading', text: 'H' }
+    ];
+    expect(extractToc(blocks).map((t) => t.text)).toEqual(['H']);
+  });
+
   it('quizSection splits long exams into 3 parts, short stays single', () => {
     expect(quizSection(0, 3, 'pt')).toBe('Prova');
     expect(quizSection(0, 6, 'pt')).toBe('Parte 1 · Conceitos');
