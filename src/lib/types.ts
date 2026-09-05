@@ -44,6 +44,8 @@ export interface TopicResource {
   meta?: string;
   /** Uma linha: o que este recurso cobre e por que vale o tempo. */
   desc?: string;
+  /** Capa explícita (playlists/canais não têm thumb automática). */
+  thumb?: string;
 }
 
 export interface TopicBook {

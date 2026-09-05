@@ -14,3 +14,14 @@ export function youtubeThumb(url: string): string | null {
   const id = youtubeIdFromUrl(url);
   return id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : null;
 }
+
+/** Favicon do domínio (para links sem thumb); null se a URL for inválida. */
+export function faviconFor(url: string): string | null {
+  try {
+    const host = new URL(url).hostname;
+    if (!host || host === 'localhost') return null;
+    return `https://www.google.com/s2/favicons?domain=${host}&sz=128`;
+  } catch {
+    return null;
+  }
+}

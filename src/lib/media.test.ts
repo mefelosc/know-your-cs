@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { youtubeIdFromUrl, youtubeThumb } from '$lib/media';
+import { youtubeIdFromUrl, youtubeThumb, faviconFor } from '$lib/media';
 
 describe('youtube helpers', () => {
   it('extracts ids from watch/youtu.be/embed/shorts', () => {
@@ -21,5 +21,12 @@ describe('youtube helpers', () => {
     expect(youtubeThumb('https://www.youtube.com/watch?v=xajcV4lwY3Q')).toBe(
       'https://i.ytimg.com/vi/xajcV4lwY3Q/hqdefault.jpg'
     );
+  });
+
+  it('favicons per domain, null on invalid urls', () => {
+    expect(faviconFor('https://cs50.harvard.edu/x/')).toBe(
+      'https://www.google.com/s2/favicons?domain=cs50.harvard.edu&sz=128'
+    );
+    expect(faviconFor('notaurl')).toBeNull();
   });
 });
