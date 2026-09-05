@@ -107,10 +107,10 @@ describe('levelForXp', () => {
 });
 
 describe('earnedBadges', () => {
-  const ctx = {
+  const ctx: { completed: string[]; totalTopics: number; levelTopics: Record<'intro' | 'core' | 'avancado', string[]> } = {
     completed: ['a', 'b'],
     totalTopics: 28,
-    levelTopics: { intro: ['a'], core: ['b'], avancado: ['c'] } as const
+    levelTopics: { intro: ['a'], core: ['b'], avancado: ['c'] }
   };
   it('first-byte, explorer e maratonista/completista por contagem', () => {
     expect(earnedBadges(emptyGamification(), { ...ctx, completed: [] })).toEqual([]);
