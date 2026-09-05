@@ -8965,6 +8965,312 @@
             "text": "Liste inodes, monte um loop device e simule queda com journal: FS se aprende quebrando sem medo (em VM). A prova exige 100%."
           }
         ]
+      },
+      {
+        "id": "concorrencia",
+        "areaId": "sistemas",
+        "title": "Concorrência e threads",
+        "why": "Race, deadlock e async: coordenar o que roda junto.",
+        "explainPrompt": "Explique deadlock com os filósofos.",
+        "videos": [
+          {
+            "title": "Como funcionam as GOROUTINES, concorrência/paralelismo e threads (HunCoding)",
+            "url": "https://www.youtube.com/watch?v=PMM5Fia9O4g",
+            "meta": "HunCoding",
+            "desc": "Goroutines explicadas: concorrência na prática Go."
+          }
+        ],
+        "readings": [
+          {
+            "title": "threading — Threads em Python",
+            "url": "https://docs.python.org/pt-br/3/library/threading.html",
+            "desc": "O manual de threads do Python."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 26–33: concorrência",
+            "desc": "OSTEP concorrente: do lock ao futuro."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "conc-q1",
+            "question": "Race condition acontece quando…",
+            "options": [
+              "Falta RAM",
+              "Rede cai",
+              "Dois acessam dividido sem ordem e um perde",
+              "O disco enche"
+            ],
+            "correctIndex": 2,
+            "explanation": "Ordem decide: sem lock, o resultado varia."
+          },
+          {
+            "id": "conc-q2",
+            "question": "Deadlock dos filósofos se quebra com…",
+            "options": [
+              "Mais threads",
+              "Ordem global de locks (quebra o ciclo)",
+              "Menos RAM",
+              "Reboot"
+            ],
+            "correctIndex": 1,
+            "explanation": "Ciclo exige espera circular: ordene e some."
+          },
+          {
+            "id": "conc-q3",
+            "question": "Thread no CPython para CPU-bound…",
+            "options": [
+              "Não paraleliza: GIL — use processos",
+              "Paraleliza de verdade (GIL não existe)",
+              "Só com GPU",
+              "É proibida"
+            ],
+            "correctIndex": 0,
+            "explanation": "GIL serializa bytecode: processo por núcleo."
+          },
+          {
+            "id": "conc-q4",
+            "question": "Async brilha quando há…",
+            "options": [
+              "Só cálculo",
+              "Compilação",
+              "Boot",
+              "Milhares de esperas de I/O"
+            ],
+            "correctIndex": 3,
+            "explanation": "Cooperativo: espera sem bloquear thread."
+          },
+          {
+            "id": "conc-q5",
+            "question": "Mensagem (fila/canal) em vez de lock porque…",
+            "options": [
+              "É mais lento sempre",
+              "Evita memória dividida: dono único por dado",
+              "Gasta mais CPU",
+              "Exige GPU"
+            ],
+            "correctIndex": 1,
+            "explanation": "CSP: comunique, não compartilhe."
+          },
+          {
+            "id": "conc-q6",
+            "question": "Pegadinha: mais threads = mais rápido?",
+            "options": [
+              "Sim, sempre",
+              "Não: troca de contexto e lock cobram — meça",
+              "Só em Python",
+              "Só com SSD"
+            ],
+            "correctIndex": 2,
+            "explanation": "Concorrência tem custo: perfil antes."
+          },
+          {
+            "id": "conc-q7",
+            "kind": "ordering",
+            "question": "Coloque em ordem cronológica:",
+            "items": [
+              "Semáforo de Dijkstra",
+              "CSP de Hoare",
+              "Relógios de Lamport",
+              "Async e atores"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Ordem da Linha do tempo do verbete."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Aerial_view_of_Autobahnkreuz_K%C3%B6ln-Nord.jpg/1920px-Aerial_view_of_Autobahnkreuz_K%C3%B6ln-Nord.jpg",
+          "alt": "Entroncamento rodoviário visto de cima",
+          "caption": "Entroncamento: fluxos que se cruzam sem travar — concorrência civilizada.",
+          "credit": "Via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Autobahnkreuz_K%C3%B6ln-Nord.jpg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "Um núcleo faz uma coisa por vez; seu programa finge fazer dez. Concorrência é coordenar threads que dividem memória — e o preço do descuido tem nome: race, deadlock e bug que some no debugger."
+          },
+          {
+            "type": "heading",
+            "text": "História"
+          },
+          {
+            "type": "paragraph",
+            "text": "Dijkstra batizou a exclusão mútua e inventou o semáforo (1965): um contador que decide quem entra na região crítica. Hoare propôs processos sequenciais que conversam (CSP, 1978) — mensagem em vez de memória dividida. Lamport deu relógios lógicos ao caos distribuído. Três ideias, meio século de threads."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Edsger_Wybe_Dijkstra.jpg/960px-Edsger_Wybe_Dijkstra.jpg",
+            "alt": "Edsger Dijkstra",
+            "caption": "Dijkstra: inventou o semáforo (1965) — contar para coordenar.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Edsger_Wybe_Dijkstra.jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "O quarteto do medo: race condition (dois escrevem, um perde), deadlock (cada um segura um garfo e espera o outro — os filósofos), livelock (todos cedem, ninguém anda) e starvation (um nunca é atendido). Regra de bolso: ordem global nos locks quebra o ciclo do deadlock."
+          },
+          {
+            "type": "image",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/8/81/Dining_philosophers_diagram.jpg",
+            "alt": "Diagrama do jantar dos filósofos",
+            "caption": "O jantar dos filósofos: 5 garfos, 5 pensadores — deadlock desenhado.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Dining_philosophers_diagram.jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "Na prática moderna: thread para I/O, processo para CPU (fuja do GIL), async para milhares de conexões, mensagem (fila, canal) em vez de lock sempre que der. E teste de estresse com seed variada — Heisenbug adora horário comercial."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import threading\n\ncontador = 0\ntrava = threading.Lock()\n\ndef soma():\n    global contador\n    for _ in range(100_000):\n        with trava:      # sem isto: race, e o total mente\n            contador += 1"
+          },
+          {
+            "type": "timeline",
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "year": "1965",
+                "title": "Semáforo de Dijkstra",
+                "text": "P e V coordenam a região crítica."
+              },
+              {
+                "year": "1978",
+                "title": "CSP de Hoare",
+                "text": "Processos conversam por mensagens."
+              },
+              {
+                "year": "1978",
+                "title": "Relógios de Lamport",
+                "text": "Antes e depois sem relógio de parede."
+              },
+              {
+                "year": "2000s",
+                "title": "Multicore em tudo",
+                "text": "Thread deixa de ser luxo e vira padrão."
+              },
+              {
+                "year": "Hoje",
+                "title": "Async e atores",
+                "text": "Mil conexões sem mil threads."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Contexto: onde isso se encaixa"
+          },
+          {
+            "type": "paragraph",
+            "text": "SO deu processos; aqui eles colidem: memória dividida exige protocolo. Prepara distribuídos (a rede é concorrência com latência), banco (transação é concorrência civilizada) e qualquer servidor que atenda gente de verdade."
+          },
+          {
+            "type": "heading",
+            "text": "Uso: para que serve hoje"
+          },
+          {
+            "type": "paragraph",
+            "text": "Quem pensa concorrente escreve servidor que não cai no pico: isola estado, trava pouco e na mesma ordem, prefere mensagem. E lê deadlock no log sem pânico."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Contador errado sob carga? Race: proteja a região crítica com lock.",
+              "Travou tudo parado? Deadlock: mesma ordem de locks em todo lugar.",
+              "Mil conexões lentas? Async/event-loop em vez de thread por cliente.",
+              "CPU presa no GIL? Multiprocessing: processo por núcleo."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Três nomes sincronizam esse relógio: Dijkstra contou, Hoare conversou e Lamport ordenou — semáforo, mensagem e tempo."
+          },
+          {
+            "type": "figures",
+            "title": "Atores: pessoas e empresas",
+            "items": [
+              {
+                "name": "Edsger Dijkstra",
+                "years": "1930–2002",
+                "role": "Semáforo · 1965",
+                "text": "Deu nome e solução à exclusão mútua: P e V, dormir e acordar com ordem.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Edsger_Wybe_Dijkstra.jpg/960px-Edsger_Wybe_Dijkstra.jpg",
+                "alt": "Edsger Dijkstra",
+                "credit": "Via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Edsger_Wybe_Dijkstra.jpg"
+              },
+              {
+                "name": "Tony Hoare",
+                "years": "1934–",
+                "role": "CSP · 1978",
+                "text": "Processos que conversam por mensagens: a base teórica de Go e Erlang.",
+                "src": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Tony_Hoare_%28FLoC_2006%29.jpg",
+                "alt": "Tony Hoare",
+                "credit": "Via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Tony_Hoare_(FLoC_2006).jpg"
+              },
+              {
+                "name": "Leslie Lamport",
+                "years": "1941–",
+                "role": "Relógios · LaTeX · Turing 2013",
+                "text": "Tempo em sistema distribuído: relógios lógicos ordenam o antes e o depois (sem retrato livre no Commons)."
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "term": "Race condition",
+                "definition": "Dois acessam, um perde: ordem decide o resultado."
+              },
+              {
+                "term": "Deadlock",
+                "definition": "Espera circular: ninguém larga, ninguém anda."
+              },
+              {
+                "term": "Semáforo/mutex",
+                "definition": "Contador ou trava: um por vez na crítica."
+              },
+              {
+                "term": "CSP/atores",
+                "definition": "Mensagem em vez de memória dividida."
+              },
+              {
+                "term": "Async",
+                "definition": "Uma thread, mil esperas cooperativas."
+              },
+              {
+                "term": "GIL",
+                "definition": "Trava global do CPython: thread não paraleliza CPU."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "9YTzD7Mu48I",
+            "title": "Concorrência em Python: A Teoria de Tudo (Otávio Miranda)"
+          },
+          {
+            "type": "callout",
+            "title": "Como estudar este verbete",
+            "text": "Provoque uma race de propósito, meça o erro, conserte com lock — depois troque por fila. Concorrência entra pelo susto controlado. A prova exige 100%."
+          }
+        ]
       }
     ]
   },
