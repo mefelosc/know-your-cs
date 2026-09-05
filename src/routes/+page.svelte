@@ -19,22 +19,9 @@
   $: totalQuiz = ordered.reduce((n, o) => n + o.topic.quiz.length, 0);
 </script>
 
-<!-- HERO cinematográfico: timelapse do ábaco à IA -->
-<section class="relative overflow-hidden bg-stone-950 text-stone-50">
-  <div
-    class="absolute inset-0 bg-cover bg-center"
-    style="background-image: url('https://i.ytimg.com/vi/XvDZLjaCJuw/maxresdefault.jpg')"
-  ></div>
-  <iframe
-    class="hero-video absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
-    style="width: 100vw; height: 56.25vw; min-height: 100%; min-width: 177.78vh;"
-    src="https://www.youtube-nocookie.com/embed/XvDZLjaCJuw?autoplay=1&mute=1&loop=1&playlist=XvDZLjaCJuw&controls=0&rel=0&modestbranding=1&playsinline=1"
-    title="UNIX: Making Computers Easier To Use — AT&T Archives (1982)"
-    loading="lazy"
-    allow="autoplay; encrypted-media; picture-in-picture"
-  ></iframe>
-  <div class="absolute inset-0 bg-gradient-to-b from-stone-950/85 via-stone-950/70 to-stone-950"></div>
-  <div class="relative max-w-5xl mx-auto px-4 pt-20 pb-16 sm:pt-28 sm:pb-24">
+<!-- HERO -->
+<section class="bg-stone-950 text-stone-50">
+  <div class="max-w-5xl mx-auto px-4 pt-20 pb-16 sm:pt-28 sm:pb-24">
     <p class="mono text-[11px] uppercase tracking-[0.25em] text-stone-300 mb-5">{$t('hero_badge')}</p>
     <h1 class="serif text-5xl sm:text-7xl font-bold leading-[1.02] max-w-3xl">
       {$t('hero_title_a')}<br />{$t('hero_title_b')}
