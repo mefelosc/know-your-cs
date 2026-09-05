@@ -80,14 +80,37 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
 
 ## Roadmap (ordem sugerida)
 
-1. Replicar o verbete modelo para os demais tópicos do `comeco` e depois por área
-   (`fundamentos` → …): cada um com capa, História/Contexto/Uso, `timeline` +
-   `figures` (atores/empresas) + `keyTerms`, imagens verificadas e prova de 6+
-   questões em 3 partes. `historia-da-computacao` é a referência pronta (18 blocos,
-   capa, 2 vídeos, 6 questões pt/en).
+1. **Expansão do currículo (28 → ~46 tópicos)** — cobrir todo o CS imaginável, mantendo
+   a cadeia linear. Novos tópicos (`+`); cada um com o pacote completo ×2 idiomas
+   (capa, verbete ~18 blocos, 2 vídeos, leitura, livro, prova de 6 em 3 partes):
+   - `comeco` (4, só completar conteúdo): replicar modelo nos 3 restantes.
+   - `fundamentos` (3→5): + `debug-erros` + `tipos-memoria`.
+   - `matematica` (3→4): + `combinatoria-inducao`.
+   - `dsa` (3→5): + `recursao` + `hash-dinamica`.
+   - `sistemas` (3→5): + `concorrencia` + `virtualizacao-containers`.
+   - `banco-dados` (3→4): + `indices-otimizacao`.
+   - `engenharia` (3→5): + `system-design` + `cicd-deploy`.
+   - `teoria` (3→4): + `criptografia-informacao`.
+   - `eletivas` (3→8): + `frontend-web` + `nuvem-devops` + `engenharia-dados` +
+     `entrevistas-tecnicas` + `paradigmas`.
+   Referência pronta: `historia-da-computacao` (18 blocos, capa, `figures`, 2 vídeos,
+   6 questões pt/en).
 2. Perfis locais com código simples (multiusuário no mesmo navegador, sem backend).
 3. Backend (Supabase) com contas anônimas por código — SÓ quando abrir ao público.
 4. Abertura do repo (templates, CoC, CI).
+
+## Protocolo de execução autônoma (yolo / madrugada)
+
+- **1 tópico = 1 commit**, mensagem PT-BR convencional. `git log` é o rastreador de
+  progresso; retomar sempre do último commit verde.
+- **Só commita verde**: `npm test` + `svelte-check` 0 erros + `npm run build` +
+  HTTP 200 em toda mídia nova + preview renderizando. Se ficar vermelho, o commit
+  descreve o que falta — nunca commita quebrado como “pronto”.
+- **Nunca travar esperando o usuário**: sem ferramenta de pergunta em sessão
+  autônoma; decisão pendente vira nota no log do commit e segue para o próximo item.
+- Permissões yolo ficam em `.opencode/opencode.json` (allowlist do repo + `deny`
+  em pergunta e `.env`). Mídia sempre hotlink (Commons/YouTube verificados) —
+  **não** baixar binários para o git.
 
 ## Anti-metas (não fazer)
 
