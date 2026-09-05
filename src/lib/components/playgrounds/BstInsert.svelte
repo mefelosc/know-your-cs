@@ -50,18 +50,20 @@
     let i = 0;
     for (;;) {
       path.push(nodes[i].v);
+      const l = nodes[i].l;
+      const r = nodes[i].r;
       if (v < nodes[i].v) {
-        if (nodes[i].l === null) {
+        if (l === null) {
           nodes[i].l = nodes.length;
           break;
         }
-        i = nodes[i].l;
+        i = l;
       } else if (v > nodes[i].v) {
-        if (nodes[i].r === null) {
+        if (r === null) {
           nodes[i].r = nodes.length;
           break;
         }
-        i = nodes[i].r;
+        i = r;
       } else break;
     }
     nodes = [...nodes, { v, l: null, r: null, x: 0, y: 0 }];
