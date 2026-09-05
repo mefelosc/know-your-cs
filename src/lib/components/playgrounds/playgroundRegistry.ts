@@ -13,11 +13,13 @@ import SortingViz from './SortingViz.svelte';
 import BinarySearch from './BinarySearch.svelte';
 import GraphBfsDfs from './GraphBfsDfs.svelte';
 import DfaSimulator from './DfaSimulator.svelte';
+import SqlJoin from './SqlJoin.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
   'sorting-viz': SortingViz,
   'binary-search': BinarySearch,
   'graph-bfs-dfs': GraphBfsDfs,
-  'dfa-simulator': DfaSimulator
+  'dfa-simulator': DfaSimulator,
+  'sql-join': SqlJoin
 };
