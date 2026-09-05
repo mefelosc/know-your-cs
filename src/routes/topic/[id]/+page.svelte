@@ -1,7 +1,9 @@
 <script lang="ts">
   import { page } from '$app/stores';
+  import { browser } from '$app/environment';
+  import { onMount, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
-  import { getTopic, getArea, orderedTopicIds, resourceCounts } from '$lib/curriculum';
+  import { getTopic, getArea, getOrderedTopics, orderedTopicIds, resourceCounts } from '$lib/curriculum';
   import { extractToc } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicUnlocked, isTopicDone, reviewMode } from '$lib/progress';
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
@@ -33,6 +35,51 @@
   $: best = topic ? ($progress.quizBest[topic.id] ?? 0) : 0;
   $: self = topic ? $progress.selfCheck[topic.id] : undefined;
   $: toc = topic?.content ? extractToc(topic.content, $locale) : [];
+  $: orderedAll = getOrderedTopics($locale);
+  $: prevEntry = found?.prev ? orderedAll.find((o) => o.topic.id === found.prev?.topicId) : undefined;
+  $: nextEntry = found?.next ? orderedAll.find((o) => o.topic.id === found.next?.topicId) : undefined;
+  $: nextUnlocked = nextEntry ? ($reviewMode || isTopicUnlocked($progress, ids, counts, nextEntry.topic.id)) : false;
+
+  // Barra de progresso de leitura + scrollspy do índice
+  let scrollPct = 0;
+  let activeId = '';
+  let spy: IntersectionObserver | null = null;
+
+  function onScroll() {
+    if (!browser) return;
+    const h = document.documentElement;
+    const max = h.scrollHeight - h.clientHeight;
+    scrollPct = max > 0 ? Math.min(100, (h.scrollTop / max) * 100) : 0;
+  }
+
+  async function setupSpy() {
+    if (!browser) return;
+    spy?.disconnect();
+    await tick();
+    const els = document.querySelectorAll('article [id]');
+    if (!els.length) return;
+    spy = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) if (e.isIntersecting) activeId = (e.target as HTMLElement).id;
+      },
+      { rootMargin: '-30% 0px -60% 0px' }
+    );
+    els.forEach((el) => spy!.observe(el));
+  }
+
+  onMount(() => {
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      spy?.disconnect();
+    };
+  });
+
+  $: if (browser && tab === 'learn' && topic) {
+    id;
+    void setupSpy();
+  }
   $: resources = topic
     ? [
         ...topic.videos.map((v, i) => ({ kind: 'video' as const, title: v.title, url: v.url, meta: v.meta, desc: v.desc, idx: i })),
@@ -67,6 +114,8 @@
   </div>
 {:else}
   <article class="max-w-6xl mx-auto px-4 pt-10 pb-8">
+    <!-- Progresso de leitura -->
+    <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
     <!-- Retranca estilo enciclopédia -->
     <div class="mono flex items-center gap-2 text-xs text-stone-500">
       <a href="/" class="hover:underline underline-offset-4">know-your-cs</a>
@@ -96,7 +145,7 @@
     </div>
 
     {#if topic.cover}
-      <figure class="mt-5 rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800">
+      <figure class="mt-6 rounded-3xl overflow-hidden border border-stone-200 dark:border-stone-800 ring-1 ring-stone-900/5 shadow-sm">
         <img src={topic.cover.src} alt={topic.cover.alt} loading="eager" class="w-full aspect-[21/9] object-cover bg-stone-200 dark:bg-stone-800" />
         {#if topic.cover.caption}
           <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
@@ -158,7 +207,7 @@
               <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">{tt($locale, 'toc_title')}</p>
               <ol class="space-y-1.5 text-sm">
                 {#each toc as entry, i}
-                  <li><a href="#{entry.id}" class="text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:underline underline-offset-4"><span class="mono text-[11px] text-stone-400 mr-1.5 tabular-nums">{i + 1}</span>{entry.text}</a></li>
+                  <li><a href="#{entry.id}" class="hover:underline underline-offset-4 {entry.id === activeId ? 'font-bold text-stone-900 dark:text-stone-100' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'}"><span class="mono text-[11px] text-stone-400 mr-1.5 tabular-nums">{i + 1}</span>{entry.text}</a></li>
                 {/each}
               </ol>
             </nav>
@@ -168,6 +217,29 @@
           </button>
         </aside>
       </div>
+
+      <!-- Anterior / próxima etapa -->
+      <nav class="mt-10 grid gap-3 sm:grid-cols-2">
+        {#if prevEntry}
+          <a href="/topic/{prevEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">← {$locale === 'pt' ? 'Anterior' : 'Previous'}</p>
+            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4"><span class="mono text-xs text-stone-400 tabular-nums mr-2">{String(prevEntry.index + 1).padStart(2, '0')}</span>{prevEntry.topic.title}</p>
+          </a>
+        {:else}<span></span>{/if}
+        {#if nextEntry}
+          {#if nextUnlocked}
+            <a href="/topic/{nextEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
+              <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$locale === 'pt' ? 'Próxima' : 'Next'} →</p>
+              <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.topic.title} <span class="mono text-xs text-stone-400 tabular-nums ml-2">{String(nextEntry.index + 1).padStart(2, '0')}</span></p>
+            </a>
+          {:else}
+            <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right opacity-45">
+              <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$locale === 'pt' ? 'Próxima' : 'Next'} 🔒</p>
+              <p class="font-semibold text-[15px] mt-1">{nextEntry.topic.title} <span class="mono text-xs text-stone-400 tabular-nums ml-2">{String(nextEntry.index + 1).padStart(2, '0')}</span></p>
+            </div>
+          {/if}
+        {/if}
+      </nav>
     {:else}
       <div class="mt-5 max-w-3xl">
         <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6 mb-4">
