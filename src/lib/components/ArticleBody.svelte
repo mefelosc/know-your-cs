@@ -56,8 +56,8 @@
         </ul>
       {/if}
     {:else if b.type === 'image'}
-      <figure class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800">
-        <img src={b.src} alt={b.alt} loading="lazy" class="w-full object-cover bg-stone-200 dark:bg-stone-800" />
+      <figure class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[620px] mx-auto">
+        <img src={b.src} alt={b.alt} loading="lazy" class="w-full max-h-[420px] object-cover object-top bg-stone-200 dark:bg-stone-800" />
         <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
           {b.caption}
           {#if b.credit}
@@ -125,7 +125,7 @@
           {#each b.items as item}
             <div class="rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
               {#if item.src}
-                <img src={item.src} alt={item.alt ?? item.name} loading="lazy" class="w-full aspect-[4/3] object-cover object-top bg-stone-200 dark:bg-stone-800" />
+                <img src={item.src} alt={item.alt ?? item.name} loading="lazy" class="w-full aspect-[16/10] object-cover object-top bg-stone-200 dark:bg-stone-800" />
               {/if}
               <div class="px-4 py-3">
                 <p class="font-bold text-sm">{item.name}{#if item.years} <span class="mono font-normal text-[11px] text-stone-500 tabular-nums">· {item.years}</span>{/if}</p>
