@@ -87,19 +87,22 @@ sugestão, não prisão.
 
 ## Roadmap (ordem sugerida)
 
-1. **Expansão do currículo (28 → ~46 tópicos)** — cobrir todo o CS imaginável, nos
-   níveis certos (Intro/Core/Avançado). Novos tópicos (`+`); cada um com o pacote completo ×2 idiomas
-   (capa, verbete ~18 blocos, 2 vídeos, leitura, livro, prova de 6 em 3 partes —
-   os 28 atuais já estão nesse padrão; novos entram nos níveis abaixo):
-   - `comeco` = Intro completo; `fundamentos` (3→5): + `debug-erros` + `tipos-memoria`.
-   - `matematica` (3→4): + `combinatoria-inducao`.
-   - `dsa` (3→5): + `recursao` + `hash-dinamica`.
-   - `sistemas` (3→5): + `concorrencia` + `virtualizacao-containers`.
-   - `banco-dados` (3→4): + `indices-otimizacao`.
-   - `engenharia` (3→5): + `system-design` + `cicd-deploy`.
-   - `teoria` (3→4): + `criptografia-informacao`.
-   - `eletivas` (3→8): + `frontend-web` + `nuvem-devops` + `engenharia-dados` +
-     `entrevistas-tecnicas` + `paradigmas`.
+1. **Expansão do currículo (28 → 47 tópicos, 2026-09-05)** — cobertura além do plano
+   original; cada novo com pacote completo ×2 idiomas (capa, verbete ~18 blocos,
+   embed + 1 vídeo em lista, leitura, livro, prova de 7 com ordering —
+   padrão atual é 7q após a Fase B). Estado por área (✓ feito, ○ pendente):
+   - `comeco` (4) completo; `fundamentos` (5): ✓ `regex-ferramentas`, `git-avancado`,
+     `debug-erros`; ○ `tipos-memoria` (parcialmente coberto por `gerenciamento-memoria`).
+   - `matematica` (5): ✓ `calculo-otimizacao`, `combinatoria-inducao`.
+   - `dsa` (7): ✓ `arvores-heaps`, `dp-greedy`, `grafos-avancados`, `arvores-avancadas`;
+     ○ `recursao`, `hash-dinamica` (conceitos diluídos nos 4 feitos).
+   - `sistemas` (7): ✓ `redes-tcp-dns`, `gerenciamento-memoria`, `sistemas-arquivos`,
+     `concorrencia`; ○ `virtualizacao-containers` (parcial em `nuvem-devops`).
+   - `banco-dados` (3): ○ `indices-otimizacao` (única área sem expansão).
+   - `engenharia` (4): ✓ `arquitetura-software`; ○ `system-design`, `cicd-deploy`.
+   - `teoria` (4): ✓ `complexidade-pnp`; ○ `criptografia-informacao`.
+   - `eletivas` (7): ✓ `seguranca-pratica`, `seguranca-software`, `frontend-web`,
+     `nuvem-devops`; ○ `engenharia-dados`, `entrevistas-tecnicas`, `paradigmas`.
    Referência pronta: `historia-da-computacao` (18 blocos, capa, `figures`, 2 vídeos,
    6 questões pt/en).
 2. Perfis locais com código simples (multiusuário no mesmo navegador, sem backend).
@@ -132,7 +135,7 @@ sugestão, não prisão.
   repetição (+10), selfcheck 1× (+5), revisão certa (+2), bônus diário (+10), streak-7
   (+25 na transição 6→7). Antifraude: `viewsAwarded`, `selfcheckAwarded`.
 - Níveis `LEVELS_XP` (1 Calouro → 10 Turing 🏆); badges em `BADGES` + `earnedBadges`
-  (derivados; `debug-erros`/`seguranca-pratica` inertes até os tópicos existirem).
+  (derivados; todos os tópicos com badge existem desde 2026-09-05).
 - Revisão espaçada (`review.ts`): concluiu → +3d; ok dobra, erro volta a 3;
   `pickReviewQuestions` determinístico por dia (máx 3, tópicos distintos).
 - Quiz `kind`: multiple (default) | ordering (`items` = ordem correta; embaralha com
