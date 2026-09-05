@@ -123,3 +123,23 @@ sugestão, não prisão.
 
 - Sem backend/auth por email agora; sem ranks; sem diagnóstico; sem reintroduzir cadeado;
 - sem cor fora do feedback de quiz; sem URL não verificada; sem editar `curriculum.*.json` à mão.
+
+## Gamificação, revisão e playgrounds (spec §1–4)
+
+- Stores: `kyc-progress-v2` (vistos/quiz), `kyc-gamification-v1` (XP/streak/badges),
+  `kyc-review-v1` (revisões). `resetProgress` zera os três. Migração tolerante sempre.
+- XP via `applyActivity` (`gamification.ts`, pura): visto 1× (+5), quiz 1ª vez (+50) /
+  repetição (+10), selfcheck 1× (+5), revisão certa (+2), bônus diário (+10), streak-7
+  (+25 na transição 6→7). Antifraude: `viewsAwarded`, `selfcheckAwarded`.
+- Níveis `LEVELS_XP` (1 Calouro → 10 Turing 🏆); badges em `BADGES` + `earnedBadges`
+  (derivados; `debug-erros`/`seguranca-pratica` inertes até os tópicos existirem).
+- Revisão espaçada (`review.ts`): concluiu → +3d; ok dobra, erro volta a 3;
+  `pickReviewQuestions` determinístico por dia (máx 3, tópicos distintos).
+- Quiz `kind`: multiple (default) | ordering (`items` = ordem correta; embaralha com
+  seed do qid) | match (`pairs` com id) | visual (`image` Commons) | editing (`code`).
+  Gabarito 14–40% conta multiple/visual/editing; ordering/match sem correctIndex.
+- Blocos: `svg` (registry `svgRegistry.ts`, exceção Commons aprovada), `interactive`
+  (registry `playgrounds/`, `PlaygroundHost`), `overview` (mapa mental, P2).
+  Fallback gracioso p/ id desconhecido. 1 playground = 1 commit.
+- QuizPlayer emite `finish {score, correct, total, errors}`; caller calcula
+  attempts/firstTime via stores.
