@@ -6,6 +6,13 @@
   import { getTopic, getArea, getOrderedTopics, resourceCounts } from '$lib/curriculum';
   import { extractToc } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicDone } from '$lib/progress';
+  import {
+    gamification,
+    applyActivity,
+    markTopicDone,
+    todayLocal
+  } from '$lib/gamification';
+  import { review, scheduleDone } from '$lib/review';
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
@@ -85,8 +92,44 @@
       ]
     : [];
 
-  function onFinish(e: CustomEvent<{ score: number }>) {
-    if (topic) recordTopicScore(topic.id, e.detail.score);
+  function onFinish(e: CustomEvent<{ score: number; correct: number; total: number; errors: number }>) {
+    if (!topic) return;
+    const prevBest = $progress.quizBest[topic.id] ?? 0;
+    const prevAttempts = $gamification.quizAttempts[topic.id] ?? 0;
+    recordTopicScore(topic.id, e.detail.score);
+    const today = todayLocal();
+    gamification.update((g) =>
+      applyActivity(
+        g,
+        {
+          type: 'quiz-pass',
+          topicId: topic.id,
+          attempts: prevAttempts + 1,
+          clean: e.detail.errors === 0,
+          firstTime: prevBest < 100 && e.detail.score >= 100
+        },
+        today
+      )
+    );
+    // conclusão (quiz + vistos): carimba data/idioma e agenda revisão +3d
+    if (e.detail.score >= 100 && allSeen) {
+      gamification.update((g) => markTopicDone(g, topic.id, $locale, today));
+      review.update((r) => scheduleDone(r, topic.id, today));
+    }
+  }
+
+  function toggleSeen(rid: string) {
+    const willMark = !$progress.viewed[rid];
+    toggleViewed(rid);
+    if (willMark) {
+      gamification.update((g) => applyActivity(g, { type: 'view', rid }, todayLocal()));
+    }
+  }
+
+  function doSelfCheck(v: 'yes' | 'maybe' | 'no') {
+    if (!topic) return;
+    recordSelfCheck(topic.id, v);
+    gamification.update((g) => applyActivity(g, { type: 'selfcheck', topicId: topic.id }, todayLocal()));
   }
 
   function retry() {
@@ -160,7 +203,7 @@
               <p class="font-bold text-base">📚 {tt($locale, 'go_deeper')}</p>
               <span class="mono text-[11px] text-stone-500 tabular-nums">{seen}/{resCount}</span>
             </div>
-            <ResourceCards {resources} topicId={topic.id} viewed={$progress.viewed} locale={$locale} onToggle={(rid) => toggleViewed(rid)} />
+            <ResourceCards {resources} topicId={topic.id} viewed={$progress.viewed} locale={$locale} onToggle={toggleSeen} />
             {#if !allSeen}
               <p class="mono text-[11px] text-stone-500 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
             {/if}
@@ -170,9 +213,9 @@
             <p class="font-semibold text-[15px]">🪞 {tt($locale, 'explain_check')}</p>
             <p class="text-[13px] text-stone-500 mt-1">{topic.explainPrompt}</p>
             <div class="flex gap-2 mt-3">
-              <button on:click={() => recordSelfCheck(topic.id, 'yes')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'yes' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'can_explain')}</button>
-              <button on:click={() => recordSelfCheck(topic.id, 'maybe')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'maybe' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'almost')}</button>
-              <button on:click={() => recordSelfCheck(topic.id, 'no')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'no' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'cannot')}</button>
+              <button on:click={() => doSelfCheck('yes')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'yes' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'can_explain')}</button>
+              <button on:click={() => doSelfCheck('maybe')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'maybe' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'almost')}</button>
+              <button on:click={() => doSelfCheck('no')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'no' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'cannot')}</button>
             </div>
           </div>
         </div>

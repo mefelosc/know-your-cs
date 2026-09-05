@@ -1,5 +1,7 @@
 import { writable } from 'svelte/store';
 import { browser } from '$app/environment';
+import { resetGamification } from './gamification';
+import { resetReview } from './review';
 import type { ProgressState } from './types';
 
 const KEY = 'kyc-progress-v2'; // v2: chaves por índice; mudou quando o embed saiu da lista de vídeos (v1 virou legado)
@@ -63,6 +65,8 @@ export function toggleViewed(resourceId: string) {
 
 export function resetProgress() {
   progress.set(empty);
+  resetGamification();
+  resetReview();
   if (browser) localStorage.removeItem(KEY);
 }
 

@@ -3,7 +3,10 @@
   import { locale, toggleLocale, t } from '$lib/i18n';
   import { theme, toggleTheme } from '$lib/theme';
   import { resetProgress } from '$lib/progress';
+  import { gamification, levelForXp } from '$lib/gamification';
   import { goto } from '$app/navigation';
+
+  $: lvl = levelForXp($gamification.xp);
 </script>
 
 <div class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
@@ -14,6 +17,10 @@
         <span class="font-semibold tracking-tight text-[15px]">know-your-cs</span>
       </a>
       <nav class="ml-auto flex items-center gap-1 text-sm">
+        <span class="mono hidden sm:inline text-[11px] text-stone-500 dark:text-stone-400 tabular-nums mr-1" title="XP">Nv {lvl.level} · {$locale === 'pt' ? lvl.pt : lvl.en}</span>
+        {#if $gamification.streak > 0}
+          <span class="mono text-[11px] tabular-nums mr-1" title="streak">🔥{$gamification.streak}</span>
+        {/if}
         <a href="/" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
         <a href="/#dicas" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_tracks')}</a>
         <button
