@@ -5,9 +5,12 @@
 
 ## Visão
 
-Currículo sequencial de Ciência da Computação: o usuário sai da dúvida sobre a própria
-capacidade e “compila” conhecimento etapa por etapa, do básico (história, hardware, bits)
-aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
+Currículo de Ciência da Computação no espírito OSSU
+([cs.ossu.dev](https://cs.ossu.dev/)): o usuário sai da dúvida sobre a própria
+capacidade e “compila” conhecimento do básico (história, hardware, bits) aos
+sistemas distribuídos, em 3 níveis — **Intro** (experimente), **Core**
+(obrigatório) e **Avançado** (eletivas por interesse). Sem cadeado: ordem é
+sugestão, não prisão.
 
 ## Stack e arquitetura
 
@@ -18,13 +21,15 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
   feedback de quiz (acerto/erro).
 - Testes: Vitest. Tipos: `svelte-check` deve ficar em **0 erros**. Build: `vite build` estático.
 
-## Regras de progressão (coração do app — não mudar sem pedir)
+## Regras de conclusão (sem cadeado — não reintroduzir sem pedir)
 
 - `PASS_SCORE = 100` (`src/lib/progress.ts`). Quiz exige 100%, sem exceção.
 - Tópico concluído = quiz 100% **E** todos os recursos marcados como vistos.
-- Desbloqueio sequencial: a **ordem dos tópicos no JSON é o pré-requisito**; tópico 0 é livre.
-- **Rank só global** (`% de tópicos concluídos`): Calouro → Graduando → Bacharel →
-  Especialista → Mestre → Turing (`src/lib/ranks.ts`). Sem rank por área, sem diagnóstico.
+- Ordem sugerida (nunca bloqueio): Intro → Core → Avançado; matemática pode
+  correr em paralelo. Níveis em `LEVELS` (`src/lib/curriculum.ts`).
+- Progresso = `% de tópicos concluídos`, global e por nível. Sem ranks
+  (removidos: `ranks.ts`, `RankBadge`).
+- Quiz abre após marcar os recursos como vistos (ritual de estudo, não cadeado).
 - Ao navegar entre tópicos, a página volta sempre para a aba Estudar (nunca cai no quiz).
 
 ## Conteúdo bilíngue (contratos rígidos)
@@ -74,18 +79,19 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
 
 ## Padrões de código
 
-- Lógica de progressão/rank: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
-- Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, RankBadge, ProgressBar).
-- Rotas: `/` (jornada), `/area/[id]`, `/topic/[id]` (pré-renderizadas via `entries()`).
+- Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
+- Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
+- Rotas: `/` (currículo em níveis), `/area/[id]`, `/topic/[id]` (pré-renderizadas via `entries()`).
+- Termos: Currículo (não Jornada), Tópico (não Etapa), Quiz (não Prova), Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), sem remote (repositório local).
 
 ## Roadmap (ordem sugerida)
 
-1. **Expansão do currículo (28 → ~46 tópicos)** — cobrir todo o CS imaginável, mantendo
-   a cadeia linear. Novos tópicos (`+`); cada um com o pacote completo ×2 idiomas
-   (capa, verbete ~18 blocos, 2 vídeos, leitura, livro, prova de 6 em 3 partes):
-   - `comeco` (4, só completar conteúdo): replicar modelo nos 3 restantes.
-   - `fundamentos` (3→5): + `debug-erros` + `tipos-memoria`.
+1. **Expansão do currículo (28 → ~46 tópicos)** — cobrir todo o CS imaginável, nos
+   níveis certos (Intro/Core/Avançado). Novos tópicos (`+`); cada um com o pacote completo ×2 idiomas
+   (capa, verbete ~18 blocos, 2 vídeos, leitura, livro, prova de 6 em 3 partes —
+   os 28 atuais já estão nesse padrão; novos entram nos níveis abaixo):
+   - `comeco` = Intro completo; `fundamentos` (3→5): + `debug-erros` + `tipos-memoria`.
    - `matematica` (3→4): + `combinatoria-inducao`.
    - `dsa` (3→5): + `recursao` + `hash-dinamica`.
    - `sistemas` (3→5): + `concorrencia` + `virtualizacao-containers`.
@@ -115,5 +121,5 @@ aos sistemas distribuídos. Uma cadeia única de tópicos, sem atalhos.
 
 ## Anti-metas (não fazer)
 
-- Sem backend/auth por email agora; sem rank por área; sem diagnóstico; sem pular etapas;
+- Sem backend/auth por email agora; sem ranks; sem diagnóstico; sem reintroduzir cadeado;
 - sem cor fora do feedback de quiz; sem URL não verificada; sem editar `curriculum.*.json` à mão.

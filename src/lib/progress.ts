@@ -66,52 +66,7 @@ export function resetProgress() {
   if (browser) localStorage.removeItem(KEY);
 }
 
-// ---- modo revisão (temporário; sair antes da versão final) ----
-// Desbloqueia todas as etapas SÓ na sessão atual (sessionStorage).
-// Ativa com `?revisao=1`, desativa com `?revisao=0` ou no selo do topo.
-// Não toca no localStorage nem nas regras puras acima.
-
-const REVIEW_KEY = 'kyc-review';
-
-function loadReview(): boolean {
-  if (!browser) return false;
-  try {
-    return sessionStorage.getItem(REVIEW_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-export const reviewMode = writable<boolean>(loadReview());
-
-export function setReviewMode(on: boolean) {
-  reviewMode.set(on);
-  if (!browser) return;
-  try {
-    if (on) sessionStorage.setItem(REVIEW_KEY, '1');
-    else sessionStorage.removeItem(REVIEW_KEY);
-  } catch {
-    // storage bloqueado: mantém só em memória
-  }
-}
-
-/** Consome `?revisao=1|0` da URL (uma vez) e limpa o parâmetro. */
-export function consumeReviewParam() {
-  if (!browser) return;
-  try {
-    const url = new URL(window.location.href);
-    const v = url.searchParams.get('revisao');
-    if (v === '1') setReviewMode(true);
-    else if (v === '0') setReviewMode(false);
-    else return;
-    url.searchParams.delete('revisao');
-    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-  } catch {
-    // URL inválida: ignora
-  }
-}
-
-// ---- regras de progressão linear (puras, testáveis) ----
+// ---- conclusão por tópico (puras, testáveis; sem cadeado: ordem é sugestão) ----
 
 export function topicScore(p: ProgressState, topicId: string): number {
   return p.quizBest[topicId] ?? 0;
@@ -134,20 +89,7 @@ export function viewedCount(p: ProgressState, topicId: string, resourceCount: nu
   return n;
 }
 
-/** Desbloqueio sequencial: o primeiro tópico é livre; os demais exigem o anterior concluído. */
-export function isTopicUnlocked(
-  p: ProgressState,
-  orderedIds: string[],
-  resourceCounts: Record<string, number>,
-  topicId: string
-): boolean {
-  const idx = orderedIds.indexOf(topicId);
-  if (idx <= 0) return idx === 0;
-  const prev = orderedIds[idx - 1];
-  return isTopicDone(p, prev, resourceCounts[prev] ?? 0);
-}
-
-/** Rank global = % de tópicos concluídos (única métrica; sem rank por área). */
+/** % de tópicos concluídos (global ou por recorte de ids). */
 export function globalScore(
   p: ProgressState,
   orderedIds: string[],
@@ -156,17 +98,4 @@ export function globalScore(
   if (orderedIds.length === 0) return 0;
   const done = orderedIds.filter((id) => isTopicDone(p, id, resourceCounts[id] ?? 0)).length;
   return Math.round((done / orderedIds.length) * 100);
-}
-
-/** Próximo passo lógico: primeiro tópico desbloqueado e não concluído. */
-export function nextTopicId(
-  p: ProgressState,
-  orderedIds: string[],
-  resourceCounts: Record<string, number>
-): string | null {
-  for (const id of orderedIds) {
-    if (!isTopicUnlocked(p, orderedIds, resourceCounts, id)) return null;
-    if (!isTopicDone(p, id, resourceCounts[id] ?? 0)) return id;
-  }
-  return null; // tudo concluído
 }

@@ -55,6 +55,71 @@ export function resourceCounts(locale: Locale): Record<string, number> {
   return counts;
 }
 
+/** Níveis do currículo no espírito OSSU: Intro (experimente) → Core (obrigatório) → Avançado (eletivas). */
+export type LevelId = 'intro' | 'core' | 'avancado';
+
+export interface LevelMeta {
+  id: LevelId;
+  areaIds: string[];
+  pt: { name: string; tagline: string; prereq: string };
+  en: { name: string; tagline: string; prereq: string };
+}
+
+export const LEVELS: LevelMeta[] = [
+  {
+    id: 'intro',
+    areaIds: ['comeco', 'fundamentos'],
+    pt: {
+      name: 'Intro — experimente',
+      tagline: 'Para descobrir se CS é para você: do mapa geral aos primeiros programas.',
+      prereq: 'Sem pré-requisito. Comece pelo tópico 01 e siga em ordem.'
+    },
+    en: {
+      name: 'Intro — try it out',
+      tagline: 'To find out if CS is for you: from the big picture to first programs.',
+      prereq: 'No prerequisites. Start at topic 01 and follow in order.'
+    }
+  },
+  {
+    id: 'core',
+    areaIds: ['matematica', 'dsa', 'sistemas', 'banco-dados', 'engenharia', 'teoria'],
+    pt: {
+      name: 'Core — obrigatório',
+      tagline: 'O núcleo que todo graduando cursa: matemática, algoritmos, sistemas, dados, engenharia e teoria.',
+      prereq: 'Intro concluído (ou equivalente). Matemática pode correr em paralelo desde o início.'
+    },
+    en: {
+      name: 'Core — required',
+      tagline: 'The nucleus every major takes: math, algorithms, systems, data, engineering and theory.',
+      prereq: 'Intro done (or equivalent). Math can run in parallel from the start.'
+    }
+  },
+  {
+    id: 'avancado',
+    areaIds: ['eletivas'],
+    pt: {
+      name: 'Avançado — eletivas',
+      tagline: 'Aprofunde por interesse: escolha a frente que quer dominar.',
+      prereq: 'Core em andamento ou concluído. Escolha pela curiosidade — ou pela vaga.'
+    },
+    en: {
+      name: 'Advanced — electives',
+      tagline: 'Go deep by interest: pick the front you want to master.',
+      prereq: 'Core underway or done. Pick by curiosity — or by the job post.'
+    }
+  }
+];
+
+export function levelOfArea(areaId: string): LevelMeta {
+  return LEVELS.find((l) => l.areaIds.includes(areaId)) ?? LEVELS[1];
+}
+
+/** Áreas de um nível, na ordem do currículo. */
+export function areasByLevel(locale: Locale, levelId: LevelId): Area[] {
+  const meta = LEVELS.find((l) => l.id === levelId)!;
+  return getAreas(locale).filter((a) => meta.areaIds.includes(a.id));
+}
+
 /** ID estável do item de conteúdo para marcar como visto: `${topicId}#${i}` (ordem: vídeos, leituras, livros). */
 export function resourceId(topicId: string, i: number): string {
   return `${topicId}#${i}`;

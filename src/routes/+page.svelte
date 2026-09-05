@@ -1,20 +1,23 @@
 <script lang="ts">
-  import { locale, t } from '$lib/i18n';
-  import { progress, globalScore, isTopicDone, isTopicUnlocked, nextTopicId, reviewMode } from '$lib/progress';
-  import { getAreas, getOrderedTopics, orderedTopicIds, resourceCounts } from '$lib/curriculum';
-  import { RANKS, getRank } from '$lib/ranks';
+  import { locale, t, type DictKey } from '$lib/i18n';
+  import { progress, globalScore, isTopicDone } from '$lib/progress';
+  import { getOrderedTopics, orderedTopicIds, resourceCounts, LEVELS, areasByLevel } from '$lib/curriculum';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import HeroPlayground from '$lib/components/HeroPlayground.svelte';
 
-  $: areas = getAreas($locale);
   $: ordered = getOrderedTopics($locale);
   $: ids = orderedTopicIds($locale);
   $: counts = resourceCounts($locale);
   $: gScore = globalScore($progress, ids, counts);
-  $: gRank = getRank(gScore);
   $: doneCount = ids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length;
-  $: nextId = nextTopicId($progress, ids, counts);
-  $: nextTopic = ordered.find((o) => o.topic.id === nextId);
+  $: nextTopic = ordered.find((o) => !isTopicDone($progress, o.topic.id, counts[o.topic.id] ?? 0));
+  $: allComplete = doneCount === ids.length && ids.length > 0;
+  const TIPS: { t: DictKey; d: DictKey }[] = [
+    { t: 'tips_1_t', d: 'tips_1_d' },
+    { t: 'tips_2_t', d: 'tips_2_d' },
+    { t: 'tips_3_t', d: 'tips_3_d' },
+    { t: 'tips_4_t', d: 'tips_4_d' }
+  ];
   $: hasStarted = Object.keys($progress.quizBest).length > 0 || Object.keys($progress.viewed).length > 0;
   $: totalQuiz = ordered.reduce((n, o) => n + o.topic.quiz.length, 0);
 </script>
@@ -29,25 +32,25 @@
     <p class="mt-5 text-stone-300 text-base sm:text-lg max-w-2xl leading-relaxed">{$t('hero_sub')}</p>
 
     <div class="mt-8 flex flex-wrap items-center gap-3">
-      {#if nextTopic}
+      {#if !allComplete && nextTopic}
         <a href="/topic/{nextTopic.topic.id}" class="group rounded-lg bg-stone-50 text-stone-950 font-semibold text-[15px] pl-6 pr-5 py-3.5 hover:bg-white transition-colors inline-flex items-center gap-2">
           {hasStarted ? `${$t('cta_continue')}: ${nextTopic.topic.title}` : $t('cta_start')}
           <span class="group-hover:translate-x-1 transition-transform">→</span>
         </a>
-        <a href="#jornada" class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5 hover:border-white/70 hover:bg-white/5 transition-colors">
-          {$locale === 'pt' ? 'Ver a jornada ↓' : 'See the journey ↓'}
+        <a href="#curriculo" class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5 hover:border-white/70 hover:bg-white/5 transition-colors">
+          {$locale === 'pt' ? 'Ver o currículo ↓' : 'See the curriculum ↓'}
         </a>
       {:else}
         <span class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5">{$t('all_done')}</span>
       {/if}
     </div>
     <div class="mono mt-8 flex flex-wrap gap-x-8 gap-y-2 text-xs text-stone-300 tabular-nums">
-      <span><strong class="text-stone-50 text-base">{ids.length}</strong> {$locale === 'pt' ? 'etapas' : 'steps'}</span>
+      <span><strong class="text-stone-50 text-base">{ids.length}</strong> {$t('topics')}</span>
       <span><strong class="text-stone-50 text-base">{totalQuiz}</strong> {$locale === 'pt' ? 'questões' : 'questions'}</span>
       <span><strong class="text-stone-50 text-base">100%</strong> {$locale === 'pt' ? 'para passar' : 'to pass'}</span>
     </div>
     <div class="mt-6 max-w-xl"><ProgressBar value={gScore} /></div>
-    <p class="text-xs text-stone-400 mt-2">{doneCount}/{ids.length} {$locale === 'pt' ? 'etapas' : 'steps'} · {$locale === 'pt' ? gRank.description_pt : gRank.description_en}</p>
+    <p class="text-xs text-stone-400 mt-2">{doneCount}/{ids.length} {$t('topics')} · {gScore}%</p>
   </div>
 </section>
 
@@ -58,8 +61,8 @@
     <h2 class="serif text-3xl font-bold leading-tight">{$locale === 'pt' ? 'Seu primeiro byte, aqui mesmo' : 'Your first byte, right here'}</h2>
     <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
       {$locale === 'pt'
-        ? 'Toque nos bits e veja o número mudar: texto, foto e música são isso — 0s e 1s. A etapa 03 conta o resto.'
-        : 'Tap the bits and watch the number change: text, photos and music are just that — 0s and 1s. Step 03 tells the rest.'}
+        ? 'Toque nos bits e veja o número mudar: texto, foto e música são isso — 0s e 1s. O tópico Bits e bytes conta o resto.'
+        : 'Tap the bits and watch the number change: text, photos and music are just that — 0s and 1s. The Bits and bytes topic tells the rest.'}
     </p>
     <a href="/topic/bits-bytes" class="inline-block mt-4 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
       {$locale === 'pt' ? 'Ir para Bits e bytes →' : 'Go to Bits and bytes →'}
@@ -81,69 +84,63 @@
   </div>
 </section>
 
-<!-- JORNADA -->
-<section class="max-w-4xl mx-auto px-4 py-6" id="jornada">
-  <h2 class="text-lg font-bold tracking-tight">{$t('path_title')}</h2>
-  <p class="mono text-xs text-stone-500 mt-0.5 mb-5">{$t('path_sub')}</p>
-  <ol class="relative border-l border-stone-200 dark:border-stone-800 ml-2 space-y-1">
-    {#each ordered as o}
-      {@const done = isTopicDone($progress, o.topic.id, counts[o.topic.id] ?? 0)}
-      {@const unlocked = $reviewMode || isTopicUnlocked($progress, ids, counts, o.topic.id)}
-      {@const isNext = o.topic.id === nextId}
-      <li class="relative pl-8 py-2">
-        <span class="absolute -left-[7px] top-3 w-3.5 h-3.5 rounded-full border-2 {done ? 'bg-stone-900 border-stone-900 dark:bg-stone-100 dark:border-stone-100' : isNext ? 'border-stone-900 dark:border-stone-100 animate-soft-pulse bg-transparent' : unlocked ? 'border-stone-400 dark:border-stone-600 bg-transparent' : 'border-stone-300 dark:border-stone-800 bg-stone-200 dark:bg-stone-900'}"></span>
-        {#if unlocked}
-          <a href="/topic/{o.topic.id}" class="group flex items-baseline gap-3 flex-wrap">
-            <span class="mono text-xs text-stone-400 tabular-nums">{String(o.index + 1).padStart(2, '0')}</span>
-            <span class="text-[15px] font-medium {done ? 'text-stone-500 line-through decoration-stone-300 dark:decoration-stone-700' : 'group-hover:underline underline-offset-4'}">{o.topic.title}</span>
-            <span class="mono text-[11px] text-stone-400">{o.area.title}</span>
-            {#if done}<span class="mono text-[11px] text-stone-500">✓</span>{/if}
-            {#if isNext}<span class="mono text-[11px] font-bold">← {$t('current_label')}</span>{/if}
-          </a>
-        {:else}
-          <div class="flex items-baseline gap-3 flex-wrap opacity-45">
-            <span class="mono text-xs text-stone-400 tabular-nums">{String(o.index + 1).padStart(2, '0')}</span>
-            <span class="text-[15px]">{o.topic.title}</span>
-            <span class="mono text-[11px]">🔒 {$t('locked')}</span>
+<!-- CURRÍCULO -->
+<section class="max-w-4xl mx-auto px-4 py-6" id="curriculo">
+  <h2 class="serif text-3xl font-bold">{$t('path_title')}</h2>
+  <p class="text-sm text-stone-500 mt-1 mb-6">{$t('path_sub')}</p>
+  {#each LEVELS as level, li}
+    {@const levelAreas = areasByLevel($locale, level.id)}
+    {@const levelTids = levelAreas.flatMap((a) => a.topics.map((t) => t.id))}
+    {@const levelDone = levelTids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length}
+    {@const meta = level[$locale]}
+    <div class="mb-8">
+      <div class="flex items-baseline gap-3 flex-wrap">
+        <span class="mono text-xs text-stone-400 tabular-nums">{String(li + 1).padStart(2, '0')}</span>
+        <h3 class="serif text-2xl font-bold">{meta.name}</h3>
+        <span class="mono ml-auto text-xs text-stone-500 tabular-nums">{levelDone}/{levelTids.length} {$t('topics')}</span>
+      </div>
+      <p class="text-sm text-stone-600 dark:text-stone-400 mt-1 max-w-2xl">{meta.tagline}</p>
+      <p class="mono text-[11px] text-stone-500 mt-1.5">✓ {meta.prereq}</p>
+      <div class="mt-2 max-w-md"><ProgressBar value={levelTids.length ? Math.round((levelDone / levelTids.length) * 100) : 0} /></div>
+      <div class="grid sm:grid-cols-2 gap-3 mt-4">
+        {#each levelAreas as area}
+          {@const tids = area.topics.map((t) => t.id)}
+          {@const done = tids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length}
+          <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
+            <div class="flex items-baseline gap-2.5">
+              <span class="mono text-xs text-stone-400">{area.icon}</span>
+              <a href="/area/{area.id}" class="font-semibold text-[15px] hover:underline underline-offset-4">{area.title}</a>
+              <span class="mono ml-auto text-xs text-stone-500 tabular-nums">{done}/{tids.length}</span>
+            </div>
+            <p class="text-xs text-stone-500 mt-1 ml-8">{area.tagline}</p>
+            <ol class="mt-2 ml-8 space-y-1">
+              {#each area.topics as topic}
+                {@const tDone = isTopicDone($progress, topic.id, counts[topic.id] ?? 0)}
+                <li>
+                  <a href="/topic/{topic.id}" class="text-[13px] hover:underline underline-offset-4 {tDone ? 'text-stone-400 line-through decoration-stone-300 dark:decoration-stone-700' : 'text-stone-600 dark:text-stone-400'}">
+                    {#if tDone}<span class="mono text-[11px] mr-1">✓</span>{/if}{topic.title}
+                  </a>
+                </li>
+              {/each}
+            </ol>
+            <div class="mt-3 ml-8"><ProgressBar value={tids.length ? Math.round((done / tids.length) * 100) : 0} /></div>
           </div>
-        {/if}
-      </li>
-    {/each}
-  </ol>
+        {/each}
+      </div>
+    </div>
+  {/each}
 </section>
 
-<!-- ÁREAS -->
-<section class="max-w-4xl mx-auto px-4 py-6" id="areas">
-  <h2 class="text-lg font-bold tracking-tight">{$t('tracks_title')}</h2>
-  <p class="text-[13px] text-stone-500 mt-0.5 mb-4">{$t('tracks_sub')}</p>
+<!-- DICAS DE ESTUDO -->
+<section class="max-w-4xl mx-auto px-4 py-6" id="dicas">
+  <h2 class="serif text-3xl font-bold">{$t('tips_title')}</h2>
+  <p class="text-sm text-stone-500 mt-1 mb-4">{$t('tips_sub')}</p>
   <div class="grid sm:grid-cols-2 gap-3">
-    {#each areas as area, ai}
-      {@const tids = area.topics.map((t) => t.id)}
-      {@const done = tids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length}
-      {@const firstUnlocked = $reviewMode || isTopicUnlocked($progress, ids, counts, tids[0])}
-      <a href="/area/{area.id}" class="rounded-xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors {firstUnlocked ? '' : 'opacity-60'}">
-        <div class="flex items-baseline gap-2.5">
-          <span class="mono text-xs text-stone-400">{String(ai + 1).padStart(2, '0')}</span>
-          <h3 class="font-semibold text-[15px]">{area.title}</h3>
-          <span class="mono ml-auto text-xs text-stone-500 tabular-nums">{done}/{tids.length}</span>
-        </div>
-        <p class="text-xs text-stone-500 mt-1 ml-8">{area.tagline}</p>
-        <div class="mt-3 ml-8"><ProgressBar value={tids.length ? Math.round((done / tids.length) * 100) : 0} /></div>
-      </a>
-    {/each}
-  </div>
-</section>
-
-<!-- RANKS -->
-<section class="max-w-4xl mx-auto px-4 py-6">
-  <h2 class="text-lg font-bold tracking-tight mb-3">{$t('ranks_title')}</h2>
-  <div class="rounded-xl border border-stone-200 dark:border-stone-800 divide-y divide-stone-200 dark:divide-stone-800">
-    {#each RANKS as r, i}
-      <div class="flex items-baseline gap-3 px-4 py-2.5 text-sm">
-        <span class="mono text-xs text-stone-400 tabular-nums w-8">{String(i + 1).padStart(2, '0')}</span>
-        <span class="font-medium w-32">{$locale === 'pt' ? r.pt : r.en}</span>
-        <span class="mono text-xs text-stone-500 tabular-nums">{r.min}–{r.max}%</span>
-        <span class="text-[13px] text-stone-500 hidden sm:inline">{$locale === 'pt' ? r.description_pt : r.description_en}</span>
+    {#each TIPS as tip, i}
+      <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
+        <p class="mono text-xs text-stone-400 mb-1">0{i + 1}</p>
+        <h3 class="font-semibold text-sm mb-1">{$t(tip.t)}</h3>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed">{$t(tip.d)}</p>
       </div>
     {/each}
   </div>

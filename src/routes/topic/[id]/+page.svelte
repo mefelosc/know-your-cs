@@ -3,9 +3,9 @@
   import { browser } from '$app/environment';
   import { onMount, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
-  import { getTopic, getArea, getOrderedTopics, orderedTopicIds, resourceCounts } from '$lib/curriculum';
+  import { getTopic, getArea, getOrderedTopics, resourceCounts } from '$lib/curriculum';
   import { extractToc } from '$lib/article';
-  import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicUnlocked, isTopicDone, reviewMode } from '$lib/progress';
+  import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicDone } from '$lib/progress';
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
@@ -24,13 +24,11 @@
   $: found = getTopic($locale, id);
   $: topic = found?.topic;
   $: area = found ? getArea($locale, found.area.id) : undefined;
-  $: ids = orderedTopicIds($locale);
   $: counts = resourceCounts($locale);
   $: resCount = topic ? counts[topic.id] ?? 0 : 0;
   $: seen = topic ? viewedCount($progress, topic.id, resCount) : 0;
   $: allSeen = resCount > 0 && seen >= resCount;
-  $: unlocked = topic ? ($reviewMode || isTopicUnlocked($progress, ids, counts, topic.id)) : false;
-  $: quizOpen = $reviewMode || allSeen;
+  $: quizOpen = allSeen;
   $: done = topic ? isTopicDone($progress, topic.id, resCount) : false;
   $: best = topic ? ($progress.quizBest[topic.id] ?? 0) : 0;
   $: self = topic ? $progress.selfCheck[topic.id] : undefined;
@@ -38,7 +36,6 @@
   $: orderedAll = getOrderedTopics($locale);
   $: prevEntry = found?.prev ? orderedAll.find((o) => o.topic.id === found.prev?.topicId) : undefined;
   $: nextEntry = found?.next ? orderedAll.find((o) => o.topic.id === found.next?.topicId) : undefined;
-  $: nextUnlocked = nextEntry ? ($reviewMode || isTopicUnlocked($progress, ids, counts, nextEntry.topic.id)) : false;
 
   // Barra de progresso de leitura + scrollspy do índice
   let scrollPct = 0;
@@ -102,16 +99,6 @@
     <p class="text-stone-500">Topic not found.</p>
     <a href="/" class="text-sm font-semibold underline underline-offset-4">← home</a>
   </div>
-{:else if !unlocked && found.prev}
-  <div class="max-w-2xl mx-auto px-4 pt-16 pb-8 text-center">
-    <p class="mono text-4xl">🔒</p>
-    <h1 class="text-2xl font-bold tracking-tight mt-4">{topic.title}</h1>
-    <p class="mono text-xs text-stone-500 mt-2 tabular-nums">{$locale === 'pt' ? 'etapa' : 'step'} {String(found.index + 1).padStart(2, '0')}/{String(found.total).padStart(2, '0')}</p>
-    <p class="text-sm text-stone-600 dark:text-stone-400 mt-3">{tt($locale, 'locked_hint')}</p>
-    <a href="/topic/{found.prev.topicId}" class="inline-block mt-5 rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-3">
-      ← {found.prev.title}
-    </a>
-  </div>
 {:else}
   <article class="max-w-6xl mx-auto px-4 pt-10 pb-8">
     <!-- Progresso de leitura -->
@@ -121,7 +108,7 @@
       <a href="/" class="hover:underline underline-offset-4">know-your-cs</a>
       <span>/</span>
       <a href="/area/{area.id}" class="hover:underline underline-offset-4">{area.title}</a>
-      <span class="ml-auto tabular-nums">{$locale === 'pt' ? 'etapa' : 'step'} {String(found.index + 1).padStart(2, '0')}/{String(found.total).padStart(2, '0')}</span>
+      <span class="ml-auto tabular-nums">{$locale === 'pt' ? 'tópico' : 'topic'} {String(found.index + 1).padStart(2, '0')}/{String(found.total).padStart(2, '0')}</span>
     </div>
 
     <!-- Manchete + lide -->
@@ -227,17 +214,10 @@
           </a>
         {:else}<span></span>{/if}
         {#if nextEntry}
-          {#if nextUnlocked}
-            <a href="/topic/{nextEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
-              <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$locale === 'pt' ? 'Próxima' : 'Next'} →</p>
-              <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.topic.title} <span class="mono text-xs text-stone-400 tabular-nums ml-2">{String(nextEntry.index + 1).padStart(2, '0')}</span></p>
-            </a>
-          {:else}
-            <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right opacity-45">
-              <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$locale === 'pt' ? 'Próxima' : 'Next'} 🔒</p>
-              <p class="font-semibold text-[15px] mt-1">{nextEntry.topic.title} <span class="mono text-xs text-stone-400 tabular-nums ml-2">{String(nextEntry.index + 1).padStart(2, '0')}</span></p>
-            </div>
-          {/if}
+          <a href="/topic/{nextEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$locale === 'pt' ? 'Próxima' : 'Next'} →</p>
+            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.topic.title} <span class="mono text-xs text-stone-400 tabular-nums ml-2">{String(nextEntry.index + 1).padStart(2, '0')}</span></p>
+          </a>
         {/if}
       </nav>
     {:else}
