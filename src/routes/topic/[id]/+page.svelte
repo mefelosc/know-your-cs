@@ -3,16 +3,34 @@
   import { browser } from '$app/environment';
   import { onMount, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
-  import { getTopic, getArea, getOrderedTopics, resourceCounts } from '$lib/curriculum';
+  import { getTopic, getArea, getAreas, getOrderedTopics, resourceCounts, LEVELS } from '$lib/curriculum';
   import { extractToc } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicDone } from '$lib/progress';
   import {
     gamification,
     applyActivity,
     markTopicDone,
+    syncBadges,
+    pushToast,
     todayLocal
   } from '$lib/gamification';
   import { review, scheduleDone } from '$lib/review';
+
+  /** Contexto p/ badges derivados: conclusões atuais + tópicos por nível. */
+  function badgeCtx() {
+    const areas = getAreas($locale);
+    const levelTopics = { intro: [] as string[], core: [] as string[], avancado: [] as string[] };
+    for (const l of LEVELS) {
+      for (const aid of l.areaIds) {
+        const a = areas.find((x) => x.id === aid);
+        if (a) levelTopics[l.id].push(...a.topics.map((t) => t.id));
+      }
+    }
+    const completed = Object.values(levelTopics)
+      .flat()
+      .filter((id) => isTopicDone($progress, id, counts[id] ?? 0));
+    return { completed, totalTopics: orderedAll.length, levelTopics };
+  }
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
@@ -92,7 +110,7 @@
       ]
     : [];
 
-  function onFinish(e: CustomEvent<{ score: number; correct: number; total: number; errors: number }>) {
+  function onFinish(e: CustomEvent<{ score: number; correct: number; total: number; errors: number; results: boolean[] }>) {
     if (!topic) return;
     const prevBest = $progress.quizBest[topic.id] ?? 0;
     const prevAttempts = $gamification.quizAttempts[topic.id] ?? 0;
@@ -111,10 +129,15 @@
         today
       )
     );
-    // conclusão (quiz + vistos): carimba data/idioma e agenda revisão +3d
+    // conclusão (quiz + vistos): carimba data/idioma, agenda revisão +3d e sincroniza badges
     if (e.detail.score >= 100 && allSeen) {
       gamification.update((g) => markTopicDone(g, topic.id, $locale, today));
       review.update((r) => scheduleDone(r, topic.id, today));
+      gamification.update((g) => {
+        const { state, fresh } = syncBadges(markTopicDone(g, topic.id, $locale, today), badgeCtx());
+        if (fresh.length) pushToast(fresh);
+        return state;
+      });
     }
   }
 

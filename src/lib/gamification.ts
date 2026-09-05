@@ -71,7 +71,6 @@ function load(): GamificationState {
 }
 
 export const gamification = writable<GamificationState>(load());
-
 if (browser) {
   gamification.subscribe((g) => {
     try {
@@ -284,4 +283,34 @@ export function earnedBadges(g: GamificationState, ctx: BadgeContext): string[] 
   if (ctx.levelTopics.core.length > 0 && perLevel('core') >= ctx.levelTopics.core.length) out.add('core-done');
   if (ctx.levelTopics.avancado.length > 0 && perLevel('avancado') >= ctx.levelTopics.avancado.length) out.add('avancado-done');
   return [...out];
+}
+
+// ---- toast de conquista (slide-in discreto; UI limpa ao clicar) ----
+
+export const badgeToast = writable<string[]>([]);
+
+export function pushToast(ids: string[]) {
+  if (!ids.length) return;
+  badgeToast.update((t) => [...t, ...ids.filter((id) => !t.includes(id))].slice(-3));
+}
+
+export function dismissToast() {
+  badgeToast.set([]);
+}
+
+/** Concede badge idempotente. */
+export function grantBadge(g: GamificationState, id: string): GamificationState {
+  if (g.badges.includes(id)) return g;
+  return { ...g, badges: [...g.badges, id] };
+}
+
+/** Mescla badges derivados; retorna os frescos (p/ toast). */
+export function syncBadges(
+  g: GamificationState,
+  ctx: BadgeContext
+): { state: GamificationState; fresh: string[] } {
+  const earned = earnedBadges(g, ctx);
+  const fresh = earned.filter((id) => !g.badges.includes(id));
+  if (!fresh.length) return { state: g, fresh };
+  return { state: { ...g, badges: [...g.badges, ...fresh] }, fresh };
 }

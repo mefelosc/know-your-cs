@@ -2,6 +2,17 @@
   import { locale, t, type DictKey } from '$lib/i18n';
   import { progress, globalScore, isTopicDone } from '$lib/progress';
   import { getOrderedTopics, orderedTopicIds, resourceCounts, LEVELS, areasByLevel } from '$lib/curriculum';
+  import {
+    gamification,
+    applyActivity,
+    levelForXp,
+    last7Dots,
+    todayLocal,
+    BADGES,
+    LEVELS_XP
+  } from '$lib/gamification';
+  import { review, dueTopics, pickReviewQuestions, gradeReview } from '$lib/review';
+  import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import HeroPlayground from '$lib/components/HeroPlayground.svelte';
 
@@ -12,6 +23,25 @@
   $: doneCount = ids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length;
   $: nextTopic = ordered.find((o) => !isTopicDone($progress, o.topic.id, counts[o.topic.id] ?? 0));
   $: allComplete = doneCount === ids.length && ids.length > 0;
+  $: lvl = levelForXp($gamification.xp);
+  $: lvlNeed = [...LEVELS_XP].reverse().find((l) => $gamification.xp >= l.xp)?.xp ?? 0;
+  $: lvlPct = lvl.nextAt ? Math.round((($gamification.xp - lvlNeed) / (lvl.nextAt - lvlNeed)) * 100) : 100;
+  $: today = todayLocal();
+  $: dots = last7Dots($gamification.streak, $gamification.lastActiveDay, today);
+  $: dueIds = dueTopics($review, today);
+  $: quizzesByTopic = Object.fromEntries(ordered.map((o) => [o.topic.id, o.topic.quiz]));
+  $: picks = pickReviewQuestions(quizzesByTopic, dueIds, today);
+  let reviewed = false;
+
+  function onReviewFinish(e: CustomEvent<{ results: boolean[] }>) {
+    const day = todayLocal();
+    picks.forEach((p, i) => {
+      const ok = e.detail.results[i] ?? false;
+      review.update((r) => gradeReview(r, p.topicId, ok, day));
+      if (ok) gamification.update((g) => applyActivity(g, { type: 'review-ok' }, day));
+    });
+    reviewed = true;
+  }
   const TIPS: { t: DictKey; d: DictKey }[] = [
     { t: 'tips_1_t', d: 'tips_1_d' },
     { t: 'tips_2_t', d: 'tips_2_d' },
@@ -51,6 +81,41 @@
     </div>
     <div class="mt-6 max-w-xl"><ProgressBar value={gScore} /></div>
     <p class="text-xs text-stone-500 dark:text-stone-400 mt-2">{doneCount}/{ids.length} {$t('topics')} · {gScore}%</p>
+  </div>
+</section>
+
+<!-- NÍVEL, SEQUÊNCIA E CONQUISTAS -->
+<section class="max-w-4xl mx-auto px-4 py-6">
+  <div class="grid sm:grid-cols-2 gap-3">
+    <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
+      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1">{$t('level_title')}</p>
+      <p class="font-bold text-base">Nv {lvl.level} · {$locale === 'pt' ? lvl.pt : lvl.en}</p>
+      <p class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums mt-0.5">
+        {$gamification.xp} XP{#if lvl.nextAt} · {lvl.nextAt - $gamification.xp} {$locale === 'pt' ? 'p/ Nv' : 'to Lv'} {lvl.level + 1}{/if}
+      </p>
+      <div class="mt-2"><ProgressBar value={lvlPct} /></div>
+    </div>
+    <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
+      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1">{$t('streak_title')}</p>
+      <p class="font-bold text-base tabular-nums">🔥 {$gamification.streak}</p>
+      <div class="flex gap-1.5 mt-2" aria-hidden="true">
+        {#each dots as on}
+          <span class="w-3 h-3 rounded-full {on ? 'bg-stone-900 dark:bg-stone-100' : 'bg-stone-200 dark:bg-stone-800'}"></span>
+        {/each}
+      </div>
+    </div>
+  </div>
+  <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4 mt-3">
+    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{$t('badges_title')}</p>
+    <div class="flex flex-wrap gap-2">
+      {#each BADGES as b}
+        {@const has = $gamification.badges.includes(b.id)}
+        <span
+          title={$locale === 'pt' ? b.pt : b.en}
+          class="mono text-xs px-2.5 py-1.5 rounded-lg border tabular-nums {has ? 'border-stone-900 dark:border-stone-100 font-bold' : 'border-stone-200 dark:border-stone-800 opacity-40 grayscale'}"
+        >{b.emoji} {$locale === 'pt' ? b.pt : b.en}</span>
+      {/each}
+    </div>
   </div>
 </section>
 
@@ -102,6 +167,13 @@
       <p class="text-sm text-stone-600 dark:text-stone-400 mt-1 max-w-2xl">{meta.tagline}</p>
       <p class="mono text-[11px] text-stone-500 mt-1.5">✓ {meta.prereq}</p>
       <div class="mt-2 max-w-md"><ProgressBar value={levelTids.length ? Math.round((levelDone / levelTids.length) * 100) : 0} /></div>
+      {#if levelDone === levelTids.length && levelTids.length > 0}
+        <a href="/quiz/{level.id}" class="inline-block mt-3 rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity">
+          {$t('level_quiz')} →
+        </a>
+      {:else}
+        <p class="mono text-[11px] text-stone-500 dark:text-stone-400 mt-3">{$t('level_quiz_req')}</p>
+      {/if}
       <div class="grid sm:grid-cols-2 gap-3 mt-4">
         {#each levelAreas as area}
           {@const tids = area.topics.map((t) => t.id)}
@@ -129,6 +201,25 @@
       </div>
     </div>
   {/each}
+</section>
+
+<!-- REVISAR HOJE -->
+<section class="max-w-4xl mx-auto px-4 py-6">
+  <h2 class="serif text-3xl font-bold">{$t('review_title')}</h2>
+  <p class="text-sm text-stone-500 dark:text-stone-400 mt-1 mb-4">{$t('review_sub')}</p>
+  {#if !dueIds.length}
+    <p class="text-sm text-stone-600 dark:text-stone-400 rounded-xl border border-stone-200 dark:border-stone-800 p-4">{$t('review_empty')}</p>
+  {:else if reviewed}
+    <p class="text-sm font-semibold rounded-xl border border-stone-200 dark:border-stone-800 p-4">✓ {$t('review_thanks')}</p>
+  {:else}
+    <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+      <QuizPlayer
+        questions={picks.map((p) => p.question)}
+        reviewLabel={$locale === 'pt' ? 'Voltar ao tópico' : 'Back to topic'}
+        on:finish={onReviewFinish}
+      />
+    </div>
+  {/if}
 </section>
 
 <!-- DICAS DE ESTUDO -->

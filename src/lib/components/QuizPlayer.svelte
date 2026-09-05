@@ -16,7 +16,7 @@
   export let reviewLabel = 'Revisar o conteúdo';
 
   const dispatch = createEventDispatcher<{
-    finish: { score: number; correct: number; total: number; errors: number };
+    finish: { score: number; correct: number; total: number; errors: number; results: boolean[] };
     review: void;
   }>();
 
@@ -96,7 +96,13 @@
       finished = true;
       finishedAt = Date.now();
       const score = Math.round((correctCount / questions.length) * 100);
-      dispatch('finish', { score, correct: correctCount, total: questions.length, errors: questions.length - correctCount });
+      dispatch('finish', {
+        score,
+        correct: correctCount,
+        total: questions.length,
+        errors: questions.length - correctCount,
+        results: answers.map((a) => a?.ok ?? false)
+      });
     } else {
       idx += 1;
       resetQuestion(questions[idx]);
@@ -258,7 +264,17 @@
   </div>
 {:else}
   <!-- Certificação do tópico (estilo freeCodeCamp): nota + tempo + revisão -->
-  <div class="text-center py-4">
+  <div class="text-center py-4 relative overflow-hidden">
+    {#if passed}
+      <div class="confetti pointer-events-none absolute inset-0" aria-hidden="true">
+        {#each Array(24) as _, i}
+          <span
+            class="confetti-bit absolute rounded-[2px] bg-stone-700 dark:bg-stone-300"
+            style="left: {(i * 41) % 100}%; width: 6px; height: {6 + ((i * 7) % 8)}px; animation-delay: {((i * 53) % 600) / 1000}s;"
+          ></span>
+        {/each}
+      </div>
+    {/if}
     <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Quiz do tópico' : 'Topic quiz'}</p>
     <p class="mono text-5xl font-bold tabular-nums mt-2">{finalScore}%</p>
     <p class="text-sm text-stone-500 mt-1 tabular-nums">{correctCount}/{questions.length} {$locale === 'pt' ? 'corretas' : 'correct'} · ⏱ {elapsedLabel}</p>

@@ -81,6 +81,27 @@ const dict = {
     pt: 'Marque todo o conteúdo como visto para liberar o quiz.',
     en: 'Mark all content as seen to unlock the quiz.'
   },
+  level_title: { pt: 'Seu nível', en: 'Your level' },
+  streak_title: { pt: 'Sequência', en: 'Streak' },
+  badges_title: { pt: 'Conquistas', en: 'Achievements' },
+  review_title: { pt: 'Revisar hoje', en: 'Review today' },
+  review_sub: {
+    pt: 'Revisão espaçada: 3 questões vencidas, escolhidas pelo dia.',
+    en: 'Spaced review: 3 due questions, picked by the day.'
+  },
+  review_empty: {
+    pt: 'Nada vencido — volte amanhã. Concluir tópicos agenda revisões.',
+    en: 'Nothing due — come back tomorrow. Completing topics schedules reviews.'
+  },
+  review_thanks: {
+    pt: 'Revisão registrada. Até a próxima.',
+    en: 'Review logged. See you next time.'
+  },
+  level_quiz: { pt: 'Quiz final do nível', en: 'Level final quiz' },
+  level_quiz_req: {
+    pt: 'Conclua os tópicos do nível para abrir.',
+    en: 'Complete the level topics to open.'
+  },
   tips_title: { pt: 'Como aprender melhor', en: 'How to learn best' },
   tips_sub: {
     pt: 'O método por trás do currículo — do OSSU e da ciência da memória.',

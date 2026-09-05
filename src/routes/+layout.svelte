@@ -3,7 +3,7 @@
   import { locale, toggleLocale, t } from '$lib/i18n';
   import { theme, toggleTheme } from '$lib/theme';
   import { resetProgress } from '$lib/progress';
-  import { gamification, levelForXp } from '$lib/gamification';
+  import { gamification, levelForXp, badgeToast, dismissToast, BADGES } from '$lib/gamification';
   import { goto } from '$app/navigation';
 
   $: lvl = levelForXp($gamification.xp);
@@ -48,6 +48,25 @@
   <main class="flex-1">
     <slot />
   </main>
+
+  {#if $badgeToast.length}
+    <div class="fixed bottom-4 right-4 z-40 grid gap-2 max-w-[280px]" role="status">
+      {#each $badgeToast as id}
+        {@const b = BADGES.find((x) => x.id === id)}
+        {#if b}
+          <button
+            on:click={dismissToast}
+            class="toast-in text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-4 py-3 shadow-lg"
+          >
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+              {$locale === 'pt' ? '🏆 Conquista desbloqueada' : '🏆 Achievement unlocked'}
+            </p>
+            <p class="font-semibold text-sm mt-0.5">{b.emoji} {$locale === 'pt' ? b.pt : b.en}</p>
+          </button>
+        {/if}
+      {/each}
+    </div>
+  {/if}
 
   <footer class="border-t border-stone-200 dark:border-stone-800 mt-16">
     <div class="max-w-4xl mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-500">
