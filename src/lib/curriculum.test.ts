@@ -134,6 +134,26 @@ describe('curriculum integrity', () => {
     }
   });
 
+  it('readings are sites about the topic, never the books themselves', () => {
+    for (const areas of Object.values(langs)) {
+      for (const t of areas.flatMap((a) => a.topics)) {
+        const bookTitles = t.books.map((b) => b.title.toLowerCase());
+        const bookUrls = t.books.map((b) => (b.url ?? '').toLowerCase()).filter(Boolean);
+        for (const r of t.readings) {
+          const rt = r.title.toLowerCase();
+          for (const bt of bookTitles) {
+            expect(rt === bt, `${t.id}: reading == book (${r.title})`).toBe(false);
+          }
+          if (r.url) {
+            for (const bu of bookUrls) {
+              expect(r.url.toLowerCase() === bu, `${t.id}: reading url == book url`).toBe(false);
+            }
+          }
+        }
+      }
+    }
+  });
+
   it('every resource (video/reading/book) has a one-line desc', () => {
     for (const areas of Object.values(langs)) {
       for (const t of areas.flatMap((a) => a.topics)) {
