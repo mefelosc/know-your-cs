@@ -7,6 +7,7 @@
     initialOrder,
     shuffledRights,
     gradeAnswer,
+    canCheckAnswer,
     hintLevel2,
     type AnswerRecord
   } from '$lib/quiz';
@@ -42,6 +43,10 @@
 
   $: q = questions[idx];
   $: kind = (q?.kind ?? 'multiple') as Kind;
+  $: matchIds = (q?.pairs ?? []).map((p) => p.id);
+  // $: com referências DIRETAS (nunca chamada de função no template:
+  // o Svelte 5 não reavalia `disabled={!canCheck()}` — bug 2026-09-05)
+  $: canCheckVal = canCheckAnswer(kind, order.length, matchIds, matchSel, selected);
   $: progressPct = questions.length ? Math.round((idx / questions.length) * 100) : 0;
   $: section = quizSection(idx, questions.length, $locale);
   $: rights = q && kind === 'match' ? shuffledRights(q) : [];
@@ -68,25 +73,21 @@
     order = order.map((s, k) => (k === i ? order[j] : k === j ? order[i] : s));
   }
 
-  function response(): number | string[] | Record<string, string> | null {
+  function currentResponse(): number | string[] | Record<string, string> | null {
     if (kind === 'ordering') return [...order];
     if (kind === 'match') return { ...matchSel };
     return selected;
   }
 
-  function canCheck(): boolean {
-    if (kind === 'ordering') return order.length > 0;
-    if (kind === 'match') return (q.pairs ?? []).every((p) => matchSel[p.id]);
-    return selected !== null;
-  }
-
-  $: record = checked ? gradeAnswer(q, response()) : null;
+  $: record = checked
+    ? gradeAnswer(q, kind === 'ordering' ? [...order] : kind === 'match' ? { ...matchSel } : selected)
+    : null;
   $: isCorrect = record?.ok ?? false;
 
   function check() {
-    if (!canCheck() || !q) return;
+    if (!canCheckVal || !q) return;
     checked = true;
-    const rec = gradeAnswer(q, response());
+    const rec = gradeAnswer(q, currentResponse());
     answers[idx] = rec;
     if (rec.ok) correctCount += 1;
   }
@@ -251,7 +252,7 @@
       {#if !checked}
         <button
           on:click={check}
-          disabled={!canCheck()}
+          disabled={!canCheckVal}
           class="flex-1 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm py-3.5 disabled:opacity-30 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
         >{tt($locale, 'check_answer')}</button>
       {:else}

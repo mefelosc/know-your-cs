@@ -7,7 +7,8 @@ import {
   shuffledRights,
   gradeMatch,
   hintLevel2,
-  gradeAnswer
+  gradeAnswer,
+  canCheckAnswer
 } from '$lib/quiz';
 import type { QuizQuestion } from '$lib/types';
 
@@ -94,5 +95,25 @@ describe('gradeAnswer', () => {
     });
     expect(gradeAnswer(mq, { p1: 'R' }).ok).toBe(true);
     expect(gradeAnswer(mq, { p1: 'X' }).ok).toBe(false);
+  });
+});
+
+describe('canCheckAnswer', () => {
+  it('multiple/visual/editing exigem seleção (índice 0 vale!)', () => {
+    expect(canCheckAnswer('multiple', 0, [], {}, null)).toBe(false);
+    expect(canCheckAnswer('multiple', 0, [], {}, 0)).toBe(true);
+    expect(canCheckAnswer('visual', 0, [], {}, 3)).toBe(true);
+    expect(canCheckAnswer('editing', 0, [], {}, null)).toBe(false);
+  });
+
+  it('ordering libera com ordem inicial não-vazia', () => {
+    expect(canCheckAnswer('ordering', 4, [], {}, null)).toBe(true);
+    expect(canCheckAnswer('ordering', 0, [], {}, null)).toBe(false);
+  });
+
+  it('match exige todos os pares preenchidos', () => {
+    expect(canCheckAnswer('match', 0, ['a', 'b'], { a: 'x' }, null)).toBe(false);
+    expect(canCheckAnswer('match', 0, ['a', 'b'], { a: 'x', b: '' }, null)).toBe(false);
+    expect(canCheckAnswer('match', 0, ['a', 'b'], { a: 'x', b: 'y' }, null)).toBe(true);
   });
 });

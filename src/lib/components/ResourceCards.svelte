@@ -33,10 +33,9 @@
   // favicons que falham voltam para o ícone do tipo
   let favErr: Record<string, boolean> = {};
 
-  function toggleLabel(isSeen: boolean): string {
-    if (locale === 'pt') return isSeen ? 'Desmarcar' : 'Marcar como visto';
-    return isSeen ? 'Unmark' : 'Mark as seen';
-  }
+  // Rótulo do toggle: expressão DIRETA no template (nunca via função:
+  // o Svelte 5 não reavalia chamadas que escondem estado — mesmo bug do quiz)
+  // pt: Desmarcar / Marcar como visto · en: Unmark / Mark as seen
 
   $: groups = (['video', 'reading', 'book'] as ResourceKind[]).map((kind) => ({
     kind,
@@ -63,7 +62,8 @@
             {@const favicon = !visual && r.url ? faviconFor(r.url) : null}
             <article class="rounded-2xl border overflow-hidden transition-colors flex flex-col {isSeen ? 'border-stone-300 dark:border-stone-700 bg-stone-100/60 dark:bg-white/[0.03]' : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-transparent'}">
               {#if visual}
-                {@const thumbLabel = toggleLabel(isSeen)}
+                {@const thumbLabel =
+                  isSeen ? (locale === 'pt' ? 'Desmarcar' : 'Unmark') : (locale === 'pt' ? 'Marcar como visto' : 'Mark as seen')}
                 <a href={r.url} target="_blank" rel="noreferrer" class="relative block aspect-video bg-stone-900 group">
                   <img src={visual} alt="" loading="lazy" class="w-full h-full object-cover {isSeen ? 'opacity-60' : ''}" />
                   {#if r.kind === 'video'}
@@ -80,23 +80,28 @@
                   >✓</button>
                 </a>
               {:else if favicon && !favErr[id]}
+                {@const favLabel =
+                  isSeen ? (locale === 'pt' ? 'Desmarcar' : 'Unmark') : (locale === 'pt' ? 'Marcar como visto' : 'Mark as seen')}
                 <div class="relative flex items-center justify-center aspect-video bg-stone-100/70 dark:bg-white/[0.03]">
                   <img src={favicon} alt="" loading="lazy" class="w-12 h-12" on:error={() => (favErr[id] = true)} />
                   <button
                     on:click={() => onToggle(id)}
                     aria-pressed={isSeen}
-                    title={toggleLabel(isSeen)}
-                    aria-label={toggleLabel(isSeen)}
+                    title={favLabel}
+                    aria-label={favLabel}
                     class="mono absolute top-2 right-2 w-7 h-7 rounded-lg border flex items-center justify-center text-sm transition-colors {isSeen ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-400 dark:border-stone-600 text-transparent hover:border-stone-600'}"
                   >✓</button>
                 </div>
               {/if}
               <div class="flex gap-3 p-4 flex-1">
                 {#if !visual && !(favicon && !favErr[id])}
+                  {@const plainLabel =
+                    isSeen ? (locale === 'pt' ? 'Desmarcar' : 'Unmark') : (locale === 'pt' ? 'Marcar como visto' : 'Mark as seen')}
                   <button
                     on:click={() => onToggle(id)}
                     aria-pressed={isSeen}
-                    title={toggleLabel(isSeen)}
+                    title={plainLabel}
+                    aria-label={plainLabel}
                     class="mono mt-0.5 w-7 h-7 rounded-lg border flex items-center justify-center text-sm shrink-0 transition-colors {isSeen ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-400 dark:border-stone-600 text-transparent hover:border-stone-600'}"
                   >✓</button>
                 {/if}

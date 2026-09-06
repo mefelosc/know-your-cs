@@ -84,6 +84,10 @@ sugestão, não prisão.
 - Rotas: `/` (currículo em níveis), `/area/[id]`, `/topic/[id]` (pré-renderizadas via `entries()`).
 - Termos: Currículo (não Jornada), Tópico (não Etapa), Quiz (não Prova), Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), sem remote (repositório local).
+- Reatividade (Svelte 5): NUNCA chame no template função que lê estado escondido
+  do componente (ex: `disabled={!canCheck()}` não atualiza — Verificar travava);
+  use `$:` com referências diretas + lógica pura testada em `src/lib/*`.
+  Vale para `title`/`aria-label`/`{@const}` e playgrounds. Bug real 2026-09-05.
 
 ## Roadmap (ordem sugerida)
 

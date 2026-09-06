@@ -64,6 +64,27 @@ export function gradeMatch(q: QuizQuestion, answer: Record<string, string>): boo
   return pairs.every((p) => answer[p.id] === p.right);
 }
 
+// ---- liberação do botão Verificar (pura e testada) ----
+
+/**
+ * Habilita o Verificar: ordering sempre pode (há ordem inicial);
+ * match exige todos os pares; multiple/visual/editing exigem seleção.
+ * PURA de propósito: o QuizPlayer consome via `$:` com referências diretas,
+ * pois o Svelte 5 não reavalia chamadas de função no template que escondem
+ * estado do componente (bug real 2026-09-05: Verificar travado).
+ */
+export function canCheckAnswer(
+  kind: AnswerKind,
+  orderLen: number,
+  matchIds: string[],
+  matchSel: Record<string, string>,
+  selected: number | null
+): boolean {
+  if (kind === 'ordering') return orderLen > 0;
+  if (kind === 'match') return matchIds.every((id) => matchSel[id]);
+  return selected !== null;
+}
+
 // ---- dicas em 2 níveis (2.4, sem desconto de XP) ----
 
 /** Nível 2 = 1ª frase da explanation. */

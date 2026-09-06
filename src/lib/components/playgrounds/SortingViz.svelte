@@ -86,10 +86,6 @@
   const reduceMotion =
     typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-  function stateAt(algo: (typeof ALGOS)[number]): TraceStep {
-    return algo.trace[Math.min(step, algo.trace.length - 1)];
-  }
-
   function stop() {
     playing = false;
     if (timer) {
@@ -127,7 +123,7 @@
 
 <div class="grid gap-4 sm:grid-cols-3">
   {#each ALGOS as algo}
-    {@const st = stateAt(algo)}
+    {@const st = algo.trace[Math.min(step, algo.trace.length - 1)]}
     <div>
       <p class="mono text-xs font-bold mb-2">{algo.name}</p>
       <div class="flex items-end gap-1 h-28 rounded-lg bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-2 py-2">
