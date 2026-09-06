@@ -9477,5 +9477,199 @@
       "title": "Como estudar",
       "text": "Antes do quiz, digite o bloco Conta à mão (não copie) e provoque cada erro do editing: tire o self, chame com valor negativo, herde sem super(). Quem já quebrou não esquece."
     }
+  ],
+  "tipos-memoria": [
+    {
+      "type": "lede",
+      "text": "A variável local morre no return; o objeto sobrevive. Por quê? Porque um mora na [pilha](https://pt.wikipedia.org/wiki/Pilha_(inform%C3%A1tica)) (stack) e o outro no monte (heap). Tipos dizem como o valor mora, escopo diz quem o vê, e o [gerenciamento de memória](https://pt.wikipedia.org/wiki/Gerenciamento_de_mem%C3%B3ria) decide quem limpa: você (C), o [coletor](https://pt.wikipedia.org/wiki/Coletor_de_lixo) (Java/Python) ou o compilador (Rust). Este verbete fecha a F8 do Grok: tipos, escopo, stack/heap/GC."
+    },
+    {
+      "type": "paragraph",
+      "text": "Lembra a Conta de orientacao-objetos? O self.__saldo mora no heap (vive após o return), mas o parâmetro valor mora na stack (morre no return). E lembra os segfaults de debug-erros? Use-after-free e double-free nascem exatamente aqui — este tópico nomeia os monstros que você já caçou."
+    },
+    {
+      "type": "heading",
+      "text": "História"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1947, o tubo de Williams guardou os primeiros bits que sobreviviam ligados — a primeira RAM. O C (1972) entregou malloc/free e a conta: poder total, zero rede de segurança. Em 1959, McCarthy inventou o coletor de lixo para o Lisp — a máquina limpa sozinha. O C++ amarrou limpeza a escopo com RAII (destrutor roda no fim do bloco), o Java (1995) levou GC ao mainstream, e o Rust (2010) fez a terceira via: ownership provado em compilação, sem GC e sem vazamento."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Williams-tube.jpg",
+      "alt": "Tubo de Williams",
+      "caption": "Tubo de Williams (1947): a primeira RAM — bits que sobreviviam ligados.",
+      "credit": "Foto de Sk2k52, CC BY-SA 4.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Williams-tube.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O mapa: stack guarda frames (parâmetros, locais, endereço de retorno) em [LIFO](https://pt.wikipedia.org/wiki/LIFO) — rápido e automático. Heap guarda o dinâmico via malloc/new — flexível e manual. O [ponteiro](https://pt.wikipedia.org/wiki/Ponteiro_(programa%C3%A7%C3%A3o)) é o endereço: * acessa, & pega, -> navega em struct. Errar aqui tem nome: leak (nunca devolve), use-after-free (lê o já devolvido — falha de segurança clássica), double-free (devolve duas vezes, corrompe o alocador). E atenção ao Python: tipagem dinâmica não é ausência de tipo — tudo é objeto no heap, e nome é só etiqueta."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/C-memlayout.svg/960px-C-memlayout.svg.png",
+      "alt": "Layout de memória de um processo C",
+      "caption": "Mapa de um processo C: texto, dados, heap crescendo para cima, stack para baixo — e o encontro no meio é o estouro.",
+      "credit": "Diagrama de Yanpas, CC BY-SA 4.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:C-memlayout.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quem limpa? Três escolas. Contagem de referências (CPython): cada objeto conta donos, zero libera — simples, mas ciclo (a aponta para b que aponta para a) vaza para sempre. Mark-and-sweep: parte das raízes, marca alcançáveis, varre o resto — resolve ciclo, mas pausa o mundo (geracional mitiga: jovem morre cedo). Ownership (Rust): cada valor tem um dono, empréstimo checado em compilação — sem pausa, sem GC, com borrow checker reclamando até você provar. Escopo e closures completam: variável vive no bloco que a declara, e closure carrega o ambiente junto (e o loop tardio do Python morde distraído)."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdlib.h>\n#include <string.h>\n\nint main(void) {\n    char *nome = malloc(6);          // heap: 6 bytes, você é o dono\n    if (!nome) return 1;             // malloc pode falhar — cheque sempre\n    strcpy(nome, \"Ada\");\n    free(nome);                      // devolveu: o dono limpou\n    // printf(\"%s\", nome);          // ERRO: use-after-free — lixo ou segfault\n    nome = NULL;                     // ponteiro morto não aponta para ex-vivo\n    return 0;\n}\n// compile: gcc main.c -o main && valgrind ./main   (zero leaks = aprovado)"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1947",
+          "title": "Tubo de Williams",
+          "text": "Primeira RAM: bits que sobrevivem ligados."
+        },
+        {
+          "year": "1959",
+          "title": "GC do Lisp",
+          "text": "McCarthy: a máquina limpa sozinha — nasce a coleta automática."
+        },
+        {
+          "year": "1972",
+          "title": "malloc do C",
+          "text": "Poder total e conta total: alocação manual vira padrão."
+        },
+        {
+          "year": "1985",
+          "title": "RAII do C++",
+          "text": "Stroustrup: limpeza amarrada ao escopo, destrutor no fim do bloco."
+        },
+        {
+          "year": "1995",
+          "title": "GC mainstream",
+          "text": "Java leva coleta automática a toda empresa."
+        },
+        {
+          "year": "2010",
+          "title": "Ownership do Rust",
+          "text": "Sem GC e sem vazamento: o compilador prova tempos de vida."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Contexto: onde isso se encaixa"
+    },
+    {
+      "type": "paragraph",
+      "text": "Python básico usou nomes e listas sem dizer onde moram; OOP criou objetos sem dizer quem limpa. Agora o mapa está completo: stack para o temporário, heap para o duradouro, e três faxinas à escolha. Prepara gerenciamento-memoria (paginação e swap no SO), compiladores (o backend aloca registradores com a mesma lógica) e concorrencia (duas threads no mesmo heap = corrida)."
+    },
+    {
+      "type": "heading",
+      "text": "Uso: para que serve hoje"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em C, valgrind no CI: leak é bug bloqueante. Em Python, desconfie de lista como default e de ciclo com __del__ — tracemalloc mostra quem cresce. Em Rust, leia o erro do borrow checker como aula gratuita, não como inimigo. E em entrevista, 'o que acontece num malloc?' separa quem decorou de quem entendeu."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Compile o bloco C com -Wall e rode sob valgrind: provoque leak, use-after-free e double-free, um por vez.",
+        "No Python, meça com tracemalloc um loop que acumula lista — depois conserte com gerador.",
+        "Implemente contagem de referências num brinquedo e crie um ciclo a↔b: veja o leak nascer.",
+        "Leia o capítulo de ownership do [livro de Rust](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html) e resuma borrow em 3 regras.",
+        "Rode um Java/Python com log de GC e observe a pausa: pausa existe, só é gerenciada."
+      ]
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/RAM_module_SDRAM_1GiB.jpg/960px-RAM_module_SDRAM_1GiB.jpg",
+      "alt": "Módulo SDRAM de 1 GiB",
+      "caption": "SDRAM de 1 GiB: o heap mora em módulos assim — bytes endereçáveis, um a um.",
+      "credit": "Foto de Sassospicco, CC BY-SA 2.5, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:RAM_module_SDRAM_1GiB.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três respostas à mesma pergunta — quem limpa? Stroustrup amarrou ao escopo, Denning mediu o conjunto de trabalho, Hoare desconfiou do nulo: RAII, working set e assertiva."
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e ideias",
+      "items": [
+        {
+          "name": "Bjarne Stroustrup",
+          "years": "1950–",
+          "role": "C++ · RAII",
+          "text": "Amarrou limpeza a escopo: o destrutor roda no fim do bloco — sem finally, sem esquecer.",
+          "src": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Bjarne_Stroustrup_%282013%29.jpg",
+          "alt": "Bjarne Stroustrup",
+          "credit": "Foto via Flickr, CC BY 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Bjarne_Stroustrup_(2013).jpg"
+        },
+        {
+          "name": "Peter J. Denning",
+          "years": "1942–",
+          "role": "Working set · memória virtual",
+          "text": "Mediu o conjunto de trabalho: o SO sabe que páginas manter — paginação virou ciência.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Peter_J._Denning.jpg/960px-Peter_J._Denning.jpg",
+          "alt": "Peter J. Denning",
+          "credit": "Foto de Bachrach, atribuição, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Peter_J._Denning.jpg"
+        },
+        {
+          "name": "Tony Hoare",
+          "years": "1934–",
+          "role": "Quicksort · asserções · null",
+          "text": "Chamou o nulo de 'erro de um bilhão de dólares' — tipos que admitem nada quebram tudo.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Sir_Tony_Hoare_IMG_5125.jpg/960px-Sir_Tony_Hoare_IMG_5125.jpg",
+          "alt": "Tony Hoare",
+          "credit": "Foto de Rama, CC BY-SA 2.0 fr, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Sir_Tony_Hoare_IMG_5125.jpg"
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Conceitos-chave",
+      "items": [
+        {
+          "term": "Stack",
+          "definition": "Pilha de frames LIFO: locais e retornos, rápida e automática."
+        },
+        {
+          "term": "Heap",
+          "definition": "Monte dinâmico via malloc/new: flexível, manual, vigiado."
+        },
+        {
+          "term": "Ponteiro",
+          "definition": "Endereço de memória: poder de navegar, dever de não vazar."
+        },
+        {
+          "term": "Coletor de lixo",
+          "definition": "Faxina automática (refcount, mark-sweep): conveniência com pausas."
+        },
+        {
+          "term": "Ownership",
+          "definition": "Um dono por valor, empréstimo checado: sem GC, sem leak."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "ar-YTOphapg",
+      "title": "Programação em C: Ponteiros e Alocação Dinâmica (O Matemático Computacional)"
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar",
+      "text": "Antes do quiz, desenhe stack e heap do bloco C no papel a cada linha — seta de ponteiro incluída. Se o editing do Python morder, lembre: default é avaliado uma vez, na definição."
+    }
   ]
 }

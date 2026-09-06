@@ -9477,5 +9477,199 @@
       "title": "How to study",
       "text": "Before the quiz, type the Account block by hand (do not copy) and trigger each editing error: drop self, pass a negative, inherit without super(). Who already broke it never forgets."
     }
+  ],
+  "tipos-memoria": [
+    {
+      "type": "lede",
+      "text": "Local variables die at return; objects survive. Why? One lives on the [stack](https://en.wikipedia.org/wiki/Stack_(abstract_data_type)), the other on the heap. Types say how values live, scope says who sees them, and [memory management](https://en.wikipedia.org/wiki/Memory_management) decides who cleans up: you (C), the [collector](https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)) (Java/Python), or the compiler (Rust). This article closes Grok's F8: types, scope, stack/heap/GC."
+    },
+    {
+      "type": "paragraph",
+      "text": "Remember the Account from orientacao-objetos? self.__balance lives on the heap (outlives return), but the amount parameter lives on the stack (dies at return). And remember the segfaults from debug-erros? Use-after-free and double-free are born right here — this topic names the monsters you already hunted."
+    },
+    {
+      "type": "heading",
+      "text": "History"
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1947, the Williams tube held the first bits that survived powered on — the first RAM. C (1972) handed out malloc/free and the bill: total power, zero safety net. In 1959, McCarthy invented garbage collection for Lisp — the machine cleans itself. C++ tied cleanup to scope with RAII (destructor runs at block end), Java (1995) took GC mainstream, and Rust (2010) built the third way: ownership proven at compile time, no GC, no leaks."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Williams-tube.jpg",
+      "alt": "Williams tube",
+      "caption": "Williams tube (1947): the first RAM — bits that survived powered on.",
+      "credit": "Photo by Sk2k52, CC BY-SA 4.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Williams-tube.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "The map: the stack holds frames (parameters, locals, return addresses) in LIFO — fast and automatic. The heap holds the dynamic via malloc/new — flexible and manual. The [pointer](https://en.wikipedia.org/wiki/Pointer_(computer_programming)) is the address: * dereferences, & takes, -> walks structs. Errors here have names: leak (never returned), use-after-free (reads returned memory — a classic security bug), double-free (returns twice, corrupts the allocator). And mind Python: dynamic typing is not typelessness — everything is a heap object, names are just labels."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/C-memlayout.svg/960px-C-memlayout.svg.png",
+      "alt": "C process memory layout",
+      "caption": "A C process map: text, data, heap growing up, stack growing down — meeting in the middle is the crash.",
+      "credit": "Diagram by Yanpas, CC BY-SA 4.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:C-memlayout.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Who cleans? Three schools. Reference counting (CPython): every object counts owners, zero frees — simple, but cycles (a points to b points to a) leak forever. Mark-and-sweep: start from roots, mark reachable, sweep the rest — fixes cycles but pauses the world (generations mitigate: the young die early). Ownership (Rust): every value has one owner, borrows checked at compile time — no pauses, no GC, with the borrow checker complaining until you prove it. Scope and closures complete the picture: variables live in their declaring block, and closures carry the environment along (and Python's late-binding loop bites the distracted)."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdlib.h>\n#include <string.h>\n\nint main(void) {\n    char *name = malloc(6);          // heap: 6 bytes, you own it\n    if (!name) return 1;             // malloc can fail — always check\n    strcpy(name, \"Ada\");\n    free(name);                      // returned: the owner cleaned\n    // printf(\"%s\", name);          // BUG: use-after-free — garbage or segfault\n    name = NULL;                     // dead pointers point at no ex-living\n    return 0;\n}\n// build: gcc main.c -o main && valgrind ./main   (zero leaks = pass)"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1947",
+          "title": "Williams tube",
+          "text": "First RAM: bits surviving powered on."
+        },
+        {
+          "year": "1959",
+          "title": "Lisp GC",
+          "text": "McCarthy: the machine cleans itself — automatic collection is born."
+        },
+        {
+          "year": "1972",
+          "title": "C malloc",
+          "text": "Total power and total bill: manual allocation becomes standard."
+        },
+        {
+          "year": "1985",
+          "title": "C++ RAII",
+          "text": "Stroustrup: cleanup tied to scope, destructor at block end."
+        },
+        {
+          "year": "1995",
+          "title": "Mainstream GC",
+          "text": "Java takes automatic collection to every enterprise."
+        },
+        {
+          "year": "2010",
+          "title": "Rust ownership",
+          "text": "No GC, no leaks: the compiler proves lifetimes."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Context: where this fits"
+    },
+    {
+      "type": "paragraph",
+      "text": "Basic Python used names and lists without saying where they live; OOP created objects without saying who cleans. Now the map is complete: stack for the temporary, heap for the lasting, three cleanups to choose from. It prepares gerenciamento-memoria (paging and swap in the OS), compiladores (the backend allocates registers with the same logic) and concorrencia (two threads on one heap = race)."
+    },
+    {
+      "type": "heading",
+      "text": "Use: what it is for today"
+    },
+    {
+      "type": "paragraph",
+      "text": "In C, valgrind in CI: leaks are blocking bugs. In Python, suspect mutable defaults and __del__ cycles — tracemalloc shows growers. In Rust, read borrow-checker errors as free lessons, not enemies. And in interviews, 'what happens in a malloc?' separates memorizers from understanders."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Compile the C block with -Wall and run under valgrind: trigger leak, use-after-free and double-free, one at a time.",
+        "In Python, tracemalloc a list-accumulating loop — then fix it with a generator.",
+        "Implement toy reference counting and build an a↔b cycle: watch the leak be born.",
+        "Read the ownership chapter of the [Rust book](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html) and summarize borrowing in 3 rules.",
+        "Run Java/Python with GC logging and watch the pause: pauses exist, they are just managed."
+      ]
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/RAM_module_SDRAM_1GiB.jpg/960px-RAM_module_SDRAM_1GiB.jpg",
+      "alt": "1 GiB SDRAM module",
+      "caption": "1 GiB of SDRAM: the heap lives in modules like this — addressable bytes, one by one.",
+      "credit": "Photo by Sassospicco, CC BY-SA 2.5, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:RAM_module_SDRAM_1GiB.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Three answers to one question — who cleans? Stroustrup tied it to scope, Denning measured the working set, Hoare distrusted null: RAII, working set, assertions."
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and ideas",
+      "items": [
+        {
+          "name": "Bjarne Stroustrup",
+          "years": "1950–",
+          "role": "C++ · RAII",
+          "text": "Tied cleanup to scope: destructors run at block end — no finally, no forgetting.",
+          "src": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Bjarne_Stroustrup_%282013%29.jpg",
+          "alt": "Bjarne Stroustrup",
+          "credit": "Photo via Flickr, CC BY 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Bjarne_Stroustrup_(2013).jpg"
+        },
+        {
+          "name": "Peter J. Denning",
+          "years": "1942–",
+          "role": "Working set · virtual memory",
+          "text": "Measured the working set: the OS knows which pages to keep — paging became science.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Peter_J._Denning.jpg/960px-Peter_J._Denning.jpg",
+          "alt": "Peter J. Denning",
+          "credit": "Photo by Bachrach, attribution, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Peter_J._Denning.jpg"
+        },
+        {
+          "name": "Tony Hoare",
+          "years": "1934–",
+          "role": "Quicksort · assertions · null",
+          "text": "Called null his 'billion-dollar mistake' — types admitting nothing break everything.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Sir_Tony_Hoare_IMG_5125.jpg/960px-Sir_Tony_Hoare_IMG_5125.jpg",
+          "alt": "Tony Hoare",
+          "credit": "Photo by Rama, CC BY-SA 2.0 fr, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Sir_Tony_Hoare_IMG_5125.jpg"
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key concepts",
+      "items": [
+        {
+          "term": "Stack",
+          "definition": "LIFO frame pile: locals and returns, fast and automatic."
+        },
+        {
+          "term": "Heap",
+          "definition": "Dynamic pile via malloc/new: flexible, manual, watched."
+        },
+        {
+          "term": "Pointer",
+          "definition": "A memory address: power to navigate, duty not to leak."
+        },
+        {
+          "term": "Garbage collector",
+          "definition": "Automatic cleanup (refcount, mark-sweep): convenience with pauses."
+        },
+        {
+          "term": "Ownership",
+          "definition": "One owner per value, checked borrows: no GC, no leaks."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "F9-yqoS7b8w",
+      "title": "CS50x 2024 - Lecture 4 - Memory (CS50)"
+    },
+    {
+      "type": "callout",
+      "title": "How to study",
+      "text": "Before the quiz, draw the C block's stack and heap on paper line by line — pointer arrows included. If the Python editing bites, remember: defaults evaluate once, at definition."
+    }
   ]
 }
