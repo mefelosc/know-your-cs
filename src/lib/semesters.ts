@@ -174,7 +174,8 @@ export const SEMESTERS: SemesterMeta[] = [
       'ml-classico',
       'deep-learning',
       'llms-pratica',
-      'entrevistas-tecnicas'
+      'entrevistas-tecnicas',
+      'etica-tecnologia'
     ],
     pt: {
       name: 'Eletivas — sua frente',
