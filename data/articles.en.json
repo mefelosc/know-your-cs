@@ -13936,5 +13936,540 @@
       "title": "How to study",
       "type": "callout"
     }
+  ],
+  "boot-kernel": [
+    {
+      "text": "From the power button to the login prompt, the computer crosses a boot chain: firmware tests the hardware, the bootloader loads the kernel into memory, and the kernel takes control to start the first process. Understanding this boundary between hardware, kernel, and user space explains why applications request services from the system instead of touching hardware directly.",
+      "type": "lede"
+    },
+    {
+      "text": "This topic opens the systems phase and requires nothing else: it is the starting point. The central idea is that the process manager studied later only exists because someone put it to run — that someone is the boot chain. Without firmware, bootloader, and kernel there is no process, no scheduler, and no system call to observe. So before measuring queues or automating routines, it pays to watch the machine be born: each layer hands control to the next until process number one takes over and makes room for everything else to work.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "On the first PCs, firmware burned into ROM tested the hardware and loaded the system from disk. A decade later, the Linux [kernel](https://en.wikipedia.org/wiki/Kernel_(operating_system)) showed that a free kernel could grow to dominate servers and phones. Between those worlds, menu bootloaders offered a choice of system at startup, and around 2010 [systemd](https://en.wikipedia.org/wiki/Systemd) took over as process number one on most distributions, with well-defined [system calls](https://en.wikipedia.org/wiki/System_call) separating what an application requests from what only the kernel may do, right after [booting](https://en.wikipedia.org/wiki/Booting) hands control to the kernel.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "PC firmware tests memory and disks, then loads the system.",
+          "title": "BIOS do PC",
+          "year": "1981"
+        },
+        {
+          "text": "Torvalds publishes a small kernel that attracts collaborators worldwide.",
+          "title": "Linux 0.01",
+          "year": "1991"
+        },
+        {
+          "text": "A free menu loader lets users choose the system at startup.",
+          "title": "GRUB",
+          "year": "1992"
+        },
+        {
+          "text": "The new system manager takes over as process number one.",
+          "title": "systemd",
+          "year": "2010"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "This topic is the gateway to the systems phase: everything after it assumes a machine already on with a kernel in charge. The study of processes, memory, and files deals with resources that only exist because boot prepared them — RAM with the resident kernel, the process table inaugurated by init, and the syscall interface ready to take requests. Mastering this base means reading boot messages without fear, understanding why the processor mode matters, and seeing where each observation tool fits in the stack.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "In practice, this knowledge helps diagnose machines that refuse to start, choose boot entries, measure startup time, and understand permission errors when touching devices. Administrators read the boot journal to find drivers that failed, developers use strace to see which syscalls a program makes before complaining about slowness, and everyone grasps why installing a driver demands privilege: only authorized code crosses the border into kernel mode and touches real hardware.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Boot a virtual machine and read the boot log until you find the kernel line.",
+        "Run strace on a simple command and identify openat, read, and write.",
+        "List the init services and find out which process has PID 1.",
+        "Compare boot time with and without a heavy service enabled.",
+        "Explain in your own words why an app cannot open /dev/sda directly."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Program that loads the kernel into RAM and hands control to it, with a menu when several systems exist.",
+          "term": "Bootloader"
+        },
+        {
+          "definition": "Core of the operating system: manages CPU, memory, and devices, and serves syscalls.",
+          "term": "Kernel"
+        },
+        {
+          "definition": "Privileged processor level where the kernel runs with full access to hardware.",
+          "term": "Modo kernel"
+        },
+        {
+          "definition": "Entry gate through which a user-mode program requests a service from the kernel.",
+          "term": "Syscall"
+        },
+        {
+          "definition": "First system process, responsible for starting services and adopting orphan processes.",
+          "term": "init"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "# See the syscalls of a simple command\nstrace -e openat,write echo oi\n# See the last kernel boot messages\ndmesg | tail -n 20",
+      "language": "bash",
+      "type": "code"
+    },
+    {
+      "text": "Study with a real machine switched on: open the boot log, run strace on small commands, and note every strange syscall to research later. Repeat the ritual on two different days and try to explain the firmware, bootloader, kernel, and init chain without looking at your notes.",
+      "title": "How to study",
+      "type": "callout"
+    }
+  ],
+  "escalonamento": [
+    {
+      "text": "With one CPU for dozens of processes, someone must decide who runs now and for how long. The scheduler makes that choice hundreds of times per second, balancing waiting time, fairness, and processor use. Understanding FIFO, Round-Robin, and the Linux CFS lets you read top calmly and predict why the machine stalls when the queue grows past what fits.",
+      "type": "lede"
+    },
+    {
+      "text": "This topic brings the study of processes to life: knowing what a process is is not enough, because ready does not mean running. The scheduler is the referee that pulls processes from the queue and puts them on the CPU, and each policy tells a different story about fairness and efficiency. Context switching has a real cost in saved registers and lost cache, so the policy choice directly affects the response time users feel in the terminal and the browser.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "In the 1960s, multiprogramming put several owners competing for a single CPU, and the ready queue with its choice policies was born. The 1970s Unix brought a [scheduler](https://en.wikipedia.org/wiki/Scheduling_(computing)) simple enough to alternate [processes](https://en.wikipedia.org/wiki/Context_switch) fairly for interactive terminals. Decades later, the Linux CFS began measuring fairness by virtual runtime, while cheap [context switching](https://en.wikipedia.org/wiki/Context_switch) became a performance obsession on machines with dozens of cores, refined by policies like [round-robin](https://en.wikipedia.org/wiki/Round-robin_scheduling) time slicing.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Several programs share one CPU and the ready queue appears.",
+          "title": "Multiprogramação",
+          "year": "1960s"
+        },
+        {
+          "text": "A simple scheduler, fair enough for terminals.",
+          "title": "Unix scheduler",
+          "year": "1973"
+        },
+        {
+          "text": "Linux adopts fairness by virtual runtime.",
+          "title": "CFS",
+          "year": "2007"
+        },
+        {
+          "text": "Colorful tools show the queue in real time.",
+          "title": "htop",
+          "year": "2010s"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "Scheduling is the heart of the systems phase after boot: the kernel is up, processes exist, and now the CPU must be shared without freezing anyone. It leans on process management to learn states and priorities, and prepares the ground for IPC and administration, where signals, queues, and load limits reappear. Those who understand the scheduler read load average, nice, and process states like an instrument panel instead of a soup of numbers.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "In practice, this knowledge tells whether the machine needs more CPU or just fewer processes fighting over it. With top and htop you can find the culprit behind a freeze, renice background tasks, and understand why compiling with forty parallel jobs can be slower than with eight. Server developers use the same logic to size thread pools: too much parallelism becomes context switching, and context switching becomes waiting.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Open top and identify PID, %CPU, state, and command of the top three.",
+        "Run two endless loops with different nice values and compare each %CPU.",
+        "Simulate FIFO and Round-Robin on paper with three processes and compare average wait.",
+        "Explain why load 8 on 4 CPUs means queueing, not speed.",
+        "Find a process in D state and discover what it is waiting for."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Saving a process registers and state so another runs and the first resumes later.",
+          "term": "Troca de contexto"
+        },
+        {
+          "definition": "Condition where a process is never picked and waits in the queue forever.",
+          "term": "Starvation"
+        },
+        {
+          "definition": "Policy giving each process an equal CPU slice in rotation, avoiding starvation.",
+          "term": "Round-Robin"
+        },
+        {
+          "definition": "Linux fair scheduler, sharing CPU by each task virtual runtime.",
+          "term": "CFS"
+        },
+        {
+          "definition": "Average of ready or I/O-waiting processes; above the CPU count it means queueing.",
+          "term": "Load average"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "procs = [(\"A\", 0, 5), (\"B\", 1, 3), (\"C\", 2, 2)]\ndef fifo(ps):\n    t = 0\n    for name, arr, dur in sorted(ps, key=lambda p: p[1]):\n        t = max(t, arr) + dur\n        print(name, \"ends at\", t)\nfifo(procs)",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Play scheduler before memorizing acronyms: simulate queues on paper, run the Python script changing arrivals, and compare average waiting. Then watch top for five minutes and try to guess which process reaches the top before looking.",
+      "title": "How to study",
+      "type": "callout"
+    }
+  ],
+  "ipc-sinais": [
+    {
+      "text": "Processes live isolated in memory, yet real programs must cooperate: one command feeds text to the next, a server takes requests, an administrator stops a service. Inter-process communication solves this paradox with pipes, signals, shared memory, and local sockets. Mastering these tools is the natural preface to distributed systems, where the conversation crosses the network instead of the kernel.",
+      "type": "lede"
+    },
+    {
+      "text": "After watching processes be born at boot and fight for CPU in the scheduler, they still need to talk — or be silenced. This topic turns lonely processes into partners: pipes wire output to input, signals request a polite stop or impose an immediate end, and shared memory trades speed for synchronization care. The memory management base helps explain why sharing demands mapping the same region and why every shortcut carries a price in complexity.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "In 1973, Unix pipes let programs connect like hose pieces, and the command line was never the same. Ten years later, BSD sockets unified local and remote conversation under a single programming interface. The 1990s POSIX standardization organized queues and shared memory, while 2000s message buses brought [inter-process communication](https://en.wikipedia.org/wiki/Inter-process_communication) to the whole desktop. Each process stays isolated by default; conversation is always a deliberate construction, from raw pipes to [signals](https://en.wikipedia.org/wiki/Signal_(IPC)) and [local sockets](https://en.wikipedia.org/wiki/Unix_domain_socket).",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Connecting programs with a vertical bar becomes a universal gesture.",
+          "title": "Pipes no Unix",
+          "year": "1973"
+        },
+        {
+          "text": "One API serves both local and network conversation.",
+          "title": "Sockets BSD",
+          "year": "1983"
+        },
+        {
+          "text": "Queues and shared memory gain a standard interface.",
+          "title": "POSIX IPC",
+          "year": "1991"
+        },
+        {
+          "text": "Desktop apps exchange messages over a common bus.",
+          "title": "D-Bus",
+          "year": "2000s"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "This topic closes the process cycle in the systems phase: they are born, fight for CPU, and now cooperate. Pipes prepare the producer-consumer reasoning that reappears in distributed queues, signals anticipate health checks and graceful service shutdown, and local sockets are the step before network sockets. Those who master IPC read a three-pipe command as a miniature architecture instead of an enigmatic line.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "In practice, pipes build one-line log analysis pipelines, signals reload configuration without dropping the service, and local sockets connect the reverse proxy to the app on the same machine. Knowing SIGTERM from SIGKILL prevents data corruption in deploys, and recognizing when shared memory demands locking avoids race conditions that only appear under load, on the eve of the big demo.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Build a three-command pipeline and draw who produces and who consumes.",
+        "Start a background sleep, send SIGTERM then SIGKILL, and compare.",
+        "Write the Python Pipe-and-handler script and kill the child gracefully.",
+        "Find a Unix socket on the system and discover which service listens on it.",
+        "Explain why shared memory without locking is gambling, not a solution."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "One-way channel wiring the output of one process to the input of another.",
+          "term": "Pipe"
+        },
+        {
+          "definition": "Async kernel notification to a process, such as a stop or terminate request.",
+          "term": "Sinal"
+        },
+        {
+          "definition": "Immediate-death signal: cannot be ignored, handled, or blocked.",
+          "term": "SIGKILL"
+        },
+        {
+          "definition": "RAM region mapped into two processes for fast data exchange, with mandatory synchronization.",
+          "term": "Memória compartilhada"
+        },
+        {
+          "definition": "Two-way conversation point between same-machine processes, via the filesystem.",
+          "term": "Socket Unix"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "import multiprocessing as mp, signal\ndef filho(conn):\n    signal.signal(signal.SIGTERM, lambda s, f: print(\"child: bye\"))\n    conn.send(\"oi do filho\")\nif __name__ == \"__main__\":\n    pai, f = mp.Pipe()\n    p = mp.Process(target=filho, args=(f,))\n    p.start()\n    print(\"parent got:\", pai.recv())\n    p.terminate()\n    p.join()",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Learn IPC hands-on at the terminal: each concept earns a two-minute experiment with pipes, kill, or sockets. Write down what surprised you — especially the difference between asking to stop and ordering it — and review those cases before the exam.",
+      "title": "How to study",
+      "type": "callout"
+    }
+  ],
+  "shell-scripting": [
+    {
+      "text": "Repeating the same command for the thousandth time is robot work, and the shell takes the job. Variables, tests, loops, and scheduling turn typed sequences into programs that organize files, verify backups, and publish reports alone. This topic teaches scripts that fail loudly instead of failing silently, with logs telling what the robot did overnight.",
+      "type": "lede"
+    },
+    {
+      "text": "If the terminal runs commands and the filesystem keeps results, the script joins both into a reusable program. This topic converts interactive use into automation: each bracket test becomes a decision, each loop becomes a batch of a thousand files handled click-free, and cron becomes the night-shift worker running everything with a log trail. The files-and-permissions base is required because a robot with a wrong chmod erases fast what a human would take hours to ruin.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "The 1979 Bourne shell turned command sequences into real programs, with variables and flow control in text files. Ten years later, [Bash](https://en.wikipedia.org/wiki/Bash_(Unix_shell)) inherited that syntax and became the GNU/Linux default, adding history and line editing. The culture of automating boredom earned a name and a course in the past decade, and static [shell script](https://en.wikipedia.org/wiki/Shell_script) analyzers began flagging classic mistakes before execution, like unquoted variables and unchecked pipes, while [cron](https://en.wikipedia.org/wiki/Cron) jobs kept the night shift running.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Shell scripts become programs with variables and branches.",
+          "title": "Bourne shell",
+          "year": "1979"
+        },
+        {
+          "text": "The Bourne Again Shell becomes the GNU/Linux default.",
+          "title": "Bash",
+          "year": "1989"
+        },
+        {
+          "text": "The culture of automating boredom gains discipline and a name.",
+          "title": "Missing Semester (espírito)",
+          "year": "2006"
+        },
+        {
+          "text": "An analyzer flags classic mistakes before running.",
+          "title": "Shellcheck",
+          "year": "2010s"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "Shell scripting is the glue of the systems phase: it uses processes, files, and permissions as building blocks. It shows up at boot in startup scripts, in scheduling as nightly batches, and in administration as repeated diagnostics, where a well-written loop is worth an afternoon of clicks. Those who program the shell read any operations routine as reviewable code instead of a command list copied from an old wiki without understanding each flag.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "In practice, scripts rename a thousand photos in seconds, rotate backups with dated names, and check disk space before on-call wakes anyone. Cron schedules the daily routine and the log proves it ran, while strict mode with set and pipefail guarantees the first failure stops the train instead of continuing with half data. The price of haste is known: an unguarded empty variable wipes from root, so argument checking is no fussiness.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Write organiza-downloads with set -euo pipefail and test on a fake folder.",
+        "Schedule it in cron to run overnight and check the log in the morning.",
+        "Pass an empty argument on purpose and watch the ${DIR:?} guard act.",
+        "Swap the glob for find and compare behavior with spaced names.",
+        "Explain the difference between exit 0 and exit 1 to a non-programmer."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Script first line naming the interpreter, like #!/usr/bin/env bash.",
+          "term": "Shebang"
+        },
+        {
+          "definition": "Strict mode aborting the script on error, unset variable, or pipeline failure.",
+          "term": "set -euo pipefail"
+        },
+        {
+          "definition": "Unix scheduler running commands at times defined in the crontab table.",
+          "term": "cron"
+        },
+        {
+          "definition": "Number returned by a program: zero means success, others mean failure.",
+          "term": "Exit code"
+        },
+        {
+          "definition": "Wildcard patterns like *.jpg that the shell expands to filenames.",
+          "term": "Glob"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\ndir=\"${1:-$HOME/Downloads}\"\nlog=\"$dir/organizado.log\"\nfor f in \"$dir\"/*; do\n  [ -f \"$f\" ] || continue\n  ext=\"${f##*.}\"\n  mkdir -p \"$dir/$ext\"\n  mv \"$f\" \"$dir/$ext/\"\n  echo \"$(date +%F_%T) $f -> $dir/$ext/\" >> \"$log\"\ndone",
+      "language": "bash",
+      "type": "code"
+    },
+    {
+      "text": "Automate one real annoyance from your week: pick a boring task, write the small script, and schedule it in cron. Test first with echo in place of destructive commands and only allow rm after the log shows three correct runs in a row.",
+      "title": "How to study",
+      "type": "callout"
+    }
+  ],
+  "linux-admin": [
+    {
+      "text": "Truly knowing Linux means operating a machine other people use: creating users, granting permissions without excess, raising services that restart themselves, and finding why the disk filled at 3am. Observability completes the picture with strace, logs, and measuring before any optimization. This topic crowns the systems phase by turning boot and process theory into on-call routine.",
+      "type": "lede"
+    },
+    {
+      "text": "This topic crowns the phase: boot became a managed service, the scheduler became load to interpret, and containers provided the portable stage to operate on. Administering means tying the ends — least-privilege users, self-restarting services, watched disks, and verified networking. The container base is required because the training VM runs in that format, and raising an isolated service teaches resource limits in practice without risking the main machine.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "The 1993 Debian brought predictable administration with resolved packages and dependencies, and the 2004 Ubuntu carried [Linux](https://en.wikipedia.org/wiki/Linux) to humans and servers at once. In 2010, [systemd](https://en.wikipedia.org/wiki/Systemd) unified booting and service supervision under one manager, with a central log journal. The next decade brought deep observability into the kernel with instrumentation that asks what each process does without stopping the machine, and on-call work gained a microscope instead of guesswork, always one [system call](https://en.wikipedia.org/wiki/System_call) away from the truth.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Packages and dependencies make administration predictable.",
+          "title": "Debian",
+          "year": "1993"
+        },
+        {
+          "text": "Linux reaches the desktop without leaving the server.",
+          "title": "Ubuntu",
+          "year": "2003"
+        },
+        {
+          "text": "One manager unifies services, logs, and booting.",
+          "title": "systemd",
+          "year": "2010"
+        },
+        {
+          "text": "Watching inside the kernel becomes safe routine.",
+          "title": "eBPF",
+          "year": "2015"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "Administration is the lookout of the systems phase: from here you see boot, processes, IPC, and scripts working together in production. Each diagnostic tool points at one layer — journal for services, df for storage, lsof for open files — and good on-call engineers know the check order before restarting anything. Reaching this point means understanding why permissions, services, and measurement form the operations tripod: missing one turns diagnosis into expensive guessing.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "In practice, the routine is creating users with measured sudo, publishing the service unit, enabling it at boot, and reading the journal when it falls. Full disks get solved by comparing free partitions against greedy folders and checking deleted files some process still holds open. And before optimizing, measure: three golden questions — what is slow, what does each part cost, what changed — avoid swapping hardware over a configuration problem the log already denounced.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Create a user, grant sudo, and test one command with and without it.",
+        "Write the ola.service unit, enable it, and kill the process to watch the restart.",
+        "Simulate a full disk and find the culprit with df, du, and lsof.",
+        "Strace a slow command and point at the priciest syscall.",
+        "Document a fictional incident as: symptom, cause, fix."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Command setting read, write, and execute for owner, group, and others, like 755.",
+          "term": "chmod"
+        },
+        {
+          "definition": "System and service manager: starts, supervises, and records what runs on the machine.",
+          "term": "systemd"
+        },
+        {
+          "definition": "Tool querying the central service log journal.",
+          "term": "journalctl"
+        },
+        {
+          "definition": "Lists open files and sockets, revealing who holds each resource.",
+          "term": "lsof"
+        },
+        {
+          "definition": "Tracer showing a process system calls in real time.",
+          "term": "strace"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "cat <<'EOF' > ola.service\n[Unit]\nDescription=Ola\n[Service]\nExecStart=/usr/bin/python3 -m http.server 8000\n[Install]\nWantedBy=multi-user.target\nEOF\nsystemctl status ola --no-pager\njournalctl -u ola -n 20\ndf -h",
+      "language": "bash",
+      "type": "code"
+    },
+    {
+      "text": "Operate for real, even on a throwaway VM: break the service on purpose, fill the disk with a fake file, and drill the diagnostic ritual until the order comes automatically. Log each incident in an on-call notebook with symptom, cause, and fix to review before the exam.",
+      "title": "How to study",
+      "type": "callout"
+    }
   ]
 }

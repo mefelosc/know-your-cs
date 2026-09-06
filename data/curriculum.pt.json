@@ -16293,6 +16293,1179 @@
         ],
         "buildsOn": "Fecha a F4: assembly-riscv em 3 dialetos do mundo real.",
         "depth": 2
+      },
+      {
+        "id": "boot-kernel",
+        "areaId": "sistemas",
+        "title": "Boot, kernel e syscalls",
+        "why": "Do botão power ao prompt: BIOS, bootloader, kernel e a fronteira usuário/kernel.",
+        "explainPrompt": "Trace power→bootloader→kernel→init com 1 syscall straceada.",
+        "videos": [
+          {
+            "title": "Boot no Arch Wiki",
+            "url": "https://wiki.archlinux.org/title/Arch_boot_process_(Portugu%C3%AAs)",
+            "meta": "wiki.archlinux.org",
+            "desc": "Boot passo a passo na wiki do Arch."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Núcleo (sistema operacional)",
+            "url": "https://pt.wikipedia.org/wiki/Núcleo_(sistema_operacional)",
+            "desc": "Leitura de base: o verbete Núcleo (sistema operacional)."
+          },
+          {
+            "title": "Syscalls (man7)",
+            "url": "https://man7.org/linux/man-pages/man2/syscalls.2.html",
+            "desc": "A lista oficial de syscalls do Linux."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi e Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 2–4",
+            "desc": "SO grátis e ótimo."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja a cadeia de boot: o bootloader só carrega o kernel e passa o controle; compilar e instalar são tarefas de outro momento.",
+            "id": "bk-q1",
+            "options": [
+              "Cria a conta do primeiro usuário",
+              "Instala os aplicativos do sistema",
+              "Carrega o kernel na RAM e passa o controle",
+              "Compila o código do kernel na hora"
+            ],
+            "question": "Bootloader faz…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja os anéis de proteção: código em modo usuário precisa cruzar para o kernel via syscall para alcançar o hardware.",
+            "id": "bk-q2",
+            "options": [
+              "Falta driver instalado no aplicativo",
+              "Acesso direto é proibido por lei",
+              "O disco é lento demais para acesso direto",
+              "Roda em modo usuário; hardware exige syscall ao kernel"
+            ],
+            "question": "App não acessa disco direto porque…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja o strace: ele mostra a fronteira com o kernel, então releia o que open/read/write significam.",
+            "id": "bk-q3",
+            "options": [
+              "As syscalls que o processo chama",
+              "A temperatura da CPU",
+              "O código-fonte do programa",
+              "As senhas digitadas"
+            ],
+            "question": "strace mostra…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja os deveres do PID 1: serviços no ar, órfãos adotados; apps são iniciados por usuários, não pelo init.",
+            "id": "bk-q4",
+            "options": [
+              "Navega na internet",
+              "Sobe serviços e adota processos órfãos",
+              "Roda aplicativos do usuário",
+              "Edita arquivos de configuração"
+            ],
+            "question": "Processo 1 (init/systemd)…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revisão da pegadinha: programas normais chamam wrappers da libc; o wrapper faz a syscall de verdade.",
+            "id": "bk-q5",
+            "options": [
+              "Só com sudo o acesso é direto",
+              "Só programas em assembly acessam direto",
+              "Não direto: chama a libc, que faz syscall",
+              "Sim, o programa acessa o hardware direto"
+            ],
+            "question": "Pegadinha: 'programa em C chama o hardware'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja a ordem do boot: o firmware acorda o hardware antes de qualquer software carregar.",
+            "id": "bk-q6",
+            "items": [
+              "Firmware e POST",
+              "Bootloader",
+              "Kernel",
+              "init/systemd"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ordem do boot:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Circuit_board_Closeup_%2824884297897%29.jpg/1920px-Circuit_board_Closeup_%2824884297897%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Boot, kernel e syscalls",
+          "caption": "Circuit board Closeup",
+          "credit": "Jonathan Cutrer from San Angelo, Texas, United States / CC BY 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ACircuit_board_Closeup_%2824884297897%29.jpg"
+        },
+        "content": [
+          {
+            "text": "Do botão de energia ao prompt de login, o computador atravessa uma cadeia de inicialização: o firmware testa o hardware, o bootloader carrega o núcleo na memória e o kernel assume o controle para iniciar o primeiro processo. Entender essa fronteira entre hardware, kernel e espaço do usuário explica por que os aplicativos pedem serviços ao sistema em vez de tocar o hardware diretamente.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico abre a fase de sistemas e não exige nenhum outro: é o ponto de partida. A ideia central é que o gerente de processos estudado adiante só existe porque alguém o colocou para rodar — esse alguém é a cadeia de boot. Sem firmware, bootloader e kernel não há processo, não há escalonador e não há chamada de sistema para observar. Por isso, antes de medir filas ou automatizar rotinas, convém ver a máquina nascer: cada camada entrega o controle à seguinte até o processo número um assumir e abrir espaço para todo o resto funcionar.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Nos primeiros PCs, um firmware gravado em ROM testava o hardware e carregava o sistema a partir do disco. Uma década depois, o [núcleo](https://pt.wikipedia.org/wiki/Núcleo_(sistema_operacional)) do Linux mostrou que um kernel livre podia crescer até dominar servidores e celulares. Entre esses mundos, carregadores com menu deram escolha de sistema na inicialização, e por volta de 2010 o [systemd](https://pt.wikipedia.org/wiki/Systemd) assumiu o papel de processo número um na maioria das distribuições, com as [chamadas de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) marcando a fronteira entre o que o aplicativo pede e o que só o kernel pode executar.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "O firmware do PC testa memória e discos e carrega o sistema.",
+                "title": "BIOS do PC",
+                "year": "1981"
+              },
+              {
+                "text": "Torvalds publica um núcleo pequeno que atrai colaboradores do mundo inteiro.",
+                "title": "Linux 0.01",
+                "year": "1991"
+              },
+              {
+                "text": "Um carregador livre com menu permite escolher o sistema na inicialização.",
+                "title": "GRUB",
+                "year": "1992"
+              },
+              {
+                "text": "O novo gerenciador de sistema assume o lugar de processo número um.",
+                "title": "systemd",
+                "year": "2010"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Este tópico é a porta de entrada da fase de sistemas: tudo o que vem depois pressupõe uma máquina já ligada e um kernel no comando. O estudo de processos, memória e arquivos trata de recursos que só existem porque o boot os preparou — a RAM com o kernel residente, a tabela de processos inaugurada pelo init e a interface de syscalls pronta para receber pedidos. Quem domina essa base lê mensagens de inicialização sem medo, entende por que o modo do processador importa e percebe onde cada ferramenta de observação se encaixa na pilha.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Na prática, esse conhecimento serve para diagnosticar máquinas que não ligam, escolher entradas de boot, medir o tempo de inicialização e entender permissões negadas ao acessar dispositivos. Administradores leem o diário de boot para achar drivers que falharam, desenvolvedores usam strace para ver quais syscalls um programa faz antes de reclamar de lentidão, e qualquer pessoa entende por que instalar um driver exige privilégio: só código autorizado cruza a fronteira para o modo kernel e mexe no hardware real.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Ligue uma máquina virtual e leia o log de boot até achar a linha do kernel.",
+              "Rode strace num comando simples e identifique openat, read e write.",
+              "Liste os serviços ativos do init e descubra qual processo tem PID 1.",
+              "Compare o tempo de boot com e sem um serviço pesado habilitado.",
+              "Explique com as próprias palavras por que um app não abre /dev/sda direto."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Programa que carrega o kernel na RAM e transfere o controle para ele, com menu quando há mais de um sistema.",
+                "term": "Bootloader"
+              },
+              {
+                "definition": "Núcleo do sistema operacional: gerencia CPU, memória e dispositivos e atende syscalls.",
+                "term": "Kernel"
+              },
+              {
+                "definition": "Nível privilegiado do processador em que o kernel executa com acesso total ao hardware.",
+                "term": "Modo kernel"
+              },
+              {
+                "definition": "Porta de entrada pela qual um programa em modo usuário pede um serviço ao kernel.",
+                "term": "Syscall"
+              },
+              {
+                "definition": "Primeiro processo do sistema, responsável por iniciar serviços e adotar processos órfãos.",
+                "term": "init"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "# Ver as syscalls de um comando simples\nstrace -e openat,write echo oi\n# Ver as últimas mensagens do kernel no boot\ndmesg | tail -n 20",
+            "language": "bash",
+            "type": "code"
+          },
+          {
+            "text": "Estude com a máquina ligada de verdade: abra o log de boot, rode strace em comandos pequenos e anote cada syscall estranha para pesquisar depois. Repita o ritual em dois dias diferentes e tente explicar a cadeia firmware, bootloader, kernel e init sem olhar as anotações.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [],
+        "buildsOn": "O começo da F5: o gerente (so-processos) precisa existir antes de gerenciar.",
+        "depth": 2
+      },
+      {
+        "id": "escalonamento",
+        "areaId": "sistemas",
+        "title": "Escalonamento de processos",
+        "why": "Quem roda agora? FIFO, Round-Robin e CFS decididos com top na mão.",
+        "explainPrompt": "Simule filas com 3 políticas e leia nice/load no top.",
+        "videos": [
+          {
+            "title": "CFS (kernel.org)",
+            "url": "https://www.kernel.org/doc/html/latest/scheduler/sched-design-CFS.html",
+            "meta": "www.kernel.org",
+            "desc": "O escalonador justo, na fonte."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Escalonamento de processos",
+            "url": "https://pt.wikipedia.org/wiki/Escalonamento_de_processos",
+            "desc": "Leitura de base: o verbete Escalonamento de processos."
+          },
+          {
+            "title": "USE Method (Linux)",
+            "url": "https://www.brendangregg.com/USEmethod/use-linux.html",
+            "desc": "Fila, CPU e espera pelo método USE."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi e Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 7–8",
+            "desc": "Quem roda agora, e por quê."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja a troca de contexto: registradores e estado no PCB é o que permite retomar o processo depois.",
+            "id": "esc-q1",
+            "options": [
+              "Senhas salvas",
+              "Cache de DNS",
+              "Arquivos abertos",
+              "Registradores e estado para retomar depois"
+            ],
+            "question": "Troca de contexto salva…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja o Round-Robin: o quantum fixo em rodízio é exatamente o que evita starvation.",
+            "id": "esc-q2",
+            "options": [
+              "Fatia de tempo (quantum) igual para todos",
+              "Desligar a máquina",
+              "Prioridade fixa",
+              "Sorteio"
+            ],
+            "question": "Round-Robin evita starvation com…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja o nice: valor alto significa ceder CPU aos outros, então releia o manual do top.",
+            "id": "esc-q3",
+            "options": [
+              "Prioridade de tempo real",
+              "Mais 'gentil': menos CPU",
+              "Execução mais rápida",
+              "Privilégios de root"
+            ],
+            "question": "nice alto significa…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja load average: compare com o número de CPUs; o dobro das CPUs significa fila.",
+            "id": "esc-q4",
+            "options": [
+              "Uma situação normal",
+              "Uma máquina desligada",
+              "Fila: o dobro de trabalho que cabe",
+              "Uma máquina ociosa"
+            ],
+            "question": "Load 8.0 em 4 CPUs indica…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revisão da pegadinha: além do número de CPUs, processos extras só somam custo de troca.",
+            "id": "esc-q5",
+            "options": [
+              "Sim, sempre 2x mais rápido",
+              "Só com SSD",
+              "Sim, o ganho é linear",
+              "Não: troca de contexto come o ganho"
+            ],
+            "question": "Pegadinha: 'mais processos = mais velocidade'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja o ciclo do pronto: fila, escolha, fatia, depois volta ou termina.",
+            "id": "esc-q6",
+            "items": [
+              "Entra na fila",
+              "Escalonador escolhe",
+              "Roda a fatia",
+              "Volta ou termina"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ciclo do processo pronto:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Traffic_at_night_%28Unsplash%29.jpg/1920px-Traffic_at_night_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Escalonamento de processos",
+          "caption": "Vancouver Lookout, Vancouver, Canada",
+          "credit": "Ferdinand Stöhr fellowferdi / CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ATraffic_at_night_%28Unsplash%29.jpg"
+        },
+        "content": [
+          {
+            "text": "Com uma CPU para dezenas de processos, alguém precisa decidir quem roda agora e por quanto tempo. O escalonador faz essa escolha centenas de vezes por segundo, equilibrando espera, justiça e aproveitamento do processador. Entender FIFO, Round-Robin e o CFS do Linux permite ler o top sem susto e prever por que a máquina engasga quando a fila cresce além da conta.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico dá vida ao estudo de processos: saber o que é um processo não basta, porque pronto não significa rodando. O escalonador é o árbitro que tira processos da fila e os coloca na CPU, e cada política conta uma história diferente sobre justiça e eficiência. A troca de contexto tem custo real em registradores salvos e cache perdido, então a escolha da política afeta diretamente o tempo de resposta que o usuário sente no terminal e no navegador.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Nos anos 1960, a multiprogramação colocou vários donos disputando uma única CPU, e nasceu a fila de prontos com suas políticas de escolha. O Unix dos anos 1970 trouxe um [escalonador](https://pt.wikipedia.org/wiki/Escalonamento_de_processos) simples que alternava [processos](https://pt.wikipedia.org/wiki/Processo_(informática)) com justiça suficiente para terminais interativos. Décadas depois, o CFS do Linux passou a medir justiça por tempo virtual de execução, enquanto a [troca de contexto](https://pt.wikipedia.org/wiki/Troca_de_contexto) barata virou obsessão de desempenho em máquinas com dezenas de núcleos.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Vários programas dividem uma CPU e surge a fila de prontos.",
+                "title": "Multiprogramação",
+                "year": "1960s"
+              },
+              {
+                "text": "Um escalonador simples e justo o bastante para terminais.",
+                "title": "Unix scheduler",
+                "year": "1973"
+              },
+              {
+                "text": "O Linux adota justiça por tempo virtual de execução.",
+                "title": "CFS",
+                "year": "2007"
+              },
+              {
+                "text": "Ferramentas coloridas mostram a fila em tempo real.",
+                "title": "htop",
+                "year": "2010s"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "O escalonamento é o coração da fase de sistemas depois do boot: o kernel está no ar, os processos existem, e agora é preciso repartir a CPU sem travar ninguém. Ele se apoia na gerência de processos para conhecer estados e prioridades, e prepara o terreno para IPC e administração, onde sinais, filas e limites de carga voltam a aparecer. Quem entende o escalonador lê load average, nice e estados de processo como um painel de instrumentos, em vez de uma sopa de números.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Na prática, esse conhecimento serve para decidir se a máquina precisa de mais CPU ou só de menos processos brigando por ela. Com top e htop dá para achar o culpado pelo travamento, ajustar nice de tarefas de fundo e entender por que compilar com quarenta jobs paralelos pode ser mais lento que com oito. Desenvolvedores de servidores usam a mesma lógica para dimensionar pools de threads: paralelismo demais vira troca de contexto, e troca de contexto vira espera.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Abra o top e identifique PID, %CPU, estado e comando dos três primeiros.",
+              "Rode dois loops infinitos com nice diferente e compare o %CPU de cada um.",
+              "Simule FIFO e Round-Robin no papel com três processos e compare a espera média.",
+              "Explique por que load 8 em 4 CPUs significa fila, não velocidade.",
+              "Ache um processo em estado D e descubra o que ele espera."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Salvamento dos registradores e do estado de um processo para que outro rode e o primeiro retome depois.",
+                "term": "Troca de contexto"
+              },
+              {
+                "definition": "Situação em que um processo nunca é escolhido e espera indefinidamente na fila.",
+                "term": "Starvation"
+              },
+              {
+                "definition": "Política que dá a cada processo uma fatia igual de CPU em rodízio, evitando starvation.",
+                "term": "Round-Robin"
+              },
+              {
+                "definition": "Escalonador justo do Linux, que reparte CPU pelo tempo virtual de execução de cada tarefa.",
+                "term": "CFS"
+              },
+              {
+                "definition": "Média de processos prontos ou esperando I/O; acima do número de CPUs indica fila.",
+                "term": "Load average"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "procs = [(\"A\", 0, 5), (\"B\", 1, 3), (\"C\", 2, 2)]\ndef fifo(ps):\n    t = 0\n    for name, arr, dur in sorted(ps, key=lambda p: p[1]):\n        t = max(t, arr) + dur\n        print(name, \"termina em\", t)\nfifo(procs)",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Brinque de escalonador antes de decorar siglas: simule filas no papel, rode o script Python mudando chegadas e compare a espera média. Depois abra o top por cinco minutos e tente adivinhar qual processo vai para o topo antes de olhar.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "so-processos"
+        ],
+        "buildsOn": "Dá vida ao so-processos: pronto ≠ rodando, alguém escolhe.",
+        "depth": 3
+      },
+      {
+        "id": "ipc-sinais",
+        "areaId": "sistemas",
+        "title": "IPC e sinais: processos conversam",
+        "why": "Pipe, socket local e SIGTERM: o prefácio dos distribuídos.",
+        "explainPrompt": "Ligue 2 processos com pipe, mate com sinais e troque msg via socket Unix.",
+        "videos": [
+          {
+            "title": "IPC (doc PT-BR)",
+            "url": "https://docs.python.org/pt-br/3/library/ipc.html",
+            "meta": "docs.python.org",
+            "desc": "Pipes e sockets no manual oficial."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Comunicação entre processos",
+            "url": "https://pt.wikipedia.org/wiki/Comunicação_entre_processos",
+            "desc": "Leitura de base: o verbete Comunicação entre processos."
+          },
+          {
+            "title": "Sockets (IBM BR)",
+            "url": "https://www.ibm.com/br-pt/topics/socket-programming",
+            "desc": "Sockets e IPC em PT-BR, pela IBM."
+          }
+        ],
+        "books": [
+          {
+            "title": "The Linux Programming Interface",
+            "author": "Michael Kerrisk",
+            "chapter": "Cap. 43–45",
+            "desc": "Pipes e sinais a fundo."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja pipes Unix: o shell liga stdout ao stdin via pipe anônimo.",
+            "id": "ip-q1",
+            "options": [
+              "Pipe anônimo",
+              "Pendrive USB",
+              "Socket TCP",
+              "Arquivo comum"
+            ],
+            "question": "`ls | grep x` conecta via…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja a semântica dos sinais: KILL ignora handlers por projeto, então releia a tabela de sinais.",
+            "id": "ip-q2",
+            "options": [
+              "Só root pode mandar",
+              "Não pode ser ignorado nem tratado",
+              "É mais lento",
+              "Pede senha"
+            ],
+            "question": "SIGKILL difere do SIGTERM porque…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja handlers: o trabalho deles é limpeza graciosa no TERM, não velocidade nem criptografia.",
+            "id": "ip-q3",
+            "options": [
+              "Criptografar o tráfego",
+              "Registrar tudo em log",
+              "Limpar e sair com graça no SIGTERM",
+              "Acelerar o processo"
+            ],
+            "question": "Handler de sinal serve para…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja memória compartilhada: velocidade sem trava é corrida, então estude sincronização.",
+            "id": "ip-q4",
+            "options": [
+              "Um link de internet",
+              "Privilégios de root",
+              "Mais espaço em disco",
+              "Sincronização (senão corrida)"
+            ],
+            "question": "Memória compartilhada exige…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revisão da pegadinha: kill só entrega sinal; TERM pode ser tratado, diferente de KILL.",
+            "id": "ip-q5",
+            "options": [
+              "Não: manda sinal; o default do TERM pode ser tratado",
+              "Só zumbi sobrevive",
+              "Sim, sempre mata",
+              "Só sem -9 não mata"
+            ],
+            "question": "Pegadinha: '`kill` mata tudo'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja a montagem do pipe: criar, fork, fechar pontas opostas e ler até EOF.",
+            "id": "ip-q6",
+            "items": [
+              "Criar o pipe",
+              "Fork produtor/consumidor",
+              "Fechar pontas opostas",
+              "Ler até EOF"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ordem do pipe:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Fig_6_Le_Telephone_by_T_du_Moncel_Paris_1878.png/1920px-Fig_6_Le_Telephone_by_T_du_Moncel_Paris_1878.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "IPC e sinais: processos conversam",
+          "caption": "A Victorian man speaks into a tin-can-and-string telephone that a Victorian woman listens to while smiling",
+          "credit": "Benoît Bonnafoux / Public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AFig_6_Le_Telephone_by_T_du_Moncel_Paris_1878.png"
+        },
+        "content": [
+          {
+            "text": "Processos vivem isolados na memória, mas programas reais precisam cooperar: um comando passa texto para o outro, um servidor recebe pedidos, um administrador para um serviço. A comunicação entre processos resolve esse paradoxo com pipes, sinais, memória compartilhada e sockets locais. Dominar essas ferramentas é o prefácio natural dos sistemas distribuídos, onde a conversa atravessa a rede em vez do kernel.",
+            "type": "lede"
+          },
+          {
+            "text": "Depois de ver processos nascendo no boot e disputando CPU no escalonador, falta fazê-los conversar — ou calar. Este tópico transforma processos solitários em parceiros: pipes ligam saída e entrada, sinais pedem parada educada ou impõem fim imediato, e a memória compartilhada troca velocidade por cuidado com sincronização. A base de gerência de memória ajuda a entender por que compartilhar exige mapear a mesma região e por que cada atalho tem um preço em complexidade.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Em 1973, os pipes do Unix permitiram conectar programas como peças de mangueira, e a linha de comando nunca mais foi a mesma. Dez anos depois, os sockets BSD unificaram a conversa local e a remota sob uma única interface de programação. A padronização POSIX dos anos 1990 organizou filas e memória compartilhada, enquanto barramentos de mensagens dos anos 2000 levaram a [comunicação entre processos](https://pt.wikipedia.org/wiki/Comunicação_entre_processos) para o desktop inteiro. Cada [processo](https://pt.wikipedia.org/wiki/Processo_(informática)) continua isolado por padrão; a conversa é sempre uma construção deliberada.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Conectar programas com uma barra vertical vira gesto universal.",
+                "title": "Pipes no Unix",
+                "year": "1973"
+              },
+              {
+                "text": "A mesma API serve para conversa local e pela rede.",
+                "title": "Sockets BSD",
+                "year": "1983"
+              },
+              {
+                "text": "Filas e memória compartilhada ganham interface padronizada.",
+                "title": "POSIX IPC",
+                "year": "1991"
+              },
+              {
+                "text": "Aplicativos do desktop trocam mensagens por um barramento comum.",
+                "title": "D-Bus",
+                "year": "2000s"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Este tópico fecha o ciclo dos processos na fase de sistemas: eles nascem, disputam CPU e agora cooperam. Os pipes preparam o raciocínio de produtor e consumidor que reaparece em filas distribuídas, os sinais antecipam health checks e desligamento gracioso de serviços, e os sockets locais são o degrau antes dos sockets de rede. Quem domina IPC lê um comando com três pipes como uma arquitetura em miniatura, em vez de uma linha enigmática.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Na prática, pipes montam pipelines de análise de logs em uma linha, sinais permitem recarregar configuração sem derrubar o serviço, e sockets locais conectam o proxy reverso à aplicação na mesma máquina. Saber a diferença entre SIGTERM e SIGKILL evita corrupção de dados em deploys, e reconhecer quando a memória compartilhada pede trava evita condições de corrida que só aparecem sob carga, na véspera da demonstração importante.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Monte um pipeline de três comandos e desenhe quem produz e quem consome.",
+              "Inicie um sleep em fundo, mande SIGTERM e depois SIGKILL, e compare.",
+              "Escreva o script Python com Pipe e handler e mate o filho com elegância.",
+              "Ache um socket Unix no sistema e descubra qual serviço o escuta.",
+              "Explique por que memória compartilhada sem trava é aposta, não solução."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Canal unidirecional que liga a saída de um processo à entrada de outro.",
+                "term": "Pipe"
+              },
+              {
+                "definition": "Notificação assíncrona do kernel a um processo, como pedido de término ou parada.",
+                "term": "Sinal"
+              },
+              {
+                "definition": "Sinal de morte imediata: não pode ser ignorado, tratado nem bloqueado.",
+                "term": "SIGKILL"
+              },
+              {
+                "definition": "Região de RAM mapeada em dois processos para troca rápida de dados, com sincronização obrigatória.",
+                "term": "Memória compartilhada"
+              },
+              {
+                "definition": "Ponto de conversa bidirecional entre processos da mesma máquina, via sistema de arquivos.",
+                "term": "Socket Unix"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "import multiprocessing as mp, signal\ndef filho(conn):\n    signal.signal(signal.SIGTERM, lambda s, f: print(\"filho: tchau\"))\n    conn.send(\"oi do filho\")\nif __name__ == \"__main__\":\n    pai, f = mp.Pipe()\n    p = mp.Process(target=filho, args=(f,))\n    p.start()\n    print(\"pai recebeu:\", pai.recv())\n    p.terminate()\n    p.join()",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Aprenda IPC com as mãos no terminal: cada conceito rende um experimento de dois minutos com pipe, kill ou socket. Anote o que surpreendeu — principalmente a diferença entre pedir para terminar e mandar terminar — e revise esses casos antes da prova.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "gerenciamento-memoria"
+        ],
+        "buildsOn": "Processos do escalonamento agora cooperam (ou morrem educados).",
+        "depth": 3
+      },
+      {
+        "id": "shell-scripting",
+        "areaId": "sistemas",
+        "title": "Shell scripting: automatizar o tédio",
+        "why": "O Missing Semester na prática: loops, testes e cron viram robôs.",
+        "explainPrompt": "Escreva script com args, teste e loop que organiza downloads + cron diário.",
+        "videos": [
+          {
+            "title": "Shell Script (Aurelio)",
+            "url": "https://aurelio.net/shell/",
+            "meta": "aurelio.net",
+            "desc": "O clássico BR de shell."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Shell script",
+            "url": "https://pt.wikipedia.org/wiki/Shell_script",
+            "desc": "Leitura de base: o verbete Shell script."
+          },
+          {
+            "title": "Advanced Bash Guide",
+            "url": "https://tldp.org/LDP/abs/html/",
+            "desc": "O guia avançado de Bash, grátis."
+          }
+        ],
+        "books": [
+          {
+            "title": "The Linux Command Line",
+            "author": "William Shotts",
+            "chapter": "Cap. 24–28: scripts",
+            "desc": "Automatize o tédio."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja o modo estrito: cada flag pega uma classe de falha silenciosa; releia o manual do bash.",
+            "id": "sh-q1",
+            "options": [
+              "Logar tudo",
+              "Falhar alto em erro, var indefinida ou pipe quebrado",
+              "Rodar mais rápido",
+              "Pedir sudo"
+            ],
+            "question": "`set -euo pipefail` faz o script…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja parâmetros posicionais: $0 é o nome do script, $1 o primeiro argumento.",
+            "id": "sh-q2",
+            "options": [
+              "A mensagem de erro",
+              "O nome do script ($0)",
+              "O primeiro argumento",
+              "O PID"
+            ],
+            "question": "`$1` num script é…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja os campos do cron: minuto hora dia mês semana; releia um exemplo de crontab.",
+            "id": "sh-q3",
+            "options": [
+              "Só segunda-feira",
+              "Uma vez ao mês",
+              "A cada minuto",
+              "Todo dia às 9h"
+            ],
+            "question": "cron `0 9 * * *` roda…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja exit codes: zero é o único sucesso; qualquer outro valor indica falha.",
+            "id": "sh-q4",
+            "options": [
+              "Sucesso",
+              "Modo root",
+              "Erro",
+              "Travou"
+            ],
+            "question": "Exit code 0 significa…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revisão da pegadinha: variável vazia expande para nada, então proteja com ${DIR:?} ou checagem.",
+            "id": "sh-q5",
+            "options": [
+              "É seguro",
+              "Apaga da raiz: use ${DIR:?} ou checagem",
+              "Nada acontece",
+              "Pede confirmação"
+            ],
+            "question": "Pegadinha: `rm -rf $DIR/*` com DIR vazia…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja a ordem do script robusto: proteção, validação, loop e depois log.",
+            "id": "sh-q6",
+            "items": [
+              "Shebang + set -euo",
+              "Validar argumentos",
+              "Processar em loop",
+              "Logar resultado"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ordem do script robusto:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Chemical_Genomics_Robot.jpg/1920px-Chemical_Genomics_Robot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Shell scripting: automatizar o tédio",
+          "caption": "A robot arm (foreground) retrieves assay plates from incubators and places them at compound transfer stations or hands them off to another a",
+          "credit": "Maggie Bartlett, National Human Genome Research Institute / Public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AChemical_Genomics_Robot.jpg"
+        },
+        "content": [
+          {
+            "text": "Repetir o mesmo comando pela milésima vez é trabalho para robôs, e o shell aceita o emprego. Variáveis, testes, loops e agendamento transformam sequências digitadas em programas que organizam arquivos, verificam backups e publicam relatórios sozinhos. Este tópico ensina a escrever scripts que falham alto em vez de falhar calados, com logs que contam o que o robô fez de madrugada.",
+            "type": "lede"
+          },
+          {
+            "text": "Se o terminal executa comandos e o sistema de arquivos guarda o resultado, o script junta os dois em um programa reutilizável. Este tópico converte o uso interativo em automação: cada teste com colchetes vira decisão, cada loop vira lote de mil arquivos tratados sem clique, e o cron vira o funcionário noturno que roda tudo com rastro em log. A base de arquivos e permissões é exigida porque um robô com chmod errado apaga depressa o que o humano demoraria horas para estragar.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "O Bourne shell de 1979 transformou sequências de comandos em programas de verdade, com variáveis e controle de fluxo em arquivos de texto. Dez anos depois, o [Bash](https://pt.wikipedia.org/wiki/Bash) herdou essa sintaxe e virou o padrão das distribuições GNU/Linux, somando histórico e edição de linha. A cultura de automatizar o tédio ganhou nome e curso na década passada, e ferramentas de análise estática de [shell script](https://pt.wikipedia.org/wiki/Shell_script) passaram a apontar erros clássicos antes da execução, como variáveis sem aspas e pipes sem checagem.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Scripts de shell viram programas com variáveis e desvios.",
+                "title": "Bourne shell",
+                "year": "1979"
+              },
+              {
+                "text": "O Bourne Again Shell vira o padrão do GNU/Linux.",
+                "title": "Bash",
+                "year": "1989"
+              },
+              {
+                "text": "A cultura de automatizar o tédio ganha disciplina e nome.",
+                "title": "Missing Semester (espírito)",
+                "year": "2006"
+              },
+              {
+                "text": "Um analisador aponta erros clássicos antes de rodar.",
+                "title": "Shellcheck",
+                "year": "2010s"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "O shell scripting é a cola da fase de sistemas: usa processos, arquivos e permissões como peças de montar. Ele aparece no boot em scripts de inicialização, no escalonamento em lotes noturnos e na administração em diagnósticos repetidos, onde um loop bem escrito vale uma tarde de cliques. Quem programa o shell lê qualquer rotina operacional como código revisável, em vez de uma lista de comandos copiados de um wiki antigo sem entender cada bandeira.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Na prática, scripts renomeiam mil fotos em segundos, giram backups com data no nome e verificam espaço em disco antes do plantão acordar alguém. O cron agenda a rotina diária e o log prova que ela rodou, enquanto o modo estrito com set e pipefail garante que a primeira falha pare o trem em vez de seguir com dados pela metade. O preço da pressa é conhecido: variável vazia sem proteção vira remoção na raiz, por isso checagem de argumento não é frescura.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Escreva o organiza-downloads com set -euo pipefail e teste com pasta fake.",
+              "Agende-o no cron para rodar de madrugada e confira o log de manhã.",
+              "Passe um argumento vazio de propósito e veja a proteção ${DIR:?} agir.",
+              "Troque o glob por find e compare o comportamento com nomes com espaço.",
+              "Explique a diferença entre exit 0 e exit 1 para quem nunca programou."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Primeira linha do script que indica o interpretador, como #!/usr/bin/env bash.",
+                "term": "Shebang"
+              },
+              {
+                "definition": "Modo estrito que aborta o script em erro, variável indefinida ou falha em pipeline.",
+                "term": "set -euo pipefail"
+              },
+              {
+                "definition": "Agendador do Unix que executa comandos em horários definidos na tabela crontab.",
+                "term": "cron"
+              },
+              {
+                "definition": "Número devolvido pelo programa: zero indica sucesso, outros valores indicam falhas.",
+                "term": "Exit code"
+              },
+              {
+                "definition": "Padrão de curingas como *.jpg que o shell expande para nomes de arquivo.",
+                "term": "Glob"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "#!/usr/bin/env bash\nset -euo pipefail\ndir=\"${1:-$HOME/Downloads}\"\nlog=\"$dir/organizado.log\"\nfor f in \"$dir\"/*; do\n  [ -f \"$f\" ] || continue\n  ext=\"${f##*.}\"\n  mkdir -p \"$dir/$ext\"\n  mv \"$f\" \"$dir/$ext/\"\n  echo \"$(date +%F_%T) $f -> $dir/$ext/\" >> \"$log\"\ndone",
+            "language": "bash",
+            "type": "code"
+          },
+          {
+            "text": "Automatize uma irritação real da sua semana: escolha uma tarefa chata, escreva o script pequeno e agende no cron. Teste primeiro com echo no lugar de comandos destrutivos e só libere o rm depois que o log mostrar três execuções corretas seguidas.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "sistemas-arquivos"
+        ],
+        "buildsOn": "O terminal-git e sistemas-arquivos virando programa.",
+        "depth": 2
+      },
+      {
+        "id": "linux-admin",
+        "areaId": "sistemas",
+        "title": "Linux admin e observabilidade",
+        "why": "Operar uma VM de verdade: permissão, systemd, disco, strace e perf.",
+        "explainPrompt": "Crie usuário, suba serviço systemd, ache culpado com df/du/lsof/strace.",
+        "videos": [
+          {
+            "title": "Guia Foca GNU/Linux",
+            "url": "https://guiafoca.org/",
+            "meta": "guiafoca.org",
+            "desc": "Do básico ao admin, em PT-BR, grátis."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Linux",
+            "url": "https://pt.wikipedia.org/wiki/Linux",
+            "desc": "Leitura de base: o verbete Linux."
+          },
+          {
+            "title": "systemd (man7)",
+            "url": "https://man7.org/linux/man-pages/man1/systemd.1.html",
+            "desc": "Serviços, oficialmente."
+          }
+        ],
+        "books": [
+          {
+            "title": "How Linux Works",
+            "author": "Brian Ward",
+            "chapter": "Cap. 1–7",
+            "desc": "Opere de verdade."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja os bits de permissão: rwx para o dono, rx para grupo e outros; releia a tabela do chmod.",
+            "id": "la-q1",
+            "options": [
+              "Só leitura para todos",
+              "Apaga tudo",
+              "Dono tudo, resto lê+executa",
+              "Todos tudo"
+            ],
+            "question": "chmod 755 significa…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja a ordem do incidente: status e journal primeiro; reboot e reinstalação por último.",
+            "id": "la-q2",
+            "options": [
+              "Reinstalar o serviço",
+              "Formatar o disco",
+              "Reiniciar na hora",
+              "systemctl status + journalctl -u"
+            ],
+            "question": "Serviço caiu: primeiro comando?"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja as ferramentas de disco: df vê partições, du vê pastas; releia ambos os manuais.",
+            "id": "la-q3",
+            "options": [
+              "df: partições livres; du: quem consome na pasta",
+              "Ambos medem a rede",
+              "São iguais",
+              "O inverso"
+            ],
+            "question": "`df -h` vs `du -sh *`:"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja o lsof: tudo é arquivo, inclusive sockets; confira quem os segura.",
+            "id": "la-q4",
+            "options": [
+              "Pacotes instalados",
+              "Arquivos (e sockets) abertos por processos",
+              "Vírus",
+              "Usuários logados"
+            ],
+            "question": "lsof acha…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revisão da pegadinha: arquivo apagado mas aberto ainda ocupa espaço; reinicie o dono ou trunque.",
+            "id": "la-q5",
+            "options": [
+              "Reboot obrigatório",
+              "Filesystem quebrou",
+              "Processo segura o arquivo: reinicie-o ou trunque com :>",
+              "Bug do disco"
+            ],
+            "question": "Pegadinha: 'disco cheio, apaguei o log e nada mudou'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja o ritual de incidente: serviço, recursos, rede, depois corrija e documente.",
+            "id": "la-q6",
+            "items": [
+              "Checar serviço e logs",
+              "Checar disco e memória",
+              "Checar rede e DNS",
+              "Corrigir e documentar"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ordem do incidente 'site fora':"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Wikimedia_Foundation_Servers-8055_03_square.jpg/1920px-Wikimedia_Foundation_Servers-8055_03_square.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Linux admin e observabilidade",
+          "caption": "Wikimedia Foundation Servers",
+          "credit": "Victorgrigas / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AWikimedia_Foundation_Servers-8055_03_square.jpg"
+        },
+        "content": [
+          {
+            "text": "Saber Linux de verdade é operar uma máquina que outras pessoas usam: criar usuários, dar permissões sem exagero, subir serviços que voltam sozinhos e achar por que o disco encheu às três da manhã. A observabilidade completa o quadro com strace, logs e medidas antes de qualquer otimização. Este tópico coroa a fase de sistemas transformando teoria de boot e processos em rotina de plantão.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico coroa a fase: o boot virou serviço gerenciado, o escalonador virou carga a interpretar, e os containers deram o palco portátil para operar. Administrar é amarrar as pontas — usuário com permissão mínima, serviço com restart automático, disco monitorado e rede verificada. A base de containers é exigida porque a VM de treino roda nesse formato, e quem sobe um serviço isolado aprende limite de recurso na prática, sem arriscar a máquina principal.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "O Debian de 1993 trouxe administração previsível com pacotes e dependências resolvidas, e o Ubuntu de 2004 levou o [Linux](https://pt.wikipedia.org/wiki/Linux) para humanos e servidores ao mesmo tempo. Em 2010, o [systemd](https://pt.wikipedia.org/wiki/Systemd) unificou inicialização e supervisão de serviços sob um mesmo gerenciador, com diário central de logs. Na década seguinte, a observabilidade profunda chegou ao kernel com instrumentação que permite perguntar o que cada [processo](https://pt.wikipedia.org/wiki/Processo_(informática)) faz sem parar a máquina, e o plantão ganhou microscópio em vez de chute.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Pacotes e dependências tornam a administração previsível.",
+                "title": "Debian",
+                "year": "1993"
+              },
+              {
+                "text": "O Linux chega ao desktop sem largar o servidor.",
+                "title": "Ubuntu",
+                "year": "2003"
+              },
+              {
+                "text": "Um gerenciador unifica serviços, logs e inicialização.",
+                "title": "systemd",
+                "year": "2010"
+              },
+              {
+                "text": "Observar o kernel por dentro vira rotina segura.",
+                "title": "eBPF",
+                "year": "2015"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "A administração é o mirante da fase de sistemas: daqui se veem boot, processos, IPC e scripts trabalhando juntos em produção. Cada ferramenta de diagnóstico aponta para uma camada — journal nos serviços, df no armazenamento, lsof nos arquivos abertos — e o bom plantonista sabe a ordem de checagem antes de reiniciar qualquer coisa. Quem chega aqui entende por que permissão, serviço e medida formam o tripé da operação: sem um deles, o diagnóstico vira adivinhação cara.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Na prática, a rotina é criar usuário com sudo medido, publicar a unit do serviço, habilitar na inicialização e ler o diário quando ele cair. Disco cheio se resolve comparando partições livres com pastas gulosas e conferindo arquivos apagados que algum processo ainda segura aberto. E antes de otimizar, mede-se: três perguntas de ouro — o que está lento, quanto custa cada parte, o que mudou — evitam trocar hardware por problema de configuração que um log já denunciava.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Crie um usuário, dê sudo e teste um comando com e sem ele.",
+              "Escreva a unit ola.service, habilite e derrube o processo para ver o restart.",
+              "Simule disco cheio e ache o culpado com df, du e lsof.",
+              "Use strace num comando lento e aponte a syscall mais cara.",
+              "Documente um incidente fictício no formato: sintoma, causa, correção."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Comando que define leitura, escrita e execução para dono, grupo e outros, como 755.",
+                "term": "chmod"
+              },
+              {
+                "definition": "Gerenciador de sistema e serviços: inicia, supervisiona e registra o que roda na máquina.",
+                "term": "systemd"
+              },
+              {
+                "definition": "Ferramenta que consulta o diário central de logs dos serviços.",
+                "term": "journalctl"
+              },
+              {
+                "definition": "Lista arquivos e sockets abertos, revelando quem segura cada recurso.",
+                "term": "lsof"
+              },
+              {
+                "definition": "Rastreador que mostra as chamadas de sistema de um processo em tempo real.",
+                "term": "strace"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "cat <<'EOF' > ola.service\n[Unit]\nDescription=Ola\n[Service]\nExecStart=/usr/bin/python3 -m http.server 8000\n[Install]\nWantedBy=multi-user.target\nEOF\nsystemctl status ola --no-pager\njournalctl -u ola -n 20\ndf -h",
+            "language": "bash",
+            "type": "code"
+          },
+          {
+            "text": "Opere de verdade, mesmo que em VM descartável: quebre o serviço de propósito, encha o disco com arquivo fake e pratique o ritual de diagnóstico até a ordem sair automática. Anote cada incidente num caderno de plantão com sintoma, causa e correção para revisar na véspera da prova.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "virtualizacao-containers"
+        ],
+        "buildsOn": "Coroa a F5: boot-kernel + escalonamento operados na prática.",
+        "depth": 2
       }
     ]
   },
