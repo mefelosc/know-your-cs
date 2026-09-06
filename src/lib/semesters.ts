@@ -15,8 +15,8 @@ export interface SemesterMeta {
 }
 
 /**
- * Trilho de FASES Grok (§4, decisão 2026-09-06): os 62 tópicos agrupados em
- * 16 fases (F0 Pré-requisitos → F15 Fluência), exibidas como identidade
+ * Trilho de FASES Grok (§4, decisão 2026-09-06): os 160 tópicos agrupados em
+ * 16 fases (F0 Pré-requisitos → F15 Fluência), 10 aulas por fase, exibidas como identidade
  * principal do roadmap — sem numeração global "19/62" como rótulo.
  * Fase N abre com 100% da anterior concluída (cadeado entre fases;
  * dentro da fase e nas aulas, ordem segue sugestão, aula com cadeado
@@ -25,7 +25,7 @@ export interface SemesterMeta {
 export const SEMESTERS: SemesterMeta[] = [
   {
     id: 'f0',
-    topicIds: ['historia-da-computacao', 'como-estudar', 'terminal-git', 'logica-discreta'],
+    topicIds: ['historia-da-computacao', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'internet-como-funciona', 'numeros-codigos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
     pt: {
       name: 'Fase 0 — Pré-requisitos',
       tagline: 'Método, terminal e lógica — e boas-vindas à máquina.',

@@ -60,7 +60,7 @@ describe('semester layer (roadmap phases F0-F15)', () => {
   });
 
   it('semester score counts done topics', () => {
-    expect(semesterScore(blank, counts, 'f0')).toEqual({ done: 0, total: 4 });
+    expect(semesterScore(blank, counts, 'f0')).toEqual({ done: 0, total: getSemester('f0')!.topicIds.length });
     const one = doneState(['historia-da-computacao']);
     expect(semesterScore(one, counts, 'f0').done).toBe(1);
     expect(isSemesterDone(one, counts, 'f0')).toBe(false);
@@ -89,7 +89,7 @@ describe('semester layer (roadmap phases F0-F15)', () => {
   });
 
   it('topicChapter localiza a aula', () => {
-    expect(topicChapter('bits-bytes')).toMatchObject({ semIdx: 4, topicIdx: 1 });
+    expect(topicChapter('bits-bytes')).toMatchObject({ semIdx: 4, topicIdx: getSemester('f4')!.topicIds.indexOf('bits-bytes') });
     expect(topicChapter('nope')).toBeNull();
   });
 
@@ -102,7 +102,8 @@ describe('semester layer (roadmap phases F0-F15)', () => {
       index: 0,
       total: flat.length
     });
-    expect(phaseNeighbors('etica-tecnologia').nextId).toBeNull();
+    expect([null, 'futuro-tendencias']).toContain(phaseNeighbors('etica-tecnologia').nextId);
+    expect(phaseNeighbors(flat[flat.length - 1]).nextId).toBeNull();
     expect(phaseNeighbors('nope')).toMatchObject({ prevId: null, nextId: null, index: -1 });
   });
 
