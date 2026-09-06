@@ -10,6 +10,7 @@
   import { review, dueTopics, pickReviewQuestions, gradeReview } from '$lib/review';
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
+  import EvolutionHero from '$lib/components/EvolutionHero.svelte';
   import { reveal } from '$lib/reveal';
 
   $: ordered = getOrderedTopics($locale);
@@ -76,22 +77,13 @@
       <p class="text-xs text-stone-500 dark:text-stone-400 mt-2">{doneCount}/{ids.length} {$t('topics')} · {gScore}%</p>
     </div>
     <figure class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
-      <div class="bg-black px-4 py-8 flex items-center justify-center">
-        <img
-          src="https://upload.wikimedia.org/wikipedia/commons/e/e6/Conways_game_of_life_breeder_animation.gif"
-          alt={$locale === 'pt' ? 'Jogo da Vida: padrão breeder crescendo em loop' : 'Game of Life: breeder pattern growing on loop'}
-          loading="eager"
-          decoding="async"
-          class="w-full max-w-[420px] h-auto"
-        />
+      <div class="bg-black px-4 pt-6 pb-2 flex items-center justify-center">
+        <EvolutionHero locale={$locale} />
       </div>
       <figcaption class="px-4 py-2.5 text-[13px] text-stone-400">
         {$locale === 'pt'
-          ? 'Computação emergindo em loop: Jogo da Vida (Conway, 1970).'
-          : 'Computation emerging on loop: Game of Life (Conway, 1970).'}
-        <span class="opacity-80">
-          · <a href="https://commons.wikimedia.org/wiki/File:Conways_game_of_life_breeder_animation.gif" target="_blank" rel="noreferrer" class="underline underline-offset-2">Via Wikimedia Commons</a>
-        </span>
+          ? 'Do ábaco à IA em loop — 9 marcos.'
+          : 'From the abacus to AI on loop — 9 milestones.'}
       </figcaption>
     </figure>
   </div>
