@@ -21,8 +21,9 @@
         {#if $gamification.streak > 0}
           <span class="mono text-[11px] tabular-nums mr-1" title="streak">🔥{$gamification.streak}</span>
         {/if}
-        <a href="/" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
-        <a href="/#dicas" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_tracks')}</a>
+        <a href="/curriculo" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
+        <a href="/nivel" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_nivel')}</a>
+        <a href="/#dicas" class="hidden sm:inline px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_tracks')}</a>
         <button
           on:click={toggleTheme}
           class="mono ml-1 w-9 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"

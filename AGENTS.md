@@ -81,7 +81,7 @@ sugestão, não prisão.
 
 - Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
-- Rotas: `/` (currículo em níveis), `/area/[id]`, `/topic/[id]` (pré-renderizadas via `entries()`).
+- Rotas: `/` (home enxuta), `/curriculo` (mapa imersivo), `/nivel` (XP/streak/badges), `/area/[id]`, `/topic/[id]`, `/quiz/[level]` (pré-renderizadas; `prerender = true` no layout).
 - Termos: Currículo (não Jornada), Tópico (não Etapa), Quiz (não Prova), Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), sem remote (repositório local).
 - Reatividade (Svelte 5): NUNCA chame no template função que lê estado escondido

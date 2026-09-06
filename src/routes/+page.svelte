@@ -5,15 +5,12 @@
   import {
     gamification,
     applyActivity,
-    levelForXp,
-    last7Dots,
-    todayLocal,
-    BADGES,
-    LEVELS_XP
+    todayLocal
   } from '$lib/gamification';
   import { review, dueTopics, pickReviewQuestions, gradeReview } from '$lib/review';
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
+  import { reveal } from '$lib/reveal';
 
   $: ordered = getOrderedTopics($locale);
   $: ids = orderedTopicIds($locale);
@@ -22,15 +19,11 @@
   $: doneCount = ids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length;
   $: nextTopic = ordered.find((o) => !isTopicDone($progress, o.topic.id, counts[o.topic.id] ?? 0));
   $: allComplete = doneCount === ids.length && ids.length > 0;
-  $: lvl = levelForXp($gamification.xp);
-  $: lvlNeed = [...LEVELS_XP].reverse().find((l) => $gamification.xp >= l.xp)?.xp ?? 0;
-  $: lvlPct = lvl.nextAt ? Math.round((($gamification.xp - lvlNeed) / (lvl.nextAt - lvlNeed)) * 100) : 100;
   $: today = todayLocal();
-  $: dots = last7Dots($gamification.streak, $gamification.lastActiveDay, today);
   $: dueIds = dueTopics($review, today);
+  let reviewed = false;
   $: quizzesByTopic = Object.fromEntries(ordered.map((o) => [o.topic.id, o.topic.quiz]));
   $: picks = pickReviewQuestions(quizzesByTopic, dueIds, today);
-  let reviewed = false;
 
   function onReviewFinish(e: CustomEvent<{ results: boolean[] }>) {
     const day = todayLocal();
@@ -54,7 +47,7 @@
 <!-- HERO -->
 <section class="bg-stone-950 text-stone-50">
   <div class="max-w-5xl mx-auto px-4 pt-20 pb-16 sm:pt-28 sm:pb-24">
-    <p class="mono text-[11px] uppercase tracking-[0.25em] text-stone-300 mb-5">{$t('hero_badge')}</p>
+    <p class="mono text-[11px] uppercase tracking-[0.25em] text-stone-300 mb-5">{$t('hero_badge')} · {ids.length} {$t('topics')}</p>
     <h1 class="serif text-5xl sm:text-7xl font-bold leading-[1.02] max-w-3xl">
       {$t('hero_title_a')}<br />{$t('hero_title_b')}
     </h1>
@@ -66,7 +59,7 @@
           {hasStarted ? `${$t('cta_continue')}: ${nextTopic.topic.title}` : $t('cta_start')}
           <span class="group-hover:translate-x-1 transition-transform">→</span>
         </a>
-        <a href="#curriculo" class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5 hover:border-white/70 hover:bg-white/5 transition-colors">
+        <a href="/curriculo" class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5 hover:border-white/70 hover:bg-white/5 transition-colors">
           {$locale === 'pt' ? 'Ver o currículo ↓' : 'See the curriculum ↓'}
         </a>
       {:else}
@@ -80,41 +73,6 @@
     </div>
     <div class="mt-6 max-w-xl"><ProgressBar value={gScore} /></div>
     <p class="text-xs text-stone-500 dark:text-stone-400 mt-2">{doneCount}/{ids.length} {$t('topics')} · {gScore}%</p>
-  </div>
-</section>
-
-<!-- NÍVEL, SEQUÊNCIA E CONQUISTAS -->
-<section class="max-w-4xl mx-auto px-4 py-6">
-  <div class="grid sm:grid-cols-2 gap-3">
-    <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1">{$t('level_title')}</p>
-      <p class="font-bold text-base">Nv {lvl.level} · {$locale === 'pt' ? lvl.pt : lvl.en}</p>
-      <p class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums mt-0.5">
-        {$gamification.xp} XP{#if lvl.nextAt} · {lvl.nextAt - $gamification.xp} {$locale === 'pt' ? 'p/ Nv' : 'to Lv'} {lvl.level + 1}{/if}
-      </p>
-      <div class="mt-2"><ProgressBar value={lvlPct} /></div>
-    </div>
-    <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1">{$t('streak_title')}</p>
-      <p class="font-bold text-base tabular-nums">🔥 {$gamification.streak}</p>
-      <div class="flex gap-1.5 mt-2" aria-hidden="true">
-        {#each dots as on}
-          <span class="w-3 h-3 rounded-full {on ? 'bg-stone-900 dark:bg-stone-100' : 'bg-stone-200 dark:bg-stone-800'}"></span>
-        {/each}
-      </div>
-    </div>
-  </div>
-  <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4 mt-3">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{$t('badges_title')}</p>
-    <div class="flex flex-wrap gap-2">
-      {#each BADGES as b}
-        {@const has = $gamification.badges.includes(b.id)}
-        <span
-          title={$locale === 'pt' ? b.pt : b.en}
-          class="mono text-xs px-2.5 py-1.5 rounded-lg border tabular-nums {has ? 'border-stone-900 dark:border-stone-100 font-bold' : 'border-stone-200 dark:border-stone-800 opacity-40 grayscale'}"
-        >{b.emoji} {$locale === 'pt' ? b.pt : b.en}</span>
-      {/each}
-    </div>
   </div>
 </section>
 
@@ -132,6 +90,25 @@
       ? 'As raízes: a matemática deu a ideia de que toda informação vira sequências de 0s e 1s, mais o conceito de programa armazenado; a engenharia elétrica deu os circuitos, com a álgebra booleana transformando impulsos em computação. E o método experimental — hipótese, medição, refinamento — testa cada algoritmo, estrutura e arquitetura nova. O marco teórico é de 1936, quando Alan Turing descreveu sua máquina teórica e provou do que ela é capaz: nasceu o estudo do que pode (e não pode) ser computado.'
       : 'The roots: mathematics gave the idea that all information becomes sequences of 0s and 1s, plus the stored-program concept; electrical engineering gave circuits, with Boolean algebra turning impulses into computation. And the experimental method — hypothesis, measurement, refinement — tests every new algorithm, structure and architecture. The theoretical milestone dates to 1936, when Alan Turing described his theoretical machine and proved what it can do: the study of what can (and cannot) be computed was born.'}
   </p>
+  <figure use:reveal class="reveal mt-6 max-w-xl overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
+    <div class="bg-stone-950 px-4 py-6 flex items-center justify-center">
+      <img
+        src="https://upload.wikimedia.org/wikipedia/commons/e/e6/Conways_game_of_life_breeder_animation.gif"
+        alt={$locale === 'pt' ? 'Jogo da Vida: padrão breeder crescendo em loop' : 'Game of Life: breeder pattern growing on loop'}
+        loading="lazy"
+        decoding="async"
+        class="w-full max-w-[379px] h-auto"
+      />
+    </div>
+    <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
+      {$locale === 'pt'
+        ? 'Jogo da Vida (Conway, 1970): poucas células, evolução sem fim — computação emergindo em loop.'
+        : 'Game of Life (Conway, 1970): few cells, endless evolution — computation emerging on loop.'}
+      <span class="opacity-80">
+        · <a href="https://commons.wikimedia.org/wiki/File:Conways_game_of_life_breeder_animation.gif" target="_blank" rel="noreferrer" class="underline underline-offset-2">Via Wikimedia Commons</a>
+      </span>
+    </figcaption>
+  </figure>
   <div class="grid sm:grid-cols-2 gap-3 mt-6">
     {#each [
       { t: $locale === 'pt' ? 'Fundamentos e matemática' : 'Foundations and math',
@@ -155,12 +132,44 @@
       </div>
     {/each}
   </div>
+  <div use:reveal class="reveal grid sm:grid-cols-2 gap-3 mt-6">
+    <figure class="overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
+      <img
+        src="https://upload.wikimedia.org/wikipedia/commons/f/f8/Alan_Turing_%281951%29.jpg"
+        alt={$locale === 'pt' ? 'Alan Turing em 1951' : 'Alan Turing in 1951'}
+        loading="lazy"
+        decoding="async"
+        class="w-full h-64 object-cover object-top"
+      />
+      <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
+        {$locale === 'pt' ? 'Alan Turing (1951): a máquina teórica de 1936 fundou a área.' : 'Alan Turing (1951): the 1936 theoretical machine founded the field.'}
+        <span class="opacity-80">
+          · <a href="https://commons.wikimedia.org/wiki/File:Alan_Turing_(1951).jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Via Wikimedia Commons</a>
+        </span>
+      </figcaption>
+    </figure>
+    <figure class="overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
+      <img
+        src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/ENIAC_Penn1.jpg/960px-ENIAC_Penn1.jpg"
+        alt={$locale === 'pt' ? 'Computador ENIAC na Universidade da Pensilvânia' : 'ENIAC computer at the University of Pennsylvania'}
+        loading="lazy"
+        decoding="async"
+        class="w-full h-64 object-cover"
+      />
+      <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
+        {$locale === 'pt' ? 'ENIAC (UPenn): computação eletrônica em escala de sala.' : 'ENIAC (UPenn): room-scale electronic computing.'}
+        <span class="opacity-80">
+          · <a href="https://commons.wikimedia.org/wiki/File:ENIAC_Penn1.jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Via Wikimedia Commons</a>
+        </span>
+      </figcaption>
+    </figure>
+  </div>
   <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-6 leading-relaxed max-w-3xl">
     {$locale === 'pt'
       ? 'E para que serve? Simular o clima e epidemias, renderizar jogos e filmes, entender texto e imagens com IA — computação aplicada a quase toda disciplina. Ela é uma de cinco irmãs (engenharia de computação, sistemas e tecnologia da informação, engenharia de software), reunidas sob o nome computação. O mapa abaixo cobre esse território em 3 níveis: a ordem é sugestão, e cada tópico termina num quiz que exige 100%.'
       : 'And what is it for? Simulating climates and epidemics, rendering games and films, understanding text and images with AI — computing applied to almost every discipline. It is one of five siblings (computer engineering, information systems and technology, software engineering), gathered under the name computing. The map below covers this territory in 3 levels: order is a suggestion, and each topic ends in a quiz requiring 100%.'}
   </p>
-  <a href="#curriculo" class="inline-block mt-4 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
+  <a href="/curriculo" class="inline-block mt-4 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
     {$locale === 'pt' ? 'Ver o currículo ↓' : 'See the curriculum ↓'}
   </a>
 </section>
@@ -178,58 +187,29 @@
   </div>
 </section>
 
-<!-- CURRÍCULO -->
-<section class="max-w-4xl mx-auto px-4 py-6" id="curriculo">
+<!-- CURRÍCULO (resumo — a experiência completa mora em /curriculo) -->
+<section class="max-w-4xl mx-auto px-4 py-6">
   <h2 class="serif text-3xl font-bold">{$t('path_title')}</h2>
-  <p class="text-sm text-stone-500 mt-1 mb-6">{$t('path_sub')}</p>
-  {#each LEVELS as level, li}
-    {@const levelAreas = areasByLevel($locale, level.id)}
-    {@const levelTids = levelAreas.flatMap((a) => a.topics.map((t) => t.id))}
-    {@const levelDone = levelTids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length}
-    {@const meta = level[$locale]}
-    <div class="mb-8">
-      <div class="flex items-baseline gap-3 flex-wrap">
-        <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums">{String(li + 1).padStart(2, '0')}</span>
-        <h3 class="serif text-2xl font-bold">{meta.name}</h3>
-        <span class="mono ml-auto text-xs text-stone-500 tabular-nums">{levelDone}/{levelTids.length} {$t('topics')}</span>
-      </div>
-      <p class="text-sm text-stone-600 dark:text-stone-400 mt-1 max-w-2xl">{meta.tagline}</p>
-      <p class="mono text-[11px] text-stone-500 mt-1.5">✓ {meta.prereq}</p>
-      <div class="mt-2 max-w-md"><ProgressBar value={levelTids.length ? Math.round((levelDone / levelTids.length) * 100) : 0} /></div>
-      {#if levelDone === levelTids.length && levelTids.length > 0}
-        <a href="/quiz/{level.id}" class="inline-block mt-3 rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-2.5 hover:opacity-90 transition-opacity">
-          {$t('level_quiz')} →
-        </a>
-      {:else}
-        <p class="mono text-[11px] text-stone-500 dark:text-stone-400 mt-3">{$t('level_quiz_req')}</p>
-      {/if}
-      <div class="grid sm:grid-cols-2 gap-3 mt-4">
-        {#each levelAreas as area}
-          {@const tids = area.topics.map((t) => t.id)}
-          {@const done = tids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length}
-          <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
-            <div class="flex items-baseline gap-2.5">
-              <span class="mono text-xs text-stone-500 dark:text-stone-400">{area.icon}</span>
-              <a href="/area/{area.id}" class="font-semibold text-[15px] hover:underline underline-offset-4">{area.title}</a>
-              <span class="mono ml-auto text-xs text-stone-500 tabular-nums">{done}/{tids.length}</span>
-            </div>
-            <p class="text-xs text-stone-500 mt-1 ml-8">{area.tagline}</p>
-            <ol class="mt-2 ml-8 space-y-1">
-              {#each area.topics as topic}
-                {@const tDone = isTopicDone($progress, topic.id, counts[topic.id] ?? 0)}
-                <li>
-                  <a href="/topic/{topic.id}" class="text-[13px] hover:underline underline-offset-4 {tDone ? 'text-stone-500 dark:text-stone-400 line-through decoration-stone-300 dark:decoration-stone-700' : 'text-stone-600 dark:text-stone-400'}">
-                    {#if tDone}<span class="mono text-[11px] mr-1">✓</span>{/if}{topic.title}
-                  </a>
-                </li>
-              {/each}
-            </ol>
-            <div class="mt-3 ml-8"><ProgressBar value={tids.length ? Math.round((done / tids.length) * 100) : 0} /></div>
-          </div>
-        {/each}
-      </div>
-    </div>
-  {/each}
+  <p class="text-sm text-stone-500 mt-1 mb-6">{$t('cur_teaser_sub')}</p>
+  <div class="grid gap-3">
+    {#each LEVELS as level, li}
+      {@const levelAreas = areasByLevel($locale, level.id)}
+      {@const levelTids = levelAreas.flatMap((a) => a.topics.map((t) => t.id))}
+      {@const levelDone = levelTids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length}
+      {@const meta = level[$locale]}
+      <a href="/curriculo" class="group rounded-xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
+        <div class="flex items-baseline gap-3 flex-wrap">
+          <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums">{String(li + 1).padStart(2, '0')}</span>
+          <span class="font-bold text-base group-hover:underline underline-offset-4">{meta.name}</span>
+          <span class="mono ml-auto text-xs text-stone-500 tabular-nums">{levelDone}/{levelTids.length} {$t('topics')}</span>
+        </div>
+        <div class="mt-2 max-w-md"><ProgressBar value={levelTids.length ? Math.round((levelDone / levelTids.length) * 100) : 0} /></div>
+      </a>
+    {/each}
+  </div>
+  <a href="/curriculo" class="inline-block mt-5 rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-3 hover:opacity-90 transition-opacity">
+    {$t('cur_open')} →
+  </a>
 </section>
 
 <!-- REVISAR HOJE -->

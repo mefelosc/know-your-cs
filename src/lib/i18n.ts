@@ -28,7 +28,8 @@ export function toggleLocale() {
 const dict = {
   nav_tracks: { pt: 'Dicas', en: 'Tips' },
   nav_path: { pt: 'Currículo', en: 'Curriculum' },
-  hero_badge: { pt: 'Do ábaco à IA · 28 tópicos', en: 'From the abacus to AI · 28 topics' },
+  nav_nivel: { pt: 'Nível', en: 'Level' },
+  hero_badge: { pt: 'Do ábaco à IA', en: 'From the abacus to AI' },
   hero_title_a: { pt: 'Saia da dúvida.', en: 'Quit doubting.' },
   hero_title_b: { pt: 'Compile conhecimento.', en: 'Compile knowledge.' },
   hero_sub: {
@@ -102,6 +103,25 @@ const dict = {
     pt: 'Conclua os tópicos do nível para abrir.',
     en: 'Complete the level topics to open.'
   },
+  cur_kicker: { pt: 'O mapa', en: 'The map' },
+  cur_search: { pt: 'Buscar tópico…', en: 'Search topics…' },
+  cur_all: { pt: 'Todos', en: 'All' },
+  cur_todo: { pt: 'Pendentes', en: 'To do' },
+  cur_done: { pt: 'Concluídos', en: 'Done' },
+  cur_empty: {
+    pt: 'Nada por aqui — ajuste a busca ou o filtro.',
+    en: 'Nothing here — adjust the search or filter.'
+  },
+  cur_open: { pt: 'Abrir o currículo', en: 'Open the curriculum' },
+  cur_teaser_sub: {
+    pt: 'Cada tópico com capa, verbete, vídeos e quiz de 100%. Entre e explore.',
+    en: 'Every topic with cover, article, videos and a 100% quiz. Step in and explore.'
+  },
+  nivel_sub: {
+    pt: 'XP por estudar de verdade: sem pressa, sem cadeado. Volte todo dia e a sequência cresce.',
+    en: 'XP for truly studying: no rush, no locks. Come back daily and the streak grows.'
+  },
+  xp_how: { pt: 'Como ganhar XP', en: 'How to earn XP' },
   tips_title: { pt: 'Como aprender melhor', en: 'How to learn best' },
   tips_sub: {
     pt: 'O método por trás do currículo — do OSSU e da ciência da memória.',
