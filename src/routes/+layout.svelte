@@ -6,6 +6,7 @@
   import { orderedTopicIds, resourceCounts } from '$lib/curriculum';
   import { gamification, badgeToast, dismissToast, BADGES } from '$lib/gamification';
   import { goto } from '$app/navigation';
+  import { page } from '$app/stores';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import Lightbox from '$lib/components/Lightbox.svelte';
 
@@ -76,10 +77,12 @@
     </div>
   {/if}
 
+  {#if $page.url.pathname !== '/'}
   <footer class="border-t border-stone-200 dark:border-stone-800 mt-16">
     <div class="max-w-4xl mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-500">
       <p>{$t('footer_note')}</p>
       <p class="mono tabular-nums">know-your-cs · v0.2.0 · MIT (local)</p>
     </div>
   </footer>
+  {/if}
 </div>

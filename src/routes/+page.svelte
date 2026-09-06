@@ -15,39 +15,40 @@
 
 </script>
 
-<!-- HERO (roadmap) -->
-<section class="max-w-4xl mx-auto px-4 pt-12 pb-4 sm:pt-16">
+<!-- HERO (roadmap) + BREVE HISTÓRIA + CTA: tudo em 1 viewport, sem scroll -->
+<div class="max-w-4xl mx-auto px-4 min-h-[calc(100dvh-61px)] flex flex-col justify-center py-6">
+<section>
   <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{$t('roadmap_kicker')}</p>
-  <h1 class="serif text-4xl sm:text-6xl leading-[1.05] mt-3">
+  <h1 class="serif text-4xl sm:text-5xl leading-[1.05] mt-2">
     {$t('roadmap_title_a')}<br />{$t('roadmap_title_b')}
     <Typewriter {words} />
   </h1>
-  <p class="mt-5 text-stone-600 dark:text-stone-300 text-base sm:text-lg max-w-2xl leading-relaxed">{$t('roadmap_lede')}</p>
+  <p class="mt-3 text-stone-600 dark:text-stone-300 text-base max-w-2xl leading-relaxed">{$t('roadmap_lede')}</p>
 </section>
 
-<!-- BREVE HISTÓRIA + CTA -->
-<section class="max-w-4xl mx-auto px-4 py-8 grid gap-4 md:grid-cols-[1fr_280px] md:items-start">
-  <div class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40 p-5 sm:p-6">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-3">{$t('brief_kicker')}</p>
-    <div class="grid gap-3 text-[15px] text-stone-700 dark:text-stone-300 leading-relaxed">
+<section class="mt-5 grid gap-4 md:grid-cols-[1fr_280px] md:items-stretch">
+  <div class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40 p-4 sm:p-5">
+    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{$t('brief_kicker')}</p>
+    <div class="grid gap-2 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
       <p>{$t('brief_p1')}</p>
       <p>{$t('brief_p2')}</p>
       <p>{$t('brief_p3')}</p>
     </div>
-    <a href="/historia" class="inline-block mt-4 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
+    <a href="/historia" class="inline-block mt-3 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
       {$t('read_full_history')}
     </a>
   </div>
-  <aside class="md:sticky md:top-20 rounded-2xl bg-stone-950 text-stone-50 dark:bg-white dark:text-stone-950 p-5 sm:p-6 text-center">
+  <aside class="rounded-2xl bg-stone-950 text-stone-50 dark:bg-white dark:text-stone-950 p-4 sm:p-5 text-center flex flex-col justify-center">
     <p class="mono text-[11px] uppercase tracking-[0.2em] opacity-70 tabular-nums">16 {$locale === 'pt' ? 'fases' : 'phases'} · {allIds.length} {$t('topics')}</p>
-    <h2 class="serif text-2xl mt-2">{$locale === 'pt' ? 'Pronto para começar?' : 'Ready to start?'}</h2>
-    <p class="text-[13px] opacity-80 mt-2 leading-relaxed">{$t('chapters_sub')}</p>
+    <h2 class="serif text-xl mt-1.5">{$locale === 'pt' ? 'Pronto para começar?' : 'Ready to start?'}</h2>
+    <p class="text-[13px] opacity-80 mt-1.5 leading-relaxed">{$t('chapters_sub')}</p>
     <a
       href="/capitulos"
-      class="inline-block mt-4 rounded-lg bg-stone-50 text-stone-950 dark:bg-stone-950 dark:text-stone-50 font-semibold text-sm px-6 py-3.5 hover:opacity-90 transition-opacity"
+      class="inline-block mt-3 rounded-lg bg-stone-50 text-stone-950 dark:bg-stone-950 dark:text-stone-50 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
     >
       {$t('start_roadmap')}
     </a>
-    <p class="mono text-xs opacity-70 tabular-nums mt-3">{doneCount}/{allIds.length} · {allIds.length ? Math.round((doneCount / allIds.length) * 100) : 0}%</p>
+    <p class="mono text-xs opacity-70 tabular-nums mt-2.5">{doneCount}/{allIds.length} · {allIds.length ? Math.round((doneCount / allIds.length) * 100) : 0}%</p>
   </aside>
 </section>
+</div>
