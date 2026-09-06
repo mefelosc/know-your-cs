@@ -4581,5 +4581,100 @@
    "correctIndex": 0,
    "explanation": "DNS → balancer → app → cache → DB: from edge to disk, each layer filters the next."
   }
+ ],
+ "indices-otimizacao": [
+  {
+   "id": "ix-q1",
+   "question": "B-tree indexes speed up because…",
+   "options": [
+    "They swap O(n) scan for O(log n) descent",
+    "They compress the disk",
+    "They disable the WAL",
+    "They create more tables"
+   ],
+   "correctIndex": 0,
+   "explanation": "The ordered tree descends logarithmically to the row. Compression, WAL and extra tables are not in the math."
+  },
+  {
+   "id": "ix-q2",
+   "question": "LIKE '%silva' skips the index because…",
+   "options": [
+    "The database is lazy",
+    "Single quotes break everything",
+    "The tree orders by prefix: a leading wildcard blocks descent",
+    "Indexes only work for numbers"
+   ],
+   "correctIndex": 2,
+   "explanation": "B-trees navigate by prefix; a leading wildcard anchors nowhere. Laziness, quotes and 'numbers only' are myths."
+  },
+  {
+   "id": "ix-q3",
+   "question": "Too many indexes…",
+   "options": [
+    "Always good",
+    "Only waste disk, writes unaffected",
+    "Make SELECT slower",
+    "Every INSERT/UPDATE pays upkeep on every tree"
+   ],
+   "correctIndex": 3,
+   "explanation": "Every write maintains every index — reads win, writes pay. 'Always good' and 'slower SELECT' invert the trade."
+  },
+  {
+   "id": "ix-q4",
+   "question": "EXPLAIN shows a giant Seq Scan. First step?",
+   "options": [
+    "Index the WHERE column and measure again",
+    "Add more RAM",
+    "Switch databases",
+    "Rewrite in NoSQL"
+   ],
+   "correctIndex": 0,
+   "explanation": "Ritual: plan → hypothesis (index the filter) → measure. RAM, switching and NoSQL before measuring are escape."
+  },
+  {
+   "id": "ix-q5",
+   "question": "Gotcha: does composite (a, b) serve WHERE b = 5?",
+   "options": [
+    "Yes, order never matters",
+    "Yes if the table is small",
+    "No: descent starts at the left (a); lone b cannot navigate",
+    "Only if b is the primary key"
+   ],
+   "correctIndex": 2,
+   "explanation": "Leftmost rule: with no anchor on 'a', 'b' cannot descend. Size and PK do not change navigation."
+  },
+  {
+   "id": "ix-q6",
+   "kind": "editing",
+   "question": "The query below ignores the email index. Fix it:",
+   "code": "SELECT * FROM customers WHERE UPPER(email) = 'ANA@X.COM';\n-- idx_customers_email exists on (email), yet the plan is Seq Scan",
+   "options": [
+    "Add LIMIT 10",
+    "Switch = to LIKE '%x%'",
+    "Drop the function off the column (or functional index): WHERE email = 'ana@x.com'",
+    "Index the neighboring table"
+   ],
+   "correctIndex": 2,
+   "explanation": "Functions on columns blind indexes: compare directly or build a functional index. LIMIT, wildcard LIKE and neighbor indexes keep the Seq Scan."
+  },
+  {
+   "id": "ix-q7",
+   "kind": "ordering",
+   "question": "From slowest to fastest:",
+   "items": [
+    "Seq Scan over everything",
+    "Index Scan on the filter",
+    "Covering (no table visit)",
+    "Cached answer"
+   ],
+   "options": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ],
+   "correctIndex": 0,
+   "explanation": "Everything → tree → full leaf → memory: each level kills one visit."
+  }
  ]
 }

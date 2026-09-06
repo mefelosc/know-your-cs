@@ -10257,6 +10257,336 @@
             "text": "Suba Postgres e Mongo locais: rode a mesma carga nos dois, mate um nó, observe o que cada um promete. Banco se aprende quebrando. A prova exige 100%."
           }
         ]
+      },
+      {
+        "id": "indices-otimizacao",
+        "areaId": "banco-dados",
+        "title": "Índices e otimização de consultas",
+        "why": "Ler tudo sempre vs descer a árvore: EXPLAIN, joins e índices que salvam produção.",
+        "explainPrompt": "Explique por que LIKE '%x' ignora o índice e como corrigir.",
+        "videos": [
+          {
+            "title": "T-SQL Índices CREATE INDEX SQL Server (Alessandro Trovato)",
+            "url": "https://www.youtube.com/watch?v=_C6vXSCazts",
+            "meta": "Alessandro Trovato · curso SQL Server",
+            "desc": "CREATE INDEX na prática: o segundo ângulo do tema, direto no Management Studio."
+          },
+          {
+            "title": "Curso Completo de SQL com SQL Server (Bóson Treinamentos)",
+            "url": "https://www.youtube.com/watch?v=KOhd3R5kLks",
+            "meta": "Bóson Treinamentos · do básico ao avançado",
+            "desc": "O curso inteiro de referência: volte aos JOINs e subqueries antes de otimizar."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Índices – CREATE INDEX (Bóson Treinamentos)",
+            "url": "https://www.bosontreinamentos.com.br/sql-com-sql-server/27-t-sql-indices-create-index-sql-server/",
+            "desc": "O artigo que acompanha o embed: sintaxe e exemplos para praticar junto."
+          }
+        ],
+        "books": [
+          {
+            "title": "Database Internals",
+            "author": "Alex Petrov",
+            "chapter": "Parte I: armazenamento e B-trees",
+            "url": "https://www.databaseinternals.com/",
+            "desc": "Onde o índice mora: páginas, LSM e B-trees por dentro — após o verbete."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "ix-q1",
+            "question": "Índice B-tree acelera porque…",
+            "options": [
+              "Troca scan O(n) por descida O(log n)",
+              "Comprime o disco",
+              "Desliga o WAL",
+              "Cria mais tabelas"
+            ],
+            "correctIndex": 0,
+            "explanation": "A árvore ordenada desce em logaritmo até a linha. Compressão, WAL e mais tabelas não entram na conta."
+          },
+          {
+            "id": "ix-q2",
+            "question": "LIKE '%silva' não usa índice porque…",
+            "options": [
+              "O banco é preguiçoso",
+              "Aspas simples quebram tudo",
+              "A árvore ordena pelo prefixo: curinga à esquerda impede a descida",
+              "Índice só serve para números"
+            ],
+            "correctIndex": 2,
+            "explanation": "B-tree navega pelo prefixo; curinga à esquerda não ancora em nada. Preguiça, aspas e 'só números' são mito."
+          },
+          {
+            "id": "ix-q3",
+            "question": "Índice demais…",
+            "options": [
+              "Sempre bom",
+              "Só ocupa disco, escrita igual",
+              "Deixa o SELECT mais lento",
+              "Cada INSERT/UPDATE paga manutenção em todas as árvores"
+            ],
+            "correctIndex": 3,
+            "explanation": "Toda escrita mantém todos os índices — leitura ganha, escrita paga. 'Sempre bom' e 'SELECT mais lento' invertem a troca."
+          },
+          {
+            "id": "ix-q4",
+            "question": "EXPLAIN mostra Seq Scan gigante. Primeiro passo?",
+            "options": [
+              "Criar índice na coluna do WHERE e medir de novo",
+              "Aumentar a RAM",
+              "Trocar de banco",
+              "Reescrever em NoSQL"
+            ],
+            "correctIndex": 0,
+            "explanation": "Ritual: plano → hipótese (índice no filtro) → medir. RAM, troca de banco e NoSQL antes de medir são fuga."
+          },
+          {
+            "id": "ix-q5",
+            "question": "Pegadinha: o composto (a, b) serve para WHERE b = 5?",
+            "options": [
+              "Sim, ordem não importa",
+              "Sim se a tabela for pequena",
+              "Não: a descida começa pela esquerda (a); b sozinho não navega",
+              "Só se b for chave primária"
+            ],
+            "correctIndex": 2,
+            "explanation": "Regra da esquerda: sem âncora em 'a', o 'b' não desce. Tamanho e PK não mudam a navegação."
+          },
+          {
+            "id": "ix-q6",
+            "kind": "editing",
+            "question": "A query abaixo ignora o índice de email. Corrija:",
+            "code": "SELECT * FROM clientes WHERE UPPER(email) = 'ANA@X.COM';\n-- existe idx_clientes_email em (email), mas o plano dá Seq Scan",
+            "options": [
+              "Adicionar LIMIT 10",
+              "Trocar = por LIKE '%x%'",
+              "Tirar a função da coluna (ou índice funcional): WHERE email = 'ana@x.com'",
+              "Criar índice na tabela vizinha"
+            ],
+            "correctIndex": 2,
+            "explanation": "Função na coluna cega o índice: compare direto ou crie índice funcional. LIMIT, LIKE com curinga e índice vizinho mantêm o Seq Scan."
+          },
+          {
+            "id": "ix-q7",
+            "kind": "ordering",
+            "question": "Do mais lento ao mais rápido:",
+            "items": [
+              "Seq Scan na tabela toda",
+              "Index Scan no filtro",
+              "Covering (sem visitar a tabela)",
+              "Resposta do cache"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Tudo → árvore → folha completa → memória: cada nível elimina uma visita."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Card_catalog_at_the_Indiana_State_Library_-_interior_view_of_catalog_cards.jpg/960px-Card_catalog_at_the_Indiana_State_Library_-_interior_view_of_catalog_cards.jpg",
+          "alt": "Fichário de biblioteca com cartões",
+          "caption": "Fichas ordenadas: o índice B-tree é este móvel, só que em páginas de 8KB.",
+          "credit": "Foto de TBurmeister (WMF), CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Card_catalog_at_the_Indiana_State_Library_-_interior_view_of_catalog_cards.jpg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "Procure 'Silva' em 100 milhões de linhas sem índice: o banco lê tudo, sempre. Com índice, ele desce 4 níveis de [árvore B](https://pt.wikipedia.org/wiki/%C3%81rvore_B) e acha. Índice é o fichário do banco — achar sem ler tudo — e [EXPLAIN](https://www.google.com/search?q=EXPLAIN+PostgreSQL+plano+de+execu%C3%A7%C3%A3o) é o raio-X que diz se ele está sendo usado. Este verbete fecha a única área sem expansão: joins, planos e índices na prática, com [SQL](https://pt.wikipedia.org/wiki/SQL) de verdade."
+          },
+          {
+            "type": "paragraph",
+            "text": "Lembra o big-O? Full scan é O(n), descida em árvore é O(log n) — este tópico é o big-O faturando no seu banco. E lembra a normalização de modelagem? Ela evita anomalia; o índice evita lentidão: modelar certo e indexar certo são as duas metades do mesmo trabalho."
+          },
+          {
+            "type": "heading",
+            "text": "História"
+          },
+          {
+            "type": "paragraph",
+            "text": "Em 1970, [Edgar Codd](https://www.google.com/search?q=Edgar+Codd+modelo+relacional) (IBM) trocou ponteiros navegacionais por tabelas e lógica — o modelo relacional. Faltava executar bem: o System R criou o [SQL](https://pt.wikipedia.org/wiki/SQL) (Chamberlin) e, em 1979, o otimizador de Pat Selinger, que escolhe sozinho o plano mais barato. Na outra costa, [Michael Stonebraker](https://pt.wikipedia.org/wiki/Michael_Stonebraker) construiu Ingres e [Postgres](https://pt.wikipedia.org/wiki/PostgreSQL). A estrutura que sustenta quase todo índice nasceu em 1972: a árvore B de Bayer e McCreight — 50 anos depois, ainda é ela que o seu banco desce."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Card_catalog_at_the_Indiana_State_Library_-_cabinet_exterior.jpg/960px-Card_catalog_at_the_Indiana_State_Library_-_cabinet_exterior.jpg",
+            "alt": "Fichário de biblioteca",
+            "caption": "O índice antes do banco: fichário — achar a ficha sem ler a biblioteca inteira.",
+            "credit": "Foto de TBurmeister (WMF), CC BY-SA 4.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Card_catalog_at_the_Indiana_State_Library_-_cabinet_exterior.jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "Por dentro, o índice B-tree guarda chaves ordenadas em páginas: a raiz aponta para galhos, os galhos para folhas, as folhas para as linhas (ou já trazem as colunas — o covering index). A altura cresce em logaritmo: bilhões de linhas, 4–5 saltos. Por isso prefixo importa — LIKE 'silva%' desce a árvore, LIKE '%silva' lê tudo — e função na coluna (UPPER(email)) cega o otimizador. Todo índice cobra pedágio na escrita: cada INSERT/UPDATE mantém todas as árvores. Índice bom é o que o WHERE usa; o resto é peso morto que atrasa o commit."
+          },
+          {
+            "type": "image",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/e/e2/B-tree-search.png",
+            "alt": "Busca em árvore B",
+            "caption": "Busca na árvore B: do nó raiz à folha pelo caminho ordenado — O(log n) em desenho.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:B-tree-search.png"
+          },
+          {
+            "type": "paragraph",
+            "text": "O EXPLAIN traduz o plano: Seq Scan (leu tudo), Index Scan (desceu a árvore), Bitmap Heap (juntou páginas), Nested Loop / Hash / Merge Join (três jeitos de casar tabelas). Leia de dentro para fora, desconfie de 'rows' estimado × real muito diferentes (estatísticas velhas: ANALYZE resolve) e do clássico N+1 — 1 query que vira mil dentro de um loop. Join sem índice na chave estrangeira é produto cartesiano disfarçado: o banco multiplica antes de filtrar."
+          },
+          {
+            "type": "code",
+            "language": "sql",
+            "code": "-- lenta: função na coluna cega o índice\nSELECT * FROM clientes WHERE UPPER(email) = 'ANA@X.COM';\n\n-- rápida: coluna limpa, índice funcional ou dado normalizado\nCREATE INDEX idx_clientes_email ON clientes (email);\nSELECT id, nome FROM clientes WHERE email = 'ana@x.com';\n\n-- diagnóstico: leia o plano antes de criar índice\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT p.nome FROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\nWHERE c.cidade = 'Recife';"
+          },
+          {
+            "type": "timeline",
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "year": "1970",
+                "title": "Codd e o relacional",
+                "text": "Tabelas e lógica no lugar de ponteiros: nasce o modelo."
+              },
+              {
+                "year": "1972",
+                "title": "Árvore B",
+                "text": "Bayer e McCreight publicam a estrutura dos índices modernos."
+              },
+              {
+                "year": "1979",
+                "title": "Otimizador System R",
+                "text": "Selinger: o banco escolhe sozinho o plano mais barato."
+              },
+              {
+                "year": "1986",
+                "title": "SQL padrão",
+                "text": "ANSI SQL: uma língua para todos os bancos."
+              },
+              {
+                "year": "1989",
+                "title": "Postgres",
+                "text": "Stonebraker lança o objeto-relacional que virou padrão open source."
+              },
+              {
+                "year": "1995",
+                "title": "MySQL",
+                "text": "Leve e popular: a web aprende banco relacional."
+              },
+              {
+                "year": "Hoje",
+                "title": "EXPLAIN cotidiano",
+                "text": "Plano de execução no code review: índice virou higiene, não magia."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Contexto: onde isso se encaixa"
+          },
+          {
+            "type": "paragraph",
+            "text": "SQL básico ensinou a perguntar, modelagem ensinou a organizar, transações ensinaram a não corromper. Faltava a velocidade: este verbete fecha o ciclo relacional — e prepara system-design (réplicas de leitura e sharding cobram exatamente estes índices) e a replicação de transacoes-nosql (lag de réplica + índice ruim = leitura velha e lenta)."
+          },
+          {
+            "type": "heading",
+            "text": "Uso: para que serve hoje"
+          },
+          {
+            "type": "paragraph",
+            "text": "Toda query lenta de produção passa pelo mesmo ritual: EXPLAIN, índice na coluna do WHERE/JOIN, medir de novo. Composto segue a regra da esquerda (igualdade antes de intervalo), covering elimina a visita à tabela, parcial indexa só o quente. E [normalização](https://pt.wikipedia.org/wiki/Normaliza%C3%A7%C3%A3o_de_dados) continua valendo: índice não salva modelo errado, só atrasa o diagnóstico."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Pegue a query mais lenta do seu trabalho (ou do pg_stat_statements) e rode EXPLAIN ANALYZE antes de qualquer palpite.",
+              "Crie o índice, rode de novo e anote o speedup — mais crie o hábito de medir, menos o de advinhar.",
+              "Teste LIKE 'ana%' vs '%ana' com EXPLAIN: veja o Index Scan virar Seq Scan.",
+              "Leia um capítulo do [Use The Index, Luke!](https://use-the-index-luke.com/) sobre sua dor (join, order by, paginação).",
+              "Simule N+1 num script com 1000 loops e conserte com um JOIN + índice na FK."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Três camadas fizeram o banco rápido: Codd modelou, Bayer indexou, Selinger otimizou — tabela, árvore e plano."
+          },
+          {
+            "type": "figures",
+            "title": "Atores: pessoas e ideias",
+            "items": [
+              {
+                "name": "Michael Stonebraker",
+                "years": "1943–",
+                "role": "Ingres · Postgres · Turing 2014",
+                "text": "Construiu os bancos que o mundo usa e provou que motor open source vence — do Ingres ao Postgres.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Michael_Stonebraker_2.jpg/960px-Michael_Stonebraker_2.jpg",
+                "alt": "Michael Stonebraker",
+                "credit": "Foto de Dcoetzee, CC0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Michael_Stonebraker_2.jpg"
+              },
+              {
+                "name": "Pat Selinger",
+                "years": "–",
+                "role": "Otimizador · System R",
+                "text": "Ensinou o banco a escolher sozinho o plano mais barato — todo EXPLAIN de hoje desce dela.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/01_Pat_Selinger_-_Stonebraker70_%28cropped%29.jpg/960px-01_Pat_Selinger_-_Stonebraker70_%28cropped%29.jpg",
+                "alt": "Pat Selinger",
+                "credit": "Foto de Jacek Ambroziak e Sam Madden, CC BY 4.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:01_Pat_Selinger_-_Stonebraker70_(cropped).jpg"
+              },
+              {
+                "name": "Don Chamberlin",
+                "years": "1944–",
+                "role": "SQL · System R",
+                "text": "Co-criou o SQL: a língua que você otimiza neste verbete — ler plano é ler a obra dele.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Don_Chamberlin.jpg/960px-Don_Chamberlin.jpg",
+                "alt": "Don Chamberlin",
+                "credit": "Foto de Dicklyon, CC BY-SA 4.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Don_Chamberlin.jpg"
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "term": "Índice B-tree",
+                "definition": "Chaves ordenadas em árvore: do scan O(n) à descida O(log n)."
+              },
+              {
+                "term": "Covering index",
+                "definition": "A folha já traz as colunas: responde sem visitar a tabela."
+              },
+              {
+                "term": "EXPLAIN",
+                "definition": "O plano do otimizador: que caminho, que join, que custo estimado."
+              },
+              {
+                "term": "Seletividade",
+                "definition": "Fração filtrada: índice brilha no seletivo, some no genérico."
+              },
+              {
+                "term": "N+1",
+                "definition": "1 query que vira mil no loop: join + índice na FK resolvem."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "9AK-lczugrw",
+            "title": "27 - T-SQL - Índices - CREATE INDEX - SQL Server (Bóson Treinamentos)"
+          },
+          {
+            "type": "callout",
+            "title": "Como estudar",
+            "text": "Antes do quiz, rode o bloco SQL num Postgres local (ou SQLite) e compare os planos com e sem índice. Se o EXPLAIN parecer grego, leia de dentro para fora: a operação mais interna executa primeiro."
+          }
+        ]
       }
     ]
   },

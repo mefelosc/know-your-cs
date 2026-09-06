@@ -10231,6 +10231,336 @@
             "text": "Run local Postgres and Mongo: push the same load through both, kill a node, watch each promise. Databases are learned by breaking. The exam demands 100%."
           }
         ]
+      },
+      {
+        "id": "indices-otimizacao",
+        "areaId": "banco-dados",
+        "title": "Indexes and query optimization",
+        "why": "Reading everything always vs walking the tree: EXPLAIN, joins and production-saving indexes.",
+        "explainPrompt": "Explain why LIKE '%x' skips the index and how to fix it.",
+        "videos": [
+          {
+            "title": "Database Indexing (Hussein Nasser)",
+            "url": "https://www.youtube.com/watch?v=YirvKh1jP9k",
+            "meta": "Hussein Nasser · Minute Engineering",
+            "desc": "Indexing in minutes: B-trees, write costs and SSD wear — the fast English intro."
+          },
+          {
+            "title": "Database Engines Crash Course (Hussein Nasser)",
+            "url": "https://www.youtube.com/watch?v=K9Qd3UMHUQ4",
+            "meta": "Hussein Nasser · engines",
+            "desc": "MyISAM to RocksDB: where your index physically lives — storage after structure."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Use The Index, Luke! (Markus Winand)",
+            "url": "https://use-the-index-luke.com/",
+            "desc": "The free indexing guide: joins, order by and pagination, pain by pain."
+          }
+        ],
+        "books": [
+          {
+            "title": "Database Internals",
+            "author": "Alex Petrov",
+            "chapter": "Part I: storage and B-trees",
+            "url": "https://www.databaseinternals.com/",
+            "desc": "Where indexes live: pages, LSM and B-trees inside — after the article."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "ix-q1",
+            "question": "B-tree indexes speed up because…",
+            "options": [
+              "They swap O(n) scan for O(log n) descent",
+              "They compress the disk",
+              "They disable the WAL",
+              "They create more tables"
+            ],
+            "correctIndex": 0,
+            "explanation": "The ordered tree descends logarithmically to the row. Compression, WAL and extra tables are not in the math."
+          },
+          {
+            "id": "ix-q2",
+            "question": "LIKE '%silva' skips the index because…",
+            "options": [
+              "The database is lazy",
+              "Single quotes break everything",
+              "The tree orders by prefix: a leading wildcard blocks descent",
+              "Indexes only work for numbers"
+            ],
+            "correctIndex": 2,
+            "explanation": "B-trees navigate by prefix; a leading wildcard anchors nowhere. Laziness, quotes and 'numbers only' are myths."
+          },
+          {
+            "id": "ix-q3",
+            "question": "Too many indexes…",
+            "options": [
+              "Always good",
+              "Only waste disk, writes unaffected",
+              "Make SELECT slower",
+              "Every INSERT/UPDATE pays upkeep on every tree"
+            ],
+            "correctIndex": 3,
+            "explanation": "Every write maintains every index — reads win, writes pay. 'Always good' and 'slower SELECT' invert the trade."
+          },
+          {
+            "id": "ix-q4",
+            "question": "EXPLAIN shows a giant Seq Scan. First step?",
+            "options": [
+              "Index the WHERE column and measure again",
+              "Add more RAM",
+              "Switch databases",
+              "Rewrite in NoSQL"
+            ],
+            "correctIndex": 0,
+            "explanation": "Ritual: plan → hypothesis (index the filter) → measure. RAM, switching and NoSQL before measuring are escape."
+          },
+          {
+            "id": "ix-q5",
+            "question": "Gotcha: does composite (a, b) serve WHERE b = 5?",
+            "options": [
+              "Yes, order never matters",
+              "Yes if the table is small",
+              "No: descent starts at the left (a); lone b cannot navigate",
+              "Only if b is the primary key"
+            ],
+            "correctIndex": 2,
+            "explanation": "Leftmost rule: with no anchor on 'a', 'b' cannot descend. Size and PK do not change navigation."
+          },
+          {
+            "id": "ix-q6",
+            "kind": "editing",
+            "question": "The query below ignores the email index. Fix it:",
+            "code": "SELECT * FROM customers WHERE UPPER(email) = 'ANA@X.COM';\n-- idx_customers_email exists on (email), yet the plan is Seq Scan",
+            "options": [
+              "Add LIMIT 10",
+              "Switch = to LIKE '%x%'",
+              "Drop the function off the column (or functional index): WHERE email = 'ana@x.com'",
+              "Index the neighboring table"
+            ],
+            "correctIndex": 2,
+            "explanation": "Functions on columns blind indexes: compare directly or build a functional index. LIMIT, wildcard LIKE and neighbor indexes keep the Seq Scan."
+          },
+          {
+            "id": "ix-q7",
+            "kind": "ordering",
+            "question": "From slowest to fastest:",
+            "items": [
+              "Seq Scan over everything",
+              "Index Scan on the filter",
+              "Covering (no table visit)",
+              "Cached answer"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Everything → tree → full leaf → memory: each level kills one visit."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Card_catalog_at_the_Indiana_State_Library_-_interior_view_of_catalog_cards.jpg/960px-Card_catalog_at_the_Indiana_State_Library_-_interior_view_of_catalog_cards.jpg",
+          "alt": "Library card catalog with cards",
+          "caption": "Ordered cards: the B-tree index is this cabinet, except in 8KB pages.",
+          "credit": "Foto de TBurmeister (WMF), CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Card_catalog_at_the_Indiana_State_Library_-_interior_view_of_catalog_cards.jpg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "Search 'Silva' across 100 million rows with no index: the database reads everything, every time. With an index, it walks down 4 levels of [B-tree](https://en.wikipedia.org/wiki/B-tree) and finds it. An index is the database's card catalog — finding without reading everything — and EXPLAIN is the X-ray showing whether it is used. This article closes the one area with no expansion: joins, plans and indexes hands-on, with real [SQL](https://en.wikipedia.org/wiki/SQL)."
+          },
+          {
+            "type": "paragraph",
+            "text": "Remember big-O? Full scan is O(n), tree descent is O(log n) — this topic is big-O cashing out in your database. And remember normalization from modelagem? It prevents anomalies; indexes prevent slowness: modeling right and indexing right are two halves of one job."
+          },
+          {
+            "type": "heading",
+            "text": "History"
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1970, [Edgar F. Codd](https://en.wikipedia.org/wiki/Edgar_F._Codd) (IBM) replaced navigational pointers with tables and logic — the relational model. Execution was missing: System R created [SQL](https://en.wikipedia.org/wiki/SQL) (Chamberlin) and, in 1979, Pat Selinger's optimizer, which picks the cheapest plan by itself. On the other coast, [Michael Stonebraker](https://en.wikipedia.org/wiki/Michael_Stonebraker) built Ingres and [PostgreSQL](https://en.wikipedia.org/wiki/PostgreSQL). The structure under nearly every index was born in 1972: Bayer and McCreight's B-tree — 50 years later, your database still walks down it."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Card_catalog_at_the_Indiana_State_Library_-_cabinet_exterior.jpg/960px-Card_catalog_at_the_Indiana_State_Library_-_cabinet_exterior.jpg",
+            "alt": "Library card catalog",
+            "caption": "The index before databases: card catalog — finding the card without reading the whole library.",
+            "credit": "Photo by TBurmeister (WMF), CC BY-SA 4.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Card_catalog_at_the_Indiana_State_Library_-_cabinet_exterior.jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "Inside, the B-tree keeps ordered keys in pages: root points to branches, branches to leaves, leaves to rows (or already carry the columns — the covering index). Height grows logarithmically: billions of rows, 4–5 hops. Hence prefixes matter — LIKE 'silva%' walks the tree, LIKE '%silva' reads everything — and functions on columns (UPPER(email)) blind the optimizer. Every index taxes writes: each INSERT/UPDATE maintains every tree. A good index is one the WHERE uses; the rest is dead weight slowing commits."
+          },
+          {
+            "type": "image",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/e/e2/B-tree-search.png",
+            "alt": "B-tree search",
+            "caption": "B-tree search: from root to leaf along the ordered path — O(log n) drawn.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:B-tree-search.png"
+          },
+          {
+            "type": "paragraph",
+            "text": "EXPLAIN translates the plan: Seq Scan (read everything), Index Scan (walked the tree), Bitmap Heap (merged pages), Nested Loop / Hash / Merge [Join](https://en.wikipedia.org/wiki/Join_(SQL)) (three ways to marry tables). Read inside-out, distrust estimated vs actual rows far apart (stale stats: ANALYZE fixes it) and the classic N+1 — one query becoming a thousand inside a loop. Join without an index on the foreign key is a cartesian product in disguise: the database multiplies before filtering."
+          },
+          {
+            "type": "code",
+            "language": "sql",
+            "code": "-- slow: function on the column blinds the index\nSELECT * FROM customers WHERE UPPER(email) = 'ANA@X.COM';\n\n-- fast: clean column, functional index or normalized data\nCREATE INDEX idx_customers_email ON customers (email);\nSELECT id, name FROM customers WHERE email = 'ana@x.com';\n\n-- diagnosis: read the plan before creating indexes\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT o.item FROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE c.city = 'Recife';"
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1970",
+                "title": "Codd goes relational",
+                "text": "Tables and logic replace pointers: the model is born."
+              },
+              {
+                "year": "1972",
+                "title": "B-tree",
+                "text": "Bayer and McCreight publish the structure of modern indexes."
+              },
+              {
+                "year": "1979",
+                "title": "System R optimizer",
+                "text": "Selinger: the database picks the cheapest plan by itself."
+              },
+              {
+                "year": "1986",
+                "title": "Standard SQL",
+                "text": "ANSI SQL: one language for every database."
+              },
+              {
+                "year": "1989",
+                "title": "Postgres",
+                "text": "Stonebraker ships the object-relational that became the open-source default."
+              },
+              {
+                "year": "1995",
+                "title": "MySQL",
+                "text": "Light and popular: the web learns relational databases."
+              },
+              {
+                "year": "Today",
+                "title": "Everyday EXPLAIN",
+                "text": "Execution plans in code review: indexing became hygiene, not magic."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Context: where this fits"
+          },
+          {
+            "type": "paragraph",
+            "text": "Basic SQL taught asking, modeling taught organizing, transactions taught not corrupting. Speed was missing: this article closes the relational loop — and prepares system-design (read replicas and sharding charge exactly these indexes) and transacoes-nosql replication (replica lag + bad index = stale and slow reads)."
+          },
+          {
+            "type": "heading",
+            "text": "Use: what it is for today"
+          },
+          {
+            "type": "paragraph",
+            "text": "Every slow production query follows one ritual: EXPLAIN, index the WHERE/JOIN column, measure again. Composite follows the leftmost rule (equality before range), covering skips the table visit, partial indexes only the hot slice. And normalization still holds: indexes do not save a wrong model, they only delay the diagnosis."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Take your slowest query (or pg_stat_statements) and run EXPLAIN ANALYZE before any guessing.",
+              "Create the index, run again, note the speedup — measure more, guess less.",
+              "Test LIKE 'ana%' vs '%ana' with EXPLAIN: watch Index Scan become Seq Scan.",
+              "Read one [Use The Index, Luke!](https://use-the-index-luke.com/) chapter about your pain (join, order by, pagination).",
+              "Simulate N+1 in a 1000-loop script and fix it with a JOIN + FK index."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Three layers made databases fast: Codd modeled, Bayer indexed, Selinger optimized — table, tree and plan."
+          },
+          {
+            "type": "figures",
+            "title": "Actors: people and ideas",
+            "items": [
+              {
+                "name": "Michael Stonebraker",
+                "years": "1943–",
+                "role": "Ingres · Postgres · Turing 2014",
+                "text": "Built the databases the world runs on and proved open-source engines win — from Ingres to Postgres.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Michael_Stonebraker_2.jpg/960px-Michael_Stonebraker_2.jpg",
+                "alt": "Michael Stonebraker",
+                "credit": "Photo by Dcoetzee, CC0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Michael_Stonebraker_2.jpg"
+              },
+              {
+                "name": "Pat Selinger",
+                "years": "–",
+                "role": "Optimizer · System R",
+                "text": "Taught databases to pick the cheapest plan by themselves — every EXPLAIN today descends from her.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/01_Pat_Selinger_-_Stonebraker70_%28cropped%29.jpg/960px-01_Pat_Selinger_-_Stonebraker70_%28cropped%29.jpg",
+                "alt": "Pat Selinger",
+                "credit": "Photo by Jacek Ambroziak and Sam Madden, CC BY 4.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:01_Pat_Selinger_-_Stonebraker70_(cropped).jpg"
+              },
+              {
+                "name": "Don Chamberlin",
+                "years": "1944–",
+                "role": "SQL · System R",
+                "text": "Co-created SQL: the language you optimize in this article — reading plans is reading his work.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Don_Chamberlin.jpg/960px-Don_Chamberlin.jpg",
+                "alt": "Don Chamberlin",
+                "credit": "Photo by Dicklyon, CC BY-SA 4.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Don_Chamberlin.jpg"
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "B-tree index",
+                "definition": "Ordered keys in a tree: from O(n) scan to O(log n) descent."
+              },
+              {
+                "term": "Covering index",
+                "definition": "The leaf already carries the columns: answers without visiting the table."
+              },
+              {
+                "term": "EXPLAIN",
+                "definition": "The optimizer's plan: which path, which join, which estimated cost."
+              },
+              {
+                "term": "Selectivity",
+                "definition": "Filtered fraction: indexes shine on selective, vanish on generic."
+              },
+              {
+                "term": "N+1",
+                "definition": "One query becoming a thousand in a loop: JOIN + FK index fix it."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "a1Z40OC553Y",
+            "title": "B-Tree vs B+Tree in Production Database Systems (Hussein Nasser)"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Before the quiz, run the SQL block on a local Postgres (or SQLite) and compare plans with and without the index. If EXPLAIN looks Greek, read inside-out: the innermost operation runs first."
+          }
+        ]
       }
     ]
   },
