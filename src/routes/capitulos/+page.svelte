@@ -3,9 +3,11 @@
   import { progress } from '$lib/progress';
   import { resourceCounts } from '$lib/curriculum';
   import { SEMESTERS, semesterScore, isSemesterOpen } from '$lib/semesters';
+  import { reviewUnlock } from '$lib/unlock';
   import { reveal } from '$lib/reveal';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import Typewriter from '$lib/components/Typewriter.svelte';
+  import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
 
   $: counts = resourceCounts($locale);
   $: words =
@@ -30,11 +32,13 @@
 
   <h2 class="serif text-2xl font-bold mt-10">{$t('chapters_title')}</h2>
   <p class="text-sm text-stone-500 dark:text-stone-400 mt-1 mb-5">{$t('chapters_sub')}</p>
+  <!-- TEMPORÁRIO revisão: remover com unlock.ts -->
+  <div class="mb-5"><ReviewUnlock /></div>
 
   <ol use:reveal class="reveal grid gap-3">
     {#each SEMESTERS as sem, i}
       {@const sc = semesterScore($progress, counts, sem.id)}
-      {@const open = isSemesterOpen($progress, counts, sem.id)}
+      {@const open = $reviewUnlock || isSemesterOpen($progress, counts, sem.id)}
       {@const full = sc.done === sc.total && sc.total > 0}
       {@const meta = sem[$locale]}
       {#if open}

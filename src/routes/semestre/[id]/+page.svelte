@@ -4,13 +4,15 @@
   import { progress, isTopicDone } from '$lib/progress';
   import { getTopic, resourceCounts } from '$lib/curriculum';
   import { SEMESTERS, getSemester, semesterScore, isSemesterOpen, isSemesterDone, isTopicOpen } from '$lib/semesters';
+  import { reviewUnlock } from '$lib/unlock';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
+  import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
 
   $: semId = $page.params.id ?? '';
   $: sem = getSemester(semId);
   $: idx = SEMESTERS.findIndex((s) => s.id === semId);
   $: counts = resourceCounts($locale);
-  $: open = sem ? isSemesterOpen($progress, counts, sem.id) : false;
+  $: open = sem ? ($reviewUnlock || isSemesterOpen($progress, counts, sem.id)) : false;
   $: sc = sem ? semesterScore($progress, counts, sem.id) : { done: 0, total: 0 };
   $: prev = idx > 0 ? SEMESTERS[idx - 1] : null;
   $: next = idx >= 0 && idx < SEMESTERS.length - 1 ? SEMESTERS[idx + 1] : null;
@@ -48,6 +50,8 @@
             {$t('back_chapters')}
           </a>
         </p>
+        <!-- TEMPORÁRIO revisão: remover com unlock.ts -->
+        <p class="mt-4 flex justify-center"><ReviewUnlock /></p>
       </div>
     {:else}
       <a href="/capitulos" class="inline-block mt-6 text-[13px] text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
@@ -66,7 +70,7 @@
         {#each sem.topicIds as tid, i}
           {@const topic = getTopic($locale, tid)?.topic}
           {@const done = isTopicDone($progress, tid, counts[tid] ?? 0)}
-          {@const open = done || isTopicOpen($progress, counts, tid)}
+          {@const open = $reviewUnlock || done || isTopicOpen($progress, counts, tid)}
           {@const isNow = open && !done && tid === firstTodo}
           {#if topic}
             <li class="flex justify-center items-center min-h-[88px]">

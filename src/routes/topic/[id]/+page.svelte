@@ -6,6 +6,7 @@
   import { getTopic, getArea, getAreas, getOrderedTopics, resourceCounts, LEVELS } from '$lib/curriculum';
   import { SEMESTERS, topicChapter, isTopicOpen, phaseNeighbors } from '$lib/semesters';
   import { level, visibleBlocks, depthMeta } from '$lib/depth';
+  import { reviewUnlock } from '$lib/unlock';
   import { extractToc } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicDone } from '$lib/progress';
   import {
@@ -38,6 +39,7 @@
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
+  import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
 
   let tab: 'learn' | 'quiz' = 'learn';
   let quizKey = 0;
@@ -68,8 +70,8 @@
   $: prevEntry = neighbors.prevId ? getTopic($locale, neighbors.prevId) : undefined;
   $: nextEntry = neighbors.nextId ? getTopic($locale, neighbors.nextId) : undefined;
   // Cadeado entre aulas: aula abre com 100% da anterior (capítulo aberto + anterior feita)
-  $: lessonOpen = topic ? isTopicOpen($progress, counts, topic.id) : false;
-  $: nextOpen = nextEntry ? isTopicOpen($progress, counts, nextEntry.topic.id) : false;
+  $: lessonOpen = topic ? ($reviewUnlock || isTopicOpen($progress, counts, topic.id)) : false;
+  $: nextOpen = nextEntry ? ($reviewUnlock || isTopicOpen($progress, counts, nextEntry.topic.id)) : false;
   // Para onde voltar quando trancada: aula anterior do capítulo, ou capítulo anterior
   $: gatePrev = ((): { href: string; title: string } | null => {
     if (!topic) return null;
@@ -209,6 +211,8 @@
           {tt($locale, 'back_chapters')}
         </a>
       </p>
+      <!-- TEMPORÁRIO revisão: remover com unlock.ts -->
+      <p class="mt-4 flex justify-center"><ReviewUnlock /></p>
     </div>
   {:else}
   <article class="max-w-6xl mx-auto px-4 pt-10 pb-8">
