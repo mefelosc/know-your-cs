@@ -14,7 +14,6 @@
   import { review, dueTopics, pickReviewQuestions, gradeReview } from '$lib/review';
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
-  import HeroPlayground from '$lib/components/HeroPlayground.svelte';
 
   $: ordered = getOrderedTopics($locale);
   $: ids = orderedTopicIds($locale);
@@ -119,21 +118,51 @@
   </div>
 </section>
 
-<!-- PRIMEIRO BYTE: experimente sem instalar nada -->
-<section class="max-w-4xl mx-auto px-4 py-10 grid gap-6 md:grid-cols-2 md:items-center">
-  <div>
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-2">{$locale === 'pt' ? 'Experimente agora' : 'Try it now'}</p>
-    <h2 class="serif text-3xl font-bold leading-tight">{$locale === 'pt' ? 'Seu primeiro byte, aqui mesmo' : 'Your first byte, right here'}</h2>
-    <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
-      {$locale === 'pt'
-        ? 'Toque nos bits e veja o número mudar: texto, foto e música são isso — 0s e 1s. O tópico Bits e bytes conta o resto.'
-        : 'Tap the bits and watch the number change: text, photos and music are just that — 0s and 1s. The Bits and bytes topic tells the rest.'}
-    </p>
-    <a href="/topic/bits-bytes" class="inline-block mt-4 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
-      {$locale === 'pt' ? 'Ir para Bits e bytes →' : 'Go to Bits and bytes →'}
-    </a>
+<!-- O QUE É CIÊNCIA DA COMPUTAÇÃO (resumo da Britannica) -->
+<section class="max-w-4xl mx-auto px-4 py-10">
+  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-2">{$locale === 'pt' ? 'O que é isso, afinal' : 'What is this, anyway'}</p>
+  <h2 class="serif text-3xl font-bold leading-tight">{$locale === 'pt' ? 'Ciência da computação' : 'Computer science'}</h2>
+  <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed max-w-3xl">
+    {$locale === 'pt'
+      ? 'É o estudo dos computadores e da computação: os fundamentos teóricos e algorítmicos, o hardware e o software — e o uso de tudo isso para processar informação. Ela junta matemática, engenharia e lógica, e vai da formulação de algoritmos à inteligência artificial.'
+      : 'It is the study of computers and computing: the theoretical and algorithmic foundations, hardware and software — and using all of it to process information. It joins mathematics, engineering and logic, running from algorithm design to artificial intelligence.'}
+  </p>
+  <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed max-w-3xl">
+    {$locale === 'pt'
+      ? 'As raízes: a matemática deu a ideia de que toda informação vira sequências de 0s e 1s, mais o conceito de programa armazenado; a engenharia elétrica deu os circuitos, com a álgebra booleana transformando impulsos em computação. E o método experimental — hipótese, medição, refinamento — testa cada algoritmo, estrutura e arquitetura nova. O marco teórico é de 1936, quando Alan Turing descreveu sua máquina teórica e provou do que ela é capaz: nasceu o estudo do que pode (e não pode) ser computado.'
+      : 'The roots: mathematics gave the idea that all information becomes sequences of 0s and 1s, plus the stored-program concept; electrical engineering gave circuits, with Boolean algebra turning impulses into computation. And the experimental method — hypothesis, measurement, refinement — tests every new algorithm, structure and architecture. The theoretical milestone dates to 1936, when Alan Turing described his theoretical machine and proved what it can do: the study of what can (and cannot) be computed was born.'}
+  </p>
+  <div class="grid sm:grid-cols-2 gap-3 mt-6">
+    {#each [
+      { t: $locale === 'pt' ? 'Fundamentos e matemática' : 'Foundations and math',
+        d: $locale === 'pt' ? 'bits, lógica, probabilidade, cálculo: o alfabeto e a régua.' : 'bits, logic, probability, calculus: the alphabet and the ruler.' },
+      { t: $locale === 'pt' ? 'Algoritmos e complexidade' : 'Algorithms and complexity',
+        d: $locale === 'pt' ? 'ordenar, buscar, decidir — e medir o custo antes de rodar.' : 'sort, search, decide — and measure cost before running.' },
+      { t: $locale === 'pt' ? 'Arquitetura, sistemas e redes' : 'Architecture, systems and networks',
+        d: $locale === 'pt' ? 'do transistor ao datacenter, do processo ao pacote.' : 'from transistors to datacenters, processes to packets.' },
+      { t: $locale === 'pt' ? 'Dados' : 'Data',
+        d: $locale === 'pt' ? 'modelar, consultar e não perder nada no caminho.' : 'model, query and lose nothing along the way.' },
+      { t: $locale === 'pt' ? 'Engenharia de software' : 'Software engineering',
+        d: $locale === 'pt' ? 'Git, testes, APIs: código que dura e time que entrega.' : 'Git, tests, APIs: lasting code, shipping teams.' },
+      { t: $locale === 'pt' ? 'Teoria' : 'Theory',
+        d: $locale === 'pt' ? 'autômatos, compiladores e os limites do computável.' : 'automata, compilers and the limits of the computable.' },
+      { t: $locale === 'pt' ? 'Fronteiras' : 'Frontiers',
+        d: $locale === 'pt' ? 'segurança, IA, nuvem, frontend: para onde a área cresce.' : 'security, AI, cloud, frontend: where the field grows.' }
+    ] as f}
+      <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
+        <h3 class="font-semibold text-sm mb-1">{f.t}</h3>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed">{f.d}</p>
+      </div>
+    {/each}
   </div>
-  <HeroPlayground locale={$locale} />
+  <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-6 leading-relaxed max-w-3xl">
+    {$locale === 'pt'
+      ? 'E para que serve? Simular o clima e epidemias, renderizar jogos e filmes, entender texto e imagens com IA — computação aplicada a quase toda disciplina. Ela é uma de cinco irmãs (engenharia de computação, sistemas e tecnologia da informação, engenharia de software), reunidas sob o nome computação. O mapa abaixo cobre esse território em 3 níveis: a ordem é sugestão, e cada tópico termina num quiz que exige 100%.'
+      : 'And what is it for? Simulating climates and epidemics, rendering games and films, understanding text and images with AI — computing applied to almost every discipline. It is one of five siblings (computer engineering, information systems and technology, software engineering), gathered under the name computing. The map below covers this territory in 3 levels: order is a suggestion, and each topic ends in a quiz requiring 100%.'}
+  </p>
+  <a href="#curriculo" class="inline-block mt-4 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
+    {$locale === 'pt' ? 'Ver o currículo ↓' : 'See the curriculum ↓'}
+  </a>
 </section>
 
 <!-- COMO FUNCIONA -->
