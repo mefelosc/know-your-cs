@@ -104,9 +104,26 @@ export interface ReviewPick {
 }
 
 /**
- * Até 3 questões de tópicos distintos vencidos (1 por tópico).
- * Determinístico por dia: mesma seed, mesmo sorteio.
+ * Fila "revisar pré-req" (§8): até 3 questões dos requires do tópico
+ * (1 por pré-req), determinísticas por dia — aquecimento antes de começar.
+ * Tópicos distintos e ordem estável: mesma seed, mesmo sorteio.
  */
+export function pickPrereqQuestions(
+  quizzes: Record<string, QuizQuestion[]>,
+  requires: string[],
+  seed: string,
+  max = 3
+): ReviewPick[] {
+  const rng = mulberry32(hashSeed(`prereq:${seed}`));
+  const topics = [...new Set(requires)].slice(0, Math.max(0, max));
+  const out: ReviewPick[] = [];
+  for (const tid of topics) {
+    const qs = quizzes[tid] ?? [];
+    if (!qs.length) continue;
+    out.push({ topicId: tid, question: qs[Math.floor(rng() * qs.length)] });
+  }
+  return out;
+}
 export function pickReviewQuestions(
   quizzes: Record<string, QuizQuestion[]>,
   due: string[],

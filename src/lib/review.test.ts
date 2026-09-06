@@ -6,6 +6,7 @@ import {
   gradeReview,
   dueTopics,
   pickReviewQuestions,
+  pickPrereqQuestions,
   type ReviewState
 } from '$lib/review';
 import type { QuizQuestion } from '$lib/types';
@@ -73,5 +74,18 @@ describe('pickReviewQuestions', () => {
   it('pula tópico sem questões; vazio dá vazio', () => {
     expect(pickReviewQuestions({ a: [] }, ['a'], D)).toEqual([]);
     expect(pickReviewQuestions(quizzes, [], D)).toEqual([]);
+  });
+});
+
+describe('pickPrereqQuestions (§8)', () => {
+  const quizzes = { a: [q('a1'), q('a2')], b: [q('b1')], c: [q('c1')] };
+  it('1 por pré-req, na ordem dos requires, determinístico', () => {
+    const p1 = pickPrereqQuestions(quizzes, ['a', 'b', 'c', 'd'], D);
+    expect(p1.map((p) => p.topicId)).toEqual(['a', 'b', 'c']);
+    expect(pickPrereqQuestions(quizzes, ['a', 'b', 'c', 'd'], D)).toEqual(p1);
+  });
+  it('pula pré-req sem questões; respeita max e dedup', () => {
+    expect(pickPrereqQuestions({ a: [] }, ['a'], D)).toEqual([]);
+    expect(pickPrereqQuestions(quizzes, ['a', 'a', 'b'], D, 1).map((p) => p.topicId)).toEqual(['a']);
   });
 });
