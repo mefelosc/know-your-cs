@@ -17,6 +17,24 @@ describe('curriculum integrity', () => {
     }
   });
 
+  it('linhas do tempo em ordem cronológica', () => {
+    const key = (y: string): number => {
+      const m = y.match(/\d{3,4}/);
+      if (!m) return Number.MAX_SAFE_INTEGER; // "Hoje", "Sempre" vão por último
+      const n = parseInt(m[0], 10);
+      return /a\.C|BC/.test(y) ? -n : n;
+    };
+    for (const areas of Object.values(langs)) {
+      for (const t of areas.flatMap((a) => a.topics)) {
+        for (const b of t.content ?? []) {
+          if (b.type !== 'timeline') continue;
+          const ks = b.items.map((i) => key(i.year));
+          expect([...ks].sort((x, y) => x - y), `${t.id}: ${ks.join(',')}`).toEqual(ks);
+        }
+      }
+    }
+  });
+
   for (const [lang, areas] of Object.entries(langs)) {
     it(`${lang}: every question is valid for its qtype`, () => {
       for (const a of areas) {
