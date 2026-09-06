@@ -39,12 +39,12 @@
   let flippedTerms: Record<string, boolean> = {};
 </script>
 
-<div class="space-y-6 text-[16px] leading-relaxed">
+<div class="space-y-7 text-[16px] leading-relaxed">
   {#each blocks as b, i}
     {#if b.type === 'lede'}
       <p class="text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{b.text}</p>
     {:else if b.type === 'heading'}
-      <h2 id={ids[i]} class="serif text-2xl font-bold pt-8 scroll-mt-24 flex items-baseline gap-2">
+      <h2 id={ids[i]} class="serif text-2xl font-bold mt-4 pt-7 border-t border-stone-200 dark:border-stone-800 scroll-mt-24 flex items-baseline gap-2">
         {b.text}
         <a href="#{ids[i]}" aria-label="link" class="text-xs font-normal text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
       </h2>

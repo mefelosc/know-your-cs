@@ -199,7 +199,10 @@
 
     {#if topic.cover}
       <figure class="mt-6 rounded-3xl overflow-hidden border border-stone-200 dark:border-stone-800 ring-1 ring-stone-900/5 shadow-sm">
-        <img src={topic.cover.src} alt={topic.cover.alt} loading="eager" class="w-full aspect-[21/9] object-cover bg-stone-200 dark:bg-stone-800" />
+        <div class="relative w-full aspect-[21/9] overflow-hidden bg-stone-200 dark:bg-stone-800">
+          <img src={topic.cover.src} alt="" aria-hidden="true" loading="eager" class="absolute inset-0 h-full w-full object-cover blur-2xl scale-110 opacity-40" />
+          <img src={topic.cover.src} alt={topic.cover.alt} loading="eager" class="absolute inset-0 h-full w-full object-contain" />
+        </div>
         {#if topic.cover.caption}
           <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
             {topic.cover.caption}
