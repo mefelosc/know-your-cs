@@ -16,7 +16,7 @@ export interface SemesterMeta {
 
 /**
  * Trilho de FASES Grok (§4, decisão 2026-09-06): os 160 tópicos agrupados em
- * 16 fases (F0 Pré-requisitos → F15 Fluência), 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, exibidas como identidade
+ * 16 fases (F0 Pré-requisitos → F15 Fluência), 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, exibidas como identidade
  * principal do roadmap — sem numeração global "19/62" como rótulo.
  * Fase N abre com 100% da anterior concluída (cadeado entre fases;
  * dentro da fase e nas aulas, ordem segue sugestão, aula com cadeado
@@ -207,7 +207,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f13',
-    topicIds: ['ia-ml', 'ml-classico', 'deep-learning', 'llms-pratica'],
+    topicIds: ['ia-ml', 'busca-planejamento', 'regressao-validacao', 'ml-classico', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'embeddings-rag', 'llms-pratica', 'agentes-mlops'],
     pt: {
       name: 'Fase 13 — IA',
       tagline: 'Do clássico ao LLM: aprender com dados.',

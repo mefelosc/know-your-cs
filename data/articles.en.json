@@ -19698,5 +19698,644 @@
       "title": "How to study",
       "type": "callout"
     }
+  ],
+  "busca-planejamento": [
+    {
+      "text": "Search and planning are the core of classical AI: given a start state and a goal, the agent explores a graph of possibilities until it finds a path or a plan. You will study blind search with BFS and DFS, informed search with A*, adversarial decisions with minimax and alpha-beta pruning — the same toolkit as the Berkeley Pacman project.",
+      "type": "lede"
+    },
+    {
+      "text": "This topic turns the graphs you saw in grafos-intro into decision machines: vertices become states, edges become costly actions, and the frontier organizes expansion candidates. The heuristic enters as an informed guess about remaining distance, and in adversarial mode every move of yours triggers an opponent reply. Without the graph base, BFS and DFS become memorized names; with it, search is direct application of traversal with stop criteria and cost.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "[A*](https://en.wikipedia.org/wiki/A*_search_algorithm) was born in 1968 with Hart, Nilsson, and Raphael on the Shakey robot project: adding paid cost to an admissible estimate of the remainder guaranteed the optimal path with little expansion. In parallel, [minimax](https://en.wikipedia.org/wiki/Minimax), inherited from game theory, gave the optimal rule for zero-sum games assuming a perfect opponent, and Deep Blue executed it with brute force against Kasparov in 1997. [Graph theory](https://en.wikipedia.org/wiki/Graph_theory) stitches it all: maze, game tree, and search frontier are the same mathematical object.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "McCarthy names artificial intelligence and state-space search becomes a research program.",
+          "title": "Dartmouth",
+          "year": "1956"
+        },
+        {
+          "text": "Hart, Nilsson, and Raphael publish A*, optimal search with an admissible heuristic on Shakey.",
+          "title": "A* (Hart)",
+          "year": "1968"
+        },
+        {
+          "text": "The IBM supercomputer beats Kasparov with minimax, evaluation, and brute force.",
+          "title": "Deep Blue",
+          "year": "1997"
+        },
+        {
+          "text": "Berkeley packs search, A*, and adversarial agents into a maze teaching project.",
+          "title": "Pacman Berkeley",
+          "year": "2005"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "Search lives between graphs and learning: it solves without data, using only a world model and a cost function. When space explodes, heuristics and sampling enter; with an opponent, game theory enters; when no model exists, reinforcement learning learns the policy instead of planning. Understanding search first makes clear what ML skips: instead of exploring states, it approximates functions from examples.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "Map routing, puzzles, resource allocation, and game NPCs use search to this day: where the model is known and space fits in memory, planning beats learning. Minimax with pruning decides moves in chess and checkers, and A* moves characters and robots with guarantees. Even in the LLM era, software agents plan with search when they need a reliable sequence of tool calls.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "BFS: uniform cost per step; guarantees fewest steps but stores the whole frontier in memory.",
+        "DFS: goes deep with a stack; cheap but with no optimality promise and stuck in infinite branches.",
+        "UCS and A*: order by the right bill — paid cost, plus an admissible heuristic in A* — and A* is optimal and efficient.",
+        "Minimax plus alpha-beta: assumes an optimal foe and cuts branches that cannot change the decision, keeping optimality."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Set of generated but not yet expanded nodes. BFS uses a queue, DFS a stack, A* a priority queue by f.",
+          "term": "Fronteira"
+        },
+        {
+          "definition": "Estimate that never overestimates the true cost to the goal. The condition that makes A* optimal.",
+          "term": "Heurística admissível"
+        },
+        {
+          "definition": "Search expanding the node with smallest f = g + h, where g is paid cost and h the heuristic. With admissible h, the first complete plan is optimal.",
+          "term": "A*"
+        },
+        {
+          "definition": "Decision rule maximizing gain assuming the foe minimizes it. Optimal against a perfect adversary, pessimistic against a weak one.",
+          "term": "Minimax"
+        },
+        {
+          "definition": "Cutting branches whose exploration cannot change the minimax value of the root. Keeps the decision and shrinks expansion exponentially.",
+          "term": "Poda alfa-beta"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "import heapq\ndef viz(g, u):\n    return [(u[0]+dx, u[1]+dy) for dx, dy in ((1,0),(-1,0),(0,1),(0,-1)) if 0 <= u[0]+dx < len(g) and 0 <= u[1]+dy < len(g[0]) and not g[u[0]+dx][u[1]+dy]]\ndef busca(g, s, t, heur=True):\n    h = (lambda u: abs(u[0]-t[0])+abs(u[1]-t[1])) if heur else (lambda u: 0)\n    pq, seen = [(h(s), 0, s, [s])], {s}\n    while pq:\n        _, c, u, p = heapq.heappop(pq)\n        if u == t: return p\n        for v in viz(g, u):\n            if v not in seen: seen.add(v); heapq.heappush(pq, (c+1+h(v), c+1, v, p+[v]))",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Implement BFS and A* in the same maze and compare expanded nodes under different heuristics, including the zero heuristic. Then play tic-tac-toe against your depth-limited minimax and watch where pruning cuts. This topic tests guarantees, not memorized code: be able to say when each algorithm is optimal.",
+      "title": "How to study",
+      "type": "callout"
+    }
+  ],
+  "regressao-validacao": [
+    {
+      "text": "Regression, overfitting, and validation are where real machine learning begins: fitting a model, failing on the right set, and measuring honestly. You will study linear and logistic regression, the bias-variance tradeoff, honest train, validation, and test splits, and k-fold cross-validation with a dumb baseline before any celebration.",
+      "type": "lede"
+    },
+    {
+      "text": "This topic applies prob-estatistica and calculo-otimizacao: the gradient descends on a loss surface, and probability tells which error bars to believe. Least squares stops being a formula and becomes an optimization problem with geometric meaning. Whoever masters fitting one line with honest measurement already owns the experimental loop of every model ahead.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "Least squares date to Legendre in 1805, fitting orbits with minimal error, and [linear regression](https://en.wikipedia.org/wiki/Linear_regression) remains the foundation. The perceptron of 1958 turned regression into a neuron, and rotation-based cross-validation matured in the 1970s as the honest way to measure. [Overfitting](https://en.wikipedia.org/wiki/Overfitting) then became the central diagnosis of [machine learning](https://en.wikipedia.org/wiki/Machine_learning): memorizing noise instead of signal.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Legendre fits orbits by minimizing squared errors.",
+          "title": "Mínimos quadrados",
+          "year": "1805"
+        },
+        {
+          "text": "Rosenblatt builds the neuron that learns a linear frontier.",
+          "title": "Perceptron",
+          "year": "1958"
+        },
+        {
+          "text": "Rotation-based measurement stops test-set cheating.",
+          "title": "Validação cruzada",
+          "year": "1970s"
+        },
+        {
+          "text": "No model ships without beating mean and mode first.",
+          "title": "Baseline primeiro",
+          "year": "2010s"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "Regression sits between statistics and learning: it is the simplest supervised model and the testbed for every evaluation habit. Underfitting signals a model too poor for the pattern; overfitting signals a model rich enough to memorize noise. Splits and k-fold are not bureaucracy but the only shield against fooling yourself with the training score.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "Price prediction, demand forecasting, risk scores, and A and B test analysis all start with regression: interpretable coefficients and calibrated baselines. Logistic regression draws linear frontiers for binary outcomes and doubles as the one neuron inside deep nets. Every later model — trees, forests, networks — is judged by the same ritual: honest split, dumb baseline, then celebration.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Linear regression: line or hyperplane fit by least squares; read coefficients with distrust and plots.",
+        "Logistic regression: linear frontier turned into probability; the original single neuron.",
+        "Honest split: train decides nothing alone; validation chooses, test scores once, sealed.",
+        "k-fold plus baseline: stable measurement on small data, and mean or mode as the bar to beat."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Memorizing training, noise included, and failing on new data. High train score with a gap to validation is the classic symptom.",
+          "term": "Overfitting"
+        },
+        {
+          "definition": "Simple models ignore signal and complex ones chase noise. Total error splits into bias squared plus variance plus irreducible noise.",
+          "term": "Viés×variância"
+        },
+        {
+          "definition": "Rotating train and validation folds to measure stably on small data. Every point validates once; report mean and spread.",
+          "term": "k-fold"
+        },
+        {
+          "definition": "Dumb model such as mean or mode. Any real model must beat it by a validated margin to exist.",
+          "term": "Baseline"
+        },
+        {
+          "definition": "Penalty on large weights that shrinks the model toward simple. Trades a little bias for a lot less variance.",
+          "term": "Regularização"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "import numpy as np\nrng = np.random.default_rng(0)\nx = np.sort(rng.uniform(0, 1, 25)); y = 2*x + 1 + rng.normal(0, 0.15, 25)\nreta = np.polyfit(x, y, 1); memo = np.polyfit(x, y, 15)\nxt = np.linspace(0, 1, 200)\ner = np.mean((np.polyval(reta, xt)-(2*xt+1))**2)\nem = np.mean((np.polyval(memo, xt)-(2*xt+1))**2)\nprint(f'reta: {er:.4f} | grau-15: {em:.4f}')",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Fit the line and the degree-15 polynomial, plot both against the true line, and compute error on fresh points. Then seal a test set, tune on validation only, and report once. If the complex curve wins on train and loses on fresh data, you have seen overfitting with your own eyes.",
+      "title": "How to study",
+      "type": "callout"
+    }
+  ],
+  "arvores-ensembles": [
+    {
+      "text": "Trees and ensembles turn weak rules into strong models: a single decision tree asks the questions that best split the data, and ensembles combine many trees to control error. You will study splitting by impurity and pruning, bagging with random forests, sequential boosting, and feature importance — the Kaggle tabular baseline that often beats neural nets.",
+      "type": "lede"
+    },
+    {
+      "text": "This topic hardens regressao-validacao: trees expose the bias-variance tradeoff in visible form, since depth controls memorization directly. Validation discipline from the previous topic becomes daily practice here, because boosting keeps improving on training long after generalization stalls. If you can diagnose overfit on a learning curve, ensembles become tuning, not gambling.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "Decision trees became popular with CART and ID3 in the 1980s, giving readable classifiers prone to [overfitting](https://en.wikipedia.org/wiki/Overfitting). Leo Breiman formalized [random forests](https://en.wikipedia.org/wiki/Random_forest) in 2001: bagging plus random feature subsets tamed variance with almost no tuning. Industrial boosting arrived with XGBoost in 2014, and by 2016 ensembles dominated tabular [machine learning](https://en.wikipedia.org/wiki/Machine_learning) competitions.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "CART and ID3 turn recursive splitting into a standard algorithm.",
+          "title": "CART/ID3",
+          "year": "1986"
+        },
+        {
+          "text": "Breiman publishes random forests: bagging plus random subspaces wins.",
+          "title": "Random Forest",
+          "year": "2001"
+        },
+        {
+          "text": "Chen and Guestrin release XGBoost, fast regularized boosting.",
+          "title": "XGBoost",
+          "year": "2014"
+        },
+        {
+          "text": "Tabular leaderboards belong to trees; neural nets rule images and text.",
+          "title": "Kaggle domina",
+          "year": "2016"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "Trees sit between regression and deep learning: they need no scaling, accept mixed types, and train in seconds on thousands of rows. Forests reduce variance by averaging diverse trees; boosting reduces bias by fitting residuals in sequence. When data is tabular and modest, start here and demand that any fancier model beat this baseline by a validated margin.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "Credit scoring, churn, demand forecasting, and diagnosis prototypes all run on ensembles: fast to train, robust to messy columns, and equipped with importance scores for discussion with domain experts. Boosting usually wins on accuracy with careful tuning; forests win on simplicity and stability. Both serve as the honest baseline before any neural network is proposed.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Shallow tree plus pruning: readable baseline that rarely overfits.",
+        "Random forest: hundreds of diverse trees voting; variance falls, bias barely moves.",
+        "Boosting: sequential corrections on residuals; tune depth, rate, and rounds with validation.",
+        "Importance plus permutation: report what the model used, never claim causality."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Measure of mixture in a node, such as Gini or entropy. Splits are chosen to reduce it the most.",
+          "term": "Impureza"
+        },
+        {
+          "definition": "Cutting back branches that fit noise. Controls depth-driven overfit in single trees.",
+          "term": "Poda"
+        },
+        {
+          "definition": "Training each tree on a bootstrap sample and averaging. Decorrelates errors and cuts variance.",
+          "term": "Bagging"
+        },
+        {
+          "definition": "Sequence where each model corrects the residual error of the previous ones. Cuts bias, needs early stopping.",
+          "term": "Boosting"
+        },
+        {
+          "definition": "Ranking of which columns the model actually used. Useful for debugging, not proof of cause.",
+          "term": "Importância"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "from sklearn.datasets import load_wine\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\nfrom sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier\nX, y = load_wine(return_X_y=True)\ntr, te, yr, ye = train_test_split(X, y, random_state=0)\nfor nome, m in [('arvore', DecisionTreeClassifier(random_state=0)),\n                ('floresta', RandomForestClassifier(random_state=0)),\n                ('boosting', HistGradientBoostingClassifier(random_state=0))]:\n    print(nome, round(m.fit(tr, yr).score(te, ye), 3))",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Train tree, forest, and boosting on the same split and compare accuracy with cross-validation, never on train. Vary max depth and watch the validation curve bend. Finally compute permutation importance and discuss with skepticism: what the model used is not what causes the phenomenon.",
+      "title": "How to study",
+      "type": "callout"
+    }
+  ],
+  "visao-cnn": [
+    {
+      "text": "Computer vision with convolutional nets is the 80/20 of the field: filters learning edge, texture, and object, stacked deep. You will study convolution with shared weights, pooling, transfer learning from pretrained models, and data augmentation — the kit that classifies images with little data and little budget.",
+      "type": "lede"
+    },
+    {
+      "text": "This topic applies deep-learning: the net learns visual hierarchy alone, replacing the hand feature engineering that once ruled. Each layer composes the previous one — pixel becomes edge, edge texture, texture part, part object. Whoever understood gradients and overfit in ML topics only needs two new ideas: spatial locality and reuse of ready models.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "The [convolutional neural network](https://en.wikipedia.org/wiki/Convolutional_neural_network) was born with LeCun's LeNet in 1989 reading handwritten digits, but became practical [deep learning](https://en.wikipedia.org/wiki/Deep_learning) only with GPUs: AlexNet won ImageNet in 2012 and opened the deep summer. VGG and ResNet stacked dozens of layers with residual links, and since 2018 almost nobody trains [computer vision](https://en.wikipedia.org/wiki/Computer_vision) from scratch: you transfer the base and train the head.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "LeCun reads check digits with backprop-trained convolution.",
+          "title": "LeNet",
+          "year": "1989"
+        },
+        {
+          "text": "GPUs plus ImageNet: Krizhevsky, Sutskever, and Hinton spark the deep summer.",
+          "title": "AlexNet",
+          "year": "2012"
+        },
+        {
+          "text": "Deep nets with residual blocks learn without degrading.",
+          "title": "VGG/ResNet",
+          "year": "2014"
+        },
+        {
+          "text": "Pretrained weights become the universal vision starting point.",
+          "title": "Transfer padrão",
+          "year": "2018"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "Vision sits between deep learning and product: where deep nets deliver most value per line of code, thanks to ready open models. The convolutional base learns general representations — edges and textures serve X-rays and storefronts alike. Your job becomes adaptation: freeze, swap the head, augment data, and validate on the real domain, not the benchmark.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "Defect inspection, plate reading, imaging diagnosis, and crop counting all run on CNNs tuned on small datasets. Pooling gives shift invariance; augmentation multiplies training with rotation, crop, and light. With twenty lines and a public backbone, a small team ships what once needed a lab.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Convolution: local filter with shared weights; the same edge detected at any position.",
+        "Pooling: region summary by max or average; fewer dimensions, more invariance.",
+        "Transfer: frozen base from a ready model, new head trained on little labeled data.",
+        "Augmentation: plausible rotation, crop, and noise; generalization without collecting more photos.",
+        "Visual validation: confusion matrix and per-class error, never global accuracy alone."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Sliding a learned filter over the image, summing local products. Shared weights give translation equivariance with few parameters.",
+          "term": "Convolução"
+        },
+        {
+          "definition": "Downsampling summarizing each region by max or average. Shrinks dimensions and grants local shift invariance.",
+          "term": "Pooling"
+        },
+        {
+          "definition": "Reusing a net trained on a giant dataset: freeze the generic base and train only the head on your own data.",
+          "term": "Transfer learning"
+        },
+        {
+          "definition": "Creating plausible training variants by transform. Multiplies data without collecting and fights visual overfit.",
+          "term": "Data augmentation"
+        },
+        {
+          "definition": "Net memorizing train and failing on fresh photos: 100% train accuracy with memorized background is the symptom.",
+          "term": "Overfit visual"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "import numpy as np\nimg = np.arange(64, dtype=float).reshape(8, 8) / 64\nk = np.array([[1, 0, -1], [1, 0, -1], [1, 0, -1]])\nconv = sum(k[i, j] * img[i:i+6, j:j+6] for i in range(3) for j in range(3))\npool = conv.reshape(3, 2, 3, 2).max(axis=(1, 3))\nprint('img', img.shape, '-> conv', conv.shape, '-> pool', pool.shape)",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Grab a small public backbone, freeze the base, and train only the head on your dataset; compare with and without augmentation, measured per class. Plot first-layer filters and typical errors: understanding what the net sees beats chasing points. Always validate on fresh photos from the real device.",
+      "title": "How to study",
+      "type": "callout"
+    }
+  ],
+  "embeddings-rag": [
+    {
+      "text": "Embeddings, vector search, and RAG ground the LLM: instead of hallucinating, the model answers by citing passages retrieved from your documents. You will study text becoming vectors, cosine similarity, chunking with overlap, vector indexes, and the chunk, embed, top-k, sourced-answer pipeline.",
+      "type": "lede"
+    },
+    {
+      "text": "This topic grounds llms-pratica: context now comes from retrieval, not parametric memory. Chunking decides what the model will see; embeddings decide what gets found; top-k decides how much context fits the window. Whoever mastered ML validation and baselines recognizes the ritual: measure source faithfulness before celebrating fluency.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "Word2vec in 2013 turned words into [vectors with sense arithmetic](https://en.wikipedia.org/wiki/Word_embedding), founding modern neural [natural language processing](https://en.wikipedia.org/wiki/Natural_language_processing). Transformers in 2017 made vectors context-sensitive, vector search scaled to billions, and in 2023 [retrieval-augmented generation](https://en.wikipedia.org/wiki/Retrieval-augmented_generation) became the standard for models that cite sources.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Mikolov turns words into dense vectors with geometric sense.",
+          "title": "word2vec",
+          "year": "2013"
+        },
+        {
+          "text": "Vectors start depending on sentence context.",
+          "title": "Attention/Transformers",
+          "year": "2017"
+        },
+        {
+          "text": "Facebook ships approximate search over billions of vectors.",
+          "title": "FAISS/vetores",
+          "year": "2019"
+        },
+        {
+          "text": "LLM plus retriever becomes the standard citing architecture.",
+          "title": "RAG padrão",
+          "year": "2023"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "RAG sits between classic search and neural generation: the retriever guarantees coverage, the generator guarantees fluency. Against fine-tuning, it wins when documents change and answers need sources; it loses when knowledge is stable and should become weights. Overlapped chunking preserves cut ideas; small k focuses, large k floods the window with noise.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "Knowledge-base support, contract search, internal-doc copilots, support citing articles: everywhere error costs. The pipeline is short — chunk, embed, index, top-k, prompt with passages — but each stage has a metric: retriever recall and generator faithfulness. Without golden eval, RAG becomes a pretty demo that hallucinates with sources.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Embedding: text becomes vectors; near in space means near in sense.",
+        "Cosine plus index: angle ranking with approximate search over millions of chunks.",
+        "Chunking with overlap: 300 to 800 token cuts that never split an idea.",
+        "RAG versus fine-tuning: citing today docs against teaching forever; each in its case.",
+        "Faithfulness eval: answers must be contained in cited passages."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Dense vector representing text by sense. Similar texts stand near; geometry becomes search.",
+          "term": "Embedding"
+        },
+        {
+          "definition": "Cosine of the angle between vectors, from -1 to 1. The standard for ranking chunks against questions.",
+          "term": "Similaridade de cosseno"
+        },
+        {
+          "definition": "Cutting documents into retrievable pieces. Size and overlap trade focus against context.",
+          "term": "Chunking"
+        },
+        {
+          "definition": "Structure such as FAISS for approximate neighbors at scale. Trades exact recall for speed.",
+          "term": "Índice vetorial"
+        },
+        {
+          "definition": "Retrieval-augmented generation: prompt with top-k passages plus cite instructions. Reduces hallucination, never kills it.",
+          "term": "RAG"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "import math\nfrom collections import Counter\ndocs = ['o gato dorme no sofa', 'o cachorro late no quintal', 'gato e cachorro brincam juntos']\ndef vec(t, corpus):\n    tf, n = Counter(t.split()), len(corpus)\n    return {w: c / len(t.split()) * math.log(1 + n / (1 + sum(w in d.split() for d in corpus))) for w, c in tf.items()}\ndef cos(a, b):\n    return sum(a.get(w, 0) * b.get(w, 0) for w in a) / (math.dist(list(a.values()), [0]*len(a)) * math.dist(list(b.values()), [0]*len(b)) + 1e-9)\nq = vec('onde o gato dorme', docs)\nprint('top-1:', max(docs, key=lambda d: cos(q, vec(d, docs))))",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Build the snippet mini-RAG with your own texts and vary chunk size, overlap, and k, checking whether answers cite the right passage. Test an out-of-base question: the system must say it does not know. Only then swap TF-IDF for real embeddings and compare recall.",
+      "title": "How to study",
+      "type": "callout"
+    }
+  ],
+  "agentes-mlops": [
+    {
+      "text": "Agents, evaluation, and MLOps close F13: from notebook to product, with tool-using agents and monitored models. You will study the ReAct loop of thought, action, and observation, evals with golden cases, data drift, versioning, and rollback — the discipline separating demos from systems.",
+      "type": "lede"
+    },
+    {
+      "text": "This topic operates embeddings-rag and llms-pratica in production: RAG becomes a service with latency, cost, and continuous eval. An agent without guardrails — step limits, human confirmation, sandbox — becomes an incident; a model without monitoring becomes silent decay. Whoever brings honest splits and baselines here understands LLM eval in an afternoon.",
+      "type": "paragraph"
+    },
+    {
+      "text": "History",
+      "type": "heading"
+    },
+    {
+      "text": "[MLOps](https://en.wikipedia.org/wiki/MLOps) named production [machine learning](https://en.wikipedia.org/wiki/Machine_learning) around 2016: version data and models like code. DevOps lent CI, CD, and rollback; chat with RLHF in 2022 turned the [large language model](https://en.wikipedia.org/wiki/Large_language_model) into a product. ReAct in 2023 joined reasoning with tools, and 2024 consolidated golden-case evals as software tests.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Models in production gain deploy and monitor discipline.",
+          "title": "MLOps",
+          "year": "2016"
+        },
+        {
+          "text": "ChatGPT turns the LLM into a mass product.",
+          "title": "RLHF/Chat",
+          "year": "2022"
+        },
+        {
+          "text": "Reasoning plus tool calls becomes the agent standard.",
+          "title": "ReAct/agentes",
+          "year": "2023"
+        },
+        {
+          "text": "Golden cases become LLM test suites.",
+          "title": "Eval-driven",
+          "year": "2024"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "text": "Context in the map",
+      "type": "heading"
+    },
+    {
+      "text": "MLOps sits between engineering and science: the scientist optimizes offline metrics, MLOps guarantees online metrics with rollback. An agent is RAG with acts: it plans, calls tools, observes, and repeats under budget. Golden evals measure faithfulness and usefulness; drift alarms before users complain.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Use: what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "Internal copilots with tools, evaluated RAG doc pipelines, and risk models with drift monitors are real production: value measured online, not on slides. Version dataset, prompt, and weights together so any incident points to a culprit commit; every deploy needs one-button rollback tested before release. Without agent guardrails — step budgets, confirmations, sandboxes — and without continuous eval, each release is a bet placed with other people's trust.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "ReAct: think, act with a tool, observe; repeat until answered or budget blows.",
+        "Golden case: question plus expected answer; LLM eval becomes unit tests.",
+        "Drift: input distribution shifts, metrics fall silently; monitor with windows and thresholds.",
+        "Version everything: data, code, prompt, weights; reproducing means blaming the right version.",
+        "Rollback: one-button reversible deploy; drama-free hotfix is a requirement, not luxury."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Think, act, observe loop alternating LLM reasoning with tool calls. The base pattern of modern agents.",
+          "term": "ReAct"
+        },
+        {
+          "definition": "External function the agent may call: search, calculator, API. Guardrails and usage limits are mandatory.",
+          "term": "Ferramenta (tool)"
+        },
+        {
+          "definition": "Reference question-answer pair for eval. A golden set becomes the system regression suite.",
+          "term": "Caso dourado"
+        },
+        {
+          "definition": "Shift in input data distribution over time. Metrics decay silently when nobody monitors.",
+          "term": "Drift"
+        },
+        {
+          "definition": "Deploy reversal to a known previous version. Requires versioning and a reversible pipeline.",
+          "term": "Rollback"
+        }
+      ],
+      "title": "Key concepts",
+      "type": "keyTerms"
+    },
+    {
+      "code": "def calculadora(expr):\n    return eval(expr, {'__builtins__': {}})\ndef busca_base(pergunta):\n    base = {'capital da Franca': 'Paris', '2+2': '4'}\n    return base.get(pergunta, 'desconhecido')\ndef agente(pergunta):\n    obs = busca_base(pergunta)\n    if obs == 'desconhecido':\n        obs = str(calculadora(pergunta))\n    return f'Pensar: preciso de fato. Agir: consultar. Observar: {obs}. Resposta: {obs}'\ndourados = [('capital da Franca', 'Paris'), ('2+2', '4')]\nprint(sum(1 for p, e in dourados if e in agente(p)), '/', len(dourados), 'dourados ok')",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Implement the toy agent with two tools and a ten-case golden suite; deliberately break one tool and watch eval catch it. Then simulate drift by swapping input vocabulary and draw the alarm. Close F13 with a checklist: green eval, tested rollback, guardrails on.",
+      "title": "How to study",
+      "type": "callout"
+    }
   ]
 }
