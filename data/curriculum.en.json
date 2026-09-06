@@ -34405,6 +34405,2119 @@
         ],
         "buildsOn": "Uses Gender Shades evidence and honest uncertainty to engineer responsibility.",
         "depth": 2
+      },
+      {
+        "id": "consenso-raft",
+        "areaId": "eletivas",
+        "title": "Consensus: Raft and Paxos live",
+        "why": "Agreeing with no center: election, leader and replicated log deciding together.",
+        "explainPrompt": "Elect a leader, replicate 3 commands, kill the leader and watch reelection.",
+        "videos": [
+          {
+            "title": "MIT 6.824 Schedule",
+            "url": "https://pdos.csail.mit.edu/6.824/schedule.html",
+            "meta": "pdos.csail.mit.edu",
+            "desc": "The legendary course page."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Raft (algorithm)",
+            "url": "https://en.wikipedia.org/wiki/Raft_(algorithm)",
+            "desc": "Background reading: the Raft (algorithm) article."
+          },
+          {
+            "title": "Raft Paper (PDF)",
+            "url": "https://raft.github.io/raft.pdf",
+            "desc": "In Search of an Understandable Consensus."
+          }
+        ],
+        "books": [
+          {
+            "title": "Designing Data-Intensive Applications",
+            "author": "Martin Kleppmann",
+            "chapter": "Cap. 8–9",
+            "desc": "Agreement centerless."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "cr-q1",
+            "question": "Quorum of 5 needs…",
+            "options": [
+              "3 votes (majority)",
+              "2",
+              "5",
+              "1"
+            ],
+            "correctIndex": 0,
+            "explanation": "Quorum is a strict majority: 5//2+1 = 3. Review the quorum definition and redo the math for 3 and 7 nodes."
+          },
+          {
+            "id": "cr-q2",
+            "question": "Raft leader dies: what happens…",
+            "options": [
+              "system halts",
+              "Heartbeat timeout → new election",
+              "data vanishes",
+              "nothing"
+            ],
+            "correctIndex": 1,
+            "explanation": "Followers use the heartbeat timeout to detect the crash and start an election. Review election and heartbeats."
+          },
+          {
+            "id": "cr-q3",
+            "question": "Replicated log guarantees…",
+            "options": [
+              "speed",
+              "encryption",
+              "Same command sequence on the majority",
+              "external backup"
+            ],
+            "correctIndex": 2,
+            "explanation": "The guarantee is the same command sequence on the majority, not performance. Review log replication and quorum commit."
+          },
+          {
+            "id": "cr-q4",
+            "question": "Term (epoch) is for…",
+            "options": [
+              "measuring time",
+              "ordering logs",
+              "always electing",
+              "Telling leaders of different eras apart"
+            ],
+            "correctIndex": 3,
+            "explanation": "The term tells leaders of different eras apart; stale-term votes are ignored. Review the term concept."
+          },
+          {
+            "id": "cr-q5",
+            "question": "Gotcha: '2 of 3 died, game on'…",
+            "options": [
+              "No: no majority, no safe progress",
+              "yes, normally",
+              "one is enough",
+              "reads still work"
+            ],
+            "correctIndex": 0,
+            "explanation": "With 1 of 3 there is no majority: halting is correct, not playing on. Review quorum and safety versus availability."
+          },
+          {
+            "id": "cr-q6",
+            "kind": "ordering",
+            "question": "Order the steps of a Raft election, from the first sign of failure to the stable state.",
+            "items": [
+              "Leaderless timeout",
+              "Candidate asks votes",
+              "Majority elects",
+              "Leader heartbeats"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "The order is detect, run, elect, and stabilize with heartbeats. Review the election cycle."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Guerra_String_Orchestra%2C_Yalil_Guerra%2C_conductor.jpg/1920px-Guerra_String_Orchestra%2C_Yalil_Guerra%2C_conductor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Consensus: Raft and Paxos live",
+          "caption": "Performance photograph by Guerra String Orchestra and Yalil Guerra, conductor",
+          "credit": "Rycy@rycy.com / CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AGuerra_String_Orchestra%2C_Yalil_Guerra%2C_conductor.jpg"
+        },
+        "content": [
+          {
+            "text": "When several machines must decide the same thing — who leads, which command counts — distributed consensus breaks the tie without depending on a center that commands everything. This entry presents Raft, a protocol that elects a leader by majority vote and replicates an identical log of commands on every node, and contrasts it with Paxos, a correct and efficient ancestor famous for being hard to understand and implement.",
+            "type": "lede"
+          },
+          {
+            "text": "You arrive here after distributed systems, where you saw that networks partition, messages lag, and no clock is fully trustworthy. Consensus is the next step: instead of living with divergence, a group of machines votes and pins down a single sequence of decisions that all follow. Almost everything ahead in this phase — data replication, consistency levels, cross-service transactions — assumes a quorum can decide together, and Raft is the most didactic way to watch that agreement from the inside.",
+            "type": "paragraph"
+          },
+          {
+            "text": "History",
+            "type": "heading"
+          },
+          {
+            "text": "The story starts in 1989, when Leslie Lamport described Paxos, a protocol proving agreement was possible despite failures, though almost no one understood the formal explanation. In 2001 Lamport himself tried again with the paper Paxos Made Simple. The didactic breakthrough came in 2013, when Diego Ongaro and John Ousterhout published Raft, splitting the problem into leader election, log replication, and safety. Adoption exploded with replicated databases and container orchestrators, and today majority-based leader election is routine in distributed systems demanding fault tolerance. Background: distributed systems, fault tolerance.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1989",
+                "title": "Paxos (Lamport)",
+                "text": "Lamport describes Paxos, named after a Greek island, and proves agreement under failures is possible."
+              },
+              {
+                "year": "2001",
+                "title": "Paxos Made Simple",
+                "text": "Lamport himself republishes a simplified explanation after almost nobody understood the first one."
+              },
+              {
+                "year": "2013",
+                "title": "Raft (Ongaro)",
+                "text": "Ongaro and Ousterhout publish Raft, consensus deliberately designed to be understood by humans."
+              },
+              {
+                "year": "2015",
+                "title": "etcd/Raft ubíquo",
+                "text": "etcd and Kubernetes take Raft-style leader election into nearly every modern cluster."
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Context in the map",
+            "type": "heading"
+          },
+          {
+            "text": "On the map, consensus is the foundation of the advanced distributed-systems phase: it turns a set of fallible machines into a single trustworthy state machine. Above it rise data replication, which copies the decided log to scale reads, and consistency models, which define what clients see during partitions — the classic CAP theorem dilemma. Without a quorum none of this offers guarantees; with a quorum each layer can promise something precise, and every later topic in this phase spends that promise.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Use: what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "In practice Raft shows up wherever a group needs a single owner per decision: cluster leader election, configuration coordination, distributed locks, and the commit path of replicated databases. The leader takes client commands, appends them to its own log, and only treats as decided what the majority confirmed; followers merely copy. If the leader stays silent past the timeout, the rest call an election and a new term begins. The price is well known: with no live majority, the system prefers halting to deciding wrongly.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "items": [
+              "Majority election: a candidate gathering more than half the votes wins the term.",
+              "Single leader: only it takes writes and propagates log entries to followers.",
+              "Heartbeat: the leader periodic signal that prevents needless elections.",
+              "Rising terms: an epoch counter that disambiguates old and new leaders.",
+              "Quorum commit: an entry confirmed by the majority is never lost."
+            ],
+            "type": "list"
+          },
+          {
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Quorum",
+                "definition": "A majority of nodes (for example, 3 of 5) whose agreement legitimizes elections and commits."
+              },
+              {
+                "term": "Líder",
+                "definition": "The elected node that centralizes the term decisions: it takes commands and replicates the log."
+              },
+              {
+                "term": "Eleição",
+                "definition": "The procedure started after a heartbeat timeout, in which candidates request votes."
+              },
+              {
+                "term": "Log replicado",
+                "definition": "The ordered sequence of commands copied from the leader to the followers."
+              },
+              {
+                "term": "Termo (epoch)",
+                "definition": "An epoch counter that grows with each election and invalidates leaders from older terms."
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "language": "python",
+            "code": "import random\nrandom.seed(11)\nnodes = [f'n{i}' for i in range(5)]\nquorum = len(nodes)//2 + 1\nleader = random.choice(nodes)\nprint('term 1 - elected leader:', leader)\ndead = leader\nlive = [n for n in nodes if n != dead]\nprint('failure of', dead, '-> heartbeat timeout')\nnew = random.choice(live)\nprint('term 2 - new leader:', new, f'({quorum} of {len(nodes)} votes)')",
+            "type": "code"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Simulate the election on paper with five nodes: draw the leader, cross it out, and count reelection votes up to the quorum of three. Then run the code and vary the seed to see different leaders. Move on only when you can explain why two of three fallen nodes halt the cluster instead of playing on."
+          }
+        ],
+        "requires": [
+          "distribuidos"
+        ],
+        "buildsOn": "Concretizes distribuidos: agreement by quorum, not faith.",
+        "depth": 4
+      },
+      {
+        "id": "replicacao-sharding",
+        "areaId": "eletivas",
+        "title": "Replication and sharding: scaling data",
+        "why": "Leader/follower, quorum and consistent hashing: data in N copies and N slices.",
+        "explainPrompt": "Draw leader→2 followers and shard 1M keys with consistent hashing.",
+        "videos": [
+          {
+            "title": "PG High Availability",
+            "url": "https://www.postgresql.org/docs/current/high-availability.html",
+            "meta": "www.postgresql.org",
+            "desc": "Replicas, officially."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Shard (database architecture)",
+            "url": "https://en.wikipedia.org/wiki/Shard_(database_architecture)",
+            "desc": "Background reading: the Shard (database architecture) article."
+          },
+          {
+            "title": "Jepsen Analyses",
+            "url": "https://jepsen.io/analyses",
+            "desc": "Databases under partition."
+          }
+        ],
+        "books": [
+          {
+            "title": "Designing Data-Intensive Applications",
+            "author": "Martin Kleppmann",
+            "chapter": "Cap. 5–6",
+            "desc": "Data in N copies and slices."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "rsh-q1",
+            "question": "R+W>N guarantees…",
+            "options": [
+              "speed",
+              "Reads overlap writes (see the new)",
+              "nothing",
+              "2x space"
+            ],
+            "correctIndex": 1,
+            "explanation": "A sum above N forces read and write replicas to overlap. Review read and write quorums."
+          },
+          {
+            "id": "rsh-q2",
+            "question": "A lagging follower causes…",
+            "options": [
+              "total loss",
+              "blocked writes",
+              "Eventually stale reads",
+              "corruption"
+            ],
+            "correctIndex": 2,
+            "explanation": "Lag yields stale reads, not loss: the data arrives later. Review asynchronous replication."
+          },
+          {
+            "id": "rsh-q3",
+            "question": "Shard hotspot: example?",
+            "options": [
+              "full disk",
+              "slow network",
+              "backup",
+              "A celebrity with millions on one slice"
+            ],
+            "correctIndex": 3,
+            "explanation": "Hotspot is access concentration, not disk size. Review partition-key choice."
+          },
+          {
+            "id": "rsh-q4",
+            "question": "Consistent hashing helps when…",
+            "options": [
+              "Adding/removing nodes moving few keys",
+              "creating tables",
+              "deleting everything",
+              "sorting"
+            ],
+            "correctIndex": 0,
+            "explanation": "The ring bounds remigration to about 1/n of keys. Review consistent hashing and virtual nodes."
+          },
+          {
+            "id": "rsh-q5",
+            "question": "Gotcha: '3 replicas = 3x reads'…",
+            "options": [
+              "yes, exactly",
+              "Almost: lag and routing eat some",
+              "no, it gets worse",
+              "only with cache"
+            ],
+            "correctIndex": 1,
+            "explanation": "In practice lag and routing erode the linear gain. Review real replica scalability."
+          },
+          {
+            "id": "rsh-q6",
+            "kind": "ordering",
+            "question": "Order the steps of a quorum write, from the client to the answer.",
+            "items": [
+              "Write to leader",
+              "Replicate followers",
+              "Await W ACKs",
+              "Answer client"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "The order is leader, replicate, wait for W acknowledgments, then answer. Review the quorum write path."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Secura_Secop_Kopierer.jpg/1920px-Secura_Secop_Kopierer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Replication and sharding: scaling data",
+          "caption": "Old Secop copier build in DDR by VEB Securea-Werke",
+          "credit": "Nsxbln / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ASecura_Secop_Kopierer.jpg"
+        },
+        "content": [
+          {
+            "text": "One machine has limits: disk, CPU, and failure blast radius. Replication and sharding are the two levers for scaling data: the first keeps copies to survive failures and spread reads; the second slices the dataset by key to divide writes and storage. This entry covers leader-follower models, read and write quorums, and the consistent hashing that moves few keys when the cluster changes.",
+            "type": "lede"
+          },
+          {
+            "text": "You arrive here with consensus fresh: electing a leader and replicating a log by quorum. Data replication is that same machinery applied to the database — the decided log becomes rows, documents, or objects copied across nodes. Sharding enters when even the most faithful replica is not enough, because volume or write rate exceeds one machine. Together the two draw every serious distributed store, from sliced relational tables to masterless NoSQL rings.",
+            "type": "paragraph"
+          },
+          {
+            "text": "History",
+            "type": "heading"
+          },
+          {
+            "text": "In the 1970s expensive databases already kept hierarchical replicas to survive failures. The conceptual turn came with Amazon Dynamo in 2007, which traded the central master for rings, quorums, and always-writable availability. Cassandra in 2010 popularized the ring with a columnar model at large scale. In 2012 Google Spanner showed the opposite extreme: strong global consistency sustained by atomic clocks and GPS. Between the always-available ring and the global clock lives all of modern data replication design in distributed systems.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1970s",
+                "title": "Réplicas hierárquicas",
+                "text": "Corporate databases already copied data across expensive machines to resist failures."
+              },
+              {
+                "year": "2007",
+                "title": "Dynamo (Amazon)",
+                "text": "Amazon publishes Dynamo: ring, quorum, and always-writable availability."
+              },
+              {
+                "year": "2010",
+                "title": "Cassandra",
+                "text": "Cassandra merges rings with columns and becomes a horizontal-scale reference."
+              },
+              {
+                "year": "2012",
+                "title": "Spanner",
+                "text": "Spanner promises global consistency with synchronized atomic clocks."
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Context in the map",
+            "type": "heading"
+          },
+          {
+            "text": "On the map this topic applies consensus: replicating the decided log is replicating the data, with the same quorum guaranteeing agreement. It also sets up the consistency dilemma — a fast replica or a right replica — that the CAP theorem formalizes, and it anticipates distributed file and object storage. Understanding leader, follower, and consistent hashing here saves hours when GFS, Dynamo, and S3 show up ahead, because every one of them is this chapter with different clothes.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Use: what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "In practice writes go to the leader and reads scale on followers, at the cost of lag: reading from a stale replica returns old data. The R plus W greater than N rule guarantees reads and writes meet on at least one current node. For writes, slice by key and spread with consistent hashing, so adding a node moves only a fraction of keys. And watch the hotspot: the celebrity slice holding millions of followers suffers alone while the rest idle, which is a partitioning choice, not bad luck.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "items": [
+              "Leader-follower: centralized writes, spread reads with eventual lag.",
+              "Quorum R+W>N: guaranteed overlap between writers and readers.",
+              "Key sharding: each slice owns one range of the key space.",
+              "Consistent hashing: a ring with virtual nodes that bounds remigration.",
+              "Anti-hotspot: partition by high-cardinality keys, never by celebrity."
+            ],
+            "type": "list"
+          },
+          {
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Líder/seguidor",
+                "definition": "The role split where one node takes writes and the rest copy and serve reads."
+              },
+              {
+                "term": "Quorum",
+                "definition": "The minimum replica count (R for reads, W for writes) that validates an operation."
+              },
+              {
+                "term": "Sharding",
+                "definition": "Horizontal partitioning of data by key across several nodes."
+              },
+              {
+                "term": "Hash consistente",
+                "definition": "Ring mapping that moves few keys when the cluster changes."
+              },
+              {
+                "term": "Hotspot",
+                "definition": "An overloaded slice concentrating the most-accessed keys."
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "language": "python",
+            "code": "import hashlib\ndef pos(k): return int(hashlib.md5(k.encode()).hexdigest(), 16) % 360\nnodes = {'A': [10, 130, 250], 'B': [70, 190, 310], 'C': [40, 160, 280]}\nring = sorted((p, n) for n, ps in nodes.items() for p in ps)\ndef owner(key):\n    h = pos(key)\n    for p, n in ring:\n        if h <= p: return n\n    return ring[0][1]\nfor k in ['ana', 'rafa', 'lia', 'joao']:\n    print(k, '->', owner(k))",
+            "type": "code"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Draw a ring with three nodes and place ten keys by hand before running the code. Then remove one node and count how many keys changed owner: it should be few. Move on only when you can explain from memory why R plus W greater than N makes reads and writes overlap."
+          }
+        ],
+        "requires": [
+          "consenso-raft"
+        ],
+        "buildsOn": "Applies consenso-raft: replicating logs is replicating data.",
+        "depth": 3
+      },
+      {
+        "id": "consistencia-cap",
+        "areaId": "eletivas",
+        "title": "Consistency and CAP without myth",
+        "why": "Linearizable × eventual: picking the level per op, not by religion.",
+        "explainPrompt": "Classify 4 real ops into levels and draw the CAP triangle.",
+        "videos": [
+          {
+            "title": "Patterns of Distributed Systems (Fowler)",
+            "url": "https://martinfowler.com/articles/patterns-of-distributed-systems/",
+            "meta": "martinfowler.com",
+            "desc": "Collected wisdom, free."
+          }
+        ],
+        "readings": [
+          {
+            "title": "CAP theorem",
+            "url": "https://en.wikipedia.org/wiki/CAP_theorem",
+            "desc": "Background reading: the CAP theorem article."
+          },
+          {
+            "title": "Consistency Models (Jepsen)",
+            "url": "https://jepsen.io/consistency",
+            "desc": "Levels, tested."
+          }
+        ],
+        "books": [
+          {
+            "title": "Notes on Distributed Systems for Young Bloods",
+            "author": "Jeff Hodges",
+            "chapter": "Notas 1–5",
+            "desc": "Myth-free CAP, free."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "ccp-q1",
+            "question": "Linearizable feels like…",
+            "options": [
+              "eventual",
+              "offline",
+              "A single machine, total order kept",
+              "free"
+            ],
+            "correctIndex": 2,
+            "explanation": "Linearizable behaves like one machine with total order. Review the consistency ladder."
+          },
+          {
+            "id": "ccp-q2",
+            "question": "CAP: under partition, you give up…",
+            "options": [
+              "all 3",
+              "nothing",
+              "only latency",
+              "Consistency OR availability (one of them)"
+            ],
+            "correctIndex": 3,
+            "explanation": "Under partition you keep one of consistency or availability. Review the CAP triangle."
+          },
+          {
+            "id": "ccp-q3",
+            "question": "A social like tolerates…",
+            "options": [
+              "Eventual (counter approximates)",
+              "always linearizable",
+              "nothing",
+              "blockchain"
+            ],
+            "correctIndex": 0,
+            "explanation": "A like tolerates an approximate counter. Review classifying operations by cost of error."
+          },
+          {
+            "id": "ccp-q4",
+            "question": "Bank balance wants…",
+            "options": [
+              "eventual",
+              "Strong (no double-spending)",
+              "none",
+              "cache"
+            ],
+            "correctIndex": 1,
+            "explanation": "Money demands strength: never spend twice. Review when eventual is unacceptable."
+          },
+          {
+            "id": "ccp-q5",
+            "question": "Gotcha: 'distributed CA system'…",
+            "options": [
+              "common",
+              "ideal",
+              "Myth: partitions come someday; CA is single-node only",
+              "cheap"
+            ],
+            "correctIndex": 2,
+            "explanation": "Partitions eventually come, so distributed CA is a myth. Review why CA means single node."
+          },
+          {
+            "id": "ccp-q6",
+            "kind": "ordering",
+            "question": "Order the steps for picking consistency, from mapping to review.",
+            "items": [
+              "Map the operation",
+              "Cost the error",
+              "Pick the level",
+              "Review on incident"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "The order is map, cost, pick, and revisit on incidents. Review per-operation choices."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/The_Balance_of_Justice_%28caricature%29_RMG_PW3882.tiff/lossy-page1-1920px-The_Balance_of_Justice_%28caricature%29_RMG_PW3882.tiff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Consistency and CAP without myth",
+          "caption": "The Balance of Justice (caricature) The Balance of Justice. Coloured etching. Hanging scene in which the weight of thirteen mutinous sailors",
+          "credit": "Samuel William Fores / Public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AThe_Balance_of_Justice_%28caricature%29_RMG_PW3882.tiff"
+        },
+        "content": [
+          {
+            "text": "Replicas diverge: networks partition, messages delay, and every copy cannot be fresh at once. Consistency models name the contract each operation offers, from linearizable, which feels like a single machine, to eventual, which promises convergence without a deadline. This entry removes the mythology around CAP: under partition you give up consistency or availability, and without partition you trade latency against consistency, as PACELC completes.",
+            "type": "lede"
+          },
+          {
+            "text": "You arrive here after replication and sharding, where you learned that copies lag and slices concentrate hot keys. Consistency gives that price a name: every replica strategy chooses, explicitly or not, how stale a read may be and how long a write may wait. The CAP theorem draws the hard boundary during partitions, and PACELC extends the reasoning to healthy networks, where waiting for all replicas still costs latency. From here on, each storage and transaction topic assumes you can pick a level per operation instead of per religion.",
+            "type": "paragraph"
+          },
+          {
+            "text": "History",
+            "type": "heading"
+          },
+          {
+            "text": "Eric Brewer stated the CAP conjecture in a keynote in 2000: a distributed store cannot guarantee consistency, availability, and partition tolerance all at once. Gilbert and Lynch proved it in 2002, formalizing the choice between answering possibly stale and refusing during a partition. In 2010 Abadi completed the picture with PACELC, adding the latency-versus-consistency trade-off of partition-free periods. Since then the industry converged on dials, not dogmas: modern stores let each operation choose its level, and the CAP theorem plus PACELC remain the map behind every dial. See also the CAP theorem and replication.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "2000",
+                "title": "CAP (Brewer)",
+                "text": "Brewer states the conjecture in a keynote: only two of consistency, availability, partition tolerance."
+              },
+              {
+                "year": "2002",
+                "title": "Prova CAP",
+                "text": "Gilbert and Lynch publish the formal proof and define the partition-time choice precisely."
+              },
+              {
+                "year": "2012",
+                "title": "PACELC",
+                "text": "Abadi completes the frame with the latency-versus-consistency trade-off without partitions."
+              },
+              {
+                "year": "2010s",
+                "title": "Níveis por operação",
+                "text": "Cassandra, Cosmos and others put consistency on a per-operation dial instead of a dogma."
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Context in the map",
+            "type": "heading"
+          },
+          {
+            "text": "On the map this topic names the price of replication and sharding: a fast replica or a right replica, rarely both. It sits between the mechanics of copies and slices and the machinery of time — logical clocks that order events without a global clock — and it governs the transaction patterns ahead, from quorum writes to sagas that accept eventual consistency with compensation. Whenever a design doc says a read tolerates staleness or a balance demands strength, it is spending exactly this vocabulary.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Use: what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "In practice you classify each operation by the cost of being wrong: a social like tolerates an approximate counter, a bank balance must never spend the same money twice. Strong levels behave like one machine but refuse or wait under partition; eventual levels always answer but may show yesterday data. Draw the CAP triangle for your system, mark which side each operation sacrifices during a partition, and revisit the marks at every incident — most outages are consistency choices nobody wrote down.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "items": [
+              "Linearizable: total order respected, reads see the latest completed write.",
+              "Causal: cause-and-effect order preserved, concurrent writes may diverge.",
+              "Eventual: replicas converge when writes stop, with no deadline promised.",
+              "CAP: under partition, keep consistency or availability, never both.",
+              "PACELC: without partition, latency and consistency still trade off."
+            ],
+            "type": "list"
+          },
+          {
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Linearizável",
+                "definition": "The strongest level: operations appear to execute on a single machine in real-time order."
+              },
+              {
+                "term": "Consistência eventual",
+                "definition": "A liveness promise that replicas converge if writes stop, with no freshness bound."
+              },
+              {
+                "term": "Partição",
+                "definition": "A network split that stops some nodes from reaching others and forces the CAP choice."
+              },
+              {
+                "term": "Disponibilidade",
+                "definition": "The guarantee that every request to a healthy node gets an answer, even if stale."
+              },
+              {
+                "term": "PACELC",
+                "definition": "Abadi extension of CAP: else, without partition, latency trades against consistency."
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "text": "If one sentence sticks: partitions eventually happen, so every operation should declare whether it prefers answering possibly stale or refusing to stay correct. Write the choice down per operation, because the next incident will ask exactly that, and undocumented choices always look like bugs in the postmortem.",
+            "type": "paragraph"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Take four real operations — a like, a feed read, a payment, a config change — and pin each to a level with a one-line justification. Then sketch the CAP triangle and mark what each sacrifices under partition. Move on only when you can defend a different level for reads and writes of the same entity."
+          }
+        ],
+        "requires": [
+          "replicacao-sharding"
+        ],
+        "buildsOn": "Names the replicacao-sharding price: fast or right replica.",
+        "depth": 3
+      },
+      {
+        "id": "relogios-distribuidos",
+        "areaId": "eletivas",
+        "title": "Time and order: logical clocks",
+        "why": "No global clock: Lamport and vectors order what clocks lie about.",
+        "explainPrompt": "Stamp 6 events with Lamport and find causality with vectors.",
+        "videos": [
+          {
+            "title": "TrueTime (Spanner)",
+            "url": "https://cloud.google.com/spanner/docs/true-time-external-consistency",
+            "meta": "cloud.google.com",
+            "desc": "Uncertainty, explicit."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Lamport timestamp",
+            "url": "https://en.wikipedia.org/wiki/Lamport_timestamp",
+            "desc": "Background reading: the Lamport timestamp article."
+          },
+          {
+            "title": "Time, Clocks (Lamport PDF)",
+            "url": "https://lamport.azurewebsites.net/pubs/time-clocks.pdf",
+            "desc": "The 1978 original."
+          }
+        ],
+        "books": [
+          {
+            "title": "Designing Data-Intensive Applications",
+            "author": "Martin Kleppmann",
+            "chapter": "Cap. 8",
+            "desc": "Order minus global clocks."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "rl-q1",
+            "question": "Clock skew causes…",
+            "options": [
+              "slowness",
+              "crash",
+              "nothing",
+              "Misordering by physical timestamps"
+            ],
+            "correctIndex": 3,
+            "explanation": "Skew misorders events sorted by wall time. Review why timestamps lie."
+          },
+          {
+            "id": "rl-q2",
+            "question": "Lamport guarantees…",
+            "options": [
+              "If a→b then L(a)<L(b) (converse fails)",
+              "total order",
+              "real time",
+              "synchrony"
+            ],
+            "correctIndex": 0,
+            "explanation": "Lamport gives one direction only: causes get smaller stamps. Review the clock condition."
+          },
+          {
+            "id": "rl-q3",
+            "question": "Vectors detect…",
+            "options": [
+              "disk failure",
+              "Exact causality and concurrency",
+              "slowness",
+              "partition"
+            ],
+            "correctIndex": 1,
+            "explanation": "Vectors test causality and concurrency exactly. Review vector comparison."
+          },
+          {
+            "id": "rl-q4",
+            "question": "NTP delivers…",
+            "options": [
+              "exact nanoseconds",
+              "total order",
+              "ms-grade approximation (not truth)",
+              "consensus"
+            ],
+            "correctIndex": 2,
+            "explanation": "NTP approximates within milliseconds; it is not truth. Review physical-clock limits."
+          },
+          {
+            "id": "rl-q5",
+            "question": "Gotcha: 'equal timestamps = simultaneous'…",
+            "options": [
+              "yes, always",
+              "with NTP yes",
+              "with GPS yes",
+              "No: granularity and skew hide order"
+            ],
+            "correctIndex": 3,
+            "explanation": "Granularity and skew hide the true order. Review why equal stamps prove nothing."
+          },
+          {
+            "id": "rl-q6",
+            "kind": "ordering",
+            "question": "Order the Lamport rule, from local event to comparison.",
+            "items": [
+              "Local event: +1",
+              "Send: stamp",
+              "Receive: max+1",
+              "Compare partial"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "The order is tick, stamp, max-plus-one, then compare. Review the Lamport rules."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Cape_Town_%28ZA%29%2C_Waterfront%2C_Clock_Tower%2C_Detail_--_2024_--_2911.jpg/1920px-Cape_Town_%28ZA%29%2C_Waterfront%2C_Clock_Tower%2C_Detail_--_2024_--_2911.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Time and order: logical clocks",
+          "caption": "Detail of the facade of the Clock Tower, Waterfront , Cape Town , Western Cape , South Africa The V&A Waterfront in Cape Town was built in t",
+          "credit": "Dietmar Rabich / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ACape_Town_%28ZA%29%2C_Waterfront%2C_Clock_Tower%2C_Detail_--_2024_--_2911.jpg"
+        },
+        "content": [
+          {
+            "text": "There is no global clock: physical clocks skew, drift, and lie by milliseconds, and timestamps alone misorder events. Logical clocks replace wall time with causality: Lamport counters capture happened-before, and vector clocks detect exact causality and concurrency. This entry shows how distributed systems order what the clock gets wrong, from heartbeats to snapshots and total-order commits.",
+            "type": "lede"
+          },
+          {
+            "text": "You arrive here after consistency and CAP, where the price of replicas got a name but events still need an order. Without a shared now, deciding which write came first or whether two updates are concurrent demands a clock built from messages, not quartz. Logical time underpins everything from conflict detection to consistent snapshots and the commit order of replicated logs, so this topic turns the consistency vocabulary into a mechanism you can simulate with pen, paper, and a few lines of code.",
+            "type": "paragraph"
+          },
+          {
+            "text": "History",
+            "type": "heading"
+          },
+          {
+            "text": "Leslie Lamport founded the field in 1978 with logical time: a counter rule that stamps happened-before without synchronized clocks. A decade later Fidge and Mattern generalized counters into vector clocks, which capture causality exactly instead of partially. Google Spanner then attacked from the opposite side with TrueTime, making physical uncertainty explicit via atomic clocks and GPS. The modern synthesis is the hybrid logical clock, pairing wall time with a logical counter. Core references: Lamport timestamps and vector clocks.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1978",
+                "title": "Lamport",
+                "text": "Lamport publishes logical time: counters order happened-before in one paper."
+              },
+              {
+                "year": "1988",
+                "title": "Vetores",
+                "text": "Fidge and Mattern independently create vector clocks with exact causality."
+              },
+              {
+                "year": "2007",
+                "title": "Spanner TrueTime",
+                "text": "Google makes clock uncertainty explicit with atomic clocks and GPS."
+              },
+              {
+                "year": "2010s",
+                "title": "HLC híbrido",
+                "text": "Hybrid logical clocks merge physical time with logical counters everywhere."
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Context in the map",
+            "type": "heading"
+          },
+          {
+            "text": "On the map this topic orders consistency: happened-before without perfect NTP is what lets replicas, snapshots, and commit protocols agree on what came first. It leans on the distributed-systems base and the CAP trade-offs, and it feeds fault tolerance ahead, where suspecting a dead node versus knowing it is dead depends on timeouts no clock can make exact. Master Lamport and vectors here and every later ordering argument reads like bookkeeping instead of magic.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Use: what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "In practice you stamp events instead of trusting timestamps: Lamport rules say tick before sending and take max-plus-one on receive, which guarantees causes get smaller stamps than effects. Vectors go further, carrying one entry per process so any two events compare as causal or concurrent. Use Lamport for cheap partial order, vectors for exact conflict detection, snapshots for coherent cuts, and total order on top when a log or commit needs a single sequence everyone replays identically.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "items": [
+              "Skew first: never sort cross-machine events by raw wall timestamps.",
+              "Lamport rule: local tick, stamp on send, max-plus-one on receive.",
+              "Vectors: one counter per process reveals causality and concurrency exactly.",
+              "Snapshots: cut the system along a causally consistent frontier.",
+              "Total order: break ties deterministically when one sequence is required."
+            ],
+            "type": "list"
+          },
+          {
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Skew",
+                "definition": "The difference between two physical clocks at the same instant, the source of timestamp lies."
+              },
+              {
+                "term": "Aconteceu-antes",
+                "definition": "Lamport happened-before: the partial order built from local steps plus send-receive pairs."
+              },
+              {
+                "term": "Relógio de Lamport",
+                "definition": "A single counter per process following tick, stamp, and max-plus-one rules."
+              },
+              {
+                "term": "Relógio vetorial",
+                "definition": "One counter per process per node, giving exact causality and concurrency tests."
+              },
+              {
+                "term": "Snapshot",
+                "definition": "A causally consistent cut of the system state used for recovery and debugging."
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "language": "python",
+            "code": "c = {'P0': 0, 'P1': 0, 'P2': 0}\ndef local(p):\n    c[p] += 1\n    return c[p]\ndef send(p):\n    c[p] += 1\n    return c[p]\ndef recv(p, ts):\n    c[p] = max(c[p], ts) + 1\n    return c[p]\nprint(local('P0'), send('P0'), recv('P1', 2), local('P2'), recv('P2', 3))",
+            "type": "code"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Stamp six events across three processes by hand, applying tick, send-stamp, and max-plus-one until the numbers feel mechanical. Then find one concurrent pair and prove it with vectors. Move on only when equal timestamps no longer tempt you to call two events simultaneous."
+          }
+        ],
+        "requires": [
+          "consistencia-cap"
+        ],
+        "buildsOn": "Orders consistencia-cap: 'happened-before' without perfect NTP.",
+        "depth": 3
+      },
+      {
+        "id": "tolerancia-falhas",
+        "areaId": "eletivas",
+        "title": "Fault tolerance: detect, isolate, degrade",
+        "why": "Failing gracefully: heartbeats, breakers and queues holding waves.",
+        "explainPrompt": "Simulate a timeout detector and a breaker opening under failure.",
+        "videos": [
+          {
+            "title": "Toxiproxy",
+            "url": "https://github.com/Shopify/toxiproxy",
+            "meta": "github.com",
+            "desc": "Chaos proxy for tests."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Fault tolerance",
+            "url": "https://en.wikipedia.org/wiki/Fault_tolerance",
+            "desc": "Background reading: the Fault tolerance article."
+          },
+          {
+            "title": "Principles of Chaos",
+            "url": "https://principlesofchaos.org/",
+            "desc": "Break things on purpose."
+          }
+        ],
+        "books": [
+          {
+            "title": "Release It!",
+            "author": "Michael Nygard",
+            "chapter": "Cap. 1–4",
+            "desc": "Failing gracefully."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "tf-q1",
+            "question": "A detector says 'suspect' when…",
+            "options": [
+              "Heartbeats lag past timeout",
+              "high CPU",
+              "full disk",
+              "always"
+            ],
+            "correctIndex": 0,
+            "explanation": "Suspicion comes from silence past the timeout. Review heartbeat detectors."
+          },
+          {
+            "id": "tf-q2",
+            "question": "An open breaker…",
+            "options": [
+              "always retries",
+              "Fails fast without calling the fallen",
+              "shuts everything down",
+              "ignores errors"
+            ],
+            "correctIndex": 1,
+            "explanation": "Open means fail fast without calling the fallen service. Review breaker states."
+          },
+          {
+            "id": "tf-q3",
+            "question": "Jitterless retry causes…",
+            "options": [
+              "nothing",
+              "1x slowness",
+              "Synchronized storms on the returning service",
+              "security"
+            ],
+            "correctIndex": 2,
+            "explanation": "Synchronized retries hammer the recovering service. Review jitter and budgets."
+          },
+          {
+            "id": "tf-q4",
+            "question": "Degrading with stale cache…",
+            "options": [
+              "is forbidden",
+              "corrupts",
+              "never helps",
+              "Beats errors on tolerant reads"
+            ],
+            "correctIndex": 3,
+            "explanation": "Stale beats error on tolerant reads. Review graceful degradation."
+          },
+          {
+            "id": "tf-q5",
+            "question": "Gotcha: 'infinite retry saves'…",
+            "options": [
+              "No: it amplifies collapse (retry storm)",
+              "yes, always",
+              "with backoff yes",
+              "only at night"
+            ],
+            "correctIndex": 0,
+            "explanation": "Infinite retry amplifies collapse into a storm. Review retry budgets."
+          },
+          {
+            "id": "tf-q6",
+            "kind": "ordering",
+            "question": "Order the breaker cycle, from threshold to recovery.",
+            "items": [
+              "Failures pass threshold",
+              "Open and fail fast",
+              "Half-open probes",
+              "Close recovered"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "The order is trip, fail fast, probe, and close. Review the breaker cycle."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Late-season_storm_over_the_Santa_Lucia_Range%2C_Big_Sur._%2849888246637%29.jpg/1920px-Late-season_storm_over_the_Santa_Lucia_Range%2C_Big_Sur._%2849888246637%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Fault tolerance: detect, isolate, degrade",
+          "caption": "Viewed from Lighthouse Beach (local name), just north of the old Piedras Blancas light station. Rocks are \"greenstone\" volcanics: weakly met",
+          "credit": "Peter D. Tillman from USA / CC BY-SA 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ALate-season_storm_over_the_Santa_Lucia_Range%2C_Big_Sur._%2849888246637%29.jpg"
+        },
+        "content": [
+          {
+            "text": "Machines fail, networks split, and deploys break things mid-peak: the question is never whether, but how gracefully. Fault tolerance detects failure fast, isolates the broken part, and degrades service instead of collapsing it. This entry covers heartbeat detectors, the closed-open-half-open circuit breaker, backpressure with jittered retries, and the stale cache that beats an error page.",
+            "type": "lede"
+          },
+          {
+            "text": "You arrive here after logical clocks, where suspecting a node and knowing it dead turned out to be different things. Fault tolerance operates exactly that gap: act on suspicion with timeouts, because certainty never arrives in time. The patterns below protect every layer already studied — consensus elections, replica reads, consistency choices — and they are the admission ticket to streaming and storage ahead, where backpressure and graceful degradation decide whether an incident is a footnote or an outage.",
+            "type": "paragraph"
+          },
+          {
+            "text": "History",
+            "type": "heading"
+          },
+          {
+            "text": "Suspicion by silence is old: heartbeat-plus-timeout detectors have guarded servers since the 1970s. Michael Nygard systematized stability patterns in Release It! in 2007, giving the breaker and bulkhead their canonical form. Netflix started breaking production on purpose with Chaos Monkey in 2011, proving that rehearsed failure beats hoped-up uptime. The SRE movement then turned failure into a budget with SLOs and error allowances. The through line: expect false positives, rehearse the fall, and spend reliability like money. See fault tolerance and the circuit breaker pattern.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1970s",
+                "title": "Timeouts",
+                "text": "Heartbeat-plus-timeout detectors start suspecting the silent instead of waiting for proof."
+              },
+              {
+                "year": "2007",
+                "title": "Release It!",
+                "text": "Nygard catalogs stability patterns: breaker, bulkhead, timeouts, and backpressure."
+              },
+              {
+                "year": "2011",
+                "title": "Chaos Monkey",
+                "text": "Netflix breaks production on purpose and makes rehearsed failure mainstream."
+              },
+              {
+                "year": "2015",
+                "title": "SRE+ SLO",
+                "text": "Failure becomes a budget: SLOs and error allowances price reliability explicitly."
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Context in the map",
+            "type": "heading"
+          },
+          {
+            "text": "On the map this topic operates the clock chapter: suspect is not dead, yet you must act as if it were, with timeouts tuned for false positives. It protects consensus elections from endless waiting, replica reads from hanging followers, and consistency promises from one slow node dragging every operation. Everything downstream — streaming offsets, distributed files, sagas — assumes the caller fails fast, backs off with jitter, and degrades rather than amplifies the fall.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Use: what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "In practice a detector marks a peer suspect when heartbeats lag past the timeout, accepting occasional false alarms as the price of speed. An open breaker fails fast without calling the fallen service, half-open probes test recovery with a trickle, and closed resumes normal flow. Degrade reads with stale caches and feature flags rather than erroring, apply backpressure instead of unbounded queues, and retry with jitter and budgets — synchronized retries on a recovering service are a self-inflicted DDoS called a retry storm.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "items": [
+              "Detector: heartbeat plus timeout, false positives included by design.",
+              "Breaker: closed, open, half-open — fail fast, probe, then resume.",
+              "Degrade: stale cache and flags beat errors on tolerant reads.",
+              "Backpressure: shed or queue with limits instead of collapsing.",
+              "Jittered retry: spread retries with budgets, never infinite loops."
+            ],
+            "type": "list"
+          },
+          {
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Heartbeat",
+                "definition": "A periodic liveness signal whose absence past a timeout marks a peer suspect."
+              },
+              {
+                "term": "Disjuntor",
+                "definition": "A guard with closed, open, and half-open states that fails fast under failure."
+              },
+              {
+                "term": "Degradação graciosa",
+                "definition": "Serving reduced but useful responses, like stale cache, instead of errors."
+              },
+              {
+                "term": "Backpressure",
+                "definition": "A signal from downstream to slow producers before queues overflow."
+              },
+              {
+                "term": "Jitter",
+                "definition": "Randomized spread added to retry delays to avoid synchronized storms."
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "language": "python",
+            "code": "import random; random.seed(7)\nstate, fails = 'closed', 0\ndef call(ok):\n    global state, fails\n    if state == 'open': return 'fail-fast'\n    if ok: fails = 0; state = 'closed'; return 'ok'\n    fails += 1\n    if fails >= 3: state = 'open'\n    wait = min(8, 2 ** fails) + random.random()\n    return f'retry in {wait:.1f}s ({state})'\nprint([call(False) for _ in range(4)])\nprint(call(True), state)",
+            "type": "code"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Simulate a timeout detector on paper: three heartbeats arrive, two miss, decide suspect or dead and defend it. Then run the breaker code and watch it open after three failures. Move on only when infinite retry sounds like a threat, not a rescue."
+          }
+        ],
+        "requires": [
+          "relogios-distribuidos"
+        ],
+        "buildsOn": "Operates relogios-distribuidos: suspect ≠ dead, act anyway.",
+        "depth": 3
+      },
+      {
+        "id": "streaming-kafka",
+        "areaId": "eletivas",
+        "title": "Streaming: Kafka, offsets and exactly-once",
+        "why": "From batch to river: topics, partitions and offset-resuming consumers.",
+        "explainPrompt": "Model a 3-partition topic with an offset-committing consumer.",
+        "videos": [
+          {
+            "title": "Kafka Quickstart",
+            "url": "https://kafka.apache.org/documentation/#gettingStarted",
+            "meta": "kafka.apache.org",
+            "desc": "Topics running in minutes."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Apache Flink",
+            "url": "https://en.wikipedia.org/wiki/Apache_Flink",
+            "desc": "Background reading: the Apache Flink article."
+          },
+          {
+            "title": "Apache Flink",
+            "url": "https://flink.apache.org/",
+            "desc": "Stream processing, officially."
+          }
+        ],
+        "books": [
+          {
+            "title": "Kafka: The Definitive Guide",
+            "author": "Narkhede e Shapira",
+            "chapter": "Cap. 1–4",
+            "desc": "Event rivers."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "sk-q1",
+            "question": "Partitions allow…",
+            "options": [
+              "global order",
+              "Parallelism with per-key order",
+              "less disk",
+              "no broker"
+            ],
+            "correctIndex": 1,
+            "explanation": "Partitions parallelize while keeping per-key order. Review topics and partitions."
+          },
+          {
+            "id": "sk-q2",
+            "question": "Committed offsets are for…",
+            "options": [
+              "deleting data",
+              "speeding up",
+              "Resuming where stopped (and replay)",
+              "encrypting"
+            ],
+            "correctIndex": 2,
+            "explanation": "Offsets record progress so consumers resume and replay. Review offset commits."
+          },
+          {
+            "id": "sk-q3",
+            "question": "7-day retention means…",
+            "options": [
+              "external backup",
+              "total deletion",
+              "nothing",
+              "Reconsuming last week when needed"
+            ],
+            "correctIndex": 3,
+            "explanation": "Retention keeps history replayable for days. Review retention versus queues."
+          },
+          {
+            "id": "sk-q4",
+            "question": "Exactly-once demands…",
+            "options": [
+              "Broker + idempotent/transactional consumer",
+              "only Kafka",
+              "only RAM",
+              "never exists"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly-once needs broker plus idempotent consumer. Review the semantics ladder."
+          },
+          {
+            "id": "sk-q5",
+            "question": "Gotcha: 'partitions = global order'…",
+            "options": [
+              "yes, total",
+              "No: order only within partition/key",
+              "with 1 broker yes",
+              "with SSD yes"
+            ],
+            "correctIndex": 1,
+            "explanation": "Order holds within a partition or key only. Review the global-order myth."
+          },
+          {
+            "id": "sk-q6",
+            "kind": "ordering",
+            "question": "Order offset consumption, from reading to replay.",
+            "items": [
+              "Read from offset",
+              "Process",
+              "Commit progress",
+              "Repeat/fail→replay"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "The order is read, process, commit, and replay on failure. Review the consume loop."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Cape_Royal_vicinity_aerial_view.jpg/1920px-Cape_Royal_vicinity_aerial_view.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Streaming: Kafka, offsets and exactly-once",
+          "caption": "An aerial view captures Unkar Rapids and the Colorado River Delta in the distance, Angels Window overlooking the canyon, and the Cape Royal ",
+          "credit": "Grand Canyon National Park / CC BY 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ACape_Royal_vicinity_aerial_view.jpg"
+        },
+        "content": [
+          {
+            "text": "From batch to river: instead of processing stopped files, streaming treats continuous events with topics, partitions, and consumers that resume from offsets. This entry models a topic with partitions, the offset marker that allows replay, days-long retention, and the delivery semantics ladder — at-most, at-least, and exactly-once with an idempotent consumer.",
+            "type": "lede"
+          },
+          {
+            "text": "You arrive here after fault tolerance, carrying detectors, breakers, and backpressure into the river. Streaming is where those defenses earn their keep: consumers fail and resume, brokers fall and partitions rebalance, retries threaten storms that idempotence must tame. Read Kafka as messaging at planetary, replayable scale — the log abstraction from consensus grown into infrastructure — before storage persists the river and sagas choreograph across its banks.",
+            "type": "paragraph"
+          },
+          {
+            "text": "History",
+            "type": "heading"
+          },
+          {
+            "text": "LinkedIn built Kafka in 2011 as the log for everything, unifying batch and stream behind append-only partitions. Samza and Flink arrived in 2014 to process the river in real time with stateful operators. KSQL in 2017 put SQL over streams, lowering the entry price for the whole paradigm. Through the 2020s streaming became the default and batch the special case, with retention turning the queue into a replayable history. The reference design is Apache Kafka, the distributed commit log behind it all.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "2011",
+                "title": "Kafka (LinkedIn)",
+                "text": "LinkedIn builds Kafka: one distributed log behind every feed and metric."
+              },
+              {
+                "year": "2014",
+                "title": "Samza/Flink",
+                "text": "Stateful stream processors arrive to compute over the river in real time."
+              },
+              {
+                "year": "2017",
+                "title": "KSQL",
+                "text": "SQL over streams lowers the entry price of the whole paradigm."
+              },
+              {
+                "year": "2020s",
+                "title": "Streaming padrão",
+                "text": "Streaming becomes the default and batch the special case everywhere."
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Context in the map",
+            "type": "heading"
+          },
+          {
+            "text": "On the map this topic is messaging at planetary, replayable scale: the log idea from consensus, hardened by tolerance patterns, now serving every consumer that can keep an offset. It feeds distributed storage, which persists the stream, and saga choreography, which reacts to its events. Whenever a later design says replay last week or resume where it stopped, it is spending the offset vocabulary built here.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Use: what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "In practice you split a topic into partitions for parallelism with per-key order, publish append-only, and let each consumer track its offset and commit progress. Retention keeps the log for days so failures replay instead of losing history. Climb the semantics ladder deliberately: at-most may lose, at-least may duplicate, and exactly-once demands broker support plus an idempotent or transactional consumer. Remember the gotcha that fails interviews: partitions order within, never globally across the topic.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "items": [
+              "Topic plus partitions: parallelism with per-key order preserved.",
+              "Offset: the committed marker enabling resume and replay.",
+              "Retention: days of log turning the queue into history.",
+              "Idempotence: the consumer property that makes retries safe.",
+              "Semantics ladder: at-most, at-least, exactly-once — pick per use case."
+            ],
+            "type": "list"
+          },
+          {
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Tópico",
+                "definition": "The named log stream that producers append to and consumers subscribe to."
+              },
+              {
+                "term": "Partição",
+                "definition": "An ordered shard of a topic enabling parallelism with per-key order."
+              },
+              {
+                "term": "Offset",
+                "definition": "The position marker whose commit records consumer progress and allows replay."
+              },
+              {
+                "term": "Retenção",
+                "definition": "How long the broker keeps the log available for reconsumption."
+              },
+              {
+                "term": "Exactly-once",
+                "definition": "The semantics where broker plus idempotent consumer make each event count once."
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "language": "python",
+            "code": "log = {0: ['a', 'b', 'c'], 1: ['d', 'e'], 2: ['f']}\noffset = {0: 0, 1: 0, 2: 0}\ndef poll(p):\n    i = offset[p]\n    if i >= len(log[p]): return None\n    offset[p] += 1\n    return log[p][i]\nprint(poll(0), poll(0), offset)\nprint('falha! replay de', offset[0])\noffset[0] -= 1\nprint('replay:', poll(0), offset)",
+            "type": "code"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Model a three-partition topic on paper and walk a consumer through commits, a crash, and a replay before touching code. Then run the snippet and force the failure path. Move on only when global order across partitions sounds wrong on instinct."
+          }
+        ],
+        "requires": [
+          "tolerancia-falhas"
+        ],
+        "buildsOn": "Mensageria-eventos at planetary, replayable scale.",
+        "depth": 3
+      },
+      {
+        "id": "armazenamento-distribuido",
+        "areaId": "eletivas",
+        "title": "Distributed storage: GFS, Dynamo and S3",
+        "why": "Files and objects at scale: chunks, rings and S3's eleven nines.",
+        "explainPrompt": "Compare GFS (master+chunks) × Dynamo (masterless ring).",
+        "videos": [
+          {
+            "title": "Ceph Docs",
+            "url": "https://docs.ceph.com/en/latest/",
+            "meta": "docs.ceph.com",
+            "desc": "Storage without master."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Google File System",
+            "url": "https://en.wikipedia.org/wiki/Google_File_System",
+            "desc": "Background reading: the Google File System article."
+          },
+          {
+            "title": "MinIO Docs Home",
+            "url": "https://docs.min.io/",
+            "desc": "Object storage, simply."
+          }
+        ],
+        "books": [
+          {
+            "title": "Database Internals",
+            "author": "Alex Petrov",
+            "chapter": "Cap. 7–9",
+            "desc": "Disks that distribute."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "ad-q1",
+            "question": "GFS separates…",
+            "options": [
+              "read from write",
+              "nothing",
+              "Metadata (master) from data (chunks)",
+              "all together"
+            ],
+            "correctIndex": 2,
+            "explanation": "GFS splits metadata on the master from chunk bytes. Review the GFS architecture."
+          },
+          {
+            "id": "ad-q2",
+            "question": "64MB chunks help because…",
+            "options": [
+              "they are faster",
+              "they use less disk",
+              "they are safer",
+              "Metadata fits master RAM"
+            ],
+            "correctIndex": 3,
+            "explanation": "Big chunks shrink the metadata the master must hold. Review chunk sizing."
+          },
+          {
+            "id": "ad-q3",
+            "question": "Masterless Dynamo decides by…",
+            "options": [
+              "Ring quorum",
+              "lottery",
+              "fixed leader",
+              "manual vote"
+            ],
+            "correctIndex": 0,
+            "explanation": "The ring decides by quorum with no master. Review Dynamo versus GFS."
+          },
+          {
+            "id": "ad-q4",
+            "question": "S3 objects are…",
+            "options": [
+              "editable",
+              "Immutable and versioned (overwrite versions)",
+              "temporary",
+              "local"
+            ],
+            "correctIndex": 1,
+            "explanation": "Objects never mutate: overwrite creates a version. Review immutability."
+          },
+          {
+            "id": "ad-q5",
+            "question": "Gotcha: eleven nines = never loses…",
+            "options": [
+              "yes, guaranteed",
+              "only with MFA",
+              "Statistical durability, not magic: version + replica + backup",
+              "only paid"
+            ],
+            "correctIndex": 2,
+            "explanation": "Eleven nines are statistics plus versions, replicas, and backup. Review durability math."
+          },
+          {
+            "id": "ad-q6",
+            "kind": "ordering",
+            "question": "Order a GFS read, from the master to the checksum.",
+            "items": [
+              "Ask master for chunk",
+              "Contact holder",
+              "Read nearest replica",
+              "Check checksum"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "The order is locate, contact, read nearest, and verify. Review the GFS read path."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/2015-02-07_VEGA_SCORPIO_-_IMO_9491599%2C_with_tug%2C_BARBADOS_II_-_IMO_9229221.jpg/1920px-2015-02-07_VEGA_SCORPIO_-_IMO_9491599%2C_with_tug%2C_BARBADOS_II_-_IMO_9229221.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Distributed storage: GFS, Dynamo and S3",
+          "caption": "Small feeder container ship, VEGA SCORPIO - IMO 9491599, with tugboat, BARBADOS II - IMO 9229221 attending, leaving Port of Bridgetown Harbo",
+          "credit": "Gordon Leggett / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3A2015-02-07_VEGA_SCORPIO_-_IMO_9491599%2C_with_tug%2C_BARBADOS_II_-_IMO_9229221.jpg"
+        },
+        "content": [
+          {
+            "text": "Files and objects at planetary scale need more than a bigger disk: chunks spread across machines, rings with no master, and immutable blobs behind an API. This entry compares GFS, with its master of metadata plus replicated chunks, against Dynamo, a masterless ring decided by quorum, and closes with S3-style objects: key to blob, immutable, versioned, and durable to eleven nines.",
+            "type": "lede"
+          },
+          {
+            "text": "You arrive here after quorum replication and streaming logs, where copies, slices, and offsets became routine. Distributed storage persists all of that on disk: the same leader, follower, and quorum ideas now place bytes instead of messages, and retention policies turn the stream into history. Read this as the physical layer of the phase — GFS files for computation, Dynamo rings for always-on serving, objects for everything else — before transactions ask these stores to agree across services.",
+            "type": "paragraph"
+          },
+          {
+            "text": "History",
+            "type": "heading"
+          },
+          {
+            "text": "Google published GFS in 2003: 64MB chunks, one master holding all metadata in RAM, and triple replication over commodity machines. Hadoop copied the blueprint as HDFS in 2006 and carried it into every data center. Amazon Dynamo, in 2007, proved the opposite bet — a masterless ring with quorum — while S3, from 2006, made the immutable object the default unit of storage. The lineage is direct: chunked files for batch, rings for serving, objects for the cloud. References: the Google File System, replication, and sharding.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "2003",
+                "title": "GFS (Google)",
+                "text": "Google publishes GFS: 64MB chunks, a metadata master, and triple replication."
+              },
+              {
+                "year": "2006",
+                "title": "HDFS",
+                "text": "Hadoop ships HDFS, the open-source GFS twin, into ordinary data centers."
+              },
+              {
+                "year": "2007",
+                "title": "Dynamo",
+                "text": "Amazon publishes Dynamo: a masterless, always-writable quorum ring."
+              },
+              {
+                "year": "2006",
+                "title": "S3",
+                "text": "S3 turns the immutable versioned object into storage as a service."
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Context in the map",
+            "type": "heading"
+          },
+          {
+            "text": "On the map this topic persists replication and sharding: disks distribute too, with the same quorum and slice vocabulary now describing files and objects. It rests on consistency choices — what a reader sees during a partition — and on clocks that order writes, and it sets the stage for distributed transactions, where sagas coordinate across exactly these stores. When the saga chapter says each service owns its data, picture one of these three architectures behind every service.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Use: what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "In practice pick the shape that matches access: GFS-style files for huge sequential scans, where big chunks keep the master metadata in RAM and checksums catch corruption; Dynamo-style rings for key serving with tunable quorum and no master to lose; S3-style objects for immutable blobs where overwrite creates a version and eleven nines describe statistics, not magic. Read the guided paper conclusions in five bullets, then decide per dataset — most real systems run at least two of the three side by side.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "items": [
+              "Master plus chunks: metadata centralized, bytes spread and checksummed.",
+              "Masterless ring: quorum decides, every node can serve.",
+              "Big chunks: fewer metadata entries, more sequential throughput.",
+              "Immutable objects: overwrite makes a version, never a mutation.",
+              "Statistical durability: versions plus replicas plus backup, not promises."
+            ],
+            "type": "list"
+          },
+          {
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Chunk",
+                "definition": "A large fixed-size block, 64MB in GFS, the unit of placement and replication."
+              },
+              {
+                "term": "Metadados",
+                "definition": "The file-to-chunk map and locations kept by the master, small enough for RAM."
+              },
+              {
+                "term": "Anel",
+                "definition": "The hash ring where each node owns ranges and quorum replaces the master."
+              },
+              {
+                "term": "Objeto",
+                "definition": "An immutable key-to-blob unit with metadata and optional versioning."
+              },
+              {
+                "term": "Versionamento",
+                "definition": "Keeping every overwrite as a new version so history survives mistakes."
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "text": "If one image sticks: the master knows where everything is but holds almost nothing, the ring knows nothing centrally yet loses nothing, and the object store never rewrites — it versions. Match the dataset to the shape before tuning anything, because no replication factor fixes a storage model fighting its own access pattern.",
+            "type": "paragraph"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Draw GFS and Dynamo side by side: master-plus-chunks versus masterless ring, with arrows for a read in each. Then explain aloud why 64MB chunks shrink the master metadata. Move on only when eleven nines sounds like statistics with a backup plan, not a guarantee."
+          }
+        ],
+        "requires": [
+          "streaming-kafka"
+        ],
+        "buildsOn": "Persists replicacao-sharding: disks distribute too.",
+        "depth": 3
+      },
+      {
+        "id": "transacoes-saga",
+        "areaId": "eletivas",
+        "title": "Distributed transactions: 2PC, saga and outbox",
+        "why": "Cross-microservice consistency without freezing the world: sagas compensate.",
+        "explainPrompt": "Model checkout across 3 services with saga + compensations and outbox.",
+        "videos": [
+          {
+            "title": "Temporal Docs",
+            "url": "https://docs.temporal.io/",
+            "meta": "docs.temporal.io",
+            "desc": "Workflows that survive crashes."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Two-phase commit protocol",
+            "url": "https://en.wikipedia.org/wiki/Two-phase_commit_protocol",
+            "desc": "Background reading: the Two-phase commit protocol article."
+          },
+          {
+            "title": "Integration Patterns",
+            "url": "https://www.enterpriseintegrationpatterns.com/",
+            "desc": "O catálogo de Hohpe."
+          }
+        ],
+        "books": [
+          {
+            "title": "Microservices Patterns",
+            "author": "Chris Richardson",
+            "chapter": "Cap. 4",
+            "desc": "Sagas without locks."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "ts-q1",
+            "question": "2PC blocks because…",
+            "options": [
+              "it is slow",
+              "it uses disk",
+              "it is old",
+              "Participants hold locks until global commit"
+            ],
+            "correctIndex": 3,
+            "explanation": "Participants hold locks until the global verdict. Review 2PC blocking."
+          },
+          {
+            "id": "ts-q2",
+            "question": "Sagas undo with…",
+            "options": [
+              "Per-step compensating transactions",
+              "global rollback",
+              "reboot",
+              "backup"
+            ],
+            "correctIndex": 0,
+            "explanation": "Each step gets a compensating transaction. Review compensation design."
+          },
+          {
+            "id": "ts-q3",
+            "question": "Choreography differs from orchestration in…",
+            "options": [
+              "language",
+              "No conductor: services react to events",
+              "database",
+              "speed"
+            ],
+            "correctIndex": 1,
+            "explanation": "Choreography has no conductor: events drive services. Review both styles."
+          },
+          {
+            "id": "ts-q4",
+            "question": "Outbox solves…",
+            "options": [
+              "slowness",
+              "partitioning",
+              "Dual-write: DB and event go together or not at all",
+              "authentication"
+            ],
+            "correctIndex": 2,
+            "explanation": "Outbox makes database and event atomic. Review the dual-write problem."
+          },
+          {
+            "id": "ts-q5",
+            "question": "Gotcha: 'sagas are ACID'…",
+            "options": [
+              "yes, total",
+              "with 2PC yes",
+              "only orchestrated",
+              "No: eventual consistency with compensation (weak isolation)"
+            ],
+            "correctIndex": 3,
+            "explanation": "Sagas trade isolation for progress with compensation. Review the honest contract."
+          },
+          {
+            "id": "ts-q6",
+            "kind": "ordering",
+            "question": "Order the checkout saga, from reservation to compensation.",
+            "items": [
+              "Reserve stock",
+              "Charge payment",
+              "Dispatch delivery",
+              "Failed? compensate"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "The order is reserve, charge, dispatch, and compensate backward. Review the saga flow."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Dominoes_falling.jpg/1920px-Dominoes_falling.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Distributed transactions: 2PC, saga and outbox",
+          "caption": "A line of dominoes falling over.",
+          "credit": "Kurt:S / CC BY 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ADominoes_falling.jpg"
+        },
+        "content": [
+          {
+            "text": "Consistency across microservices without freezing the world: distributed transactions span services that refuse shared locks. This entry contrasts 2PC, which holds locks until a global commit and can block with its coordinator, against sagas — local steps plus compensating transactions that undo — orchestrated by a conductor or choreographed through events, with the outbox making writes and events atomic.",
+            "type": "lede"
+          },
+          {
+            "text": "You arrive here after distributed storage, carrying GFS chunks, Dynamo rings, and versioned objects into the transaction problem. Each service now owns its store, so the ACID transaction of the relational world no longer fits: no single database can commit for everyone. Sagas accept that and trade isolation for progress with compensation, while the outbox fixes the dual write at each step. Read this as the transaction chapter rewritten for partitions, the direct heir of the consistency dilemma.",
+            "type": "paragraph"
+          },
+          {
+            "text": "History",
+            "type": "heading"
+          },
+          {
+            "text": "Two-phase commit ruled the mainframe era of the 1970s: prepare plus commit with the coordinator holding everything until the global verdict. Garcia-Molina and Salem answered in 1987 with sagas — long-lived transactions split into steps with compensations instead of locks. The microservices wave of the 2010s made the saga the checkout default, and the outbox pattern, popularized around 2018, closed the dual-write hole by publishing events from the same local transaction. The trajectory: from blocking coordinators to compensating dancers. Core reference: the two-phase commit protocol.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1970s",
+                "title": "2PC",
+                "text": "The mainframe protocol: prepare plus commit, locks held until the global verdict."
+              },
+              {
+                "year": "1987",
+                "title": "Sagas (Garcia-Molina)",
+                "text": "Undo by compensation instead of blocking: local steps with compensating transactions."
+              },
+              {
+                "year": "2010s",
+                "title": "Microsserviços",
+                "text": "Microservices make the saga the default checkout pattern across services."
+              },
+              {
+                "year": "2018",
+                "title": "Outbox pattern",
+                "text": "The outbox closes the dual-write hole: database and event leave together or not at all."
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Context in the map",
+            "type": "heading"
+          },
+          {
+            "text": "On the map this topic carries relational transactions across the partitions that consistency theory priced: no shared lock manager survives the network split, so isolation weakens and compensation pays the difference. It consumes storage per service and streaming events between steps, and it previews the operations roof, where orchestrators run these flows. When someone calls a saga ACID, correct them gently — eventual consistency with compensation is the honest contract.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Use: what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "In practice model checkout as reserve stock, charge payment, dispatch delivery, each a local transaction publishing an event from its outbox. On failure run the compensations backward: refund payment, release stock, cancel dispatch. Choose choreography — services reacting to events with no conductor — for simple flows, orchestration with an explicit conductor for complex branching and observability. Reserve 2PC for the rare case where participants can truly hold locks together; everywhere else, design the undo before the do.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "items": [
+              "2PC: prepare plus commit, participants holding locks until the verdict.",
+              "Saga steps: local transactions, each with a compensating undo.",
+              "Choreography: events with no conductor, services reacting.",
+              "Orchestration: a conductor driving branches and retries visibly.",
+              "Outbox: event row committed in the same local transaction as the write."
+            ],
+            "type": "list"
+          },
+          {
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "2PC",
+                "definition": "The atomic commitment protocol with prepare and commit phases under one coordinator."
+              },
+              {
+                "term": "Saga",
+                "definition": "A sequence of local transactions with compensations replacing global locks."
+              },
+              {
+                "term": "Compensação",
+                "definition": "A transaction that semantically undoes a completed saga step."
+              },
+              {
+                "term": "Orquestração",
+                "definition": "Saga coordination by an explicit conductor service driving each step."
+              },
+              {
+                "term": "Outbox",
+                "definition": "The pattern persisting events with business data so both publish atomically."
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "language": "python",
+            "code": "fw = []\ndef step(n, c): print('do:', n); fw.append(c)\ndef run(fail=None):\n    del fw[:]\n    for n, c in [('stock','release'),('pay','refund'),('ship','cancel')]:\n        if n == fail:\n            print('FAIL at', n, '-> compensating')\n            for u in reversed(fw): print('undo:', u)\n            return\n        step(n, c)\n    print('outbox: events+db committed')\nrun(); run('pay')",
+            "type": "code"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Model a three-service checkout on paper with compensations written before the happy path. Then run the code and fail at each step, reading the undo order aloud. Move on only when calling a saga ACID feels like a category error."
+          }
+        ],
+        "requires": [
+          "armazenamento-distribuido"
+        ],
+        "buildsOn": "Transacoes-nosql transactions across consistencia-cap partitions.",
+        "depth": 4
+      },
+      {
+        "id": "kubernetes-basico",
+        "areaId": "eletivas",
+        "title": "Kubernetes: pods, deploys and services",
+        "why": "Closes F11: orchestrating containers — pod to rollout without drama.",
+        "explainPrompt": "Ship a 3-replica deploy, expose via Service, roll out.",
+        "videos": [
+          {
+            "title": "K8s Concepts",
+            "url": "https://kubernetes.io/docs/concepts/overview/",
+            "meta": "kubernetes.io",
+            "desc": "Pods to clusters."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Kubernetes",
+            "url": "https://en.wikipedia.org/wiki/Kubernetes",
+            "desc": "Background reading: the Kubernetes article."
+          },
+          {
+            "title": "kubectl Cheatsheet",
+            "url": "https://kubernetes.io/docs/reference/kubectl/cheatsheet/",
+            "desc": "The commands you'll type."
+          }
+        ],
+        "books": [
+          {
+            "title": "Kubernetes in Action",
+            "author": "Marko Lukša",
+            "chapter": "Cap. 1–4",
+            "desc": "Pods without drama."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "kb-q1",
+            "question": "A pod is…",
+            "options": [
+              "The smallest unit: 1+ co-located containers",
+              "a VM",
+              "a node",
+              "a cluster"
+            ],
+            "correctIndex": 0,
+            "explanation": "The pod is the smallest unit: co-located containers. Review pods versus nodes."
+          },
+          {
+            "id": "kb-q2",
+            "question": "A deployment ensures…",
+            "options": [
+              "backup",
+              "N replicas running + rollout/rollback",
+              "DNS",
+              "build"
+            ],
+            "correctIndex": 1,
+            "explanation": "Deployments hold the replica count plus rollout strategy. Review Deployment versus ReplicaSet."
+          },
+          {
+            "id": "kb-q3",
+            "question": "A service solves…",
+            "options": [
+              "slowness",
+              "cost",
+              "Dying pods changing IPs",
+              "build"
+            ],
+            "correctIndex": 2,
+            "explanation": "Services give mortal pods a stable address. Review Service discovery."
+          },
+          {
+            "id": "kb-q4",
+            "question": "A failing liveness probe…",
+            "options": [
+              "scales everything",
+              "deletes the pod",
+              "nothing",
+              "Restarts the container"
+            ],
+            "correctIndex": 3,
+            "explanation": "Liveness failure restarts the container. Review liveness versus readiness."
+          },
+          {
+            "id": "kb-q5",
+            "question": "Gotcha: K8s for 1 tiny app…",
+            "options": [
+              "Common overkill: compose suffices until it hurts",
+              "always ideal",
+              "forbidden",
+              "only with 100 nodes"
+            ],
+            "correctIndex": 0,
+            "explanation": "One small app rarely pays for a cluster. Review when Compose suffices."
+          },
+          {
+            "id": "kb-q6",
+            "kind": "ordering",
+            "question": "Order shipping on K8s, from image to watching.",
+            "items": [
+              "Image in registry",
+              "Deployment with replicas",
+              "Service in front",
+              "Roll out and watch"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "The order is image, declare, expose, and roll out. Review the publish path."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Gdansk_floating_cargo_crane_2019_P02.jpg/1920px-Gdansk_floating_cargo_crane_2019_P02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Kubernetes: pods, deploys and services",
+          "caption": "Floating cargo crane in Gdańsk",
+          "credit": "Fallaner / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AGdansk_floating_cargo_crane_2019_P02.jpg"
+        },
+        "content": [
+          {
+            "text": "Closing phase F11, orchestration turns containers into a system: declare pods, replicas, and services, and the cluster converges without drama. This entry walks the Kubernetes core — Pod as the smallest unit, Deployment with rollout and rollback, Service with a stable address in front of mortal pods — plus ConfigMaps, Secrets, and the probes that check health.",
+            "type": "lede"
+          },
+          {
+            "text": "You arrive here after containers and fault tolerance, carrying images, heartbeats, breakers, and degradation into the cluster. Kubernetes is where those ideas get APIs: desired state replaces scripts, controllers replace babysitting, and probes automate what the tolerance chapter taught by hand. Treat this as the operations roof of the whole phase — consensus elects, replication copies, streaming flows, storage persists, sagas coordinate, and Kubernetes keeps the resulting services alive, updated, and reachable.",
+            "type": "paragraph"
+          },
+          {
+            "text": "History",
+            "type": "heading"
+          },
+          {
+            "text": "Docker put containers in every hand in 2013, creating the packaging problem orchestration would solve. Google answered in 2014 with Kubernetes, open-sourcing Borg-inspired orchestration, and the CNCF made it the neutral standard in 2015. Through the 2020s Kubernetes became the ubiquitous substrate, from laptops to planets, absorbing configuration, secrets, networking, and rollout strategy into declarative objects. The arc matters: containers standardized the unit, Kubernetes standardized its operation. See Kubernetes for the full reference.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "2013",
+                "title": "Docker",
+                "text": "Docker puts containers in every hand and creates the orchestration problem."
+              },
+              {
+                "year": "2014",
+                "title": "Kubernetes (Google)",
+                "text": "Google open-sources Borg-inspired orchestration as Kubernetes."
+              },
+              {
+                "year": "2015",
+                "title": "CNCF",
+                "text": "The CNCF foundation makes Kubernetes the neutral industry standard."
+              },
+              {
+                "year": "2020s",
+                "title": "K8s ubíquo",
+                "text": "Kubernetes becomes the ubiquitous substrate from laptop to planet."
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Context in the map",
+            "type": "heading"
+          },
+          {
+            "text": "On the map this topic operates containers and fault tolerance inside a cluster: pods package, Deployments declare, Services stabilize, and probes implement the health checking the tolerance chapter preached. It depends on everything beneath — images from virtualization, elections underneath etcd, backpressure at ingress — and it serves every workload above, from streaming consumers to saga-orchestrated checkouts. Learn the four objects cold and the rest of the ecosystem reads as variations.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Use: what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "In practice you ship an image to a registry, declare a Deployment with three replicas, front it with a Service, and roll out while watching. Pods group co-located containers sharing network; ReplicaSets hold the count; Deployments manage updates and rollbacks. Services give dying pods a stable virtual address with load balancing. Keep configuration in ConfigMaps, secrets in Secrets, and wire liveness probes to restart stuck containers and readiness probes to pull them from the rotation — health checking as code, not hope.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "items": [
+              "Pod: one or more co-located containers sharing network and fate.",
+              "Deployment: declared replicas plus rollout and rollback strategy.",
+              "Service: stable virtual IP balancing across mortal pods.",
+              "ConfigMap and Secret: configuration outside the image, secrets handled apart.",
+              "Probes: liveness restarts, readiness gates traffic."
+            ],
+            "type": "list"
+          },
+          {
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Pod",
+                "definition": "The smallest unit: one or more co-located containers sharing network and storage."
+              },
+              {
+                "term": "Deployment",
+                "definition": "The declarative object holding replica count, updates, rollouts, and rollbacks."
+              },
+              {
+                "term": "Service",
+                "definition": "A stable virtual endpoint load-balancing across a selected pod set."
+              },
+              {
+                "term": "ConfigMap",
+                "definition": "Key-value configuration injected without rebuilding the image."
+              },
+              {
+                "term": "Probe",
+                "definition": "A periodic health check driving restarts and traffic gating."
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "language": "yaml",
+            "code": "apiVersion: apps/v1 # Deployment: 3 replicas\nkind: Deployment\nmetadata: {name: demo}\nspec:\n  replicas: 3\n  selector: {matchLabels: {app: demo}}\n  template: {metadata: {labels: {app: demo}}, spec: {containers: [{name: demo, image: demo:1.0}]}}\n---\napiVersion: v1 # Service: stable front\nkind: Service\nmetadata: {name: demo}\nspec: {selector: {app: demo}, ports: [{port: 80}]}",
+            "type": "code"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Apply the two manifests in a local cluster, scale to three, kill one pod, and watch the count heal. Then break the liveness probe and observe the restart. Move on only when you can explain why one tiny app usually deserves Compose, not a cluster."
+          }
+        ],
+        "requires": [
+          "transacoes-saga"
+        ],
+        "buildsOn": "Operates virtualizacao-containers and tolerancia-falhas in cluster.",
+        "depth": 2
       }
     ]
   }
