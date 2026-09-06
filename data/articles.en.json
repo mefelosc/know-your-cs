@@ -5536,6 +5536,24 @@
       "code": "$ nslookup example.com   # DNS: name -> IP\n$ curl -v https://example.com  # TLS + HTTP atop TCP\n$ ping -c1 8.8.8.8           # ICMP: is the net breathing?"
     },
     {
+      "type": "heading",
+      "text": "Hands on: sockets"
+    },
+    {
+      "type": "paragraph",
+      "text": "Everything above becomes code with [sockets](https://en.wikipedia.org/wiki/Berkeley_sockets): a socket is the (IP, port) pair with a queue — servers bind/listen/accept, clients connect. HTTP, databases and online games are all sockets with protocol on top. Run the echo below in two terminals and watch the handshake happen for real (point `tcpdump -i lo port 5000` at a third)."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# terminal 1: echo server\nimport socket\nsrv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\nsrv.bind(('127.0.0.1', 5000))\nsrv.listen(1)\nconn, addr = srv.accept()          # blocks until the client arrives\nprint('connected:', addr)\nwhile (data := conn.recv(1024)):\n    conn.sendall(b'echo: ' + data)\nconn.close()"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# terminal 2: client\nimport socket\ncli = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\ncli.connect(('127.0.0.1', 5000))     # SYN → SYN/ACK → ACK (the handshake!)\ncli.sendall('hello sockets'.encode())\nprint(cli.recv(1024).decode())        # echo: hello sockets\ncli.close()\n# swap SOCK_STREAM for SOCK_DGRAM and connect vanishes: UDP shakes no hands."
+    },
+    {
       "type": "timeline",
       "title": "Timeline",
       "items": [

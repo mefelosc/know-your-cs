@@ -5536,6 +5536,24 @@
       "code": "$ nslookup exemplo.com   # DNS: nome -> IP\n$ curl -v https://exemplo.com  # TLS + HTTP por cima do TCP\n$ ping -c1 8.8.8.8           # ICMP: a rede respira?"
     },
     {
+      "type": "heading",
+      "text": "Mão na massa: sockets"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tudo acima vira código com [soquetes](https://pt.wikipedia.org/wiki/Soquete_de_rede): socket é o par (IP, porta) com fila — servidor faz bind/listen/accept, cliente faz connect. HTTP, banco e jogo online são todos sockets com protocolo em cima. Rode o eco abaixo em dois terminais e observe o handshake acontecer de verdade (aponte um `tcpdump -i lo port 5000` no terceiro)."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# terminal 1: servidor eco\nimport socket\nsrv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\nsrv.bind(('127.0.0.1', 5000))\nsrv.listen(1)\nconn, addr = srv.accept()          # bloqueia até o cliente chegar\nprint('conectou:', addr)\nwhile (dado := conn.recv(1024)):\n    conn.sendall(b'eco: ' + dado)\nconn.close()"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# terminal 2: cliente\nimport socket\ncli = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\ncli.connect(('127.0.0.1', 5000))     # SYN → SYN/ACK → ACK (o handshake!)\ncli.sendall('olá sockets'.encode())\nprint(cli.recv(1024).decode())        # eco: olá sockets\ncli.close()\n# troque SOCK_STREAM por SOCK_DGRAM e connect some: UDP não aperta mão."
+    },
+    {
       "type": "timeline",
       "title": "Linha do tempo",
       "items": [
