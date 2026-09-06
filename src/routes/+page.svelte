@@ -180,6 +180,14 @@
   </ol>
   <div class="mt-10 grid gap-8 max-w-3xl">
     <section>
+      <h3 class="serif text-2xl font-bold">{$locale === 'pt' ? 'Por que isso importa' : 'Why it matters'}</h3>
+      <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
+        {$locale === 'pt'
+          ? 'Quase todo avanço moderno passa por software: do exame médico ao plantio, do banco ao foguete. Três motivos explicam o peso. Primeiro, alavancagem: escreve-se uma vez, executa-se bilhões de vezes — nenhum outro engenho multiplica trabalho assim. Segundo, abstração em camadas: cada geração esconde a complexidade da anterior (transistor, chip, linguagem, app), então quem programa hoje trabalha no ombro de setenta anos de engenharia. Terceiro, ensaio barato: simular antes de construir — a ponte, o remédio, a rota — barateou o erro e acelerou a ciência inteira. Entender computação não é aprender uma ferramenta: é aprender a matéria-prima do século.'
+          : 'Almost every modern advance runs through software: from medical scans to crops, banks to rockets. Three reasons explain the weight. First, leverage: written once, executed billions of times — no other craft multiplies work like this. Second, layered abstraction: each generation hides the previous one’s complexity (transistor, chip, language, app), so today’s programmers stand on seventy years of engineering. Third, cheap rehearsal: simulating before building — bridges, drugs, routes — made error cheap and all of science faster. Grasping computing isn’t learning a tool: it’s learning the century’s raw material.'}
+      </p>
+    </section>
+    <section>
       <h3 class="serif text-2xl font-bold">{$locale === 'pt' ? 'O que ela estuda' : 'What it studies'}</h3>
       <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
         {$locale === 'pt'
@@ -219,11 +227,16 @@
       </p>
     </section>
     <section>
-      <h3 class="serif text-2xl font-bold">{$locale === 'pt' ? 'Breve história' : 'Brief history'}</h3>
+      <h3 class="serif text-2xl font-bold">{$locale === 'pt' ? 'História completa' : 'Full history'}</h3>
       <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
         {$locale === 'pt'
-          ? 'Anos 1930–50: Turing e von Neumann fundam a teoria; montar programa em binário dói — nascem assembly, bibliotecas, FORTRAN, COBOL e os compiladores. Anos 60: os primeiros sistemas operacionais e o tempo compartilhado; a demanda por cálculo ressuscita os métodos numéricos.'
-          : '1930s–50s: Turing and von Neumann found the theory; writing binary hurts — assembly, libraries, FORTRAN, COBOL and compilers are born. The 60s bring the first operating systems and time-sharing; demand for computation revives numerical methods.'}
+          ? 'Tudo começa na lógica: no fim do século XIX, Frege e Russell tentam fundar a matemática em regras formais — e Gödel mostra os limites desse sonho. Nos anos 1930, Turing e Church respondem do outro lado: definem com precisão o que significa “calcular” e provam que há problemas que cálculo nenhum resolve. A teoria vem antes da máquina — e dita até hoje o que é possível.'
+          : 'It starts with logic: in the late 19th century Frege and Russell try grounding mathematics in formal rules — and Gödel shows that dream’s limits. In the 1930s Turing and Church answer from the other side: they pin down what “computing” means and prove some problems no computation solves. Theory comes before machines — and still dictates what is possible.'}
+      </p>
+      <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">
+        {$locale === 'pt'
+          ? 'A guerra acelera tudo: Bletchley Park quebra códigos com máquinas, o ENIAC calcula trajetórias com 18 mil válvulas. Em 1945, von Neumann descreve o programa armazenado — dados e instruções na mesma memória — e a arquitetura que ainda mora no seu bolso. Em 1947, o transistor troca a válvula: menor, frio, confiável. Computar deixa de ser prédio e vira componente.'
+          : 'War accelerates everything: Bletchley Park breaks codes with machines, ENIAC computes trajectories on 18 thousand valves. In 1945 von Neumann describes the stored program — data and instructions in one memory — the architecture still living in your pocket. In 1947 the transistor replaces valves: smaller, cool, reliable. Computing stops being a building and becomes a component.'}
       </p>
       <figure class="mt-4 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md">
         <img
@@ -234,7 +247,7 @@
           class="w-full h-64 object-cover"
         />
         <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
-          {$locale === 'pt' ? 'EDSAC (Cambridge): depurar com chaves e lâmpadas.' : 'EDSAC (Cambridge): debugging with switches and lamps.'}
+          {$locale === 'pt' ? 'EDSAC (Cambridge, 1949): programa armazenado rodando de verdade.' : 'EDSAC (Cambridge, 1949): stored programs truly running.'}
           <span class="opacity-80">
             · <a href="https://commons.wikimedia.org/wiki/File:EDSAC_(19).jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Via Wikimedia Commons</a>
           </span>
@@ -242,8 +255,13 @@
       </figure>
       <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-4 leading-relaxed">
         {$locale === 'pt'
-          ? 'Anos 70–80: gráficos, mouse e janelas (Xerox, Apple, Microsoft) criam a interação humano-computador; WANs e protocolos viram redes — e a Internet. O problema da parada mostra o limite: há coisas que nenhum programa decide. Anos 2000 em diante: mobile, computação paralela e segurança viram campos próprios; privacidade, confiabilidade e licenças acompanham cada avanço.'
-          : '70s–80s: graphics, mice and windows (Xerox, Apple, Microsoft) create human-computer interaction; WANs and protocols become networks — and the Internet. The halting problem shows the limit: some things no program decides. 2000s on: mobile, parallel computing and security become their own fields; privacy, reliability and licensing follow every advance.'}
+          ? '1950: programar em binário é desumano — nascem assembly, bibliotecas reutilizáveis, FORTRAN para a ciência e COBOL para as empresas, com Hopper mostrando o caminho dos compiladores. O computador sai do laboratório para a folha de pagamento. Nos anos 60, um computador passa a servir vários usuários ao mesmo tempo (tempo compartilhado) e ganha um gerente: o sistema operacional. O OS/360 estoura prazo e orçamento — e Brooks escreve o aviso que vale até hoje: gente e código se espelham, e prazo não se compra com gente.'
+          : '1950s: binary programming is inhumane — assembly, reusable libraries, FORTRAN for science and COBOL for business are born, with Hopper pioneering compilers. Computers leave labs for payrolls. In the 60s one machine serves many users at once (time-sharing) and gains a manager: the operating system. OS/360 blows schedule and budget — and Brooks writes the warning still valid: people mirror code, and schedules can’t be bought with people.'}
+      </p>
+      <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">
+        {$locale === 'pt'
+          ? '1968: programar virou crise — a OTAN batiza a “engenharia de software”. Em 1969, quatro nós conversam pela ARPANET. Nos 70, C e Unix nascem juntos no Bell Labs (um feito para reescrever o outro); o Xerox Alto mostra mouse, janelas e ícones; Apple e Microsoft levam isso às massas. Cada camada nova esconde a anterior — e multiplica quem pode programar.'
+          : '1968: programming becomes a crisis — NATO names “software engineering”. In 1969 four nodes talk over ARPANET. In the 70s C and Unix are born together at Bell Labs (each made to rewrite the other); the Xerox Alto shows mice, windows and icons; Apple and Microsoft take it to the masses. Each new layer hides the previous — multiplying who can program.'}
       </p>
       <figure class="mt-4 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md">
         <img
@@ -254,12 +272,17 @@
           class="w-full h-64 object-cover"
         />
         <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
-          {$locale === 'pt' ? '1947: a mariposa colada no diário — depurar virou ofício.' : '1947: the moth taped in the log — debugging became a craft.'}
+          {$locale === 'pt' ? '1947: a mariposa colada no diário — quanto mais código, mais depuração.' : '1947: the moth taped in the log — the more code, the more debugging.'}
           <span class="opacity-80">
             · <a href="https://commons.wikimedia.org/wiki/File:First_Computer_Bug,_1947.jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">{$locale === 'pt' ? 'Domínio público (US Navy)' : 'Public domain (US Navy)'}</a>
           </span>
         </figcaption>
       </figure>
+      <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-4 leading-relaxed">
+        {$locale === 'pt'
+          ? '1980: o PC entra em casa (Altair, Apple II, IBM PC); 1989–93: Berners-Lee entrega URL, HTTP e HTML de graça — nasce a Web, e com ela o software livre e o Linux. 2000 em diante: internet no bolso, nuvem alugando pico, redes sociais conectando bilhões — e dados demais para intuição, pouco para desperdiçar: o aprendizado de máquina, gestado desde os anos 50, encontra dado e GPU. Cada salto repete o roteiro: baratear, esconder complexidade, entregar a mais gente — e cobrar privacidade, segurança e licenças no caminho.'
+          : '1980s: PCs enter homes (Altair, Apple II, IBM PC); 1989–93: Berners-Lee gives away URL, HTTP and HTML — the Web is born, with free software and Linux. 2000s on: internet in pockets, clouds renting peaks, social nets wiring billions — and too much data for intuition, too precious to waste: machine learning, gestated since the 50s, meets data and GPUs. Every leap repeats the script: cheaper, hidden complexity, more people served — charging privacy, security and licenses along the way.'}
+      </p>
     </section>
     <section>
       <h3 class="serif text-2xl font-bold">{$locale === 'pt' ? 'Para que serve, como aprender' : 'What for, how to learn'}</h3>
