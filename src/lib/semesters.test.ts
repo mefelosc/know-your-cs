@@ -29,6 +29,10 @@ function doneState(ids: string[]): ProgressState {
 }
 
 describe('semester layer (roadmap phases F0-F15)', () => {
+  it('cada fase tem pelo menos 10 aulas', () => {
+    for (const s of SEMESTERS) expect(s.topicIds.length, s.id).toBeGreaterThanOrEqual(10);
+  });
+
   it('covers exactly the curriculum topics, no repeats', () => {
     const flat = SEMESTERS.flatMap((s) => s.topicIds);
     expect(new Set(flat).size).toBe(flat.length);

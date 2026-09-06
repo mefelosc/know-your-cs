@@ -92,8 +92,9 @@ sugestão, não prisão.
   `/historia` (narrativa em 10 partes pt/en), `/semestre/[id]` (caminho de nós + marco + gate),
   `/curriculo` (mapa completo, legado navegável), `/area/[id]`,
   `/topic/[id]`, `/quiz/[level]` (pré-renderizadas; `prerender = true` no layout).
-- Camada de fases Grok: `src/lib/semesters.ts` (16 fases F0–F15, 62 tópicos, funções puras +
-  `semesters.test.ts`, trilho via `phaseOrder`/`phaseNeighbors`); história em `src/lib/history.ts` (paridade pt/en); palavra rotativa em
+- Camada de fases Grok: `src/lib/semesters.ts` (16 fases F0–F15, 160 tópicos,
+  10/fase, funções puras + `semesters.test.ts`, trilho via `phaseOrder`/
+  `phaseNeighbors`); história em `src/lib/history.ts` (paridade pt/en); palavra rotativa em
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
 - Termos: **Roadmap**; trilho chamado de **fase** ("Fase N — X", F0–F15 Grok);
   Tópico (não Etapa), Quiz (não Prova), Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
@@ -105,7 +106,20 @@ sugestão, não prisão.
 
 ## Roadmap (ordem sugerida)
 
-1. **Expansão do currículo (28 → 62 tópicos, 2026-09-05/06)** — cobertura além do plano
+1. **Expansão das fases (62 → 160 tópicos, 10/fase, 2026-09-06)** — pedido do dono
+   ("fases vazias"): +98 tópicos em 16 commits de fase (1 fase = 1 commit verde),
+   ordem de aprendizado redesenhada por fase (setup cedo, top-down em redes,
+   Nand2Tetris I na F4, DDIA/6.824 na F11, OSSU/roadmap.sh como guia).
+   Pacote por tópico ×2 idiomas: capa Commons (API + HTTP 200), verbete 12–13
+   blocos (lede, história, timeline 4, contexto, uso, lista, keyTerms 5, code,
+   callout — sem embeds nesta leva), 1 vídeo oficial + 2 leituras (wiki + oficial,
+   tudo HTTP 200, dedup por idioma), 1 livro canônico (sem URL), quiz 6
+   (5 multiple com rotação de gabarito gi%4 + 1 ordering). P1 do brief junto:
+   `ingles-tecnico`, `engenharia-dados`, `hci-ux`, `consenso-raft`,
+   `sockets-pratica`. Dívida de curadoria (anotada p/ depois): embeds YouTube
+   por tópico, `figures` nos verbetes novos, polish EN (timeline/keyTerms que
+   ficaram verbatim PT), quiz 7q pós-Fase B.
+2. **Expansão do currículo (28 → 62 tópicos, 2026-09-05/06)** — cobertura além do plano
    original; cada novo com pacote completo ×2 idiomas (capa, verbete ~18 blocos,
    embed + 1 vídeo em lista, leitura, livro, prova de 7 com ordering —
    padrão atual é 7q após a Fase B). Estado por área em 2026-09-06 (fila P0 do
@@ -118,13 +132,13 @@ sugestão, não prisão.
      `entrevistas-tecnicas`, `etica-tecnologia`; `ia-ml` virou hub dos 3 filhos).
    Infra do brief junto: requires/buildsOn + 16 fases F0–F15 + depth/selos +
    dedup com falha no build + tone profissional (Manual fora) + fila revisar-pré-req.
-   P1 depois: `ingles-tecnico`, `engenharia-dados`, `hci-ux`, `consenso-distribuido`,
-   `sockets-hands-on` (seções de sockets/Raft já adicionadas como degrau).
+   P1 entregue na expansão 62→160 (2026-09-06): `ingles-tecnico`, `engenharia-dados`,
+   `hci-ux`, `consenso-raft`, `sockets-pratica` (antes: seções-degrau).
    Referência pronta: `historia-da-computacao` (18 blocos, capa, `figures`, 2 vídeos,
    6 questões pt/en).
-2. Perfis locais com código simples (multiusuário no mesmo navegador, sem backend).
-3. Backend (Supabase) com contas anônimas por código — SÓ quando abrir ao público.
-4. Abertura do repo (templates, CoC, CI).
+3. Perfis locais com código simples (multiusuário no mesmo navegador, sem backend).
+4. Backend (Supabase) com contas anônimas por código — SÓ quando abrir ao público.
+5. Abertura do repo (templates, CoC, CI).
 
 ## Protocolo de execução autônoma (yolo / madrugada)
 
