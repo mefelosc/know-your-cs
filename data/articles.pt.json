@@ -15323,5 +15323,646 @@
       "title": "Como estudar",
       "type": "callout"
     }
+  ],
+  "sql-avancado": [
+    {
+      "text": "Consultas avançadas em SQL combinam junções, subconsultas nomeadas e funções de janela para responder perguntas que um SELECT simples não alcança. Com INNER, LEFT e FULL JOIN você cruza tabelas sem perder linhas; com CTEs organiza o raciocínio; com ROW_NUMBER e RANK calcula posições dentro de grupos. O EXPLAIN mostra o plano de execução e revela onde a consulta dói.",
+      "type": "lede"
+    },
+    {
+      "text": "Este tópico estica o que você viu em SQL básico: o SELECT aninhado deixa de ser motivo de medo e vira ferramenta de construção. Se você já filtra com WHERE, agrupa com GROUP BY e ordena com ORDER BY, o próximo passo é combinar tabelas com JOINs e nomear resultados intermediários com WITH. Cada técnica nova resolve uma limitação real: o JOIN cruza entidades relacionadas, a CTE quebra consultas gigantes em etapas legíveis e a função de janela calcula rankings sem colapsar linhas como o GROUP BY faz.",
+      "type": "paragraph"
+    },
+    {
+      "text": "História",
+      "type": "heading"
+    },
+    {
+      "text": "O modelo relacional nasceu com Edgar Codd em 1970 e a [SQL](https://pt.wikipedia.org/wiki/SQL) virou padrão ANSI em 1986, mas as consultas analíticas demoraram a amadurecer dentro dos [bancos de dados relacionais](https://pt.wikipedia.org/wiki/Banco_de_dados_relacional). A revisão SQL:2003 trouxe as funções de janela, permitindo rankings e acumulados sem sair do banco, enquanto as CTEs com WITH se espalharam nos anos 2010 como forma legível de organizar consultas complexas. O EXPLAIN, presente desde os primeiros otimizadores, transformou a performance de arte obscura em leitura de plano de execução.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Codd propõe o modelo relacional e funda a base das consultas por tabelas.",
+          "title": "Codd relacional",
+          "year": "1970"
+        },
+        {
+          "text": "A ANSI oficializa a SQL e unifica os dialetos dos fabricantes.",
+          "title": "SQL padrão",
+          "year": "1986"
+        },
+        {
+          "text": "O padrão SQL:2003 adiciona funções de janela para análise dentro do banco.",
+          "title": "Window functions",
+          "year": "2003"
+        },
+        {
+          "text": "A cláusula WITH vira recurso padrão em todos os bancos sérios.",
+          "title": "CTEs ubíquas",
+          "year": "2010s"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "text": "Contexto: onde se encaixa",
+      "type": "heading"
+    },
+    {
+      "text": "O SQL avançado mora entre o SELECT básico e a otimização com índices: você já sabe ler uma tabela, agora aprende a cruzar várias e a raciocinar sobre o custo de cada operação. Ele sustenta relatórios, dashboards e análises que alimentam decisões, e prepara o terreno para entender planos de execução e índices. Sem esse degrau, qualquer consulta com mais de duas tabelas vira tentativa e erro; com ele, você escreve a consulta de forma deliberada e confere o plano antes de reclamar da lentidão.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Uso: para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Use JOINs para combinar pedidos com clientes sem duplicar nem perder linhas, CTEs para dividir uma consulta de duzentas linhas em etapas nomeadas e testáveis, e funções de janela para top-N por grupo, acumulados e diferenças entre linhas vizinhas. O EXPLAIN entra no dia a dia: antes de criar um índice ou reescrever a consulta, leia o plano e descubra se o gargalo é varredura total, junção cara ou ordenação sem índice. Medir primeiro evita otimização prematura e sustenta decisões com evidência.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "LEFT JOIN mantém todas as linhas da esquerda; NULL na direita significa ausência de par, não erro.",
+        "Nomeie cada CTE pelo que ela entrega, e teste cada etapa separadamente antes de juntar tudo.",
+        "PARTITION BY reinicia a contagem por grupo; ORDER BY dentro do OVER define o ranking.",
+        "Seq Scan em tabela grande pede investigação; em tabela pequena é normal e barato.",
+        "COUNT(*) não é vilão: o planner otimiza, então meça com EXPLAIN antes de trocar por COUNT(id)."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Operação que combina linhas de duas tabelas por uma condição de igualdade ou intervalo.",
+          "term": "JOIN"
+        },
+        {
+          "definition": "Subconsulta nomeada com WITH, reutilizável e legível dentro de uma consulta maior.",
+          "term": "CTE"
+        },
+        {
+          "definition": "Função que calcula sobre um conjunto de linhas relacionadas sem colapsá-las em uma só.",
+          "term": "Window function"
+        },
+        {
+          "definition": "Cláusula que divide as linhas em grupos independentes para a função de janela.",
+          "term": "PARTITION BY"
+        },
+        {
+          "definition": "Comando que mostra o plano de execução estimado: acessos, junções, custos e linhas.",
+          "term": "EXPLAIN"
+        }
+      ],
+      "title": "Conceitos-chave",
+      "type": "keyTerms"
+    },
+    {
+      "code": "WITH ranked AS (\n  SELECT dep, nome, sal,\n         ROW_NUMBER() OVER (PARTITION BY dep ORDER BY sal DESC) AS rn\n  FROM funcionarios\n)\nSELECT dep, nome, sal\nFROM ranked\nWHERE rn <= 2\nORDER BY dep, sal DESC;",
+      "language": "sql",
+      "type": "code"
+    },
+    {
+      "text": "Estude na ordem do ritual: releia seus JOINs básicos, reescreva uma consulta aninhada como CTE e resolva um top-N por grupo com ROW_NUMBER. Depois rode EXPLAIN em cada versão e compare os custos. Se algum resultado divergir, volte uma etapa e teste isolado.",
+      "title": "Como estudar",
+      "type": "callout"
+    }
+  ],
+  "normalizacao": [
+    {
+      "text": "Normalização é o conjunto de regras que organiza tabelas para eliminar redundância e impedir anomalias de inserção, atualização e remoção. Da primeira forma normal até a BCNF, cada nível exige que cada fato more em um único lugar, ligado por chaves estrangeiras. E quando a leitura quente exigir, você desnormaliza de propósito, com sincronização controlada.",
+      "type": "lede"
+    },
+    {
+      "text": "Este tópico dá regra ao que você praticou em modelagem: intuição vira verificação formal. Se você já desenha entidades e relacionamentos, as formas normais respondem se o desenho aguenta inserções e remoções sem contradição. A lógica é cumulativa: 1NF limpa os valores, 2NF e 3NF eliminam dependências erradas, e a BCNF aperta o último parafuso. Quem domina esse encadeamento projeta schemas que envelhecem bem e explica cada tabela com um argumento, não com costume.",
+      "type": "paragraph"
+    },
+    {
+      "text": "História",
+      "type": "heading"
+    },
+    {
+      "text": "Edgar Codd propôs a [normalização de dados](https://pt.wikipedia.org/wiki/Normalização_de_dados) junto com o modelo relacional em 1970, e com Raymond Boyce refinou a BCNF em 1974. A teoria sustentou os [bancos de dados relacionais](https://pt.wikipedia.org/wiki/Banco_de_dados_relacional) por décadas, até os ORMs dos anos 1990 esconderem as tabelas e multiplicarem consultas N+1. Na década de 2010, a escala da leitura web trouxe de volta a desnormalização consciente: copiar dados para leitura rápida, desde que com dono e sincronização definidos.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Codd propõe a normalização junto com o modelo relacional.",
+          "title": "Codd",
+          "year": "1970"
+        },
+        {
+          "text": "Boyce e Codd apertam o parafuso com a BCNF.",
+          "title": "Boyce-Codd",
+          "year": "1974"
+        },
+        {
+          "text": "Objetos escondem tabelas e multiplicam consultas N+1.",
+          "title": "ORMs",
+          "year": "1990s"
+        },
+        {
+          "text": "Leitura web em escala pede cópias deliberadas e sincronizadas.",
+          "title": "Desnormalizar consciente",
+          "year": "2010s"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "text": "Contexto: onde se encaixa",
+      "type": "heading"
+    },
+    {
+      "text": "A normalização fica entre a modelagem conceitual e a operação: o diagrama diz quais entidades existem, as formas normais decidem como viram tabelas sem anomalia. Ela conversa com chaves primárias e estrangeiras, com restrições ON DELETE e com o desenho de índices, porque tabelas limpas aceitam restrições fortes. Pular essa etapa cobra juros depois: cada redundância vira um lugar a mais para atualizar errado e um relatório a mais para desconfiar.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Uso: para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Use 1NF para proibir listas dentro de células, 2NF para expulsar atributos que dependem de parte da chave, e 3NF e BCNF para garantir que todo atributo dependa só da chave, toda ela e nada além dela. Defina chaves estrangeiras com ON DELETE sensato para o banco proteger a integridade, e desnormalize apenas leituras quentes medidas, mantendo a cópia sincronizada. O critério é econômico: normalize por padrão, desnormalize com justificativa escrita e teste.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Cada fato mora num lugar só: nome do cliente vive na tabela de clientes, nunca copiado no pedido.",
+        "Teste rápido de 3NF: consigo atualizar esse dado em uma única linha sem caçar cópias?",
+        "ON DELETE CASCADE apaga filhos com o pai; use quando o filho não fizer sentido órfão.",
+        "Desnormalização sem sincronização é bug agendado: defina quem atualiza a cópia e quando.",
+        "Planilha com coluna repetida é o sintoma clássico: normalize antes de importar para o banco."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Forma normal que exige valores atômicos em cada célula, sem listas nem grupos repetidos.",
+          "term": "1NF"
+        },
+        {
+          "definition": "Forma normal que proíbe dependência transitiva: nada depende de atributo que não seja chave.",
+          "term": "3NF"
+        },
+        {
+          "definition": "Refinamento da 3NF: todo determinante de dependência funcional precisa ser chave candidata.",
+          "term": "BCNF"
+        },
+        {
+          "definition": "Coluna que referencia a chave primária de outra tabela e sustenta a integridade referencial.",
+          "term": "Chave estrangeira"
+        },
+        {
+          "definition": "Inconsistência causada por redundância: inserção, atualização ou remoção que corrompe o sentido.",
+          "term": "Anomalia"
+        }
+      ],
+      "title": "Conceitos-chave",
+      "type": "keyTerms"
+    },
+    {
+      "code": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY,\n  cliente_id INTEGER REFERENCES clientes (id));\nCREATE TABLE itens (pedido_id INTEGER REFERENCES pedidos (id),\n  produto TEXT NOT NULL, qtd INTEGER NOT NULL);",
+      "language": "sql",
+      "type": "code"
+    },
+    {
+      "text": "Pegue uma planilha real com dados repetidos e normalize até a 3NF no papel antes de criar tabelas. Para cada tabela nova, escreva qual anomalia ela elimina. Depois implemente em SQL com chaves estrangeiras e teste um DELETE com CASCADE. Se alguma tabela não tiver justificativa, volte um passo e revise.",
+      "title": "Como estudar",
+      "type": "callout"
+    }
+  ],
+  "armazenamento-indices": [
+    {
+      "text": "Bancos guardam dados em páginas de disco, e cada leitura custa pelo menos uma página inteira: por isso existem índices. A B+tree organiza chaves em árvore baixa e larga para buscas e intervalos em tempo logarítmico, enquanto a LSM-tree acumula escritas em memória e despeja em sequência para ingestão massiva. Entender as duas estruturas explica quando a consulta voa e quando ela rasteja.",
+      "type": "lede"
+    },
+    {
+      "text": "Este tópico dá o porquê físico da otimização com índices: a página é a moeda de troca entre memória e disco. Se você já leu um EXPLAIN com Seq Scan, aqui descobre o que acontece por baixo — blocos lidos, altura da árvore e custo de manter cada índice na escrita. A ponte é direta: cada índice criado no tópico de otimização cobra manutenção em cada INSERT e UPDATE, e essa conta só faz sentido quando você enxerga a estrutura que a cobra.",
+      "type": "paragraph"
+    },
+    {
+      "text": "História",
+      "type": "heading"
+    },
+    {
+      "text": "Rudolf Bayer propôs as árvores B nos anos 1970 para discos que pediam estruturas gordas e baixas, e a variante com folhas encadeadas virou o [índice](https://pt.wikipedia.org/wiki/Índice_(estruturas_de_dados)) padrão dos bancos relacionais nos anos 1990. Em 1996, Patrick O'Neil apresentou a LSM-tree, que troca busca imediata por escrita sempre sequencial. A família da [árvore B](https://pt.wikipedia.org/wiki/Árvore_B) seguiu evoluindo, e nos anos 2010 motores como RocksDB e LevelDB levaram a LSM para todo bolso, do celular ao data center.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Bayer e McCreight propõem árvore baixa e larga sob medida para páginas de disco.",
+          "title": "B-trees (Bayer)",
+          "year": "1970s"
+        },
+        {
+          "text": "Folhas encadeadas aceleram intervalos em todo motor sério.",
+          "title": "B+tree ubíqua",
+          "year": "1990s"
+        },
+        {
+          "text": "O'Neil troca busca imediata por escrita sempre sequencial.",
+          "title": "LSM (O'Neil)",
+          "year": "1996"
+        },
+        {
+          "text": "RocksDB e LevelDB levam a LSM do celular ao data center.",
+          "title": "RocksDB/LevelDB",
+          "year": "2010s"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "text": "Contexto: onde se encaixa",
+      "type": "heading"
+    },
+    {
+      "text": "Armazenamento e índices ficam entre o schema lógico e o desempenho observado: a normalização decide as tabelas, e aqui você aprende como elas moram no disco. O tema alimenta a leitura de planos de execução, a escolha de índices e a decisão entre motores de armazenamento. É também a base para entender o NoSQL: muitos bancos não relacionais trocam a B+tree pela LSM exatamente porque priorizam ingestão sobre leitura pontual.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Uso: para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Use B+tree para leitura pontual e varreduras por intervalo, onde folhas ordenadas e encadeadas brilham, e LSM para ingestão intensa, onde acumular em memória e compactar depois vence. Dimensione pela altura: com fanout de 100, três níveis cobrem cerca de um milhão de chaves. Lembre o preço: cada índice novo acelera leituras específicas e desacelera todas as escritas. Escolha poucos índices bons, medidos no workload real, em vez de indexar por palpite.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Ler 1 linha em página de 8KB custa a página inteira: projete consultas que aproveitem cada I/O.",
+        "B+tree de altura 3 com fanout 100 cobre cerca de 1 milhão de chaves em 3 acessos.",
+        "LSM escreve em memória, despeja sequencial e compacta depois: escrita rainha, leitura paga sondagem.",
+        "Range scan ama folhas encadeadas; busca pontual ama árvore baixa com fanout alto.",
+        "Índice demais é lentidão na escrita: remova os que o planner nunca escolhe."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Unidade mínima de I/O entre disco e memória; ler um byte custa a página inteira.",
+          "term": "Página"
+        },
+        {
+          "definition": "Árvore balanceada de fanout alto com dados nas folhas encadeadas, ótima para busca e intervalo.",
+          "term": "B+tree"
+        },
+        {
+          "definition": "Estrutura que absorve escritas em memória e funde níveis no disco, ótima para ingestão.",
+          "term": "LSM-tree"
+        },
+        {
+          "definition": "Processo da LSM que funde níveis, remove obsoletos e recupera espaço e velocidade de leitura.",
+          "term": "Compactação"
+        },
+        {
+          "definition": "Arquivo de tabela sem ordem definida, onde linhas vivem na ordem de inserção.",
+          "term": "Heap file"
+        }
+      ],
+      "title": "Conceitos-chave",
+      "type": "keyTerms"
+    },
+    {
+      "text": "Na prática, crie uma tabela com cem mil linhas, meça o tempo de uma busca com e sem índice e compare com o EXPLAIN. Depois insira dez mil linhas e meça de novo: o ganho na leitura tem um preço visível na escrita, e esse experimento fixa a troca melhor que qualquer definição.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Desenhe à mão uma B+tree de altura 3 e simule uma busca e uma inserção passo a passo. Depois escreva o caminho da escrita LSM em quatro etapas sem consultar nada. Se travar em alguma etapa, releia o parágrafo de uso e refaça o desenho com um exemplo menor.",
+      "title": "Como estudar",
+      "type": "callout"
+    }
+  ],
+  "nosql-documento": [
+    {
+      "text": "Bancos NoSQL de documento e chave-valor trocam o schema rígido por flexibilidade para escalar e evoluir rápido. Documentos guardam agregados inteiros, como pedido com itens, em JSON; stores chave-valor guardam sessão, cache e contadores com expiração automática. A liberdade cobra preço: o schema implícito mora no código e a modelagem errada vira tabela disfarçada.",
+      "type": "lede"
+    },
+    {
+      "text": "Este tópico é a alternativa ao mundo transacional que você já conhece: nem todo dado precisa de junção e ACID total. Se o acesso típico lê o agregado inteiro de uma vez, o documento elimina JOINs e simplifica o código; se o dado é efêmero, como sessão, o chave-valor com TTL resolve sem limpeza manual. A conexão com o relacional permanece: consistência, transações e integridade continuam existindo no NoSQL moderno, só que com limites e preços diferentes que você precisa conhecer.",
+      "type": "paragraph"
+    },
+    {
+      "text": "História",
+      "type": "heading"
+    },
+    {
+      "text": "O termo [NoSQL](https://pt.wikipedia.org/wiki/NoSQL) nasceu em 1998 e renasceu no meetup de 2009, quando a web 2.0 precisava escalar além do [banco de dados relacional](https://pt.wikipedia.org/wiki/Banco_de_dados_relacional). Naquele mesmo ano surgiram MongoDB para documentos e Redis para estruturas em memória, e na década de 2010 todo banco virou um pouco multi-modelo. O movimento amadureceu: flexibilidade sem governo virou lição aprendida, e transações multi-documento chegaram aos principais produtos.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "O termo do meetup para stores não relacionais vira movimento.",
+          "title": "NoSQL",
+          "year": "2009"
+        },
+        {
+          "text": "Documento para desenvolvedores com schema flexível.",
+          "title": "MongoDB",
+          "year": "2009"
+        },
+        {
+          "text": "Estruturas em memória a 1 milhão de operações.",
+          "title": "Redis",
+          "year": "2009"
+        },
+        {
+          "text": "Todo banco vira um pouco NoSQL e um pouco relacional.",
+          "title": "Multi-modelo",
+          "year": "2010s"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "text": "Contexto: onde se encaixa",
+      "type": "heading"
+    },
+    {
+      "text": "Documento e chave-valor ficam entre o modelo relacional e as necessidades de escala: mesma aplicação, acessos diferentes, bancos diferentes. O tema prepara a discussão de replicação e backup, porque stores distribuídos replicam de outro jeito, e antecipa a engenharia de dados, onde lakes e warehouses convivem com operacionais NoSQL. A regra de ouro é mapear os acessos reais antes de escolher: modelo segue leitura e escrita, nunca moda.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Uso: para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Use documento quando o acesso é pelo agregado inteiro e o schema evolui com frequência, mantendo juntos os dados lidos juntos. Use chave-valor para sessão, cache e contadores com TTL, onde a chave exata basta e a velocidade manda. Fuja das armadilhas: arrays que crescem sem limite, documentos gigantes que viram tabelas disfarçadas e a crença de que não há schema — há, implícito no código. Valide o modelo contra os acessos antes do primeiro milhão de registros.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Agregado manda: pedido com itens num documento só elimina JOIN na leitura quente.",
+        "TTL expira sessão e cache sozinho; dado efêmero não merece limpeza manual.",
+        "Array infinito é dívida: pagina, referencia ou arquiva antes de estourar o documento.",
+        "NoSQL moderno tem transação multi-documento com limites: leia a letra miúda antes de contar com ela.",
+        "Schema flexível não é ausência de schema: versione e valide no código ou na coleção."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Registro em JSON ou similar que guarda um agregado inteiro com schema flexível.",
+          "term": "Documento"
+        },
+        {
+          "definition": "Modelo mais simples: cada chave única aponta para um valor opaco de acesso direto.",
+          "term": "Chave-valor"
+        },
+        {
+          "definition": "Tempo de vida que expira chaves automaticamente, ideal para sessão e cache.",
+          "term": "TTL"
+        },
+        {
+          "definition": "Ausência de schema fixo no banco, com a estrutura governada pelo código da aplicação.",
+          "term": "Schema flexível"
+        },
+        {
+          "definition": "Conjunto de dados lidos e gravados juntos, a unidade natural de um documento.",
+          "term": "Agregado"
+        }
+      ],
+      "title": "Conceitos-chave",
+      "type": "keyTerms"
+    },
+    {
+      "code": "import time\ncarrinho = {\"cliente\": \"ana\", \"itens\": [{\"sku\": \"livro\", \"qtd\": 2}]}\nsessoes = {}\ndef guardar(sid, dados, ttl=30):\n    sessoes[sid] = (dados, time.time() + ttl)\ndef ler(sid):\n    dados, exp = sessoes.get(sid, (None, 0))\n    return dados if time.time() < exp else None\nguardar(\"abc\", carrinho)\nprint(ler(\"abc\")[\"itens\"])",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Modele um carrinho de compras como documento e uma sessão como chave-valor com TTL simulado no código deste tópico. Liste três erros clássicos e explique como evitá-los no seu modelo. Depois compare com a versão relacional: onde o documento eliminou JOINs e onde ele complicou a consistência?",
+      "title": "Como estudar",
+      "type": "callout"
+    }
+  ],
+  "replicacao-backup": [
+    {
+      "text": "Réplica não é backup: a réplica escala leitura e assume no failover, mas repete na hora o DELETE sem WHERE. Backup com dump e PITR permite voltar a qualquer segundo combinando base completa e WAL. Definir RPO e RTO transforma esperança em contrato: quanto dado se aceita perder e quanto tempo a volta pode demorar.",
+      "type": "lede"
+    },
+    {
+      "text": "Este tópico é o seguro de tudo que a fase construiu: dado que não volta é dado perdido, e nenhum schema elegante sobrevive a um disco morto sem cópia. Se você modelou, normalizou e indexou, agora aprende a proteger o resultado com réplicas de leitura, backups testados e restauração ponto no tempo. A conexão é prática e urgente: cada decisão de retenção, lag aceitável e teste de restore responde a uma pergunta de negócio, não a um capricho técnico.",
+      "type": "paragraph"
+    },
+    {
+      "text": "História",
+      "type": "heading"
+    },
+    {
+      "text": "A replicação nasceu nos bancos comerciais dos anos 1990, com standbys caros para quem podia pagar. O Slony popularizou a réplica open source no PostgreSQL em meados dos anos 2000, e na década de 2010 a nuvem transformou backup em API com snapshots programáveis. Nos anos 2020, o PITR virou feature padrão: voltar no tempo deixou de ser truque de especialista e passou a ser expectativa de qualquer serviço sério, como toda [cópia de segurança](https://pt.wikipedia.org/wiki/Cópia_de_segurança) bem gerida.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Standbys caros para quem podia pagar por eles.",
+          "title": "Replicação comercial",
+          "year": "1990s"
+        },
+        {
+          "text": "Réplica open source se populariza no Postgres.",
+          "title": "Slony/Postgres",
+          "year": "2005"
+        },
+        {
+          "text": "Snapshots transformam backup em API agendada.",
+          "title": "Nuvem e snapshots",
+          "year": "2010s"
+        },
+        {
+          "text": "Voltar no tempo vira expectativa de serviços sérios.",
+          "title": "PITR padrão",
+          "year": "2020s"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "text": "Contexto: onde se encaixa",
+      "type": "heading"
+    },
+    {
+      "text": "Replicação e backup ficam entre a operação do banco e a continuidade do negócio: a réplica serve leitura e failover, o backup serve arrependimento. O tema usa o WAL que você viu em armazenamento e prepara a engenharia de dados, onde réplicas alimentam análise sem travar produção. Entender o lag de replicação é entender consistência eventual na prática: ler da réplica é ler o passado recente, e cada aplicação precisa decidir se isso é aceitável.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Uso: para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Use réplicas para escalar leitura e failover rápido, monitorando o lag para não servir dado velho onde frescor importa. Combine backup full com incrementais e WAL para PITR, e teste o restore de verdade: backup não testado é backup inexistente. Defina RPO e RTO com quem paga a conta: RPO diz quanto dado se aceita perder, RTO diz quanto a volta pode demorar. E grave a regra de ouro: DELETE sem WHERE replica instantaneamente, então réplica nunca substitui backup.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Lag de replicação significa leitura velha: direcione para a primária o que exige frescor.",
+        "PITR combina base full com WAL: localize o erro e reaplique até um minuto antes.",
+        "Dump lógico é SQL portátil entre versões; backup físico é rápido e fiel ao disco.",
+        "RPO de 1h aceita perder até 1h de dados: ajuste a frequência do backup a esse número.",
+        "Teste o restore com cronômetro: o RTO só existe se alguém já mediu."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Cópia viva do banco que serve leitura e assume no failover, com atraso de replicação.",
+          "term": "Réplica"
+        },
+        {
+          "definition": "Log write-ahead que registra cada mudança antes de aplicá-la, base do PITR.",
+          "term": "WAL"
+        },
+        {
+          "definition": "Restauração ponto no tempo: volta o banco a qualquer segundo combinando base e WAL.",
+          "term": "PITR"
+        },
+        {
+          "definition": "Recovery Point Objective: quanto dado em tempo se aceita perder numa falha.",
+          "term": "RPO"
+        },
+        {
+          "definition": "Recovery Time Objective: quanto tempo a restauração pode demorar até o serviço voltar.",
+          "term": "RTO"
+        }
+      ],
+      "title": "Conceitos-chave",
+      "type": "keyTerms"
+    },
+    {
+      "code": "#!/bin/bash\n# Backup full + restore de teste; RPO alvo: 1h\npg_dump -Fc loja > /backup/loja-full.dump\npg_restore -l /backup/loja-full.dump | head -5\ncreatedb loja_teste\npg_restore -d loja_teste /backup/loja-full.dump\npsql -d loja_teste -c \"SELECT count(*) FROM pedidos;\"",
+      "language": "bash",
+      "type": "code"
+    },
+    {
+      "text": "Simule o desastre: crie um banco de teste, faça dump, apague uma tabela sem WHERE e restaure até um minuto antes. Cronometre tudo e anote seu RPO e RTO reais. Se o restore falhar ou demorar além do contrato, ajuste o procedimento antes de declarar o tópico concluído.",
+      "title": "Como estudar",
+      "type": "callout"
+    }
+  ],
+  "engenharia-dados": [
+    {
+      "text": "Engenharia de dados leva o dado do OLTP transacional ao dashboard analítico por pipelines confiáveis. Extrai das fontes, transforma com limpeza e testes, carrega no warehouse em schema estrela e publica métricas que decidem. Sem esse degrau, análise trava produção; com ele, decisão anda sobre dado testado, com linhagem e dono.",
+      "type": "lede"
+    },
+    {
+      "text": "Este tópico coroa a fase: a replicação que protege o operacional agora alimenta a análise sem travar a produção. Se você domina SQL, modelagem e backup, o pipeline junta tudo — lê da réplica, transforma com regras claras e entrega ao warehouse. A conexão com o relacional é direta: o OLAP agrega o que o OLTP registra, e o schema estrela desnormaliza de propósito para a pergunta analítica voar. É o passo do degrau P1 que liga banco de dados a decisão.",
+      "type": "paragraph"
+    },
+    {
+      "text": "História",
+      "type": "heading"
+    },
+    {
+      "text": "Inmon e Codd plantaram o [armazém de dados](https://pt.wikipedia.org/wiki/Armazém_de_dados) nos anos 1970, separando análise da transação. O MapReduce do Google em 2004 mostrou lote planetário, o Airflow em 2012 transformou pipelines em código, e nos anos 2020 o dbt versionou a transformação em SQL. A cada onda, a lição se repete: dado bruto sem governo vira pântano, e qualidade testada é o que separa lago de dados de lago de problemas. O ciclo de extração e carga amadureceu junto, do lote noturno ao fluxo contínuo.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Inmon e Codd separam a análise da transação.",
+          "title": "Data warehouse",
+          "year": "1970s"
+        },
+        {
+          "text": "Google demonstra processamento em lote em escala planetária.",
+          "title": "MapReduce",
+          "year": "2004"
+        },
+        {
+          "text": "Pipelines viram código versionado com agendamento.",
+          "title": "Airflow",
+          "year": "2012"
+        },
+        {
+          "text": "Transformação ganha versão em SQL dentro do warehouse.",
+          "title": "dbt",
+          "year": "2020s"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "text": "Contexto: onde se encaixa",
+      "type": "heading"
+    },
+    {
+      "text": "A engenharia de dados fica entre o banco operacional e a decisão: OLTP registra, pipeline transporta, OLAP responde. O tema usa modelagem estrela, ETL agendado e testes de dados, e prepara qualquer trilha de análise ou machine learning. Sem pipeline confiável, dashboard mente com elegância; com linhagem e testes, cada número tem origem rastreável. É aqui que o currículo de banco de dados encontra o resto da empresa.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Uso: para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Use o warehouse para análise com schema estrela — fato central cercado de dimensões — e o lake para bruto barato que ainda vai ser governado. Prefira ELT quando o warehouse for forte: carregue bruto e transforme dentro dele com SQL versionado. Teste o dado como testa código: nulos e duplicados fora do contrato barram o pipeline antes do dashboard. E desconfie de promessa simples: lake não substitui warehouse, os dois combinam em arquiteturas modernas.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "OLTP registra transações; OLAP agrega história: separe as cargas para não travar produção.",
+        "Schema estrela: fato central com medidas, dimensões ao redor com contexto.",
+        "ELT carrega bruto e transforma no warehouse; ETL transforma antes de carregar.",
+        "Teste de dados barra nulo e duplicado fora do contrato antes do dashboard mentir.",
+        "Linhagem responde de onde veio cada número: sem ela, auditoria é adivinhação."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "items": [
+        {
+          "definition": "Carga analítica que lê muito, agrega e tolera atraso para responder perguntas de negócio.",
+          "term": "OLAP"
+        },
+        {
+          "definition": "Pipeline que extrai das fontes, transforma com limpeza e carrega no destino analítico.",
+          "term": "ETL"
+        },
+        {
+          "definition": "Repositório analítico estruturado e confiável que serve dashboards e relatórios.",
+          "term": "Data warehouse"
+        },
+        {
+          "definition": "Modelagem com tabela fato central cercada de dimensões, otimizada para agregação.",
+          "term": "Schema estrela"
+        },
+        {
+          "definition": "Rastro da origem e das transformações de cada dado até o dashboard.",
+          "term": "Linhagem"
+        }
+      ],
+      "title": "Conceitos-chave",
+      "type": "keyTerms"
+    },
+    {
+      "code": "import csv, io\nfrom collections import defaultdict\nraw = \"data,valor\\n2026-01-01,100\\n2026-01-01,\\n2026-01-02,50\\n\"\ntotal_por_dia = defaultdict(float)\nfor row in csv.DictReader(io.StringIO(raw)):\n    if not row[\"valor\"]:\n        continue\n    total_por_dia[row[\"data\"]] += float(row[\"valor\"])\nfor dia in sorted(total_por_dia):\n    print(dia, round(total_por_dia[dia], 2))",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Desenhe um pipeline fonte, ETL, warehouse e dashboard para uma métrica que você invente, como ticket médio por dia. Implemente o mini-ETL deste tópico com seus próprios dados e adicione um teste que barra valor nulo. Se o dashboard final não tiver linhagem explicável, volte e documente cada etapa.",
+      "title": "Como estudar",
+      "type": "callout"
+    }
   ]
 }
