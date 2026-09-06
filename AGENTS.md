@@ -45,6 +45,7 @@ sugestão, não prisão.
   Live de Python, Otávio Miranda, Gabriel Pato, IA Expert, TecMundo); EN = inglês (CS50,
   MIT OCW, 3B1B, freeCodeCamp, Corey Schafer…).
   Filmagem de época (ex: ENIAC 1946) pode ser o mesmo ID pt/en.
+  PT: prefira aula UNIVESP correspondente sempre que existir (diretriz permanente).
   Embeds das lições seguem o idioma (`articles.pt.json` ≠ `articles.en.json`).
 - **NUNCA invente URL/ID**: todo vídeo do YouTube é verificado via oEmbed (título + autor
   conferem); imagens só do Wikimedia Commons, domínio público, com crédito + `creditUrl`.
