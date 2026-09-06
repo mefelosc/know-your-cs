@@ -73,8 +73,8 @@ sugestão, não prisão.
 - **Vídeos por tópico**: explicador moderno por idioma (PT BR / EN) + filmagem de
   época quando existir (mesmo ID pt/en, ex: ENIAC 1946 via Hagley). PT evita canais
   amadores: prefira Manual do Mundo, Ciência Todo Dia, UNIVESP, Curso em Vídeo, Bóson.
-- **Prova da etapa** (`QuizPlayer.svelte`, estilo freeCodeCamp): provas longas (modelo 6
-  questões) em 3 partes (`quizSection`: Conceitos → Aplicação → Pegadinhas),
+- **Prova da etapa** (`QuizPlayer.svelte`, estilo freeCodeCamp): provas longas (7 questões
+  pós-Fase B) em 3 partes (`quizSection`: Conceitos → Aplicação → Pegadinhas),
   cronômetro `mm:ss` e tela de certificação com **revisão questão por questão**
   (sua resposta vs. correta + explicação). 100% segue obrigatório.
 - **Barra de qualidade dos quizzes**: 4 opções únicas, distratores plausíveis da mesma
@@ -105,22 +105,21 @@ sugestão, não prisão.
 
 ## Roadmap (ordem sugerida)
 
-1. **Expansão do currículo (28 → 47 tópicos, 2026-09-05)** — cobertura além do plano
+1. **Expansão do currículo (28 → 62 tópicos, 2026-09-05/06)** — cobertura além do plano
    original; cada novo com pacote completo ×2 idiomas (capa, verbete ~18 blocos,
    embed + 1 vídeo em lista, leitura, livro, prova de 7 com ordering —
-   padrão atual é 7q após a Fase B). Estado por área (✓ feito, ○ pendente):
-   - `comeco` (4) completo; `fundamentos` (5): ✓ `regex-ferramentas`, `git-avancado`,
-     `debug-erros`; ○ `tipos-memoria` (parcialmente coberto por `gerenciamento-memoria`).
-   - `matematica` (5): ✓ `calculo-otimizacao`, `combinatoria-inducao`.
-   - `dsa` (7): ✓ `arvores-heaps`, `dp-greedy`, `grafos-avancados`, `arvores-avancadas`;
-     ○ `recursao`, `hash-dinamica` (conceitos diluídos nos 4 feitos).
-   - `sistemas` (7): ✓ `redes-tcp-dns`, `gerenciamento-memoria`, `sistemas-arquivos`,
-     `concorrencia`; ○ `virtualizacao-containers` (parcial em `nuvem-devops`).
-   - `banco-dados` (3): ○ `indices-otimizacao` (única área sem expansão).
-   - `engenharia` (4): ✓ `arquitetura-software`; ○ `system-design`, `cicd-deploy`.
-   - `teoria` (4): ✓ `complexidade-pnp`; ○ `criptografia-informacao`.
-   - `eletivas` (7): ✓ `seguranca-pratica`, `seguranca-software`, `frontend-web`,
-     `nuvem-devops`; ○ `engenharia-dados`, `entrevistas-tecnicas`, `paradigmas`.
+   padrão atual é 7q após a Fase B). Estado por área em 2026-09-06 (fila P0 do
+   brief Grok 100% entregue, 1 tópico = 1 commit verde):
+   - `comeco` (4), `fundamentos` (8: +`orientacao-objetos`, `tipos-memoria`),
+     `matematica` (5), `dsa` (9: +`recursao`, `hash-dinamica`),
+     `sistemas` (8: +`virtualizacao-containers`), `banco-dados` (4: +`indices-otimizacao`),
+     `engenharia` (6: +`system-design`, `cicd-deploy`), `teoria` (5: +`criptografia-informacao`),
+     `eletivas` (13: +`paradigmas`, `ml-classico`, `deep-learning`, `llms-pratica`,
+     `entrevistas-tecnicas`, `etica-tecnologia`; `ia-ml` virou hub dos 3 filhos).
+   Infra do brief junto: requires/buildsOn + 16 fases F0–F15 + depth/selos +
+   dedup com falha no build + tone profissional (Manual fora) + fila revisar-pré-req.
+   P1 depois: `ingles-tecnico`, `engenharia-dados`, `hci-ux`, `consenso-distribuido`,
+   `sockets-hands-on` (seções de sockets/Raft já adicionadas como degrau).
    Referência pronta: `historia-da-computacao` (18 blocos, capa, `figures`, 2 vídeos,
    6 questões pt/en).
 2. Perfis locais com código simples (multiusuário no mesmo navegador, sem backend).
@@ -147,7 +146,7 @@ sugestão, não prisão.
 
 ## Auditoria de mídia (2026-09-05, script `/tmp/opencode/media_audit.py`)
 
-- 47 covers + 119 imgs/figs + 122 vídeos YT + 52 links: tudo vivo.
+- 62 covers + 218 imgs/embeds + 190 retratos + ~180 vídeos YT + 434 questões: tudo vivo (auditoria 2026-09-05 cobria os 47; P0 2026-09-06 manteve HTTP 200 em tudo novo).
 - `ERR 429` do Commons = rate limit transitório (amostra rechecada devolve 200).
 - `people.eecs.berkeley.edu` recusa conexão DESTA rede (000 até com UA browser;
   DNS resolve) — quase certo bloqueio anti-datacenter, não link morto. Mantido;
