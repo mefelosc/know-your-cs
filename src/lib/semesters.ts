@@ -72,7 +72,8 @@ export const SEMESTERS: SemesterMeta[] = [
       'estruturas-essenciais',
       'ordenacao-grafos',
       'arvores-heaps',
-      'algebra-linear'
+      'algebra-linear',
+      'recursao'
     ],
     pt: {
       name: 'Capítulo 3 — Algoritmos I',
