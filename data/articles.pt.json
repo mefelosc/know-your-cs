@@ -10425,5 +10425,196 @@
       "title": "Como estudar",
       "text": "Antes do quiz, suba o bloco num Docker local e brinque de matar container — efemeridade se aprende na mão. Se o editing morder, lembre: EXPOSE documenta, -p publica."
     }
+  ],
+  "cicd-deploy": [
+    {
+      "type": "lede",
+      "text": "Deploy de sexta à tarde sem medo: cada push roda testes, build e — se tudo passa — publica sozinho, com rollback de um clique. CI ([integração contínua](https://pt.wikipedia.org/wiki/Integra%C3%A7%C3%A3o_cont%C3%ADnua)) testa toda mudança cedo; CD ([entrega contínua](https://pt.wikipedia.org/wiki/Entrega_cont%C3%ADnua)) deixa o release num botão; observabilidade (logs, métricas, traces) conta se deu certo em produção. A esteira que separa amador de time."
+    },
+    {
+      "type": "paragraph",
+      "text": "Lembra o Dockerfile de virtualizacao-containers? A esteira constrói aquela imagem a cada commit — build uma vez, promove por ambientes. E lembra os testes de testes-design? CI é o robô que os executa sem você pedir: sem teste automatizado, pipeline é esteira para o abismo."
+    },
+    {
+      "type": "heading",
+      "text": "História"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos anos 1990, release era evento trimestral com madrugada e pizza — 'merge hell' no fim. Em 2000, a Extreme Programming pregou integrar todo dia; em 2006, [Martin Fowler](https://pt.wikipedia.org/wiki/Martin_Fowler) escreveu o artigo que batizou a integração contínua. Jez Humble e David Farley (2010, Continuous Delivery) estenderam até produção; o DevOps uniu dev+ops na mesma esteira; e as métricas DORA (Accelerate, 2018) provaram com dados: elite entrega várias vezes ao dia com menos falha — velocidade E estabilidade, não ou."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/6/63/Valentine_Tanks_on_the_Assembly_Line_%2819489943364%29.jpg",
+      "alt": "Tanques em linha de montagem",
+      "caption": "Linha de montagem de guerra: integração em série — a esteira de software copiou a fábrica.",
+      "credit": "Sem restrições conhecidas, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Valentine_Tanks_on_the_Assembly_Line_(19489943364).jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "A esteira em 4 estágios. Commit dispara CI: lint, testes, build — falha rápido, avisa no PR. Artefato imutável (imagem com tag do commit) promove dev→staging→prod sem reconstruir. CD publica com estratégia: rolling (troca aos poucos), blue-green (vira a chave), canary (1% primeiro, métrica decide). Observabilidade fecha o loop: logs (o que aconteceu), métricas (quanto e quão rápido — latência, erro, saturação), traces (onde travou entre serviços). Sem SLO e alerta, deploy é fé."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Continuous_Delivery_process_diagram.svg/960px-Continuous_Delivery_process_diagram.svg.png",
+      "alt": "Diagrama do processo de entrega contínua",
+      "caption": "O funil: commit → CI → artefato → CD → produção — cada porta com teste e cada release com volta.",
+      "credit": "Diagrama de Grégoire Détrez, CC BY-SA 4.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Continuous_Delivery_process_diagram.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os pecados capitais: pipeline que ninguém olha (vermelho crônico vira paisagem), teste flaky que ensina a ignorar falha, segredo no YAML (vai para o log — use secrets do provedor), deploy sem rollback (a volta tem que ser um botão, não um plano), e monitorar só CPU (negócio quebrou com CPU linda: meça erro e latência por rota). DORA mede o time: frequência de deploy, lead time, taxa de falha e tempo de recuperação — melhore o número, não o discurso."
+    },
+    {
+      "type": "code",
+      "language": "yaml",
+      "code": "name: CI\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: '3.12' }\n      - run: pip install -r requirements.txt\n      - run: pytest -q          # vermelho aqui = merge bloqueado"
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# CD manual honesto antes do Argo: tag, push, rollout, observe\ndocker build -t app:$(git rev-parse --short HEAD) .\ndocker push app:$(git rev-parse --short HEAD)\nkubectl set image deploy/api api=app:$(git rev-parse --short HEAD)\nkubectl rollout status deploy/api   # acompanha; --undo se a métrica gritar"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1990s",
+          "title": "Release trimestral",
+          "text": "Madrugada, pizza e merge hell: deploy como evento."
+        },
+        {
+          "year": "2000",
+          "title": "XP integra todo dia",
+          "text": "Beck: integrar cedo dói menos — nasce o hábito."
+        },
+        {
+          "year": "2006",
+          "title": "Fowler batiza CI",
+          "text": "O artigo que virou prática padrão da indústria."
+        },
+        {
+          "year": "2010",
+          "title": "Continuous Delivery",
+          "text": "Humble e Farley: até produção, com botão de volta."
+        },
+        {
+          "year": "2013",
+          "title": "Docker + pipeline",
+          "text": "Artefato imutável: a imagem testada é a publicada."
+        },
+        {
+          "year": "2018",
+          "title": "DORA/Accelerate",
+          "text": "Dados, não opinião: elite entrega rápido E estável."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Contexto: onde isso se encaixa"
+    },
+    {
+      "type": "paragraph",
+      "text": "Git-avancado deu branches, testes-design deu o que rodar, containers deu o que publicar. A esteira amarra os três: commit → teste → imagem → produção → métrica. Prepara nuvem-devops (operar a esteira) e entrevistas-tecnicas ('desenhe o pipeline' é pergunta clássica)."
+    },
+    {
+      "type": "heading",
+      "text": "Uso: para que serve hoje"
+    },
+    {
+      "type": "paragraph",
+      "text": "Time sem esteira integra na sexta e debuga no sábado; com esteira, main sempre verde e release chato (elogio!). Comece pequeno: lint+testes no PR, deploy manual com tag; evolua para canary com métrica. E meça DORA do seu time antes de comprar ferramenta — ferramenta não conserta cultura."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Copie o YAML do bloco para um repo seu e faça um push quebrar de propósito — leia o log vermelho.",
+        "Adicione cache de dependências e cronometre antes/depois: minutos viram segundos.",
+        "Simule canary: publique v2 para 1 réplica de 10 e decida pelo erro, não pelo achismo.",
+        "Mova um segredo do código para secrets do provedor e reescreva o histórico (BFG) se já vazou.",
+        "Leia a [doc de Actions do GitHub](https://docs.github.com/pt/actions) e marque 3 eventos além de push."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Três engenharias da entrega: Fowler integrou, Hightower embarcou, Gregg observou — esteira, deploy e sinal."
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e ideias",
+      "items": [
+        {
+          "name": "Martin Fowler",
+          "years": "1963–",
+          "role": "CI · refactoring",
+          "text": "Bautizou a integração contínua em 2006: integrar todo dia — o artigo que virou esteira.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Martin_Fowler_%282008%29.jpg/960px-Martin_Fowler_%282008%29.jpg",
+          "alt": "Martin Fowler",
+          "credit": "Foto via Flickr, CC BY 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Martin_Fowler_(2008).jpg"
+        },
+        {
+          "name": "Kelsey Hightower",
+          "years": "1981–",
+          "role": "Kubernetes · deploy",
+          "text": "Ensinou o planeta a embarcar: do commit ao cluster em comandos legíveis — deploy para humanos.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Kelsey_Hightower.png/960px-Kelsey_Hightower.png",
+          "alt": "Kelsey Hightower",
+          "credit": "Foto de GitLab, CC BY 3.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Kelsey_Hightower.png"
+        },
+        {
+          "name": "Brendan Gregg",
+          "years": "1978–",
+          "role": "Observabilidade · performance",
+          "text": "Transformou 'está lento' em flame graph: meça primeiro, palpite nunca — o patrono do SLO.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Brendan_Gregg_2016.jpg/960px-Brendan_Gregg_2016.jpg",
+          "alt": "Brendan Gregg",
+          "credit": "Foto de xchiamiov, CC BY 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Brendan_Gregg_2016.jpg"
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Conceitos-chave",
+      "items": [
+        {
+          "term": "CI",
+          "definition": "Cada push testa e integra: vermelho cedo, barato e visível."
+        },
+        {
+          "term": "CD",
+          "definition": "Release num botão com volta: rolling, blue-green, canary."
+        },
+        {
+          "term": "Artefato imutável",
+          "definition": "Build uma vez, promove por ambientes: testado = publicado."
+        },
+        {
+          "term": "Observabilidade",
+          "definition": "Logs + métricas + traces: saber o que quebrou e onde."
+        },
+        {
+          "term": "DORA",
+          "definition": "4 métricas do time elite: frequência, lead time, falha, recuperação."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "SUBtNBWeiaE",
+      "title": "Pipeline CI/CD do ZERO no GitHub Actions (Fernanda Kipper + Fabricio Veronez)"
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar",
+      "text": "Antes do quiz, suba o YAML num repo de brinquedo e quebre de propósito — log vermelho se lê com a mão. Se o editing morder, lembre: YAML é indentação com consequências."
+    }
   ]
 }

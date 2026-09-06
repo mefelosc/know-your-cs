@@ -121,7 +121,8 @@ export const SEMESTERS: SemesterMeta[] = [
       'apis-web',
       'arquitetura-software',
       'system-design',
-      'indices-otimizacao'
+      'indices-otimizacao',
+      'cicd-deploy'
     ],
     pt: {
       name: 'Capítulo 5 — Dados & Engenharia',

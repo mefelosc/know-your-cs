@@ -13821,6 +13821,335 @@
             "text": "Before the quiz, run the code block with the numbers of the app you use at work — and sketch the URL shortener without peeking. If CAP confuses you, go back to interview step 2: numbers first, drawing second."
           }
         ]
+      },
+      {
+        "id": "cicd-deploy",
+        "areaId": "engenharia",
+        "title": "CI/CD and deploy",
+        "why": "From push to one-click rollback: pipeline, artifact and observability.",
+        "explainPrompt": "Explain CI vs CD and sketch canary with error metrics.",
+        "videos": [
+          {
+            "title": "Yaml Tutorial (TechWorld with Nana)",
+            "url": "https://www.youtube.com/watch?v=1uFVr15xDGg",
+            "meta": "TechWorld with Nana · YAML",
+            "desc": "YAML em 18 minutos: a sintaxe que o quiz editing cobra."
+          },
+          {
+            "title": "GitLab CI CD Crash Course (TechWorld with Nana)",
+            "url": "https://www.youtube.com/watch?v=qP8kir2GUgo",
+            "meta": "TechWorld with Nana · GitLab",
+            "desc": "O outro runner: mesmos estágios, outra plataforma — compare com Actions."
+          }
+        ],
+        "readings": [
+          {
+            "title": "GitHub Actions (official docs)",
+            "url": "https://docs.github.com/en/actions",
+            "desc": "Workflows, events and secrets from the source: the quiz YAML reference."
+          }
+        ],
+        "books": [
+          {
+            "title": "Accelerate",
+            "author": "Forsgren, Humble & Kim",
+            "chapter": "Chs. capabilities and DORA metrics",
+            "desc": "Data, not opinion: what separates elite from the rest in delivery."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "cd-q1",
+            "question": "CI exists to…",
+            "options": [
+              "Ship straight with no tests",
+              "Decorate the README",
+              "Approve vacations",
+              "Test and integrate every change early"
+            ],
+            "correctIndex": 3,
+            "explanation": "CI = every push tests and integrates, failing early and visibly. Shipping untested, decorating and vacations are out."
+          },
+          {
+            "id": "cd-q2",
+            "question": "Immutable artifacts mean…",
+            "options": [
+              "Build once, promote unrebuilt",
+              "Never version anything",
+              "Forbid rollback",
+              "Manual deploys only"
+            ],
+            "correctIndex": 0,
+            "explanation": "Tested = shipped: one image climbs environments. Versionless, rollback-less and manual-only deny the idea."
+          },
+          {
+            "id": "cd-q3",
+            "question": "Canary deployments…",
+            "options": [
+              "Test everything in prod at once",
+              "Roll to 1% and decide by metrics",
+              "Only work with birds",
+              "Are rollback synonyms"
+            ],
+            "correctIndex": 1,
+            "explanation": "Fraction first, metrics decide; the rest follows. All-at-once, birds and 'rollback synonym' miss."
+          },
+          {
+            "id": "cd-q4",
+            "question": "Minimum observability has…",
+            "options": [
+              "CPU only",
+              "Uptime only",
+              "Logs + metrics + traces",
+              "Access logs only"
+            ],
+            "correctIndex": 2,
+            "explanation": "Three pillars — what happened, how much/how fast, where it stuck. CPU, uptime or access-log alone blind."
+          },
+          {
+            "id": "cd-q5",
+            "question": "Gotcha: an always-green pipeline…",
+            "options": [
+              "Eternal green = weak or ignored tests (or luck)",
+              "Is the final goal",
+              "Always healthy",
+              "Proves monitoring optional"
+            ],
+            "correctIndex": 0,
+            "explanation": "Green with no suspicious failure = tests that do not test. Goal, healthy and 'skips monitoring' buy the illusion."
+          },
+          {
+            "id": "cd-q6",
+            "kind": "editing",
+            "question": "The workflow burns minutes on every WIP. Fix the trigger:",
+            "code": "name: CI\non: [push]      # ← every push, even WIP\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pytest -q",
+            "options": [
+              "Indent `jobs:` two more spaces",
+              "Swap ubuntu-latest for windows",
+              "Append `sleep 60` at the end",
+              "Scope to main + pull_request instead of every push"
+            ],
+            "correctIndex": 3,
+            "explanation": "Loose triggers burn minutes on WIP: main+PR focuses. Indentation, Windows and sleep fix no trigger."
+          },
+          {
+            "id": "cd-q7",
+            "kind": "ordering",
+            "question": "Pipeline order:",
+            "items": [
+              "Commit triggers CI",
+              "Tests and build",
+              "Artifact promotes",
+              "CD ships + monitors"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Trigger → test → promote → ship+watch: the funnel in four steps."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Flower_in_hair%2C_Betty_Gumbetter_adds_glamour_to_the_assembly_line_8b07364v.jpg/960px-Flower_in_hair%2C_Betty_Gumbetter_adds_glamour_to_the_assembly_line_8b07364v.jpg",
+          "alt": "Worker on an assembly line",
+          "caption": "1942 assembly line: every station tests and passes on — CI before CI.",
+          "credit": "Domínio público, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Flower_in_hair,_Betty_Gumbetter_adds_glamour_to_the_assembly_line_8b07364v.jpg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "Friday-afternoon deploys without fear: every push runs tests, builds and — if all green — ships itself, with one-click rollback. CI ([continuous integration](https://en.wikipedia.org/wiki/Continuous_integration)) tests every change early; CD ([continuous delivery](https://en.wikipedia.org/wiki/Continuous_delivery)) puts releases behind a button; observability ([logs, metrics, traces](https://en.wikipedia.org/wiki/Observability_(software))) reports whether prod agrees. The pipeline separating amateurs from teams."
+          },
+          {
+            "type": "paragraph",
+            "text": "Remember virtualizacao-containers' Dockerfile? The pipeline builds that image on every commit — build once, promote across environments. And remember testes-design's tests? CI is the robot running them unasked: without automated tests, a pipeline is a conveyor to the abyss."
+          },
+          {
+            "type": "heading",
+            "text": "History"
+          },
+          {
+            "type": "paragraph",
+            "text": "In the 1990s, releases were quarterly events with all-nighters and pizza — 'merge hell' at the end. In 2000, Extreme Programming preached integrating daily; in 2006, [Martin Fowler](https://en.wikipedia.org/wiki/Martin_Fowler_(software_engineer)) wrote the article naming continuous integration. Jez Humble and David Farley (2010, Continuous Delivery) extended it to production; DevOps merged dev+ops onto one pipeline; and DORA metrics (Accelerate, 2018) proved with data: elites ship many times a day with fewer failures — speed AND stability, not or."
+          },
+          {
+            "type": "image",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/6/63/Valentine_Tanks_on_the_Assembly_Line_%2819489943364%29.jpg",
+            "alt": "Tanks on an assembly line",
+            "caption": "Wartime assembly line: serial integration — software pipelines copied the factory.",
+            "credit": "No known restrictions, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Valentine_Tanks_on_the_Assembly_Line_(19489943364).jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "The pipeline in 4 stages. Commit triggers CI: lint, tests, build — fail fast, flag the PR. Immutable artifacts (images tagged by commit) promote dev→staging→prod unrebuilt. CD ships with strategy: rolling (swap gradually), blue-green (flip the switch), canary (1% first, metrics decide). Observability closes the loop: logs (what happened), metrics (how much and how fast — latency, errors, saturation), traces (where it stuck between services). Without SLOs and alerts, deploys are faith."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Continuous_Delivery_process_diagram.svg/960px-Continuous_Delivery_process_diagram.svg.png",
+            "alt": "Continuous delivery process diagram",
+            "caption": "The funnel: commit → CI → artifact → CD → production — every gate tested, every release reversible.",
+            "credit": "Diagram by Grégoire Détrez, CC BY-SA 4.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Continuous_Delivery_process_diagram.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "The deadly sins: pipelines nobody watches (chronic red becomes landscape), flaky tests teaching failure-blindness, secrets in YAML (they reach logs — use provider secrets), deploys without rollback (the way back must be a button, not a plan), and monitoring CPU only (business broke with beautiful CPU: measure errors and latency per route). DORA grades teams: deploy frequency, lead time, failure rate, recovery time — improve the number, not the narrative."
+          },
+          {
+            "type": "code",
+            "language": "yaml",
+            "code": "name: CI\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with: { python-version: '3.12' }\n      - run: pip install -r requirements.txt\n      - run: pytest -q          # red here = merge blocked"
+          },
+          {
+            "type": "code",
+            "language": "bash",
+            "code": "# honest manual CD before Argo: tag, push, rollout, watch\ndocker build -t app:$(git rev-parse --short HEAD) .\ndocker push app:$(git rev-parse --short HEAD)\nkubectl set image deploy/api api=app:$(git rev-parse --short HEAD)\nkubectl rollout status deploy/api   # follow along; --undo if metrics scream"
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1990s",
+                "title": "Quarterly releases",
+                "text": "All-nighters, pizza and merge hell: deploys as events."
+              },
+              {
+                "year": "2000",
+                "title": "XP integrates daily",
+                "text": "Beck: integrating early hurts less — the habit is born."
+              },
+              {
+                "year": "2006",
+                "title": "Fowler names CI",
+                "text": "The article that became industry default."
+              },
+              {
+                "year": "2010",
+                "title": "Continuous Delivery",
+                "text": "Humble and Farley: all the way to production, with a way back."
+              },
+              {
+                "year": "2013",
+                "title": "Docker + pipeline",
+                "text": "Immutable artifacts: the tested image is the shipped one."
+              },
+              {
+                "year": "2018",
+                "title": "DORA/Accelerate",
+                "text": "Data, not opinion: elites ship fast AND stable."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Context: where this fits"
+          },
+          {
+            "type": "paragraph",
+            "text": "Git-avancado gave branches, testes-design gave what to run, containers gave what to ship. Pipelines tie all three: commit → test → image → production → metrics. It prepares nuvem-devops (operating the pipeline) and entrevistas-tecnicas ('sketch the pipeline' is a classic)."
+          },
+          {
+            "type": "heading",
+            "text": "Use: what it is for today"
+          },
+          {
+            "type": "paragraph",
+            "text": "Teams without pipelines integrate Fridays and debug Saturdays; with them, main stays green and releases are boring (a compliment!). Start small: lint+tests on PRs, manual tagged deploys; evolve to metric-gated canaries. And measure your DORA before buying tools — tools do not fix culture."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Copy the block's YAML into a toy repo and break it on purpose — read the red log.",
+              "Add dependency caching and time before/after: minutes become seconds.",
+              "Simulate canary: ship v2 to 1 of 10 replicas and decide by errors, not gut.",
+              "Move one secret from code to provider secrets, rewrite history (BFG) if it leaked.",
+              "Read GitHub's [Actions docs](https://docs.github.com/en/actions) and star 3 events beyond push."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Three delivery engineerings: Fowler integrated, Hightower shipped, Gregg observed — pipeline, deploy, signal."
+          },
+          {
+            "type": "figures",
+            "title": "Actors: people and ideas",
+            "items": [
+              {
+                "name": "Martin Fowler",
+                "years": "1963–",
+                "role": "CI · refactoring",
+                "text": "Named continuous integration in 2006: integrate daily — the article that became pipeline.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Martin_Fowler_%282008%29.jpg/960px-Martin_Fowler_%282008%29.jpg",
+                "alt": "Martin Fowler",
+                "credit": "Photo via Flickr, CC BY 2.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Martin_Fowler_(2008).jpg"
+              },
+              {
+                "name": "Kelsey Hightower",
+                "years": "1981–",
+                "role": "Kubernetes · deploy",
+                "text": "Taught the planet to ship: from commit to cluster in readable commands — deploys for humans.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Kelsey_Hightower.png/960px-Kelsey_Hightower.png",
+                "alt": "Kelsey Hightower",
+                "credit": "Photo by GitLab, CC BY 3.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Kelsey_Hightower.png"
+              },
+              {
+                "name": "Brendan Gregg",
+                "years": "1978–",
+                "role": "Observability · performance",
+                "text": "Turned 'it is slow' into flame graphs: measure first, guess never — the SLO patron.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Brendan_Gregg_2016.jpg/960px-Brendan_Gregg_2016.jpg",
+                "alt": "Brendan Gregg",
+                "credit": "Photo by xchiamiov, CC BY 2.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Brendan_Gregg_2016.jpg"
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "CI",
+                "definition": "Every push tests and integrates: red early, cheap and visible."
+              },
+              {
+                "term": "CD",
+                "definition": "Releases behind a button with a way back: rolling, blue-green, canary."
+              },
+              {
+                "term": "Immutable artifact",
+                "definition": "Build once, promote across environments: tested = shipped."
+              },
+              {
+                "term": "Observability",
+                "definition": "Logs + metrics + traces: knowing what broke and where."
+              },
+              {
+                "term": "DORA",
+                "definition": "Elite teams' 4 metrics: frequency, lead time, failure, recovery."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "R8_veQiYBjI",
+            "title": "GitHub Actions Tutorial - Basic Concepts and CI/CD Pipeline with Docker (TechWorld with Nana)"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Before the quiz, raise the YAML in a toy repo and break it on purpose — red logs are read by hand. If the editing bites, remember: YAML is indentation with consequences."
+          }
+        ]
       }
     ]
   },
