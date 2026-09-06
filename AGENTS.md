@@ -73,8 +73,8 @@ sugestão, não prisão.
 - **Vídeos por tópico**: explicador moderno por idioma (PT BR / EN) + filmagem de
   época quando existir (mesmo ID pt/en, ex: ENIAC 1946 via Hagley). PT evita canais
   amadores: prefira Manual do Mundo, Ciência Todo Dia, UNIVESP, Curso em Vídeo, Bóson.
-- **Prova da etapa** (`QuizPlayer.svelte`, estilo freeCodeCamp): provas longas (7 questões
-  pós-Fase B) em 3 partes (`quizSection`: Conceitos → Aplicação → Pegadinhas),
+- **Prova da etapa** (`QuizPlayer.svelte`, estilo freeCodeCamp): provas de 10 questões
+  em 3 partes (`quizSection`: Conceitos → Aplicação → Pegadinhas),
   cronômetro `mm:ss` e tela de certificação com **revisão questão por questão**
   (sua resposta vs. correta + explicação). 100% segue obrigatório.
 - **Barra de qualidade dos quizzes**: 4 opções únicas, distratores plausíveis da mesma
@@ -114,15 +114,15 @@ sugestão, não prisão.
    blocos (lede, história, timeline 4, contexto, uso, lista, keyTerms 5, code,
    callout — sem embeds nesta leva), 1 vídeo oficial + 2 leituras (wiki + oficial,
    tudo HTTP 200, dedup por idioma), 1 livro canônico (sem URL), quiz 6
-   (5 multiple com rotação de gabarito gi%4 + 1 ordering). P1 do brief junto:
+   (5 multiple com rotação de gabarito gi%4 + 1 ordering) — expandido para 10 em 2026-09-06 (+3 multiple/+1 match ou +2 multiple/+1 ordering, gabarito 25/25/25/25). P1 do brief junto:
    `ingles-tecnico`, `engenharia-dados`, `hci-ux`, `consenso-raft`,
    `sockets-pratica`. Dívida de curadoria (anotada p/ depois): embeds YouTube
    por tópico, `figures` nos verbetes novos, polish EN (timeline/keyTerms que
-   ficaram verbatim PT), quiz 7q pós-Fase B.
+   ficaram verbatim PT). Quiz padrão: 10 questões (era 7q pós-Fase B).
 2. **Expansão do currículo (28 → 62 tópicos, 2026-09-05/06)** — cobertura além do plano
    original; cada novo com pacote completo ×2 idiomas (capa, verbete ~18 blocos,
    embed + 1 vídeo em lista, leitura, livro, prova de 7 com ordering —
-   padrão atual é 7q após a Fase B). Estado por área em 2026-09-06 (fila P0 do
+   padrão desde 2026-09-06 é 10q). Estado por área em 2026-09-06 (fila P0 do
    brief Grok 100% entregue, 1 tópico = 1 commit verde):
    - `comeco` (4), `fundamentos` (8: +`orientacao-objetos`, `tipos-memoria`),
      `matematica` (5), `dsa` (9: +`recursao`, `hash-dinamica`),
@@ -135,7 +135,7 @@ sugestão, não prisão.
    P1 entregue na expansão 62→160 (2026-09-06): `ingles-tecnico`, `engenharia-dados`,
    `hci-ux`, `consenso-raft`, `sockets-pratica` (antes: seções-degrau).
    Referência pronta: `historia-da-computacao` (18 blocos, capa, `figures`, 2 vídeos,
-   6 questões pt/en).
+   6 questões pt/en (10 desde 2026-09-06).
 3. Perfis locais com código simples (multiusuário no mesmo navegador, sem backend).
 4. Backend (Supabase) com contas anônimas por código — SÓ quando abrir ao público.
 5. Abertura do repo (templates, CoC, CI).

@@ -9,6 +9,14 @@ import type { Area, ContentBlock } from '$lib/types';
 const langs = { pt: pt as unknown as Area[], en: en as unknown as Area[] };
 
 describe('curriculum integrity', () => {
+  it('toda prova tem 10 questões', () => {
+    for (const areas of Object.values(langs)) {
+      for (const t of areas.flatMap((a) => a.topics)) {
+        expect(t.quiz.length, t.id).toBe(10);
+      }
+    }
+  });
+
   for (const [lang, areas] of Object.entries(langs)) {
     it(`${lang}: every question is valid for its qtype`, () => {
       for (const a of areas) {
