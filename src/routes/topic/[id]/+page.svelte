@@ -197,7 +197,7 @@
       </span>
     </div>
 
-    {#if topic.cover}
+    {#if topic.cover && tab === 'learn'}
       <figure class="mt-6 rounded-3xl overflow-hidden border border-stone-200 dark:border-stone-800 ring-1 ring-stone-900/5 shadow-sm">
         <div class="relative w-full aspect-[21/9] overflow-hidden bg-stone-200 dark:bg-stone-800">
           <img src={topic.cover.src} alt="" aria-hidden="true" loading="eager" class="absolute inset-0 h-full w-full object-cover blur-2xl scale-110 opacity-40" />
