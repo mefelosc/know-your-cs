@@ -204,6 +204,36 @@ export function isSemesterDone(
   return total > 0 && done === total;
 }
 
+/** Posição de um tópico dentro da camada de capítulos. */
+export interface TopicPosition {
+  sem: SemesterMeta;
+  semIdx: number;
+  topicIdx: number;
+}
+
+export function topicChapter(topicId: string): TopicPosition | null {
+  const semIdx = SEMESTERS.findIndex((s) => s.topicIds.includes(topicId));
+  if (semIdx < 0) return null;
+  return { sem: SEMESTERS[semIdx], semIdx, topicIdx: SEMESTERS[semIdx].topicIds.indexOf(topicId) };
+}
+
+/**
+ * Aula aberta = capítulo aberto E (primeira do capítulo OU anterior 100% concluída).
+ * Cadeado entre aulas (decisão 2026-09-06, noite).
+ */
+export function isTopicOpen(
+  p: ProgressState,
+  resourceCounts: Record<string, number>,
+  topicId: string
+): boolean {
+  const pos = topicChapter(topicId);
+  if (!pos) return false;
+  if (!isSemesterOpen(p, resourceCounts, pos.sem.id)) return false;
+  if (pos.topicIdx === 0) return true;
+  const prev = pos.sem.topicIds[pos.topicIdx - 1];
+  return isTopicDone(p, prev, resourceCounts[prev] ?? 0);
+}
+
 /** Capítulo aberto = primeiro, ou anterior 100% concluído (cadeado entre capítulos). */
 export function isSemesterOpen(
   p: ProgressState,

@@ -4,6 +4,7 @@
   import { onMount, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
   import { getTopic, getArea, getAreas, getOrderedTopics, resourceCounts, LEVELS } from '$lib/curriculum';
+  import { SEMESTERS, topicChapter, isTopicOpen } from '$lib/semesters';
   import { extractToc } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicDone } from '$lib/progress';
   import {
@@ -61,6 +62,24 @@
   $: orderedAll = getOrderedTopics($locale);
   $: prevEntry = found?.prev ? orderedAll.find((o) => o.topic.id === found.prev?.topicId) : undefined;
   $: nextEntry = found?.next ? orderedAll.find((o) => o.topic.id === found.next?.topicId) : undefined;
+  // Cadeado entre aulas: aula abre com 100% da anterior (capítulo aberto + anterior feita)
+  $: lessonOpen = topic ? isTopicOpen($progress, counts, topic.id) : false;
+  $: nextOpen = nextEntry ? isTopicOpen($progress, counts, nextEntry.topic.id) : false;
+  // Para onde voltar quando trancada: aula anterior do capítulo, ou capítulo anterior
+  $: gatePrev = ((): { href: string; title: string } | null => {
+    if (!topic) return null;
+    const pos = topicChapter(topic.id);
+    if (!pos) return { href: '/capitulos', title: 'capítulos' };
+    if (pos.topicIdx > 0) {
+      const pid = pos.sem.topicIds[pos.topicIdx - 1];
+      return { href: `/topic/${pid}`, title: getTopic($locale, pid)?.topic.title ?? pid };
+    }
+    if (pos.semIdx > 0) {
+      const ps = SEMESTERS[pos.semIdx - 1];
+      return { href: `/semestre/${ps.id}`, title: ps[$locale].name };
+    }
+    return { href: '/capitulos', title: 'capítulos' };
+  })();
 
   // Barra de progresso de leitura + scrollspy do índice
   let scrollPct = 0;
@@ -166,6 +185,27 @@
     <a href="/" class="text-sm font-semibold underline underline-offset-4">← home</a>
   </div>
 {:else}
+  {#if topic && !lessonOpen}
+    <div class="max-w-3xl mx-auto px-4 py-16 text-center">
+      <p class="text-4xl">🔒</p>
+      <h1 class="serif text-3xl mt-3">{topic.title} {tt($locale, 'gate_locked')}</h1>
+      <p class="text-stone-600 dark:text-stone-400 mt-3">
+        {tt($locale, 'gate_body_a')}
+        {#if gatePrev}<strong>{gatePrev.title}</strong>{/if}
+        {tt($locale, 'lesson_gate_b')}
+      </p>
+      <p class="mt-6 flex flex-wrap gap-3 justify-center">
+        {#if gatePrev}
+          <a href={gatePrev.href} class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-3 hover:opacity-90 transition-opacity">
+            ← {gatePrev.title}
+          </a>
+        {/if}
+        <a href="/capitulos" class="rounded-lg border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-3 hover:opacity-80">
+          {tt($locale, 'back_chapters')}
+        </a>
+      </p>
+    </div>
+  {:else}
   <article class="max-w-6xl mx-auto px-4 pt-10 pb-8">
     <!-- Progresso de leitura -->
     <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
@@ -286,10 +326,17 @@
           </a>
         {:else}<span></span>{/if}
         {#if nextEntry}
+          {#if nextOpen}
           <a href="/topic/{nextEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$locale === 'pt' ? 'Próxima' : 'Next'} →</p>
             <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.topic.title} <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums ml-2">{String(nextEntry.index + 1).padStart(2, '0')}</span></p>
           </a>
+          {:else}
+          <span class="rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right opacity-60" title={tt($locale, 'unlock_hint')}>
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">🔒 {tt($locale, 'locked')}</p>
+            <p class="font-semibold text-[15px] mt-1">{nextEntry.topic.title}</p>
+          </span>
+          {/if}
         {/if}
       </nav>
     {:else}
@@ -308,7 +355,7 @@
             >
               <div slot="actions" class="mt-5 flex gap-2 justify-center">
                 <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
-                {#if found.next}
+                {#if found.next && nextOpen}
                   <a href="/topic/{found.next.topicId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {found.next.title} →</a>
                 {:else}
                   <a href="/" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">know-your-cs ✓</a>
@@ -320,4 +367,5 @@
       </div>
     {/if}
   </article>
+  {/if}
 {/if}

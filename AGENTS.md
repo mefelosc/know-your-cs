@@ -25,9 +25,9 @@ sugestão, não prisão.
 
 - `PASS_SCORE = 100` (`src/lib/progress.ts`). Quiz exige 100%, sem exceção.
 - Tópico concluído = quiz 100% **E** todos os recursos marcados como vistos.
-- **Cadeado entre capítulos (decisão 2026-09-06, inverte a regra antiga)**: capítulo N abre
-  com 100% do anterior concluído (`isSemesterOpen` em `src/lib/semesters.ts`, tela de
-  bloqueio com volta). Dentro do capítulo e nos tópicos, ordem segue sugestão, sem bloqueio.
+- **Cadeado em sequência (decisão 2026-09-06)**: capítulo N abre com 100% do anterior
+  (`isSemesterOpen`) e aula abre com 100% da anterior do capítulo (`isTopicOpen`, tudo em
+  `src/lib/semesters.ts` com tela de bloqueio e volta). Dentro da aula, ritual sem bloqueio.
 - Ordem sugerida (nunca bloqueio): Intro → Core → Avançado; matemática pode
   correr em paralelo. Níveis em `LEVELS` (`src/lib/curriculum.ts`).
 - Progresso = `% de tópicos concluídos`, global e por nível. Sem ranks
@@ -142,8 +142,8 @@ sugestão, não prisão.
 
 ## Anti-metas (não fazer)
 
-- Sem backend/auth por email agora; sem ranks; sem diagnóstico; cadeado SÓ entre capítulos
-  (regra 2026-09-06); sem cor fora do feedback de quiz; sem URL não verificada; sem editar `curriculum.*.json` à mão.
+- Sem backend/auth por email agora; sem ranks; sem diagnóstico; cadeado SÓ em sequência
+  (capítulo e aula, regra 2026-09-06); sem cor fora do feedback de quiz; sem URL não verificada; sem editar `curriculum.*.json` à mão.
 
 ## Auditoria de mídia (2026-09-05, script `/tmp/opencode/media_audit.py`)
 

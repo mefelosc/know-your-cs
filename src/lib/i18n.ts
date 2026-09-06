@@ -208,6 +208,10 @@ const dict = {
     en: 'to unlock this chapter. Every topic counts with a 100% quiz + seen resources.'
   },
   back_chapters: { pt: '← Todos os capítulos', en: '← All chapters' },
+  lesson_gate_b: {
+    pt: 'para desbloquear esta aula. Cada aula conta com quiz 100% + recursos vistos.',
+    en: 'to unlock this lesson. Every lesson counts with a 100% quiz + seen resources.'
+  },
   milestone_label: { pt: 'marco do capítulo', en: 'chapter milestone' },
   mark_chapter_done: { pt: 'Marcar capítulo concluído', en: 'Mark chapter done' },
   review_done: { pt: 'Revisão concluída ✓', en: 'Review done ✓' },

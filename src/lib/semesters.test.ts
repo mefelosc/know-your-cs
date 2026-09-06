@@ -3,9 +3,11 @@ import {
   SEMESTERS,
   allSemesterIds,
   getSemester,
+  topicChapter,
   semesterScore,
   isSemesterDone,
-  isSemesterOpen
+  isSemesterOpen,
+  isTopicOpen
 } from '$lib/semesters';
 import { allTopicIds, resourceCounts } from '$lib/curriculum';
 import type { ProgressState } from '$lib/types';
@@ -52,6 +54,23 @@ describe('semester layer (roadmap chapters)', () => {
     expect(isSemesterDone(full, counts, 's1')).toBe(true);
     expect(isSemesterOpen(full, counts, 's2')).toBe(true);
     expect(isSemesterOpen(full, counts, 's3')).toBe(false);
+  });
+
+  it('cadeado entre aulas: aula abre com 100% da anterior', () => {
+    const s1 = getSemester('s1')!;
+    const [first, second] = s1.topicIds;
+    expect(isTopicOpen(blank, counts, first)).toBe(true);
+    expect(isTopicOpen(blank, counts, second)).toBe(false);
+    const one = doneState([first]);
+    expect(isTopicOpen(one, counts, second)).toBe(true);
+    // aula do capítulo trancado segue trancada mesmo com anterior feita
+    expect(isTopicOpen(one, counts, getSemester('s2')!.topicIds[0])).toBe(false);
+    expect(isTopicOpen(blank, counts, 'nope')).toBe(false);
+  });
+
+  it('topicChapter localiza a aula', () => {
+    expect(topicChapter('bits-bytes')).toMatchObject({ semIdx: 0, topicIdx: 2 });
+    expect(topicChapter('nope')).toBeNull();
   });
 
   it('unknown semester is closed with zero score', () => {

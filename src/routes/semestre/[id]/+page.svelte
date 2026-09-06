@@ -3,7 +3,7 @@
   import { locale, t } from '$lib/i18n';
   import { progress, isTopicDone } from '$lib/progress';
   import { getTopic, resourceCounts } from '$lib/curriculum';
-  import { SEMESTERS, getSemester, semesterScore, isSemesterOpen, isSemesterDone } from '$lib/semesters';
+  import { SEMESTERS, getSemester, semesterScore, isSemesterOpen, isSemesterDone, isTopicOpen } from '$lib/semesters';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
 
   $: semId = $page.params.id ?? '';
@@ -66,13 +66,16 @@
         {#each sem.topicIds as tid, i}
           {@const topic = getTopic($locale, tid)?.topic}
           {@const done = isTopicDone($progress, tid, counts[tid] ?? 0)}
-          {@const isNow = !done && tid === firstTodo}
+          {@const open = done || isTopicOpen($progress, counts, tid)}
+          {@const isNow = open && !done && tid === firstTodo}
           {#if topic}
             <li class="flex justify-center items-center min-h-[88px]">
               <span
-                class="flex items-center gap-3"
+                class="flex items-center gap-3 {open ? '' : 'opacity-60'}"
                 style="transform: translateX({OFFSETS[i % OFFSETS.length]}px); {i % 2 ? 'flex-direction: row-reverse; text-align: right;' : ''}"
+                title={open ? '' : $t('unlock_hint')}
               >
+                {#if open}
                 <a
                   href="/topic/{tid}"
                   class="w-14 h-14 rounded-full border-[3px] grid place-items-center text-lg font-bold transition-transform
@@ -83,12 +86,25 @@
                       : 'border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-950 text-stone-400'}"
                   aria-label={topic.title}
                 >
-                  {done ? '✓' : isNow ? '▶' : '·'}
+                  {done ? '✓' : isNow ? '▶' : open ? '·' : '🔒'}
                 </a>
+                {:else}
+                <span
+                  class="w-14 h-14 rounded-full border-[3px] border-stone-300 dark:border-stone-700 grid place-items-center text-lg text-stone-400 bg-white dark:bg-stone-950"
+                  aria-label={topic.title}
+                >🔒</span>
+                {/if}
+                {#if open}
                 <a href="/topic/{tid}" class="block rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40 px-3 py-1.5 max-w-[250px] hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
                   <span class="block font-bold text-sm leading-snug">{topic.title}</span>
                   <span class="block text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">{$t('ritual_line')}</span>
                 </a>
+                {:else}
+                <span class="block rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-1.5 max-w-[250px]">
+                  <span class="block font-bold text-sm leading-snug">{topic.title}</span>
+                  <span class="block text-[11px] text-stone-500 dark:text-stone-400 mt-0.5">{$t('locked')}</span>
+                </span>
+                {/if}
               </span>
             </li>
           {/if}
