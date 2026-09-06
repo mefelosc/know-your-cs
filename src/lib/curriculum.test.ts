@@ -219,6 +219,18 @@ describe('curriculum integrity', () => {
     }
   });
 
+  it('no resource URL repeats across topics (dedup; portraits excepted)', () => {
+    for (const areas of Object.values(langs)) {
+      const seen = new Map<string, string>();
+      for (const t of areas.flatMap((a) => a.topics)) {
+        for (const u of [...t.videos.map((v) => v.url), ...t.readings.map((r) => r.url), ...t.books.map((b) => b.url ?? '')].filter(Boolean)) {
+          expect(seen.has(u), `${t.id} reuses ${u} (first in ${seen.get(u)})`).toBe(false);
+          seen.set(u, t.id);
+        }
+      }
+    }
+  });
+
   it('intro topics have covers', () => {
     for (const areas of Object.values(langs)) {
       for (const tid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {

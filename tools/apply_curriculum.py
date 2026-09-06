@@ -32,6 +32,37 @@ def balanced(counts: list[int], total: int) -> bool:
     return all(total * 0.14 <= c <= total * 0.4 for c in counts)
 
 
+# Época compartilhada pt/en ou entre tópicos (exceção documentada do dedup).
+SHARED_URLS = {
+    "https://www.youtube.com/watch?v=r2SCpzXqmP8",  # ENIAC 1946 (Hagley, domínio público)
+}
+
+
+def check_no_duplicate_resources(curriculum: list, lang: str) -> None:
+    """Nenhuma URL de vídeo/leitura/livro em 2 tópicos (dedup §7).
+
+    Retratos do Commons (figures/images/covers) repetem de propósito
+    (Turing, Hopper & cia. são atores recorrentes) — fora do escopo.
+    """
+    seen: dict[str, str] = {}
+    for area in curriculum:
+        for topic in area["topics"]:
+            tid = topic["id"]
+            urls = (
+                [(v["url"], "video") for v in topic.get("videos", [])]
+                + [(r["url"], "reading") for r in topic.get("readings", [])]
+                + [(b["url"], "book") for b in topic.get("books", []) if b.get("url")]
+            )
+            for url, kind in urls:
+                if url in SHARED_URLS:
+                    continue
+                if url in seen:
+                    raise AssertionError(
+                        f"URL duplicada ({lang}): {url} em {seen[url]} e {tid} ({kind})"
+                    )
+                seen[url] = tid
+
+
 def apply_perm(q: dict, perm: list[int]) -> None:
     q["options"] = [q["options"][i] for i in perm]
     q["correctIndex"] = perm.index(q["correctIndex"])
@@ -128,6 +159,7 @@ def main() -> None:
         cur_path.write_text(
             json.dumps(curriculum, indent=2, ensure_ascii=False) + "\n"
         )
+        check_no_duplicate_resources(curriculum, lang)
 
         dist = [0, 0, 0, 0]
         for area in curriculum:
