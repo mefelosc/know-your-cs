@@ -8896,5 +8896,204 @@
       "title": "Como estudar",
       "text": "Antes do quiz, rode o código da César e quebre-a na força bruta; depois explique em voz alta por que a chave pública pode ser pública. Se travar na aritmética modular, volte à seção Teoria dos números — ela existe para isso."
     }
+  ],
+  "system-design": [
+    {
+      "type": "lede",
+      "text": "Um servidor aguenta mil pedidos por segundo. E quando chegam dez milhões? System design é a engenharia de responder com números: [balanceamento de carga](https://pt.wikipedia.org/wiki/Balanceamento_de_carga), [cache](https://pt.wikipedia.org/wiki/Cache), filas, réplicas e particionamento — as peças que transformam um app num sistema que sobrevive à Black Friday. É também a entrevista que decide vagas sênior: ninguém decora, todo mundo raciocina em voz alta."
+    },
+    {
+      "type": "paragraph",
+      "text": "Lembra o [DNS](https://pt.wikipedia.org/wiki/Domain_Name_System) levando você ao servidor mais próximo em redes-tcp-dns? O balanceador faz o mesmo dentro do seu datacenter, pedido a pedido. E lembra o dilema ACID vs BASE de transacoes-nosql? Aqui a conta chega: o [teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP) diz que, sob partição de rede, você escolhe entre consistência e disponibilidade — não existe almoço grátis em sistema distribuído."
+    },
+    {
+      "type": "heading",
+      "text": "História"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos anos 1990, o LAMP num servidor só resolvia quase tudo — escalar era comprar máquina maior (escala vertical). O Google estourou esse teto primeiro: [GFS](https://pt.wikipedia.org/wiki/Google_File_System) (2003), MapReduce (2004) e Bigtable (2006) provaram que milhares de PCs baratos vencem um supercomputador, se o software tolerar falha. A Amazon documentou a outra metade em 2007 com o Dynamo: disponibilidade extrema via consistência eventual. Em 2006 a AWS alugou essa lição por hora-máquina; em 2014, [Martin Fowler](https://pt.wikipedia.org/wiki/Martin_Fowler) batizou os [microsserviços](https://pt.wikipedia.org/wiki/Microsservi%C3%A7o) — e a [lei de Conway](https://pt.wikipedia.org/wiki/Lei_de_Conway) cobrou o preço: a arquitetura copiou o organograma."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Google_datacenter_%282007%29_-_panoramio_-_erwinboogert_%282%29.jpg/960px-Google_datacenter_%282007%29_-_panoramio_-_erwinboogert_%282%29.jpg",
+      "alt": "Datacenter do Google em 2007",
+      "caption": "Datacenter em 2007: milhares de máquinas baratas — a escala horizontal virou o padrão da indústria.",
+      "credit": "Via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Google_datacenter_(2007)_-_panoramio_-_erwinboogert_(2).jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O núcleo cabe em cinco peças. Stateless: servidor não guarda sessão, qualquer máquina atende qualquer pedido — escalar vira copiar. Balanceador: round-robin, menos-conexões ou hash consistente espalham a carga e tiram mortos do rodízio. Cache: cache-aside com [TTL](https://pt.wikipedia.org/wiki/Cache), [CDN](https://pt.wikipedia.org/wiki/Rede_de_distribui%C3%A7%C3%A3o_de_conte%C3%BAdo) na borda e [Redis](https://pt.wikipedia.org/wiki/Redis) no quente — 90% dos ganhos de latência moram aqui. Fila: o [Kafka](https://pt.wikipedia.org/wiki/Apache_Kafka) desacopla picos, absorve rajadas e reprocessa o que falhou. Banco: réplicas de leitura aliviam o primário, particionamento (sharding) divide o mundo em fatias — e cada fatia nova cobra consistência, vide CAP."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Load_Balancing_Cluster_%28NAT%29.svg/960px-Load_Balancing_Cluster_%28NAT%29.svg.png",
+      "alt": "Diagrama de cluster com balanceador de carga",
+      "caption": "Cluster com balanceador: um IP na frente, N máquinas atrás — morto sai do rodízio sem ninguém notar.",
+      "credit": "Diagrama de HFWMan, CC BY-SA 4.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Load_Balancing_Cluster_(NAT).svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Na entrevista, o ritual é fixo: (1) requisitos — o que o sistema faz e em que escala (DAU, leitura/escrita, armazenamento); (2) estimativas de guardanapo — 1 milhão de usuários/dia ≈ 12 requisições/s na média, ×100 no pico; (3) API e modelo de dados; (4) desenho de alto nível; (5) gargalos e trade-offs ditos em voz alta. Quem decora desenho reprova; quem estima, prioriza e assume troca passa. O bloco de código abaixo é o passo 2 automatizado."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "DAU = 10_000_000          # usuários ativos/dia\nLEITURAS_POR_USER = 20\nPICO = 5                 # pico ≈ 5x a média\n\nqps_medio = DAU * LEITURAS_POR_USER / 86_400\nqps_pico = qps_medio * PICO\nprint(f'média {qps_medio:,.0f} qps · pico {qps_pico:,.0f} qps')\n# 1 servidor (1k qps) → preciso de ~12 no pico. Ou de 1 cache (100k qps).\n\nBYTES_POR_FOTO = 2_000_000\nprint(f'storage/dia: {DAU * BYTES_POR_FOTO / 1e12:.1f} TB')\n# 20 TB/dia → conversa de CDN + storage frio, não de 'disco maior'."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "2003",
+          "title": "GFS",
+          "text": "Google prova: PCs baratos + software tolerante vencem o supercomputador."
+        },
+        {
+          "year": "2004",
+          "title": "MapReduce",
+          "text": "Computar onde o dado está — o padrão que gerou o Hadoop."
+        },
+        {
+          "year": "2006",
+          "title": "Bigtable + AWS",
+          "text": "Tabela esparsa planetária; e a nuvem alugando tudo por hora."
+        },
+        {
+          "year": "2007",
+          "title": "Dynamo",
+          "text": "A Amazon publica o paper da disponibilidade extrema e da consistência eventual."
+        },
+        {
+          "year": "2013",
+          "title": "Raft",
+          "text": "Consenso explicado para humanos: líder, eleição, log replicado."
+        },
+        {
+          "year": "2014",
+          "title": "Microsserviços",
+          "text": "Fowler e Lewis batizam; Conway cobra: arquitetura copia organograma."
+        },
+        {
+          "year": "2015",
+          "title": "Kubernetes 1.0",
+          "text": "Orquestração vira commodity — deploy, escala e cura automáticos."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Contexto: onde isso se encaixa"
+    },
+    {
+      "type": "paragraph",
+      "text": "Redes deram o caminho (DNS, TCP, TLS), bancos deram o dilema (ACID vs BASE) e concorrência deu o vocabulário (threads, filas, locks). System design é a síntese: juntar tudo sob restrição de latência, custo e falha — porque em escala, tudo que pode quebrar quebra todo dia. Prepara nuvem-devops (operar o que você desenhou) e distribuídos (o consenso que este verbete cita de passagem)."
+    },
+    {
+      "type": "heading",
+      "text": "Uso: para que serve hoje"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo produto que cresce atravessa a mesma ponte: monolito → cache na frente → réplicas de leitura → fila entre escrita e processamento → sharding do quente. Saber a ordem economiza reescritas: 9 em 10 sistemas nunca passam do passo 2, e os que passam já têm receita. Na carreira, é o filtro das vagas pleno→sênior: desenhar sob restrição, estimar e defender troca."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Desenhe um encurtador de URLs no papel: API, hash, banco, cache e o cálculo de 100M de links/mês.",
+        "Suba 3 backends + nginx como balanceador num docker-compose e mate um backend no meio do teste.",
+        "Meça com e sem cache: grave 10 mil chaves no Redis com TTL e compare a latência p99.",
+        "Leia o paper do Dynamo (só §1–4): quorum R+W>N explicado em 10 páginas.",
+        "Faça os 3 primeiros capítulos do [System Design Primer](https://github.com/donnemartin/system-design-primer): estimativas, cache e CDN."
+      ]
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/IBMPortableModularDataCenter3.jpg/960px-IBMPortableModularDataCenter3.jpg",
+      "alt": "Datacenter modular em contêineres",
+      "caption": "Datacenter modular em contêineres: escala também se entrega de caminhão — capacidade vira unidade.",
+      "credit": "Foto de Raysonho, CC BY 3.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:IBMPortableModularDataCenter3.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três escolas disputam esse desenho: Lamport provou o limite, Dean escalou o Google, Vogels vendeu a disponibilidade — teoria, escala e pragmatismo."
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e ideias",
+      "items": [
+        {
+          "name": "Leslie Lamport",
+          "years": "1941–",
+          "role": "Paxos · relógios lógicos · Turing 2013",
+          "text": "Provou que consenso em rede assíncrona tem preço (Paxos) e deu nome ao tempo distribuído — a teoria que todo desenho respeita.",
+          "src": "https://upload.wikimedia.org/wikipedia/commons/5/50/Leslie_Lamport.jpg",
+          "alt": "Leslie Lamport",
+          "credit": "Foto do próprio, uso livre, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Leslie_Lamport.jpg"
+        },
+        {
+          "name": "Jeff Dean",
+          "years": "1968–",
+          "role": "GFS · MapReduce · Bigtable",
+          "text": "Transformou cluster de PCs baratos em supercomputador de verdade — a escala como disciplina de engenharia.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Jeff_Dean_in_2025_03.jpg/960px-Jeff_Dean_in_2025_03.jpg",
+          "alt": "Jeff Dean em 2025",
+          "credit": "Foto de Cmichel67, CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Jeff_Dean_in_2025_03.jpg"
+        },
+        {
+          "name": "Werner Vogels",
+          "years": "1958–",
+          "role": "Dynamo · CTO da Amazon",
+          "text": "'Tudo falha, o tempo todo': vendeu a disponibilidade como requisito e o eventual como virtude — o pragmatismo que virou nuvem.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/WernerVogels.JPG/960px-WernerVogels.JPG",
+          "alt": "Werner Vogels",
+          "credit": "Foto de Raysonho, CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:WernerVogels.JPG"
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Conceitos-chave",
+      "items": [
+        {
+          "term": "Escala horizontal",
+          "definition": "Mais máquinas dividindo a carga (vs vertical: máquina maior) — exige stateless."
+        },
+        {
+          "term": "Balanceador de carga",
+          "definition": "Um IP na frente, N máquinas atrás: espalha pedidos e aposenta mortos."
+        },
+        {
+          "term": "Cache",
+          "definition": "Resposta guardada perto do usuário (CDN, Redis): troca frescor por velocidade."
+        },
+        {
+          "term": "Fila de mensagens",
+          "definition": "Desacopla produção de consumo (Kafka): absorve picos, reprocessa falhas."
+        },
+        {
+          "term": "Teorema CAP",
+          "definition": "Sob partição, escolha consistência ou disponibilidade — as duas, nunca."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "hlcQ_WOyNNs",
+      "title": "Full Cycle Week: Escalabilidade, Microsserviços e Sistemas Distribuídos (Full Cycle)"
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar",
+      "text": "Antes do quiz, faça a estimativa do bloco de código com os números do app que você usa no trabalho — e desenhe o encurtador de URLs sem olhar o verbete. Se o CAP embaralhar, volte ao passo 2 da entrevista: números primeiro, desenho depois."
+    }
   ]
 }

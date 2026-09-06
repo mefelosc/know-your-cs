@@ -11492,6 +11492,365 @@
             "text": "Refactor one of your classes applying one SOLID principle at a time — green tests before and after. Design is learned moving code. The exam demands 100%."
           }
         ]
+      },
+      {
+        "id": "system-design",
+        "areaId": "engenharia",
+        "title": "System design at scale",
+        "why": "From one box to ten million requests: designing under constraints and passing the senior interview.",
+        "explainPrompt": "Sketch a URL shortener for 100M links/month, with estimates.",
+        "videos": [
+          {
+            "title": "Lecture 1: Introduction (MIT 6.824 Distributed Systems)",
+            "url": "https://www.youtube.com/watch?v=cQP8WApzIQQ",
+            "meta": "MIT 6.824 · Spring 2020",
+            "desc": "Why distribution is hard: abstractions, RPC and the failure model — the university-grade foundation."
+          },
+          {
+            "title": "Lecture 3: GFS (MIT 6.824 Distributed Systems)",
+            "url": "https://www.youtube.com/watch?v=EpIgvowZr00",
+            "meta": "MIT 6.824 · Spring 2020",
+            "desc": "Google File System: how cheap disks became planetary storage — scale storage after the intro."
+          }
+        ],
+        "readings": [
+          {
+            "title": "System Design Primer (donnemartin)",
+            "url": "https://github.com/donnemartin/system-design-primer",
+            "desc": "Estimates, cache, CDN and interview sketches: the hands-on English companion."
+          }
+        ],
+        "books": [
+          {
+            "title": "Designing Data-Intensive Applications",
+            "author": "Martin Kleppmann",
+            "chapter": "Chs. replication, partitioning, consistency",
+            "url": "https://dataintensive.net/",
+            "desc": "The DDIA bible: read after the article, not before."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "sd-q1",
+            "question": "Scaling horizontally means…",
+            "options": [
+              "Adding more boxes sharing the load",
+              "Buying a bigger server",
+              "Rewriting everything in assembly",
+              "Turning the cache off"
+            ],
+            "correctIndex": 0,
+            "explanation": "Horizontal = N stateless boxes behind the balancer. Bigger server is vertical; assembly and cache are unrelated."
+          },
+          {
+            "id": "sd-q2",
+            "question": "Cache-aside works like this:…",
+            "options": [
+              "The DB pushes everything to cache",
+              "The CDN predicts the future",
+              "The app reads cache; on miss, reads DB and fills",
+              "TTL is forbidden"
+            ],
+            "correctIndex": 2,
+            "explanation": "The app manages: hit serves, miss fetches and fills with TTL. The DB pushes nothing, the CDN predicts nothing, and TTL is mandatory."
+          },
+          {
+            "id": "sd-q3",
+            "question": "A queue (Kafka) between API and worker…",
+            "options": [
+              "Slows everything down on purpose",
+              "Stores the DB password",
+              "Hides bugs from users",
+              "Decouples spikes: absorbs bursts, replays failures"
+            ],
+            "correctIndex": 3,
+            "explanation": "Queues decouple production from consumption: peaks become backlog, failures become replay. Slowness, passwords and hiding bugs are the opposite of the job."
+          },
+          {
+            "id": "sd-q4",
+            "question": "CAP theorem: under a network partition, you pick…",
+            "options": [
+              "Consistency vs availability",
+              "SQL vs NoSQL",
+              "Cache vs queue",
+              "Monolith vs microservices"
+            ],
+            "correctIndex": 0,
+            "explanation": "Partition + consistency + availability: pick 2 of 3, and partition is a fact. The other pairs are not in the theorem."
+          },
+          {
+            "id": "sd-q5",
+            "question": "Gotcha: 'microservices from day one'. Verdict?",
+            "options": [
+              "Always right: free infinite scale",
+              "Right if you use Kubernetes from day one",
+              "Right if the team is big",
+              "Wrong mostly: modular monolith first, split by pain"
+            ],
+            "correctIndex": 3,
+            "explanation": "Distributed charges network, versioning and observability from commit 1 — Conway included. Start modular, extract by pain; Kubernetes and big teams do not pay that bill."
+          },
+          {
+            "id": "sd-q6",
+            "kind": "match",
+            "question": "Match each part to its job:",
+            "pairs": [
+              {
+                "id": "p-lb",
+                "left": "Balancer",
+                "right": "spreads requests over N boxes"
+              },
+              {
+                "id": "p-cdn",
+                "left": "CDN",
+                "right": "serves static from the edge"
+              },
+              {
+                "id": "p-q",
+                "left": "Queue",
+                "right": "absorbs spikes, replays"
+              },
+              {
+                "id": "p-r",
+                "left": "Read replica",
+                "right": "takes SELECTs off the primary"
+              }
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Balancer spreads, CDN nears, queue cushions, replica relieves — each part on a distinct bottleneck."
+          },
+          {
+            "id": "sd-q7",
+            "kind": "ordering",
+            "question": "Order of a cached request:",
+            "items": [
+              "DNS resolves the domain",
+              "Balancer picks the box",
+              "App checks the cache",
+              "Database persists"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "DNS → balancer → app → cache → DB: from edge to disk, each layer filters the next."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Google_Servers.jpg/960px-Google_Servers.jpg",
+          "alt": "Google server racks",
+          "caption": "Racks like these: scaling became copying boxes, not buying bigger ones.",
+          "credit": "Foto de Wesley Nitsckie, CC BY-SA 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Google_Servers.jpg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "One server handles a thousand requests per second. What about ten million? System design is the engineering of answering with numbers: [load balancing](https://en.wikipedia.org/wiki/Load_balancing_(computing)), [caching](https://en.wikipedia.org/wiki/Cache_(computing)), queues, replicas and partitioning — the parts that turn an app into a system that survives Black Friday. It is also the interview that decides senior offers: nobody memorizes it, everybody reasons out loud."
+          },
+          {
+            "type": "paragraph",
+            "text": "Remember [DNS](https://en.wikipedia.org/wiki/Domain_Name_System) sending you to the nearest server in redes-tcp-dns? The load balancer does the same inside your datacenter, request by request. And remember the ACID vs BASE dilemma from transacoes-nosql? Here the bill arrives: the [CAP theorem](https://en.wikipedia.org/wiki/CAP_theorem) says that under a network partition, you pick consistency or availability — there is no free lunch in distributed systems."
+          },
+          {
+            "type": "heading",
+            "text": "History"
+          },
+          {
+            "type": "paragraph",
+            "text": "In the 1990s, LAMP on a single box solved almost everything — scaling meant buying a bigger machine (vertical scaling). Google broke that ceiling first: [GFS](https://en.wikipedia.org/wiki/Google_File_System) (2003), MapReduce (2004) and Bigtable (2006) proved thousands of cheap PCs beat a supercomputer, if the software tolerates failure. Amazon published the other half in 2007 with Dynamo: extreme availability via eventual consistency. In 2006 AWS rented that lesson by the machine-hour; in 2014, [Martin Fowler](https://en.wikipedia.org/wiki/Martin_Fowler) named [microservices](https://en.wikipedia.org/wiki/Microservices) — and [Conway's law](https://en.wikipedia.org/wiki/Conway%27s_law) charged the price: architecture copied the org chart."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Google_datacenter_%282007%29_-_panoramio_-_erwinboogert_%282%29.jpg/960px-Google_datacenter_%282007%29_-_panoramio_-_erwinboogert_%282%29.jpg",
+            "alt": "Google datacenter in 2007",
+            "caption": "A datacenter in 2007: thousands of cheap machines — horizontal scaling became the industry default.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Google_datacenter_(2007)_-_panoramio_-_erwinboogert_(2).jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "The core fits in five parts. Stateless: servers keep no session, any box serves any request — scaling becomes copying. Load balancer: round-robin, least-connections or consistent hashing spread load and retire the dead. Cache: cache-aside with [TTL](https://en.wikipedia.org/wiki/Cache_(computing)), [CDN](https://en.wikipedia.org/wiki/Content_delivery_network) at the edge and [Redis](https://en.wikipedia.org/wiki/Redis) for the hot set — 90% of latency wins live here. Queue: [Kafka](https://en.wikipedia.org/wiki/Apache_Kafka) decouples spikes, absorbs bursts and replays failures. Database: read replicas relieve the primary, partitioning (sharding) slices the world — and every new slice charges consistency, see CAP."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Load_Balancing_Cluster_%28NAT%29.svg/960px-Load_Balancing_Cluster_%28NAT%29.svg.png",
+            "alt": "Load balancing cluster diagram",
+            "caption": "Cluster behind a balancer: one IP in front, N machines behind — the dead leave rotation unnoticed.",
+            "credit": "Diagram by HFWMan, CC BY-SA 4.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Load_Balancing_Cluster_(NAT).svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "In the interview the ritual is fixed: (1) requirements — what the system does and at what scale (DAU, reads/writes, storage); (2) back-of-envelope estimates — 1M users/day ≈ 12 requests/s average, ×100 at peak; (3) API and data model; (4) high-level sketch; (5) bottlenecks and trade-offs said out loud. Memorizers fail; estimators who prioritize and own trade-offs pass. The code block below automates step 2."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "DAU = 10_000_000          # daily active users\nREADS_PER_USER = 20\nPEAK = 5                  # peak ≈ 5x average\n\navg_qps = DAU * READS_PER_USER / 86_400\npeak_qps = avg_qps * PEAK\nprint(f'avg {avg_qps:,.0f} qps · peak {peak_qps:,.0f} qps')\n# 1 box (1k qps) → ~12 boxes at peak. Or 1 cache (100k qps).\n\nBYTES_PER_PHOTO = 2_000_000\nprint(f'storage/day: {DAU * BYTES_PER_PHOTO / 1e12:.1f} TB')\n# 20 TB/day → CDN + cold storage talk, not 'bigger disk'."
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "2003",
+                "title": "GFS",
+                "text": "Google proves it: cheap PCs + tolerant software beat the supercomputer."
+              },
+              {
+                "year": "2004",
+                "title": "MapReduce",
+                "text": "Compute where the data lives — the pattern behind Hadoop."
+              },
+              {
+                "year": "2006",
+                "title": "Bigtable + AWS",
+                "text": "A planetary sparse table; and the cloud renting it all by the hour."
+              },
+              {
+                "year": "2007",
+                "title": "Dynamo",
+                "text": "Amazon publishes the paper of extreme availability and eventual consistency."
+              },
+              {
+                "year": "2013",
+                "title": "Raft",
+                "text": "Consensus explained for humans: leader, election, replicated log."
+              },
+              {
+                "year": "2014",
+                "title": "Microservices",
+                "text": "Fowler and Lewis name it; Conway charges: architecture copies org chart."
+              },
+              {
+                "year": "2015",
+                "title": "Kubernetes 1.0",
+                "text": "Orchestration becomes commodity — automatic deploy, scale and healing."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Context: where this fits"
+          },
+          {
+            "type": "paragraph",
+            "text": "Networks gave the path (DNS, TCP, TLS), databases gave the dilemma (ACID vs BASE), concurrency gave the vocabulary (threads, queues, locks). System design is the synthesis: everything together under latency, cost and failure constraints — because at scale, everything that can break breaks daily. It prepares nuvem-devops (operating what you drew) and distribuidos (the consensus this article only name-drops)."
+          },
+          {
+            "type": "heading",
+            "text": "Use: what it is for today"
+          },
+          {
+            "type": "paragraph",
+            "text": "Every growing product crosses the same bridge: monolith → cache in front → read replicas → queue between write and processing → sharding the hot set. Knowing the order saves rewrites: 9 in 10 systems never pass step 2, and those that do already have a recipe. Career-wise, it is the junior→senior filter: designing under constraints, estimating, defending trade-offs."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Sketch a URL shortener on paper: API, hash, database, cache, and the math for 100M links/month.",
+              "Raise 3 backends + nginx as balancer in docker-compose and kill one backend mid-test.",
+              "Measure with and without cache: store 10k keys in Redis with TTL and compare p99 latency.",
+              "Read the Dynamo paper (§1–4 only): quorum R+W>N explained in 10 pages.",
+              "Do the first 3 chapters of the [System Design Primer](https://github.com/donnemartin/system-design-primer): estimates, cache and CDN."
+            ]
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/IBMPortableModularDataCenter3.jpg/960px-IBMPortableModularDataCenter3.jpg",
+            "alt": "Containerized modular datacenter",
+            "caption": "Modular datacenter in containers: scale also arrives by truck — capacity as a unit.",
+            "credit": "Photo by Raysonho, CC BY 3.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:IBMPortableModularDataCenter3.jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "Three schools dispute this drawing: Lamport proved the limit, Dean scaled Google, Vogels sold availability — theory, scale and pragmatism."
+          },
+          {
+            "type": "figures",
+            "title": "Actors: people and ideas",
+            "items": [
+              {
+                "name": "Leslie Lamport",
+                "years": "1941–",
+                "role": "Paxos · logical clocks · Turing 2013",
+                "text": "Proved consensus over async networks has a price (Paxos) and named distributed time — the theory every sketch respects.",
+                "src": "https://upload.wikimedia.org/wikipedia/commons/5/50/Leslie_Lamport.jpg",
+                "alt": "Leslie Lamport",
+                "credit": "Own photo, free use, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Leslie_Lamport.jpg"
+              },
+              {
+                "name": "Jeff Dean",
+                "years": "1968–",
+                "role": "GFS · MapReduce · Bigtable",
+                "text": "Turned a cluster of cheap PCs into a real supercomputer — scale as an engineering discipline.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Jeff_Dean_in_2025_03.jpg/960px-Jeff_Dean_in_2025_03.jpg",
+                "alt": "Jeff Dean in 2025",
+                "credit": "Photo by Cmichel67, CC BY-SA 4.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Jeff_Dean_in_2025_03.jpg"
+              },
+              {
+                "name": "Werner Vogels",
+                "years": "1958–",
+                "role": "Dynamo · Amazon CTO",
+                "text": "'Everything fails, all the time': sold availability as a requirement and eventual as a virtue — the pragmatism that became cloud.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/WernerVogels.JPG/960px-WernerVogels.JPG",
+                "alt": "Werner Vogels",
+                "credit": "Photo by Raysonho, CC0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:WernerVogels.JPG"
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Horizontal scaling",
+                "definition": "More boxes sharing load (vs vertical: bigger box) — demands statelessness."
+              },
+              {
+                "term": "Load balancer",
+                "definition": "One IP in front, N boxes behind: spreads requests, retires the dead."
+              },
+              {
+                "term": "Cache",
+                "definition": "Answers kept near the user (CDN, Redis): trades freshness for speed."
+              },
+              {
+                "term": "Message queue",
+                "definition": "Decouples production from consumption (Kafka): absorbs spikes, replays failures."
+              },
+              {
+                "term": "CAP theorem",
+                "definition": "Under partition, pick consistency or availability — never both."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "Y6Ev8GIlbxc",
+            "title": "Distributed Systems in One Lesson by Tim Berglund (Devoxx Poland)"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Before the quiz, run the code block with the numbers of the app you use at work — and sketch the URL shortener without peeking. If CAP confuses you, go back to interview step 2: numbers first, drawing second."
+          }
+        ]
       }
     ]
   },

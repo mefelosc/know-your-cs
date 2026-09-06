@@ -114,7 +114,8 @@ export const SEMESTERS: SemesterMeta[] = [
       'colaboracao',
       'testes-design',
       'apis-web',
-      'arquitetura-software'
+      'arquitetura-software',
+      'system-design'
     ],
     pt: {
       name: 'Capítulo 5 — Dados & Engenharia',
