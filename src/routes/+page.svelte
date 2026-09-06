@@ -326,6 +326,24 @@
   </div>
 </section>
 
+<!-- ROADMAP (7 capítulos em sequência — a experiência guiada mora em /capitulos) -->
+<section class="max-w-4xl mx-auto px-4 py-6">
+  <div class="rounded-2xl bg-stone-950 text-stone-50 dark:bg-white dark:text-stone-950 p-6 sm:p-8 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-center">
+    <div>
+      <h2 class="serif text-2xl sm:text-3xl font-bold">{$t('home_roadmap_t')}</h2>
+      <p class="text-sm opacity-80 mt-2 leading-relaxed max-w-xl">{$t('home_roadmap_d')}</p>
+    </div>
+    <div class="flex flex-col gap-2 sm:items-end">
+      <a href="/capitulos" class="rounded-lg bg-stone-50 text-stone-950 dark:bg-stone-950 dark:text-stone-50 font-semibold text-sm px-6 py-3.5 hover:opacity-90 transition-opacity whitespace-nowrap">
+        {$t('start_roadmap')}
+      </a>
+      <a href="/historia" class="text-sm font-semibold underline underline-offset-4 hover:opacity-80">
+        {$t('read_full_history')}
+      </a>
+    </div>
+  </div>
+</section>
+
 <!-- CURRÍCULO (resumo — a experiência completa mora em /curriculo) -->
 <section class="max-w-4xl mx-auto px-4 py-6">
   <h2 class="serif text-3xl font-bold">{$t('path_title')}</h2>

@@ -27,7 +27,7 @@ export function toggleLocale() {
 
 const dict = {
   nav_tracks: { pt: 'Dicas', en: 'Tips' },
-  nav_path: { pt: 'Currículo', en: 'Curriculum' },
+  nav_path: { pt: 'Roadmap', en: 'Roadmap' },
   nav_nivel: { pt: 'Nível', en: 'Level' },
   hero_badge: { pt: 'Do ábaco à IA', en: 'From the abacus to AI' },
   hero_title_a: { pt: 'Saia da dúvida.', en: 'Quit doubting.' },
@@ -45,8 +45,8 @@ const dict = {
   },
   how_2_t: { pt: '2. Quiz 100%', en: '2. 100% quizzes' },
   how_2_d: {
-    pt: 'Autoavaliação exigente: marque tudo como visto e crave 100%. Sem cadeado, sem desculpa.',
-    en: 'Demanding self-checks: mark all seen, score 100%. No locks, no excuses.'
+    pt: 'Autoavaliação exigente: marque tudo como visto e crave 100%. Capítulos destravam em sequência.',
+    en: 'Demanding self-checks: mark all seen, score 100%. Chapters unlock in sequence.'
   },
   how_3_t: { pt: '3. Três níveis', en: '3. Three levels' },
   how_3_d: {
@@ -54,7 +54,7 @@ const dict = {
     en: 'Intro, Core and Advanced, as in OSSU: basics first, electives by interest.'
   },
   path_title: { pt: 'Currículo', en: 'Curriculum' },
-  path_sub: { pt: 'Três níveis, do básico ao avançado. Aberto, sem cadeado.', en: 'Three levels, basic to advanced. Open, no locks.' },
+  path_sub: { pt: 'Três níveis, do básico ao avançado. O caminho guiado mora no Roadmap.', en: 'Three levels, basic to advanced. The guided path lives in the Roadmap.' },
   topics: { pt: 'tópicos', en: 'topics' },
   questions: { pt: 'questões', en: 'questions' },
   learn_tab: { pt: 'Estudar', en: 'Study' },
@@ -118,8 +118,8 @@ const dict = {
     en: 'Every topic with cover, article, videos and a 100% quiz. Step in and explore.'
   },
   nivel_sub: {
-    pt: 'XP por estudar de verdade: sem pressa, sem cadeado. Volte todo dia e a sequência cresce.',
-    en: 'XP for truly studying: no rush, no locks. Come back daily and the streak grows.'
+    pt: 'XP por estudar de verdade: sem pressa. Volte todo dia e a sequência cresce.',
+    en: 'XP for truly studying: no rush. Come back daily and the streak grows.'
   },
   xp_how: { pt: 'Como ganhar XP', en: 'How to earn XP' },
   tips_title: { pt: 'Como aprender melhor', en: 'How to learn best' },
@@ -163,9 +163,53 @@ const dict = {
     en: 'Curriculum complete. You compiled it all.'
   },
   footer_note: {
-    pt: 'Currículo em 3 níveis. Dados só no seu navegador.',
-    en: 'Three-level curriculum. Data stays in your browser.'
+    pt: 'Como funciona: cada tópico se conclui com quiz 100% + recursos vistos · complete o capítulo para desbloquear o próximo.',
+    en: 'How it works: each topic completes with a 100% quiz + seen resources · finish the chapter to unlock the next.'
   },
+  roadmap_kicker: { pt: 'Roadmap · do alicerce à fluência', en: 'Roadmap · from bedrock to fluency' },
+  roadmap_title_a: { pt: 'A Ciência da Computação inteira,', en: 'All of computer science,' },
+  roadmap_title_b: { pt: 'num caminho até a', en: 'on one path to' },
+  roadmap_lede: {
+    pt: 'Do ábaco à máquina que aprende: cada tópico abre o próximo, e você só avança quando domina de verdade. Feito para todos que querem saber — de verdade.',
+    en: 'From the abacus to the learning machine: each topic opens the next, and you only move on when you truly master it. Made for everyone who wants to know — for real.'
+  },
+  chapters_kicker: { pt: 'Roadmap · 7 capítulos', en: 'Roadmap · 7 chapters' },
+  chapters_title: { pt: 'Um capítulo por vez.', en: 'One chapter at a time.' },
+  chapters_sub: {
+    pt: 'Complete 100% para desbloquear o próximo. Sem pressa: a ordem sugere, a constância conclui.',
+    en: 'Complete 100% to unlock the next. No rush: order suggests, consistency completes.'
+  },
+  chapter_word: { pt: 'capítulo', en: 'chapter' },
+  locked: { pt: 'bloqueado', en: 'locked' },
+  unlock_hint: {
+    pt: 'Conclua 100% dos capítulos anteriores para desbloquear',
+    en: 'Complete 100% of previous chapters to unlock'
+  },
+  gate_locked: { pt: 'bloqueado', en: 'locked' },
+  gate_body_a: {
+    pt: 'Conclua 100% de',
+    en: 'Complete 100% of'
+  },
+  gate_body_b: {
+    pt: 'para desbloquear este capítulo. Cada tópico conta com quiz 100% + recursos vistos.',
+    en: 'to unlock this chapter. Every topic counts with a 100% quiz + seen resources.'
+  },
+  back_chapters: { pt: '← Todos os capítulos', en: '← All chapters' },
+  milestone_label: { pt: 'marco do capítulo', en: 'chapter milestone' },
+  mark_chapter_done: { pt: 'Marcar capítulo concluído', en: 'Mark chapter done' },
+  review_done: { pt: 'Revisão concluída ✓', en: 'Review done ✓' },
+  ritual_line: { pt: 'Ler → ver → quiz', en: 'Read → watch → quiz' },
+  ritual_full: { pt: 'ler → ver → vistos → quiz 100%', en: 'read → watch → seen → 100% quiz' },
+  suggested_load: { pt: 'Carga sugerida', en: 'Suggested load' },
+  start_roadmap: { pt: 'Iniciar roadmap →', en: 'Start the roadmap →' },
+  read_full_history: { pt: 'Ler a história completa →', en: 'Read the full history →' },
+  full_map: { pt: 'Ver mapa completo (todos os tópicos) →', en: 'See the full map (all topics) →' },
+  home_roadmap_t: { pt: 'Siga o roadmap', en: 'Follow the roadmap' },
+  home_roadmap_d: {
+    pt: '7 capítulos do alicerce à fluência, um por vez, com 100% para avançar. Comece pela história ou vá direto ao caminho.',
+    en: '7 chapters from bedrock to fluency, one at a time, 100% to advance. Start with the story or head straight to the path.'
+  },
+  level_final: { pt: 'fim · quiz de nível', en: 'end · level quiz' },
 } as const;
 
 export type DictKey = keyof typeof dict;

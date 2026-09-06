@@ -25,6 +25,9 @@ sugestão, não prisão.
 
 - `PASS_SCORE = 100` (`src/lib/progress.ts`). Quiz exige 100%, sem exceção.
 - Tópico concluído = quiz 100% **E** todos os recursos marcados como vistos.
+- **Cadeado entre capítulos (decisão 2026-09-06, inverte a regra antiga)**: capítulo N abre
+  com 100% do anterior concluído (`isSemesterOpen` em `src/lib/semesters.ts`, tela de
+  bloqueio com volta). Dentro do capítulo e nos tópicos, ordem segue sugestão, sem bloqueio.
 - Ordem sugerida (nunca bloqueio): Intro → Core → Avançado; matemática pode
   correr em paralelo. Níveis em `LEVELS` (`src/lib/curriculum.ts`).
 - Progresso = `% de tópicos concluídos`, global e por nível. Sem ranks
@@ -82,8 +85,17 @@ sugestão, não prisão.
 
 - Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
-- Rotas: `/` (home enxuta), `/curriculo` (mapa imersivo), `/nivel` (XP/streak/badges), `/area/[id]`, `/topic/[id]`, `/quiz/[level]` (pré-renderizadas; `prerender = true` no layout).
-- Termos: Currículo (não Jornada), Tópico (não Etapa), Quiz (não Prova), Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
+- Rotas: `/` (home + chamada do Roadmap), `/capitulos` (índice dos 7 capítulos com cadeado),
+  `/historia` (narrativa em 10 partes pt/en), `/semestre/[id]` (caminho de nós + marco + gate),
+  `/curriculo` (mapa completo, legado navegável), `/nivel` (XP/streak/badges), `/area/[id]`,
+  `/topic/[id]`, `/quiz/[level]` (pré-renderizadas; `prerender = true` no layout).
+- Camada de capítulos: `src/lib/semesters.ts` (7 capítulos, mesmos 47 tópicos, funções puras +
+  `semesters.test.ts`); história em `src/lib/history.ts` (paridade pt/en); palavra rotativa em
+  `Typewriter.svelte` (respeita `prefers-reduced-motion`).
+- Termos: **Roadmap** (nome em teste desde 2026-09-06; Jornada registrado como alternativa);
+  contêiner chamado de **capítulo** nas rotas/textos, mas os nomes herdados do protótipo dizem
+  "Semestre N — X" (pendente padronizar para um só); Tópico (não Etapa), Quiz (não Prova),
+  Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), sem remote (repositório local).
 - Reatividade (Svelte 5): NUNCA chame no template função que lê estado escondido
   do componente (ex: `disabled={!canCheck()}` não atualiza — Verificar travava);
@@ -129,8 +141,8 @@ sugestão, não prisão.
 
 ## Anti-metas (não fazer)
 
-- Sem backend/auth por email agora; sem ranks; sem diagnóstico; sem reintroduzir cadeado;
-- sem cor fora do feedback de quiz; sem URL não verificada; sem editar `curriculum.*.json` à mão.
+- Sem backend/auth por email agora; sem ranks; sem diagnóstico; cadeado SÓ entre capítulos
+  (regra 2026-09-06); sem cor fora do feedback de quiz; sem URL não verificada; sem editar `curriculum.*.json` à mão.
 
 ## Auditoria de mídia (2026-09-05, script `/tmp/opencode/media_audit.py`)
 
