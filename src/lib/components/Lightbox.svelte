@@ -7,8 +7,8 @@
     if (e.key === 'Escape') closeLightbox();
   }
 
-  function onBackdrop(e: MouseEvent): void {
-    if (e.target === e.currentTarget) closeLightbox();
+  function onBackdrop(): void {
+    closeLightbox();
   }
 
   onMount(() => {
@@ -60,7 +60,7 @@
             <span class="opacity-80">
               ·
               {#if $lightbox.creditUrl}
-                <a href={$lightbox.creditUrl} target="_blank" rel="noreferrer" class="underline underline-offset-2">{$lightbox.credit}</a>
+                <a href={$lightbox.creditUrl} target="_blank" rel="noreferrer" class="underline underline-offset-2" on:click|stopPropagation>{$lightbox.credit}</a>
               {:else}
                 {$lightbox.credit}
               {/if}
