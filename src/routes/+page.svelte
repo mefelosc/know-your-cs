@@ -46,33 +46,54 @@
 
 <!-- HERO -->
 <section class="bg-stone-950 text-stone-50">
-  <div class="max-w-5xl mx-auto px-4 pt-20 pb-16 sm:pt-28 sm:pb-24">
-    <p class="mono text-[11px] uppercase tracking-[0.25em] text-stone-300 mb-5">{$t('hero_badge')} · {ids.length} {$t('topics')}</p>
-    <h1 class="serif text-5xl sm:text-7xl font-bold leading-[1.02] max-w-3xl">
-      {$t('hero_title_a')}<br />{$t('hero_title_b')}
-    </h1>
-    <p class="mt-5 text-stone-300 text-base sm:text-lg max-w-2xl leading-relaxed">{$t('hero_sub')}</p>
+  <div class="max-w-5xl mx-auto px-4 pt-20 pb-16 sm:pt-28 sm:pb-24 grid gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-center">
+    <div>
+      <p class="mono text-[11px] uppercase tracking-[0.25em] text-stone-300 mb-5">{$t('hero_badge')} · {ids.length} {$t('topics')}</p>
+      <h1 class="serif text-5xl sm:text-7xl font-bold leading-[1.02] max-w-3xl">
+        {$t('hero_title_a')}<br />{$t('hero_title_b')}
+      </h1>
+      <p class="mt-5 text-stone-300 text-base sm:text-lg max-w-2xl leading-relaxed">{$t('hero_sub')}</p>
 
-    <div class="mt-8 flex flex-wrap items-center gap-3">
-      {#if !allComplete && nextTopic}
-        <a href="/topic/{nextTopic.topic.id}" class="group rounded-lg bg-stone-50 text-stone-950 font-semibold text-[15px] pl-6 pr-5 py-3.5 hover:bg-white transition-colors inline-flex items-center gap-2">
-          {hasStarted ? `${$t('cta_continue')}: ${nextTopic.topic.title}` : $t('cta_start')}
-          <span class="group-hover:translate-x-1 transition-transform">→</span>
-        </a>
-        <a href="/curriculo" class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5 hover:border-white/70 hover:bg-white/5 transition-colors">
-          {$locale === 'pt' ? 'Ver o currículo ↓' : 'See the curriculum ↓'}
-        </a>
-      {:else}
-        <span class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5">{$t('all_done')}</span>
-      {/if}
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        {#if !allComplete && nextTopic}
+          <a href="/topic/{nextTopic.topic.id}" class="group rounded-lg bg-stone-50 text-stone-950 font-semibold text-[15px] pl-6 pr-5 py-3.5 hover:bg-white transition-colors inline-flex items-center gap-2">
+            {hasStarted ? `${$t('cta_continue')}: ${nextTopic.topic.title}` : $t('cta_start')}
+            <span class="group-hover:translate-x-1 transition-transform">→</span>
+          </a>
+          <a href="/curriculo" class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5 hover:border-white/70 hover:bg-white/5 transition-colors">
+            {$locale === 'pt' ? 'Ver o currículo ↓' : 'See the curriculum ↓'}
+          </a>
+        {:else}
+          <span class="rounded-lg border border-white/30 font-semibold text-sm px-5 py-3.5">{$t('all_done')}</span>
+        {/if}
+      </div>
+      <div class="mono mt-8 flex flex-wrap gap-x-8 gap-y-2 text-xs text-stone-300 tabular-nums">
+        <span><strong class="text-stone-50 text-base">{ids.length}</strong> {$t('topics')}</span>
+        <span><strong class="text-stone-50 text-base">{totalQuiz}</strong> {$locale === 'pt' ? 'questões' : 'questions'}</span>
+        <span><strong class="text-stone-50 text-base">100%</strong> {$locale === 'pt' ? 'para passar' : 'to pass'}</span>
+      </div>
+      <div class="mt-6 max-w-xl"><ProgressBar value={gScore} /></div>
+      <p class="text-xs text-stone-500 dark:text-stone-400 mt-2">{doneCount}/{ids.length} {$t('topics')} · {gScore}%</p>
     </div>
-    <div class="mono mt-8 flex flex-wrap gap-x-8 gap-y-2 text-xs text-stone-300 tabular-nums">
-      <span><strong class="text-stone-50 text-base">{ids.length}</strong> {$t('topics')}</span>
-      <span><strong class="text-stone-50 text-base">{totalQuiz}</strong> {$locale === 'pt' ? 'questões' : 'questions'}</span>
-      <span><strong class="text-stone-50 text-base">100%</strong> {$locale === 'pt' ? 'para passar' : 'to pass'}</span>
-    </div>
-    <div class="mt-6 max-w-xl"><ProgressBar value={gScore} /></div>
-    <p class="text-xs text-stone-500 dark:text-stone-400 mt-2">{doneCount}/{ids.length} {$t('topics')} · {gScore}%</p>
+    <figure class="overflow-hidden rounded-2xl border border-white/15 bg-white/5">
+      <div class="bg-black px-4 py-8 flex items-center justify-center">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/e/e6/Conways_game_of_life_breeder_animation.gif"
+          alt={$locale === 'pt' ? 'Jogo da Vida: padrão breeder crescendo em loop' : 'Game of Life: breeder pattern growing on loop'}
+          loading="eager"
+          decoding="async"
+          class="w-full max-w-[420px] h-auto"
+        />
+      </div>
+      <figcaption class="px-4 py-2.5 text-[13px] text-stone-400">
+        {$locale === 'pt'
+          ? 'Computação emergindo em loop: Jogo da Vida (Conway, 1970).'
+          : 'Computation emerging on loop: Game of Life (Conway, 1970).'}
+        <span class="opacity-80">
+          · <a href="https://commons.wikimedia.org/wiki/File:Conways_game_of_life_breeder_animation.gif" target="_blank" rel="noreferrer" class="underline underline-offset-2">Via Wikimedia Commons</a>
+        </span>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
@@ -80,94 +101,83 @@
 <section class="max-w-4xl mx-auto px-4 py-10">
   <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-2">{$locale === 'pt' ? 'O que é isso, afinal' : 'What is this, anyway'}</p>
   <h2 class="serif text-3xl font-bold leading-tight">{$locale === 'pt' ? 'Ciência da computação' : 'Computer science'}</h2>
-  <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed max-w-3xl">
+  <p class="text-lg text-stone-700 dark:text-stone-300 mt-3 leading-relaxed max-w-3xl">
     {$locale === 'pt'
-      ? 'É o estudo dos computadores e da computação: os fundamentos teóricos e algorítmicos, o hardware e o software — e o uso de tudo isso para processar informação. Ela junta matemática, engenharia e lógica, e vai da formulação de algoritmos à inteligência artificial.'
-      : 'It is the study of computers and computing: the theoretical and algorithmic foundations, hardware and software — and using all of it to process information. It joins mathematics, engineering and logic, running from algorithm design to artificial intelligence.'}
+      ? 'O estudo dos computadores e da computação: fundamentos, hardware, software — e o uso de tudo isso para processar informação.'
+      : 'The study of computers and computing: foundations, hardware, software — and using all of it to process information.'}
   </p>
-  <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed max-w-3xl">
-    {$locale === 'pt'
-      ? 'As raízes: a matemática deu a ideia de que toda informação vira sequências de 0s e 1s, mais o conceito de programa armazenado; a engenharia elétrica deu os circuitos, com a álgebra booleana transformando impulsos em computação. E o método experimental — hipótese, medição, refinamento — testa cada algoritmo, estrutura e arquitetura nova. O marco teórico é de 1936, quando Alan Turing descreveu sua máquina teórica e provou do que ela é capaz: nasceu o estudo do que pode (e não pode) ser computado.'
-      : 'The roots: mathematics gave the idea that all information becomes sequences of 0s and 1s, plus the stored-program concept; electrical engineering gave circuits, with Boolean algebra turning impulses into computation. And the experimental method — hypothesis, measurement, refinement — tests every new algorithm, structure and architecture. The theoretical milestone dates to 1936, when Alan Turing described his theoretical machine and proved what it can do: the study of what can (and cannot) be computed was born.'}
-  </p>
-  <figure use:reveal class="reveal mt-6 max-w-xl overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
-    <div class="bg-stone-950 px-4 py-6 flex items-center justify-center">
-      <img
-        src="https://upload.wikimedia.org/wikipedia/commons/e/e6/Conways_game_of_life_breeder_animation.gif"
-        alt={$locale === 'pt' ? 'Jogo da Vida: padrão breeder crescendo em loop' : 'Game of Life: breeder pattern growing on loop'}
-        loading="lazy"
-        decoding="async"
-        class="w-full max-w-[379px] h-auto"
-      />
-    </div>
-    <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
-      {$locale === 'pt'
-        ? 'Jogo da Vida (Conway, 1970): poucas células, evolução sem fim — computação emergindo em loop.'
-        : 'Game of Life (Conway, 1970): few cells, endless evolution — computation emerging on loop.'}
-      <span class="opacity-80">
-        · <a href="https://commons.wikimedia.org/wiki/File:Conways_game_of_life_breeder_animation.gif" target="_blank" rel="noreferrer" class="underline underline-offset-2">Via Wikimedia Commons</a>
-      </span>
-    </figcaption>
-  </figure>
-  <div class="grid sm:grid-cols-2 gap-3 mt-6">
+  <ol use:reveal class="reveal mt-8 grid grid-cols-3 lg:grid-cols-6 gap-x-3 gap-y-5">
     {#each [
-      { t: $locale === 'pt' ? 'Fundamentos e matemática' : 'Foundations and math',
-        d: $locale === 'pt' ? 'bits, lógica, probabilidade, cálculo: o alfabeto e a régua.' : 'bits, logic, probability, calculus: the alphabet and the ruler.' },
-      { t: $locale === 'pt' ? 'Algoritmos e complexidade' : 'Algorithms and complexity',
-        d: $locale === 'pt' ? 'ordenar, buscar, decidir — e medir o custo antes de rodar.' : 'sort, search, decide — and measure cost before running.' },
-      { t: $locale === 'pt' ? 'Arquitetura, sistemas e redes' : 'Architecture, systems and networks',
-        d: $locale === 'pt' ? 'do transistor ao datacenter, do processo ao pacote.' : 'from transistors to datacenters, processes to packets.' },
-      { t: $locale === 'pt' ? 'Dados' : 'Data',
-        d: $locale === 'pt' ? 'modelar, consultar e não perder nada no caminho.' : 'model, query and lose nothing along the way.' },
-      { t: $locale === 'pt' ? 'Engenharia de software' : 'Software engineering',
-        d: $locale === 'pt' ? 'Git, testes, APIs: código que dura e time que entrega.' : 'Git, tests, APIs: lasting code, shipping teams.' },
-      { t: $locale === 'pt' ? 'Teoria' : 'Theory',
-        d: $locale === 'pt' ? 'autômatos, compiladores e os limites do computável.' : 'automata, compilers and the limits of the computable.' },
-      { t: $locale === 'pt' ? 'Fronteiras' : 'Frontiers',
-        d: $locale === 'pt' ? 'segurança, IA, nuvem, frontend: para onde a área cresce.' : 'security, AI, cloud, frontend: where the field grows.' }
-    ] as f}
-      <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
-        <h3 class="font-semibold text-sm mb-1">{f.t}</h3>
-        <p class="text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed">{f.d}</p>
-      </div>
+      { y: '1936', t: $locale === 'pt' ? 'Máquina de Turing' : 'Turing machine' },
+      { y: '1945', t: $locale === 'pt' ? 'Programa armazenado' : 'Stored program' },
+      { y: '1947', t: $locale === 'pt' ? 'Transistor' : 'Transistor' },
+      { y: '1969', t: 'ARPANET' },
+      { y: '1991', t: $locale === 'pt' ? 'Web' : 'Web' },
+      { y: $locale === 'pt' ? 'Hoje' : 'Today', t: $locale === 'pt' ? 'IA' : 'AI' }
+    ] as e}
+      <li class="border-t-2 border-stone-900 dark:border-stone-100 pt-2.5">
+        <p class="mono text-xl font-bold tabular-nums">{e.y}</p>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-0.5 leading-snug">{e.t}</p>
+      </li>
     {/each}
-  </div>
-  <div use:reveal class="reveal grid sm:grid-cols-2 gap-3 mt-6">
-    <figure class="overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
-      <img
-        src="https://upload.wikimedia.org/wikipedia/commons/f/f8/Alan_Turing_%281951%29.jpg"
-        alt={$locale === 'pt' ? 'Alan Turing em 1951' : 'Alan Turing in 1951'}
-        loading="lazy"
-        decoding="async"
-        class="w-full h-64 object-cover object-top"
-      />
+  </ol>
+  <div use:reveal class="reveal grid sm:grid-cols-3 gap-3 mt-6">
+    <figure class="group overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
+      <div class="overflow-hidden">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/f/f8/Alan_Turing_%281951%29.jpg"
+          alt={$locale === 'pt' ? 'Alan Turing em 1951' : 'Alan Turing in 1951'}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-56 object-cover object-top transition-transform duration-500 group-hover:scale-105"
+        />
+      </div>
       <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
-        {$locale === 'pt' ? 'Alan Turing (1951): a máquina teórica de 1936 fundou a área.' : 'Alan Turing (1951): the 1936 theoretical machine founded the field.'}
+        {$locale === 'pt' ? '1936: a máquina teórica.' : '1936: the theoretical machine.'}
         <span class="opacity-80">
-          · <a href="https://commons.wikimedia.org/wiki/File:Alan_Turing_(1951).jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Via Wikimedia Commons</a>
+          · <a href="https://commons.wikimedia.org/wiki/File:Alan_Turing_(1951).jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Commons</a>
         </span>
       </figcaption>
     </figure>
-    <figure class="overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
-      <img
-        src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/ENIAC_Penn1.jpg/960px-ENIAC_Penn1.jpg"
-        alt={$locale === 'pt' ? 'Computador ENIAC na Universidade da Pensilvânia' : 'ENIAC computer at the University of Pennsylvania'}
-        loading="lazy"
-        decoding="async"
-        class="w-full h-64 object-cover"
-      />
+    <figure class="group overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
+      <div class="overflow-hidden">
+        <img
+          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/ENIAC_Penn1.jpg/960px-ENIAC_Penn1.jpg"
+          alt={$locale === 'pt' ? 'Computador ENIAC na Universidade da Pensilvânia' : 'ENIAC computer at the University of Pennsylvania'}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      </div>
       <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
-        {$locale === 'pt' ? 'ENIAC (UPenn): computação eletrônica em escala de sala.' : 'ENIAC (UPenn): room-scale electronic computing.'}
+        {$locale === 'pt' ? '1945: uma sala para computar.' : '1945: a room that computes.'}
         <span class="opacity-80">
-          · <a href="https://commons.wikimedia.org/wiki/File:ENIAC_Penn1.jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Via Wikimedia Commons</a>
+          · <a href="https://commons.wikimedia.org/wiki/File:ENIAC_Penn1.jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Commons</a>
+        </span>
+      </figcaption>
+    </figure>
+    <figure class="group overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
+      <div class="overflow-hidden">
+        <img
+          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/2019-08-04_Altair_8800_Computer.jpg/960px-2019-08-04_Altair_8800_Computer.jpg"
+          alt={$locale === 'pt' ? 'Computador Altair 8800' : 'Altair 8800 computer'}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      </div>
+      <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
+        {$locale === 'pt' ? '1975: o computador na mesa.' : '1975: the computer on the desk.'}
+        <span class="opacity-80">
+          · <a href="https://commons.wikimedia.org/wiki/File:2019-08-04_Altair_8800_Computer.jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Commons</a>
         </span>
       </figcaption>
     </figure>
   </div>
   <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-6 leading-relaxed max-w-3xl">
     {$locale === 'pt'
-      ? 'E para que serve? Simular o clima e epidemias, renderizar jogos e filmes, entender texto e imagens com IA — computação aplicada a quase toda disciplina. Ela é uma de cinco irmãs (engenharia de computação, sistemas e tecnologia da informação, engenharia de software), reunidas sob o nome computação. O mapa abaixo cobre esse território em 3 níveis: a ordem é sugestão, e cada tópico termina num quiz que exige 100%.'
-      : 'And what is it for? Simulating climates and epidemics, rendering games and films, understanding text and images with AI — computing applied to almost every discipline. It is one of five siblings (computer engineering, information systems and technology, software engineering), gathered under the name computing. The map below covers this territory in 3 levels: order is a suggestion, and each topic ends in a quiz requiring 100%.'}
+      ? 'O mapa abaixo cobre esse território em 3 níveis: a ordem é sugestão, e cada tópico termina num quiz que exige 100%.'
+      : 'The map below covers this territory in 3 levels: order is a suggestion, and each topic ends in a quiz requiring 100%.'}
   </p>
   <a href="/curriculo" class="inline-block mt-4 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
     {$locale === 'pt' ? 'Ver o currículo ↓' : 'See the curriculum ↓'}
