@@ -91,6 +91,19 @@
   </div>
 </section>
 
+<!-- BREVE HISTÓRIA (resumo — a versão completa mora em /historia) -->
+<section class="max-w-4xl mx-auto px-4 py-10">
+  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-2">{$t('brief_kicker')}</p>
+  <div class="max-w-3xl grid gap-3 text-[15px] text-stone-700 dark:text-stone-300 leading-relaxed">
+    <p>{$t('brief_p1')}</p>
+    <p>{$t('brief_p2')}</p>
+    <p>{$t('brief_p3')}</p>
+  </div>
+  <a href="/historia" class="inline-block mt-4 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
+    {$t('read_full_history')}
+  </a>
+</section>
+
 <!-- O QUE É CIÊNCIA DA COMPUTAÇÃO (resumo da Britannica) -->
 <section class="max-w-4xl mx-auto px-4 py-10">
   <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-2">{$locale === 'pt' ? 'O que é isso, afinal' : 'What is this, anyway'}</p>

@@ -32,12 +32,12 @@ export const SEMESTERS: SemesterMeta[] = [
       'logica-discreta'
     ],
     pt: {
-      name: 'Semestre 1 — Alicerce',
+      name: 'Capítulo 1 — Alicerce',
       tagline: 'Descobrir se CS é para você. Ritmo leve, vocabulário comum.',
       milestone: '1945 · von Neumann — o relatório que virou arquitetura'
     },
     en: {
-      name: 'Semester 1 — Foundation',
+      name: 'Chapter 1 — Foundation',
       tagline: 'Find out if CS is for you. Gentle pace, shared vocabulary.',
       milestone: '1945 · von Neumann — the report that became architecture'
     }
@@ -53,12 +53,12 @@ export const SEMESTERS: SemesterMeta[] = [
       'prob-estatistica'
     ],
     pt: {
-      name: 'Semestre 2 — Ofício',
+      name: 'Capítulo 2 — Ofício',
       tagline: 'Programar, versionar e debugar como gente grande.',
       milestone: '1947 · o bug-mariposa — erros são normais, debug é ofício'
     },
     en: {
-      name: 'Semester 2 — Craft',
+      name: 'Chapter 2 — Craft',
       tagline: 'Program, version and debug like a grown-up.',
       milestone: '1947 · the moth bug — bugs are normal, debugging is craft'
     }
@@ -73,12 +73,12 @@ export const SEMESTERS: SemesterMeta[] = [
       'algebra-linear'
     ],
     pt: {
-      name: 'Semestre 3 — Algoritmos I',
+      name: 'Capítulo 3 — Algoritmos I',
       tagline: 'Medir, estruturar, ordenar: o coração das entrevistas.',
       milestone: '1968 · Dijkstra — caminhos mais curtos, código mais claro'
     },
     en: {
-      name: 'Semester 3 — Algorithms I',
+      name: 'Chapter 3 — Algorithms I',
       tagline: 'Measure, structure, sort: the heart of interviews.',
       milestone: '1968 · Dijkstra — shorter paths, clearer code'
     }
@@ -95,12 +95,12 @@ export const SEMESTERS: SemesterMeta[] = [
       'concorrencia'
     ],
     pt: {
-      name: 'Semestre 4 — Sistemas',
+      name: 'Capítulo 4 — Sistemas',
       tagline: 'Do transistor ao pacote: onde o software encontra o ferro.',
       milestone: '1969 · Apollo + Hamilton — software que não podia falhar'
     },
     en: {
-      name: 'Semester 4 — Systems',
+      name: 'Chapter 4 — Systems',
       tagline: 'From transistor to packet: where software meets iron.',
       milestone: '1969 · Apollo + Hamilton — software that could not fail'
     }
@@ -117,12 +117,12 @@ export const SEMESTERS: SemesterMeta[] = [
       'arquitetura-software'
     ],
     pt: {
-      name: 'Semestre 5 — Dados & Engenharia',
+      name: 'Capítulo 5 — Dados & Engenharia',
       tagline: 'Guardar bem e construir junto.',
       milestone: '1970 · Codd — o modelo relacional organiza o mundo'
     },
     en: {
-      name: 'Semester 5 — Data & Engineering',
+      name: 'Chapter 5 — Data & Engineering',
       tagline: 'Store well and build together.',
       milestone: '1970 · Codd — the relational model organizes the world'
     }
@@ -141,12 +141,12 @@ export const SEMESTERS: SemesterMeta[] = [
       'combinatoria-inducao'
     ],
     pt: {
-      name: 'Semestre 6 — Teoria + pontes',
+      name: 'Capítulo 6 — Teoria + pontes',
       tagline: 'O limite do computável, com DP e grafos como ponte.',
       milestone: '1936 · Turing — o que dá para decidir'
     },
     en: {
-      name: 'Semester 6 — Theory + bridges',
+      name: 'Chapter 6 — Theory + bridges',
       tagline: 'The limits of computing, with DP and graphs as bridges.',
       milestone: '1936 · Turing — what can be decided'
     }

@@ -92,10 +92,8 @@ sugestão, não prisão.
 - Camada de capítulos: `src/lib/semesters.ts` (7 capítulos, mesmos 47 tópicos, funções puras +
   `semesters.test.ts`); história em `src/lib/history.ts` (paridade pt/en); palavra rotativa em
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
-- Termos: **Roadmap** (nome em teste desde 2026-09-06; Jornada registrado como alternativa);
-  contêiner chamado de **capítulo** nas rotas/textos, mas os nomes herdados do protótipo dizem
-  "Semestre N — X" (pendente padronizar para um só); Tópico (não Etapa), Quiz (não Prova),
-  Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
+- Termos: **Roadmap**; contêiner chamado de **capítulo** ("Capítulo N — X", 6 + Eletivas);
+  Tópico (não Etapa), Quiz (não Prova), Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), sem remote (repositório local).
 - Reatividade (Svelte 5): NUNCA chame no template função que lê estado escondido
   do componente (ex: `disabled={!canCheck()}` não atualiza — Verificar travava);

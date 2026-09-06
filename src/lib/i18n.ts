@@ -45,8 +45,8 @@ const dict = {
   },
   how_2_t: { pt: '2. Quiz 100%', en: '2. 100% quizzes' },
   how_2_d: {
-    pt: 'Autoavaliação exigente: marque tudo como visto e crave 100%. Capítulos destravam em sequência.',
-    en: 'Demanding self-checks: mark all seen, score 100%. Chapters unlock in sequence.'
+    pt: 'Autoavaliação exigente: marque tudo como visto e crave 100%. Sem cadeado, sem desculpa.',
+    en: 'Demanding self-checks: mark all seen, score 100%. No locks, no excuses.'
   },
   how_3_t: { pt: '3. Três níveis', en: '3. Three levels' },
   how_3_d: {
@@ -54,7 +54,7 @@ const dict = {
     en: 'Intro, Core and Advanced, as in OSSU: basics first, electives by interest.'
   },
   path_title: { pt: 'Currículo', en: 'Curriculum' },
-  path_sub: { pt: 'Três níveis, do básico ao avançado. O caminho guiado mora no Roadmap.', en: 'Three levels, basic to advanced. The guided path lives in the Roadmap.' },
+  path_sub: { pt: 'Três níveis, do básico ao avançado. Aberto, sem cadeado.', en: 'Three levels, basic to advanced. Open, no locks.' },
   topics: { pt: 'tópicos', en: 'topics' },
   questions: { pt: 'questões', en: 'questions' },
   learn_tab: { pt: 'Estudar', en: 'Study' },
@@ -118,8 +118,8 @@ const dict = {
     en: 'Every topic with cover, article, videos and a 100% quiz. Step in and explore.'
   },
   nivel_sub: {
-    pt: 'XP por estudar de verdade: sem pressa. Volte todo dia e a sequência cresce.',
-    en: 'XP for truly studying: no rush. Come back daily and the streak grows.'
+    pt: 'XP por estudar de verdade: sem pressa, sem cadeado. Volte todo dia e a sequência cresce.',
+    en: 'XP for truly studying: no rush, no locks. Come back daily and the streak grows.'
   },
   xp_how: { pt: 'Como ganhar XP', en: 'How to earn XP' },
   tips_title: { pt: 'Como aprender melhor', en: 'How to learn best' },
@@ -167,6 +167,19 @@ const dict = {
     en: 'How it works: each topic completes with a 100% quiz + seen resources · finish the chapter to unlock the next.'
   },
   roadmap_kicker: { pt: 'Roadmap · do alicerce à fluência', en: 'Roadmap · from bedrock to fluency' },
+  brief_kicker: { pt: 'uma breve história', en: 'a brief history' },
+  brief_p1: {
+    pt: 'Há 5 mil anos, o ábaco transformava contas em movimento de contas. No século XIX, Babbage desenhou uma máquina que nunca foi construída — e Ada Lovelace escreveu para ela o primeiro algoritmo da história.',
+    en: 'Five thousand years ago, the abacus turned counting into moving beads. In the 19th century, Babbage designed a machine that was never built — and Ada Lovelace wrote the first algorithm in history for it.'
+  },
+  brief_p2: {
+    pt: 'Em 1936, Alan Turing descreveu, no papel, o que toda máquina pode e não pode calcular. Dez anos depois, o ENIAC ocupava uma sala inteira; vinte anos depois, o transistor cabia na ponta do dedo. Dali ao PC, à web e ao celular, o padrão se repetiu: a máquina encolhe, o software engole o mundo.',
+    en: 'In 1936, Alan Turing described, on paper, what every machine can and cannot compute. Ten years later, ENIAC filled an entire room; twenty years after that, the transistor fit on a fingertip. From there to the PC, the web and the phone, the pattern repeated: machines shrink, software eats the world.'
+  },
+  brief_p3: {
+    pt: 'Hoje, máquinas aprendem com dados — e este roadmap percorre esse arco inteiro, do alicerce à fluência.',
+    en: 'Today, machines learn from data — and this roadmap walks that whole arc, from bedrock to fluency.'
+  },
   roadmap_title_a: { pt: 'A Ciência da Computação inteira,', en: 'All of computer science,' },
   roadmap_title_b: { pt: 'num caminho até a', en: 'on one path to' },
   roadmap_lede: {
