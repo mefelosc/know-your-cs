@@ -50,7 +50,8 @@ export const SEMESTERS: SemesterMeta[] = [
       'regex-ferramentas',
       'git-avancado',
       'debug-erros',
-      'prob-estatistica'
+      'prob-estatistica',
+      'orientacao-objetos'
     ],
     pt: {
       name: 'Capítulo 2 — Ofício',
