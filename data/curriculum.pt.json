@@ -10612,6 +10612,335 @@
             "text": "Provoque uma race de propósito, meça o erro, conserte com lock — depois troque por fila. Concorrência entra pelo susto controlado. A prova exige 100%."
           }
         ]
+      },
+      {
+        "id": "virtualizacao-containers",
+        "areaId": "sistemas",
+        "title": "Virtualização e containers",
+        "why": "VM finge hardware, container divide o kernel: empacotar, matar e recriar.",
+        "explainPrompt": "Explique VM vs container e escreva um Dockerfile com cache.",
+        "videos": [
+          {
+            "title": "Namespace, cgroups e Netfilter (LINUXtips)",
+            "url": "https://www.youtube.com/watch?v=V3ILFaE7q0o",
+            "meta": "LINUXtips · Descomplicando o Docker",
+            "desc": "O kernel por dentro: namespaces e cgroups — a fundação que o embed apresenta."
+          },
+          {
+            "title": "Um pouco de prática (LINUXtips)",
+            "url": "https://www.youtube.com/watch?v=r59eodKRwzk",
+            "meta": "LINUXtips · Descomplicando o Docker",
+            "desc": "Mão na massa: os primeiros containers rodando após a teoria."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Containers (Red Hat, PT-BR)",
+            "url": "https://www.redhat.com/pt-br/topics/containers",
+            "desc": "O guia empresarial em PT: conceitos, K8s e quando conteinerizar."
+          }
+        ],
+        "books": [
+          {
+            "title": "Docker Deep Dive",
+            "author": "Nigel Poulton",
+            "chapter": "Caps. imagens, containers e volumes",
+            "desc": "Do run ao swarm: a referência prática após o verbete."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "vc-q1",
+            "question": "Container × VM: a diferença central…",
+            "options": [
+              "Container divide o kernel; VM leva SO inteiro + hypervisor",
+              "São a mesma coisa",
+              "Container é mais lento",
+              "VM não isola nada"
+            ],
+            "correctIndex": 0,
+            "explanation": "Kernel compartilhado vs SO por convidado: eis o custo e a velocidade. Iguais, mais lento e 'não isola' invertem tudo."
+          },
+          {
+            "id": "vc-q2",
+            "question": "Imagem Docker é…",
+            "options": [
+              "Um container rodando",
+              "Receita imutável em camadas (copy-on-write)",
+              "Um backup do disco",
+              "Uma VM leve"
+            ],
+            "correctIndex": 1,
+            "explanation": "Receita + cache por camada: build rápido, run efêmero. Rodando, backup e 'VM leve' confundem imagem com instância."
+          },
+          {
+            "id": "vc-q3",
+            "question": "Namespaces + cgroups dão…",
+            "options": [
+              "Rede mais rápida",
+              "Compilação grátis",
+              "Isolamento de visão (PID/rede/fs) + cota de CPU/RAM",
+              "Mais disco"
+            ],
+            "correctIndex": 2,
+            "explanation": "Ver isolado + gastar limitado: as duas metades do container. Rede, compilação e disco não são o par."
+          },
+          {
+            "id": "vc-q4",
+            "question": "Para aproveitar o cache, no Dockerfile…",
+            "options": [
+              "COPY . . na primeira linha",
+              "RUN update sem install",
+              "Instalar tudo como root",
+              "Dependências estáveis primeiro, código por último"
+            ],
+            "correctIndex": 3,
+            "explanation": "Camada estável embaixo sobrevive à mudança: COPY cedo invalida tudo. Update solto, root e COPY cedo quebram o cache."
+          },
+          {
+            "id": "vc-q5",
+            "question": "Pegadinha: 'container é VM leve, trato igual'?",
+            "options": [
+              "Não: 1 processo, imutável, recria em vez de consertar; estado em volume",
+              "Sim: SSH + edição manual",
+              "Sim: vários serviços juntos",
+              "Sim: reboot resolve"
+            ],
+            "correctIndex": 0,
+            "explanation": "Gado, não pet: mata e recria, nunca conserta por dentro. SSH, multi-serviço e reboot são hábitos de VM."
+          },
+          {
+            "id": "vc-q6",
+            "kind": "editing",
+            "question": "O app sobe mas ninguém acessa de fora. Corrija:",
+            "code": "# Dockerfile termina com EXPOSE 8000\ndocker run -d --name api minha-app   # ← sobe, mas porta fechada",
+            "options": [
+              "Mapear a porta no firewall do host",
+              "Publicar com -p 8080:8000 no docker run",
+              "Trocar EXPOSE por VOLUME",
+              "Trocar CMD por RUN no Dockerfile"
+            ],
+            "correctIndex": 1,
+            "explanation": "EXPOSE documenta, -p publica: sem mapeamento não há rota. Firewall, VOLUME e CMD não abrem porta de container."
+          },
+          {
+            "id": "vc-q7",
+            "kind": "ordering",
+            "question": "Ordem do Dockerfile:",
+            "items": [
+              "FROM na imagem base",
+              "COPY requirements + RUN install",
+              "COPY do código",
+              "CMD do processo"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Base → deps → código → comando: do estável ao volátil, do cache ao run."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Container-Terminal_Bremerhaven_02.jpg/960px-Container-Terminal_Bremerhaven_02.jpg",
+          "alt": "Terminal de contêineres em Bremerhaven",
+          "caption": "Caixa padrão, guindaste padrão: a logística inventou o container antes do Docker.",
+          "credit": "Foto de H. Zell, CC BY-SA 3.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Container-Terminal_Bremerhaven_02.jpg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "'Na minha máquina funciona.' Container é o fim dessa frase: a aplicação viaja com bibliotecas, config e SO de usuário — e roda igual em qualquer host com o mesmo kernel. [Virtualização](https://pt.wikipedia.org/wiki/Virtualiza%C3%A7%C3%A3o) finge hardware (VM: SO inteiro por convidado); container divide o kernel com isolamento (namespaces) e limite (cgroups). Este verbete fecha a pendência do mapa: VM vs container, com Dockerfile de verdade."
+          },
+          {
+            "type": "paragraph",
+            "text": "Lembra o 'SO usa a mesma ideia' de concorrencia? Isolamento de processos virou isolamento de containers: PID, rede e filesystem próprios por container. E lembra o monolito vs microsserviços de system-design? Container é a unidade que tornou microsserviço barato — empacotar, matar e recriar em segundos."
+          },
+          {
+            "type": "heading",
+            "text": "História"
+          },
+          {
+            "type": "paragraph",
+            "text": "VMs nasceram nos mainframes IBM (1967, CP/CMS): um ferro, vários SOs. Nos 2000, VMware e Xen levaram isso ao datacenter — e o custo (GBs por VM, boot em minutos) motivou a volta de ideia antiga: chroot com esteroides. O kernel Linux juntou namespaces (visão isolada) + cgroups (cota de CPU/RAM) + copy-on-write; em 2013, Solomon Hykes empacotou tudo no [Docker](https://pt.wikipedia.org/wiki/Docker_(software)) com UX decente — e 'funciona na minha máquina' virou piada de museu. [Kubernetes](https://pt.wikipedia.org/wiki/Kubernetes) (2014, Google) virou o maestro: milhares de containers com deploy, escala e cura."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/IBM_System_360_%284358133497%29.jpg/960px-IBM_System_360_%284358133497%29.jpg",
+            "alt": "Mainframe IBM System/360",
+            "caption": "System/360: VMs nasceram aqui (CP/CMS, 1967) — um ferro, vários sistemas.",
+            "credit": "Foto de Marcin Wichary, CC BY 2.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:IBM_System_360_(4358133497).jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "O mapa: imagem é receita imutável em camadas (cada RUN/COPY uma camada, cache por camada); container é imagem + camada fina de escrita — matar não dói, recriar é instantâneo. VM: hypervisor + kernel + SO por convidado (isolamento forte, GBs, minutos). Container: mesmo kernel, namespaces isolam (PID, net, mount), cgroups limitam (CPU, RAM, IO) — isolamento bom, MBs, milissegundos. O preço: kernel compartilhado (vazou o kernel, vazou tudo) e estado — container é gado, não pet: dado vive em volume, nunca dentro."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Container_cranes_at_the_MPET-_MSC_PSA_European_Terminal_in_Port_of_Antwerp.jpg/960px-Container_cranes_at_the_MPET-_MSC_PSA_European_Terminal_in_Port_of_Antwer.jpg",
+            "alt": "Guindastes de terminal de contêineres ao pôr do sol",
+            "caption": "Antuérpia ao entardecer: caixa padrão, guindaste padrão — imagem padrão, runtime padrão.",
+            "credit": "Foto de Trougnouf, CC BY 4.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Container_cranes_at_the_MPET-_MSC_PSA_European_Terminal_in_Port_of_Antwerp_(Kieldrecht,_Belgium)_during_the_sunset_civil_twilight_(DSCF3919).jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "Dockerfile é a receita: FROM base mínima, dependências estáveis ANTES do código volátil (cache!), um processo no CMD (exec form, para sinal chegar), USER não-root, .dockerignore generoso. Erros clássicos: COPY . . na primeira linha (mata o cache), apt-get update sem install na mesma camada, segredo com ENV (vaza no history — use secret/mount), e tratar container como VM (SSH dentro, edição manual, reboot como conserto)."
+          },
+          {
+            "type": "code",
+            "language": "dockerfile",
+            "code": "FROM python:3.12-slim\nWORKDIR /app\n# estáveis primeiro: o cache sobrevive à mudança do código\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n# volátil por último: só esta camada reconstrói\nCOPY app.py .\nUSER nobody\nEXPOSE 8000\nCMD [\"python\", \"app.py\"]   # exec form: SIGTERM chega ao processo"
+          },
+          {
+            "type": "code",
+            "language": "bash",
+            "code": "docker build -t minha-app .\ndocker run -d -p 8080:8000 --name api minha-app   # -p publica: EXPOSE sozinho não abre porta\ndocker logs -f api        # stdout é o log: sem SSH dentro\ndocker exec -it api sh    # inspeção, não moradia"
+          },
+          {
+            "type": "timeline",
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "year": "1967",
+                "title": "CP/CMS na IBM",
+                "text": "Um mainframe, vários SOs: nasce a VM."
+              },
+              {
+                "year": "1979–2008",
+                "title": "chroot→cgroups",
+                "text": "Isolamento e cota entram no kernel, peça por peça."
+              },
+              {
+                "year": "2001",
+                "title": "VMware no x86",
+                "text": "Datacenter virtualiza: GBs por VM, boot em minutos."
+              },
+              {
+                "year": "2013",
+                "title": "Docker",
+                "text": "Hykes empacota namespaces+cgroups com UX: container para todos."
+              },
+              {
+                "year": "2014",
+                "title": "Kubernetes",
+                "text": "Google abre o Borg: orquestra milhares com deploy e cura."
+              },
+              {
+                "year": "Hoje",
+                "title": "Gado, não pet",
+                "text": "Imutável, efêmero, declarativo: mata e recria, nunca conserta."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Contexto: onde isso se encaixa"
+          },
+          {
+            "type": "paragraph",
+            "text": "SO-processos deu o processo, concorrência deu o isolamento, redes deu a porta publicada. Container é a síntese operacional — e prepara nuvem-devops (operar o que empacotou) e cicd-deploy (imagem por commit, rollback por tag)."
+          },
+          {
+            "type": "heading",
+            "text": "Uso: para que serve hoje"
+          },
+          {
+            "type": "paragraph",
+            "text": "Dev igual prod: compose sobe banco+API+fila num comando. CI idêntico: a imagem testada é a imagem publicada. Escala honesta: réplicas atrás de balanceador, estado em volume gerenciado. E entrevista: 'desenhe o deploy' começa no Dockerfile multistage e termina no rollout do K8s."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Conteinerize um script seu com o Dockerfile do bloco e meça: build 1 vs build 2 (cache!).",
+              "Quebre o cache de propósito: mova o COPY para cima e cronometre a diferença.",
+              "Prove a efemeridade: escreva arquivo dentro, mate o container, mostre que sumiu — depois monte volume.",
+              "Limite com --memory e --cpus e estoure de propósito: observe o OOM killer, não o host.",
+              "Leia o guia de [containers da Red Hat](https://www.redhat.com/pt-br/topics/containers) e compare VM×container na sua stack."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Três camadas da abstração: Rosenblum virtualizou, Torvalds isolou, Hykes empacotou — máquina, kernel e UX."
+          },
+          {
+            "type": "figures",
+            "title": "Atores: pessoas e ideias",
+            "items": [
+              {
+                "name": "Mendel Rosenblum",
+                "years": "1962–",
+                "role": "VMware · Stanford",
+                "text": "Levou a VM do mainframe ao x86: datacenter virou software — o passo que cobrou GBs e motivou containers.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Mendel_rosenblum.jpg/960px-Mendel_rosenblum.jpg",
+                "alt": "Mendel Rosenblum",
+                "credit": "Foto de Janex, CC BY-SA 3.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Mendel_rosenblum.jpg"
+              },
+              {
+                "name": "Linus Torvalds",
+                "years": "1969–",
+                "role": "Linux · kernel",
+                "text": "Sem cgroups/namespaces não há container: o kernel que isola e limita — a fundação invisível.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/1_RETRAT_01_Linus_Torvalds.jpg/960px-1_RETRAT_01_Linus_Torvalds.jpg",
+                "alt": "Linus Torvalds",
+                "credit": "Foto de JericoDelayah, CC BY-SA 3.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:1_RETRAT_01_Linus_Torvalds.jpg"
+              },
+              {
+                "name": "Solomon Hykes",
+                "years": "1983–",
+                "role": "Docker · 2013",
+                "text": "Empacotou kernel pronto com UX irresistível: git para ambientes — 'funciona na minha máquina' aposentada.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/518392245AG185_TechCrunch_D_-_Solomon_Hykes.jpg/960px-518392245AG185_TechCrunch_D_-_Solomon_Hykes.jpg",
+                "alt": "Solomon Hykes",
+                "credit": "Foto de TechCrunch, CC BY 2.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:518392245AG185_TechCrunch_D_-_Solomon_Hykes.jpg"
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "term": "Máquina virtual",
+                "definition": "SO inteiro por convidado sobre hypervisor: isolamento máximo, custo máximo."
+              },
+              {
+                "term": "Container",
+                "definition": "Kernel compartilhado + namespaces/cgroups: MBs, segundos, efêmero."
+              },
+              {
+                "term": "Imagem",
+                "definition": "Receita imutável em camadas: cache por camada, build rápido."
+              },
+              {
+                "term": "Dockerfile",
+                "definition": "FROM→deps→código→CMD: estáveis embaixo, volátil em cima."
+              },
+              {
+                "term": "Volume",
+                "definition": "Estado fora do container: mata e recria sem perder dado."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "qZevFPMtQho",
+            "title": "Day-01 - 01 - O que são containers | Descomplicando o Docker (LINUXtips)"
+          },
+          {
+            "type": "callout",
+            "title": "Como estudar",
+            "text": "Antes do quiz, suba o bloco num Docker local e brinque de matar container — efemeridade se aprende na mão. Se o editing morder, lembre: EXPOSE documenta, -p publica."
+          }
+        ]
       }
     ]
   },

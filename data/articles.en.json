@@ -10234,5 +10234,196 @@
       "title": "How to study",
       "text": "Before the quiz, write one problem in the block's 3 styles and run them — hands learn what eyes miss. If Prolog stalls, read aloud: 'parent of whom?'."
     }
+  ],
+  "virtualizacao-containers": [
+    {
+      "type": "lede",
+      "text": "'Works on my machine.' Containers end that sentence: the app travels with libraries, config and userland — running the same on any host with the same kernel. Virtualization fakes hardware (VM: a whole OS per guest); containers share the kernel with isolation (namespaces) and limits (cgroups). This article closes the map's gap: VM vs container, with a real Dockerfile."
+    },
+    {
+      "type": "paragraph",
+      "text": "Remember concorrencia's 'the OS uses the same idea'? Process isolation became container isolation: own PID, network and filesystem per container. And remember system-design's monolith vs microservices? Containers are the unit that made microservices cheap — pack, kill and recreate in seconds."
+    },
+    {
+      "type": "heading",
+      "text": "History"
+    },
+    {
+      "type": "paragraph",
+      "text": "VMs were born on IBM mainframes (1967, CP/CMS): one iron, many OSes. In the 2000s, [VMware](https://en.wikipedia.org/wiki/VMware) and Xen took it to the datacenter — and the cost (GBs per VM, minute-long boots) revived an old idea: chroot on steroids. The Linux kernel assembled namespaces (isolated view) + cgroups (CPU/RAM quota) + copy-on-write; in 2013, [Solomon Hykes](https://en.wikipedia.org/wiki/Solomon_Hykes) packed it all into [Docker](https://en.wikipedia.org/wiki/Docker_(software)) with decent UX — and 'works on my machine' became museum humor. [Kubernetes](https://en.wikipedia.org/wiki/Kubernetes) (2014, Google) became the conductor: thousands of containers with deploy, scale and healing."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/IBM_System_360_%284358133497%29.jpg/960px-IBM_System_360_%284358133497%29.jpg",
+      "alt": "IBM System/360 mainframe",
+      "caption": "System/360: VMs were born here (CP/CMS, 1967) — one iron, many systems.",
+      "credit": "Photo by Marcin Wichary, CC BY 2.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:IBM_System_360_(4358133497).jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "The map: an image is an immutable recipe in layers (each RUN/COPY a layer, cached per layer); a container is image + thin writable layer — killing is painless, recreating instant. VM: hypervisor + kernel + OS per guest (strong isolation, GBs, minutes). Container: same kernel, namespaces isolate (PID, net, mount), cgroups limit (CPU, RAM, IO) — good isolation, MBs, milliseconds. The price: shared kernel (leak the kernel, leak all) and state — containers are cattle, not pets: data lives in volumes, never inside."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Container_cranes_at_the_MPET-_MSC_PSA_European_Terminal_in_Port_of_Antwerp.jpg/960px-Container_cranes_at_the_MPET-_MSC_PSA_European_Terminal_in_Port_of_Antwer.jpg",
+      "alt": "Container terminal cranes at sunset",
+      "caption": "Antwerp at dusk: standard box, standard crane — standard image, standard runtime.",
+      "credit": "Photo by Trougnouf, CC BY 4.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Container_cranes_at_the_MPET-_MSC_PSA_European_Terminal_in_Port_of_Antwerp_(Kieldrecht,_Belgium)_during_the_sunset_civil_twilight_(DSCF3919).jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dockerfiles are the recipe: minimal FROM, stable dependencies BEFORE volatile code (cache!), one process in CMD (exec form, so signals arrive), non-root USER, generous .dockerignore. Classic mistakes: COPY . . on line one (kills cache), apt-get update without install in one layer, secrets via ENV (leaks in history — use secret mounts), and treating containers as VMs (SSH inside, hand edits, reboot as fix)."
+    },
+    {
+      "type": "code",
+      "language": "dockerfile",
+      "code": "FROM python:3.12-slim\nWORKDIR /app\n# stable first: cache survives code changes\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\n# volatile last: only this layer rebuilds\nCOPY app.py .\nUSER nobody\nEXPOSE 8000\nCMD [\"python\", \"app.py\"]   # exec form: SIGTERM reaches the process"
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "docker build -t my-app .\ndocker run -d -p 8080:8000 --name api my-app   # -p publishes: EXPOSE alone opens nothing\ndocker logs -f api        # stdout is the log: no SSH inside\ndocker exec -it api sh    # inspection, not residence"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1967",
+          "title": "CP/CMS at IBM",
+          "text": "One mainframe, many OSes: the VM is born."
+        },
+        {
+          "year": "1979–2008",
+          "title": "chroot→cgroups",
+          "text": "Isolation and quotas enter the kernel, piece by piece."
+        },
+        {
+          "year": "2001",
+          "title": "VMware on x86",
+          "text": "Datacenters virtualize: GBs per VM, minute boots."
+        },
+        {
+          "year": "2013",
+          "title": "Docker",
+          "text": "Hykes packs namespaces+cgroups with UX: containers for all."
+        },
+        {
+          "year": "2014",
+          "title": "Kubernetes",
+          "text": "Google opens Borg: orchestrate thousands with deploy and healing."
+        },
+        {
+          "year": "Today",
+          "title": "Cattle, not pets",
+          "text": "Immutable, ephemeral, declarative: kill and recreate, never repair."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Context: where this fits"
+    },
+    {
+      "type": "paragraph",
+      "text": "SO-processos gave processes, concorrencia gave isolation, redes gave published ports. Containers are the operational synthesis — and prepare nuvem-devops (operating what you packed) and cicd-deploy (image per commit, rollback per tag)."
+    },
+    {
+      "type": "heading",
+      "text": "Use: what it is for today"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dev equals prod: compose raises DB+API+queue in one command. Identical CI: the tested image is the shipped image. Honest scale: replicas behind balancers, state in managed volumes. And interviews: 'sketch the deploy' starts at the multistage Dockerfile and ends at the K8s rollout."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Containerize one of your scripts with the block's Dockerfile and measure: build 1 vs build 2 (cache!).",
+        "Break the cache on purpose: move COPY up and time the difference.",
+        "Prove ephemerality: write a file inside, kill the container, show it is gone — then mount a volume.",
+        "Limit with --memory and --cpus and burst on purpose: watch the OOM killer, not the host.",
+        "Read Docker's [what-is-a-container](https://www.docker.com/resources/what-container/) and map VM vs container onto your stack."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Three layers of abstraction: Rosenblum virtualized, Torvalds isolated, Hykes packed — machine, kernel, UX."
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and ideas",
+      "items": [
+        {
+          "name": "Mendel Rosenblum",
+          "years": "1962–",
+          "role": "VMware · Stanford",
+          "text": "Took VMs from mainframes to x86: datacenters became software — the step charging GBs that motivated containers.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Mendel_rosenblum.jpg/960px-Mendel_rosenblum.jpg",
+          "alt": "Mendel Rosenblum",
+          "credit": "Photo by Janex, CC BY-SA 3.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Mendel_rosenblum.jpg"
+        },
+        {
+          "name": "Linus Torvalds",
+          "years": "1969–",
+          "role": "Linux · kernel",
+          "text": "No cgroups/namespaces, no containers: the kernel that isolates and limits — the invisible foundation.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/1_RETRAT_01_Linus_Torvalds.jpg/960px-1_RETRAT_01_Linus_Torvalds.jpg",
+          "alt": "Linus Torvalds",
+          "credit": "Photo by JericoDelayah, CC BY-SA 3.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:1_RETRAT_01_Linus_Torvalds.jpg"
+        },
+        {
+          "name": "Solomon Hykes",
+          "years": "1983–",
+          "role": "Docker · 2013",
+          "text": "Packed a ready kernel with irresistible UX: git for environments — 'works on my machine' retired.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/518392245AG185_TechCrunch_D_-_Solomon_Hykes.jpg/960px-518392245AG185_TechCrunch_D_-_Solomon_Hykes.jpg",
+          "alt": "Solomon Hykes",
+          "credit": "Photo by TechCrunch, CC BY 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:518392245AG185_TechCrunch_D_-_Solomon_Hykes.jpg"
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key concepts",
+      "items": [
+        {
+          "term": "Virtual machine",
+          "definition": "Whole OS per guest over a hypervisor: maximum isolation, maximum cost."
+        },
+        {
+          "term": "Container",
+          "definition": "Shared kernel + namespaces/cgroups: MBs, seconds, ephemeral."
+        },
+        {
+          "term": "Image",
+          "definition": "Immutable layered recipe: per-layer cache, fast builds."
+        },
+        {
+          "term": "Dockerfile",
+          "definition": "FROM→deps→code→CMD: stable below, volatile above."
+        },
+        {
+          "term": "Volume",
+          "definition": "State outside the container: kill and recreate without losing data."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "jPdIRX6q4jA",
+      "title": "What is Docker? Docker container concept explained (TechWorld with Nana)"
+    },
+    {
+      "type": "callout",
+      "title": "How to study",
+      "text": "Before the quiz, raise the block in a local Docker and play at killing containers — ephemerality is learned by hand. If the editing bites, remember: EXPOSE documents, -p publishes."
+    }
   ]
 }

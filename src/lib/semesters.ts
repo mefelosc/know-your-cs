@@ -96,7 +96,8 @@ export const SEMESTERS: SemesterMeta[] = [
       'sistemas-arquivos',
       'redes-http',
       'redes-tcp-dns',
-      'concorrencia'
+      'concorrencia',
+      'virtualizacao-containers'
     ],
     pt: {
       name: 'Capítulo 4 — Sistemas',
