@@ -41,6 +41,9 @@ sugestão, não prisão.
   `data/articles.*.json`, `data/quiz-v2.*.json`, `data/videos.*.json`,
   `data/covers.json` (capas 21:9, mesmos `src` pt/en, `alt/caption` por idioma),
   `tools/apply_curriculum.py` (idempotente; re-execução não muda nada).
+- **Links wiki nos verbetes**: sintaxe `[Rótulo](https://…)` nos textos (`richtext.ts`, com
+  escape anti-XSS e parênteses balanceados); pt → `pt.wikipedia.org`, en → `en.wikipedia.org`,
+  sem artigo → busca Google. Toda URL verificada (HTTP 200/API) antes de commitar.
 - **Paridade pt/en**: mesmos `topic.id`, mesmos `quiz[].id` na mesma ordem, mesmas contagens
   (o checklist de vistos usa índice). Textos traduzidos, não copiados.
 - **Vídeos DIFEREM por idioma**: PT = conteúdo brasileiro bem produzido (Manual do Mundo,
