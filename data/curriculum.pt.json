@@ -36573,6 +36573,1643 @@
         ],
         "buildsOn": "Opera o virtualizacao-containers e tolerancia-falhas em cluster.",
         "depth": 2
+      },
+      {
+        "id": "cripto-simetrica",
+        "areaId": "eletivas",
+        "title": "Cripto simétrica, hashes e KDFs",
+        "why": "Cifrar arquivo corretamente: AES, modos, hash com sal e nunca inventar cifra.",
+        "explainPrompt": "Cifre com AES-GCM, hasheie senha com argon2 e quebre MD5 sem sal.",
+        "videos": [
+          {
+            "title": "CryptoHack",
+            "url": "https://cryptohack.org/",
+            "meta": "cryptohack.org",
+            "desc": "Desafios grátis de cripto."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Advanced Encryption Standard",
+            "url": "https://pt.wikipedia.org/wiki/Advanced_Encryption_Standard",
+            "desc": "Leitura de base: o verbete Advanced Encryption Standard."
+          },
+          {
+            "title": "GPG Handbook",
+            "url": "https://www.gnupg.org/gph/en/manual.html",
+            "desc": "Cifrar na prática."
+          }
+        ],
+        "books": [
+          {
+            "title": "Serious Cryptography",
+            "author": "Jean-Philippe Aumasson",
+            "chapter": "Cap. 1–4",
+            "desc": "Cifrar sem inventar."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 1,
+            "explanation": "Revise modos de bloco: ECB cifra blocos iguais de forma igual, então o desenho sobrevive; prefira GCM ou CBC com IV aleatório.",
+            "id": "cs-q1",
+            "options": [
+              "É mais lento que os outros modos",
+              "Blocos iguais cifram igual (vaza o desenho)",
+              "Exige chave duas vezes mais longa",
+              "Não compila em processador moderno"
+            ],
+            "question": "ECB é perigoso porque…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise guarda de senha: sal único mata rainbow table, lentidão mata adivinhação; MD5 e base64 não fazem nenhum dos dois.",
+            "id": "cs-q2",
+            "options": [
+              "MD5 puro sem sal",
+              "Texto claro no banco",
+              "Sal único + função lenta (argon2/bcrypt)",
+              "Base64 da senha"
+            ],
+            "question": "Senha se guarda com…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise cifragem autenticada: o GCM gera etiqueta que falha na verificação se qualquer byte foi alterado.",
+            "id": "cs-q3",
+            "options": [
+              "Comprime os dados antes de cifrar",
+              "Acelera a cifragem em hardware",
+              "Assina com chave RSA",
+              "Autentica (detecta adulteração)"
+            ],
+            "question": "GCM além de cifrar…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise o papel da KDF: esticar segredo memorizável em chave, cobrando tempo e memória por tentativa.",
+            "id": "cs-q4",
+            "options": [
+              "Senha fraca em chave forte (com custo)",
+              "Chave forte em senha fraca",
+              "Texto claro em hash grátis",
+              "Nada: KDF é só um nome"
+            ],
+            "question": "KDF transforma…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise a primeira regra da cripto: desenho secreto esconde falha; primitiva auditada sobreviveu a anos de ataque.",
+            "id": "cs-q5",
+            "options": [
+              "Ótimo: cifra secreta é mais segura",
+              "Não invente cripto: use primitiva auditada",
+              "Vale se a chave tiver 512 bits",
+              "Vale se for escrita em C"
+            ],
+            "question": "Pegadinha: 'criei minha cifra, é secreta'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a ordem do ritual de senha: sal, hash lento, guarde ambos, compare com segurança.",
+            "id": "cs-q6",
+            "items": [
+              "Gerar sal único",
+              "argon2(senha, sal)",
+              "Guardar sal+hash",
+              "Comparar com timing seguro"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Guardar senha direito:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Knowledge_Vault%2C_Bank_of_Thailand_Learning_Center%2C_December_2024.jpg/1920px-Knowledge_Vault%2C_Bank_of_Thailand_Learning_Center%2C_December_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Cripto simétrica, hashes e KDFs",
+          "caption": "The \"Knowledge Vault\" at the Bank of Thailand Learning Center occupies one of the building's original strong rooms from when it served as th",
+          "credit": "Paul_012 / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AKnowledge_Vault%2C_Bank_of_Thailand_Learning_Center%2C_December_2024.jpg"
+        },
+        "content": [
+          {
+            "text": "Criptografia simétrica usa a mesma chave secreta para cifrar e decifrar: quem tem a chave lê tudo, quem não tem vê só ruído. Este verbete cobre o essencial prático — AES com modo autenticado, funções de hash para integridade, guarda de senhas com sal e KDFs — e a regra de ouro: nunca invente sua própria cifra, use primitivas auditadas.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico aplica de uma vez duas bases anteriores. Da mentalidade de segurança vem o hábito de nomear o atacante e o modo de falha antes de escolher a ferramenta, e da teoria dos números vem a intuição da chave como número gigante onde adivinhar é inviável. A cripto simétrica é o primeiro lugar onde essas ideias viram operação diária: gerar chaves, cifrar arquivos e provar que nada foi alterado.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "A história começa com o DES de chave curta como padrão federal em 1976 e chega à era moderna quando o [Advanced Encryption Standard](https://pt.wikipedia.org/wiki/Advanced_Encryption_Standard) o substituiu em 2001 após competição aberta. Colisões práticas aposentaram o MD5 para assinaturas em 2004, e a Password Hashing Competition elegeu o Argon2 em 2015, fechando o ciclo aberto pela teoria da [função hash criptográfica](https://pt.wikipedia.org/wiki/Fun%C3%A7%C3%A3o_hash_criptogr%C3%A1fica).",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Padrão federal com chave curta; a força bruta o torna obsoleto em poucas décadas.",
+                "title": "DES",
+                "year": "1976"
+              },
+              {
+                "text": "O Rijndael vence a competição aberta e vira o padrão mundial de cifragem em bloco.",
+                "title": "AES",
+                "year": "2001"
+              },
+              {
+                "text": "Colisões práticas são demonstradas, e o MD5 é aposentado para assinaturas e certificados.",
+                "title": "MD5 quebra",
+                "year": "2004"
+              },
+              {
+                "text": "A Password Hashing Competition elege um vencedor resistente a GPU para guardar senhas.",
+                "title": "Argon2 vence",
+                "year": "2015"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "A cripto simétrica fica entre a mentalidade de segurança e a infraestrutura de chaves públicas: ela pressupõe um segredo já compartilhado e entrega a partir daí confidencialidade e integridade em volume. Tudo acima, de sessões TLS a backups cifrados, aluga essas primitivas. Dominar modos, nonces, sais e custos aqui torna certificados, protocolos e resposta a incidentes bem mais fáceis de raciocinar depois.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Use AES-GCM sempre que um arquivo, disco ou mensagem precisar de sigilo mais detecção de adulteração num passo só. Use SHA-256 para conferir downloads e identificar dados, nunca para guardar senhas. Guarde senhas só com sal único e função lenta resistente a memória como Argon2 ou bcrypt, e estique segredos fracos de usuário em chaves com KDF que cobre tempo e memória de verdade.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "AES e modos: GCM autentica junto de cifrar; ECB vaza desenho, como mostra o famoso pinguim",
+              "Hash: SHA-256 confere integridade; MD5 e SHA-1 estão aposentados para assinatura",
+              "Senha: sal único mais argon2 ou bcrypt, nunca hash rápido puro",
+              "KDF: deriva chave de senha fraca com custo ajustável em tempo e memória"
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "AES em modo Galois Counter: cifra e produz etiqueta de autenticação que detecta qualquer adulteração.",
+                "term": "AES-GCM"
+              },
+              {
+                "definition": "Modo Electronic Codebook: blocos iguais de claro cifram igual, vazando figuras e estrutura; evite-o.",
+                "term": "Modo ECB"
+              },
+              {
+                "definition": "Valor aleatório único misturado em cada hash de senha, para que senhas iguais gerem resumos diferentes.",
+                "term": "Sal"
+              },
+              {
+                "definition": "Vencedor de 2015 para hash de senha, resistente a memória; dificulta adivinhação em GPU e ASIC.",
+                "term": "argon2"
+              },
+              {
+                "definition": "Função de derivação de chave: transforma senha fraca em chave forte a um custo computacional ajustável.",
+                "term": "KDF"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "import hashlib, hmac, os\nsal = os.urandom(16)\ndk = hashlib.pbkdf2_hmac(\"sha256\", \"senha-fraca-123\".encode(), sal, 210_000)\nprint(\"sal:\", sal.hex())\nprint(\"derivada:\", dk.hex()[:32] + \"...\")\nok = hmac.compare_digest(dk, hashlib.pbkdf2_hmac(\"sha256\", \"senha-fraca-123\".encode(), sal, 210_000))\nprint(\"confere:\", ok)\nprint(\"sha256:\", hashlib.sha256(b\"documento importante\").hexdigest())",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Cifre um arquivo com AES-GCM, decifre, troque um byte do cifrado e veja a autenticação falhar. Gere o hash de uma senha de três jeitos — SHA-256 puro, SHA-256 com sal e KDF lenta — e compare o custo de quebra. Refaça o quiz até cada explicação parecer óbvia.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "seguranca"
+        ],
+        "buildsOn": "Aplica o seguranca e a teoria-numeros: chave secreta compartilhada.",
+        "depth": 3
+      },
+      {
+        "id": "pki-tls",
+        "areaId": "eletivas",
+        "title": "PKI e TLS na mão: cadeia e pinning",
+        "why": "Emitir, verificar e revogar: o tls-certificados virando chave de fenda.",
+        "explainPrompt": "Crie CA local, emita cert, suba HTTPS e valide a cadeia.",
+        "videos": [
+          {
+            "title": "step-ca Docs",
+            "url": "https://smallstep.com/docs/step-ca/",
+            "meta": "smallstep.com",
+            "desc": "Sua CA em minutos."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Infraestrutura de chaves públicas",
+            "url": "https://pt.wikipedia.org/wiki/Infraestrutura_de_chaves_p%C3%BAblicas",
+            "desc": "Leitura de base: o verbete Infraestrutura de chaves públicas."
+          },
+          {
+            "title": "SSL Labs Test",
+            "url": "https://www.ssllabs.com/ssltest/",
+            "desc": "Teste seu servidor."
+          }
+        ],
+        "books": [
+          {
+            "title": "Bulletproof TLS and PKI",
+            "author": "Ivan Ristić",
+            "chapter": "Cap. 4–6",
+            "desc": "Emitir e validar."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 2,
+            "explanation": "Revise assinaturas: só o dono da privada as produz, então verificar prova autoria, não sigilo.",
+            "id": "pk-q1",
+            "options": [
+              "Sigilo total da mensagem",
+              "Velocidade extra na conexão",
+              "Autoria (só o dono tem ela)",
+              "Nada: assinatura é decorativa"
+            ],
+            "question": "Assinar com a PRIVADA prova…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise pinning: o app ignora qualquer cadeia que não bata com a chave fixada, mesmo válida.",
+            "id": "pk-q2",
+            "options": [
+              "Vírus no servidor",
+              "Phishing por e-mail",
+              "Ataque DDoS",
+              "CA comprometida emitindo cert falso"
+            ],
+            "question": "Pinning protege contra…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise revogação: OCSP responde se o cert morreu antes de expirar; a privada nunca viaja.",
+            "id": "pk-q3",
+            "options": [
+              "Se o cert foi revogado",
+              "A chave privada do site",
+              "O preço do certificado",
+              "O dono do navegador"
+            ],
+            "question": "OCSP responde…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise vida curta: cert de 90 dias só funciona com renovação automatizada estilo ACME.",
+            "id": "pk-q4",
+            "options": [
+              "Pagar mais pelo certificado",
+              "Automação (renovar na mão não escala)",
+              "Trocar de CA todo mês",
+              "Nada: 90 dias é só sugestão"
+            ],
+            "question": "Cert de 90 dias força…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise o que o TLS dá: canal cifrado até um destino talvez desonesto; audite o código à parte.",
+            "id": "pk-q5",
+            "options": [
+              "Sim: cadeado garante app honesto",
+              "Com certificado EV, sim",
+              "Não: canal seguro ≠ código honesto",
+              "Só vale para app mobile"
+            ],
+            "question": "Pegadinha: 'cadeado verde = app seguro'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a ordem do ritual de emissão: CA primeiro, depois o cert do site, servir e validar a cadeia.",
+            "id": "pk-q6",
+            "items": [
+              "Criar CA local",
+              "Emitir cert do site",
+              "Servir HTTPS",
+              "Validar a cadeia"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Emitir e servir:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Custom_Stamps_Metal_Stamps_Wax_Seals_Stamps_on_table.jpg/1920px-Custom_Stamps_Metal_Stamps_Wax_Seals_Stamps_on_table.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "PKI e TLS na mão: cadeia e pinning",
+          "caption": "Custom Stamps Metal Stamps Wax Seals Stamps",
+          "credit": "P1898 / CC BY 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ACustom_Stamps_Metal_Stamps_Wax_Seals_Stamps_on_table.jpg"
+        },
+        "content": [
+          {
+            "text": "Infraestrutura de chaves públicas é a maquinaria que torna o TLS confiável: pares de chaves, autoridades certificadoras, cadeias até uma raiz instalada e revogação quando algo dá errado. Este verbete põe a chave de fenda na sua mão com openssl de verdade: crie uma CA local, emita um certificado, sirva HTTPS, valide a cadeia e fixe a chave dentro do app.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico é a continuação mão na massa da teoria de certificados, trocando diagramas por comandos que você mesmo digita. A cripto simétrica ensinou a guardar um segredo compartilhado; aqui cada lado guarda sua chave privada enquanto as metades públicas viajam dentro de certificados assinados. A virada mental é sair de confiar só na matemática para confiar numa cadeia de assinaturas com raiz em algum lugar que seu sistema já acredita.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "A ideia de combinar segredo em público chegou com Diffie-Hellman em 1976, e a Netscape com as CAs comerciais a transformou em produto com o SSL em 1994. Os aplicativos depois aprenderam a desconfiar até de cadeia válida fixando a própria chave, prática documentada junto da [infraestrutura de chaves públicas](https://pt.wikipedia.org/wiki/Infraestrutura_de_chaves_p%C3%BAblicas). O handshake inteiro que os certificados viabilizam é o protocolo moderno [Transport Layer Security](https://pt.wikipedia.org/wiki/Transport_Layer_Security).",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Diffie-Hellman mostra que dá para combinar segredo em canal público.",
+                "title": "Chave pública",
+                "year": "1976"
+              },
+              {
+                "text": "A Netscape lança o SSL e surgem as autoridades certificadoras comerciais.",
+                "title": "SSL/CA",
+                "year": "1994"
+              },
+              {
+                "text": "Apps fixam a chave esperada para resistir a CAs que emitem certificado indevido.",
+                "title": "Pinning popular",
+                "year": "2013"
+              },
+              {
+                "text": "Emissão gratuita e automatizada vira rotina de fundo para certificados de vida curta.",
+                "title": "ACME grátis",
+                "year": "2016"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "A PKI fica entre a cripto simétrica e o cenário de ameaças web: resolve o problema de distribuir chaves que segredos compartilhados não resolvem, ao preço de confiar em terceiros. Tudo que precisa de servidor autenticado, de registro de pacotes a página de login, aluga essa confiança. Entender cadeias e revogação aqui torna concretos os tópicos seguintes sobre injeção, sessões e resposta a incidentes.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Use CA local em desenvolvimento para reproduzir com fidelidade o TLS de produção, e CA pública automatizada para tudo alcançável da internet. Fixe a chave pública esperada dentro de apps móveis que enfrentam redes hostis, monitore expiração e revogação em vez de presumir validade, e automatize a renovação para que a vida de noventa dias vire recurso em vez de indisponibilidade.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Papéis assimétricos: pública cifra, privada abre; invertidos, assinam e qualquer um confere",
+              "CAs: quem assina atesta; a cadeia precisa alcançar uma raiz confiável instalada",
+              "Pinning: o app só confia na sua chave, resistindo a certificado válido porém errado",
+              "Revogação: listas CRL e OCSP, mais certificados de vida curta renovados por automação"
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Metade da chave que você publica: qualquer um cifra para ela, mas só o dono da privada decifra.",
+                "term": "Chave pública"
+              },
+              {
+                "definition": "Autoridade certificadora: organização cuja assinatura atesta que uma chave pertence a um nome.",
+                "term": "CA"
+              },
+              {
+                "definition": "Regra no app que só confia numa chave ou certificado esperado, barrando cadeia válida porém errada.",
+                "term": "Pinning"
+              },
+              {
+                "definition": "Declarar um certificado morto antes de expirar após comprometer chave ou emissão indevida.",
+                "term": "Revogação"
+              },
+              {
+                "definition": "Protocolo de gestão automatizada de certificados: emite e renova sem clique humano.",
+                "term": "ACME"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "openssl req -x509 -newkey rsa:2048 -keyout ca.key -out ca.crt -days 30 -nodes -subj \"/CN=Minha CA Local\"\nopenssl req -newkey rsa:2048 -keyout site.key -out site.csr -nodes -subj \"/CN=localhost\"\nopenssl x509 -req -in site.csr -CA ca.crt -CAkey ca.key -CAcreateserial -out site.crt -days 30\nopenssl verify -CAfile ca.crt site.crt",
+            "language": "bash",
+            "type": "code"
+          },
+          {
+            "text": "Rode os quatro comandos, quebre a cadeia removendo a CA e leia o erro exato de verificação. Depois sirva uma página em HTTPS com seu certificado e fixe a chave num cliente de teste. Explique cada resposta do quiz em voz alta, sobretudo por que o cadeado verde nada diz sobre código honesto.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "cripto-simetrica"
+        ],
+        "buildsOn": "Mão na massa do tls-certificados com openssl de verdade.",
+        "depth": 3
+      },
+      {
+        "id": "owasp-top10",
+        "areaId": "eletivas",
+        "title": "OWASP Top 10: injeção, XSS e quebras de acesso",
+        "why": "Explorar e corrigir no app demo: o ranking das falhas que mais vazam.",
+        "explainPrompt": "Injete SQL, dispare XSS refletido e corrija os 2 com parametrização/escape.",
+        "videos": [
+          {
+            "title": "OWASP Top 10",
+            "url": "https://owasp.org/Top10/",
+            "meta": "owasp.org",
+            "desc": "O ranking oficial."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Injeção de SQL",
+            "url": "https://pt.wikipedia.org/wiki/Inje%C3%A7%C3%A3o_de_SQL",
+            "desc": "Leitura de base: o verbete Injeção de SQL."
+          },
+          {
+            "title": "Juice Shop",
+            "url": "https://owasp.org/www-project-juice-shop/",
+            "desc": "App vulnerável para treinar."
+          }
+        ],
+        "books": [
+          {
+            "title": "OWASP Testing Guide",
+            "author": "OWASP",
+            "chapter": "Cap. 1–4",
+            "desc": "Testar como atacante."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 3,
+            "explanation": "Revise a mecânica da injeção: a aspa escapa do literal de string e a tautologia torna o WHERE sempre verdade.",
+            "id": "ow-q1",
+            "options": [
+              "É uma senha mestra universal",
+              "É bug do banco de dados",
+              "É um vírus no formulário",
+              "Quebra a string e injeta condição sempre-verdade"
+            ],
+            "question": "`' OR '1'='1` funciona porque…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a cura: placeholder mantém a entrada como dado, para nunca virar código SQL.",
+            "id": "ow-q2",
+            "options": [
+              "Query parametrizada (nunca concatenar)",
+              "Senha forte no banco",
+              "Firewall na frente do site",
+              "reCAPTCHA no formulário"
+            ],
+            "question": "Cura da injeção SQL:"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise os sabores de XSS: payload armazenado persiste no servidor e dispara para cada visitante posterior.",
+            "id": "ow-q3",
+            "options": [
+              "Na linguagem de programação usada",
+              "Persiste no servidor e atinge quem abrir",
+              "No navegador da vítima",
+              "Na velocidade do ataque"
+            ],
+            "question": "XSS armazenado difere do refletido em…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise controle de acesso: confira dono sempre no servidor; nunca confie em id que chega do navegador.",
+            "id": "ow-q4",
+            "options": [
+              "Um vírus que troca ids",
+              "Um firewall de aplicação",
+              "Acessar objeto alheio trocando id na URL",
+              "Um hash de sessão"
+            ],
+            "question": "IDOR é…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise defesa em profundidade: WAF filtra payload conhecido, mas o código vulnerável segue explorável.",
+            "id": "ow-q5",
+            "options": [
+              "Sim: WAF dispensa qualquer correção",
+              "Sim, com a regra certa",
+              "Só para falha crítica",
+              "Não: WAF é curativo; corrija a causa no código"
+            ],
+            "question": "Pegadinha: 'WAF dispensa corrigir'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a ordem da caçada: ache entrada crua, teste aspa, confirme execução e parametrize.",
+            "id": "ow-q6",
+            "items": [
+              "Achar entrada crua",
+              "Testar aspas",
+              "Confirmar execução",
+              "Parametrizar"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Caçar injeção:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/View_through_a_broken_window_from_a_room_in_Sanatorium_du_Basil%2C_Stoumont%2C_Belgium_%28DSCF3542%2CDSCF3545%29.jpg/1920px-View_through_a_broken_window_from_a_room_in_Sanatorium_du_Basil%2C_Stoumont%2C_Belgium_%28DSCF3542%2CDSCF3545%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "OWASP Top 10: injeção, XSS e quebras de acesso",
+          "caption": "View through a broken window from a room in Sanatorium du Basil, Stoumont, Belgium (DSCF3542,DSCF3545)",
+          "credit": "Trougnouf / CC BY 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AView_through_a_broken_window_from_a_room_in_Sanatorium_du_Basil%2C_Stoumont%2C_Belgium_%28DSCF3542%2CDSCF3545%29.jpg"
+        },
+        "content": [
+          {
+            "text": "O OWASP Top 10 ranqueia as falhas que mais vazam dados em aplicações reais, e três delas pagam as contas do atacante: injeção, cross-site scripting e quebra de controle de acesso. Este verbete ensina a explorar cada uma num app demo e depois corrigir a causa raiz com queries parametrizadas, escape por contexto e checagem de autorização em todo objeto.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico é a continuação prática da segurança aplicada: o mesmo app demo vira alvo, e o ranking dá nome a falhas que você talvez já intuísse. A injeção pune concatenar string, o scripting pune ecoar saída sem escape, e a quebra de acesso pune confiar em identificador que chega do navegador. A mentalidade de checklist aprendida aqui vale para todo pull request que você revisar na vida.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "O ranking em si nasceu em 2003 e virou o idioma comum da segurança web. Strings clássicas de [injeção de SQL](https://pt.wikipedia.org/wiki/Inje%C3%A7%C3%A3o_de_SQL) como aspa-or-um-igual-a-um drenaram milhares de sites por volta de 2007, uma falha conhecida no Struts expôs 147 milhões de registros em 2017, e a falha Log4Shell de 2021 mostrou que uma única dependência expõe meio planeta, inclusive via cadeias de [cross-site scripting](https://pt.wikipedia.org/wiki/Cross-site_scripting).",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "O ranking que vira o idioma comum das revisões de segurança web.",
+                "title": "OWASP Top 10",
+                "year": "2003"
+              },
+              {
+                "text": "Injeção automatizada em massa drena milhares de sites e populariza a classe de ataque.",
+                "title": "Mass SQLi",
+                "year": "2007"
+              },
+              {
+                "text": "Uma falha conhecida sem patch expõe 147 milhões de registros e prova que atualizar é trabalho de segurança.",
+                "title": "Equifax/Struts",
+                "year": "2017"
+              },
+              {
+                "text": "Uma biblioteca de log expõe meio planeta e força patch de emergência em todo lugar.",
+                "title": "Log4Shell",
+                "year": "2021"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "O Top 10 fica entre programar com defesa e autenticar: pressupõe que você sabe escrever queries e renderizar páginas, e exige fazer ambos com segurança. Todo tópico posterior, de sessões a segmentação de rede, herda essas correções. Uma aplicação que concatena SQL ou ecoa entrada crua não se salva com firewall, token ou TLS, porque a falha mora na própria lógica.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Use este verbete como checklist de revisão para toda mudança que toque entrada, query, renderização ou identificador de objeto. Escreva queries com placeholder, escape a saída conforme o contexto onde ela cai e confira propriedade no servidor antes de devolver qualquer objeto. Trate scanners e firewalls como cinto de segurança que reduz dano, nunca como substituto de corrigir o código vulnerável.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Injeção: aspa-or-um-igual-a-um e a cura, a query parametrizada",
+              "XSS: sabores refletido, armazenado e DOM, cada um corrigido com escape por contexto",
+              "Quebra de acesso: IDOR via id trocado na URL, corrigido com checagem de dono no servidor",
+              "Top 10 como checklist de revisão anexado a todo pull request"
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Ataque que escapa do contexto de string e contrabandeia comandos SQL para dentro da query; corrige-se com placeholder.",
+                "term": "Injeção SQL"
+              },
+              {
+                "definition": "Injeção de scripts em páginas que outros veem; armazenado persiste no servidor, refletido rebate uma vez, DOM nem toca o servidor.",
+                "term": "XSS"
+              },
+              {
+                "definition": "Referência direta insegura a objeto: ler objeto alheio adivinhando identificador na URL sem checar dono.",
+                "term": "IDOR"
+              },
+              {
+                "definition": "Query construída com placeholders para que a entrada do usuário siga sendo dado e nunca vire código SQL.",
+                "term": "Query parametrizada"
+              },
+              {
+                "definition": "Codificar a saída conforme onde ela cai: HTML, atributo, JavaScript ou URL, cada um com sua regra.",
+                "term": "Escape de contexto"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE users(name TEXT, pw TEXT)\")\ndb.execute(\"INSERT INTO users VALUES ('ana', 's3gr3do')\")\nataque = \"' OR '1'='1\"\nvuln = f\"SELECT * FROM users WHERE name = '{ataque}'\"\nprint(\"vulneravel retorna:\", db.execute(vuln).fetchall())\nseg = \"SELECT * FROM users WHERE name = ?\"\nprint(\"parametrizada retorna:\", db.execute(seg, (ataque,)).fetchall())",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Explore o login demo com tautologia, corrija com placeholder e confirme que o ataque retorna vazio. Dispare um script refletido, corrija com escape por contexto e confirme que ele renderiza inerte. Releia cada explicação do quiz e mapeie toda opção errada a um erro real que você já viu.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "seguranca-pratica"
+        ],
+        "buildsOn": "A prática do seguranca-pratica contra o ranking oficial.",
+        "depth": 3
+      },
+      {
+        "id": "auth-oauth",
+        "areaId": "eletivas",
+        "title": "Auth de ponta a ponta: senhas, MFA, JWT e OAuth2",
+        "why": "Sessão segura sem reinventar: hash, segundo fator e login com Google.",
+        "explainPrompt": "Feche login com sessão httpOnly + MFA TOTP e integre OAuth2.",
+        "videos": [
+          {
+            "title": "Auth0 Docs",
+            "url": "https://auth0.com/docs",
+            "meta": "auth0.com",
+            "desc": "Auth explicada, oficial."
+          }
+        ],
+        "readings": [
+          {
+            "title": "OAuth na Wikipédia",
+            "url": "https://pt.wikipedia.org/wiki/OAuth",
+            "desc": "Leitura de base: o verbete OAuth."
+          },
+          {
+            "title": "WebAuthn Guide",
+            "url": "https://webauthn.guide/",
+            "desc": "Passkeys sem senha."
+          }
+        ],
+        "books": [
+          {
+            "title": "OAuth 2 in Action",
+            "author": "Richer e Parecki",
+            "chapter": "Cap. 1–4",
+            "desc": "Login delegado."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 0,
+            "explanation": "Revise cookies de sessão: httpOnly barra roubo por script, Secure força HTTPS, SameSite doma envio cross-site.",
+            "id": "ao-q1",
+            "options": [
+              "httpOnly + Secure + SameSite",
+              "Qualquer cookie serve",
+              "Token em localStorage",
+              "Cookie sem nenhuma flag"
+            ],
+            "question": "Cookie de sessão ideal é…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise segundo fator: o TOTP nunca cruza a rede telefônica, então SIM swap não o intercepta.",
+            "id": "ao-q2",
+            "options": [
+              "É grátis para o usuário",
+              "Não viaja pela rede telefônica (SIM swap não pega)",
+              "Tem interface mais bonita",
+              "É tecnologia mais nova"
+            ],
+            "question": "TOTP é melhor que SMS porque…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise o dilema do JWT: token stateless exige vida curta mais refresh, ou denylist de janela curta.",
+            "id": "ao-q3",
+            "options": [
+              "Nada: JWT se revoga sozinho",
+              "Apagar o token do cliente",
+              "Denylist curta ou vida curta + refresh",
+              "Trocar o segredo a cada request"
+            ],
+            "question": "JWT revogado antes de expirar exige…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise delegação: o app nunca vê a senha; o provedor autentica e devolve tokens.",
+            "id": "ao-q4",
+            "options": [
+              "A senha do usuário ao app",
+              "Tudo ao usuário final",
+              "Nada: OAuth é só um selo",
+              "Autenticação ao provedor (Google etc.), app recebe token"
+            ],
+            "question": "OAuth2 delega…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise guarda de token: qualquer XSS lê localStorage; prefira cookie httpOnly ou memória de vida curta.",
+            "id": "ao-q5",
+            "options": [
+              "XSS rouba: prefira cookie httpOnly ou memória curta",
+              "Ideal para todo caso",
+              "Obrigatório pelo padrão JWT",
+              "Mais seguro que cookie"
+            ],
+            "question": "Pegadinha: 'JWT no localStorage'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a ordem do ritual de login: verificar, desafiar, emitir e destruir no logout.",
+            "id": "ao-q6",
+            "items": [
+              "Checar senha (argon2)",
+              "Pedir TOTP",
+              "Emitir sessão",
+              "Revogar no logout"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Login com MFA:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Door_key_for_lock_type_BKS_Janus_on_keyring.jpg/1920px-Door_key_for_lock_type_BKS_Janus_on_keyring.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Auth de ponta a ponta: senhas, MFA, JWT e OAuth2",
+          "caption": "Door key for lock type BKS Janus on keyring",
+          "credit": "Pittigrilli / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ADoor_key_for_lock_type_BKS_Janus_on_keyring.jpg"
+        },
+        "content": [
+          {
+            "text": "Autenticação de ponta a ponta combina três camadas: senhas bem guardadas, sessões no servidor e segundo fator, com login delegado a provedores grandes quando fizer sentido. Este verbete mostra como entregar login com cookies httpOnly, MFA com TOTP, JWT de vida curta usado com parcimônia e integração OAuth2, sem jamais guardar senha em claro nem reinventar protocolo de autenticação.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico aplica de uma vez duas lições anteriores. Da cripto simétrica ele herda o hash de senha com sal e função lenta, e do OWASP Top 10 herda a lista do que jamais fazer: query concatenada, dado refletido sem escape e identificador previsível. A autenticação é o ponto onde essas duas bases encontram o usuário real, que reusa senha, perde o celular e clica em phishing.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "As senhas chegaram com os sistemas Unix compartilhados dos anos 1970, e guardá-las com hash em vez de em claro virou prática padrão, como conta a história da [função hash criptográfica](https://pt.wikipedia.org/wiki/Fun%C3%A7%C3%A3o_hash_criptogr%C3%A1fica). O login delegado amadureceu com o [OAuth](https://pt.wikipedia.org/wiki/OAuth) 2.0 em 2012, o TOTP colocou o segundo fator no bolso de todo mundo por volta de 2016, e as passkeys começaram o lento adeus às senhas em 2022.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "O Unix crypt introduz senha com hash: nunca mais guarde texto claro.",
+                "title": "Senhas hash",
+                "year": "1970s"
+              },
+              {
+                "text": "É publicado o framework de autorização que permite delegar login a provedores.",
+                "title": "OAuth2",
+                "year": "2012"
+              },
+              {
+                "text": "Códigos de uso único baseados em tempo viram segundo fator para todo mundo.",
+                "title": "TOTP ubíquo",
+                "year": "2016"
+              },
+              {
+                "text": "Credenciais de chave pública prometem login resistente a phishing sem segredo memorizado.",
+                "title": "Passkeys",
+                "year": "2022"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "A autenticação fica acima do hash e da segurança de transporte: ela pressupõe senhas verificadas com função lenta e salgada e todo tráfego viajando em canal cifrado. Ela também antecede as decisões de produto sobre contas, permissões e trilhas de auditoria. Acertar o login uma vez, num módulo único e revisado, protege tudo o que for construído sobre usuários identificados.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Use este padrão sempre que o app tiver contas: formulário de login que verifica com argon2, cookie de sessão que o navegador não entrega a scripts, segunda etapa opcional via app autenticador e logout que realmente destrói a sessão. Some login com Google via OAuth2 só quando a delegação reduzir risco em vez de somar superfície de configuração para erros de token e redirecionamento.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Senha: argon2id com sal único, força real via frases, reset com token descartável de expiração curta",
+              "Sessão: cookie httpOnly mais Secure mais SameSite; logout invalida no servidor",
+              "MFA: app autenticador TOTP ganha de SMS; planeje a migração para passkeys",
+              "Tokens: JWT de vida curta com refresh rotativo ou sessões opacas; OAuth2 e OIDC para delegar"
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Registro no servidor de quem está logado, referenciado por um valor aleatório de cookie que o cliente carrega.",
+                "term": "Sessão"
+              },
+              {
+                "definition": "Flag de cookie que esconde o valor do JavaScript, de modo que scripts injetados não conseguem roubá-lo.",
+                "term": "httpOnly"
+              },
+              {
+                "definition": "Segunda etapa de autenticação com códigos de uso único por tempo vindos de app; resiste a SIM swap, ao contrário do SMS.",
+                "term": "MFA/TOTP"
+              },
+              {
+                "definition": "Token assinado que carrega afirmações entre partes; stateless, mas exige vida curta e plano de revogação.",
+                "term": "JWT"
+              },
+              {
+                "definition": "Framework para delegar login a um provedor; OpenID Connect adiciona camada de identidade por cima.",
+                "term": "OAuth2/OIDC"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "import hashlib, hmac, os, time\nsegredo = os.urandom(32)\nsessao = hmac.new(segredo, b\"usuario:ana\", hashlib.sha256).hexdigest()\nprint(\"sessao:\", sessao[:32] + \"...\")\ncont = int(time.time()) // 30\ntotp = hmac.new(b\"segredo-mfa\", str(cont).encode(), hashlib.sha1).hexdigest()[-6:]\nprint(\"totp agora:\", totp)\nok = hmac.compare_digest(sessao, hmac.new(segredo, b\"usuario:ana\", hashlib.sha256).hexdigest())\nprint(\"sessao valida:\", ok)",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Monte um login mínimo: registro com hash lento e salgado, login emitindo cookie com flags, segunda etapa TOTP e logout destruindo a sessão. Depois integre um provedor OAuth2 e compare os fluxos. Refaça o quiz até cada explicação parecer óbvia, sobretudo por que token em localStorage e código por SMS são as opções fracas.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "owasp-top10"
+        ],
+        "buildsOn": "Usa o cripto-simetrica (hash) e o owasp-top10 (o que não fazer).",
+        "depth": 3
+      },
+      {
+        "id": "seguranca-redes",
+        "areaId": "eletivas",
+        "title": "Segurança de redes: firewall, VPN e pcap",
+        "why": "Fechar portas e ler pacotes: Wireshark como raio-X da rede.",
+        "explainPrompt": "Feche tudo menos 22/443 no firewall e ache senha em pcap de mentira.",
+        "videos": [
+          {
+            "title": "CERT.br",
+            "url": "https://www.cert.br/",
+            "meta": "www.cert.br",
+            "desc": "Segurança BR oficial."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Firewall",
+            "url": "https://pt.wikipedia.org/wiki/Firewall",
+            "desc": "Leitura de base: o verbete Firewall."
+          },
+          {
+            "title": "nftables Wiki",
+            "url": "https://wiki.nftables.org/",
+            "desc": "Firewall moderno do Linux."
+          }
+        ],
+        "books": [
+          {
+            "title": "The Practice of Network Security Monitoring",
+            "author": "Richard Bejtlich",
+            "chapter": "Cap. 1–3",
+            "desc": "Farejar pacote."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 1,
+            "explanation": "Revise postura: negação padrão encolhe a superfície de ataque às portas que você abriu de propósito.",
+            "id": "sr-q1",
+            "options": [
+              "Liberar tudo e logar",
+              "Negar tudo, liberar só o necessário",
+              "Só logar, sem bloquear",
+              "Desligar o firewall"
+            ],
+            "question": "Boa regra inicial de firewall:"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise túneis: VPN cifra o caminho até a rede destino; anonimato exige bem mais.",
+            "id": "sr-q2",
+            "options": [
+              "Anonimato total na internet",
+              "Mais velocidade de conexão",
+              "Túnel cifrado até a rede destino",
+              "Antivírus embutido"
+            ],
+            "question": "VPN garante…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise iscas: honeypot não tem valor de produção, então qualquer toque é sinal, não ruído.",
+            "id": "sr-q3",
+            "options": [
+              "Acelerar a rede interna",
+              "Backup automático",
+              "Bloquear todo tráfego",
+              "Atrair e estudar atacante sem risco real"
+            ],
+            "question": "Honeypot serve para…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise capturas: corpo HTTP viaja legível, então credencial exige HTTPS em todo lugar.",
+            "id": "sr-q4",
+            "options": [
+              "Aparecem em claro: use HTTPS sempre",
+              "Somem do pcap sozinhas",
+              "Se criptografam sozinhas",
+              "Não existem em HTTP"
+            ],
+            "question": "Senha em HTTP no pcap…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise camadas: firewall filtra pacote enquanto app malicioso e phishing trafegam em porta liberada.",
+            "id": "sr-q5",
+            "options": [
+              "Sim: firewall basta",
+              "Não: é 1 camada; app e phishing passam por cima",
+              "Com dois firewalls, sim",
+              "Só sem wifi ele falha"
+            ],
+            "question": "Pegadinha: 'firewall = seguro'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a ordem do endurecimento: atualize, feche, troque para chaves e vigie sem parar.",
+            "id": "sr-q6",
+            "items": [
+              "Atualizar tudo",
+              "Fechar portas",
+              "Chave SSH + sem root",
+              "Monitorar logs"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Endurecer servidor:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Van_Fortress_scan_from_slide_034.jpg/1920px-Van_Fortress_scan_from_slide_034.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Segurança de redes: firewall, VPN e pcap",
+          "caption": "I have searched for hours on the web, trying to confirm my suspicion, namely that the towers that group together at the western side of what",
+          "credit": "Dosseman / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AVan_Fortress_scan_from_slide_034.jpg"
+        },
+        "content": [
+          {
+            "text": "Segurança de redes fecha portas e lê pacotes: firewall com negação padrão como perímetro e Wireshark como raio-X do que realmente trafega. Este verbete ensina o conjunto mínimo de regras com só SSH e HTTPS abertos, túnel WireGuard cifrado até casa, honeypot e alarmes sem paranoia, e a leitura de captura para ver o que vaza em claro.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico defende as camadas de roteamento e TLS abaixo dele: pacotes e handshakes só sobrevivem a rede hostil quando alguém filtra e inspeciona. Ele herda de redes o endereçamento e os protocolos e da PKI o hábito do certificado, e soma a mentalidade de operador: negar por padrão, logar tudo e conferir com captura real em vez de confiar no diagrama.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "O worm Morris de 1988 ensinou a internet a se defender, e o [firewall](https://pt.wikipedia.org/wiki/Firewall) comercial transformou perímetro em produto por volta de 1993. Farejar pacotes virou rotina com o Wireshark em 2005, e a [rede privada virtual](https://pt.wikipedia.org/wiki/Rede_privada_virtual) ficou simples e auditável com o WireGuard em 2016. Cada geração trocou esperança por regra inspecionável.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "O primeiro worm força a jovem internet a levar defesa a sério.",
+                "title": "Morris worm",
+                "year": "1988"
+              },
+              {
+                "text": "Filtrar entre redes vira categoria de produto comercial.",
+                "title": "Firewalls comerciais",
+                "year": "1993"
+              },
+              {
+                "text": "Capturar e ler pacotes vira trabalho de rotina da operação.",
+                "title": "Wireshark",
+                "year": "2005"
+              },
+              {
+                "text": "Uma base pequena e auditável torna túneis cifrados algo banal e confiável.",
+                "title": "WireGuard",
+                "year": "2016"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "A defesa de rede fica entre conectividade e aplicações: pressupõe que pacotes roteiam e que o TLS autentica, e garante que só os esperados cheguem. Firewalls protegem todo serviço acima, VPNs estendem a rede de casa com segurança, e capturas encerram discussão sobre o que trafega de verdade. A resposta a incidentes posterior herda esses logs como evidência principal.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Use este verbete em todo servidor que você possui: atualize tudo, negue entrada por padrão, abra só as portas que o serviço precisa, autentique com chaves e desligue login root, e vigie os logs. Tunele a administração por VPN em vez de expor painéis, e abra uma captura sempre que o comportamento parecer estranho, porque surpresa em claro se esconde nas integrações mais inocentes.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Firewall: negação padrão com só SSH e HTTPS abertos; regras lidas de cima a baixo",
+              "VPN e WireGuard: túnel cifrado de volta para a sua própria rede",
+              "IDS, IPS e honeypot: alarme mais isca, sem paranoia nem fadiga de alerta",
+              "Wireshark: filtro http, follow stream, e veja exato o que vaza em claro"
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Postura de firewall que bloqueia tudo exceto o tráfego explicitamente liberado; o único padrão sensato.",
+                "term": "Default-deny"
+              },
+              {
+                "definition": "Túnel cifrado que leva tráfego até a rede destino como se estivesse ligado localmente.",
+                "term": "VPN"
+              },
+              {
+                "definition": "Sistema de detecção de intrusão: observa o tráfego e soa alarme sem bloquear por conta própria.",
+                "term": "IDS"
+              },
+              {
+                "definition": "Sistema isca sem valor de produção; qualquer toque nele é suspeito por definição.",
+                "term": "Honeypot"
+              },
+              {
+                "definition": "Arquivo de captura com tráfego real para inspeção posterior e evidência.",
+                "term": "pcap"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "sudo ufw default deny incoming\nsudo ufw allow 22/tcp\nsudo ufw allow 443/tcp\nsudo ufw enable\nsudo tcpdump -i any -n port 80 -A -c 20\ntshark -r captura.pcap -Y http -T fields -e http.host | head",
+            "language": "bash",
+            "type": "code"
+          },
+          {
+            "text": "Endureça hoje uma máquina: negue tudo, abra duas portas, troque para chaves e capture seu próprio login para ler. Derive cada resposta do quiz da captura ou do conjunto de regras, sobretudo por que firewall sozinho nunca é sinônimo de segurança.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "seguranca-software"
+        ],
+        "buildsOn": "Defende o roteamento-bgp e o tls: perímetro e inspeção.",
+        "depth": 3
+      },
+      {
+        "id": "forense-incidentes",
+        "areaId": "eletivas",
+        "title": "Forense e resposta a incidentes",
+        "why": "Quando (não se) vazar: timeline, evidência preservada e playbook.",
+        "explainPrompt": "Monte timeline de log invadido e rode playbook conter→erradicar→lições.",
+        "videos": [
+          {
+            "title": "CISA News",
+            "url": "https://www.cisa.gov/news-events/news",
+            "meta": "www.cisa.gov",
+            "desc": "Incidentes reais, oficial."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Computação forense",
+            "url": "https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_forense",
+            "desc": "Leitura de base: o verbete Computação forense."
+          },
+          {
+            "title": "MalwareBazaar",
+            "url": "https://bazaar.abuse.ch/",
+            "desc": "Amostras para estudar."
+          }
+        ],
+        "books": [
+          {
+            "title": "The Art of Memory Forensics",
+            "author": "Ligh et al.",
+            "chapter": "Cap. 1–3",
+            "desc": "RAM como cena do crime."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 2,
+            "explanation": "Revise volatilidade: RAM some ao desligar, então capture antes de imaginar discos.",
+            "id": "fo-q1",
+            "options": [
+              "O backup mais recente",
+              "O log mais antigo",
+              "O mais volátil (RAM) antes do disco",
+              "Tudo junto ao mesmo tempo"
+            ],
+            "question": "Coletar primeiro…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise custódia: hash prova que nenhuma mão alterou a cópia; guarde com o registro de entrega.",
+            "id": "fo-q2",
+            "options": [
+              "Comprimir a evidência",
+              "Criptografar o disco",
+              "Apagar rastros antigos",
+              "Provar integridade (ninguém mexeu)"
+            ],
+            "question": "Hash da evidência serve para…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise timelines: relógio dessincronizado embaralha causa e efeito; sincronize antes de fundir.",
+            "id": "fo-q3",
+            "options": [
+              "Fontes com relógio sincronizado",
+              "Qualquer hora aproximada",
+              "Uma única fonte basta",
+              "Eventos sem ordenação"
+            ],
+            "question": "Timeline cruza…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise a ordem: conter freia o espalhamento lateral e congela a evidência antes da limpeza destruí-la.",
+            "id": "fo-q4",
+            "options": [
+              "É mais rápido assim",
+              "Evita espalhar e preserva evidência",
+              "É mais barato conter",
+              "É regra sem motivo"
+            ],
+            "question": "Conter antes de erradicar porque…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise cultura: aprendizado sem culpa mantém relato honesto; punição empurra incidente para o subterrâneo.",
+            "id": "fo-q5",
+            "options": [
+              "Demitir o responsável resolve",
+              "Processar todo mundo",
+              "Foco é voltar e aprender; culpa trava relato",
+              "Ignorar e seguir em frente"
+            ],
+            "question": "Pegadinha: 'achar o culpado'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a ordem do ritual: detectar, preservar, limpar e depois publicar as lições.",
+            "id": "fo-q6",
+            "items": [
+              "Detectar e conter",
+              "Preservar evidência",
+              "Erradicar e recuperar",
+              "Lições públicas"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Resposta padrão:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Fingerprint_right_little_finger.JPG/1920px-Fingerprint_right_little_finger.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Forense e resposta a incidentes",
+          "caption": "Fingerprint right little finger",
+          "credit": "Metrónomo / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AFingerprint_right_little_finger.JPG"
+        },
+        "content": [
+          {
+            "text": "Forense digital e resposta a incidentes partem de uma premissa: um dia algo vaza, então é preciso preservar evidência e voltar à operação com plano. Este verbete ensina a ordem de volatilidade, timelines com relógio sincronizado, cadeia de custódia com hash e o playbook conter, erradicar, recuperar e aprender, executado sem caça às bruxas.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico opera as defesas de rede anteriores: firewall, túnel e monitoramento só pagam a conta quando alguém sabe detectar, provar e reparar. Ele herda da segurança de redes o hábito de ler pacotes e dos certificados a disciplina de assinatura, e soma o rigor legal: todo toque na evidência é registrado, toda conclusão sobrevive a auditoria, e voltar ao ar importa mais que culpar.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "A disciplina nasceu do disco como cena do crime nos anos 1980 e se industrializou com ferramentas como EnCase e FTK por volta de 2001. Logs centrais viraram prova em tribunal após as revelações de Snowden em 2013, história bem contada pelo campo da [computação forense](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_forense). A resposta em si amadureceu como serviço contratado ao longo dos anos 2020, com playbooks que qualquer time pode ensaiar.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Discos passam a ser tratados como cena do crime e surgem os primeiros procedimentos forenses.",
+                "title": "Forense digital",
+                "year": "1980s"
+              },
+              {
+                "text": "Ferramentas industriais de imagem e análise padronizam o trato da evidência.",
+                "title": "EnCase/FTK",
+                "year": "2001"
+              },
+              {
+                "text": "Logs centrais viram prova decisiva em tribunais e redações.",
+                "title": "Snowden/logs",
+                "year": "2013"
+              },
+              {
+                "text": "Playbooks de resposta viram serviço terceirizado que qualquer empresa compra e ensaia.",
+                "title": "IR como serviço",
+                "year": "2020s"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "A forense fica depois da defesa de redes e antes da lei de privacidade: pressupõe que invasões vão acontecer apesar dos firewalls e responde o que fazer nas primeiras horas. As timelines construídas aqui dependem da disciplina de relógio das fases anteriores, e as lições aprendidas alimentam direto a coleta de menos dados. Um time que ensaia esse playbook transforma sua pior semana na sua melhor documentação.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Use este verbete no dia em que algo parecer errado: congele o volátil, gere hash das cópias, funda os logs num relógio confiável e percorra o playbook em ordem. Contenha antes de erradicar para o atacante não se espalhar e a evidência sobreviver. Escreva a nota pública de lições com a memória fresca, porque o próximo incidente vai avaliar a honestidade deste.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Ordem de volatilidade: RAM antes de disco, disco antes de log, log antes de backup",
+              "Timeline: fundir fontes com relógio sincronizado, de olho nas lições de sincronia de tempo",
+              "Cadeia de custódia: hash em cada cópia e registro de cada mão que tocou",
+              "Playbook: conter, erradicar, recuperar e depois aprender, sem caça às bruxas"
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Regra da ordem de coleta: a evidência que some mais rápido, como a RAM, é capturada antes das cópias estáveis.",
+                "term": "Volatilidade"
+              },
+              {
+                "definition": "Cronologia fundida de eventos a partir de várias fontes de log alinhadas em relógios sincronizados.",
+                "term": "Timeline"
+              },
+              {
+                "definition": "Registro documentado de quem coletou, copiou e tocou cada peça de evidência, ancorado por hashes.",
+                "term": "Cadeia de custódia"
+              },
+              {
+                "definition": "Plano ensaiado passo a passo para incidentes: detectar, conter, erradicar, recuperar e aprender.",
+                "term": "Playbook"
+              },
+              {
+                "definition": "Revisão pós-incidente sem culpa, que converte achados em correção, monitoramento e treino.",
+                "term": "Lições aprendidas"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "text": "Time que não ensaia sempre improvisa errado a cadeia de custódia: fotografe as telas, anote quem fez o quê e quando, e mantenha um arquivo único de notas por incidente. Seu treino é um tabletop com modelo de timeline impresso, amostra de log e alguém fingindo ser o atacante com o relógio correndo.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Ensaie um incidente de mesa com seu time: distribua papéis, monte timeline a partir de amostra de log invadido e rode conter, erradicar, recuperar e aprender em ordem. Depois releia cada explicação do quiz e confirme que sabe justificar por que culpa trava relato.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "seguranca-redes"
+        ],
+        "buildsOn": "Opera o seguranca-redes: detectar, provar e voltar melhor.",
+        "depth": 3
+      },
+      {
+        "id": "privacidade-lgpd",
+        "areaId": "eletivas",
+        "title": "Privacidade e LGPD na prática de produto",
+        "why": "Fecha a F12: minimizar, anonimizar e pedir consentimento que vale.",
+        "explainPrompt": "Audite 1 tabela: minimize colunas, anonimize export e escreva aviso claro.",
+        "videos": [
+          {
+            "title": "LGPD (texto oficial)",
+            "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+            "meta": "www.planalto.gov.br",
+            "desc": "A lei, na fonte."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Lei Geral de Proteção de Dados Pessoais",
+            "url": "https://pt.wikipedia.org/wiki/Lei_Geral_de_Prote%C3%A7%C3%A3o_de_Dados_Pessoais",
+            "desc": "Leitura de base: o verbete Lei Geral de Proteção de Dados Pessoais."
+          },
+          {
+            "title": "ANPD (autoridade nacional)",
+            "url": "https://www.gov.br/anpd/pt-br",
+            "desc": "A autoridade nacional."
+          }
+        ],
+        "books": [
+          {
+            "title": "LGPD Comentada",
+            "author": "Maldonado e Vieira",
+            "chapter": "Cap. 1–3",
+            "desc": "A lei em PT-BR."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 3,
+            "explanation": "Revise minimização: cada campo extra é combustível de vazamento futuro; justifique cada um.",
+            "id": "pg-q1",
+            "options": [
+              "Coletar tudo por precaução",
+              "Não coletar nada nunca",
+              "Coletar só e-mail",
+              "Coletar só o necessário ao fim declarado"
+            ],
+            "question": "Minimização manda…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise o caso Netflix: bases auxiliares cruzadas em atributos esparsos reidentificam linhas ditas anônimas.",
+            "id": "pg-q2",
+            "options": [
+              "Cruzar bases reidentifica (caso Netflix)",
+              "É caro anonimizar",
+              "É lento anonimizar",
+              "Anonimizar é ilegal"
+            ],
+            "question": "Anonimizar de verdade é difícil porque…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise qualidade do consentimento: pré-marcado, eterno ou ilegível reprova em qualquer auditoria.",
+            "id": "pg-q3",
+            "options": [
+              "Pré-marcado por padrão",
+              "Claro, específico e revogável",
+              "Eterno e irretratável",
+              "Escrito em juridiquês"
+            ],
+            "question": "Bom consentimento é…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise direitos do titular: acesso, correção e eliminação precisam funcionar num fluxo testado.",
+            "id": "pg-q4",
+            "options": [
+              "Só acesso de leitura",
+              "Nada além do serviço",
+              "Acesso, correção e eliminação dos seus dados",
+              "Indenização automática"
+            ],
+            "question": "Titular pode pedir…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise pseudonimização: hash é reversível por dicionário, então é pseudônimo no melhor caso.",
+            "id": "pg-q5",
+            "options": [
+              "Sim: hash anonimiza total",
+              "Com sal, sim",
+              "Com MD5, sim",
+              "Não sozinho: dicionário reverte (pseudônimo, no máx.)"
+            ],
+            "question": "Pegadinha: 'hash é anonimização'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a ordem do ritual privado: listar, pedir, anonimizar e atender direitos.",
+            "id": "pg-q6",
+            "items": [
+              "Listar dados mínimos",
+              "Pedir consentimento",
+              "Anonimizar exports",
+              "Atender direitos"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Feature privada:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Small_paper_shredder.JPG/1920px-Small_paper_shredder.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Privacidade e LGPD na prática de produto",
+          "caption": "A small paper shredder",
+          "credit": "Manuel Schmalstieg / CC BY 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ASmall_paper_shredder.JPG"
+        },
+        "content": [
+          {
+            "text": "Privacidade e LGPD fecham a fase de segurança: minimize o que coleta, anonimize o que exporta e peça consentimento que vale de verdade. Este verbete mostra como auditar uma tabela, cortar colunas desnecessárias, anonimizar exports, escrever aviso em linguagem simples e manter pronto o fluxo de acesso, correção e eliminação.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico é o espelho da forense de incidentes: dado que nunca foi coletado não vaza, não é intimado e não assombra timeline de invasão. Ele herda do hash o porquê de hash sozinho não anonimizar, e da mentalidade de evidência o documentar cada base legal. Privacidade aqui é engenharia de produto, não maquiagem jurídica colada depois de lançar.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "A Europa enquadrou privacidade como direito com sua diretiva de 1995 e lhe deu dentes com o Regulamento Geral de 2016. O Brasil entrou no jogo com a [Lei Geral de Proteção de Dados Pessoais](https://pt.wikipedia.org/wiki/Lei_Geral_de_Prote%C3%A7%C3%A3o_de_Dados_Pessoais) em 2018 e criou sua autoridade nacional, a ANPD, em 2020. Cada passo encareceu a coleta descuidada e premiou times que desenham com menos dados.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "A Europa enquadra a privacidade como direito fundamental para a era digital.",
+                "title": "Diretiva EU",
+                "year": "1995"
+              },
+              {
+                "text": "Multas que doem viram proteção de dados em assunto de diretoria no mundo todo.",
+                "title": "GDPR",
+                "year": "2016"
+              },
+              {
+                "text": "O Brasil adota sua lei geral de dados pessoais, espelhando princípios europeus.",
+                "title": "LGPD",
+                "year": "2018"
+              },
+              {
+                "text": "A autoridade nacional começa a fiscalizar e orientar a conformidade no Brasil.",
+                "title": "ANPD",
+                "year": "2020"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "A privacidade fica no fim da trilha de segurança e acima de todo banco de dados: pressupõe que você sabe construir auth, logs e backups, e limita o que pode fluir por eles. A minimização reduz o raio de explosão de todo incidente, e os fluxos de direitos reusam a maquinaria de identidade e sessão. Times que aprendem isso entregam tabelas menores, avisos mais claros e auditorias mais calmas.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Use este verbete antes de somar qualquer campo a formulário ou tabela: nomeie a finalidade, escolha a base legal, colete o mínimo e defina data de eliminação. Anonimize exports com técnica de verdade em vez de hash puro, escreva avisos que um usuário cansado entende e mantenha o fluxo de direitos testado. Consentimento precisa ser claro, específico e revogável, ou é teatro.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Minimização: colete o mínimo; dado que não existe não vaza",
+              "Anonimização versus pseudonimização: reidentificar é fácil, como provou o caso Netflix",
+              "Base legal e consentimento: permissão clara, específica e revogável",
+              "Direitos do titular: acesso, correção e eliminação com fluxo pronto e testado"
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Princípio de coletar só os dados estritamente necessários à finalidade declarada.",
+                "term": "Minimização"
+              },
+              {
+                "definition": "Remoção irreversível da identificabilidade; difícil na prática porque bases cruzadas reidentificam pessoas.",
+                "term": "Anonimização"
+              },
+              {
+                "definition": "Permissão livre, informada e inequívoca para finalidade específica, revogável a qualquer momento.",
+                "term": "Consentimento"
+              },
+              {
+                "definition": "Pessoa natural a quem os dados se referem, dona dos direitos de acesso, correção e eliminação.",
+                "term": "Titular"
+              },
+              {
+                "definition": "Autoridade nacional de proteção de dados: orienta, fiscaliza e multa no âmbito da LGPD.",
+                "term": "ANPD"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "from collections import Counter\nusuarios = [{\"nome\": \"Ana\", \"cpf\": \"123\", \"idade\": 29, \"cidade\": \"BH\"},\n            {\"nome\": \"Beto\", \"cpf\": \"456\", \"idade\": 31, \"cidade\": \"BH\"}]\nminimos = [{k: u[k] for k in (\"idade\", \"cidade\")} for u in usuarios]\nfaixas = [(u[\"idade\"] // 10 * 10, u[\"cidade\"]) for u in usuarios]\nprint(\"minimizados:\", minimos)\nprint(\"grupos k:\", Counter(faixas))\nprint(\"aviso: coletamos só idade e cidade, com seu consentimento;\")\nprint(\"peça acesso, correção ou eliminação quando quiser.\")",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Audite hoje uma tabela real ou de brinquedo: derrube uma coluna, justifique cada restante e reescreva seu aviso em palavras simples. Depois releia as explicações do quiz até o caso Netflix e a armadilha hash-versus-anonimização virarem reflexo.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "forense-incidentes"
+        ],
+        "buildsOn": "O outro lado do forense-incidentes: não coletar o que vaza.",
+        "depth": 2
       }
     ]
   }
