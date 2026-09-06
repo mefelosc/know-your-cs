@@ -23,6 +23,8 @@
   $: today = todayLocal();
   $: dueIds = dueTopics($review, today);
   let reviewed = false;
+  // timeline da home: foto expande no hover (desktop) ou toque (mobile)
+  let expanded: number | null = null;
   $: quizzesByTopic = Object.fromEntries(ordered.map((o) => [o.topic.id, o.topic.quiz]));
   $: picks = pickReviewQuestions(quizzesByTopic, dueIds, today);
 
@@ -98,73 +100,175 @@
       ? 'O estudo dos computadores e da computação: fundamentos, hardware, software — e o uso de tudo isso para processar informação.'
       : 'The study of computers and computing: foundations, hardware, software — and using all of it to process information.'}
   </p>
-  <ol use:reveal class="reveal mt-8 grid grid-cols-3 lg:grid-cols-6 gap-x-3 gap-y-5">
+  <ol use:reveal class="reveal mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
     {#each [
-      { y: '1936', t: $locale === 'pt' ? 'Máquina de Turing' : 'Turing machine' },
-      { y: '1945', t: $locale === 'pt' ? 'Programa armazenado' : 'Stored program' },
-      { y: '1947', t: $locale === 'pt' ? 'Transistor' : 'Transistor' },
-      { y: '1969', t: 'ARPANET' },
-      { y: '1991', t: $locale === 'pt' ? 'Web' : 'Web' },
-      { y: $locale === 'pt' ? 'Hoje' : 'Today', t: $locale === 'pt' ? 'IA' : 'AI' }
-    ] as e}
-      <li class="border-t-2 border-stone-900 dark:border-stone-100 pt-2.5">
-        <p class="mono text-xl font-bold tabular-nums">{e.y}</p>
-        <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-0.5 leading-snug">{e.t}</p>
+      { y: $locale === 'pt' ? '≈3000 a.C.' : '≈3000 BC', t: $locale === 'pt' ? 'Ábaco' : 'Abacus',
+        d: $locale === 'pt' ? 'Contar com contas: o primeiro hardware.' : 'Counting with beads: the first hardware.',
+        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Red_Bead_Abacus_Display.jpg/960px-Red_Bead_Abacus_Display.jpg',
+        alt: $locale === 'pt' ? 'Ábaco de contas vermelhas' : 'Red-bead abacus',
+        credit: 'Via Wikimedia Commons', curl: 'https://commons.wikimedia.org/wiki/File:Red_Bead_Abacus_Display.jpg' },
+      { y: '1837', t: $locale === 'pt' ? 'Motor Analítico' : 'Analytical Engine',
+        d: $locale === 'pt' ? 'Babbage desenha o computador mecânico.' : 'Babbage designs the mechanical computer.',
+        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Charles_Babbage_Difference_Engine_No1.jpg/960px-Charles_Babbage_Difference_Engine_No1.jpg',
+        alt: $locale === 'pt' ? 'Motor Diferencial de Babbage' : "Babbage's Difference Engine",
+        credit: 'Marcin Wichary, CC BY 2.0', curl: 'https://commons.wikimedia.org/wiki/File:Charles_Babbage_Difference_Engine_No1.jpg' },
+      { y: '1936', t: $locale === 'pt' ? 'Máquina de Turing' : 'Turing machine',
+        d: $locale === 'pt' ? 'O que pode ser computado?' : 'What can be computed?',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/f/f8/Alan_Turing_%281951%29.jpg',
+        alt: $locale === 'pt' ? 'Alan Turing em 1951' : 'Alan Turing in 1951',
+        credit: 'Via Wikimedia Commons', curl: 'https://commons.wikimedia.org/wiki/File:Alan_Turing_(1951).jpg' },
+      { y: '1945', t: 'ENIAC',
+        d: $locale === 'pt' ? 'Uma sala inteira para computar.' : 'A whole room to compute.',
+        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/ENIAC_Penn1.jpg/960px-ENIAC_Penn1.jpg',
+        alt: $locale === 'pt' ? 'Computador ENIAC' : 'ENIAC computer',
+        credit: 'Via Wikimedia Commons', curl: 'https://commons.wikimedia.org/wiki/File:ENIAC_Penn1.jpg' },
+      { y: '1947', t: 'Transistor',
+        d: $locale === 'pt' ? 'A chave que encolheu tudo.' : 'The switch that shrank everything.',
+        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/The_First_Transistor_ever_made%2C_built_in_1947_-_Bell_Labs.jpg/960px-The_First_Transistor_ever_made%2C_built_in_1947_-_Bell_Labs.jpg',
+        alt: $locale === 'pt' ? 'Primeiro transistor, Bell Labs' : 'First transistor, Bell Labs',
+        credit: 'Windell Oskay, CC BY 2.0', curl: 'https://commons.wikimedia.org/wiki/File:The_First_Transistor_ever_made,_built_in_1947_-_Bell_Labs.jpg' },
+      { y: '1958', t: $locale === 'pt' ? 'Circuito integrado' : 'Integrated circuit',
+        d: $locale === 'pt' ? 'Kilby: tudo num grão.' : 'Kilby: everything in one grain.',
+        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/%D0%A1%D1%80%D0%B0%D0%B2%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5_%D0%98%D0%A1_%D0%94%D0%B6%D0%BE%D0%BD%D1%81%D0%BE%D0%BD%D0%B0_1953_%D0%B8_%D0%9A%D0%B8%D0%BB%D0%B1%D0%B8_1958.png/960px-%D0%A1%D1%80%D0%B0%D0%B2%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5_%D0%98%D0%A1_%D0%94%D0%B6%D0%BE%D0%BD%D1%81%D0%BE%D0%BD%D0%B0_1953_%D0%B8_%D0%9A%D0%B8%D0%BB%D0%B1%D0%B8_1958.png',
+        alt: $locale === 'pt' ? 'Circuitos integrados de Johnson e Kilby' : 'Johnson and Kilby integrated circuits',
+        credit: 'Domínio público', curl: 'https://commons.wikimedia.org/wiki/File:%D0%A1%D1%80%D0%B0%D0%B2%D0%BD%D0%B5%D0%BD%D0%B8%D0%B5_%D0%98%D0%A1_%D0%94%D0%B6%D0%BE%D0%BD%D1%81%D0%BE%D0%BD%D0%B0_1953_%D0%B8_%D0%9A%D0%B8%D0%BB%D0%B1%D0%B8_1958.png' },
+      { y: '1969', t: $locale === 'pt' ? 'Lua: Apollo 11' : 'Moon: Apollo 11',
+        d: $locale === 'pt' ? 'Software voa junto (AGC).' : 'Software flies along (AGC).',
+        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Apollo_11_bootprint.jpg/960px-Apollo_11_bootprint.jpg',
+        alt: $locale === 'pt' ? 'Pegada na Lua, Apollo 11' : 'Moon bootprint, Apollo 11',
+        credit: 'NASA, domínio público', curl: 'https://commons.wikimedia.org/wiki/File:Apollo_11_bootprint.jpg' },
+      { y: '1971', t: $locale === 'pt' ? 'Microprocessador' : 'Microprocessor',
+        d: $locale === 'pt' ? 'Intel 4004: CPU num chip.' : 'Intel 4004: CPU on a chip.',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/3/30/Intel_4004_open.jpg',
+        alt: 'Intel 4004',
+        credit: 'Science Museum, CC BY 4.0', curl: 'https://commons.wikimedia.org/wiki/File:Intel_4004_open.jpg' },
+      { y: '1975', t: 'Altair 8800',
+        d: $locale === 'pt' ? 'O computador na mesa.' : 'The computer on the desk.',
+        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/2019-08-04_Altair_8800_Computer.jpg/960px-2019-08-04_Altair_8800_Computer.jpg',
+        alt: 'Altair 8800',
+        credit: 'Via Wikimedia Commons', curl: 'https://commons.wikimedia.org/wiki/File:2019-08-04_Altair_8800_Computer.jpg' },
+      { y: '1989', t: $locale === 'pt' ? 'Web' : 'Web',
+        d: $locale === 'pt' ? 'Berners-Lee liga o mundo.' : 'Berners-Lee wires the world.',
+        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Tim_Berners-Lee_April_2009.jpg/960px-Tim_Berners-Lee_April_2009.jpg',
+        alt: 'Tim Berners-Lee',
+        credit: 'Via Wikimedia Commons', curl: 'https://commons.wikimedia.org/wiki/File:Tim_Berners-Lee_April_2009.jpg' },
+      { y: '2007', t: 'Mobile',
+        d: $locale === 'pt' ? 'Internet no bolso.' : 'Internet in the pocket.',
+        src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/OnePlus_Nord_smartphone_displaying_Android_home_screen.jpg/960px-OnePlus_Nord_smartphone_displaying_Android_home_screen.jpg',
+        alt: $locale === 'pt' ? 'Celular com aplicativos' : 'Phone full of apps',
+        credit: 'Via Wikimedia Commons', curl: 'https://commons.wikimedia.org/wiki/File:OnePlus_Nord_smartphone_displaying_Android_home_screen.jpg' },
+      { y: $locale === 'pt' ? 'Hoje' : 'Today', t: $locale === 'pt' ? 'IA' : 'AI',
+        d: $locale === 'pt' ? 'Máquinas que aprendem.' : 'Machines that learn.',
+        src: 'https://upload.wikimedia.org/wikipedia/commons/5/52/John_McCarthy.jpg',
+        alt: 'John McCarthy',
+        credit: 'Via Wikimedia Commons', curl: 'https://commons.wikimedia.org/wiki/File:John_McCarthy.jpg' }
+    ] as e, k}
+      <li class="group rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
+        <button on:click={() => (expanded = expanded === k ? null : k)} aria-expanded={expanded === k} class="block w-full text-left p-4">
+          <p class="mono text-xl font-bold tabular-nums">{e.y}</p>
+          <p class="font-semibold text-sm mt-0.5">{e.t}</p>
+          <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-0.5 leading-snug">{e.d}</p>
+        </button>
+        <div class="overflow-hidden transition-all duration-300 {expanded === k ? 'max-h-72 opacity-100' : 'max-h-0 opacity-0 lg:group-hover:max-h-72 lg:group-hover:opacity-100'}">
+          <img src={e.src} alt={e.alt} loading="lazy" decoding="async" class="w-full h-44 object-cover" />
+          <p class="px-4 py-2 text-[11px] text-stone-500">
+            <a href={e.curl} target="_blank" rel="noreferrer" class="underline underline-offset-2">{e.credit}</a>
+          </p>
+        </div>
       </li>
     {/each}
   </ol>
-  <div use:reveal class="reveal grid sm:grid-cols-3 gap-3 mt-6">
-    <figure class="group overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
-      <div class="overflow-hidden">
+  <div class="mt-10 grid gap-8 max-w-3xl">
+    <section>
+      <h3 class="serif text-2xl font-bold">{$locale === 'pt' ? 'O que ela estuda' : 'What it studies'}</h3>
+      <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
+        {$locale === 'pt'
+          ? 'Além da definição curta: a área cobre algoritmos e estruturas de dados, arquitetura e redes, modelagem da informação, inteligência artificial — e bebe de matemática (lógica, combinatória, grafos, probabilidade) e engenharia (circuitos, sistemas). Hipótese e experimento decidem o resto: algoritmos, estruturas e arquiteturas novos se provam medindo.'
+          : 'Beyond the short definition: the field covers algorithms and data structures, architecture and networks, information modeling, artificial intelligence — drinking from mathematics (logic, combinatorics, graphs, probability) and engineering (circuits, systems). Hypothesis and experiment settle the rest: new algorithms, structures and architectures prove themselves by measuring.'}
+      </p>
+    </section>
+    <section>
+      <h3 class="serif text-2xl font-bold">{$locale === 'pt' ? 'As cinco irmãs' : 'The five siblings'}</h3>
+      <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
+        {$locale === 'pt'
+          ? 'Computação é a família: engenharia de computação, ciência da computação, sistemas de informação, tecnologia da informação e engenharia de software. Mesmo objeto de estudo, olhares diferentes — e desde 1991 ACM, IEEE e AIS mantêm juntas a taxonomia que as universidades do mundo usam.'
+          : 'Computing is the family: computer engineering, computer science, information systems, information technology and software engineering. Same object of study, different lenses — and since 1991 the ACM, IEEE and AIS jointly keep the taxonomy universities worldwide use.'}
+      </p>
+      <figure class="mt-4 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md">
         <img
-          src="https://upload.wikimedia.org/wikipedia/commons/f/f8/Alan_Turing_%281951%29.jpg"
-          alt={$locale === 'pt' ? 'Alan Turing em 1951' : 'Alan Turing in 1951'}
+          src="https://upload.wikimedia.org/wikipedia/commons/5/55/Grace_Hopper.jpg"
+          alt="Grace Hopper"
           loading="lazy"
           decoding="async"
-          class="w-full h-56 object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          class="w-full h-64 object-cover object-top"
         />
-      </div>
-      <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
-        {$locale === 'pt' ? '1936: a máquina teórica.' : '1936: the theoretical machine.'}
-        <span class="opacity-80">
-          · <a href="https://commons.wikimedia.org/wiki/File:Alan_Turing_(1951).jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Commons</a>
-        </span>
-      </figcaption>
-    </figure>
-    <figure class="group overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
-      <div class="overflow-hidden">
+        <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
+          {$locale === 'pt' ? 'Grace Hopper: compiladores, COBOL — e a mariposa mais famosa da história.' : 'Grace Hopper: compilers, COBOL — and history’s most famous moth.'}
+          <span class="opacity-80">
+            · <a href="https://commons.wikimedia.org/wiki/File:Grace_Hopper.jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">{$locale === 'pt' ? 'Domínio público (US Navy)' : 'Public domain (US Navy)'}</a>
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+    <section>
+      <h3 class="serif text-2xl font-bold">{$locale === 'pt' ? 'Quinze subcampos' : 'Fifteen subfields'}</h3>
+      <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
+        {$locale === 'pt'
+          ? 'A Britannica lista quinze: algoritmos e complexidade, arquitetura, ciência computacional, gráficos, interação humano-computador, gestão da informação, sistemas inteligentes, redes, sistemas operacionais, computação paralela e distribuída, plataformas móveis, linguagens, segurança, engenharia de software — e os impactos sociais e profissionais, que atravessam todos os outros.'
+          : 'Britannica lists fifteen: algorithms and complexity, architecture, computational science, graphics, human-computer interaction, information management, intelligent systems, networks, operating systems, parallel and distributed computing, mobile platforms, languages, security, software engineering — plus social and professional issues, crossing all the others.'}
+      </p>
+    </section>
+    <section>
+      <h3 class="serif text-2xl font-bold">{$locale === 'pt' ? 'Breve história' : 'Brief history'}</h3>
+      <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
+        {$locale === 'pt'
+          ? 'Anos 1930–50: Turing e von Neumann fundam a teoria; montar programa em binário dói — nascem assembly, bibliotecas, FORTRAN, COBOL e os compiladores. Anos 60: os primeiros sistemas operacionais e o tempo compartilhado; a demanda por cálculo ressuscita os métodos numéricos.'
+          : '1930s–50s: Turing and von Neumann found the theory; writing binary hurts — assembly, libraries, FORTRAN, COBOL and compilers are born. The 60s bring the first operating systems and time-sharing; demand for computation revives numerical methods.'}
+      </p>
+      <figure class="mt-4 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md">
         <img
-          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/ENIAC_Penn1.jpg/960px-ENIAC_Penn1.jpg"
-          alt={$locale === 'pt' ? 'Computador ENIAC na Universidade da Pensilvânia' : 'ENIAC computer at the University of Pennsylvania'}
+          src="https://upload.wikimedia.org/wikipedia/commons/2/22/EDSAC_%2819%29.jpg"
+          alt="EDSAC"
           loading="lazy"
           decoding="async"
-          class="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-105"
+          class="w-full h-64 object-cover"
         />
-      </div>
-      <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
-        {$locale === 'pt' ? '1945: uma sala para computar.' : '1945: a room that computes.'}
-        <span class="opacity-80">
-          · <a href="https://commons.wikimedia.org/wiki/File:ENIAC_Penn1.jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Commons</a>
-        </span>
-      </figcaption>
-    </figure>
-    <figure class="group overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800">
-      <div class="overflow-hidden">
+        <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
+          {$locale === 'pt' ? 'EDSAC (Cambridge): depurar com chaves e lâmpadas.' : 'EDSAC (Cambridge): debugging with switches and lamps.'}
+          <span class="opacity-80">
+            · <a href="https://commons.wikimedia.org/wiki/File:EDSAC_(19).jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Via Wikimedia Commons</a>
+          </span>
+        </figcaption>
+      </figure>
+      <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-4 leading-relaxed">
+        {$locale === 'pt'
+          ? 'Anos 70–80: gráficos, mouse e janelas (Xerox, Apple, Microsoft) criam a interação humano-computador; WANs e protocolos viram redes — e a Internet. O problema da parada mostra o limite: há coisas que nenhum programa decide. Anos 2000 em diante: mobile, computação paralela e segurança viram campos próprios; privacidade, confiabilidade e licenças acompanham cada avanço.'
+          : '70s–80s: graphics, mice and windows (Xerox, Apple, Microsoft) create human-computer interaction; WANs and protocols become networks — and the Internet. The halting problem shows the limit: some things no program decides. 2000s on: mobile, parallel computing and security become their own fields; privacy, reliability and licensing follow every advance.'}
+      </p>
+      <figure class="mt-4 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 max-w-md">
         <img
-          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/2019-08-04_Altair_8800_Computer.jpg/960px-2019-08-04_Altair_8800_Computer.jpg"
-          alt={$locale === 'pt' ? 'Computador Altair 8800' : 'Altair 8800 computer'}
+          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/First_Computer_Bug%2C_1947.jpg/960px-First_Computer_Bug%2C_1947.jpg"
+          alt={$locale === 'pt' ? 'Diário de bordo com a mariposa de 1947' : 'Logbook with the 1947 moth'}
           loading="lazy"
           decoding="async"
-          class="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-105"
+          class="w-full h-64 object-cover"
         />
-      </div>
-      <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
-        {$locale === 'pt' ? '1975: o computador na mesa.' : '1975: the computer on the desk.'}
-        <span class="opacity-80">
-          · <a href="https://commons.wikimedia.org/wiki/File:2019-08-04_Altair_8800_Computer.jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">Commons</a>
-        </span>
-      </figcaption>
-    </figure>
+        <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
+          {$locale === 'pt' ? '1947: a mariposa colada no diário — depurar virou ofício.' : '1947: the moth taped in the log — debugging became a craft.'}
+          <span class="opacity-80">
+            · <a href="https://commons.wikimedia.org/wiki/File:First_Computer_Bug,_1947.jpg" target="_blank" rel="noreferrer" class="underline underline-offset-2">{$locale === 'pt' ? 'Domínio público (US Navy)' : 'Public domain (US Navy)'}</a>
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+    <section>
+      <h3 class="serif text-2xl font-bold">{$locale === 'pt' ? 'Para que serve, como aprender' : 'What for, how to learn'}</h3>
+      <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">
+        {$locale === 'pt'
+          ? 'Simular o clima e epidemias, renderizar jogos e filmes, entender linguagem e imagens com IA — e formar gente: o mundo todo oferece graduação, mestrado e doutorado, e a internet abriu a via autodidata do código aos apps. Este site é essa via, em português e inglês.'
+          : 'Simulating climates and epidemics, rendering games and films, understanding language and images with AI — and schooling people: the whole world offers degrees, and the internet opened the self-taught road from code to apps. This site is that road, in Portuguese and English.'}
+      </p>
+    </section>
   </div>
   <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-6 leading-relaxed max-w-3xl">
     {$locale === 'pt'
