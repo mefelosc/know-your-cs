@@ -28515,6 +28515,1648 @@
         ],
         "buildsOn": "Usa tudo da F8: parse, tipos e eval para cuidar de código.",
         "depth": 3
+      },
+      {
+        "id": "linguagens-regulares",
+        "areaId": "teoria",
+        "title": "Linguagens regulares: DFA, NFA e bombeamento",
+        "why": "O que regex prova: autômato finito decide, bombeamento refuta.",
+        "explainPrompt": "Converta regex em NFA, simule DFA e bombeie 0ⁿ1ⁿ até quebrar.",
+        "videos": [
+          {
+            "title": "Regex (Aurelio)",
+            "url": "https://aurelio.net/regex/",
+            "meta": "aurelio.net",
+            "desc": "Expressões regulares BR, do básico ao avançado."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Expressão regular",
+            "url": "https://pt.wikipedia.org/wiki/Expressão_regular",
+            "desc": "Leitura de base: o verbete Expressão regular."
+          },
+          {
+            "title": "Regex (leitura 2)",
+            "url": "https://pt.wikipedia.org/wiki/Express%C3%A3o_regular",
+            "desc": "O autômato que você já usa, na wiki."
+          }
+        ],
+        "books": [
+          {
+            "title": "Introduction to the Theory of Computation",
+            "author": "Michael Sipser",
+            "chapter": "Cap. 1",
+            "desc": "DFA sem medo."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 1,
+            "explanation": "Revise a aceitação do DFA: consome tudo e checa se o estado final foi alcançado.",
+            "id": "lr-q1",
+            "options": [
+              "Tem mais estados que símbolos",
+              "Termina em estado final após toda a entrada",
+              "Começa em estado final antes de ler a entrada",
+              "Contém ao menos um loop no diagrama"
+            ],
+            "question": "DFA aceita quando…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise as transições do NFA: conjuntos de próximos estados, mais movimentos épsilon.",
+            "id": "lr-q2",
+            "options": [
+              "Só aceita a palavra vazia",
+              "É infinito e não tem estado inicial",
+              "Pode ter várias/nenhuma transição por símbolo (+ε)",
+              "Não tem estados, só transições"
+            ],
+            "question": "NFA difere do DFA porque…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise a construção de subconjuntos: estados do NFA viram conjuntos e o determinismo volta.",
+            "id": "lr-q3",
+            "options": [
+              "Escrever a regex",
+              "Bombeamento",
+              "Minimização de estados",
+              "Construção de subconjuntos"
+            ],
+            "question": "Todo NFA vira DFA via…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a prova por bombeamento: estados finitos repetem, logo contagem ilimitada escapa.",
+            "id": "lr-q4",
+            "options": [
+              "Precisaria contar n ilimitado (memória finita não conta)",
+              "Porque a linguagem é infinita",
+              "Porque contém zeros e uns",
+              "Porque é difícil de programar"
+            ],
+            "question": "0ⁿ1ⁿ NÃO é regular pois…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise os níveis de Chomsky: aninhamento exige pilha, território livre de contexto.",
+            "id": "lr-q5",
+            "options": [
+              "Só falha em HTML simples",
+              "Não: aninhamento exige pilha (livre de contexto)",
+              "Sim, sempre funciona para qualquer HTML",
+              "Sim, basta ativar uma flag"
+            ],
+            "question": "Pegadinha: 'regex resolve HTML'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise o encadeamento: regex vira NFA, NFA vira DFA, o DFA decide simulando.",
+            "id": "lr-q6",
+            "items": [
+              "Regex",
+              "NFA (Thompson)",
+              "DFA (subconjuntos)",
+              "Simular entrada"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Do regex ao sim:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Concord_Junction_former_diamond_crossing_June_2025.jpg/1920px-Concord_Junction_former_diamond_crossing_June_2025.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Linguagens regulares: DFA, NFA e bombeamento",
+          "caption": "The former diamond crossing at Concord Junction near West Concord station",
+          "credit": "4300streetcar / CC BY 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AConcord_Junction_former_diamond_crossing_June_2025.jpg"
+        },
+        "content": [
+          {
+            "text": "Linguagens regulares são os conjuntos de palavras que um autômato finito reconhece usando apenas um número fixo de estados, sem memória auxiliar. Elas correspondem exatamente às expressões regulares do dia a dia e ocupam a base da hierarquia de Chomsky. Estudar esse nível é entender o que significa computar sem contar.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico formaliza a ideia de autômato finito: reconhecer palavras com memória limitada a estados. Se você já simulou um diagrama seguindo setas para cada símbolo de entrada, já operou um DFA na prática. Aqui a intuição vira definição, com função de transição total, estado inicial e estados finais, e com a equivalência entre os modelos determinístico e não determinístico. O passo seguinte natural é perguntar onde esse poder termina, e a resposta rigorosa vem com o lema do bombeamento.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Em 1943 McCulloch e Pitts modelaram neurônios como autômatos lógicos, plantando a semente da computação de estados finitos. Stephen Kleene provou em 1956 que [expressões regulares](https://pt.wikipedia.org/wiki/Expressão_regular) descrevem exatamente as linguagens que autômatos finitos aceitam. Rabin e Scott mostraram em 1959 que o não determinismo não adiciona poder, via construção de subconjuntos, em trabalho ligado ao [autômato finito determinístico](https://pt.wikipedia.org/wiki/Autômato_finito_determinístico) e às [máquinas de Turing](https://pt.wikipedia.org/wiki/Máquina_de_Turing). O argumento do bombeamento, refinado por volta de 1961, virou a ferramenta padrão de refutação.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "text": "Neurônios modelados como unidades lógicas: nasce o autômato como ideia.",
+                "title": "McCulloch-Pitts",
+                "year": "1943"
+              },
+              {
+                "text": "Expressões regulares e autômatos finitos provados exatamente equivalentes.",
+                "title": "Kleene",
+                "year": "1956"
+              },
+              {
+                "text": "NFA e DFA reconhecem as mesmas linguagens; trabalho de prêmio Turing.",
+                "title": "Rabin-Scott",
+                "year": "1959"
+              },
+              {
+                "text": "A ferramenta padrão para provar que uma linguagem não é regular.",
+                "title": "Bombeamento",
+                "year": "1961"
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Linguagens regulares são o térreo da hierarquia: tudo que é finito-estado mora aqui, da busca textual à análise léxica. Ficam estritamente abaixo das livres de contexto, pois nenhuma memória finita conta aninhamento ilimitado. Acima delas, pilhas e fitas somam poder ao custo de decidibilidade e velocidade. Posicionar um problema neste nível diz na hora quais algoritmos valem: simulação linear, minimização e operações de fecho saem de graça. Classificar o problema antes de codar evita a armadilha clássica de usar o canhão errado para o alvo.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Os usos cotidianos incluem validar entradas, buscar com grep, colorir sintaxe e tokenizar em compiladores. Protocolos de rede, parsing de logs e extração de dados apoiam-se em padrões que a memória finita checa numa passada linear. A teoria também ensina contenção: reconhecer que marcação aninhada não é regular poupa times de regexes condenadas. Quando a entrada é plana e local, regular é a resposta honesta mais rápida. Na dúvida entre dois níveis, prototype no mais simples e suba de expressividade somente diante de evidência concreta.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Valide e-mails, datas ou tokens com uma regex pequena que você explique token a token.",
+              "Trace um DFA no papel para cinco palavras antes de simulá-lo em código.",
+              "Converta uma regex em NFA pelas regras de Thompson e depois em DFA por subconjuntos.",
+              "Prove que 0ⁿ1ⁿ não é regular em três linhas escritas.",
+              "Decida para uma entrada real se regex basta ou se é preciso um parser."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "definition": "Autômato finito determinístico: uma transição por símbolo; simular é seguir setas.",
+                "term": "DFA"
+              },
+              {
+                "definition": "Autômato finito não determinístico: várias, uma ou nenhuma transição por símbolo, com palpites.",
+                "term": "NFA"
+              },
+              {
+                "definition": "Transição que troca de estado sem consumir símbolo da entrada.",
+                "term": "ε-transição"
+              },
+              {
+                "definition": "Propriedade de toda linguagem regular, usada para provar não regularidade como em 0ⁿ1ⁿ.",
+                "term": "Lema do bombeamento"
+              },
+              {
+                "definition": "Operação que repete uma linguagem zero ou mais vezes; base do asterisco das regex.",
+                "term": "Fecho de Kleene"
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "code": "def aceita(trans, inicio, finais, palavra):\n    estado = inicio\n    for simbolo in palavra:\n        estado = trans[(estado, simbolo)]\n    return estado in finais\ntrans = {(\"q0\", \"0\"): \"q0\", (\"q0\", \"1\"): \"q1\",\n         (\"q1\", \"0\"): \"q0\", (\"q1\", \"1\"): \"q1\"}\nfor w in [\"01\", \"0011\", \"000111\", \"001\"]:\n    print(w, aceita(trans, \"q0\", {\"q1\"}, w))",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Implemente o DFA do código e teste palavras à mão antes de rodar. Depois converta uma regex pequena em NFA no papel e aplique a construção de subconjuntos. Por fim, escreva a prova de que 0ⁿ1ⁿ não é regular em três linhas, de memória.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [],
+        "buildsOn": "Formaliza o automatos: reconhecer com memória finita.",
+        "depth": 3
+      },
+      {
+        "id": "gramaticas-livres",
+        "areaId": "teoria",
+        "title": "Gramáticas livres de contexto e pilha",
+        "why": "O degrau acima do regular: parênteses, blocos e XML precisam de pilha.",
+        "explainPrompt": "Derive aⁿbⁿ, mostre ambiguidade do else e empilhe num PDA.",
+        "videos": [
+          {
+            "title": "Gramática real do Python",
+            "url": "https://github.com/python/cpython/blob/main/Grammar/python.gram",
+            "meta": "github.com",
+            "desc": "EBNF de verdade, no GitHub."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Gramática livre de contexto",
+            "url": "https://pt.wikipedia.org/wiki/Gramática_livre_de_contexto",
+            "desc": "Leitura de base: o verbete Gramática livre de contexto."
+          },
+          {
+            "title": "GLC (leitura 2)",
+            "url": "https://pt.wikipedia.org/wiki/Gram%C3%A1tica_livre_de_contexto",
+            "desc": "Regras com pilha, na wiki."
+          }
+        ],
+        "books": [
+          {
+            "title": "Introduction to the Theory of Computation",
+            "author": "Michael Sipser",
+            "chapter": "Cap. 2",
+            "desc": "Pilha que conta."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 2,
+            "explanation": "Revise como a pilha conta de um lado e casa do outro; estados finitos não contam.",
+            "id": "gl-q1",
+            "options": [
+              "Porque usa só duas letras",
+              "Porque a linguagem é finita",
+              "Uma pilha conta os a's e casa com b's",
+              "Porque ela é regular"
+            ],
+            "question": "aⁿbⁿ é livre de contexto porque…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise árvores de derivação: ambiguidade é sobre árvores, não sobre quantas gramáticas existem.",
+            "id": "gl-q2",
+            "options": [
+              "Um loop infinito no parser",
+              "Duas gramáticas para a mesma linguagem",
+              "Um erro léxico no código",
+              "2+ árvores para a mesma sentença"
+            ],
+            "question": "Ambiguidade significa…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a definição de PDA: controle finito mais exatamente uma pilha.",
+            "id": "gl-q3",
+            "options": [
+              "Pilha",
+              "Uma fila",
+              "Duas fitas",
+              "Um oráculo"
+            ],
+            "question": "PDA = autômato finito + …"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise o else pendurado: ambiguidade clássica resolvida por convenção de associação.",
+            "id": "gl-q4",
+            "options": [
+              "Um caso que só existe em C",
+              "Ambiguidade clássica resolvida por convenção",
+              "Um erro léxico do compilador",
+              "Uma construção impossível"
+            ],
+            "question": "if-else pendurado é…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise complexidade de parsing: CFG geral é cúbica; linear exige restrição LL/LR.",
+            "id": "gl-q5",
+            "options": [
+              "Só para gramáticas sem recursão",
+              "Sim, sempre existe parser linear",
+              "Não: geral é cúbico; linear exige restrição (LL/LR)",
+              "Só com ajuda de IA"
+            ],
+            "question": "Pegadinha: 'toda CFG tem parser linear'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise o encadeamento: produções derivam, árvores testemunham, o PDA aceita.",
+            "id": "gl-q6",
+            "items": [
+              "Produções",
+              "Derivação esquerda",
+              "Árvore",
+              "PDA aceita"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Da regra à aceitação:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Tray_with_bowls_of_food_including_fried_insects_used_in_Lao_cuisine.jpg/1920px-Tray_with_bowls_of_food_including_fried_insects_used_in_Lao_cuisine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Gramáticas livres de contexto e pilha",
+          "caption": "Tray with bowls of food, including fried insects ( entomophagy ) used in Lao cuisine. The tray contains sliced pumpkin, fried insects, a bam",
+          "credit": "Basile Morin / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ATray_with_bowls_of_food_including_fried_insects_used_in_Lao_cuisine.jpg"
+        },
+        "content": [
+          {
+            "text": "Gramáticas livres de contexto descrevem linguagens em que o aninhamento importa: parênteses, blocos de código e marcações exigem memória além dos estados finitos. Uma pilha oferece exatamente esse poder. Este verbete cobre derivações, árvores, ambiguidade e o autômato com pilha, a máquina que reconhece toda linguagem livre de contexto.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico sobe um degrau acima das linguagens regulares: a memória finita não conta parênteses abertos, mas uma pilha conta. Se você simulou um DFA seguindo setas, agora some uma pilha de marcadores para empilhar e desempilhar conforme a entrada avança. A intuição é a mesma, só a memória cresce. Daqui o caminho leva às máquinas de Turing completas, onde a pilha vira uma fita infinita com movimento livre. Guarde essa ponte entre níveis, pois ela reaparece em cada prova de separação e em cada escolha de ferramenta.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Noam Chomsky colocou essas gramáticas no nível 2 de sua hierarquia em 1956, em trabalho que organiza a área até hoje. Em 1960, o relatório do Algol 60 descreveu uma linguagem real com gramática no estilo Backus-Naur, provando o valor prático do formalismo. O parsing geral revelou-se cúbico com o algoritmo CYK em 1965, e geradores como o YACC nos anos 1970 levaram a teoria aos compiladores cotidianos via gramáticas restritas. A referência moderna é o artigo sobre [gramáticas livres de contexto](https://pt.wikipedia.org/wiki/Gramática_livre_de_contexto), com o lado máquina em [autômatos com pilha](https://pt.wikipedia.org/wiki/Autômato_com_pilha) e o limite nas [máquinas de Turing](https://pt.wikipedia.org/wiki/Máquina_de_Turing).",
+            "type": "paragraph"
+          },
+          {
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "text": "Nasce o tipo 2 da hierarquia: regras independentes do contexto.",
+                "title": "Chomsky tipo 2",
+                "year": "1956"
+              },
+              {
+                "text": "Uma linguagem real descrita formalmente por produções gramaticais.",
+                "title": "Algol 60 em BNF",
+                "year": "1960"
+              },
+              {
+                "text": "Parsing geral demonstrado em tempo cúbico.",
+                "title": "CYK",
+                "year": "1965"
+              },
+              {
+                "text": "Gerar parsers reais a partir de gramáticas vira rotina.",
+                "title": "YACC",
+                "year": "1970s"
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "As linguagens livres de contexto ficam estritamente entre as regulares e as decidíveis: toda linguagem regular é livre de contexto, mas aⁿbⁿ separa os níveis porque nenhum autômato finito conta. Elas são a linguagem natural da sintaxe, das linguagens de programação aos formatos de documento. Acima delas moram as sensíveis ao contexto e depois o mundo das máquinas de Turing, onde as perguntas deixam de ser decidíveis. Saber em que nível um problema vive diz qual ferramenta buscar.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Gramáticas especificam sintaxe e guiam parsers: compiladores, interpretadores, linters e formatadores consomem gramáticas ou parsers gerados. Formatos de marcação e dados são validados contra esquemas de inspiração gramatical. A análise de ambiguidade explica bugs reais como o else pendurado, e as formas normais preparam gramáticas para algoritmos. Sempre que a entrada tem aninhamento recursivo, a descrição livre de contexto é o ponto de partida honesto antes de restringir a um fragmento rápido. O critério prático é revisitar o problema com exemplos reais sempre que a teoria sugerir trocar de nível.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Descreva uma linguagem minúscula: expressões aritméticas com parênteses e precedência.",
+              "Construa duas árvores para uma mesma sentença e sinta a ambiguidade.",
+              "Simule um PDA aceitando aⁿbⁿ com moedas como pilha.",
+              "Converta um conjunto de regras para a forma normal de Chomsky à mão.",
+              "Decida se um fragmento cabe em LL ou LR antes de codar o parser."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "definition": "Gramática cujas produções trocam uma variável sem olhar o contexto; gera aninhamento.",
+                "term": "CFG"
+              },
+              {
+                "definition": "Sequência de aplicações de regras do símbolo inicial até a sentença; lê-se como árvore.",
+                "term": "Derivação"
+              },
+              {
+                "definition": "Duas ou mais árvores distintas para uma mesma sentença; compiladores resolvem por convenção.",
+                "term": "Ambiguidade"
+              },
+              {
+                "definition": "Autômato finito mais uma pilha; reconhece exatamente as linguagens livres de contexto.",
+                "term": "PDA"
+              },
+              {
+                "definition": "Formato restrito de gramática, como a forma normal de Chomsky, que simplifica algoritmos.",
+                "term": "Forma normal"
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "code": "def reconhece(p):\n    pilha, viu_b = [], False\n    for s in p:\n        if s == \"a\" and not viu_b: pilha.append(s)\n        elif s == \"b\":\n            viu_b = True\n            if not pilha: return False\n            pilha.pop()\n        else: return False\n    return not pilha\nfor w in [\"aabb\", \"aaabbb\", \"aab\", \"abba\", \"\"]:\n    print(repr(w), reconhece(w))",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Reconstrua o reconhecedor de aⁿbⁿ de memória e trace no papel para três palavras antes de rodar. Desenhe a árvore de uma derivação e marque onde a pilha cresce e encolhe. Feche explicando em uma frase por que a memória finita falha aqui e a pilha vence.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "linguagens-regulares"
+        ],
+        "buildsOn": "Sobe do linguagens-regulares: memória de pilha, poder novo.",
+        "depth": 3
+      },
+      {
+        "id": "maquinas-turing",
+        "areaId": "teoria",
+        "title": "Máquinas de Turing e Church-Turing",
+        "why": "A definição de computável: fita, cabeça e a tese que ninguém quebrou.",
+        "explainPrompt": "Execute soma unária na fita e enuncie a tese com 1 exemplo.",
+        "videos": [
+          {
+            "title": "Turing (Stanford)",
+            "url": "https://plato.stanford.edu/entries/turing/",
+            "meta": "plato.stanford.edu",
+            "desc": "Vida e obra, com rigor."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Máquina de Turing",
+            "url": "https://pt.wikipedia.org/wiki/Máquina_de_Turing",
+            "desc": "Leitura de base: o verbete Máquina de Turing."
+          },
+          {
+            "title": "Tese de Church-Turing",
+            "url": "https://pt.wikipedia.org/wiki/Tese_de_Church-Turing",
+            "desc": "O que computável quer dizer."
+          }
+        ],
+        "books": [
+          {
+            "title": "Introduction to the Theory of Computation",
+            "author": "Michael Sipser",
+            "chapter": "Cap. 3",
+            "desc": "O computador mínimo."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 3,
+            "explanation": "Revise a 7-upla: fita, cabeça, estados e função parcial de transição.",
+            "id": "mt-q1",
+            "options": [
+              "Fita infinita sem cabeça nem tabela",
+              "Memória RAM, GPU e internet",
+              "Teclado, mouse e monitor",
+              "Fita infinita, cabeça e tabela de transições"
+            ],
+            "question": "Máquina de Turing tem…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise o vocabulário: tese sustentada por evidência, não teorema provado.",
+            "id": "mt-q2",
+            "options": [
+              "Todo computável cabe numa MT (tese, não teorema)",
+              "Tudo computável também é rápido",
+              "Que P é igual a NP",
+              "Que o quântico supera tudo sempre"
+            ],
+            "question": "Tese de Church-Turing afirma…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise universalidade: programa como dado é a ideia do programa armazenado.",
+            "id": "mt-q3",
+            "options": [
+              "Não existe nem na teoria",
+              "Lê a descrição de outra MT e a simula",
+              "Roda sem nenhum programa",
+              "Tem fita literalmente infinita"
+            ],
+            "question": "Máquina universal…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise aritmética unária: marcas e caminhadas substituem a ULA.",
+            "id": "mt-q4",
+            "options": [
+              "Uma tabela de somas prontas",
+              "Uma ULA embutida na fita",
+              "Andar, marcar e apagar até juntar os blocos",
+              "Uma calculadora auxiliar"
+            ],
+            "question": "Somar em unário na fita usa…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise poder versus velocidade: classes de equivalência ignoram fatores polinomiais.",
+            "id": "mt-q5",
+            "options": [
+              "Só com conexão à internet",
+              "Sim, muito mais poderoso",
+              "Só com GPU dedicada",
+              "Não em poder (só em velocidade): equivale à universal"
+            ],
+            "question": "Pegadinha: 'PC é mais poderoso que MT'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise um passo: ler, consultar, escrever, mover, trocar de estado.",
+            "id": "mt-q6",
+            "items": [
+              "Ler símbolo",
+              "Consultar tabela",
+              "Escrever e mover",
+              "Trocar estado"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Passo da MT:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Enigma-IMG_0487-black.jpg/1920px-Enigma-IMG_0487-black.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Máquinas de Turing e Church-Turing",
+          "caption": "Enigma-K machine of the Swiss Army. Cryptography collection of the Swiss Army headquarters The making of this document was supported by Wiki",
+          "credit": "Rama / CC BY-SA 2.0 fr, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AEnigma-IMG_0487-black.jpg"
+        },
+        "content": [
+          {
+            "text": "A máquina de Turing é a definição de computável: fita infinita, cabeça de leitura e tabela de transições capturam todo algoritmo. A tese de Church-Turing afirma que nenhum modelo razoável computa mais, e a máquina universal antecipa o computador de programa armazenado. Este verbete executa uma soma unária e enuncia a tese com precisão.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico é o cume após as gramáticas livres de contexto: onde a pilha só tocava o topo, a fita permite movimento livre e memória ilimitada. Se você reconheceu aⁿbⁿ com pilha, agora apague, reescreva e caminhe para frente e para trás para somar números em unário. A mecânica continua elementar enquanto o alcance vira total. O passo seguinte é o sóbrio: nem o poder total decide tudo. Essa continuidade entre níveis é o que permite reaproveitar intuição antiga ao atacar o formalismo novo.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Em 1936 Alan Turing publicou Sobre Números Computáveis, definindo a máquina que leva seu nome ao responder o Entscheidungsproblem de Hilbert. No mesmo ano, Alonzo Church alcançou poder equivalente pelo cálculo lambda, fundamentando a tese por uma segunda via. A arquitetura de Von Neumann em 1945 converteu a máquina universal em organização de hardware, e o teste de Turing em 1950 levou o debate à inteligência. O modelo está documentado em [máquina de Turing](https://pt.wikipedia.org/wiki/Máquina_de_Turing), o autor em [Alan Turing](https://pt.wikipedia.org/wiki/Alan_Turing) e o limite no [problema da parada](https://pt.wikipedia.org/wiki/Problema_da_parada).",
+            "type": "paragraph"
+          },
+          {
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "text": "Sobre Números Computáveis define a máquina e o computável.",
+                "title": "Turing",
+                "year": "1936"
+              },
+              {
+                "text": "O cálculo lambda alcança o mesmo poder por outro caminho.",
+                "title": "Church e lambda",
+                "year": "1936"
+              },
+              {
+                "text": "A máquina universal vira arquitetura de computador.",
+                "title": "Von Neumann",
+                "year": "1945"
+              },
+              {
+                "text": "A inteligência entra no debate computacional.",
+                "title": "Teste de Turing",
+                "year": "1950"
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Máquinas de Turing coroam a hierarquia de Chomsky: reconhecem exatamente as linguagens recursivamente enumeráveis e decidem as recursivas. Tudo abaixo, de autômatos finitos a autômatos com pilha, é caso especial restrito que troca poder por garantias. A máquina universal mostra que dados e programa dividem o mesmo meio, e é por isso que um computador roda qualquer software. Aqui a computabilidade termina e a complexidade começa: o possível está assentado, o viável não. Essa posição no mapa também orienta estimativas: o nível do problema sugere o custo do algoritmo antes de codar.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "A máquina é um padrão de medida, não uma ferramenta: reduções de ida e volta classificam problemas como computáveis ou não. Projetistas de linguagens a usam para argumentar que um formalismo é geral o bastante, e teóricos usam a máquina universal para raciocinar sobre interpretadores e autorreferência. A tese guia o julgamento de engenharia: quando dois modelos se simulam com custo modesto, são o mesmo para fins de viabilidade. A lentidão do modelo nunca refuta seu veredito sobre possibilidade.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Execute a soma unária à mão na fita antes de ler o código.",
+              "Escreva a quíntupla de uma máquina minúscula que inverte cada bit.",
+              "Explique a tese em uma frase, frisando que não é teorema.",
+              "Descreva como a máquina universal lê outra máquina como dado.",
+              "Separe poder de velocidade: PC versus máquina de Turing, resolvido de uma vez."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "definition": "Fita de memória ilimitada cujas células a cabeça lê, escreve e percorre.",
+                "term": "Fita"
+              },
+              {
+                "definition": "O dispositivo posicionado sobre uma célula da fita, lendo e gravando símbolos.",
+                "term": "Cabeça de leitura"
+              },
+              {
+                "definition": "Toda função efetivamente computável cabe numa máquina de Turing; tese, não teorema.",
+                "term": "Tese de Church-Turing"
+              },
+              {
+                "definition": "Uma máquina que lê a descrição de outra máquina e a simula.",
+                "term": "Máquina universal"
+              },
+              {
+                "definition": "Função que alguma máquina de Turing computa com tempo e fita suficientes.",
+                "term": "Computável"
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "code": "fita = list(\"111+11\")\npos = 0\nwhile fita[pos] != \"+\":  # anda até o separador\n    pos += 1\nfita[pos] = \"1\"  # junta os blocos\nfita.pop()       # apaga a última marca\nprint(\"\".join(fita))  # 11111",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Trace a soma unária no papel com posições explícitas da cabeça antes de rodar. Depois modifique o programa para multiplicar repetindo a caminhada. Feche enunciando a tese de Church-Turing em voz alta com um exemplo concreto de modelos equivalentes.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "gramaticas-livres"
+        ],
+        "buildsOn": "O poder máximo após gramaticas-livres: fita infinita.",
+        "depth": 4
+      },
+      {
+        "id": "indecidibilidade",
+        "areaId": "teoria",
+        "title": "Indecidibilidade: a parada e Rice",
+        "why": "Provar o impossível: nenhum programa decide tudo — e a conta fecha.",
+        "explainPrompt": "Prove a parada por diagonalização e aplique Rice a 1 detector.",
+        "videos": [
+          {
+            "title": "Gödel (Stanford)",
+            "url": "https://plato.stanford.edu/entries/goedel-incompleteness/",
+            "meta": "plato.stanford.edu",
+            "desc": "O primo da indecidibilidade."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Problema da parada",
+            "url": "https://pt.wikipedia.org/wiki/Problema_da_parada",
+            "desc": "Leitura de base: o verbete Problema da parada."
+          },
+          {
+            "title": "Gödel (Stanford)",
+            "url": "https://plato.stanford.edu/entries/goedel/",
+            "desc": "Incompletude com rigor."
+          }
+        ],
+        "books": [
+          {
+            "title": "Gödel, Escher, Bach",
+            "author": "Douglas Hofstadter",
+            "chapter": "Cap. 1–3",
+            "desc": "O impossível com charme."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 0,
+            "explanation": "Revise o enunciado: a parada pergunta sobre todo par programa-entrada, não sobre velocidade ou tamanho.",
+            "id": "in-q1",
+            "options": [
+              "Se programa P para na entrada x (para todo P,x)",
+              "Se o programa P é rápido",
+              "Se o programa P compila",
+              "Se o programa P é curto"
+            ],
+            "question": "Problema da parada pergunta…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise o formato da prova: suponha o decisor, construa o trapaceiro, derive contradição.",
+            "id": "in-q2",
+            "options": [
+              "Um sorteio aleatório",
+              "Diagonalização: decisor que se auto-engana",
+              "Indução matemática simples",
+              "O lema do bombeamento"
+            ],
+            "question": "A prova usa…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise Rice: propriedades semânticas não triviais são indecidíveis; sintaxe continua checável.",
+            "id": "in-q3",
+            "options": [
+              "Que P é igual a NP",
+              "Que tudo é decidível",
+              "Propriedade não-trivial de comportamento é indecidível",
+              "Que nenhum programa para"
+            ],
+            "question": "Rice diz que…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise por que a detecção perfeita é impossível e o que se entrega no lugar.",
+            "id": "in-q4",
+            "options": [
+              "Resolvido pelos antivírus atuais",
+              "Fácil com regex de assinaturas",
+              "Caro, mas computável",
+              "Impossível (Rice): heurística + assinatura na prática"
+            ],
+            "question": "Detector perfeito de vírus é…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise timeouts: eles limitam a espera, não decidem a parada.",
+            "id": "in-q5",
+            "options": [
+              "Não: timeout responde 'não sei a tempo', não decide",
+              "Sim, timeout resolve a parada",
+              "Só com ajuda de IA",
+              "Só para programas em C"
+            ],
+            "question": "Pegadinha: 'com timeout decidimos a parada'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise cada passo: o H suposto, o trapaceiro D, a autoaplicação, a contradição.",
+            "id": "in-q6",
+            "items": [
+              "Supor decisor H",
+              "Construir o trapaceiro D",
+              "Rodar D(D)",
+              "Contradição: H erra"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Prova da parada:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Aerial_view_of_labyrinth_in_a_hemp_field_in_Kanepi_parish%2C_Estonia.jpg/1920px-Aerial_view_of_labyrinth_in_a_hemp_field_in_Kanepi_parish%2C_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Indecidibilidade: a parada e Rice",
+          "caption": "Aerial view of hemp themed labyrinth in a hemp (Kanep in Estonian) field in Kanepi parish, Estonia (August 2022)",
+          "credit": "Sillerkiil / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AAerial_view_of_labyrinth_in_a_hemp_field_in_Kanepi_parish%2C_Estonia.jpg"
+        },
+        "content": [
+          {
+            "text": "Indecidibilidade desenha a fronteira da automação: há perguntas para as quais nenhum programa responde sempre corretamente. O problema da parada é o primeiro impossível provado, e o teorema de Rice estende o veredito a quase toda pergunta comportamental. Este verbete prova o impossível por diagonalização e mostra a saída prática: timeout mais heurística.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico é o limite das máquinas de Turing: poder total para computar, poder parcial para decidir. Se você executou soma unária na fita, viu que máquinas fazem tudo que é computável; agora verá o que nenhuma máquina decide, a parada de todos os programas. A prova reaproveita a autorreferência, ideia familiar dos paradoxos, convertida em contradição rigorosa. Daqui, a teoria da complexidade refina o impossível em meramente intratável. Guarde essa ponte entre níveis, pois ela reaparece em cada prova de separação e em cada escolha de ferramenta.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Em 1936 Turing provou a parada indecidível como parte da fundação da computabilidade, com Church chegando a resultados equivalentes por outro caminho. Emil Post formulou em 1944 um problema de correspondência indecidível, ampliando a família. Henry Gordon Rice provou em 1953 que toda propriedade comportamental não trivial é indecidível, enterrando o sonho do detector perfeito de vírus. Desde os anos 1970, a prática assentou em timeouts, testes e assistentes de prova. Comece pelo [problema da parada](https://pt.wikipedia.org/wiki/Problema_da_parada), passe pela [máquina de Turing](https://pt.wikipedia.org/wiki/Máquina_de_Turing) e lembre o autor em [Alan Turing](https://pt.wikipedia.org/wiki/Alan_Turing).",
+            "type": "paragraph"
+          },
+          {
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "text": "Turing prova o primeiro impossível: não existe decisor geral da parada.",
+                "title": "Parada (Turing)",
+                "year": "1936"
+              },
+              {
+                "text": "O problema de correspondência de Post entra na família indecidível.",
+                "title": "Post",
+                "year": "1944"
+              },
+              {
+                "text": "Propriedades de comportamento mostradas indecidíveis em geral.",
+                "title": "Rice",
+                "year": "1953"
+              },
+              {
+                "text": "Timeouts, testes e assistentes substituem decisores na prática.",
+                "title": "Verificadores práticos",
+                "year": "1970s"
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Decidir versus reconhecer é a distinção central: decisores sempre respondem sim ou não, reconhecedores podem entrar em loop nos nãos. A parada é reconhecível mas não decidível, e reduções espalham indecidibilidade como espalham dificuldade na complexidade. O teorema de Rice diz que comportamento resiste à automação enquanto sintaxe continua checável. Esse mapa explica por que linters pegam padrões mas nunca certificam comportamento arbitrário, e por que especificações valem mais que oráculos. Classificar o problema antes de codar evita a armadilha clássica de usar o canhão errado para o alvo.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "O valor é sobretudo negativo, no melhor sentido: impede esforço desperdiçado em detectores perfeitos e direciona energia ao que funciona. Times trocam supostos decisores por timeouts, sandboxing, assinaturas, tipos e verificação parcial. Reduções dão um teste rápido para novas alegações de impossibilidade: reduza da parada e siga adiante. Entender a fronteira também torna muito mais legíveis os resultados de computabilidade na lógica e na análise de programas. Na dúvida entre dois níveis, prototype no mais simples e suba de expressividade somente diante de evidência concreta.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Separe decidir de reconhecer com um exemplo de cada antes de qualquer prova.",
+              "Reconstrua a contradição D(D) no papel até fluir sem consulta.",
+              "Aplique Rice a um detector concreto, como o verificador perfeito de vírus.",
+              "Reduza a parada a um problema novo para treinar o movimento padrão.",
+              "Troque um suposto decisor por timeout mais heurística num script real."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "definition": "Problema que algum programa responde sempre corretamente com sim ou não.",
+                "term": "Decidível"
+              },
+              {
+                "definition": "Se o programa P para na entrada x, para todo P e x; provadamente indecidível.",
+                "term": "Problema da parada"
+              },
+              {
+                "definition": "Argumento de autoaplicação que constrói um programa que engana o suposto decisor.",
+                "term": "Diagonalização"
+              },
+              {
+                "definition": "Toda propriedade comportamental não trivial de programas é indecidível.",
+                "term": "Teorema de Rice"
+              },
+              {
+                "definition": "Transformar um problema em outro para transferir resultados de decisão ou dificuldade.",
+                "term": "Redução"
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "text": "Sem código executável neste tópico: a prova da parada é um argumento de papel e lápis, e rodá-la perderia o ponto. Treine reconstruindo o trapaceiro D a partir do suposto decisor H até a contradição sair sem consulta. Depois aplique Rice a um detector concreto e confira cada hipótese do teorema.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Escreva a prova da parada do zero e explique em voz alta por que timeout não é decisor. Teste-se reduzindo a parada a um problema novo de sua escolha. Feche listando três substitutos de engenharia que você entregaria no lugar de um detector perfeito.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "computabilidade"
+        ],
+        "buildsOn": "O limite do maquinas-turing: poder total, decisão parcial.",
+        "depth": 4
+      },
+      {
+        "id": "np-completude",
+        "areaId": "teoria",
+        "title": "NP-completude na prática: SAT, clique e mochila",
+        "why": "Reconhecer o intratável no trabalho — e aproximar sem culpa.",
+        "explainPrompt": "Reduza 3-SAT a clique e rode guloso na mochila medindo o gap.",
+        "videos": [
+          {
+            "title": "Classes de complexidade",
+            "url": "https://pt.wikipedia.org/wiki/Classe_de_complexidade",
+            "meta": "pt.wikipedia.org",
+            "desc": "P, NP e cia., na wiki."
+          }
+        ],
+        "readings": [
+          {
+            "title": "NP (complexidade)",
+            "url": "https://pt.wikipedia.org/wiki/NP_(complexidade)",
+            "desc": "Leitura de base: o verbete NP (complexidade)."
+          },
+          {
+            "title": "NP-completo (leitura 2)",
+            "url": "https://pt.wikipedia.org/wiki/NP-completo",
+            "desc": "O cardápio do intratável, na wiki."
+          }
+        ],
+        "books": [
+          {
+            "title": "Computers and Intractability",
+            "author": "Garey e Johnson",
+            "chapter": "Cap. 1–3",
+            "desc": "A bíblia do NP-difícil."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 1,
+            "explanation": "Revise a definição de NP: certificados checam rápido, achá-los pode não.",
+            "id": "npc-q1",
+            "options": [
+              "Só solução em tempo exponencial",
+              "Solução verificável em tempo polinomial",
+              "Não polinomial em nenhum caso",
+              "Programa que nunca para"
+            ],
+            "question": "NP significa…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise a direção da redução: a dureza flui da origem para o alvo.",
+            "id": "npc-q2",
+            "options": [
+              "Que nada se conclui",
+              "Que A é um problema fácil",
+              "B é ao menos tão difícil quanto A",
+              "Que B é um problema fácil"
+            ],
+            "question": "Redução A→B prova…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise SAT: existência de atribuição satisfatória, nada sobre velocidade ou beleza.",
+            "id": "npc-q3",
+            "options": [
+              "Se a prova é bonita",
+              "Se o solver é rápido",
+              "Se a fórmula é curta",
+              "Se existe atribuição que satisfaz a fórmula"
+            ],
+            "question": "SAT pergunta…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise mochila: gulosa por razão pode falhar; meça o gap.",
+            "id": "npc-q4",
+            "options": [
+              "Pode errar feio: aproximar com garantia ou exato caro",
+              "É sempre ótima",
+              "Nunca roda na prática",
+              "Funciona só com ordenação"
+            ],
+            "question": "Mochila 0/1 gulosa…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise pior caso versus instância real: solvers e heurísticas vencem sempre.",
+            "id": "npc-q5",
+            "options": [
+              "Só com IA generativa",
+              "Não: intratável no pior caso; instância real cede a solver/heurística",
+              "Sim, desista do problema",
+              "Só computador quântico resolve"
+            ],
+            "question": "Pegadinha: 'NP-difícil = impossível'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a ordem do roteiro: farejar, delimitar, tentar exato, depois aproximar.",
+            "id": "npc-q6",
+            "items": [
+              "Reconhecer o padrão",
+              "Delimitar a instância",
+              "Tentar solver/exato",
+              "Aproximar com garantia"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Roteiro ao achar NP-difícil:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/San_Francisco_%28CA%2C_USA%29%2C_Fisherman%27s_Wharf%2C_Liebesschl%C3%B6sser_--_2022_--_2873.jpg/1920px-San_Francisco_%28CA%2C_USA%29%2C_Fisherman%27s_Wharf%2C_Liebesschl%C3%B6sser_--_2022_--_2873.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "NP-completude na prática: SAT, clique e mochila",
+          "caption": "Love padlocks at Fisherman’s Wharf in San Francisco , California , USA",
+          "credit": "Dietmar Rabich / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ASan_Francisco_%28CA%2C_USA%29%2C_Fisherman%27s_Wharf%2C_Liebesschl%C3%B6sser_--_2022_--_2873.jpg"
+        },
+        "content": [
+          {
+            "text": "NP-completude é a arte de reconhecer o intratável no trabalho: SAT, clique e mochila dividem um destino. Um problema está em NP quando soluções se verificam rápido, e é completo quando tudo em NP se reduz a ele. Este verbete reduz 3-SAT a clique e mede o gap guloso na mochila.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico aplica a pergunta P versus NP: certificado, redução e o cardápio de problemas difíceis viram habilidade de trabalho. Se você provou a parada indecidível antes, reduções são familiares; aqui elas transferem dureza em vez de impossibilidade. Farejar o padrão cedo poupa sprints de tentativas exatas condenadas. Daqui, aleatoriedade e aproximação oferecem as saídas honrosas com garantia. Essa continuidade entre níveis é o que permite reaproveitar intuição antiga ao atacar o formalismo novo.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Cook e Levin provaram em 1971 que a satisfatibilidade booleana é NP-completa, o primeiro problema assim. A lista de Karp em 1972 com 21 problemas revelou o cardápio, de clique a mochila, escondido em tarefas cotidianas. O livro de Garey e Johnson em 1979 virou o guia de campo para farejar dureza no trabalho. Desde os anos 2000, SAT solvers derrubam instâncias reais gigantes apesar da teoria. A classe está definida em [NP](https://pt.wikipedia.org/wiki/NP_(complexidade)), com a cara de otimização no [problema da mochila](https://pt.wikipedia.org/wiki/Problema_da_mochila) e o modelo na [máquina de Turing](https://pt.wikipedia.org/wiki/Máquina_de_Turing).",
+            "type": "paragraph"
+          },
+          {
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "text": "SAT mostrado NP-completo: a primeira semente intratável.",
+                "title": "Cook-Levin",
+                "year": "1971"
+              },
+              {
+                "text": "Vinte e um problemas entram no cardápio difícil.",
+                "title": "Karp 21",
+                "year": "1972"
+              },
+              {
+                "text": "O guia de campo para farejar NP-dificuldade no trabalho.",
+                "title": "Garey-Johnson",
+                "year": "1979"
+              },
+              {
+                "text": "Instâncias reais gigantes caem diante de solvers de engenharia.",
+                "title": "SAT solvers",
+                "year": "2000s"
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "NP reúne problemas de decisão com certificado verificável rápido; P mora dentro como a parte tratável, com a igualdade em aberto famoso. Reduções ordenam problemas por dificuldade: reduzir A a B prova que B é ao menos tão difícil quanto A. Completos são os mais difíceis de NP, e NP-difíceis são ao menos tão duros, talvez indecidíveis. Essa ordenação diz aos times quando parar de polir algoritmos exatos e começar a aproximar. Essa posição no mapa também orienta estimativas: o nível do problema sugere o custo do algoritmo antes de codar.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "O uso diário é triagem: reconhecer um formato NP-difícil num pedido de escalonamento, roteamento ou empacotamento, e delimitar a instância antes de prometer. Instâncias pequenas vão a solvers exatos, estruturadas a métodos parametrizados, o resto a aproximação ou heurística com gap medido. Reduções também comunicam: nomear o núcleo duro conhecido alinha o time mais rápido que semanas de ajuste frustrado. Dureza é informação, não derrota. O critério prático é revisitar o problema com exemplos reais sempre que a teoria sugerir trocar de nível.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Certifique uma solução pequena à mão para sentir o que é certificado.",
+              "Reduza 3-SAT a clique num exemplo de três cláusulas.",
+              "Rode guloso contra força bruta na mochila e registre o gap.",
+              "Classifique uma tarefa do trabalho: exata, solver, parametrizada ou aproximada.",
+              "Recite o roteiro em voz alta na próxima proposta de otimização exata."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "definition": "Evidência curta de que um sim se checa em tempo polinomial, como uma atribuição.",
+                "term": "Certificado"
+              },
+              {
+                "definition": "Transformação polinomial que prova o alvo ao menos tão difícil quanto a origem.",
+                "term": "Redução polinomial"
+              },
+              {
+                "definition": "Em NP e ao menos tão difícil quanto tudo em NP; o núcleo intratável.",
+                "term": "NP-completo"
+              },
+              {
+                "definition": "Solução rápida com limite provado de distância até o ótimo.",
+                "term": "Aproximação"
+              },
+              {
+                "definition": "Se uma fórmula admite atribuição satisfatória; o primeiro problema NP-completo.",
+                "term": "SAT"
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "code": "import itertools\nitens = [(\"a\", 2, 3), (\"b\", 3, 4), (\"c\", 4, 5), (\"d\", 5, 6)]\ncap = 7\ndef valor(c): return sum(v for _, p, v in c)\ndef peso(c): return sum(p for _, p, v in c)\nviaveis = [c for r in range(5) for c in itertools.combinations(itens, r) if peso(c) <= cap]\notimo = max(viaveis, key=valor)\nescolha, livre = [], cap\nfor nome, p, v in sorted(itens, key=lambda t: t[2]/t[1], reverse=True):\n    if p <= livre: escolha.append(nome); livre -= p\nprint(\"ótimo:\", [n for n, _, _ in otimo], valor(otimo))\nprint(\"gulosa:\", escolha)",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Rode a comparação da mochila e explique por que a gulosa perde antes de ler adiante. Depois reduza um 3-SAT minúsculo a clique no papel. Feche escrevendo o roteiro de quatro passos de memória e ligando cada passo a uma tarefa que você já enfrentou.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "complexidade-pnp"
+        ],
+        "buildsOn": "Aplica o complexidade-pnp: certificado, redução e o cardápio NP-difícil.",
+        "depth": 4
+      },
+      {
+        "id": "aleatoriedade-aproximacao",
+        "areaId": "teoria",
+        "title": "Aleatoriedade e aproximação: Monte Carlo e garantia",
+        "why": "Teoria útil: estimar pi com dardos e aproximar com razão provada.",
+        "explainPrompt": "Estime pi por Monte Carlo e prove 2-aproximação do vértice-cobertura.",
+        "videos": [
+          {
+            "title": "Probabilidade (Brasil Escola)",
+            "url": "https://brasilescola.uol.com.br/matematica/probabilidade.htm",
+            "meta": "brasilescola.uol.com.br",
+            "desc": "Chance sem chute, em PT-BR."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Método de Monte Carlo",
+            "url": "https://pt.wikipedia.org/wiki/Método_de_Monte_Carlo",
+            "desc": "Leitura de base: o verbete Método de Monte Carlo."
+          },
+          {
+            "title": "RANDOM.ORG",
+            "url": "https://www.random.org/",
+            "desc": "Aleatoriedade atmosférica de verdade."
+          }
+        ],
+        "books": [
+          {
+            "title": "Randomized Algorithms",
+            "author": "Motwani e Raghavan",
+            "chapter": "Cap. 1",
+            "desc": "Sorteio com garantia."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 2,
+            "explanation": "Revise o experimento do pi: dentro sobre total, vezes quatro.",
+            "id": "aap-q1",
+            "options": [
+              "Chutando um valor próximo",
+              "Medindo o diâmetro com régua",
+              "Contando dardos dentro do círculo / total",
+              "Pesando os dardos lançados"
+            ],
+            "question": "Monte Carlo estima pi…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise o contrato: Vegas nunca erra, Monte Carlo erra com probabilidade limitada.",
+            "id": "aap-q2",
+            "options": [
+              "Ambos são sempre exatos",
+              "São o mesmo algoritmo",
+              "É o inverso disso",
+              "Vegas sempre acerta (tempo varia); Monte Carlo pode errar pouco"
+            ],
+            "question": "Las Vegas vs Monte Carlo:"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a notação de razão: o fator 2 compara contra o ótimo.",
+            "id": "aap-q3",
+            "options": [
+              "Custo ≤ 2x o ótimo",
+              "Custo igual ao ótimo",
+              "Custo de metade do ótimo",
+              "Nenhuma garantia formal"
+            ],
+            "question": "2-aproximação garante…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise amplificação: repetições independentes mais voto majoritário esmagam o erro.",
+            "id": "aap-q4",
+            "options": [
+              "Piora o erro total",
+              "Voto majoritário derruba o erro exponencialmente",
+              "Soma os erros de cada rodada",
+              "Não muda a taxa de erro"
+            ],
+            "question": "Amplificação por repetição…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise garantias probabilísticas: teoremas com delta explícito, não chutes.",
+            "id": "aap-q5",
+            "options": [
+              "Só em computador quântico",
+              "Sim, é chute sem garantia",
+              "Não: garantia probabilística é teorema (com delta explícito)",
+              "Só com seed fixa"
+            ],
+            "question": "Pegadinha: 'aleatório = sem garantia'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise a geometria: área do quadrante sobre a do quadrado estima pi/4.",
+            "id": "aap-q6",
+            "items": [
+              "Sortear pontos",
+              "Testar dentro/fora",
+              "Dividir a razão",
+              "Multiplicar por 4"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Monte Carlo do pi:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Valentin_de_Boulogne_-_Soldiers_Playing_Cards_and_Dice_%28The_Cheats%29.jpg/1920px-Valentin_de_Boulogne_-_Soldiers_Playing_Cards_and_Dice_%28The_Cheats%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Aleatoriedade e aproximação: Monte Carlo e garantia",
+          "caption": "Soldiers Playing Cards and Dice (The Cheats) , oil painting by Valentin de Boulogne (ca. 1620). High resolution scan.",
+          "credit": "Valentin de Boulogne / Public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AValentin_de_Boulogne_-_Soldiers_Playing_Cards_and_Dice_%28The_Cheats%29.jpg"
+        },
+        "content": [
+          {
+            "text": "Aleatoriedade e aproximação transformam problemas difíceis em acordos honestos: respostas rápidas com garantias provadas. Monte Carlo estima por amostragem, Las Vegas só aposta no tempo, e razões de aproximação limitam a distância até o ótimo. Este verbete estima pi com dardos e prova a 2-aproximação da cobertura de vértices.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico é a saída honrosa da NP-completude: quando a solução exata custa caro demais, aleatoriedade e relaxação entregam velocidade com contrato. Se você reduziu 3-SAT a clique e sentiu o muro, aqui o muro ganha uma porta com preço afixado. Amostrar, repetir e votar viram os primitivos novos. Daqui, a lógica fecha a fase provando programas em vez de aproximá-los. Essa continuidade entre níveis é o que permite reaproveitar intuição antiga ao atacar o formalismo novo.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Nos anos 1940 Ulam e von Neumann estimaram comportamento atômico por sorteio, batizando o truque com o nome do cassino de Monte Carlo. O teste probabilístico de primalidade chegou com Solovay-Strassen em 1977, tornando a aleatoriedade respeitável na teoria dos números. O teste determinístico AKS em 2002 mostrou que certeza era possível, porém mais lenta, emoldurando o dilema. Desde os anos 2010, garantias viraram prática industrial sob o nome de SLAs. As fundações estão no [método de Monte Carlo](https://pt.wikipedia.org/wiki/Método_de_Monte_Carlo), com o contrato em [NP](https://pt.wikipedia.org/wiki/NP_(complexidade)) e a cara de otimização no [problema da mochila](https://pt.wikipedia.org/wiki/Problema_da_mochila).",
+            "type": "paragraph"
+          },
+          {
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "text": "Estimativas atômicas por sorteio: a aleatoriedade vira método numérico.",
+                "title": "Monte Carlo (Ulam)",
+                "year": "1940s"
+              },
+              {
+                "text": "Teste probabilístico rápido de primalidade ganha respeito.",
+                "title": "Solovay-Strassen",
+                "year": "1977"
+              },
+              {
+                "text": "Primalidade determinística existe, porém lenta: o dilema fica claro.",
+                "title": "AKS",
+                "year": "2002"
+              },
+              {
+                "text": "Razões de aproximação e orçamentos de erro viram contrato de serviço.",
+                "title": "Aproximação industrial",
+                "year": "2010s"
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Essas técnicas ficam ao lado da NP-completude como resposta pragmática: dureza no pior caso não proíbe garantias em cada execução. Monte Carlo pode errar com probabilidade limitada, Las Vegas nunca erra mas varia no tempo, e a aproximação sempre responde dentro de um fator. A amplificação por repetição converte pequenas vantagens em confiança esmagadora. Saber qual garantia cada situação exige separa um improviso de uma solução de engenharia. Essa posição no mapa também orienta estimativas: o nível do problema sugere o custo do algoritmo antes de codar.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Times usam amostragem para estimar, simular e testar; algoritmos aleatorizados para quebrar simetria e balancear carga; e aproximação para escalonar, rotear e empacotar. Orçamentos de erro viram parâmetros explícitos em vez de esperança oculta. A mesma matemática move pesquisas de opinião, testes A/B e estruturas de dados probabilísticas. Sempre que a exatidão for impagável, uma garantia declarada vence tanto o perfeccionismo quanto o chute. O critério prático é revisitar o problema com exemplos reais sempre que a teoria sugerir trocar de nível.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Estime pi com dardos e observe o erro encolher conforme N cresce.",
+              "Separe Monte Carlo de Las Vegas com um exemplo de cada.",
+              "Prove a 2-aproximação da cobertura de vértices via emparelhamento maximal.",
+              "Amplifique um algoritmo 2/3-correto por voto majoritário no papel.",
+              "Converta um script exato em versão aproximada com razão declarada."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "definition": "Algoritmo aleatorizado que pode errar com probabilidade limitada; repetição encolhe o erro.",
+                "term": "Monte Carlo"
+              },
+              {
+                "definition": "Algoritmo aleatorizado sempre correto; só o tempo de execução varia.",
+                "term": "Las Vegas"
+              },
+              {
+                "definition": "Limite de pior caso do custo da solução em relação ao ótimo, como no máximo o dobro.",
+                "term": "Razão de aproximação"
+              },
+              {
+                "definition": "Repetir um procedimento aleatorizado e votar para derrubar o erro exponencialmente.",
+                "term": "Amplificação"
+              },
+              {
+                "definition": "Teste aleatorizado que erra só de um lado, como nunca rejeitar entrada boa.",
+                "term": "Erro unilateral"
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "code": "import random\nrandom.seed(7)\ndef estima(n):\n    dentro = sum(1 for _ in range(n)\n                 if random.random()**2 + random.random()**2 <= 1)\n    return 4 * dentro / n\nfor n in [100, 1000, 10000, 100000]:\n    print(n, round(estima(n), 4))",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Rode a estimativa de pi e registre como o erro encolhe com N antes de ler adiante. Depois implemente a 2-aproximação da cobertura de vértices e teste em grafos pequenos. Feche amplificando um teste aleatorizado fraco com voto majoritário e calculando o erro novo.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "np-completude"
+        ],
+        "buildsOn": "A saída honrosa do np-completude: rápido + garantido.",
+        "depth": 4
+      },
+      {
+        "id": "logica-computacional",
+        "areaId": "teoria",
+        "title": "Lógica computacional: SAT solvers e verificação",
+        "why": "Fecha a F10: provar programa com lógica — do predicado ao TLA+.",
+        "explainPrompt": "Codifique pombos em SAT e esboce invariante de loop provada.",
+        "videos": [
+          {
+            "title": "Coq Proof Assistant",
+            "url": "https://coq.inria.fr/",
+            "meta": "coq.inria.fr",
+            "desc": "Provar programa com lógica, de verdade."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Lógica proposicional",
+            "url": "https://pt.wikipedia.org/wiki/Lógica_proposicional",
+            "desc": "Leitura de base: o verbete Lógica proposicional."
+          },
+          {
+            "title": "Lógica (Toda Matéria)",
+            "url": "https://todamateria.com.br/logica-matematica/",
+            "desc": "Proposições e conectivos em PT-BR."
+          }
+        ],
+        "books": [
+          {
+            "title": "Logic in Computer Science",
+            "author": "Huth e Ryan",
+            "chapter": "Cap. 1–2",
+            "desc": "Provar programa."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 3,
+            "explanation": "Revise quantificadores: para-todo afirma sobre cada elemento, existe sobre ao menos um.",
+            "id": "lc-q1",
+            "options": [
+              "Nada se conclui sobre x",
+              "Existe ao menos um x com P",
+              "P vale às vezes",
+              "P vale para todo x"
+            ],
+            "question": "Para-todo x P(x) significa…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise E/S do solver: CNF entra, atribuição ou UNSAT sai.",
+            "id": "lc-q2",
+            "options": [
+              "Fórmula CNF e devolve atribuição ou UNSAT",
+              "Código-fonte arbitrário",
+              "Um grafo de dependências",
+              "Uma imagem binária"
+            ],
+            "question": "SAT solver recebe…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Revise lógica de Hoare: a invariante liga pré e pós através das iterações.",
+            "id": "lc-q3",
+            "options": [
+              "É só um comentário no código",
+              "Vale antes, preservada a cada volta, implica o pós",
+              "Vale só depois que o loop termina",
+              "Significa que nada muda no loop"
+            ],
+            "question": "Invariante de loop…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Revise model checking: estados alcançáveis exaustivos, não testes amostrados.",
+            "id": "lc-q4",
+            "options": [
+              "Os usuários do sistema",
+              "Os testes unitários do projeto",
+              "Estados alcançáveis contra a propriedade",
+              "Os logs de produção"
+            ],
+            "question": "Model checking esgota…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Revise o gap de modelagem: provas certificam o modelo, specs podem estar erradas.",
+            "id": "lc-q5",
+            "options": [
+              "Só para hardware",
+              "Sim, totalmente sem bugs",
+              "Só se usar Coq",
+              "Não: prova vale para o modelo; spec errada prova errado"
+            ],
+            "question": "Pegadinha: 'provado = sem bug'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Revise o método: achar, base, passo, concluir.",
+            "id": "lc-q6",
+            "items": [
+              "Achar invariante",
+              "Provar base",
+              "Provar passo",
+              "Concluir pós"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Verificar com invariante:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Parthenon%2C_Arkansas_-_playground_and_buildings.jpg/1920px-Parthenon%2C_Arkansas_-_playground_and_buildings.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Lógica computacional: SAT solvers e verificação",
+          "caption": "Newton County, Arkansas",
+          "credit": "Ser Amantio di Nicolao / CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AParthenon%2C_Arkansas_-_playground_and_buildings.jpg"
+        },
+        "content": [
+          {
+            "text": "Lógica computacional fecha a fase: provar programas com matemática, de predicados a solvers industriais. SAT solvers decidem milhões de cláusulas, invariantes de loop certificam laços, e model checking esgota estados de protocolos. Este verbete codifica pombos em SAT e esboça uma invariante de loop provada.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico junta NP-completude com indecidibilidade: SAT é o problema difícil canônico, mas solvers vencem instâncias reais todo dia, enquanto Rice desenha a fronteira externa do que provas alcançam. Se você aproximou problemas difíceis antes, agora verifica os críticos. Predicados, invariantes e busca exaustiva são as ferramentas de trabalho. É o final adequado: depois de aprender o que máquinas fazem, você certifica que fazem certo. Guarde essa ponte entre níveis, pois ela reaparece em cada prova de separação e em cada escolha de ferramenta.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Frege fundou a lógica moderna em 1879 com notação quantificada que molda a área até hoje. Davis e Putnam mecanizaram a satisfatibilidade em 1960, iniciando a linhagem dos solvers. O aprendizado de cláusulas por conflito, industrializado em solvers como o Chaff por volta de 2001, escalou o SAT a milhões de cláusulas. O TLA+ de Lamport em 2002 levou especificação exaustiva à prática de sistemas concorrentes. O pano de fundo é a [lógica proposicional](https://pt.wikipedia.org/wiki/Lógica_proposicional), com a fronteira externa no [problema da parada](https://pt.wikipedia.org/wiki/Problema_da_parada) e a classe dura em [NP](https://pt.wikipedia.org/wiki/NP_(complexidade)).",
+            "type": "paragraph"
+          },
+          {
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "text": "Nasce a lógica moderna quantificada.",
+                "title": "Frege",
+                "year": "1879"
+              },
+              {
+                "text": "A satisfatibilidade vira mecânica.",
+                "title": "Davis-Putnam",
+                "year": "1960"
+              },
+              {
+                "text": "Aprendizado de cláusulas torna solvers industriais.",
+                "title": "Chaff/CDCL",
+                "year": "2001"
+              },
+              {
+                "text": "Especificar concorrência e exaurir estados vira prática.",
+                "title": "TLA+ (Lamport)",
+                "year": "2002"
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "A lógica é a linguagem sob tudo: fórmulas proposicionais alimentam SAT solvers, predicados expressam especificações, e invariantes ligam código a prova. Model checking esgota estados finitos onde testes só amostram. A fronteira da indecidibilidade explica por que provas miram modelos e propriedades, nunca comportamento arbitrário direto. Times que leem esse mapa investem esforço de prova onde compensa: protocolos, laços críticos e interfaces. Classificar o problema antes de codar evita a armadilha clássica de usar o canhão errado para o alvo.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Solvers resolvem subtarefas de configuração, escalonamento e verificação; invariantes documentam e certificam laços; model checkers caçam bugs de concorrência antes do deploy. Especificações em TLA+ ou contratos pegam erros de projeto anos antes do código endurecer. A disciplina melhora até a programação comum: declarar pré-condições e invariantes clareia o raciocínio mesmo sem rodar provador. Prova é ferramenta com preço, gasta onde a falha custa mais. Na dúvida entre dois níveis, prototype no mais simples e suba de expressividade somente diante de evidência concreta.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Codifique uma instância dos pombos em CNF e resolva por força bruta.",
+              "Escreva a invariante de um loop de soma e prove base mais passo.",
+              "Modele um protocolo de dois processos e liste cada estado alcançável.",
+              "Distinga a entrada de um SAT solver da entrada de um verificador geral.",
+              "Declare o que sua prova assume: spec errada prova coisa errada."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "title": "Conceitos-chave",
+            "items": [
+              {
+                "definition": "Lógica com quantificadores sobre indivíduos; expressa para-todo e existe.",
+                "term": "Predicado"
+              },
+              {
+                "definition": "Programa que recebe CNF e devolve atribuição satisfatória ou UNSAT.",
+                "term": "SAT solver"
+              },
+              {
+                "definition": "Propriedade válida antes do loop, preservada a cada volta, implicando o pós.",
+                "term": "Invariante"
+              },
+              {
+                "definition": "Esgotar os estados alcançáveis de um modelo contra uma propriedade temporal.",
+                "term": "Model checking"
+              },
+              {
+                "definition": "Linguagem de especificação de sistemas concorrentes com checagem exaustiva.",
+                "term": "TLA+"
+              }
+            ],
+            "type": "keyTerms"
+          },
+          {
+            "code": "import itertools\ndef sat(clausulas, vars):\n    for vals in itertools.product([False, True], repeat=len(vars)):\n        amb = dict(zip(vars, vals))  # invariante: amb cobre vars[:k]\n        if all(any(amb[v] != neg for v, neg in c) for c in clausulas):\n            return amb\n    return None\nf = [[(\"x\", False), (\"y\", True)], [(\"x\", True), (\"z\", False)],\n     [(\"y\", False), (\"z\", True)]]\nprint(sat(f, [\"x\", \"y\", \"z\"]))",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Resolva o SAT de força bruta à mão para uma atribuição antes de rodar o código. Depois escreva a invariante de um loop de soma e prove base e passo no papel. Feche declarando os limites: sua prova vale para o modelo, então nomeie o que o modelo omite.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "aleatoriedade-aproximacao"
+        ],
+        "buildsOn": "Junta np-completude (SAT) com indecidibilidade (limites).",
+        "depth": 4
       }
     ]
   },
