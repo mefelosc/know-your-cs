@@ -3,6 +3,7 @@ import pt from '../../data/curriculum.pt.json';
 import en from '../../data/curriculum.en.json';
 import artsPt from '../../data/articles.pt.json';
 import artsEn from '../../data/articles.en.json';
+import { SEMESTERS } from '$lib/semesters';
 import type { Area, ContentBlock } from '$lib/types';
 
 const langs = { pt: pt as unknown as Area[], en: en as unknown as Area[] };
@@ -251,6 +252,20 @@ describe('curriculum integrity', () => {
       let seen = 0;
       while (q.length) { const c = q.pop()!; seen++; for (const n of outs.get(c)!) { indeg.set(n, indeg.get(n)! - 1); if (indeg.get(n) === 0) q.push(n); } }
       expect(seen).toBe(topics.length);
+    }
+  });
+
+  it('requires point to same-or-earlier phases (§4, sem trava futura)', () => {
+    for (const areas of Object.values(langs)) {
+      const topics = areas.flatMap((a) => a.topics);
+      const byId = new Map(topics.map((t) => [t.id, t]));
+      const phaseOf = (id: string) => SEMESTERS.findIndex((s) => s.topicIds.includes(id));
+      for (const t of topics) {
+        for (const r of t.requires ?? []) {
+          expect(byId.has(r), `${t.id} requires ${r}?`).toBe(true);
+          expect(phaseOf(r), `${t.id} requer ${r} de fase futura`).toBeLessThanOrEqual(phaseOf(t.id));
+        }
+      }
     }
   });
 

@@ -60,7 +60,6 @@ def apply_requires(curriculum: list, lang: str) -> None:
             topic["buildsOn"] = d["buildsOn"][lang]
     # aciclicidade (Kahn)
     order = [t["id"] for area in curriculum for t in area["topics"]]
-    pos = {tid: i for i, tid in enumerate(order)}
     indeg = {tid: 0 for tid in order}
     outs: dict[str, list[str]] = {tid: [] for tid in order}
     for tid in order:

@@ -186,17 +186,17 @@ const dict = {
     pt: 'Do ábaco à máquina que aprende: cada tópico abre o próximo, e você só avança quando domina de verdade. Feito para todos que querem saber — de verdade.',
     en: 'From the abacus to the learning machine: each topic opens the next, and you only move on when you truly master it. Made for everyone who wants to know — for real.'
   },
-  chapters_kicker: { pt: 'Roadmap · 7 capítulos', en: 'Roadmap · 7 chapters' },
-  chapters_title: { pt: 'Um capítulo por vez.', en: 'One chapter at a time.' },
+  chapters_kicker: { pt: 'Roadmap · 16 fases', en: 'Roadmap · 16 phases' },
+  chapters_title: { pt: 'Uma fase por vez.', en: 'One phase at a time.' },
   chapters_sub: {
     pt: 'Complete 100% para desbloquear o próximo. Sem pressa: a ordem sugere, a constância conclui.',
     en: 'Complete 100% to unlock the next. No rush: order suggests, consistency completes.'
   },
-  chapter_word: { pt: 'capítulo', en: 'chapter' },
+  chapter_word: { pt: 'fase', en: 'phase' },
   locked: { pt: 'bloqueado', en: 'locked' },
   unlock_hint: {
-    pt: 'Conclua 100% dos capítulos anteriores para desbloquear',
-    en: 'Complete 100% of previous chapters to unlock'
+    pt: 'Conclua 100% das fases anteriores para desbloquear',
+    en: 'Complete 100% of previous phases to unlock'
   },
   gate_locked: { pt: 'bloqueado', en: 'locked' },
   gate_body_a: {
@@ -204,10 +204,10 @@ const dict = {
     en: 'Complete 100% of'
   },
   gate_body_b: {
-    pt: 'para desbloquear este capítulo. Cada tópico conta com quiz 100% + recursos vistos.',
-    en: 'to unlock this chapter. Every topic counts with a 100% quiz + seen resources.'
+    pt: 'para desbloquear esta fase. Cada tópico conta com quiz 100% + recursos vistos.',
+    en: 'to unlock this phase. Every topic counts with a 100% quiz + seen resources.'
   },
-  back_chapters: { pt: '← Todos os capítulos', en: '← All chapters' },
+  back_chapters: { pt: '← Todas as fases', en: '← All phases' },
   lesson_gate_b: {
     pt: 'para desbloquear esta aula. Cada aula conta com quiz 100% + recursos vistos.',
     en: 'to unlock this lesson. Every lesson counts with a 100% quiz + seen resources.'
@@ -223,8 +223,8 @@ const dict = {
   full_map: { pt: 'Ver mapa completo (todos os tópicos) →', en: 'See the full map (all topics) →' },
   home_roadmap_t: { pt: 'Siga o roadmap', en: 'Follow the roadmap' },
   home_roadmap_d: {
-    pt: '7 capítulos do alicerce à fluência, um por vez, com 100% para avançar. Comece pela história ou vá direto ao caminho.',
-    en: '7 chapters from bedrock to fluency, one at a time, 100% to advance. Start with the story or head straight to the path.'
+    pt: '16 fases do alicerce à fluência, um por vez, com 100% para avançar. Comece pela história ou vá direto ao caminho.',
+    en: '16 phases from bedrock to fluency, one at a time, 100% to advance. Start with the story or head straight to the path.'
   },
   level_final: { pt: 'fim · quiz de nível', en: 'end · level quiz' },
   uses_from: { pt: 'Você usa daqui', en: 'You build on' },

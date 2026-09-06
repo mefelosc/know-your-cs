@@ -4,7 +4,7 @@
   import { onMount, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
   import { getTopic, getArea, getAreas, getOrderedTopics, resourceCounts, LEVELS } from '$lib/curriculum';
-  import { SEMESTERS, topicChapter, isTopicOpen } from '$lib/semesters';
+  import { SEMESTERS, topicChapter, isTopicOpen, phaseNeighbors } from '$lib/semesters';
   import { extractToc } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicDone } from '$lib/progress';
   import {
@@ -60,8 +60,10 @@
   $: self = topic ? $progress.selfCheck[topic.id] : undefined;
   $: toc = topic?.content ? extractToc(topic.content, $locale) : [];
   $: orderedAll = getOrderedTopics($locale);
-  $: prevEntry = found?.prev ? orderedAll.find((o) => o.topic.id === found.prev?.topicId) : undefined;
-  $: nextEntry = found?.next ? orderedAll.find((o) => o.topic.id === found.next?.topicId) : undefined;
+  // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
+  $: neighbors = topic ? phaseNeighbors(topic.id) : { prevId: null, nextId: null, index: -1, total: 0 };
+  $: prevEntry = neighbors.prevId ? getTopic($locale, neighbors.prevId) : undefined;
+  $: nextEntry = neighbors.nextId ? getTopic($locale, neighbors.nextId) : undefined;
   // Cadeado entre aulas: aula abre com 100% da anterior (capítulo aberto + anterior feita)
   $: lessonOpen = topic ? isTopicOpen($progress, counts, topic.id) : false;
   $: nextOpen = nextEntry ? isTopicOpen($progress, counts, nextEntry.topic.id) : false;
@@ -214,7 +216,7 @@
       <a href="/" class="hover:underline underline-offset-4">know-your-cs</a>
       <span>/</span>
       <a href="/area/{area.id}" class="hover:underline underline-offset-4">{area.title}</a>
-      <span class="ml-auto tabular-nums">{$locale === 'pt' ? 'tópico' : 'topic'} {String(found.index + 1).padStart(2, '0')}/{String(found.total).padStart(2, '0')}</span>
+      <span class="ml-auto tabular-nums">{$locale === 'pt' ? 'tópico' : 'topic'} {String(neighbors.index + 1).padStart(2, '0')}/{String(neighbors.total).padStart(2, '0')}</span>
     </div>
 
     <!-- Manchete + lide -->
@@ -307,7 +309,7 @@
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 px-5 mt-0.5 mb-3">{tt($locale, 'fact_sheet')}</p>
             <dl class="text-sm border-t border-stone-200 dark:border-stone-800">
               <div class="flex justify-between gap-3 px-5 py-2 border-b border-stone-100 dark:border-stone-800/60"><dt class="text-stone-500">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2 border-b border-stone-100 dark:border-stone-800/60"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{found.index + 1}/{found.total}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2 border-b border-stone-100 dark:border-stone-800/60"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{neighbors.index + 1}/{neighbors.total}</dd></div>
               <div class="flex justify-between gap-3 px-5 py-2 border-b border-stone-100 dark:border-stone-800/60"><dt class="text-stone-500">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
               <div class="flex justify-between gap-3 px-5 py-2"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{topic.quiz.length} {tt($locale, 'fact_questions')}</dd></div>
             </dl>
@@ -336,14 +338,14 @@
         {#if prevEntry}
           <a href="/topic/{prevEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">← {$locale === 'pt' ? 'Anterior' : 'Previous'}</p>
-            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4"><span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums mr-2">{String(prevEntry.index + 1).padStart(2, '0')}</span>{prevEntry.topic.title}</p>
+            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4"><span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums mr-2">{String(neighbors.index).padStart(2, '0')}</span>{prevEntry.topic.title}</p>
           </a>
         {:else}<span></span>{/if}
         {#if nextEntry}
           {#if nextOpen}
           <a href="/topic/{nextEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$locale === 'pt' ? 'Próxima' : 'Next'} →</p>
-            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.topic.title} <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums ml-2">{String(nextEntry.index + 1).padStart(2, '0')}</span></p>
+            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.topic.title} <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums ml-2">{String(neighbors.index + 2).padStart(2, '0')}</span></p>
           </a>
           {:else}
           <span class="rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right opacity-60" title={tt($locale, 'unlock_hint')}>
@@ -369,8 +371,8 @@
             >
               <div slot="actions" class="mt-5 flex gap-2 justify-center">
                 <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
-                {#if found.next && nextOpen}
-                  <a href="/topic/{found.next.topicId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {found.next.title} →</a>
+                {#if neighbors.nextId && nextOpen}
+                  <a href="/topic/{neighbors.nextId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {nextEntry?.topic.title} →</a>
                 {:else}
                   <a href="/" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">know-your-cs ✓</a>
                 {/if}

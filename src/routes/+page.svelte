@@ -39,7 +39,7 @@
     </a>
   </div>
   <aside class="md:sticky md:top-20 rounded-2xl bg-stone-950 text-stone-50 dark:bg-white dark:text-stone-950 p-5 sm:p-6 text-center">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] opacity-70 tabular-nums">7 {$locale === 'pt' ? 'capítulos' : 'chapters'} · {allIds.length} {$t('topics')}</p>
+    <p class="mono text-[11px] uppercase tracking-[0.2em] opacity-70 tabular-nums">16 {$locale === 'pt' ? 'fases' : 'phases'} · {allIds.length} {$t('topics')}</p>
     <h2 class="serif text-2xl mt-2">{$locale === 'pt' ? 'Pronto para começar?' : 'Ready to start?'}</h2>
     <p class="text-[13px] opacity-80 mt-2 leading-relaxed">{$t('chapters_sub')}</p>
     <a

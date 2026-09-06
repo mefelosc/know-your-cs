@@ -25,8 +25,8 @@ sugestão, não prisão.
 
 - `PASS_SCORE = 100` (`src/lib/progress.ts`). Quiz exige 100%, sem exceção.
 - Tópico concluído = quiz 100% **E** todos os recursos marcados como vistos.
-- **Cadeado em sequência (decisão 2026-09-06)**: capítulo N abre com 100% do anterior
-  (`isSemesterOpen`) e aula abre com 100% da anterior do capítulo (`isTopicOpen`, tudo em
+- **Cadeado em sequência (decisão 2026-09-06)**: fase N abre com 100% da anterior
+  (`isSemesterOpen`) e aula abre com 100% da anterior da fase (`isTopicOpen`, tudo em
   `src/lib/semesters.ts` com tela de bloqueio e volta). Dentro da aula, ritual sem bloqueio.
 - Ordem sugerida (nunca bloqueio): Intro → Core → Avançado; matemática pode
   correr em paralelo. Níveis em `LEVELS` (`src/lib/curriculum.ts`).
@@ -88,14 +88,14 @@ sugestão, não prisão.
 
 - Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
-- Rotas: `/` (home + chamada do Roadmap), `/capitulos` (índice dos 7 capítulos com cadeado),
+- Rotas: `/` (home + chamada do Roadmap), `/capitulos` (índice das 16 fases com cadeado),
   `/historia` (narrativa em 10 partes pt/en), `/semestre/[id]` (caminho de nós + marco + gate),
   `/curriculo` (mapa completo, legado navegável), `/area/[id]`,
   `/topic/[id]`, `/quiz/[level]` (pré-renderizadas; `prerender = true` no layout).
-- Camada de capítulos: `src/lib/semesters.ts` (7 capítulos, mesmos 47 tópicos, funções puras +
-  `semesters.test.ts`); história em `src/lib/history.ts` (paridade pt/en); palavra rotativa em
+- Camada de fases Grok: `src/lib/semesters.ts` (16 fases F0–F15, 62 tópicos, funções puras +
+  `semesters.test.ts`, trilho via `phaseOrder`/`phaseNeighbors`); história em `src/lib/history.ts` (paridade pt/en); palavra rotativa em
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
-- Termos: **Roadmap**; contêiner chamado de **capítulo** ("Capítulo N — X", 6 + Eletivas);
+- Termos: **Roadmap**; trilho chamado de **fase** ("Fase N — X", F0–F15 Grok);
   Tópico (não Etapa), Quiz (não Prova), Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), sem remote (repositório local).
 - Reatividade (Svelte 5): NUNCA chame no template função que lê estado escondido

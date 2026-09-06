@@ -15,177 +15,266 @@ export interface SemesterMeta {
 }
 
 /**
- * Camada de capítulos do Roadmap (decisão 2026-09-06, prototipada em tmp-roadmaps/):
- * os mesmos 47 tópicos do currículo, reagrupados em 6 semestres + eletivas.
- * Capítulo N abre com 100% do anterior concluído (cadeado entre capítulos;
- * dentro do capítulo e nos tópicos, ordem segue sugestão, sem bloqueio).
+ * Trilho de FASES Grok (§4, decisão 2026-09-06): os 62 tópicos agrupados em
+ * 16 fases (F0 Pré-requisitos → F15 Fluência), exibidas como identidade
+ * principal do roadmap — sem numeração global "19/62" como rótulo.
+ * Fase N abre com 100% da anterior concluída (cadeado entre fases;
+ * dentro da fase e nas aulas, ordem segue sugestão, aula com cadeado
+ * na anterior). Matemática (F1) pode correr em paralelo desde o início.
  */
 export const SEMESTERS: SemesterMeta[] = [
   {
-    id: 's1',
+    id: 'f0',
+    topicIds: ['historia-da-computacao', 'como-estudar', 'terminal-git', 'logica-discreta'],
+    pt: {
+      name: 'Fase 0 — Pré-requisitos',
+      tagline: 'Método, terminal e lógica — e boas-vindas à máquina.',
+      milestone: '1945 · o mapa antes do território'
+    },
+    en: {
+      name: 'Phase 0 — Prerequisites',
+      tagline: 'Method, terminal and logic — plus a welcome to the machine.',
+      milestone: '1945 · the map before the territory'
+    }
+  },
+  {
+    id: 'f1',
     topicIds: [
-      'historia-da-computacao',
-      'hardware-software',
-      'bits-bytes',
-      'como-estudar',
-      'pensamento-computacional',
-      'logica-discreta'
+      'prob-estatistica',
+      'algebra-linear',
+      'calculo-otimizacao',
+      'combinatoria-inducao',
+      'big-o'
     ],
     pt: {
-      name: 'Capítulo 1 — Alicerce',
-      tagline: 'Descobrir se CS é para você. Ritmo leve, vocabulário comum.',
+      name: 'Fase 1 — Matemática',
+      tagline: 'A matemática que o código cobra. Pode correr em paralelo desde o início.',
+      milestone: '300 a.C. · Euclides — algoritmo antes do computador'
+    },
+    en: {
+      name: 'Phase 1 — Mathematics',
+      tagline: 'The math code charges. May run in parallel from the start.',
+      milestone: '300 BC · Euclid — algorithms before computers'
+    }
+  },
+  {
+    id: 'f2',
+    topicIds: [
+      'pensamento-computacional',
+      'python-basico',
+      'estruturas-essenciais',
+      'orientacao-objetos',
+      'tipos-memoria',
+      'debug-erros',
+      'testes-design',
+      'regex-ferramentas',
+      'git-avancado'
+    ],
+    pt: {
+      name: 'Fase 2 — Programação',
+      tagline: 'Programar, organizar e testar: o ofício diário.',
+      milestone: '1991 · Python — legível como pseudocódigo'
+    },
+    en: {
+      name: 'Phase 2 — Programming',
+      tagline: 'Program, organize and test: the daily craft.',
+      milestone: '1991 · Python — readable as pseudocode'
+    }
+  },
+  {
+    id: 'f3',
+    topicIds: [
+      'ordenacao-grafos',
+      'arvores-heaps',
+      'recursao',
+      'hash-dinamica',
+      'dp-greedy',
+      'grafos-avancados',
+      'arvores-avancadas'
+    ],
+    pt: {
+      name: 'Fase 3 — Algoritmos',
+      tagline: 'Medir, estruturar, dividir: o coração das entrevistas.',
+      milestone: '1968 · Dijkstra — caminhos mais curtos'
+    },
+    en: {
+      name: 'Phase 3 — Algorithms',
+      tagline: 'Measure, structure, divide: the heart of interviews.',
+      milestone: '1968 · Dijkstra — shorter paths'
+    }
+  },
+  {
+    id: 'f4',
+    topicIds: ['hardware-software', 'bits-bytes', 'arquitetura'],
+    pt: {
+      name: 'Fase 4 — Arquitetura',
+      tagline: 'Do transistor ao pipeline: onde o software encontra o ferro.',
       milestone: '1945 · von Neumann — o relatório que virou arquitetura'
     },
     en: {
-      name: 'Chapter 1 — Foundation',
-      tagline: 'Find out if CS is for you. Gentle pace, shared vocabulary.',
+      name: 'Phase 4 — Architecture',
+      tagline: 'From transistor to pipeline: where software meets iron.',
       milestone: '1945 · von Neumann — the report that became architecture'
     }
   },
   {
-    id: 's2',
+    id: 'f5',
     topicIds: [
-      'python-basico',
-      'terminal-git',
-      'regex-ferramentas',
-      'git-avancado',
-      'debug-erros',
-      'prob-estatistica',
-      'orientacao-objetos',
-      'tipos-memoria'
-    ],
-    pt: {
-      name: 'Capítulo 2 — Ofício',
-      tagline: 'Programar, versionar e debugar como gente grande.',
-      milestone: '1947 · o bug-mariposa — erros são normais, debug é ofício'
-    },
-    en: {
-      name: 'Chapter 2 — Craft',
-      tagline: 'Program, version and debug like a grown-up.',
-      milestone: '1947 · the moth bug — bugs are normal, debugging is craft'
-    }
-  },
-  {
-    id: 's3',
-    topicIds: [
-      'big-o',
-      'estruturas-essenciais',
-      'ordenacao-grafos',
-      'arvores-heaps',
-      'algebra-linear',
-      'recursao',
-      'hash-dinamica'
-    ],
-    pt: {
-      name: 'Capítulo 3 — Algoritmos I',
-      tagline: 'Medir, estruturar, ordenar: o coração das entrevistas.',
-      milestone: '1968 · Dijkstra — caminhos mais curtos, código mais claro'
-    },
-    en: {
-      name: 'Chapter 3 — Algorithms I',
-      tagline: 'Measure, structure, sort: the heart of interviews.',
-      milestone: '1968 · Dijkstra — shorter paths, clearer code'
-    }
-  },
-  {
-    id: 's4',
-    topicIds: [
-      'arquitetura',
       'so-processos',
       'gerenciamento-memoria',
       'sistemas-arquivos',
-      'redes-http',
-      'redes-tcp-dns',
       'concorrencia',
       'virtualizacao-containers'
     ],
     pt: {
-      name: 'Capítulo 4 — Sistemas',
-      tagline: 'Do transistor ao pacote: onde o software encontra o ferro.',
-      milestone: '1969 · Apollo + Hamilton — software que não podia falhar'
+      name: 'Fase 5 — Sistemas Operacionais',
+      tagline: 'Processos, memória e containers: o SO como gerente.',
+      milestone: '1969 · Unix — quase tudo é arquivo'
     },
     en: {
-      name: 'Chapter 4 — Systems',
-      tagline: 'From transistor to packet: where software meets iron.',
-      milestone: '1969 · Apollo + Hamilton — software that could not fail'
+      name: 'Phase 5 — Operating Systems',
+      tagline: 'Processes, memory and containers: the OS as manager.',
+      milestone: '1969 · Unix — almost everything is a file'
     }
   },
   {
-    id: 's5',
-    topicIds: [
-      'sql-basico',
-      'modelagem',
-      'transacoes-nosql',
-      'colaboracao',
-      'testes-design',
-      'apis-web',
-      'arquitetura-software',
-      'system-design',
-      'indices-otimizacao',
-      'cicd-deploy'
-    ],
+    id: 'f6',
+    topicIds: ['redes-http', 'redes-tcp-dns'],
     pt: {
-      name: 'Capítulo 5 — Dados & Engenharia',
-      tagline: 'Guardar bem e construir junto.',
-      milestone: '1970 · Codd — o modelo relacional organiza o mundo'
+      name: 'Fase 6 — Redes',
+      tagline: 'Do HTTP ao TCP: pacotes que atravessam o planeta.',
+      milestone: '1983 · TCP/IP — a internet liga'
     },
     en: {
-      name: 'Chapter 5 — Data & Engineering',
-      tagline: 'Store well and build together.',
-      milestone: '1970 · Codd — the relational model organizes the world'
+      name: 'Phase 6 — Networks',
+      tagline: 'From HTTP to TCP: packets crossing the planet.',
+      milestone: '1983 · TCP/IP — the internet switches on'
     }
   },
   {
-    id: 's6',
-    topicIds: [
-      'automatos',
-      'compiladores',
-      'computabilidade',
-      'complexidade-pnp',
-      'dp-greedy',
-      'grafos-avancados',
-      'arvores-avancadas',
-      'calculo-otimizacao',
-      'combinatoria-inducao',
-      'criptografia-informacao'
-    ],
+    id: 'f7',
+    topicIds: ['sql-basico', 'modelagem', 'transacoes-nosql', 'indices-otimizacao'],
     pt: {
-      name: 'Capítulo 6 — Teoria + pontes',
-      tagline: 'O limite do computável, com DP e grafos como ponte.',
+      name: 'Fase 7 — Bancos de Dados',
+      tagline: 'Guardar bem e perguntar rápido: do SQL ao índice.',
+      milestone: '1970 · Codd — o modelo relacional'
+    },
+    en: {
+      name: 'Phase 7 — Databases',
+      tagline: 'Store well, ask fast: from SQL to indexes.',
+      milestone: '1970 · Codd — the relational model'
+    }
+  },
+  {
+    id: 'f8',
+    topicIds: ['automatos', 'compiladores', 'paradigmas'],
+    pt: {
+      name: 'Fase 8 — Linguagens',
+      tagline: 'Reconhecer, traduzir, escolher: autômatos, compiladores e paradigmas.',
+      milestone: '1958 · Lisp — código é dado'
+    },
+    en: {
+      name: 'Phase 8 — Languages',
+      tagline: 'Recognize, translate, choose: automata, compilers, paradigms.',
+      milestone: '1958 · Lisp — code is data'
+    }
+  },
+  {
+    id: 'f9',
+    topicIds: ['colaboracao', 'apis-web', 'arquitetura-software', 'system-design', 'cicd-deploy'],
+    pt: {
+      name: 'Fase 9 — Engenharia',
+      tagline: 'Construir junto e publicar sempre: do monolito ao deploy.',
+      milestone: '2001 · Agile — software funcionando'
+    },
+    en: {
+      name: 'Phase 9 — Engineering',
+      tagline: 'Build together, ship always: from monolith to deploy.',
+      milestone: '2001 · Agile — working software'
+    }
+  },
+  {
+    id: 'f10',
+    topicIds: ['computabilidade', 'complexidade-pnp', 'criptografia-informacao'],
+    pt: {
+      name: 'Fase 10 — Teoria',
+      tagline: 'O limite do computável: decidir, reduzir, criptografar.',
       milestone: '1936 · Turing — o que dá para decidir'
     },
     en: {
-      name: 'Chapter 6 — Theory + bridges',
-      tagline: 'The limits of computing, with DP and graphs as bridges.',
+      name: 'Phase 10 — Theory',
+      tagline: 'The limits of computing: decide, reduce, encrypt.',
       milestone: '1936 · Turing — what can be decided'
     }
   },
   {
-    id: 'eletivas',
-    topicIds: [
-      'seguranca',
-      'seguranca-pratica',
-      'seguranca-software',
-      'ia-ml',
-      'distribuidos',
-      'frontend-web',
-      'nuvem-devops',
-      'paradigmas',
-      'ml-classico',
-      'deep-learning',
-      'llms-pratica',
-      'entrevistas-tecnicas',
-      'etica-tecnologia'
-    ],
+    id: 'f11',
+    topicIds: ['distribuidos'],
     pt: {
-      name: 'Eletivas — sua frente',
-      tagline: 'Pós-core: curiosidade ou vaga. Escolha uma frente e aprofunde.',
+      name: 'Fase 11 — Distribuídos',
+      tagline: 'Acordar sem centro: consistência sob partição.',
+      milestone: '2007 · Dynamo — disponibilidade extrema'
+    },
+    en: {
+      name: 'Phase 11 — Distributed',
+      tagline: 'Agree with no center: consistency under partition.',
+      milestone: '2007 · Dynamo — extreme availability'
+    }
+  },
+  {
+    id: 'f12',
+    topicIds: ['seguranca', 'seguranca-pratica', 'seguranca-software'],
+    pt: {
+      name: 'Fase 12 — Segurança',
+      tagline: 'Atacar para defender: do hash ao pentest.',
+      milestone: '1976 · Diffie-Hellman — segredo em público'
+    },
+    en: {
+      name: 'Phase 12 — Security',
+      tagline: 'Attack to defend: from hashes to pentests.',
+      milestone: '1976 · Diffie-Hellman — secrets in public'
+    }
+  },
+  {
+    id: 'f13',
+    topicIds: ['ia-ml', 'ml-classico', 'deep-learning', 'llms-pratica'],
+    pt: {
+      name: 'Fase 13 — IA',
+      tagline: 'Do clássico ao LLM: aprender com dados.',
+      milestone: '2012 · AlexNet — o verão profundo'
+    },
+    en: {
+      name: 'Phase 13 — AI',
+      tagline: 'From classic to LLM: learning from data.',
+      milestone: '2012 · AlexNet — the deep summer'
+    }
+  },
+  {
+    id: 'f14',
+    topicIds: ['frontend-web', 'nuvem-devops'],
+    pt: {
+      name: 'Fase 14 — Aplicadas',
+      tagline: 'Sua frente: web ou nuvem, publique.',
       milestone: '1991 · Web + Linux — publicar virou poder'
     },
     en: {
-      name: 'Electives — your front',
-      tagline: 'Post-core: curiosity or the job post. Pick a front and go deep.',
+      name: 'Phase 14 — Applied',
+      tagline: 'Your front: web or cloud, ship it.',
       milestone: '1991 · Web + Linux — shipping became power'
+    }
+  },
+  {
+    id: 'f15',
+    topicIds: ['entrevistas-tecnicas', 'etica-tecnologia'],
+    pt: {
+      name: 'Fase 15 — Fluência',
+      tagline: 'Provar e refletir: entrevista e ética.',
+      milestone: '2015 · Blind 75 — padrões, não pânico'
+    },
+    en: {
+      name: 'Phase 15 — Fluency',
+      tagline: 'Prove and reflect: interviews and ethics.',
+      milestone: '2015 · Blind 75 — patterns, not panic'
     }
   }
 ];
@@ -198,7 +287,30 @@ export function getSemester(id: string): SemesterMeta | undefined {
   return SEMESTERS.find((s) => s.id === id);
 }
 
-/** {done, total} de tópicos concluídos no capítulo. */
+/** Ordem do trilho: F0 → F15 (lista plana de tópicos na ordem sugerida). */
+export function phaseOrder(): string[] {
+  return SEMESTERS.flatMap((s) => s.topicIds);
+}
+
+/** Vizinhos no trilho (anterior/próxima + posição), p/ navegação entre aulas. */
+export function phaseNeighbors(topicId: string): {
+  prevId: string | null;
+  nextId: string | null;
+  index: number;
+  total: number;
+} {
+  const flat = phaseOrder();
+  const index = flat.indexOf(topicId);
+  if (index < 0) return { prevId: null, nextId: null, index: -1, total: flat.length };
+  return {
+    prevId: index > 0 ? flat[index - 1] : null,
+    nextId: index + 1 < flat.length ? flat[index + 1] : null,
+    index,
+    total: flat.length
+  };
+}
+
+/** {done, total} de tópicos concluídos na fase. */
 export function semesterScore(
   p: ProgressState,
   resourceCounts: Record<string, number>,
@@ -219,7 +331,7 @@ export function isSemesterDone(
   return total > 0 && done === total;
 }
 
-/** Posição de um tópico dentro da camada de capítulos. */
+/** Posição de um tópico dentro da camada de fases. */
 export interface TopicPosition {
   sem: SemesterMeta;
   semIdx: number;
@@ -233,7 +345,7 @@ export function topicChapter(topicId: string): TopicPosition | null {
 }
 
 /**
- * Aula aberta = capítulo aberto E (primeira do capítulo OU anterior 100% concluída).
+ * Aula aberta = fase aberta E (primeira da fase OU anterior 100% concluída).
  * Cadeado entre aulas (decisão 2026-09-06, noite).
  */
 export function isTopicOpen(
@@ -249,7 +361,7 @@ export function isTopicOpen(
   return isTopicDone(p, prev, resourceCounts[prev] ?? 0);
 }
 
-/** Capítulo aberto = primeiro, ou anterior 100% concluído (cadeado entre capítulos). */
+/** Fase aberta = primeira, ou anterior 100% concluída (cadeado entre fases). */
 export function isSemesterOpen(
   p: ProgressState,
   resourceCounts: Record<string, number>,
