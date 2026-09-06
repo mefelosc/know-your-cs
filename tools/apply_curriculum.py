@@ -56,8 +56,11 @@ def apply_requires(curriculum: list, lang: str) -> None:
             for r in req:
                 assert r in ids, f"requires inexistente em {topic['id']}: {r}"
             assert d.get("buildsOn", {}).get(lang), f"sem buildsOn.{lang} em {topic['id']}"
+            depth = d.get("depth", 2)
+            assert depth in (1, 2, 3, 4), f"depth inválido em {topic['id']}"
             topic["requires"] = req
             topic["buildsOn"] = d["buildsOn"][lang]
+            topic["depth"] = depth
     # aciclicidade (Kahn)
     order = [t["id"] for area in curriculum for t in area["topics"]]
     indeg = {tid: 0 for tid in order}

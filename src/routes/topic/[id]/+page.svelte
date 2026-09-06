@@ -5,6 +5,7 @@
   import { locale, tt } from '$lib/i18n';
   import { getTopic, getArea, getAreas, getOrderedTopics, resourceCounts, LEVELS } from '$lib/curriculum';
   import { SEMESTERS, topicChapter, isTopicOpen, phaseNeighbors } from '$lib/semesters';
+  import { level, visibleBlocks, depthMeta } from '$lib/depth';
   import { extractToc } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicDone } from '$lib/progress';
   import {
@@ -21,16 +22,18 @@
   function badgeCtx() {
     const areas = getAreas($locale);
     const levelTopics = { intro: [] as string[], core: [] as string[], avancado: [] as string[] };
+    const depths: Record<string, number> = {};
     for (const l of LEVELS) {
       for (const aid of l.areaIds) {
         const a = areas.find((x) => x.id === aid);
         if (a) levelTopics[l.id].push(...a.topics.map((t) => t.id));
       }
     }
+    for (const a of areas) for (const t of a.topics) depths[t.id] = t.depth ?? 2;
     const completed = Object.values(levelTopics)
       .flat()
       .filter((id) => isTopicDone($progress, id, counts[id] ?? 0));
-    return { completed, totalTopics: orderedAll.length, levelTopics };
+    return { completed, totalTopics: orderedAll.length, levelTopics, depths };
   }
   import QuizPlayer from '$lib/components/QuizPlayer.svelte';
   import ArticleBody from '$lib/components/ArticleBody.svelte';
@@ -58,7 +61,7 @@
   $: done = topic ? isTopicDone($progress, topic.id, resCount) : false;
   $: best = topic ? ($progress.quizBest[topic.id] ?? 0) : 0;
   $: self = topic ? $progress.selfCheck[topic.id] : undefined;
-  $: toc = topic?.content ? extractToc(topic.content, $locale) : [];
+  $: toc = topic ? extractToc(visibleBlocks(topic.content ?? [], $level), $locale) : [];
   $: orderedAll = getOrderedTopics($locale);
   // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
   $: neighbors = topic ? phaseNeighbors(topic.id) : { prevId: null, nextId: null, index: -1, total: 0 };
@@ -238,6 +241,7 @@
     {/if}
 
     <div class="mono mt-4 flex items-center gap-2 flex-wrap text-[11px]">
+      {#if topic.depth}<span title={depthMeta(topic.depth).pt} class="px-2 py-0.5 rounded border border-stone-900 dark:border-stone-100 font-bold">{depthMeta(topic.depth).letter} · {depthMeta(topic.depth)[$locale]}</span>{/if}
       {#if done}<span class="px-2 py-0.5 rounded border border-stone-900 dark:border-stone-100 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
       {#if best > 0}<span class="px-2 py-0.5 rounded border border-stone-300 dark:border-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
       <span class="px-2 py-0.5 rounded border border-stone-300 dark:border-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
@@ -277,7 +281,7 @@
         <!-- Coluna principal: verbete corrido -->
         <div class="grid gap-6 min-w-0">
           {#if topic.content?.length}
-            <ArticleBody blocks={topic.content} locale={$locale} />
+            <ArticleBody blocks={visibleBlocks(topic.content, $level)} locale={$locale} />
           {/if}
 
           <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">

@@ -2,6 +2,7 @@
   import { locale } from '$lib/i18n';
   import { progress, isTopicDone, viewedCount } from '$lib/progress';
   import { getOrderedTopics, resourceCounts, LEVELS, areasByLevel } from '$lib/curriculum';
+  import { level, DEPTHS } from '$lib/depth';
   import { reveal } from '$lib/reveal';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
 
@@ -70,6 +71,17 @@
           >{opt.label}</button>
         {/each}
       </div>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-2 max-w-2xl" role="group" aria-label={$locale === 'pt' ? 'Nível de profundidade' : 'Depth level'}>
+      <span class="mono text-[11px] uppercase tracking-[0.2em] text-stone-400">{$locale === 'pt' ? 'Seu nível' : 'Your level'}</span>
+      {#each DEPTHS as d}
+        <button
+          on:click={() => ($level = d.level)}
+          aria-pressed={$level === d.level}
+          title={d[$locale]}
+          class="mono rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors {$level === d.level ? 'bg-stone-50 text-stone-950 border-stone-50' : 'border-white/25 text-stone-300 hover:border-white/60'}"
+        >{d.letter} · {d[$locale]}</button>
+      {/each}
     </div>
     {#if q.trim() || f !== 'all'}
       <p class="mono mt-4 text-xs text-stone-400 tabular-nums">{shownCount}/{ids.length}</p>
@@ -151,6 +163,7 @@
                       <span class="mt-1.5 block text-[13px] leading-relaxed text-stone-300 line-clamp-2">{t.why}</span>
                       <span class="mono mt-2 block text-[11px] tabular-nums text-stone-400">
                         {t.quiz.length} {$locale === 'pt' ? 'questões' : 'questions'}
+                        {#if t.depth} · {t.depth === 1 ? 'F' : t.depth === 2 ? 'N' : t.depth === 3 ? 'D' : 'H'}{/if}
                       </span>
                     </span>
                   </a>

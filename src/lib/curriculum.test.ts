@@ -142,6 +142,8 @@ describe('curriculum integrity', () => {
           if (b.type === 'svg' || b.type === 'interactive') {
             expect(b.id.length).toBeGreaterThan(1);
           }
+          const md = (b as { minDepth?: number }).minDepth;
+          if (md !== undefined) expect([1, 2, 3, 4]).toContain(md);
           if (b.type === 'overview') {
             expect(b.items.length).toBeGreaterThanOrEqual(1);
             for (const item of b.items) {
@@ -252,6 +254,14 @@ describe('curriculum integrity', () => {
       let seen = 0;
       while (q.length) { const c = q.pop()!; seen++; for (const n of outs.get(c)!) { indeg.set(n, indeg.get(n)! - 1); if (indeg.get(n) === 0) q.push(n); } }
       expect(seen).toBe(topics.length);
+    }
+  });
+
+  it('depth é 1-4 em todo tópico (§6)', () => {
+    for (const areas of Object.values(langs)) {
+      for (const t of areas.flatMap((a) => a.topics)) {
+        expect([1, 2, 3, 4]).toContain(t.depth ?? 2);
+      }
     }
   });
 

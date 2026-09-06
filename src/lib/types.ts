@@ -19,24 +19,32 @@ export interface QuizQuestion {
   language?: string;
 }
 
+/** Nível de profundidade (§6): 1 Fácil → 2 Normal → 3 Difícil → 4 Hardcore. */
+export type DepthLevel = 1 | 2 | 3 | 4;
+
+/** Camada mínima para exibir o bloco (§6): ausente = superfície, visível em todos. */
+export interface BlockDepth {
+  minDepth?: DepthLevel;
+}
+
 export type ContentBlock =
-  | { type: 'lede'; text: string }
-  | { type: 'heading'; text: string }
-  | { type: 'paragraph'; text: string }
-  | { type: 'list'; ordered?: boolean; items: string[] }
-  | { type: 'image'; src: string; alt: string; caption: string; credit?: string; creditUrl?: string }
-  | { type: 'video'; youtubeId: string; title: string }
-  | { type: 'callout'; title?: string; text: string }
-  | { type: 'code'; language?: string; code: string }
-  | { type: 'timeline'; title?: string; items: { year: string; title: string; text: string }[] }
-  | { type: 'keyTerms'; title?: string; items: { term: string; definition: string }[] }
-  | { type: 'figures'; title?: string; items: FigureItem[] }
+  | ({ type: 'lede'; text: string } & BlockDepth)
+  | ({ type: 'heading'; text: string } & BlockDepth)
+  | ({ type: 'paragraph'; text: string } & BlockDepth)
+  | ({ type: 'list'; ordered?: boolean; items: string[] } & BlockDepth)
+  | ({ type: 'image'; src: string; alt: string; caption: string; credit?: string; creditUrl?: string } & BlockDepth)
+  | ({ type: 'video'; youtubeId: string; title: string } & BlockDepth)
+  | ({ type: 'callout'; title?: string; text: string } & BlockDepth)
+  | ({ type: 'code'; language?: string; code: string } & BlockDepth)
+  | ({ type: 'timeline'; title?: string; items: { year: string; title: string; text: string }[] } & BlockDepth)
+  | ({ type: 'keyTerms'; title?: string; items: { term: string; definition: string }[] } & BlockDepth)
+  | ({ type: 'figures'; title?: string; items: FigureItem[] } & BlockDepth)
   /** Diagrama inline (código do app, tema-aware) — exceção à regra Commons. */
-  | { type: 'svg'; id: string; alt: string; caption?: string }
+  | ({ type: 'svg'; id: string; alt: string; caption?: string } & BlockDepth)
   /** Simulação interativa (registry de playgrounds). */
-  | { type: 'interactive'; id: string; title: string; caption?: string }
+  | ({ type: 'interactive'; id: string; title: string; caption?: string } & BlockDepth)
   /** Mapa mental do tópico (P2): grade compacta antes do lede. */
-  | { type: 'overview'; title?: string; items: OverviewItem[] };
+  | ({ type: 'overview'; title?: string; items: OverviewItem[] } & BlockDepth);
 
 export interface FigureItem {
   name: string;
@@ -94,6 +102,8 @@ export interface Topic {
   requires?: string[];
   /** 1 frase: o que este tópico usa dos pré-reqs (§4). Localizada por arquivo. */
   buildsOn?: string;
+  /** Profundidade (§6): 1 Fácil → 4 Hardcore. Default 2 (Normal). */
+  depth?: DepthLevel;
   /** Lição estilo wiki (blocos). Ausente = tópico ainda sem lição escrita. */
   content?: ContentBlock[];
   /** Imagem de capa do verbete (16:9). Ausente = tópico ainda sem capa. */

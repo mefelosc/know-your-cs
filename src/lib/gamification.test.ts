@@ -167,3 +167,25 @@ describe('migrateGamification', () => {
     expect(todayLocal(new Date(2026, 8, 5))).toBe('2026-09-05');
   });
 });
+
+describe('selos de profundidade (§6)', () => {
+  const ctx = {
+    completed: [] as string[],
+    totalTopics: 4,
+    levelTopics: { intro: [], core: [], avancado: [] } as Record<'intro' | 'core' | 'avancado', string[]>,
+    depths: { a: 1, b: 1, c: 2, d: 4 }
+  };
+  it('selo por nível só com todos do nível concluídos', () => {
+    expect(earnedBadges(emptyGamification(), { ...ctx, completed: ['a'] })).not.toContain('selo-iniciante');
+    expect(earnedBadges(emptyGamification(), { ...ctx, completed: ['a', 'b'] })).toContain('selo-iniciante');
+    expect(earnedBadges(emptyGamification(), { ...ctx, completed: ['a', 'b'] })).not.toContain('selo-obrigatorio');
+    expect(earnedBadges(emptyGamification(), { ...ctx, completed: ['a', 'b', 'c'] })).toContain('selo-obrigatorio');
+    expect(earnedBadges(emptyGamification(), { ...ctx, completed: ['a', 'b', 'c'] })).not.toContain('selo-hardcore');
+    expect(earnedBadges(emptyGamification(), { ...ctx, completed: ['a', 'b', 'c', 'd'] })).toContain('selo-hardcore');
+  });
+  it('sem depths, nenhum selo novo (compat)', () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { depths: _drop, ...bare } = ctx;
+    expect(earnedBadges(emptyGamification(), { ...bare, completed: ['a', 'b', 'c', 'd'] })).not.toContain('selo-iniciante');
+  });
+});

@@ -254,13 +254,19 @@ export const BADGES: BadgeDef[] = [
   { id: 'hacker', emoji: '🕶️', pt: 'Hacker', en: 'Hacker' },
   { id: 'intro-done', emoji: '🌱', pt: 'Intro dominada', en: 'Intro mastered' },
   { id: 'core-done', emoji: '🧱', pt: 'Core dominado', en: 'Core mastered' },
-  { id: 'avancado-done', emoji: '🚀', pt: 'Avançado dominado', en: 'Advanced mastered' }
+  { id: 'avancado-done', emoji: '🚀', pt: 'Avançado dominado', en: 'Advanced mastered' },
+  { id: 'selo-iniciante', emoji: '🌿', pt: 'Iniciante', en: 'Beginner' },
+  { id: 'selo-obrigatorio', emoji: '🏅', pt: 'Fluência Real', en: 'Real Fluency' },
+  { id: 'selo-dificil', emoji: '🧗', pt: 'Avançado', en: 'Advanced' },
+  { id: 'selo-hardcore', emoji: '👹', pt: 'Elite', en: 'Elite' }
 ];
 
 export interface BadgeContext {
   completed: string[];
   totalTopics: number;
   levelTopics: Record<LevelId, string[]>;
+  /** topicId -> depth (§6). Ausente = sem selos de nível (compat). */
+  depths?: Record<string, number>;
 }
 
 /** Ids conquistados a partir do estado + conclusões (pura; tópicos futuros inertes até existirem). */
@@ -282,6 +288,17 @@ export function earnedBadges(g: GamificationState, ctx: BadgeContext): string[] 
   if (ctx.levelTopics.intro.length > 0 && perLevel('intro') >= ctx.levelTopics.intro.length) out.add('intro-done');
   if (ctx.levelTopics.core.length > 0 && perLevel('core') >= ctx.levelTopics.core.length) out.add('core-done');
   if (ctx.levelTopics.avancado.length > 0 && perLevel('avancado') >= ctx.levelTopics.avancado.length) out.add('avancado-done');
+  // selos de profundidade (§6): todos do nível concluídos
+  const depths = ctx.depths ?? {};
+  const atDepth = (d: number) => Object.keys(depths).filter((id) => depths[id] === d);
+  const seal = (d: number, id: string) => {
+    const list = atDepth(d);
+    if (list.length > 0 && list.every((tid) => has(ctx.completed, tid))) out.add(id);
+  };
+  seal(1, 'selo-iniciante');
+  seal(2, 'selo-obrigatorio');
+  seal(3, 'selo-dificil');
+  seal(4, 'selo-hardcore');
   return [...out];
 }
 
