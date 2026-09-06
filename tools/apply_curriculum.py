@@ -38,6 +38,47 @@ SHARED_URLS = {
 }
 
 
+def apply_requires(curriculum: list, lang: str) -> None:
+    """Funde data/requires.json no currículo (§4): requires + buildsOn.
+
+    Valida: máx 3 pré-reqs, todo id existe, buildsOn presente e grafo acíclico.
+    """
+    deps = json.loads((ROOT / "data" / "requires.json").read_text())
+    ids = {t["id"] for area in curriculum for t in area["topics"]}
+    assert set(deps) == ids, f"requires fora de sincronia: {set(deps) ^ ids}"
+    for area in curriculum:
+        for topic in area["topics"]:
+            d = deps[topic["id"]]
+            req = d.get("requires", [])
+            assert len(req) <= 3, f"requires>3 em {topic['id']}"
+            assert len(set(req)) == len(req), f"requires duplicado em {topic['id']}"
+            assert topic["id"] not in req, f"auto-require em {topic['id']}"
+            for r in req:
+                assert r in ids, f"requires inexistente em {topic['id']}: {r}"
+            assert d.get("buildsOn", {}).get(lang), f"sem buildsOn.{lang} em {topic['id']}"
+            topic["requires"] = req
+            topic["buildsOn"] = d["buildsOn"][lang]
+    # aciclicidade (Kahn)
+    order = [t["id"] for area in curriculum for t in area["topics"]]
+    pos = {tid: i for i, tid in enumerate(order)}
+    indeg = {tid: 0 for tid in order}
+    outs: dict[str, list[str]] = {tid: [] for tid in order}
+    for tid in order:
+        for r in deps[tid]["requires"]:
+            outs[r].append(tid)
+            indeg[tid] += 1
+    queue = [tid for tid in order if indeg[tid] == 0]
+    seen = 0
+    while queue:
+        cur = queue.pop()
+        seen += 1
+        for nxt in outs[cur]:
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                queue.append(nxt)
+    assert seen == len(order), "ciclo em requires!"
+
+
 def check_no_duplicate_resources(curriculum: list, lang: str) -> None:
     """Nenhuma URL de vídeo/leitura/livro em 2 tópicos (dedup §7).
 
@@ -156,10 +197,11 @@ def main() -> None:
                 apply_perm(q, seeded_perm(q["id"], f"#{attempt}"))
                 n_shuffled += 1
 
+        apply_requires(curriculum, lang)
+        check_no_duplicate_resources(curriculum, lang)
         cur_path.write_text(
             json.dumps(curriculum, indent=2, ensure_ascii=False) + "\n"
         )
-        check_no_duplicate_resources(curriculum, lang)
 
         dist = [0, 0, 0, 0]
         for area in curriculum:

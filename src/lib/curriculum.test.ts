@@ -231,6 +231,29 @@ describe('curriculum integrity', () => {
     }
   });
 
+  it('requires form a valid guide graph (§4)', () => {
+    for (const areas of Object.values(langs)) {
+      const topics = areas.flatMap((a) => a.topics);
+      const ids = new Set(topics.map((t) => t.id));
+      for (const t of topics) {
+        const req = t.requires ?? [];
+        expect(req.length, `${t.id} requires>3`).toBeLessThanOrEqual(3);
+        expect(new Set(req).size, `${t.id} requires duplicado`).toBe(req.length);
+        expect(req, `${t.id} auto-require`).not.toContain(t.id);
+        for (const r of req) expect(ids.has(r), `${t.id} requires ${r}?`).toBe(true);
+        expect((t.buildsOn ?? '').length, `${t.id} sem buildsOn`).toBeGreaterThan(10);
+      }
+      // acíclico
+      const indeg = new Map(topics.map((t) => [t.id, 0]));
+      const outs = new Map(topics.map((t) => [t.id, [] as string[]]));
+      for (const t of topics) for (const r of t.requires ?? []) { outs.get(r)!.push(t.id); indeg.set(t.id, indeg.get(t.id)! + 1); }
+      const q = topics.filter((t) => indeg.get(t.id) === 0).map((t) => t.id);
+      let seen = 0;
+      while (q.length) { const c = q.pop()!; seen++; for (const n of outs.get(c)!) { indeg.set(n, indeg.get(n)! - 1); if (indeg.get(n) === 0) q.push(n); } }
+      expect(seen).toBe(topics.length);
+    }
+  });
+
   it('intro topics have covers', () => {
     for (const areas of Object.values(langs)) {
       for (const tid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {

@@ -227,6 +227,8 @@ const dict = {
     en: '7 chapters from bedrock to fluency, one at a time, 100% to advance. Start with the story or head straight to the path.'
   },
   level_final: { pt: 'fim · quiz de nível', en: 'end · level quiz' },
+  uses_from: { pt: 'Você usa daqui', en: 'You build on' },
+  uses_from_none: { pt: 'Ponto de partida — sem pré-requisitos.', en: 'Starting point — no prerequisites.' },
 } as const;
 
 export type DictKey = keyof typeof dict;

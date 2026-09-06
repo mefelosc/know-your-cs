@@ -221,6 +221,20 @@
     <h1 class="serif text-4xl sm:text-5xl font-bold leading-[1.05] mt-4 max-w-3xl">{topic.title}</h1>
     <p class="text-lg text-stone-600 dark:text-stone-400 leading-relaxed mt-3 max-w-3xl">{topic.why}</p>
 
+    <!-- Guia de sequência (§4): pré-reqs explícitos + frase-ponte -->
+    {#if (topic.requires?.length ?? 0) > 0}
+      <div class="mt-4 max-w-3xl rounded-2xl border border-stone-200 dark:border-stone-800 p-4">
+        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">🧭 {tt($locale, 'uses_from')}</p>
+        {#if topic.buildsOn}<p class="text-sm text-stone-600 dark:text-stone-400 mt-1.5">{topic.buildsOn}</p>{/if}
+        <p class="flex flex-wrap gap-2 mt-2.5">
+          {#each topic.requires ?? [] as rid}
+            {@const req = getTopic($locale, rid)}
+            {#if req}<a href="/topic/{rid}" class="text-xs font-semibold px-2.5 py-1 rounded-full border border-stone-300 dark:border-stone-700 hover:border-stone-500 transition-colors">{req.topic.title}</a>{/if}
+          {/each}
+        </p>
+      </div>
+    {/if}
+
     <div class="mono mt-4 flex items-center gap-2 flex-wrap text-[11px]">
       {#if done}<span class="px-2 py-0.5 rounded border border-stone-900 dark:border-stone-100 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
       {#if best > 0}<span class="px-2 py-0.5 rounded border border-stone-300 dark:border-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}

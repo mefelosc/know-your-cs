@@ -90,6 +90,10 @@ export interface Topic {
   title: string;
   why: string;
   explainPrompt: string;
+  /** Pré-requisitos explícitos (§4): ids de tópicos, máx 3. Vazio = ponto de partida. */
+  requires?: string[];
+  /** 1 frase: o que este tópico usa dos pré-reqs (§4). Localizada por arquivo. */
+  buildsOn?: string;
   /** Lição estilo wiki (blocos). Ausente = tópico ainda sem lição escrita. */
   content?: ContentBlock[];
   /** Imagem de capa do verbete (16:9). Ausente = tópico ainda sem capa. */
