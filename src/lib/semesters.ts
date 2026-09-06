@@ -167,7 +167,8 @@ export const SEMESTERS: SemesterMeta[] = [
       'ia-ml',
       'distribuidos',
       'frontend-web',
-      'nuvem-devops'
+      'nuvem-devops',
+      'paradigmas'
     ],
     pt: {
       name: 'Eletivas — sua frente',
