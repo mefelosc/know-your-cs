@@ -2,25 +2,31 @@
   import '../app.css';
   import { locale, toggleLocale, t } from '$lib/i18n';
   import { theme, toggleTheme } from '$lib/theme';
-  import { resetProgress } from '$lib/progress';
-  import { gamification, levelForXp, badgeToast, dismissToast, BADGES } from '$lib/gamification';
+  import { resetProgress, progress, globalScore } from '$lib/progress';
+  import { orderedTopicIds, resourceCounts } from '$lib/curriculum';
+  import { gamification, badgeToast, dismissToast, BADGES } from '$lib/gamification';
   import { goto } from '$app/navigation';
+  import ProgressBar from '$lib/components/ProgressBar.svelte';
 
-  $: lvl = levelForXp($gamification.xp);
+  $: counts = resourceCounts($locale);
+  $: allIds = orderedTopicIds($locale);
+  $: gScore = globalScore($progress, allIds, counts);
 </script>
 
 <div class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
   <header class="border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center gap-3">
-      <a href="/" class="flex items-center gap-2.5">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
+      <a href="/" class="flex items-center gap-2" title="know-your-cs">
         <span class="mono w-8 h-8 rounded-md bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 flex items-center justify-center text-xs font-bold">kyc</span>
-        <span class="font-semibold tracking-tight text-[15px]">know-your-cs</span>
       </a>
+      <span class="mono hidden md:inline text-[11px] text-stone-500 dark:text-stone-400">roadmap · {allIds.length} {$t('topics')}</span>
+      {#if $gamification.streak > 0}
+        <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]" title={$t('streak_title')}>🔥{$gamification.streak}</span>
+      {/if}
+      <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]" title="XP">⚡{$gamification.xp}</span>
+      <span class="flex-1 min-w-[100px]"><ProgressBar value={gScore} /></span>
+      <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]">{gScore}%</span>
       <nav class="ml-auto flex items-center gap-1 text-sm">
-        <span class="mono hidden sm:inline text-[11px] text-stone-500 dark:text-stone-400 tabular-nums mr-1" title="XP">Nv {lvl.level} · {$locale === 'pt' ? lvl.pt : lvl.en}</span>
-        {#if $gamification.streak > 0}
-          <span class="mono text-[11px] tabular-nums mr-1" title="streak">🔥{$gamification.streak}</span>
-        {/if}
         <a href="/capitulos" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
         <a href="/nivel" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_nivel')}</a>
         <a href="/#dicas" class="hidden sm:inline px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_tracks')}</a>
