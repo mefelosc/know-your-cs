@@ -132,6 +132,22 @@ sugestão, não prisão.
 - Sem backend/auth por email agora; sem ranks; sem diagnóstico; sem reintroduzir cadeado;
 - sem cor fora do feedback de quiz; sem URL não verificada; sem editar `curriculum.*.json` à mão.
 
+## Auditoria de mídia (2026-09-05, script `/tmp/opencode/media_audit.py`)
+
+- 47 covers + 119 imgs/figs + 122 vídeos YT + 52 links: tudo vivo.
+- `ERR 429` do Commons = rate limit transitório (amostra rechecada devolve 200).
+- `people.eecs.berkeley.edu` recusa conexão DESTA rede (000 até com UA browser;
+  DNS resolve) — quase certo bloqueio anti-datacenter, não link morto. Mantido;
+  não trocar conteúdo bom por artefato de rede. Idem `algorithmics.lsi.upc.edu`.
+
+## Ideias (backlog vivo — trazer sempre)
+
+- Trilhas por objetivo (subconjuntos do mapa: "entrevista", "backend", "dados").
+- PWA/offline: service worker cacheando tópicos (adapter-static permite).
+- Playground por tópico pendente + `visual`/`editing` em mais quizzes.
+- Fila de curadoria de verbetes (reescrita por tópico, 3 por rodada).
+- `system-design` + `entrevistas-tecnicas`: ponte carreira que falta no mapa.
+
 ## Gamificação, revisão e playgrounds (spec §1–4)
 
 - Stores: `kyc-progress-v2` (vistos/quiz), `kyc-gamification-v1` (XP/streak/badges),
