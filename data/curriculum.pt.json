@@ -25697,6 +25697,1649 @@
         ],
         "buildsOn": "Usa a dureza da fatoração e o aperto de mãos do TLS para trancar a internet.",
         "depth": 3
+      },
+      {
+        "id": "sintaxe-gramaticas",
+        "areaId": "teoria",
+        "title": "Sintaxe e gramáticas: EBNF e parsing",
+        "why": "Ler a gramática oficial de qualquer linguagem: do regex ao compilador.",
+        "explainPrompt": "Escreva EBNF de calculadora e parseie com descida recursiva.",
+        "videos": [
+          {
+            "title": "P. Feofiloff (IME-USP)",
+            "url": "https://www.ime.usp.br/~pf/",
+            "meta": "www.ime.usp.br",
+            "desc": "Notas BR de linguagens e parsing."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Gramática formal",
+            "url": "https://pt.wikipedia.org/wiki/Gramática_formal",
+            "desc": "Leitura de base: o verbete Gramática formal."
+          },
+          {
+            "title": "Gramática Python (doc PT-BR)",
+            "url": "https://docs.python.org/pt-br/3/reference/grammar.html",
+            "desc": "A gramática real de uma linguagem."
+          }
+        ],
+        "books": [
+          {
+            "title": "Crafting Interpreters",
+            "author": "Robert Nystrom",
+            "chapter": "Parte I: scanning e parsing",
+            "desc": "Gramática que roda."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja a notação EBNF: colchetes marcam opcional, chaves marcam repetição.",
+            "id": "sg-q1",
+            "options": [
+              "um comentário ignorado pelo parser",
+              "x opcional",
+              "x repetido zero ou mais vezes",
+              "x obrigatório exatamente uma vez"
+            ],
+            "question": "Em EBNF, `[ x ]` significa…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja a notação EBNF: chaves repetem zero ou mais vezes, diferente de grupo simples.",
+            "id": "sg-q2",
+            "options": [
+              "um grupo sem repetição",
+              "x aparece exatamente uma vez",
+              "x repetido 0+ vezes",
+              "x é proibido nesta posição"
+            ],
+            "question": "`{ x }` significa…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja descida recursiva: espelhe cada regra da gramática com uma função de parsing.",
+            "id": "sg-q3",
+            "options": [
+              "nenhuma estrutura da gramática",
+              "1 thread por token lido",
+              "1 arquivo por regra escrita",
+              "1 função por regra da gramática"
+            ],
+            "question": "Descida recursiva mapeia…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja ambiguidade: ifs aninhados deixam o else grudável em qualquer nível.",
+            "id": "sg-q4",
+            "options": [
+              "else pendurado em ifs aninhados",
+              "ponto e vírgula no fim da linha",
+              "indentação do bloco",
+              "comentário de linha"
+            ],
+            "question": "Ambiguidade clássica:"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja limites da gramática: sintaxe aceita não significa tipos e lógica certos.",
+            "id": "sg-q5",
+            "options": [
+              "Só em C: outras linguagens garantem",
+              "Não: só sintaxe; tipos e lógica vêm depois",
+              "Sim: tudo é verificado pela gramática",
+              "Só com tipos: o resto é detalhe"
+            ],
+            "question": "Pegadinha: 'gramática garante programa correto'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja o pipeline de parsing: tokens, regra inicial, sub-regras, árvore pronta.",
+            "id": "sg-q6",
+            "items": [
+              "Tokens",
+              "Regra inicial",
+              "Sub-regras",
+              "Árvore pronta"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ordem do parsing:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Flex_Printing_Machine_at_dwarka_mod.jpg/1920px-Flex_Printing_Machine_at_dwarka_mod.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Sintaxe e gramáticas: EBNF e parsing",
+          "caption": "we deals in flex printing, glow sign board, LED boards",
+          "credit": "Puneet khati / CC BY 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AFlex_Printing_Machine_at_dwarka_mod.jpg"
+        },
+        "content": [
+          {
+            "text": "Toda linguagem de programação tem uma gramática: um conjunto de regras que define quais sequências de símbolos formam programas válidos. A notação EBNF descreve essas regras de modo compacto, com alternativas, opcionais e repetições. Aprender a ler EBNF é aprender a ler o manual oficial de qualquer linguagem, do Python ao SQL.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico formaliza o que o estudo de autômatos apenas reconhecia: se um autômato finito decide se uma cadeia pertence a uma linguagem regular, uma gramática faz o caminho inverso e gera todas as cadeias válidas da linguagem. A ponte entre os dois mundos é direta, pois gramáticas regulares correspondem a autômatos finitos e gramáticas livres de contexto correspondem a autômatos de pilha. Dominar regras de produção, símbolos terminais e não terminais e derivações prepara o terreno para o próximo passo, que é transformar a gramática em um parser capaz de converter texto em árvore sintática dentro de compiladores e interpretadores reais.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Na década de 1950, o linguista [Noam Chomsky](https://pt.wikipedia.org/wiki/Noam_Chomsky) classificou as gramáticas em uma hierarquia que ia das linguagens regulares às irrestritas, criando a base matemática que a computação adotaria. Pouco depois, John Backus e Peter Naur descreveram a sintaxe do Algol 60 com uma notação de regras que ficou conhecida como BNF, e Niklaus Wirth a estendeu com colchetes e chaves para opcionais e repetições, originando a EBNF. Hoje, a [gramática formal](https://pt.wikipedia.org/wiki/Gramática_formal) de cada linguagem é publicada em seu manual, e o [compilador](https://pt.wikipedia.org/wiki/Compilador) deriva dela o parser por meio de geradores automáticos ou da técnica de descida recursiva, tema central da [análise sintática](https://pt.wikipedia.org/wiki/Análise_sintática_(computação)).",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Chomsky publica a hierarquia que classifica linguagens formais por poder gerativo.",
+                "title": "Chomsky",
+                "year": "1956"
+              },
+              {
+                "text": "Backus e Naur descrevem a sintaxe do Algol 60 com regras formais.",
+                "title": "Backus-Naur",
+                "year": "1960"
+              },
+              {
+                "text": "Wirth populariza a notação estendida com colchetes e chaves.",
+                "title": "Wirth e EBNF",
+                "year": "1977"
+              },
+              {
+                "text": "Toda linguagem relevante publica sua gramática oficial no manual.",
+                "title": "Parsers na mão",
+                "year": "2010s"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Sintaxe mora entre linguagens formais e compiladores: ela recebe cadeias de tokens do analisador léxico e entrega árvores sintáticas para a análise semântica. Sem uma gramática explícita, cada parser vira um amontoado de condicionais impossível de manter, e qualquer mudança na linguagem quebra o código em pontos imprevisíveis. Com a gramática escrita, a linguagem ganha contrato: o manual documenta o que é válido, o gerador de parser implementa exatamente esse contrato e os testes conferem cobertura regra por regra. É por isso que ler EBNF é pré-requisito para discutir precedência de operadores, associatividade e mensagens de erro claras.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Na prática, você usa gramática toda vez que consulta a documentação para saber se um comando aceita vírgula, ponto e vírgula ou bloco opcional: a resposta está na regra EBNF, não na intuição. Quem implementa linguagens escreve a gramática primeiro e deriva o parser dela, garantindo que o compilador aceite exatamente o que o manual promete. O mesmo raciocínio vale para formatos de dados, pois JSON, expressões regulares e linguagens de consulta possuem gramáticas públicas que explicam cada erro de sintaxe. Entender produção, alternativa e repetição transforma mensagens crípticas do parser em diagnósticos legíveis.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Regra de produção: nome à esquerda, expansão à direita, como `expr ::= termo { op termo }`.",
+              "Alternativa com `|`: escolhe um entre vários caminhos possíveis na mesma posição.",
+              "Opcional com `[ ]` e repetição com `{ }`: o coração da EBNF estendida.",
+              "Precedência por camadas: uma regra por nível de prioridade elimina a ambiguidade de `a-b-c`.",
+              "Árvore sintática: estrutura que o parser constrói para o resto do compilador consumir."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Notação que estende a BNF com colchetes para opcionais, chaves para repetições e parênteses para agrupamento.",
+                "term": "EBNF"
+              },
+              {
+                "definition": "Definição nomeada que diz como um símbolo pode ser expandido em terminais e outros símbolos.",
+                "term": "Regra de produção"
+              },
+              {
+                "definition": "Técnica em que cada regra da gramática vira uma função que chama as funções das sub-regras.",
+                "term": "Parsing recursivo"
+              },
+              {
+                "definition": "Situação em que a mesma cadeia admite duas ou mais árvores sintáticas distintas.",
+                "term": "Ambiguidade"
+              },
+              {
+                "definition": "Estrutura em árvore que representa a derivação de um programa segundo a gramática.",
+                "term": "Árvore sintática"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "import re\nts = re.findall(r\"\\d+|[+*]\", \"2+3*4\") + [\"$\"]\ndef term(i):  # termo ::= num { \"*\" num }\n    v = int(ts[i]); i += 1\n    while ts[i] == \"*\": v *= int(ts[i+1]); i += 2\n    return v, i\ndef expr(i=0):  # expr ::= termo { \"+\" termo }\n    v, i = term(i)\n    while ts[i] == \"+\": w, i = term(i+1); v += w\n    return v\nprint(expr())  # 14",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Abra o manual do Python e localize a gramática da linguagem: leia três regras em EBNF e reescreva cada uma com suas palavras. Depois implemente a calculadora em descida recursiva e teste entradas inválidas para ver o parser rejeitar. Só avance quando `a-b-c` associar para a esquerda sem hesitar.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [],
+        "buildsOn": "Formaliza o automatos: gramática gera, autômato reconhece.",
+        "depth": 3
+      },
+      {
+        "id": "interpretadores-ast",
+        "areaId": "teoria",
+        "title": "Interpretadores: tokens, AST e eval",
+        "why": "O coração do Crafting Interpreters: avaliar expressão caminhando na árvore.",
+        "explainPrompt": "Tokenize, monte AST e avalie 2+3*4 corretamente.",
+        "videos": [
+          {
+            "title": "Cursos (Curso em Vídeo)",
+            "url": "https://www.cursoemvideo.com/cursos/",
+            "meta": "www.cursoemvideo.com",
+            "desc": "A plataforma BR gratuita."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Interpretador",
+            "url": "https://pt.wikipedia.org/wiki/Interpretador",
+            "desc": "Leitura de base: o verbete Interpretador."
+          },
+          {
+            "title": "CPython no GitHub",
+            "url": "https://github.com/python/cpython",
+            "desc": "O interpretador de verdade, aberto."
+          }
+        ],
+        "books": [
+          {
+            "title": "Structure and Interpretation of Computer Programs",
+            "author": "Abelson e Sussman",
+            "chapter": "Cap. 4",
+            "desc": "Eval como rei."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja o scanner: ele agrupa caracteres em tokens, cada um com tipo, texto e linha.",
+            "id": "ia2-q1",
+            "options": [
+              "Sempre um erro de compilação",
+              "Código binário executável",
+              "Tokens com tipo, texto e linha",
+              "A árvore sintática final"
+            ],
+            "question": "Scanner produz…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja precedência: multiplicação agrupa antes, então a árvore calcula 3*4 primeiro.",
+            "id": "ia2-q2",
+            "options": [
+              "9 (soma dos dígitos)",
+              "20 (soma antes)",
+              "24 (tudo vezes dois)",
+              "14 (precedência do *)"
+            ],
+            "question": "2+3*4 avalia…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja pós-ordem: filhos avaliam antes de o operador combiná-los.",
+            "id": "ia2-q3",
+            "options": [
+              "Filhos antes do operador",
+              "A raiz antes de tudo",
+              "As folhas nunca são visitadas",
+              "Em ordem aleatória"
+            ],
+            "question": "eval em pós-ordem calcula…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja camadas de erro: tokens inesperados vêm do parser, não do scanner.",
+            "id": "ia2-q4",
+            "options": [
+              "Erro de tipo",
+              "Erro sintático (parse)",
+              "Erro léxico do scanner",
+              "Erro de execução"
+            ],
+            "question": "Erro 'unexpected ;' é…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja o pipeline: sem gramática, o parser nada aceita de bem definido.",
+            "id": "ia2-q5",
+            "options": [
+              "Só em JS: o resto precisa",
+              "Sim: basta executar o texto",
+              "Não: a gramática define o que o parser aceita",
+              "Só com IA: o resto é passado"
+            ],
+            "question": "Pegadinha: 'interpretador dispensa gramática'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja a ordem do pipeline: scan, parse para AST, resolver nomes, avaliar.",
+            "id": "ia2-q6",
+            "items": [
+              "Scanner",
+              "Parser → AST",
+              "Resolver",
+              "eval"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ordem da interpretação:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/DSCF0900_Bare_winter_branches_silhouetted_against_a_dusky_sky_with_colorful_carnival_lights_stretching_from_a_lamp_post.jpg/1920px-DSCF0900_Bare_winter_branches_silhouetted_against_a_dusky_sky_with_colorful_carnival_lights_stretching_from_a_lamp_post.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Interpretadores: tokens, AST e eval",
+          "caption": "This photo shows an atmospheric outdoor scene featuring a tall stadium or field light pole with several bright lights at the top. In the for",
+          "credit": "PattayaPatrol / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3ADSCF0900_Bare_winter_branches_silhouetted_against_a_dusky_sky_with_colorful_carnival_lights_stretching_from_a_lamp_post.jpg"
+        },
+        "content": [
+          {
+            "text": "Um interpretador executa o programa sem compilá-lo antes: ele lê o código-fonte, organiza o texto em uma árvore sintática e calcula cada nó. A ordem de avaliação respeita precedência e parênteses, portanto `2+3*4` resulta em 14, nunca em 20. Entender tokens, árvore e avaliação é entender por dentro como Python, Ruby e JavaScript rodam.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico executa a gramática do tópico anterior: onde a gramática gerava árvores sintáticas, o interpretador agora caminha por elas e transforma cada nó em valor. O analisador léxico reaproveita a ideia de autômatos finitos para fatiar o texto em tokens com tipo, texto e linha, e o parser reaproveita a descida recursiva para montar a árvore respeitando precedência. Com a árvore pronta, a avaliação em pós-ordem calcula primeiro os filhos e depois o operador, o que explica por que a multiplicação acontece antes da soma sem nenhum caso especial no código.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Em 1958, John McCarthy mostrou que a função `eval` do Lisp podia avaliar código representado como dados, fundando a ideia de interpretador moderno. Nos anos 1970, o Tiny BASIC levou interpretação a microcomputadores com pouquíssimos kilobytes de memória, provando que a técnica escalava para baixo. Décadas depois, Robert Nystrom sistematizou o caminho scanner, parser e avaliador no livro Crafting Interpreters, referência que este tópico segue. Hoje, todo [interpretador](https://pt.wikipedia.org/wiki/Interpretador) sério separa erros léxicos, sintáticos e de execução, e o [compilador](https://pt.wikipedia.org/wiki/Compilador) divide com ele o analisador, diferindo apenas no que faz com a árvore: executar ou gerar código para a [máquina virtual](https://pt.wikipedia.org/wiki/Máquina_virtual).",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "McCarthy implementa o eval: código tratado como dado.",
+                "title": "Lisp eval",
+                "year": "1958"
+              },
+              {
+                "text": "Um interpretador completo cabe em poucos kilobytes.",
+                "title": "Tiny BASIC",
+                "year": "1975"
+              },
+              {
+                "text": "Nystrom publica o guia prático de scanners e avaliadores.",
+                "title": "Crafting Interpreters",
+                "year": "2015"
+              },
+              {
+                "text": "Editores adotam parsing incremental para destacar código.",
+                "title": "Tree-sitter",
+                "year": "2020s"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "O interpretador mora entre a gramática e a máquina: recebe texto, produz valores e isola cada fase com erros próprios. O scanner cuida de caracteres e devolve tokens; o parser cuida de tokens e devolve a árvore; o avaliador cuida da árvore e devolve o resultado. Essa separação explica a taxonomia de erros: caractere inválido é léxico, ponto e vírgula inesperado é sintático e divisão por zero é de execução. Quando a árvore passa a ser compilada para instruções planas em vez de percorrida, nasce o próximo tópico, que troca caminhada na árvore por laço de máquina virtual.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Você usa esse conhecimento sempre que lê um traceback e identifica em qual fase o programa quebrou: erro de sintaxe aponta para o parser, exceção em execução aponta para o avaliador. Quem escreve linters, formatadores e extensões de editor manipula exatamente essas estruturas, visitando nós da árvore para achar padrões suspeitos. O padrão visitor, que separa a operação da estrutura percorrida, aparece aqui em sua forma mais didática e reaparece em compiladores profissionais. Entender precedência na forma da árvore também elimina uma classe inteira de bugs em avaliadores caseiros de fórmulas e regras de negócio.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Scanner: agrupa caracteres em tokens e registra linha e coluna de cada um.",
+              "Parser: consome tokens e monta a árvore respeitando precedência e parênteses.",
+              "AST: nós como Binária, Literal e Grupo guardam forma, não texto.",
+              "eval: visita pós-ordem calcula filhos antes de aplicar o operador.",
+              "Erros em camadas: léxico, sintático e de execução, cada um com mensagem própria."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Unidade léxica com tipo, lexema e linha, produzida pelo scanner a partir do texto.",
+                "term": "Token"
+              },
+              {
+                "definition": "Árvore que representa a estrutura do programa sem pontuação nem detalhes de formatação.",
+                "term": "AST"
+              },
+              {
+                "definition": "Função que percorre a árvore e calcula o valor de cada expressão.",
+                "term": "eval"
+              },
+              {
+                "definition": "Padrão que separa operações sobre a árvore das classes dos nós.",
+                "term": "Visitor"
+              },
+              {
+                "definition": "Regra que decide quais operadores se agrupam primeiro na árvore.",
+                "term": "Precedência"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "class Num:\n    def __init__(self, v): self.v = v\nclass Add:\n    def __init__(self, l, r): self.l, self.r = l, r\nclass Mul:\n    def __init__(self, l, r): self.l, self.r = l, r\ndef ev(n):\n    if isinstance(n, Num): return n.v\n    return ev(n.l) + ev(n.r) if isinstance(n, Add) else ev(n.l) * ev(n.r)\nprint(ev(Add(Num(2), Mul(Num(3), Num(4)))))  # 14",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Tokenize uma expressão à mão e desenhe a árvore antes de codar: quem pula o desenho confunde precedência com ordem de leitura. Implemente o avaliador nó por nó e teste `2+3*4`, parênteses e divisão por zero. Releia cada erro e classifique a fase; esse hábito vale ouro no próximo tópico.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "automatos"
+        ],
+        "buildsOn": "Executa o sintaxe-gramaticas: árvore vira valor.",
+        "depth": 3
+      },
+      {
+        "id": "bytecode-vm",
+        "areaId": "teoria",
+        "title": "Bytecode, VM e coletor de lixo",
+        "why": "Como Python/Java rodam: compilar para pilha e limpar memória sozinho.",
+        "explainPrompt": "Compile expressão para bytecode de pilha e execute numa VM de 30 linhas.",
+        "videos": [
+          {
+            "title": "Nand2Tetris: Projeto 7",
+            "url": "https://www.nand2tetris.org/project07",
+            "meta": "www.nand2tetris.org",
+            "desc": "Máquina virtual no projeto 7."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Bytecode",
+            "url": "https://pt.wikipedia.org/wiki/Bytecode",
+            "desc": "Leitura de base: o verbete Bytecode."
+          },
+          {
+            "title": "Class File Format (JVM)",
+            "url": "https://docs.oracle.com/javase/specs/jvms/se17/html/jvms-2.html",
+            "desc": "Bytecode industrial, na spec."
+          }
+        ],
+        "books": [
+          {
+            "title": "Crafting Interpreters",
+            "author": "Robert Nystrom",
+            "chapter": "Parte III: VM",
+            "desc": "Pilha que voa."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja máquina de pilha: bytecode troca caminhada na árvore por laço buscar-decodificar-executar, portátil entre máquinas.",
+            "id": "bv-q1",
+            "options": [
+              "Como texto-fonte puro",
+              "Só em processador x86",
+              "Sem máquina virtual",
+              "Mais rápido que AST e igual em toda máquina"
+            ],
+            "question": "Bytecode roda…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja mark-sweep: mark segue referências das raízes; só o alcançado sobrevive.",
+            "id": "bv-q2",
+            "options": [
+              "Objetos alcançáveis das raízes",
+              "Só o lixo reciclável",
+              "Todos os objetos do heap",
+              "Nenhum objeto"
+            ],
+            "question": "Mark-sweep: 'mark' marca…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja contagem de referências: referências mútuas mantêm contadores acima de zero para sempre; coletores tracing resolvem.",
+            "id": "bv-q3",
+            "options": [
+              "Listas pequenas",
+              "Ciclos (A↔B nunca zeram)",
+              "Strings curtas",
+              "Números inteiros"
+            ],
+            "question": "Refcount falha em…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja JIT: profile primeiro, depois compila trechos quentes para nativo com o programa rodando.",
+            "id": "bv-q4",
+            "options": [
+              "Só o código com erro",
+              "Tudo antes de rodar",
+              "Trechos quentes em runtime para nativo",
+              "Nada, só interpreta"
+            ],
+            "question": "JIT compila…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja vazamento lógico: o coletor libera inalcançáveis, não referência que você ainda segura.",
+            "id": "bv-q5",
+            "options": [
+              "Só com mark-sweep: o resto vaza",
+              "Sim: com GC nada vaza",
+              "Só em Java: o resto vaza",
+              "Não: referência esquecida em lista global vaza igual"
+            ],
+            "question": "Pegadinha: 'GC acaba com vazamento'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja o ciclo de coleta: parar, marcar das raízes, varrer lixo, retomar.",
+            "id": "bv-q6",
+            "items": [
+              "Parar e achar raízes",
+              "Marcar alcançáveis",
+              "Varrer o resto",
+              "Retomar programa"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ordem do mark-sweep:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/%D0%AC_2012_Steam_Locomotive_Podmoskovnaya_station_2023-06-10_4314.jpg/1920px-%D0%AC_2012_Steam_Locomotive_Podmoskovnaya_station_2023-06-10_4314.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Bytecode, VM e coletor de lixo",
+          "caption": "Ь 2012 steam locomotive on the Podmoskovnaya station. Moscow.",
+          "credit": "Mike1979 Russia / CC BY-SA 3.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3A%D0%AC_2012_Steam_Locomotive_Podmoskovnaya_station_2023-06-10_4314.jpg"
+        },
+        "content": [
+          {
+            "text": "Percorrer a árvore a cada execução custa caro: cada nó exige desvio e teste de tipo. A saída é compilar a árvore uma vez para bytecode, instruções densas de pilha, e rodá-las em laço de máquina virtual. Python, Java e Lua funcionam assim, com o coletor de lixo liberando memória sem free manual.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico acelera o interpretador anterior trocando a caminhada na árvore por um programa linear: o compilador percorre a AST uma única vez e emite instruções planas que a máquina virtual executa em sequência. O laço buscar-decodificar-executar reaproveita o ciclo de instrução estudado em arquitetura, agora em software e sobre uma pilha de operandos. Como o bytecode é denso e portátil, o mesmo arquivo roda em qualquer plataforma com a máquina virtual instalada, e o coletor de lixo assume a memória que antes vazava em alocações manuais.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "A ideia nasceu com a máquina virtual Smalltalk dos anos 1970, que empacotava objetos em instruções de pilha para caber nas máquinas da época. Em 1995, a JVM transformou o [bytecode](https://pt.wikipedia.org/wiki/Bytecode) em promessa comercial com o slogan escreva uma vez, rode em qualquer lugar, e forçou a indústria a levar coletores de lixo a sério. A década seguinte industrializou pausas curtas e coletas concorrentes, enquanto motores como a V8 mostravam que compilação em tempo de execução fechava a conta da performance. Hoje, do [compilador](https://pt.wikipedia.org/wiki/Compilador) ao runtime, a [máquina virtual](https://pt.wikipedia.org/wiki/Máquina_virtual) de pilha com coletor é o arranjo padrão das linguagens gerenciadas.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Bytecode orientado a objetos roda em máquina de pilha.",
+                "title": "Smalltalk VM",
+                "year": "1973"
+              },
+              {
+                "text": "Escreva uma vez, rode em qualquer lugar, vira produto.",
+                "title": "JVM",
+                "year": "1995"
+              },
+              {
+                "text": "Coletores industriais assumem a memória das aplicações.",
+                "title": "JVM GCs",
+                "year": "1996"
+              },
+              {
+                "text": "Trechos quentes são recompilados para código nativo.",
+                "title": "V8 e JIT",
+                "year": "2010s"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Bytecode mora entre o interpretador de árvore e o código de máquina: mantém a portabilidade do primeiro com desempenho próximo do segundo. A máquina de pilha simplifica a geração porque operações sempre consomem o topo, dispensando alocação de registradores na compilação simples. O coletor mark-sweep completa o desenho ao separar objetos alcançáveis das raízes do lixo reciclável, com pausas que a engenharia moderna encurtou. Entender esse trio explica por que Python é lento no loop e rápido na biblioteca, e por que referência esquecida em lista global vaza memória mesmo com coletor.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Você encontra bytecode sempre que inspeciona arquivos `.pyc`, ajusta flags da JVM ou lê um flame graph com quadros de interpretador e compilado lado a lado. Escolher entre contagem de referências e mark-sweep deixa de ser teoria quando um ciclo entre objetos nunca zera contadores e a memória só cresce. Medir pausas do coletor com o programa sob carga revela o custo real do conforto automático, e separar vazamento lógico de pressão de alocação evita otimização prematura. Esse vocabulário é o que separa depurar no escuro de ler o runtime como um instrumento.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Bytecode: instruções compactas e portáteis que a VM executa em laço.",
+              "Máquina de pilha: operandos no topo dispensam nomes de registrador.",
+              "Mark-sweep: marca alcançáveis das raízes e varre o restante.",
+              "Contagem de referências: simples e imediata, mas cega a ciclos.",
+              "JIT: recompila trechos quentes para nativo durante a execução."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Conjunto de instruções intermediárias, densas e portáteis, executadas por máquina virtual.",
+                "term": "Bytecode"
+              },
+              {
+                "definition": "Modelo de execução em que operações consomem operandos do topo da pilha.",
+                "term": "Máquina de pilha"
+              },
+              {
+                "definition": "Algoritmo de coleta em duas fases: marcar vivos e varrer mortos.",
+                "term": "Mark-sweep"
+              },
+              {
+                "definition": "Critério que define objeto vivo como alcançável a partir das raízes.",
+                "term": "Reachability"
+              },
+              {
+                "definition": "Compilação em tempo de execução que traduz trechos quentes para nativo.",
+                "term": "JIT"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "prog = [(\"PUSH\", 2), (\"PUSH\", 3), (\"PUSH\", 4), (\"MUL\",), (\"ADD\",)]\nstack = []\nfor op, *arg in prog:  # laço buscar-decodificar-executar\n    if op == \"PUSH\": stack.append(arg[0])\n    elif op == \"ADD\": stack.append(stack.pop() + stack.pop())\n    elif op == \"MUL\": stack.append(stack.pop() * stack.pop())\nprint(stack)  # [14]",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Execute a VM à mão com lápis e papel antes de rodar: empilhe e desempilhe cada instrução registrando a pilha. Depois troque a ordem do programa e preveja o resultado antes de conferir. Desenhe o grafo de referências de um ciclo A↔B e mostre por que a contagem nunca zera.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "interpretadores-ast"
+        ],
+        "buildsOn": "Acelera o interpretadores-ast: árvore vira instrução plana.",
+        "depth": 4
+      },
+      {
+        "id": "sistemas-tipos",
+        "areaId": "teoria",
+        "title": "Sistemas de tipos: estático, dinâmico e inferência",
+        "why": "Por que TypeScript/Rust gritam: pegar bug antes de rodar.",
+        "explainPrompt": "Tipifique função em 3 estilos e quebre 1 sem tipo para ver o erro.",
+        "videos": [
+          {
+            "title": "TypeScript (docs PT)",
+            "url": "https://www.typescriptlang.org/pt/docs/",
+            "meta": "www.typescriptlang.org",
+            "desc": "Tipos opcionais em PT."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Sistema de tipos",
+            "url": "https://pt.wikipedia.org/wiki/Sistema_de_tipos",
+            "desc": "Leitura de base: o verbete Sistema de tipos."
+          },
+          {
+            "title": "typing (doc PT-BR)",
+            "url": "https://docs.python.org/pt-br/3/library/typing.html",
+            "desc": "Hints oficiais em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Types and Programming Languages",
+            "author": "Benjamin Pierce",
+            "chapter": "Cap. 1–8",
+            "desc": "Tipos com prova."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja checagem estática: o compilador rejeita mismatches antes de qualquer execução.",
+            "id": "st2-q1",
+            "options": [
+              "Antes de rodar (compilação)",
+              "Em produção, com o usuário",
+              "Nunca aparece",
+              "Só com teste manual"
+            ],
+            "question": "Erro de tipo em estático aparece…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja inferência: omita a anotação óbvia, o checador continua verificando.",
+            "id": "st2-q2",
+            "options": [
+              "Garantir zero erro",
+              "Omitir anotação óbvia sem perder checagem",
+              "Aceitar qualquer código",
+              "Pular a compilação"
+            ],
+            "question": "Inferência permite…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja genéricos: uma definição serve a cada tipo concreto instanciado.",
+            "id": "st2-q3",
+            "options": [
+              "Rodar o build",
+              "Escrever testes",
+              "Duplicar função por tipo",
+              "Escrever documentação"
+            ],
+            "question": "Genérico evita…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja `any`: ele opta aquele ponto para fora da checagem, levando erros ao runtime.",
+            "id": "st2-q4",
+            "options": [
+              "Não compila",
+              "É mais lento",
+              "É recurso novo",
+              "Desliga a checagem naquele ponto"
+            ],
+            "question": "`any` é perigoso porque…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja limites dos tipos: formas são checadas, lógica errada continua passando.",
+            "id": "st2-q5",
+            "options": [
+              "Não: tipos pegam forma, não lógica errada",
+              "Sim: zero bug garantido",
+              "Só sem teste: o resto pega",
+              "Só em Rust: o resto falha"
+            ],
+            "question": "Pegadinha: 'tipado = sem bug'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja o pipeline de checagem: anotar, unificar restrições, apontar, emitir.",
+            "id": "st2-q6",
+            "items": [
+              "Anotar/inferir",
+              "Unificar restrições",
+              "Apontar mismatch",
+              "Emitir código"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ordem da checagem:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Mail_is_Morale-_Newly_established_post_office_in_Camp_Mujuk_receives_mail_%288833632%29.jpg/1920px-Mail_is_Morale-_Newly_established_post_office_in_Camp_Mujuk_receives_mail_%288833632%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Sistemas de tipos: estático, dinâmico e inferência",
+          "caption": "U.S. Marine Corps Lance Cpl. Stephanie Chavez, a postal clerk with Marine Corps Installations Pacific Camp Mujuk, sorts and verifies a packa",
+          "credit": "U.S. Marine Corps photo by Cpl. Thomas Sheng / Public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AMail_is_Morale-_Newly_established_post_office_in_Camp_Mujuk_receives_mail_%288833632%29.jpg"
+        },
+        "content": [
+          {
+            "text": "Tipos são contratos sobre valores: dizem se um dado é número, texto ou função antes que o programa rode. Em linguagens estáticas, o compilador rejeita a soma de número com texto na compilação; em dinâmicas, o erro explode na execução. Inferência deixa o compilador adivinhar o óbvio, e genéricos evitam duplicar código por tipo.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico verifica o interpretador antes da avaliação: onde o eval calculava qualquer árvore, o checador de tipos rejeita cedo as árvores que misturam valores incompatíveis. A verificação acontece na mesma passagem que a análise semântica do compilador, unificando restrições até apontar o primeiro mismatch com linha e tipos esperados. Quem vem de linguagem dinâmica sente a diferença no ciclo de feedback, pois o erro aparece no editor e não em produção. Essa rejeição precoce é o contrato que permite otimizar representação e eliminar testes de tipo em execução.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Em 1973, a linguagem ML mostrou que o compilador podia inferir tipos sem anotar tudo, unindo segurança e concisão. Nos anos 1980, os templates de C++ levaram genéricos à indústria, e em 2012 o TypeScript provou que tipos opcionais escalavam sobre JavaScript dinâmico. O Rust, estabilizado em 2015, uniu [sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos) expressivo a memória sem coletor, com ownership verificado em compilação. Hoje, do [compilador](https://pt.wikipedia.org/wiki/Compilador) ao editor, a checagem estática sustenta refatorações automáticas em bases de código gigantescas. Cada geração trocou um pouco de flexibilidade por erros encontrados mais cedo.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Tipos sem anotar tudo: o compilador deduz.",
+                "title": "ML e inferência",
+                "year": "1973"
+              },
+              {
+                "text": "Genéricos chegam à indústria de software.",
+                "title": "C++ templates",
+                "year": "1983"
+              },
+              {
+                "text": "JavaScript ganha tipos opcionais graduais.",
+                "title": "TypeScript",
+                "year": "2012"
+              },
+              {
+                "text": "Ownership e tipos garantem memória sem coletor.",
+                "title": "Rust 1.0",
+                "year": "2015"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Tipos moram entre a análise semântica e a geração de código: recebem a árvore anotada e entregam garantias que o backend converte em layout e instruções. A inferência resolve as lacunas deixadas pelo programador unificando equações de tipo, e os genéricos instanciam uma única definição para cada uso concreto sem duplicar fonte. O `any` funciona como válvula de escape que desliga localmente a checagem, com juros pagos em erros de execução. Ler assinaturas como contratos explica por que refatorar código tipado é mecânico e refatorar código dinâmico é arqueologia.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "No dia a dia, você usa tipos ao ler a assinatura de uma função e saber sem executar o que entra e o que sai. Ativar o modo estrito do checador no seu projeto revela suposições escondidas em uma tarde de correções mecânicas. Escrever um genérico para aquela função duplicada em três tipos elimina três fontes de divergência futura. E cada `any` adicionado merece um comentário justificando a exceção, pois exceções sem dono viram regra. Tipos não eliminam testes de lógica, mas eliminam a categoria inteira de erros de forma.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Estático: o erro aparece na compilação, antes de qualquer execução.",
+              "Dinâmico: flexível na escrita, com o erro explodindo em execução.",
+              "Inferência: o compilador preenche anotações óbvias sem perder a checagem.",
+              "Genéricos: uma definição tipada serve a vários tipos sem cópia.",
+              "`any`: válvula de escape que desliga a checagem naquele ponto."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Verificação feita em compilação, que rejeita o programa antes de executar.",
+                "term": "Tipo estático"
+              },
+              {
+                "definition": "Verificação feita em execução, com etiquetas de tipo nos valores.",
+                "term": "Tipo dinâmico"
+              },
+              {
+                "definition": "Dedução automática de tipos pelo compilador a partir do uso.",
+                "term": "Inferência"
+              },
+              {
+                "definition": "Definição parametrizada por tipos, instanciada por uso concreto.",
+                "term": "Genérico"
+              },
+              {
+                "definition": "Tipo que aceita qualquer valor e desliga a checagem local.",
+                "term": "any"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "def soma(xs):  # sem hints: aceita tudo, quebra em execução\n    return sum(xs)\ndef soma_tipada(xs: list[int]) -> int:  # com hints: checável\n    assert all(isinstance(x, int) for x in xs), \"só inteiros\"\n    return sum(xs)\nprint(soma([1, 2]), soma_tipada([1, 2]))  # (3, 3)",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Pegue uma função sua sem anotação e adicione hints até o checador ficar silencioso; cada erro apontado é um bug adiado. Reescreva uma duplicação com genérico e conte as linhas removidas. Liste os `any` do projeto e justifique cada um por escrito.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "compiladores"
+        ],
+        "buildsOn": "Verifica o interpretadores-ast antes do eval: rejeitar cedo.",
+        "depth": 3
+      },
+      {
+        "id": "funcional-avancado",
+        "areaId": "teoria",
+        "title": "Funcional avançado: closures e imutabilidade",
+        "why": "O outro jeito de pensar: map/filter/fold e estado que não muda.",
+        "explainPrompt": "Reescreva loop com pipeline puro e fabrique contador com closure.",
+        "videos": [
+          {
+            "title": "Haskell",
+            "url": "https://www.haskell.org/",
+            "meta": "www.haskell.org",
+            "desc": "Funcional puro, oficial."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Programação funcional",
+            "url": "https://pt.wikipedia.org/wiki/Programação_funcional",
+            "desc": "Leitura de base: o verbete Programação funcional."
+          },
+          {
+            "title": "Haskell",
+            "url": "https://haskell.org/",
+            "desc": "Funcional puro, oficial."
+          }
+        ],
+        "books": [
+          {
+            "title": "Learn You a Haskell for Great Good!",
+            "author": "Miran Lipovača",
+            "chapter": "Cap. 1–6",
+            "desc": "Puro e grátis."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja pureza: mesma entrada, mesma saída, sem efeitos escondidos para testar.",
+            "id": "fa-q1",
+            "options": [
+              "Paralelismo automático",
+              "Mesma saída para mesma entrada, sem efeito",
+              "Execução mais rápida",
+              "Menos uso de RAM"
+            ],
+            "question": "Função pura garante…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja closures: o ambiente de nascimento viaja com a função.",
+            "id": "fa-q2",
+            "options": [
+              "Nada além do código",
+              "A pilha de chamadas inteira",
+              "O ambiente onde nasceu (variáveis livres)",
+              "O disco rígido"
+            ],
+            "question": "Closure captura…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja fold: acumular a coleção em um valor passo a passo.",
+            "id": "fa-q3",
+            "options": [
+              "Mapear cada elemento",
+              "Ordenar a coleção",
+              "Filtrar elementos",
+              "Resumir coleção a 1 valor com acumulador"
+            ],
+            "question": "fold/reduce serve para…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja imutabilidade: leituras dispensam locks quando nada escreve.",
+            "id": "fa-q4",
+            "options": [
+              "Sem escrita, sem corrida: leitura é segura",
+              "É sempre mais rápida",
+              "Usa menos RAM",
+              "Dispensa locks em todo caso"
+            ],
+            "question": "Imutabilidade ajuda concorrência pois…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja loops funcionais: recursão e combinadores os cobrem; estilo difere.",
+            "id": "fa-q5",
+            "options": [
+              "Só em Haskell: o resto permite",
+              "Não: recursão e combinadores cobrem; loop é estilo",
+              "Sim: loop dá erro",
+              "Só while: o resto proíbe"
+            ],
+            "question": "Pegadinha: 'funcional proíbe loop'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja a ordem do pipeline: gerar, filtrar, mapear, resumir.",
+            "id": "fa-q6",
+            "items": [
+              "Gerar dados",
+              "Filtrar (filter)",
+              "Transformar (map)",
+              "Resumir (fold)"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Pipeline funcional:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Matryoshka_from_Hungary.jpg/1920px-Matryoshka_from_Hungary.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Funcional avançado: closures e imutabilidade",
+          "caption": "Matryoshka from Hungary .",
+          "credit": "Wilfredor / CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AMatryoshka_from_Hungary.jpg"
+        },
+        "content": [
+          {
+            "text": "Programação funcional trata computação como avaliação de expressões: funções puras devolvem o mesmo resultado para a mesma entrada e dados nunca mudam. Com map, filter e fold, metade dos laços vira pipeline legível, e closures guardam estado sem classes. O preço é pensar sem atribuição; o prêmio é código testável e paralelo.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico aplica a ideia de funções como valor vista em paradigmas: aqui, função é dado que se passa, retorna e combina como qualquer outro. A pureza elimina efeitos colaterais e torna cada chamada uma equação confiável, o que simplifica testes e permite reordenar avaliação sem medo. Closures completam o quadro capturando o ambiente onde nasceram, criando contadores e configuradores sem nenhuma classe. E a imutabilidade com compartilhamento estrutural troca travas por cópias espertas, preparando o terreno para a concorrência do próximo tópico.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Nos anos 1930, o cálculo lambda de Church definiu computação com funções puras antes do computador existir. O Lisp de 1958 trouxe a ideia para a prática, e o Haskell de 1990 radicalizou com pureza e avaliação preguiçosa por padrão. Nos anos 2010, o estilo colonizou o mainstream: map e filter viraram rotina em toda [programação funcional](https://pt.wikipedia.org/wiki/Programação_funcional) moderna, e linguagens como [Erlang](https://pt.wikipedia.org/wiki/Erlang_(linguagem_de_programação)) mostraram que imutabilidade escala em telecomunicações. Hoje, até o [compilador](https://pt.wikipedia.org/wiki/Compilador) da sua linguagem imperativa favorita otimiza pipelines funcionais nos bastidores.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Church define computação com funções puras.",
+                "title": "Lambda (Church)",
+                "year": "1930s"
+              },
+              {
+                "text": "O funcional nasce como linguagem prática.",
+                "title": "Lisp",
+                "year": "1958"
+              },
+              {
+                "text": "Pureza e preguiça viram padrão da linguagem.",
+                "title": "Haskell",
+                "year": "1990"
+              },
+              {
+                "text": "map e filter chegam a toda linguagem popular.",
+                "title": "Funcional no mainstream",
+                "year": "2010s"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "O funcional mora ao lado do orientado a objetos no mapa de paradigmas: onde objetos encapsulam estado mutável, funções puras eliminam o estado e closures o isolam. Essa dualidade explica por que sistemas reativos e processamento de dados preferem pipelines, enquanto simulações com identidade preferem objetos. A avaliação preguiçosa adia cálculo até o uso, permitindo estruturas infinitas que linguagens estritas não expressam. Entender quando cada paradigma vence evita tanto o objeto deus quanto o pipeline ilegível de vinte estágios na mesma base de código.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Você aplica o funcional sempre que troca um loop acumulador por um pipeline de filter, map e reduce com nomes que contam a história dos dados. Fabricar um contador com closure em vez de classe elimina cerimônia em configuradores e callbacks. Tratar erros como valores em vez de exceções torna caminhos de falha explícitos na assinatura. E escolher estruturas imutáveis em código concorrente remove corridas sem um único lock. O teste prático é simples: se a função depende só dos argumentos, ela já é funcional.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Função pura: mesma entrada, mesma saída, nenhum efeito colateral.",
+              "map/filter/fold: transformar, selecionar e resumir coleções sem loop manual.",
+              "Closure: função mais o ambiente capturado onde ela nasceu.",
+              "Imutabilidade: novos valores em vez de alteração, com cópia estrutural.",
+              "Avaliação preguiçosa: calcular apenas quando o valor é usado."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Função sem efeitos colaterais, com saída determinada pelos argumentos.",
+                "term": "Função pura"
+              },
+              {
+                "definition": "Função que carrega as variáveis livres do ambiente de definição.",
+                "term": "Closure"
+              },
+              {
+                "definition": "Propriedade de dados que nunca mudam após criados.",
+                "term": "Imutabilidade"
+              },
+              {
+                "definition": "Combinadores que transformam, selecionam e resumem coleções.",
+                "term": "map/filter/fold"
+              },
+              {
+                "definition": "Estratégia que adia o cálculo até o valor ser necessário.",
+                "term": "Avaliação preguiçosa"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "nums = [1, 2, 3, 4, 5, 6]\ntotal = sum(map(lambda x: x * 10, filter(lambda x: x % 2 == 0, nums)))\ndef contador():\n    n = 0\n    def inc():\n        nonlocal n; n += 1; return n\n    return inc\nc = contador()\nprint(total, c(), c())  # 120 1 2",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Reescreva um loop seu como pipeline e leia em voz alta: se soa como frase, está bom. Fabrique um contador com closure e explique onde o estado mora. Compare o tempo dos dois estilos e anote quando o loop ainda vence.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "paradigmas"
+        ],
+        "buildsOn": "Aplica o paradigmas: funções como valor, de verdade.",
+        "depth": 3
+      },
+      {
+        "id": "concorrencia-linguagens",
+        "areaId": "teoria",
+        "title": "Concorrência nas linguagens: async, atores e CSP",
+        "why": "Threads, async/await, Go e Erlang comparados: escolher a arma.",
+        "explainPrompt": "Baixe 10 URLs sequencial vs async e troque mailbox entre atores.",
+        "videos": [
+          {
+            "title": "Tour Go: concorrência",
+            "url": "https://go.dev/tour/concurrency/1",
+            "meta": "go.dev",
+            "desc": "Goroutines interativas (EN)."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Programação concorrente",
+            "url": "https://pt.wikipedia.org/wiki/Programação_concorrente",
+            "desc": "Leitura de base: o verbete Programação concorrente."
+          },
+          {
+            "title": "asyncio (doc PT-BR)",
+            "url": "https://docs.python.org/pt-br/3/library/asyncio.html",
+            "desc": "Async oficial em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Seven Concurrency Models in Seven Weeks",
+            "author": "Paul Butcher",
+            "chapter": "Cap. 1–3",
+            "desc": "Threads, atores e canais."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja async: ele brilha em espera de I/O, não em conta pesada.",
+            "id": "cl-q1",
+            "options": [
+              "Programa sem rede",
+              "Cálculo pesado de CPU",
+              "Muita espera I/O com pouca CPU",
+              "Uma única tarefa"
+            ],
+            "question": "async brilha em…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja atores: estado isolado mais contato só por mensagem é o ponto central.",
+            "id": "cl-q2",
+            "options": [
+              "Morre e reinicia",
+              "Envia mensagem",
+              "Cria outro ator",
+              "Compartilha estado mutável (só mensagem)"
+            ],
+            "question": "Ator nunca…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja o mote do Go: compartilhe comunicando, palavra por palavra.",
+            "id": "cl-q3",
+            "options": [
+              "Não comunique compartilhando memória; compartilhe comunicando",
+              "Threads infinitas para tudo",
+              "Um lock global resolve",
+              "Canais são proibidos"
+            ],
+            "question": "Mote do Go:"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja o event loop: ele retoma continuações à medida que o I/O conclui.",
+            "id": "cl-q4",
+            "options": [
+              "Aloca RAM",
+              "Agenda callbacks quando I/O apronta",
+              "Cria threads do sistema",
+              "Compila o código"
+            ],
+            "question": "Event loop faz…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja limites do async: uma thread reordena esperas; nunca paraleliza conta.",
+            "id": "cl-q5",
+            "options": [
+              "Só em JS: o resto acelera",
+              "Sim: ganho de 10x",
+              "Não: 1 thread não paraleliza conta; use processos/threads",
+              "Só com await: o resto trava"
+            ],
+            "question": "Pegadinha: 'async deixa CPU-bound mais rápido'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja o ciclo async: await, libera o loop, I/O apronta, retoma.",
+            "id": "cl-q6",
+            "items": [
+              "Chamar await",
+              "Liberar o loop",
+              "I/O apronta",
+              "Retomar continuação"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ciclo async:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Mexican_Juggler_at_an_Indian_Circus.jpg/1920px-Mexican_Juggler_at_an_Indian_Circus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Concorrência nas linguagens: async, atores e CSP",
+          "caption": "A juggler warming up on four hats before finally juggling five clubs simultaneously.",
+          "credit": "RioRiyoRio / CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AMexican_Juggler_at_an_Indian_Circus.jpg"
+        },
+        "content": [
+          {
+            "text": "Threads dão poder e corridas totais; async/await troca paralelismo por milhares de esperas cooperativas em uma thread; atores isolam estado e só conversam por mensagem; canais com goroutines dividem o trabalho comunicando em vez de compartilhar memória. Cada modelo tem sintaxe e custo próprios. Este tópico compara os quatro para você escolher a arma.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico veste a concorrência da fase de sistemas com sintaxe de linguagem, apoiado na imutabilidade do tópico funcional: dados que nunca mudam atravessam threads sem trava. Cada modelo resolve o mesmo dilema com uma troca distinta, pois threads maximizam controle ao preço de corridas, async maximiza espera ao preço de uma thread só, atores maximizam isolamento ao preço de mensagens e canais maximizam composição ao preço de disciplina. Reconhecer o gargalo, se é CPU, espera ou coordenação, decide o modelo antes da primeira linha. O resto é aprender o vocabulário de cada arma.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Em 1978, Hoare formalizou processos sequenciais comunicantes, os CSP, com canais como primitiva. Em 1986, o [Erlang](https://pt.wikipedia.org/wiki/Erlang_(linguagem_de_programação)) levou atores tolerantes a falha às centrais telefônicas que nunca podiam cair. Em 2009, o Go popularizou goroutines baratas com o mote de compartilhar comunicando. Em 2012, o C# lançou o async/await, sintaxe que colonizou quase toda [programação concorrente](https://pt.wikipedia.org/wiki/Programação_concorrente) moderna ao esconder a máquina de estados por trás de código sequencial legível. Cada marco trocou um pouco de controle manual por garantias estruturais contra corridas e deadlocks.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Hoare formaliza canais como primitiva de comunicação.",
+                "title": "CSP (Hoare)",
+                "year": "1978"
+              },
+              {
+                "text": "Atores mantêm telefones funcionando sem queda.",
+                "title": "Erlang",
+                "year": "1986"
+              },
+              {
+                "text": "Goroutines baratas levam CSP ao grande público.",
+                "title": "Go",
+                "year": "2009"
+              },
+              {
+                "text": "Esperas cooperativas ganham sintaxe sequencial legível.",
+                "title": "async/await (C#)",
+                "year": "2012"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Concorrência nas linguagens mora entre sistemas operacionais e paradigmas: recebe threads e eventos do sistema e entrega construções com garantias. O event loop agenda callbacks quando o I/O apronta, permitindo milhares de conexões em uma thread enquanto nada bloqueia. Atores sobem um nível e proíbem estado compartilhado, trocando locks por caixas de mensagem com entrega ordenada por par. Canais com goroutines invertem o slogan clássico e pedem que se compartilhe comunicando em vez de comunicar compartilhando memória. Escolher entre eles é medir onde o programa espera.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Na prática, você escolhe async quando o gargalo é espera de rede com pouca CPU, e mede o ganho comparando sequencial contra gather na mesma lista de URLs. Escolhe atores quando o estado precisa sobreviver a falhas isoladas, como sessões e contadores, e deixa supervisores reiniciarem o que quebrar. Escolhe canais quando o pipeline tem estágios claros de produzir, transformar e consumir. E reserva threads com trava para o miolo numérico que realmente paraleliza conta, pois async em CPU-bound só reordena a fila.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Threads e locks: controle total com risco total de corrida.",
+              "async/await: uma thread atende milhares de esperas cooperativas.",
+              "Atores: estado isolado, comunicação só por mensagem.",
+              "Canais e goroutines: compartilhar comunicando, não o inverso.",
+              "Event loop: agenda continuação quando o I/O apronta."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Sintaxe que escreve espera cooperativa como código sequencial legível.",
+                "term": "async/await"
+              },
+              {
+                "definition": "Unidade isolada de estado que só se comunica por mensagens.",
+                "term": "Ator"
+              },
+              {
+                "definition": "Fila tipada que conecta produtores a consumidores entre goroutines.",
+                "term": "Canal (channel)"
+              },
+              {
+                "definition": "Thread leve gerenciada pelo runtime do Go, barata de criar.",
+                "term": "Goroutine"
+              },
+              {
+                "definition": "Laço que agenda callbacks à medida que operações de I/O concluem.",
+                "term": "Event loop"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "import asyncio, time\nasync def fetch(i):\n    await asyncio.sleep(0.1); return i\nasync def main():\n    t = time.perf_counter()\n    r1 = [await fetch(i) for i in range(5)]\n    t1 = time.perf_counter() - t\n    r2 = await asyncio.gather(*[fetch(i) for i in range(5)])\n    print(f\"{t1:.2f}s vs {time.perf_counter()-t-t1:.2f}s\")\nasyncio.run(main())",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Meça antes de pregar: cronometre sequencial contra gather nas mesmas URLs e anote o speedup. Simule dois atores trocando mensagens e um estado compartilhado com trava para sentir a diferença. Explique em voz alta por que async não acelera conta pesada.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "funcional-avancado"
+        ],
+        "buildsOn": "A concorrencia da F5 com sintaxe: cada modelo, um custo.",
+        "depth": 3
+      },
+      {
+        "id": "ferramentas-dsl",
+        "areaId": "teoria",
+        "title": "Ferramentas e DSLs: linters, LSP e macros",
+        "why": "Fecha a F8: construir o martelo — mini-linter e DSL própria.",
+        "explainPrompt": "Escreva mini-linter com AST e 1 macro/DSL de exemplo funcional.",
+        "videos": [
+          {
+            "title": "ESLint Docs",
+            "url": "https://eslint.org/docs/latest/",
+            "meta": "eslint.org",
+            "desc": "Linter JS oficial: regra a regra."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Linguagem de domínio específico",
+            "url": "https://pt.wikipedia.org/wiki/Linguagem_de_domínio_específico",
+            "desc": "Leitura de base: o verbete Linguagem de domínio específico."
+          },
+          {
+            "title": "DSL (leitura 2)",
+            "url": "https://pt.wikipedia.org/wiki/Linguagem_de_dom%C3%ADnio_espec%C3%ADfico",
+            "desc": "Mini-línguas para um domínio, na wiki."
+          }
+        ],
+        "books": [
+          {
+            "title": "Domain Specific Languages",
+            "author": "Martin Fowler",
+            "chapter": "Cap. 1–4",
+            "desc": "Mini-línguas sérias."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja linters: eles apontam padrões suspeitos estaticamente, sem rodar código.",
+            "id": "fd-q1",
+            "options": [
+              "Lentidão de rede",
+              "Todo bug lógico",
+              "Vírus no código",
+              "Padrão suspeito sem rodar o código"
+            ],
+            "question": "Linter detecta…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja formatadores: espaço e quebra viram automáticos, fim da briga de estilo.",
+            "id": "fd-q2",
+            "options": [
+              "Estilo (espaço, quebra) automaticamente",
+              "Erros de tipo",
+              "Testes quebrados",
+              "Deploy manual"
+            ],
+            "question": "Formatter resolve…"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Reveja LSP: o editor pergunta, o servidor de linguagem responde.",
+            "id": "fd-q3",
+            "options": [
+              "Fazer commit",
+              "Perguntar definição/completion a um servidor",
+              "Compilar sozinho",
+              "Rodar os testes"
+            ],
+            "question": "LSP permite ao editor…"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Reveja DSLs: mini-linguagens para um domínio, como SQL e regex.",
+            "id": "fd-q4",
+            "options": [
+              "Banco de dados",
+              "Linguagem lenta",
+              "Mini-linguagem para 1 domínio (SQL, regex)",
+              "Framework web"
+            ],
+            "question": "DSL é…"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Reveja macros: higiênicas respeitam escopo; colagem ingênua vaza variável.",
+            "id": "fd-q5",
+            "options": [
+              "Macro é sempre lenta",
+              "Toda macro é igual",
+              "Macro é função comum",
+              "Higiênica respeita escopo; colada vaza variável"
+            ],
+            "question": "Pegadinha: 'macro é só texto colado'…"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "Reveja o pipeline do linter: parsear, visitar, aplicar regras, reportar.",
+            "id": "fd-q6",
+            "items": [
+              "Parsear arquivo",
+              "Visitar nós",
+              "Aplicar regras",
+              "Reportar achados"
+            ],
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "question": "Ordem do linter:"
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Hand_tools_for_work.jpg/1920px-Hand_tools_for_work.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "alt": "Ferramentas e DSLs: linters, LSP e macros",
+          "caption": "Různé pracovní nářadí",
+          "credit": "VIVIANE6276 at Pixabay.com / CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File%3AHand_tools_for_work.jpg"
+        },
+        "content": [
+          {
+            "text": "Toda stack tem sua mini-língua: SQL consulta, regex casa padrões, HTML descreve páginas. Um linter é um parser com opiniões, visitando a árvore para proibir padrões como `eval`. O protocolo LSP leva a ideia ao editor, que pergunta e o servidor responde. Este tópico fecha a fase construindo o martelo: mini-linter próprio e DSL funcional.",
+            "type": "lede"
+          },
+          {
+            "text": "Este tópico usa tudo da fase: o parser do início para ler código, os tipos do meio para entender nomes e o eval do interpretador para executar a mini-linguagem. O mini-linter percorre a árvore com visitor e denuncia cada `eval` com linha e sugestão, provando que análise estática é interpretação com outro objetivo. A DSL exercita desenho de sintaxe mínima que resolve um domínio sem virar linguagem geral. E o LSP mostra a mesma árvore servindo respostas sob demanda para completar, definir e renomear dentro do editor.",
+            "type": "paragraph"
+          },
+          {
+            "text": "História",
+            "type": "heading"
+          },
+          {
+            "text": "Em 1978, o `lint` do C inaugurou a inspeção automática que apontava suspeitas sem executar nada. Nos anos 2000, formatadores como o gofmt encerraram guerras de estilo ao decidir espaçamento por máquina. Em 2016, o Language Server Protocol unificou editores e analisadores em um único diálogo cliente-servidor. Hoje, de [compilador](https://pt.wikipedia.org/wiki/Compilador) a CI, a [linguagem de domínio específico](https://pt.wikipedia.org/wiki/Linguagem_de_domínio_específico) certa economiza milhares de linhas, e o [interpretador](https://pt.wikipedia.org/wiki/Interpretador) embutido executa a regra onde ela vive. Cada camada tirou do programador uma tarefa mecânica e devolveu atenção para o problema real.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "O inspetor original aponta suspeitas sem executar.",
+                "title": "lint (C)",
+                "year": "1978"
+              },
+              {
+                "text": "gofmt encerra a discussão sobre estilo.",
+                "title": "Formatters",
+                "year": "2000s"
+              },
+              {
+                "text": "Um protocolo único serve todos os editores.",
+                "title": "LSP",
+                "year": "2016"
+              },
+              {
+                "text": "Toda stack relevante ganha sua mini-língua.",
+                "title": "DSL everywhere",
+                "year": "2020s"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Contexto: onde se encaixa",
+            "type": "heading"
+          },
+          {
+            "text": "Ferramentas moram entre o compilador e o programador: consomem a mesma árvore que o backend, mas respondem perguntas em vez de emitir binário. O linter aplica regras de cheiro sobre cada nó visitado, o formatador reescreve o texto em estilo canônico e o LSP empacota ambos como respostas a pedidos do editor. DSLs externas como SQL vivem em parser próprio, enquanto internas pegam carona na sintaxe hospedeira com blocos e macros. Macros higiênicas respeitam escopo e evitam o vazamento de variáveis que assombra colagem ingênua de texto.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Uso: para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Você usa o linter toda vez que o CI barra aquele `eval` esquecido antes da revisão humana gastar tempo. Configurar o formatador no pre-commit elimina comentários de estilo e devolve o diff ao que importa. Escrever uma regra própria, como proibir `input` sem validação, transforma acordo de equipe em verificação automática. E desenhar uma DSL mínima para o seu domínio, com gramática, avaliador e mensagens claras, vale mais que páginas de documentação que ninguém lê. Comece pequeno: uma regra, um teste, um time convencido.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Linter: parser com opiniões que denuncia padrões sem executar.",
+              "Formatter: estilo canônico automático, fim da briga de vírgula.",
+              "LSP: editor pergunta, servidor responde com definição e completion.",
+              "DSL: mini-linguagem sob medida para um domínio, como SQL e regex.",
+              "Macro higiênica: expansão que respeita escopo e não vaza variável."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "items": [
+              {
+                "definition": "Ferramenta que detecta padrões suspeitos no código sem executá-lo.",
+                "term": "Linter"
+              },
+              {
+                "definition": "Ferramenta que reescreve o código em estilo canônico automático.",
+                "term": "Formatter"
+              },
+              {
+                "definition": "Protocolo que conecta editores a servidores de análise de linguagem.",
+                "term": "LSP"
+              },
+              {
+                "definition": "Linguagem restrita a um domínio, como SQL para bancos relacionais.",
+                "term": "DSL"
+              },
+              {
+                "definition": "Macro que expande respeitando escopo e sem capturar variáveis.",
+                "term": "Macro higiênica"
+              }
+            ],
+            "title": "Conceitos-chave",
+            "type": "keyTerms"
+          },
+          {
+            "code": "import ast\nsrc = \"x = input()\\ny = eval(x)\\nprint(y)\\n\"\ntree = ast.parse(src)\nfor node in ast.walk(tree):\n    if isinstance(node, ast.Call) and getattr(node.func, \"id\", \"\") in {\"eval\", \"input\"}:\n        print(f\"linha {node.lineno}: evite {node.func.id}\")",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Rode o mini-linter no seu próprio código e corrija o primeiro achado de verdade. Adicione uma regra nova com mensagem que ensina, não que pune. Esboce uma DSL de um parágrafo para seu domínio e avalie um exemplo à mão.",
+            "title": "Como estudar",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "concorrencia-linguagens"
+        ],
+        "buildsOn": "Usa tudo da F8: parse, tipos e eval para cuidar de código.",
+        "depth": 3
       }
     ]
   },
