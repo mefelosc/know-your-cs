@@ -7,8 +7,8 @@
     if (e.key === 'Escape') closeLightbox();
   }
 
-  function onBackdrop(): void {
-    closeLightbox();
+  function onBackdrop(e: MouseEvent): void {
+    if (e.target === e.currentTarget) closeLightbox();
   }
 
   onMount(() => {
@@ -34,18 +34,11 @@
   >
     <figure class="max-w-5xl w-full">
       <div class="relative">
-        <button
-          type="button"
-          on:click={closeLightbox}
-          aria-label={$locale === 'pt' ? 'Fechar' : 'Close'}
-          class="block w-full cursor-zoom-out"
-        >
-          <img
-            src={$lightbox.src}
-            alt={$lightbox.alt}
-            class="mx-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain bg-stone-900"
-          />
-        </button>
+        <img
+          src={$lightbox.src}
+          alt={$lightbox.alt}
+          class="mx-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain bg-stone-900"
+        />
         <button
           type="button"
           on:click={closeLightbox}
