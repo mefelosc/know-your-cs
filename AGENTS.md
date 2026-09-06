@@ -90,7 +90,7 @@ sugestão, não prisão.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
 - Rotas: `/` (home + chamada do Roadmap), `/capitulos` (índice dos 7 capítulos com cadeado),
   `/historia` (narrativa em 10 partes pt/en), `/semestre/[id]` (caminho de nós + marco + gate),
-  `/curriculo` (mapa completo, legado navegável), `/nivel` (XP/streak/badges), `/area/[id]`,
+  `/curriculo` (mapa completo, legado navegável), `/area/[id]`,
   `/topic/[id]`, `/quiz/[level]` (pré-renderizadas; `prerender = true` no layout).
 - Camada de capítulos: `src/lib/semesters.ts` (7 capítulos, mesmos 47 tópicos, funções puras +
   `semesters.test.ts`); história em `src/lib/history.ts` (paridade pt/en); palavra rotativa em

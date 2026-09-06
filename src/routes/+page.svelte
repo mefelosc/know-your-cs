@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale, t, type DictKey } from '$lib/i18n';
+  import { locale, t } from '$lib/i18n';
   import { progress, isTopicDone } from '$lib/progress';
   import { resourceCounts } from '$lib/curriculum';
   import { SEMESTERS } from '$lib/semesters';
@@ -13,12 +13,6 @@
       ? ['fluência.', 'maestria.', 'autonomia.', 'certeza.', 'clareza.']
       : ['fluency.', 'mastery.', 'autonomy.', 'certainty.', 'clarity.'];
 
-  const TIPS: { t: DictKey; d: DictKey }[] = [
-    { t: 'tips_1_t', d: 'tips_1_d' },
-    { t: 'tips_2_t', d: 'tips_2_d' },
-    { t: 'tips_3_t', d: 'tips_3_d' },
-    { t: 'tips_4_t', d: 'tips_4_d' }
-  ];
 </script>
 
 <!-- HERO (roadmap) -->
@@ -56,19 +50,4 @@
     </a>
     <p class="mono text-xs opacity-70 tabular-nums mt-3">{doneCount}/{allIds.length} · {allIds.length ? Math.round((doneCount / allIds.length) * 100) : 0}%</p>
   </aside>
-</section>
-
-<!-- DICAS DE ESTUDO -->
-<section class="max-w-4xl mx-auto px-4 py-6" id="dicas">
-  <h2 class="serif text-3xl font-bold">{$t('tips_title')}</h2>
-  <p class="text-sm text-stone-500 mt-1 mb-4">{$t('tips_sub')}</p>
-  <div class="grid sm:grid-cols-2 gap-3">
-    {#each TIPS as tip, i}
-      <div class="rounded-xl border border-stone-200 dark:border-stone-800 p-4">
-        <p class="mono text-xs text-stone-500 dark:text-stone-400 mb-1">0{i + 1}</p>
-        <h3 class="font-semibold text-sm mb-1">{$t(tip.t)}</h3>
-        <p class="text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed">{$t(tip.d)}</p>
-      </div>
-    {/each}
-  </div>
 </section>
