@@ -138,7 +138,8 @@ export const SEMESTERS: SemesterMeta[] = [
       'grafos-avancados',
       'arvores-avancadas',
       'calculo-otimizacao',
-      'combinatoria-inducao'
+      'combinatoria-inducao',
+      'criptografia-informacao'
     ],
     pt: {
       name: 'Capítulo 6 — Teoria + pontes',
