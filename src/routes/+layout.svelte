@@ -7,6 +7,7 @@
   import { gamification, badgeToast, dismissToast, BADGES } from '$lib/gamification';
   import { goto } from '$app/navigation';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
+  import Lightbox from '$lib/components/Lightbox.svelte';
 
   $: counts = resourceCounts($locale);
   $: allIds = orderedTopicIds($locale);
@@ -53,6 +54,8 @@
   <main class="flex-1">
     <slot />
   </main>
+
+  <Lightbox />
 
   {#if $badgeToast.length}
     <div class="fixed bottom-4 right-4 z-40 grid gap-2 max-w-[280px]" role="status">

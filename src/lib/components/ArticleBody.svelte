@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ContentBlock } from '$lib/types';
   import { renderInline as rt } from '$lib/richtext';
+  import { openLightbox } from '$lib/lightbox';
   import InlineSvg from './InlineSvg.svelte';
   import PlaygroundHost from './PlaygroundHost.svelte';
 
@@ -38,6 +39,31 @@
 
   // flip-cards keyTerms: estado por bloco+termo
   let flippedTerms: Record<string, boolean> = {};
+
+  // modo teste keyTerms: esconde respostas + conta revelados por bloco
+  let quizMode: Record<number, boolean> = {};
+  $: revealedByBlock = Object.fromEntries(
+    blocks.map((b, i) => [
+      i,
+      b.type === 'keyTerms' ? b.items.filter((_, ki) => flippedTerms[`${i}-${ki}`] ?? false).length : 0
+    ])
+  );
+
+  function toggleQuizMode(i: number, n: number): void {
+    const on = !(quizMode[i] ?? false);
+    quizMode[i] = on;
+    if (on) for (let k = 0; k < n; k++) flippedTerms[`${i}-${k}`] = false;
+  }
+
+  /** legenda em texto puro p/ o modal (tira as tags do richtext). */
+  function plainCaption(s: string): string {
+    return rt(s)
+      .replace(/<[^>]+>/g, '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"');
+  }
 </script>
 
 <div class="space-y-7 text-[16px] leading-relaxed">
@@ -62,8 +88,15 @@
         </ul>
       {/if}
     {:else if b.type === 'image'}
-      <figure class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[620px] mx-auto">
-        <img src={b.src} alt={b.alt} loading="lazy" class="w-full max-h-[420px] object-cover object-top bg-stone-200 dark:bg-stone-800" />
+      <figure class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[560px] mx-auto">
+        <button
+          type="button"
+          on:click={() => openLightbox({ src: b.src, alt: b.alt, caption: plainCaption(b.caption), credit: b.credit, creditUrl: b.creditUrl })}
+          aria-label="{b.alt} — {locale === 'pt' ? 'ampliar' : 'enlarge'}"
+          class="block w-full cursor-zoom-in bg-stone-100 dark:bg-stone-900"
+        >
+          <img src={b.src} alt={b.alt} loading="lazy" class="w-full max-h-[360px] object-contain" />
+        </button>
         <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
           {@html rt(b.caption)}
           {#if b.credit}
@@ -113,7 +146,26 @@
     {:else if b.type === 'keyTerms'}
       <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts'))}</h2>
-        <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'O vocabulário mínimo para dizer que domina o tema.' : 'The minimum vocabulary to claim mastery.'}</p>
+        <p class="text-[13px] text-stone-500 mb-4">
+          {quizMode[i]
+            ? locale === 'pt'
+              ? 'Modo teste: vire cada carta e confira — sem olhar a resposta antes.'
+              : 'Quiz mode: flip each card and check yourself — no peeking.'
+            : locale === 'pt'
+              ? 'O vocabulário mínimo para dizer que domina o tema.'
+              : 'The minimum vocabulary to claim mastery.'}
+        </p>
+        <div class="flex items-center gap-2 mb-4">
+          <button
+            type="button"
+            on:click={() => toggleQuizMode(i, b.items.length)}
+            aria-pressed={quizMode[i] ?? false}
+            class="mono text-[11px] uppercase tracking-[0.15em] rounded-full border border-stone-300 dark:border-stone-700 px-3 py-1.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
+          >{quizMode[i] ? (locale === 'pt' ? 'Sair do teste' : 'Exit quiz') : (locale === 'pt' ? 'Testar-me' : 'Quiz me')}</button>
+          {#if quizMode[i]}
+            <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400" aria-live="polite">{revealedByBlock[i] ?? 0}/{b.items.length}</span>
+          {/if}
+        </div>
         <dl class="grid gap-3 sm:grid-cols-2">
           {#each b.items as item, ki}
             {@const fkey = `${i}-${ki}`}
@@ -144,7 +196,14 @@
           {#each b.items as item}
             <div class="rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
               {#if item.src}
-                <img src={item.src} alt={item.alt ?? item.name} loading="lazy" class="w-full aspect-[16/10] object-cover object-top bg-stone-200 dark:bg-stone-800" />
+                <button
+                  type="button"
+                  on:click={() => openLightbox({ src: item.src ?? '', alt: item.alt ?? item.name })}
+                  aria-label="{item.alt ?? item.name} — {locale === 'pt' ? 'ampliar' : 'enlarge'}"
+                  class="block w-full cursor-zoom-in"
+                >
+                  <img src={item.src} alt={item.alt ?? item.name} loading="lazy" class="w-full aspect-[16/10] object-cover object-top bg-stone-200 dark:bg-stone-800" />
+                </button>
               {/if}
               <div class="px-4 py-3">
                 <p class="font-bold text-sm">{@html rt(item.name)}{#if item.years} <span class="mono font-normal text-[11px] text-stone-500 tabular-nums">· {item.years}</span>{/if}</p>

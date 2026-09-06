@@ -84,8 +84,8 @@ def apply_requires(curriculum: list, lang: str) -> None:
 def check_no_duplicate_resources(curriculum: list, lang: str) -> None:
     """Nenhuma URL de vídeo/leitura/livro em 2 tópicos (dedup §7).
 
-    Retratos do Commons (figures/images/covers) repetem de propósito
-    (Turing, Hopper & cia. são atores recorrentes) — fora do escopo.
+    Retratos com teto próprio (máx 2 tópicos, teste em curriculum.test.ts) e
+    capas únicas (idem) — ver regra anti-repetição no AGENTS.md.
     """
     seen: dict[str, str] = {}
     for area in curriculum:

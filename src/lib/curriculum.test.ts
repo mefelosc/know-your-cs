@@ -313,4 +313,34 @@ describe('curriculum integrity', () => {
       }
     }
   });
+
+  it('retratos de atores aparecem em no máx 2 tópicos (sem Hopper em toda aula)', () => {
+    for (const areas of Object.values(langs)) {
+      const seen = new Map<string, Set<string>>();
+      for (const t of areas.flatMap((a) => a.topics)) {
+        for (const b of t.content ?? []) {
+          if (b.type !== 'figures') continue;
+          for (const item of b.items) {
+            if (!item.src) continue;
+            if (!seen.has(item.src)) seen.set(item.src, new Set());
+            seen.get(item.src)!.add(t.id);
+          }
+        }
+      }
+      for (const [src, tids] of seen) {
+        expect(tids.size, src.slice(0, 80)).toBeLessThanOrEqual(2);
+      }
+    }
+  });
+
+  it('capas são únicas por tópico', () => {
+    for (const areas of Object.values(langs)) {
+      const seen = new Map<string, string>();
+      for (const t of areas.flatMap((a) => a.topics)) {
+        const src = t.cover?.src ?? '';
+        expect(seen.has(src), `${t.id} repete capa de ${seen.get(src)}`).toBe(false);
+        if (src) seen.set(src, t.id);
+      }
+    }
+  });
 });
