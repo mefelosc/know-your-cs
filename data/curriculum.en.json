@@ -18608,6 +18608,339 @@
             "text": "Before the quiz, run the block and break it on purpose (leakage!) — watching the fake 99% teaches more than reading about it. If bias×variance scrambles, draw target and darts."
           }
         ]
+      },
+      {
+        "id": "deep-learning",
+        "areaId": "eletivas",
+        "title": "Deep learning",
+        "why": "Layers learning representation: backprop, CNNs and regularization.",
+        "explainPrompt": "Explain backprop and why forgetting zero_grad breaks training.",
+        "videos": [
+          {
+            "title": "Gradient descent (3Blue1Brown)",
+            "url": "https://www.youtube.com/watch?v=IHZwWFHWa-w",
+            "meta": "3Blue1Brown · cap. 2",
+            "desc": "How nets learn: gradients visualized — watch after chapter 1."
+          },
+          {
+            "title": "Backpropagation, intuitively (3Blue1Brown)",
+            "url": "https://www.youtube.com/watch?v=Ilg3gGewQ5U",
+            "meta": "3Blue1Brown · cap. 3",
+            "desc": "Calculus on the graph: the chain rule drawn — the quiz's backprop."
+          }
+        ],
+        "readings": [
+          {
+            "title": "TensorFlow Playground",
+            "url": "https://playground.tensorflow.org/",
+            "desc": "Spirals with 1 vs 4 layers, live: the hands-on companion."
+          }
+        ],
+        "books": [
+          {
+            "title": "Neural Networks and Deep Learning",
+            "author": "Michael Nielsen",
+            "chapter": "Chs. backprop and regularization",
+            "url": "http://neuralnetworksanddeeplearning.com/",
+            "desc": "The free online book: backprop with intuition, after the article."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "dl-q1",
+            "question": "Deep nets learn…",
+            "options": [
+              "100% hand rules",
+              "Layers composing representations, simple to abstract",
+              "Memorizing all training",
+              "With no data"
+            ],
+            "correctIndex": 1,
+            "explanation": "Learned representation: edge→shape→object. Manual, memorizing and data-free deny learning."
+          },
+          {
+            "id": "dl-q2",
+            "question": "Backprop…",
+            "options": [
+              "Pushes error back adjusting weights via gradient",
+              "Pushes activations forward",
+              "Initializes weights",
+              "Grows the dataset"
+            ],
+            "correctIndex": 0,
+            "explanation": "Chain rule on the graph: each weight pays its blame. Forward, init and more data are other steps."
+          },
+          {
+            "id": "dl-q3",
+            "question": "Dropout…",
+            "options": [
+              "Grows the net",
+              "Is an optimizer",
+              "Serves CNNs only",
+              "Kills random neurons in training: cheap ensemble"
+            ],
+            "correctIndex": 3,
+            "explanation": "Dropping in train = voting at test: anti-overfitting. Growing, optimizing and 'CNN only' miss the role."
+          },
+          {
+            "id": "dl-q4",
+            "question": "CNNs work on images because…",
+            "options": [
+              "Deeper nets",
+              "More parameters",
+              "Convolution reuses weights with locality + pooling summarizes",
+              "They ignore pixels"
+            ],
+            "correctIndex": 2,
+            "explanation": "Locality + sharing: fewer weights, more structure. Depth, count and ignoring do not explain."
+          },
+          {
+            "id": "dl-q5",
+            "question": "Gotcha: more layers…",
+            "options": [
+              "Always better",
+              "Work with any data",
+              "Skip validation",
+              "Without data/regularization just memorize: depth bills"
+            ],
+            "correctIndex": 3,
+            "explanation": "Capacity uncontrolled = luxury overfitting. Always-better, any-data and no-validation buy floors."
+          },
+          {
+            "id": "dl-q6",
+            "kind": "editing",
+            "question": "Loss dances, never converges. Fix the loop:",
+            "code": "for X, y in loader:\n    out = model(X)\n    loss = loss_fn(out, y)\n    loss.backward()\n    optim.step()   # ← yesterday's gradient still here",
+            "options": [
+              "Raise the learning rate",
+              "Zero gradients per batch (zero_grad)",
+              "Swap loss for accuracy",
+              "Add more layers"
+            ],
+            "correctIndex": 1,
+            "explanation": "PyTorch accumulates: no zero_grad means yesterday pollutes today. LR, metrics and layers clean no gradient."
+          },
+          {
+            "id": "dl-q7",
+            "kind": "ordering",
+            "question": "Training order:",
+            "items": [
+              "Forward computes",
+              "Loss measures",
+              "Backward propagates",
+              "Optimizer updates"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Compute → measure → propagate → update: the loop in four verbs."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Neural_network_with_dark_background.png/960px-Neural_network_with_dark_background.png",
+          "alt": "Neural network on dark background",
+          "caption": "Learning nodes and edges: every weight, a share of blame in backprop.",
+          "credit": "Diagrama de DancingPhilosopher, CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Neural_network_with_dark_background.png"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "The same net labeling cats learns edges, then shapes, then ears — alone. Deep learning stacks differentiable layers and tunes millions of weights by gradient: [deep learning](https://en.wikipedia.org/wiki/Deep_learning) = learned representation, not programmed. ia-ml's second child: from ml-classico's perceptron to nets that see, hear and translate."
+          },
+          {
+            "type": "paragraph",
+            "text": "Remember ml-classico's perceptron? One layer separates lines — stack with nonlinearity and it becomes a universal approximator. Remember calculo-otimizacao's gradient? [Backprop](https://en.wikipedia.org/wiki/Backpropagation) is the chain rule at industrial scale: error flows back adjusting each weight by its share of blame."
+          },
+          {
+            "type": "heading",
+            "text": "History"
+          },
+          {
+            "type": "paragraph",
+            "text": "Rosenblatt (1958) wired, Minsky–Papert (1969) unwired (XOR!). Rumelhart, Hinton and Williams (1986) revived with backprop; LeCun (1989) read checks with convolution; Hochreiter–Schmidhuber (1997) added memory (LSTM). Winter lasted till 2012: AlexNet (Hinton, Krizhevsky, Sutskever) crushed ImageNet with GPU + ReLU + dropout — and money followed gradients. In 2017, Transformers retired recurrence; in 2024, the Physics Nobel crowned Hopfield and Hinton."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Neural_network_with_dark_background.png/960px-Neural_network_with_dark_background.png",
+            "alt": "Neural network on dark background",
+            "caption": "Composing layers: pixel → edge → shape → concept — learned representation.",
+            "credit": "Diagram by DancingPhilosopher, CC BY-SA 4.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Neural_network_with_dark_background.png"
+          },
+          {
+            "type": "paragraph",
+            "text": "The mechanics: neurons sum weights + activation (ReLU unblocks gradients, sigmoid squashes); forward computes, loss measures (cross-entropy classifies, MSE regresses), backward blames, optimizers update (SGD with momentum, adaptive Adam). Architectures: CNNs (convolution reuses weights with locality + pooling summarizes — vision), RNN/LSTM (state over time — sequences, now beaten by attention), Transformers (attention is all — LLM bedrock). Regularization: dropout (kills neurons in training), augmentation, early stopping, batch norm."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Neural_Network_Dropout.svg/960px-Neural_Network_Dropout.svg.png",
+            "alt": "Dropout in a neural network",
+            "caption": "Dropout: training with neurons missing — cheap anti-overfitting ensemble.",
+            "credit": "Diagram by Dyrmann, CC BY-SA 4.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Neural_Network_Dropout.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "The sins: forgetting zero_grad (gradients accumulate across batches — dancing loss), wrong normalization (0–255 images unscaled stall), test leaking into augmentation, and thinking depth skips data (ImageNet has 14M images; your CSV does not). Transfer learning saves: take a pretrained backbone, retrain the head — augmentation + fine-tuning beat small datasets. And cost: big training emits and bills — measure before scaling."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import torch, torch.nn as nn\n\nmodel = nn.Sequential(nn.Linear(20, 64), nn.ReLU(), nn.Linear(64, 2))\noptim = torch.optim.Adam(model.parameters(), lr=1e-3)\nloss_fn = nn.CrossEntropyLoss()\n\nfor X, y in loader:                       # one batch at a time\n    optim.zero_grad()                      # WITHOUT this, gradients pile up!\n    loss = loss_fn(model(X), y)            # forward + loss\n    loss.backward()                        # backward: blame per weight\n    optim.step()                           # update: weight -= lr * grad"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Convolutional_neural_network%2C_maxpooling.png/960px-Convolutional_neural_network%2C_maxpooling.png",
+            "alt": "Max pooling in a CNN",
+            "caption": "Max pooling: summarize regions by maximum — fewer pixels, same idea.",
+            "credit": "Diagram by Daniel Voigt Godoy, CC BY 4.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Convolutional_neural_network,_maxpooling.png"
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1958–69",
+                "title": "On and off",
+                "text": "Perceptron learns; XOR freezes — first winter."
+              },
+              {
+                "year": "1986",
+                "title": "Backprop",
+                "text": "Rumelhart–Hinton–Williams: blame distributed per weight."
+              },
+              {
+                "year": "1989–97",
+                "title": "CNN and LSTM",
+                "text": "LeCun reads checks; Hochreiter–Schmidhuber add memory."
+              },
+              {
+                "year": "2012",
+                "title": "AlexNet",
+                "text": "GPU + ReLU + dropout win ImageNet: summer begins."
+              },
+              {
+                "year": "2017",
+                "title": "Transformer",
+                "text": "Attention retires recurrence — path to LLMs."
+              },
+              {
+                "year": "2024",
+                "title": "Nobel",
+                "text": "Hopfield and Hinton: physics crowns the nets."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Context: where this fits"
+          },
+          {
+            "type": "paragraph",
+            "text": "ml-classico gave the ritual (train/validation/test, bias-variance, regularization) — deep repeats it at scale: same overfitting, same leakage, more zeros. It prepares llms-pratica (Transformers applied to text) and nuvem-devops' bill (GPUs charge by the hour)."
+          },
+          {
+            "type": "heading",
+            "text": "Use: what it is for today"
+          },
+          {
+            "type": "paragraph",
+            "text": "Unstructured image, audio and text: where hand features fail, nets learn. Rule of thumb: small tabular data → classic; bulk image/text/audio → deep; little data → transfer learning. And interviews: 'explain backprop in one sentence' (chain rule on the graph) + 'why ReLU?' (gradients that do not vanish)."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Run the block with and without zero_grad — the loss gap is the lesson.",
+              "Play the [TensorFlow Playground](https://playground.tensorflow.org/): spiral with 1 vs 4 layers, with and without noise.",
+              "Train MNIST with and without dropout, compare train×validation: watch the gap close.",
+              "Read Didática Tech's [article](https://didatica.tech/introducao-a-redes-neurais-e-deep-learning/) and redo the neuron math by hand.",
+              "Fine-tune a small backbone on your data: freeze, retrain the head, measure."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Three summer architects: Hinton persisted, LeCun convolved, Bengio sequenced — backprop, vision, language."
+          },
+          {
+            "type": "figures",
+            "title": "Actors: people and ideas",
+            "items": [
+              {
+                "name": "Geoffrey Hinton",
+                "years": "1947–",
+                "role": "Backprop · AlexNet · Nobel 2024",
+                "text": "Persisted through winters: backprop, dropout, AlexNet — the godfather who saw summer arrive.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Geoffrey_E._Hinton%2C_2024_Nobel_Prize_Laureate_in_Physics_%28cropped1%29.jpg/960px-Geoffrey_E._Hinton%2C_2024_Nobel_Prize_Laureate_in_Physics_%28cropped1%29.jpg",
+                "alt": "Geoffrey Hinton",
+                "credit": "Photo by Arthur Petron, CC BY-SA 4.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Geoffrey_E._Hinton,_2024_Nobel_Prize_Laureate_in_Physics_(cropped1).jpg"
+              },
+              {
+                "name": "Yann LeCun",
+                "years": "1960–",
+                "role": "CNN · Turing 2018",
+                "text": "Convolution that reads: from bank checks to modern vision — shared weights, recognized world.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Yann_LeCun_-_2018_%28cropped%29.jpg/960px-Yann_LeCun_-_2018_%28cropped%29.jpg",
+                "alt": "Yann LeCun",
+                "credit": "Photo CC BY-SA 2.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Yann_LeCun_-_2018_(cropped).jpg"
+              },
+              {
+                "name": "Yoshua Bengio",
+                "years": "1964–",
+                "role": "Language · Turing 2018",
+                "text": "Words as vectors, sequences as memory: the bridge from nets to tongue — before Transformers.",
+                "src": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Yoshua_Bengio_2019_cropped.jpg",
+                "alt": "Yoshua Bengio",
+                "credit": "Photo by Maryse Boyce, CC BY 4.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Yoshua_Bengio_2019_cropped.jpg"
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Backprop",
+                "definition": "Chain rule at scale: error flows back adjusting each weight."
+              },
+              {
+                "term": "CNN",
+                "definition": "Convolution + pooling: locality and reuse for vision."
+              },
+              {
+                "term": "Dropout",
+                "definition": "Kills neurons in training: cheap anti-overfitting ensemble."
+              },
+              {
+                "term": "Transfer learning",
+                "definition": "Ready backbone + new head: little data, much reuse."
+              },
+              {
+                "term": "zero_grad",
+                "definition": "Zero gradients per batch: without it, loss dances."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "aircAruvnKk",
+            "title": "But what is a neural network? (3Blue1Brown)"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Before the quiz, run the block with and without zero_grad — the loss difference is the lesson. If backprop scrambles, draw 2 neurons and push error by hand."
+          }
+        ]
       }
     ]
   }

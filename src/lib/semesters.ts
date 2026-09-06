@@ -171,7 +171,8 @@ export const SEMESTERS: SemesterMeta[] = [
       'frontend-web',
       'nuvem-devops',
       'paradigmas',
-      'ml-classico'
+      'ml-classico',
+      'deep-learning'
     ],
     pt: {
       name: 'Eletivas — sua frente',
