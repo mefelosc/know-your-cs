@@ -8034,6 +8034,331 @@
             "text": "Before the quiz, run factorial mentally for n=3 speaking each push out loud — and break fib by dropping the step's return. Who watched the stack burst never forgets the base."
           }
         ]
+      },
+      {
+        "id": "hash-dinamica",
+        "areaId": "dsa",
+        "title": "Hash and dynamic structures",
+        "why": "Computing where instead of searching: collisions, load, resize and the everyday dict.",
+        "explainPrompt": "Explain collisions and resize, and why lists cannot key.",
+        "videos": [
+          {
+            "title": "CS50 Explained Week 5: Hash Tables, Tries (CS50)",
+            "url": "https://www.youtube.com/watch?v=9n0oAPnM400",
+            "meta": "CS50 · Malan and Lloyd",
+            "desc": "The pedagogy behind hash tables: why the Short teaches it this way."
+          },
+          {
+            "title": "Designing Data Structures (CS50 for Business)",
+            "url": "https://www.youtube.com/watch?v=-kKf1U6KuGk",
+            "meta": "CS50 · business",
+            "desc": "Arrays to hash tables by trade-off: the manager-grade map of the topic."
+          }
+        ],
+        "readings": [
+          {
+            "title": "Hash tables (HackerEarth)",
+            "url": "https://www.hackerearth.com/practice/data-structures/hash-tables/basics-of-hash-tables/tutorial/",
+            "desc": "Basics with drills: the English hands-on companion."
+          }
+        ],
+        "books": [
+          {
+            "title": "Open Data Structures",
+            "author": "Pat Morin",
+            "chapter": "Ch. hash tables",
+            "url": "https://opendatastructures.org/",
+            "desc": "Free open book: build hash from scratch after the article."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "hd-q1",
+            "question": "Hash tables give average O(1) because…",
+            "options": [
+              "The function computes the address instead of searching",
+              "It is infinite",
+              "Collisions never happen",
+              "It hides a tree inside"
+            ],
+            "correctIndex": 0,
+            "explanation": "Computed address, not searched: that is the O(1). Infinite, collision-free and 'hidden tree' deny the mechanics."
+          },
+          {
+            "id": "hd-q2",
+            "question": "A collision is…",
+            "options": [
+              "A programming bug",
+              "End of the table",
+              "Always avoidable",
+              "Two keys in one slot: expected, resolved"
+            ],
+            "correctIndex": 3,
+            "explanation": "Colliding is normal: chaining or probing fix it. Bug, end and 'avoidable' treat the expected as accident."
+          },
+          {
+            "id": "hd-q3",
+            "question": "Chaining vs linear probing:…",
+            "options": [
+              "The same thing",
+              "Probing uses linked lists",
+              "Chaining hangs lists off slots; probing tries the next free one",
+              "Chaining forbids resize"
+            ],
+            "correctIndex": 2,
+            "explanation": "Lists outside vs search inside: two philosophies. Same, swapped and 'forbids resize' shuffle everything."
+          },
+          {
+            "id": "hd-q4",
+            "question": "High load factor…",
+            "options": [
+              "Speeds everything up",
+              "Degrades toward O(n): time to resize",
+              "Does not matter",
+              "Only affects writes"
+            ],
+            "correctIndex": 1,
+            "explanation": "High α = long lists = melting O(1): double and re-hash. Speeding, ignoring and 'writes only' deny the thermometer."
+          },
+          {
+            "id": "hd-q5",
+            "question": "Gotcha: dicts preserve insertion. Why?",
+            "options": [
+              "Because of B-trees",
+              "Hash luck",
+              "Compact layout: dense array + sparse index",
+              "They preserve nothing"
+            ],
+            "correctIndex": 2,
+            "explanation": "Compact dict (3.6+): dense keeps order, sparse indexes — order as gift. Trees, luck and denial miss the mechanics."
+          },
+          {
+            "id": "hd-q6",
+            "kind": "editing",
+            "question": "The code throws TypeError. Fix the key:",
+            "code": "d = {}\nd[[1, 2]] = 'x'   # TypeError: unhashable type: 'list'",
+            "options": [
+              "Swap the key for a tuple (immutable, hashed)",
+              "Convert the dict to a list",
+              "Import hashlib",
+              "Grow the initial size"
+            ],
+            "correctIndex": 0,
+            "explanation": "Mutables lack stable hash: tuples fix it. Lists instead, hashlib and initial size keep the TypeError."
+          },
+          {
+            "id": "hd-q7",
+            "kind": "ordering",
+            "question": "Order of a get:",
+            "items": [
+              "Function computes the index",
+              "Go to the slot",
+              "Compare keys (collided?)",
+              "Return the value"
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Compute → visit → verify → return: O(1) in four steps."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Fingerprint_detail_on_male_finger_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg/960px-Fingerprint_detail_on_male_finger_in_T%C5%99eb%C3%AD%C4%8D%2C_T%C5%99eb%C3%AD%C4%8D_District.jpg",
+          "alt": "Fingerprint detail",
+          "caption": "A fingerprint: nature spreading well — every hash function wishes it spread like this.",
+          "credit": "Foto de Frettie, CC BY 3.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Fingerprint_detail_on_male_finger_in_T%C5%99eb%C3%AD%C4%8D,_T%C5%99eb%C3%AD%C4%8D_District.jpg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "A Python dict with 10 million keys answers in microseconds — no tree, no binary search. The trick is the [hash table](https://en.wikipedia.org/wiki/Hash_table): the [function](https://en.wikipedia.org/wiki/Hash_function) computes WHERE instead of searching, and 'dynamic' because it grows itself (resize) when full. Hash + dynamic array = the two structures behind dict, set, cache and in-memory databases."
+          },
+          {
+            "type": "paragraph",
+            "text": "Remember big-O's O(1)? It lives here: average constant access, with O(n) worst case when everything collides — this topic prices the 'average'. And remember tipos-memoria's malloc? Resize is malloc+memcpy on loop: double, copy, free — and amortized analysis proves the average stays O(1)."
+          },
+          {
+            "type": "heading",
+            "text": "History"
+          },
+          {
+            "type": "paragraph",
+            "text": "The idea is old: phone books and ID-as-index. In the 1950s, scattering became algorithm (IBM, compilers building symbol tables); in 1953, open addressing organized collisions. [Guido's](https://en.wikipedia.org/wiki/Guido_van_Rossum) Python (1991) made dict the language's center — and 2016's 'compact dict' made it ordered and smaller. Meanwhile, doubling vectors became every language's default array: ArrayList, vector, list."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/HASHTB12.svg/960px-HASHTB12.svg.png",
+            "alt": "Hash table with 12 slots",
+            "caption": "Hash table: key → function → slot — O(1) spreading well, O(n) colliding all.",
+            "credit": "Public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:HASHTB12.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "Inside: h(key) = index. Collision? Chaining hangs a list off the slot (simple, pointers); linear probing tries the next free one (cache-friendly, but clusters); double hashing probes with variable stride. Load factor α = N/M rules: past ~0.7, resize (double M, re-hash all — a rare O(n) that amortization dilutes). Good functions spread uniformly and cheaply; prime moduli dodge patterns; and mutable keys are sin — changed hash, lost value."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Hash_table_lchain_999.svg/960px-Hash_table_lchain_999.svg.png",
+            "alt": "Hash with chaining",
+            "caption": "Chaining: every slot becomes a list — collision as neighborhood, not tragedy.",
+            "credit": "Diagram by Jorge Stolfi, CC BY-SA 3.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Hash_table_lchain_999.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "The [dynamic array](https://en.wikipedia.org/wiki/Dynamic_array) is the same philosophy: amortized O(1) append — double when full, so N appends cost O(N) total (1+2+4+…+N < 2N pays the bill). Popping the end is free; the middle shifts. And the real attack: HashDoS — adversaries forging collisions to stall servers (answer: randomized hashing, SipHash). Security and performance meet in the same slot."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "d = {}                       # dict = hash table + dynamic array\nfor name in ['ana', 'bia', 'ana', 'cid']:\n    d[name] = d.get(name, 0) + 1   # O(1) get: computes, never searches\nprint(d)                           # {'ana': 2, 'bia': 1, 'cid': 1}\n\n# d[[1, 2]] = 'x'   # TypeError: lists are mutable → unhashable → no slot\nt = (1, 2)\nd[t] = 'x'             # tuples are immutable → stable hash → works\n\nimport sys\nfor n in (0, 4, 5, 8, 9):\n    print(n, sys.getsizeof([] + [0]*n))  # watch the jumps: doubling!"
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1950s",
+                "title": "Scattering",
+                "text": "IBM and compilers: symbols in tables, not lists."
+              },
+              {
+                "year": "1953",
+                "title": "Open addressing",
+                "text": "Collisions solved inside the table: probe till found."
+              },
+              {
+                "year": "1991",
+                "title": "Python dict",
+                "text": "Guido centers a language on hash tables — everything is dict."
+              },
+              {
+                "year": "2003",
+                "title": "HashDoS",
+                "text": "Forged collisions stall servers: hashing becomes security."
+              },
+              {
+                "year": "2012",
+                "title": "SipHash",
+                "text": "Randomized hashing as the languages' default defense."
+              },
+              {
+                "year": "2016",
+                "title": "Compact dict",
+                "text": "Python 3.6: ordered, smaller, faster — for free."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Context: where this fits"
+          },
+          {
+            "type": "paragraph",
+            "text": "Estruturas-essenciais gave toy lists and dicts; here they become engineering — function, collision, load, resize. It prepares grafos-avancados (visited is a set!), transacoes-nosql (DB indexes are kin) and entrevistas-tecnicas (Two Sum is hash, always)."
+          },
+          {
+            "type": "heading",
+            "text": "Use: what it is for today"
+          },
+          {
+            "type": "paragraph",
+            "text": "Count, dedupe, cache, index: 8 in 10 'find it fast' problems are dict/set. In interviews, seeing array + 'find pair/duplicate' and thinking hash is the reflex separating junior from mid. And in production: monitored load factor, planned resize, immutable keys — hygiene, not magic."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Measure resize: time 1M appends and find the doubling steps on the chart.",
+              "Force collisions: insert 10k keys with a bad hash (mod 10) and time get — feel O(n).",
+              "Build chaining from scratch (list of lists) and pass dict tests for 100 keys.",
+              "Read IME-USP's [hashing lecture](https://www.ime.usp.br/~pf/estruturas-de-dados/aulas/st-hash.html) and do the EASYQUTIOMN exercise.",
+              "Solve Two Sum with and without hash: compare O(n²) vs O(n) on one input."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "Three engineerings of instant access: Rivest scattered, Tarjan amortized, Guido popularized — hash, analysis, dict."
+          },
+          {
+            "type": "figures",
+            "title": "Actors: people and ideas",
+            "items": [
+              {
+                "name": "Ronald Rivest",
+                "years": "1947–",
+                "role": "MD5 · SHA · RSA",
+                "text": "Drew the functions scattering the world — from checksum to vault: hash as infrastructure.",
+                "src": "https://upload.wikimedia.org/wikipedia/commons/7/79/Ronald_L_Rivest_photo.jpg",
+                "alt": "Ronald Rivest",
+                "credit": "Own photo, CC BY-SA 4.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Ronald_L_Rivest_photo.jpg"
+              },
+              {
+                "name": "Robert Tarjan",
+                "years": "1948–",
+                "role": "Amortization · splay · Turing 1986",
+                "text": "Proved occasional expensive averages cheap — resize and splay on one bill.",
+                "src": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Bob_Tarjan.jpg",
+                "alt": "Robert Tarjan",
+                "credit": "Photo by Renatokeshet, GFDL, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Bob_Tarjan.jpg"
+              },
+              {
+                "name": "Guido van Rossum",
+                "years": "1956–",
+                "role": "Python · dict",
+                "text": "Centered a language on dict: hash tables became syntax — {} is invisible engineering.",
+                "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Guido-portrait-2014-drc.jpg/960px-Guido-portrait-2014-drc.jpg",
+                "alt": "Guido van Rossum",
+                "credit": "Photo by Danstroud20, CC BY-SA 4.0, via Wikimedia Commons",
+                "creditUrl": "https://commons.wikimedia.org/wiki/File:Guido-portrait-2014-drc.jpg"
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Hash function",
+                "definition": "Key → index: deterministic, cheap, well spread."
+              },
+              {
+                "term": "Collision",
+                "definition": "Two keys, one slot: chaining hangs, probing probes."
+              },
+              {
+                "term": "Load factor",
+                "definition": "α = N/M: past the line, resize."
+              },
+              {
+                "term": "Resize",
+                "definition": "Double and re-hash: rare O(n) diluted into amortized O(1)."
+              },
+              {
+                "term": "Dynamic array",
+                "definition": "Doubling append: geometric sums pay the copy."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "nvzVHwrrub0",
+            "title": "Hash Tables - CS50 Shorts (CS50)"
+          },
+          {
+            "type": "callout",
+            "title": "How to study",
+            "text": "Before the quiz, build chaining from scratch and force collisions on purpose — watching the slot's list grow teaches more than memorizing α. If HashDoS confuses, think: predictable hash is an open door."
+          }
+        ]
       }
     ]
   },

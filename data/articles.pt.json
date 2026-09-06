@@ -9857,5 +9857,191 @@
       "title": "Como estudar",
       "text": "Antes do quiz, execute o fatorial mentalmente para n=3 falando cada empilhamento em voz alta — e quebre o fib tirando o return do passo. Quem viu a pilha estourar nunca esquece a base."
     }
+  ],
+  "hash-dinamica": [
+    {
+      "type": "lede",
+      "text": "Dicionário Python com 10 milhões de chaves responde em microssegundos — sem árvore, sem busca binária. O truque é a [tabela de dispersão](https://pt.wikipedia.org/wiki/Tabela_de_dispers%C3%A3o): a função calcula ONDE está em vez de procurar, e 'dinâmica' porque cresce sozinha (resize) quando enche. Hash + array dinâmico = as duas estruturas que sustentam dict, set, cache e banco em memória."
+    },
+    {
+      "type": "paragraph",
+      "text": "Lembra o O(1) de big-o? Aqui ele mora: acesso médio constante, com pior caso O(n) quando tudo colide — este tópico mostra o preço do 'médio'. E lembra o malloc de tipos-memoria? Resize é malloc+memcpy em loop: dobra, copia, libera — e a análise amortizada prova que o custo médio continua O(1)."
+    },
+    {
+      "type": "heading",
+      "text": "História"
+    },
+    {
+      "type": "paragraph",
+      "text": "A ideia é antiga: agendas telefônicas e o CPF como índice direto. Nos anos 1950, a dispersão virou algoritmo (IBM, compiladores montando tabelas de símbolos); em 1953, o endereçamento aberto organizou colisões. O Python de [Guido](https://pt.wikipedia.org/wiki/Guido_van_Rossum) (1991) fez do dict o centro da linguagem — e em 2016 o 'compact dict' ainda o deixou ordenado e menor. Paralelamente, vetores que dobram de tamanho viraram o array padrão de quase toda linguagem: ArrayList, vector, list."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/HASHTB12.svg/960px-HASHTB12.svg.png",
+      "alt": "Tabela hash com 12 posições",
+      "caption": "Tabela hash: chave → função → slot — O(1) quando espalha bem, O(n) quando tudo colide.",
+      "credit": "Domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:HASHTB12.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Por dentro: h(chave) = índice. Colidiu? Encadeamento pendura lista no slot (simples, ponteiros); sondagem linear tenta o próximo livre (cache-friendly, mas aglomera em clusters); duplo hash sonda com passo variável. O fator de carga α = N/M manda: passou de ~0,7, redimensiona (dobra M, re-hash tudo — operação O(n) rara que a amortização dilui). Função boa espalha uniforme e é barata; primo como módulo evita padrões; e chave mutável é pecado — mudou o hash, perdeu o valor."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Hash_table_lchain_999.svg/960px-Hash_table_lchain_999.svg.png",
+      "alt": "Hash com encadeamento",
+      "caption": "Encadeamento: cada slot vira lista — colisão vira vizinhança, não tragédia.",
+      "credit": "Diagrama de Jorge Stolfi, CC BY-SA 3.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Hash_table_lchain_999.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O array dinâmico é a mesma filosofia: append O(1) amortizado — dobra quando cheio, então N appends custam O(N) no total (a soma 1+2+4+…+N < 2N paga a conta). Remover do fim é grátis; do meio, desloca. E o ataque real: HashDoS — adversário forjando colisões para travar servidor (resposta: hash aleatorizado, SipHash). Segurança e desempenho se encontram no mesmo slot."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "d = {}                       # dict = tabela hash + array dinâmico\nfor nome in ['ana', 'bia', 'ana', 'cid']:\n    d[nome] = d.get(nome, 0) + 1   # get O(1): calcula, não procura\nprint(d)                           # {'ana': 2, 'bia': 1, 'cid': 1}\n\n# d[[1, 2]] = 'x'   # TypeError: lista é mutável → sem hash → sem slot\nt = (1, 2)\nd[t] = 'x'             # tupla é imutável → hash estável → funciona\n\nimport sys\nfor n in (0, 4, 5, 8, 9):\n    print(n, sys.getsizeof([] + [0]*n))  # observe os saltos: dobra!"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1950s",
+          "title": "Dispersão",
+          "text": "IBM e compiladores: símbolos em tabelas, não em listas."
+        },
+        {
+          "year": "1953",
+          "title": "Endereçamento aberto",
+          "text": "Colisão resolve na própria tabela: sonda até achar."
+        },
+        {
+          "year": "1991",
+          "title": "dict do Python",
+          "text": "Guido centra a linguagem na tabela hash — tudo é dict."
+        },
+        {
+          "year": "2003",
+          "title": "HashDoS",
+          "text": "Colisões forjadas travam servidores: hash vira segurança."
+        },
+        {
+          "year": "2012",
+          "title": "SipHash",
+          "text": "Hash aleatorizado como defesa padrão das linguagens."
+        },
+        {
+          "year": "2016",
+          "title": "Compact dict",
+          "text": "Python 3.6: ordenado, menor e mais rápido — de graça."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Contexto: onde isso se encaixa"
+    },
+    {
+      "type": "paragraph",
+      "text": "Estruturas-essenciais deu lista e dicionário de brinquedo; aqui eles viram engenharia — função, colisão, carga, resize. Prepara grafos-avancados (visitados é set!), transacoes-nosql (índice de banco é parente) e entrevistas-tecnicas (Two Sum é hash, sempre)."
+    },
+    {
+      "type": "heading",
+      "text": "Uso: para que serve hoje"
+    },
+    {
+      "type": "paragraph",
+      "text": "Contar, deduplicar, cachear, indexar: 8 em 10 problemas de 'ache rápido' são dict/set. Em entrevista, ver array + 'ache par/duplicata' e pensar hash é o reflexo que separa júnior de pleno. E em produção: fator de carga monitorado, resize planejado, chave imutável — higiene, não magia."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Meça o resize: cronometre 1M de appends e ache os degraus de dobra no gráfico.",
+        "Force colisão: insira 10 mil chaves com hash ruim (mod 10) e cronometre o get — sinta o O(n).",
+        "Implemente chaining do zero (lista de listas) e passe nos testes do dict para 100 chaves.",
+        "Leia a aula de [hashing do IME-USP](https://www.ime.usp.br/~pf/estruturas-de-dados/aulas/st-hash.html) e faça o exercício EASYQUTIOMN.",
+        "Resolva Two Sum com e sem hash: compare O(n²) com O(n) no mesmo input."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Três engenharias do acesso instantâneo: Rivest embaralhou, Tarjan amortizou, Guido popularizou — hash, análise e dict."
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e ideias",
+      "items": [
+        {
+          "name": "Ronald Rivest",
+          "years": "1947–",
+          "role": "MD5 · SHA · RSA",
+          "text": "Desenhou as funções que espalham o mundo — do checksum ao cofre: hash como infraestrutura.",
+          "src": "https://upload.wikimedia.org/wikipedia/commons/7/79/Ronald_L_Rivest_photo.jpg",
+          "alt": "Ronald Rivest",
+          "credit": "Foto do próprio, CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Ronald_L_Rivest_photo.jpg"
+        },
+        {
+          "name": "Robert Tarjan",
+          "years": "1948–",
+          "role": "Amortização · splay · Turing 1986",
+          "text": "Provou que caro de vez em quando sai barato na média — resize e splay na mesma conta.",
+          "src": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Bob_Tarjan.jpg",
+          "alt": "Robert Tarjan",
+          "credit": "Foto de Renatokeshet, GFDL, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Bob_Tarjan.jpg"
+        },
+        {
+          "name": "Guido van Rossum",
+          "years": "1956–",
+          "role": "Python · dict",
+          "text": "Centrou uma linguagem no dict: tabela hash virou sintaxe — {} é engenharia invisível.",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Guido-portrait-2014-drc.jpg/960px-Guido-portrait-2014-drc.jpg",
+          "alt": "Guido van Rossum",
+          "credit": "Foto de Danstroud20, CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Guido-portrait-2014-drc.jpg"
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Conceitos-chave",
+      "items": [
+        {
+          "term": "Função hash",
+          "definition": "Chave → índice: determinística, barata e bem espalhada."
+        },
+        {
+          "term": "Colisão",
+          "definition": "Duas chaves, um slot: chaining pendura, probing sonda."
+        },
+        {
+          "term": "Fator de carga",
+          "definition": "α = N/M: passou do limite, redimensiona."
+        },
+        {
+          "term": "Resize",
+          "definition": "Dobra e re-hash: O(n) raro diluído no O(1) amortizado."
+        },
+        {
+          "term": "Array dinâmico",
+          "definition": "Append que dobra: soma geométrica paga a cópia."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "NpyCieo1sa8",
+      "title": "Introdução à Tabela HASH - EDA2 - a10 (Prof. Bruno Ribas)"
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar",
+      "text": "Antes do quiz, implemente o chaining do zero e force colisões de propósito — ver a lista crescer no slot ensina mais que decorar α. Se o HashDoS confundir, pense: hash previsível é porta aberta."
+    }
   ]
 }
