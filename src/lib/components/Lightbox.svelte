@@ -34,11 +34,18 @@
   >
     <figure class="max-w-5xl w-full">
       <div class="relative">
-        <img
-          src={$lightbox.src}
-          alt={$lightbox.alt}
-          class="mx-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain bg-stone-900"
-        />
+        <button
+          type="button"
+          on:click={closeLightbox}
+          aria-label={$locale === 'pt' ? 'Fechar' : 'Close'}
+          class="block w-full cursor-zoom-out"
+        >
+          <img
+            src={$lightbox.src}
+            alt={$lightbox.alt}
+            class="mx-auto max-h-[82vh] w-auto max-w-full rounded-xl object-contain bg-stone-900"
+          />
+        </button>
         <button
           type="button"
           on:click={closeLightbox}
