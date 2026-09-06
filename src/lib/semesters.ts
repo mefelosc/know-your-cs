@@ -16,7 +16,7 @@ export interface SemesterMeta {
 
 /**
  * Trilho de FASES Grok (§4, decisão 2026-09-06): os 160 tópicos agrupados em
- * 16 fases (F0 Pré-requisitos → F15 Fluência), 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, exibidas como identidade
+ * 16 fases (F0 Pré-requisitos → F15 Fluência), 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, exibidas como identidade
  * principal do roadmap — sem numeração global "19/62" como rótulo.
  * Fase N abre com 100% da anterior concluída (cadeado entre fases;
  * dentro da fase e nas aulas, ordem segue sugestão, aula com cadeado
@@ -53,17 +53,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f2',
-    topicIds: [
-      'pensamento-computacional',
-      'python-basico',
-      'estruturas-essenciais',
-      'orientacao-objetos',
-      'tipos-memoria',
-      'debug-erros',
-      'testes-design',
-      'regex-ferramentas',
-      'git-avancado'
-    ],
+    topicIds: ['pensamento-computacional', 'python-basico', 'pacotes-ambientes', 'estruturas-essenciais', 'orientacao-objetos', 'tipos-memoria', 'debug-erros', 'testes-design', 'regex-ferramentas', 'git-avancado'],
     pt: {
       name: 'Fase 2 — Programação',
       tagline: 'Programar, organizar e testar: o ofício diário.',
