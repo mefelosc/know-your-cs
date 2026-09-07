@@ -6363,8 +6363,8 @@
       "type": "lede"
     },
     {
-      "text": "Etapa 1 — Dois bairros: a Pilha (stack) e o Heap",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 1 — Dois bairros: a Pilha (stack) e o Heap"
     },
     {
       "text": "Pense na memória como uma cidade com dois bairros: a Pilha (stack) é o bairro planejado — cada função que entra ganha um lote automático ao chegar e devolve ao sair, numa ordem rígida de último a entrar, primeiro a sair, sem burocracia e sem esquecimento. O Heap é o terreno livre fora do loteamento: você pede um pedaço do tamanho que quiser com `malloc`, usa quando quiser, mas precisa devolver com `free` — e a cidade não manda lembrete. Variável local pequena mora na Pilha (stack) sem você pensar; estrutura que cresce, vive muito ou tem tamanho decidido em execução mora no Heap com contrato assinado. Confundir os bairros é a fonte de metade dos bugs clássicos: devolver endereço da pilha depois que a função saiu é entregar a chave de um lote já demolido.",
@@ -6400,16 +6400,16 @@
       "type": "code"
     },
     {
-      "text": "Etapa 2 — Quem limpa? GC, dono ou você",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 2 — Quem limpa? GC, dono ou você"
     },
     {
       "text": "Toda linguagem responde 'quem limpa?' de um de três jeitos — e a resposta define o sabor dos seus bugs. O Coletor de lixo varre o inalcançável em pausas: some o `free`, aparecem pausas aleatórias quando o heap gigante precisa de faxina, e a cura é gerar menos lixo ou encurtar a vida dos objetos. O Ownership do Rust transfere a checagem para o compilador: cada valor tem um dono único, o empréstimo tem regras, e programa com dono errado nem compila — sem coletor, sem pausa, sem vazamento clássico. E o manual do C/C++ deixa tudo com você: previsibilidade total, proteção zero. Não há almoço grátis, só cardápios: escolha avaliando pausas contra controle, e desconfie de quem promete os dois sem explicar o truque.",
       "type": "paragraph"
     },
     {
-      "text": "Etapa 3 — Depurar memória como rotina, não feitiçaria",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 3 — Depurar memória como rotina, não feitiçaria"
     },
     {
       "text": "Memória acusa antes de condenar, se você souber onde olhar: RAM subindo sem parar sob carga é Vazamento (leak) em loop — confirme alocando e soltando sob profiler em vez de chutar; segfault do nada é Ponteiro pendurado ou NULL — o `free` sem zerar cobra depois, longe do crime; pausa aleatória com heap enorme é o Coletor de lixo varrendo — meça antes de culpar a rede. Profissionais tratam essas ferramentas como escova de dentes: Valgrind e sanitizers no teste, profiler no plantão, e a pergunta ONDE mora e QUEM limpa feita em voz alta a cada alocação suspeita. Copiar struct enorme por valor quando um ponteiro bastava é o imposto que a Pilha (stack) cobra dos distraídos — e some passando referência.",
@@ -6428,6 +6428,46 @@
     {
       "text": "Três nomes guardam essa memória com você: McCarthy limpou com o coletor, Ritchie explicitou com malloc e free, e von Neumann juntou programa e dado na mesma memória — anel tecido, ponteiro nu e a abstração que obriga a gerenciar os dois.",
       "type": "paragraph"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — O panorama: cada estratégia para quê"
+    },
+    {
+      "type": "paragraph",
+      "text": "Na hora de guardar, o cardápio tem cinco estratégias — e cada uma responde ONDE mora e QUEM limpa de um jeito. Variável local e parâmetro moram na Pilha (stack): automático, rápido, some sozinho — perfeito para o temporário pequeno. Duração decidida em execução pede o Heap com `malloc` e `free` manuais: flexível, perigoso, cobrado no esquecimento. Linguagens com GC trocam o `free` por pausas de faxina: some o erro manual, aparece a pausa misteriosa sob heap gigante. O Ownership do Rust transfere a prova para o compilador: dono único, empréstimo com regras, sem coletor nem pausa. E a arena (alocar tudo de uma vez, soltar tudo junto) resolve a fase temporária — parse, frame, request — sem `free` por objeto. Decore o panorama antes das armadilhas: a estratégia errada não falha no teste pequeno, falha no plantão."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Temporário pequeno com vida de função? Pilha (stack) — automático, sem faxina.",
+        "Tamanho ou vida decididos em execução? Heap manual — malloc, free e disciplina.",
+        "Produtividade acima de pausa? GC — gere menos lixo e encurte vidas.",
+        "Sem pausa e sem erro manual? Ownership — o compilador como auditor.",
+        "Lote temporário com fim conhecido? Arena — um free só para a festa inteira."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: os 5 que cobram no plantão"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os clássicos cobram sempre no pior momento — conheça cada um pelo nome para reconhecer o sintoma. Devolver endereço da Pilha (stack) depois que a função saiu: o lote foi demolido, quem lê encontra entulho — o [estouro de pilha](https://pt.wikipedia.org/wiki/Estouro_de_pilha) é o primo barulhento, quando recursão sem base empilha frames até acabar o bairro. O Vazamento (leak) em loop é o silencioso: aloca por iteração, nunca solta, e o `top` denuncia a RAM subindo sem parar até o OOM killer bater. O Ponteiro pendurado é o intermitente: usa depois do `free`, falha hoje, passa amanhã, quebra na demonstração — e o `free` duplo corrompe a contabilidade do heap longe do crime. E o acesso fora do segmento — índice além do vetor — atravessa a fronteira da [segmentação de memória](https://pt.wikipedia.org/wiki/Segmenta%C3%A7%C3%A3o_de_mem%C3%B3ria) e o sistema responde com segfault: proteção que existe justamente porque o C não verifica nada sozinho."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o vazamento em 6 linhas"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# guia extra: vazamento lógico em 6 linhas — rode e confira\ncaixa = []                      # o 'heap' desta simulação\nfor pedido in range(5):\n    caixa.append(bytearray(1000))   # aloca e nunca solta: leak lógico\nprint('sem free:', len(caixa), 'blocos retidos')   # sem free: 5 blocos retidos\ncaixa.clear()                       # o 'free' que faltava\nprint('com free:', len(caixa), 'blocos retidos')   # com free: 0 blocos retidos"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode e confira: sem o `clear`, a lista retém `5 blocos retidos` — o Vazamento (leak) lógico, idêntico ao `malloc` sem `free` do código da Etapa 1, só que em Python e sem segfault. Com o `clear` — o 'free' que faltava — cai para `0 blocos retidos`: a faxina existe, ela só não é automática. Troque o `range(5)` por `range(100000)` e observe a memória do processo subir no monitor do sistema: é o `top` denunciando, como na Etapa 3. O exercício prova a tese da aula sem compilar nada: QUEM limpa precisa ter nome — `free`, `clear`, GC ou Ownership — e 'ninguém' não é resposta, é Vazamento (leak) com data marcada."
     },
     {
       "items": [
@@ -6542,9 +6582,9 @@
       "youtubeId": "kPPcJsMKb4g"
     },
     {
-      "text": "Escreva em C de verdade: `malloc`, use, `free`, zere o ponteiro — depois esqueça o `free` de propósito e veja o Vazamento (leak) no `top`, e use depois do `free` para conhecer o Ponteiro pendurado. Rode com sanitizer e leia cada reclamação até entender. Memória entra pelo dedo — só avance quando explicar Pilha (stack), Heap, GC e Ownership sem olhar. A prova exige 100%.",
+      "type": "callout",
       "title": "Mão na massa",
-      "type": "callout"
+      "text": "Mão na massa, com placar. 1) Escreva em C de verdade: `malloc`, use, `free`, zere o ponteiro — depois esqueça o `free` de propósito e veja o Vazamento (leak) no `top`, e use depois do `free` para conhecer o Ponteiro pendurado; rode com sanitizer e leia cada reclamação. 2) Rode o bloco Python desta aula e confira `5 blocos retidos` sem free e `0 blocos retidos` com free; estoure a pilha de propósito com recursão sem base e anote o limite. 3) Caça-armadilhas: ache num projeto seu uma cópia de struct gigante por valor e troque por ponteiro, medindo antes e depois. Checklist: ☐ Pilha (stack), Heap, GC e Ownership explicados sem olhar ☐ leak e pendurado vistos com os próprios olhos ☐ uma armadilha real corrigida. Só avance então — a prova exige 100%."
     }
   ],
   "dp-greedy": [
@@ -7943,8 +7983,8 @@
       "type": "lede"
     },
     {
-      "text": "Etapa 1 — Preço na aresta: peso, Dijkstra e o heap",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 1 — Preço na aresta: peso, Dijkstra e o heap"
     },
     {
       "text": "Chame de peso o custo de atravessar uma aresta — tempo, preço, distância — e de caminho mínimo a rota de menor soma entre dois vértices. Euler fundou os grafos em 1736 sem peso nenhum; dois séculos depois, o problema passou a ser preço: o algoritmo de Dijkstra come sempre o vértice não-visitado mais próximo e nunca reconsidera — a estratégia gulosa com prova, válida com pesos não-negativos. Por que funciona? A invariante: quando um vértice sai do heap, nenhum caminho alternativo pode ser mais barato, porque todo desvio soma pesos não-negativos.",
@@ -7980,8 +8020,8 @@
       "type": "paragraph"
     },
     {
-      "text": "Etapa 2 — Quando o preço é negativo: Bellman-Ford e o relaxamento",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 2 — Quando o preço é negativo: Bellman-Ford e o relaxamento"
     },
     {
       "text": "Chame de relaxamento a tentativa de melhorar um vizinho (`nd < dist[v]`): o [algoritmo de Bellman-Ford](https://pt.wikipedia.org/wiki/Algoritmo_de_Bellman-Ford) relaxa todas as arestas V−1 vezes seguidas — devagar, O(VE), mas aceitando pesos negativos desde que não haja ciclo negativo (um ciclo cuja soma dá prejuízo infinito, como arbitragem cambial). A rodada extra V entrega o diagnóstico: se algo ainda melhora, existe ciclo negativo alcançável — e o algoritmo aponta em vez de mentir. Moeda com taxa negativa em logaritmo, rotas com bônus: território Bellman-Ford.",
@@ -7992,8 +8032,8 @@
       "type": "paragraph"
     },
     {
-      "text": "Etapa 3 — Conectar barato e ordenar setas: MST e topo sort",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 3 — Conectar barato e ordenar setas: MST e topo sort"
     },
     {
       "text": "Nem todo problema é rota: às vezes é ligar todos os pontos gastando pouco — a MST, árvore geradora mínima — ou respeitar precedências. O [algoritmo de Kruskal](https://pt.wikipedia.org/wiki/Algoritmo_de_Kruskal) ordena as arestas e une grupos com union-find, descartando as que fecham ciclo; o Prim cresce a árvore a partir de um vértice, sempre pela aresta mais barata da fronteira — os dois em O(E log E). Para dependências, o mundo é um DAG — grafo dirigido acíclico, setas sem ciclo — e a ordenação topológica enfileira os vértices respeitando as setas: o `make`, o cronograma de testes e o currículo desta fase são topo sorts disfarçados.",
@@ -8010,8 +8050,8 @@
       "type": "list"
     },
     {
-      "text": "Etapa 4 — O mapa da escolha: qual algoritmo para qual grafo",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 4 — O mapa da escolha: qual algoritmo para qual grafo"
     },
     {
       "text": "Diante de um grafo com peso, pergunte nesta ordem: há peso negativo? Se não, Dijkstra; se sim, Bellman-Ford (e desconfie de ciclo negativo). Quer ligar tudo, não ir a algum lugar? MST — Kruskal com arestas soltas, Prim com fronteira crescendo. Quer ordem respeitando setas? Topo sort, exigindo DAG — com ciclo, nem existe ordem válida, e detectar isso é metade do trabalho. Essa árvore de decisão mora na [teoria dos grafos](https://pt.wikipedia.org/wiki/Teoria_dos_grafos) aplicada: roteamento em distribuídos, mapas, builds — e cai em toda entrevista porque separa quem decora de quem modela.",
@@ -8026,6 +8066,27 @@
       ],
       "ordered": false,
       "type": "list"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: o algoritmo que mente calado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os erros aqui são silenciosos: o algoritmo responde errado com cara de certo. Rodar Dijkstra com Peso negativo é o clássico — ele fecha o vértice cedo demais e mente sem avisar, território do Bellman-Ford. Pedir MST em grafo dirigido é categoria errada: Kruskal e [Prim](https://pt.wikipedia.org/wiki/Algoritmo_de_Prim) ligam pontos sem seta, precedência é assunto de [ordenação topológica](https://pt.wikipedia.org/wiki/Ordena%C3%A7%C3%A3o_topol%C3%B3gica). Tentar topo sort com ciclo é pedir ordem onde não existe: detecte o ciclo em vez de forçar a fila. E dois pecados de escala: Floyd-Warshall O(V³) em grafo grande derrete a máquina, e Dijkstra sem descartar entradas velhas do heap processa o mesmo vértice várias vezes. O antídoto é a pergunta da Etapa 4 feita em voz alta — negativo? ligar ou ir? setas com ciclo? — antes de importar o heap."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: topo sort e gabarito duplo"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from collections import deque\ndeps = {'base': ['rede', 'dados'], 'rede': ['app'], 'dados': ['app'], 'app': []}\nent = {v: 0 for v in deps}\nfor u in deps:\n    for v in deps[u]: ent[v] += 1\nfila = deque(sorted(v for v in ent if ent[v] == 0)); ordem = []\nwhile fila:\n    x = fila.popleft(); ordem.append(x)\n    for v in sorted(deps[x]):\n        ent[v] -= 1\n        if ent[v] == 0: fila.append(v)\nprint(ordem)   # ['base', 'dados', 'rede', 'app']: DAG vira fila válida"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode e confira: o DAG de 4 tarefas sai como `['base', 'dados', 'rede', 'app']` — base primeiro, app por último, dependências respeitadas. É o algoritmo de Kahn: entra quem tem zero pendências, cada saída destrava os vizinhos. Agora o gabarito duplo: rode o Dijkstra da Etapa 1 no mapa `a→b(4), a→c(2), c→b(1), b→d(5), c→d(8)` e confira `[('a', 0), ('b', 3), ('c', 2), ('d', 8)]` — repare que `b` sai 3 via `c`, não 4 direto: o guloso acerta porque todo Peso é não-negativo. Por fim, negativize `c→b` para −5 e veja a mentira nascer — e o Bellman-Ford da Etapa 2 explicar por quê. Três execuções, zero dúvida: topo ordena setas, Dijkstra soma preços, negativo pede Bellman-Ford."
     },
     {
       "items": [
@@ -8122,9 +8183,9 @@
       "youtubeId": "2hPMnCKaiqE"
     },
     {
-      "text": "Rode o Dijkstra do código acima num grafo de 4 vértices conferindo cada distância, depois negativize uma aresta e veja a mentira; implemente o Bellman-Ford e ache um ciclo negativo num triangulozinho. Ordene topologicamente as dependências de um projeto fictício. Só avance quando escolher sem consulta o algoritmo pelo peso — e explicar por que negativo cala o Dijkstra.",
+      "type": "callout",
       "title": "Mão na massa",
-      "type": "callout"
+      "text": "Mão na massa, com gabarito. 1) Rode o Dijkstra da Etapa 1 no mapa de 4 vértices e confira `[('a', 0), ('b', 3), ('c', 2), ('d', 8)]`; negativize uma aresta e veja a mentira. 2) Rode o topo sort desta etapa e confira `['base', 'dados', 'rede', 'app']`; insira um ciclo e veja a fila travar. 3) Implemente o Bellman-Ford e ache um ciclo negativo num triangulozinho. 4) Caça-armadilhas: num projeto seu, ache uma 'rota' que na verdade pede MST — ou uma 'ordem' sem checagem de ciclo. Checklist: ☐ algoritmo escolhido pelo Peso sem consulta ☐ negativo cala o Dijkstra (explicado) ☐ topo com ciclo detectado. A prova exige 100%."
     }
   ],
   "arvores-avancadas": [
@@ -8499,12 +8560,16 @@
       "type": "lede"
     },
     {
-      "text": "Etapa 1 — A regra de ouro: público não se reescreve",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 1 — A regra de ouro: público não se reescreve"
     },
     {
       "text": "O Git de [Linus Torvalds](https://pt.wikipedia.org/wiki/Linus_Torvalds) nasceu distribuído e imutável: cada commit é uma foto com pai, e a história é um grafo que só cresce. Reescrever — trocar mensagens, juntar commits, reordenar — cria fotos novas com códigos novos; quem já baixou as antigas fica com o mapa trocado. Daí a regra de ouro, que decide tudo nesta aula: histórico público é contrato — reescreva só o que é seu e ainda não subiu. Branch sua, ainda local? Vale rebase interativo, squash, `amend`. Branch pública que o time já puxou? Só soma para frente (`revert`), nunca reescreve. Decore em uma frase e metade do “Git avançado” vira consequência: reescrever é privilégio do privado.",
       "type": "paragraph"
+    },
+    {
+      "type": "paragraph",
+      "text": "A pressa tem data: em 2005 o kernel Linux perdeu a ferramenta proprietária que usava e Linus escreveu o Git em semanas — distribuído, onde cada clone carrega a história inteira, e imutável, onde reescrever cria fotos novas com códigos novos. Entenda o trauma de origem e a regra de ouro vira óbvia: num mundo onde todo mundo tem cópia, trocar foto publicada é trocar o mapa na mão alheia — e mapa trocado em branch pública é colega quebrado na segunda-feira."
     },
     {
       "alt": "Linus Torvalds",
@@ -8515,8 +8580,8 @@
       "type": "image"
     },
     {
-      "text": "Etapa 2 — Contar história limpa: rebase e cherry-pick",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 2 — Contar história limpa: rebase e cherry-pick"
     },
     {
       "text": "Histórico bom se lê como capítulos: cada commit, um passo lógico; cada mensagem, um porquê. O rebase conta essa história: `git rebase -i main` reconta sua branch local em cima do main atualizado — junta (`squash`), reordena, renomeia — antes do push, quando ainda é privado. O cherry-pick é o resgate cirúrgico: `git cherry-pick abc123` traz um commit só, de outra branch, sem fundir o resto. E o stash é a gaveta temporária: `git stash` guarda o trabalho inacabado, você troca de branch limpo, `git stash pop` recupera. Três gestos, um princípio: bagunça local se organiza antes de publicar — depois de publicado, vira contrato.",
@@ -8531,8 +8596,8 @@
       "type": "image"
     },
     {
-      "text": "Etapa 3 — Caçar e resgatar: bisect e reflog",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 3 — Caçar e resgatar: bisect e reflog"
     },
     {
       "text": "Bug misterioso que “sempre existiu”? O bisect caça por busca binária: `git bisect start HEAD v1.0 --` marca o ruim e o bom, e a cada passo você diz se aquela versão quebra — em passos logarítmicos, o Git aponta o commit culpado. Desastre maior — rebase errado, branch apagada, reset afobado? O reflog é o diário de bordo do HEAD: `git reflog` lista onde cada ponteiro esteve, e quase tudo é desfeito voltando o ponteiro (`git reset --hard HEAD@{1}`). Nada se perde de verdade antes do coletor de lixo passar — semanas, por padrão. Quem domina bisect e reflog nunca perde código: perde, no máximo, alguns minutos.",
@@ -8544,8 +8609,8 @@
       "type": "code"
     },
     {
-      "text": "Etapa 4 — O fluxo maduro: branch curta, PR pequeno",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 4 — O fluxo maduro: branch curta, PR pequeno"
     },
     {
       "text": "O fluxo que as ferramentas servem roda assim: branch curta nascendo do main atualizado, commits atômicos com mensagem no imperativo, rebase local antes do push, PR pequeno que se revisa numa sentada, squash no merge para a história principal continuar legível. Conflito, nesse fluxo, não é erro — é conversa que o [GitHub](https://pt.wikipedia.org/wiki/GitHub) não resolveu sozinho: abre o merge, escolhe os dois lados com calma, testa, commita a resolução. E o [controle de versão](https://pt.wikipedia.org/wiki/Controle_de_vers%C3%A3o) fecha o arco da fase: do `init` da Fase 0 ao bisect de hoje, a mesma ideia — fotografar cedo, contar limpo, nunca perder. Pratique no repo de teste até o susto virar rotina.",
@@ -8560,6 +8625,39 @@
       ],
       "ordered": false,
       "type": "list"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — O panorama: cada comando para qual susto"
+    },
+    {
+      "type": "paragraph",
+      "text": "O fluxo da Etapa 4 vira reflexo quando cada susto tem dono: bagunça privada pede Rebase, resgate pontual pede Cherry-pick, culpado desconhecido pede Bisect, desastre pede Reflog, interrupção pede Stash — e tudo que já virou Histórico público pede revert, nunca reescrita. A armadilha clássica é trocar os donos: rebase no público quebra o colega, `push --force` sem `--force-with-lease` apaga trabalho alheio, cherry-pick repetido do mesmo commit duplica a história, e stash esquecido apodrece na gaveta até conflitar com tudo. A [integração contínua](https://pt.wikipedia.org/wiki/Integra%C3%A7%C3%A3o_cont%C3%ADnua) é o alarme: pipeline verde após cada reescrita local prova que a história recontada ainda compila e passa nos testes."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "História local bagunçada? Rebase interativo — squash, reordene, renomeie, antes do push.",
+        "Só 1 commit alheio interessa? Cherry-pick — cirurgia, sem fundir o resto.",
+        "Bug antigo sem suspeito? Bisect — busca binária, culpado em logaritmo.",
+        "Reset afobado ou branch apagada? Reflog — o diário desfaz quase tudo.",
+        "Interrupção no meio do sujo? Stash — gaveta, branch limpa, pop depois.",
+        "Tudo isso já publicado? Revert + CI verde — somar para frente, com teste cobrindo."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o bisect em 2 rodadas"
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "git bisect start HEAD HEAD~3 --   # 5 commits, defeito do 'passo 3' em diante\ngit bisect run sh -c '! grep -q BUG n.txt'\n# Bisecting: 0 revisions left to test after this (roughly 1 step)\n# Bisecting: 0 revisions left to test after this (roughly 0 steps)\n# <hash> is the first 'bad' commit  -> 'passo 3' (2 rodadas, nao 5)"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode e confira: 5 commits ('passo 1' a 'passo 5'), defeito plantado do 'passo 3' em diante, e o Bisect fecha em 2 rodadas — não 5 — cuspindo `is the first 'bad' commit` no 'passo 3'. É a busca binária trabalhando: cada resposta bom/ruim elimina metade dos suspeitos, O(log n) em vez de O(n). Troque o plantio para o 'passo 5' e conte as rodadas de novo; depois resgate um commit com Cherry-pick e apague/recupere uma branch no Reflog. O gabarito desta etapa é o ritual: caçar com Bisect, resgatar com Reflog, publicar só o limpo — e repetir até o susto virar tédio."
     },
     {
       "text": "Linha do tempo",
@@ -8661,9 +8759,9 @@
       "youtubeId": "7Y5ywzYIfG4"
     },
     {
-      "text": "Mão na massa — abra um repo de teste e bagunce sem medo: 1) faça 5 commits ruins e conserte com `rebase -i` (squash + renomear); 2) apague uma branch e resgate no reflog; 3) plante um bug antigo e cace com `bisect`; 4) resgate 1 commit com cherry-pick. Checklist: ☐ história recontada e limpa ☐ branch resgatada do reflog ☐ culpado achado no bisect ☐ regra de ouro recitada sem olhar.",
+      "type": "callout",
       "title": "Mão na massa",
-      "type": "callout"
+      "text": "Mão na massa — abra um repo de teste e bagunce sem medo: 1) faça 5 commits ruins e conserte com `rebase -i` (squash + renomear); 2) apague uma branch e resgate no reflog; 3) plante um bug antigo e cace com `bisect run` até ler `is the first bad commit` (gabarito: 2 rodadas para 5 commits); 4) resgate 1 commit com cherry-pick; 5) empurre com CI verde depois de cada reescrita. Checklist: ☐ história recontada e limpa ☐ branch resgatada do reflog ☐ culpado achado no bisect ☐ regra de ouro recitada sem olhar ☐ nenhum `--force` sem lease. A prova exige 100%."
     }
   ],
   "frontend-web": [
@@ -13887,7 +13985,11 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 1 — Pontos, ligações e graus"
+      "text": "Etapa 1 — Pontos, ligações e graus: a história primeiro"
+    },
+    {
+      "type": "paragraph",
+      "text": "A história cabe num passeio: em 1736 Leonhard Euler provou que atravessar as [sete pontes de Königsberg](https://pt.wikipedia.org/wiki/Sete_pontes_de_K%C3%B6nigsberg) sem repetir era impossível — contando graus ímpares em vez de tentar cada rota. Nascia o grafo: esqueça distâncias e formas, guarde só Vértice e Aresta — e o mesmo desenho que negou o passeio hoje organiza metrô, git e internet. Toda vez que um Grau estranhar, lembre das pontes: a resposta está na contagem, não no mapa."
     },
     {
       "type": "paragraph",
@@ -13947,6 +14049,27 @@
     {
       "type": "paragraph",
       "text": "Repare onde o grafo reaparece: rede de computadores é grafo com fio, git é grafo de commits, dependência de pacotes é grafo dirigido — e a [busca em largura](https://pt.wikipedia.org/wiki/Busca_em_largura) vira padrão de travessia para tudo que é alcançável. O custo de atravessar se analisa com a régua da [análise de algoritmos](https://pt.wikipedia.org/wiki/An%C3%A1lise_de_algoritmos): largura custa vértices mais arestas, Dijkstra com fila de prioridade custa arestas vezes log de vértices. Guarde o kit — vértice, aresta, grau, caminho, peso — porque a Fase de algoritmos vai cobrar cada peça: ordenação topológica, pontes de Euler e ciclos de Hamilton estão logo ali."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: a lista negra"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os tropeços se repetem — decore a lista negra antes da prova. Laço conta 2 no Grau: a Aresta aperta as duas mãos do mesmo Vértice, e quem conta 1 quebra o aperto de mão. Rua de mão única é dirigida, amizade mútua não — trocar os dois modela o problema errado desde o desenho. Busca em largura sem conjunto de visitados anda em círculo para sempre no primeiro ciclo; com visitados, cada Vértice entra uma vez só. A prima [busca em profundidade](https://pt.wikipedia.org/wiki/Busca_em_profundidade) vai fundo antes de abrir a onda — ótima para labirinto e detecção de ciclo, errada para distância mínima. E a pegadinha de ouro: Caminho mínimo em Grafo ponderado não é BFS — duas arestas baratas podem custar mais que uma cara, e aí o Dijkstra da próxima aula assume. Errar aqui é barato; levar o mesmo erro para grafos avançados, não."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o bairro em 12 linhas"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from collections import deque\nbairro = {'escola': ['praca', 'mercado'], 'praca': ['parque'], 'mercado': ['parque'], 'parque': []}\ndef bfs(g, o):\n    v, f, r = {o}, deque([o]), []\n    while f:\n        x = f.popleft(); r.append(x)\n        for w in g[x]:\n            if w not in v: v.add(w); f.append(w)\n    return r\nprint(bfs(bairro, 'escola'))   # ['escola', 'praca', 'mercado', 'parque']\ngraus = {'escola': 3, 'praca': 2, 'mercado': 3, 'parque': 2}\nprint(sum(graus.values()), 'graus = 2 x', sum(graus.values())//2, 'arestas')   # 10 graus = 2 x 5 arestas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode e confira: a Busca em largura visita `['escola', 'praca', 'mercado', 'parque']` — origem, depois os vizinhos, depois os vizinhos dos vizinhos — e ninguém aparece duas vezes, mesmo com dois caminhos chegando ao parque: o conjunto de visitados garante. O gabarito do aperto de mão vem em seguida: `10 graus = 2 x 5 arestas` — some os graus e dá o dobro das arestas, sempre. Troque o bairro pelo seu quarteirão real e rode de novo; depois remova o `if w not in v` e observe a fila crescer sem fim num grafo com ciclo — a armadilha da Etapa 5, agora vista por dentro. Três execuções e o kit está na mão: Vértice, Aresta, Grau e Caminho sem consulta."
     },
     {
       "type": "timeline",
@@ -14012,7 +14135,7 @@
     {
       "type": "callout",
       "title": "Mão na massa",
-      "text": "Desenhe três grafos reais — seu bairro, suas amizades, suas dependências de estudo — rode a busca em largura em cada um e calcule graus à mão. Só avance quando vértice, aresta, grau e caminho saírem sem consulta — a prova exige 100%."
+      "text": "Mão na massa, com gabarito. 1) Desenhe três grafos reais — seu bairro, suas amizades, suas dependências de estudo — e calcule os graus à mão conferindo o aperto de mão (soma = 2 × arestas). 2) Rode a Busca em largura do código em cada um e confira a ordem onda por onda: gabarito do exemplo, `['escola', 'praca', 'mercado', 'parque']` e `10 graus = 2 x 5 arestas`. 3) Caça-armadilhas: modele uma dependência dirigida como não-dirigida de propósito e mostre o que quebra. Checklist: ☐ Vértice, Aresta, Grau e Caminho sem consulta ☐ BFS rodada em 3 grafos ☐ 1 armadilha provocada e explicada. Só avance então — a prova exige 100%."
     }
   ],
   "recorrencias-series": [
@@ -27182,6 +27305,37 @@
       "text": "Feche com o Mapa pessoal: uma tecnologia por ano estudada a fundo, resto por cima — profundidade rotativa em vez de ansiedade permanente. Escolha a anual pelo teste duplo: passou no fundamento e sobreviveu à aposta barata. Registre a decisão numa página (por que esta, por que agora, o que espero em dezembro) e revise no fim do ano sem culpa: abandonar hype furado é acerto, não fracasso. E mantenha meio pé fora: [computação quântica](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_qu%C3%A2ntica), robótica e biotecnologia pedem acompanhamento leve até o dia em que pedirem mergulho. Futuro se estuda como portfólio: poucas apostas fundas, várias sondas baratas."
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — O panorama: cada família para quê"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nenhuma novidade cai do céu: toda hype mora numa família que você já conhece do curso — e cada família resolve um tipo de dor. O [aprendizado de máquina](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) troca regra escrita por padrão aprendido em dados: serve quando a regra é complexa demais para escrever (visão, fala, recomendação) e falha quando não há dados ou quando a resposta exige garantia. A [computação de borda](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_de_borda) empurra o cálculo para perto de onde o dado nasce: serve quando latência ou privacidade mandam (carro, fábrica, câmera) e é desperdício quando a nuvem barata resolve. A [internet das coisas](https://pt.wikipedia.org/wiki/Internet_das_coisas) liga objeto físico à rede: serve para medir o mundo (sensores, logística, energia) e vira enfeite caro quando ninguém paga pela medição. Guarde o Fundamento de cada família — é ele que o teste da Etapa 2 vai cobrar na hora de separar sinal de ruído."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Ver padrão em dado abundante? Aprendizado de máquina — do classificador ao LLM, estatística em escala industrial.",
+        "Responder em milissegundos ou sem mandar dado para fora? Borda — latência e privacidade decidem, nuvem barata perde.",
+        "Medir o mundo físico em tempo real? IoT — sensor barato mais rede, com conta de bateria e segurança.",
+        "Confiança sem intermediário? Blockchain — banco de dados distribuído com incentivos, caro por transação.",
+        "Calcular o impossível de hoje? Computação quântica — acompanhamento leve até o dia do mergulho; seu Mapa pessoal agradece a paciência."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Sinais vs. ruído: o placar de 5 critérios"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ruído grita, sinal mostra: passe a novidade por 5 critérios, 0 a 2 pontos cada — problema real melhor que a alternativa (0 = ninguém sente falta, 2 = dor com orçamento), Fundamento identificável no seu mapa, custo que fecha (quem paga e quanto por uso), comunidade que responde (issues e docs, não só likes) e reversibilidade (sair custa pouco se der errado). Some: 8–10 é sinal, estude fundo; 5–7 é sonda com Aposta barata; abaixo de 5 é ruído — acompanhe de longe. As armadilhas clássicas moram exatamente onde o placar zera: FOMO de pico (curso caro em ferramenta imatura), confundir demo com produto (vídeo editado não é latência real), confundir dinheiro de investidor com receita de cliente — e a pior, trocar o Platô alheio pelo seu pico: largar base sólida para surfar onda que você nem pontuou."
+    },
+    {
+      "type": "paragraph",
+      "text": "Exemplo guiado, com gabarito: pontue o 'assistente de código com LLM' como quem avalia hoje. Problema real? 2 — programador paga por autocomplete que funciona. Fundamento? 2 — estatística em escala com interface de chat, direto da Etapa 2. Custo? 1 — assinatura por assento, barata por dev mas pesada no time inteiro. Comunidade? 2 — docs, extensões e resposta em horas. Reversibilidade? 2 — desinstala numa tarde. Total 9: sinal — e o veredito se confirmou no Platô, onde a ferramenta virou item de salário. Refaça o exercício com a hype da sua timeline: se o total der 4, o Mapa pessoal manda esperar — e esperar também é decisão, anotada na página."
+    },
+    {
       "type": "timeline",
       "title": "Linha do tempo",
       "items": [
@@ -27246,7 +27400,7 @@
     {
       "type": "callout",
       "title": "Mão na massa",
-      "text": "Pegue um hype atual e preencha numa página: trecho do ciclo, fundamento usado, aposta escondida e veredito (fundo ou raso). Execute uma aposta barata neste fim de semana e anote o resultado. Desenhe seu mapa pessoal do ano com a tecnologia escolhida e o critério de abandono. Só avance com a página pronta."
+      "text": "Pegue um hype atual e preencha numa página: trecho do Ciclo do hype, Fundamento usado, aposta escondida e veredito (fundo ou raso). Rode o placar da Etapa 6 em 3 novidades e anote os totais; execute uma Aposta barata na melhor pontuada neste fim de semana e registre o que doeu. Desenhe seu Mapa pessoal do ano com a tecnologia escolhida e o critério de abandono (nota mínima para continuar em dezembro). Checklist: ☐ 3 placares preenchidos ☐ 1 aposta barata rodada ☐ mapa do ano com critério de saída. Só avance com a página pronta — a prova exige 100%."
     }
   ]
 }
