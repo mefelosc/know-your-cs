@@ -5007,193 +5007,181 @@
   ],
   "distribuidos": [
     {
-      "type": "lede",
-      "text": "Derrube um computador e o sistema nem pisca: essa é a promessa dos sistemas distribuídos. O preço? Relógios que discordam, redes que partem no meio, máquinas que morrem sem avisar. Projetar contando com tudo isso é o ponto final da jornada — e o assunto deste verbete."
+      "text": "Imagine um grupo de amigos decidindo onde jantar sem ter um chefe: todo mundo vota, contam-se os votos e vale a maioria. Um sistema distribuído é esse grupo virando computadores: várias máquinas ligadas em rede que, juntas, parecem uma só. A diferença é que amigos respondem na hora — e máquinas travam, demoram e param de responder. Esta aula abre a fase dos distribuídos e apresenta as três palavras que vão se repetir até o fim: quórum, partição e latência.",
+      "type": "lede"
     },
     {
-      "type": "heading",
-      "text": "História"
+      "text": "Etapa 1 — Um grupo sem chefe: quórum, partição e latência",
+      "type": "heading"
     },
     {
-      "type": "paragraph",
-      "text": "Tente ordenar dois eventos em máquinas diferentes pelo relógio de parede e você vai errar: foi isso que Leslie Lamport provou em 1978, propondo relógios lógicos que ordenam por causa, não por hora. Onze anos depois veio o Paxos (1989): acordo eleito sem chefe. Em 2013, Diego Ongaro refez a mesma mágica no Raft, desenhado de propósito para gente entender. No meio do caminho, Eric Brewer gravou o limite em 2000: com a rede partida, escolha consistência ou disponibilidade — o CAP."
+      "text": "Traga das fases F5–F7 o preço de uma ida à rede: sockets, threads e TCP te ensinaram que mensagem atrasa e conexão cai. Um [sistema de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribuído) assume isso desde o primeiro desenho: computadores independentes, sem memória compartilhada nem relógio comum, coordenando tudo por mensagens. Como não há chefe, toda decisão sai de votação — e votação precisa de regra de contagem. Essa regra é o [quórum](https://pt.wikipedia.org/wiki/Quórum): o número mínimo de votos que legitima uma decisão, quase sempre a maioria (2 de 3, 3 de 5). Sem quórum, dois lados decidem coisas opostas; com quórum, os dois lados sempre dividem pelo menos um voto, e o conflito aparece na hora em vez de apodrecer em silêncio.",
+      "type": "paragraph"
     },
     {
-      "type": "image",
-      "src": "https://upload.wikimedia.org/wikipedia/commons/5/50/Leslie_Lamport.jpg",
+      "text": "O segundo susto tem nome: [partição](https://pt.wikipedia.org/wiki/Teorema_CAP). A rede parte no meio — um cabo rompe, um switch morre — e metade do grupo deixa de ouvir a outra metade. Cada lado continua vivo, atendendo clientes, decidindo com o quórum que lhe restou. Quando a rede volta, há duas verdades para reconciliar. E o terceiro é a [latência](https://pt.wikipedia.org/wiki/Latência): mesmo sem falha nenhuma, a resposta demora — milissegundos que viram segundos entre continentes. Projetar distribuído é projetar para esses três: contar votos em vez de confiar, reconciliar em vez de presumir, esperar em vez de travar. A [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) nasce aqui: falha vira caso de teste, não acidente.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Etapa 2 — Copiar para sobreviver: a replicação",
+      "type": "heading"
+    },
+    {
+      "text": "Se uma máquina pode morrer, nenhuma informação pode morar numa máquina só: nasce a replicação — manter cópias vivas do mesmo dado em máquinas diferentes. A cópia principal recebe as escritas e empurra o caderno de comandos para as seguidoras; as leituras se espalham entre todas. E quando o grupo discorda sobre qual cópia vale, entra o acordo chamado consenso (Raft/Paxos): o protocolo que elege um líder por quórum e replica a mesma sequência de comandos em todo mundo. Leslie Lamport fundou essa conversa duas vezes — primeiro mostrando como ordenar eventos sem relógio de parede, depois com o Paxos, o ancestral de todo consenso moderno.",
+      "type": "paragraph"
+    },
+    {
       "alt": "Leslie Lamport",
       "caption": "Lamport: relógios lógicos e Paxos — ordem sem relógio de parede, acordo sem chefe.",
       "credit": "Via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Leslie_Lamport.jpg"
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Leslie_Lamport.jpg",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/5/50/Leslie_Lamport.jpg",
+      "type": "image"
     },
     {
-      "type": "paragraph",
-      "text": "Enquanto os teóricos desenhavam protocolos, a indústria pagava a conta em produção: o Google publicou MapReduce, Bigtable e Spanner; a Amazon respondeu com o Dynamo. Dessas guerras saiu o feijão com arroz de hoje — réplicas com líder eleito, log replicado, retry idempotente e timeout em tudo. Repare no Kubernetes: ele orquestra contêineres que já nascem esperando a morte do vizinho."
+      "text": "Etapa 3 — Pedir de novo sem estragar: idempotência e o CAP",
+      "type": "heading"
     },
     {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Eric_Brewer.jpg/960px-Eric_Brewer.jpg",
+      "text": "Rede que parte entrega mensagem duas vezes: o cliente, sem resposta, tenta de novo — e a cobrança dobra. A defesa é a idempotência: desenhar cada operação para que repetir não mude o resultado (mesma chave, mesmo efeito, quantas vezes chegar). E quando a partição aperta de verdade, chega a conta do CAP: com a rede partida, o sistema escolhe entre responder talvez desatualizado ou recusar para continuar correto — consistência ou disponibilidade, nunca as duas. Decorar essas trocas é o trabalho das próximas aulas: níveis de consistência, relógios lógicos, disjuntores. A [replicação de dados](https://pt.wikipedia.org/wiki/Replicação_de_dados) decide onde moram as cópias; o CAP decide o que cada cópia pode prometer.",
+      "type": "paragraph"
+    },
+    {
       "alt": "Eric Brewer",
       "caption": "Brewer: o CAP em pessoa — particionou, escolha consistência ou disponibilidade.",
       "credit": "Via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Eric_Brewer.jpg"
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Eric_Brewer.jpg",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Eric_Brewer.jpg/960px-Eric_Brewer.jpg",
+      "type": "image"
     },
     {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg/960px-Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg",
+      "text": "Etapa 4 — O ritual do grupo: timeout/backoff e o mapa da fase",
+      "type": "heading"
+    },
+    {
+      "text": "Falta o ritual de convivência: ninguém espera para sempre. Toda chamada ganha um prazo; estourado o prazo, tenta-se de novo com espera crescente e sorteada — o retry com timeout/backoff exponencial, que evita que mil clientes impacientes derrubem juntos o serviço que estava voltando. Guarde o mapa da fase: o consenso elege o dono da decisão, a replicação espalha as cópias, a consistência precifica o atraso, os relógios ordenam os eventos, os disjuntores isolam a queda, o log vira rio (streaming), o rio vira disco (armazenamento), as transações viram sagas e o Kubernetes toma conta do rebanho. Um grupo sem chefe, do voto ao rebanho.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Sem resposta? Não tente de novo na hora: espere, dobre a espera, tente — timeout/backoff antes de qualquer retry.",
+        "Dois lados decidindo sozinhos? Junte quórum antes de obedecer: sem maioria, a ordem é suspeita.",
+        "Mensagem repetida? Exija chave de idempotência: repetir nunca pode cobrar duas vezes.",
+        "Rede partida? Declare o lado do CAP por operação: saldo recusa, curtida responde — e documente."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
       "alt": "Luzes das cidades vistas do espaço",
       "caption": "Luzes da Terra (1994): cada ponto, um datacenter em potencial — escala planetária.",
       "credit": "NOAA, via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Earth%27s_City_Lights_by_DMSP%2C_1994-1995_(large).jpg"
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Earth%27s_City_Lights_by_DMSP%2C_1994-1995_(large).jpg",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg/960px-Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg",
+      "type": "image"
     },
     {
-      "type": "paragraph",
-      "text": "Guarde a troca mental que resume o verbete: em vez de perguntar 'está certo?', conte confirmações — quórum, f+1, maioria. Falha deixa de ser exceção e vira item da suíte de testes."
-    },
-    {
-      "type": "timeline",
-      "title": "Linha do tempo",
       "items": [
         {
-          "year": "1978",
+          "text": "Lamport troca a hora da parede pela ordem das causas: contadores que carimbam o aconteceu-antes sem relógio sincronizado — e a área dos relógios lógicos nasce num artigo só.",
           "title": "Relógios lógicos",
-          "text": "Lamport ordena eventos por causa, sem relógio de parede."
+          "year": "1978"
         },
         {
-          "year": "1989–98",
-          "title": "Paxos e consenso",
-          "text": "Acordo sem chefe: difícil de acompanhar, certo de funcionar."
+          "text": "Lamport descreve o Paxos, batizado de uma ilha grega: a prova de que um grupo sem chefe chega a acordo sob falhas, numa explicação tão formal que quase ninguém entende de primeira.",
+          "title": "Paxos",
+          "year": "1989"
         },
         {
-          "year": "2000",
+          "text": "Brewer sobe ao palco e enuncia a conjectura: nenhum armazenamento distribuído garante consistência, disponibilidade e tolerância a partição ao mesmo tempo — dois, no máximo.",
           "title": "CAP",
-          "text": "Brewer grava o trilema na pedra."
+          "year": "2000"
         },
         {
-          "year": "2004–07",
-          "title": "Google/Amazon",
-          "text": "MapReduce, Bigtable, Dynamo: escala de planeta inteiro."
+          "text": "A Amazon publica o Dynamo: anel sem mestre, quórum de leitura e escrita, resposta sempre — a disponibilidade extrema que vira marco da fase e certidão de nascimento da nuvem moderna.",
+          "title": "Dynamo",
+          "year": "2007"
         },
         {
-          "year": "2013–hoje",
-          "title": "Raft e k8s",
-          "text": "Consenso que dá para entender; orquestra que conta com a falha."
+          "text": "O ano duplo: Ongaro e Ousterhout publicam o Raft, o consenso desenhado para humanos entenderem, e o Google anuncia o Kubernetes, o criador de rebanho que conta com a morte do vizinho.",
+          "title": "Raft e Kubernetes",
+          "year": "2014"
         }
-      ]
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
     },
     {
-      "type": "heading",
-      "text": "Consenso: Raft em 5 minutos"
-    },
-    {
-      "type": "paragraph",
-      "text": "Vários servidores, uma única verdade: consenso é o protocolo pelo qual N máquinas decidem o mesmo valor com falhas e partições no caminho. O [Raft](https://raft.github.io/) (2013) nasceu didático de propósito e gira em 3 papéis — seguidor, candidato, líder — com mandato numerado: sem líder, eleição por maioria; o líder recebe escritas, replica o log e só confirma (commit) com quórum. Decore a regra de ouro: maioria viva (2 de 3, 3 de 5) decide; minoria isolada espera. O [Paxos](https://pt.wikipedia.org/wiki/Paxos) (1989) resolve o mesmo problema com mais sutileza e menos legibilidade — aprenda Raft primeiro, respeite Paxos depois. Na prática, etcd, Consul e o próprio Kubernetes guardam estado assim; se o quórum cai, o cluster prefere parar a divergir (é o C do CAP cobrando a conta)."
-    },
-    {
-      "type": "paragraph",
-      "text": "Dá para sentir isso sem cluster nenhum: suba um etcd local com Docker, mate o líder com `docker stop` e acompanhe a nova eleição no log. Depois force o quórum — com 1 de 3 nós no ar, a escrita tem de FALHAR (segurança antes de disponibilidade). Quem juntar system-design com este exercício entende na pele por que '3 nós' é o mínimo sério."
-    },
-    {
-      "type": "heading",
-      "text": "Contexto: onde isso se encaixa"
-    },
-    {
-      "type": "paragraph",
-      "text": "Olhe para trás: as transações pediam tudo-ou-nada num banco só; aqui o tudo-ou-nada atravessa máquinas que caem — replicação, consenso e retry idempotente segurando as pontas. Este verbete fecha as eletivas e a jornada inteira: do bit solitário ao cluster planetário, cada etapa preparou esta."
-    },
-    {
-      "type": "heading",
-      "text": "Uso: para que serve hoje"
-    },
-    {
-      "type": "paragraph",
-      "text": "Projetar distribuído muda seus reflexos: timeout, retry com backoff, idempotência e quórum viram hábito. E você passa a ler SLA como contrato estatístico — nove após nove, nunca cem por cento."
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "POST sem chave de idempotência? Retry duplica a cobrança — gere a chave e guarde.",
-        "Líder caiu? A eleição (Raft) promove um seguidor: com timeout bem calibrado, o cliente nem percebe.",
-        "Réplicas divergindo? Quórum de escrita + leitura: a maioria decide a verdade.",
-        "Latência entre regiões? Aproxime a leitura da borda; aceite eventual onde der."
-      ]
-    },
-    {
-      "type": "paragraph",
-      "text": "Fechando o elenco: Lamport ordenou o tempo sem relógio, Brewer limitou a escolha com o trilema e Kleppmann escreveu o manual que todo mundo cita — relógio, trilema e bíblia."
-    },
-    {
-      "type": "figures",
-      "title": "Atores: pessoas e empresas",
       "items": [
         {
-          "name": "Leslie Lamport",
-          "years": "1941–",
-          "role": "Tempo e consenso · Turing 2013",
-          "text": "Relógios lógicos, Paxos e LaTeX: ordenou eventos sem relógio e elegeu líderes sem chefe.",
-          "src": "https://upload.wikimedia.org/wikipedia/commons/5/50/Leslie_Lamport.jpg",
           "alt": "Leslie Lamport",
           "credit": "Via Wikimedia Commons",
-          "creditUrl": "https://commons.wikimedia.org/wiki/File:Leslie_Lamport.jpg"
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Leslie_Lamport.jpg",
+          "name": "Leslie Lamport",
+          "role": "Tempo e consenso · Turing 2013",
+          "src": "https://upload.wikimedia.org/wikipedia/commons/5/50/Leslie_Lamport.jpg",
+          "text": "Relógios lógicos, Paxos e LaTeX: ordenou eventos sem relógio e elegeu líderes sem chefe.",
+          "years": "1941–"
         },
         {
-          "name": "Eric Brewer",
-          "years": "1959–",
-          "role": "CAP · 2000",
-          "text": "Enunciou o trilema: partição acontecendo, escolha entre consistente e disponível — não dá para ter tudo.",
-          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Eric_Brewer.jpg/960px-Eric_Brewer.jpg",
           "alt": "Eric Brewer",
           "credit": "Via Wikimedia Commons",
-          "creditUrl": "https://commons.wikimedia.org/wiki/File:Eric_Brewer.jpg"
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Eric_Brewer.jpg",
+          "name": "Eric Brewer",
+          "role": "CAP · 2000",
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Eric_Brewer.jpg/960px-Eric_Brewer.jpg",
+          "text": "Enunciou o trilema: partição acontecendo, escolha entre consistente e disponível — não dá para ter tudo.",
+          "years": "1959–"
         },
         {
           "name": "Martin Kleppmann",
-          "years": "–",
           "role": "DDIA · replicação",
-          "text": "Escreveu a bíblia dos dados distribuídos: replicação, partição e consenso explicados (sem retrato livre no Commons)."
+          "text": "Escreveu a bíblia dos dados distribuídos: replicação, partição e consenso explicados (sem retrato livre no Commons).",
+          "years": "–"
         }
-      ]
+      ],
+      "title": "Atores: pessoas e empresas",
+      "type": "figures"
     },
     {
-      "type": "keyTerms",
-      "title": "Conceitos-chave",
       "items": [
         {
-          "term": "Replicação",
-          "definition": "Cópias vivas que seguram a disponibilidade e aproximam a leitura."
+          "definition": "Cópias vivas do mesmo dado em máquinas diferentes: a principal recebe escritas, as seguidoras absorvem leituras.",
+          "term": "Replicação"
         },
         {
-          "term": "Consenso (Raft/Paxos)",
-          "definition": "Acordo entre máquinas falíveis: líder eleito, log replicado."
+          "definition": "O acordo do grupo sem chefe: eleger um dono temporário por votos e replicar a mesma sequência de comandos (Raft didático, Paxos ancestral).",
+          "term": "Consenso (Raft/Paxos)"
         },
         {
-          "term": "Quórum",
-          "definition": "A maioria decide: f+1 votos para aguentar f quedas."
+          "definition": "O número mínimo de votos que legitima uma decisão — quase sempre a maioria (2 de 3, 3 de 5).",
+          "term": "Quórum"
         },
         {
-          "term": "Idempotência",
-          "definition": "Repetir sem duplicar efeito: retry sem medo."
+          "definition": "A propriedade da operação que pode ser repetida sem mudar o resultado: mesma chave, mesmo efeito.",
+          "term": "Idempotência"
         },
         {
-          "term": "CAP",
-          "definition": "Com partição, escolha consistência ou disponibilidade."
+          "definition": "O trilema: sob partição, escolha consistência ou disponibilidade — nunca as duas.",
+          "term": "CAP"
         },
         {
-          "term": "Timeout/backoff",
-          "definition": "Desista com prazo; tente de novo esperando mais a cada vez."
+          "definition": "O ritual de convivência: prazo em toda chamada e nova tentativa com espera crescente e sorteada.",
+          "term": "Timeout/backoff"
         }
-      ]
+      ],
+      "title": "Conceitos-chave",
+      "type": "keyTerms"
     },
     {
+      "title": "Sistemas Distribuídos – Aula 01 (UNIVESP)",
       "type": "video",
-      "youtubeId": "34RvRBXzvMo",
-      "title": "Sistemas Distribuídos – Aula 01 (UNIVESP)"
+      "youtubeId": "34RvRBXzvMo"
     },
     {
-      "type": "callout",
-      "title": "Como estudar este verbete",
-      "text": "Suba 3 nós locais com Docker, mate o líder e assista à eleição — depois desenhe no papel o caminho de uma escrita com quórum. Distribuído se aprende matando processo. A prova exige 100%. E parabéns: etapa 28 de 28."
+      "text": "No papel, monte um grupo sem chefe: desenhe 5 nós, risque 2 (partição!) e conte os votos de cada lado para decidir quem pode escrever — repita até o quórum sair automático. Depois, pegue qualquer app seu com retry e responda por escrito: qual é o timeout, quantas tentativas, e o que acontece se a resposta chegar duas vezes? Só avance para o consenso quando explicar em voz alta por que 2 de 3 decide e 1 de 3 espera. A prova exige 100%.",
+      "title": "Mão na massa",
+      "type": "callout"
     }
   ],
   "arvores-heaps": [
@@ -18828,963 +18816,1134 @@
   ],
   "consenso-raft": [
     {
-      "text": "Várias máquinas, uma decisão só — sem ninguém mandando em tudo: esse é o problema do consenso. O Raft resolve elegendo um líder por maioria e replicando o mesmo log de comandos em todo mundo. Entenda ainda o contraste com o Paxos: correto, ancestral e famoso por ser duro de implementar.",
+      "text": "Várias máquinas, uma decisão só — e ninguém mandando em tudo: esse é o problema do consenso. O Raft resolve elegendo um líder por maioria e replicando o mesmo caderno de comandos em todo mundo. É o jeito mais didático de espiar por dentro o acordo que segura bancos replicados, travas distribuídas e o coração do Kubernetes.",
       "type": "lede"
     },
     {
-      "text": "Você desembarca aqui vindo dos sistemas distribuídos, onde redes particionam, mensagens atrasam e relógio nenhum é totalmente confiável. O consenso é o passo seguinte: em vez de conviver com a divergência, o grupo vota e carimba uma sequência única de decisões que todas seguem. Quase tudo adiante nesta fase — replicação de dados, níveis de consistência, transações entre serviços — assume que um quórum decide junto. E o Raft é o jeito mais didático de espiar esse acordo por dentro.",
-      "type": "paragraph"
-    },
-    {
-      "text": "História",
+      "text": "Etapa 1 — O problema: generais que só falam por mensageiro",
       "type": "heading"
     },
     {
-      "text": "Tudo começou em 1989, quando Leslie Lamport descreveu o Paxos: a prova de que o acordo sobrevive a falhas, numa explicação formal que quase ninguém entendeu. Em 2001, o próprio Lamport tentou de novo com o artigo Paxos Made Simple. A virada didática chegou em 2013, com Diego Ongaro e John Ousterhout publicando o Raft — o problema fatiado em três: eleição de líder, replicação de log e segurança. Daí a adoção explodiu em bancos replicados e orquestradores de contêineres. Hoje, eleger líder por maioria é rotina em [sistemas distribuídos](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribuído) que levam [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) a sério.",
+      "text": "Você desembarca aqui vindo dos sistemas distribuídos, onde a rede parte, a mensagem atrasa e relógio nenhum é totalmente confiável. Em 1982, Lamport contou essa aflição como guerra: generais cercam uma cidade e só falam por mensageiros que podem se perder — se alguns forem traidores, como atacar todos na mesma hora? Troque generais por servidores e tem o consenso: N máquinas decidindo o mesmo valor com falhas no caminho. O [Paxos](https://pt.wikipedia.org/wiki/Paxos) (1989) provou que dá, mas a prova era tão formal que quase ninguém implementava certo. O Raft (2014) refez a mágica fatiada em três pedaços mastigáveis — e virou a porta de entrada do assunto em todo [sistema de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribuído) que leva [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) a sério.",
       "type": "paragraph"
     },
     {
-      "title": "Linha do tempo",
+      "alt": "O problema dos generais bizantinos",
+      "caption": "Os generais bizantinos (1982): atacar juntos combinando só por mensageiros falhos — o retrato do consenso.",
+      "credit": "Lord Belbury, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Byzantine_Generals.png",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Byzantine_Generals.png/960px-Byzantine_Generals.png",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 2 — Três papéis e um mandato numerado",
+      "type": "heading"
+    },
+    {
+      "text": "No Raft, cada nó vive num de três papéis: seguidor (obedece e copia), candidato (pede votos) e líder (manda no mandato). O tempo é fatiado em mandatos crescentes — cada eleição abre um novo termo (epoch), e termo maior aposenta líder velho sem discussão. Funciona assim: o líder manda um sinal de vida periódico; seguidor que fica calado além do prazo vira candidato, vota em si e pede votos aos demais. Juntou o quórum — a maioria, 3 de 5 por exemplo —, levou o mandato. Dois candidatos empatando? Cada um espera um tempo sorteado e tenta de novo; o sorteio desfaz o empate quase sempre na segunda rodada. É a [eleição de líder](https://pt.wikipedia.org/wiki/Elei%C3%A7%C3%A3o_de_l%C3%ADder) mais simples que funciona de verdade.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Etapa 3 — O caderno copiado: log replicado e commit por quórum",
+      "type": "heading"
+    },
+    {
+      "text": "Eleito o líder, ele é o único que recebe escritas: cada comando entra no fim do próprio caderno e é empurrado aos seguidores como entrada de log. O líder só carimba como decidido — commit — o que a maioria confirmou; esse log replicado é a verdade do grupo, e entrada confirmada pela maioria nunca mais se perde, nem que o líder morra no segundo seguinte. Seguidor atrasado? Recebe as páginas que faltam e cola o caderno até igualar. Repare no preço, que é o [teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP) cobrando a conta: sem maioria viva, ninguém decide — o grupo prefere travar a divergir.",
+      "type": "paragraph"
+    },
+    {
       "items": [
-        {
-          "year": "1989",
-          "title": "Paxos (Lamport)",
-          "text": "Lamport descreve o Paxos, batizado de ilha grega, e prova o acordo sob falhas."
-        },
-        {
-          "year": "2001",
-          "title": "Paxos Made Simple",
-          "text": "O próprio Lamport republica a explicação simples: quase ninguém tinha entendido a primeira."
-        },
-        {
-          "year": "2013",
-          "title": "Raft (Ongaro)",
-          "text": "Ongaro e Ousterhout publicam o Raft, feito para humanos entenderem."
-        },
-        {
-          "year": "2015",
-          "title": "etcd/Raft ubíquo",
-          "text": "etcd e Kubernetes levam a eleição por Raft a quase todo cluster moderno."
-        }
+        "Quórum: juntou mais da metade dos votos, levou o mandato — 2 de 3, 3 de 5, sempre maioria.",
+        "Líder: um só por mandato; só ele recebe escritas e empurra entradas de log.",
+        "Eleição: abre-se por silêncio além do prazo, com espera sorteada contra empates.",
+        "Log replicado: a sequência única de comandos que todo nó copia do líder.",
+        "Termo (epoch): o contador de mandatos que aposenta líderes velhos."
       ],
-      "type": "timeline"
-    },
-    {
-      "text": "Contexto: onde se encaixa",
-      "type": "heading"
-    },
-    {
-      "text": "No mapa, o consenso é o alicerce da fase avançada de distribuídos: ele converte um bando de máquinas falíveis numa máquina de estados única e confiável. Em cima erguem-se a [replicação de dados](https://pt.wikipedia.org/wiki/Replicação_de_dados), que copia o log decidido para escalar leitura, e os modelos de consistência, que definem o que o cliente enxerga durante partições — o dilema clássico do [teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP). Sem quórum, nada disso promete nada; com quórum, cada camada promete algo preciso.",
-      "type": "paragraph"
-    },
-    {
-      "text": "Uso: para que serve",
-      "type": "heading"
-    },
-    {
-      "text": "Onde o Raft aparece? Em todo lugar que um grupo precisa de um dono único por decisão: eleição de líder, coordenação de configuração, travas distribuídas, commit de banco replicado. O líder recebe comandos, anexa no próprio log e só carimba como decidido o que a maioria confirmou; seguidor copia. Líder calado além do timeout? Os demais abrem eleição e começa um termo novo. E o preço é conhecido: sem maioria viva, o sistema prefere travar a decidir errado.",
-      "type": "paragraph"
-    },
-    {
       "ordered": false,
-      "items": [
-        "Eleição por maioria: juntou mais da metade dos votos, levou o termo.",
-        "Líder único: só ele recebe escritas e empurra entradas de log aos seguidores.",
-        "Heartbeat: o sinal periódico do líder que evita eleição à toa.",
-        "Termo crescente: número de época que separa líder novo de líder velho.",
-        "Commit por quórum: entrada confirmada pela maioria nunca se perde."
-      ],
       "type": "list"
     },
     {
-      "title": "Conceitos-chave",
+      "text": "Etapa 4 — Líder calou, e agora?",
+      "type": "heading"
+    },
+    {
+      "text": "Na prática o grupo nunca descansa: o líder manda sinais de vida, os seguidores resetam seus prazos, e qualquer silêncio comprido abre eleição e termo novo. É assim que etcd, Consul e o Kubernetes sobrevivem à morte do dono — o cliente mal percebe a troca. Guarde a regra de bolso para a fase inteira: maioria viva decide, minoria isolada espera. Tudo adiante — réplicas, consistência, sagas — assume esse acordo por baixo. Sem quórum não há promessa; com quórum, cada camada promete algo preciso.",
+      "type": "paragraph"
+    },
+    {
       "items": [
         {
-          "term": "Quorum",
-          "definition": "Maioria dos nós (3 de 5, por exemplo) que legitima eleição e commit."
+          "text": "Lamport, Shostak e Pease contam a guerra dos mensageiros falhos: decidir junto com traidores no meio — o problema que batiza o campo inteiro.",
+          "title": "Generais bizantinos",
+          "year": "1982"
         },
         {
-          "term": "Líder",
-          "definition": "Nó eleito que concentra as decisões do termo e replica o log."
+          "text": "Lamport descreve o Paxos: acordo sob falhas com prova matemática, numa explicação que quase ninguém entendeu — implementação correta virou lenda.",
+          "title": "Paxos",
+          "year": "1989"
         },
         {
-          "term": "Eleição",
-          "definition": "Rito aberto após timeout sem heartbeat, com candidatos pedindo votos."
+          "text": "O próprio Lamport tenta de novo com o Paxos Made Simple: treze páginas para consertar a fama de incompreensível — melhorou, mas não o bastante.",
+          "title": "Paxos Made Simple",
+          "year": "2001"
         },
         {
-          "term": "Log replicado",
-          "definition": "Sequência ordenada de comandos copiada do líder aos seguidores."
+          "text": "Ongaro e Ousterhout publicam o Raft: o consenso fatiado em eleição, replicação e segurança, desenhado de propósito para gente implementar sem medo.",
+          "title": "Raft",
+          "year": "2014"
         },
         {
-          "term": "Termo (epoch)",
-          "definition": "Contador de épocas que cresce a cada eleição e aposenta líderes velhos."
+          "text": "O Kubernetes 1.0 chega guardando todo o estado no etcd — eleição por Raft em quase todo cluster moderno, do laptop ao datacenter.",
+          "title": "etcd em todo lugar",
+          "year": "2015"
         }
       ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        {
+          "definition": "A maioria dos nós (3 de 5, por exemplo) que legitima a eleição e o commit.",
+          "term": "Quórum"
+        },
+        {
+          "definition": "O nó eleito que concentra as decisões do mandato e replica o caderno.",
+          "term": "Líder"
+        },
+        {
+          "definition": "O rito aberto após silêncio além do prazo, com candidatos pedindo votos.",
+          "term": "Eleição"
+        },
+        {
+          "definition": "A sequência ordenada de comandos copiada do líder para os seguidores.",
+          "term": "Log replicado"
+        },
+        {
+          "definition": "O contador de mandatos que cresce a cada eleição e aposenta líderes velhos.",
+          "term": "Termo (epoch)"
+        }
+      ],
+      "title": "Conceitos-chave",
       "type": "keyTerms"
     },
     {
-      "language": "python",
       "code": "import random\nrandom.seed(11)\nnodes = [f'n{i}' for i in range(5)]\nquorum = len(nodes)//2 + 1\nleader = random.choice(nodes)\nprint('termo 1 — líder eleito:', leader)\ndead = leader\nvivos = [n for n in nodes if n != dead]\nprint('falha de', dead, '→ timeout sem heartbeat')\nnew = random.choice(vivos)\nprint('termo 2 — novo líder:', new, f'({quorum} de {len(nodes)} votos)')",
+      "language": "python",
       "type": "code"
     },
     {
-      "type": "callout",
-      "title": "Como estudar",
-      "text": "Simule a eleição no papel com cinco nós: sorteie o líder, risque-o e conte os votos da reeleição até o quórum de três. Depois rode o código trocando a semente para ver líderes diferentes. Só avance quando explicar sem gaguejar por que 2 de 3 nós caídos paralisam o cluster."
+      "title": "Resiliência no mundo dos microsserviços (Full Cycle)",
+      "type": "video",
+      "youtubeId": "lkQo9C36e6g"
+    },
+    {
+      "text": "Simule a eleição no papel com cinco nós: sorteie o líder, risque-o (morreu!), conte os votos da reeleição até o quórum de três e anote o novo termo (epoch). Depois rode o código trocando a semente para ver líderes diferentes — e responda: com 2 de 3 nós caídos, o cluster decide ou trava? Só avance quando explicar sem gaguejar por que a minoria isolada espera. A prova exige 100%.",
+      "title": "Mão na massa",
+      "type": "callout"
     }
   ],
   "replicacao-sharding": [
     {
-      "text": "Uma máquina só tem teto: disco, CPU e o raio da explosão quando ela morre. Replicação e sharding são as duas alavancas para estourar esse teto: a primeira espalha cópias que aguentam falhas e dividem leituras; a segunda fatia o conjunto por chave para dividir escrita e armazenamento. Aqui você vê os modelos líder-seguidor, o quórum de leitura e escrita e o hash consistente que move poucas chaves quando o cluster muda.",
+      "text": "Uma máquina só tem teto: disco, processador e o tamanho do estrago quando ela morre. Replicação e sharding são as duas alavancas para estourar esse teto: a primeira espalha cópias que aguentam falhas e dividem leituras; a segunda fatia os dados por chave para dividir escrita e armazenamento. Aqui você aprende os dois modelos — do líder que centraliza ao anel sem dono.",
       "type": "lede"
     },
     {
-      "text": "Com o consenso fresco na cabeça, o passo é natural: eleger líder e replicar log por quórum. Replicação de dados é a mesma mecânica aplicada ao banco — o log decidido vira linhas, documentos ou objetos copiados entre nós. O sharding entra quando nem a réplica mais fiel salva, porque o volume ou a taxa de escrita estouram uma máquina. Juntas, as duas desenham qualquer armazenamento distribuído sério, do relacional fatiado aos anéis sem mestre do NoSQL.",
-      "type": "paragraph"
-    },
-    {
-      "text": "História",
+      "text": "Etapa 1 — Copiar o caderno: o modelo líder/seguidor",
       "type": "heading"
     },
     {
-      "text": "Nos anos 1970, bancões caros já mantinham réplicas hierárquicas contra falhas. A virada veio com o Dynamo da Amazon em 2007: fora o mestre central, dentro anel, quórum e escrita sempre disponível. O Cassandra (2010) popularizou o anel colunar em larga escala. E o Spanner do Google (2012) mostrou o extremo oposto: consistência global forte bancada por relógios atômicos e GPS. Entre o anel sempre disponível e o relógio global mora o projeto moderno de [replicação de dados](https://pt.wikipedia.org/wiki/Replicação_de_dados) em [sistemas distribuídos](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribuído).",
+      "text": "Com o consenso fresco na cabeça, o passo é natural: o líder eleito recebe as escritas e replica o log por quórum — e replicar o log decidido é replicar o dado. No modelo líder/seguidor, a escrita bate sempre no líder e as leituras se espalham pelos seguidores, ao preço do atraso: ler a cópia atrasada devolve o dado de ontem. A conta que salva esse atraso chama-se quórum de leitura e escrita: escolha R e W tais que R + W seja maior que o número de réplicas, e toda leitura cruza com pelo menos um nó atualizado. É a [replicação de dados](https://pt.wikipedia.org/wiki/Replicação_de_dados) clássica dos bancos relacionais — e a base de todo [sistema de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribuído) que armazena estado.",
       "type": "paragraph"
     },
     {
-      "title": "Linha do tempo",
+      "text": "Etapa 2 — Quando a cópia não basta: sharding por chave",
+      "type": "heading"
+    },
+    {
+      "text": "Réplica nenhuma salva quando o volume ou a taxa de escrita estouram uma máquina: aí entra o sharding — fatiar o conjunto por chave, cada fatia dona de um pedaço do espaço de chaves, cada fatia morando em máquinas diferentes. O cliente calcula a fatia pela chave (usuário 42 → fatia 7) e fala direto com o dono. Ganha-se escrita e armazenamento quase ilimitados; perde-se a consulta que atravessa fatias, que vira operação cara de espalhar-e-juntar. E surge o vilão da etapa: o hotspot, a fatia da celebridade com milhões de seguidores suando sozinha enquanto as outras dormem — particione por chave de alta cardinalidade, nunca por celebridade.",
+      "type": "paragraph"
+    },
+    {
+      "alt": "Hash consistente no anel do Dynamo",
+      "caption": "O anel do Dynamo: cada chave anda no sentido horário até o primeiro nó — entrou máquina nova, só os vizinhos se mexem.",
+      "credit": "Flash1984, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Dynamo_consistent_hashing.svg",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Dynamo_consistent_hashing.svg/960px-Dynamo_consistent_hashing.svg.png",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 3 — Mudar o time sem redistribuir o jogo: hash consistente",
+      "type": "heading"
+    },
+    {
+      "text": "Fatiar por resto de divisão (`chave % N`) tem um defeito mortal: adicionar uma máquina muda quase todas as fatias e o cluster inteiro se muda de uma vez. O hash consistente resolve desenhando um anel: chaves e máquinas viram pontos no mesmo círculo, e cada chave pertence ao primeiro nó adiante no sentido horário. Entrou um nó? Só as chaves do seu arco se mudam; saiu um? Só os vizinhos absorvem. Com nós virtuais — cada máquina real ocupando vários pontos do anel — a carga se equilibra sozinha. É o truque que o Dynamo publicou em 2007 e que o Cassandra e os [bancos de dados distribuídos](https://pt.wikipedia.org/wiki/Banco_de_dados_distribuído) NoSQL copiaram: crescer sem parar o mundo. O dilema do que cada réplica pode prometer sob partição fica para o [teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP), logo adiante.",
+      "type": "paragraph"
+    },
+    {
       "items": [
-        {
-          "year": "1970s",
-          "title": "Réplicas hierárquicas",
-          "text": "Bancões corporativos já copiavam dados entre máquinas caras contra falhas."
-        },
-        {
-          "year": "2007",
-          "title": "Dynamo (Amazon)",
-          "text": "Amazon publica o Dynamo: anel, quórum e escrita sempre disponível."
-        },
-        {
-          "year": "2010",
-          "title": "Cassandra",
-          "text": "Cassandra junta anel e colunas e vira referência de escala horizontal."
-        },
-        {
-          "year": "2012",
-          "title": "Spanner",
-          "text": "Spanner promete consistência global com relógios atômicos sincronizados."
-        }
-      ],
-      "type": "timeline"
-    },
-    {
-      "text": "Contexto: onde se encaixa",
-      "type": "heading"
-    },
-    {
-      "text": "No mapa, este tópico aplica o consenso: replicar o log decidido é replicar o dado, com o mesmo quórum garantindo o acordo. Ele prepara o dilema da consistência — réplica rápida ou réplica certa — que o [teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP) formaliza, e antecipa o armazenamento de arquivos e objetos. Domine líder, seguidor e hash consistente aqui e economize horas quando GFS, Dynamo e S3 aparecerem: cada um é este capítulo com outra roupa.",
-      "type": "paragraph"
-    },
-    {
-      "text": "Uso: para que serve",
-      "type": "heading"
-    },
-    {
-      "text": "Na prática, escritas batem no líder e leituras se espalham pelos seguidores — ao preço do lag: ler réplica atrasada devolve dado velho. A conta R mais W maior que N garante que leitura e escrita se cruzem em pelo menos um nó atualizado. Para escrita, fatie por chave e espalhe com hash consistente: adicionar um nó move só uma fração das chaves. E vigie o hotspot: a fatia da celebridade com milhões de seguidores sua sozinha enquanto as outras dormem — isso é escolha de particionamento, não azar.",
-      "type": "paragraph"
-    },
-    {
-      "ordered": false,
-      "items": [
-        "Líder-seguidor: escrita centralizada, leitura espalhada com lag eventual.",
-        "Quórum R+W>N: leitura e escrita forçadas a se cruzar.",
+        "Líder/seguidor: escrita centralizada no líder, leitura espalhada com atraso eventual.",
+        "Quórum R + W > N: leitura e escrita forçadas a se cruzar num nó atualizado.",
         "Sharding por chave: cada fatia dona de um pedaço do espaço de chaves.",
-        "Hash consistente: anel com nós virtuais que limita a remigração.",
-        "Anti-hotspot: particione por chave de alta cardinalidade, nunca por celebridade."
+        "Hash consistente: o anel com nós virtuais que limita a mudança a uma fração.",
+        "Anti-hotspot: chave de alta cardinalidade sempre; celebridade nunca."
       ],
+      "ordered": false,
       "type": "list"
     },
     {
-      "title": "Conceitos-chave",
+      "text": "Etapa 4 — Juntando as alavancas: o desenho moderno",
+      "type": "heading"
+    },
+    {
+      "text": "Na prática ninguém escolhe uma alavanca só: cada fatia (shard) é ela mesma um grupo replicado com líder eleito — sharding divide o espaço, replicação protege cada pedaço. O Spanner levou a ideia ao extremo com consistência global forte bancada por relógios atômicos; o Dynamo ficou no extremo oposto, escrita sempre disponível decidida por quórum. Entre os dois mora todo projeto sério de armazenamento. Domine líder, seguidor e hash consistente aqui e economize horas quando GFS, Dynamo e S3 aparecerem: cada um é este capítulo com outra roupa.",
+      "type": "paragraph"
+    },
+    {
       "items": [
         {
-          "term": "Líder/seguidor",
-          "definition": "Divisão em que um nó recebe escritas e os demais copiam e servem leituras."
+          "text": "O Google descreve o sistema de arquivos que sustentou a busca: mestre de metadados mais chunks replicados em máquinas baratas — falhar virou rotina.",
+          "title": "GFS",
+          "year": "2003"
         },
         {
-          "term": "Quorum",
-          "definition": "Mínimo de réplicas (R para ler, W para escrever) que valida a operação."
+          "text": "O Bigtable nasce por cima do GFS: tabela esparsa, ordenada por chave e fatiada em tablets — o mapa ordenado distribuído que inspirou uma geração.",
+          "title": "Bigtable",
+          "year": "2006"
         },
         {
-          "term": "Sharding",
-          "definition": "Fatiamento horizontal do dado por chave entre vários nós."
+          "text": "A Amazon publica o Dynamo: fora o mestre central, dentro anel, quórum e hash consistente — escrita sempre disponível, conflito resolvido na leitura.",
+          "title": "Dynamo",
+          "year": "2007"
         },
         {
-          "term": "Hash consistente",
-          "definition": "Mapeamento em anel que move poucas chaves ao mudar o cluster."
+          "text": "O Facebook abre o Cassandra: o anel do Dynamo com o modelo colunar do Bigtable — escala horizontal sem dono, adotado pelo planeta inteiro.",
+          "title": "Cassandra",
+          "year": "2008"
         },
         {
-          "term": "Hotspot",
-          "definition": "Fatia sufocada por concentrar as chaves mais acessadas."
+          "text": "O Google apresenta o Spanner: consistência global forte com relógios atômicos e GPS — a prova de que dá para ter réplica certa em escala planetária, pagando latência.",
+          "title": "Spanner",
+          "year": "2012"
         }
       ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        {
+          "definition": "Escrita centralizada no líder, leitura espalhada pelos seguidores com atraso.",
+          "term": "Líder/seguidor"
+        },
+        {
+          "definition": "Maioria que legitima eleição e força leitura e escrita a se cruzarem.",
+          "term": "Quórum"
+        },
+        {
+          "definition": "Fatiar o conjunto por chave: cada fatia dona de um pedaço do espaço.",
+          "term": "Sharding"
+        },
+        {
+          "definition": "O anel com nós virtuais em que adicionar máquina move só uma fração das chaves.",
+          "term": "Hash consistente"
+        },
+        {
+          "definition": "A fatia sobrecarregada por chave quente — particione por cardinalidade, nunca por celebridade.",
+          "term": "Hotspot"
+        }
+      ],
+      "title": "Conceitos-chave",
       "type": "keyTerms"
     },
     {
-      "language": "python",
       "code": "import hashlib\ndef pos(k): return int(hashlib.md5(k.encode()).hexdigest(), 16) % 360\nnodes = {'A': [10, 130, 250], 'B': [70, 190, 310], 'C': [40, 160, 280]}\nring = sorted((p, n) for n, ps in nodes.items() for p in ps)\ndef owner(key):\n    h = pos(key)\n    for p, n in ring:\n        if h <= p: return n\n    return ring[0][1]\nfor k in ['ana', 'rafa', 'lia', 'joao']:\n    print(k, '→', owner(k))",
+      "language": "python",
       "type": "code"
     },
     {
-      "type": "callout",
-      "title": "Como estudar",
-      "text": "Desenhe um anel com três nós e posicione dez chaves à mão antes de rodar o código. Depois derrube um nó e conte quantas chaves trocaram de dono: hão de ser poucas. Só avance quando explicar de cabeça por que R mais W maior que N cruza leitura e escrita."
+      "title": "Sistemas Distribuídos - Aula 13 - Consistência e Replicação (UNIVESP)",
+      "type": "video",
+      "youtubeId": "YuXcsNNO8CU"
+    },
+    {
+      "text": "No papel, desenhe um anel de 12 horas com 3 nós e posicione 6 chaves pelo hash; adicione um quarto nó e conte quantas chaves se mudaram — depois rode o código removendo o nó C e confira. Em seguida, responda: com N=3, R=2 e W=2, leitura e escrita se cruzam? E com R=1, W=1? Só avance quando o hotspot deixar de ser azar e virar escolha de particionamento. A prova exige 100%.",
+      "title": "Mão na massa",
+      "type": "callout"
     }
   ],
   "consistencia-cap": [
     {
-      "text": "Réplicas divergem: a rede parte, a mensagem atrasa, e nem toda cópia pode estar fresca ao mesmo tempo. Modelos de consistência dão nome ao contrato de cada operação — do linearizável, que finge ser uma máquina só, ao eventual, que promete convergência sem prazo. Aqui cai a mitologia do CAP: sob partição, abra mão de consistência ou disponibilidade; sem partição, troque latência por consistência, como completa o PACELC.",
+      "text": "Réplicas divergem: a rede parte, a mensagem atrasa, e nem toda cópia pode estar fresca ao mesmo tempo. Modelos de consistência dão nome ao contrato de cada operação — do linearizável, que finge ser uma máquina só, ao eventual, que promete convergência sem prazo. Aqui cai a mitologia do CAP: sob partição, abra mão de consistência ou disponibilidade; sem partição, troque latência por consistência.",
       "type": "lede"
     },
     {
-      "text": "Você vem de replicação e sharding, onde cópias atrasam e fatias concentram chaves quentes. A consistência batiza esse preço: toda estratégia de réplica escolhe — assumindo ou não — quanto uma leitura pode envelhecer e quanto uma escrita pode esperar. O CAP risca a fronteira dura das partições; o PACELC estende o raciocínio às redes saudáveis, onde esperar por todas as réplicas ainda custa latência. Daqui em diante, cada tópico de armazenamento e transação conta que você escolhe o nível por operação, não por religião.",
-      "type": "paragraph"
-    },
-    {
-      "text": "História",
+      "text": "Etapa 1 — O contrato de cada leitura: do linearizável ao eventual",
       "type": "heading"
     },
     {
-      "text": "Eric Brewer subiu ao palco em 2000 com a conjectura CAP: nenhum armazenamento distribuído garante consistência, disponibilidade e tolerância a partição juntas. Gilbert e Lynch provaram em 2002, formalizando a escolha entre responder talvez desatualizado e recusar durante a partição. Em 2010, Abadi fechou o quadro com o PACELC, somando a troca entre latência e consistência dos períodos saudáveis. Desde então a indústria trocou o dogma pelo dial: sistemas modernos deixam cada operação escolher seu nível, com o [teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP) de mapa atrás de cada dial — ao lado da [replicação de dados](https://pt.wikipedia.org/wiki/Replicação_de_dados).",
+      "text": "Você vem da replicação e do sharding, onde cópias atrasam e fatias esquentam. A consistência batiza esse preço: cada estratégia de réplica escolhe — assumindo ou não — quanto uma leitura pode envelhecer. No topo da escada mora o linearizável: toda operação parece instantânea e respeita a ordem real do relógio, como se houvesse uma máquina só — o contrato mais caro, que trava ou recusa sob partição. No degrau de baixo, a consistência eventual: as réplicas convergem quando as escritas param, sem prazo prometido — barato, sempre disponível, às vezes velho. Entre os dois vivem o causal e o por sessão. Decorar a escada inteira importa menos do que o hábito: perguntar, por operação, o que o erro custa.",
       "type": "paragraph"
     },
     {
-      "title": "Linha do tempo",
+      "text": "Etapa 2 — A letra da lei: CAP sob partição, PACELC sem partição",
+      "type": "heading"
+    },
+    {
+      "text": "Em 2000, Brewer subiu ao palco com a conjectura que virou o [teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP): nenhum armazenamento distribuído garante consistência, disponibilidade e tolerância a partição juntas — e como a partição um dia acontece, a escolha real é entre responder talvez desatualizado ou recusar para continuar correto. Gilbert e Lynch provaram em 2002. Mas o CAP só fala da tempestade; nos dias de sol, esperar por todas as réplicas ainda custa latência — e é aí que entra o PACELC: sem partição, a troca é entre latência e consistência. Sistema bom não tem religião: cada operação gira seu próprio seletor, do saldo bancário (forte, sempre) à curtida (eventual, sem culpa).",
+      "type": "paragraph"
+    },
+    {
+      "alt": "O triângulo do CAP",
+      "caption": "O triângulo do CAP: consistência, disponibilidade e tolerância a partição — escolha duas, e a partição escolhe por você.",
+      "credit": "Mooond, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:CAP_Theorem.svg",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/CAP_Theorem.svg/960px-CAP_Theorem.svg.png",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 3 — Lendo o sistema como um triângulo",
+      "type": "heading"
+    },
+    {
+      "text": "Na prática, desenhe o triângulo do seu sistema e marque de que lado cada operação cede quando a partição chegar: a disponibilidade mantém o site no ar mostrando o dado de ontem; a consistência forte derruba a escrita a tempo de não gastar o mesmo dinheiro duas vezes. A [replicação de dados](https://pt.wikipedia.org/wiki/Replicação_de_dados) com quórum entrega o meio-termo configurável — R + W > N para ler o fresco — e os [bancos de dados distribuídos](https://pt.wikipedia.org/wiki/Banco_de_dados_distribuído) modernos, do Cassandra ao Cosmos, expõem isso como seletor por operação. A maioria dos apagões famosos é escolha de consistência que ninguém escreveu: documente por operação, porque o próximo incidente vai perguntar exatamente isso. E desconfie de quem promete tudo: [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) de verdade começa admitindo o que se abre mão.",
+      "type": "paragraph"
+    },
+    {
       "items": [
-        {
-          "year": "2000",
-          "title": "CAP (Brewer)",
-          "text": "Brewer enuncia a conjectura no keynote: só duas entre consistência, disponibilidade e partição."
-        },
-        {
-          "year": "2002",
-          "title": "Prova CAP",
-          "text": "Gilbert e Lynch publicam a prova formal e definem a escolha sob partição."
-        },
-        {
-          "year": "2010s",
-          "title": "Níveis por operação",
-          "text": "Cassandra, Cosmos e cia. colocam a consistência num dial por operação, não num dogma."
-        },
-        {
-          "year": "2012",
-          "title": "PACELC",
-          "text": "Abadi completa o quadro com a troca entre latência e consistência sem partição."
-        }
+        "Linearizável: ordem total respeitada; leitura enxerga a última escrita concluída.",
+        "Consistência eventual: convergência garantida quando as escritas param, sem prazo.",
+        "Partição: o evento que força a escolha — consistência ou disponibilidade.",
+        "Disponibilidade: responder sempre, mesmo que com o dado de ontem.",
+        "PACELC: sem partição, a troca continua — latência contra consistência."
       ],
-      "type": "timeline"
-    },
-    {
-      "text": "Contexto: onde se encaixa",
-      "type": "heading"
-    },
-    {
-      "text": "No mapa, este tópico precifica replicação e sharding: réplica rápida ou réplica certa, raramente as duas. Ele mora entre a mecânica das cópias e a maquinaria do tempo — os relógios lógicos que ordenam eventos sem relógio global — e rege os padrões de transação adiante, das escritas por quórum às sagas que aceitam eventual com compensação. Toda vez que um documento disser que uma leitura tolera dado velho ou que um saldo exige força, está gastando este vocabulário.",
-      "type": "paragraph"
-    },
-    {
-      "text": "Uso: para que serve",
-      "type": "heading"
-    },
-    {
-      "text": "Na prática, classifique cada operação pelo custo do erro: curtida tolera contador aproximado; saldo bancário jamais pode gastar o mesmo dinheiro duas vezes. Níveis fortes se comportam como máquina única, mas recusam ou esperam sob partição; níveis eventuais sempre respondem, mas podem mostrar o dado de ontem. Desenhe o triângulo CAP do seu sistema, marque de que lado cada operação cede na partição e revise as marcas a cada incidente — a maioria dos apagões é escolha de consistência que ninguém escreveu.",
-      "type": "paragraph"
-    },
-    {
       "ordered": false,
-      "items": [
-        "Linearizável: ordem total respeitada, leitura enxerga a última escrita concluída.",
-        "Causal: causa e efeito em ordem; escritas concorrentes podem divergir.",
-        "Eventual: réplicas convergem quando as escritas param, sem prazo prometido.",
-        "CAP: sob partição, consistência ou disponibilidade — nunca os dois.",
-        "PACELC: sem partição, latência e consistência ainda se trocam."
-      ],
       "type": "list"
     },
     {
-      "title": "Conceitos-chave",
-      "items": [
-        {
-          "term": "Linearizável",
-          "definition": "O nível mais forte: tudo parece rodar numa máquina única em ordem de tempo real."
-        },
-        {
-          "term": "Consistência eventual",
-          "definition": "Promessa de que as réplicas convergem se as escritas pararem — sem limite de frescor."
-        },
-        {
-          "term": "Partição",
-          "definition": "Racha na rede que impede metade dos nós de alcançar a outra e força a escolha do CAP."
-        },
-        {
-          "term": "Disponibilidade",
-          "definition": "Garantia de que todo pedido a nó saudável recebe resposta, mesmo velha."
-        },
-        {
-          "term": "PACELC",
-          "definition": "O complemento de Abadi ao CAP: sem partição, a troca é latência contra consistência."
-        }
-      ],
-      "type": "keyTerms"
+      "text": "Etapa 4 — O teste da verdade: Jepsen e o seletor por operação",
+      "type": "heading"
     },
     {
-      "text": "Se ficar uma frase: partição um dia acontece — então cada operação precisa declarar se prefere responder talvez desatualizada ou recusar para continuar correta. Documente por operação, porque o próximo incidente vai perguntar exatamente isso. E escolha não documentada sempre parece bug no postmortem.",
+      "text": "Desde 2013, o projeto Jepsen testa bancos sob partição de verdade — e a lista de reprovados é longa e instrutiva: promessa de consistência se prova com cabo puxado, não com slide. Leve daqui o ritual: classifique cada operação pelo custo do erro, gire o seletor, escreva a escolha ao lado do endpoint. Curtida tolera contador aproximado; saldo jamais gasta duas vezes. Escolha não documentada sempre parece bug no postmortem — e o [Apache Cassandra](https://pt.wikipedia.org/wiki/Apache_Cassandra) que você viu no sharding é o exemplo vivo do seletor funcionando em produção.",
       "type": "paragraph"
     },
     {
-      "type": "callout",
-      "title": "Como estudar",
-      "text": "Pegue quatro operações reais — curtida, leitura de feed, pagamento, mudança de configuração — e prenda cada uma num nível com justificativa de uma linha. Depois desenhe o triângulo CAP marcando o que cada uma sacrifica na partição. Só avance quando defender nível diferente para leitura e escrita da mesma entidade sem hesitar."
+      "items": [
+        {
+          "text": "Brewer enuncia a conjectura no keynote: só duas entre consistência, disponibilidade e tolerância a partição — o trilema que rege a fase.",
+          "title": "CAP",
+          "year": "2000"
+        },
+        {
+          "text": "Gilbert e Lynch publicam a prova formal e definem com precisão a escolha sob partição: responder talvez velho ou recusar para continuar correto.",
+          "title": "Prova do CAP",
+          "year": "2002"
+        },
+        {
+          "text": "Abadi completa o quadro com o PACELC: nos períodos saudáveis, a troca entre latência e consistência continua valendo — CAP era só metade da história.",
+          "title": "PACELC",
+          "year": "2012"
+        },
+        {
+          "text": "Kyle Kingsbury começa a puxar cabos de verdade: o Jepsen testa bancos sob partição e publica as reprovações — consistência vira fato testável.",
+          "title": "Jepsen",
+          "year": "2013"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        {
+          "definition": "O contrato mais forte: operações parecem instantâneas e respeitam a ordem real.",
+          "term": "Linearizável"
+        },
+        {
+          "definition": "Réplicas que convergem quando as escritas param, sem prazo prometido.",
+          "term": "Consistência eventual"
+        },
+        {
+          "definition": "A rede partida no meio: o evento que força a escolha entre C e A.",
+          "term": "Partição"
+        },
+        {
+          "definition": "Responder sempre, mesmo que com o dado de ontem.",
+          "term": "Disponibilidade"
+        },
+        {
+          "definition": "Sem partição, a troca restante: latência contra consistência.",
+          "term": "PACELC"
+        }
+      ],
+      "title": "Conceitos-chave",
+      "type": "keyTerms"
+    },
+    {
+      "title": "CAP:  O Teorema que todo desenvolvedor tem que saber (Full Cycle)",
+      "type": "video",
+      "youtubeId": "syLXIvnUg0k"
+    },
+    {
+      "text": "Pegue três operações de um app seu (login, curtida, pagamento) e preencha a tabela: sob partição, cada uma responde ou recusa? Escreva a resposta ao lado do endpoint, como documentação de verdade. Depois, desenhe o triângulo do seu banco favorito e marque onde ele mora por padrão. Só avance quando cada operação tiver um lado declarado — porque o próximo incidente vai perguntar exatamente isso. A prova exige 100%.",
+      "title": "Mão na massa",
+      "type": "callout"
     }
   ],
   "relogios-distribuidos": [
     {
-      "text": "Relógio global não existe: relógios físicos têm skew, derivam e mentem por milissegundos — ordenar por timestamp erra. Relógios lógicos trocam a hora da parede por causalidade: contadores de Lamport capturam o aconteceu-antes, e relógios vetoriais detectam causalidade e concorrência com exatidão. Aqui você vê como sistemas distribuídos ordenam aquilo em que o relógio mente — do heartbeat ao snapshot, até o commit em ordem total.",
+      "text": "Relógio global não existe: relógios físicos têm skew, derivam e mentem por milissegundos — ordenar eventos por carimbo de hora erra. Relógios lógicos trocam a hora da parede por causalidade: contadores que capturam o aconteceu-antes, com exatidão crescente até os vetores. Aqui você aprende a ordenar aquilo em que o relógio mente.",
       "type": "lede"
     },
     {
-      "text": "A consistência e o CAP ficaram para trás com o preço das réplicas nomeado — mas os eventos ainda precisam de ordem. Sem um agora compartilhado, decidir qual escrita veio primeiro ou se duas atualizações concorrem pede um relógio feito de mensagens, não de quartzo. O tempo lógico sustenta tudo: detecção de conflitos, snapshots consistentes, ordem de commit dos logs replicados. Este tópico converte o vocabulário de consistência num mecanismo que dá para simular com papel, caneta e poucas linhas de código.",
-      "type": "paragraph"
-    },
-    {
-      "text": "História",
+      "text": "Etapa 1 — O relógio mente: skew e o aconteceu-antes",
       "type": "heading"
     },
     {
-      "text": "Leslie Lamport fundou a área em 1978 com o tempo lógico: uma regra de contadores que carimba o aconteceu-antes sem relógio sincronizado. Uma década depois, Fidge e Mattern generalizaram contadores em relógios vetoriais, que capturam a causalidade exata em vez de parcial. O Spanner do Google atacou pelo lado oposto com o TrueTime, explicitando a incerteza física com relógios atômicos e GPS. E a síntese moderna é o relógio lógico híbrido, que casa hora física e contador lógico. Leitura de fundo: tempo lógico e vetores em [sistemas distribuídos](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribuído).",
+      "text": "A consistência precificou as réplicas, mas os eventos ainda precisam de ordem — e não há um agora compartilhado. Cada máquina tem seu quartzo, cada quartzo deriva: o skew, a diferença entre dois relógios no mesmo instante, invalida qualquer ordenação por timestamp cru entre máquinas. Leslie Lamport fundou a saída em 1978: esqueça a hora, observe as causas. Se um evento A pode ter influenciado B (mensagem enviada e recebida), então A aconteceu-antes de B — e qualquer relógio honesto precisa numerar A menor que B. Causa vira número; número vira ordem. É a ideia que sustenta detecção de conflitos, snapshots e a ordem de commit dos logs em todo [sistema de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribuído).",
       "type": "paragraph"
     },
     {
-      "title": "Linha do tempo",
-      "items": [
-        {
-          "year": "1978",
-          "title": "Lamport",
-          "text": "Lamport publica o tempo lógico: contadores ordenam o aconteceu-antes num paper só."
-        },
-        {
-          "year": "1988",
-          "title": "Vetores",
-          "text": "Fidge e Mattern criam, independentes, os relógios vetoriais com causalidade exata."
-        },
-        {
-          "year": "2007",
-          "title": "Spanner TrueTime",
-          "text": "Google explicita a incerteza do relógio com atômicos e GPS no TrueTime."
-        },
-        {
-          "year": "2010s",
-          "title": "HLC híbrido",
-          "text": "Relógios lógicos híbridos juntam tempo físico e contador lógico por toda parte."
-        }
-      ],
-      "type": "timeline"
-    },
-    {
-      "text": "Contexto: onde se encaixa",
+      "text": "Etapa 2 — Contadores que respeitam causas: relógio de Lamport",
       "type": "heading"
     },
     {
-      "text": "No mapa, este tópico ordena a consistência: aconteceu-antes sem NTP perfeito é o que deixa réplicas, snapshots e protocolos de commit concordarem sobre o que veio primeiro. Ele se apoia na base de distribuídos e nas trocas do CAP, e alimenta a [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) adiante — onde suspeitar de um nó morto e saber que ele morreu são coisas distintas, separadas por timeouts que relógio nenhum torna exatos. Domine Lamport e vetores aqui e todo argumento de ordem adiante vira contabilidade, não mágica.",
+      "text": "A regra do relógio de Lamport cabe num cartão: incremente o contador antes de cada evento local, carimbe o valor ao enviar mensagem e, ao receber, faça máximo entre o seu e o recebido, mais um. Pronto: causas ganham carimbos menores que efeitos, sempre — sem NTP, sem GPS, sem confiança em hardware. O preço é a miopia: carimbos menores nem sempre significam causa (o relógio pode andar sozinho), então o relógio de Lamport dá ordem parcial barata, não veredito. Para depurar [replicação de dados](https://pt.wikipedia.org/wiki/Replicação_de_dados) com atraso e entender por que a [latência](https://pt.wikipedia.org/wiki/Latência) embaralha leituras, essa contabilidade já resolve metade dos mistérios.",
       "type": "paragraph"
     },
     {
-      "text": "Uso: para que serve",
+      "alt": "Diagrama do relógio de Lamport",
+      "caption": "Relógio de Lamport: cada processo conta sozinho; ao receber mensagem, adota o máximo mais um — causas sempre menores que efeitos.",
+      "credit": "Dr. Greywolf, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Lamport-Clock-en.svg",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Lamport-Clock-en.svg/960px-Lamport-Clock-en.svg.png",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 3 — Exatidão total: relógio vetorial e snapshot",
       "type": "heading"
     },
     {
-      "text": "Na prática, carimbe eventos em vez de confiar em timestamps: as regras de Lamport mandam incrementar antes de enviar e fazer máximo-mais-um ao receber — causas ganham carimbos menores que efeitos, sempre. Vetores vão além, carregando uma entrada por processo para comparar dois eventos quaisquer como causais ou concorrentes. Use Lamport para ordem parcial barata, vetores para detecção exata de conflito, snapshots para cortes coerentes — e ordem total por cima quando um log ou commit pede uma sequência única que todos repetem igual.",
+      "text": "Uma década depois, Fidge e Mattern generalizaram o contador num vetor: o relógio vetorial carrega uma entrada por processo, e comparar dois vetores responde com exatidão se os eventos são causais ou concorrentes — conflito detectável em vez de adivinhado. É o motor dos carrinhos colaborativos e dos bancos multimestre que precisam fundir escritas. E para fotografar o sistema inteiro sem parar o mundo, o snapshot corta todos os processos numa fronteira causalmente consistente: ninguém fotografa o efeito sem a causa. Suspeitar de um nó morto sem ter certeza — o drama da [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) adiante — começa exatamente aqui, onde relógio nenhum é exato.",
       "type": "paragraph"
     },
     {
-      "ordered": false,
       "items": [
         "Skew primeiro: nunca ordene eventos de máquinas distintas por timestamp cru.",
         "Regra de Lamport: tick local, carimbo no envio, máximo-mais-um no recebimento.",
-        "Vetores: um contador por processo revela causalidade e concorrência exatas.",
-        "Snapshots: corte o sistema numa fronteira causalmente consistente.",
-        "Ordem total: desempate determinístico quando uma sequência única é exigida."
+        "Relógio vetorial: um contador por processo revela causalidade e concorrência exatas.",
+        "Snapshot: corte o sistema numa fronteira causalmente consistente.",
+        "Hora física por último: TrueTime e HLCs casam quartzo com contador quando dá."
       ],
+      "ordered": false,
       "type": "list"
     },
     {
-      "title": "Conceitos-chave",
+      "alt": "Diagrama do relógio vetorial",
+      "caption": "Relógio vetorial: um contador por processo — comparando vetores, dá para dizer se dois eventos são causais ou concorrentes.",
+      "credit": "Nae'blis, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Vector_Clock.svg",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Vector_Clock.svg/960px-Vector_Clock.svg.png",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 4 — A hora atômica: TrueTime e o relógio híbrido",
+      "type": "heading"
+    },
+    {
+      "text": "O Google atacou pelo lado oposto: em vez de abolir a hora física, explicitou a incerteza dela — o TrueTime do Spanner devolve intervalos (entre 2 e 8ms atrás, por exemplo) usando relógios atômicos e GPS, e o commit espera a incerteza passar. Funciona, ao preço de hardware exótico. A síntese que venceu na prática é o relógio lógico híbrido: carimba hora física mais contador lógico, perto do relógio de parede e correto na causalidade — o que os [bancos de dados distribuídos](https://pt.wikipedia.org/wiki/Banco_de_dados_distribuído) modernos usam quando precisam das duas coisas. Domine Lamport e vetores aqui e todo argumento de ordem adiante vira contabilidade, não mágica.",
+      "type": "paragraph"
+    },
+    {
       "items": [
         {
-          "term": "Skew",
-          "definition": "Distância entre dois relógios físicos no mesmo instante — a fábrica das mentiras de timestamp."
+          "text": "Lamport publica o tempo lógico: contadores que ordenam o aconteceu-antes sem relógio sincronizado — a área nasce num artigo só.",
+          "title": "Tempo lógico",
+          "year": "1978"
         },
         {
-          "term": "Aconteceu-antes",
-          "definition": "Ordem parcial de Lamport erguida de passos locais mais pares envio-recebimento."
+          "text": "Fidge publica os relógios vetoriais; Mattern chega ao mesmo desenho em 1989: causalidade exata em vez de parcial — concorrência vira fato computável.",
+          "title": "Vetores",
+          "year": "1988"
         },
         {
-          "term": "Relógio de Lamport",
-          "definition": "Contador único por processo sob as regras de tick, carimbo e máximo-mais-um."
+          "text": "O Google descreve o TrueTime no artigo do Spanner: incerteza do relógio explicitada com atômicos e GPS — commit espera a dúvida passar.",
+          "title": "TrueTime",
+          "year": "2012"
         },
         {
-          "term": "Relógio vetorial",
-          "definition": "Um contador por processo em cada nó, com teste exato de causalidade e concorrência."
-        },
-        {
-          "term": "Snapshot",
-          "definition": "Corte causalmente consistente do estado, usado em recuperação e depuração."
+          "text": "Kulkarni e colegas apresentam os relógios lógicos híbridos: hora física perto do muro, contador lógico garantindo a causa — a síntese que a indústria adota.",
+          "title": "HLC híbrido",
+          "year": "2014"
         }
       ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        {
+          "definition": "A diferença entre dois relógios físicos no mesmo instante: por isso timestamp cru não ordena.",
+          "term": "Skew"
+        },
+        {
+          "definition": "A relação de causa entre eventos: se A pode ter influenciado B, A vem antes.",
+          "term": "Aconteceu-antes"
+        },
+        {
+          "definition": "Contador único por processo com regra de máximo-mais-um: ordem parcial barata.",
+          "term": "Relógio de Lamport"
+        },
+        {
+          "definition": "Um contador por processo: compara dois eventos e separa causalidade de concorrência.",
+          "term": "Relógio vetorial"
+        },
+        {
+          "definition": "A foto do sistema inteiro cortada numa fronteira causalmente consistente.",
+          "term": "Snapshot"
+        }
+      ],
+      "title": "Conceitos-chave",
       "type": "keyTerms"
     },
     {
-      "language": "python",
       "code": "c = {'P0': 0, 'P1': 0, 'P2': 0}\ndef local(p):\n    c[p] += 1\n    return c[p]\ndef send(p):\n    c[p] += 1\n    return c[p]\ndef recv(p, ts):\n    c[p] = max(c[p], ts) + 1\n    return c[p]\nprint(local('P0'), send('P0'), recv('P1', 2), local('P2'), recv('P2', 3))",
+      "language": "python",
       "type": "code"
     },
     {
-      "type": "callout",
-      "title": "Como estudar",
-      "text": "Carimbe seis eventos em três processos à mão, aplicando tick, carimbo no envio e máximo-mais-um até os números saírem mecânicos. Depois ache um par concorrente e prove com vetores. Só avance quando carimbos iguais não conseguirem mais vender a ideia de simultaneidade."
+      "title": "Sistemas Distribuídos - Aula 12 - Abordagens de sincronização (UNIVESP)",
+      "type": "video",
+      "youtubeId": "qY6o64vaVQ8"
+    },
+    {
+      "text": "Com papel e caneta, desenhe 3 processos e 4 mensagens e carimbe tudo pela regra de Lamport; depois converta para vetores e marque quais pares são concorrentes. Rode o código e confira seus carimbos contra os dele. Só avance quando responder sem hesitar: por que dois eventos com o mesmo carimbo de Lamport podem não ter relação nenhuma? A prova exige 100%.",
+      "title": "Mão na massa",
+      "type": "callout"
     }
   ],
   "tolerancia-falhas": [
     {
-      "text": "Máquina cai, rede parte, deploy quebra no pico: a pergunta nunca é se — é com quanta graça. Tolerância a falhas detecta rápido, isola o pedaço quebrado e degrada o serviço em vez de desabar junto. Aqui você encontra detectores por heartbeat, o disjuntor fechado-aberto-meio-aberto, backpressure com retry e jitter, e o cache velho que vale mais que a página de erro.",
+      "text": "Máquina cai, rede parte, deploy quebra no pico: a pergunta nunca é se — é com quanta graça. Tolerância a falhas detecta rápido, isola o pedaço quebrado e degrada o serviço em vez de desabar junto. Aqui moram os detectores por heartbeat, o disjuntor de três estados e o retry com jitter que separa incidente de apagão.",
       "type": "lede"
     },
     {
-      "text": "Depois dos relógios lógicos, uma lição ficou: suspeitar de um nó e saber que ele morreu se revelaram coisas diferentes. A tolerância a falhas mora exatamente nesse vão: agir sob suspeita com timeouts, porque a certeza nunca chega a tempo. Os padrões abaixo protegem cada camada já estudada — eleições de consenso, leituras de réplica, escolhas de consistência — e são o ingresso para streaming e armazenamento adiante, onde backpressure e degradação decidem se um incidente vira nota de rodapé ou apagão.",
-      "type": "paragraph"
-    },
-    {
-      "text": "História",
+      "text": "Etapa 1 — Suspeitar não é saber: heartbeat e timeout",
       "type": "heading"
     },
     {
-      "text": "Desconfiar pelo silêncio é antigo: detectores de heartbeat com timeout vigiam servidores desde os anos 1970. Michael Nygard sistematizou os padrões de estabilidade no Release It! (2007), dando forma canônica a disjuntor e anteparo. A Netflix passou a quebrar a produção de propósito com o Chaos Monkey em 2011, provando que falha ensaiada vale mais que uptime torcido. E o movimento SRE transformou falha em orçamento, com SLOs e margem de erro. O fio condutor: conte com falsos positivos, ensaie a queda e gaste confiabilidade como dinheiro. Ver [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) e padrões de estabilidade.",
+      "text": "Depois dos relógios lógicos, uma lição ficou: suspeitar de um nó e saber que ele morreu são coisas diferentes — e a certeza nunca chega a tempo. A [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) mora nesse vão: cada nó manda um heartbeat periódico (estou vivo!) e quem cala além do timeout é marcado como suspeito, com falsos positivos incluídos no preço da velocidade. Em [sistemas de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribuído), agir sob suspeita é obrigatório: eleição de líder, leitura de réplica e commit nenhum podem esperar a prova definitiva. Timeout curto demais gera alarme falso e eleição à toa; longo demais vira indisponibilidade. Calibrar esse parafuso é metade do ofício.",
       "type": "paragraph"
     },
     {
-      "title": "Linha do tempo",
+      "text": "Etapa 2 — Pare de bater em porta fechada: disjuntor",
+      "type": "heading"
+    },
+    {
+      "text": "Chamar um serviço caído em loop é cavar o próprio buraco: cada chamada presa consome thread, fila e paciência — até o chamador cair junto. O disjuntor resolve com três estados: fechado (fluxo normal, contando falhas), aberto (falha rápido sem nem chamar, devolvendo erro barato) e meio-aberto (deixa passar um fio de tráfego para testar a recuperação). Três falhas seguidas? Abre. Um teste passou? Fecha de novo. É o padrão que protege [microsserviço](https://pt.wikipedia.org/wiki/Microsserviço) de microsserviço, e o diagrama de estados abaixo vale mais que mil páginas: decore as três setas — falhar, testar, retomar.",
+      "type": "paragraph"
+    },
+    {
+      "alt": "Diagrama de estados do disjuntor",
+      "caption": "O disjuntor em três estados: fechado conduz, aberto falha rápido, meio-aberto testa a volta — e só então fecha.",
+      "credit": "MovGP0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Circuit_breaker_pattern_state_diagram.svg",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Circuit_breaker_pattern_state_diagram.svg/960px-Circuit_breaker_pattern_state_diagram.svg.png",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 3 — Caia de pé: degradação graciosa e backpressure",
+      "type": "heading"
+    },
+    {
+      "text": "Isolada a queda, o serviço precisa continuar útil capenga: isso é degradação graciosa — trocar a resposta perfeita pela possível (cache velho em vez de erro, feed sem personalização, escrita adiada com aviso). Feature flags desligam o pedaço caro em segundos, sem deploy. E quando a enxurrada chega, entra o backpressure: em vez de fila sem limite que estoura memória, o sistema empurra a pressão para trás — recusa com 429, descarta com política, pede calma ao produtor. [Balanceamento de carga](https://pt.wikipedia.org/wiki/Balanceamento_de_carga) e [computação em nuvem](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_em_nuvem) elástica ajudam, mas nenhum auto-scaling salva quem aceita tudo e responde nada.",
+      "type": "paragraph"
+    },
+    {
       "items": [
-        {
-          "year": "1970s",
-          "title": "Timeouts",
-          "text": "Detectores de heartbeat com timeout passam a desconfiar do silêncio em vez de esperar prova."
-        },
-        {
-          "year": "2007",
-          "title": "Release It!",
-          "text": "Nygard cataloga os padrões de estabilidade: disjuntor, anteparo, timeouts e backpressure."
-        },
-        {
-          "year": "2011",
-          "title": "Chaos Monkey",
-          "text": "Netflix quebra a produção de propósito e torna a falha ensaiada prática central."
-        },
-        {
-          "year": "2015",
-          "title": "SRE+ SLO",
-          "text": "Falha vira orçamento: SLOs e margem de erro precificam a confiabilidade."
-        }
-      ],
-      "type": "timeline"
-    },
-    {
-      "text": "Contexto: onde se encaixa",
-      "type": "heading"
-    },
-    {
-      "text": "No mapa, este tópico opera o capítulo dos relógios: suspeito não é morto, mas é preciso agir como se fosse — com timeouts calibrados para falsos positivos. Ele protege eleições de consenso contra espera infinita, leituras de réplica contra seguidores travados e promessas de consistência contra o nó lento que arrasta cada operação. Tudo adiante — offsets de streaming, arquivos distribuídos, sagas — conta com o chamador que falha rápido, recua com jitter e degrada em vez de amplificar a queda.",
-      "type": "paragraph"
-    },
-    {
-      "text": "Uso: para que serve",
-      "type": "heading"
-    },
-    {
-      "text": "Na prática, o detector marca o par como suspeito quando heartbeats atrasam além do timeout — aceitando alarmes falsos ocasionais como preço da velocidade. O disjuntor aberto falha rápido sem chamar o serviço caído; o meio-aberto testa a recuperação com um fio de tráfego; o fechado retoma o fluxo normal. Degrade leituras com cache velho e feature flags em vez de errar, aplique backpressure em vez de filas sem limite e tente de novo com jitter e orçamento: retries sincronizados sobre um serviço voltando são um DDoS contra si mesmo — a temida retry storm.",
-      "type": "paragraph"
-    },
-    {
-      "ordered": false,
-      "items": [
-        "Detector: heartbeat mais timeout, com falsos positivos incluídos por projeto.",
+        "Heartbeat: estou-vivo periódico; silêncio além do timeout vira suspeita, não certeza.",
         "Disjuntor: fechado, aberto, meio-aberto — falha rápido, testa e retoma.",
-        "Degradar: cache velho e flags valem mais que erro em leitura tolerante.",
-        "Backpressure: descarte ou enfileire com limite em vez de desabar.",
-        "Retry com jitter: espalhe tentativas com orçamento, nunca em loop infinito."
+        "Degradação graciosa: cache velho e flags valem mais que erro em leitura tolerante.",
+        "Backpressure: recuse ou enfileire com limite em vez de desabar.",
+        "Retry com jitter: espalhe tentativas com orçamento, nunca em loop sincronizado."
       ],
+      "ordered": false,
       "type": "list"
     },
     {
-      "title": "Conceitos-chave",
+      "text": "Etapa 4 — Tente de novo sem causar outro incidente: jitter e orçamento",
+      "type": "heading"
+    },
+    {
+      "text": "O retry é remédio com overdose conhecida: mil clientes esperando o mesmo timeout e tentando juntos viram um DDoS contra o próprio serviço que voltava — a temida retry storm. O antídoto tem duas partes: jitter, a espera sorteada que dessincroniza a manada, e orçamento, o teto de tentativas por minuto que, estourado, vira desistência elegante. Some o timeout/backoff da primeira aula e o kit fecha: detectar por heartbeat, isolar com disjuntor, degradar com graça, pressionar para trás e tentar com juízo. Ensaie a queda com chaos de propósito — falha ensaiada em dia calmo vale mais que uptime torcido em dia de pico.",
+      "type": "paragraph"
+    },
+    {
       "items": [
         {
-          "term": "Heartbeat",
-          "definition": "Sinal periódico de vida cuja ausência além do timeout marca o par como suspeito."
+          "text": "O Google assume o impensável no GFS: milhares de máquinas baratas, falhas como rotina — o desenho que normaliza a queda em vez de negá-la.",
+          "title": "Falha como rotina",
+          "year": "2003"
         },
         {
-          "term": "Disjuntor",
-          "definition": "Guarda de três estados — fechado, aberto, meio-aberto — que falha rápido sob falha."
+          "text": "Nygard cataloga no Release It! os padrões de estabilidade: disjuntor, anteparo, timeouts e backpressure ganham forma canônica.",
+          "title": "Release It!",
+          "year": "2007"
         },
         {
-          "term": "Degradação graciosa",
-          "definition": "Servir respostas menores porém úteis, como cache velho, em vez de erros."
+          "text": "A Netflix conta que quebra a produção de propósito com o exército símio: falha ensaiada vira prática central — e o caos, ferramenta.",
+          "title": "Chaos Monkey",
+          "year": "2011"
         },
         {
-          "term": "Backpressure",
-          "definition": "Pedido do destino para os produtores pisarem no freio antes da fila estourar."
-        },
-        {
-          "term": "Jitter",
-          "definition": "Pitadas de aleatoriedade nos atrasos de retry contra trovoadas sincronizadas."
+          "text": "O Google publica o livro de SRE: falha vira orçamento, com SLOs e margem de erro — confiabilidade gasta como dinheiro.",
+          "title": "Livro SRE",
+          "year": "2016"
         }
       ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        {
+          "definition": "O estou-vivo periódico; silêncio além do timeout marca o par como suspeito.",
+          "term": "Heartbeat"
+        },
+        {
+          "definition": "Fechado, aberto, meio-aberto: falha rápido sem chamar o caído e testa a volta.",
+          "term": "Disjuntor"
+        },
+        {
+          "definition": "Trocar a resposta perfeita pela possível: cache velho e flags em vez de erro.",
+          "term": "Degradação graciosa"
+        },
+        {
+          "definition": "Empurrar a pressão para trás: recusar ou enfileirar com limite em vez de desabar.",
+          "term": "Backpressure"
+        },
+        {
+          "definition": "A espera sorteada que dessincroniza retries e evita a tempestade sincronizada.",
+          "term": "Jitter"
+        }
+      ],
+      "title": "Conceitos-chave",
       "type": "keyTerms"
     },
     {
-      "language": "python",
       "code": "import random; random.seed(7)\nstate, fails = 'closed', 0\ndef call(ok):\n    global state, fails\n    if state == 'open': return 'fail-fast'\n    if ok: fails = 0; state = 'closed'; return 'ok'\n    fails += 1\n    if fails >= 3: state = 'open'\n    wait = min(8, 2 ** fails) + random.random()\n    return f'retry em {wait:.1f}s ({state})'\nprint([call(False) for _ in range(4)])\nprint(call(True), state)",
+      "language": "python",
       "type": "code"
     },
     {
-      "type": "callout",
-      "title": "Como estudar",
-      "text": "Simule um detector com timeout no papel: três heartbeats chegam, dois faltam — decida suspeito ou morto e defenda. Depois rode o código do disjuntor e veja-o abrir após três falhas. Só avance quando retry infinito soar como ameaça, não como resgate."
+      "title": "Como Criar Microsserviços que Suportam Falhas? // Mão no Código by Red Hat #5 (Código Fonte TV)",
+      "type": "video",
+      "youtubeId": "aX5pUsiAHOY"
+    },
+    {
+      "text": "Rode o código e observe o disjuntor abrir na terceira falha e falhar rápido na quarta; depois mude o limite para 5 e o teto de espera para 30 e descreva o que muda. No papel, desenhe seu app favorito como caixas e marque: onde há heartbeat, onde falta disjuntor, onde o retry não tem jitter. Só avance quando cada seta entre caixas tiver um plano de queda escrito. A prova exige 100%.",
+      "title": "Mão na massa",
+      "type": "callout"
     }
   ],
   "streaming-kafka": [
     {
-      "text": "Do lote ao rio: em vez de processar arquivos parados, o streaming trata eventos contínuos com tópicos, partições e consumidores que retomam do offset. Aqui você modela um tópico com partições, o marcador de offset que permite replay, a retenção de dias e a escada de semânticas — no-máximo-uma, pelo-menos-uma e exatamente-uma com consumidor idempotente.",
+      "text": "Do lote ao rio: em vez de processar arquivos parados, o streaming trata eventos contínuos — tópicos divididos em partições, consumidores que retomam do offset, história guardada por dias. Aqui você modela um tópico na mão, entende o replay que salva incidentes e sobe a escada das semânticas até o exactly-once.",
       "type": "lede"
     },
     {
-      "text": "Traga tolerância a falhas na bagagem: detectores, disjuntores e backpressure entrando no rio. Streaming é onde essas defesas pagam aluguel — consumidores falham e retomam, brokers caem e partições rebalanceiam, retries ameaçam trovoadas que a idempotência precisa domar. Leia o Kafka como mensageria em escala planetária e replayável: a abstração de log do consenso, crescida até virar infraestrutura. Isso antes que o armazenamento persista o rio e as sagas dancem nas margens.",
-      "type": "paragraph"
-    },
-    {
-      "text": "História",
+      "text": "Etapa 1 — O rio em vez da fila: tópico e partição",
       "type": "heading"
     },
     {
-      "text": "O LinkedIn construiu o Kafka em 2011 como o log para tudo, unificando batch e stream atrás de partições append-only. Samza e Flink chegaram em 2014 para computar o rio em tempo real com operadores de estado. O KSQL (2017) colocou SQL sobre streams e barateou a entrada no paradigma. Nos anos 2020, o streaming virou o padrão e o batch, o caso especial — com a retenção transformando fila em história replayável. O desenho de referência é o [Apache Kafka](https://pt.wikipedia.org/wiki/Apache_Kafka), o log de commits distribuído por trás de tudo.",
+      "text": "Traga a tolerância a falhas na bagagem: detectores, disjuntores e backpressure entram no rio — é aqui que essas defesas pagam aluguel. No [Apache Kafka](https://pt.wikipedia.org/wiki/Apache_Kafka), tudo é um log: cada assunto vira um tópico, e cada tópico se divide em partições — fatias ordenadas e append-only que dão paralelismo com ordem por chave. Publicar é acrescentar no fim; consumir é ler na sequência. Diferente da fila que apaga ao entregar, o rio guarda: a partição ordena dentro dela, nunca no tópico inteiro — a pegadinha que reprova em entrevista. É a mensageria em escala planetária que os [microsserviços](https://pt.wikipedia.org/wiki/Microsserviço) usam para conversar sem se conhecer, em todo [sistema de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribuído) orientado a eventos.",
       "type": "paragraph"
     },
     {
-      "title": "Linha do tempo",
-      "items": [
-        {
-          "year": "2011",
-          "title": "Kafka (LinkedIn)",
-          "text": "LinkedIn constrói o Kafka: um log distribuído por trás de cada feed e métrica."
-        },
-        {
-          "year": "2014",
-          "title": "Samza/Flink",
-          "text": "Processadores de stream com estado chegam para computar o rio em tempo real."
-        },
-        {
-          "year": "2017",
-          "title": "KSQL",
-          "text": "SQL sobre streams barateia a entrada no paradigma inteiro."
-        },
-        {
-          "year": "2020s",
-          "title": "Streaming padrão",
-          "text": "Streaming vira o padrão e batch, o caso especial, por toda parte."
-        }
-      ],
-      "type": "timeline"
-    },
-    {
-      "text": "Contexto: onde se encaixa",
+      "text": "Etapa 2 — O marcador que permite voltar no tempo: offset e retenção",
       "type": "heading"
     },
     {
-      "text": "No mapa, este tópico é a mensageria em escala planetária e replayável: a ideia de log do consenso, endurecida pelos padrões de tolerância, servindo cada consumidor capaz de guardar um offset. Ele alimenta o armazenamento distribuído, que persiste o rio, e a coreografia de sagas, que reage aos seus eventos. Toda vez que um desenho adiante disser 'releia a semana passada' ou 'retome de onde parou', está gastando o vocabulário de offsets construído aqui.",
+      "text": "Cada consumidor guarda seu offset: o marcador da última mensagem lida em cada partição. Caiu no meio? Retoma do offset commitado, sem perder nem reler o mundo. E porque o log fica guardado pela retenção — dias ou semanas de história em disco — dá para fazer replay: reler a semana passada para corrigir um bug, subir um serviço novo, auditar o passado. Fila vira história; incidente vira reprocessamento. O preço é disco e o cuidado com o commit do offset: commitar antes de processar pode perder mensagem; depois, pode duplicar — e é dessa escolha que nasce a escada das semânticas.",
       "type": "paragraph"
     },
     {
-      "text": "Uso: para que serve",
+      "alt": "Visão geral do Apache Kafka",
+      "caption": "O Kafka em uma imagem: produtores publicam, o cluster guarda o log em partições, grupos de consumidores leem no seu ritmo.",
+      "credit": "Ch.ko123, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Overview_of_Apache_Kafka.svg",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Overview_of_Apache_Kafka.svg/960px-Overview_of_Apache_Kafka.svg.png",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 3 — A escada das semânticas: do no-máximo-uma ao exactly-once",
       "type": "heading"
     },
     {
-      "text": "Na prática, divida o tópico em partições para paralelismo com ordem por chave, publique append-only e deixe cada consumidor rastrear o offset e commitar progresso. A retenção guarda o log por dias para a falha fazer replay em vez de perder história. Suba a escada de semânticas com intenção: no-máximo-uma pode perder, pelo-menos-uma pode duplicar, e exatamente-uma pede broker mais consumidor idempotente ou transacional. Guarde a pegadinha que reprova em entrevista: partição ordena dentro, nunca no tópico inteiro.",
+      "text": "Suba com intenção: no-máximo-uma pode perder (commita antes, cai no meio, adeus mensagem); pelo-menos-uma pode duplicar (processa, cai antes de commitar, relê tudo) — e duplicata só é segura com consumidor idempotente. O topo, exactly-once, exige broker e consumidor transacionais combinados: escrita do resultado mais commit do offset na mesma transação. Caro, mas é o que permite contar dinheiro em cima de rio. A [replicação de dados](https://pt.wikipedia.org/wiki/Replicação_de_dados) do log entre brokers (fator de replicação 3, escrita por quórum) garante que o rio sobreviva à morte de máquinas — a mesma [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) da fase, agora em escala de trilhões de mensagens.",
       "type": "paragraph"
     },
     {
-      "ordered": false,
       "items": [
         "Tópico mais partições: paralelismo com ordem por chave preservada.",
         "Offset: o marcador commitado que permite retomar e replay.",
         "Retenção: dias de log transformando fila em história.",
         "Idempotência: a propriedade do consumidor que torna retries seguros.",
-        "Escada de semânticas: no-máximo, pelo-menos, exatamente-uma — escolha por caso."
+        "Exactly-once: broker mais consumidor transacionais — o topo da escada."
       ],
+      "ordered": false,
       "type": "list"
     },
     {
-      "title": "Conceitos-chave",
+      "text": "Etapa 4 — O rio em produção: grupos, rebalance e o compactado",
+      "type": "heading"
+    },
+    {
+      "text": "Na prática, consumidores se organizam em grupos: cada partição tem um dono por grupo, e se um dono morre o grupo rebalanceia as partições entre os vivos — offset commitado na mão, ninguém relê o mundo. Para estado atual (não história), o tópico compactado guarda só o último valor por chave: o rio vira tabela. E quando o volume aperta, o backpressure do consumidor lento segura o produtor em vez de estourar memória. Leia o Kafka como o log do consenso crescido até virar infraestrutura: a mesma ideia de sequência única e replayável, agora servindo cada time capaz de guardar um offset.",
+      "type": "paragraph"
+    },
+    {
       "items": [
         {
-          "term": "Tópico",
-          "definition": "O log nomeado onde produtores anexam e consumidores assinam."
+          "text": "O LinkedIn constrói o Kafka como o log para tudo: partições append-only unificando batch e stream atrás de uma API só.",
+          "title": "Kafka",
+          "year": "2011"
         },
         {
-          "term": "Partição",
-          "definition": "Fatia ordenada de um tópico: paralelismo com ordem por chave."
+          "text": "O Kafka vira projeto top-level da Apache: a comunidade assume o rio — e a adoção explode para além do LinkedIn.",
+          "title": "Apache top-level",
+          "year": "2012"
         },
         {
-          "term": "Offset",
-          "definition": "Marcador de posição cujo commit registra progresso e permite replay."
+          "text": "O Kafka Streams chega na versão 0.10: processar o rio sem cluster separado — biblioteca, não framework.",
+          "title": "Kafka Streams",
+          "year": "2016"
         },
         {
-          "term": "Retenção",
-          "definition": "Quanto tempo o broker guarda o log disponível para reconsumo."
-        },
-        {
-          "term": "Exactly-once",
-          "definition": "Semântica em que broker mais consumidor idempotente fazem cada evento contar uma vez."
+          "text": "A Confluent lança o KSQL: SQL sobre streams — a porta de entrada barata para o paradigma inteiro.",
+          "title": "KSQL",
+          "year": "2017"
         }
       ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        {
+          "definition": "O assunto nomeado do rio; divide-se em partições ordenadas e append-only.",
+          "term": "Tópico"
+        },
+        {
+          "definition": "A fatia ordenada do tópico: unidade de paralelismo e de ordem por chave.",
+          "term": "Partição"
+        },
+        {
+          "definition": "O marcador da última mensagem lida: permite retomar e fazer replay.",
+          "term": "Offset"
+        },
+        {
+          "definition": "Os dias de log guardado em disco que transformam fila em história.",
+          "term": "Retenção"
+        },
+        {
+          "definition": "Cada mensagem processada uma única vez: broker mais consumidor transacionais.",
+          "term": "Exactly-once"
+        }
+      ],
+      "title": "Conceitos-chave",
       "type": "keyTerms"
     },
     {
-      "language": "python",
       "code": "log = {0: ['a', 'b', 'c'], 1: ['d', 'e'], 2: ['f']}\noffset = {0: 0, 1: 0, 2: 0}\ndef poll(p):\n    i = offset[p]\n    if i >= len(log[p]): return None\n    offset[p] += 1\n    return log[p][i]\nprint(poll(0), poll(0), offset)\nprint('falha! replay de', offset[0])\noffset[0] -= 1\nprint('replay:', poll(0), offset)",
+      "language": "python",
       "type": "code"
     },
     {
-      "type": "callout",
-      "title": "Como estudar",
-      "text": "Modele um tópico de três partições no papel e caminhe um consumidor por commits, queda e replay antes de tocar no código. Depois rode o snippet e force o caminho de falha. Só avance quando ordem global entre partições soar errada por instinto."
+      "title": "Apache Kafka: Mensageria e Stream para microsserviços do zero (Full Cycle)",
+      "type": "video",
+      "youtubeId": "fihfn4rSLLw"
+    },
+    {
+      "text": "Rode o código e observe o offset andar, a falha e o replay recuperar a mensagem; depois simule um rebalance: zere um offset e conte quantas mensagens seriam relidas. No papel, desenhe um tópico de 3 partições, 2 consumidores em grupo, e redistribua após a morte de um. Só avance quando explicar por que partição ordena dentro e nunca no tópico inteiro. A prova exige 100%.",
+      "title": "Mão na massa",
+      "type": "callout"
     }
   ],
   "armazenamento-distribuido": [
     {
-      "text": "Arquivo e objeto em escala planetária pedem mais que um disco maior: chunks espalhados por máquinas, anéis sem mestre e blobs imutáveis atrás de uma API. Aqui você compara o GFS — mestre de metadados mais chunks replicados — contra o Dynamo — anel sem mestre decidido por quórum — e fecha com objetos estilo S3: chave para blob, imutável, versionado e durável às onze noves.",
+      "text": "Arquivo e objeto em escala planetária pedem mais que um disco maior: chunks espalhados por máquinas, anéis sem mestre e blobs imutáveis atrás de uma API. Aqui você compara o GFS — mestre de metadados mais chunks replicados — contra o Dynamo — anel sem mestre decidido por quórum — e fecha com objetos estilo S3: imutáveis, versionados e duráveis.",
       "type": "lede"
     },
     {
-      "text": "Replicação com quórum e logs de streaming ficaram para trás, com cópias, fatias e offsets virando rotina. O armazenamento distribuído persiste tudo isso em disco: as mesmas ideias de líder, seguidor e quórum agora posicionam bytes em vez de mensagens, e políticas de retenção convertem o rio em história. Leia como a camada física da fase — arquivos GFS para computação, anéis Dynamo para servir sempre, objetos para o resto — antes que as transações peçam a esses stores um acordo entre serviços.",
-      "type": "paragraph"
-    },
-    {
-      "text": "História",
+      "text": "Etapa 1 — Fatiar o arquivo: chunk e metadados",
       "type": "heading"
     },
     {
-      "text": "O Google publicou o GFS em 2003: chunks de 64MB, um mestre com todos os metadados em RAM e replicação tripla sobre máquinas comuns. O Hadoop copiou o projeto como HDFS em 2006 e o levou a todo data center. O Dynamo da Amazon (2007) provou a aposta oposta — anel sem mestre com quórum — enquanto o S3 (desde 2006) fez do objeto imutável a unidade padrão de guarda. A linhagem é direta: arquivos fatiados para batch, anéis para servir, objetos para a nuvem. Referências: [Google File System](https://pt.wikipedia.org/wiki/Google_File_System), [replicação de dados](https://pt.wikipedia.org/wiki/Replicação_de_dados) e particionamento.",
+      "text": "Replicação com quórum e logs de streaming ficaram para trás; o armazenamento distribuído persiste tudo isso em disco. A primeira escola é a do GFS (2003): fatie cada arquivo em chunks de dezenas de megabytes, espalhe três cópias por máquinas baratas e guarde num mestre só os metadados — o mapa de qual chunk mora onde. Ler é consultar o mapa e buscar nos donos em paralelo; máquina morta é só um chunk a menos, recopiado em segundo plano. O preço aparece no mestre único: ele escala leitura com sombra, mas continua sendo o ponto que exige cuidado. É a camada física dos [bancos de dados distribuídos](https://pt.wikipedia.org/wiki/Banco_de_dados_distribuído): líder, seguidor e quórum agora posicionando bytes em vez de mensagens.",
       "type": "paragraph"
     },
     {
-      "title": "Linha do tempo",
+      "text": "Etapa 2 — Tirar o mestre da jogada: o anel",
+      "type": "heading"
+    },
+    {
+      "text": "A segunda escola aboliu o mestre: no anel do Dynamo, todo nó é igual, o hash consistente posiciona cada chave e o quórum decide leitura e escrita — sem dono, sem ponto único, sempre respondendo. O [Apache Cassandra](https://pt.wikipedia.org/wiki/Apache_Cassandra) juntou o anel ao modelo colunar e virou o cavalo de batalha NoSQL da escala horizontal. Escolha pelo acesso: precisa de varredura ordenada e lote analítico? Escola do GFS/Bigtable. Precisa de chave-valor sempre disponível com milhões de escritas? Anel. E quando o esquema some de vez, o documento [NoSQL](https://pt.wikipedia.org/wiki/NoSQL) (MongoDB e cia.) troca o join pela agregação embutida — menos consulta cruzada, mais localidade.",
+      "type": "paragraph"
+    },
+    {
+      "alt": "Fileiras de servidores em datacenter",
+      "caption": "Fileiras de racks: cada arquivo fatiado em chunks, cada chunk em três máquinas — disco planetário feito de peças baratas.",
+      "credit": "Carl Lender, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Datacenter_Server_Racks_(22370909788).jpg",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Datacenter_Server_Racks_%2822370909788%29.jpg/960px-Datacenter_Server_Racks_%2822370909788%29.jpg",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 3 — O resto vira objeto: imutável e versionado",
+      "type": "heading"
+    },
+    {
+      "text": "Para o resto — backup, foto, log, estático de site — o objeto venceu: uma chave para um blob imutável atrás de API HTTP, sem sistema de arquivos, sem rename, sem trava. Atualizar é gravar nova versão; o versionamento guarda as antigas e permite voltar no tempo após o vazamento ou o bug. A durabilidade de onze noves vem da [replicação de dados](https://pt.wikipedia.org/wiki/Replicação_de_dados) silenciosa entre zonas, e a [computação em nuvem](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_em_nuvem) cobra por giga-mês o que antes exigia sala refrigerada. Regra de bolso: dado que muda junto e se consulta junto mora em banco; dado que só acumula mora em objeto — e o rio do streaming deságua nos dois.",
+      "type": "paragraph"
+    },
+    {
       "items": [
-        {
-          "year": "2003",
-          "title": "GFS (Google)",
-          "text": "Google publica o GFS: chunks de 64MB, mestre de metadados e replicação tripla."
-        },
-        {
-          "year": "2006",
-          "title": "HDFS",
-          "text": "Hadoop entrega o HDFS, o gêmeo open source do GFS, aos data centers comuns."
-        },
-        {
-          "year": "2006",
-          "title": "S3",
-          "text": "S3 transforma o objeto imutável e versionado em armazenamento como serviço."
-        },
-        {
-          "year": "2007",
-          "title": "Dynamo",
-          "text": "Amazon publica o Dynamo: anel sem mestre, sempre escrevível, decidido por quórum."
-        }
+        "Chunk: a fatia de dezenas de MB que viaja e replica como unidade.",
+        "Metadados: o mapa magro (qual chunk mora onde) separado dos dados gordos.",
+        "Anel: todos os nós iguais, hash consistente posicionando, quórum decidindo.",
+        "Objeto: blob imutável atrás de chave, sem filesystem e sem trava.",
+        "Versionamento: cada escrita uma versão nova; o passado, recuperável."
       ],
-      "type": "timeline"
-    },
-    {
-      "text": "Contexto: onde se encaixa",
-      "type": "heading"
-    },
-    {
-      "text": "No mapa, este tópico persiste replicação e sharding: discos também distribuem, com o mesmo vocabulário de quórum e fatias agora descrevendo arquivos e objetos. Ele se apoia nas escolhas de consistência — o que um leitor vê durante a partição — e nos relógios que ordenam escritas, e prepara as transações distribuídas, onde sagas coordenam exatamente sobre esses stores. Quando o capítulo de sagas disser que cada serviço é dono do próprio dado, imagine uma destas três arquiteturas atrás de cada serviço.",
-      "type": "paragraph"
-    },
-    {
-      "text": "Uso: para que serve",
-      "type": "heading"
-    },
-    {
-      "text": "Na prática, case a forma com o acesso: arquivos estilo GFS para varreduras sequenciais enormes, onde chunks grandes mantêm os metadados do mestre na RAM e checksums pegam corrupção; anéis estilo Dynamo para servir por chave com quórum ajustável e sem mestre para perder; objetos estilo S3 para blobs imutáveis, onde sobrescrever cria versão e onze noves descrevem estatística, não mágica. Leia um paper guiado, resuma as conclusões em cinco balas e decida por dataset: sistemas reais rodam pelo menos dois dos três lado a lado.",
-      "type": "paragraph"
-    },
-    {
       "ordered": false,
-      "items": [
-        "Mestre mais chunks: metadados centralizados, bytes espalhados com checksum.",
-        "Anel sem mestre: quórum decide, todo nó pode servir.",
-        "Chunks grandes: menos metadados, mais vazão sequencial.",
-        "Objetos imutáveis: sobrescrever cria versão, nunca mutação.",
-        "Durabilidade estatística: versões mais réplicas mais backup, não promessa."
-      ],
       "type": "list"
     },
     {
-      "title": "Conceitos-chave",
-      "items": [
-        {
-          "term": "Chunk",
-          "definition": "Bloco grande de tamanho fixo — 64MB no GFS — unidade de posicionamento e replicação."
-        },
-        {
-          "term": "Metadados",
-          "definition": "Mapa de arquivo para chunks e localizações, guardado pelo mestre e pequeno para caber em RAM."
-        },
-        {
-          "term": "Anel",
-          "definition": "Anel de hash onde cada nó é dono de intervalos e o quórum substitui o mestre."
-        },
-        {
-          "term": "Objeto",
-          "definition": "Unidade imutável de chave para blob, com metadados e versionamento opcional."
-        },
-        {
-          "term": "Versionamento",
-          "definition": "Guardar cada sobrescrita como versão nova para a história sobreviver a erros."
-        }
-      ],
-      "type": "keyTerms"
+      "text": "Etapa 4 — Escolhendo a escola: o guia de bolso",
+      "type": "heading"
     },
     {
-      "text": "Se ficar uma imagem: o mestre sabe onde está tudo mas quase nada guarda; o anel nada sabe no centro e nada perde; e o object store nunca reescreve — versiona. Case o dataset com a forma antes de ajustar qualquer coisa: nenhum fator de replicação conserta um modelo de armazenamento brigando com o próprio padrão de acesso.",
+      "text": "Na prática, a pergunta não é qual escola é melhor, e sim qual acesso você serve: leituras por chave com escrita maciça pedem anel; varreduras ordenadas e processamento em lote pedem GFS/Bigtable; blobs que só acumulam pedem objeto. Some consistência eventual onde o atraso é tolerável e forte onde dinheiro se move — o seletor do CAP mora aqui também. E lembre o fio da fase: sem chefe, tudo é voto e cópia — do chunk ao objeto, cada byte tem três endereços e um quórum que decide qual vale.",
       "type": "paragraph"
     },
     {
-      "type": "callout",
-      "title": "Como estudar",
-      "text": "Desenhe GFS e Dynamo lado a lado: mestre-mais-chunks contra anel sem mestre, com setas de leitura em cada um. Depois explique em voz alta por que chunks de 64MB encolhem os metadados do mestre. Só avance quando onze noves soar como estatística com plano de backup, não como garantia."
+      "items": [
+        {
+          "text": "O Google descreve o GFS: mestre de metadados mais chunks replicados em hardware barato — a escola do arquivo fatiado.",
+          "title": "GFS",
+          "year": "2003"
+        },
+        {
+          "text": "A Amazon lança o S3: chave para blob imutável atrás de API — o objeto vira produto e o disco, conta mensal.",
+          "title": "S3",
+          "year": "2006"
+        },
+        {
+          "text": "A Amazon publica o Dynamo: anel sem mestre com quórum — a escola do sempre-disponível para chave-valor.",
+          "title": "Dynamo",
+          "year": "2007"
+        },
+        {
+          "text": "O MongoDB 1.0 chega: documento em vez de linha, agregação embutida em vez de join — o NoSQL operacional para desenvolvedores.",
+          "title": "MongoDB",
+          "year": "2009"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        {
+          "definition": "A fatia de dezenas de megabytes que viaja e replica como unidade.",
+          "term": "Chunk"
+        },
+        {
+          "definition": "O mapa magro (qual chunk mora onde), separado dos dados gordos.",
+          "term": "Metadados"
+        },
+        {
+          "definition": "Todos os nós iguais, com hash consistente posicionando e quórum decidindo.",
+          "term": "Anel"
+        },
+        {
+          "definition": "Blob imutável atrás de chave: sem filesystem, sem rename, sem trava.",
+          "term": "Objeto"
+        },
+        {
+          "definition": "Cada escrita, uma versão nova — e o passado sempre recuperável.",
+          "term": "Versionamento"
+        }
+      ],
+      "title": "Conceitos-chave",
+      "type": "keyTerms"
+    },
+    {
+      "title": "Apache Cassandra (NoSQL de Gente Grande e que Paga Muito Bem) // Dicionário do Programador (Código Fonte TV)",
+      "type": "video",
+      "youtubeId": "4pgdLCu-8zs"
+    },
+    {
+      "text": "No papel, desenhe um arquivo de 4 chunks com 3 cópias cada em 6 máquinas; risque 2 máquinas e conte quais chunks perderam quórum. Depois, classifique 5 dados seus (foto, saldo, log, sessão, backup) em banco, objeto ou rio — justificando por acesso. Só avance quando cada byte tiver endereço triplo e motivo escrito. A prova exige 100%.",
+      "title": "Mão na massa",
+      "type": "callout"
     }
   ],
   "transacoes-saga": [
     {
-      "text": "Consistência entre microsserviços sem travar o mundo: transações distribuídas cruzam serviços que recusam travas compartilhadas. Aqui você contrasta o 2PC — que segura locks até o commit global e pode travar com o coordenador — contra sagas: passos locais mais transações de compensação que desfazem, orquestradas por maestro ou coreografadas por eventos, com o outbox tornando escrita e evento atômicos.",
+      "text": "Tudo-ou-nada num banco só é fácil; entre serviços que caem, a transação clássica trava o mundo. A saga troca o cadeado pela coreografia: cada serviço faz sua parte e publica o evento, e se algo falhar, ações de compensação desfazem o caminho andado. Aqui você aprende quando trancar (2PC) e quando dançar (saga).",
       "type": "lede"
     },
     {
-      "text": "Do armazenamento distribuído, traga chunks GFS, anéis Dynamo e objetos versionados para o problema da transação. Cada serviço agora é dono do próprio store — então a transação ACID do mundo relacional não cabe: nenhum banco único commita por todos. Sagas aceitam isso e trocam isolamento por progresso com compensação, enquanto o outbox fecha o dual-write de cada passo. Leia como o capítulo de transações reescrito para partições, herdeiro direto do dilema da consistência.",
-      "type": "paragraph"
-    },
-    {
-      "text": "História",
+      "text": "Etapa 1 — O cadeado global: 2PC e por que ele dói",
       "type": "heading"
     },
     {
-      "text": "O two-phase commit reinou nos mainframes dos anos 1970: prepare mais commit, com o coordenador segurando tudo até o veredito global. Garcia-Molina e Salem responderam em 1987 com sagas — transações longas partidas em passos com compensações em vez de travas. A onda de microsserviços dos anos 2010 fez da saga o padrão de checkout entre serviços, e o padrão outbox (por volta de 2018) fechou o buraco do dual-write, publicando eventos na mesma transação local. A trajetória: de coordenadores que travam a dançarinos que compensam. Referência central: [transação](https://pt.wikipedia.org/wiki/Transação_(banco_de_dados)) e o 2PC.",
+      "text": "Você chega do armazenamento com cópias, fatias e offsets virando rotina — e agora vários serviços precisam concordar. O protocolo clássico é o 2PC: um coordenador pergunta a todos se podem commitar (prepare), espera todos dizerem sim e só então manda o commit. Funciona, mas o preço é travar todo mundo até a resposta chegar — sob partição, o cadeado vira indisponibilidade, e coordenador morto no meio deixa participantes pendurados. Em [microsserviço](https://pt.wikipedia.org/wiki/Microsserviço) de verdade, com deploys independentes e donos diferentes, travar o mundo a cada compra não passa no teste da realidade. O 2PC fica para o cofre: poucos participantes, mesma equipe, latência curta.",
       "type": "paragraph"
     },
     {
-      "title": "Linha do tempo",
+      "text": "Etapa 2 — A dança: saga, compensação e eventos",
+      "type": "heading"
+    },
+    {
+      "text": "A saga aceita a eventualidade e quebra a transação em passos locais, cada um com sua ação de compensação: reserva o estoque, cobra, agenda a entrega — e se a cobrança falhar, a compensação solta o estoque em vez de travar o universo. Não há rollback físico; há desfazer lógico, passo a passo, na ordem reversa. A cola é o evento: cada passo concluído publica num log (o rio do Kafka serve perfeito), e o próximo serviço reage. Sem coordenador central, a dança é coreografia; com um maestro mandando os passos, vira orquestração — centraliza o roteiro sem travar os participantes. É o padrão que progride sempre, mesmo capenga, em vez de travar esperando o perfeito.",
+      "type": "paragraph"
+    },
+    {
+      "alt": "O protocolo de commit em duas fases",
+      "caption": "O 2PC em um diagrama: prepare, votos e commit — simples de desenhar, caro de travar sob partição.",
+      "credit": "Via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Two-Phase_Commit_Protocol.png",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Two-Phase_Commit_Protocol.png",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 3 — Sem furo no meio: outbox e idempotência",
+      "type": "heading"
+    },
+    {
+      "text": "A saga tem um calcanhar: gravar no banco E publicar o evento sem furo — cai no meio e o evento se perde (ou duplica). O padrão outbox resolve com truque de pobre genial: na mesma transação local, grave o dado e o evento numa tabela outbox; um publicador lê a tabela e empurra ao [Apache Kafka](https://pt.wikipedia.org/wiki/Apache_Kafka). Banco e evento viram um commit só — atomicidade local a serviço do acordo global. E como evento pode chegar duas vezes, cada consumidor precisa ser idempotente: mesma chave, mesmo efeito. É o trio que segura [sistemas de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribuído) transacionais: outbox publica, idempotência protege, compensação conserta — com a [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) de plantão para cada passo.",
+      "type": "paragraph"
+    },
+    {
       "items": [
-        {
-          "year": "1970s",
-          "title": "2PC",
-          "text": "O protocolo do mainframe: prepare mais commit, travas seguradas até o veredito global."
-        },
-        {
-          "year": "1987",
-          "title": "Sagas (Garcia-Molina)",
-          "text": "Desfazer por compensação em vez de travar: passos locais com transações que desfazem."
-        },
-        {
-          "year": "2010s",
-          "title": "Microsserviços",
-          "text": "Microsserviços fazem da saga o padrão de checkout entre serviços."
-        },
-        {
-          "year": "2018",
-          "title": "Outbox pattern",
-          "text": "Outbox fecha o dual-write: banco e evento saem juntos ou não saem."
-        }
+        "2PC: prepare mais commit com cadeado global — para o cofre, não para a loja.",
+        "Saga: passos locais com compensação — progride sempre, desfaz quando precisa.",
+        "Compensação: o desfazer lógico na ordem reversa, em vez de rollback físico.",
+        "Orquestração: o maestro que roteiriza sem travar os participantes.",
+        "Outbox: evento gravado na mesma transação local — sem furo no meio."
       ],
-      "type": "timeline"
-    },
-    {
-      "text": "Contexto: onde se encaixa",
-      "type": "heading"
-    },
-    {
-      "text": "No mapa, este tópico carrega as transações relacionais através das partições que a teoria da consistência precificou: nenhum gerenciador de travas compartilhado sobrevive ao racha de rede — então o isolamento enfraquece e a compensação paga a diferença. Ele consome armazenamento por serviço e eventos de streaming entre passos, e antecipa o telhado de operações, onde orquestradores rodam esses fluxos. Quando alguém chamar saga de ACID, corrija com gentileza: consistência eventual com compensação é o contrato honesto.",
-      "type": "paragraph"
-    },
-    {
-      "text": "Uso: para que serve",
-      "type": "heading"
-    },
-    {
-      "text": "Na prática, modele o checkout como reservar estoque, cobrar pagamento e emitir entrega — cada um transação local publicando evento pelo outbox. Na falha, rode as compensações ao contrário: reembolse o pagamento, solte o estoque, cancele o despacho. Escolha coreografia — serviços reagindo a eventos sem maestro — para fluxos simples; orquestração com maestro explícito para ramificações complexas e observabilidade. Guarde o 2PC para o caso raro em que os participantes podem mesmo segurar travas juntos; no resto, desenhe o desfazer antes do fazer.",
-      "type": "paragraph"
-    },
-    {
       "ordered": false,
-      "items": [
-        "2PC: prepare mais commit, participantes segurando travas até o veredito.",
-        "Passos de saga: transações locais, cada uma com um desfazer compensatório.",
-        "Coreografia: eventos sem maestro, serviços reagindo.",
-        "Orquestração: maestro conduzindo ramificações e retries com visibilidade.",
-        "Outbox: linha de evento commitada na mesma transação local da escrita."
-      ],
       "type": "list"
     },
     {
-      "title": "Conceitos-chave",
+      "text": "Etapa 4 — Escolhendo a arma: o guia de bolso",
+      "type": "heading"
+    },
+    {
+      "text": "Na prática, a pergunta é de escala e dono: mesmo time, poucos recursos, latência curta — 2PC com XA resolve e dorme tranquilo. Serviços de donos diferentes, deploys independentes, longa duração — saga com outbox, sem pensar duas vezes. E quando a saga cresce demais para coreografia informal, motores de workflow durável (Temporal e cia.) guardam o roteiro e retomam do ponto exato após qualquer queda — a orquestração com memória. Feche a fase com o fio inteiro: o grupo sem chefe vota (consenso), copia (replicação), precifica o atraso (CAP), ordena (relógios), isola a queda (disjuntores), vira rio, vira disco — e agora acerta as contas sem travar o mundo.",
+      "type": "paragraph"
+    },
+    {
       "items": [
         {
-          "term": "2PC",
-          "definition": "Protocolo de commit atômico com fases de prepare e commit sob um coordenador."
+          "text": "Garcia-Molina e Salem publicam as Sagas: transações longas quebradas em passos com compensações — o paper que a era dos microsserviços ressuscitaria.",
+          "title": "Sagas",
+          "year": "1987"
         },
         {
-          "term": "Saga",
-          "definition": "Sequência de transações locais com compensações no lugar de travas globais."
+          "text": "O X/Open padroniza o XA: a interface do commit em duas fases entre gerenciadores — o cadeado global ganha norma.",
+          "title": "XA",
+          "year": "1991"
         },
         {
-          "term": "Compensação",
-          "definition": "Transação que desfaz semanticamente um passo já concluído da saga."
+          "text": "Na era dos microsserviços, o paper de 1987 volta às listas de leitura: coreografia por eventos e compensação viram padrão de mercado.",
+          "title": "Sagas voltam",
+          "year": "2016"
         },
         {
-          "term": "Orquestração",
-          "definition": "Coordenação da saga por um serviço maestro que conduz cada passo."
-        },
-        {
-          "term": "Outbox",
-          "definition": "Padrão que persiste eventos junto dos dados para publicar ambos atomicamente."
+          "text": "Os criadores do Cadence fundam a Temporal: workflows duráveis que retomam do ponto exato — orquestração com memória.",
+          "title": "Temporal",
+          "year": "2019"
         }
       ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        {
+          "definition": "Prepare mais commit com cadeado global: para poucos participantes do mesmo time.",
+          "term": "2PC"
+        },
+        {
+          "definition": "Transação longa em passos locais, cada um com seu desfazer lógico.",
+          "term": "Saga"
+        },
+        {
+          "definition": "A ação que desfaz um passo concluído, na ordem reversa.",
+          "term": "Compensação"
+        },
+        {
+          "definition": "A saga com maestro: roteiro central sem travar os participantes.",
+          "term": "Orquestração"
+        },
+        {
+          "definition": "Tabela que grava evento na mesma transação local: publica sem furo.",
+          "term": "Outbox"
+        }
+      ],
+      "title": "Conceitos-chave",
       "type": "keyTerms"
     },
     {
-      "language": "python",
       "code": "fw = []\ndef step(n, c): print('do:', n); fw.append(c)\ndef run(fail=None):\n    del fw[:]\n    for n, c in [('stock','release'),('pay','refund'),('ship','cancel')]:\n        if n == fail:\n            print('FAIL at', n, '-> compensando')\n            for u in reversed(fw): print('undo:', u)\n            return\n        step(n, c)\n    print('outbox: events+db committed')\nrun(); run('pay')",
+      "language": "python",
       "type": "code"
     },
     {
-      "type": "callout",
-      "title": "Como estudar",
-      "text": "Modele um checkout de três serviços no papel com as compensações escritas antes do caminho feliz. Depois rode o código falhando em cada passo, lendo a ordem do desfazer em voz alta. Só avance quando chamar saga de ACID soar como erro de categoria."
+      "title": "Como começar com Microsservicos, DDD, Camada Service, Serverless, SAGA Pattern (Full Cycle)",
+      "type": "video",
+      "youtubeId": "4AyInuG8bEk"
+    },
+    {
+      "text": "Rode o código e observe o caminho feliz e a compensação em ordem reversa quando o pagamento falha; depois adicione um quarto passo (nota fiscal) com sua compensação e teste. No papel, desenhe uma compra em 3 serviços e marque onde mora o outbox de cada um. Só avance quando responder: por que saga não tem rollback, e sim compensação? A prova exige 100%.",
+      "title": "Mão na massa",
+      "type": "callout"
     }
   ],
   "kubernetes-basico": [
     {
-      "text": "Fechando a F11, a orquestração converte contêineres em sistema: declare pods, réplicas e serviços, e o cluster converge sem drama. Aqui você percorre o núcleo do Kubernetes — Pod como menor unidade, Deployment com rollout e rollback, Service com endereço estável na frente de pods mortais — mais ConfigMaps, Secrets e as probes que checam saúde.",
+      "text": "Cuidar de dez contêineres na mão dá; de dez mil, não. O Kubernetes é o criador de rebanho: você declara quantas cópias quer e ele cria, vigia, mata e ressuscita contêineres o dia inteiro — contando com a morte do vizinho desde o primeiro desenho. Aqui você aprende o vocabulário mínimo para pastorear: pod, deployment, service, configmap e probe.",
       "type": "lede"
     },
     {
-      "text": "De contêineres e tolerância a falhas, traga imagens, heartbeats, disjuntores e degradação para dentro do cluster. O Kubernetes é onde essas ideias ganham API: estado desejado no lugar de scripts, controladores no lugar de vigília, probes automatizando o que o capítulo de tolerância ensinou à mão. Trate como o telhado operacional da fase inteira — consenso elege, replicação copia, streaming flui, armazenamento persiste, sagas coordenam, e o Kubernetes mantém os serviços resultantes vivos, atualizados e alcançáveis.",
-      "type": "paragraph"
-    },
-    {
-      "text": "História",
+      "text": "Etapa 1 — Da máquina ao rebanho: por que orquestrar",
       "type": "heading"
     },
     {
-      "text": "O Docker colocou contêineres em toda mão em 2013, criando o problema de empacotamento que a orquestração resolveria. O Google respondeu em 2014 com o [Kubernetes](https://pt.wikipedia.org/wiki/Kubernetes) — orquestração inspirada no Borg, em código aberto — e a CNCF o transformou no padrão neutro em 2015. Nos anos 2020, o Kubernetes virou o substrato ubíquo, do laptop ao planeta, absorvendo configuração, segredos, rede e estratégia de rollout em objetos declarativos. O arco importa: contêineres padronizaram a unidade, o Kubernetes padronizou a operação.",
+      "text": "Você fecha a fase com o grupo sem chefe virando gado: [microsserviços](https://pt.wikipedia.org/wiki/Microsserviço) em contêineres que nascem e morrem a toda hora não aceitam dono fixo nem IP fixo. A [virtualização](https://pt.wikipedia.org/wiki/Virtualiza%C3%A7%C3%A3o) leve do contêiner empacota app e dependências; o Docker (2013) popularizou a embalagem — e faltava o pastor. O [Kubernetes](https://pt.wikipedia.org/wiki/Kubernetes) (2014, Google) é esse pastor: um plano de controle que guarda o estado desejado num etcd com consenso e ousa comparar desejo com realidade em loop. Declarou 3 réplicas? Ele mantém 3 vivas, custe o que custar — a [tolerância a falhas](https://pt.wikipedia.org/wiki/Tolerância_a_falhas) da fase inteira, agora como produto.",
       "type": "paragraph"
     },
     {
-      "title": "Linha do tempo",
+      "alt": "Contêineres contra máquinas virtuais",
+      "caption": "Contêineres dividem o sistema operacional em vez de virtualizar hardware: leves o bastante para nascerem aos milhares — e precisarem de pastor.",
+      "credit": "MoreInput, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Containerization2.svg",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Containerization2.svg/960px-Containerization2.svg.png",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 2 — A menor unidade: pod e probe",
+      "type": "heading"
+    },
+    {
+      "text": "A menor unidade pastoreável não é o contêiner: é o pod — um ou mais contêineres que nascem, morrem e escalam juntos, dividindo rede e disco. Pod é gado, não pet: ninguém conserta pod doente, mata-se e nasce outro. Quem decide a hora da faca é a probe: a sonda de vivacidade manda matar e recriar o travado, e a de prontidão tira o pod do rodízio até ele aquecer. Sem probe, o pastor distribui tráfego para cadáver morno; com probe bem calibrada, deploy quebrado se anuncia sozinho em segundos. Decore: pod efêmero, probe honesta.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Etapa 3 — Desejo declarativo: deployment, service e configmap",
+      "type": "heading"
+    },
+    {
+      "text": "Você nunca cria pod na mão: o deployment declara o desejo (3 réplicas da imagem X) e o controlador persegue esse desejo — criou, matou, atualizou em rolagem sem zerar o site. Como pods morrem e IPs mudam, o service dá o endereço estável: um nome DNS e um IP virtual que distribuem entre os pods vivos — a frente que nunca cai porque nunca aponta para cadáver. E o configmap separa configuração de imagem: mesma imagem, ambientes diferentes, sem rebuild. É o trio declarativo que a [computação em nuvem](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_em_nuvem) inteira copiou: declare, não ordene; o pastor executa.",
+      "type": "paragraph"
+    },
+    {
       "items": [
-        {
-          "year": "2013",
-          "title": "Docker",
-          "text": "Docker coloca contêineres em toda mão e cria o problema da orquestração."
-        },
-        {
-          "year": "2014",
-          "title": "Kubernetes (Google)",
-          "text": "Google abre a orquestração inspirada no Borg como Kubernetes."
-        },
-        {
-          "year": "2015",
-          "title": "CNCF",
-          "text": "A fundação CNCF torna o Kubernetes o padrão neutro da indústria."
-        },
-        {
-          "year": "2020s",
-          "title": "K8s ubíquo",
-          "text": "Kubernetes vira o substrato ubíquo, do laptop ao planeta."
-        }
+        "Pod: a unidade efêmera — nasce, serve, morre, ninguém conserta.",
+        "Deployment: o desejo declarado de réplicas que o controlador persegue.",
+        "Service: o endereço estável que distribui entre os pods vivos.",
+        "ConfigMap: configuração fora da imagem — mesmos bytes, vários ambientes.",
+        "Probe: a sonda honesta que mata o travado e poupa o que aquece."
       ],
-      "type": "timeline"
-    },
-    {
-      "text": "Contexto: onde se encaixa",
-      "type": "heading"
-    },
-    {
-      "text": "No mapa, este tópico opera contêineres e tolerância a falhas dentro do cluster: pods empacotam, Deployments declaram, Services estabilizam, e probes executam a checagem de saúde que o capítulo de tolerância pregou. Ele depende de tudo abaixo — imagens da virtualização, eleições sob o etcd, backpressure na entrada — e serve cada carga acima, de consumidores de streaming a checkouts de saga. Aprenda os quatro objetos de cor e o resto do ecossistema vira variação.",
-      "type": "paragraph"
-    },
-    {
-      "text": "Uso: para que serve",
-      "type": "heading"
-    },
-    {
-      "text": "Na prática, suba a imagem ao registry, declare um Deployment com três réplicas, exponha via Service e faça rollout observando. Pods agrupam contêineres co-localizados que dividem rede; ReplicaSets seguram a contagem; Deployments cuidam de atualizações e rollbacks. Services dão aos pods mortais um endereço virtual estável com balanceamento. Guarde configuração em ConfigMaps e segredos em Secrets; ligue liveness probes para reiniciar contêineres travados e readiness para tirá-los da rotação — saúde como código, não como esperança.",
-      "type": "paragraph"
-    },
-    {
       "ordered": false,
-      "items": [
-        "Pod: um ou mais contêineres co-localizados dividindo rede e destino.",
-        "Deployment: réplicas declaradas mais estratégia de rollout e rollback.",
-        "Service: IP virtual estável balanceando entre pods mortais.",
-        "ConfigMap e Secret: configuração fora da imagem, segredos tratados à parte.",
-        "Probes: liveness reinicia, readiness segura o tráfego."
-      ],
       "type": "list"
     },
     {
-      "title": "Conceitos-chave",
+      "alt": "Rede de pods e services",
+      "caption": "Pods efêmeros atrás de um service estável: o diagrama mostra como o Kubernetes resolve dependências sem IP fixo.",
+      "credit": "Marvin The Paranoid, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Pod-networking.png",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/6/63/Pod-networking.png",
+      "type": "image"
+    },
+    {
+      "text": "Etapa 4 — O pastor em produção: rolagem, escala e o etcd",
+      "type": "heading"
+    },
+    {
+      "text": "Na prática, o deployment atualiza em rolagem: sobe um pod novo, espera a probe de prontidão, mata um velho — o site nunca zera. A escala horizontal segue métrica (CPU, fila, latência) com limites para não pastorear o infinito. E tudo — pods, services, segredos — mora no etcd, o caderno com consenso que você estudou lá atrás: sem quórum no etcd, o pastor para de decidir em vez de divergir. Feche a fase inteira com essa imagem: do voto do Raft ao rebanho do Kubernetes, é sempre o mesmo grupo sem chefe — contando votos, copiando cadernos e matando pods doentes antes que contaminem o pasto.",
+      "type": "paragraph"
+    },
+    {
       "items": [
         {
-          "term": "Pod",
-          "definition": "A menor unidade: um ou mais contêineres co-localizados dividindo rede e armazenamento."
+          "text": "O Docker open-source os contêineres: a embalagem leve que separa app de máquina — e cria o problema que o pastor resolverá.",
+          "title": "Docker",
+          "year": "2013"
         },
         {
-          "term": "Deployment",
-          "definition": "Objeto declarativo que guarda contagem de réplicas, atualizações, rollouts e rollbacks."
+          "text": "O Google anuncia o Kubernetes: o pastor Borg aberto ao mundo, com estado no etcd e desejo declarativo em YAML.",
+          "title": "Kubernetes",
+          "year": "2014"
         },
         {
-          "term": "Service",
-          "definition": "Endpoint virtual estável que balanceia carga num conjunto de pods."
+          "text": "Versão 1.0 mais fundação CNCF: o rebanho ganha casa neutra — e a adoção dispara em todas as nuvens.",
+          "title": "CNCF",
+          "year": "2015"
         },
         {
-          "term": "ConfigMap",
-          "definition": "Configuração chave-valor injetada sem rebuildar a imagem."
-        },
-        {
-          "term": "Probe",
-          "definition": "Checagem periódica de saúde que comanda reinícios e liberação de tráfego."
+          "text": "A guerra da orquestração termina: Swarm e Mesos recuam, o Kubernetes vira o padrão — pastor único do rebanho mundial.",
+          "title": "Vitória",
+          "year": "2017"
         }
       ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        {
+          "definition": "A unidade efêmera: contêineres que nascem, servem e morrem juntos.",
+          "term": "Pod"
+        },
+        {
+          "definition": "O desejo declarado de réplicas que o controlador persegue em loop.",
+          "term": "Deployment"
+        },
+        {
+          "definition": "O endereço estável que distribui tráfego entre os pods vivos.",
+          "term": "Service"
+        },
+        {
+          "definition": "Configuração fora da imagem: mesmos bytes em vários ambientes.",
+          "term": "ConfigMap"
+        },
+        {
+          "definition": "A sonda que mata o travado e poupa o que ainda aquece.",
+          "term": "Probe"
+        }
+      ],
+      "title": "Conceitos-chave",
       "type": "keyTerms"
     },
     {
-      "language": "yaml",
       "code": "apiVersion: apps/v1 # Deployment: 3 réplicas\nkind: Deployment\nmetadata: {name: demo}\nspec:\n  replicas: 3\n  selector: {matchLabels: {app: demo}}\n  template: {metadata: {labels: {app: demo}}, spec: {containers: [{name: demo, image: demo:1.0}]}}\n---\napiVersion: v1 # Service: frente estavel\nkind: Service\nmetadata: {name: demo}\nspec: {selector: {app: demo}, ports: [{port: 80}]}",
+      "language": "yaml",
       "type": "code"
     },
     {
-      "type": "callout",
-      "title": "Como estudar",
-      "text": "Aplique os dois manifestos num cluster local, escale para três, mate um pod e veja a contagem se curar. Depois quebre a liveness probe e observe o reinício. Só avance quando explicar sem pestanejar por que um app pequeno costuma merecer Compose, não cluster."
+      "title": "Kubernetes // Dicionário do Programador (Código Fonte TV)",
+      "type": "video",
+      "youtubeId": "mVL0nOM3AGo"
+    },
+    {
+      "text": "Aplique o YAML num cluster local (kind ou minikube), liste os pods e mate um à unha para ver o deployment ressuscitar; depois quebre a probe de propósito e observe o pod sair do service. Descreva o que cada linha do YAML declara — sem decorar, explicando. Só feche a fase quando o rebanho se curar sozinho diante dos seus olhos. A prova exige 100%.",
+      "title": "Mão na massa",
+      "type": "callout"
     }
   ],
   "cripto-simetrica": [
