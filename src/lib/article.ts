@@ -104,49 +104,6 @@ export function stepNumbersOrdered(ordered: ContentBlock[]): (number | null)[] {
   });
 }
 
-export interface GalleryItem {
-  src: string;
-  alt: string;
-  caption?: string;
-  credit?: string;
-  creditUrl?: string;
-  kind: 'cover' | 'image' | 'figure';
-}
-
-/** Galeria do tópico (capa some como hero e vira miniatura): capa + imagens + retratos. Pura. */
-export function galleryFor(topic: {
-  cover?: { src: string; alt: string; caption?: string; credit?: string; creditUrl?: string };
-  content?: ContentBlock[];
-}): GalleryItem[] {
-  const out: GalleryItem[] = [];
-  if (topic.cover?.src) {
-    out.push({
-      src: topic.cover.src,
-      alt: topic.cover.alt,
-      caption: topic.cover.caption,
-      credit: topic.cover.credit,
-      creditUrl: topic.cover.creditUrl,
-      kind: 'cover'
-    });
-  }
-  for (const b of topic.content ?? []) {
-    if (b.type === 'image') {
-      out.push({ src: b.src, alt: b.alt, caption: b.caption, credit: b.credit, creditUrl: b.creditUrl, kind: 'image' });
-    } else if (b.type === 'figures') {
-      for (const f of b.items) {
-        if (f.src) out.push({ src: f.src, alt: f.alt ?? f.name, credit: f.credit, creditUrl: f.creditUrl, kind: 'figure' });
-      }
-    }
-  }
-  // dedup por src (retrato pode repetir a capa em algum verbete antigo)
-  const seen = new Set<string>();
-  return out.filter((g) => {
-    if (seen.has(g.src)) return false;
-    seen.add(g.src);
-    return true;
-  });
-}
-
 /** Rótulo de parte da prova estilo freeCodeCamp, por posição (sem migração de dados). */
 export function quizSection(index: number, total: number, locale: 'pt' | 'en'): string {
   if (total < 6) return locale === 'pt' ? 'Prova' : 'Exam';

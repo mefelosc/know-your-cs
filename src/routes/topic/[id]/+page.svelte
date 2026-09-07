@@ -7,7 +7,7 @@
   import { SEMESTERS, topicChapter, isTopicOpen, phaseNeighbors } from '$lib/semesters';
   import { level, visibleBlocks, depthMeta } from '$lib/depth';
   import { reviewUnlock } from '$lib/unlock';
-  import { orderForLearning, extractTocKind, galleryFor } from '$lib/article';
+  import { orderForLearning, extractTocKind } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicDone } from '$lib/progress';
   import {
     gamification,
@@ -40,7 +40,7 @@
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
-  import TopicGallery from '$lib/components/TopicGallery.svelte';
+  import { openLightbox } from '$lib/lightbox';
 
   let tab: 'learn' | 'quiz' = 'learn';
   let quizKey = 0;
@@ -78,7 +78,6 @@
       return { ...e, etapa: null as number | null };
     });
   })();
-  $: gallery = topic ? galleryFor({ cover: topic.cover, content: topic.content ?? [] }) : [];
   $: orderedAll = getOrderedTopics($locale);
   // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
   $: neighbors = topic ? phaseNeighbors(topic.id) : { prevId: null, nextId: null, index: -1, total: 0 };
@@ -241,50 +240,72 @@
       <span class="ml-auto tabular-nums">{$locale === 'pt' ? 'tópico' : 'topic'} {String(neighbors.index + 1).padStart(2, '0')}/{String(neighbors.total).padStart(2, '0')}</span>
     </div>
 
-    <!-- Manchete + lide -->
-    <h1 class="serif text-4xl sm:text-5xl font-bold leading-[1.05] mt-4 max-w-3xl">{topic.title}</h1>
-    <p class="text-lg text-stone-600 dark:text-stone-400 leading-relaxed mt-3 max-w-3xl">{topic.why}</p>
+    <!-- Manchete moderna: capa 21:9 + cartão sobreposto -->
+    {#if tab === 'learn' && topic.cover}
+      <figure class="relative mt-4 overflow-hidden rounded-[2rem] ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl">
+        <button
+          type="button"
+          on:click={() => topic?.cover && openLightbox({ src: topic.cover.src, alt: topic.cover.alt, caption: topic.cover.caption, credit: topic.cover.credit, creditUrl: topic.cover.creditUrl })}
+          aria-label="{topic.cover.alt} — {$locale === 'pt' ? 'ampliar' : 'enlarge'}"
+          class="group relative block w-full aspect-[21/9] overflow-hidden bg-stone-200 dark:bg-stone-800 cursor-zoom-in"
+        >
+          <img src={topic.cover.src} alt="" aria-hidden="true" loading="eager" class="absolute inset-0 h-full w-full object-cover blur-2xl scale-110 opacity-40" />
+          <img src={topic.cover.src} alt={topic.cover.alt} loading="eager" class="absolute inset-0 h-full w-full object-contain" />
+          <span class="mono absolute bottom-3 right-3 rounded-full bg-black/55 text-white text-[11px] px-3 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur">⤢ {$locale === 'pt' ? 'ampliar' : 'enlarge'}</span>
+        </button>
+      </figure>
+      {#if topic.cover.caption}
+        <p class="mt-2 text-right text-[12px] text-stone-500">
+          {topic.cover.caption}
+          {#if topic.cover.credit}
+            <span class="opacity-80">
+              · {@html topic.cover.creditUrl ? `<a href="${topic.cover.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${topic.cover.credit}</a>` : topic.cover.credit}
+            </span>
+          {/if}
+        </p>
+      {/if}
+    {/if}
+
+    <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl px-6 py-6 sm:px-8 sm:py-7 {tab === 'learn' && topic.cover ? 'mx-2 sm:mx-6 -mt-8 sm:-mt-12 relative' : 'mt-4'}">
+      <h1 class="serif text-3xl sm:text-[2.75rem] font-bold leading-[1.05]">{topic.title}</h1>
+      <p class="text-[17px] text-stone-600 dark:text-stone-400 leading-relaxed mt-3 max-w-3xl">{topic.why}</p>
+      <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
+        {#if topic.depth}<span title={depthMeta(topic.depth).pt} class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">{depthMeta(topic.depth).letter} · {depthMeta(topic.depth)[$locale]}</span>{/if}
+        {#if done}<span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
+        {#if best > 0}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
+        <span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
+        {#if self === 'yes'}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400">✦ {tt($locale, 'can_explain')}</span>{/if}
+        <span class="ml-auto flex gap-1 p-1 rounded-full bg-stone-100 dark:bg-stone-950 ring-1 ring-stone-200 dark:ring-stone-800">
+          <button on:click={() => (tab = 'learn')} class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'learn' ? 'bg-white dark:bg-stone-800 shadow-sm' : 'text-stone-500'}">{tt($locale, 'learn_tab')}</button>
+          <button
+            on:click={() => { if (quizOpen) tab = 'quiz'; }}
+            disabled={!quizOpen}
+            title={quizOpen ? '' : tt($locale, 'quiz_locked_hint')}
+            class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-500'} disabled:opacity-40 disabled:cursor-not-allowed"
+          >{tt($locale, 'quiz_tab')} · {topic.quiz.length}</button>
+        </span>
+      </div>
+    </div>
 
     <!-- Guia de sequência (§4): pré-reqs explícitos + frase-ponte -->
     {#if (topic.requires?.length ?? 0) > 0}
-      <div class="mt-4 max-w-3xl rounded-2xl border border-stone-200 dark:border-stone-800 p-4">
+      <div class="mt-4 rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5">
         <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">🧭 {tt($locale, 'uses_from')} · {$locale === 'pt' ? 'traga na mochila' : 'pack it in'}</p>
         {#if topic.buildsOn}<p class="text-sm text-stone-600 dark:text-stone-400 mt-1.5">{topic.buildsOn}</p>{/if}
         <p class="flex flex-wrap gap-2 mt-2.5">
           {#each topic.requires ?? [] as rid}
             {@const req = getTopic($locale, rid)}
-            {#if req}<a href="/topic/{rid}" class="text-xs font-semibold px-2.5 py-1 rounded-full border border-stone-300 dark:border-stone-700 hover:border-stone-500 transition-colors">{req.topic.title}</a>{/if}
+            {#if req}<a href="/topic/{rid}" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors">{req.topic.title}</a>{/if}
           {/each}
         </p>
       </div>
     {/if}
 
-    <div class="mono mt-4 flex items-center gap-2 flex-wrap text-[11px]">
-      {#if topic.depth}<span title={depthMeta(topic.depth).pt} class="px-2 py-0.5 rounded border border-stone-900 dark:border-stone-100 font-bold">{depthMeta(topic.depth).letter} · {depthMeta(topic.depth)[$locale]}</span>{/if}
-      {#if done}<span class="px-2 py-0.5 rounded border border-stone-900 dark:border-stone-100 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
-      {#if best > 0}<span class="px-2 py-0.5 rounded border border-stone-300 dark:border-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
-      <span class="px-2 py-0.5 rounded border border-stone-300 dark:border-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
-      {#if self === 'yes'}<span class="px-2 py-0.5 rounded border border-stone-300 dark:border-stone-700 text-stone-600 dark:text-stone-400">✦ {tt($locale, 'can_explain')}</span>{/if}
-      <span class="ml-auto flex gap-1 p-1 rounded-lg bg-stone-200/60 dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-        <button on:click={() => (tab = 'learn')} class="px-4 py-1.5 rounded-md text-xs font-semibold transition-colors {tab === 'learn' ? 'bg-white dark:bg-stone-950 shadow-sm' : 'text-stone-500'}">{tt($locale, 'learn_tab')}</button>
-        <button
-          on:click={() => { if (quizOpen) tab = 'quiz'; }}
-          disabled={!quizOpen}
-          title={quizOpen ? '' : tt($locale, 'quiz_locked_hint')}
-          class="px-4 py-1.5 rounded-md text-xs font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-500'} disabled:opacity-40 disabled:cursor-not-allowed"
-        >{tt($locale, 'quiz_tab')} · {topic.quiz.length}</button>
-      </span>
-    </div>
-
-    {#if tab === 'learn' && gallery.length}
-      <div class="max-w-3xl"><TopicGallery items={gallery} locale={$locale} /></div>
-    {/if}
-
     {#if tab === 'learn'}
-      <div class="mt-6 grid gap-8 lg:grid-cols-[1fr_280px] lg:items-start">
+      <div class="mt-6 grid gap-8 lg:grid-cols-[1fr_300px] lg:items-start">
         <!-- Coluna principal: verbete em etapas -->
         <div class="grid gap-6 min-w-0">
-          <div class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-5 py-4">
+          <div class="rounded-3xl ring-1 ring-dashed ring-stone-300 dark:ring-stone-700 px-5 py-4 bg-white/60 dark:bg-white/[0.02]">
             <p class="font-semibold text-[14px]">🧭 {tt($locale, 'how_read_t')}</p>
             <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{tt($locale, 'how_read_d')}</p>
           </div>
@@ -292,7 +313,7 @@
             <ArticleBody blocks={orderedBlocks} locale={$locale} />
           {/if}
 
-          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+          <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 sm:p-6">
             <div class="flex items-baseline gap-2 mb-4">
               <p class="font-bold text-base">📚 {tt($locale, 'go_deeper')}</p>
               <span class="mono text-[11px] text-stone-500 tabular-nums">{seen}/{resCount}</span>
@@ -303,40 +324,40 @@
             {/if}
           </div>
 
-          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+          <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 sm:p-6">
             <p class="font-semibold text-[15px]">🪞 {tt($locale, 'explain_check')}</p>
             <p class="text-[13px] text-stone-500 mt-1">{topic.explainPrompt}</p>
             <div class="flex gap-2 mt-3">
-              <button on:click={() => doSelfCheck('yes')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'yes' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'can_explain')}</button>
-              <button on:click={() => doSelfCheck('maybe')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'maybe' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'almost')}</button>
-              <button on:click={() => doSelfCheck('no')} class="flex-1 rounded-xl text-sm font-semibold py-2.5 border transition-colors {self === 'no' ? 'bg-stone-900 text-white border-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:border-stone-100' : 'border-stone-300 dark:border-stone-700 hover:border-stone-500'}">{tt($locale, 'cannot')}</button>
+              <button on:click={() => doSelfCheck('yes')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'yes' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'can_explain')}</button>
+              <button on:click={() => doSelfCheck('maybe')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'maybe' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'almost')}</button>
+              <button on:click={() => doSelfCheck('no')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'no' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'cannot')}</button>
             </div>
           </div>
         </div>
 
         <!-- Lateral: infobox + índice + prova -->
         <aside class="grid gap-4 lg:sticky lg:top-20 content-start">
-          <div class="rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
+          <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm overflow-hidden">
             <p class="serif font-bold text-base px-5 pt-4">{topic.title}</p>
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 px-5 mt-0.5 mb-3">{tt($locale, 'fact_sheet')}</p>
-            <dl class="text-sm border-t border-stone-200 dark:border-stone-800">
-              <div class="flex justify-between gap-3 px-5 py-2 border-b border-stone-100 dark:border-stone-800/60"><dt class="text-stone-500">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2 border-b border-stone-100 dark:border-stone-800/60"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{neighbors.index + 1}/{neighbors.total}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2 border-b border-stone-100 dark:border-stone-800/60"><dt class="text-stone-500">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{topic.quiz.length} {tt($locale, 'fact_questions')}</dd></div>
+            <dl class="text-sm border-t border-stone-100 dark:border-white/5">
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{neighbors.index + 1}/{neighbors.total}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{topic.quiz.length} {tt($locale, 'fact_questions')}</dd></div>
             </dl>
           </div>
           {#if toc.length}
-            <nav aria-label={tt($locale, 'toc_title')} class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5">
+            <nav aria-label={tt($locale, 'toc_title')} class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5">
               <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">{tt($locale, 'toc_title')}</p>
-              <ol class="space-y-1.5 text-sm">
+              <ol class="space-y-1 text-sm">
                 {#each toc as entry}
-                  <li><a href="#{entry.id}" class="hover:underline underline-offset-4 {entry.id === activeId ? 'font-bold text-stone-900 dark:text-stone-100' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'}"><span class="mono text-[11px] text-stone-500 dark:text-stone-400 mr-1.5 tabular-nums">{entry.etapa !== null && entry.etapa !== undefined ? `E${entry.etapa}` : '·'}</span>{entry.text}</a></li>
+                  <li><a href="#{entry.id}" class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 transition-colors {entry.id === activeId ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold' : 'text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/5'}"><span class="mono text-[11px] tabular-nums opacity-70">{entry.etapa !== null && entry.etapa !== undefined ? `E${entry.etapa}` : '·'}</span><span class="leading-snug">{entry.text}</span></a></li>
                 {/each}
               </ol>
             </nav>
           {/if}
-          <button on:click={() => { if (quizOpen) tab = 'quiz'; }} disabled={!quizOpen} class="rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm py-3.5 disabled:opacity-40 disabled:cursor-not-allowed">
+          <button on:click={() => { if (quizOpen) tab = 'quiz'; }} disabled={!quizOpen} class="rounded-3xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm py-4 shadow-lg disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90 transition-opacity">
             {tt($locale, 'start_exam')} ({topic.quiz.length} {tt($locale, 'fact_questions')})
           </button>
           {#if !quizOpen}
@@ -348,19 +369,19 @@
       <!-- Anterior / próximo tópico -->
       <nav class="mt-10 grid gap-3 sm:grid-cols-2">
         {#if prevEntry}
-          <a href="/topic/{prevEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
+          <a href="/topic/{prevEntry.topic.id}" class="group rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 hover:shadow-md transition-shadow">
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">← {$locale === 'pt' ? 'Anterior' : 'Previous'}</p>
             <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4"><span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums mr-2">{String(neighbors.index).padStart(2, '0')}</span>{prevEntry.topic.title}</p>
           </a>
         {:else}<span></span>{/if}
         {#if nextEntry}
           {#if nextOpen}
-          <a href="/topic/{nextEntry.topic.id}" class="group rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right hover:border-stone-400 dark:hover:border-stone-600 transition-colors">
+          <a href="/topic/{nextEntry.topic.id}" class="group rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 text-right hover:shadow-md transition-shadow">
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$locale === 'pt' ? 'Próxima' : 'Next'} →</p>
             <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.topic.title} <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums ml-2">{String(neighbors.index + 2).padStart(2, '0')}</span></p>
           </a>
           {:else}
-          <span class="rounded-2xl border border-stone-200 dark:border-stone-800 p-4 text-right opacity-60" title={tt($locale, 'unlock_hint')}>
+          <span class="rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 p-5 text-right opacity-60" title={tt($locale, 'unlock_hint')}>
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">🔒 {tt($locale, 'locked')}</p>
             <p class="font-semibold text-[15px] mt-1">{nextEntry.topic.title}</p>
           </span>

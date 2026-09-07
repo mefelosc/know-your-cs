@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { slugify, extractToc, extractTocKind, orderForLearning, stepNumbersOrdered, galleryFor, quizSection } from '$lib/article';
+import { slugify, extractToc, extractTocKind, orderForLearning, stepNumbersOrdered, quizSection } from '$lib/article';
 import type { ContentBlock } from '$lib/types';
 
 describe('article helpers', () => {
@@ -84,16 +84,5 @@ describe('article helpers', () => {
     ];
     expect(extractToc(blocks).map((t) => t.text)).toEqual(['Passo', 'Linha do tempo']);
     expect(extractTocKind(blocks).map((t) => t.kind)).toEqual(['heading', 'timeline']);
-  });
-
-  it('galleryFor collects cover + images + figures deduped', () => {
-    const g = galleryFor({
-      cover: { src: 'https://upload.wikimedia.org/c.jpg', alt: 'capa alt' },
-      content: [
-        { type: 'image', src: 'https://upload.wikimedia.org/i.jpg', alt: 'img', caption: 'c' },
-        { type: 'figures', items: [{ name: 'Ada', role: 'matemática', text: 'texto longo aqui', src: 'https://upload.wikimedia.org/i.jpg' }] }
-      ]
-    });
-    expect(g.map((x) => x.kind)).toEqual(['cover', 'image']);
   });
 });
