@@ -25,7 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LINK_RE = re.compile(r"\[([^\[\]]+)\]\((https:\/\/(?:[^()\s]|\([^()\s]*\))*)\)")
 
 # Tópicos já reescritos no modelo V3 (aumentar a cada lote; 1 tópico = 1 commit).
-V3_TOPICS = {"algebra-booleana", "algebra-linear", "big-o", "calculo-otimizacao", "combinatoria-inducao", "como-estudar", "comunidade-oss", "conjuntos-funcoes", "debug-erros", "estruturas-essenciais", "git-avancado", "grafos-intro", "historia-da-computacao", "ingles-tecnico", "instalacao-ambiente", "internet-como-funciona", "logica-discreta", "numeros-codigos", "orientacao-objetos", "pacotes-ambientes", "pensamento-computacional", "pesquisa-eficaz", "prob-estatistica", "python-basico", "recorrencias-series", "regex-ferramentas", "teoria-numeros", "terminal-git", "testes-design", "tipos-memoria"}
+V3_TOPICS = {"algebra-booleana", "algebra-linear", "algoritmos-strings", "arvores-avancadas", "arvores-heaps", "big-o", "calculo-otimizacao", "combinatoria-inducao", "como-estudar", "comunidade-oss", "conjuntos-funcoes", "debug-erros", "dp-greedy", "estruturas-essenciais", "git-avancado", "grafos-avancados", "grafos-intro", "hash-dinamica", "historia-da-computacao", "ingles-tecnico", "instalacao-ambiente", "internet-como-funciona", "logica-discreta", "numeros-codigos", "ordenacao-grafos", "orientacao-objetos", "pacotes-ambientes", "pensamento-computacional", "pesquisa-eficaz", "prob-estatistica", "python-basico", "recorrencias-series", "recursao", "regex-ferramentas", "teoria-numeros", "terminal-git", "testes-design", "tipos-memoria", "two-pointers", "union-find"}
 
 GENERIC_PT = {
     "história",
