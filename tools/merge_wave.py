@@ -269,6 +269,11 @@ def main() -> None:
     if r.returncode != 0:
         print("LINT FALHOU — revise antes de commitar");
         sys.exit(1)
+    r = subprocess.run(["python3", "tools/audit_portraits.py"], cwd=ROOT, capture_output=True, text=True)
+    print(r.stdout[-500:])
+    if r.returncode != 0:
+        print("RETRATOS SUSPEITOS — revise antes de commitar")
+        sys.exit(1)
     r = subprocess.run(["python3", "tools/apply_curriculum.py"], cwd=ROOT, capture_output=True, text=True)
     print(r.stdout)
     if r.returncode != 0:

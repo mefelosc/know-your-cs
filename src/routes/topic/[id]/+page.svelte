@@ -266,7 +266,7 @@
       {/if}
     {/if}
 
-    <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl px-6 py-6 sm:px-8 sm:py-7 {tab === 'learn' && topic.cover ? 'mx-2 sm:mx-6 -mt-8 sm:-mt-12 relative' : 'mt-4'}">
+    <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl px-6 py-6 sm:px-8 sm:py-7 mt-4">
       <h1 class="serif text-3xl sm:text-[2.75rem] font-bold leading-[1.05]">{topic.title}</h1>
       <p class="text-[17px] text-stone-600 dark:text-stone-400 leading-relaxed mt-3 max-w-3xl">{topic.why}</p>
       <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
