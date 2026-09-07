@@ -6705,8 +6705,16 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — Two neighborhoods: stack and heap",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 1 — Where each value lives: history first"
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1947, the Williams tube held the first bits that survived with the machine on: RAM was born — and with it the question crossing this whole lesson: where does each value live, and for how long? In 1959, Lisp invented the garbage collector and machines started cleaning alone what programs forgot; in 1972, [C](https://en.wikipedia.org/wiki/C_(programming_language)) handed out `malloc` and `free` — total power, total bill; in 1985, C++ tied cleanup to scope with RAII; and [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) proved the third path with ownership. Three schools, one question — and you will answer all four by heart: where it lives, who owns it, who cleans, when."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — Two neighborhoods: stack and heap"
           },
           {
             "text": "Memorize the map: the stack holds frames — parameters, local variables, return addresses — piled in LIFO, fast and automatic: the function ends, the frame evaporates. The heap holds the dynamic, allocated on demand via `malloc`/`new`: flexible and durable, but every byte has an owner who must return it. Remember the Account? `self.__balance` lives on the heap — it outlives `return` — but the `amount` parameter lives on the stack and dies with it. And debugging's segfaults? Almost always neighborhood confusion: using what was already returned (use-after-free), returning twice (double-free), never returning (leak). This lesson's code block is the minimal map in C: allocate, use, return, null the pointer — the whole ritual in ten lines.",
@@ -6721,8 +6729,8 @@
             "type": "image"
           },
           {
-            "text": "Step 2 — The address in hand: pointers",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 3 — The address in hand: pointers"
           },
           {
             "text": "A [pointer](https://en.wikipedia.org/wiki/Pointer_(computer_programming)) is just a memory address kept in a variable: power to roam, duty not to leak. In C, `char *name` says “here lives the address of a text”; `malloc(6)` reserves 6 heap bytes and returns the address; `free(name)` returns the bytes; `name = NULL` retires the address so it points at no ex-living. Python hides pointers without eliminating them: names are references to heap objects, and the classic trap — mutable default arguments, born once and shared — is a disguised pointer. Grasping addresses explains half the “weird behaviors” you've seen and never named.",
@@ -6737,8 +6745,8 @@
             "type": "image"
           },
           {
-            "text": "Step 3 — Who cleans? Three schools",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 4 — Who cleans? Three schools"
           },
           {
             "text": "Every language answers “who cleans the heap?” one of three ways. C answers “you”: manual [memory allocation](https://en.wikipedia.org/wiki/Memory_management) with `malloc`/`free` — total power, total bill, with valgrind as auditor. Python and Java answer “the garbage collector”: automatic [garbage collection](https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)) (reference counting plus cycle sweeping) cleans alone — convenience charging pauses, and no rescue from `__del__` cycles. C++ answered “the scope”: Stroustrup's RAII ties cleanup to block end via destructors; Rust radicalized it with ownership — one owner per value, compile-checked borrowing: no GC, no leaks. Three answers, one universal diagnosis: memory growing forever is always somebody not returning.",
@@ -6750,8 +6758,8 @@
             "type": "code"
           },
           {
-            "text": "Step 4 — The auditor in your terminal",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 5 — The auditor in your terminal"
           },
           {
             "text": "Day to day, theory becomes habit: in C, compile with `-Wall` and run under valgrind in CI — leaks are blocking bugs, not warnings. In Python, suspect mutable defaults and `__del__` cycles, and measure suspicious growth with `tracemalloc`. In any language, draw stack and heap on paper when the bug smells of memory — pointer arrows included. [Memory management](https://en.wikipedia.org/wiki/Memory_management) stops being a scary chapter and becomes a routine question: where does it live, who owns it, who cleans, when. Answer all four and the segfault confesses.",
@@ -6774,6 +6782,54 @@
             ],
             "ordered": false,
             "type": "list"
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Each school for what: the panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "With the four steps in hand, pin the full map on the wall: every answer to “who cleans the heap?” has its right address, and picking the wrong school for the problem is the classic mistake — a garbage collector where pauses are forbidden, loose `malloc` where the team is junior. [C](https://en.wikipedia.org/wiki/C_(programming_language)) teaches the iron, [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) teaches ownership, and Python teaches suspicion of what looks like magic. Read the list as a pocket checklist."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Stack: short automatic frames — parameters and locals die at `return`.",
+              "Heap: the durable dynamic — every byte has an owner who must return it.",
+              "Pointer: the address in hand — power to roam, duty not to leak (and `NULL` retires ex-living).",
+              "Garbage collector: automatic cleaning — convenience charging pauses, no rescue from `__del__` cycles.",
+              "RAII: cleanup tied to scope — whoever opens closes; C++'s school.",
+              "Ownership: one owner per value, compile-checked borrowing — no GC, no leaks; Rust's school."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 7 — Classic pitfalls and guided example"
+          },
+          {
+            "type": "paragraph",
+            "text": "The exam charges the whole map, so memorize the five falls that fail most: use-after-free, double-free, leaks, pointers to ex-living without `NULL`, and Python's mutable default — a disguised pointer born once and shared forever. The block below plants the classic bug and the fix side by side: run it in your head before the answer."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Use-after-free: using what was already returned — garbage or segfault; `free` retires the address.",
+              "Double-free: returning twice — corrupts the heap; `NULL` after `free` vaccinates.",
+              "Leak: never returning — ever-growing memory; valgrind in CI as auditor.",
+              "Mutable default (`def f(xs=[])`): the list is born once and piles up across calls — use `None`.",
+              "`__del__` cycles: the collector gives no rescue — break the cycle by hand or redesign ownership."
+            ]
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "def wrong(xs=[]):\n    xs.append(1)\n    return xs\n\ndef right(xs=None):\n    xs = [] if xs is None else xs\n    xs.append(1)\n    return xs\n\nprint(\"wrong:\", wrong(), wrong(), \"(piled up!)\")\nprint(\"right:\", right(), right(), \"(isolated)\")"
+          },
+          {
+            "type": "paragraph",
+            "text": "Answer checked by running: `wrong: [1, 1] [1, 1] (piled up!)` versus `right: [1] [1] (isolated)` — the default list is a heap object created once at function definition, i.e. a disguised pointer every call shares. The fix (`None` + create inside) gives each call its own heap. Draw both versions' stack and heap on paper and ownership confesses."
           },
           {
             "text": "Timeline",
@@ -6867,7 +6923,7 @@
             "youtubeId": "F9-yqoS7b8w"
           },
           {
-            "text": "Hands on — paper and terminal before the quiz: 1) draw the C block's stack and heap line by line, with pointer arrows; 2) compile with `-Wall`, run under valgrind, zero the leaks; 3) trigger each commented bug (use-after-free, leak) one at a time; 4) reproduce the mutable default in Python and fix it. Checklist: ☐ line-by-line drawing ☐ valgrind zeroed ☐ 3 triggered bugs read ☐ Python trap fixed.",
+            "text": "Hands on — paper and terminal before the quiz: 1) draw the C block's stack and heap line by line, with pointer arrows; 2) compile with `-Wall`, run under valgrind, zero the leaks; 3) trigger each commented bug (use-after-free, leak) one at a time; 4) reproduce the mutable default in Python and fix it. Checklist: ☐ line-by-line drawing ☐ valgrind zeroed ☐ 3 triggered bugs read ☐ Python trap fixed. To close: trigger each C-block bug (leak, use-after-free, double-free) one at a time under valgrind and read each report; then reproduce the mutable default in Python and fix it. Final checklist: ☐ line-by-line drawing ☐ valgrind zeroed ☐ 3 triggered bugs read ☐ Python trap fixed.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -24828,8 +24884,16 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — Agreeing on secrets in public",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 1 — Agreeing on secrets under spies' eyes: history first"
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1976, Diffie and Hellman published public key exchange: agreeing on a secret with spies hearing everything stopped being paradox and became math — the foundation of every digital padlock. In 1994, Netscape created SSL to sell over the Web fearlessly: lock and certificate were born together in the browser. In 1999, the IETF standardized the open successor, [TLS](https://en.wikipedia.org/wiki/Transport_Layer_Security); after the mass-surveillance shock, [HTTPS](https://en.wikipedia.org/wiki/HTTPS) became the default — and with free robot-issued certificates (2016) and TLS 1.3 (2018), the padlock turned commodity. Each step takes a “trust me” out of the conversation and puts verification in."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — Agreeing on secrets in public"
           },
           {
             "text": "[TLS](https://en.wikipedia.org/wiki/Transport_Layer_Security) is the protocol locking the conversation: it sits between transport and application, grabbing HTTP's notes and scrambling them before handing them to TCP. The magic starts in the opening handshake, where client and server jointly pick a cipher — the scrambling algorithm and settings — using public-key [cryptography](https://en.wikipedia.org/wiki/Cryptography): each side owns a public key (handed out) and a private one (never leaving the machine), and the math lets them agree on a secret with spies hearing everything. After the deal, the rest of the chat uses the agreed secret, fast and unique to that session. Someone stole a packet midway? They carry alphabet soup.",
@@ -24844,8 +24908,8 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:SSL_handshake_with_two_way_authentication_with_certificates.svg"
           },
           {
-            "text": "Step 2 — And who vouches for identity?",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 3 — And who vouches for identity?"
           },
           {
             "text": "Secrecy without identity is not enough: an impostor midway also knows how to agree on secrets. Hence the [certificate](https://en.wikipedia.org/wiki/Public_key_certificate): a digital document where a certificate authority — an audited company living off exactly that — signs that \"this [public key](https://en.wikipedia.org/wiki/Public-key_cryptography) really belongs to this domain\". Your browser ships with a list of those authorities factory-installed and checks the signature on every first visit; on match, it shows the padlock. The site + certificate + TLS trio has a name: HTTPS, HTTP locked down, running on port 443. Without a valid certificate, the browser complains loudly — and complaining loudly is the correct behavior.",
@@ -24862,8 +24926,8 @@
             "type": "list"
           },
           {
-            "text": "Step 3 — The padlock on the stack",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 4 — The padlock on the stack"
           },
           {
             "text": "Back to the map: TLS is the presentation layer at work — translating readable HTTP into scrambled and back, unseen by the app. It protects the content, not the envelope: snoopers still see who you talk to (destination IP) and how much traffic flows, they just cannot read the letter. And certificates expire on purpose: short validity caps the damage of a leaked key and forces automatic renewal — today HTTPS comes free and renewed by robots. Next lesson, the conversation stays on: always-open lines instead of loose notes.",
@@ -24873,6 +24937,54 @@
             "code": "echo | openssl s_client -connect wikipedia.org:443 -servername wikipedia.org 2>/dev/null | openssl x509 -noout -issuer -dates\nsudo certbot certonly --staging --standalone -d exemplo.com --dry-run",
             "language": "bash",
             "type": "code"
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Each piece for what: the panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "With the three steps in hand, pin the full map on the wall: TLS sits between transport and application — in the [OSI model](https://en.wikipedia.org/wiki/OSI_model), it is the presentation layer translating readable HTTP into scrambled without the app noticing. Each piece has its right address, and mixing pieces up is the classic mistake: ciphers don't prove identity, certificates don't hide metadata. Read the list as a pocket checklist."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "TLS: the protocol locking the conversation — handshake, agreed cipher, fast session-exclusive secrecy.",
+              "Cipher: the scrambling algorithm agreed in the handshake — weak ones retired, strong ones negotiated.",
+              "Public key: the handed-out one; only the matching private key unlocks — math, not shared secrecy.",
+              "Certificate: the signed document binding the public key to the domain's owner.",
+              "Certificate authority: the audited company signing and answering for it — your browser ships with the factory list.",
+              "HTTPS: HTTP locked by TLS, on port 443 — without a valid certificate the browser complains loudly (and should)."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Classic pitfalls and guided example"
+          },
+          {
+            "type": "paragraph",
+            "text": "The exam charges the whole padlock, so memorize the five falls that fail most: plain `http` with passwords, ignored name warnings, expired certificates treated as detail, legacy TLS kept for compatibility, and reused session secrets. The block below runs the 1976 magic in miniature — Diffie-Hellman with toy numbers (p=23, g=5): run it in your head before the answer."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Plain `http` with passwords: open letters — never type secrets outside the closed padlock.",
+              "Ignored name warnings: another domain's certificate — possible impostor, stop instead of clicking “proceed”.",
+              "Expired certificates as detail: short validity caps leaked-key damage — expired is an alarm, not a detail.",
+              "Legacy TLS/SSL for compatibility: retired weak algorithms retired for a reason — 1.3 pensioned off the rest.",
+              "Protected content, exposed envelope: TLS hides the letter, not who you talk to — metadata always leaks."
+            ]
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "p, g = 23, 5\na, b = 6, 15                      # private secrets (never travel)\nA, B = pow(g, a, p), pow(g, b, p)  # public, swapped in front of the spy\nprint(\"public:\", A, B)\nprint(\"alice secret:\", pow(B, a, p), \"| bob secret:\", pow(A, b, p))"
+          },
+          {
+            "type": "paragraph",
+            "text": "Answer checked by running: `public: 8 19` with `alice secret: 2 | bob secret: 2` — the spy watched p, g, 8, and 19 go by and still cannot reach 2 without solving the discrete logarithm, which is the padlock's mathematical lock. Real TLS swaps these toys for 2048+ bit primes and negotiates the session cipher on top of the secret — same idea, war size."
           },
           {
             "items": [
@@ -24946,7 +25058,7 @@
             "youtubeId": "hExRDVZHhig"
           },
           {
-            "text": "In a terminal, peek at a real padlock: `curl -v https://www.wikipedia.org 2>&1 | grep -i -A2 \"TLS handshake\\|SSL connection\\|subject:\"` shows the cipher negotiation and the certificate's owner. Then read the document: `echo | openssl s_client -connect wikipedia.org:443 -servername wikipedia.org 2>/dev/null | openssl x509 -noout -issuer -dates` reveals who signed it and how long it lasts. Move on only when you can tell, for any padlocked site, its certificate authority and the agreed cipher.",
+            "text": "In a terminal, peek at a real padlock: `curl -v https://www.wikipedia.org 2>&1 | grep -i -A2 \"TLS handshake\\|SSL connection\\|subject:\"` shows the cipher negotiation and the certificate's owner. Then read the document: `echo | openssl s_client -connect wikipedia.org:443 -servername wikipedia.org 2>/dev/null | openssl x509 -noout -issuer -dates` reveals who signed it and how long it lasts. Move on only when you can tell, for any padlocked site, its certificate authority and the agreed cipher. To close: swap the private secrets (a, b) for others from 1 to 22 and confirm both sides always land on the same number; then peek at a real padlock with the block's `openssl`. Final checklist: ☐ matching secret on both toy sides ☐ authority and validity read on a real site ☐ negotiated cipher identified.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -30337,16 +30449,24 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — The net: unit and integration tests",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 1 — From moth to pipeline: history first"
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1947, a moth stuck in a Harvard Mark II relay was taped into the logbook as the “first actual case of bug”: defects gained names, records, and stories — and the systematic hunt for defects started turning into a discipline. In 1969, Dijkstra set the honest limit guiding the field to this day: [software testing](https://en.wikipedia.org/wiki/Software_testing) shows the presence of bugs, never their absence. In the 1990s, Kent Beck formalized TDD inside extreme programming — tests before code — and in the 2000s Mike Cohn drew the pyramid while CI servers started testing every push. Each step takes fear out of the hand and puts routine in place: [software engineering](https://en.wikipedia.org/wiki/Software_engineering) is born when the repro becomes permanent."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — The net: unit and integration tests"
           },
           {
             "text": "The net's foundation is the unit test: one isolated unit (a function, a method) under test, fast and cheap — hence by the hundreds. Above live integration tests — pieces truly talking, with databases and networks — and at the top end-to-end runs crossing the whole system like a user. Integration costs dearly and runs slowly; unit tests are cheap and fast — hence the test pyramid: many below, few above. Teams inverting the pyramid (everything manual, everything at the top) meet bugs in demos; teams with a wide base refactor on Friday afternoons without sweating. First rule: pure functions with clear inputs and outputs test in 3 lines, no mocks or setup — if testing hurts, the design is asking for help.",
             "type": "paragraph"
           },
           {
-            "text": "Step 2 — Testing first: the TDD cycle",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 3 — Testing first: the TDD cycle"
           },
           {
             "text": "[Test-driven development](https://en.wikipedia.org/wiki/Test-driven_development) — TDD, formalized by [Kent Beck](https://en.wikipedia.org/wiki/Kent_Beck) in the 1990s — flips the order: red (write the failing test), green (write the minimum passing), refactor (clean with the net on). It looks slower and runs faster: testing first forces deciding the interface before the implementation, and every cycle ends with proof. Margaret Hamilton showed the opposite extreme on Apollo — software with lives aboard, tested to exhaustion, prioritizing what couldn't fail — coining “software engineering” along the way. Between everyday TDD and Apollo rigor lives one idea: confidence builds in layers, each layer with a test bearing its name.",
@@ -30369,16 +30489,16 @@
             "type": "image"
           },
           {
-            "text": "Step 3 — Isolating to test: mocks and design",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 4 — Isolating to test: mocks and design"
           },
           {
             "text": "Units depending on databases, APIs, or clocks aren't testable — they're hostages. The way out has two legs: in tests, the mock — a double faking the dependency (fixed answers, no network, no waiting); in design, injection — receiving the dependency as a parameter instead of building it hidden. Testable code has its own smell: pure functions, injected dependencies, no hidden global state. Remember Dijkstra's honest limit: tests show the presence of defects, never their absence — proofs guarantee, tests approve confidence. So thoughtless 100% coverage is vanity: what matters is every important behavior owning a test that hurts when it breaks.",
             "type": "paragraph"
           },
           {
-            "text": "Step 4 — The machine that reviews: continuous integration",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 5 — The machine that reviews: continuous integration"
           },
           {
             "text": "Tests running only on your machine are promises; [continuous integration](https://en.wikipedia.org/wiki/Continuous_integration) — CI — turns them routine: at every push, a clean server installs, tests, and reports, and merging without green CI becomes the exception. The mature flow closes the phase's loop: debugging pins regressions, tests automate repros, CI always runs, Git tells the story. From here, courage is measurable: refactoring with the green net on is maintenance; without it, roulette. Set up CI before the next topic — tested APIs and calm deploys are born exactly here.",
@@ -30393,6 +30513,54 @@
             ],
             "ordered": false,
             "type": "list"
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Each test for what: the panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "With the four steps in hand, pin the full map on the wall: every test level has its right address, and mixing up addresses is beginners' most common mistake — testing business rules with slow end-to-end runs, or screen logic with blind unit tests. The [test pyramid](https://en.wikipedia.org/wiki/Software_testing) is no decoration: it says where each behavior lives. Read the list as a pocket checklist before writing your next test."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Unit test: pure isolated rules — fast, cheap, by the hundreds, at the pyramid's base.",
+              "Integration: pieces truly talking (database, API) — slower, fewer.",
+              "End-to-end: the whole system as a user — expensive, few, critical path only.",
+              "TDD: red, green, refactor — tests come first and pull design toward simple interfaces.",
+              "Mock: the dependency's double — fixed answers, no network or waiting, isolating the unit.",
+              "Continuous integration: every push tested on a clean server — merging without green becomes the exception."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 7 — Classic pitfalls and guided example"
+          },
+          {
+            "type": "paragraph",
+            "text": "The exam charges the whole cycle, so memorize the five falls that fail most: tests passing only on your machine, mocking what should never be mocked, vanity coverage, giant tests covering everything and nothing, and bugs fixed with no repro. The block below is the minimal TDD cycle in Python — a function with happy path, edge, and error — run it in your head before the answer."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Passes only here: tests depending on your machine — clean CI on every push, no exceptions.",
+              "Mocking business rules: a double in the wrong seat — mocks are for external dependencies, never for what's under test.",
+              "Vanity coverage: thoughtless 100% — what matters is every behavior owning a test that hurts when it breaks.",
+              "Octopus test: one giant test hugging everything — when it breaks, nobody knows what; one behavior per test.",
+              "Fix without repro: bugs patched with no red test first — the regression returns next release."
+            ]
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "def discount(total, vip):\n    if total < 0:\n        raise ValueError(\"negative total\")\n    return total * (0.9 if vip else 1.0)\n\nassert discount(100, False) == 100      # happy path\nassert discount(100, True) == 90.0      # vip rule\nassert discount(0, True) == 0           # edge: zero\ntry:\n    discount(-1, False)\n    raise SystemExit(\"FAILED: no error\")\nexcept ValueError:\n    pass                                # expected error\nprint(\"4 tests, 0 failures (green)\")"
+          },
+          {
+            "type": "paragraph",
+            "text": "Answer checked by running: `4 tests, 0 failures (green)` — happy, rule, edge, and error, with [refactoring](https://en.wikipedia.org/wiki/Refactoring) unlocked from here because the net is on. Note the shape: pure rules with clear inputs and outputs test in lines, no mocks or setup — if testing hurts, the design is asking for help, not the test asking for mocks."
           },
           {
             "text": "Timeline",
@@ -30486,7 +30654,7 @@
             "youtubeId": "6tNS--WetLI"
           },
           {
-            "text": "Hands on — cover one untested function of yours: 1) write the happy path, the edge, and the error (red); 2) implement the minimum passing (green); 3) refactor with the net on; 4) swap a dependency for a mock. Checklist: ☐ 3 tests (happy, edge, error) ☐ I refactored fearlessly ☐ mock isolating a dependency ☐ all green before commit.",
+            "text": "Hands on — cover one untested function of yours: 1) write the happy path, the edge, and the error (red); 2) implement the minimum passing (green); 3) refactor with the net on; 4) swap a dependency for a mock. Checklist: ☐ 3 tests (happy, edge, error) ☐ I refactored fearlessly ☐ mock isolating a dependency ☐ all green before commit. To close: take one real bug of yours, write the repro as a test first (red), then the fix (green), and refactor with the net on — the regression stays pinned forever. Final checklist: ☐ 3 tests (happy, edge, error) ☐ I refactored fearlessly ☐ mock isolating an external dependency ☐ all green before commit.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -47774,16 +47942,24 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — Suspecting is not knowing: heartbeat and timeout",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 1 — Falling is part of the design: history first"
+          },
+          {
+            "type": "paragraph",
+            "text": "In 2003, Google assumed the unthinkable in GFS: thousands of cheap machines, failures as routine — the design that normalizes falling instead of denying it. In 2007, Nygard cataloged stability patterns in Release It! (breakers, bulkheads, timeouts); in 2011, Netflix told how it breaks production on purpose with the simian army; in 2016, the SRE book turned failure into budget, with SLOs and error margins. Each step takes a “hope it holds” out of the conversation and puts rehearsal in: on a [computer network](https://en.wikipedia.org/wiki/Computer_network), whoever skips rehearsing the fall premieres at the incident — and [Kubernetes](https://en.wikipedia.org/wiki/Kubernetes) only automates what this design already decided."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — Suspecting is not knowing: heartbeat and timeout"
           },
           {
             "text": "After logical clocks, one lesson stuck: suspecting a node and knowing it died are different things — and certainty never arrives in time. Fault tolerance lives in that gap: every node sends a periodic heartbeat (I'm alive!) and whoever stays silent past the timeout is marked suspect, false positives included in the price of speed. In [distributed computing](https://en.wikipedia.org/wiki/Distributed_computing), acting on suspicion is mandatory: leader elections, replica reads, and commits cannot wait for definitive proof. Too short a timeout brings false alarms and pointless elections; too long becomes unavailability. Tuning that screw is half the craft.",
             "type": "paragraph"
           },
           {
-            "text": "Step 2 — Stop knocking on closed doors: the circuit breaker",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 3 — Stop knocking on closed doors: the circuit breaker"
           },
           {
             "text": "Calling a fallen service in a loop digs your own hole: each stuck call eats threads, queues, and patience — until the caller falls too. The [circuit breaker](https://en.wikipedia.org/wiki/Circuit_breaker) fixes it with three states: closed (normal flow, counting failures), open (failing fast without even calling, returning a cheap error), and half-open (letting a trickle through to test recovery). Three failures in a row? Open. One probe passed? Closed again. It is the pattern shielding [microservice](https://en.wikipedia.org/wiki/Microservices) from microservice, and the state diagram below is worth a thousand pages: memorize the three arrows — fail, probe, resume.",
@@ -47798,8 +47974,8 @@
             "type": "image"
           },
           {
-            "text": "Step 3 — Fall standing up: graceful degradation and backpressure",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 4 — Fall standing up: graceful degradation and backpressure"
           },
           {
             "text": "With the crash isolated, the service must stay useful while limping: that is graceful degradation — trading the perfect answer for a possible one (stale cache instead of error, feed without personalization, writes deferred with warning). Feature flags switch off the expensive slice in seconds, with no deploy. And when the flood arrives, enter backpressure: instead of an unbounded queue bursting memory, the system pushes pressure backwards — refusing with 429, shedding with policy, asking the producer for calm. Load balancing and elastic clouds help, but no autoscaling saves whoever accepts everything and answers nothing.",
@@ -47817,12 +47993,60 @@
             "type": "list"
           },
           {
-            "text": "Step 4 — Retry without causing another incident: jitter and budgets",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 5 — Retry without causing another incident: jitter and budgets"
           },
           {
             "text": "Retries are medicine with a known overdose: a thousand clients sharing one timeout and retrying together become a DDoS against their own recovering service — the dreaded retry storm, worst when a [partition](https://en.wikipedia.org/wiki/Network_partition) heals and everyone rushes back at once. The antidote has two parts: jitter, the randomized wait that desynchronizes the herd (worth every millisecond of extra [latency](https://en.wikipedia.org/wiki/Latency_(engineering))), and budgets, the attempts-per-minute cap that, once blown, becomes graceful surrender. Add lesson one's timeout/backoff and the kit is complete: detect by heartbeat, isolate with breakers, degrade gracefully, push back, retry wisely. Rehearse the fall with deliberate chaos — a rehearsed failure on a calm day beats sweaty uptime on peak day.",
             "type": "paragraph"
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Each piece for what: the panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "With the four steps in hand, pin the full map on the wall: detect, isolate, degrade, push back, retry wisely — in that order, no skipping. Each piece has its right address, and no [computer network](https://en.wikipedia.org/wiki/Computer_network) forgives a piece out of place: retries without a breaker are self-DDoS, unbounded queues are deferred crashes. Read the list as a pocket checklist before drawing the next arrow between boxes."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Heartbeat: the periodic I'm-alive — silence past the timeout means suspect, never certain.",
+              "Circuit breaker: closed, open, half-open — fail fast without calling the fallen, probe the return.",
+              "Graceful degradation: the possible answer instead of the perfect one — stale cache and flags over errors.",
+              "Backpressure: pressure pushed backwards — refuse with 429 or queue with limits, never collapse.",
+              "Jitter: the randomized wait desynchronizing retries — without it, recovery becomes a synchronized storm.",
+              "Budget: the attempts cap — once blown, graceful surrender instead of expensive insistence."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 7 — Classic pitfalls and guided example"
+          },
+          {
+            "type": "paragraph",
+            "text": "The exam charges the whole kit, so memorize the five falls that fail most: uncalibrated timeouts, synchronized retries, breakers that never probe recovery, unbounded queues, and zero rehearsed chaos. The block below shows why jitter exists: five clients, same failure, same base wait — with and without the draw. Run it in your head before the answer."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Guessed timeouts: too short brings false alarms and pointless elections; too long becomes unavailability — tune with numbers.",
+              "Synchronized retries: a thousand clients on one timeout retrying together — DDoS against their own recovering service.",
+              "Breakers without half-open: open and never probe the return — the trickle of probe traffic is what closes the loop.",
+              "Unbounded queues: accepting everything and answering nothing — backpressure refuses with 429 before the burst.",
+              "Zero rehearsed chaos: rehearsed failure on a calm day beats sweaty uptime on peak day."
+            ]
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import random\nrandom.seed(7)\nbase = [2 ** min(f, 3) for f in (1, 1, 1, 1, 1)]  # 5 clients, same failure\nplain = base[:]                            # all wait alike: the herd\njittered = [w + random.random() for w in base]  # jitter desyncs\nprint(\"no jitter:\", [f\"{w:.1f}\" for w in plain])\nprint(\"jittered: \", [f\"{w:.1f}\" for w in jittered])"
+          },
+          {
+            "type": "paragraph",
+            "text": "Answer checked by running: `no jitter: ['2.0', '2.0', '2.0', '2.0', '2.0']` versus `jittered: ['2.3', '2.2', '2.7', '2.1', '2.5']` — without the draw, all five return in the same second and knock down again the barely breathing service; with the draw, returns spread out and [Kubernetes](https://en.wikipedia.org/wiki/Kubernetes) (or any orchestrator) absorbs them one by one. Jitter costs milliseconds and buys survival."
           },
           {
             "items": [
@@ -47887,7 +48111,7 @@
             "youtubeId": "3Lis4w4_bBc"
           },
           {
-            "text": "Run the code and watch the breaker open on the third failure and fail fast on the fourth; then change the limit to 5 and the wait cap to 30 and describe what changes. On paper, draw your favorite app as boxes and mark: where heartbeats exist, where breakers are missing, where retries lack jitter. Only move on once every arrow between boxes has a written crash plan. The exam demands 100%.",
+            "text": "Run the code and watch the breaker open on the third failure and fail fast on the fourth; then change the limit to 5 and the wait cap to 30 and describe what changes. On paper, draw your favorite app as boxes and mark: where heartbeats exist, where breakers are missing, where retries lack jitter. Only move on once every arrow between boxes has a written crash plan. The exam demands 100%. To close: draw your favorite app as boxes and mark where heartbeats exist, where breakers are missing, and where retries lack jitter — every arrow between boxes earns a written crash plan. Final checklist: ☐ breaker opens on the 3rd failure ☐ jitter spreads returns ☐ bounded backpressure ☐ every retry budgeted.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -56126,8 +56350,16 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — Say what, not how",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 1 — From clicking to code: history first"
+          },
+          {
+            "type": "paragraph",
+            "text": "In the 2000s, servers were born from oral ritual: the senior clicked through the console, installed packages by hand, and kept the rest in their head — when the machine died at 3am, the map died with it. [Cloud computing](https://en.wikipedia.org/wiki/Cloud_computing) (2006) turned servers into API calls, and API calls can be versioned: first with idempotent configuration recipes (the Chef/Puppet era), then with declarative provisioners locked to a single cloud, until Terraform (2014) declared once and delivered anywhere. Each step takes a click out of the hand and puts a line into [Git](https://en.wikipedia.org/wiki/Git): infra becomes real [DevOps](https://en.wikipedia.org/wiki/DevOps) — code, review, and history, not hallway memory."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — Say what, not how"
           },
           {
             "text": "There are two ways to command computers: the imperative lists steps (make the network, then the machine, then install…) and breaks when the order shifts; the declarative describes the desired state (I want ONE network like this and ONE machine like that) and the tool figures out the sequence. Treating servers as versioned code has a name: [infrastructure as code](https://en.wikipedia.org/wiki/Infrastructure_as_code) (IaC) — the same file that builds the environment today rebuilds it identically a year from now, because [cloud computing](https://en.wikipedia.org/wiki/Cloud_computing) is API: everything the web console does, a program can do too. Manual clicking becomes a suspicious exception, not routine.",
@@ -56142,16 +56374,16 @@
             "type": "image"
           },
           {
-            "text": "Step 2 — Foresee before touching",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 3 — Foresee before touching"
           },
           {
             "text": "This lesson's tool is Terraform, and the ritual has two beats: plan previews what will change while touching nothing, apply runs what you approved. Between rounds, Terraform consults its map of the real world — the state: a file saying what it manages, kept somewhere remote and locked so two people never apply together. Destroying is a command too (`destroy`), and that symmetry changes your courage: test environments become things born in the morning and dead by night, with no piled-up mess.",
             "type": "paragraph"
           },
           {
-            "text": "Step 3 — Package and watch",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 4 — Package and watch"
           },
           {
             "text": "A resource copied and pasted ten times is debt: the reusable package with inputs and outputs is called a module — same network, three environments, zero duplication. And when somebody pokes the console on the side, the real world drifts from the declared: that skew is called drift, caught by running plan with no changes (a dirty preview means a human finger in the middle). House rule: drift gets fixed by bringing the change into code, never by clicking back — code is truth, console is suspect.",
@@ -56163,8 +56395,8 @@
             "type": "code"
           },
           {
-            "text": "Step 4 — Provisioning with budget and courage",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 5 — Provisioning with budget and courage"
           },
           {
             "text": "Clouds bill by the second, so IaC with no brakes is an infinite invoice: the example above builds an isolated network and a minimal machine on [AWS](https://en.wikipedia.org/wiki/Amazon_Web_Services) ([Terraform](https://en.wikipedia.org/wiki/Terraform_(software)) itself is cloud-neutral), and the exit ritual includes destroying everything and checking the bill. Always work with a remote state lock, `plan` reviewed like a pull request, and a spend alarm on before the first `apply` — a cheap [Linux](https://en.wikipedia.org/wiki/Linux) box left on forever bleeds too.",
@@ -56181,31 +56413,81 @@
             "type": "list"
           },
           {
+            "type": "heading",
+            "text": "Step 6 — Each piece for what: the panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "With the four steps in hand, pin the full map on the wall: every command and concept has its right address. [Git](https://en.wikipedia.org/wiki/Git) holds the truth, the state holds the real, plan compares the two, apply runs the difference — and [DevOps](https://en.wikipedia.org/wiki/DevOps) is that loop running in CI, not on your laptop on a Friday night. Read the list below as a pocket checklist: whichever item is missing from your flow is where the incident gets in."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "`init`: prepares the directory and downloads providers — run once per clone, before everything.",
+              "`plan`: the sacred preview — compares code + state and shows each creation, change, and destruction.",
+              "`apply`: runs only the approved — and the approved passed review like a pull request.",
+              "`destroy`: retires the whole environment — tests born in the morning die at night.",
+              "Remote state with lock: the map of the real — without it, two concurrent applies corrupt everything.",
+              "Module: the reusable package — same network, N environments, zero copy-paste.",
+              "Drift: the skew of manual clicks — caught by a dirty plan, fixed in code.",
+              "Declarative: the style — you describe the desired state, the tool finds the sequence."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 7 — Classic pitfalls and guided example"
+          },
+          {
+            "type": "paragraph",
+            "text": "The exam charges the whole ritual, so memorize the five falls that fail most: unlocked local state, `apply` without reading the `plan`, forgetting `destroy`, fixing drift by clicking back, and secrets pasted into `.tf`. The block below simulates the ritual's heart in Python: desired state versus real state, with drift planted on purpose — run it in your head before peeking at the answer."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Unlocked local state + team: corrupted map — remote state with lock from day one.",
+              "`apply` without reading the `plan`: blind change — preview reviewed like a pull request, always.",
+              "Forgetting `destroy`: infinite invoice — spend alarm on before the first `apply`.",
+              "Fixing drift by clicking: code becomes fiction — the fix goes into `.tf`, never the console.",
+              "Secrets in committed `.tf`: versioned leak — environment variables or a vault, never plain text."
+            ]
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "desired = {\"net\": \"10.0.0.0/16\", \"vm\": \"t3.micro\"}\nreal = {\"net\": \"10.0.0.0/16\", \"vm\": \"t3.small\"}  # drift: console fingers\nplan = [f\"~ {k}: {real[k]} -> {v}\" for k, v in desired.items() if real.get(k) != v]\nprint(\"plan:\", plan if plan else \"empty (no drift)\")\nprint(\"apply: 1 change, 0 creates\" if plan else \"apply: nothing to do\")"
+          },
+          {
+            "type": "paragraph",
+            "text": "Answer checked by running: the `plan` reports `['~ vm: t3.small -> t3.micro']` — one change, zero creations — and `apply` would converge the real back to the declared, exactly like Terraform does with real drift. Set `real` equal to `desired` and run again: empty `plan`, `apply` with nothing to do — healthy IaC is a clean plan."
+          },
+          {
             "items": [
               {
-                "text": "Amazon rents storage and compute over API: servers become programmable calls, and describing infra as code starts making sense.",
                 "title": "2006 — AWS debuts",
-                "year": "2006"
+                "year": "2006",
+                "text": "Amazon rents storage and compute over API: servers become programmable calls — and programmable calls can be versioned, reviewed, and repeated. Describing infra as code makes practical sense for the first time."
               },
               {
-                "text": "Configuration management matures with idempotent recipes: the industry learns good servers are re-creatable servers.",
                 "title": "2009 — Chef era",
-                "year": "2009"
+                "year": "2009",
+                "text": "Configuration management matures with idempotent recipes (Chef, Puppet): running twice yields the same result, and the industry learns that good servers are re-creatable from scratch, with no oral ritual."
               },
               {
-                "text": "Amazon ships its declarative provisioner locked to one cloud: the idea thrives, but the lock-in stings.",
                 "title": "2011 — CloudFormation",
-                "year": "2011"
+                "year": "2011",
+                "text": "Amazon ships its declarative provisioner locked to one cloud: the desired-state idea thrives in the market, but single-vendor lock-in stings for anyone running on several clouds."
               },
               {
-                "text": "HashiCorp publishes the first multi-cloud version with its own language: declare once, provision anywhere.",
                 "title": "2014 — Terraform",
-                "year": "2014"
+                "year": "2014",
+                "text": "HashiCorp publishes multi-cloud Terraform with its own language: declare once, provision anywhere — with plan/apply and state as the universal grammar of infrastructure as code."
               },
               {
-                "text": "The language matures with rich types and expressions: modules become real packages and the IaC codebase scales without turning to soup.",
                 "title": "2019 — HCL2",
-                "year": "2019"
+                "year": "2019",
+                "text": "The HCL language matures with rich types and expressions: modules become real packages, and the IaC codebase scales to hundreds of environments without turning into copy-paste soup."
               }
             ],
             "title": "Timeline",
@@ -56243,7 +56525,7 @@
             "youtubeId": "SLB_c_ayRMo"
           },
           {
-            "text": "Apply the example (free-tier account, cheap region), run `plan`, review, `apply`, check the machine in the console, then `destroy` and check the zeroed bill. Only move on after creating and destroying the same environment twice with no console clicks — IaC only exists once clicking turns unnecessary.",
+            "text": "Apply the example (free-tier account, cheap region), run `plan`, review, `apply`, check the machine in the console, then `destroy` and check the zeroed bill. Only move on after creating and destroying the same environment twice with no console clicks — IaC only exists once clicking turns unnecessary. To close: plant a drift on purpose (change the machine type in the console), run `plan`, and read the report; then bring the fix into `.tf` and apply. Final checklist: ☐ environment created and destroyed 2× with no clicks ☐ drift caught in plan ☐ drift fixed in code ☐ bill zeroed.",
             "title": "Hands on",
             "type": "callout"
           }
