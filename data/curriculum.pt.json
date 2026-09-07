@@ -14245,7 +14245,15 @@
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — Achar sem procurar: a tabela hash e a função que aponta o slot",
+            "text": "Etapa 1 — A história primeiro: do memorando ao dict",
+            "type": "heading"
+          },
+          {
+            "text": "A história começa num memorando: em 1953 [Hans Peter Luhn](https://pt.wikipedia.org/wiki/Hans_Peter_Luhn), da IBM, registrou a ideia de resumir chaves em endereços — achar por conta em vez de por procura. Quatro anos depois Peterson publicou a segunda escola, a da gaveta livre: em vez de correntes, a colisão procura o próximo slot vazio. A ideia dormiu em artigo até virar infraestrutura: em 1991 o [Python](https://pt.wikipedia.org/wiki/Python) nasceu com o `dict` no coração, e em 1998 o Java 1.2 trouxe o `HashMap` — tabela hash virou peça padrão de todas as plataformas. Por trás de cada dict que você usa há um capítulo dessa história — e uma [função hash](https://pt.wikipedia.org/wiki/Fun%C3%A7%C3%A3o_hash) honesta, herdeira das funções que [Ronald Rivest](https://pt.wikipedia.org/wiki/Ronald_Rivest) desenhou para espalhar o mundo em inteiros.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 2 — Achar sem procurar: a tabela hash e a função que aponta o slot",
             "type": "heading"
           },
           {
@@ -14265,7 +14273,7 @@
             "type": "paragraph"
           },
           {
-            "text": "Etapa 2 — Quando dois caem na mesma casa: colisão e encadeamento",
+            "text": "Etapa 3 — Quando dois caem na mesma casa: colisão e encadeamento",
             "type": "heading"
           },
           {
@@ -14285,7 +14293,25 @@
             "type": "paragraph"
           },
           {
-            "text": "Etapa 3 — A lista que dobra: o array dinâmico e o custo amortizado",
+            "text": "Etapa 4 — Panorama: cada estratégia de colisão para quê",
+            "type": "heading"
+          },
+          {
+            "text": "Trate cada técnica de colisão como ferramenta com manual: não existe a melhor, existe a certa para cada cenário. O panorama — cada estratégia para quê:",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Encadeamento (correntes): cada slot vira lista — para tabelas que crescem e encolhem sem hora marcada; colisão vira vizinhança, e o redimensionamento periódico mantém as correntes curtas.",
+              "Endereçamento aberto (gaveta livre): colidiu, procure o próximo slot vazio — para tabelas de tamanho conhecido e memória apertada, sem ponteiros extras; o preço é a aglomeração quando enche.",
+              "Redimensionamento com reespalhamento: ocupação passou de dois terços, dobre e redistribua tudo — para manter o O(1) médio para sempre; caro na hora, raríssimo no total.",
+              "Função hash bem espalhada: chaves parecidas em gavetas distantes — para que nada acima degenere; sem dispersão, qualquer estratégia derrete para O(n)."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Etapa 5 — A lista que dobra: o array dinâmico e o custo amortizado",
             "type": "heading"
           },
           {
@@ -14302,7 +14328,7 @@
             "type": "paragraph"
           },
           {
-            "text": "Etapa 4 — O contrato do hashável: imutável entra, mutável não",
+            "text": "Etapa 6 — O contrato do hashável, armadilhas e exemplo guiado",
             "type": "heading"
           },
           {
@@ -14318,6 +14344,24 @@
             ],
             "ordered": false,
             "type": "list"
+          },
+          {
+            "text": "Quatro armadilhas clássicas. A primeira é achar que O(1) é promessa: é MÉDIA com boa dispersão — ataque ou azar que concentre chaves e a tabela vira lista ligada de luxo. A segunda é chave mutável disfarçada: tupla com lista dentro tem hash que envelhece — imutável de verdade ou nada. A terceira é esquecer o fator de carga: tabela que nunca redimensiona apodrece em silêncio, cada busca um elo mais longa. A quarta é medir dobra com régua errada: `getsizeof` mostra degraus, não bytes por elemento — compare tamanhos ACIMA e ABAIXO do salto para ver a dobra.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "O(1) é média, não promessa: sem dispersão a tabela vira lista ligada de luxo.",
+              "Mutável disfarçado não é chave: tupla com lista dentro envelhece o hash.",
+              "Fator de carga esquecido: sem redimensionar, cada busca um elo mais longa.",
+              "Régua errada na dobra: `getsizeof` mostra degraus — compare acima e abaixo do salto."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Exemplo guiado: uma mini-tabela com encadeamento em dez linhas — gabarito conferido executando. Monte `t = [[] for _ in range(8)]`, `put` calculando `sum(map(ord, k)) % 8` e pendurando o par na corrente, `get` passeando só pela corrente do slot. Rode com `ana → 1`, `bia → 2`, `ab → 3`, `ba → 4` e confira: `ana` cai no slot 0, `bia` no slot 4, e `ab`/`ba` colidem de propósito no slot 3 — a cadeia fica `[('ab', 3), ('ba', 4)]` e cada `get` devolve o valor certo (1, 2, 3, 4). Colisão fabricada, tratada e provada: é exatamente assim, em escala industrial, que o seu `dict` sobrevive ao mundo real.",
+            "type": "paragraph"
           },
           {
             "items": [
@@ -14417,7 +14461,7 @@
             "youtubeId": "NpyCieo1sa8"
           },
           {
-            "text": "Conte letras de um texto com `dict` e `get`, tente usar uma lista como chave para ver o `TypeError`, e meça os saltos da dobra com `getsizeof` até prever o próximo. Depois implemente uma mini-tabela com encadeamento (lista de listas) e compare com o `dict`. Só avance quando disser sem consulta por que o mutável não pode ser chave — e por que a dobra mantém o append barato.",
+            "text": "Mão na massa em três frentes. Conte letras de um texto com `dict` e `get`, tente usar uma lista como chave para ver o `TypeError`, e meça os saltos da dobra com `getsizeof` até prever o próximo. Depois implemente a mini-tabela da Etapa 6 e reproduza o gabarito (slots 0, 4 e a colisão no 3 com a cadeia intacta). Só avance quando disser sem consulta por que o mutável não pode ser chave, quando o endereçamento aberto vence o encadeamento, e por que a dobra mantém o append barato.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -38750,11 +38794,19 @@
         },
         "content": [
           {
-            "text": "Todo compilador começa lendo o seu código como quem monta um quebra-cabeça: cada `if`, cada parêntese, cada expressão precisa encaixar em regras escritas antes de qualquer programa existir. A [gramática livre de contexto](https://pt.wikipedia.org/wiki/Gramática_livre_de_contexto) é esse livro de regras — um punhado de reescritas capaz de gerar infinitas frases válidas. Cinco etapas: regras, árvores, pilhas, equivalência e formato padrão.",
+            "text": "Todo compilador começa lendo o seu código como quem monta um quebra-cabeça: cada `if`, cada parêntese, cada expressão precisa encaixar em regras escritas antes de qualquer programa existir. A [gramática livre de contexto](https://pt.wikipedia.org/wiki/Gramática_livre_de_contexto) é esse livro de regras — um punhado de reescritas capaz de gerar infinitas frases válidas. Seis etapas: a história primeiro, depois regras, árvores, pilhas, o panorama de cada andar para quê, e as armadilhas com um exemplo guiado.",
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — Regras que geram frases",
+            "text": "Etapa 1 — A história primeiro: de Chomsky ao yacc",
+            "type": "heading"
+          },
+          {
+            "text": "A história começa fora da computação: em 1956 [Noam Chomsky](https://pt.wikipedia.org/wiki/Noam_Chomsky) descreveu modelos matemáticos de linguagem e os organizou em andares de poder — a hierarquia que hoje leva seu nome. Três anos depois, [John Backus](https://pt.wikipedia.org/wiki/John_Backus) precisava especificar a linguagem [ALGOL](https://pt.wikipedia.org/wiki/ALGOL) sem ambiguidade e escreveu sua sintaxe como regras de reescrita: nascia a notação Backus-Naur, a primeira gramática livre de contexto vestindo roupa de [compilador](https://pt.wikipedia.org/wiki/Compilador) de verdade. Em 1965 Knuth mostrou como analisar essas gramáticas da esquerda para a direita com uma pilha em tempo linear (o parsing LR), e em 1975 o yacc empacotou a equivalência entre regra e pilha num utilitário: você escreve a gramática, ele cospe o parser em C. Moral da etapa: gramática não é teoria enfeitando prática — é a prática (todo `json.loads`, todo compilador) que nasceu da teoria.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 2 — Regras que geram frases",
             "type": "heading"
           },
           {
@@ -38762,7 +38814,7 @@
             "type": "paragraph"
           },
           {
-            "text": "Etapa 2 — A árvore escondida dentro da frase",
+            "text": "Etapa 3 — A árvore escondida dentro da frase",
             "type": "heading"
           },
           {
@@ -38778,7 +38830,7 @@
             "type": "image"
           },
           {
-            "text": "Etapa 3 — Uma pilha que conta sem olhar para trás",
+            "text": "Etapa 4 — Uma pilha que conta sem olhar para trás",
             "type": "heading"
           },
           {
@@ -38786,12 +38838,26 @@
             "type": "paragraph"
           },
           {
-            "text": "Etapa 4 — Gramática e pilha são a mesma coisa",
+            "text": "Etapa 5 — Equivalência e o panorama: cada andar para quê",
             "type": "heading"
           },
           {
             "text": "O teorema central do andar diz que gramática e pilha são duas roupas da mesma ideia: toda CFG tem um PDA que reconhece a mesma linguagem, e todo PDA tem uma CFG equivalente. Na prática, isso liberta o engenheiro: especifique com regras (legíveis) e execute com pilha (eficiente). E quando a gramática precisa de limpeza — tirar regras vazias, produções unitárias, símbolos inúteis — existe a forma normal: reescrever todas as regras num formato padrão sem mudar a linguagem gerada. Parser nenhum engole gramática crua; todo parser sério normaliza antes. Na [hierarquia de Chomsky](https://pt.wikipedia.org/wiki/Hierarquia_de_Chomsky), este é o segundo andar: acima dos autômatos finitos, abaixo das máquinas de Turing.",
             "type": "paragraph"
+          },
+          {
+            "text": "Com a equivalência no bolso, a pergunta vira de engenharia: cada andar da hierarquia serve para quê? Anote o panorama — ele decide que ferramenta sacar em cada problema:",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Expressões regulares (andar de baixo): léxico — fatiar o código em tokens (`if`, números, identificadores). Rápidas e sem memória; não contam aninhamento.",
+              "Gramáticas livres de contexto (este andar): sintaxe — montar a árvore de parênteses, expressões e blocos. É onde mora todo parser, do `json.loads` ao yacc.",
+              "Gramáticas sensíveis ao contexto (andar de cima): restrições finas — declarar antes de usar, tipos que concordam. Poderosas demais para parser automático eficiente; viram checagem separada.",
+              "Máquinas de Turing (topo): semântica e execução — o que o programa FAZ depois de aceito. Contam tudo, decidem pouco: aqui mora a indecidibilidade."
+            ],
+            "ordered": false,
+            "type": "list"
           },
           {
             "code": "def reconhece(p):\n    pilha, viu_b = [], False\n    for s in p:\n        if s == \"a\" and not viu_b: pilha.append(s)\n        elif s == \"b\":\n            viu_b = True\n            if not pilha: return False\n            pilha.pop()\n        else: return False\n    return not pilha\nfor w in [\"aabb\", \"aaabbb\", \"aab\", \"abba\", \"\"]:\n    print(repr(w), reconhece(w))",
@@ -38800,6 +38866,28 @@
           },
           {
             "text": "No curso, este andar mora entre dois vizinhos: abaixo, as expressões regulares que não conseguem contar `a^n b^n`; acima, as máquinas de Turing que contam tudo. Toda vez que você abrir um parser — do `json.loads` ao compilador de verdade — lembre que por baixo há uma CFG derivando e um PDA empilhando. E quando o aninhamento apertar (HTML dentro de JavaScript dentro de template), desconfie: talvez você tenha subido um andar sem perceber.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 6 — Armadilhas clássicas e exemplo guiado",
+            "type": "heading"
+          },
+          {
+            "text": "Três armadilhas clássicas derrubam quem chega neste andar. A primeira é confundir gerar com reconhecer: a gramática diz quais frases EXISTEM, o autômato diz se esta frase PASSA — o teorema garante que andam juntos, mas na hora de depurar você precisa saber de que lado está o bug. A segunda é a ambiguidade silenciosa: a gramática aceita tudo certo nos testes e gera a árvore errada num caso raro — por isso precedência e associatividade se fixam nas regras, nunca na sorte. A terceira é subir de andar sem perceber: tentar validar HTML aninhado com expressão regular, ou comparar duas contagens independentes com uma pilha só — cada ferramenta tem um teto, e o teto deste andar é uma pilha.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Gerar × reconhecer: gramática lista o POSSÍVEL, autômato julga o CASO — bug de um lado não se conserta do outro.",
+              "Ambiguidade silenciosa: passa nos testes, erra a árvore no caso raro — precedência se fixa nas regras.",
+              "Subir de andar sem perceber: regex em HTML aninhado, uma pilha para duas contagens — respeite o teto da ferramenta.",
+              "Forma normal adiada: gramática crua no parser na primeira tentativa — normalize antes, depure depois."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Exemplo guiado, no papel e no terminal. Primeiro o papel: derive `(())` na gramática de parênteses `S → (S) | SS | ε` — gabarito: `S ⇒ (S) ⇒ ((S)) ⇒ (())`, aplicando `(S)` no `S` de fora, de novo no de dentro, e `ε` no último. Três passos, uma frase. Agora o terminal: rode o código desta aula e confira o gabarito — `aabb` aceito, `aaabbb` aceito, `aab` recusado (sobra `a` na pilha), `abba` recusado (o `b` depois do `a` final não tem par), e a string vazia aceita (é o `ε` da regra). Se algum resultado destoar, releia a Etapa 4 antes de seguir: a pilha nunca mente.",
             "type": "paragraph"
           },
           {
@@ -38869,7 +38957,7 @@
             "youtubeId": "LP3upA2h1hE"
           },
           {
-            "text": "Rode o código e confira `aabb` aceito e `aab` recusado. Depois troque a gramática mental: escreva as regras de uma linguagem de parênteses balanceados `S → (S) | SS | ε` e derive `(())` passo a passo no papel. Só avance explicando cada termo acima sem olhar — a prova exige 100%.",
+            "text": "Mão na massa em duas frentes. Rode o código e confira os cinco casos do gabarito da Etapa 6 (`aabb` e `aaabbb` aceitos; `aab` e `abba` recusados; vazio aceito). Depois derive `(())` no papel pela gramática `S → (S) | SS | ε` e derive `()()` de outro jeito (pela regra `SS`) — mesma frase final pode ter derivações diferentes, e é exatamente aí que mora a ambiguidade da Etapa 3. Só avance explicando sem olhar: o que a CFG gera, o que o PDA reconhece, por que `a^n b^n` precisa de pilha, e quando trocar de andar — a prova exige 100%.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -41127,7 +41215,15 @@
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — Aprender com exemplos: dataset, modelo e treino",
+            "text": "Etapa 1 — A história primeiro: sete datas, dois invernos",
+            "type": "heading"
+          },
+          {
+            "text": "A história cabe em sete datas — e cada uma explica um reflexo da área. Em 1950 [Alan Turing](https://pt.wikipedia.org/wiki/Alan_Turing) pergunta se máquinas podem pensar e propõe o jogo da imitação. Em 1958 o [perceptron](https://pt.wikipedia.org/wiki/Perceptron) mostra um neurônio artificial ajustando os próprios pesos a partir de exemplos. Em 1969 a prova do limite do XOR congela o financiamento e abre o primeiro inverno. Em 1986 a retropropagação torna rede funda treinável de novo. Em 2012 a AlexNet esmaga o ImageNet com GPU e dropout. Em 2017 o Transformer aposenta a recorrência. Em 2024 [Geoffrey Hinton](https://pt.wikipedia.org/wiki/Geoffrey_Hinton) recebe o Nobel por fundar o aprendizado moderno. Moral da etapa: todo boom veio de dado + gradiente + computação — e todo inverno veio de prometer além da medida. Desconfie de quem esquece a segunda metade.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 2 — Aprender com exemplos: dataset, modelo e treino",
             "type": "heading"
           },
           {
@@ -41143,7 +41239,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Geoffrey_Hinton_in_2026.jpg"
           },
           {
-            "text": "Etapa 2 — Medir sem se enganar: teste, overfitting e baseline",
+            "text": "Etapa 3 — Medir sem se enganar: teste, overfitting e baseline",
             "type": "heading"
           },
           {
@@ -41167,12 +41263,28 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Robotic_Arm_Polishing_Guitars_at_Martin_Guitar_Factory.jpg"
           },
           {
-            "text": "Etapa 3 — O mapa da fase: do clássico ao LLM",
+            "text": "Etapa 4 — O mapa da fase: do clássico ao LLM, cada aula para quê",
             "type": "heading"
           },
           {
             "text": "Com o vocabulário no bolso, o caminho se desenha: regressao-validacao formaliza reta, erro e medição honesta; ml-classico resolve tabela com árvores, florestas e SVM; busca-planejamento mostra a IA que não aprende com dado — planeja com modelo do mundo; deep-learning empilha neurônios em [rede neural artificial](https://pt.wikipedia.org/wiki/Rede_neural_artificial) e aprende representação com [aprendizado profundo](https://pt.wikipedia.org/wiki/Aprendizado_profundo); visao-cnn especializa isso em imagem; embeddings-rag transforma texto em vetor e ancora resposta em fonte; llms-pratica opera o [modelo de linguagem grande](https://pt.wikipedia.org/wiki/Modelo_de_linguagem_grande) em produção; agentes-mlops fecha com agentes, eval e deploy. Duas regras atravessam tudo: regra exata e estável pede `if`, não modelo — saber quando NÃO usar ML é senioridade. E o mundo anda: o drift apodrece qualquer modelo parado, então todo sistema precisa de monitor e retreino.",
             "type": "paragraph"
+          },
+          {
+            "text": "O mapa da Etapa 3 em versão estendida — cada aula da fase para quê, na ordem:",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "regressao-validacao: reta, erro e medição honesta — para nunca mais confundir acertar no treino com aprender.",
+              "ml-classico + arvores-ensembles: tabelas com árvores, florestas e SVM — para vencer a baseline boba antes de sonhar com rede neural.",
+              "busca-planejamento: IA que não aprende com dado — para planejar com modelo do mundo quando dado não existe.",
+              "deep-learning + visao-cnn: neurônios empilhados e convolução — para imagem, áudio e tudo que tem estrutura espacial.",
+              "embeddings-rag: texto virando vetor e resposta ancorada em fonte — para forçar o LLM a dizer a verdade (ou “não sei”).",
+              "llms-pratica + agentes-mlops: operar modelo grande em produção — para eval, deploy, monitor e retreino contra o drift."
+            ],
+            "ordered": false,
+            "type": "list"
           },
           {
             "items": [
@@ -41183,6 +41295,38 @@
             ],
             "ordered": false,
             "type": "list"
+          },
+          {
+            "text": "Etapa 5 — Quando NÃO usar, e as armadilhas clássicas",
+            "type": "heading"
+          },
+          {
+            "text": "Antes das armadilhas, a regra de senioridade: regra exata e estável pede `if`, não modelo — saber quando NÃO usar ML vale mais que saber usar. Dito isso, quatro armadilhas clássicas. A primeira é o leakage: informação do futuro vazando para o treino (o ID do cliente que já contém a resposta) — 99% falso que evapora no teste lacrado. A segunda é a baseline ignorada: rede funda celebrada por 82% onde a maioria burra dá 80% — dois pontos não pagam GPU. A terceira é métrica errada para o problema: acurácia em dataset 99-a-1 (sempre chutar a maioria dá 99% e serve para nada) — precisão, recall e custo do erro mandam. A quarta é modelo parado no mundo que anda: o drift apodrece qualquer métrica sem monitor e retreino — deploy sem observabilidade é aposentadoria precoce.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Regra exata pede `if`: saber quando NÃO usar ML é senioridade.",
+              "Leakage: futuro vazando no treino — 99% falso que evapora no lacrado.",
+              "Baseline ignorada: sem margem sobre o bobo, sem modelo.",
+              "Métrica errada: acurácia em 99-a-1 vale nada — precisão, recall e custo mandam.",
+              "Drift: mundo anda, modelo parado apodrece — monitor e retreino sempre."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Etapa 6 — Exemplo guiado: um 1-NN que mostra o gap",
+            "type": "heading"
+          },
+          {
+            "text": "Exemplo guiado, rode de verdade: um 1-NN de dez linhas que mostra treino, teste, gap e baseline com números. O treino tem dez pontos — e um ruído proposital: `(2,1)` no meio dos zeros. Rode e confira o gabarito: treino 1.0 (decorou tudo, inclusive o ruído), teste 0.75, gap 0.25, baseline 0.5. Repare no detalhe que ensina: o ponto novo `2.4` é classificado 1 (errado) porque o vizinho mais próximo é justamente o ponto ruidoso — o modelo decorou o ruído junto com o sinal, em miniatura é o overfitting da Etapa 3. E note a hierarquia saudável: 1.0 no treino, 0.75 no teste, 0.5 da baseline — modelo real passa do sarrafo com margem E mantém gap pequeno. Se o seu teste um dia der abaixo da baseline, volte duas casas: tem leakage ou a baseline está errada.",
+            "type": "paragraph"
+          },
+          {
+            "code": "tr = [(0,0),(1,0),(2,1),(3,0),(4,0),(5,0),(6,0),(7,1),(8,1),(9,1)]  # (2,1) = ruido\nte = [(2.4,0),(7.6,1),(5.5,0),(8.8,1)]  # pontos novos, nunca vistos\ndef knn(x): return min(tr, key=lambda p: abs(p[0]-x))[1]  # vizinho mais proximo\nacc_tr = sum(knn(x)==y for x,y in tr)/len(tr)   # decorou: 1.0\nacc_te = sum(knn(x)==y for x,y in te)/len(te)   # generalizou: 0.75\nmaj = 0  # maioria do treino -> baseline sempre chuta 0\nbase = sum((maj==y) for _,y in te)/len(te)      # sarrafo: 0.5\nprint('treino', acc_tr, 'teste', acc_te, 'gap', round(acc_tr-acc_te,2), 'baseline', base)",
+            "language": "python",
+            "type": "code"
           },
           {
             "items": [
@@ -41293,7 +41437,7 @@
             "title": "O que é Machine Learning - Introdução (Bóson Treinamentos)"
           },
           {
-            "text": "Mão na massa no Colab: treine um DecisionTreeClassifier do sklearn num dataset pequeno, meça no treino e num teste lacrado e anote o gap — esse número é o overfitting com nome e sobrenome. Depois troque a árvore pela baseline boba (chute a classe majoritária) e confira se a árvore passa do sarrafo. Só avance quando dataset, modelo, treino, overfitting e baseline saírem sem consulta — a prova exige 100%.",
+            "text": "Mão na massa em três frentes. Frente um: rode o 1-NN da Etapa 6, confira treino 1.0, teste 0.75 e baseline 0.5, depois mova o ruído para `(5,1)` e preveja o que muda antes de rodar — quem prevê gap entendeu overfitting. Frente dois: no Colab, treine um DecisionTreeClassifier do sklearn num dataset pequeno, meça no treino e num teste lacrado e compare o gap com o do 1-NN. Frente três: troque a árvore pela baseline boba (sempre a classe majoritária) e exija margem — sem margem, sem modelo. Só avance quando dataset, modelo, treino, overfitting, baseline e drift saírem sem consulta, com um fracasso decorado para cada um — a prova exige 100%.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -53377,7 +53521,15 @@
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — O documento que virou página",
+            "text": "Etapa 1 — A história primeiro: uma página, depois camadas",
+            "type": "heading"
+          },
+          {
+            "text": "A história começa com uma página só: em 1991 [Tim Berners-Lee](https://pt.wikipedia.org/wiki/Tim_Berners-Lee) colocou no ar o primeiro documento HTML — estrutura com etiquetas, zero preocupação com aparência. Três anos depois [Håkon Wium Lie](https://pt.wikipedia.org/wiki/H%C3%A5kon_Wium_Lie) propôs as folhas de estilo em cascata: o autor sugere, o leitor decide, e o quê se separa do como. Em 1996 o CSS virou norma oficial com o box model documentado; em 2014 o [HTML5](https://pt.wikipedia.org/wiki/HTML5) consolidou a semântica nova (`main`, `article`, `video`); e por volta de 2023 grade, flexbox e consultas de contêiner amadureceram de vez. Moral da etapa: cada camada nasceu para consertar uma gambiarra da anterior — decorar a ordem é entender por que a web é em camadas.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 2 — O documento que virou página",
             "type": "heading"
           },
           {
@@ -53393,7 +53545,7 @@
             "type": "image"
           },
           {
-            "text": "Etapa 2 — A caixa em volta de tudo",
+            "text": "Etapa 3 — A caixa em volta de tudo",
             "type": "heading"
           },
           {
@@ -53411,7 +53563,7 @@
             "type": "list"
           },
           {
-            "text": "Etapa 3 — Fileiras, grades e telas de todo tamanho",
+            "text": "Etapa 4 — Fileiras, grades e telas de todo tamanho",
             "type": "heading"
           },
           {
@@ -53432,11 +53584,48 @@
             "type": "image"
           },
           {
-            "text": "Etapa 4 — Testar como gente de verdade lê",
+            "text": "Etapa 5 — Panorama: cada ferramenta para quê",
             "type": "heading"
           },
           {
+            "text": "Com as quatro ferramentas na mesa, a pergunta vira de ofício: cada uma resolve qual dor? O panorama — cada ferramenta para quê:",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Semântica (`main`, `article`, `nav`): dizer o que cada coisa É — para o leitor de tela, o buscador e o colega dali a seis meses entenderem a página sem ver o visual.",
+              "Box model (conteúdo, padding, borda, margin): medir cada caixa em quatro camadas — para depurar alinhamento olhando camadas no F12 em vez de chutar números.",
+              "Flexbox: alinhar em UMA dimensão — para menus, barras e grupos de botões que precisam se distribuir numa fileira ou coluna.",
+              "Grid: desenhar em DUAS dimensões — para a página inteira, com linhas e colunas declaradas de uma vez.",
+              "Media query (`@media`): aplicar estilo sob condição de tela — para uma base só, mobile-first, do estreito para o largo sem duplicar HTML."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
             "text": "Página bonita no seu monitor pode ser ilegível no mundo: contraste fraco contra o sol, toque em vez de mouse, leitor de tela em vez de olhos. Por isso a [acessibilidade](https://pt.wikipedia.org/wiki/Acessibilidade) não é um capítulo extra — é o teste final das três etapas: navegue só pelo teclado (Tab deve alcançar tudo), confira o contraste do texto e redimensione a janela do celular ao monitor. Cada falha que você achar agora é um usuário real que você acabou de incluir. Só depois desse ritual a página merece ir ao ar.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 6 — Armadilhas clássicas e exemplo guiado",
+            "type": "heading"
+          },
+          {
+            "text": "Quatro armadilhas clássicas. A primeira é estilizar a etiqueta errada: `div` com classe `titulo` em vez de `h1` — o visual sai igual e a semântica morre, junto com leitor de tela e SEO. A segunda é somar o que colapsa: margens verticais vizinhas não se somam, a maior engole a menor — espaçamento dobrado “misterioso” quase sempre é isso. A terceira é largura que estoura: no `box-sizing` padrão, padding e borda SOMAM à largura declarada — caixa de 100% com padding vaza; `border-box` resolve. A quarta é responsivo só no redimensionar do desktop: dedo é menos preciso que mouse, sol estoura contraste fraco — testar no celular de verdade, não só no F12.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Etiqueta pelo visual: `div` de `titulo` em vez de `h1` — pixel igual, semântica morta.",
+              "Margem que colapsa: vizinhas verticais não somam — a maior engole a menor.",
+              "Largura que vaza: padding soma à largura no padrão — `border-box` resolve.",
+              "Responsivo só no desktop: dedo, sol e leitor de tela pedem celular de verdade."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Exemplo guiado: preveja o leiaute antes de abrir o navegador — gabarito abaixo, confira depois no F12. Pegue o exemplo desta aula (grid de `article`s com `@media (min-width: 700px)` virando duas colunas). Pergunta 1: janela com 500px de largura — quantas colunas? Gabarito: UMA; a media query não casa, vale o `grid` de uma coluna. Pergunta 2: janela com 800px — quantas? Gabarito: DUAS, lado a lado com `gap` de 1rem. Pergunta 3: e se você apagar o bloco `@media` inteiro? Gabarito: sempre UMA coluna, em qualquer largura — sem condição, sem adaptação. Pergunta 4: troque `<article>` por `<div>` sem mexer no CSS — o leiaute muda? Gabarito: NÃO muda um pixel, mas a semântica morre: o leitor de tela perde o bloco independente. Quatro previsões, quatro verificações no navegador: quem prevê leiaute depura leiaute.",
             "type": "paragraph"
           },
           {
@@ -53506,7 +53695,7 @@
             "youtubeId": "jgQjeqGRdgA"
           },
           {
-            "text": "Crie `index.html` com o exemplo desta aula (main, dois articles, grid + media query), abra no navegador, teste no modo mobile (F12) e navegue só pelo teclado. Depois publique de verdade: suba no GitHub e ative o Pages — só leia a próxima aula depois de mandar o link para alguém abrir no celular. Página só existe quando outra pessoa consegue abrir.",
+            "text": "Mão na massa em duas frentes. Frente um: responda às quatro perguntas da Etapa 6 no papel e confira cada uma no navegador (F12, modo mobile, 500px e 800px) — só vale ponto com print mental batendo com o gabarito. Frente dois: crie `index.html` com o exemplo da aula, navegue só pelo teclado (Tab alcança tudo?), confira o contraste do texto e publique de verdade no GitHub Pages. Só leia a próxima aula depois de mandar o link para alguém abrir no celular — e de caçar na sua página as quatro armadilhas da Etapa 6. Página só existe quando outra pessoa consegue abrir.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -55787,7 +55976,15 @@
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — Observar antes de opinar",
+            "text": "Etapa 1 — A história primeiro: do Macintosh ao multitoque",
+            "type": "heading"
+          },
+          {
+            "text": "A história começa quando o computador sai da sala refrigerada: em 1984 o Macintosh leva janelas, ícones e mouse ao público — e a [interface gráfica](https://pt.wikipedia.org/wiki/Interface_gr%C3%A1fica_do_utilizador) vira expectativa, não luxo. Quatro anos depois Don Norman publica o livro das portas que confundem: visibilidade, mapeamento e feedback viram vocabulário do ofício. Em 1994 [Jakob Nielsen](https://pt.wikipedia.org/wiki/Jakob_Nielsen) refina as dez heurísticas — princípios baratos que acham problema sem laboratório — e em 1999 o W3C publica a primeira régua oficial contra a exclusão, a WCAG. Quando o iPhone põe o multitoque no bolso em 2007, o dedo vira cursor e toda interface aprende alvo grande e contexto móvel. Moral da etapa: o [design de interação](https://pt.wikipedia.org/wiki/Design_de_intera%C3%A7%C3%A3o) não nasceu de opinião — nasceu de gente observada, medida e ouvida, década após década.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 2 — Observar antes de opinar",
             "type": "heading"
           },
           {
@@ -55803,7 +56000,7 @@
             "type": "image"
           },
           {
-            "text": "Etapa 2 — O corpo também lê a tela",
+            "text": "Etapa 3 — O corpo também lê a tela",
             "type": "heading"
           },
           {
@@ -55811,7 +56008,7 @@
             "type": "paragraph"
           },
           {
-            "text": "Etapa 3 — Da observação ao conserto",
+            "text": "Etapa 4 — Da observação ao conserto",
             "type": "heading"
           },
           {
@@ -55824,8 +56021,23 @@
             "type": "code"
           },
           {
-            "text": "Etapa 4 — Medir o que importa",
+            "text": "Etapa 5 — Panorama: cada método para quê, e medir o que importa",
             "type": "heading"
+          },
+          {
+            "text": "Cada método da área responde a uma pergunta diferente — e errar o método é responder a pergunta errada. O panorama, cada um para quê:",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Protótipo de papel: testar a IDEIA antes do código — para descobrir em uma tarde que ninguém entende o fluxo, quando consertar ainda custa lápis.",
+              "Teste com 5: sessão curta com cinco usuários — para caçar os desastres grandes que se repetem logo nos primeiros; repete-se a cada rodada de conserto.",
+              "Heurísticas de Nielsen: dez princípios avaliados por especialistas — para achar problema sem usuário nem laboratório, antes de gastar recrutamento.",
+              "WCAG: critérios testáveis de acesso em três níveis — para provar que contraste, foco e leitor passam na régua, não no achismo.",
+              "Métricas de tarefa: conclusão, tempo, erros por sessão — para encerrar debate interno com número externo depois de cada conserto."
+            ],
+            "ordered": false,
+            "type": "list"
           },
           {
             "text": "Opinião interna perde para número externo: taxa de conclusão, tempo até o enviar, erros por sessão. Defina a tarefa (enviar o formulário em até um minuto), meça cinco pessoas, conserte o pior problema, meça de novo. Quando o número anda, o debate acaba.",
@@ -55840,6 +56052,28 @@
             ],
             "ordered": false,
             "type": "list"
+          },
+          {
+            "text": "Etapa 6 — Armadilhas clássicas e exemplo guiado",
+            "type": "heading"
+          },
+          {
+            "text": "Quatro armadilhas clássicas. A primeira é testar com o espelho: colegas, devs, gente que já sabe usar — o teste com 5 exige gente de verdade, fora da bolha. A segunda é ajudar no meio: explicar o botão durante o teste invalida a medida — anote o tropeço em silêncio, conserte depois. A terceira é consertar a média: cinco usuários felizes e um travado para sempre — acessibilidade mora no extremo, não na média; contraste, foco e leitor não se votam. A quarta é o redesign infinito sem reteste: cada conserto é hipótese nova e precisa da rodada seguinte — interface só está pronta quando o número anda.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Espelho não é usuário: recrute fora da bolha — colega que já sabe invalida a medida.",
+              "Ajudar no meio invalida: tropeço se anota em silêncio, conserto vem depois.",
+              "Média esconde exclusão: contraste, foco e leitor moram no extremo, não se votam.",
+              "Conserto sem reteste é chute: toda correção é hipótese e pede a próxima rodada."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Exemplo guiado: faça agora uma revisão heurística de mentira com gabarito. Imagine a página de contato de um portfólio e julgue estes quatro casos — responda antes de ler o veredito. Caso 1: botão Enviar em cinza-claro sobre fundo branco. Veredito: REPROVA — viola o contraste (a razão 4.5 da WCAG): tem gente que simplesmente não lê. Caso 2: menu que só abre passando o mouse. Veredito: REPROVA — sem teclado não há foco visível nem operação: exclui quem navega por Tab. Caso 3: foto do autor sem texto alternativo. Veredito: REPROVA — o leitor de tela anuncia um buraco: semântica ausente é conteúdo ausente. Caso 4: erro de envio dizendo só “dados inválidos”, sem apontar o campo. Veredito: REPROVA — sem feedback acionável o usuário não tem o que corrigir. Quatro reprovações de manual, quatro consertos baratos: escurecer o botão, abrir o menu por clique e teclado, escrever o `alt`, apontar o campo com erro. Se você acertou os quatro vereditos, já sabe revisar interface — o resto é treino com gente de verdade.",
+            "type": "paragraph"
           },
           {
             "items": [
@@ -55904,7 +56138,7 @@
             "youtubeId": "U1kKWqlfxnk"
           },
           {
-            "text": "Pegue sua página-portfólio, escreva uma tarefa (achar seu e-mail em até um minuto), teste com 5 pessoas observando sem ajudar, corrija o pior problema e publique a correção. Só avance depois de um teste onde o usuário complete a tarefa sem você abrir a boca — interface boa dispensa intérprete.",
+            "text": "Mão na massa em duas rodadas. Rodada um: aplique os quatro vereditos da Etapa 6 na sua página-portfólio (contraste do principal botão, menu sem mouse, `alt` das imagens, mensagem de erro apontando o campo) e corrija tudo o que reprovar. Rodada dois: escreva UMA tarefa (“achar meu e-mail em até um minuto”), teste com 5 pessoas observando em silêncio, anote cada tropeço sem ajudar, corrija o pior problema e reteste. Só avance depois de uma sessão em que o usuário complete a tarefa sem você abrir a boca — e com contraste, foco visível e leitor verificados na entrega. Interface boa dispensa intérprete; interface medida dispensa debate.",
             "title": "Mão na massa",
             "type": "callout"
           }
