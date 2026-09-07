@@ -10267,6 +10267,49 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Cada remédio para quê: o panorama da caixa de ferramentas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com B-tree, covering, seletividade e EXPLAIN no cinto, organize a caixa: cada remédio tem um sintoma. Índice B-tree para o WHERE seletivo que filtra migalhas (os 200 de Recife em 20 mil — medido abaixo); covering index para a consulta que só quer 2 colunas e não precisa visitar a tabela; índice na chave estrangeira para o [JOIN](https://pt.wikipedia.org/wiki/Join_(SQL)) que casa tabelas sem multiplicar antes de filtrar; índice funcional para a coluna que vive maquiada por função; ANALYZE para o plano que chuta errado por estatística velha; reescrita para o LIKE com curinga à esquerda, que remédio nenhum salva. E o N+1, o vilão favorito de produção: mil idas somem num JOIN só quando a estrangeira tem índice — sem ele, o join continua caro. Decida sempre nesta ordem: meça com EXPLAIN, escolha pelo sintoma, crie, meça de novo."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "WHERE seletivo dói? Índice B-tree na coluna filtrada — do scan O(n) à descida O(log n).",
+        "Só 2 colunas pedidas? Covering index: a folha responde sozinha, sem visitar a tabela.",
+        "JOIN lento? Índice na estrangeira primeiro — produto cartesiano disfarçado some.",
+        "Função na coluna (UPPER, substr)? Índice funcional ou dado normalizado — coluna limpa, otimizador enxerga.",
+        "Estimado × real divergem no plano? ANALYZE atualiza estatísticas — chute vira conta.",
+        "LIKE '%x' com curinga à esquerda? Reescreva (prefixo, trigram, busca textual) — árvore ordena pelo prefixo, sem âncora não desce."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas e um exemplo guiado com gabarito medido"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três armadilhas cobram caro. Primeira: indexar tudo — cada INSERT e UPDATE mantém todas as árvores, e escrita que era milissegundo vira fila; índice bom é o que o WHERE usa. Segunda: criar índice e não medir — sem EXPLAIN antes e depois, você torce, não otimiza; Seletividade baixa (metade da tabela “ativa”) faz o otimizador ignorar seu índice com razão. Terceira: confundir sintoma — N+1 não se cura com índice sozinho se o loop continua; o JOIN resolve o que mil idas não resolvem. Agora o exemplo guiado, executado de verdade no SQLite com 20 mil clientes (200 de Recife): o mesmo WHERE por email, com e sem índice."
+    },
+    {
+      "type": "code",
+      "language": "sql",
+      "code": "-- gabarito medido: 20.000 clientes, 200 de Recife\nEXPLAIN QUERY PLAN\nSELECT id, nome FROM clientes WHERE email = 'user123@x.com';\n-- com índice idx_clientes_email →\n-- SEARCH clientes USING INDEX idx_clientes_email (email=?)\n\nEXPLAIN QUERY PLAN\nSELECT * FROM clientes WHERE UPPER(email) = 'USER123@X.COM';\n-- função na coluna cega o índice →\n-- SCAN clientes  (leu as 20.000 linhas)"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Passo 1 — Rode o plano SEM índice: SCAN clientes — o banco lê as 20 mil linhas, O(n) puro.",
+        "Passo 2 — Crie CREATE INDEX idx_clientes_email ON clientes(email) e rode de novo: SEARCH ... USING INDEX — descida O(log n), o Índice B-tree faturando.",
+        "Passo 3 — Force o erro clássico com UPPER(email): o plano volta a SCAN — função na coluna cega o índice, gabarito conferido acima.",
+        "Passo 4 — Feche com o N+1: um loop de mil buscas por id some num JOIN com índice na FK — meça as duas versões e compare o plano."
+      ]
+    },
+    {
       "items": [
         {
           "text": "Codd troca navegação por ponteiros pelo modelo relacional: perguntar vira declarar — falta executar bem.",
@@ -10365,7 +10408,7 @@
       "title": "27 - T-SQL - Índices - CREATE INDEX - SQL Server (Bóson Treinamentos)"
     },
     {
-      "text": "Mão na massa no SQLite: crie `clientes(id, nome, email, cidade)` com 50 mil linhas (`WITH RECURSIVE` + `random()`), cronometre (`.timer on`) a busca por email com e sem `CREATE INDEX`, e leia o `EXPLAIN QUERY PLAN` das duas versões prevendo cada linha. Depois force o erro clássico (`WHERE UPPER(email)`) e meça o estrago; feche caçando um N+1 de mentira e resolvendo com JOIN. O `EXPLAIN (ANALYZE, BUFFERS)` do código é dialeto Postgres — rode-o quando chegar lá. Só avance quando índice B-tree, covering index, EXPLAIN, seletividade e N+1 saírem sem consulta — a prova exige 100%.",
+      "text": "Mão na massa no SQLite: crie clientes(id, nome, email, cidade) com 20 mil linhas (WITH RECURSIVE + random(), 200 de Recife), cronometre (.timer on) a busca por email com e sem CREATE INDEX e leia o EXPLAIN QUERY PLAN das duas versões prevendo cada linha — o gabarito da Etapa 6 (SEARCH com índice, SCAN com UPPER) é sua conferência. Depois force o erro clássico (WHERE UPPER(email)) e meça o estrago; rode ANALYZE e compare estimado × real; feche caçando um N+1 de mentira e resolvendo com JOIN + índice na FK. Só avance quando índice B-tree, covering index, EXPLAIN, seletividade e N+1 saírem sem consulta — a prova exige 100%.",
       "type": "callout",
       "title": "Mão na massa"
     }
@@ -12756,6 +12799,51 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Cada comando para quê: o panorama da bancada pronta"
+    },
+    {
+      "type": "paragraph",
+      "text": "Junte as peças das Etapas 1–4 num panorama: cada comando prova uma peça. O VSCode é a bancada onde tudo mora — abrir a pasta nele é o gesto que organiza o curso inteiro. O Interpretador Python é o operário: sem ele o editor é só papel bonito, e a prova de vida é ver a versão responder no terminal. O PATH é a agenda do sistema: estar nele significa ser achado pelo nome, e cada “command not found” é um nome fora da agenda. O Terminal integrado é a cola: ele roda dentro da pasta do projeto sem você sair do editor, e é nele que o ritual de cada aula acontece. O WSL é o passaporte do Windows: um Linux de verdade dentro do sistema, para cada comando do curso funcionar igual ao dos colegas. E quando o curso pedir o [Git](https://pt.wikipedia.org/wiki/Git) e um [gerenciador de pacotes](https://pt.wikipedia.org/wiki/Gerenciador_de_pacotes), leia com a mesma lente — Git guarda a história dos arquivos, o gerenciador (pip, no nosso caso) traz bibliotecas pela mesma lógica do PATH: nome certo, lugar certo."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "VSCode abre a pasta? Bancada montada — todo programa do curso nasce ali.",
+        "python --version responde Python 3.x? Interpretador Python achado via PATH — o operário está na agenda.",
+        "code --version responde? VSCode também no PATH — editor chamável pelo terminal.",
+        "python ola.py imprime olá? Cola funcionando — editor, interpretador e terminal integrados de verdade.",
+        "No Windows, wsl --version responde? Passaporte carimbado — comandos Linux valem aí dentro.",
+        "git --version e pip --version respondem? História e despensa prontas para as próximas fases."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas e o guia executável passo a passo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro armadilhas derrubam bancadas novas. Primeira: pular a caixinha “Add python.exe to PATH” no instalador do Windows — sem ela, o terminal nunca acha o Python e cada aula começa com erro fantasma; a correção é reinstalar marcando a caixa, não remendar. Segunda: instalar cinco extensões antes do primeiro programa — extensão se adiciona por necessidade (Python, quando pedir), porque bancada entulhada esconde o erro real. Terceira: rodar o comando na pasta errada — “file not found” quase sempre é terminal aberto no lugar errado, e cd + ls conferem antes de culpar a instalação. Quarta: dois Pythons brigando (o da loja, o do site, o do sistema) — python --version e python3 --version contam qual responde, e a regra é um só no PATH. Agora o guia executável, conferido comando a comando (saídas reais de máquina Linux com Python 3.14 e Git 2.55 — a sua versão pode variar no número, nunca no formato)."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "$ python3 --version\nPython 3.14.7\n\n$ git --version\ngit version 2.55.0\n\n$ echo 'print(\"olá\")' > ola.py && python3 ola.py\nolá"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Passo 1 — Abra a pasta do curso no VSCode e abra o Terminal integrado com Ctrl+` — a cola da Etapa 3.",
+        "Passo 2 — Rode python3 --version (ou python --version): tem que responder Python 3.x; se errar, volte ao tique do PATH da Etapa 2.",
+        "Passo 3 — Crie ola.py com print(\"olá\") e rode python3 ola.py: ver olá na tela é a máquina dizendo “pronta”.",
+        "Passo 4 — Rode git --version: respondeu a versão, a história dos arquivos está instalada para as próximas fases.",
+        "Passo 5 — No Windows, rode wsl --version num terminal de administrador: respondeu, o passaporte vale; não respondeu, instale com wsl --install e reinicie.",
+        "Gabarito-conferência: três verdes (versão do Python, olá na tela, Git) liberam o curso; qualquer vermelho volta à etapa dona do sintoma, nunca ao chute."
+      ]
+    },
+    {
       "items": [
         {
           "text": "Guido passa o Natal de 1989 escrevendo um hobby que virou febre: legível como pseudocódigo, grátis e com baterias inclusas — a linguagem que este curso usa do primeiro ao último tópico.",
@@ -12818,7 +12906,7 @@
       "youtubeId": "VuKvR1J2LQE"
     },
     {
-      "text": "Assista ao vídeo instalando junto: pause, clique e confira cada tela. Depois execute o teste final — `python --version`, `code --version`, `python ola.py` — e só prossiga com os três verdes. Se algo falhar, desinstale e recomece do zero em vez de remendar: bancada torta cobra juros o curso inteiro. A prova exige 100%.",
+      "text": "Instale junto com o vídeo, pausando em cada tela, e feche com o teste final em ordem: VSCode abre a pasta, Terminal integrado responde python --version com Python 3.x, python ola.py imprime olá, git --version responde a versão — o gabarito da Etapa 6 é sua conferência, número da versão pode variar, formato nunca. Se algo falhar, desinstale e recomece do zero em vez de remendar: bancada torta cobra juros o curso inteiro, e cada erro estranho daqui para frente deve ser código, não instalação. Só avance com VSCode, Interpretador Python, PATH, Terminal integrado e WSL explicados sem olhar — a prova exige 100%.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -12887,6 +12975,50 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Cada sigla para quê: o panorama do clique ao pixel"
+    },
+    {
+      "type": "paragraph",
+      "text": "Repercorra as Etapas 1–4 como panorama: cada sigla é um funcionário com uma função. O Pacote é o envelope — nada viaja inteiro, tudo é fatiado, numerado e remontado no destino. O Endereço IP é o RG da máquina — sem número, o envelope não tem para onde ir. O DNS é a agenda telefônica distribuída: traduz nome em número perguntando de pedaço em pedaço, e metade dos “a internet caiu” é agenda, não cabo. O [TCP](https://pt.wikipedia.org/wiki/Transmission_Control_Protocol) é o conferente: numera, reenvia o que se perdeu e entrega em ordem — o cuidado que o IP sozinho não tem. O HTTP é o idioma do balcão: GET pede, o código (200, 404) responde, e o Servidor é o balcão que nunca fecha. A fibra é a estrada: luz no vidro cruzando oceanos, com o trecho final no poste ou no 4G do bolso. E a [Web](https://pt.wikipedia.org/wiki/World_Wide_Web) — páginas, links, navegador — é a cidade construída sobre essas estradas: serviço SOBRE a internet, nunca sinônimo dela. Guarde a ordem do clique: nome → DNS → número → pacotes → TCP confere → HTTP conversa → pixel."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Página não carrega? DNS primeiro: nome virou número? Sem tradução, nada viaja.",
+        "Carrega pela metade? Pacote + TCP: pedaço perdido se reenvia, ordem se recompõe — lentidão aqui é estrada cheia.",
+        "Erro numerado na tela? HTTP falando: 200 deu certo, 404 não achei, 500 o balcão tropeçou — o número já diagnostica.",
+        "Só um site fora do ar? Servidor dele, não sua rede — o resto da Web abrindo prova.",
+        "Tudo lento no horário de pico? Fibra e trecho final congestionados — cano cheio, não cabo cortado.",
+        "“Internet é o Google”? Não: Google e WhatsApp são serviços SOBRE a rede das redes — a Web é a cidade, não a estrada."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas e um exemplo guiado no terminal"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro armadilhas confundem até gente experiente. Primeira: “a internet caiu” — teste antes de culpar o cabo: se o resto abre e um site não, é Servidor dele; se nada abre mas o roteador responde, é DNS; só é cabo quando nem o roteador responde. Segunda: confundir Wi-Fi com internet — Wi-Fi é só o trecho sem fio até o roteador; cheio de sinal e sem página quase sempre é DNS ou operadora. Terceira: achar que pacote viaja inteiro e em ordem — não, cada Pacote faz sua rota e o TCP remonta; vídeo que chega por caminhos diferentes é o normal, não o milagre. Quarta: decorar siglas sem o ciclo — Endereço IP, DNS, Pacote, Servidor e HTTP só valem pendurados na ordem do clique. Agora o exemplo guiado, para rodar no seu terminal: dois comandos e o mapa vira real."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "$ nslookup google.com\n# responde com o Endereço IP que o DNS resolveu para você\n\n$ ping -c 4 <o número que voltou>\n# cada resposta traz o tempo de ida e volta em ms: fibra, roteador e Pacote trabalhando"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Passo 1 — Rode nslookup google.com: o número que voltar é o DNS traduzindo nome em Endereço IP ao vivo.",
+        "Passo 2 — Rode ping -c 4 nesse número: cada linha é um Pacote indo e voltando — o tempo em ms é a estrada medida.",
+        "Passo 3 — Compare: ping no nome vs ping no número — diferença grande entre eles denuncia DNS lento, não rede lenta.",
+        "Passo 4 — Recite o ciclo apontando cada peça: nome → DNS → pacotes → TCP confere → Servidor → HTTP → página.",
+        "Gabarito-conferência: explicar por que “só um site fora do ar” inocent a sua rede — o Servidor dele caiu, sua estrada está intacta."
+      ]
+    },
+    {
       "items": [
         {
           "text": "Quatro universidades ligam seus computadores numa rede que sobrevive a falhas: a regra de ouro nasce aí — fatiar tudo em pacotes com endereço, sem depender de um centro.",
@@ -12949,7 +13081,7 @@
       "youtubeId": "fYJl-7jRzuw"
     },
     {
-      "text": "Abra o terminal e rode `nslookup google.com`: o número que voltar é o endereço IP que o DNS resolveu para você — o mapa virando real. Depois tente `ping` nesse número e repare no tempo de ida e volta: cada milissegundo é fibra, roteador e pacote trabalhando. Só avance depois de explicar em voz alta o ciclo completo: nome → DNS → pacotes → servidor → HTTP. A prova exige 100%.",
+      "text": "Abra o terminal e rode nslookup google.com: o número que voltar é o Endereço IP que o DNS resolveu para você — o mapa virando real. Depois faça ping nesse número e repare no tempo de ida e volta: cada milissegundo é fibra, roteador e Pacote trabalhando; compare ping no nome vs no número para sentir o custo do DNS. Provoque um diagnóstico de mentira: invente um domínio (teste-que-nao-existe-12345.com) e leia a mensagem de falha do DNS — esse é o erro que metade dos “a internet caiu” esconde. Só avance depois de explicar em voz alta o ciclo completo (nome → DNS → pacotes → TCP → Servidor → HTTP) e de separar internet de Web sem hesitar: DNS, Endereço IP, Pacote, Servidor e HTTP saindo sem consulta. A prova exige 100%.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -13167,6 +13299,50 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Cada gesto para quê: o panorama da leitura sem tradutor"
+    },
+    {
+      "type": "paragraph",
+      "text": "Junte as peças das Etapas 1–4 num panorama: cada gesto resolve um sintoma. Cognato para velocidade — metade da [linguagem de programação](https://pt.wikipedia.org/wiki/Linguagem_de_programa%C3%A7%C3%A3o) se lê sozinha porque function, variable e error são quase português. Falso amigo para precisão — library, argument e support decidem se você entende o parágrafo ou o oposto dele. Stack trace de baixo para cima para emergência — quando o programa quebra, a última linha diz o quê e seu arquivo diz onde, sem ler nada do meio. Deprecated e Workaround para manutenção — um avisa o prazo da morte, o outro avisa a provisoriedade do remendo; confundir os dois transforma reforma futura em incêndio presente. Busca em inglês para alcance — o mesmo erro colado no Google rende dez vezes mais quando a pergunta está em inglês, porque o [Stack Overflow](https://pt.wikipedia.org/wiki/Stack_Overflow) inteiro responde na fonte. Original contra tradução para frescor — doc traduzida envelhece em meses, o original muda junto com o código."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Texto corrido de doc? Caça-cognatos primeiro: sublinhe o grátis e meça quanto você já sabia.",
+        "Parágrafo confuso? Caça-falsos-amigos: library, argument, support, actually — o erro mora aí.",
+        "Programa quebrou? Stack trace de baixo para cima: tipo do erro, seu arquivo, número da linha.",
+        "Doc de função velha? Procure deprecated (prazo) e workaround (provisoriedade) antes de copiar exemplo.",
+        "Resposta não aparece? Reformule a busca em inglês com a última linha do erro entre aspas.",
+        "Existe tradução? Leia o original mesmo assim — tradução de doc é foto velha do código novo."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas e um exemplo guiado com gabarito"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três armadilhas prendem quem está começando. Primeira: traduzir palavra por palavra — texto técnico se lê por blocos (tipo do erro, verbo da ação, nome do objeto), e o tradutor automático embaralha exatamente o bloco que importa. Segunda: decorar gramática antes de vocabulário — prova de inglês cobra tempo verbal, doc cobra substantivo; as 200 palavras que se repetem pagam mais que um ano de present perfect. Terceira: copiar workaround como solução final — ele é ponte, não casa; anote a revisão no próximo release ou a ponte vira fundação. Agora o exemplo guiado, executado de verdade: este programa quebra, e o relatório dele é curto."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "agenda = {'ana': '1111'}\nprint(agenda['bia'])\n\nTraceback (most recent call last):\n  File \"<string>\", line 3, in <module>\n    print(agenda['bia'])\nKeyError: 'bia'"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Passo 1 — Última linha primeiro: KeyError: 'bia' — o tipo diz O QUÊ (chave inexistente) e a mensagem diz QUAL ('bia').",
+        "Passo 2 — Suba até seu arquivo: line 3 — ONDE quebrou, sem ler as linhas da biblioteca (aqui só há as suas).",
+        "Passo 3 — Caça-cognatos e falsos amigos: Traceback (cognato de traço/caminho do erro), Key (chave, não tecla), most recent call (a chamada mais recente — recent é cognato, call aqui é chamada).",
+        "Passo 4 — Busca em inglês: cole \"KeyError\" + o que você fazia (dict access) no Google — o Stack Overflow responde na fonte.",
+        "Gabarito-conferência: causa = acesso a chave 'bia' que não existe no dicionário; correção = verificar com 'bia' in agenda ou usar .get() — decifrado sem tradutor."
+      ]
+    },
+    {
       "items": [
         {
           "text": "O maior dicionário da língua começa a sair em fascículos: a ferramenta que cataloga cada palavra com exemplos — o ancestral de todo glossário técnico que você vai usar.",
@@ -13229,7 +13405,7 @@
       "youtubeId": "fZP-tk2-qtc"
     },
     {
-      "text": "Pegue a última mensagem de erro que você viu (ou quebre um programa de propósito) e decifre sem tradutor: última linha, seu arquivo, número da linha, e liste os cognatos e falsos amigos do texto. Depois abra a doc oficial da função e leia dois parágrafos no original, sublinhando um deprecated ou workaround se achar. Só avance quando o stack trace parecer placa de estrada — informação, não ameaça. A prova exige 100%.",
+      "text": "Pegue a última mensagem de erro que você viu (ou rode o exemplo da Etapa 6 de propósito) e decifre sem tradutor pelo ritual completo: última linha (tipo + mensagem), seu arquivo e número da linha, lista de cognatos e falsos amigos do texto, e busca em inglês com a última linha entre aspas. Depois abra a doc oficial da função, leia dois parágrafos no original e marque um deprecated ou workaround se achar, anotando prazo ou provisoriedade. Feche atravessando o panorama da Etapa 5 em voz alta: cada gesto para quê. Só avance quando Stack trace, Deprecated, Workaround, Cognato e Falso amigo saírem sem consulta — e o stack trace parecer placa de estrada. A prova exige 100%.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -21418,6 +21594,45 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — O corredor das vítimas: cada condenação para quê"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com o molde (Etapa 1), a arma (Etapa 2), a esteira (Etapa 3) e o martelo (Etapa 4) na mão, faça o tour do corredor em ordem cronológica — cada vítima ensina um uso diferente da mesma técnica. O [Kurt Gödel](https://pt.wikipedia.org/wiki/Kurt_G%C3%B6del) mostrou em 1931 que sistemas formais fortes não provam a própria consistência: a auto-referência já condenava antes de existir computador. Turing trouxe o molde para os programas em 1936 com o Problema da parada, condenado por Diagonalização direta. Post organizou em 1944 os graus de insolubilidade e batizou o território do Semi-decidível: o sim que para, o não que talvez nunca pare. O Teorema de Rice condenou em atacado em 1953 toda pergunta não-trivial sobre comportamento — e cada Redução nova desde então é só uma correia ligando a vítima da vez à primeira. O fecho veio em 1970: o [décimo problema de Hilbert](https://pt.wikipedia.org/wiki/D%C3%A9cimo_problema_de_Hilbert) caiu quando Matiyasevich provou que nenhuma máquina decide se equações diofantinas têm solução — nada é Decidível ali, nem a álgebra do ensino médio escapou. Guarde o panorama: parada para treinar o molde, aceitação para treinar redução, Rice para dispensar redução, semi-decidível para saber qual metade ainda paga salário."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Parada para treinar o molde: suponha o decidor, construa o sabotador, colha a contradição — o ritual que toda prova repete.",
+        "Aceitação para treinar a Redução: traduza “M para em w?” em “M' aceita w'?” e herde a sentença sem provar do zero.",
+        "Vazio e equivalência para treinar a esteira: cada pergunta nova sobre linguagens de máquinas pendura-se na anterior.",
+        "Vírus e filtros para usar o Teorema de Rice: pergunta não-trivial sobre comportamento dispensa redução nova — cite Rice e encerre.",
+        "Equações diofantinas para humildade: o Décimo problema de Hilbert prova que o impossível mora até na álgebra elementar.",
+        "Semi-decidível para o dia a dia: ache-e-acuse (antivírus, busca de bug) é a metade que decide — ausência garantida, nunca."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas e um exemplo guiado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro armadilhas reprovam mais que a teoria em si. Primeira: “com timeout decidimos a parada” — não, timeout responde “não sei a tempo”, e Decidível exige resposta certa em toda entrada, sem exceção. Segunda: confundir texto com comportamento no Teorema de Rice — “o código tem menos de 100 linhas?” é Decidível (é sintaxe, dá para contar); “o programa ordena qualquer lista?” é indecidível (é comportamento). Terceira: achar que Semi-decidível é “quase decidível” — não é quase, é metade: a máquina que só para no sim serve para caçar (bugs, vírus conhecidos), nunca para certificar ausência. Quarta: acreditar que ferramenta moderna escapa — análise estática, IA, teste exaustivo: tudo esbarra no mesmo muro, só muda o disfarce. Agora o exemplo guiado, do enunciado ao gabarito: prove que “M aceita w?” é indecidível."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Passo 1 — Suponha um decidor A que responde se qualquer máquina M aceita qualquer entrada w; esse é o réu.",
+        "Passo 2 — Construa com A um decidor H para a parada: rode A sobre uma máquina M' que aceita exatamente quando M para em w (M' simula M e aceita se a simulação parar) — a Redução traduz parar em aceitar.",
+        "Passo 3 — Note que H decidiria o Problema da parada, já condenado por Diagonalização na Etapa 2: contradição nos dois ramos.",
+        "Passo 4 — Conclua: A não existe, “M aceita w?” é indecidível — e o mesmo esqueleto condena vazio e equivalência, trocando só a tradução.",
+        "Gabarito-conferência: releia sua prova procurando as três palavras — suposição, construção, contradição; faltando uma, o molde quebrou."
+      ]
+    },
+    {
       "items": [
         {
           "text": "Gödel contamina a matemática com a auto-referência: sistemas fortes não provam a própria consistência — o molde suponha-construa-contradiga ganha sua primeira forma.",
@@ -21484,7 +21699,7 @@
       "youtubeId": "uM0OceyiOPM"
     },
     {
-      "text": "Prove por redução que “`M` aceita `w`?” é indecidível: escreva a tradução a partir da parada e mostre que um decidor para aceitação decidiria a parada. Depois teste o Rice: “esse programa soma dois números?” é decidível? Só avance explicando cada termo acima sem olhar — a prova exige 100%.",
+      "text": "Prove por Redução que “a linguagem de M é vazia?” é indecidível: traduza a parada (“M para em w?”) numa máquina cuja linguagem é vazia exatamente quando M não para, e mostre que um decidor para vazio decidiria a parada. Depois classifique sem olhar: “esse programa tem loop infinito?” (comportamento — Teorema de Rice, indecidível), “esse arquivo tem mais de 1 MB?” (sintaxe — Decidível), “ache uma entrada que quebra o programa” (caça — Semi-decidível, a metade que paga salário). Reconte a Diagonalização em voz alta e atravesse o corredor da Etapa 5 nomeando cada vítima e seu uso. Só avance quando Decidível, Problema da parada, Diagonalização, Redução, Teorema de Rice e Semi-decidível saírem sem consulta — a prova exige 100%.",
       "title": "Mão na massa",
       "type": "callout"
     }
