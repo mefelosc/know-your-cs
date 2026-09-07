@@ -7415,6 +7415,10 @@
             "text": "Negating compound sentences is where everyone slips: saying `not (A and B)` is not `not A and not B`. [De Morgan's](https://en.wikipedia.org/wiki/Augustus_De_Morgan) laws straighten it: negating an AND becomes an OR of negations — `not (x and y)` equals `not x or not y`; negating an OR becomes an AND of negations — `not (x or y)` equals `not x and not y`. Two forms with the same table are called equivalent — and each of these laws is an equivalence (De Morgan): two writings, same table, swap freely. Every unreadable nested condition you ever saw was, deep down, a De Morgan waiting to simplify."
           },
           {
+            "type": "paragraph",
+            "text": "Three traps live in this step. The first is bar-OR versus logic-OR: “coffee or tea” in daily life excludes (just one), but the truth-table OR is inclusive — it holds with one, with the other, and with both; when you want explicit exclusion there is [exclusive or](https://en.wikipedia.org/wiki/Exclusive_or), the XOR holding with exactly one. The second is negating a [quantifier](https://en.wikipedia.org/wiki/Quantifier) as if it were plain AND/OR: negating “all” becomes “one exists that does not”, not “none” — Step 5's counterexample is born right here. The third is distributing negation by eye: `not (A and B)` becoming `not A and not B` is the most-copied bug in `if` conditions — apply the (De Morgan) equivalence calmly and check the table. Everything here remains a proposition with a truth value: true or false, no middle ground."
+          },
+          {
             "type": "image",
             "src": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Augustus_De_Morgan.jpg",
             "alt": "Augustus De Morgan",
@@ -7429,6 +7433,18 @@
           {
             "type": "paragraph",
             "text": "A set is just a well-defined collection: everything is inside or outside, no maybe. The [Venn diagram](https://en.wikipedia.org/wiki/Venn_diagram) draws that — and notice the drawing is Step 2 in disguise: intersection is AND, union is OR, outside the circle is NOT. Counting without listing uses the multiplication principle: a 4-digit PIN has 10 × 10 × 10 × 10 = 10 thousand possibilities, because each position picks among 10. Estimating passwords, subsets, and paths means multiplying choices — that is how you judge whether a password is any good before any computer."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Deciding an `if` condition: a proposition with a truth value — true or false, no maybe.",
+              "Combining conditions: AND, OR, NOT with truth tables — each row a world, the final column decides.",
+              "Simplifying nested conditions: (De Morgan) equivalence — negation crosses over swapping AND for OR.",
+              "Sketching cases: sets and Venn diagrams — intersection is AND, union is OR, outside is NOT.",
+              "Estimating size: multiplicative counting — a 4-digit PIN, 10 thousand cases, before any machine.",
+              "Closing for all: induction (base + step) — and to topple a whole, one counterexample suffices."
+            ]
           },
           {
             "type": "image",
@@ -7450,6 +7466,15 @@
             "type": "code",
             "language": "python",
             "code": "print(True and False)  # AND: true only if both true\nprint(True or False)   # OR: false only if both false\nprint(not (True and False))        # De Morgan, side 1\nprint((not True) or (not False))   # side 2: same table"
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "for a in (False, True):\n    for b in (False, True):\n        assert (not (a and b)) == ((not a) or (not b))  # De Morgan 1: negating AND gives OR\n        assert (not (a or b)) == ((not a) and (not b))  # De Morgan 2: negating OR gives AND\nprint(\"De Morgan holds on all 4 rows\")  # answer key: no AssertionError, the tables match"
+          },
+          {
+            "type": "paragraph",
+            "text": "Answer key checked by running: the loop walks the truth table's 4 rows and both equivalences pass on all of them — no AssertionError, the final columns match. It is Step 2 turned program: instead of writing the table by hand, the code checks every possible world. From here on, whenever a nested condition looks suspicious, run this mold with your own variables before arguing from gut feeling."
           },
           {
             "type": "paragraph",
@@ -7560,7 +7585,7 @@
           {
             "type": "callout",
             "title": "Hands on",
-            "text": "Translate every code condition you ever wrote into a proposition — write the truth table of the three most nested ones and simplify with De Morgan. Then prove by induction that 1 + 2 + ... + n = n(n+1)/2 and find the counterexample to `every prime is odd`. Only move on explaining each term above with no peeking — the exam demands 100%."
+            "text": "Translate every code condition you ever wrote into a proposition — write the truth table of the three most nested ones and simplify with De Morgan. Then prove by induction that 1 + 2 + ... + n = n(n+1)/2 and find the counterexample to `every prime is odd`. Only move on explaining each term above with no peeking — the exam demands 100%. Finally recite the panorama by heart: for each job (decide, combine, simplify, sketch, estimate, close) name the tool before checking the list."
           }
         ],
         "requires": [],
@@ -22979,6 +23004,42 @@
             "type": "paragraph"
           },
           {
+            "type": "heading",
+            "text": "Step 5 — Each tool for what: the on-call panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "On-call has a pocket map: symptom points at tool, tool points at command. Service down or weird? `systemctl status` plus `journalctl -u name`: systemd declares what should run and journalctl shows what really happened — the central journal before any guessing. Slow box? Measure before buying: strace on the suspect process reveals the priciest system call, and only then you decide. Disk filling? The `df -h` → `du -sh` → lsof chain: partition, greedy folder, ghost holding a deleted file. Permission denied? `id`, groups, and chmod: least privilege explained in bits, with metered [sudo](https://en.wikipedia.org/wiki/Sudo) instead of loose root — each person on their user, each user in their groups. Repeated chore? It becomes a supervised service or a [cron](https://en.wikipedia.org/wiki/Cron) job: no important command living in somebody's terminal."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Service down: `systemctl status` → `journalctl -u name -n 50` — the manager states the state, the journal states the cause.",
+              "Slow box: measure (strace) before optimizing — numbered symptom, cost per part, what changed.",
+              "Disk filling: `df -h` → `du -sh` → lsof — from the 80% alarm to the ghost, no skipped step.",
+              "Permission denied: `id` → groups → chmod — the least-privilege border, never 777 outside the lab.",
+              "Repeated chore: timer or service instead of somebody's terminal — documented routine returns alone after boot and crash."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — The five traps felling rookie on-call"
+          },
+          {
+            "type": "paragraph",
+            "text": "They repeat in every post-mortem. `777` to “make it work”: opens the gate for any process to rewrite whatever it wants — 755 and 640 fix it with no collective nudity. Shared root: with no user per person there is no auditing and no culprit, only legend. Secrets pasted into commands: they land in shell history and third-party logs — environment variable or vault, never command line. Logs with no rotation: today's diagnosis is tomorrow's full disk. And the queen of traps: rebooting before reading — journalctl first, restart after, or the crime scene vanishes and the incident returns next month leaving no trace."
+          },
+          {
+            "type": "code",
+            "language": "bash",
+            "code": "perm() {\n  m=$1\n  for i in 0 1 2; do\n    d=${m:$i:1}\n    case $d in\n      7) echo -n rwx ;; 6) echo -n rw- ;;\n      5) echo -n r-x ;; 4) echo -n r-- ;;\n      0) echo -n --- ;;\n    esac\n  done\n  echo \" $m\"\n}\nperm 755  # rwxr-xr-x 755: all read, only the owner changes\nperm 640  # rw-r----- 640: group secret, others cannot even read\nperm 777  # rwxrwxrwx 777: everyone does everything — disposable labs only"
+          },
+          {
+            "type": "paragraph",
+            "text": "Check the answer key line by line: 755 becomes `rwxr-xr-x` — read for all, change for the owner only; 640 becomes `rw-r-----` — the group reads, others do not even see; 777 becomes `rwxrwxrwx` — everyone does everything, intruders included. chmod is that stamp translated into bits, and every “permission denied” you meet from here on gets read on this table before any bigger hammer."
+          },
+          {
             "items": [
               {
                 "text": "Packages with resolved dependencies make admin predictable: installing becomes declaring, not hunting libraries.",
@@ -23041,7 +23102,7 @@
             "youtubeId": "ZtqBQ68cfJc"
           },
           {
-            "text": "Operate for real, even in a disposable VM: create the user, publish the unit, enable it, kill the process to watch the restart; fill the disk with a fake file and drill df → du → lsof until automatic; strace and name the priciest syscall. Log everything in the on-call notebook with symptom, cause, fix — and review before the exam. The exam demands 100%.",
+            "text": "Operate for real, even in a disposable VM: create the user, publish the unit, enable it, kill the process to watch the restart; fill the disk with a fake file and drill df → du → lsof until automatic; strace and name the priciest syscall. Log everything in the on-call notebook with symptom, cause, fix — and review before the exam. The exam demands 100%. Also drill Step 5's panorama without peeking: for each symptom (service down, slow box, filling disk, denied permission, repeated chore) recite the first tool before checking the list.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -38459,6 +38520,10 @@
             "type": "paragraph"
           },
           {
+            "type": "paragraph",
+            "text": "Three classic traps live in this step. The first is believing everyday regular expressions are exactly the theory's regular language: in practice, regex engines add backreferences and greediness that break the model — `(a+)+b` can freeze a backtracking engine while classic [grep](https://en.wikipedia.org/wiki/Grep), Thompson's heir, runs in linear time. The second is trying to count with regex what needs a stack: validating balanced parentheses or nested HTML with `.*` seems to work in tests and breaks on the first real case — the pumping lemma already warned you. The third is forgetting anchors: without `^` and `$`, the regex matches a fragment and the validator approves nicely wrapped garbage, dying with no final state reached. Keep the step's reflex: a regex is a finite automaton in compact syntax — anything demanding counting pairings or remembering the path is another class, with another machine."
+          },
+          {
             "text": "Step 4 — Operations that never leave the class",
             "type": "heading"
           },
@@ -38478,6 +38543,27 @@
           {
             "text": "Every compiler starts with a lexer — a finite automaton slicing source code into chunks (`if`, `123`, `variable_name`) before any deep analysis; it is the compilers lesson in miniature. Form validation, wildcard search, pattern-based spam filters, and editor highlighting are the same trick. And the Step 3 limit hooks the phase: nested HTML, expressions with balanced parentheses, and programming-language syntax demand a stack — next lesson's subject. Whenever a pattern fits a single left-to-right pass with no counting: finite automaton.",
             "type": "paragraph"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Literal (`error`, `if`): matches exact text — the pattern's brick.",
+              "Class (`[0-9]`, `\\d`, `[^;]`): matches one symbol from a set — a finite automaton reading one letter.",
+              "Quantifier (`*`, `+`, `?`, `{2,4}`): repeats the atom — Kleene's star on duty.",
+              "Anchor (`^`, `$`, `\\b`): pins the pattern to start, end, or boundary — without it the validator approves fragments.",
+              "Group and alternation (`(https?|ftp)://`, `(ab)+`): groups and chooses — closure under union and concatenation turned syntax.",
+              "Negated class and wildcard (`[^<>]*`, `.*error.*`): negates and crosses — Step 4's complement on the keyboard."
+            ]
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import re\nemail = re.compile(r\"[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}\")\nfor s in [\"ana@example.com\", \"no-at-sign\", \"a@b.c\"]:\n    print(s, bool(email.fullmatch(s)))\n# ana@example.com True — matches whole, start to end with fullmatch\n# no-at-sign False — with no @ no final state is reachable\n# a@b.c False — 1-letter suffix: {2,} demands at least two"
+          },
+          {
+            "type": "paragraph",
+            "text": "Read the answer key as a finite automaton running: `ana@example.com` walks letter by letter and lands in a final state (True); `no-at-sign` dies midway, with no `@` transition (False); `a@b.c` nearly arrives, but the `{2,}` quantifier blocks the short suffix (False). It is [lexical analysis](https://en.wikipedia.org/wiki/Lexical_analysis) in miniature: the compiler slices `if`, `123`, and `variable_name` with the same trick, one pattern per chunk kind, all running in a single pass. When the pattern asks for counting or nesting, close the regex editor and open the next lesson — regular languages recognize, they do not memorize."
           },
           {
             "text": "On the course map, this lesson is theory's ground floor: F0 gave the logic of conditions, F1 gave sets and induction (pumping is a proof by contradiction with repetition), F3 gave the cost vocabulary — and here everything joins in one concrete machine, the weakest of the hierarchy, yet moving half the tools you use every day.",
@@ -38550,7 +38636,7 @@
             "youtubeId": "9syvZr-9xwk"
           },
           {
-            "text": "Draw a 2-state automaton accepting words ending in `1` and run the lesson's code with your own test words. Then write a regex matching simple e-mails and prove, with the pumping lemma, that `aⁿbⁿ` is not regular — on paper, without peeking at Step 3. Only move on explaining each term above with no peeking — the exam demands 100%.",
+            "text": "Draw a 2-state automaton accepting words ending in `1` and run the lesson's code with your own test words. Then write a regex matching simple e-mails and prove, with the pumping lemma, that `aⁿbⁿ` is not regular — on paper, without peeking at Step 3. Only move on explaining each term above with no peeking — the exam demands 100%. Also drill Step 5's panorama by heart: for each piece (literal, class, quantifier, anchor, group) say aloud what it is for before checking the list.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -40496,7 +40582,7 @@
         },
         "content": [
           {
-            "text": "You test the code; who tests the test? Computational logic turns correctness into mathematics: write what the program must do as formulas, and let the machine hunt the proof — or the counterexample breaking everything. From `if` to distributed protocol, one idea: specify, search, trust. Five steps: sentences, clauses, the solver, the invariant, and the world checker.",
+            "text": "You test the code; who tests the test? Computational logic turns correctness into mathematics: write what the program must do as formulas, and let the machine hunt the proof — or the counterexample breaking everything. From `if` to distributed protocol, one idea: specify, search, trust. Six steps: sentences, clauses, the solver, the invariant, the world checker, and the pitfalls.",
             "type": "lede"
           },
           {
@@ -40543,6 +40629,42 @@
             "code": "import itertools\ndef sat(clauses, vars):\n    for vals in itertools.product([False, True], repeat=len(vars)):\n        env = dict(zip(vars, vals))  # invariant: env covers vars[:k]\n        if all(any(env[v] != neg for v, neg in c) for c in clauses):\n            return env\n    return None\nf = [[(\"x\", False), (\"y\", True)], [(\"x\", True), (\"z\", False)],\n     [(\"y\", False), (\"z\", True)]]\nprint(sat(f, [\"x\", \"y\", \"z\"]))",
             "language": "python",
             "type": "code"
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Each technique for what: the correctness panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "Four hammers, four nails — and grabbing the wrong hammer is the field's most common mistake. Finding ONE configuration satisfying everything? SAT solver: throw Step 2's clauses at the solver and receive the assignment — or the proof none exists. That is the [Boolean satisfiability problem](https://en.wikipedia.org/wiki/Boolean_satisfiability_problem) at work: hardware verification, packing, and scheduling all fall here. Proving a loop ends right? Invariant plus induction: holds before, holds after each iteration, hence holds at the end — no invariant, no loop proof, just long testing. A system that never ends (protocols, concurrency)? Model checking: [formal verification](https://en.wikipedia.org/wiki/Formal_verification) explores every state and hands back the counterexample. Specifying the protocol BEFORE coding? TLA+: the concurrency bug dies on paper. And everything starts at Step 1's predicate: a sloppy first-order contract proves the wrong thing — specifying well is half of verification. When in doubt, write the predicate first: a precise contract picks the right hammer for you."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "One working configuration: SAT solver over clauses — receive the assignment or the impossibility proof.",
+              "Correct loop: invariant preserved per iteration — find the invariant and induction closes.",
+              "Never-ending system: model checking over every state — a violated property returns with a counterexample.",
+              "Protocol before code: TLA+ on paper — specified concurrency, bugs found with no deploy.",
+              "Everything before everything: a well-written predicate — an ambiguous contract proves the wrong thing."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — The pitfalls: SAT is not validity, testing is not proof"
+          },
+          {
+            "type": "paragraph",
+            "text": "Three confusions fail good people. Satisfiable is not valid: `x or not x` has a model, but validity (tautology) means holding in ALL of them — to prove validity, negate the formula and show the negation is unsatisfiable; the code below does exactly that. An invariant is not a comment: it must hold before AND after each iteration, or induction never closes — “covers vars[:k]” holds because each step extends one. And model checking does not scale alone: states explode exponentially, which is why abstraction and symmetry matter — verifying everything about a real protocol with no scoping is asking for infinite worlds."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import itertools\ndef sat(nvars, test):\n    for vals in itertools.product([False, True], repeat=nvars):\n        if test(*vals):\n            return vals  # invariant: vals covers the variables tested so far\n    return None\nprint(sat(1, lambda x: x and not x))  # None: unsatisfiable — the contradiction has no model\nprint(sat(1, lambda x: x or not x))   # (False,): satisfiable — and holds in all, hence valid"
+          },
+          {
+            "type": "paragraph",
+            "text": "Answer key checked: the contradiction `x and not x` returns None — no assignment satisfies the clauses, the vault stays shut; the tautology `x or not x` returns `(False,)` — the first model found, and since its negation is unsatisfiable, it holds in every world. That is the trick linking Steps 2 and 3: validity becomes unsatisfiability of the negation, and the SAT solver decides both. Run the same `sat` with `lambda x: x` and with `lambda x: not x`: both return a model on the first try — satisfiable never says in how many worlds it holds, only that at least one exists."
           },
           {
             "items": [
@@ -40611,7 +40733,7 @@
             "youtubeId": "N-_XmLanPYg"
           },
           {
-            "text": "Run the code and add the clause `[(\"x\", False)]`: watch the answer change. Then write your most-used loop's invariant (binary search counts) in one sentence. Only move on when you can explain each term above without looking — the exam demands 100%.",
+            "text": "Run the code and add the clause `[(\"x\", False)]`: watch the answer change. Then write your most-used loop's invariant (binary search counts) in one sentence. Only move on when you can explain each term above without looking — the exam demands 100%. Also complete Step 5's panorama by heart: for each question (one configuration? loop? never-ending system? protocol?) name the technique before checking the list.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -44663,6 +44785,46 @@
             "type": "list"
           },
           {
+            "type": "heading",
+            "text": "Step 4 — Each technique for what: the hype-free panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "Four tools, four jobs — swapping them is paying extra. Answering in the right format with examples? Few-shot prompt: cheap, immediate, no infra — tokens counted, temperature 0 for facts. Fresh facts changing weekly? RAG: overlapping chunks, embeds, top-k in the prompt — search before generating, mandatory citations, programmed “I don't know”. Repeatable behavior on multi-step tasks? An agent looping with tools, capped steps and budget — plans, acts, observes, stops. And none of it without a golden set: 20–50 Q&A pairs graded with numbers before every prompt change — without it, every “improvement” is vibes. The rest (switching models, growing windows, caching) is optimization after the right architecture."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Format and style: prompt with 2–3 examples (few-shot) — ask JSON, receive parseable JSON.",
+              "Fresh facts: RAG (chunk → embed → top-3) with citations — no passage, “I don't know”.",
+              "Multi-step tasks: agent with step caps and budget — a loop that stops and reports.",
+              "Every change: golden set with grades — numbers before and after, never vibes.",
+              "Every call: token and cost logging on the dashboard from day one — tokens are money."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — The traps billing in money and secrets"
+          },
+          {
+            "type": "paragraph",
+            "text": "Four traps, all expensive. [Prompt injection](https://en.wikipedia.org/wiki/Prompt_injection): third-party text inside the context becomes instruction — “ignore the rules above” pasted in a document read by [RAG](https://en.wikipedia.org/wiki/Retrieval-augmented_generation) obeys who it should not; treat external content as data, never orders, and validate each agent action before running it. Secrets in prompts: they land in third-party logs and return inside strangers' completions — anonymize, PII out. The uncapped loop: an agent with no step or budget limit is a card with no PIN — always a cap, always a timeout. And confident hallucination: the model errs with a straight face, so facts only decide with citations and golden sets with numbers — sourceless answers decide nothing."
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Guided example: chunking text without losing sentences"
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "def chunks(text, size=40, overlap=10):\n    step = size - overlap\n    return [text[i:i + size] for i in range(0, len(text), step)]\ndoc = \"RAG cuts text into overlapping chunks so no sentence dies on the cut.\"\nfor c in chunks(doc, 40, 10):\n    print(repr(c))\n# 'RAG cuts text into overlapping chunks so'  ← chunk 1: 40 characters\n# ' chunks so no sentence dies on the cut.'   ← chunk 2: starts 10 before chunk 1 ends\n# ' the cut.'                                 ← chunk 3: the tail a dry cut would lose"
+          },
+          {
+            "type": "paragraph",
+            "text": "Answer key checked by running: three chunks, step 30 (40 minus 10 of overlap) — chunk 2 starts with “ chunks so”, ten characters before chunk 1 ends, and the tail “ the cut.” survives because each cut steps back. With no overlap, the sentence would die exactly on the boundary and chunk 2's embedding would lose the subject — that is how a minimal RAG stops answering “I don't know” for what is in the documents. Tune size and overlap on your corpus and measure on the golden set: chunking is a hyperparameter, not a detail."
+          },
+          {
             "items": [
               {
                 "text": "Weizenbaum fakes a therapist with rules in ELIZA: people truly bond with the program — and the author writes the field's original ethics warning.",
@@ -44766,7 +44928,7 @@
             "title": "Attention in transformers, step-by-step (3Blue1Brown)"
           },
           {
-            "text": "Hands on in Colab: build the minimal RAG from the skeleton above with 10 of your documents, ask about the nonexistent, and force “I don't know” — programmed honesty is worth gold. Then create a 20-question golden set, run 2 different prompts, and compare grade by grade. Tokens confusing? Count your own prompt's by hand before calling the API.",
+            "text": "Hands on in Colab: build the minimal RAG from the skeleton above with 10 of your documents, ask about the nonexistent, and force “I don't know” — programmed honesty is worth gold. Then create a 20-question golden set, run 2 different prompts, and compare grade by grade. Tokens confusing? Count your own prompt's by hand before calling the API. Then complete Step 4's panorama by heart: for each need (format, fresh facts, multi-step tasks, prompt changes, cost) name the technique before checking the list.",
             "title": "Hands on",
             "type": "callout"
           }
