@@ -66,11 +66,19 @@ def check_topic(tid: str, blocks: list, lang: str) -> list[str]:
     headings = [b["text"] for b in blocks if b["type"] == "heading"]
     if not headings:
         errs.append("sem headings (aula sem etapas)")
+    nums: list[int] = []
     for h in headings:
         if h.strip().lower() in generic:
             errs.append(f"heading genérico: {h!r}")
         if not h.strip().lower().startswith(want):
             errs.append(f"heading sem {want!r}: {h!r}")
+        mnum = re.search(r"(?:etapa|step)\s+(\d+)", h.strip().lower())
+        if mnum:
+            nums.append(int(mnum.group(1)))
+    # Etapas em sequência 1..N na ordem da fonte (história-primeiro de verdade,
+    # sem Etapa 1 no meio — caso distribuidos)
+    if nums != list(range(1, len(nums) + 1)):
+        errs.append(f"etapas fora de sequência: {nums}")
     # scaffolding: keyTerms ensinados antes de cobrados
     taught = steps_text(blocks)
     for b in blocks:

@@ -213,26 +213,15 @@ def main() -> None:
                     errors.append(f"{tid} [{lang}]: wiki HTTP {code}: {u}")
                 else:
                     used.append(u)
-        # teto de retratos
+        # figuras SEMPRE sem retrato (decisão do dono): só nome + links + texto.
+        # Objetos/diagramas ficam nos blocos image; gente não tem foto.
         for lang in ("pt", "en"):
             for b in new_blocks[lang]:
                 if b.get("type") != "figures":
                     continue
                 for it in b["items"]:
-                    src = it.get("src")
-                    if not src:
-                        continue
-                    users = set(portraits.get(src, [])) | ({tid} if lang == "pt" else set())
-                    if len(users) > 2:
-                        print(f"  RETRATO 3º uso em {tid}: src cai (vira cartão de texto)")
-                        it.pop("src", None)
-                        it.pop("alt", None)
-                        it.pop("credit", None)
-                        it.pop("creditUrl", None)
-                    else:
-                        portraits.setdefault(src, [])
-                        if tid not in portraits[src]:
-                            portraits[src].append(tid)
+                    for k in ("src", "alt", "credit", "creditUrl"):
+                        it.pop(k, None)
         staged[tid] = new_blocks
 
     if errors:
@@ -276,11 +265,6 @@ def main() -> None:
     print(r.stdout[-1500:])
     if r.returncode != 0:
         print("LINT FALHOU — revise antes de commitar");
-        sys.exit(1)
-    r = subprocess.run(["python3", "tools/audit_portraits.py"], cwd=ROOT, capture_output=True, text=True)
-    print(r.stdout[-500:])
-    if r.returncode != 0:
-        print("RETRATOS SUSPEITOS — revise antes de commitar")
         sys.exit(1)
     r = subprocess.run(["python3", "tools/apply_curriculum.py"], cwd=ROOT, capture_output=True, text=True)
     print(r.stdout)

@@ -165,8 +165,9 @@ sugestão, não prisão.
 ## Auditoria de mídia (2026-09-05, script `/tmp/opencode/media_audit.py`)
 
 - 62 covers + 218 imgs/embeds + 190 retratos + ~180 vídeos YT + 434 questões: tudo vivo (auditoria 2026-09-05 cobria os 47; P0 2026-09-06 manteve HTTP 200 em tudo novo).
-- Regra anti-repetição (2026-09-06, pedido do dono): retrato de `figures` em no máx
-  2 tópicos (teste trava; além disso o `src` cai e vira cartão de texto), capas
+- Regra anti-repetição (2026-09-06, pedido do dono): ZERO retratos de gente (decisão do dono): `figures` só com nome + links +
+  texto (5 homônimos errados provaram o risco: McCarthy/Brewer hóquei, juiz
+  Sedgewick, boxeador Levin, Floyd-2026); imagens só de objetos/diagramas, capas
   100% únicas, bloco `image` que seja retrato repetido é removido (3ª+ ocorrência).
   Exibição: imagem sempre inteira (`object-contain`, sem corte), tamanho contido
   (capa 21:9 com blur de fundo, inline máx 560px) e clique abre modal
