@@ -2617,7 +2617,15 @@
       "type": "lede"
     },
     {
-      "text": "Step 1 — The mold: CPU, memory, and programs beside data",
+      "text": "Step 1 — History first: from valves to pockets",
+      "type": "heading"
+    },
+    {
+      "text": "The machine predates the mold: [ENIAC](https://en.wikipedia.org/wiki/ENIAC) (1945) filled a room, burned out valves, and was programmed with cables — computing meant rewiring the iron. The [transistor](https://en.wikipedia.org/wiki/Transistor) (1947) swapped valves for silicon sandwiches: smaller, cool, reliable — and the doubling-transistor line started cheapening everything. The [microprocessor](https://en.wikipedia.org/wiki/Microprocessor) (Intel 4004, 1971) squeezed a whole CPU onto one chip and computers fit on desks; Berkeley RISC (1981) proved many simple instructions beat complex ones; ARM (1985) carried the thesis into billions of pockets. And around 2004 heat froze gigahertz: from here on, performance comes from cores, pipelines, and caches — the Step 3 trio. Memorize the valve → transistor → chip → RISC → multicore arc: each turn redefined what “fast” means.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Step 2 — The mold: CPU, memory, and programs beside data",
       "type": "heading"
     },
     {
@@ -2633,7 +2641,7 @@
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Von_Neumann_architecture_uk.svg/960px-Von_Neumann_architecture_uk.svg.png"
     },
     {
-      "text": "Step 2 — The ruling trio: hierarchy, locality, and the end of the free clock",
+      "text": "Step 3 — The ruling trio: hierarchy, locality, and the end of the free clock",
       "type": "heading"
     },
     {
@@ -2649,7 +2657,7 @@
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Moore%27s_Law_Transistor_Count_1970-2020.png/960px-Moore%27s_Law_Transistor_Count_1970-2020.png"
     },
     {
-      "text": "Step 3 — The ceiling and the pocket: Amdahl and ARM",
+      "text": "Step 4 — The ceiling and the pocket: Amdahl and ARM",
       "type": "heading"
     },
     {
@@ -2675,6 +2683,31 @@
       "type": "list"
     },
     {
+      "text": "Step 5 — Classic pitfalls: blaming the clock and parallelizing blind",
+      "type": "heading"
+    },
+    {
+      "text": "Four classic pitfalls. Blaming the clock: buying gigahertz (or cores) without measuring — if the hot loop lives on cache misses, extra cores watch the traffic jam; measure misses before buying iron. Parallelizing blind: doubling threads without knowing the serial fraction — Amdahl's law bills immediately, and the Step 6 math shows the ceiling in numbers. Walking against memory: sweeping a matrix column by column in a row-major language, murdering spatial locality — loop order is an architecture decision. Asking the GPU for decision queues: massive parallel matrices love GPUs, chained branchy decisions love CPUs — and false sharing across threads (two threads chewing one cache line) turns “parallel” into “serial with overhead”. Rule of thumb: classify every slowdown as miss, hazard, or serial fraction before optimizing.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Step 6 — Guided example: the ceiling on a calculator",
+      "type": "heading"
+    },
+    {
+      "text": "Amdahl's law fits in one fraction: with p of the program parallelizable and n cores, speedup is 1 / ((1 − p) + p / n). Run it with p = 0.95 — 95% parallelizable — and watch the ceiling approach: with infinite cores the gain tends to 1 / 0.05 = 20×, never beyond. It is the math separating vendor promises from engineering plans: pipelines, memory hierarchy, and locality decide the real p, and cache misses eat p before parallelism ever sees it.",
+      "type": "paragraph"
+    },
+    {
+      "code": "def amdahl(p, n):\n    return 1 / ((1 - p) + p / n)\nfor n in (2, 4, 16, 1024):\n    print(n, round(amdahl(0.95, n), 2))\nprint('ceiling:', round(1 / 0.05, 1))",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Checked answer key: 2 cores → 1.9×; 4 → 3.48×; 16 → 9.14×; 1024 → 19.64×, touching the 20× ceiling. Note the cruelty: from 16 to 1024 cores (64 times the iron) the gain does not even double — the 5% serial fraction rules everything. Swap p to 0.5 and run again: the ceiling crashes to 2×, and no pipeline on Earth saves it.",
+      "type": "paragraph"
+    },
+    {
       "items": [
         {
           "text": "CPU + memory + I/O on one bus, programs beside data: every computer's diagram, from mainframe to phone.",
@@ -2682,7 +2715,7 @@
           "year": "1945"
         },
         {
-          "text": "Parallelism's mathematical ceiling: the serial fraction caps the gain — measure it before buying cores.",
+          "text": "Parallelism's mathematical ceiling: the serial fraction caps the gain — measure it before buying cores or threads.",
           "title": "Amdahl's law",
           "year": "1967"
         },
@@ -2697,7 +2730,7 @@
           "year": "1985"
         },
         {
-          "text": "Heat freezes gigahertz: clocks stall, cores multiply, and caches decide — the multicore era begins.",
+          "text": "Heat freezes gigahertz: clocks stall, cores multiply, and caches decide — the current multicore era begins.",
           "title": "Multicore era",
           "year": "2004–today"
         }
@@ -2785,7 +2818,7 @@
       "youtubeId": "1I5ZMmrOfnA"
     },
     {
-      "text": "Draw the memory hierarchy from memory and explain pipelining as an assembly line — with your own example. Then step the interactive pipeline cycle by cycle and classify one real slowdown (yours!) as miss, hazard, or serial fraction. Analogy stuck? Reread the step. The exam demands 100%.",
+      "text": "Hands on in three rounds. 1) Draw the memory hierarchy from memory and explain pipelining as an assembly line — with your own example, not the lesson's. 2) Run the Step 6 Amdahl math with p = 0.95 and p = 0.5; write down both ceilings and explain why 64× the iron does not even double the gain in the first case. 3) Step the interactive pipeline cycle by cycle and classify one real slowdown (yours!) as miss, hazard, or serial fraction — with measurement evidence, not guesses. Analogy stuck? Reread the step. The exam demands 100%.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -16940,19 +16973,27 @@
       "type": "lede"
     },
     {
-      "text": "Step 1 — Disk charges per page",
+      "text": "Step 1 — History first: from leafing through to indexing",
       "type": "heading"
     },
     {
-      "text": "The page is the currency between disk and memory: the minimum read unit, typically 8 KB — reading one row costs the whole page, so good queries exploit every I/O. The naked table lives in a heap file, the file where rows live in insertion order, with no defined order: finding there means leafing from the start, always. Every index is a paid shortcut: faster reads charging maintenance on each write. Keep the trade before the structures — it explains every decision in this lesson.",
+      "text": "In the beginning there was leafing: punched cards and tape always read from the start — lookup was O(n) on foot. In the 1960s IBM sold ISAM, indexing disk cylinders and tracks, but charging periodic reorganization whenever overflow spilled over. The elegant way out came with Bayer's B-trees (1970s): short, wide, tailored for disk pages — and the chained-leaf variant went ubiquitous in the 1990s. When the web started ingesting nonstop, O'Neil (1996) traded instant lookup for always-sequential writes with the LSM-tree — and RocksDB/LevelDB carried the idea from phones to data centers in the 2010s. The thread is one: every index [data structure](https://en.wikipedia.org/wiki/Data_structure) is a dated answer to the price of I/O — and the [hash table](https://en.wikipedia.org/wiki/Hash_table), great for equality, reminds by contrast why ranges want trees: hashing scatters, trees order. Memorize the ISAM → B-tree → B+tree → LSM line as successive answers to the same question — “how to find without reading everything?” — each paying the previous one's price: periodic reorganization, too much height, random writes.",
       "type": "paragraph"
     },
     {
-      "text": "Step 2 — The tree that loves disk: B+tree",
+      "text": "Step 2 — Disk charges per page",
       "type": "heading"
     },
     {
-      "text": "The B+tree is the high-fanout balanced tree that became standard: hundreds of keys per page, tiny height, data in chained leaves. Descending 3–4 levels finds any key among billions — point lookup and range scan in one drawing, because ordered chained leaves love “between X and Y”. With fanout 100, three levels cover about a million keys: logarithmic height paying constant I/O. It lives under the [index](https://en.wikipedia.org/wiki/Database_index) of relational [databases](https://en.wikipedia.org/wiki/Relational_database) — and under the [B-tree](https://en.wikipedia.org/wiki/B-tree) the next lesson optimizes.",
+      "text": "The page is the currency between disk and memory: the minimum read unit, typically 8 KB — reading one row costs the whole page, so good queries exploit every I/O. The naked table lives in a heap file, the file where rows live in insertion order, with no defined order: finding there means leafing from the start, always. Every index is a paid shortcut: faster reads charging maintenance on each write. Keep the trade before the structures — it explains every decision in this lesson. And keep the number: 8 KB per I/O means finding a 100-byte row without an index can cost 80 times its size — that flat fee is what indexes exist to dodge.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Step 3 — The tree that loves disk: B+tree",
+      "type": "heading"
+    },
+    {
+      "text": "The B+tree is the high-fanout balanced tree that became standard: hundreds of keys per page, tiny height, data in chained leaves. Descending 3–4 levels finds any key among billions — point lookup and range scan in one drawing, because ordered chained leaves love “between X and Y”. With fanout 100, three levels cover about a million keys: logarithmic height paying constant I/O — and the Step 4 snippet lets you feel that logarithm by swapping fanout with your own hands. It lives under the [index](https://en.wikipedia.org/wiki/Database_index) of relational [databases](https://en.wikipedia.org/wiki/Relational_database) — and under the [B-tree](https://en.wikipedia.org/wiki/B-tree) the next lesson optimizes.",
       "type": "paragraph"
     },
     {
@@ -16974,7 +17015,7 @@
       "type": "list"
     },
     {
-      "text": "Step 3 — When writes never stop: LSM-tree and compaction",
+      "text": "Step 4 — When writes never stop: LSM-tree and compaction",
       "type": "heading"
     },
     {
@@ -16987,32 +17028,49 @@
       "code": "fanout = 100  # keys per page\nkeys = 1\nfor height in range(1, 6):\n    keys *= fanout\n    print(height, keys)"
     },
     {
-      "text": "Step 4 — Bayer, O'Neil, and the choice",
+      "text": "Step 5 — Classic pitfalls: too many indexes, too few",
       "type": "heading"
     },
     {
-      "text": "Rudolf Bayer drew B-trees in the 1970s tailored for disk pages — fat and short — and the chained-leaf variant went ubiquitous in the 1990s. In 1996 Patrick O'Neil presented the LSM trading instant lookup for sequential writes; in the 2010s RocksDB and LevelDB carried the LSM from phones to data centers. The relational model decided the tables; these structures decide where they live — and many non-relational stores swap B+tree for LSM because they prioritize ingestion, not point reads. The [log-structured merge-tree](https://en.wikipedia.org/wiki/Log-structured_merge-tree) and its [write-ahead log](https://en.wikipedia.org/wiki/Write-ahead_logging) return in backup lessons ahead.",
+      "text": "Five classic pitfalls. Too many indexes: every new index slows all writes and eats space — ten “just in case” indexes turn inserts into a procession; few good indexes, measured on the real workload. Too few on the LSM: postponing compaction forever until reads probe dozens of levels — compaction is cost, but piled levels are interest. Index on the wrong column: near-zero selectivity columns (booleans, 3-value statuses) barely prune searches yet still charge maintenance — selectivity rules. Measuring in a vacuum: testing with a thousand laptop rows and extrapolating to a billion — page, height, and fanout only tell the truth at real volume. And the forgotten heap file: an index-free full scan in a monthly report looks “slow sometimes” until someone times it — measure with `.timer on` before blaming the disk. Keep the common denominator: an index is a paid bet — every read shortcut charges tolls on writes, and the bet only pays off if the real workload uses the shortcut often.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Step 6 — Bayer, O'Neil, and the choice, with a guided sum",
+      "type": "heading"
+    },
+    {
+      "text": "Rudolf Bayer drew B-trees in the 1970s tailored for disk pages — fat and short — and the chained-leaf variant went ubiquitous in the 1990s. In 1996 Patrick O'Neil presented the LSM trading instant lookup for sequential writes; in the 2010s RocksDB and LevelDB carried the LSM from phones to data centers. The relational model decided the tables; these structures decide where they live — and many non-relational stores swap B+tree for LSM because they prioritize ingestion, not point reads. The [log-structured merge-tree](https://en.wikipedia.org/wiki/Log-structured_merge-tree) and its [write-ahead log](https://en.wikipedia.org/wiki/Write-ahead_logging) return in backup lessons ahead. Close with the guided sum: LSM levels growing geometrically — add them up and feel read amplification in your fingers.",
+      "type": "paragraph"
+    },
+    {
+      "code": "mem, ratio = 64, 10  # MB at level 0, growth ratio between levels\ntotal = 0\nfor level in range(4):\n    size = mem * (ratio ** level)\n    total += size\n    print(level, size, 'MB')\nprint('total MB:', total)",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Checked answer key: 64, 640, 6400, and 64000 MB — 71104 MB total, nearly all in the last level. That is why LSM reads probe from new levels to old and why compaction matters: unmerged, every query pays tolls on four floors. Swap the ratio to 4 and add again — the sum decides between swallowing writes and answering reads. And return to Step 2 with numbers in hand: every probed level is a page read, every page 8 KB paid — a good index is one trading many pages for few.",
       "type": "paragraph"
     },
     {
       "items": [
         {
-          "text": "Bayer and McCreight propose low, wide trees tailored for disk pages: logarithmic height, counted I/O.",
+          "text": "Bayer and McCreight propose low, wide trees tailored for disk pages: logarithmic height, I/O counted in accesses.",
           "title": "B-trees (Bayer)",
           "year": "1970s"
         },
         {
-          "text": "Chained leaves speed ranges and the B+tree becomes standard in every serious relational engine.",
+          "text": "Chained leaves speed ranges and the B+tree becomes standard in every serious relational engine, open source or corporate.",
           "title": "Ubiquitous B+tree",
           "year": "1990s"
         },
         {
-          "text": "O'Neil trades instant lookup for always-sequential writes: the LSM-tree is born, queen of ingestion.",
+          "text": "O'Neil trades instant lookup for always-sequential writes: the LSM-tree is born, queen of ingestion under continuous volume.",
           "title": "LSM (O'Neil)",
           "year": "1996"
         },
         {
-          "text": "RocksDB and LevelDB carry the LSM from phones to data centers; NoSQL adopts en masse.",
+          "text": "RocksDB and LevelDB carry the LSM from phones to data centers; NoSQL adopts en masse for choke-free ingestion.",
           "title": "RocksDB/LevelDB",
           "year": "2010s"
         }
@@ -17052,9 +17110,9 @@
       "title": "#04 - Database Storage: Log-Structured Merge Trees & Tuples (CMU Intro to Database Systems) (CMU Database Group)"
     },
     {
-      "text": "Hands on in Python (F0): run this lesson's code, swap fanout to 500 and to 10, and note at which height each covers 1 billion keys — feel the logarithm in your fingers. Then open `sqlite3`, create a 100k-row table (`WITH RECURSIVE`), time `SELECT` with and without an index (`CREATE INDEX`, `.timer on`), and relate the gain to the computed height. Only move on when page, B+tree, LSM-tree, compaction, and heap file come out with no lookup — the exam demands 100%.",
-      "type": "callout",
-      "title": "Hands on"
+      "text": "Hands on in Python (F0), in three rounds. 1) Run the height snippet (Step 4) with fanout 500 and 10 and note at which height each covers 1 billion keys — feel the logarithm in your fingers. 2) Run the LSM level sums (Step 6) with ratio 10 and 4 and relate the total to the read-probing cost. 3) Open `sqlite3`, create a 100k-row table (`WITH RECURSIVE`), time `SELECT` with and without an index (`CREATE INDEX`, `.timer on`), and relate the gain to the computed height — then add one useless extra index and measure the price on `INSERT`. Close by saying out loud when each structure wins: B+tree for point reads and ranges, LSM for continuous ingestion. Only move on when page, B+tree, LSM-tree, compaction, and heap file come out with no lookup — and when you can price any index as read tolls saved versus write tolls charged. The exam demands 100%.",
+      "title": "Hands on",
+      "type": "callout"
     }
   ],
   "nosql-documento": [
@@ -20916,7 +20974,15 @@
       "type": "lede"
     },
     {
-      "text": "Step 1 — Slicing the file: chunks and metadata",
+      "text": "Step 1 — History first: from local files to planetary disk",
+      "type": "heading"
+    },
+    {
+      "text": "Before planetary disk, network files meant the [Network File System](https://en.wikipedia.org/wiki/Network_File_System): Sun (1984) mounted the remote disk as if it were local — simple, with one server becoming the bottleneck and the single point of failure. In parallel, [RAID](https://en.wikipedia.org/wiki/RAID) taught the hardware lesson: many cheap disks with parity survive individual deaths. Google combined both lessons at unprecedented scale: slice everything into chunks, replicate over cheap machines, and separate thin metadata from fat data — GFS (2003). Amazon answered on two fronts: S3 (2006) selling immutable objects per giga-month, and Dynamo (2007) abolishing the master with the ring. Keep the arc: every school in this lesson — chunk, ring, object, versioning — was born of a dated bottleneck, not of fashion. NFS proved network transparency sells but charges a central server; RAID proved cheap redundancy buys survival; GFS added both up over thousands of machines; S3 turned the object into a monthly bill; Dynamo proved you can drop the master and decide everything by quorum. When comparing schools, always ask which bottleneck each removes — and which one it creates instead.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Step 2 — Slicing the file: chunks and metadata",
       "type": "heading"
     },
     {
@@ -20924,7 +20990,7 @@
       "type": "paragraph"
     },
     {
-      "text": "Step 2 — Removing the master: the ring",
+      "text": "Step 3 — Removing the master: the ring",
       "type": "heading"
     },
     {
@@ -20940,11 +21006,15 @@
       "type": "image"
     },
     {
-      "text": "Step 3 — The rest becomes objects: immutable and versioned",
+      "text": "Step 4 — The rest becomes objects: immutable and versioned",
       "type": "heading"
     },
     {
       "text": "For the rest — backups, photos, logs, site statics — the object won: one key to one immutable blob behind an HTTP API, no filesystem, no rename, no lock. Updating means writing a new version; versioning keeps the old ones and rewinds time after leaks or bugs. Eleven-nines durability comes from silent cross-zone copies, and object APIs like [GFS](https://en.wikipedia.org/wiki/Google_File_System)-era designs charge per giga-month what once needed a refrigerated room. Rule of thumb: data that changes together and queries together lives in databases; data that only accumulates lives in objects — and the streaming river drains into both.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Panorama — each piece, what's it for: the chunk exists to replicate and move in big units; metadata exists to find without scanning; the ring exists to answer with no owner; the object exists to accumulate without locking; versioning exists to rewind time. Three schools, one repeated pattern: separate the thin from the fat — map from owners, key from blob — to decide fast with little and fetch heavy only afterwards.",
       "type": "paragraph"
     },
     {
@@ -20959,27 +21029,44 @@
       "type": "list"
     },
     {
-      "text": "Step 4 — Picking a school: the pocket guide",
+      "text": "Step 5 — Classic pitfalls: lonely master, hot key, delete with no return",
       "type": "heading"
     },
     {
-      "text": "In practice the question is not which school is better but which access you serve: key reads with massive writes want the ring; ordered scans and batch processing want GFS/Bigtable; blobs that only accumulate want objects. Add eventual consistency where lag is tolerable and strong where money moves — the CAP dial lives here too. And remember the phase thread: with no boss, everything is votes and copies — from chunk to object, every byte has three addresses and a quorum deciding which counts.",
+      "text": "Three classic pitfalls, one per school. In master-based chunks: treating the master as an ordinary server — it is the spot demanding care, with read shadows and a plan for its death; ignore that and you meet the single point of failure on the worst day. In the ring: the hot key — one celebrity key concentrating writes on one ring stretch and unbalancing consistent hashing; rings still demand measuring distribution and well-tuned quorums (R + W > N wherever reads must see writes). In objects: forgetting there is no rename and no lock — “updating” writes a new version, and concurrent read-modify-write loses updates with versioning off; and a delete without versioning is forever. Rule of thumb: strong consistency where money moves, eventual where lag is tolerable — the CAP dial lives here too. And distrust the small test: three machines on a laptop hide the hot key, the overloaded master, and the lagging compaction that only show up under real volume and a real clock.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Step 6 — Picking a school: the pocket guide with a guided sum",
+      "type": "heading"
+    },
+    {
+      "text": "In practice the question is not which school is better but which access you serve: key reads with massive writes want the ring; ordered scans and batch processing want GFS/Bigtable; blobs that only accumulate want objects. Add eventual consistency where lag is tolerable and strong where money moves — the CAP dial lives here too. And remember the phase thread: with no boss, everything is votes and copies — from chunk to object, every byte has three addresses and a quorum deciding which counts. Close with the guided sum below: three replicas, read and write quorums, and the proof that reads see the latest write.",
+      "type": "paragraph"
+    },
+    {
+      "code": "N, W, R = 3, 2, 2  # replicas, write quorum, read quorum\nprint('write quorum:', W, '| read quorum:', R)\nprint('R + W > N?', R + W > N, '-> reads see the latest write')\nprint('crashes without stalling writes:', N - W)",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Checked answer key: with N = 3, W = 2, R = 2, R + W = 4 > 3 — any read quorum overlaps any write quorum, so reads see the latest write; and the system survives 1 crash (N − W = 1) without stalling writes. Swap the numbers — W = 1 accepts writes in a hurry but delivers eventually consistent reads — and feel the CAP dial in your fingers before picking a school.",
       "type": "paragraph"
     },
     {
       "items": [
         {
-          "text": "Google describes GFS: a metadata master plus replicated chunks on cheap hardware — the sliced-file school.",
+          "text": "Google describes GFS: a metadata master plus replicated chunks on cheap hardware — the sliced-file school, child of NFS and RAID.",
           "title": "GFS",
           "year": "2003"
         },
         {
-          "text": "Amazon launches S3: key to immutable blob behind an API — objects become product and disk, a monthly bill.",
+          "text": "Amazon launches S3: key to immutable blob behind an API — objects become product and disk, a monthly per-giga bill.",
           "title": "S3",
           "year": "2006"
         },
         {
-          "text": "Amazon publishes Dynamo: a masterless ring with quorum — the always-available school for key-value.",
+          "text": "Amazon publishes Dynamo: a masterless ring with quorum — the always-available school for key-value at scale.",
           "title": "Dynamo",
           "year": "2007"
         },
@@ -21024,7 +21111,7 @@
       "youtubeId": "Dwt8R0KPu7k"
     },
     {
-      "text": "On paper, draw a 4-chunk file with 3 copies each across 6 machines; cross out 2 machines and count which chunks lost quorum. Then sort 5 data of yours (photo, balance, log, session, backup) into database, object, or river — justifying by access. Only move on once every byte has a triple address and a written reason. The exam demands 100%.",
+      "text": "On paper, in three rounds. 1) Draw a 4-chunk file with 3 copies each across 6 machines; cross out 2 machines and count which chunks lost quorum — check against the Step 6 math. 2) Run the snippet with N = 5, W = 3, R = 3 and then with W = 1: note when reads stop seeing writes and name the price. 3) Sort 5 data of yours (photo, balance, log, session, backup) into database, object, or river — justifying by access — and mark where each demands strong consistency. Only move on once every byte has a triple address and a written reason — and once you can say, for each datum, which school hosts it, which quorum protects it, and which Step 5 pitfall stalks it. The exam demands 100%.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -22557,7 +22644,15 @@
       "type": "lede"
     },
     {
-      "text": "Step 1 — Asking until deciding: impurity and pruning",
+      "text": "Step 1 — History first: from AID to the forest",
+      "type": "heading"
+    },
+    {
+      "text": "The idea predates the hype: Morgan and Sonquist's AID (1963) already split data with binary questions to explain social surveys — trees before they were called trees. CART (1984) formalized recursive impurity splitting; Quinlan's ID3/C4.5 (1986/1993) picked questions by information gain — [entropy](https://en.wikipedia.org/wiki/Entropy_(information_theory)) turned into a splitting criterion — and brought pruning against memorization. The ensemble turn came in two strokes: AdaBoost (1997), fixing mistakes in sequence, and Breiman's random forest (2001), voting diverse trees in parallel — [Condorcet's jury theorem](https://en.wikipedia.org/wiki/Condorcet%27s_jury_theorem) turned algorithm: independent voters better than chance are jointly right almost always. XGBoost (2016) industrialized boosting and ruled tabular contests. Moral: impurity, pruning, bagging, boosting, and feature importance are chapters of that line — not loose tricks.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Step 2 — Asking until deciding: impurity and pruning",
       "type": "heading"
     },
     {
@@ -22565,15 +22660,15 @@
       "type": "paragraph"
     },
     {
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Random_Forest_Diagram_with_Four_Trees.png/960px-Random_Forest_Diagram_with_Four_Trees.png",
       "alt": "Four different decision trees voting between cancer and non-cancer",
       "caption": "Four trees, four hunches: each errs differently — the vote gets it right together.",
       "credit": "CollaborativeGeneticist, CC BY-SA 4.0, via Wikimedia Commons",
       "creditUrl": "https://commons.wikimedia.org/wiki/File:Random_Forest_Diagram_with_Four_Trees.png",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Random_Forest_Diagram_with_Four_Trees.png/960px-Random_Forest_Diagram_with_Four_Trees.png",
       "type": "image"
     },
     {
-      "text": "Step 2 — Voting to get it right: bagging and random forests",
+      "text": "Step 3 — Voting to get it right: bagging and random forests",
       "type": "heading"
     },
     {
@@ -22581,11 +22676,11 @@
       "type": "paragraph"
     },
     {
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Decision_Tree_vs._Random_Forest.png/960px-Decision_Tree_vs._Random_Forest.png",
       "alt": "One decision tree versus a forest of nine voting trees",
       "caption": "One tree against nine voting: diversity sinks variance — bagging in a drawing.",
       "credit": "Jeremybeauchamp, CC BY-SA 4.0, via Wikimedia Commons",
       "creditUrl": "https://commons.wikimedia.org/wiki/File:Decision_Tree_vs._Random_Forest.png",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Decision_Tree_vs._Random_Forest.png/960px-Decision_Tree_vs._Random_Forest.png",
       "type": "image"
     },
     {
@@ -22594,7 +22689,7 @@
       "type": "code"
     },
     {
-      "text": "Step 3 — Correcting in sequence: boosting and importance",
+      "text": "Step 4 — Correcting in sequence: boosting and importance",
       "type": "heading"
     },
     {
@@ -22610,6 +22705,31 @@
       ],
       "ordered": false,
       "type": "list"
+    },
+    {
+      "text": "Step 5 — Classic pitfalls: leakage, cause, and brakeless boosting",
+      "type": "heading"
+    },
+    {
+      "text": "Five classic pitfalls. Leakage: normalizing or selecting columns on the whole dataset before splitting train and test — the test leaks into training and the score lies; honest pipelines learn everything on train only. Importance read as cause: the top-ranked column “explaining” the phenomenon in the slides — use is not cause, and importance without validation is horoscope. Brakeless boosting: too many rounds with no early stopping memorizing noise — overfitting lives here too, watch the validation curve. Forests on imbalance with no tuning: 99% accuracy always predicting the majority — calibrate with stratified validation and a metric that cares (F1, AUC). And forgotten pruning: a deep unbounded tree with no depth cap or leaf minimum as a “baseline” — an honest baseline is shallow and pruned, as the list above orders.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Step 6 — Guided example: Gini on your fingers",
+      "type": "heading"
+    },
+    {
+      "text": "Impurity is not intuition — it is arithmetic: Gini = 1 − the sum of squared proportions. A fifty-fifty node (5 and 5) holds maximum mixture; a 9-to-1 node is nearly pure; a 10-to-0 node is total purity. Run and check: this is the measure the tree maximizes at every split, and the one pruning stops from being forced to zero on training.",
+      "type": "paragraph"
+    },
+    {
+      "code": "def gini(counts):\n    total = sum(counts)\n    return round(1 - sum((c / total) ** 2 for c in counts), 3)\nprint(gini([5, 5]), gini([9, 1]), gini([10, 0]))",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Checked answer key: 0.5 for the fifty-fifty node, 0.18 for 9-to-1, 0.0 for the pure one. Read it thus: the best question is the one cutting that number most, summing children weighted by size — the impurity gain. Swap in [8, 2] and [6, 4] and order by hand before running: feeling the Gini scale beats memorizing the formula.",
+      "type": "paragraph"
     },
     {
       "items": [
@@ -22674,7 +22794,7 @@
       "youtubeId": "J4Wdy0Wc_xQ"
     },
     {
-      "text": "Hands on in Colab: run the snippet above and write down all three scores — forest and boosting should beat the tree. Then vary max_depth from 1 to 20 on the lone tree and plot train versus validation until the curve bends: that is overfitting live. Close with permutation importance on the best model and distrust the top of the ranking — the exam charges for that skepticism.",
+      "text": "Hands on in Colab, in three rounds. 1) Run the comparison snippet and write down all three scores — forest and boosting should beat the tree; check with a different seed to watch the lone tree's variance live. 2) Run the Step 6 Gini with [8, 2] and [6, 4] (guess first, check after) and vary max_depth from 1 to 20 on the lone tree, plotting train versus validation until the curve bends: that is overfitting live. 3) Close with permutation importance on the best model and distrust the top of the ranking — write one causal sentence, then cross it out and swap in “the model used”. The exam charges for that skepticism — plus 100%.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -22943,7 +23063,15 @@
       "type": "lede"
     },
     {
-      "text": "Step 1 — The loop that acts: ReAct and tools",
+      "text": "Step 1 — History first: from software deploys to model factories",
+      "type": "heading"
+    },
+    {
+      "text": "None of this was born with LLMs: the factory came from DevOps, which replaced heroic deploys with [continuous integration](https://en.wikipedia.org/wiki/Continuous_integration) — every commit tested and shipped small — plus one-button rollback for breakage. When models became products, Sculley and colleagues warned in 2015 that machine learning carries its own technical debt: shifting data, decaying metrics, pipelines nobody can reproduce. The 2017 testing manifesto for ML organized the answer into a checklist. Then chat with [reinforcement learning](https://en.wikipedia.org/wiki/Reinforcement_learning) exploded in 2022, ReAct became the standard agent loop in 2023, and continuous eval joined the pipeline in 2024. Moral of the story: every piece in this lesson — a guarded tool, the golden case, the drift monitor, versioning, and rollback — is a chapter of that decade, not an accessory.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Step 2 — The loop that acts: ReAct and tools",
       "type": "heading"
     },
     {
@@ -22951,11 +23079,11 @@
       "type": "paragraph"
     },
     {
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/MLOps_venn_diagram.png/960px-MLOps_venn_diagram.png",
       "alt": "Venn diagram: MLOps at the intersection of Machine Learning, DevOps, and Data Engineering",
       "caption": "MLOps is the intersection: ML plus DevOps plus data engineering — models are software that breaks too.",
       "credit": "Cmbreuel, CC BY-SA 4.0, via Wikimedia Commons",
       "creditUrl": "https://commons.wikimedia.org/wiki/File:MLOps_venn_diagram.png",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/MLOps_venn_diagram.png/960px-MLOps_venn_diagram.png",
       "type": "image"
     },
     {
@@ -22964,7 +23092,7 @@
       "type": "code"
     },
     {
-      "text": "Step 2 — Proof instead of vibes: golden cases and evals",
+      "text": "Step 3 — Proof instead of vibes: golden cases and evals",
       "type": "heading"
     },
     {
@@ -22972,20 +23100,12 @@
       "type": "paragraph"
     },
     {
-      "text": "Step 3 — Production without scares: drift, versioning, and rollback",
+      "text": "Step 4 — Each piece, what's it for: the pipeline panorama",
       "type": "heading"
     },
     {
-      "text": "Shipped models rot silently: drift shifts the input distribution (new vocabulary, new cameras, new crises) and metrics fall with nobody complaining — monitor with windows and thresholds, alarming before users do. Version everything together — dataset, code, prompt, and weights — because reproducing means blaming the right version; every deploy needs one-button rollback, as the table shows: MLOps projects ship in weeks, non-MLOps ones in a year. With no agent guardrails and no continuous eval, every release is a bet — with them, it is engineering. Close Phase 13 with the checklist: eval green, rollback tested, guardrails on, cost on the dashboard. The [retrieval-augmented generation](https://en.wikipedia.org/wiki/Retrieval-augmented_generation) behind your agent needs the same treatment: eval the retriever, not just the words.",
+      "text": "Put the pieces together and each has a purpose. ReAct exists to act with a chance of correction: think, call a tool, observe — instead of answering in one shot and hoping. The tool exists to give the model hands: search, compute, query — always guarded, because hands without limits become incidents. The golden case exists to prove: a suite of question-answer pairs catching regressions every release, with LLM judges for scale and humans for calibration. The drift monitor exists to watch the input: vocabulary, cameras, or crises shift and metrics decay silently — windows and thresholds raise the alarm before users do. Versioning exists to reproduce: dataset, code, prompt, and weights together blame the right version. And rollback exists to go back: one-button reversible deploys, because drama-free hotfixes are requirement, not luxury. The list below is the pocket map — check each item against your own project before moving on.",
       "type": "paragraph"
-    },
-    {
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Time_to_Deliver_with_Machine_Learning_Operations.png/960px-Time_to_Deliver_with_Machine_Learning_Operations.png",
-      "alt": "Table comparing model production time with and without MLOps",
-      "caption": "With MLOps, weeks; without, a year: pipelines, retraining, and rollback set the pace.",
-      "credit": "WiseDreamer, CC BY-SA 4.0, via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Time_to_Deliver_with_Machine_Learning_Operations.png",
-      "type": "image"
     },
     {
       "items": [
@@ -22997,6 +23117,39 @@
       ],
       "ordered": false,
       "type": "list"
+    },
+    {
+      "text": "Step 5 — Classic pitfalls: four ways to become an incident",
+      "type": "heading"
+    },
+    {
+      "text": "Four classic pitfalls, each with a full name. First: the unguarded tool — too much permission, no usage caps, no human confirmation before the irreversible; add prompt injection and the agent becomes a compromised employee with a corporate card. Second: the eval that never fails — a suite of three well-behaved golden cases passing even with a broken tool; a good eval is one that barks, like the guided example in Step 6. Third: drift with no alarm — nobody watches the input, metrics rot for months, and blame falls on the “bad model” when the world is what changed. Fourth: invisible cost and upgrades — per-case tokens off the dashboard and API versions swapped silently, turning into silent regression. Rule of thumb: if a release has no green eval, tested rollback, and guardrails on, it is not engineering — it is betting with latency.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Step 6 — Production without scares: drift, versioning, and rollback",
+      "type": "heading"
+    },
+    {
+      "text": "Shipped models rot silently: drift shifts the input distribution (new vocabulary, new cameras, new crises) and metrics fall with nobody complaining — monitor with windows and thresholds, alarming before users do. Version everything together — dataset, code, prompt, and weights — because reproducing means blaming the right version; every deploy needs one-button rollback, as the table shows: MLOps projects ship in weeks, non-MLOps ones in a year. With no agent guardrails and no continuous eval, every release is a bet — with them, it is engineering. Close Phase 13 with the checklist: eval green, rollback tested, guardrails on, cost on the dashboard. The [retrieval-augmented generation](https://en.wikipedia.org/wiki/Retrieval-augmented_generation) behind your agent needs the same treatment: eval the retriever, not just the words.",
+      "type": "paragraph"
+    },
+    {
+      "alt": "Table comparing model production time with and without MLOps",
+      "caption": "With MLOps, weeks; without, a year: pipelines, retraining, and rollback set the pace.",
+      "credit": "WiseDreamer, CC BY-SA 4.0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Time_to_Deliver_with_Machine_Learning_Operations.png",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Time_to_Deliver_with_Machine_Learning_Operations.png/960px-Time_to_Deliver_with_Machine_Learning_Operations.png",
+      "type": "image"
+    },
+    {
+      "code": "goldens = [('capital of France', 'Paris'), ('2+2', '4'), ('color of the sky', 'blue')]\ndef agent_ok(q):\n    return {'capital of France': 'Paris', '2+2': '4', 'color of the sky': 'blue'}[q]\ndef agent_broken(q):\n    return 'unknown' if q == 'color of the sky' else agent_ok(q)\nfor name, f in [('ok', agent_ok), ('broken', agent_broken)]:\n    score = sum(1 for q, e in goldens if e in f(q))\n    print(name, score, '/', len(goldens))",
+      "language": "python",
+      "type": "code"
+    },
+    {
+      "text": "Checked answer key: the healthy agent scores 3 / 3 and the broken one 2 / 3 — the eval barked at exactly the golden case of the broken tool. Note the mechanism: each expected question-answer pair is a unit test, and the suite score is the fraction of passes. In your project, swap “color of the sky” for ten real cases, run the suite every release, and demand 100% green before deploy — with one-button rollback waiting, in case the world changes afterwards.",
+      "type": "paragraph"
     },
     {
       "items": [
@@ -23061,7 +23214,7 @@
       "youtubeId": "MnG0ugK2JAI"
     },
     {
-      "text": "Hands on in Colab: run the snippet's toy agent, build a ten golden-case suite over it, and break one tool on purpose — watch the eval bark. Then simulate drift by swapping the input vocabulary and draw the alarm with windows and thresholds. Close Phase 13 with the checklist: eval green, rollback tested, guardrails on.",
+      "text": "Hands on in Colab, in four rounds. 1) Run the toy agent snippet and the Step 6 eval; confirm 3 / 3 versus 2 / 3 with your own eyes. 2) Build a ten golden-case suite over the toy and break one tool on purpose — watch the eval bark and note which case caught the break. 3) Simulate drift by swapping the input vocabulary (synonyms, another language, all caps) and draw the alarm with windows and thresholds: how many consecutive errors page someone? 4) Close Phase 13 with the written checklist: eval green, rollback tested, guardrails on (least privilege, usage caps, human confirmation), and per-case cost on the dashboard. Only move on when each item has evidence, not promises — the exam demands 100%.",
       "title": "Hands on",
       "type": "callout"
     }
