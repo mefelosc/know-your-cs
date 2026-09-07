@@ -26,6 +26,28 @@ WAVES = pathlib.Path("/tmp/opencode/waves")
 LINK_RE = re.compile(r"\[([^\[\]]+)\]\((https:\/\/(?:[^()\s]|\([^()\s]*\))*)\)")
 YT_RE = re.compile(r"[A-Za-z0-9_-]{11}")
 
+# Fotos de gente fora dos blocos image (decisão do dono): só objetos,
+# diagramas e cenas históricas com a máquina como tema. Substrings de
+# arquivo (mesmo arquivo pode aparecer com larguras diferentes).
+NO_PEOPLE = [
+    "Carl_Friedrich_Gauss", "Roy_Fielding", "Tim_O%27Reilly", "Barbara_Liskov",
+    "Fred_Brooks", "Robert_Sedgewick", "KnuthAtOpenContentAlliance",
+    "Yunsup_Lee_holding_RISC_V", "Alan_Turing_Aged_16", "Noam_Chomsky_portrait",
+    "Amdahl_march", "GodfreyKneller", "Augustin_Louis_Cauchy", "Linus_Torvalds",
+    "Tom_Preston", "Blaise_Pascal", "Pierre_de_Fermat", "John_Backus",
+    "Francis_Galton", "ThomasBayes", "Ken_Thompson_and_Dennis_Ritchie",
+    "Grace_Hopper", "Commodore_Grace_M._Hopper", "Andrew_S._Tanenbaum",
+    "Yukihiro_Matsumoto", "John_Draper", "Kevin_Mitnick", "Augustus_De_Morgan",
+    "John_Venn", "Niklaus_Wirth_large", "Paul_Mockapetris", "Bob_Kahn",
+    "Leonhard_Euler_-_Jakob_Emanuel_Handmann", "Edsger_Wybe_Dijkstra",
+    "Tony_Hoare_", "Robert_Floyd", "Tim_Berners-Lee_April_2009", "H%C3%A5kon_Wium_Lie",
+    "Jim_Gray", "Leslie_Lamport", "Eric_Brewer", "Seymour_Papert",
+    "Ada_Lovelace_portrait", "Zeitschrift_fur_Psychologie", "Geoffrey_Hinton",
+    "Yoshua_Bengio", "Wocintech", "Pair_programming_1", "HackTX_2012",
+    "A_typical_game_development", "George_Floyd_protest", "The_faces_behind_the_gavel",
+    "Hackathon_NYC", "Business_man_and_woman_handshake",
+]
+
 
 def http_code(url: str) -> int:
     # curl com retry: urllib falha nesta rede para alguns hosts (verificado:
@@ -217,13 +239,21 @@ def main() -> None:
                     used.append(u)
         # figuras SEMPRE sem retrato (decisão do dono): só nome + links + texto.
         # Objetos/diagramas ficam nos blocos image; gente não tem foto.
+        # Blocos image com gente também caem (retratos posados e stock).
         for lang in ("pt", "en"):
+            clean: list = []
             for b in new_blocks[lang]:
-                if b.get("type") != "figures":
+                if b.get("type") == "figures":
+                    for it in b["items"]:
+                        for k in ("src", "alt", "credit", "creditUrl"):
+                            it.pop(k, None)
+                    clean.append(b)
+                elif b.get("type") == "image" and any(x in (b.get("src") or "") for x in NO_PEOPLE):
+                    print(f"  FOTO-GENTE removida em {tid} [{lang}]: {b.get('src','').split('/')[-1][:60]}")
                     continue
-                for it in b["items"]:
-                    for k in ("src", "alt", "credit", "creditUrl"):
-                        it.pop(k, None)
+                else:
+                    clean.append(b)
+            new_blocks[lang] = clean
         staged[tid] = new_blocks
 
     if errors:
