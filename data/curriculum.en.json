@@ -5297,6 +5297,29 @@
             "type": "list"
           },
           {
+            "text": "Step 5 — Guided example: from dirty log to report",
+            "type": "heading"
+          },
+          {
+            "text": "Close the lesson with a complete case, from zero to report. Take the log `2026-09-07 08:14:22 ERROR connection failed (attempt 3) contact:ana@example.com` and the mission: extract date, level, and email from every line. Start with the anchor `^(\\d{4})-(\\d{2})-(\\d{2})`: the `\\d` class with the `{4}` quantifier matches the year, and each group captures one chunk — year, month, and day ready for reuse as `\\1`, `\\2`, and `\\3`. After the hour, the level is an alternation `(INFO|WARN|ERROR)`, and at the end the Step 3 email mold. Build floor by floor, testing each piece alone before joining: big molds are never born ready — and run yours against treacherous lines (no email, two emails, broken date) before declaring victory.",
+            "type": "paragraph"
+          },
+          {
+            "text": "A second pocket trick, truly verified: the mold `^(\\d{2})/(\\d{2})/(\\d{4})$` matches `25/12/2026` and captures `25`, `12`, and `2026` in the three groups — check in the terminal with `echo 25/12/2026 | grep -E`. And the living proof of greedy: against `<b>hi</b> <i>bye</i>`, the mold `<.*>` swallows everything at once (`<b>hi</b> <i>bye</i>`), while `<.*?>` returns tag by tag (`<b>`, `</b>`, `<i>`, `</i>`). With the mold ready, carry it where text lives: search in [Vim](https://en.wikipedia.org/wiki/Vim) with `/mold`, rewrite the batch with sed, and only step up to a language like [Perl](https://en.wikipedia.org/wiki/Perl) — the one that spread regex around the world — when you need logic around the match.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Without an anchor, the mold floats: the email matches inside bigger garbage — pin it with `^…$` or `\\b`.",
+              "Over-wide classes accept garbage: swap `.*@.*` for exact classes with a minimum size.",
+              "A dot outside a class is a wildcard: for IPs or versions, escape it (`\\.`) — else `192.168.0.1` matches even `192x168y0z1`.",
+              "Greedy in HTML/XML: prefer `.*?` — or better, a parser, as Step 3 commands.",
+              "Molds without tests rot: keep valid, invalid, and treacherous cases next to the code."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
             "text": "Timeline",
             "title": "Timeline",
             "type": "timeline",
@@ -5388,7 +5411,7 @@
             "youtubeId": "sa-TUpSx1JA"
           },
           {
-            "text": "Hands on — fingers, not eyes: 1) solve 10 validations (email, phone, date, zip) in a trainer like RegexOne; 2) truly rename a folder of files with `sed` and capture groups; 3) write the tests with valid, invalid, and treacherous cases. Checklist: ☐ 10 molds solved ☐ real batch rename ☐ tests with a treacherous case ☐ I know when to switch to a parser.",
+            "text": "Hands on — fingers, not eyes: 1) solve 10 validations (email, phone, date, zip) in a trainer like RegexOne; 2) truly rename a folder of files with `sed` and capture groups; 3) write the tests with valid, invalid, and treacherous cases. Checklist: ☐ 10 molds solved ☐ real batch rename ☐ tests with a treacherous case ☐ I know when to switch to a parser. Graduation bonus: redo the Step 5 guided example with a log of your own (or invent 5 treacherous lines) and write down the captured groups. New checklist: ☐ guided example redone with my own data ☐ 5 traps recited with no peeking ☐ I can explain greedy with the tags example.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -29278,6 +29301,14 @@
             "code": "#!/bin/bash\n# Full backup + test restore; target RPO: 1h\npg_dump -Fc store > /backup/store-full.dump\npg_restore -l /backup/store-full.dump | head -5\ncreatedb store_test\npg_restore -d store_test /backup/store-full.dump\npsql -d store_test -c \"SELECT count(*) FROM orders;\""
           },
           {
+            "text": "Before disaster comes the weekly drill, and it fits in five commands: check the replica lag, stop writes on the primary, wait for lag to hit zero, promote the replica to primary, and point the app at the new address. Rehearse on a calm Tuesday until every step flows with no lookup — a rehearsed failover is a shift change, an improvised one is an all-nighter. And memorize the routing that prevents the classic 'my data vanished' complaint: writes followed by critical reads go to the primary, tolerant reads go to the replica. The user who just bought and cannot see the order never forgives eventual consistency — route freshness, do not pray for it.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Close the bill with whoever pays: a 1h RPO demands hourly backups plus continuous WAL, 30-day retention, and a monthly rehearsed restore — add storage, drill hours, and one warm replica, and present the number with no romance. A 5-minute RPO costs five times the frequency and all-day lag watch; a minutes-long RTO costs total automation, not one manual step. No contract is free: every zero in the RPO and every minute in the RTO price out in disk, machines, and rehearsal. Professionalism is publishing both numbers measured — and saying no, bill in hand, when asked for zero RPO on a daily-backup budget.",
+            "type": "paragraph"
+          },
+          {
             "items": [
               "Replication lag means stale reads: route freshness-critical traffic to the primary.",
               "PITR combines full base with WAL: locate the mistake and reapply to one minute before.",
@@ -29303,6 +29334,29 @@
           {
             "text": "Replication was born expensive, in 1990s commercial databases, with standbys for those who could pay; Slony popularized open-source replicas on PostgreSQL in the mid-2000s. In the 2010s the cloud turned [backup](https://en.wikipedia.org/wiki/Backup) into API with schedulable snapshots, and in the 2020s PITR became every serious service's expectation — like any well-managed copy. Gray's transaction rides the [write-ahead log](https://en.wikipedia.org/wiki/Write-ahead_logging); the [relational database](https://en.wikipedia.org/wiki/Relational_database) you modeled survives dead disks — and [replication](https://en.wikipedia.org/wiki/Replication_(computing)) feeds analysis without stalling production in the next lesson.",
             "type": "paragraph"
+          },
+          {
+            "text": "Step 5 — Guided example: disaster Sunday",
+            "type": "heading"
+          },
+          {
+            "text": "Rehearse the worst day of your career with the hour booked. Friday 6 PM: full backup of `store` with the code block's `pg_dump`, kept off the machine — a backup on the same box as the database is a winning ticket in the burglar's pocket. Monday 2:32 PM: a WHERE-less DELETE wipes `orders` in production and replicates to the followers within seconds — Step 1 warned replicas do not save you. The PITR plan: raise Friday's base on an isolated database, replay the WAL to 2:31 PM, check the count against Friday's report, and only then promote the copy to production. Final loss: one minute of sales — inside the 1h RPO, because the WAL covered every second since the full. That is [PostgreSQL](https://en.wikipedia.org/wiki/PostgreSQL) run like grown-ups: the replica held reads through the fire while the backup brought the past back.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Now time everything, because RTO is not guessed — it is measured. Log how long each phase took: detect, raise the base, replay the WAL, verify, promote. If the sum beats the contracted RTO, the plan is wrong, not the clock: automate restores, keep a warm standby base, pull the full closer to the present with incrementals. And apply the trade's pocket rule, 3-2-1: three copies, two different media, one off-site — fire, ransomware, and a misplaced `rm -rf` are distinct disasters demanding distinct copies. Whoever truly runs [disaster recovery](https://en.wikipedia.org/wiki/Disaster_recovery) rehearses disaster Sunday on a calm Tuesday, with stopwatch and checklist — because nobody improvises well mid-panic.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Replica as backup: the wrong DELETE replicates instantly — a live copy never travels back in time.",
+              "Backup without tested restore: unreadable tapes and corrupt dumps only surface on fire day.",
+              "Backup on the same machine: a dead disk takes database and salvation together — copies live elsewhere.",
+              "RPO without frequency: promising 1h of loss with daily backups is a broken contract.",
+              "RTO without a stopwatch: a never-rehearsed restore always blows the agreed deadline."
+            ],
+            "ordered": false,
+            "type": "list"
           },
           {
             "items": [
@@ -29362,7 +29416,7 @@
             "title": "All Types of Database Replication Discussed (Hussein Nasser)"
           },
           {
-            "text": "Hands on with a local Postgres (or docker): create `store` with `orders`, run the code's full cycle — dump, restore into `store_test`, count to verify — and time each phase to estimate your true RTO. Then simulate disaster: WHERE-less DELETE on `store_test`, and recover the table from the dump proving RPO hands-on. With no Postgres handy, do the SQLite equivalent (`.backup` + `.restore`). Only move on when replica, WAL, PITR, RPO, and RTO come out with no lookup — the exam demands 100%.",
+            "text": "Hands on with a local Postgres (or docker): create `store` with `orders`, run the code's full cycle — dump, restore into `store_test`, count to verify — and time each phase to estimate your true RTO. Then simulate disaster: WHERE-less DELETE on `store_test`, and recover the table from the dump proving RPO hands-on. With no Postgres handy, do the SQLite equivalent (`.backup` + `.restore`). Only move on when replica, WAL, PITR, RPO, and RTO come out with no lookup — the exam demands 100%. Graduation bonus: run disaster Sunday for real on `store_test` — full, criminal DELETE, PITR to one minute before — and publish your numbers: time per phase, proven RPO, measured RTO. New checklist: ☐ disaster rehearsed with a stopwatch ☐ 3-2-1 explained to someone ☐ 5 traps recited with no peeking. Measure twice, restore once — and never on fire day first. The exam demands 100%.",
             "type": "callout",
             "title": "Hands on"
           }
@@ -46706,6 +46760,10 @@
             "type": "paragraph"
           },
           {
+            "text": "And learn to smell hotspots before they burn: when one key draws a thousand times the average traffic — the celebrity user, the viral topic — it is no partition key, it is a sentence. The way out is splitting the heat: swap `by_user` for `by_(user, day)` or spread hot writes across N subkeys and sum on read, thinning the heat over many slices. Watch size and reads per shard from day one: a fat and hot shard at once is the red flag before the all-nighter. Recall Step 2's price: every query crossing all shards pays scatter-and-gather in latency — design access by key, aggregate outside, and let the ring handle the rest.",
+            "type": "paragraph"
+          },
+          {
             "items": [
               "Leader/follower: writes centralized on the leader, reads spread with eventual lag.",
               "Quorum R + W > N: reads and writes forced to overlap on an updated node.",
@@ -46723,6 +46781,29 @@
           {
             "text": "In practice nobody pulls one lever alone: each shard is itself a replicated group with an elected leader — sharding splits the space, replication guards every slice. Spanner took the idea to one extreme with planet-scale strong consistency banked on atomic clocks; Dynamo stayed at the opposite, always-writable stores decided by quorum. Every serious storage design lives between the two. Master leader, follower, and consistent hashing here and save hours when GFS, Dynamo, and S3 show up: each is this chapter in different clothes.",
             "type": "paragraph"
+          },
+          {
+            "text": "Step 5 — Guided example: the ring on your desk",
+            "type": "heading"
+          },
+          {
+            "text": "Run the lesson's code as if you were the balancer. The ring holds 360 slots and three nodes with three virtual points each: A at 10/130/250, B at 70/190/310, C at 40/160/280. MD5 reduced to 360 throws `ana` on slot 164 — walk clockwise and the first point is 190, node B's. `rafa` lands on 339 and walks around the ring to 10: owner A. `lia` lands on 277 and stops at 280: C. `joao` lands on 155 and stops at 160: C. Verified output: ana→B, rafa→A, lia→C, joao→C. Note the rustic balance of virtual nodes: without them, one lone node would inherit half the ring — with three points per machine, load spreads itself, as a well-sized [hash table](https://en.wikipedia.org/wiki/Hash_table) commands.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Now drop node C and rerun: `ana` stays on B, `rafa` stays on A, but `lia` and `joao` migrate to B — only 2 of 4 keys moved, versus nearly everything under Step 3's `key % N`. That is the consistent-hashing promise measured on your screen: growing and shrinking by moving fractions, never the world. And close with the quorum bill, N=3: R=2 plus W=2 makes 4, above 3 — reads and writes always overlap on an updated node; but R=1 plus W=1 makes 2, and the read may land exactly on the lagging node, [eventual consistency](https://en.wikipedia.org/wiki/Eventual_consistency) charging the price of haste. Quorums are no superstition: arithmetic deciding whether conflicts surface or not.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Partitioning by celebrity: the hot slice sweats alone — high cardinality always, hotspots never.",
+              "Division remainder as partitioning: each new machine reshuffles nearly every key — use the ring.",
+              "Loose quorum with critical reads: R + W must exceed N, else the laggard answers.",
+              "Scatter queries as routine: crossing shards is a costly exception, not an access plan.",
+              "Shards without replicas: slicing without replicating each slice trades the write ceiling for failure roulette."
+            ],
+            "ordered": false,
+            "type": "list"
           },
           {
             "items": [
@@ -46792,7 +46873,7 @@
             "youtubeId": "p6wwj0ozifw"
           },
           {
-            "text": "On paper, draw a 12-hour ring with 3 nodes and place 6 keys by hash; add a fourth node and count how many keys moved — then run the code removing node C and compare. Next, answer: with N=3, R=2, W=2, do reads and writes overlap? And with R=1, W=1? Only move on once hotspots stop looking like bad luck and start looking like partitioning choices. The exam demands 100%.",
+            "text": "On paper, draw a 12-hour ring with 3 nodes and place 6 keys by hash; add a fourth node and count how many keys moved — then run the code removing node C and compare. Next, answer: with N=3, R=2, W=2, do reads and writes overlap? And with R=1, W=1? Only move on once hotspots stop looking like bad luck and start looking like partitioning choices. The exam demands 100%. Graduation bonus: redo the ring with 4 nodes and 6 keys on paper, count the moves, and answer with no peeking: with N=5, which (R,W) pairs guarantee overlap? New checklist: ☐ ana→B trace redone by hand ☐ partial migration measured dropping one node ☐ 5 traps recited with no peeking.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -47441,6 +47522,29 @@
             "type": "paragraph"
           },
           {
+            "text": "Step 5 — Guided example: stamp it yourself, check against the machine",
+            "type": "heading"
+          },
+          {
+            "text": "Grab paper and run the lesson's code as if you were the processor. Zeroed initial state. `local('P0')` ticks P0 and returns 1; `send('P0')` ticks again and stamps 2 on the message; `recv('P1', 2)` makes P1 adopt the max of 0 and 2, plus one, returning 3 — the effect numbered above the cause, as the Lamport clock commands. `local('P2')` ticks alone and returns 1: two similarly stamped events with no relation between them, Step 2's myopia live. Finally `recv('P2', 3)` returns 4. Verified output: `1 2 3 1 4`. If your paper disagrees with the machine on any digit, return to the card rule — local tick, stamp on send, max-plus-one on receive — until both counts agree.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Now step up to vector clocks with three processes starting at zero. P0 does a local event and sends: `[1,0,0]`, then `[2,0,0]`. P1 receives `[2,0,0]`, merges with its `[0,0,0]`, and ticks its own entry: `[2,1,0]`; it sends onward and P2 receives, merging to `[2,2,1]`. Compare: `[2,0,0]` is less-or-equal to `[2,1,0]` in every entry, so there was cause; but `[2,1,0]` and a lonely `[0,0,1]` from P2 order in neither direction — each holds a bigger entry — so they are concurrent, a real conflict only vectors detect. That is the arithmetic separating guessing from verdicts. And when physical time returns to the table, remember the price: TrueTime banks exactness on [atomic clocks](https://en.wikipedia.org/wiki/Atomic_clock) and GPS, while plain [NTP](https://en.wikipedia.org/wiki/Network_Time_Protocol) remains fine for millisecond small talk — never for ordering events across machines.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Ordering by raw timestamps across machines: skew invalidates before you start.",
+              "Reading a smaller Lamport stamp as proven cause: clocks tick alone — only vectors deliver verdicts.",
+              "Forgetting the tick on receive: without the plus-one, effects tie with causes.",
+              "Photographing effects without causes: snapshots only count on causally consistent cuts.",
+              "Trusting NTP for order: syncing clocks is not ordering events."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
             "items": [
               {
                 "text": "Lamport publishes logical time: counters ordering happened-before with no synchronized clock — the field is born in a single paper.",
@@ -47503,7 +47607,7 @@
             "youtubeId": "4eW5SWBi7vs"
           },
           {
-            "text": "With pen and paper, draw 3 processes and 4 messages and stamp everything by the Lamport rule; then convert to vectors and mark which pairs are concurrent. Run the code and check your stamps against its. Only move on once you can answer unhesitatingly: why can two events with equal Lamport stamps be unrelated? The exam demands 100%.",
+            "text": "With pen and paper, draw 3 processes and 4 messages and stamp everything by the Lamport rule; then convert to vectors and mark which pairs are concurrent. Run the code and check your stamps against its. Only move on once you can answer unhesitatingly: why can two events with equal Lamport stamps be unrelated? The exam demands 100%. Graduation bonus: draw 3 processes, 4 messages, and one lonely event; stamp everything in Lamport, convert to vectors, and point at one concurrent pair — then run the code and check digit by digit. New checklist: ☐ `1 2 3 1 4` trace reproduced on paper ☐ concurrent pair identified unhesitatingly ☐ 5 traps recited with no peeking. And answer out loud, without hesitation: why can two equal Lamport stamps be unrelated? Then go one step further: take your 3-process drawing and mark every pair as causal in one direction, causal in the other, or concurrent — there are only three answers, and the exam accepts exactly one per pair. Say each verdict with the vectors that prove it, entry by entry, until the comparison rule feels like arithmetic instead of theory. Only move on when the vectors speak first and your intuition second. Always. The exam demands 100%.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -52419,6 +52523,37 @@
             "type": "list"
           },
           {
+            "text": "Step 4 — The classic cheats: leakage, wrong metric, and blown test sets",
+            "type": "heading"
+          },
+          {
+            "text": "Overfitting has accomplices, and they all live in the protocol — not the model. The first is leakage: normalizing the whole dataset before splitting, or including a column that only exists after the fact (the refund ID predicting the refund), and cross-validation measures a future deployment will never have. The second is the wrong metric: 99% accuracy on a 99%-negative base is the dumb model in costume — with no baseline, per Step 3, premature partying. The third is blowing the sealed test: every peek at the test leaks a little of it into your decisions, and after ten tweaks the test became validation under another name. The defense is always the same, boring on purpose: pipelines learning parameters only inside training, baselines published next to every number, and the test opened exactly once — honesty auditable in serious [supervised learning](https://en.wikipedia.org/wiki/Supervised_learning).",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Leakage: nothing learns statistics outside training — normalize and select features inside each fold.",
+              "Future columns: if the datum would not exist at prediction time, it enters neither training nor validation.",
+              "Metric without a baseline is fantasy: publish the dumb one alongside, always, under the same cross-validation.",
+              "Sealed tests open once: tune while peeking and the number lost its validity.",
+              "Regularization first, complexity later: cheap penalties before expensive architectures."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 5 — Guided example: k-fold by hand",
+            "type": "heading"
+          },
+          {
+            "text": "Do the whole ritual on a napkin before Colab. Picture 100 rows and k=5: shuffle, slice into 5 blocks of 20, and run 5 rounds — train on 80, validate on 20, every row validating exactly once. Write down the 5 errors, report mean and spread: high spread on little data is not bad luck, it is the honest price of a small sample. Now connect to the Step 2 snippet, truly verified: on fresh points the line errs 0.0092, the degree-3 polynomial errs 0.0119 — nearly tied — and degree 15 explodes to 13.24 despite acing training. That is the diagnosis the exam charges for: perfect training with ruined validation is called overfitting, and the cure is regularization pulling weights back toward simple.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Repeat the drill varying k: with k=10 each validation turns small and noisy, with k=2 each training turns poor — k=5 or 10 is the middle ground the community froze. And never pick line versus polynomial by staring at the sealed test: the test enters only at the end, once, to stamp the number validation already chose. Done that, you do not just know bias–variance — you measured both sides with your own hands.",
+            "type": "paragraph"
+          },
+          {
             "items": [
               {
                 "text": "Legendre publishes least squares fitting comet orbits: minimizing squared error becomes the base of all regression.",
@@ -52481,7 +52616,7 @@
             "youtubeId": "nk2CQITm_eo"
           },
           {
-            "text": "Hands on in Colab: run the snippet above and write down both errors — the line should win on fresh points despite losing on training. Then seal 20% as test, pick the polynomial degree on validation only, and report once. Saw the complex curve win on training and lose on new data? You just watched overfitting with your own eyes — and the exam charges for that diagnosis.",
+            "text": "Hands on in Colab: run the snippet above and write down both errors — the line should win on fresh points despite losing on training. Then seal 20% as test, pick the polynomial degree on validation only, and report once. Saw the complex curve win on training and lose on new data? You just watched overfitting with your own eyes — and the exam charges for that diagnosis. Then seal for real: pick line, degree 3, or degree 15 by validation only, stamp the test once, and compare against the mean baseline. New checklist: ☐ k-fold redone on the napkin ☐ 5 cheats recited with no peeking ☐ test number opened exactly once. Finally, write the diagnosis in one sentence, as the exam demands: 'training X, validation Y, hence Z' — whoever diagnoses out loud never again confuses overfitting with bad data. Keep the pocket sentence: validation picks, the test stamps, the baseline humbles — in that order, always. No peeking, no tweaking, no partying early. Ever.",
             "title": "Hands on",
             "type": "callout"
           }

@@ -5318,6 +5318,29 @@
             "type": "list"
           },
           {
+            "text": "Etapa 5 — Exemplo guiado: do log sujo ao relatório",
+            "type": "heading"
+          },
+          {
+            "text": "Feche a aula com um caso completo, do zero ao relatório. Suponha o log `2026-09-07 08:14:22 ERRO conexao falhou (tentativa 3) contato:ana@exemplo.com.br` e a missão: extrair data, nível e e-mail de cada linha. Comece pela âncora `^(\\d{4})-(\\d{2})-(\\d{2})`: a classe `\\d` com o quantificador `{4}` casa o ano, e cada grupo captura um pedaço — ano, mês e dia prontos para reuso como `\\1`, `\\2` e `\\3`. Depois do horário, o nível é uma alternância `(INFO|AVISO|ERRO)`, e no fim o molde de e-mail da Etapa 3. Construa por andares, testando cada pedaço separado antes de juntar: molde grande nunca nasce pronto — e rode contra linhas traiçoeiras (sem e-mail, com dois e-mails, com data quebrada) antes de declarar vitória.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Segundo truque de bolso, conferido de verdade: o molde `^(\\d{2})/(\\d{2})/(\\d{4})$` casa `25/12/2026` e captura `25`, `12` e `2026` nos três grupos — confira no terminal com `echo 25/12/2026 | grep -E`. E a prova viva do guloso: contra `<b>oi</b> <i>tchau</i>`, o molde `<.*>` engole tudo de uma vez só (`<b>oi</b> <i>tchau</i>`), enquanto `<.*?>` devolve tag por tag (`<b>`, `</b>`, `<i>`, `</i>`). Com o molde pronto, leve-o para onde o texto mora: busque no [Vim](https://pt.wikipedia.org/wiki/Vim) com `/molde`, reescreva o lote com sed, e só suba para uma linguagem como [Perl](https://pt.wikipedia.org/wiki/Perl) — a que espalhou regex pelo mundo — quando precisar de lógica ao redor do casamento.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Sem âncora, o molde flutua: o e-mail casa no meio de lixo maior — prenda com `^…$` ou `\\b`.",
+              "Classe ampla demais aceita lixo: troque `.*@.*` por classes exatas com tamanho mínimo.",
+              "Ponto fora de classe é curinga: para IP ou versão, escape (`\\.`) — senão `192.168.0.1` casa até `192x168y0z1`.",
+              "Guloso em HTML/XML: prefira `.*?` — ou melhor, um parser, como manda a Etapa 3.",
+              "Molde sem teste apodrece: guarde válidos, inválidos e o caso traiçoeiro junto do código."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
             "text": "Linha do tempo",
             "title": "Linha do tempo",
             "type": "timeline",
@@ -5409,7 +5432,7 @@
             "youtubeId": "Q78zFtgdh4w"
           },
           {
-            "text": "Mão na massa — dedo, não olho: 1) resolva 10 validações (e-mail, telefone, data, CEP) num treinador como o RegexOne; 2) renomeie de verdade uma pasta de arquivos com `sed` e grupo de captura; 3) escreva os testes com casos válidos, inválidos e traiçoeiros. Checklist: ☐ 10 moldes resolvidos ☐ renomeação real em lote ☐ testes com caso traiçoeiro ☐ sei quando trocar por parser.",
+            "text": "Mão na massa — dedo, não olho: 1) resolva 10 validações (e-mail, telefone, data, CEP) num treinador como o RegexOne; 2) renomeie de verdade uma pasta de arquivos com `sed` e grupo de captura; 3) escreva os testes com casos válidos, inválidos e traiçoeiros. Checklist: ☐ 10 moldes resolvidos ☐ renomeação real em lote ☐ testes com caso traiçoeiro ☐ sei quando trocar por parser. Bônus de formatura: refaça o exemplo guiado da Etapa 5 com um log seu (ou invente 5 linhas traiçoeiras) e anote os grupos capturados. Checklist novo: ☐ exemplo guiado refeito com dado próprio ☐ 5 armadilhas recitadas sem olhar ☐ sei explicar guloso com o exemplo das tags.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -29303,6 +29326,14 @@
             "code": "#!/bin/bash\n# Backup full + restore de teste; RPO alvo: 1h\npg_dump -Fc loja > /backup/loja-full.dump\npg_restore -l /backup/loja-full.dump | head -5\ncreatedb loja_teste\npg_restore -d loja_teste /backup/loja-full.dump\npsql -d loja_teste -c \"SELECT count(*) FROM pedidos;\""
           },
           {
+            "text": "Antes do desastre existe o treino semanal, e ele cabe em cinco comandos: confira o lag da réplica, pare as escritas na primária, espere o lag zerar, promova a réplica a primária e aponte o aplicativo para o novo endereço. Ensaie numa terça-feira calma até cada passo sair sem consulta — failover ensaiado é troca de turno, failover improvisado é madrugada em claro. E decore o roteamento que evita a reclamação clássica do 'sumiu meu dado': escrita seguida de leitura crítica vai para a primária, leitura tolerante vai para a réplica. O usuário que acabou de comprar e não vê o pedido não perdoa consistência eventual — direcione o frescor, não reze por ele.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Feche a conta com quem paga: RPO de 1h pede backup de hora em hora mais WAL contínuo, retenção de 30 dias e restore ensaiado todo mês — some armazenamento, horas de ensaio e uma réplica aquecida, e apresente o número sem romantismo. RPO de 5 minutos custa cinco vezes mais frequência e vigilância de lag o dia inteiro; RTO de minutos custa automação total, sem passo manual. Não existe contrato grátis: cada zero no RPO e cada minuto no RTO têm preço em disco, máquina e ensaio. O profissionalismo está em publicar os dois números medidos — e em dizer não, com a conta na mão, quando pedirem RPO zero com orçamento de backup diário.",
+            "type": "paragraph"
+          },
+          {
             "items": [
               "Lag de replicação significa leitura velha: direcione para a primária o que exige frescor.",
               "PITR combina base full com WAL: localize o erro e reaplique até um minuto antes.",
@@ -29328,6 +29359,29 @@
           {
             "text": "A replicação nasceu cara, nos bancos comerciais dos anos 1990, com standbys para quem podia pagar; o Slony popularizou a réplica open source no PostgreSQL em meados dos anos 2000. Na década de 2010 a nuvem transformou backup em API com snapshots programáveis, e nos anos 2020 o PITR virou expectativa de qualquer serviço sério — como toda [cópia de segurança](https://pt.wikipedia.org/wiki/Cópia_de_segurança) bem gerida. A [transação](https://pt.wikipedia.org/wiki/Transação_(banco_de_dados)) que o Gray definiu viaja no WAL; o [banco de dados relacional](https://pt.wikipedia.org/wiki/Banco_de_dados_relacional) que você modelou sobrevive ao disco morto — e o próximo verbete usa essas réplicas para alimentar análise sem travar produção.",
             "type": "paragraph"
+          },
+          {
+            "text": "Etapa 5 — Exemplo guiado: o domingo do desastre",
+            "type": "heading"
+          },
+          {
+            "text": "Ensaie o pior dia da sua carreira com hora marcada. Sexta 18h: backup full da `loja` com o `pg_dump` do bloco de código, guardado fora da máquina — backup na mesma máquina que o banco é bilhete premiado no bolso do ladrão. Segunda 14h32: um DELETE sem WHERE apaga `pedidos` em produção e replica para as réplicas em segundos — a Etapa 1 avisou que réplica não salva. O plano PITR: suba a base de sexta num banco isolado, rejogue o WAL até 14h31, confira a contagem contra o relatório de sexta e só então promova a cópia a produção. Perda final: um minuto de vendas — dentro do RPO de 1h, porque o WAL cobria cada segundo desde o full. Esse é o [PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL) operado como gente grande: a réplica segurou as leituras durante o incêndio, o backup trouxe o passado de volta.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Agora cronometre tudo, porque RTO não se chuta — se mede. Anote quanto durou cada fase: detectar, subir a base, rejogar o WAL, conferir, promover. Se a soma passar do RTO contratado, o plano está errado, não o relógio: automatize o restore, mantenha a base de espera aquecida, aproxime o full do presente com incrementais. E aplique a regra de bolso do ofício, a 3-2-1: três cópias, dois meios diferentes, uma fora do prédio — incêndio, ransomware e `rm -rf` no lugar errado são desastres distintos que pedem cópias distintas. Quem opera [recuperação de desastres](https://pt.wikipedia.org/wiki/Recupera%C3%A7%C3%A3o_de_desastres) de verdade ensaia o domingo do desastre numa terça-feira calma, com cronômetro e checklist — porque na hora do pânico ninguém improvisa bem.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Réplica como backup: o DELETE errado replica na hora — cópia viva não volta no tempo.",
+              "Backup sem restore testado: fita ilegível e dump corrompido só aparecem no dia do incêndio.",
+              "Backup na mesma máquina: disco morto leva banco e salvação juntos — cópia mora fora.",
+              "RPO sem frequência: prometer 1h de perda com backup diário é contrato furado.",
+              "RTO sem cronômetro: restauração nunca ensaiada sempre estoura o prazo combinado."
+            ],
+            "ordered": false,
+            "type": "list"
           },
           {
             "items": [
@@ -29387,7 +29441,7 @@
             "title": "MySQL - mysqldump - Backup e Restauração do Banco de Dados - 25 (Bóson Treinamentos)"
           },
           {
-            "text": "Mão na massa num Postgres local (ou docker): crie `loja` com `pedidos`, rode o ciclo completo do código — dump, restore em `loja_teste`, contagem conferindo — e cronometre cada fase para estimar seu RTO de verdade. Depois simule o desastre: DELETE sem WHERE em `loja_teste`, e recupere a tabela do dump provando o RPO na prática. Sem Postgres à mão, faça o equivalente no SQLite (`.backup` + `.restore`). Só avance quando réplica, WAL, PITR, RPO e RTO saírem sem consulta — a prova exige 100%.",
+            "text": "Mão na massa num Postgres local (ou docker): crie `loja` com `pedidos`, rode o ciclo completo do código — dump, restore em `loja_teste`, contagem conferindo — e cronometre cada fase para estimar seu RTO de verdade. Depois simule o desastre: DELETE sem WHERE em `loja_teste`, e recupere a tabela do dump provando o RPO na prática. Sem Postgres à mão, faça o equivalente no SQLite (`.backup` + `.restore`). Só avance quando réplica, WAL, PITR, RPO e RTO saírem sem consulta — a prova exige 100%. Bônus de formatura: execute o domingo do desastre de verdade no `loja_teste` — full, DELETE criminoso, PITR até um minuto antes — e publique seus números: tempo por fase, RPO provado, RTO medido. Checklist novo: ☐ desastre ensaiado com cronômetro ☐ 3-2-1 explicado para alguém ☐ 5 armadilhas recitadas sem olhar.",
             "type": "callout",
             "title": "Mão na massa"
           }
@@ -46761,6 +46815,10 @@
             "type": "paragraph"
           },
           {
+            "text": "E aprenda a cheirar hotspot antes dele queimar: se uma chave recebe mil vezes mais acesso que a média — o usuário celebridade, o tópico viral —, ela não é chave de partição, é sentença. A saída é repartir o quente: troque `por_usuario` por `por_(usuario, dia)` ou espalhe as escritas quentes por N subchaves e some na leitura, diluindo o calor por várias fatias. Monitore tamanho e leitura por fatia desde o dia um: shard gordo e quente ao mesmo tempo é o sinal vermelho que antecede a madrugada. Lembre o preço da Etapa 2: cada consulta que atravessa todas as fatias paga espalhar-e-juntar em latência — desenhe o acesso pela chave, agregue por fora, e deixe o anel cuidar do resto.",
+            "type": "paragraph"
+          },
+          {
             "items": [
               "Líder/seguidor: escrita centralizada no líder, leitura espalhada com atraso eventual.",
               "Quórum R + W > N: leitura e escrita forçadas a se cruzar num nó atualizado.",
@@ -46778,6 +46836,29 @@
           {
             "text": "Na prática ninguém escolhe uma alavanca só: cada fatia (shard) é ela mesma um grupo replicado com líder eleito — sharding divide o espaço, replicação protege cada pedaço. O Spanner levou a ideia ao extremo com consistência global forte bancada por relógios atômicos; o Dynamo ficou no extremo oposto, escrita sempre disponível decidida por quórum. Entre os dois mora todo projeto sério de armazenamento. Domine líder, seguidor e hash consistente aqui e economize horas quando GFS, Dynamo e S3 aparecerem: cada um é este capítulo com outra roupa.",
             "type": "paragraph"
+          },
+          {
+            "text": "Etapa 5 — Exemplo guiado: o anel na sua mesa",
+            "type": "heading"
+          },
+          {
+            "text": "Rode o código da aula como se fosse o balanceador. O anel tem 360 casas e três nós com três pontos virtuais cada: A em 10/130/250, B em 70/190/310, C em 40/160/280. O hash MD5 reduzido a 360 joga `ana` na casa 164 — ande no sentido horário e o primeiro ponto é 190, do nó B. `rafa` cai na 339 e anda até o 10 dando a volta no anel: dono A. `lia` cai na 277 e para no 280: C. `joao` cai na 155 e para no 160: C. Saída conferida: ana→B, rafa→A, lia→C, joao→C. Repare o equilíbrio rústico dos nós virtuais: sem eles, um nó sozinho herdaria metade do anel — com três pontos por máquina, a carga se espalha sozinha, como manda a [tabela hash](https://pt.wikipedia.org/wiki/Tabela_hash) bem dimensionada.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Agora derrube o nó C e rode de novo: `ana` continua em B, `rafa` continua em A, mas `lia` e `joao` migram para B — só 2 das 4 chaves se mudaram, contra quase tudo no `chave % N` da Etapa 3. Essa é a promessa do hash consistente medida na sua tela: crescer e encolher movendo frações, nunca o mundo. E feche com a conta do quórum, N=3: R=2 e W=2 somam 4, maior que 3 — leitura e escrita sempre se cruzam num nó atualizado; já R=1 e W=1 somam 2, e a leitura pode cair justo no nó atrasado, a [consistência eventual](https://pt.wikipedia.org/wiki/Consist%C3%AAncia_eventual) cobrando o preço da pressa. Quórum não é superstição: é aritmética que decide se o conflito aparece ou não.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Particionar por celebridade: a fatia quente sua sozinha — cardinalidade alta sempre, hotspot nunca.",
+              "Resto de divisão como partição: cada máquina nova muda quase todas as chaves — use o anel.",
+              "Quórum frouxo com leitura crítica: R + W precisa passar de N, senão o atrasado responde.",
+              "Consulta espalhada como rotina: atravessar fatias é exceção cara, não plano de acesso.",
+              "Shard sem réplica: fatiar sem replicar cada fatia troca teto de escrita por loteria de falha."
+            ],
+            "ordered": false,
+            "type": "list"
           },
           {
             "items": [
@@ -46847,7 +46928,7 @@
             "youtubeId": "YuXcsNNO8CU"
           },
           {
-            "text": "No papel, desenhe um anel de 12 horas com 3 nós e posicione 6 chaves pelo hash; adicione um quarto nó e conte quantas chaves se mudaram — depois rode o código removendo o nó C e confira. Em seguida, responda: com N=3, R=2 e W=2, leitura e escrita se cruzam? E com R=1, W=1? Só avance quando o hotspot deixar de ser azar e virar escolha de particionamento. A prova exige 100%.",
+            "text": "No papel, desenhe um anel de 12 horas com 3 nós e posicione 6 chaves pelo hash; adicione um quarto nó e conte quantas chaves se mudaram — depois rode o código removendo o nó C e confira. Em seguida, responda: com N=3, R=2 e W=2, leitura e escrita se cruzam? E com R=1, W=1? Só avance quando o hotspot deixar de ser azar e virar escolha de particionamento. A prova exige 100%. Bônus de formatura: refaça o anel com 4 nós e 6 chaves no papel, conte as mudanças, e responda sem olhar: com N=5, que pares (R,W) garantem cruzamento? Checklist novo: ☐ trace ana→B refeito à mão ☐ migração parcial medida removendo um nó ☐ 5 armadilhas recitadas sem olhar.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -47496,6 +47577,29 @@
             "type": "paragraph"
           },
           {
+            "text": "Etapa 5 — Exemplo guiado: carimbe você, confira com a máquina",
+            "type": "heading"
+          },
+          {
+            "text": "Pegue papel e rode o código da aula como se fosse o processador. Estado inicial zerado. `local('P0')` incrementa P0 e devolve 1; `send('P0')` incrementa de novo e carimba 2 na mensagem; `recv('P1', 2)` faz P1 adotar o máximo entre 0 e 2, mais um, e devolve 3 — o efeito numerado acima da causa, como manda o relógio de Lamport. `local('P2')` anda sozinho e devolve 1: dois eventos com carimbo parecido e nenhuma relação entre eles, a miopia da Etapa 2 ao vivo. Por fim `recv('P2', 3)` devolve 4. Saída conferida: `1 2 3 1 4`. Se o seu papel discordar da máquina em qualquer casa, volte à regra do cartão — tick local, carimbo no envio, máximo-mais-um no recebimento — até as duas contas baterem.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Agora suba para o relógio vetorial com três processos partindo do zero. P0 faz um evento local e envia: `[1,0,0]`, depois `[2,0,0]`. P1 recebe `[2,0,0]`, funde com o seu `[0,0,0]` e incrementa a própria entrada: `[2,1,0]`; envia adiante e P2 recebe, fundindo para `[2,2,1]`. Compare: `[2,0,0]` é menor-ou-igual a `[2,1,0]` em todas as entradas, logo houve causa; mas `[2,1,0]` e um solitário `[0,0,1]` de P2 não se ordenam em nenhum sentido — cada um tem uma entrada maior — logo são concorrentes, conflito real que só o vetor detecta. Essa é a conta que separa adivinhação de veredito. E quando a hora física voltar à mesa, lembre o preço: o TrueTime banca a exatidão com [relógio atômico](https://pt.wikipedia.org/wiki/Rel%C3%B3gio_at%C3%B4mico) e GPS, enquanto o [NTP](https://pt.wikipedia.org/wiki/NTP) comum continua valendo para conversa fiada de milissegundos — nunca para ordenar eventos entre máquinas.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Ordenar por timestamp cru entre máquinas: o skew invalida antes de começar.",
+              "Achar que carimbo menor de Lamport prova causa: o relógio anda sozinho — só o vetor dá veredito.",
+              "Esquecer o incremento no recebimento: sem o mais-um, efeito empata com causa.",
+              "Fotografar efeito sem causa: snapshot só vale em corte causalmente consistente.",
+              "Confiar no NTP para ordem: sincronizar relógio não é ordenar evento."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
             "items": [
               {
                 "text": "Lamport publica o tempo lógico: contadores que ordenam o aconteceu-antes sem relógio sincronizado — a área nasce num artigo só.",
@@ -47558,7 +47662,7 @@
             "youtubeId": "qY6o64vaVQ8"
           },
           {
-            "text": "Com papel e caneta, desenhe 3 processos e 4 mensagens e carimbe tudo pela regra de Lamport; depois converta para vetores e marque quais pares são concorrentes. Rode o código e confira seus carimbos contra os dele. Só avance quando responder sem hesitar: por que dois eventos com o mesmo carimbo de Lamport podem não ter relação nenhuma? A prova exige 100%.",
+            "text": "Com papel e caneta, desenhe 3 processos e 4 mensagens e carimbe tudo pela regra de Lamport; depois converta para vetores e marque quais pares são concorrentes. Rode o código e confira seus carimbos contra os dele. Só avance quando responder sem hesitar: por que dois eventos com o mesmo carimbo de Lamport podem não ter relação nenhuma? A prova exige 100%. Bônus de formatura: desenhe 3 processos, 4 mensagens e um evento solitário; carimbe tudo em Lamport, converta para vetores e aponte um par concorrente — depois rode o código e confira dígito por dígito. Checklist novo: ☐ trace `1 2 3 1 4` reproduzido no papel ☐ par concorrente identificado sem hesitar ☐ 5 armadilhas recitadas sem olhar. E responda em voz alta, sem hesitar: por que dois carimbos iguais de Lamport podem não ter relação nenhuma?",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -52474,6 +52578,37 @@
             "type": "list"
           },
           {
+            "text": "Etapa 4 — As trapaças clássicas: vazamento, métrica errada e teste furado",
+            "type": "heading"
+          },
+          {
+            "text": "Overfitting tem cúmplices, e todos moram no protocolo — não no modelo. O primeiro é o vazamento: normalizar o conjunto inteiro antes de dividir, ou incluir uma coluna que só existe depois do fato (o ID do reembolso prevendo o reembolso), e a validação cruzada mede um futuro que o deploy nunca terá. O segundo é a métrica errada: 99% de acerto numa base com 99% de negativos é o modelo bobo fantasiado — sem baseline, como manda a Etapa 3, festa antecipada. O terceiro é furar o teste lacrado: cada olhada no teste vaza um pouco dele para as suas decisões, e depois de dez ajustes o teste virou validação com outro nome. A defesa é sempre a mesma, e é chata de propósito: pipeline que só aprende parâmetros dentro do treino, baseline publicada ao lado de todo número, e teste aberto uma única vez — honestidade que se audita no [aprendizado supervisionado](https://pt.wikipedia.org/wiki/Aprendizagem_supervisionada) sério.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Vazamento: nada aprende estatística fora do treino — normalize e selecione variável dentro de cada dobra.",
+              "Coluna do futuro: se o dado não existiria na hora da previsão, ele não entra nem no treino.",
+              "Métrica sem baseline é fantasia: publique o bobo ao lado, sempre, com a mesma validação cruzada.",
+              "Teste lacrado abre uma vez: ajustou olhando para ele, o número perdeu a validade.",
+              "Regularização primeiro, complexidade depois: multa barata antes de arquitetura cara."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Etapa 5 — Exemplo guiado: k-fold com as próprias mãos",
+            "type": "heading"
+          },
+          {
+            "text": "Faça o ritual inteiro num guardanapo antes do Colab. Imagine 100 linhas e k=5: embaralhe, fatie em 5 blocos de 20, e rode 5 vezes — treine em 80, valide em 20, cada linha validando exatamente uma vez. Anote os 5 erros, reporte média e dispersão: dispersão alta com poucos dados não é azar, é o preço honesto da amostra pequena. Agora ligue ao código da Etapa 2, conferido de verdade: nos pontos novos, a reta erra 0,0092, o polinômio de grau 3 erra 0,0119 — quase empata — e o grau 15 explode para 13,24 apesar de gabaritar o treino. Esse é o diagnóstico que a prova cobra: treino perfeito com validação em ruínas chama-se overfitting, e o remédio é a regularização puxando os pesos de volta ao simples.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Repita o guiado trocando k: com k=10 cada validação fica pequena e barulhenta, com k=2 cada treino fica pobre — k=5 ou 10 é o meio-termo que a comunidade cristalizou. E nunca escolha entre reta e polinômio olhando o teste lacrado: o teste só entra no fim, uma vez, para carimbar o número que a validação já escolheu. Feito isso, você não apenas sabe o que é viés×variância — você mediu os dois lados com as próprias mãos.",
+            "type": "paragraph"
+          },
+          {
             "items": [
               {
                 "text": "Legendre publica o método dos mínimos quadrados ajustando órbitas de cometas: minimizar erro quadrático vira a base de toda regressão.",
@@ -52536,7 +52671,7 @@
             "youtubeId": "uF78_zMorHU"
           },
           {
-            "text": "Mão na massa no Colab: rode o código acima e anote os dois erros — a reta deve vencer nos pontos novos apesar de perder no treino. Depois lacre 20% como teste, escolha o grau do polinômio só na validação e reporte uma vez. Viu a curva complexa vencer no treino e perder no novo? Você acabou de ver overfitting com os próprios olhos — e a prova cobra esse diagnóstico.",
+            "text": "Mão na massa no Colab: rode o código acima e anote os dois erros — a reta deve vencer nos pontos novos apesar de perder no treino. Depois lacre 20% como teste, escolha o grau do polinômio só na validação e reporte uma vez. Viu a curva complexa vencer no treino e perder no novo? Você acabou de ver overfitting com os próprios olhos — e a prova cobra esse diagnóstico. Depois lacre de verdade: escolha entre reta, grau 3 e grau 15 só pela validação, carimbe o teste uma vez e compare com a baseline da média. Checklist novo: ☐ k-fold refeito no guardanapo ☐ 5 trapaças recitadas sem olhar ☐ número do teste aberto uma única vez. Por fim, escreva o diagnóstico em uma frase, como a prova pede: 'treino X, validação Y, logo Z' — quem diagnostica em voz alta nunca mais confunde overfitting com dado ruim. Guarde a frase de bolso: validação escolhe, teste carimba, baseline humilha — nessa ordem, sempre.",
             "title": "Mão na massa",
             "type": "callout"
           }
