@@ -28,12 +28,23 @@ YT_RE = re.compile(r"[A-Za-z0-9_-]{11}")
 
 
 def http_code(url: str) -> int:
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (kyc-merge)"}, method="HEAD")
-        with urllib.request.urlopen(req, timeout=25) as r:
-            return r.status
-    except Exception:
-        return 0
+    # curl com retry: urllib falha nesta rede para alguns hosts (verificado:
+    # curl devolve 200 onde urllib dá 0). HEAD e depois GET de escape.
+    for args in (
+        ["curl", "-o", "/dev/null", "-s", "-I", "-w", "%{http_code}",
+         "-A", "Mozilla/5.0 (kyc-merge)", "--max-time", "25", "--retry", "2", url],
+        ["curl", "-o", "/dev/null", "-s", "-w", "%{http_code}",
+         "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "--max-time", "30", "--retry", "2", url],
+    ):
+        try:
+            r = subprocess.run(args, capture_output=True, text=True, timeout=70)
+            code = int((r.stdout or "0").strip()[-3:])
+            if code == 200:
+                return code
+            last = code
+        except Exception:
+            last = 0
+    return last
 
 
 def oembed_ok(vid: str) -> tuple[bool, str, str]:
@@ -107,7 +118,20 @@ def main() -> None:
         te = [b["type"] for b in new_blocks["en"]]
         if tp != te:
             errors.append(f"{tid}: sequência pt/en diverge")
-        # vídeos novos: formato + oEmbed + dedup
+        # figuras: se o verbete antigo tinha e o novo tirou, restaura verbatim
+        # (o teto de 2 tópicos é aplicado abaixo; conteúdo não se perde em onda)
+        for lang in ("pt", "en"):
+            old_figs = [b for b in arts[lang].get(tid, []) if b.get("type") == "figures"]
+            new_figs = [b for b in new_blocks[lang] if b.get("type") == "figures"]
+            if old_figs and not new_figs:
+                blks = new_blocks[lang]
+                idx = next((i for i, b in enumerate(blks) if b.get("type") == "keyTerms"), len(blks))
+                blks.insert(idx, old_figs[0])
+                print(f"  FIGS restauradas em {tid} [{lang}] ({len(old_figs[0]['items'])} atores)")
+        # vídeos novos: formato + oEmbed + dedup (mantidos do próprio tópico passam)
+        kept_here = {}
+        for lang in ("pt", "en"):
+            kept_here[lang] = (existing_embeds.get(tid, {}).get(lang, {}) or {}).get("id")
         for lang in ("pt", "en"):
             for b in new_blocks[lang]:
                 if b.get("type") != "video":
@@ -116,12 +140,15 @@ def main() -> None:
                 if not YT_RE.fullmatch(vid or ""):
                     errors.append(f"{tid} [{lang}]: youtubeId inválido {vid!r}")
                     continue
-                if vid in known_ids:
-                    errors.append(f"{tid} [{lang}]: embed {vid} reutilizado")
-                    continue
                 ok, title, author = oembed_ok(vid)
                 if not ok:
                     errors.append(f"{tid} [{lang}]: oEmbed falhou p/ {vid}")
+                    continue
+                if vid == kept_here.get(lang):
+                    print(f"  KEPT video {tid} [{lang}]: {vid} — {title[:60]}")
+                    continue
+                if vid in known_ids:
+                    errors.append(f"{tid} [{lang}]: embed {vid} reutilizado")
                     continue
                 watch = f"https://www.youtube.com/watch?v={vid}"
                 if watch in aprof.get(tid, {}).get(lang, set()):
