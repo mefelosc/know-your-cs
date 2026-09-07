@@ -87,6 +87,8 @@ def main() -> None:
     fase = sys.argv[1]
     check_only = "--check-only" in sys.argv
     mpath = WAVES / fase / "manifest.json"
+    if not mpath.exists():
+        mpath = WAVES / fase / "Manifest.json"  # tolera capitalizado
     manifest = json.loads(mpath.read_text())
     assert manifest.get("done"), f"{fase}: manifest sem done:true"
     if isinstance(manifest.get("topics"), list):  # tolera [{tid, ...}]
