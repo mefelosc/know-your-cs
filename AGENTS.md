@@ -98,7 +98,8 @@ sugestão, não prisão.
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
 - Termos: **Roadmap**; trilho chamado de **fase** ("Fase N — X", F0–F15 Grok);
   Tópico (não Etapa), Quiz (não Prova), Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
-- Commits convencionais em PT-BR (`feat:`, `fix:` …), sem remote (repositório local).
+- Commits convencionais em PT-BR (`feat:`, `fix:` …), remote privado
+  `github.com/mefelosc/know-your-cs` (desde 2026-09-07).
 - Reatividade (Svelte 5): NUNCA chame no template função que lê estado escondido
   do componente (ex: `disabled={!canCheck()}` não atualiza — Verificar travava);
   use `$:` com referências diretas + lógica pura testada em `src/lib/*`.
