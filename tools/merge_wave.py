@@ -123,7 +123,13 @@ def main() -> None:
             if not p.exists():
                 errors.append(f"{tid}: falta {p.name}")
                 continue
-            new_blocks[lang] = json.loads(p.read_text())
+            data = json.loads(p.read_text())
+            if isinstance(data, dict) and isinstance(data.get("blocks"), list):
+                data = data["blocks"]  # tolera {id, lang, blocks}
+            if not isinstance(data, list):
+                errors.append(f"{tid} [{lang}]: formato inesperado ({type(data).__name__})")
+                continue
+            new_blocks[lang] = data
         if set(new_blocks) != {"pt", "en"}:
             continue
         tp = [b["type"] for b in new_blocks["pt"]]
