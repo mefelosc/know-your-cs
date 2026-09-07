@@ -2,40 +2,34 @@
   import type { ContentBlock } from '$lib/types';
   import { renderInline as rt } from '$lib/richtext';
   import { openLightbox } from '$lib/lightbox';
+  import { orderForLearning, stepNumbersOrdered, slugify } from '$lib/article';
   import InlineSvg from './InlineSvg.svelte';
   import PlaygroundHost from './PlaygroundHost.svelte';
 
   export let blocks: ContentBlock[] = [];
   export let locale: 'pt' | 'en' = 'pt';
 
-  function slugify(text: string): string {
-    return text
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9\s-]/g, '')
-      .trim()
-      .replace(/[\s_]+/g, '-')
-      .slice(0, 60);
-  }
+  // Ordem canônica wiki-v2 (derivada direta da prop — reativa sem esconder estado).
+  $: ordered = orderForLearning(blocks);
+  $: etapas = stepNumbersOrdered(ordered);
 
-  // IDs de âncora estáveis, na mesma ordem do extractToc (heading/timeline/keyTerms/figures)
-  function anchorIds(bs: ContentBlock[]): (string | null)[] {
+  // IDs de âncora estáveis, na mesma ordem do extractTocKind (heading/timeline/keyTerms/figures).
+  $: ids = (() => {
     const seen = new Map<string, number>();
-    return bs.map((b) => {
+    return ordered.map((b) => {
       if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'keyTerms' && b.type !== 'figures') return null;
       const label =
         b.type === 'heading'
           ? b.text
           : (b.title ?? (b.type === 'timeline' ? 'Linha do tempo' : b.type === 'figures' ? 'Atores' : 'Conceitos-chave'));
-      let base = slugify(label) || 'secao';
+      const base = slugify(label) || 'secao';
       const n = seen.get(base) ?? 0;
       seen.set(base, n + 1);
       return n === 0 ? base : `${base}-${n + 1}`;
     });
-  }
+  })();
 
-  $: ids = anchorIds(blocks);
+  $: totalSteps = etapas.filter((n) => n !== null).length;
 
   // flip-cards keyTerms: estado por bloco+termo
   let flippedTerms: Record<string, boolean> = {};
@@ -43,7 +37,7 @@
   // modo teste keyTerms: esconde respostas + conta revelados por bloco
   let quizMode: Record<number, boolean> = {};
   $: revealedByBlock = Object.fromEntries(
-    blocks.map((b, i) => [
+    ordered.map((b, i) => [
       i,
       b.type === 'keyTerms' ? b.items.filter((_, ki) => flippedTerms[`${i}-${ki}`] ?? false).length : 0
     ])
@@ -64,40 +58,71 @@
       .replace(/&gt;/g, '>')
       .replace(/&quot;/g, '"');
   }
+
+  $: etapaWord = locale === 'pt' ? 'Etapa' : 'Step';
 </script>
 
-<div class="space-y-7 text-[16px] leading-relaxed">
-  {#each blocks as b, i}
+<div class="text-[16px] leading-relaxed">
+  {#each ordered as b, i}
+    {@const etapa = etapas[i]}
     {#if b.type === 'lede'}
       <p class="text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{@html rt(b.text)}</p>
+      {#if totalSteps > 0}
+        <p class="mono mt-3 text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
+          {etapaWord}s · {totalSteps} {locale === 'pt' ? 'passos' : 'steps'} · {locale === 'pt' ? 'leia em ordem' : 'read in order'}
+        </p>
+      {/if}
+    {:else if b.type === 'overview'}
+      <section class="mt-6 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+        <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Mapa do tópico' : 'Topic map')}</h2>
+        <p class="text-[13px] text-stone-500 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes de começar.' : 'The essentials before you start.'}</p>
+        <div class="grid gap-2 sm:grid-cols-2">
+          {#each b.items as item}
+            <div class="rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 flex items-center gap-3">
+              {#if item.kind === 'image' && item.src}
+                <img src={item.src} alt={item.alt ?? item.label} loading="lazy" class="w-10 h-10 rounded-lg object-cover shrink-0" />
+              {:else}
+                <span class="mono text-[11px] font-bold text-stone-500 dark:text-stone-400 tabular-nums shrink-0">{item.value ?? '•'}</span>
+              {/if}
+              <span class="text-sm">{item.label}</span>
+            </div>
+          {/each}
+        </div>
+      </section>
     {:else if b.type === 'heading'}
-      <h2 id={ids[i]} class="serif text-2xl font-bold mt-4 pt-7 border-t border-stone-200 dark:border-stone-800 scroll-mt-24 flex items-baseline gap-2">
-        {@html rt(b.text)}
-        <a href="#{ids[i]}" aria-label="link" class="text-xs font-normal text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
+      <h2 id={ids[i]} class="scroll-mt-24 mt-8 flex items-start gap-3">
+        <span class="mono mt-1 shrink-0 w-9 h-9 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 grid place-items-center text-sm font-bold tabular-nums" aria-hidden="true">{etapa}</span>
+        <span class="min-w-0">
+          <span class="mono block text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">{etapaWord} {etapa} · {locale === 'pt' ? 'só usa o que já passou' : 'only uses what came before'}</span>
+          <span class="serif block text-2xl font-bold mt-0.5">{@html rt(b.text)}
+            <a href="#{ids[i]}" aria-label="link" class="ml-2 text-xs font-normal text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
+          </span>
+        </span>
       </h2>
     {:else if b.type === 'paragraph'}
-      <p class="text-stone-700 dark:text-stone-300">{@html rt(b.text)}</p>
+      <p class="mt-3 text-stone-700 dark:text-stone-300 overflow-hidden">{@html rt(b.text)}</p>
     {:else if b.type === 'list'}
       {#if b.ordered}
-        <ol class="list-decimal ml-6 space-y-1.5 text-stone-700 dark:text-stone-300">
+        <ol class="mt-3 list-decimal ml-6 space-y-1.5 text-stone-700 dark:text-stone-300">
           {#each b.items as item}<li>{@html rt(item)}</li>{/each}
         </ol>
       {:else}
-        <ul class="list-disc ml-6 space-y-1.5 text-stone-700 dark:text-stone-300">
+        <ul class="mt-3 list-disc ml-6 space-y-1.5 text-stone-700 dark:text-stone-300">
           {#each b.items as item}<li>{@html rt(item)}</li>{/each}
         </ul>
       {/if}
     {:else if b.type === 'image'}
-      <figure class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[560px] mx-auto">
+      <!-- Wikipedia-style: ao lado do texto no desktop, empilhada no mobile -->
+      <figure class="mt-4 mb-2 md:float-right md:ml-6 md:mb-4 md:w-[300px] md:max-w-[42%] rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40">
         <button
           type="button"
           on:click={() => openLightbox({ src: b.src, alt: b.alt, caption: plainCaption(b.caption), credit: b.credit, creditUrl: b.creditUrl })}
           aria-label="{b.alt} — {locale === 'pt' ? 'ampliar' : 'enlarge'}"
           class="block w-full cursor-zoom-in bg-stone-100 dark:bg-stone-900"
         >
-          <img src={b.src} alt={b.alt} loading="lazy" class="w-full max-h-[360px] object-contain" />
+          <img src={b.src} alt={b.alt} loading="lazy" class="w-full max-h-[260px] md:max-h-[220px] object-cover" />
         </button>
-        <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
+        <figcaption class="px-3 py-2 text-[12px] leading-snug text-stone-500">
           {@html rt(b.caption)}
           {#if b.credit}
             <span class="opacity-80">
@@ -107,8 +132,9 @@
         </figcaption>
       </figure>
     {:else if b.type === 'video'}
-      <figure>
-        <div class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 aspect-video bg-stone-900">
+      <figure class="mt-8 clear-both rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
+        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-1">{locale === 'pt' ? 'Assista para fixar' : 'Watch to lock it in'}</p>
+        <div class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 aspect-video bg-stone-900">
           <iframe
             class="w-full h-full"
             src="https://www.youtube-nocookie.com/embed/{b.youtubeId}"
@@ -123,15 +149,16 @@
         </figcaption>
       </figure>
     {:else if b.type === 'callout'}
-      <aside class="rounded-2xl border border-stone-300 dark:border-stone-700 bg-stone-100/70 dark:bg-white/[0.03] px-5 py-4">
+      <aside class="mt-6 clear-both rounded-2xl border border-stone-300 dark:border-stone-700 bg-stone-100/70 dark:bg-white/[0.03] px-5 py-4">
         {#if b.title}<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-1">{b.title}</p>{/if}
         <p class="text-[15px] text-stone-700 dark:text-stone-300">{@html rt(b.text)}</p>
       </aside>
     {:else if b.type === 'code'}
-      <pre class="mono rounded-2xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-5 py-4 text-[13px] leading-relaxed overflow-x-auto tabular-nums">{b.code}</pre>
+      <pre class="mono mt-4 rounded-2xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-5 py-4 text-[13px] leading-relaxed overflow-x-auto tabular-nums clear-both">{b.code}</pre>
     {:else if b.type === 'timeline'}
-      <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
-        <h2 class="serif text-xl font-bold mb-4">{@html rt(b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline'))}</h2>
+      <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+        <h2 class="serif text-xl font-bold">{@html rt(b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline'))}</h2>
+        <p class="text-[13px] text-stone-500 mt-1 mb-4">{locale === 'pt' ? 'Por que esta história importa: cada data explica uma decisão que você vai repetir no teclado.' : 'Why this history matters: each date explains a decision you will repeat at the keyboard.'}</p>
         <ol class="relative ml-2 border-l border-stone-300 dark:border-stone-700 space-y-5">
           {#each b.items as item}
             <li class="pl-5 relative">
@@ -144,7 +171,7 @@
         </ol>
       </section>
     {:else if b.type === 'keyTerms'}
-      <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+      <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts'))}</h2>
         <p class="text-[13px] text-stone-500 mb-4">
           {quizMode[i]
@@ -152,8 +179,8 @@
               ? 'Modo teste: vire cada carta e confira — sem olhar a resposta antes.'
               : 'Quiz mode: flip each card and check yourself — no peeking.'
             : locale === 'pt'
-              ? 'O vocabulário mínimo para dizer que domina o tema.'
-              : 'The minimum vocabulary to claim mastery.'}
+              ? 'Se você explicar estes termos com suas palavras, pode avançar.'
+              : 'If you can explain these terms in your own words, you may move on.'}
         </p>
         <div class="flex items-center gap-2 mb-4">
           <button
@@ -189,9 +216,9 @@
         </dl>
       </section>
     {:else if b.type === 'figures'}
-      <section id={ids[i]} class="scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
+      <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Atores' : 'People'))}</h2>
-        <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'Quem fez — pessoas e empresas por trás de cada salto.' : 'Who did it — people and companies behind each leap.'}</p>
+        <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'Quem abriu caminho — e o que roubar de cada um para o seu código.' : 'Who blazed the trail — and what to steal from each for your code.'}</p>
         <div class="grid gap-3 sm:grid-cols-2">
           {#each b.items as item}
             <div class="rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
@@ -220,26 +247,10 @@
         </div>
       </section>
     {:else if b.type === 'svg'}
-      <InlineSvg id={b.id} alt={b.alt} caption={b.caption} />
+      <div class="mt-4 clear-both"><InlineSvg id={b.id} alt={b.alt} caption={b.caption} /></div>
     {:else if b.type === 'interactive'}
-      <PlaygroundHost id={b.id} title={b.title} caption={b.caption} />
-    {:else if b.type === 'overview'}
-      <section class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
-        <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Mapa do tópico' : 'Topic map')}</h2>
-        <p class="text-[13px] text-stone-500 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes de começar.' : 'The essentials before you start.'}</p>
-        <div class="grid gap-2 sm:grid-cols-2">
-          {#each b.items as item}
-            <div class="rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 flex items-center gap-3">
-              {#if item.kind === 'image' && item.src}
-                <img src={item.src} alt={item.alt ?? item.label} loading="lazy" class="w-10 h-10 rounded-lg object-cover shrink-0" />
-              {:else}
-                <span class="mono text-[11px] font-bold text-stone-500 dark:text-stone-400 tabular-nums shrink-0">{item.value ?? '•'}</span>
-              {/if}
-              <span class="text-sm">{item.label}</span>
-            </div>
-          {/each}
-        </div>
-      </section>
+      <div class="mt-4 clear-both"><PlaygroundHost id={b.id} title={b.title} caption={b.caption} /></div>
     {/if}
   {/each}
+  <div class="clear-both"></div>
 </div>

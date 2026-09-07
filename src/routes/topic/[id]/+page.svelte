@@ -7,7 +7,7 @@
   import { SEMESTERS, topicChapter, isTopicOpen, phaseNeighbors } from '$lib/semesters';
   import { level, visibleBlocks, depthMeta } from '$lib/depth';
   import { reviewUnlock } from '$lib/unlock';
-  import { extractToc } from '$lib/article';
+  import { orderForLearning, extractTocKind, galleryFor } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicDone } from '$lib/progress';
   import {
     gamification,
@@ -40,7 +40,7 @@
   import ArticleBody from '$lib/components/ArticleBody.svelte';
   import ResourceCards from '$lib/components/ResourceCards.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
-  import { openLightbox } from '$lib/lightbox';
+  import TopicGallery from '$lib/components/TopicGallery.svelte';
 
   let tab: 'learn' | 'quiz' = 'learn';
   let quizKey = 0;
@@ -64,7 +64,21 @@
   $: done = topic ? isTopicDone($progress, topic.id, resCount) : false;
   $: best = topic ? ($progress.quizBest[topic.id] ?? 0) : 0;
   $: self = topic ? $progress.selfCheck[topic.id] : undefined;
-  $: toc = topic ? extractToc(visibleBlocks(topic.content ?? [], $level), $locale) : [];
+  // Wiki-v2: ordem canônica de leitura (etapas → história → atores → termos → vídeo → prática).
+  $: orderedBlocks = topic ? orderForLearning(visibleBlocks(topic.content ?? [], $level)) : [];
+  $: tocRaw = topic ? extractTocKind(orderedBlocks, $locale) : [];
+  // Numera headings como Etapas no índice (timeline/atores/termos seguem sem número).
+  $: toc = (() => {
+    let n = 0;
+    return tocRaw.map((e) => {
+      if (e.kind === 'heading') {
+        n += 1;
+        return { ...e, etapa: n };
+      }
+      return { ...e, etapa: null as number | null };
+    });
+  })();
+  $: gallery = topic ? galleryFor({ cover: topic.cover, content: topic.content ?? [] }) : [];
   $: orderedAll = getOrderedTopics($locale);
   // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
   $: neighbors = topic ? phaseNeighbors(topic.id) : { prevId: null, nextId: null, index: -1, total: 0 };
@@ -234,7 +248,7 @@
     <!-- Guia de sequência (§4): pré-reqs explícitos + frase-ponte -->
     {#if (topic.requires?.length ?? 0) > 0}
       <div class="mt-4 max-w-3xl rounded-2xl border border-stone-200 dark:border-stone-800 p-4">
-        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">🧭 {tt($locale, 'uses_from')}</p>
+        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">🧭 {tt($locale, 'uses_from')} · {$locale === 'pt' ? 'traga na mochila' : 'pack it in'}</p>
         {#if topic.buildsOn}<p class="text-sm text-stone-600 dark:text-stone-400 mt-1.5">{topic.buildsOn}</p>{/if}
         <p class="flex flex-wrap gap-2 mt-2.5">
           {#each topic.requires ?? [] as rid}
@@ -262,36 +276,20 @@
       </span>
     </div>
 
-    {#if topic.cover && tab === 'learn'}
-      <figure class="mt-6 rounded-3xl overflow-hidden border border-stone-200 dark:border-stone-800 ring-1 ring-stone-900/5 shadow-sm">
-        <button
-          type="button"
-          on:click={() => topic?.cover && openLightbox({ src: topic.cover.src, alt: topic.cover.alt, caption: topic.cover.caption, credit: topic.cover.credit, creditUrl: topic.cover.creditUrl })}
-          aria-label="{topic.cover.alt} — {$locale === 'pt' ? 'ampliar' : 'enlarge'}"
-          class="relative block w-full aspect-[21/9] overflow-hidden bg-stone-200 dark:bg-stone-800 cursor-zoom-in"
-        >
-          <img src={topic.cover.src} alt="" aria-hidden="true" loading="eager" class="absolute inset-0 h-full w-full object-cover blur-2xl scale-110 opacity-40" />
-          <img src={topic.cover.src} alt={topic.cover.alt} loading="eager" class="absolute inset-0 h-full w-full object-contain" />
-        </button>
-        {#if topic.cover.caption}
-          <figcaption class="px-4 py-2.5 text-[13px] text-stone-500 bg-stone-100/70 dark:bg-white/[0.03]">
-            {topic.cover.caption}
-            {#if topic.cover.credit}
-              <span class="opacity-80">
-                · {@html topic.cover.creditUrl ? `<a href="${topic.cover.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${topic.cover.credit}</a>` : topic.cover.credit}
-              </span>
-            {/if}
-          </figcaption>
-        {/if}
-      </figure>
+    {#if tab === 'learn' && gallery.length}
+      <div class="max-w-3xl"><TopicGallery items={gallery} locale={$locale} /></div>
     {/if}
 
     {#if tab === 'learn'}
-      <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_280px] lg:items-start">
-        <!-- Coluna principal: verbete corrido -->
+      <div class="mt-6 grid gap-8 lg:grid-cols-[1fr_280px] lg:items-start">
+        <!-- Coluna principal: verbete em etapas -->
         <div class="grid gap-6 min-w-0">
+          <div class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-5 py-4">
+            <p class="font-semibold text-[14px]">🧭 {tt($locale, 'how_read_t')}</p>
+            <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{tt($locale, 'how_read_d')}</p>
+          </div>
           {#if topic.content?.length}
-            <ArticleBody blocks={visibleBlocks(topic.content, $level)} locale={$locale} />
+            <ArticleBody blocks={orderedBlocks} locale={$locale} />
           {/if}
 
           <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
@@ -332,8 +330,8 @@
             <nav aria-label={tt($locale, 'toc_title')} class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5">
               <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">{tt($locale, 'toc_title')}</p>
               <ol class="space-y-1.5 text-sm">
-                {#each toc as entry, i}
-                  <li><a href="#{entry.id}" class="hover:underline underline-offset-4 {entry.id === activeId ? 'font-bold text-stone-900 dark:text-stone-100' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'}"><span class="mono text-[11px] text-stone-500 dark:text-stone-400 mr-1.5 tabular-nums">{i + 1}</span>{entry.text}</a></li>
+                {#each toc as entry}
+                  <li><a href="#{entry.id}" class="hover:underline underline-offset-4 {entry.id === activeId ? 'font-bold text-stone-900 dark:text-stone-100' : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'}"><span class="mono text-[11px] text-stone-500 dark:text-stone-400 mr-1.5 tabular-nums">{entry.etapa !== null && entry.etapa !== undefined ? `E${entry.etapa}` : '·'}</span>{entry.text}</a></li>
                 {/each}
               </ol>
             </nav>

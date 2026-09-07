@@ -229,6 +229,44 @@ const dict = {
   level_final: { pt: 'fechamento · quiz do nível', en: 'wrap-up · level quiz' },
   uses_from: { pt: 'Se apoia em', en: 'Builds on' },
   uses_from_none: { pt: 'Começa aqui — sem pré-requisitos.', en: 'Starts here — no prerequisites.' },
+  exp_kicker: { pt: 'Expedição · 16 bases · 160 aulas', en: 'Expedition · 16 basecamps · 160 lessons' },
+  exp_title_a: { pt: 'Do acampamento-base', en: 'From basecamp' },
+  exp_title_b: { pt: 'ao cume, uma base por vez.', en: 'to the summit, one base at a time.' },
+  exp_lede: {
+    pt: 'Cada base é um acampamento com 10 aulas: você chega com uma mochila, sai com uma ferramenta — e só marcha adiante com 100% dominado. Sem atalho, sem teleférico.',
+    en: 'Each basecamp holds 10 lessons: you arrive with a backpack, leave with a tool — and only march on with 100% mastered. No shortcuts, no cable car.'
+  },
+  exp_next: { pt: 'Próxima parada', en: 'Next stop' },
+  exp_how_t: { pt: 'Como marcha a expedição', en: 'How the expedition marches' },
+  exp_ritual: { pt: 'Ler → ver → marcar vistos → quiz 100%', en: 'Read → watch → mark seen → 100% quiz' },
+  exp_parallel: { pt: 'Matemática marcha em paralelo desde o dia 1', en: 'Math marches in parallel from day 1' },
+  exp_enter: { pt: 'Entrar na base →', en: 'Enter basecamp →' },
+  exp_boss: { pt: 'Prova final da base', en: 'Basecamp final exam' },
+  briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },
+  boss_label: { pt: 'Chefão da fase', en: 'Phase boss' },
+  gallery_label: { pt: 'Galeria', en: 'Gallery' },
+  gallery_hint: { pt: 'Toque para ampliar · tudo com fonte verificada', en: 'Tap to enlarge · all sources verified' },
+  how_read_t: { pt: 'Como ler esta aula', en: 'How to read this lesson' },
+  how_read_d: {
+    pt: 'Construção em etapas: cada parte só usa palavras já explicadas acima. Travou? Volte uma etapa — quase sempre é pré-requisito, não inteligência.',
+    en: 'Built in steps: each part only uses words already explained above. Stuck? Go back one step — it is almost always a prerequisite, not intelligence.'
+  },
+  etapa_word: { pt: 'Etapa', en: 'Step' },
+  steps_done: { pt: 'passos', en: 'steps' },
+  history_why: {
+    pt: 'Por que esta história importa: cada data explica uma decisão que você vai repetir no teclado.',
+    en: 'Why this history matters: each date explains a decision you will repeat at the keyboard.'
+  },
+  people_why: {
+    pt: 'Quem abriu caminho — e o que roubar de cada um para o seu código.',
+    en: 'Who blazed the trail — and what to steal from each for your code.'
+  },
+  terms_why: {
+    pt: 'Se você explicar estes termos com suas palavras, pode avançar.',
+    en: 'If you can explain these terms in your own words, you may move on.'
+  },
+  video_why: { pt: 'Assista para fixar', en: 'Watch to lock it in' },
+  study_why: { pt: 'Mão na massa', en: 'Hands on' },
 } as const;
 
 export type DictKey = keyof typeof dict;
