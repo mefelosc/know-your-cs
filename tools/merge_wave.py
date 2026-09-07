@@ -30,20 +30,30 @@ YT_RE = re.compile(r"[A-Za-z0-9_-]{11}")
 def http_code(url: str) -> int:
     # curl com retry: urllib falha nesta rede para alguns hosts (verificado:
     # curl devolve 200 onde urllib dá 0). HEAD e depois GET de escape.
+    # 429 do Commons = rate limit transitório (precedente 2026-09-05):
+    # espera e tenta de novo antes de declarar falha.
+    import time
+
+    last = 0
     for args in (
         ["curl", "-o", "/dev/null", "-s", "-I", "-w", "%{http_code}",
          "-A", "Mozilla/5.0 (kyc-merge)", "--max-time", "25", "--retry", "2", url],
         ["curl", "-o", "/dev/null", "-s", "-w", "%{http_code}",
          "-A", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "--max-time", "30", "--retry", "2", url],
     ):
-        try:
-            r = subprocess.run(args, capture_output=True, text=True, timeout=70)
-            code = int((r.stdout or "0").strip()[-3:])
+        for attempt in range(3):
+            try:
+                r = subprocess.run(args, capture_output=True, text=True, timeout=70)
+                code = int((r.stdout or "0").strip()[-3:])
+            except Exception:
+                code = 0
             if code == 200:
                 return code
             last = code
-        except Exception:
-            last = 0
+            if code == 429:
+                time.sleep(15)
+                continue
+            break
     return last
 
 
@@ -156,16 +166,30 @@ def main() -> None:
                     continue
                 known_ids.add(vid)
                 print(f"  OK video {tid} [{lang}]: {vid} — {title[:60]} ({author})")
-        # imagens novas: HTTP 200
+        # imagens novas: HTTP 200 (mantidas = grandfathered: já auditadas no
+        # currículo atual; a rede oscila 200/429/0 no mesmo minuto)
+        old_srcs = set()
+        for lang in ("pt", "en"):
+            old_srcs.update(
+                b.get("src", "") for b in arts[lang].get(tid, []) if b.get("type") == "image"
+            )
+            for b in arts[lang].get(tid, []):
+                if b.get("type") == "figures":
+                    old_srcs.update(it.get("src", "") for it in b["items"] if it.get("src"))
         for lang in ("pt", "en"):
             for b in new_blocks[lang]:
-                if b.get("type") != "image":
+                if b.get("type") != "image" and b.get("type") != "figures":
                     continue
-                code = http_code(b["src"])
-                if code != 200:
-                    errors.append(f"{tid} [{lang}]: imagem HTTP {code}: {b['src'][:80]}")
-                if not b.get("creditUrl", "").startswith("https://"):
-                    errors.append(f"{tid} [{lang}]: imagem sem creditUrl")
+                items = [b] if b.get("type") == "image" else b["items"]
+                for it in items:
+                    src = it.get("src", "")
+                    if not src or src in old_srcs:
+                        continue
+                    code = http_code(src)
+                    if code != 200:
+                        errors.append(f"{tid} [{lang}]: imagem HTTP {code}: {src[:80]}")
+                    if b.get("type") == "image" and not b.get("creditUrl", "").startswith("https://"):
+                        errors.append(f"{tid} [{lang}]: imagem sem creditUrl")
         # wiki links novos: HTTP 200 (amostra: só os que não existiam antes)
         old_urls = set()
         for lang in ("pt", "en"):
