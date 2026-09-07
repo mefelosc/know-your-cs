@@ -4584,6 +4584,41 @@
       "type": "list"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: onde a escada escorrega"
+    },
+    {
+      "type": "paragraph",
+      "text": "Primeira: converter NFA em DFA na mão e achar que o preço é linear. A construção de subconjuntos explode até 2ⁿ estados — NFA de 5 estados vira DFA de até 32, e é por isso que motor de Expressão regular esperto simula o NFA em vez de materializar o DFA. Segunda: validar HTML aninhado com regex porque “dessa vez o padrão é simples” — aninhamento arbitrário mora acima do nível finito da Hierarquia de Chomsky, e cada nova exceção na regex é um degrau cavado na direção errada: chame a Gramática livre de contexto com sua pilha. Terceira: ver `a*b*` aceitar “aabb” e concluir que ela conta — aceitar não é contar, e “aab” passa igual; o Autômato finito esquece quantidades assim que avança, e o Bombeamento da Etapa 3 é o detector oficial dessa ilusão. Quarta: esquecer o estado-morto ao desenhar o DFA — “terminar em 01” exige dizer para onde vai cada símbolo em cada estado, inclusive o 1 depois do 0; transição faltando é DFA incompleto, e autômato incompleto reprova cadeia válida. Tudo isso compila para a mesma ferramenta que o [compilador](https://pt.wikipedia.org/wiki/Compilador) usa: lexer finito com regex, parser com pilha — cada nível no seu quadrado da [linguagem formal](https://pt.wikipedia.org/wiki/Linguagem_formal)."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "NFA→DFA custa até 2ⁿ estados: simule o NFA, não materialize o DFA gigante.",
+        "HTML com regex é degrau errado: aninhamento pede Gramática livre de contexto, nível acima na Hierarquia de Chomsky.",
+        "`a*b*` aceita sem contar: Autômato finito esquece quantidade — Bombeamento desmascara.",
+        "DFA sem estado-morto é incompleto: toda seta de todo estado precisa de destino, inclusive a que quebra o prefixo."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o DFA termina-em-01 rodando no terminal"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tire o DFA do papel: a Expressão regular `[01]*01` é exatamente o autômato da Etapa 1 — qualquer prefixo, terminando em 01. Rode as seis cadeias e confira o gabarito: `True, False, True, True, False, True`. Se “001” der False no seu teste, o bug está no seu `match` parcial — use casamento total (`fullmatch`), porque DFA só aceita no fim da fita, nunca no meio."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import re\ntermina01 = re.compile(r'[01]*01')\ntestes = ['101', '100', '01', '001', '10', '1101']\nesperado = [True, False, True, True, False, True]\nresultado = [bool(termina01.fullmatch(s)) for s in testes]\nprint(resultado)  # gabarito: [True, False, True, True, False, True]\nprint(resultado == esperado)  # gabarito: True"
+    },
+    {
+      "type": "paragraph",
+      "text": "Gabarito conferido: `[True, False, True, True, False, True]` e `True`. Repare no “001”: zeros pares, termina em 01, aceita — o DFA não conta zeros por rings, ele alterna dois estados de paridade até o fim. Esse é o Autômato finito da Etapa 1 vivo no `grep` da Etapa 4: passear estados, um símbolo por seta, veredito só no fim."
+    },
+    {
       "items": [
         {
           "text": "Alan Turing descreve a máquina de estados com fita infinita para responder a Hilbert; no mesmo ano, Alonzo Church chega ao mesmo poder pelo cálculo lambda — nasce o medidor universal da computação.",
@@ -4690,7 +4725,7 @@
       "youtubeId": "WeRREvG6UfE"
     },
     {
-      "text": "Mão na massa: desenhe DFAs à mão — número par de zeros, terminar em 01 — e tente quebrar cada um com um contraexemplo. Depois prove que parênteses balanceados não são regulares por bombeamento, em voz alta. Só avance quando o `grep` parecer um passeio de estados. A prova exige 100%.",
+      "text": "Mão na massa: desenhe DFAs à mão — número par de zeros, terminar em 01 — e tente quebrar cada um com um contraexemplo. Depois prove que parênteses balanceados não são regulares por bombeamento, em voz alta. Só avance quando o `grep` parecer um passeio de estados. A prova exige 100%. E desenhe o DFA do termina-em-01 com o estado-morto explícito antes de rodar o código — seta faltando é reprovação anunciada. Feche provando em voz alta, por Bombeamento, que parênteses balanceados não são regulares.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -5692,6 +5727,41 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: o heap não é dicionário"
+    },
+    {
+      "type": "paragraph",
+      "text": "Primeira e mais cara: tratar o Heap como dicionário. Só o extremo mora na raiz em O(1); achar qualquer outro valor varre o Vetor inteiro em O(n), porque não há caminho de busca — quem precisa de busca e extremo juntos combina heap com mapa, nunca heap puro. Segunda: esquecer que o heap do Python é min-heap e montar a Fila de prioridade ao contrário — relatório urgente com número alto dorme enquanto e-mail com número baixo passa na frente; max-heap em `heapq` pede prioridade negada. Terceira: alimentar a BST com entrada ordenada e culpar o algoritmo pela lentidão — a degeneração em lista é culpa da entrada, e o remédio é o Balanceamento da Etapa 3 ou o embaralhamento da entrada. Quarta: pedir Top-k ordenando tudo: `sort` O(n log n) onde um heap de k resolve em O(n log k) — com k = 10 e n = 1 bilhão, a diferença é entre minutos e desistência; o [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional) agenda processos com a mesma ideia, sempre pescando o mais urgente sem reordenar o mundo."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Heap não busca: só o topo é O(1), o resto é varredura O(n) no Vetor.",
+        "`heapq` é min-heap: menor número sai primeiro — negue a prioridade para max-heap.",
+        "BST + entrada ordenada = lista: Balanceamento ou embaralhe, nunca confie na sorte.",
+        "Top-k nunca ordena tudo: heap de k sobre passada linear, como manda o [algoritmo de ordenação](https://pt.wikipedia.org/wiki/Algoritmo_de_ordena%C3%A7%C3%A3o) certo para cada caso."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o top-3 do boletim sem ordenar a turma"
+    },
+    {
+      "type": "paragraph",
+      "text": "Pegue um boletim de seis alunos e pesque os três maiores sem ordenar nada: `heapq.nlargest` mantém um Heap de 3 passeando sobre a lista — cada nota nova compara só com o menor do trio. Rode e confira o gabarito: se a ordem sair trocada, veja se você passou `key` certo — o erro mora sempre na chave de comparação, nunca no heap."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import heapq\nnotas = [('ana', 7), ('bruno', 9), ('cia', 5), ('duda', 10), ('elis', 8), ('fabi', 6)]\ntop3 = heapq.nlargest(3, notas, key=lambda v: v[1])\nprint(top3)  # gabarito: [('duda', 10), ('bruno', 9), ('elis', 8)]"
+    },
+    {
+      "type": "paragraph",
+      "text": "Gabarito conferido: `[('duda', 10), ('bruno', 9), ('elis', 8)]`. Três vagas, uma passada, zero sort completo — esse é o Top-k da Etapa 4 trabalhando: Fila de prioridade com tamanho fixo, extremo na porta, resto descartado sem dó."
+    },
+    {
       "items": [
         {
           "text": "Adelson-Velsky e Landis publicam a primeira árvore auto-balanceada: medir a diferença de alturas e rotacionar quando estoura — a disciplina que tranca a busca em O(log n).",
@@ -5791,7 +5861,7 @@
       "youtubeId": "9GdesxWtOgs"
     },
     {
-      "text": "Insira 8, 3, 10, 1, 6 à mão numa BST desenhando cada descida, depois repita com a entrada ordenada 1, 2, 3, 4, 5 e veja a degeneração acontecer. No código da Etapa 2, troque as prioridades e confirme a ordem de saída. Só avance quando disser sem consulta onde mora cada filho no vetor — e qual rotação salva a árvore desbalanceada.",
+      "text": "Insira 8, 3, 10, 1, 6 à mão numa BST desenhando cada descida, depois repita com a entrada ordenada 1, 2, 3, 4, 5 e veja a degeneração acontecer. No código da Etapa 2, troque as prioridades e confirme a ordem de saída. Só avance quando disser sem consulta onde mora cada filho no vetor — e qual rotação salva a árvore desbalanceada. Por fim, rode o top-3 da Etapa 6 com k = 2 e k = 5 e recite as quatro armadilhas da Etapa 5 — Heap que não busca, min-heap invertido, BST ordenada e Top-k com sort — sem olhar.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -7678,6 +7748,41 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: as quatro confusões que reprovam"
+    },
+    {
+      "type": "paragraph",
+      "text": "Primeira: achar que árvore balanceada é rápida sempre. A AVL só é afiada porque o Fator de balanceamento é medido e cobrado a cada operação — sem a Rotação correspondente, ela é uma BST comum fantasiada. Segunda: girar para o lado errado. A Rotação preserva a ordem esquerda-menor-direita-maior só quando o giro acompanha o lado pesado: desbalanceou à direita, gira à esquerda; inverta e você monta uma árvore ordenada errada que passa em teste pequeno e quebra em produção. Terceira: plantar B-tree na memória RAM por achar que nó gordo é sempre melhor — nó gordo serve ao disco e ao [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados), onde cada descida custa uma leitura de página; na memória, o ponteiro extra só engorda o cache. Quarta: usar Trie para tudo porque O(k) parece O(1) — não é: k cresce com a palavra, e cada nível cobra ponteiros que estouram a memória em dicionários grandes; para conjunto ordenado genérico, a Rubro-negra das bibliotecas continua sendo a [estrutura de dados](https://pt.wikipedia.org/wiki/Estrutura_de_dados) padrão."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "AVL sem rotação cobrada é BST fantasiada: o Fator de balanceamento sem manutenção não garante nada.",
+        "Giro para o lado errado quebra a ordem: desbalanceou à direita, gira à esquerda — sempre acompanhando o peso.",
+        "B-tree é para disco e banco de dados, não para RAM: nó gordo casa com página, não com cache.",
+        "Trie cobra memória por nível: prefixo gigante pede variante compacta, conjunto ordenado pede Rubro-negra."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: quantos andares para um milhão de registros"
+    },
+    {
+      "type": "paragraph",
+      "text": "Faça a conta que Bayer e McCreight fizeram em 1972 antes de publicar a B-tree: com 200 chaves por nó, cada nível multiplica a capacidade por 200 — um andar guarda 200, dois guardam 40 mil, três guardam 8 milhões. Um milhão de registros cabe, portanto, em altura 3: três leituras de página e acabou, contra vinte descidas de uma binária. Rode a conta e confira o gabarito: se der outro número, revise a base do logaritmo — o erro mora sempre na base trocada."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import math\npor_no = 200\nregistros = 1_000_000\naltura = math.ceil(math.log(registros, por_no))\nprint(por_no ** 2)  # 40000: dois andares nao bastam\nprint(por_no ** 3)  # 8000000: tres andares sobram\nprint(altura)  # gabarito: 3"
+    },
+    {
+      "type": "paragraph",
+      "text": "Gabarito conferido: `40000`, `8000000`, `3`. Três andares para um milhão de registros com 200 chaves por nó — e a mesma conta explica por que o índice do Postgres raramente passa de 4 níveis: a B-tree compra altura com largura, e largura de página é barata no disco."
+    },
+    {
       "items": [
         {
           "text": "Edward Fredkin publica a 'trie memory': guardar palavras pelos prefixos compartilhados — buscar caminhando por letras em vez de comparar.",
@@ -7767,7 +7872,7 @@
       "youtubeId": "yuKcg4TcTOk"
     },
     {
-      "text": "Insira 1, 2, 3 à mão com e sem a regra AVL desenhando a rotação, depois simule a busca por 'carro' e 'carta' numa trie de três palavras. Compare os custos: altura de B-tree com 200 chaves por nó para um milhão de registros. Só avance quando disser sem consulta qual árvore cada cenário pede — e qual invariante cada uma mantém.",
+      "text": "Insira 1, 2, 3 à mão com e sem a regra AVL desenhando a rotação, depois simule a busca por 'carro' e 'carta' numa trie de três palavras. Compare os custos: altura de B-tree com 200 chaves por nó para um milhão de registros. Só avance quando disser sem consulta qual árvore cada cenário pede — e qual invariante cada uma mantém. Depois refaça a conta da Etapa 6 trocando 200 por 100 e confira que a altura continua 3 — e cite de cabeça as quatro armadilhas da Etapa 5 antes de dizer que entendeu rotação.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -22119,6 +22224,42 @@
       "type": "list"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: a portaria que parece segura"
+    },
+    {
+      "type": "paragraph",
+      "text": "Primeira: guardar JWT em `localStorage` porque um tutorial mandou. Qualquer script injetado por XSS lê tudo dali — a Sessão segura mora em cookie `httpOnly`, invisível ao JavaScript, com `Secure` e `SameSite` ligados. Segunda: pedir Escopo largo no OAuth 2.0 por preguiça — “acesso total” transforma qualquer vazamento de token em desastre; peça a permissão mínima com o prazo mínimo, como a Etapa 3 ensinou. Terceira: botão de sair que só apaga o cookie no navegador e deixa a Sessão viva no servidor — logout de mentira, sessão reutilizável por quem a copiou. Quarta: hash rápido para senha — MD5 e SHA-1 foram feitos para velocidade, e velocidade é exatamente o que o atacante com GPU quer; Hash de senha pede função lenta com sal (bcrypt, Argon2), que o [phishing](https://pt.wikipedia.org/wiki/Phishing) não derrota mas a pressa do atacante agradece. Quinta: tratar SMS como MFA forte — troca de chip na operadora (SIM swap) desvia o código pelo [HTTPS](https://pt.wikipedia.org/wiki/HTTPS) mais bem configurado do mundo; app autenticador ou chave física enterram o SMS, e a [criptografia](https://pt.wikipedia.org/wiki/Criptografia) do TOTP não viaja pela rede telefônica."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "JWT em localStorage é XSS com atalho: Sessão em cookie httpOnly + Secure + SameSite.",
+        "Escopo largo é vazamento ampliado: OAuth 2.0 com permissão mínima e prazo curto.",
+        "Logout que não mata a Sessão no servidor é teatro: destrua dos dois lados.",
+        "Hash rápido (MD5/SHA-1) é presente para GPU: Hash de senha lento com sal único.",
+        "SMS como único MFA cai no SIM swap: TOTP ou chave física, códigos de recuperação impressos."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o hash que segura a GPU"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sinta na mão por que hash lento vence: derive duas vezes a mesma frase com sais diferentes usando PBKDF2 — os resumos saem diferentes (o sal cumpre o dever), a verificação com a frase certa passa e com a errada falha. Rode e confira o gabarito: `True` e depois `False`. Se inverter, releia a comparação — `compare_digest` compara o derivado com o guardado, nunca a senha com ela mesma."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import hashlib, hmac, os\nsal = os.urandom(16)\nguardado = hashlib.pbkdf2_hmac('sha256', 'frase-longa-de-exemplo'.encode(), sal, 100_000)\nok = hmac.compare_digest(guardado, hashlib.pbkdf2_hmac('sha256', 'frase-longa-de-exemplo'.encode(), sal, 100_000))\nerrada = hmac.compare_digest(guardado, hashlib.pbkdf2_hmac('sha256', 'troquei-uma-letra'.encode(), sal, 100_000))\nprint('certa:', ok)  # gabarito: True\nprint('errada:', errada)  # gabarito: False"
+    },
+    {
+      "type": "paragraph",
+      "text": "Gabarito conferido: `certa: True`, `errada: False`. Cem mil iterações por conferência é troco para o seu login e muro para o dicionário do atacante — esse é o Hash de senha da Etapa 1 trabalhando, com o MFA da Etapa 2 de guarda e o Escopo mínimo do OAuth 2.0 e do JWT limitando o estrago do que mesmo assim vazar."
+    },
+    {
       "type": "timeline",
       "title": "Linha do tempo",
       "items": [
@@ -22190,7 +22331,7 @@
       "title": "2FA (Two Factor Authentication - Autenticação de Dois Fatores) // Dicionário do Programador (Código Fonte TV)"
     },
     {
-      "text": "Rode o programa da Etapa 2, anote o TOTP e confirme que ele muda a cada 30 segundos. Depois faça a auditoria da sua própria portaria: ligue o MFA nas suas contas importantes, confira se algum projeto seu guarda senha sem hash lento e troque uma senha reutilizada por frase longa no gerenciador. Portaria auditada, segundo fator ligado, sessão amarrada: só então avance — a prova exige 100%.",
+      "text": "Rode o programa da Etapa 2, anote o TOTP e confirme que ele muda a cada 30 segundos. Depois faça a auditoria da sua própria portaria: ligue o MFA nas suas contas importantes, confira se algum projeto seu guarda senha sem hash lento e troque uma senha reutilizada por frase longa no gerenciador. Portaria auditada, segundo fator ligado, sessão amarrada: só então avance — a prova exige 100%. E rode o hash da Etapa 6 trocando o sal entre derivação e conferência para ver o `False` aparecer — prova viva de que sal não é enfeite. Só avance recitando as cinco armadilhas da Etapa 5 de cabeça.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -23941,6 +24082,42 @@
       "type": "list"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: o CRUD que parece pronto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Primeira: o N+1 disfarçado de lista simples. Devolver pedidos com o nome do usuário buscado item a item transforma 1 consulta em 1 + N — e com N = 1000 o [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) derrete; conte as queries no log e resolva com carregamento antecipado (eager loading), trazendo a relação junto. Segunda: dogma HATEOAS — achar que sem hipermídia em cada resposta “não é REST de verdade” e atrasar a API por pureza; na prática, Recurso com nome de coisa, verbo certo e Status code honesto já é o contrato que o front precisa, e a tese fica para depois do deploy. Terceira: esconder erro em 200 com corpo de sucesso — o cliente conta como acerto, o monitoramento não dispara, e o bug passeia invisível; a Validação devolve 422 explicativo por campo, o inexistente devolve 404, e 500 nunca vaza detalhe interno. Quarta: paginar por offset em base que muda — entre a página 1 e a 2 entram 3 itens e tudo duplica ou pula; a Paginação por cursor (depois deste id, N itens) fica estável sob inserção, como a Etapa 2 prometeu. Quinta: segredo no código — chave de API colada no fonte vaza no primeiro `git push` descuidado e mora para sempre no histórico; segredo vive em variável de ambiente, e a [URL](https://pt.wikipedia.org/wiki/URL) pública só recebe o teste de fumaça depois do deploy no [servidor web](https://pt.wikipedia.org/wiki/Servidor_web) de verdade."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Lista que busca relação item a item é N+1: conte as queries, traga a relação com eager loading.",
+        "HATEOAS não trava entrega: Recurso + verbo + Status code honesto já é REST que serve.",
+        "Erro escondido em 200 é bug invisível: Validação com 422 por campo, 404 para o inexistente.",
+        "Offset em base viva duplica e pula: Paginação por cursor, estável sob inserção.",
+        "Segredo no fonte vaza no git: ambiente guarda, OpenAPI documenta, [teste de software](https://pt.wikipedia.org/wiki/Teste_de_software) de fumaça confirma na URL pública."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: a página que não duplica nem pula"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sinta a diferença que a Etapa 2 prometeu: pagine a mesma lista das duas formas enquanto 3 itens novos entram no topo entre as leituras. Com offset, a página 2 repete nomes; com cursor (depois do último id visto), cada item aparece exatamente uma vez. Rode e confira o gabarito: o offset devolve `['ana', 'bruno', 'cia']` de novo na página 2, o cursor segue em frente com `['duda', 'elis', 'fabi']` — e a comparação final marca `True` para a repetição do offset."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "base = ['ana', 'bruno', 'cia', 'duda', 'elis', 'fabi']\npag1 = base[0:3]  # cliente leu: ana, bruno, cia\nbase = ['x', 'y', 'z'] + base  # 3 itens entram no topo\npag2_offset = base[3:6]  # offset 3 agora aponta p/ ana, bruno, cia de novo\nprint(pag1)  # gabarito: ['ana', 'bruno', 'cia']\nprint(pag2_offset)  # gabarito: ['ana', 'bruno', 'cia'] (duplicou!)\nids = {nome: i for i, nome in enumerate(base)}\ncursor = ids['cia']\npag2_cursor = [n for n in base if ids[n] > cursor][:3]\nprint(pag2_cursor)  # gabarito: ['duda', 'elis', 'fabi']\nprint(pag2_offset == pag1)  # gabarito: True (offset repetiu)"
+    },
+    {
+      "type": "paragraph",
+      "text": "Gabarito conferido: `['ana', 'bruno', 'cia']`, `['ana', 'bruno', 'cia']` duplicado no offset, `['duda', 'elis', 'fabi']` no cursor, `True` na repetição. Três inserções no topo bastam para quebrar o offset — e é por isso que a Paginação por cursor é o padrão da Etapa 2: o contrato promete fatias estáveis, a Validação barra cursor inválido com 422, o Status code conta a história certa, e a OpenAPI registra o parâmetro `cursor` para o cliente nunca precisar adivinhar."
+    },
+    {
       "items": [
         {
           "text": "A web precisa chamar programas no servidor: o CGI define a ponte entre servidor web e processo externo — nasce o backend dinâmico.",
@@ -24003,7 +24180,7 @@
       "youtubeId": "Qd8JT0bnJGs"
     },
     {
-      "text": "Rode o exemplo, estenda com `GET /itens` paginado e `DELETE /itens/{nome}`, escreva o contrato em tabela, publique (Render, Fly ou Railway) e teste a URL pública com `curl` — incluindo o 422 sem nome. Só avance depois de um colega consumir sua API sem você explicar nada: contrato bom dispensa intérprete.",
+      "text": "Rode o exemplo, estenda com `GET /itens` paginado e `DELETE /itens/{nome}`, escreva o contrato em tabela, publique (Render, Fly ou Railway) e teste a URL pública com `curl` — incluindo o 422 sem nome. Só avance depois de um colega consumir sua API sem você explicar nada: contrato bom dispensa intérprete. E provoque o N+1 de propósito num projeto seu contando as queries no log antes e depois do eager loading — número na tela fixa mais que parágrafo. Só avance com cursor implementado, segredo no ambiente e as cinco armadilhas da Etapa 5 recitadas sem consulta.",
       "title": "Mão na massa",
       "type": "callout"
     }

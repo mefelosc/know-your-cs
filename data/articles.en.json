@@ -4584,6 +4584,41 @@
       "type": "list"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: where the ladder slips"
+    },
+    {
+      "type": "paragraph",
+      "text": "First: converting an NFA to a DFA by hand and assuming linear cost. Subset construction blows up to 2ⁿ states — a 5-state NFA becomes a DFA of up to 32, which is why a smart Regular expression engine simulates the NFA instead of materializing the DFA. Second: validating nested HTML with regex because “this time the pattern is simple” — arbitrary nesting lives above the finite level of the Chomsky hierarchy, and each new regex exception digs one step in the wrong direction: call the Context-free grammar with its stack. Third: watching `a*b*` take “aabb” and concluding it counts — accepting is not counting, and “aab” passes just the same; the Finite automaton forgets quantities as soon as it moves on, and Step 3's Pumping is the official detector of that illusion. Fourth: forgetting the dead state when drawing the DFA — “ends in 01” must say where every symbol goes in every state, including a 1 after a 0; a missing transition is an incomplete DFA, and an incomplete automaton rejects valid strings. All of this compiles into the same tooling the [compiler](https://en.wikipedia.org/wiki/Compiler) uses: a finite lexer with regex, a stack parser — each level in its own square of [formal language](https://en.wikipedia.org/wiki/Formal_language) theory."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "NFA→DFA costs up to 2ⁿ states: simulate the NFA, do not materialize the giant DFA.",
+        "HTML with regex is the wrong rung: nesting wants a Context-free grammar, one level up the Chomsky hierarchy.",
+        "`a*b*` takes without counting: Finite automata forget quantities — Pumping unmasks them.",
+        "A DFA without a dead state is incomplete: every arrow from every state needs a target, including the one breaking the prefix."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the ends-in-01 DFA running in the terminal"
+    },
+    {
+      "type": "paragraph",
+      "text": "Take the DFA off paper: the Regular expression `[01]*01` is exactly the Step 1 automaton — any prefix, ending in 01. Run the six strings and check the answer: `True, False, True, True, False, True`. If “001” comes out False in your test, the bug is your partial `match` — use total matching (`fullmatch`), because a DFA accepts only at the tape's end, never mid-way."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import re\nends01 = re.compile(r'[01]*01')\ntests = ['101', '100', '01', '001', '10', '1101']\nexpected = [True, False, True, True, False, True]\nresult = [bool(ends01.fullmatch(s)) for s in tests]\nprint(result)  # answer: [True, False, True, True, False, True]\nprint(result == expected)  # answer: True"
+    },
+    {
+      "type": "paragraph",
+      "text": "Checked answer: `[True, False, True, True, False, True]` and `True`. Note “001”: even zeros, ends in 01, accepted — the DFA does not count zeros with rings, it flips two parity states to the end. That is Step 1's Finite automaton alive inside Step 4's `grep`: strolling states, one symbol per arrow, verdict only at the end."
+    },
+    {
       "items": [
         {
           "text": "Alan Turing sketches the state machine with infinite tape to answer Hilbert; that same year Alonzo Church reaches the same power through lambda calculus — the universal meter of computing is born.",
@@ -4690,7 +4725,7 @@
       "youtubeId": "58N2N7zJGrQ"
     },
     {
-      "text": "Hands on: hand-draw DFAs — even zeros, ends in 01 — and try to break each one with a counterexample. Then prove balanced parens are not regular by pumping, out loud. Move on only when `grep` feels like a walk through states. The exam wants 100%.",
+      "text": "Hands on: hand-draw DFAs — even zeros, ends in 01 — and try to break each one with a counterexample. Then prove balanced parens are not regular by pumping, out loud. Move on only when `grep` feels like a walk through states. The exam wants 100%. And draw the ends-in-01 DFA with its dead state explicit before running the code — a missing arrow is failure foretold. Close by proving out loud, via Pumping, that balanced parens are not regular.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -5692,6 +5727,41 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the heap is not a dictionary"
+    },
+    {
+      "type": "paragraph",
+      "text": "First and priciest: treating the Heap as a dictionary. Only the extreme lives at the root in O(1); finding any other value scans the whole Array in O(n), because there is no search path — whoever needs search plus extremes pairs a heap with a map, never a bare heap. Second: forgetting Python's heap is a min-heap and building the Priority queue backwards — an urgent report with a high number sleeps while a low-numbered email jumps ahead; max-heaps in `heapq` need negated priorities. Third: feeding the BST sorted input and blaming the algorithm for the slowness — degenerating into a list is the input's fault, and the cure is Step 3's Balancing or shuffling the input. Fourth: answering top-k by sorting everything: O(n log n) `sort` where a heap of k solves it in O(n log k) — with k = 10 and n = one billion, the gap is minutes versus giving up; the [operating system](https://en.wikipedia.org/wiki/Operating_system) schedules processes on the same idea, always fishing the most urgent without re-sorting the world."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Heaps do not search: only the top is O(1), the rest is an O(n) Array scan.",
+        "`heapq` is a min-heap: smallest number leaves first — negate priorities for max-heaps.",
+        "BST plus sorted input equals a list: Balancing or shuffle, never trust luck.",
+        "Top-k never sorts everything: a heap of k over one linear pass, as the right [sorting algorithm](https://en.wikipedia.org/wiki/Sorting_algorithm) for each case demands."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the gradebook top-3 without sorting the class"
+    },
+    {
+      "type": "paragraph",
+      "text": "Take a six-student gradebook and fish the top three without sorting anything: `heapq.nlargest` keeps a Heap of 3 strolling over the list — each new grade compares only against the trio's smallest. Run it and check the answer: if the order comes out shuffled, check whether you passed `key` correctly — the bug always lives in the comparison key, never in the heap."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import heapq\ngrades = [('ana', 7), ('bruno', 9), ('cia', 5), ('duda', 10), ('elis', 8), ('fabi', 6)]\ntop3 = heapq.nlargest(3, grades, key=lambda v: v[1])\nprint(top3)  # answer: [('duda', 10), ('bruno', 9), ('elis', 8)]"
+    },
+    {
+      "type": "paragraph",
+      "text": "Checked answer: `[('duda', 10), ('bruno', 9), ('elis', 8)]`. Three slots, one pass, zero full sort — that is Step 4's Top-k at work: a fixed-size Priority queue, extremes at the door, the rest discarded without mercy."
+    },
+    {
       "items": [
         {
           "text": "Adelson-Velsky and Landis publish the first self-balancing tree: measure the height gap and rotate when it bursts — the discipline locking search at O(log n).",
@@ -5791,7 +5861,7 @@
       "youtubeId": "EPwWrs8OtfI"
     },
     {
-      "text": "Hand-insert 8, 3, 10, 1, 6 into a BST drawing each descent, then repeat with sorted input 1, 2, 3, 4, 5 and watch degeneration happen. In the Step 2 code, swap priorities and confirm the output order. Only move on when you can say with no lookup where each child lives in the array — and which rotation saves the unbalanced tree.",
+      "text": "Hand-insert 8, 3, 10, 1, 6 into a BST drawing each descent, then repeat with sorted input 1, 2, 3, 4, 5 and watch degeneration happen. In the Step 2 code, swap priorities and confirm the output order. Only move on when you can say with no lookup where each child lives in the array — and which rotation saves the unbalanced tree. Finally, run the Step 6 top-3 with k = 2 and k = 5 and recite the four Step 5 traps — non-searching Heap, flipped min-heap, sorted BST, Top-k via sort — without looking.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -7678,6 +7748,41 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the four confusions that fail exams"
+    },
+    {
+      "type": "paragraph",
+      "text": "First: believing a balanced tree is always fast. AVL is sharp only because the Balance factor is measured and enforced on every operation — without its Rotation, it is an ordinary BST in costume. Second: rotating the wrong way. A Rotation preserves the left-smaller-right-bigger order only when the spin follows the heavy side: unbalanced to the right, rotate left; flip it and you build a wrongly ordered tree that passes small tests and breaks in production. Third: planting a B-tree in RAM thinking fat nodes are always better — fat nodes serve disks and the [database](https://en.wikipedia.org/wiki/Database), where each descent costs a page read; in memory the extra pointers only bloat the cache. Fourth: using a Trie for everything because O(k) looks like O(1) — it is not: k grows with the word, and every level charges pointers that blow up memory on big dictionaries; for a generic ordered set, the library Red–black remains the default [data structure](https://en.wikipedia.org/wiki/Data_structure)."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "AVL without enforced rotation is a dressed-up BST: an unenforced Balance factor guarantees nothing.",
+        "Spinning the wrong way breaks the order: heavy on the right, rotate left — always follow the weight.",
+        "B-trees are for disks and databases, not RAM: fat nodes match pages, not caches.",
+        "Tries charge memory per level: giant prefixes want compact variants, ordered sets want Red–black."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: how many floors for a million records"
+    },
+    {
+      "type": "paragraph",
+      "text": "Do the math Bayer and McCreight did in 1972 before publishing the B-tree: with 200 keys per node, each level multiplies capacity by 200 — one floor holds 200, two hold 40 thousand, three hold 8 million. A million records therefore fits in height 3: three page reads and done, versus twenty descents in a binary tree. Run the math and check the answer: if you get another number, recheck the logarithm base — the bug always lives in the swapped base."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import math\nper_node = 200\nrecords = 1_000_000\nheight = math.ceil(math.log(records, per_node))\nprint(per_node ** 2)  # 40000: two floors fall short\nprint(per_node ** 3)  # 8000000: three floors spare room\nprint(height)  # answer: 3"
+    },
+    {
+      "type": "paragraph",
+      "text": "Checked answer: `40000`, `8000000`, `3`. Three floors for a million records at 200 keys per node — and the same math explains why the Postgres index rarely exceeds 4 levels: the B-tree buys height with width, and page width is cheap on disk."
+    },
+    {
       "items": [
         {
           "text": "Edward Fredkin publishes 'trie memory': storing words by shared prefixes — finding by walking letters instead of comparing.",
@@ -7767,7 +7872,7 @@
       "youtubeId": "Hazb9VMDrdk"
     },
     {
-      "text": "Hand-insert 1, 2, 3 with and without the AVL rule drawing the rotation, then simulate looking up 'car' and 'cart' in a three-word trie. Compare costs: B-tree height with 200 keys per node for a million records. Only move on when you can say with no lookup which tree each scenario wants — and which invariant each keeps.",
+      "text": "Hand-insert 1, 2, 3 with and without the AVL rule drawing the rotation, then simulate looking up 'car' and 'cart' in a three-word trie. Compare costs: B-tree height with 200 keys per node for a million records. Only move on when you can say with no lookup which tree each scenario wants — and which invariant each keeps. Then redo the Step 6 math with 100 instead of 200 and confirm the height stays 3 — and recite the four Step 5 traps from memory before claiming you understand rotations.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -22119,6 +22224,42 @@
       "type": "list"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the front desk that looks secure"
+    },
+    {
+      "type": "paragraph",
+      "text": "First: storing JWT in `localStorage` because some tutorial said so. Any XSS-injected script reads everything there — a safe Session lives in an `httpOnly` cookie, invisible to JavaScript, with `Secure` and `SameSite` on. Second: requesting a broad Scope in OAuth 2.0 out of laziness — “full access” turns any token leak into a disaster; ask the minimum permission with the minimum lifetime, as Step 3 taught. Third: a logout button that only deletes the browser cookie and leaves the Session alive on the server — fake logout, reusable by whoever copied it. Fourth: fast hashes for passwords — MD5 and SHA-1 were built for speed, and speed is exactly what the GPU attacker wants; Password hash demands a slow salted function (bcrypt, Argon2), which [phishing](https://en.wikipedia.org/wiki/Phishing) does not defeat but attacker haste appreciates. Fifth: treating SMS as strong MFA — a carrier SIM swap diverts the code past the best-configured [HTTPS](https://en.wikipedia.org/wiki/HTTPS) on earth; authenticator apps or hardware keys bury SMS, and TOTP [cryptography](https://en.wikipedia.org/wiki/Cryptography) never crosses the phone network."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "JWT in localStorage is XSS with a shortcut: Sessions in httpOnly + Secure + SameSite cookies.",
+        "Broad Scope widens every leak: OAuth 2.0 with minimum permission and short lifetime.",
+        "Logout that does not kill the server-side Session is theater: destroy on both sides.",
+        "Fast hashes (MD5/SHA-1) gift-wrap passwords for GPUs: slow Password hash with unique salt.",
+        "SMS as the only MFA falls to SIM swaps: TOTP or hardware keys, printed recovery codes."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the hash that holds off the GPU"
+    },
+    {
+      "type": "paragraph",
+      "text": "Feel why slow hashes win: derive the same passphrase twice with different salts using PBKDF2 — the digests come out different (salt doing its duty), verification with the right passphrase passes and with the wrong one fails. Run it and check the answer: `True` then `False`. If flipped, re-read the comparison — `compare_digest` compares the derived value against the stored one, never the password against itself."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import hashlib, hmac, os\nsalt = os.urandom(16)\nstored = hashlib.pbkdf2_hmac('sha256', 'sample-long-passphrase'.encode(), salt, 100_000)\nok = hmac.compare_digest(stored, hashlib.pbkdf2_hmac('sha256', 'sample-long-passphrase'.encode(), salt, 100_000))\nwrong = hmac.compare_digest(stored, hashlib.pbkdf2_hmac('sha256', 'changed-one-letter'.encode(), salt, 100_000))\nprint('right:', ok)  # answer: True\nprint('wrong:', wrong)  # answer: False"
+    },
+    {
+      "type": "paragraph",
+      "text": "Checked answer: `right: True`, `wrong: False`. A hundred thousand iterations per check is pocket change for your login and a wall for the attacker's dictionary — that is Step 1's Password hash at work, with Step 2's MFA on guard and the minimal Scope of OAuth 2.0 and JWT capping the damage of whatever still leaks."
+    },
+    {
       "type": "timeline",
       "title": "Timeline",
       "items": [
@@ -22190,7 +22331,7 @@
       "title": "How NOT to Store Passwords! - Computerphile"
     },
     {
-      "text": "Run the Step 2 program, note the TOTP, and confirm it changes every 30 seconds. Then audit your own front desk: switch MFA on for your important accounts, check whether any of your projects stores passwords without slow hashing, and swap one reused password for a long manager-held passphrase. Desk audited, second factor on, session tied down: only then move on — the exam demands 100%.",
+      "text": "Run the Step 2 program, note the TOTP, and confirm it changes every 30 seconds. Then audit your own front desk: switch MFA on for your important accounts, check whether any of your projects stores passwords without slow hashing, and swap one reused password for a long manager-held passphrase. Desk audited, second factor on, session tied down: only then move on — the exam demands 100%. And run the Step 6 hash swapping the salt between derivation and check to watch `False` appear — living proof salt is not decoration. Move on only after reciting the five Step 5 traps from memory.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -23941,6 +24082,42 @@
       "type": "list"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the CRUD that looks done"
+    },
+    {
+      "type": "paragraph",
+      "text": "First: N+1 disguised as a simple list. Returning orders with each item's user name fetched one by one turns 1 query into 1 + N — and with N = 1000 the [database](https://en.wikipedia.org/wiki/Database) melts; count the queries in the log and fix it with eager loading, bringing the relation along. Second: HATEOAS dogma — believing that without hypermedia in every response it is “not really REST” and delaying the API for purity; in practice, a thing-named Resource, the right verb, and an honest Status code are already the contract the front end needs, and the thesis can wait until after deploy. Third: hiding errors inside 200 with a success body — the client counts a hit, monitoring never fires, and the bug strolls around invisible; Validation returns an explanatory 422 per field, the nonexistent returns 404, and 500 never leaks internals. Fourth: offset pagination over a changing table — between pages 1 and 2 three rows arrive and everything duplicates or skips; cursor Pagination (after this id, N items) stays stable under inserts, as Step 2 promised. Fifth: secrets in source — an API key pasted in code leaks on the first careless `git push` and lives forever in history; secrets live in environment variables, and the public [URL](https://en.wikipedia.org/wiki/URL) only gets its smoke test after deploy on the real [web server](https://en.wikipedia.org/wiki/Web_server)."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Lists fetching relations item by item are N+1: count the queries, bring relations with eager loading.",
+        "HATEOAS never blocks shipping: Resource plus verb plus honest Status code is REST that serves.",
+        "Errors hidden in 200 are invisible bugs: Validation with per-field 422, 404 for the nonexistent.",
+        "Offsets over live tables duplicate and skip: cursor Pagination, stable under inserts.",
+        "Secrets in source leak via git: environments hold them, OpenAPI documents, [software testing](https://en.wikipedia.org/wiki/Software_testing) smoke-confirms on the public URL."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the page that neither duplicates nor skips"
+    },
+    {
+      "type": "paragraph",
+      "text": "Feel the difference Step 2 promised: paginate the same list both ways while 3 new items land on top between reads. With offsets, page 2 repeats names; with a cursor (after the last id seen), each item appears exactly once. Run it and check the answer: the offset returns `['ana', 'bruno', 'cia']` again on page 2, the cursor moves on with `['duda', 'elis', 'fabi']` — and the final comparison marks `True` for the offset repeating."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "base = ['ana', 'bruno', 'cia', 'duda', 'elis', 'fabi']\npage1 = base[0:3]  # client read: ana, bruno, cia\nbase = ['x', 'y', 'z'] + base  # 3 items land on top\npage2_offset = base[3:6]  # offset 3 now points at ana, bruno, cia again\nprint(page1)  # answer: ['ana', 'bruno', 'cia']\nprint(page2_offset)  # answer: ['ana', 'bruno', 'cia'] (duplicated!)\nids = {name: i for i, name in enumerate(base)}\ncursor = ids['cia']\npage2_cursor = [n for n in base if ids[n] > cursor][:3]\nprint(page2_cursor)  # answer: ['duda', 'elis', 'fabi']\nprint(page2_offset == page1)  # answer: True (offset repeated)"
+    },
+    {
+      "type": "paragraph",
+      "text": "Checked answer: `['ana', 'bruno', 'cia']`, `['ana', 'bruno', 'cia']` duplicated by the offset, `['duda', 'elis', 'fabi']` by the cursor, `True` for the repeat. Three inserts on top suffice to break offsets — which is why cursor Pagination is the Step 2 default: the contract promises stable slices, Validation rejects bad cursors with 422, the Status code tells the right story, and OpenAPI records the `cursor` parameter so clients never guess."
+    },
+    {
       "items": [
         {
           "text": "The web needs to call programs on the server: CGI defines the bridge between web server and outside process — dynamic backend is born.",
@@ -24003,7 +24180,7 @@
       "youtubeId": "0sOvCWFmrtA"
     },
     {
-      "text": "Run the example, extend it with paginated `GET /items` and `DELETE /items/{name}`, write the contract as a table, publish (Render, Fly, or Railway), and hit the public URL with `curl` — including the nameless 422. Only move on after a colleague consumes your API with zero explanation from you: a good contract needs no interpreter.",
+      "text": "Run the example, extend it with paginated `GET /items` and `DELETE /items/{name}`, write the contract as a table, publish (Render, Fly, or Railway), and hit the public URL with `curl` — including the nameless 422. Only move on after a colleague consumes your API with zero explanation from you: a good contract needs no interpreter. And trigger N+1 on purpose in one of your projects by counting logged queries before and after eager loading — numbers on screen stick better than paragraphs. Move on only with cursors implemented, secrets in the environment, and the five Step 5 traps recited without notes.",
       "title": "Hands on",
       "type": "callout"
     }
