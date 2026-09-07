@@ -51,22 +51,22 @@
   </section>
 
   <section class="mt-8 grid gap-3 sm:grid-cols-3">
-    <div class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40 p-4">
+    <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-4">
       <p class="font-bold text-sm">{$t('how_1_t')}</p>
       <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{$t('how_1_d')}</p>
     </div>
-    <div class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40 p-4">
+    <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-4">
       <p class="font-bold text-sm">{$t('how_2_t')}</p>
       <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{$t('how_2_d')}</p>
     </div>
-    <div class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40 p-4">
+    <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-4">
       <p class="font-bold text-sm">{$t('how_3_t')}</p>
       <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{$t('how_3_d')}</p>
     </div>
   </section>
 
   <section class="mt-4 grid gap-4 md:grid-cols-[1fr_280px] md:items-stretch">
-    <div class="rounded-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40 p-4 sm:p-5">
+    <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-4 sm:p-5">
       <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{$t('brief_kicker')}</p>
       <div class="grid gap-2 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
         <p>{$t('brief_p1')}</p>
