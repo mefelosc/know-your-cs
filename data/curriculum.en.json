@@ -24106,140 +24106,116 @@
         },
         "content": [
           {
-            "type": "lede",
-            "text": "Registries, orders, statements: behind nearly every app, tables answer questions. SQL is those questions' lingua franca — declarative: you state WHAT you want, the database decides HOW to fetch."
+            "text": "The neighborhood library kept one paper card per book, cards in drawers, drawers ordered by author: to find a title you opened the right drawer instead of reading the whole library. The database is that card catalog taken seriously — and this lesson teaches you to ask it questions in a clear language, read the answers, and understand why this invention swallowed the world.",
+            "type": "lede"
           },
           {
-            "type": "heading",
-            "text": "History"
+            "text": "Step 1 — From card catalog to table",
+            "type": "heading"
           },
           {
-            "type": "paragraph",
-            "text": "Before computers, databases were drawer cabinets: card catalogs filed each book on a card, indexed by author and subject — manual search, discipline-held integrity. Codd (IBM, 1970) swapped hierarchies for tables and math logic: the relational model. Chamberlin and Boyce built SEQUEL, which became SQL; Hopper had shown the way with COBOL — data in near-human language."
+            "text": "Call a [table](https://en.wikipedia.org/wiki/Table_(database)) what the spreadsheet already taught you: a grid with fixed columns and one row per item — each column an attribute (title, author, year), each row a record, also called a tuple in the relational model. A set of tables about one subject, kept with order and rules, is a [database](https://en.wikipedia.org/wiki/Relational_database): the card catalog, except the drawer never jams and a thousand people query at once. And the question asked to the catalog — “which books by this author after 2000?” — has a name: [query](https://en.wikipedia.org/wiki/SQL). Writing it in a language the machine understands, instead of pointing fingers, is this whole phase's job.",
+            "type": "paragraph"
           },
           {
-            "type": "image",
-            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Card_catalog_at_the_Indiana_State_Library_-_exterior_view_of_shelf.jpg/960px-Card_catalog_at_the_Indiana_State_Library_-_exterior_view_of_shelf.jpg",
-            "alt": "Library card catalog with drawers",
-            "caption": "Library card catalog: the database before computers — a card per book, a drawer per letter, hand-made index.",
-            "credit": "Via Wikimedia Commons",
-            "creditUrl": "https://commons.wikimedia.org/wiki/File:Card_catalog_at_the_Indiana_State_Library_-_exterior_view_of_shelf.jpg"
+            "text": "The design organizing these tables was born in 1970, when Edgar Codd, at IBM, proposed the [relational model](https://en.wikipedia.org/wiki/Relational_database): data in tables bound by logic, not hierarchies of pointers. On that design grew the relational database — Postgres, MySQL, SQLite — and the lingua franca of queries, SQL: you declare WHAT you want and the database decides HOW to fetch it.",
+            "type": "paragraph"
           },
           {
-            "type": "paragraph",
-            "text": "SQL won by splitting intent from execution: `SELECT ... WHERE ...` describes the result, and the optimizer picks indexes and joins. Jim Gray defined the rest of the contract — crash-surviving ACID transactions — and open-source databases (Postgres, MySQL) carried it under every app."
+            "text": "Step 2 — Asking with SELECT/WHERE",
+            "type": "heading"
           },
           {
-            "type": "image",
-            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Commodore_Grace_M._Hopper%2C_USN_%28covered%29.jpg/960px-Commodore_Grace_M._Hopper%2C_USN_%28covered%29.jpg",
-            "alt": "Official portrait of Grace Hopper",
-            "caption": "Grace Hopper: COBOL brought business data to near-human language — SQL inherited the thesis.",
-            "credit": "U.S. Navy, public domain, via Wikimedia Commons",
-            "creditUrl": "https://commons.wikimedia.org/wiki/File:Commodore_Grace_M._Hopper%2C_USN_(covered).jpg"
+            "text": "Every question has two halves, and the SELECT/WHERE pair is exactly that: SELECT projects the columns you want to see, WHERE filters the rows that matter — project and filter, nothing more. `SELECT name FROM customers` shows one column of every row; with `WHERE year > 2000` only matching rows pass. Tables link through identity: the primary key is the row's ID card (the `id` that never repeats), and the foreign key is the link pointing at another table's primary key — an order points at its customer. Keep the primary/foreign key pair, because it is the skeleton of everything ahead: with no identity there is no link, with no link there is no cross-table question.",
+            "type": "paragraph"
           },
           {
-            "type": "image",
-            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Relational_Algebra_Projection_Extended.svg/960px-Relational_Algebra_Projection_Extended.svg.png",
-            "alt": "Relational algebra projection",
-            "caption": "Projection (π): SELECT diagrammed — pick columns, drop the rest.",
-            "credit": "Via Wikimedia Commons",
-            "creditUrl": "https://commons.wikimedia.org/wiki/File:Relational_Algebra_Projection_Extended.svg"
-          },
-          {
-            "type": "paragraph",
-            "text": "The intuition that matters: think sets, not loops. `JOIN` crosses tables, `GROUP BY` summarizes, indexes are the book's summary. Those writing SQL thinking `for` suffer; set thinkers fly."
+            "items": [
+              "Open the terminal (F0) and run `sqlite3 lib.db`: create `biblioteca(titulo, autor, ano)` and insert 5 books by hand.",
+              "List just titles with `SELECT titulo FROM biblioteca;` — notice every row is still there.",
+              "Filter with `WHERE ano > 2000` and check row by row that only the right ones passed.",
+              "Change the condition (`autor = 'X'`, `ano BETWEEN 1990 AND 2010`) and predict the result before running."
+            ],
+            "ordered": false,
+            "type": "list"
           },
           {
             "type": "code",
             "language": "sql",
-            "code": "SELECT author, COUNT(*) AS books\nFROM library\nWHERE year > 2000\nGROUP BY author\nHAVING COUNT(*) > 3\nORDER BY books DESC;"
+            "code": "SELECT autor, COUNT(*) AS livros\nFROM biblioteca\nWHERE ano > 2000\nGROUP BY autor\nHAVING COUNT(*) > 3\nORDER BY livros DESC;"
           },
           {
-            "type": "timeline",
-            "title": "Timeline",
+            "text": "Step 3 — Joining and summarizing: JOIN and GROUP BY/HAVING",
+            "type": "heading"
+          },
+          {
+            "text": "One table alone answers little; JOIN crosses two tables on the key — `orders JOIN customers` pairs each order with its owner, and LEFT JOIN additionally keeps customers with no orders, marking absence with NULL. To summarize crowds there is the GROUP BY/HAVING pair: GROUP BY groups rows (one group per author) and counts inside each group, while HAVING filters after aggregating — WHERE picks rows before the math, HAVING picks groups after. Two crutches hold this floor up: the index, a summary speeding WHERE without reading the whole table, and the transaction, the all-or-nothing pack the next chapter dissects.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 4 — Who invented it and why it won",
+            "type": "heading"
+          },
+          {
+            "text": "Before Codd, databases were pointer navigation: the program knew WHERE data lived, and any reform broke everything. Tables separated intent from execution — and Donald Chamberlin answered with SQL, near-English that became standard. Jim Gray closed the contract with crash-surviving transactions, and Grace Hopper had shown the way decades earlier: business data in near-human language, a thesis COBOL premiered and SQL inherited. It won because it is declarative: describe the result, let the optimizer sweat.",
+            "type": "paragraph"
+          },
+          {
             "items": [
               {
-                "year": "1890",
+                "text": "A real library, with cards per book and drawers per letter: the database before the bit — finding without reading everything.",
                 "title": "Cards and drawers",
-                "text": "Hand index by author and subject: the database before bits."
+                "year": "1890"
               },
               {
-                "year": "1970",
+                "text": "At IBM, Codd swaps pointer hierarchies for tables and mathematical logic: the relational model is born.",
                 "title": "Relational model",
-                "text": "Codd at IBM: tables + logic instead of hierarchies."
+                "year": "1970"
               },
               {
-                "year": "1974",
+                "text": "Chamberlin and Boyce create SEQUEL, which becomes SQL: questions in near-English, separating WHAT from HOW.",
                 "title": "SEQUEL/SQL",
-                "text": "Chamberlin and Boyce: questions in near-English."
+                "year": "1974"
               },
               {
-                "year": "1980s",
+                "text": "Jim Gray defines crash-surviving transactions and benchmarks databases: data that never vanishes in the dark.",
                 "title": "ACID and Gray",
-                "text": "Crash-proof transactions; proving benchmarks."
+                "year": "1980s"
               },
               {
-                "year": "1995–today",
+                "text": "MySQL, Postgres, and SQLite carry the relational model under every app, from phones to data warehouses.",
                 "title": "SQL everywhere",
-                "text": "MySQL, Postgres, SQLite: from phones to warehouses."
+                "year": "1995–today"
               }
-            ]
-          },
-          {
-            "type": "heading",
-            "text": "Context: where this fits"
-          },
-          {
-            "type": "paragraph",
-            "text": "Sets became tables: discrete logic now queries millions of rows, Python reads results. It opens modeling (design well), transactions (never corrupt) and APIs (every backend reads/writes here)."
-          },
-          {
-            "type": "heading",
-            "text": "Usage: why it matters today"
-          },
-          {
-            "type": "paragraph",
-            "text": "SELECT-fluent people solve without code: reports, audits, migrations and production debugging run through the database. And those grasping indexes and JOINs never ship N+1-slow endpoints."
-          },
-          {
-            "type": "list",
-            "ordered": false,
-            "items": [
-              "Customers without orders? `LEFT JOIN ... WHERE order.id IS NULL` — the preserved left tells.",
-              "Filter before or after aggregating? `WHERE` on rows, `HAVING` on groups.",
-              "Slow query over millions of rows? `EXPLAIN`: no index on the `WHERE` column means full scan.",
-              "Endpoint firing 1 query + N loop queries? Single JOIN or `IN` — kill the N+1."
-            ]
-          },
-          {
-            "type": "paragraph",
-            "text": "Three names guard this data: Codd tabled the logic, Hopper humanized the language, Gray guaranteed survival — card file to Postgres, one promise."
+            ],
+            "title": "Timeline",
+            "type": "timeline"
           },
           {
             "type": "figures",
             "title": "People and companies",
             "items": [
               {
-                "name": "Edgar F. Codd",
-                "years": "1923–2003",
+                "text": "At IBM, swapped hierarchies for tables and logic: the 1970 paper founded relational databases (no free portrait on Commons).",
                 "role": "Relational model · 1970",
-                "text": "At IBM, swapped hierarchies for tables and logic: the 1970 paper founded relational databases (no free portrait on Commons)."
+                "years": "1923–2003",
+                "name": "Edgar F. Codd"
               },
               {
-                "name": "Jim Gray",
-                "years": "1944–2007",
-                "role": "Transactions · Turing 1998",
                 "text": "Defined ACID transactions in practice and benchmarked databases: data surviving crashes.",
+                "role": "Transactions · Turing 1998",
+                "years": "1944–2007",
+                "name": "Jim Gray",
                 "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Jim_Gray.jpg/960px-Jim_Gray.jpg",
                 "alt": "Jim Gray",
                 "credit": "Via Wikimedia Commons",
                 "creditUrl": "https://commons.wikimedia.org/wiki/File:Jim_Gray.jpg"
               },
               {
-                "name": "Grace Hopper",
-                "years": "1906–1992",
+                "text": "Built the first compiler (1952) and led COBOL; became a rear admiral popularizing “bug” and “debug”.",
                 "role": "COBOL · data",
-                "text": "Built the first compiler (1952) and led COBOL; became a rear admiral and popularized “bug” and “debug”."
+                "years": "1906–1992",
+                "name": "Grace Hopper"
               }
             ]
           },
@@ -24248,28 +24224,28 @@
             "title": "Key concepts",
             "items": [
               {
-                "term": "SELECT/WHERE",
-                "definition": "Projecting columns, filtering rows: the basic question."
+                "definition": "Projecting columns, filtering rows: the basic question.",
+                "term": "SELECT/WHERE"
               },
               {
-                "term": "JOIN",
-                "definition": "Crossing tables by key: INNER, LEFT, the rest is detail."
+                "definition": "Crossing tables by key: INNER, LEFT, the rest is detail.",
+                "term": "JOIN"
               },
               {
-                "term": "GROUP BY/HAVING",
-                "definition": "Summarizing in groups; HAVING filters after aggregating."
+                "definition": "Summarizing in groups; HAVING filters after aggregating.",
+                "term": "GROUP BY/HAVING"
               },
               {
-                "term": "Index",
-                "definition": "The book's summary: speeds WHERE, costs on writes."
+                "definition": "The book's summary: speeds WHERE, costs on writes.",
+                "term": "Index"
               },
               {
-                "term": "Primary/foreign key",
-                "definition": "Row identity and the link between tables."
+                "definition": "Row identity and the link between tables.",
+                "term": "Primary/foreign key"
               },
               {
-                "term": "Transaction",
-                "definition": "All-or-nothing packs (next topic dissects)."
+                "definition": "All-or-nothing packs (next topic dissects).",
+                "term": "Transaction"
               }
             ]
           },
@@ -24286,14 +24262,38 @@
             "caption": "Switch INNER/LEFT/RIGHT and watch matched rows (and NULLs)."
           },
           {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Card_catalog_at_the_Indiana_State_Library_-_exterior_view_of_shelf.jpg/960px-Card_catalog_at_the_Indiana_State_Library_-_exterior_view_of_shelf.jpg",
+            "alt": "Library card catalog with drawers",
+            "caption": "Library card catalog: the database before computers — a card per book, a drawer per letter, hand-made index.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Card_catalog_at_the_Indiana_State_Library_-_exterior_view_of_shelf.jpg"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Relational_Algebra_Projection_Extended.svg/960px-Relational_Algebra_Projection_Extended.svg.png",
+            "alt": "Relational algebra projection",
+            "caption": "Projection (π): SELECT diagrammed — pick columns, drop the rest.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Relational_Algebra_Projection_Extended.svg"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Commodore_Grace_M._Hopper%2C_USN_%28covered%29.jpg/960px-Commodore_Grace_M._Hopper%2C_USN_%28covered%29.jpg",
+            "alt": "Official portrait of Grace Hopper",
+            "caption": "Grace Hopper: COBOL brought business data to near-human language — SQL inherited the thesis.",
+            "credit": "U.S. Navy, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Commodore_Grace_M._Hopper%2C_USN_(covered).jpg"
+          },
+          {
             "type": "video",
             "youtubeId": "7S_tz1z_5bA",
             "title": "SQL Course for Beginners [Full Course] (Programming with Mosh)"
           },
           {
+            "text": "Hands on in SQLite: create `biblioteca(titulo TEXT, autor TEXT, ano INTEGER)`, insert 8 books (half before 2000), and run this lesson's code predicting each answer row before pressing enter — explain why HAVING dropped authors with 3 books or fewer. Then list order-less customers with a pretend LEFT JOIN (two tiny tables of yours) and check the NULLs. Only move on when SELECT/WHERE, JOIN, and GROUP BY/HAVING come out with no lookup — the exam demands 100%.",
             "type": "callout",
-            "title": "How to study this article",
-            "text": "Install SQLite and type each pattern: JOIN, GROUP BY, subquery — then explain each `EXPLAIN`. SQL sticks via keyboard. The exam demands 100%."
+            "title": "Hands on"
           }
         ],
         "requires": [
@@ -24476,28 +24476,16 @@
         },
         "content": [
           {
-            "type": "lede",
-            "text": "Messy databases charge daily interest: repeated data diverges, updates miss copies, deletes erase too much. Modeling is designing before creating — sketching entities, electing keys, normalizing so truth lives in one place."
+            "text": "Nobody raises walls without a blueprint: the bricklayer must know where each door goes before the first course of bricks. Databases are the same — creating tables on impulse works until the first reform, when every repeated datum becomes three truths fighting. Modeling is drawing before creating: listing what exists, electing identities, and deciding how many link with how many.",
+            "type": "lede"
           },
           {
-            "type": "heading",
-            "text": "History"
+            "text": "Step 1 — List what exists: entity/relationship",
+            "type": "heading"
           },
           {
-            "type": "paragraph",
-            "text": "Chen gave the diagram in 1976: rectangles (entities), diamonds (relationships), ellipses (attributes) — ER became data's blueprint. Codd completed it with normal forms: 1st (atomic), 2nd (full key dependence), 3rd (nothing transitive). And Liskov taught the bigger lesson: model the contract, hide representation."
-          },
-          {
-            "type": "image",
-            "src": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Barbara_Liskov_computer_scientist_2010.jpg",
-            "alt": "Barbara Liskov in 2010",
-            "caption": "Barbara Liskov (2010, Turing 2008): data abstraction — hide representation, expose behavior.",
-            "credit": "Via Wikimedia Commons",
-            "creditUrl": "https://commons.wikimedia.org/wiki/File:Barbara_Liskov_computer_scientist_2010.jpg"
-          },
-          {
-            "type": "paragraph",
-            "text": "The market sketches in three passes: conceptual (what exists, in ER), logical (tables, keys, types), physical (indexes, partitions, storage). Skipping the sketch is building without plans: fine until the first remodel — then ten times the price."
+            "text": "The drawing vocabulary fits on a card: an entity is each thing worth recording (customer, order, book), and a relationship is the link between them (customer PLACES order). The entity/relationship pair, drawn in rectangles and diamonds in the ER diagram — the blueprint before `CREATE TABLE` — forces deciding what exists before discussing columns. Golden rule of the [entity–relationship model](https://en.wikipedia.org/wiki/Entity%E2%80%93relationship_model): if you cannot draw it, you have not understood the business yet; go back to the conversation, not the keyboard.",
+            "type": "paragraph"
           },
           {
             "type": "image",
@@ -24508,6 +24496,40 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Aggregation_-_Entity_Relationship_Diagram.png"
           },
           {
+            "text": "Step 2 — Give identity and count: primary/foreign key and cardinality",
+            "type": "heading"
+          },
+          {
+            "text": "Each entity needs an ID card: the primary key identifies the row with no repeats and no empties — forget names as identity, namesakes exist. The link between tables is the foreign key, a column referencing another table's primary key and upholding integrity: orders without a valid customer never enter. Keep the primary/foreign key pair as the relational skeleton. Still missing: the count — cardinality says how many to how many: 1:1 (person and ID), 1:N (customer and orders), N:M (students and courses, always begging for an associative table in the middle). Getting cardinality wrong is getting the whole database wrong in a single arrow.",
+            "type": "paragraph"
+          },
+          {
+            "type": "image",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Barbara_Liskov_computer_scientist_2010.jpg",
+            "alt": "Barbara Liskov in 2010",
+            "caption": "Barbara Liskov (2010, Turing 2008): data abstraction — hide representation, expose behavior.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Barbara_Liskov_computer_scientist_2010.jpg"
+          },
+          {
+            "items": [
+              "Draw a library on paper: BOOK, AUTHOR, LOAN — rectangles, diamonds, no columns yet.",
+              "For each link, ask cardinality aloud: how many authors per book? And how many books per author?",
+              "N:M in sight? Create the associative table with both foreign keys — never a multivalued column.",
+              "Point at each foreign key and say what happens if the parent is deleted: the drawing must answer."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 3 — One fact, one place: normalization and denormalization",
+            "type": "heading"
+          },
+          {
+            "text": "Drawing done, apply the ruler: normalization demands each fact live in exactly one place — the customer address lives in the customers table, everything else references; from first to third normal form, the next lesson measures this precisely. The exception proves the craft: denormalization repeats on purpose to read fast (customer name copied onto the report's order), but only counts at a known price — who updates the copy, when, and what happens if they forget. Accidental redundancy is debt; decided, documented, synchronized redundancy is engineering.",
+            "type": "paragraph"
+          },
+          {
             "type": "image",
             "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/UML_class_diagram_example.svg/960px-UML_class_diagram_example.svg.png",
             "alt": "UML class diagram",
@@ -24516,69 +24538,43 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:UML_class_diagram_example.svg"
           },
           {
-            "type": "paragraph",
-            "text": "The core intuition: each fact, one home. Customer addresses live in ONE table; the rest references. Controlled redundancy (denormalizing to read fast) is a conscious call with known price — never accident."
+            "text": "Step 4 — From drawing to table",
+            "type": "heading"
           },
           {
-            "type": "timeline",
-            "title": "Timeline",
+            "text": "The trade draws in three passes: conceptual (what exists, in ER), logical (tables, keys, types), and physical (indexes, partitions). Peter Chen gave paper and pencil in 1976; Codd completed it with the normal forms; and Barbara Liskov taught the bigger lesson — model the contract, hide the representation. Whoever draws in [relational databases](https://en.wikipedia.org/wiki/Relational_database) foresees the system's future: where N+1 is born, where an [index](https://en.wikipedia.org/wiki/Database_index) is missing, where the new requirement fits with no reform. Today's elected [primary key](https://en.wikipedia.org/wiki/Primary_key) is the integrity the database enforces tomorrow — and next lesson's [database normalization](https://en.wikipedia.org/wiki/Database_normalization) is the ruler checking the drawing.",
+            "type": "paragraph"
+          },
+          {
             "items": [
               {
-                "year": "1970",
-                "title": "Codd and normal forms",
-                "text": "Each fact in its place: the end of accidental redundancy."
+                "text": "Codd founds the relational model: tables and logic instead of hierarchies — the ground the drawing will stand on.",
+                "title": "Relational Codd",
+                "year": "1970"
               },
               {
-                "year": "1976",
+                "text": "Chen publishes the ER model: rectangles, diamonds, ellipses — the blueprint every course draws.",
                 "title": "Chen's ER model",
-                "text": "The diagram that became data's blueprint."
+                "year": "1976"
               },
               {
-                "year": "1980s",
+                "text": "Normal forms become the ruler: 1st, 2nd, 3rd, and BCNF decide how entities become tables with no anomaly.",
+                "title": "Normal forms",
+                "year": "1970s"
+              },
+              {
+                "text": "Liskov formalizes abstraction: contracts over representation — modeling behavior, not accident.",
                 "title": "Liskov abstraction",
-                "text": "Contracts over representation: modeling behavior."
+                "year": "1980s"
               },
               {
-                "year": "2000s",
+                "text": "ORMs and migrations carry the drawing into code: schema versioned alongside the app.",
                 "title": "ORMs and migrations",
-                "text": "The sketch becomes code versioned with the app."
-              },
-              {
-                "year": "Today",
-                "title": "Schema as contract",
-                "text": "APIs, analytics and ML read one drawing."
+                "year": "2000s"
               }
-            ]
-          },
-          {
-            "type": "heading",
-            "text": "Context: where this fits"
-          },
-          {
-            "type": "paragraph",
-            "text": "SQL gave the tongue; here comes the plan: modeling before creating prevents the database nobody understands in six months. It readies transactions (designed integrity) and APIs (resources are born from entities)."
-          },
-          {
-            "type": "heading",
-            "text": "Usage: why it matters today"
-          },
-          {
-            "type": "paragraph",
-            "text": "Modelers foresee systems' futures: where N+1 is born, where indexes lack, where new requirements fit without remodels. ER on the wall beats a thousand meetings."
-          },
-          {
-            "type": "list",
-            "ordered": false,
-            "items": [
-              "Students and courses (N:M)? Junction table with both FKs — never multivalued columns.",
-              "Customer phone in 3 tables? One table, the rest references — truth in one home.",
-              "Slow reads, rare writes? Denormalize on purpose, document the price.",
-              "New requirement “just one more field”? Back to the ER: it shows damage before `ALTER`."
-            ]
-          },
-          {
-            "type": "paragraph",
-            "text": "Three names draw this data: Chen gave the diagram, Codd the rules, Liskov the contract — blueprint, norm, behavior."
+            ],
+            "title": "Timeline",
+            "type": "timeline"
           },
           {
             "type": "figures",
@@ -24613,28 +24609,28 @@
             "title": "Key concepts",
             "items": [
               {
-                "term": "Entity/relationship",
-                "definition": "Things and their links: the ER vocabulary."
+                "definition": "Things and their links: the ER vocabulary.",
+                "term": "Entity/relationship"
               },
               {
-                "term": "Primary/foreign key",
-                "definition": "Identity and link: the relational skeleton."
+                "definition": "Identity and link: the relational skeleton.",
+                "term": "Primary/foreign key"
               },
               {
-                "term": "Cardinality",
-                "definition": "1:1, 1:N, N:M — how many to how many."
+                "definition": "1:1, 1:N, N:M — how many to how many.",
+                "term": "Cardinality"
               },
               {
-                "term": "Normalization",
-                "definition": "1st–3rd forms: each fact in its place."
+                "definition": "1st–3rd forms: each fact in its place.",
+                "term": "Normalization"
               },
               {
-                "term": "Denormalization",
-                "definition": "Repeating on purpose to read fast — at known price."
+                "definition": "Repeating on purpose to read fast — at known price.",
+                "term": "Denormalization"
               },
               {
-                "term": "ER diagram",
-                "definition": "The sketch: blueprint before `CREATE TABLE`."
+                "definition": "The sketch: blueprint before `CREATE TABLE`.",
+                "term": "ER diagram"
               }
             ]
           },
@@ -24644,9 +24640,9 @@
             "title": "Database Design Course - Learn how to design and plan a data (freeCodeCamp.org)"
           },
           {
+            "text": "Hands on in SQLite: draw on paper the ER diagram of a rental store (CUSTOMER, MOVIE, RENTAL with the N:M resolved), implement it with `CREATE TABLE` and foreign keys, and insert data trying to break the drawing — movie with no customer, orphan rental. Then denormalize ONE read on purpose (copy the movie title onto the rental) and write in a comment who syncs the copy. Only move on when entity/relationship, primary/foreign key, cardinality, normalization, denormalization, and ER diagram come out with no lookup — the exam demands 100%.",
             "type": "callout",
-            "title": "How to study this article",
-            "text": "Model a domain of yours (collection, team, delivery) on paper: ER, tables, keys — then normalize to 3rd form. Hand sketching sticks. The exam demands 100%."
+            "title": "Hands on"
           }
         ],
         "requires": [
@@ -24829,36 +24825,16 @@
         },
         "content": [
           {
-            "type": "lede",
-            "text": "Moving money can't “almost” work: either debit and credit both happen, or nothing does. Transactions are data's all-or-nothing — and NoSQL was born asking what to trade when one database stops sufficing."
+            "text": "Moving money must never “almost” work: either debit and credit both happen, or nothing happens — half a debit is theft or gift, never transfer. Transactions are that all-or-nothing of data. And when the bank queue became the whole planet, the awkward question was born: what to give up when one database is not enough?",
+            "type": "lede"
           },
           {
-            "type": "heading",
-            "text": "History"
+            "text": "Step 1 — All or nothing: ACID",
+            "type": "heading"
           },
           {
-            "type": "paragraph",
-            "text": "Databases centralized everything on mainframes with ACID: atomicity, consistency, isolation, durability — Gray defined and measured it. The web broke the scale: Google (Bigtable/MapReduce), Amazon (Dynamo) traded immediate consistency for availability and partitioning. Brewer named the trilemma in 2000 (CAP); PACELC completed it: no partition, the trade is latency vs consistency."
-          },
-          {
-            "type": "image",
-            "src": "https://upload.wikimedia.org/wikipedia/commons/3/3c/PACELC_theorem.png",
-            "alt": "PACELC theorem diagram",
-            "caption": "PACELC: under partition pick availability or consistency; otherwise, latency or consistency.",
-            "credit": "Via Wikimedia Commons",
-            "creditUrl": "https://commons.wikimedia.org/wiki/File:PACELC_theorem.png"
-          },
-          {
-            "type": "paragraph",
-            "text": "NoSQL isn't “no SQL” — it's “not only relational”: documents (Mongo), key-value (Redis), columnar (Cassandra), graphs (Neo4j). Each picks its triangle point. And relational fought back: Postgres swallowed JSON, went distributed — war became menu."
-          },
-          {
-            "type": "image",
-            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Jim_Gray.jpg/960px-Jim_Gray.jpg",
-            "alt": "Jim Gray",
-            "caption": "Jim Gray (Turing 1998): crash-surviving transactions — money must not vanish mid-debit.",
-            "credit": "Via Wikimedia Commons",
-            "creditUrl": "https://commons.wikimedia.org/wiki/File:Jim_Gray.jpg"
+            "text": "The [transaction](https://en.wikipedia.org/wiki/Database_transaction) is the indivisible pack: debit + credit land together or nothing lands — rollback undoes any half. The contract has four letters, ACID: atomicity (all or nothing), consistency (from valid to valid), isolation (concurrent writers never tripping), durability (committed is forever, even mid-crash). Jim Gray defined and measured this contract in the 1970s–80s, and it remains the gold standard: start every project here, because free integrity comes only from the relational side.",
+            "type": "paragraph"
           },
           {
             "type": "image",
@@ -24869,69 +24845,85 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Safe_deposit_vault_1908.jpg"
           },
           {
-            "type": "paragraph",
-            "text": "The design intuition: start relational (free integrity); distribute when scale demands — choosing sacrifices eyes-open. Eventual consistency isn't mess: it's contract with declared lag."
+            "text": "Step 2 — When one database is not enough: replication and partitioning",
+            "type": "heading"
           },
           {
-            "type": "timeline",
-            "title": "Timeline",
+            "text": "The web blew past single-server scale, and the way out was distributing along two axes: replication copies data for nearby reads and crash survival — at a price called lag, the copy's delay — and partitioning slices data across machines so writes scale horizontally. Each axis charges: replicas serve seconds-stale reads, partitions demand knowing where each slice lives. There is no free lunch in distributed systems — only bills you choose to pay.",
+            "type": "paragraph"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Jim_Gray.jpg/960px-Jim_Gray.jpg",
+            "alt": "Jim Gray",
+            "caption": "Jim Gray (Turing 1998): crash-surviving transactions — money must not vanish mid-debit.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Jim_Gray.jpg"
+          },
+          {
             "items": [
-              {
-                "year": "1970s–80s",
-                "title": "ACID and Gray",
-                "text": "All-or-nothing becomes databases' contract."
-              },
-              {
-                "year": "2000",
-                "title": "CAP theorem",
-                "text": "Brewer: partitioned, pick consistency or availability."
-              },
-              {
-                "year": "2004–07",
-                "title": "Bigtable and Dynamo",
-                "text": "Google and Amazon publish SQL-free scale."
-              },
-              {
-                "year": "2009",
-                "title": "NoSQL",
-                "text": "Mongo, Cassandra, Redis: the menu opens."
-              },
-              {
-                "year": "Today",
-                "title": "Menu",
-                "text": "Distributed relational + NoSQL: pick by access, not hype."
-              }
-            ]
-          },
-          {
-            "type": "heading",
-            "text": "Context: where this fits"
-          },
-          {
-            "type": "paragraph",
-            "text": "Modeling sketched; here sketches survive reality: crashes, concurrency, scale. It closes databases and readies distributed systems, APIs and deploy — vanishing or doubling data is process-level bug."
-          },
-          {
-            "type": "heading",
-            "text": "Usage: why it matters today"
-          },
-          {
-            "type": "paragraph",
-            "text": "Picking databases by access pattern wins: relational for integrity, documents for flexible aggregates, key-value for speed, graphs for relations. And isolation-fluent people debug “vanished from nowhere”."
-          },
-          {
-            "type": "list",
+              "Debit + credit? ACID transaction: rollback if any part fails — test by killing the process mid-way.",
+              "Weird reads under concurrency? Raise isolation and measure the cost: protection is never free.",
+              "Stale reads acceptable (feed, catalog)? Replica with declared lag solves it drama-free.",
+              "Writes bursting one server? Partition by access key, not by fashion."
+            ],
             "ordered": false,
-            "items": [
-              "Debit + credit? ACID transaction: rollback if any part fails.",
-              "Catalog with per-product fields? Documents: flexible schema, aggregate reads.",
-              "Like counter at scale? Key-value with atomic increments — relational chokes.",
-              "Weird reads under concurrency? Isolation levels: read what each promises."
-            ]
+            "type": "list"
           },
           {
-            "type": "paragraph",
-            "text": "Three names guard this data: Gray guaranteed all-or-nothing, Brewer the trilemma, Kleppmann the manual — vault to cluster, one promise."
+            "text": "Step 3 — The trilemma: CAP and eventual consistency",
+            "type": "heading"
+          },
+          {
+            "text": "Eric Brewer named the trilemma in 2000: the [CAP theorem](https://en.wikipedia.org/wiki/CAP_theorem) proves that, under network partition, a system picks consistency or availability — never both. PACELC completes it: with no partition, the trade is latency versus consistency. From that math NoSQL was born — “not only relational”: document, key-value, columnar, and graph, each at one triangle point. And eventual consistency is no mess: a contract with declared delay, converging without promising now. The [relational database](https://en.wikipedia.org/wiki/Relational_database) fought back by swallowing JSON and going distributed — the war became a menu, and [NoSQL](https://en.wikipedia.org/wiki/NoSQL) its most-ordered page.",
+            "type": "paragraph"
+          },
+          {
+            "type": "image",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/3/3c/PACELC_theorem.png",
+            "alt": "PACELC theorem diagram",
+            "caption": "PACELC: under partition pick availability or consistency; otherwise, latency or consistency.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:PACELC_theorem.png"
+          },
+          {
+            "text": "Step 4 — Gray, Brewer, and the menu",
+            "type": "heading"
+          },
+          {
+            "text": "History fits three names: Gray guaranteed all-or-nothing, Brewer proved scale's price, and Google (Bigtable/MapReduce) plus Amazon (Dynamo) published SQL-free scale between 2004 and 2007 — in 2009 Mongo, Cassandra, and Redis opened the NoSQL menu. The design intuition survives intact: start relational, distribute when scale orders it, choosing with open eyes what to sacrifice. Whoever picks stores by access pattern wins; whoever picks by fashion pays in incidents. The next lesson opens the menu's most popular item: the document.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Gray defines all-or-nothing transactions and benchmarks databases: the contract money demands.",
+                "title": "ACID and Gray",
+                "year": "1970s–80s"
+              },
+              {
+                "text": "Brewer states the trilemma: under partitions, pick consistent or available — having all is impossible.",
+                "title": "CAP theorem",
+                "year": "2000"
+              },
+              {
+                "text": "Google and Amazon publish Bigtable, MapReduce, and Dynamo: planetary scale without SQL, with declared lag.",
+                "title": "Bigtable and Dynamo",
+                "year": "2004–07"
+              },
+              {
+                "text": "Mongo, Cassandra, and Redis debut: document, columnar, and key-value become supermarket shelves.",
+                "title": "NoSQL",
+                "year": "2009"
+              },
+              {
+                "text": "Distributed relational on one side, mature NoSQL on the other: pick by access, with transactions back on the menu.",
+                "title": "Menu",
+                "year": "Today"
+              }
+            ],
+            "title": "Timeline",
+            "type": "timeline"
           },
           {
             "type": "figures",
@@ -24970,28 +24962,28 @@
             "title": "Key concepts",
             "items": [
               {
-                "term": "ACID",
-                "definition": "Atomicity, consistency, isolation, durability: all-or-nothing."
+                "definition": "Atomicity, consistency, isolation, durability: all-or-nothing.",
+                "term": "ACID"
               },
               {
-                "term": "CAP",
-                "definition": "Partitioned: pick consistency or availability."
+                "definition": "Partitioned: pick consistency or availability.",
+                "term": "CAP"
               },
               {
-                "term": "Eventual consistency",
-                "definition": "Converges with declared lag — contract, not mess."
+                "definition": "Converges with declared lag — contract, not mess.",
+                "term": "Eventual consistency"
               },
               {
-                "term": "Replication",
-                "definition": "Copies for nearby reads and crash survival."
+                "definition": "Copies for nearby reads and crash survival.",
+                "term": "Replication"
               },
               {
-                "term": "Partitioning",
-                "definition": "Slicing data across machines: horizontal scale."
+                "definition": "Slicing data across machines: horizontal scale.",
+                "term": "Partitioning"
               },
               {
-                "term": "NoSQL",
-                "definition": "Not-only-relational: document, key-value, columnar, graph."
+                "definition": "Not-only-relational: document, key-value, columnar, graph.",
+                "term": "NoSQL"
               }
             ]
           },
@@ -25001,9 +24993,9 @@
             "title": "Friendly Intro To the CAP Theorem (Studying With Alex)"
           },
           {
+            "text": "Hands on in SQLite: open two connections to one database, run `BEGIN; UPDATE conta SET saldo = saldo - 100 WHERE id = 1;` in the first without committing, and try reading the balance in the second — watch isolation bite. Then commit and check; repeat with ROLLBACK and prove nothing changed. Finish by writing on paper your app's point on the CAP triangle and which lag it tolerates. Only move on when ACID, CAP, eventual consistency, replication, partitioning, and NoSQL come out with no lookup — the exam demands 100%.",
             "type": "callout",
-            "title": "How to study this article",
-            "text": "Run local Postgres and Mongo: push the same load through both, kill a node, watch each promise. Databases are learned by breaking. The exam demands 100%."
+            "title": "Hands on"
           }
         ],
         "requires": [
@@ -25196,20 +25188,16 @@
         },
         "content": [
           {
-            "type": "lede",
-            "text": "Search 'Silva' across 100 million rows with no index: the database reads everything, every time. With an index, it walks down 4 levels of [B-tree](https://en.wikipedia.org/wiki/B-tree) and finds it. An index is the database's card catalog — finding without reading everything — and EXPLAIN is the X-ray showing whether it is used. This article closes the one area with no expansion: joins, plans and indexes hands-on, with real [SQL](https://en.wikipedia.org/wiki/SQL)."
+            "text": "Look up “Silva” across 100 million rows with no help: the database reads everything, always, and the answer takes a coffee. With the right shortcut it descends 4 tree levels and finds it before the sip. An index is the database's card catalog — finding without reading everything — and this lesson teaches creating it, measuring whether it works, and never paying toll for free.",
+            "type": "lede"
           },
           {
-            "type": "paragraph",
-            "text": "Remember big-O? Full scan is O(n), tree descent is O(log n) — this topic is big-O cashing out in your database. And remember normalization from modelagem? It prevents anomalies; indexes prevent slowness: modeling right and indexing right are two halves of one job."
+            "text": "Step 1 — Finding without reading everything: B-tree index",
+            "type": "heading"
           },
           {
-            "type": "heading",
-            "text": "History"
-          },
-          {
-            "type": "paragraph",
-            "text": "In 1970, [Edgar F. Codd](https://en.wikipedia.org/wiki/Edgar_F._Codd) (IBM) replaced navigational pointers with tables and logic — the relational model. Execution was missing: System R created [SQL](https://en.wikipedia.org/wiki/SQL) (Chamberlin) and, in 1979, Pat Selinger's optimizer, which picks the cheapest plan by itself. On the other coast, [Michael Stonebraker](https://en.wikipedia.org/wiki/Michael_Stonebraker) built Ingres and [PostgreSQL](https://en.wikipedia.org/wiki/PostgreSQL). The structure under nearly every index was born in 1972: Bayer and McCreight's B-tree — 50 years later, your database still walks down it."
+            "text": "Remember big-O? Full scans are O(n); tree descents are O(log n) — this topic is big-O billing your database. The B-tree index keeps ordered keys in pages: root points at branches, branches at leaves, leaves at rows — billions of rows in 4 or 5 hops. Hence prefixes matter: `LIKE 'silva%'` descends the tree, `LIKE '%silva'` reads everything; and functions on the column (`UPPER(email)`) blind the optimizer. Every index charges a write toll — each INSERT and UPDATE maintains every tree — so a good index is one the WHERE uses; the rest is dead weight delaying commits.",
+            "type": "paragraph"
           },
           {
             "type": "image",
@@ -25220,8 +25208,12 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Card_catalog_at_the_Indiana_State_Library_-_cabinet_exterior.jpg"
           },
           {
-            "type": "paragraph",
-            "text": "Inside, the B-tree keeps ordered keys in pages: root points to branches, branches to leaves, leaves to rows (or already carry the columns — the covering index). Height grows logarithmically: billions of rows, 4–5 hops. Hence prefixes matter — LIKE 'silva%' walks the tree, LIKE '%silva' reads everything — and functions on columns (UPPER(email)) blind the optimizer. Every index taxes writes: each INSERT/UPDATE maintains every tree. A good index is one the WHERE uses; the rest is dead weight slowing commits."
+            "text": "Step 2 — The leaf that answers alone: covering index and selectivity",
+            "type": "heading"
+          },
+          {
+            "text": "Not every index is worth the same: the covering index carries the query's columns in the leaf and answers without visiting the table — two accesses become one. But indexes are no universal magic, and selectivity explains why: it measures the filtered fraction, and indexes shine on selective filters (the rare 0.1%) and vanish on generic ones (half the table flagged “active”). Working rule: index what WHERE filters hard and what JOIN uses to match — a foreign key with no index is a disguised cartesian product, the database multiplying before filtering.",
+            "type": "paragraph"
           },
           {
             "type": "image",
@@ -25232,85 +25224,66 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:B-tree-search.png"
           },
           {
-            "type": "paragraph",
-            "text": "EXPLAIN translates the plan: Seq Scan (read everything), Index Scan (walked the tree), Bitmap Heap (merged pages), Nested Loop / Hash / Merge [Join](https://en.wikipedia.org/wiki/Join_(SQL)) (three ways to marry tables). Read inside-out, distrust estimated vs actual rows far apart (stale stats: ANALYZE fixes it) and the classic N+1 — one query becoming a thousand inside a loop. Join without an index on the foreign key is a cartesian product in disguise: the database multiplies before filtering."
-          },
-          {
             "type": "code",
             "language": "sql",
-            "code": "-- slow: function on the column blinds the index\nSELECT * FROM customers WHERE UPPER(email) = 'ANA@X.COM';\n\n-- fast: clean column, functional index or normalized data\nCREATE INDEX idx_customers_email ON customers (email);\nSELECT id, name FROM customers WHERE email = 'ana@x.com';\n\n-- diagnosis: read the plan before creating indexes\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT o.item FROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE c.city = 'Recife';"
+            "code": "-- lenta: função na coluna cega o índice\nSELECT * FROM clientes WHERE UPPER(email) = 'ANA@X.COM';\n\n-- rápida: coluna limpa, índice funcional ou dado normalizado\nCREATE INDEX idx_clientes_email ON clientes (email);\nSELECT id, nome FROM clientes WHERE email = 'ana@x.com';\n\n-- diagnóstico: leia o plano antes de criar índice\nEXPLAIN (ANALYZE, BUFFERS)\nSELECT p.nome FROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\nWHERE c.cidade = 'Recife';"
           },
           {
-            "type": "timeline",
-            "title": "Timeline",
             "items": [
-              {
-                "year": "1970",
-                "title": "Codd goes relational",
-                "text": "Tables and logic replace pointers: the model is born."
-              },
-              {
-                "year": "1972",
-                "title": "B-tree",
-                "text": "Bayer and McCreight publish the structure of modern indexes."
-              },
-              {
-                "year": "1979",
-                "title": "System R optimizer",
-                "text": "Selinger: the database picks the cheapest plan by itself."
-              },
-              {
-                "year": "1986",
-                "title": "Standard SQL",
-                "text": "ANSI SQL: one language for every database."
-              },
-              {
-                "year": "1989",
-                "title": "Postgres",
-                "text": "Stonebraker ships the object-relational that became the open-source default."
-              },
-              {
-                "year": "1995",
-                "title": "MySQL",
-                "text": "Light and popular: the web learns relational databases."
-              },
-              {
-                "year": "Today",
-                "title": "Everyday EXPLAIN",
-                "text": "Execution plans in code review: indexing became hygiene, not magic."
-              }
-            ]
-          },
-          {
-            "type": "heading",
-            "text": "Context: where this fits"
-          },
-          {
-            "type": "paragraph",
-            "text": "Basic SQL taught asking, modeling taught organizing, transactions taught not corrupting. Speed was missing: this article closes the relational loop — and prepares system-design (read replicas and sharding charge exactly these indexes) and transacoes-nosql replication (replica lag + bad index = stale and slow reads)."
-          },
-          {
-            "type": "heading",
-            "text": "Use: what it is for today"
-          },
-          {
-            "type": "paragraph",
-            "text": "Every slow production query follows one ritual: EXPLAIN, index the WHERE/JOIN column, measure again. Composite follows the leftmost rule (equality before range), covering skips the table visit, partial indexes only the hot slice. And normalization still holds: indexes do not save a wrong model, they only delay the diagnosis."
-          },
-          {
-            "type": "list",
+              "Function on the WHERE column? Rewrite with a clean column or functional index — measure before and after.",
+              "JOIN with no index on the foreign key? Create one and compare plans: the cartesian vanishes.",
+              "Suspect estimated × actual rows far apart in the plan: stale statistics, `ANALYZE` fixes it.",
+              "Caught an N+1 (one query becoming a thousand in a loop)? One JOIN fixes what a thousand trips cannot."
+            ],
             "ordered": false,
-            "items": [
-              "Take your slowest query (or pg_stat_statements) and run EXPLAIN ANALYZE before any guessing.",
-              "Create the index, run again, note the speedup — measure more, guess less.",
-              "Test LIKE 'ana%' vs '%ana' with EXPLAIN: watch Index Scan become Seq Scan.",
-              "Read one [Use The Index, Luke!](https://use-the-index-luke.com/) chapter about your pain (join, order by, pagination).",
-              "Simulate N+1 in a 1000-loop script and fix it with a JOIN + FK index."
-            ]
+            "type": "list"
           },
           {
-            "type": "paragraph",
-            "text": "Three layers made databases fast: Codd modeled, Bayer indexed, Selinger optimized — table, tree and plan."
+            "text": "Step 3 — The X-ray: EXPLAIN",
+            "type": "heading"
+          },
+          {
+            "text": "EXPLAIN translates the plan before you spend: Seq Scan (read everything), Index Scan (descended the tree), Bitmap Heap (joined pages), Nested Loop, Hash and Merge Join (three ways to marry tables). Read inside-out, sum the costs, and ask “where does it hurt?” — optimizing without a plan is guessing with a budget. And carry the habit daily: before creating indexes or rewriting queries, is the bottleneck a full scan, an expensive join, or an unsupported sort? Measuring first avoids premature optimization and backs decisions with evidence.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 4 — Codd, Selinger, and Stonebraker",
+            "type": "heading"
+          },
+          {
+            "text": "In 1970 [Edgar F. Codd's](https://en.wikipedia.org/wiki/Edgar_F._Codd) relational model swapped pointers for tables; executing well was missing, and System R answered with [SQL](https://en.wikipedia.org/wiki/SQL) plus, in 1979, Pat Selinger's optimizer — picking the cheapest plan alone. [Michael Stonebraker](https://en.wikipedia.org/wiki/Michael_Stonebraker) built Ingres and [Postgres](https://en.wikipedia.org/wiki/PostgreSQL), and the structure under nearly every index was born in 1972: Bayer and McCreight's [B-tree](https://en.wikipedia.org/wiki/B-tree). [Normalization](https://en.wikipedia.org/wiki/Database_normalization) avoids anomaly; indexes avoid slowness — modeling right and indexing right are halves of one job, and the [join](https://en.wikipedia.org/wiki/Join_(SQL)) lessons ahead keep both honest while the next topic guards them with transactions.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Codd swaps pointer navigation for the relational model: asking becomes declaring — executing well still missing.",
+                "title": "Relational Codd",
+                "year": "1970"
+              },
+              {
+                "text": "Bayer and McCreight draw the B-tree: low and wide, tailored for disk pages — 50 years of reign.",
+                "title": "B-tree",
+                "year": "1972"
+              },
+              {
+                "text": "Pat Selinger teaches System R to pick the cheapest plan alone: the optimizer is born — every EXPLAIN descends from her.",
+                "title": "Selinger optimizer",
+                "year": "1979"
+              },
+              {
+                "text": "Stonebraker builds Ingres and Postgres, proving open-source engines win: from lab to under every app.",
+                "title": "Ingres and Postgres",
+                "year": "1980s"
+              },
+              {
+                "text": "Functional, covering, and partial indexes refine the menu: the same B-tree, ever more surgical.",
+                "title": "Modern indexes",
+                "year": "2000s–today"
+              }
+            ],
+            "title": "Timeline",
+            "type": "timeline"
           },
           {
             "type": "figures",
@@ -25353,24 +25326,24 @@
             "title": "Key concepts",
             "items": [
               {
-                "term": "B-tree index",
-                "definition": "Ordered keys in a tree: from O(n) scan to O(log n) descent."
+                "definition": "Ordered keys in a tree: from O(n) scan to O(log n) descent.",
+                "term": "B-tree index"
               },
               {
-                "term": "Covering index",
-                "definition": "The leaf already carries the columns: answers without visiting the table."
+                "definition": "The leaf already carries the columns: answers without visiting the table.",
+                "term": "Covering index"
               },
               {
-                "term": "EXPLAIN",
-                "definition": "The optimizer's plan: which path, which join, which estimated cost."
+                "definition": "The optimizer's plan: which path, which join, which estimated cost.",
+                "term": "EXPLAIN"
               },
               {
-                "term": "Selectivity",
-                "definition": "Filtered fraction: indexes shine on selective, vanish on generic."
+                "definition": "Filtered fraction: indexes shine on selective, vanish on generic.",
+                "term": "Selectivity"
               },
               {
-                "term": "N+1",
-                "definition": "One query becoming a thousand in a loop: JOIN + FK index fix it."
+                "definition": "One query becoming a thousand in a loop: JOIN + FK index fix it.",
+                "term": "N+1"
               }
             ]
           },
@@ -25380,9 +25353,9 @@
             "title": "B-Tree vs B+Tree in Production Database Systems (Hussein Nasser)"
           },
           {
+            "text": "Hands on in SQLite: create `clientes(id, nome, email, cidade)` with 50k rows (`WITH RECURSIVE` + `random()`), time (`.timer on`) email lookup with and without `CREATE INDEX`, and read both `EXPLAIN QUERY PLAN` versions predicting each line. Then force the classic mistake (`WHERE UPPER(email)`) and measure the wreck; finish by hunting a pretend N+1 and fixing it with JOIN. The code's `EXPLAIN (ANALYZE, BUFFERS)` is Postgres dialect — run it when you get there. Only move on when B-tree index, covering index, EXPLAIN, selectivity, and N+1 come out with no lookup — the exam demands 100%.",
             "type": "callout",
-            "title": "How to study",
-            "text": "Before the quiz, run the SQL block on a local Postgres (or SQLite) and compare plans with and without the index. If EXPLAIN looks Greek, read inside-out: the innermost operation runs first."
+            "title": "Hands on"
           }
         ],
         "requires": [
@@ -25587,41 +25560,84 @@
         },
         "content": [
           {
-            "text": "Some questions defeat a plain SELECT — per-group rankings, running totals, top-N. That is where joins, named subqueries (CTEs), and window functions come in: INNER, LEFT, and FULL JOIN cross tables without dropping rows; WITH organizes your reasoning into steps; ROW_NUMBER and RANK compute positions inside each group. And EXPLAIN shows the execution plan — exactly where the query hurts.",
+            "text": "One SELECT alone reads a single drawer of the card catalog; but the questions worth money cross drawers — “the 2 best-paid per department” joins people, salaries, and postings in one stroke. This lesson gives the three crossing tools: joining tables without losing rows, breaking the giant question into named steps, and ranking inside each group without squashing rows.",
             "type": "lede"
           },
           {
-            "text": "You already filter with WHERE, group with GROUP BY, sort with ORDER BY — time to stretch further: nested SELECT stops being scary and becomes a building tool. Next step: combine tables with JOINs and name intermediate results with WITH. Notice how each technique fixes one concrete limit: JOINs cross related entities, CTEs split a giant query into readable steps, and window functions rank without collapsing rows the way GROUP BY does.",
-            "type": "paragraph"
-          },
-          {
-            "text": "History",
+            "text": "Step 1 — Cross without losing: JOIN",
             "type": "heading"
           },
           {
-            "text": "The relational model was born with Edgar Codd in 1970 and [SQL](https://en.wikipedia.org/wiki/SQL) became an ANSI standard in 1986, but analytic queries took time to mature inside [relational databases](https://en.wikipedia.org/wiki/Relational_database). The SQL:2003 revision brought window functions, enabling rankings and running totals without leaving the database, while CTEs with WITH spread in the 2010s as a readable way to organize complex queries. EXPLAIN, present since the first optimizers, turned performance from dark art into execution-plan reading.",
+            "text": "Every link between tables resolves with JOIN, which pairs rows on the key: INNER JOIN returns only pairs matching on both sides, LEFT JOIN keeps every left row and fills NULL where no pair existed, RIGHT JOIN mirrors it, and FULL JOIN discards nobody. The pocket rule: first ask “which table can I not afford to lose?” — the answer picks the JOIN before you type. Whoever crosses blind earns two classics: duplicated rows when one side has several pairs, and vanished customers because INNER swallowed everyone order-less.",
+            "type": "paragraph"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/SQL_Joins.svg/960px-SQL_Joins.svg.png",
+            "alt": "SQL JOIN types diagram",
+            "caption": "The JOINs in a single diagram: what each type preserves when no pair exists.",
+            "credit": "Arbeck, CC BY 3.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:SQL_Joins.svg"
+          },
+          {
+            "text": "Step 2 — Split into readable steps: CTE",
+            "type": "heading"
+          },
+          {
+            "text": "Nobody debugs a two-hundred-line nested query — hence the CTE, the WITH-named subquery: a labeled, reusable chunk, testable alone before joining the final question. Instead of stacking parentheses, write `WITH top AS (...)` and read the query as chapters: first filter, then cross, then summarize. Each CTE answers for one reasoning step, and a step with a proper name is a step you can check — run each WITH separately and only assemble when all are right.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Rewrite one of your JOINs as a CTE: the WITH delivers the same rows with half the fright.",
+              "Test each CTE alone (`SELECT * FROM top LIMIT 5`) before assembling the final query.",
+              "Name the CTE for what it delivers (`top_per_dept`), never `tmp1` — names are documentation.",
+              "Compare the plan before and after: organizing into CTEs is not slower, it is readable."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 3 — Rank without squashing: window function and PARTITION BY",
+            "type": "heading"
+          },
+          {
+            "text": "GROUP BY summarizes and rows vanish; a window function computes over neighbors without squashing them — every row stays, gaining a new column with rank, running total, or difference. `ROW_NUMBER() OVER (PARTITION BY dep ORDER BY sal DESC)` numbers employees restarting the count per department: PARTITION BY is the “start over here” inside OVER, the window splitting the world into groups. RANK and DENSE_RANK share the podium on ties, LAG peeks at the previous row — top-N per group, running totals, and month-over-month change come out without leaving the database.",
+            "type": "paragraph"
+          },
+          {
+            "type": "code",
+            "language": "sql",
+            "code": "WITH ranked AS (\n  SELECT dep, nome, sal,\n         ROW_NUMBER() OVER (PARTITION BY dep ORDER BY sal DESC) AS rn\n  FROM funcionarios\n)\nSELECT dep, nome, sal\nFROM ranked\nWHERE rn <= 2\nORDER BY dep, sal DESC;"
+          },
+          {
+            "text": "Step 4 — Read the plan: EXPLAIN",
+            "type": "heading"
+          },
+          {
+            "text": "Slow queries are not guessed, they are read: EXPLAIN is the X-ray showing accesses, joins, costs, and estimated rows before you create any index or rewrite anything. Full scans where an index existed, expensive joins with no key, unsupported sorts — the plan names the culprit in text. That maturity took a while: the [relational model](https://en.wikipedia.org/wiki/Relational_database) dates to 1970, [SQL](https://en.wikipedia.org/wiki/SQL) became an ANSI standard in 1986, and only the SQL:2003 revision brought window functions inside [relational databases](https://en.wikipedia.org/wiki/Relational_database). The modern [database](https://en.wikipedia.org/wiki/Relational_database) inherited all of it — plus the [index](https://en.wikipedia.org/wiki/Database_index) the coming lessons dissect.",
             "type": "paragraph"
           },
           {
             "items": [
               {
-                "text": "Codd swaps hierarchies for tables and founds relational querying.",
-                "title": "Codd relacional",
+                "text": "Codd swaps hierarchy for tables and founds relational querying: asking becomes declaring, not navigating.",
+                "title": "Relational Codd",
                 "year": "1970"
               },
               {
-                "text": "ANSI stamps the standard and ends the dialect Tower of Babel.",
-                "title": "SQL padrão",
+                "text": "ANSI stamps the standard and ends the tower of dialect Babel: the same SELECT in every serious database.",
+                "title": "Standard SQL",
                 "year": "1986"
               },
               {
-                "text": "Window functions join the standard: rankings and totals without leaving the database.",
+                "text": "Window functions join the standard: ranking and running totals without leaving the database, rows preserved.",
                 "title": "Window functions",
                 "year": "2003"
               },
               {
-                "text": "WITH ships by default in every serious engine.",
-                "title": "CTEs ubíquas",
+                "text": "WITH becomes standard equipment in every engine: giant queries split into named, testable chapters.",
+                "title": "Ubiquitous CTEs",
                 "year": "2010s"
               }
             ],
@@ -25629,33 +25645,8 @@
             "type": "timeline"
           },
           {
-            "text": "Context in the map",
-            "type": "heading"
-          },
-          {
-            "text": "Think of this topic as the bridge between basic SELECT and index optimization. You can already read one table; now you will cross several and weigh each operation's cost. Reports, dashboards, and decision-feeding analysis all rest on this — and it sets up execution plans and indexes. Skip this step and any query over two tables becomes trial and error; nail it and you will write deliberately, checking the plan before blaming slowness.",
-            "type": "paragraph"
-          },
-          {
-            "text": "Use: what it is for",
-            "type": "heading"
-          },
-          {
-            "text": "Day to day: combine orders with customers via JOINs — no dupes, no lost rows; split that two-hundred-line query into named, testable CTEs; solve top-N per group, running totals, and neighbor-row gaps with window functions. And bring EXPLAIN into the routine: before adding an index or rewriting, read the plan — is the bottleneck a full scan, a pricey join, or index-less sorting? Measure first and you will skip premature optimization, with evidence behind each call.",
-            "type": "paragraph"
-          },
-          {
-            "items": [
-              "LEFT JOIN keeps every left row; NULL on the right means a missing partner, not an error.",
-              "Name each CTE for what it delivers, and test each step separately before joining everything.",
-              "PARTITION BY restarts counting per group; ORDER BY inside OVER defines the ranking.",
-              "Seq Scan on a large table asks for investigation; on a small table it is normal and cheap.",
-              "COUNT(*) is no villain: the planner optimizes it, so measure with EXPLAIN before swapping to COUNT(id)."
-            ],
-            "ordered": false,
-            "type": "list"
-          },
-          {
+            "type": "keyTerms",
+            "title": "Key concepts",
             "items": [
               {
                 "definition": "Joins rows from two tables on equality or a range — the basic crossing everything else builds on.",
@@ -25677,19 +25668,17 @@
                 "definition": "The query's X-ray: accesses, joins, costs, and estimated rows.",
                 "term": "EXPLAIN"
               }
-            ],
-            "title": "Key concepts",
-            "type": "keyTerms"
+            ]
           },
           {
-            "code": "WITH ranked AS (\n  SELECT dep, name, salary,\n         ROW_NUMBER() OVER (PARTITION BY dep ORDER BY salary DESC) AS rn\n  FROM employees\n)\nSELECT dep, name, salary\nFROM ranked\nWHERE rn <= 2\nORDER BY dep, salary DESC;",
-            "language": "sql",
-            "type": "code"
+            "type": "video",
+            "youtubeId": "mXW7JHJM34k",
+            "title": "Intuitive SQL For Data Analytics - Tutorial (freeCodeCamp.org)"
           },
           {
-            "text": "Study in ritual order: reread your basic JOINs, rewrite one nested query as a CTE, and solve one top-N per group with ROW_NUMBER. Then run EXPLAIN on each version and compare costs. If any result diverges, step back and test in isolation.",
-            "title": "How to study",
-            "type": "callout"
+            "text": "Hands on in SQLite (which understands window functions): create `funcionarios(nome, dep, sal)` with 3 departments and 4 names each, run this lesson's code and check `rn` restarting per department — then swap ROW_NUMBER for RANK, force a salary tie on purpose, and watch the difference. Next rewrite everything with LEFT JOIN predicting the NULLs before running, and finish by reading each version's EXPLAIN. Only move on when JOIN, CTE, window function, PARTITION BY, and EXPLAIN come out with no lookup — the exam demands 100%.",
+            "type": "callout",
+            "title": "Hands on"
           }
         ],
         "requires": [
@@ -25893,41 +25882,92 @@
         },
         "content": [
           {
-            "text": "A well-organized table repeats no fact and leaves no room for anomalies — that is what normalization buys you, from first normal form to BCNF. Each level charges one thing: every fact lives in exactly one place, tied by foreign keys. And when hot reads demand speed, you denormalize on purpose, with sync under control.",
+            "text": "Picture the card catalog where the customer address was copied onto every order: the customer moves, one card updates, the others don't — now three addresses exist and none is trustworthy. Normalization is the cleanup preventing that scene: a set of rules dismantling ambitious tables into honest ones, each fact living in exactly one place. And when hurry begs for copies, you will copy with eyes open.",
             "type": "lede"
           },
           {
-            "text": "Remember those entity sketches from modeling? Now they get a ruler: intuition becomes formal verification. If you already draw entities and relationships, normal forms tell you whether the sketch survives inserts and deletes without contradiction. The logic stacks up: 1NF cleans values, 2NF and 3NF throw out misplaced dependencies, BCNF tightens the last bolt. Master this chain and your schemas age well — every table defended by argument, not habit.",
-            "type": "paragraph"
-          },
-          {
-            "text": "History",
+            "text": "Step 1 — One cell, one value: 1NF",
             "type": "heading"
           },
           {
-            "text": "Edgar Codd proposed [database normalization](https://en.wikipedia.org/wiki/Database_normalization) together with the relational model in 1970, and with Raymond Boyce refined BCNF in 1974. The theory carried [relational databases](https://en.wikipedia.org/wiki/Relational_database) for decades, until 1990s ORMs hid tables and multiplied N+1 queries. In the 2010s, web-scale reading brought back conscious denormalization: copying data for fast reads, provided ownership and synchronization are defined.",
+            "text": "The first rule is hygiene: in 1NF every cell holds a single value — no comma-separated phone lists, no repeating groups disguised as columns. A table with “phone1, phone2, phone3” is no table, it is a trap: whoever queries every customer's third phone writes juggling. Split into its own table bound by key and the problem vanishes. All leftover redundancy charges in a currency called anomaly: of insertion (cannot register without inventing data), of update (changing one fact means hunting copies), and of deletion (deleting an order deletes the customer along).",
+            "type": "paragraph"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Insertion_anomaly.svg/960px-Insertion_anomaly.svg.png",
+            "alt": "Insertion anomaly example",
+            "caption": "Insertion anomaly: with no own table, registering demands inventing data — 1NF is born here.",
+            "credit": "Nabav and Stannered, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Insertion_anomaly.svg"
+          },
+          {
+            "text": "Step 2 — The whole key, nothing but: 2NF",
+            "type": "heading"
+          },
+          {
+            "text": "Composite keys harbor the second sin: in 2NF, every attribute must depend on the whole key, not half a key. If the key is (student, course) and the course name depends only on the course, that name lives in the wrong house — move it to the courses table and link with a foreign key. The test is mechanical: hide half the key and ask whether the attribute still makes sense; if yes, it depends on a fragment and must move. [Database normalization](https://en.wikipedia.org/wiki/Database_normalization) is cumulative like game levels: no 1NF, no 2NF, each level charging exactly one new thing.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Find the cell with a list: 1NF debt — new table, foreign key, no commas.",
+              "Find the composite key: for each attribute, does it depend on both halves? If not, 2NF orders a move.",
+              "Find the attribute depending on another non-key (city via ZIP?): 3NF candidate.",
+              "For each remaining copy, write down who syncs it: no owner, no copy."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 3 — Cut the middleman: 3NF and BCNF",
+            "type": "heading"
+          },
+          {
+            "text": "In 3NF the transitive dependency falls: no attribute hanging off another non-key attribute — if employee points at department and department points at manager, the manager leaves the employees table for one of its own. BCNF tightens the last screw: every functional-dependency determinant must be a candidate key, with no exception for prime attributes. In practice, with a single candidate key, 3NF and BCNF coincide — memorize that and save arguments. The design now sustains [relational databases](https://en.wikipedia.org/wiki/Relational_database): each [table](https://en.wikipedia.org/wiki/Table_(database)) talks about one subject, each subject owns its [primary key](https://en.wikipedia.org/wiki/Primary_key), and the [relational model](https://en.wikipedia.org/wiki/Relational_database) breathes.",
+            "type": "paragraph"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Update_anomaly.svg/960px-Update_anomaly.svg.png",
+            "alt": "Update anomaly example",
+            "caption": "Update anomaly: one fact in N copies — updating one and forgetting the rest is scheduled corruption.",
+            "credit": "Nabav and Stannered, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Update_anomaly.svg"
+          },
+          {
+            "type": "code",
+            "language": "sql",
+            "code": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY,\n  cliente_id INTEGER REFERENCES clientes (id));\nCREATE TABLE itens (pedido_id INTEGER REFERENCES pedidos (id),\n  produto TEXT NOT NULL, qtd INTEGER NOT NULL);"
+          },
+          {
+            "text": "Step 4 — When to copy on purpose",
+            "type": "heading"
+          },
+          {
+            "text": "Clean tables accept strong constraints: give the foreign key a sensible ON DELETE (CASCADE when the child makes no sense orphaned, RESTRICT when deleting the parent would be tragedy) and the database guards integrity alone. And the hot read begging for speed? Denormalize with a written justification: copy, measure the gain, synchronize — denormalization without synchronization is a scheduled bug. The criterion is economic: normalize by default, denormalize with tests. Whoever masters this chain designs schemas that age well — and defends each table with arguments, not habit.",
             "type": "paragraph"
           },
           {
             "items": [
               {
-                "text": "Codd proposes normalization together with the relational model.",
+                "text": "Codd proposes normalization with the relational model: each fact in its place, no accidental repetition.",
                 "title": "Codd",
                 "year": "1970"
               },
               {
-                "text": "Boyce and Codd tighten the screw with BCNF.",
+                "text": "Boyce and Codd refine the ruler: every determinant must be a candidate key — BCNF is born.",
                 "title": "Boyce-Codd",
                 "year": "1974"
               },
               {
-                "text": "Objects hide tables and multiply N+1 queries.",
+                "text": "Objects hide tables behind ORMs and multiply N+1 queries: the ruler goes out of fashion, bugs return.",
                 "title": "ORMs",
                 "year": "1990s"
               },
               {
-                "text": "Web-scale reading asks for deliberate, synchronized copies.",
-                "title": "Desnormalizar consciente",
+                "text": "Web-scale reading demands deliberate, synchronized copies: denormalizing becomes a decision, not an accident.",
+                "title": "Conscious denormalizing",
                 "year": "2010s"
               }
             ],
@@ -25935,37 +25975,16 @@
             "type": "timeline"
           },
           {
-            "text": "Context in the map",
-            "type": "heading"
-          },
-          {
-            "text": "Put normalization between the conceptual sketch and operations: the diagram says which entities exist, and normal forms decide how they become tables without anomalies. It talks to primary and foreign keys, ON DELETE rules, and index design — clean tables take strong constraints. Skip this step and you will pay interest: every redundancy is one more place to update wrongly, one more report to distrust.",
-            "type": "paragraph"
-          },
-          {
-            "text": "Use: what it is for",
-            "type": "heading"
-          },
-          {
-            "text": "In practice: demand 1NF to ban lists inside cells, 2NF to expel attributes depending on half a key, 3NF plus BCNF so every attribute depends only on the key, the whole key, nothing but the key. Give foreign keys a sensible ON DELETE so the database guards integrity, and denormalize only measured hot reads, keeping copies in sync. The rule is economic: normalize by default, denormalize with a written justification and a test.",
-            "type": "paragraph"
-          },
-          {
-            "items": [
-              "Each fact lives in exactly one place: the client name lives in clients, never copied into orders.",
-              "Quick 3NF test: can I update this datum in a single row without hunting copies?",
-              "ON DELETE CASCADE removes children with the parent; use it when orphans make no sense.",
-              "Denormalization without sync is a scheduled bug: define who updates the copy and when.",
-              "A spreadsheet column with repeats is the classic symptom: normalize before importing into the database."
-            ],
-            "ordered": false,
-            "type": "list"
-          },
-          {
+            "type": "keyTerms",
+            "title": "Key concepts",
             "items": [
               {
                 "definition": "One cell, one value: no lists, no repeating groups.",
                 "term": "1NF"
+              },
+              {
+                "definition": "Each attribute depends on the whole key: no half key as owner.",
+                "term": "2NF"
               },
               {
                 "definition": "In 3NF, cut out the middleman: no attribute hanging off another non-key attribute.",
@@ -25983,19 +26002,17 @@
                 "definition": "Inconsistency caused by redundancy: inserts, updates, or deletes corrupting meaning.",
                 "term": "Anomaly"
               }
-            ],
-            "title": "Key concepts",
-            "type": "keyTerms"
+            ]
           },
           {
-            "code": "CREATE TABLE clients (id INTEGER PRIMARY KEY, nome TEXT NOT NULL);\nCREATE TABLE orders (id INTEGER PRIMARY KEY,\n  client_id INTEGER REFERENCES clients (id));\nCREATE TABLE items (order_id INTEGER REFERENCES orders (id),\n  product TEXT NOT NULL, qty INTEGER NOT NULL);",
-            "language": "sql",
-            "type": "code"
+            "type": "video",
+            "youtubeId": "ABwD8IYByfk",
+            "title": "What is Normalization in SQL? | Database Normalization Forms - 1NF, 2NF, 3NF, BCNF | Edureka (edureka!)"
           },
           {
-            "text": "Take a real spreadsheet with repeated data and normalize it to 3NF on paper before creating tables. For each new table, write down which anomaly it removes. Then implement it in SQL with foreign keys and test a DELETE with CASCADE. If some table has no justification, step back and revise.",
-            "title": "How to study",
-            "type": "callout"
+            "text": "Hands on in SQLite: deliberately build the wrong table `pedidos(cliente, fone1, fone2, produto, preco_unit, qtd, total)` with 6 rows, trigger all three anomalies (try registering a customer with no order, change one price, delete a customer's last order) and log each wreck. Then decompose to 3NF with this lesson's code and repeat the attacks — nothing should break. Only move on when 1NF, 2NF, 3NF, BCNF, foreign key, and anomaly come out with no lookup — the exam demands 100%.",
+            "type": "callout",
+            "title": "Hands on"
           }
         ],
         "requires": [
@@ -26199,40 +26216,83 @@
         },
         "content": [
           {
-            "text": "Every database lives on disk, and disk charges by the page: reading one byte costs the whole page. That is why indexes exist. The B+tree arranges keys in a low, wide tree — logarithmic lookups and range scans — while the LSM-tree buffers writes in memory and flushes them sequentially to survive massive ingestion. Seeing both structures tells you when a query flies and when it crawls.",
+            "text": "Every database lives on disk, and disk is a counter with a flat fee: asking for one byte costs the whole page, like paying the courier to deliver a single letter. Hence indexes — structures that find without reading everything. This lesson opens the hood: the tree that loves reads, the structure enduring write floods, and the math deciding between them.",
             "type": "lede"
           },
           {
-            "text": "Here is the physical why behind index optimization: the page is the currency between memory and disk. Read an EXPLAIN with a Seq Scan? Now look underneath — blocks read, tree height, the cost of maintaining each index on writes. The math is blunt: every index from the optimization topic charges maintenance on each INSERT and UPDATE. That bill makes sense once you see the structure charging it.",
-            "type": "paragraph"
-          },
-          {
-            "text": "History",
+            "text": "Step 1 — Disk charges per page",
             "type": "heading"
           },
           {
-            "text": "Rudolf Bayer proposed B-trees in the 1970s for disks that demanded fat, low structures, and the variant with chained leaves became the standard [index](https://en.wikipedia.org/wiki/Database_index) of relational databases in the 1990s. In 1996 Patrick O'Neil presented the [log-structured merge-tree](https://en.wikipedia.org/wiki/Log-structured_merge-tree), which trades immediate search for always-sequential writes. The [B-tree](https://en.wikipedia.org/wiki/B-tree) family kept evolving, and in the 2010s engines such as RocksDB and LevelDB brought LSM to every pocket, from phones to data centers.",
+            "text": "The page is the currency between disk and memory: the minimum read unit, typically 8 KB — reading one row costs the whole page, so good queries exploit every I/O. The naked table lives in a heap file, the file where rows live in insertion order, with no defined order: finding there means leafing from the start, always. Every index is a paid shortcut: faster reads charging maintenance on each write. Keep the trade before the structures — it explains every decision in this lesson.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 2 — The tree that loves disk: B+tree",
+            "type": "heading"
+          },
+          {
+            "text": "The B+tree is the high-fanout balanced tree that became standard: hundreds of keys per page, tiny height, data in chained leaves. Descending 3–4 levels finds any key among billions — point lookup and range scan in one drawing, because ordered chained leaves love “between X and Y”. With fanout 100, three levels cover about a million keys: logarithmic height paying constant I/O. It lives under the [index](https://en.wikipedia.org/wiki/Database_index) of relational [databases](https://en.wikipedia.org/wiki/Relational_database) — and under the [B-tree](https://en.wikipedia.org/wiki/B-tree) the next lesson optimizes.",
+            "type": "paragraph"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/B-tree.svg/960px-B-tree.svg.png",
+            "alt": "B-tree diagram",
+            "caption": "B-tree drawn: ordered keys, low height — each level one disk page.",
+            "credit": "CyHawk, CC BY-SA 3.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:B-tree.svg"
+          },
+          {
+            "items": [
+              "Read 1 row and pay 8 KB: design queries exploiting the whole page, not one byte.",
+              "Height 3 with fanout 100 ≈ 1 million keys in 3 accesses — redo the math with fanout 500.",
+              "Chained leaves love ranges; low trees with high fanout love point lookups.",
+              "Each new index slows every write: few good indexes, measured on the real workload."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 3 — When writes never stop: LSM-tree and compaction",
+            "type": "heading"
+          },
+          {
+            "text": "Massive ingestion flips the game: instead of updating the on-disk tree per write, the LSM-tree absorbs everything in memory and flushes sequentially, merging levels later — always-sequential writes, reads paying probes across levels. The price shows over time: levels pile obsolete entries and reads degrade, until compaction merges levels, removes the dead, and returns space and read speed. B+tree for point reads and range scans; LSM for swallowing writes without choking — workload rules, structure obeys.",
+            "type": "paragraph"
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "fanout = 100  # keys per page\nkeys = 1\nfor height in range(1, 6):\n    keys *= fanout\n    print(height, keys)"
+          },
+          {
+            "text": "Step 4 — Bayer, O'Neil, and the choice",
+            "type": "heading"
+          },
+          {
+            "text": "Rudolf Bayer drew B-trees in the 1970s tailored for disk pages — fat and short — and the chained-leaf variant went ubiquitous in the 1990s. In 1996 Patrick O'Neil presented the LSM trading instant lookup for sequential writes; in the 2010s RocksDB and LevelDB carried the LSM from phones to data centers. The relational model decided the tables; these structures decide where they live — and many non-relational stores swap B+tree for LSM because they prioritize ingestion, not point reads. The [log-structured merge-tree](https://en.wikipedia.org/wiki/Log-structured_merge-tree) and its [write-ahead log](https://en.wikipedia.org/wiki/Write-ahead_logging) return in backup lessons ahead.",
             "type": "paragraph"
           },
           {
             "items": [
               {
-                "text": "Bayer and McCreight propose a low, wide tree shaped for disk pages.",
+                "text": "Bayer and McCreight propose low, wide trees tailored for disk pages: logarithmic height, counted I/O.",
                 "title": "B-trees (Bayer)",
                 "year": "1970s"
               },
               {
-                "text": "Chained leaves make range scans fast in every serious engine.",
-                "title": "B+tree ubíqua",
+                "text": "Chained leaves speed ranges and the B+tree becomes standard in every serious relational engine.",
+                "title": "Ubiquitous B+tree",
                 "year": "1990s"
               },
               {
-                "text": "O'Neil trades immediate search for always-sequential writes.",
+                "text": "O'Neil trades instant lookup for always-sequential writes: the LSM-tree is born, queen of ingestion.",
                 "title": "LSM (O'Neil)",
                 "year": "1996"
               },
               {
-                "text": "RocksDB and LevelDB carry LSM into phones and data centers.",
+                "text": "RocksDB and LevelDB carry the LSM from phones to data centers; NoSQL adopts en masse.",
                 "title": "RocksDB/LevelDB",
                 "year": "2010s"
               }
@@ -26241,33 +26301,8 @@
             "type": "timeline"
           },
           {
-            "text": "Context in the map",
-            "type": "heading"
-          },
-          {
-            "text": "This topic connects the logical schema to the performance you observe: normalization picked the tables, and here you will learn how they live on disk. Execution-plan reading, index choice, and storage-engine calls all grow from here. It is also the key to NoSQL: many non-relational stores swap the B+tree for LSM because they prize ingestion over point reads.",
-            "type": "paragraph"
-          },
-          {
-            "text": "Use: what it is for",
-            "type": "heading"
-          },
-          {
-            "text": "Pick by workload: B+trees for point reads and range scans — ordered, chained leaves shine there; LSM for heavy ingestion, where buffering in memory and compacting later wins. Size by height: with fanout 100, three levels cover about one million keys. And remember the price: each new index speeds specific reads and slows every write. Take a few good indexes, measured on the real workload, over indexing by guesswork.",
-            "type": "paragraph"
-          },
-          {
-            "items": [
-              "Reading 1 row from an 8KB page costs the whole page: design queries that earn each I/O.",
-              "A height-3 B+tree with fanout 100 covers about 1 million keys in 3 accesses.",
-              "LSM buffers in memory, flushes sequentially, compacts later: writes rule, reads pay probing.",
-              "Range scans love chained leaves; point lookups love a low tree with high fanout.",
-              "Too many indexes means slow writes: drop the ones the planner never picks."
-            ],
-            "ordered": false,
-            "type": "list"
-          },
-          {
+            "type": "keyTerms",
+            "title": "Key concepts",
             "items": [
               {
                 "definition": "Minimum I/O unit between disk and memory; reading one byte costs the whole page.",
@@ -26289,18 +26324,17 @@
                 "definition": "Unordered table file where rows live in insertion order.",
                 "term": "Heap file"
               }
-            ],
-            "title": "Key concepts",
-            "type": "keyTerms"
+            ]
           },
           {
-            "text": "In practice, create a table with one hundred thousand rows, time one search with and without an index, and compare against EXPLAIN. Then insert ten thousand rows and measure again: the read gain has a visible write price, and that experiment fixes the tradeoff better than any definition.",
-            "type": "paragraph"
+            "type": "video",
+            "youtubeId": "IHtVWGhG0Xg",
+            "title": "#04 - Database Storage: Log-Structured Merge Trees & Tuples (CMU Intro to Database Systems) (CMU Database Group)"
           },
           {
-            "text": "Sketch a height-3 B+tree by hand and simulate one search and one insert step by step. Then write the four LSM write steps from memory. If you stall on any step, reread the usage paragraph and redo the sketch with a smaller example.",
-            "title": "How to study",
-            "type": "callout"
+            "text": "Hands on in Python (F0): run this lesson's code, swap fanout to 500 and to 10, and note at which height each covers 1 billion keys — feel the logarithm in your fingers. Then open `sqlite3`, create a 100k-row table (`WITH RECURSIVE`), time `SELECT` with and without an index (`CREATE INDEX`, `.timer on`), and relate the gain to the computed height. Only move on when page, B+tree, LSM-tree, compaction, and heap file come out with no lookup — the exam demands 100%.",
+            "type": "callout",
+            "title": "Hands on"
           }
         ],
         "requires": [
@@ -26504,75 +26538,93 @@
         },
         "content": [
           {
-            "text": "Not every datum fits a rigid table — sometimes flexibility is what scales. Document and key-value stores trade fixed schema for fast evolution: documents hold whole aggregates (an order with its items, in JSON); key-value holds sessions, caches, and counters with automatic expiry. But freedom charges: the implicit schema lives in code, and sloppy modeling becomes a disguised table.",
+            "text": "Not every datum fits fixed rows and columns: the order with varying items, the profile with fields changing monthly, the session evaporating in half an hour. Forcing everything into rigid tables is storing balls in an egg box. This lesson presents the flexible shelf: the document holding the whole aggregate and the key-value drawer expiring alone — with the rules stopping freedom from becoming mess.",
             "type": "lede"
           },
           {
-            "text": "If the transactional world of joins and full ACID is what you know, here is the alternative: not every datum needs it. Does typical access read the whole aggregate at once? Documents drop JOINs and simplify code. Is the data ephemeral, like sessions? Key-value with TTL handles it, no manual cleanup. And relational thinking stays in the room: consistency, transactions, and integrity still exist in modern NoSQL — just with different limits and prices you should know.",
-            "type": "paragraph"
-          },
-          {
-            "text": "History",
+            "text": "Step 1 — The whole aggregate in one place: document",
             "type": "heading"
           },
           {
-            "text": "The term [NoSQL](https://en.wikipedia.org/wiki/NoSQL) was born in 1998 and reborn at the 2009 meetup, when Web 2.0 needed to scale beyond the [relational database](https://en.wikipedia.org/wiki/Relational_database). That same year brought MongoDB for documents and Redis for in-memory structures, and in the 2010s every store became a little multi-model. The movement matured: flexibility without governance became a learned lesson, and multi-document transactions reached the major products.",
+            "text": "The golden question: does the typical access read everything together? Then store together — the document is the JSON record carrying the whole aggregate (order with items, profile with addresses) in one pack, with flexible schema evolving with no `ALTER TABLE`. The hot read becomes one key lookup, no JOIN: what is read together, lives together. The price sits in size — unbounded arrays become giant documents — and in partial writes, demanding care where tables gave it free.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 2 — The simplest drawer: key-value and TTL",
+            "type": "heading"
+          },
+          {
+            "text": "For fleeting data an even simpler model exists: key-value, where each unique key points at one opaque, directly accessed value — session, cache, counter, queue. And the trick needing no cleaning is TTL, the lifetime expiring keys alone: temporary data is born with an expiry date and vanishes with no cron. A 30-minute session? `save(sid, data, ttl=1800)` and forget — the store cleans up. Speed here is architecture, not tuning: exact-key in-memory access serves millions of operations.",
+            "type": "paragraph"
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import time\ncart = {\"customer\": \"ana\", \"items\": [{\"sku\": \"book\", \"qty\": 2}]}\nsessions = {}\ndef save(sid, data, ttl=30):\n    sessions[sid] = (data, time.time() + ttl)\ndef load(sid):\n    data, exp = sessions.get(sid, (None, 0))\n    return data if time.time() < exp else None\nsave(\"abc\", cart)\nprint(load(\"abc\")[\"items\"])"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Robomongo_0.8.5_-_insertion.png/960px-Robomongo_0.8.5_-_insertion.png",
+            "alt": "Inserting a document in Robomongo",
+            "caption": "Inserting a document hands-on: `db.movies.insert` stores the whole aggregate at once.",
+            "credit": "JackPotte, CC BY-SA 4.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Robomongo_0.8.5_-_insertion.png"
+          },
+          {
+            "items": [
+              "Access reads the whole aggregate at once? Document: order with items kills JOIN on the hot path.",
+              "Fleeting data (session, cache)? Key-value with TTL: expires alone, no manual cleaning.",
+              "Array growing unbounded? Paginate, reference, or archive before bursting the document.",
+              "Need integrity across aggregates? The relational side may still answer — compare."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 3 — Freedom with an owner: flexible schema",
+            "type": "heading"
+          },
+          {
+            "text": "The dangerous myth: “NoSQL has no schema.” It does — only implicit in application code, scattered instead of declared. Flexible schema evolves fast but charges governance: validate on write, version the format, document fields — or every deploy becomes a format lottery. [NoSQL](https://en.wikipedia.org/wiki/NoSQL) matured and brought back guarantees from the [relational database](https://en.wikipedia.org/wiki/Relational_database): multi-document transactions exist, with limits and fine print you must read. Flexible never meant reckless — and modeling by access still holds: stores follow reads, and [MongoDB](https://en.wikipedia.org/wiki/MongoDB) documents follow the [document-oriented database](https://en.wikipedia.org/wiki/Document-oriented_database) contract.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 4 — From nickname to menu",
+            "type": "heading"
+          },
+          {
+            "text": "The term was born in 1998 and reborn at the 2009 meetup, when web 2.0 needed scaling beyond tables; that year MongoDB came for documents and Redis for in-memory structures. In the 2010s every store went a little multi-model — relational swallowed JSON, documents gained transactions — and the lesson settled: flexibility without governance becomes debt. The relational model lives on beside it; the next lesson guards both with replicas and backups.",
             "type": "paragraph"
           },
           {
             "items": [
               {
-                "text": "The meetup nickname for non-relational stores becomes a movement.",
-                "title": "NoSQL",
+                "text": "Carlo Strozzi names a store “NoSQL”: the nickname becoming a movement a decade later.",
+                "title": "The nickname",
+                "year": "1998"
+              },
+              {
+                "text": "The San Francisco meetup rebrands non-relational stores; MongoDB and Redis are born the same year.",
+                "title": "NoSQL and MongoDB/Redis",
                 "year": "2009"
               },
               {
-                "text": "Developer-shaped documents with flexible schema.",
-                "title": "MongoDB",
-                "year": "2009"
-              },
-              {
-                "text": "In-memory structures serving a million operations.",
-                "title": "Redis",
-                "year": "2009"
-              },
-              {
-                "text": "Every store goes a little multi-model: relational one way, NoSQL the other.",
-                "title": "Multi-modelo",
+                "text": "Every store goes a little multi-model: relational with JSON on one side, documents with transactions on the other.",
+                "title": "Multi-model",
                 "year": "2010s"
+              },
+              {
+                "text": "Multi-document transactions reach the main products: flexibility with contract, no longer wild west.",
+                "title": "Transactions return",
+                "year": "2020s"
               }
             ],
             "title": "Timeline",
             "type": "timeline"
           },
           {
-            "text": "Context in the map",
-            "type": "heading"
-          },
-          {
-            "text": "Documents and key-value live between the relational model and scale needs: same app, different accesses, different stores. The topic sets up replication and backup — distributed stores replicate differently — and previews data engineering, where lakes and warehouses share space with NoSQL operations. The golden rule holds: map real accesses before choosing. The model follows reads and writes, never hype.",
-            "type": "paragraph"
-          },
-          {
-            "text": "Use: what it is for",
-            "type": "heading"
-          },
-          {
-            "text": "Decide by access: whole aggregate read at once, schema always evolving? Keep together what gets read together, in one document. Sessions, caches, TTL counters, where the exact key is enough and speed rules? Key-value. And dodge the traps: unbounded arrays, giant documents turning into disguised tables, the belief there is no schema — there is, implicit in code. Validate the model against accesses before the first million records.",
-            "type": "paragraph"
-          },
-          {
-            "items": [
-              "Aggregates rule: an order with items in one document removes JOINs from hot reads.",
-              "TTL expires sessions and caches alone; ephemeral data deserves no manual cleanup.",
-              "Infinite arrays are debt: paginate, reference, or archive before the document bursts.",
-              "Modern NoSQL has multi-document transactions with limits: read the fine print first.",
-              "Flexible schema is not schema absence: version and validate in code or in the collection."
-            ],
-            "ordered": false,
-            "type": "list"
-          },
-          {
+            "type": "keyTerms",
+            "title": "Key concepts",
             "items": [
               {
                 "definition": "JSON-like record holding a whole aggregate with flexible schema.",
@@ -26594,19 +26646,17 @@
                 "definition": "Data set read and written together, the natural unit of a document.",
                 "term": "Aggregate"
               }
-            ],
-            "title": "Key concepts",
-            "type": "keyTerms"
+            ]
           },
           {
-            "code": "import time\ncart = {\"customer\": \"ana\", \"items\": [{\"sku\": \"book\", \"qty\": 2}]}\nsessions = {}\ndef save(sid, data, ttl=30):\n    sessions[sid] = (data, time.time() + ttl)\ndef load(sid):\n    data, exp = sessions.get(sid, (None, 0))\n    return data if time.time() < exp else None\nsave(\"abc\", cart)\nprint(load(\"abc\")[\"items\"])",
-            "language": "python",
-            "type": "code"
+            "type": "video",
+            "youtubeId": "xh4gy1lbL2k",
+            "title": "NoSQL Database Tutorial – Full Course for Beginners (freeCodeCamp.org)"
           },
           {
-            "text": "Model a shopping cart as a document and a session as key-value with the simulated TTL in this topic's code. List three classic mistakes and explain how to avoid them in your model. Then compare with the relational version: where did documents remove JOINs, and where did they complicate consistency?",
-            "title": "How to study",
-            "type": "callout"
+            "text": "Hands on in Python (F0): run this lesson's code, insert a 3-item cart, read it back and check the whole aggregate arriving together — then zero TTL to 1 second, wait, and prove the session evaporated alone. Next model one real order of yours in both worlds (tables vs. document) and decide by access, writing the justification down. Only move on when document, key-value, TTL, flexible schema, and aggregate come out with no lookup — the exam demands 100%.",
+            "type": "callout",
+            "title": "Hands on"
           }
         ],
         "requires": [
@@ -26810,41 +26860,85 @@
         },
         "content": [
           {
-            "text": "A replica is not a backup — memorize that: replicas scale reads and take over on failover, yet instantly repeat a WHERE-less DELETE. Dumps plus PITR, though, restore any second by combining a full base with WAL. And RPO plus RTO turn hope into contract: how much data loss is acceptable, how long recovery may take.",
+            "text": "Memorize the sentence saving careers: a replica is not a backup. The replica scales reads and takes over on failover — but it replays the WHERE-less DELETE instantly. Backups travel back in time and undo the wreck. This lesson teaches both, plus the contract turning hope into numbers: how much data may be lost, how long recovery may take.",
             "type": "lede"
           },
           {
-            "text": "Treat this topic as insurance on everything the phase built: data that will not come back is lost — no elegant schema survives a dead disk without a copy. You modeled, normalized, indexed; now protect the result with read replicas, tested backups, and point-in-time restore. The link is practical and urgent: every retention, acceptable-lag, and restore-test decision answers a business question, not a technical whim.",
-            "type": "paragraph"
-          },
-          {
-            "text": "History",
+            "text": "Step 1 — The live copy: replica",
             "type": "heading"
           },
           {
-            "text": "Replication was born in 1990s commercial databases, with costly standbys for those who could pay. Slony popularized open-source replicas in PostgreSQL in the mid-2000s, and in the 2010s the cloud turned [backup](https://en.wikipedia.org/wiki/Backup) into an API with scheduled snapshots. In the 2020s PITR became a default feature: time travel stopped being an expert trick and became the expectation of any serious service, like any well-managed [replica](https://en.wikipedia.org/wiki/Replication_(computing)) strategy with [logged writes](https://en.wikipedia.org/wiki/Write-ahead_logging).",
+            "text": "The replica is the database's live copy: it serves reads to relieve the primary and takes over on failover when the primary dies — with a delay called replication lag. Reading from a replica is reading the recent past: fine for catalogs and feeds, forbidden for balances and stock. And engrave the limit: replicas guard against dead disks, never against human error — the wrong command replicates instantly, to every copy, with total efficiency.",
+            "type": "paragraph"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Storage_replication-en.svg/960px-Storage_replication-en.svg.png",
+            "alt": "Replication diagram with primary and target",
+            "caption": "Replication drawn: the primary serves and ships data; the target acks and serves reads.",
+            "credit": "Via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Storage_replication-en.svg"
+          },
+          {
+            "text": "Step 2 — Regret, automated: WAL and PITR",
+            "type": "heading"
+          },
+          {
+            "text": "Against human error there is automated regret: the WAL, the log recording each change before applying it, lets history replay to the exact second. PITR combines a full base with the WAL and returns the database to any point in time — locate the 2:32 PM DELETE, restore to 2:31. In practice: logical dumps (`pg_dump`) portable across versions for daily life, physical backups faithful to disk for emergencies, both tested — because untested backup is nonexistent backup.",
+            "type": "paragraph"
+          },
+          {
+            "type": "code",
+            "language": "bash",
+            "code": "#!/bin/bash\n# Full backup + test restore; target RPO: 1h\npg_dump -Fc store > /backup/store-full.dump\npg_restore -l /backup/store-full.dump | head -5\ncreatedb store_test\npg_restore -d store_test /backup/store-full.dump\npsql -d store_test -c \"SELECT count(*) FROM orders;\""
+          },
+          {
+            "items": [
+              "Replication lag means stale reads: route freshness-critical traffic to the primary.",
+              "PITR combines full base with WAL: locate the mistake and reapply to one minute before.",
+              "Logical dump is portable SQL; physical backup is fast and disk-faithful — keep both.",
+              "1h RPO accepts losing up to 1h of data: match backup frequency to that number.",
+              "Test restores with a stopwatch: RTO exists only if someone measured it."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 3 — The contract: RPO and RTO",
+            "type": "heading"
+          },
+          {
+            "text": "Hope is no strategy — contracts are: RPO says how much data in time may be lost on failure (hourly backups, 1h RPO), and RTO says how long restoration may take before service returns. Define both with whoever pays the bill, not with optimism: short RPO costs frequent backups and pricey retention; short RTO costs automation and rehearsal. Every number here answers a business question, and the well-run [database](https://en.wikipedia.org/wiki/Relational_database) publishes both — measured, not guessed.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 4 — From luxury to API",
+            "type": "heading"
+          },
+          {
+            "text": "Replication was born expensive, in 1990s commercial databases, with standbys for those who could pay; Slony popularized open-source replicas on PostgreSQL in the mid-2000s. In the 2010s the cloud turned [backup](https://en.wikipedia.org/wiki/Backup) into API with schedulable snapshots, and in the 2020s PITR became every serious service's expectation — like any well-managed copy. Gray's transaction rides the [write-ahead log](https://en.wikipedia.org/wiki/Write-ahead_logging); the [relational database](https://en.wikipedia.org/wiki/Relational_database) you modeled survives dead disks — and [replication](https://en.wikipedia.org/wiki/Replication_(computing)) feeds analysis without stalling production in the next lesson.",
             "type": "paragraph"
           },
           {
             "items": [
               {
-                "text": "Costly standbys for whoever could afford them.",
-                "title": "Replicação comercial",
+                "text": "Pricey standbys in commercial databases: replication as a luxury for those who could afford it.",
+                "title": "Commercial replication",
                 "year": "1990s"
               },
               {
-                "text": "Open-source replication popularizes in Postgres.",
+                "text": "Slony popularizes open-source replicas on Postgres: failover stops being privilege.",
                 "title": "Slony/Postgres",
                 "year": "2005"
               },
               {
-                "text": "Snapshots turn backup into a scheduled API.",
-                "title": "Nuvem e snapshots",
+                "text": "Schedulable snapshots turn backup into an API call: retention becomes code.",
+                "title": "Cloud and snapshots",
                 "year": "2010s"
               },
               {
-                "text": "Time travel becomes the expectation of serious services.",
-                "title": "PITR padrão",
+                "text": "Point-in-time restore becomes the default expectation: time travel stops being expert trickery.",
+                "title": "Standard PITR",
                 "year": "2020s"
               }
             ],
@@ -26852,33 +26946,8 @@
             "type": "timeline"
           },
           {
-            "text": "Context in the map",
-            "type": "heading"
-          },
-          {
-            "text": "Replication and backup live between database operations and business continuity: replicas serve reads and failover, backups serve regret. The topic puts the WAL from storage to work and sets up data engineering — replicas feeding analysis without stalling production. And replication lag is eventual consistency in practice: reading from a replica reads the recent past. Each app decides whether that passes.",
-            "type": "paragraph"
-          },
-          {
-            "text": "Use: what it is for",
-            "type": "heading"
-          },
-          {
-            "text": "Operate like this: replicas for read scale and fast failover, eyes on lag so you never serve stale data where freshness matters. Full backups with incrementals plus WAL for PITR — and test restores for real, because an untested backup is no backup. Set RPO and RTO with whoever pays the bill: RPO says how much data loss is acceptable, RTO how long recovery may take. And keep the golden rule: WHERE-less DELETE replicates instantly. Replicas never replace backups.",
-            "type": "paragraph"
-          },
-          {
-            "items": [
-              "Replication lag means stale reads: send freshness-critical queries to the primary.",
-              "PITR combines a full base with WAL: locate the error and replay to one minute before.",
-              "Logical dumps are portable SQL across versions; physical backups are fast and disk-faithful.",
-              "A 1h RPO accepts losing up to 1h of data: match backup frequency to that number.",
-              "Test restores with a stopwatch: RTO only exists if someone already measured it."
-            ],
-            "ordered": false,
-            "type": "list"
-          },
-          {
+            "type": "keyTerms",
+            "title": "Key concepts",
             "items": [
               {
                 "definition": "Live database copy serving reads and taking over on failover, with replication delay.",
@@ -26900,19 +26969,17 @@
                 "definition": "Recovery Time Objective: how long restoration may take before service returns.",
                 "term": "RTO"
               }
-            ],
-            "title": "Key concepts",
-            "type": "keyTerms"
+            ]
           },
           {
-            "code": "#!/bin/bash\n# Full backup + test restore; target RPO: 1h\npg_dump -Fc store > /backup/store-full.dump\npg_restore -l /backup/store-full.dump | head -5\ncreatedb store_test\npg_restore -d store_test /backup/store-full.dump\npsql -d store_test -c \"SELECT count(*) FROM orders;\"",
-            "language": "bash",
-            "type": "code"
+            "type": "video",
+            "youtubeId": "aE2UPg3Ckck",
+            "title": "All Types of Database Replication Discussed (Hussein Nasser)"
           },
           {
-            "text": "Simulate the disaster: create a test database, dump it, drop one table without WHERE, and restore to one minute before. Time everything and note your real RPO and RTO. If the restore fails or exceeds the contract, fix the procedure before calling the topic done.",
-            "title": "How to study",
-            "type": "callout"
+            "text": "Hands on with a local Postgres (or docker): create `store` with `orders`, run the code's full cycle — dump, restore into `store_test`, count to verify — and time each phase to estimate your true RTO. Then simulate disaster: WHERE-less DELETE on `store_test`, and recover the table from the dump proving RPO hands-on. With no Postgres handy, do the SQLite equivalent (`.backup` + `.restore`). Only move on when replica, WAL, PITR, RPO, and RTO come out with no lookup — the exam demands 100%.",
+            "type": "callout",
+            "title": "Hands on"
           }
         ],
         "requires": [
@@ -27116,40 +27183,91 @@
         },
         "content": [
           {
-            "text": "Between the app's click and the dashboard's number sits a road — someone has to build it. Data engineering carries data from transactional OLTP to the analytic dashboard through reliable pipelines: extract from sources, transform with cleaning and tests, load into a star-schema warehouse, publish metrics that decide. Without this step, analysis stalls production; with it, decisions stand on tested data with lineage and ownership.",
+            "text": "From the app click to the dashboard number runs a long road: someone extracts, cleans, tests, loads, and publishes — and if any link fails silently, decisions ride on elegant lies. Data engineering builds and watches that road. It closes the phase: everything you modeled, indexed, and guarded, now traveling toward becoming a decision.",
             "type": "lede"
           },
           {
-            "text": "This topic crowns the phase: the replication guarding operations now feeds analysis without stalling production. Know SQL, modeling, and backup? The pipeline pulls it together — reading from the replica, transforming with clear rules, delivering to the warehouse. The link to relational thinking is direct: OLAP aggregates what OLTP records, and star schema denormalizes on purpose so analytic questions fly. It is the bridge from databases to decisions.",
-            "type": "paragraph"
-          },
-          {
-            "text": "History",
+            "text": "Step 1 — Two cities: OLTP and OLAP",
             "type": "heading"
           },
           {
-            "text": "Inmon and Codd planted the [data warehouse](https://en.wikipedia.org/wiki/Data_warehouse) in the 1970s, separating analysis from transactions. Google's MapReduce in 2004 showed planetary batch, Airflow in 2012 turned pipelines into code, and in the 2020s dbt versioned transformation in SQL. Each wave repeats the lesson: raw data without governance becomes a swamp, and tested quality is what separates a data lake from a lake of problems. The [ETL](https://en.wikipedia.org/wiki/Extract,_transform,_load) cycle matured alongside, moving from nightly batches to continuous flows.",
+            "text": "The operational database speaks OLTP: small fast transactions, one row at a time, consistency now. Analysis speaks OLAP: crowd reads, history aggregation, tolerable delay — “sales by region this quarter”. Mixing both cities in one database stalls checkout with reports: engineering's first decision is splitting loads, reading from the replica to spare production. OLTP records the present, OLAP interrogates the past — and the conveyor runs between them.",
+            "type": "paragraph"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Extract%2C_Transform%2C_Load_Data_Flow_Diagram.svg/960px-Extract%2C_Transform%2C_Load_Data_Flow_Diagram.svg.png",
+            "alt": "ETL flow diagram",
+            "caption": "ETL in flow: extract from sources, transform with rules, load into the analytic target.",
+            "credit": "Bamyers99, CC0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Extract,_Transform,_Load_Data_Flow_Diagram.svg"
+          },
+          {
+            "text": "Step 2 — The conveyor: ETL",
+            "type": "heading"
+          },
+          {
+            "text": "ETL is the pipeline in three verbs: extract from sources (replica, API, file), transform with cleaning and rules (nulls out, duplicates out, currency standardized), and load into the analytic target. The modern variant flips the order — ELT loads raw and transforms inside the warehouse with versioned SQL — but the duty never changes: test data like code, blocking bad batches before dashboards. Every run leaves a trail: what ran, how much entered, what was rejected and why.",
+            "type": "paragraph"
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import csv, io\nfrom collections import defaultdict\nraw = \"date,amount\\n2026-01-01,100\\n2026-01-01,\\n2026-01-02,50\\n\"\ntotals = defaultdict(float)\nfor row in csv.DictReader(io.StringIO(raw)):\n    if not row[\"amount\"]:\n        continue\n    totals[row[\"date\"]] += float(row[\"amount\"])\nfor day in sorted(totals):\n    print(day, round(totals[day], 2))"
+          },
+          {
+            "items": [
+              "OLTP records transactions; OLAP aggregates history: split loads to spare production.",
+              "Data tests block off-contract nulls and duplicates before dashboards lie.",
+              "ELT loads raw and transforms in the warehouse; ETL transforms before loading.",
+              "Rejection with no reason is a black box: every blocked batch logs its why."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 3 — Analysis at home: data warehouse and star schema",
+            "type": "heading"
+          },
+          {
+            "text": "The conveyor's destination is the data warehouse: the structured, trustworthy analytic repository serving dashboards and reports — clean versioned history with an owner. The house plan is the star schema: the central fact table with measures (sales, amounts) surrounded by dimensions with context (time, store, product) — denormalized on purpose so analytic questions fly. And the data lake? The cheap raw shed, yet to be governed: lakes don't replace warehouses, the two combine.",
+            "type": "paragraph"
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Star-schema.png/960px-Star-schema.png",
+            "alt": "Star schema example",
+            "caption": "Star schema: central fact with measures, surrounding dimensions with context.",
+            "credit": "SqlPac, CC BY-SA 3.0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Star-schema.png"
+          },
+          {
+            "text": "Step 4 — Trust has a name: lineage",
+            "type": "heading"
+          },
+          {
+            "text": "Numbers with no origin are rumor: lineage is each datum's trail, from source to dashboard through every transform — without it, auditing is guessing. History repeats the lesson: Inmon and Codd split analysis from transactions in the 1970s with the [data warehouse](https://en.wikipedia.org/wiki/Data_warehouse); MapReduce showed planetary batch in 2004; Airflow turned pipelines into code in 2012; dbt versioned transforms in [SQL](https://en.wikipedia.org/wiki/SQL). Sources extract, the [star schema](https://en.wikipedia.org/wiki/Star_schema) models, and [extract, transform, load](https://en.wikipedia.org/wiki/Extract,_transform,_load) delivers — decisions riding tested data, with lineage and owner.",
             "type": "paragraph"
           },
           {
             "items": [
               {
-                "text": "Inmon and Codd separate analysis from transactions.",
+                "text": "Inmon and Codd split analysis from transactions: the data warehouse is born, the OLAP city.",
                 "title": "Data warehouse",
                 "year": "1970s"
               },
               {
-                "text": "Google demonstrates planetary-scale batch processing.",
+                "text": "Google demonstrates planetary-scale batch processing: the conveyor learns to swallow the world.",
                 "title": "MapReduce",
                 "year": "2004"
               },
               {
-                "text": "Pipelines become versioned code with scheduling.",
+                "text": "Pipelines become versioned, scheduled code: the conveyor gains tests, retries, and owners.",
                 "title": "Airflow",
                 "year": "2012"
               },
               {
-                "text": "Transformation gets versioned in SQL inside the warehouse.",
+                "text": "Transforms gain SQL versioning inside the warehouse: analytics with code review.",
                 "title": "dbt",
                 "year": "2020s"
               }
@@ -27158,33 +27276,8 @@
             "type": "timeline"
           },
           {
-            "text": "Context in the map",
-            "type": "heading"
-          },
-          {
-            "text": "Data engineering works between operational databases and decisions: OLTP records, the pipeline carries, OLAP answers. Star modeling, scheduled ETL, and data tests go in — readiness for any analytics or machine-learning path comes out. Without a reliable pipeline, dashboards lie elegantly; with lineage and tests, every number has a traceable origin. This is where the database curriculum meets the rest of the company.",
-            "type": "paragraph"
-          },
-          {
-            "text": "Use: what it is for",
-            "type": "heading"
-          },
-          {
-            "text": "Build it like this: a star-schema warehouse for analysis — central fact, surrounding dimensions; a lake for cheap raw data still waiting on governance. Strong warehouse? Prefer ELT: load raw, transform inside with versioned SQL. Test data like code: out-of-contract nulls and duplicates halt the pipeline before the dashboard. And distrust simple promises: lakes do not replace warehouses. Modern architectures combine both.",
-            "type": "paragraph"
-          },
-          {
-            "items": [
-              "OLTP records transactions; OLAP aggregates history: separate the loads to protect production.",
-              "Star schema: a central fact with measures, dimensions around it with context.",
-              "ELT loads raw and transforms in the warehouse; ETL transforms before loading.",
-              "Data tests block out-of-contract nulls and duplicates before the dashboard lies.",
-              "Lineage answers where each number came from: without it, auditing is guessing."
-            ],
-            "ordered": false,
-            "type": "list"
-          },
-          {
+            "type": "keyTerms",
+            "title": "Key concepts",
             "items": [
               {
                 "definition": "Analytic workload reading lots, aggregating, tolerating delay to answer business questions.",
@@ -27206,19 +27299,17 @@
                 "definition": "Trail of each datum's origin and transformations up to the dashboard.",
                 "term": "Lineage"
               }
-            ],
-            "title": "Key concepts",
-            "type": "keyTerms"
+            ]
           },
           {
-            "code": "import csv, io\nfrom collections import defaultdict\nraw = \"date,amount\\n2026-01-01,100\\n2026-01-01,\\n2026-01-02,50\\n\"\ntotals = defaultdict(float)\nfor row in csv.DictReader(io.StringIO(raw)):\n    if not row[\"amount\"]:\n        continue\n    totals[row[\"date\"]] += float(row[\"amount\"])\nfor day in sorted(totals):\n    print(day, round(totals[day], 2))",
-            "language": "python",
-            "type": "code"
+            "type": "video",
+            "youtubeId": "PHsC_t0j1dU",
+            "title": "Data Engineering Course for Beginners (freeCodeCamp.org)"
           },
           {
-            "text": "Sketch a source, ETL, warehouse, and dashboard pipeline for a metric you invent, such as average ticket per day. Implement this topic's mini-ETL on your own data and add a test blocking null amounts. If the final dashboard has no explainable lineage, go back and document each step.",
-            "title": "How to study",
-            "type": "callout"
+            "text": "Hands on in Python (F0): run this lesson's code, check daily totals and the dropped null — then break things on purpose (exact duplicate, negative value, malformed date) and extend the test to block all three, logging each rejection's reason. Next sketch on paper your sales' star schema (1 fact, 3 dimensions) and write one metric's lineage from CSV to dashboard sentence. Only move on when OLAP, ETL, data warehouse, star schema, and lineage come out with no lookup — the exam demands 100%.",
+            "type": "callout",
+            "title": "Hands on"
           }
         ],
         "requires": [
