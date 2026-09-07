@@ -9351,7 +9351,15 @@
       "type": "lede"
     },
     {
-      "text": "Step 1 — The fearsome foursome",
+      "type": "heading",
+      "text": "Step 1 — 60 years in 5 dates: history first"
+    },
+    {
+      "type": "paragraph",
+      "text": "Today's hurry was born from old theses. In 1965, [Edsger Dijkstra](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) named mutual exclusion and invented the semaphore — two commands, P and V, guarding the critical section; Race condition and Deadlock gained names before gaining solutions. In 1978, [Tony Hoare](https://en.wikipedia.org/wiki/Tony_Hoare) proposed talking via messages instead of sharing memory (CSP), and Lamport ordered before and after with no common clock — the two ideas Go, Erlang, and every distributed database still drink from. The 2005 multicore wave pushed the foursome onto every programmer's lap, and around 2015 the industry closed the loop: Async for thousands of waits and message-passing actors instead of locks. Keep the moral: every new tool answers an old price — and Step 2 shows the price with a first and last name."
+    },
+    {
+      "text": "Step 2 — The fearsome foursome",
       "type": "heading"
     },
     {
@@ -9411,7 +9419,7 @@
       "type": "timeline"
     },
     {
-      "text": "Step 2 — Three ideas organizing chaos",
+      "text": "Step 3 — Three ideas organizing chaos",
       "type": "heading"
     },
     {
@@ -9419,7 +9427,7 @@
       "type": "paragraph"
     },
     {
-      "text": "Step 3 — Servers surviving the peak",
+      "text": "Step 4 — Servers surviving the peak",
       "type": "heading"
     },
     {
@@ -9439,6 +9447,67 @@
     {
       "text": "Three names sync this clock with you: Dijkstra counted with semaphores, Hoare conversed with messages, Lamport ordered with logical clocks — latch, channel, and time.",
       "type": "paragraph"
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Each model for what: the panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "With the foursome tamed and the three ideas pocketed, the question becomes “which weapon for which bottleneck” — and each model owns a fixed job. Locked threads serve parallelizable I/O waiting and fine control, but charge one [race condition](https://en.wikipedia.org/wiki/Race_condition) per forgotten access; one-process-per-core escapes the GIL and chews real numbers, charging memory and slow startup. Async serves thousands of sleeping connections on one thread — [Node.js](https://en.wikipedia.org/wiki/Node.js) lives off this — but reorders queues instead of speeding math. Messaging (queues, channels, CSP/actors) trades locks for protocol and scales from script to cluster. The choosing rule fits one sentence: waiting bottlenecks want Async, compute bottlenecks want processes, coordination bottlenecks want messages — and locked threads are the last resort, not the first."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Locked threads: parallelizable I/O waiting and fine control — pay with global lock order and minimal regions.",
+        "One process per core: heavy math escaping the GIL — pay with memory and messages between processes.",
+        "Async: thousands of cooperative waits on one thread — pay by remembering a reordered queue is not faster math.",
+        "Messaging (queues, channels, CSP/actors): coordination with no shared memory — pay with explicit protocol.",
+        "Production hybrid: Async at the edge, processes in the core, queues between — each bottleneck with its weapon."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic parallelism pitfalls"
+    },
+    {
+      "type": "paragraph",
+      "text": "Five stumbles fill postmortems. First: locks held across slow I/O — the key in your pocket while awaiting the network, and the whole queue stalls; lock memory only and release before calling out. Second: different lock orders per function — A-before-B here, B-before-A there, and Deadlock assembles the circle; global order or nothing. Third: “works in tests” with two threads and a fixed seed — shy Race conditions surface only under stress with rotated seeds, injected latency, and extra threads. Fourth: heavy math in Async or GIL-bound threads expecting miracles — Async over numbers only reorders the queue, and CPython threads never parallelize math; measure before preaching. Fifth: ownerless resources on error paths — an exception mid-critical-section and the lock never releases; always free, even on failure. Rule of thumb: sketch who holds what before blaming the scheduler."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Locks held across slow I/O — lock memory only and release before any outside call.",
+        "Inconsistent lock order — A-before-B in one place and the reverse elsewhere build the Deadlock circle.",
+        "Overly calm tests — shy Race conditions demand stress with rotated seeds and injected latency.",
+        "Math in the wrong place — Async never speeds numbers and GIL-bound threads never parallelize math.",
+        "Ownerless locks on errors — exceptions in critical sections must release on the way out."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 7 — Worked example: the queue that never lies"
+    },
+    {
+      "type": "paragraph",
+      "text": "Swap shared memory for an owned queue and watch the Race condition vanish by construction. The script: five numbers enter the queue, two threads consume with get_nowait until it drains, and the owner gathers everything at the end — no lock of yours, because the queue already is the lock. Run the code and check the key: the sorted list must be [0, 1, 2, 3, 4] and the sum 10, however the work split. Then break it on purpose: sum the numbers inside the threads into a lock-free global and run ten times — the total will lie on some run. The pocket lesson: whenever you can hand data to its owner instead of guarding data, hand it over."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import queue, threading\n\nq = queue.Queue()\nfor i in range(5):\n    q.put(i)\ngathered = []\n\ndef consume():\n    while True:\n        try:\n            gathered.append(q.get_nowait())\n        except queue.Empty:\n            return\n\nts = [threading.Thread(target=consume) for _ in range(2)]\nfor t in ts:\n    t.start()\nfor t in ts:\n    t.join()\nprint(sorted(gathered))  # [0, 1, 2, 3, 4]\nprint(sum(gathered))     # 10"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Key 1 — sorted gives [0, 1, 2, 3, 4]: nothing lost or duplicated, however threads split the work.",
+        "Key 2 — sum is 10: 0+1+2+3+4 closes exact, with no explicit lock of yours.",
+        "Key 3 — the broken variant (lock-free global sum) lies on some run of ten: Race conditions on demand.",
+        "On mismatch, suspect hurry: queue drained before the join, or consumption outside the empty-queue try."
+      ]
     },
     {
       "items": [
@@ -9500,9 +9569,9 @@
       "youtubeId": "FChZP09Ba4E"
     },
     {
-      "text": "Provoke a Race condition on purpose: run the script without the latch, measure the total's error, fix it with the latch — then swap shared memory for a queue and compare. Next stage a toy Deadlock with two latches in opposite orders and disarm it by enforcing order. Concurrency enters through controlled fright. The exam demands 100%.",
+      "type": "callout",
       "title": "Hands on",
-      "type": "callout"
+      "text": "Provoke a Race condition on purpose: run the Step 2 script without the lock, measure the total's error, and fix it with the lock — then rewrite it with the Step 7 queue and compare both fixes. Stage a toy Deadlock with two locks in opposite orders and disarm it by enforcing global order (Step 6). Classify one of your services in the Step 5 panorama and stress it with rotated seeds. Only move on once you can explain without stuttering why messages beat locks for coordination — the exam demands 100%."
     }
   ],
   "criptografia-informacao": [
@@ -13203,6 +13272,68 @@
       "text": "How big is a set? [Cardinality](https://en.wikipedia.org/wiki/Cardinality) answers: when finite, just count; when infinite, compare by bijection — two sets share a size exactly when a perfect pairing exists between them. Cantor showed some infinities outgrow others: the reals refuse to fit in a numbered list like the naturals. In the finite world, two tricks solve half the problems: the pigeonhole principle (more socks than drawers? some drawer repeats a color) and the inclusion-exclusion rule the code above proves — the union size is the sum of sizes minus the intersection, so nobody gets counted twice. Keep the map: a database table is a relation, an automaton transition is a function, a graph edge is a pair — from here on, every topic speaks this language."
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Each piece for what: the panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "With the kit assembled, each piece owns a fixed job across the curriculum. Sets with Union, intersection, and difference are the language of queries: [SQL](https://en.wikipedia.org/wiki/SQL) crosses with WHERE, sums with UNION, and subtracts with EXCEPT — selection, projection, and join are disguised set operations. Relations are tables before tables: each row a chosen pair from the Cartesian product, each constraint a property to verify. Functions with Bijections are the contract of transformations: hashes, codecs, and ciphers promise one output per input, and the inverse guarantees the way back. Cardinality with inclusion-exclusion is the official counter: union sizes with nobody counted twice, and infinity comparisons by pairing — the trick [Georg Cantor](https://en.wikipedia.org/wiki/Georg_Cantor) used to stack infinities. And the rest of the map speaks the same tongue: a graph edge is a pair, an automaton transition is a Function, a database table is a Relation."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Set + Union: querying — WHERE, UNION, and EXCEPT are set operations under other names.",
+        "Relation: tabling — a row is a chosen pair, a constraint is a property to verify.",
+        "Function + Bijection: transforming with a way back — hashes, codecs, and ciphers promise uniqueness and inverses.",
+        "Cardinality: measuring — inclusion-exclusion when finite, pairing when infinite.",
+        "Equivalence: slicing — non-overlapping classes, each element in exactly one.",
+        "Cartesian product: combining — the complete menu before picking pairs."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic set pitfalls"
+    },
+    {
+      "type": "paragraph",
+      "text": "Four stumbles repeat in every class. First: treating Sets as lists — order and repetition do not exist in sets, so {1, 1, 2} holds two elements and your “index 0” is fantasy; sort only at display time. Second: confusing membership with inclusion — 1 belongs to {1, 2}, but {1} is contained; mixing them breaks proofs and queries. Third: summing sizes without subtracting the intersection — a Union is not a sum, it is a sum minus the overlap, and every twice-counted element is a report bug. Fourth: calling Function what yields two outputs for one input — without uniqueness there is no inverse, no primary key, no undo; test injectivity like the Step 2 code does. And the [Bertrand Russell](https://en.wikipedia.org/wiki/Bertrand_Russell) classic: collections with no construction rule — “the set of all sets” — contradicting itself; rules first, collections after."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Sets as lists — order and repetition do not exist; {1, 1, 2} holds two elements.",
+        "Membership versus inclusion — belonging (∈) is not being contained (⊆); swap them, break the proof.",
+        "Sums with no subtraction — a Union is a sum minus the intersection, or reports count people twice.",
+        "Fake Functions — two outputs for one input kill inverses, keys, and undo.",
+        "Rule-free collections — Russell's paradox is born from gathering with no criterion; axioms first."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 7 — Worked example: three sets, one count"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cross three groups by hand and verify by machine. Take A = {1, 2, 3}, B = {3, 4}, and C = {4, 5, 6}: the Union gives [1, 2, 3, 4, 5, 6], six elements. Check it with three-way inclusion-exclusion: sum the sizes (3+2+3), subtract the pairs (1+0+1), add the trio (0) — 6 closes exact. And test the difference distributive law: (A ∪ B) − C must equal (A − C) ∪ (B − C). The code below is the runnable key: run it with your paper math beside it and only move on if all four results match."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "A = {1, 2, 3}\nB = {3, 4}\nC = {4, 5, 6}\nu = A | B | C\nprint(sorted(u))   # [1, 2, 3, 4, 5, 6]\nprint(len(u))      # 6\ncount = len(A) + len(B) + len(C) - len(A & B) - len(A & C) - len(B & C) + len(A & B & C)\nprint(count)       # 6 <- three-way inclusion-exclusion\nprint(sorted((A | B) - C) == sorted((A - C) | (B - C)))  # True"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Key 1 — union [1, 2, 3, 4, 5, 6]: 3 and 4 sit in two groups but enter only once.",
+        "Key 2 — size 6 by inclusion-exclusion: 8 − 2 + 0 closes exact.",
+        "Key 3 — distributive True: difference distributes over union with no leftovers.",
+        "On mismatch, the error hides in the pairs: A∩B holds 1, A∩C holds 0, B∩C holds 1, the trio holds 0."
+      ]
+    },
+    {
       "type": "timeline",
       "title": "Timeline",
       "items": [
@@ -13266,7 +13397,7 @@
     {
       "type": "callout",
       "title": "Hands on",
-      "text": "Model your life in sets this week: build two real groups, draw the Venn, list one small Cartesian product, and write one function with explicit domain and codomain. Run the code, break it (repeat a value in f and watch the injectivity test fail), and only move on when union, function, and bijection come out with no lookup — the exam demands 100%."
+      "text": "Model your life in sets this week: two real groups, the Venn drawn, one small Cartesian product, and one Function with explicit domain and codomain. Run the Step 2 code (break it by repeating a value and watch injectivity fail) and the Step 7 code with your paper math beside it. Classify each piece in the Step 5 panorama and recite the Step 6 pitfalls with no peeking. Only move on when union, function, and bijection come out with no lookup — the exam demands 100%."
     }
   ],
   "teoria-numeros": [
@@ -19215,6 +19346,67 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Each weapon for what: the panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "With all four weapons on the table, choosing becomes bottleneck reading. Locked threads are for true CPU parallelism with fine control — and proportional headaches; use them when the math parallelizes and the team can debug races. Async with an event loop is for thousands of network waits with little math — APIs, crawlers, gateways; [Node.js](https://en.wikipedia.org/wiki/Node.js) proved the scale and every language copied the syntax. Actors are for state that must outlive isolated failure — telecom, games, sessions; [Elixir](https://en.wikipedia.org/wiki/Elixir_(programming_language)) inherited from Erlang the supervisor that restarts whatever breaks. Channels with goroutines are for pipelines with marked stages — produce, transform, and consume flowing through typed queues. The choosing line: waiting wants async/await, math wants threads or processes, isolated failure wants Actors, pipelines want Channels with Goroutines — and the Event loop is the engine you never write, only feed."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Locked threads: math that parallelizes plus fine control — pay with lock discipline and stress tests.",
+        "async/await: thousands of network waits with little math — pay by remembering a single Event loop never speeds numbers.",
+        "Actor: isolated state surviving failure — pay with explicit messages and supervision.",
+        "Channel with Goroutine: pipelines with marked stages — pay by defining owner, order, and end.",
+        "Production hybrid: async at the edge, actors in sessions, channels in pipelines — each bottleneck with its weapon."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic pitfalls of each weapon"
+    },
+    {
+      "type": "paragraph",
+      "text": "Each weapon shoots its own foot its own way. With threads, the classic is “read-only” data that one day becomes writable — and the race sleeps for months until the wrong release; freeze it for real (immutable) or lock it. With async/await, it is stuffing heavy math or blocking calls into the Event loop — one slow function and a thousand waits become a single queue; math goes to threads or processes, blocking I/O gets an async wrapper. With Actors, it is giant messages or bloated state inside — the mailbox becomes the bottleneck and isolation turns into a disguised monolith; actors keep small state, the rest lives in a database. With Channels, it is forgetting who closes and who finishes — producers that never close, consumers that never exit, and the pipeline leaks Goroutines until it stalls; the channel owner closes, consumers honor the sentinel. And the universal one: async that “sped up nothing” because the bottleneck was CPU — measure before preaching, as Step 4 demands."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Reads turning into writes — shared “read-only” data changes one day; truly immutable or locked.",
+        "Math inside the Event loop — one slow function or blocking call turns a thousand waits into one queue.",
+        "Bloated Actor — giant messages and big state kill isolation; small actors, the rest in storage.",
+        "Ownerless Channel — with nobody closing and no sentinel, pipelines leak Goroutines until they stall.",
+        "async against CPU — compute bottlenecks never yield to cooperative waiting; measure first."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 7 — Worked example: the pipeline proving squares"
+    },
+    {
+      "type": "paragraph",
+      "text": "Build the produce-transform-consume pipeline with a queue and a sentinel and see Channels in miniature. The script: the input takes 0 to 4 plus the None sentinel, the thread squares each number, and the owner drains the output until the sentinel returns. Run and check: [0, 1, 4, 9, 16], in that order — a single consumer preserves order, and the sentinel guarantees termination without hanging. Then break it on purpose: drop the sentinel and watch consumption hang (stop with Ctrl+C) — that is the Step 6 leak in a lab. The lesson: good pipelines have an owner, an order, and a marked end."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import queue, threading\n\nincoming, outgoing = queue.Queue(), queue.Queue()\nfor i in range(5):\n    incoming.put(i)\nincoming.put(None)  # sentinel: done\n\ndef transform():\n    while True:\n        x = incoming.get()\n        if x is None:\n            outgoing.put(None)\n            return\n        outgoing.put(x * x)\n\nt = threading.Thread(target=transform)\nt.start()\nt.join()\nres = []\nwhile True:\n    x = outgoing.get()\n    if x is None:\n        break\n    res.append(x)\nprint(res)  # [0, 1, 4, 9, 16]"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Key 1 — output [0, 1, 4, 9, 16]: every input squared, order preserved by the single consumer.",
+        "Key 2 — without the sentinel, consumption hangs: a pipeline with no marked end is a leak, not a program.",
+        "Key 3 — two consumers would split the order: parallelism here charges the sequence; choose with the Step 5 panorama.",
+        "On mismatch, check the sentinel: it enters the input last and returns through the output to close the loop."
+      ]
+    },
+    {
       "items": [
         {
           "text": "Dijkstra formalizes semaphores for mutual exclusion: threads gain a locking vocabulary — and races gain a first and last name.",
@@ -19282,9 +19474,9 @@
       "youtubeId": "un6ZyFkqFKo"
     },
     {
-      "text": "Hands on: time sequential against gather over the same waits and log the speedup. Run two actors swapping messages beside lock-shared state and feel the gap. Explain out loud why async cannot speed up heavy compute. The exam wants 100%.",
+      "type": "callout",
       "title": "Hands on",
-      "type": "callout"
+      "text": "Time sequential against gather over the same waits and log the speedup (Step 2). Build the Step 7 pipeline, then rewrite the same math with two threads splitting a list queue-free — compare the effort. Classify two of your services in the Step 5 panorama and explain out loud why async cannot speed heavy compute. Only move on once every weapon owns a memorized “for what” and pitfall — the exam wants 100%."
     }
   ],
   "ferramentas-dsl": [
@@ -21245,6 +21437,68 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Each piece for what: the panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "With elections and notebooks understood, each piece owns a fixed job. Quorum is the majority's stamp: with no 2 of 3 (or 3 of 5) there is neither Election nor commit — it is what forbids two leaders and two truths. The Leader is the funnel: it concentrates writes and pushes the Replicated log, which is why clients only need to find one address. Elections with randomized waits are the tie-breaker: silence past the deadline plus lottery, and the group reorganizes with no outside referee. The Replicated log is the single truth: the ordered sequence lagging followers copy until they match — every node's state machine replays the same tape. The Term is the mandate number: it retires old leaders with no argument and stamps every vote. And all of this lives in production: etcd, Consul, and [Kubernetes](https://en.wikipedia.org/wiki/Kubernetes) keep cluster state in this notebook — serious [distributed systems](https://en.wikipedia.org/wiki/Distributed_computing) never improvise agreement."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Quorum: stamping — a majority legitimizes elections and commits; without one, only waiting.",
+        "Leader: funneling — a single node per term takes writes and pushes the notebook.",
+        "Election: reorganizing — silence past the deadline plus randomized waits against ties.",
+        "Replicated log: unifying — the single sequence every node copies until it matches.",
+        "Term: numbering — the growing mandate retiring old leaders with no argument.",
+        "Production: etcd, Consul, and Kubernetes — Raft's notebook guarding real clusters."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic consensus pitfalls"
+    },
+    {
+      "type": "paragraph",
+      "text": "Five illusions topple clusters. First: a “majority of the living” instead of the group's majority — 2 of 2 survivors is no Quorum of 5, and electing without counting the dead splits the cluster brain in two. Second: reading from followers bypassing the Leader and calling it fresh — lagging followers answer the past; strong reads go to the leader or demand the current Term's stamp. Third: equal timeouts everywhere — identical deadlines synchronize candidacies and every Election ties; the lottery is no ornament, it is the tie-breaker. Fourth: discounted commits — answering “saved” with 1 of 3 confirmations loses data at leader changes; commits mean majorities, no discounts. Fifth: forgetting isolated minorities wait — partitions are never “fixed” by writing on both sides; the quorum-less side freezes by design, and forcing writes manufactures divergence. Rule of thumb: no majority, no promise — and a Replicated log without commit is a draft, not truth."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Majority of the living — Quorum counts the whole group, not survivors; 2 of 2 survivors elect nothing in a group of 5.",
+        "Follower reads — without the Leader's or the Term's stamp, answers may be the past.",
+        "Equal timeouts — identical deadlines tie every Election; the lottery is the tie-breaker.",
+        "Discounted commits — “saved” before a majority loses data at leader changes.",
+        "Minority writes — a quorum-less side that writes manufactures divergence; freezing is correct."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 7 — Worked example: the quorum math"
+    },
+    {
+      "type": "paragraph",
+      "text": "The math deciding everything fits three lines: a Quorum is integer half plus one, and whatever the group tolerates is the rest. For n = 3, quorum 2 with one failure tolerated; n = 5, quorum 3 with two; n = 7, quorum 4 with three. Run the code and check the key — then answer from memory: with 2 of 5 nodes isolated, does the side of 3 decide? (Yes, it holds quorum.) With 3 of 5 isolated, does the side of 2 decide? (No, it waits.) That is the Step 4 partition turned into arithmetic — and why good clusters run odd sizes: each extra even node costs without tolerating one more failure."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "for n in (3, 5, 7):\n    quorum = n // 2 + 1      # integer half plus one\n    print(f'n={n} quorum={quorum} tolerates={n - quorum}')\n# n=3 quorum=2 tolerates=1\n# n=5 quorum=3 tolerates=2\n# n=7 quorum=4 tolerates=3"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Key 1 — n=3 quorum=2 tolerates=1: one node may die, the Election still closes.",
+        "Key 2 — n=5 quorum=3 tolerates=2: the side of 3 decides, the side of 2 waits.",
+        "Key 3 — n=7 quorum=4 tolerates=3: each extra even node costs without tolerating one more failure — prefer odd.",
+        "On mismatch, redo the integer division: 7 // 2 = 3, plus one is 4, never 3."
+      ]
+    },
+    {
       "items": [
         {
           "text": "Lamport, Shostak, and Pease tell the war of faulty messengers: deciding together with traitors inside — the problem that names the entire field.",
@@ -21312,9 +21566,9 @@
       "youtubeId": "64Zp3tzNbpE"
     },
     {
-      "text": "Simulate the election on paper with five nodes: draw the leader, cross it out (it died!), count the re-election votes up to a quorum of three, and note the new term. Then run the code with different seeds to see different leaders — and answer: with 2 of 3 nodes down, does the cluster decide or freeze? Only move on once you can explain without stuttering why the isolated minority waits. The exam demands 100%.",
+      "type": "callout",
       "title": "Hands on",
-      "type": "callout"
+      "text": "Simulate the Election on paper with five nodes: draw the Leader, cross it out (it died!), count votes up to the Quorum of three, and note the new Term. Run the Step 7 code and answer with no peeking: with 2 of 3 nodes down, does the cluster decide or freeze? Classify each piece in the Step 5 panorama and recite the Step 6 pitfalls. Only move on once you can explain without stuttering why the isolated minority waits — the exam demands 100%."
     }
   ],
   "replicacao-sharding": [
@@ -21503,6 +21757,68 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Each level for what: the panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "With the ladder and the law understood, each level owns a fixed job. Linearizable is for whatever must never err — balances, stock, locks: total order respected, reads seeing the latest write, the price paid in latency and refusal under Partitions. Eventual consistency is for whatever tolerates staleness — likes, counters, feeds: converging with no deadline, always answering, users never noticing old data. Tunable quorums (R + W > N) are the middle with math: reads plus writes past the total guarantee freshness without freezing everything — the dial Cassandra and Cosmos expose per operation. PACELC rules sunny days: with no partition, each millisecond of freshness costs waiting — and good [distributed systems](https://en.wikipedia.org/wiki/Distributed_computing) document the price per endpoint, because networks lag even unpartitioned. Total Availability is for storefronts that must never fall: showing yesterday's data proudly instead of errors. The choosing line: ask each operation's error cost, turn the dial, write it next to the endpoint."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Linearizable: never erring — balances, stock, locks; pay with latency and refusal under Partitions.",
+        "Eventual consistency: tolerating staleness — likes, counters, feeds; converging with no deadline, always answering.",
+        "Quorum R + W > N: calibrating — sums past the total guarantee freshness without freezing everything.",
+        "PACELC: pricing the sunshine — with no partition, freshness costs waiting; document per endpoint.",
+        "Availability: never falling — storefronts show yesterday's data instead of errors.",
+        "Golden rule: each operation's error cost drives the dial, not the database fashion."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic consistency pitfalls"
+    },
+    {
+      "type": "paragraph",
+      "text": "Four myths fill incidents. First: “my store is CP, so it is always consistent” — CP only picks consistency under Partitions; without one, latency still decides freshness, and PACELC charges on sunny days. Second: eventual as an excuse for everything — bank balances converging “someday” spend twice; error cost rules, not fashion. Third: mis-summed quorums — R + W ≤ N turns fresh reads into luck; the sum must pass the total, and somebody must redo it at every new N. Fourth: undocumented choices — each operation with no declared side becomes a bug in the postmortem; Availability or Linearizable, written next to the endpoint before cables get pulled. And the Jepsen corollary: Eventual consistency promises are proven with real partitions, not slides."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "CP as a total guarantee — under Partitions it picks consistency, but in sunshine PACELC still charges latency.",
+        "Eventual for everything — balances never tolerate “someday”; error cost picks the level.",
+        "Mis-summed quorums — R + W ≤ N turns fresh reads into luck; redo the math at every new N.",
+        "Choices with no document — operations with no declared side become postmortem bugs.",
+        "Promises with no tests — consistency is proven by pulling cables, not showing slides."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 7 — Worked example: the R + W > N math"
+    },
+    {
+      "type": "paragraph",
+      "text": "Freshness math fits one line: reads plus writes past the total, and reads meet writes. With N = 3, R = 2, W = 2, the sum is 4 > 3 — strong reads guaranteed, balances live here. With R = 1, W = 1, 2 > 3 is false — cheap, available, sometimes stale: likes live here, in open Eventual consistency. With N = 5, R = 3, W = 3, 6 > 5 — a fresh catalog without freezing the world. Run the code and check the True, False, True key — then turn your favorite database's dial and find where each operation lives."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "for name, R, W, N in [('balance', 2, 2, 3), ('like', 1, 1, 3), ('catalog', 3, 3, 5)]:\n    print(name, R + W > N)\n# balance True  <- R + W = 4 > 3: strong reads\n# like False    <- 2 > 3 is false: eventual, cheap, sometimes stale\n# catalog True  <- 6 > 5: fresh without freezing everything"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Key 1 — balance True: 2 + 2 = 4 > 3, reads meet the latest write.",
+        "Key 2 — like False: 1 + 1 = 2 never passes 3; Availability with yesterday's data.",
+        "Key 3 — catalog True: 3 + 3 = 6 > 5, a quorum tuned to the middle.",
+        "On mismatch, check the strict comparison: 5 > 5 is false — tying N is never enough."
+      ]
+    },
+    {
       "items": [
         {
           "text": "Brewer states the conjecture in the keynote: only two of consistency, availability, and partition tolerance — the trilemma ruling the phase.",
@@ -21560,9 +21876,9 @@
       "youtubeId": "KmGy3sU6Xw8"
     },
     {
-      "text": "Take three operations from an app of yours (login, like, payment) and fill the table: under a partition, does each answer or refuse? Write the answer next to the endpoint, as real documentation. Then draw your favorite database's triangle and mark where it lives by default. Only move on once every operation has a declared side — because the next incident will ask exactly that. The exam demands 100%.",
+      "type": "callout",
       "title": "Hands on",
-      "type": "callout"
+      "text": "Take three operations from an app of yours (login, like, payment) and fill the table: under a partition, does each answer or refuse? Run the Step 7 math for each and write its side next to the endpoint. Draw your favorite database's triangle, mark where it lives by default, and recite the Step 6 pitfalls with no peeking. Only move on once every operation owns a declared side — because the next incident will ask exactly that. The exam demands 100%."
     }
   ],
   "relogios-distribuidos": [
