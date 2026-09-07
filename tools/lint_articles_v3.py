@@ -88,6 +88,19 @@ def check_topic(tid: str, blocks: list, lang: str) -> list[str]:
             avg = sum(len(i["text"]) for i in b["items"]) / max(1, len(b["items"]))
             if avg < 60:
                 errs.append(f"timeline rasa (média {avg:.0f} < 60 chars)")
+            # ordem cronológica (mesma regra do curriculum.test.ts)
+            def _key(y: str) -> int:
+                import re as _re
+
+                m = _re.search(r"\d{3,4}", y)
+                if not m:
+                    return 10**9
+                n = int(m.group(0))
+                return -n if ("a.C" in y or "BC" in y) else n
+
+            ks = [_key(i["year"]) for i in b["items"]]
+            if ks != sorted(ks):
+                errs.append(f"timeline fora de ordem: {[i['year'] for i in b['items']]}")
     return errs
 
 
