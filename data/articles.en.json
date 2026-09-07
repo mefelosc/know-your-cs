@@ -3414,6 +3414,43 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Each clause's job: the panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every query is a sentence with fixed jobs — memorize each word's job and [SQL](https://en.wikipedia.org/wiki/SQL) becomes reading, not deciphering. `SELECT` projects columns (what to see), `WHERE` filters rows before any math, `JOIN` crosses tables on the primary/foreign key, `GROUP BY` groups to summarize, `HAVING` filters groups after the math, `ORDER BY` arranges the display. Backstage, the [index](https://en.wikipedia.org/wiki/Database_index) speeds `WHERE` without reading the whole table — a summary with a write-time cost — and the [transaction](https://en.wikipedia.org/wiki/Database_transaction) wraps writes in the crash-surviving all-or-nothing. And [NULL](https://en.wikipedia.org/wiki/Null_(SQL)) haunts it all: `NULL` is neither zero nor empty, it is “unknown” — and unknown compared with anything yields unknown, never true."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "`SELECT` — project: pick the columns, ignore the rest.",
+        "`WHERE` — filter rows: before the math, row by row.",
+        "`JOIN` — cross: one table answers little; keys join the answers.",
+        "`GROUP BY` + `HAVING` — summarize and filter groups: WHERE before, HAVING after.",
+        "`ORDER BY` + `LIMIT` — display: sort and cut the top N.",
+        "Index + transaction — backstage: speed in `WHERE`, survival in writes."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic traps and a guided example"
+    },
+    {
+      "type": "paragraph",
+      "text": "Four traps drop beginners and distracted veterans alike. `NULL` obeys no comparison: `WHERE author = NULL` never matches anything — the fix is `IS NULL`, because unknown does not equal unknown. `WHERE` instead of `HAVING`: filtering aggregates before aggregating is a syntax error at best and a wrong answer at worst — count first, filter after. `DELETE` without `WHERE`: wipes the whole table with the same calm as the right one — rehearse every destructive statement as `SELECT` first, check the rows, only then execute. And `HAVING` without `GROUP BY`: it runs, but hides that you summarized the world into a single group — read the plan with `EXPLAIN` when results smell strange."
+    },
+    {
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT autor, COUNT(*) AS livros\nFROM biblioteca\nWHERE ano > 2000\nGROUP BY autor\nHAVING COUNT(*) > 1\nORDER BY livros DESC;\n-- key: (Lima, 3)"
+    },
+    {
+      "type": "paragraph",
+      "text": "Answer key, verified by running on SQLite: one row, `Lima | 3`. Check it by hand over the rehearsal's six books (Lima: 1998, 2005, 2010, 2020; Paz: 2001, 1990): `WHERE ano > 2000` drops 1998 and 1990 before any math, leaving Lima with 3 and Paz with 1, and `HAVING COUNT(*) > 1` removes Paz — WHERE picked rows, HAVING picked groups, exactly Step 3's split. Trap-1 bonus: `SELECT COUNT(*) FROM biblioteca WHERE ano > 2000 AND autor IS NULL` returns `0` — no nulls in the rehearsal, and the right syntax for asking about unknowns."
+    },
+    {
       "items": [
         {
           "text": "A real library, with cards per book and drawers per letter: the database before the bit — finding without reading everything.",
@@ -3532,7 +3569,7 @@
       "title": "SQL Course for Beginners [Full Course] (Programming with Mosh)"
     },
     {
-      "text": "Hands on in SQLite: create `biblioteca(titulo TEXT, autor TEXT, ano INTEGER)`, insert 8 books (half before 2000), and run this lesson's code predicting each answer row before pressing enter — explain why HAVING dropped authors with 3 books or fewer. Then list order-less customers with a pretend LEFT JOIN (two tiny tables of yours) and check the NULLs. Only move on when SELECT/WHERE, JOIN, and GROUP BY/HAVING come out with no lookup — the exam demands 100%.",
+      "text": "Hands on in SQLite: create `biblioteca(titulo TEXT, autor TEXT, ano INTEGER)`, insert 8 books (half before 2000), and run this lesson's code predicting each answer row before pressing enter — explain why HAVING dropped authors with 3 books or fewer. Then list order-less customers with a pretend LEFT JOIN (two tiny tables of yours) and check the NULLs. Only move on when SELECT/WHERE, JOIN, and GROUP BY/HAVING come out with no lookup — the exam demands 100%. Run Step 6's rehearsal predicting each row before pressing enter, and check the key (`Lima | 3`).",
       "type": "callout",
       "title": "Hands on"
     }
@@ -7598,6 +7635,42 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 4 — Each filesystem's job: the panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "No filesystem wins everything — each is a dated bet on a dilemma. FAT and its grandchild exFAT bet on ubiquity: sticks every Windows, Mac, and camera reads, with no journaling and no excuses if power dies mid-write. NTFS and ext4 bet on the journal: the desktop-and-server [file system](https://en.wikipedia.org/wiki/File_system) surviving brutal shutdowns by replaying written intent. [Btrfs](https://en.wikipedia.org/wiki/Btrfs) and [ZFS](https://en.wikipedia.org/wiki/ZFS) bet on distrust: checksums on every block and free Snapshots, because bits rot silently and unverified backup is hypothesis. And [NTFS](https://en.wikipedia.org/wiki/NTFS) recalls the market rule: the standard is not always the best design, it is what came installed. Under them all, [Ext4](https://en.wikipedia.org/wiki/Ext4) shows the middle ground ruling Linux servers: journaling, Inodes with extents, zero ceremony."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "FAT32/exFAT — sticks and cards: every device reads, nobody promises durability.",
+        "NTFS — Windows interior: journal, permissions, and the default that came installed.",
+        "ext4 — general Linux: journaling with extents, the drama-free middle holding servers up.",
+        "btrfs/ZFS — data that must not lie: per-block checksums, cheap Snapshots, rot detection.",
+        "tmpfs/NFS/object (S3) — beyond the disk: volatile RAM, mounted network, Step 3's immutable cloud."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps and a guided example"
+    },
+    {
+      "type": "paragraph",
+      "text": "Four traps, all expensive. `rm` has no trash can: deleted means the Inode unplugged — and every fresh write on that disk is demolition over orphaned blocks, which is why Step 1 said stop writing at once. A “full” disk with free gigabytes is exhausted Inodes: `df -i` exposes the millions of tiny files, and only deleting (or repartitioning) fixes it. “Saved” with pending cache is a promise: without `fsync` or a clean unmount, the power cut takes what the journal never saw. And a stick yanked mid-write corrupts journal-less FAT with statistical certainty — ejecting is not fussiness, it is flushing the cache."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "demo=$(mktemp -d)\necho contents > \"$demo/orig.txt\"\nln \"$demo/orig.txt\" \"$demo/hard.txt\"   # hard link: new name, SAME Inode\ncp \"$demo/orig.txt\" \"$demo/copy.txt\"  # copy: new name, OTHER Inode\nstat -c '%i %n' \"$demo\"/orig.txt \"$demo\"/hard.txt \"$demo\"/copy.txt\nrm -rf \"$demo\""
+    },
+    {
+      "type": "paragraph",
+      "text": "Answer key, verified by running: the first two lines show the same Inode number and the third another. That is Step 1 live: a directory is just names pointing at Inodes, `ln` mints the second name copying zero bytes, and deleting `orig.txt` would erase nothing — data stays alive under `hard.txt` until the last name drops. Run it yourself: `ls -li` shows the same truth, with the name count in the second column."
+    },
+    {
       "items": [
         {
           "text": "Unix declares one abstraction for disks, printers, and pipes: open, read, write, close — the same ritual for every device.",
@@ -7688,7 +7761,7 @@
       "youtubeId": "_h30HBYxtws"
     },
     {
-      "text": "Break fearlessly (in a VM or an old stick): `df -h` and `df -i` for bytes versus Inodes, `ls -li` to read each file's Inode number, `mount | column -t` to see what plugs where. Then create a thousand tiny files and watch Inodes melt — a 'full' disk that is not full, live. Filesystems are learned by poking. The exam demands 100%.",
+      "text": "Break fearlessly (in a VM or an old stick): `df -h` and `df -i` for bytes versus Inodes, `ls -li` to read each file's Inode number, `mount | column -t` to see what plugs where. Then create a thousand tiny files and watch Inodes melt — a 'full' disk that is not full, live. Filesystems are learned by poking. The exam demands 100%. Replay Step 5's rehearsal on your machine and check: two equal numbers, one different.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -16792,6 +16865,43 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — The toolbox: each command's job"
+    },
+    {
+      "type": "paragraph",
+      "text": "This lesson's script moves files with five verbs, but the box is bigger — and each tool holds one fixed job. [grep](https://en.wikipedia.org/wiki/Grep) filters lines (“which lines contain ERROR?”), [sed](https://en.wikipedia.org/wiki/Sed) edits streaming text (“swap this for that across a thousand files”), [AWK](https://en.wikipedia.org/wiki/AWK) understands columns (“sum every line's third column”), and [find](https://en.wikipedia.org/wiki/Find_(Unix)) locates files by rule (“every .log older than 7 days”). The mortar between them is the [pipeline](https://en.wikipedia.org/wiki/Pipeline_(Unix)): one tool's output becomes the next one's input, and each stage's exit status decides whether the chain continues. Shebang and set -euo pipefail still apply here: a pipeline without pipefail hides the middle failure, and that is exactly what strict mode was born to catch."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "`grep 'ERROR' app.log | wc -l` — filter and count: how many lines hurt today?",
+        "`sed 's/http:/https:/g' *.html` — batch replace: one fix across a thousand pages.",
+        "`awk -F, '{s+=$3} END {print s}' sales.csv` — sum a column: spreadsheet without opening one.",
+        "`find . -name '*.log' -mtime +7 -delete` — match by rule and act (rehearse without -delete first!).",
+        "`... | sort | uniq -c | sort -nr` — the universal ranking: count, group, biggest first.",
+        "`xargs` after find — turning lists into arguments where Glob cannot reach subfolders."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic traps and a guided example"
+    },
+    {
+      "type": "paragraph",
+      "text": "Three traps catch every beginner, always in the same order. First is the unguarded empty variable: `rm -rf $DIR/*` with an empty DIR becomes `rm -rf /*` — which is why Step 2 demanded `${DIR:?message}` before any destructive command. Second is the Glob matching nothing: in an empty folder, `for f in \"$dir\"/*` hands over the literal pattern instead of an empty list, and the script “moves” a file named `*` — the `[ -f \"$f\" ] || continue` guard exists for exactly that. Third is the minimalist cron: at 3 AM there is no your PATH, no your aliases, no your working directory — absolute paths everywhere, or the log tells a tale of “command not found”."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\ndemo=$(mktemp -d)\ntouch \"$demo/a.jpg\" \"$demo/b.jpg\" \"$demo/c.png\" \"$demo/notas.txt\"\nfor ext in jpg png txt; do\n  n=$(find \"$demo\" -maxdepth 1 -name \"*.$ext\" | wc -l)\n  echo \"$ext: $n\"\ndone\nrm -rf \"$demo\""
+    },
+    {
+      "type": "paragraph",
+      "text": "Answer key, verified by running: `jpg: 2`, `png: 1`, `txt: 1`. Watch Step 2's three disciplines at work: `set -euo pipefail` on top, `mktemp -d` instead of a fixed folder (victimless rehearsal, per Step 4), and `find` with `-maxdepth 1` instead of Glob so it never descends into subfolders. Swap the `echo` for `mkdir -p` plus `mv` and you own Step 1's downloads organizer — the same skeleton, now with trap vocabulary."
+    },
+    {
       "items": [
         {
           "text": "Command sequences become programs in text files, with variables and branches: tedium automation is born.",
@@ -16854,7 +16964,7 @@
       "youtubeId": "tK9Oc6AEnR4"
     },
     {
-      "text": "Automate one real annoyance from your week: pick a boring chore, write the small script with Shebang and set -euo pipefail, rehearse with `echo` instead of destructive commands, and schedule it in cron. Release the real `mv` only after the log shows three correct runs in a row — and be ready to explain every Exit code appearing. The exam demands 100%.",
+      "text": "Automate one real annoyance from your week: pick a boring chore, write the small script with Shebang and set -euo pipefail, rehearse with `echo` instead of destructive commands, and schedule it in cron. Release the real `mv` only after the log shows three correct runs in a row — and be ready to explain every Exit code appearing. The exam demands 100%. Before cron, run Step 6's rehearsal in a temp folder and check the key (`jpg: 2, png: 1, txt: 1`).",
       "title": "Hands on",
       "type": "callout"
     }
@@ -19434,6 +19544,42 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Each formalism's job: the panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Not every syntax deserves a full grammar — each formalism has a right size. The [regular expression](https://en.wikipedia.org/wiki/Regular_expression) solves the small and flat: emails, dates, tokens like numbers and names (it is how this lesson's code slices `\"2+3*4\"`). The context-free grammar, written in EBNF, solves the nested: parens inside parens, blocks inside blocks — where regex gives up, the recursive production rule wins. And between paper and execution live two machines: the automatic generator, spitting parsers out of EBNF, and the hand-rolled recursive descent, one function per rule, which this lesson taught. The [parse tree](https://en.wikipedia.org/wiki/Parse_tree) is the border: everything before it is text, everything after is meaning — and the [context-free grammar](https://en.wikipedia.org/wiki/Context-free_grammar) is the contract guaranteeing the crossing."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Regular expression — flat lexicon: slicing text into tokens, validating shapes, finding patterns.",
+        "EBNF — nested syntax: parens, blocks, and precedence as rule layers.",
+        "Recursive descent — didactic, controllable parser: one function per production rule, your own error messages.",
+        "Generator (yacc, ANTLR, Python 3.9's PEG) — industrial parser: grammar in, recognizer out.",
+        "Parse tree — the contract fulfilled: what the rest of the compiler chews on."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic traps and a guided example"
+    },
+    {
+      "type": "paragraph",
+      "text": "Three traps, all named. First is forgotten precedence: a single rule `expr ::= expr op expr` accepts `2+3*4` with two trees — 20 or 14 — and the parser picks for you; the cure is Step 2's layers, one rule per priority. Second is left recursion (`expr ::= expr \"+\" term`): elegant on paper, infinite loop in naive recursive descent — which is why this lesson's code uses `while` instead of calling itself. Third is the greedy token: a lexer slicing `else` as a name instead of a keyword feeds lying tokens to honest rules — good grammars start at the lexer, not the parser."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import re\nts = re.findall(r\"\\d+|[+*()\\-]\", \"2*(3+4)-5\") + [\"$\"]\ndef expr(i=0):  # expr ::= term { (\"+\"|\"-\") term }\n    v, i = term(i)\n    while ts[i] in (\"+\", \"-\"):\n        op = ts[i]; w, i = term(i + 1)\n        v = v + w if op == \"+\" else v - w\n    return v, i\ndef term(i):  # term ::= factor { \"*\" factor }\n    v, i = factor(i)\n    while ts[i] == \"*\":\n        w, i = factor(i + 1); v *= w\n    return v, i\ndef factor(i):  # factor ::= num | \"(\" expr \")\"\n    if ts[i] == \"(\":\n        v, i = expr(i + 1)\n        assert ts[i] == \")\", \"missing closing paren\"\n        return v, i + 1\n    return int(ts[i]), i + 1\nprint(expr())  # (9, 9)"
+    },
+    {
+      "type": "paragraph",
+      "text": "Answer key, verified by running: `(9, 9)` — value 9 with 9 tokens consumed. Check it by hand: `3+4` makes 7, `2*7` makes 14, `14-5` makes 9 — and the parens beat precedence because the `factor` rule calls `expr` back, the nesting no regex can reach. Spring trap 2 on purpose: feed `\"2+\"` and watch the parser bite at the final `$`; feed `\"(3+4\"` and the `assert` points at the broken rule — exactly Step 3's “bite in the right place”."
+    },
+    {
       "items": [
         {
           "text": "Linguist Noam Chomsky publishes the classification of formal grammars in four levels — from regular to unrestricted — giving computing the ruler it still uses to measure languages.",
@@ -19501,7 +19647,7 @@
       "youtubeId": "bxpc9Pp5pZM"
     },
     {
-      "text": "Hands on: open the Python grammar in the manual, pick three rules, and restate each in plain words. Then build the recursive-descent calculator from the code block and feed it bad inputs — watch the parser bite. Move on when `a-b-c` leans left without you blinking. The exam wants 100%.",
+      "text": "Hands on: open the Python grammar in the manual, pick three rules, and restate each in plain words. Then build the recursive-descent calculator from the code block and feed it bad inputs — watch the parser bite. Move on when `a-b-c` leans left without you blinking. The exam wants 100%. Then extend Step 6's calculator with division and check the key `(9, 9)` before inventing your own syntax.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -19934,6 +20080,46 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Each regime's job: the panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "If Step 1 split the world into early or late, here is the full map — five regimes, each with its habitat. Pure dynamic (Python, JavaScript, Ruby) lives where writing speed wins: prototypes, scripts, exploratory analysis — you test in the terminal within seconds, and pay with shape errors surfacing at runtime, sometimes in production. Annotated static (Java, C#) lives in big companies: every signature documents and the [type system](https://en.wikipedia.org/wiki/Type_system) rejects wrong mixes before running — verbose, but mechanical refactoring across million-line bases. [Inference](https://en.wikipedia.org/wiki/Type_inference) lives in the elegant middle: static safety minus annotation ceremony, the checker deducing the obvious by unification. Gradual (TypeScript, Python with hints + mypy) lives in migration: legacy dynamic bases earning contracts file by file, with `any` as scaffolding — handy on site, shameful on the finished building. And ownership (Rust) lives where mistakes cost dearly: operating systems, drivers, collector-free concurrency — the contract covering even who frees memory and when."
+    },
+    {
+      "type": "paragraph",
+      "text": "Choose by the cost of error, not team taste. Cheap, reversible error — internal scripts, notebooks — begs dynamic type: the short loop outweighs the guarantee. Expensive error — money, health, airplanes — begs maximum-check static type: each ownerless `any` is debt with interest, as Step 3 proved. Middle error — a growing web product — begs gradual: switch strict mode on today, harvest the hidden `any`s tomorrow, migrate one module at a time. And where two regimes meet at the border (Python calling Rust, JavaScript calling WebAssembly), the contract lives at the edge: validate on entry, because one side's types never cross alone to the other."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Dynamic type — prototypes and scripts: write fast, test at runtime, break at runtime.",
+        "Annotated static type — big bases, big teams: errors at compile time, mechanical refactoring.",
+        "Inference — concision with guarantee: omit the obvious, the checker deduces and charges.",
+        "Gradual + `any` — migration: contracts file by file, scaffolding with a removal date.",
+        "Ownership — no margin: memory and concurrency proven before running."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic traps and a guided example"
+    },
+    {
+      "type": "paragraph",
+      "text": "Four traps, all paid with interest. Contagious `any`: one function returns `any`, three callers turn `any`, and within a month strict mode checks a facade — each uncommented `any` is a future rule, and Step 3 already charged the toll. Disguised null: `None` where an `int` belonged crosses three functions and explodes far from the crime — explicit optionals arrest the suspect at the scene. Heterogeneous sums: `[1, \"2\"]` passes dynamic and breaks at `sum` — the `list[int]` hint stops nothing at runtime, it only accuses with the checker on, and hints without a checker are fancy comments. And the lying generic: a type parameter declared and ignored in the body, accepting everything inside — a real generic spends `T` on input AND output, or it is `any` in costume."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from typing import TypeVar\nT = TypeVar(\"T\")\ndef primeiro(xs: list[T]) -> T:  # generic: input T is output T\n    assert xs, \"empty list has no first\"\n    return xs[0]\nprint(primeiro([10, 20]), primeiro([\"a\", \"b\"]))\nprimeiro([])  # AssertionError: empty list has no first"
+    },
+    {
+      "type": "paragraph",
+      "text": "Answer key, verified by running: `10 a` on the first line and `AssertionError: empty list has no first` right after. The generic kept the contract twice with a single definition — `T` became `int` in one use and `str` in the other, no source duplicated, as Step 2 promised. And the `assert` shows hints' honest limit: Python flags shape with a checker, but at runtime only the `assert` bites — which is why Step 4 said read signatures as contracts AND test the logic. Swap the `assert` for `Optional[T]` returning `None` and feel null turn from accident into a type case."
+    },
+    {
       "items": [
         {
           "text": "ML shows types can be inferred without annotating everything: safety with concision — the compiler figures types out alone, from usage.",
@@ -20001,7 +20187,7 @@
       "youtubeId": "30LWjhZzg50"
     },
     {
-      "text": "Hands on: grab one of your unannotated functions and add hints until the checker goes quiet — each flagged error is a postponed bug. Rewrite one duplication with a generic and count the dead lines. List the project's `any` spots and justify each in writing. The exam wants 100%.",
+      "text": "Hands on: grab one of your unannotated functions and add hints until the checker goes quiet — each flagged error is a postponed bug. Rewrite one duplication with a generic and count the dead lines. List the project's `any` spots and justify each in writing. The exam wants 100%. Run Step 6's generic, check the key (`10 a` plus AssertionError), and list your project's `any` spots with a written justification each.",
       "title": "Hands on",
       "type": "callout"
     }

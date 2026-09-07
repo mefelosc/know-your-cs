@@ -3414,6 +3414,43 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Cada cláusula para quê: o panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Toda consulta é uma frase com empregos fixos — decore o emprego de cada palavra e o [SQL](https://pt.wikipedia.org/wiki/SQL) vira leitura, não decifração. `SELECT` projeta colunas (o que ver), `WHERE` filtra linhas antes de qualquer conta, `JOIN` cruza tabelas pela chave primária/estrangeira, `GROUP BY` agrupa para resumir, `HAVING` filtra grupos depois da conta, `ORDER BY` ordena a vitrine. Nos bastidores, o [índice](https://pt.wikipedia.org/wiki/Índice_(banco_de_dados)) acelera o `WHERE` sem ler a tabela inteira — sumário com custo na escrita — e a [transação](https://pt.wikipedia.org/wiki/Transação_(banco_de_dados)) embrulha escritas no tudo-ou-nada que sobrevive a quedas. E o [nulo](https://pt.wikipedia.org/wiki/Nulo) ronda tudo: `NULL` não é zero nem vazio, é “desconhecido” — e desconhecido comparado com qualquer coisa dá desconhecido, nunca verdadeiro."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "`SELECT` — projetar: escolha as colunas, ignore o resto.",
+        "`WHERE` — filtrar linhas: antes da conta, linha a linha.",
+        "`JOIN` — cruzar: uma tabela só responde pouco; a chave liga as respostas.",
+        "`GROUP BY` + `HAVING` — resumir e filtrar grupos: WHERE antes, HAVING depois.",
+        "`ORDER BY` + `LIMIT` — vitrine: ordene e corte as N primeiras.",
+        "Índice + transação — bastidor: velocidade no `WHERE`, sobrevivência na escrita."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas e um exemplo guiado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro armadilhas derrubam iniciante e veterano distraído. `NULL` não obedece comparação: `WHERE autor = NULL` nunca casa nada — o certo é `IS NULL`, porque desconhecido não é igual a desconhecido. `WHERE` no lugar de `HAVING`: filtrar agregado antes de agregar é erro de sintaxe na melhor hipótese e resposta errada na pior — conta primeiro, filtre depois. `DELETE` sem `WHERE`: apaga a tabela inteira com a mesma calma do certo — ensaie todo destrutivo como `SELECT` antes, confira as linhas, só então execute. E `HAVING` sem `GROUP BY`: roda, mas esconde que você resumiu o mundo num grupo só — leia o plano com `EXPLAIN` quando o resultado cheirar estranho."
+    },
+    {
+      "type": "code",
+      "language": "sql",
+      "code": "SELECT autor, COUNT(*) AS livros\nFROM biblioteca\nWHERE ano > 2000\nGROUP BY autor\nHAVING COUNT(*) > 1\nORDER BY livros DESC;\n-- gabarito: (Lima, 3)"
+    },
+    {
+      "type": "paragraph",
+      "text": "Gabarito conferido executando no SQLite: uma linha, `Lima | 3`. A conta fecha à mão sobre os seis livros do ensaio (Lima: 1998, 2005, 2010, 2020; Paz: 2001, 1990): o `WHERE ano > 2000` derruba 1998 e 1990 antes de qualquer conta, sobram Lima com 3 e Paz com 1, e o `HAVING COUNT(*) > 1` elimina Paz — WHERE escolheu linhas, HAVING escolheu grupos, exatamente a divisão da Etapa 3. Bônus da armadilha 1: `SELECT COUNT(*) FROM biblioteca WHERE ano > 2000 AND autor IS NULL` devolve `0` — nenhum nulo no ensaio, e a sintaxe certa para perguntar por desconhecidos."
+    },
+    {
       "items": [
         {
           "text": "Biblioteca de verdade, com cartões por livro e gavetas por letra: o banco de dados antes do bit — achar sem ler tudo.",
@@ -3532,7 +3569,7 @@
       "title": "Curso Completo de SQL com SQL Server para Iniciantes (Bóson Treinamentos)"
     },
     {
-      "text": "Mão na massa no SQLite: crie `biblioteca(titulo TEXT, autor TEXT, ano INTEGER)`, insira 8 livros (metade antes de 2000), e rode o código desta aula prevendo cada linha da resposta antes de apertar enter — explique por que o HAVING eliminou os autores com 3 livros ou menos. Depois liste os clientes sem pedido com um LEFT JOIN de mentira (duas tabelinhas suas) e confira os NULLs. Só avance quando SELECT/WHERE, JOIN e GROUP BY/HAVING saírem sem consulta — a prova exige 100%.",
+      "text": "Mão na massa no SQLite: crie `biblioteca(titulo TEXT, autor TEXT, ano INTEGER)`, insira 8 livros (metade antes de 2000), e rode o código desta aula prevendo cada linha da resposta antes de apertar enter — explique por que o HAVING eliminou os autores com 3 livros ou menos. Depois liste os clientes sem pedido com um LEFT JOIN de mentira (duas tabelinhas suas) e confira os NULLs. Só avance quando SELECT/WHERE, JOIN e GROUP BY/HAVING saírem sem consulta — a prova exige 100%. Rode o ensaio da Etapa 6 prevendo cada linha antes do enter e confira o gabarito (`Lima | 3`).",
       "type": "callout",
       "title": "Mão na massa"
     }
@@ -7598,6 +7635,42 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 4 — Cada sistema para quê: o panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nenhum sistema de arquivos vence em tudo — cada um é aposta datada num dilema. O FAT e seu neto exFAT apostam na ubiquidade: pendrive que Windows, Mac e câmera entendem, sem Journaling e sem desculpas se a energia cair no meio. O NTFS e o ext4 apostam no diário: o [sistema de arquivos](https://pt.wikipedia.org/wiki/Sistema_de_arquivos) do desktop e do servidor que sobrevive ao desligamento bruto relendo a intenção anotada. O [Btrfs](https://pt.wikipedia.org/wiki/Btrfs) e o [ZFS](https://pt.wikipedia.org/wiki/ZFS) apostam na desconfiança: checksum em cada bloco e Snapshot de graça, porque bit apodrece em silêncio e backup sem verificação é hipótese. E o [NTFS](https://pt.wikipedia.org/wiki/NTFS) lembra a regra do mercado: o padrão nem sempre é o melhor desenho, é o que veio instalado. Por baixo de todos, o [Ext4](https://pt.wikipedia.org/wiki/Ext4) mostra o meio-termo que domina servidores Linux: Journaling, Inode com extents e zero cerimônia."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "FAT32/exFAT — pendrive e cartão: todo aparelho lê, ninguém promete durabilidade.",
+        "NTFS — Windows interno: diário, permissões e o padrão que veio instalado.",
+        "ext4 — Linux geral: Journaling com extents, o meio-termo que segura servidor sem drama.",
+        "btrfs/ZFS — dados que não podem mentir: checksum por bloco, Snapshot barato, detecção de apodrecimento.",
+        "tmpfs/NFS/objeto (S3) — fora do disco: RAM volátil, rede montada e a nuvem imutável da Etapa 3."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas e um exemplo guiado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro armadilhas, todas caras. O `rm` não tem lixeira: apagou, desencaixou o Inode — e cada escrita nova no disco é demolição sobre os blocos órfãos, por isso a Etapa 1 mandou parar de escrever na hora. Disco “cheio” com gigabytes livres é Inode esgotado: `df -i` denuncia os milhões de arquivinhos, e só apagar (ou reparticionar) resolve. “Salvei” com cache pendente é promessa: sem `fsync` ou desmontar direito, a queda de energia leva o que o Journaling nem viu. E pendrive arrancado no meio da escrita corrompe o FAT sem diário com certeza estatística — ejetar não é frescura, é descarregar o cache."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "demo=$(mktemp -d)\necho conteudo > \"$demo/orig.txt\"\nln \"$demo/orig.txt\" \"$demo/duro.txt\"   # hard link: outro nome, MESMO Inode\ncp \"$demo/orig.txt\" \"$demo/copia.txt\"  # cópia: outro nome, OUTRO Inode\nstat -c '%i %n' \"$demo\"/orig.txt \"$demo\"/duro.txt \"$demo\"/copia.txt\nrm -rf \"$demo\""
+    },
+    {
+      "type": "paragraph",
+      "text": "Gabarito conferido executando: as duas primeiras linhas mostram o mesmo número de Inode (na máquina do ensaio, `11823` duas vezes) e a terceira outro (`11824`). É a Etapa 1 ao vivo: diretório é só nome apontando para Inode, o `ln` cria o segundo nome sem copiar byte, e apagar `orig.txt` não apagaria nada — os dados seguem vivos sob `duro.txt` até o último nome cair. Rode você: `ls -li` mostra a mesma verdade, com a contagem de nomes na segunda coluna."
+    },
+    {
       "items": [
         {
           "text": "O Unix declara uma abstração para disco, impressora e pipe: abra, leia, escreva, feche — o mesmo ritual para todo dispositivo.",
@@ -7688,7 +7761,7 @@
       "youtubeId": "71o6Tyh2MUk"
     },
     {
-      "text": "Quebre sem medo (em VM ou pendrive velho): `df -h` e `df -i` para ver bytes contra Inodes, `ls -li` para ler o número do Inode de cada arquivo, `mount | column -t` para ver o que está encaixado onde. Depois crie mil arquivinhos e observe os Inodes derretendo — disco 'cheio' sem estar cheio, ao vivo. FS se aprende fuçando. A prova exige 100%.",
+      "text": "Quebre sem medo (em VM ou pendrive velho): `df -h` e `df -i` para ver bytes contra Inodes, `ls -li` para ler o número do Inode de cada arquivo, `mount | column -t` para ver o que está encaixado onde. Depois crie mil arquivinhos e observe os Inodes derretendo — disco 'cheio' sem estar cheio, ao vivo. FS se aprende fuçando. A prova exige 100%. Repita o ensaio da Etapa 5 na sua máquina e confira: dois números iguais e um diferente.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -16792,6 +16865,43 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — A caixa de ferramentas: cada comando para quê"
+    },
+    {
+      "type": "paragraph",
+      "text": "O script desta aula move arquivos com cinco verbos, mas a caixa é maior — e cada ferramenta tem um emprego fixo. O [grep](https://pt.wikipedia.org/wiki/Grep) filtra linhas (“quais linhas contêm ERRO?”), o [sed](https://pt.wikipedia.org/wiki/Sed) edita texto em fluxo (“troque isto por aquilo em mil arquivos”), o [AWK](https://pt.wikipedia.org/wiki/AWK) entende colunas (“some a terceira coluna de cada linha”) e o [find](https://pt.wikipedia.org/wiki/Find) acha arquivos por regra (“todo .log com mais de 7 dias”). O cimento entre elas é o [pipeline](https://pt.wikipedia.org/wiki/Pipeline_(Unix)): a saída de uma vira a entrada da outra, e o Exit code de cada etapa diz se a corrente segue. Shebang e set -euo pipefail continuam valendo aqui: pipeline sem pipefail esconde a falha do meio, e foi exatamente para isso que o modo estrito nasceu."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "`grep 'ERRO' app.log | wc -l` — filtrar e contar: quantas linhas doem hoje?",
+        "`sed 's/http:/https:/g' *.html` — substituir em lote: o mesmo conserto em mil páginas.",
+        "`awk -F, '{s+=$3} END {print s}' vendas.csv` — somar coluna: planilha sem abrir planilha.",
+        "`find . -name '*.log' -mtime +7 -delete` — achar por regra e agir (teste sem `-delete` primeiro!).",
+        "`... | sort | uniq -c | sort -nr` — o ranking universal: contar, agrupar, ordenar do maior.",
+        "`xargs` depois do find — transformar lista em argumento quando o Glob não alcança subpastas."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas e um exemplo guiado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três armadilhas pegam todo iniciante, sempre na mesma ordem. A primeira é a variável vazia sem proteção: `rm -rf $DIR/*` com DIR vazio vira `rm -rf /*` — por isso a Etapa 2 exigiu `${DIR:?mensagem}` antes de qualquer comando destrutivo. A segunda é o Glob que casa nada: com pasta vazia, `for f in \"$dir\"/*` entrega o padrão literal em vez de lista vazia, e o script “move” um arquivo chamado `*` — o teste `[ -f \"$f\" ] || continue` existe para isso. A terceira é o cron minimalista: às 3h da manhã não há seu PATH, seus aliases nem seu diretório atual — caminho absoluto em tudo, ou o log conta uma história de “comando não encontrado”."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\ndemo=$(mktemp -d)\ntouch \"$demo/a.jpg\" \"$demo/b.jpg\" \"$demo/c.png\" \"$demo/notas.txt\"\nfor ext in jpg png txt; do\n  n=$(find \"$demo\" -maxdepth 1 -name \"*.$ext\" | wc -l)\n  echo \"$ext: $n\"\ndone\nrm -rf \"$demo\""
+    },
+    {
+      "type": "paragraph",
+      "text": "Gabarito do ensaio, conferido executando: `jpg: 2`, `png: 1`, `txt: 1`. Repare nas três disciplinas da Etapa 2 em ação: `set -euo pipefail` no topo, `mktemp -d` em vez de pasta fixa (ensaio sem vítima, como manda a Etapa 4) e `find` com `-maxdepth 1` no lugar do Glob para não descer em subpastas. Troque o `echo` por `mkdir -p` + `mv` e você tem o organiza-downloads da Etapa 1 — o mesmo esqueleto, agora com vocabulário de armadilhas."
+    },
+    {
       "items": [
         {
           "text": "Sequências de comandos viram programas em arquivo de texto, com variáveis e desvios: nasce a automação do tédio.",
@@ -16854,7 +16964,7 @@
       "youtubeId": "EOLPUc6oo-w"
     },
     {
-      "text": "Automatize uma irritação real da sua semana: escolha uma tarefa chata, escreva o script pequeno com Shebang e set -euo pipefail, teste com `echo` no lugar dos comandos destrutivos e agende no cron. Só libere o `mv` de verdade depois que o log mostrar três execuções corretas seguidas — e saiba explicar cada Exit code que aparecer. A prova exige 100%.",
+      "text": "Automatize uma irritação real da sua semana: escolha uma tarefa chata, escreva o script pequeno com Shebang e set -euo pipefail, teste com `echo` no lugar dos comandos destrutivos e agende no cron. Só libere o `mv` de verdade depois que o log mostrar três execuções corretas seguidas — e saiba explicar cada Exit code que aparecer. A prova exige 100%. Antes do cron, rode o ensaio da Etapa 6 numa pasta temporária e confira o gabarito (`jpg: 2, png: 1, txt: 1`).",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -19434,6 +19544,42 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Cada formalismo para quê: o panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nem toda sintaxe merece gramática completa — cada formalismo tem um tamanho certo. A [expressão regular](https://pt.wikipedia.org/wiki/Expressão_regular) resolve o pequeno e plano: e-mails, datas, tokens como número e nome (foi com ela que o código desta aula fatia `\"2+3*4\"`). A gramática livre de contexto, escrita em EBNF, resolve o aninhado: parênteses dentro de parênteses, blocos dentro de blocos — onde regex desiste, a regra de produção com recursão vence. E entre o papel e a execução moram duas máquinas: o gerador automático, que cospe parser a partir da EBNF, e o parsing recursivo feito à mão, uma função por regra, que esta aula ensinou. A [árvore sintática](https://pt.wikipedia.org/wiki/Árvore_sintática) é a fronteira: tudo antes dela é texto, tudo depois é significado — e a [gramática livre de contexto](https://pt.wikipedia.org/wiki/Gramática_livre_de_contexto) é o contrato que garante a travessia."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Expressão regular — léxico plano: fatiar texto em tokens, validar formato, buscar padrão.",
+        "EBNF — sintaxe aninhada: parênteses, blocos e precedência por camadas de regra.",
+        "Parsing recursivo — parser didático e controlável: uma função por regra de produção, mensagens de erro suas.",
+        "Gerador (yacc, ANTLR, PEG do Python 3.9) — parser industrial: gramática entra, reconhecedor sai.",
+        "Árvore sintática — o contrato cumprido: o que o resto do compilador mastiga."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas e um exemplo guiado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três armadilhas, todas com nome. A primeira é a precedência esquecida: uma regra única `expr ::= expr op expr` aceita `2+3*4` com duas árvores — 20 ou 14 — e o parser escolhe por você; a cura são as camadas da Etapa 2, uma regra por prioridade. A segunda é a recursão à esquerda (`expr ::= expr \"+\" termo`): elegante no papel, loop infinito na descida recursiva ingênua — por isso o código desta aula usa `while` em vez de chamar a si mesmo. A terceira é o token ganancioso: o analisador léxico que fatia `else` como nome em vez de palavra-chave entrega tokens mentirosos para regras honestas — gramática boa começa no léxico, não no parser."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import re\nts = re.findall(r\"\\d+|[+*()\\-]\", \"2*(3+4)-5\") + [\"$\"]\ndef expr(i=0):  # expr ::= termo { (\"+\"|\"-\") termo }\n    v, i = term(i)\n    while ts[i] in (\"+\", \"-\"):\n        op = ts[i]; w, i = term(i + 1)\n        v = v + w if op == \"+\" else v - w\n    return v, i\ndef term(i):  # termo ::= fator { \"*\" fator }\n    v, i = factor(i)\n    while ts[i] == \"*\":\n        w, i = factor(i + 1); v *= w\n    return v, i\ndef factor(i):  # fator ::= num | \"(\" expr \")\"\n    if ts[i] == \"(\":\n        v, i = expr(i + 1)\n        assert ts[i] == \")\", \"faltou fechar parêntese\"\n        return v, i + 1\n    return int(ts[i]), i + 1\nprint(expr())  # (9, 9)"
+    },
+    {
+      "type": "paragraph",
+      "text": "Gabarito conferido executando: `(9, 9)` — valor 9 e 9 tokens consumidos. A conta fecha à mão: `3+4` dá 7, `2*7` dá 14, `14-5` dá 9 — e o parêntese venceu a precedência porque a regra de `fator` chama `expr` de volta, o aninhamento que regex nenhum alcança. Teste a armadilha 2 de propósito: alimente `\"2+\"` e veja o parser morder no `$` final; alimente `\"(3+4\"` e o `assert` aponta a regra quebrada — exatamente o “morder no lugar certo” da Etapa 3."
+    },
+    {
       "items": [
         {
           "text": "O linguista Noam Chomsky publica a classificação das gramáticas formais em quatro níveis — do regular ao irrestrito — e dá à computação a régua que ela usa até hoje para medir linguagens.",
@@ -19501,7 +19647,7 @@
       "youtubeId": "afUiVvDUIRA"
     },
     {
-      "text": "Mão na massa: abra a gramática do Python no manual, escolha três regras e traduza cada uma para português claro. Depois implemente a calculadora em parsing recursivo do bloco de código e alimente com entradas inválidas — veja o parser morder. Passe de fase quando `a-b-c` associar à esquerda sem você pestanejar. A prova exige 100%.",
+      "text": "Mão na massa: abra a gramática do Python no manual, escolha três regras e traduza cada uma para português claro. Depois implemente a calculadora em parsing recursivo do bloco de código e alimente com entradas inválidas — veja o parser morder. Passe de fase quando `a-b-c` associar à esquerda sem você pestanejar. A prova exige 100%. Depois estenda a calculadora da Etapa 6 com divisão e confira o gabarito `(9, 9)` antes de inventar sintaxe própria.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -19934,6 +20080,46 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Cada regime para quê: o panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se a Etapa 1 dividiu o mundo em cedo ou tarde, aqui vai o mapa completo — cinco regimes, cada um com seu habitat. O dinâmico puro (Python, JavaScript, Ruby) mora onde a velocidade de escrita vence: protótipo, script, análise exploratória — você testa no terminal em segundos, e paga com erro de forma aparecendo em execução, às vezes em produção. O estático anotado (Java, C#) mora na empresa grande: cada assinatura documenta e o [sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos) barra a mistura errada antes de rodar — verboso, mas refatoração mecânica em base de milhões de linhas. A inferência mora no meio-termo elegante: segurança de estático sem a cerimônia das anotações, o checador deduzindo o óbvio por unificação. O gradual (TypeScript, Python com hints + mypy) mora na migração: base dinâmica legada ganhando contrato arquivo a arquivo, com o `any` como andaime — útil na obra, vergonha no prédio pronto. E o ownership (Rust) mora onde errar custa caro: sistema operacional, driver, concorrência sem coletor — o contrato cobrindo até quem libera a memória e quando."
+    },
+    {
+      "type": "paragraph",
+      "text": "A escolha segue o custo do erro, não o gosto do time. Erro barato e reversível — script interno, notebook — pede tipo dinâmico: o ciclo curto vale mais que a garantia. Erro caro — dinheiro, saúde, avião — pede tipo estático com checagem máxima: cada `any` sem dono é dívida com juros, como provou a Etapa 3. Erro no meio — produto web crescendo — pede gradual: ligue o modo estrito hoje, colha os `any` escondidos amanhã, migre um módulo por vez. E quando dois regimes se encontram na fronteira (Python chamando Rust, JavaScript chamando WebAssembly), o contrato vive na borda: valide na entrada, porque tipo de um lado não atravessa sozinho para o outro."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Tipo dinâmico — protótipo e script: escreve rápido, testa em execução, quebra em runtime.",
+        "Tipo estático anotado — base grande e time grande: erro na compilação, refatoração mecânica.",
+        "Inferência — concisão com garantia: omita o óbvio, o checador deduz e cobra.",
+        "Gradual + `any` — migração: contrato arquivo a arquivo, andaime com data para sair.",
+        "Ownership — sem margem: memória e concorrência provadas antes de rodar."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas e um exemplo guiado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro armadilhas, todas pagas com juros. O `any` contagioso: uma função retorna `any`, três chamadores viram `any`, e em um mês o modo estrito checa fachada — cada `any` sem comentário é regra futura, e a Etapa 3 já cobrou o pedágio. O nulo disfarçado: `None` onde ia `int` atravessa três funções e explode longe do crime — opcionais explícitos prendem o suspeito na cena. A soma heterogênea: `[1, \"2\"]` passa no dinâmico e quebra no `sum` — o hint `list[int]` não impede nada em execução, só acusa com o checador ligado, e hint sem checador é comentário chique. E o genérico mentiroso: parâmetro de tipo declarado e ignorado no corpo, aceitando tudo por dentro — genérico de verdade usa o `T` na entrada E na saída, ou é `any` fantasiado."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from typing import TypeVar\nT = TypeVar(\"T\")\ndef primeiro(xs: list[T]) -> T:  # genérico: o T da entrada é o T da saída\n    assert xs, \"lista vazia não tem primeiro\"\n    return xs[0]\nprint(primeiro([10, 20]), primeiro([\"a\", \"b\"]))\nprimeiro([])  # AssertionError: lista vazia não tem primeiro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Gabarito conferido executando: `10 a` na primeira linha e `AssertionError: lista vazia não tem primeiro` na sequência. O genérico cumpriu o contrato duas vezes com uma definição só — `T` virou `int` num uso e `str` no outro, sem duplicar fonte, como prometeu a Etapa 2. E o `assert` mostra o limite honesto dos hints: Python acusa forma com checador, mas em execução só o `assert` morde — por isso a Etapa 4 mandou ler assinatura como contrato E testar a lógica. Troque o `assert` por `Optional[T]` devolvendo `None` e sinta o nulo virando caso de tipo em vez de acidente."
+    },
+    {
       "items": [
         {
           "text": "O ML mostra que dá para inferir tipos sem anotar tudo: segurança com concisão — o compilador deduz sozinho a partir do uso.",
@@ -20001,7 +20187,7 @@
       "youtubeId": "BkkWfeCV2o0"
     },
     {
-      "text": "Mão na massa: pegue uma função sua sem anotação e some hints até o checador calar — cada erro apontado é um bug adiado. Reescreva uma duplicação com genérico e conte as linhas mortas. Liste os `any` do projeto e justifique cada um por escrito. A prova exige 100%.",
+      "text": "Mão na massa: pegue uma função sua sem anotação e some hints até o checador calar — cada erro apontado é um bug adiado. Reescreva uma duplicação com genérico e conte as linhas mortas. Liste os `any` do projeto e justifique cada um por escrito. A prova exige 100%. Rode o genérico da Etapa 6, confira o gabarito (`10 a` + AssertionError) e liste os `any` do seu projeto com justificativa por escrito.",
       "title": "Mão na massa",
       "type": "callout"
     }
