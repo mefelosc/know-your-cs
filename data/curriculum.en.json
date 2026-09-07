@@ -18905,8 +18905,26 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — Near is fast, far is cheap: the pyramid",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 1 — The cache was born from unfairness: where the idea came from"
+          },
+          {
+            "type": "paragraph",
+            "text": "The cache was born from unfairness: in 1965, Gordon Moore noted transistors doubled regularly — CPUs grew hungrier each generation while big cheap memory barely sped up. In 1968 IBM answered with the 360/85: a small fast memory hiding the big slow memory from the [central processing unit](https://en.wikipedia.org/wiki/Central_processing_unit) — the modern cache was born. In the 1980s RISC redesigned the pyramid's top (more registers, fewer trips to RAM); in the 2000s, [Moore's law](https://en.wikipedia.org/wiki/Moore%27s_law) still held for transistors but RAM stalled — the memory wall demanded three cache levels plus fortune-tellers (prefetchers). Every cache hit you celebrate repeats the 1968 bet: guessing the future from the recent past — and the lesson stuck: every level since is the same trick at a new scale."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "1965, the prophecy — transistors double; deep hierarchy becomes need, not luxury.",
+              "1968, the hiding place — small fast memory masks the big slow one.",
+              "1980s, the redesigned top — registers to spare, fewer trips to RAM.",
+              "2000s, the wall — stalled RAM, three cache levels, and access prediction."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — Near is fast, far is cheap: the pyramid"
           },
           {
             "text": "No technology is fast, big, and cheap at once — so the machine stacks several: on top, registers feeding the ALU in 1 cycle; below, [cache](https://en.wikipedia.org/wiki/Cache_(computing)) levels hiding the slowness of [RAM](https://en.wikipedia.org/wiki/Memory_hierarchy); at the base, SSD and disk for whatever does not fit. Every lookup descends the pyramid until it finds the data — and every wrong level costs hundreds of cycles waiting. The diagram below maps that geography: memorize the orders of magnitude, because every performance decision passes through them.",
@@ -18921,8 +18939,8 @@
             "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Memory_hierarchy.svg/960px-Memory_hierarchy.svg.png"
           },
           {
-            "text": "Step 2 — The cache's bet: locality",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 3 — The cache's bet: locality"
           },
           {
             "text": "Why does a small memory hit so often? Because programs have habits: temporal locality (data used recently probably returns soon) and spatial locality (neighbors of used data probably come next). The cache bets on that and fetches from RAM not just the requested byte but the whole cache line — the fixed-size block traveling together. A cache hit serves in a few cycles, straight from the fast level; a cache miss pays the pricey trip to the levels below and evicts somebody to make room. When space gets tight, the LRU policy discards the line longest without use: the forgotten leaves first.",
@@ -18939,8 +18957,47 @@
             "type": "list"
           },
           {
-            "text": "Step 3 — Seeing with the stopwatch: row versus column",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 4 — Each level's job: the pyramid panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "The pyramid looks like textbook decor, but every level answers to a different boss — and memorizing the crew keeps you from blaming the innocent. Registers live inside the CPU and feed the math in 1 cycle: that is where arithmetic happens. L1, L2, and L3 are ever-larger, ever-slower SRAM caches, each cache line traveling in fixed blocks; L1 is the core's intimate, L3 the shared condo. RAM is the workbench: roomy, volatile, hundreds of cycles away — and [virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) pretends it is bigger than it is, with pages parked on the SSD. SSD and disk are the dead archive: huge, cheap, sluggish. Golden rule: the fast program lives on the upper floors — temporal and spatial locality decide who moves up."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Registers — arithmetic happens here: 1 cycle, bytes counted.",
+              "L1 — the core's intimate: the fastest cache hit outside registers.",
+              "L2/L3 — the condo: bigger, shared, tens of cycles.",
+              "RAM — the workbench: roomy and volatile, hundreds of cycles.",
+              "Virtual memory + SSD — the bluff: fakes bigger RAM with pages on disk.",
+              "Prefetcher — the fortune-teller: fetches the next block before asked."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Classic traps: what every beginner gets wrong"
+          },
+          {
+            "type": "paragraph",
+            "text": "Four classic traps. First: buying RAM to cure cache misses — if the loop walks columns, the bottleneck is the access pattern, not the bench size. Second: measuring cold — the first pass pays every miss with the cache still empty; serious benchmarks warm up before timing. Third: confusing capacity with speed — doubling the cache won't double hits when locality is poor; sometimes tiling the loop beats new hardware. Fourth: forgetting LRU when estimating — sweeping an array bigger than the cache evicts everything (thrashing): each new cache line kicks out a useful one, and hits turn into misses on loop."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "More RAM won't cure misses — a bad access pattern outruns any size.",
+              "Measuring cold — warm the cache before timing, or the first pass lies.",
+              "Capacity is not speed — tiling the loop can beat new hardware.",
+              "Thrashing — sweeping an array bigger than the cache under LRU evicts all: misses on loop.",
+              "Optimizing blind — bet on the winner (row or column) before running."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Seeing with the stopwatch: row versus column"
           },
           {
             "text": "Matrices in C and Python live by rows in memory: walking by rows uses each cache line to the end (neighborhood exploited), walking by columns hops block to block wasting almost everything fetched. The code below times both ways on the same machine — bet on the winner before running. The gap you will see is no algorithm: it is hits turning into misses. And the pyramid resurfaces far from the chip: page caches, buffers, and CDNs replay [registers](https://en.wikipedia.org/wiki/Processor_register), caches, and RAM at planetary scale, over the same [memory hierarchy](https://en.wikipedia.org/wiki/Memory_hierarchy).",
@@ -19017,9 +19074,9 @@
             "youtubeId": "fpnE6UAfbtU"
           },
           {
-            "text": "Run both loops in the code, betting on the winner before timing. Then draw the pyramid with sizes and speeds from your own machine's spec sheet. Can you explain any slowdown as hits turning into misses? Then pipelines may enter.",
+            "type": "callout",
             "title": "Hands on",
-            "type": "callout"
+            "text": "Run both loops in the code, betting on the winner before timing. Then draw the pyramid with sizes and speeds from your own machine's spec sheet. Next, provoke two phenomena: run with N=200 and N=2000 and compare the jump (once the array bursts the cache, the column version falls off a cliff); and run each version twice in a row to feel the warmed cache — the second pass is living proof of the cache hit. Can you explain any slowdown as hits turning into misses, pointing at which pyramid level it lives on? Finally, predict before each run: row or column, small or big N, cold or warm — place all six bets, then check the clock. Then pipelines may enter."
           }
         ],
         "requires": [
@@ -19227,8 +19284,27 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — Assembly line: the five stages",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 1 — Overlap is older than the name: where the idea came from"
+          },
+          {
+            "type": "paragraph",
+            "text": "Overlap is older than the name: in 1964 Seymour Cray's CDC 6600 already scheduled parallel work with scoreboarding — instructions fighting over functional units before pipelines existed as vocabulary. In the 1980s the MIPS project cleaned the idea into a five-stage pipeline that became the textbook standard; in the 1990s, superscalars and out-of-order execution squeezed even more instructions per cycle, with the [arithmetic logic unit](https://en.wikipedia.org/wiki/Arithmetic_logic_unit) fed nonstop. In 2004 heat stalled gigahertz and the free clock ended — so the industry replicated whole cores instead of speeding up one. Every modern [MIPS](https://en.wikipedia.org/wiki/MIPS_architecture) descendant and every phone core carries that ladder: overlap first, replicate later. And the 1964 lesson still holds: overlap without hazard control is lottery."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "1964, overlap without a name — the CDC 6600 schedules parallel work with scoreboarding.",
+              "1980s, the clean line — the 5-stage MIPS becomes the textbook standard.",
+              "1990s, squeezing the cycle — superscalar and out-of-order: more instructions per cycle.",
+              "2004, the thermal ceiling — the free clock ends; replicating cores becomes the plan.",
+              "2010s, thousands of lanes — GPUs and SIMD take over matrices and neural nets."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — Assembly line: the five stages"
           },
           {
             "text": "This topic speeds the cycle without changing it: the same fetch-decode-execute flows through stages like cars on an assembly line — fetch, decode, execute, memory access, write back. If the bare cycle was a solo cook, the [pipeline](https://en.wikipedia.org/wiki/Instruction_pipelining) is a kitchen brigade where each chef handles one step of every dish: with five full stages, about one instruction retires per cycle. The diagram below shows MIPS sliced into stages: notice the registers between one stage and the next, holding work in flight. And feeding that kitchen is the [cache](https://en.wikipedia.org/wiki/Cache_(computing)): an empty stage wastes exactly what fast memory was bought to save.",
@@ -19243,8 +19319,8 @@
             "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/MIPS_Architecture_%28Pipelined%29.svg/960px-MIPS_Architecture_%28Pipelined%29.svg.png"
           },
           {
-            "text": "Step 2 — When the line jams: hazards and forwarding",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 3 — When the line jams: hazards and forwarding"
           },
           {
             "text": "Perfect overlap lasts little: a data hazard shows when an instruction needs a value still being computed (the sum is unfinished and the neighbor already wants the result); a control hazard shows when a branch changes course and the fetched instructions turn to trash. The elegant way out is forwarding: a shortcut returning the fresh ALU result straight to the earlier stage, no writeback wait. With no shortcut, the machine inserts bubbles — empty cycles — or predicts the branch and hopes. Architects add forwarding plus branch prediction; programmers help with predictable branches and independent work.",
@@ -19269,8 +19345,47 @@
             "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/CDC_6600.jc.jpg/960px-CDC_6600.jc.jpg"
           },
           {
-            "text": "Step 3 — Beside the pipeline: cores, SIMD, and the ceiling",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 4 — Each technique's job: the jam panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "A full pipeline is beautiful on slides; in real life, every technique exists for one specific jam — memorize the problem–remedy pair. Data hazard (the sum is unfinished and the neighbor already wants the result)? Forwarding: the shortcut returning the fresh value with no writeback wait; with no shortcut, bubbles — empty cycles costing throughput. Control hazard (a branch changes course and fetched work turns to trash)? Branch prediction: guess the course and hope, flushing on error. Structural hazard (two stages wanting the same part)? Duplicate the resource. And when one core won't do, [multiprocessing](https://en.wikipedia.org/wiki/Multiprocessing) replicates the whole core — the same remedy at larger scale, with the serial fraction as auditor."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Forwarding — shortcut against data hazards; out of reach, bubbles.",
+              "Bubble/stall — empty cycle: the price of waiting with no shortcut.",
+              "Branch prediction — a guess against control hazards; misses flush.",
+              "Duplicated resource — two asking for one part? Buy another part.",
+              "Multicore — the replicated pipeline: N lines instead of one.",
+              "SIMD — one instruction, many data: vector instead of queue."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Classic traps: what every beginner gets wrong"
+          },
+          {
+            "type": "paragraph",
+            "text": "Five classic mistakes. One: reading 5 stages as 5× faster — a full pipeline retires about one instruction per cycle, but filling and draining the line charges; short programs barely feel it. Two: confusing overlap with true parallelism — a pipeline is one instruction per stage, not five CPUs. Three: ignoring the serial fraction — Amdahl's law caps N-core speedup by the slice that won't split; 16 cores at half-serial barely pass 2×. Four: treating branch prediction as free — a mispredict trashes fetched, decoded work. Five: measuring speedup against a weak baseline — race multicore against the best serial code, or the number lies."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "5 stages is not 5× — filling and draining charges; short programs feel little.",
+              "Overlap is not CPUs — one instruction per stage, not five machines.",
+              "The serial fraction rules — Amdahl caps; find the serial bottleneck first.",
+              "Mispredicts cost — fetched work goes to trash on the wrong branch.",
+              "Weak baselines lie — speedup counts against the best serial."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Beside the pipeline: cores, SIMD, and the ceiling"
           },
           {
             "text": "When heat stopped free clocks in 2004, the industry replicated whole cores (multicore) and widened instructions over vectors ([SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data): one operation over pixels and neural weights at once). But all three attack the same enemy: the serial fraction refusing to split — and [Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) caps N-core speedup by it. Run the code and watch gains flatten fast on the larger fraction: measuring speedup against cores reveals the serial bottleneck to attack, with a number and an owner.",
@@ -19339,9 +19454,9 @@
             "youtubeId": "yauQ7o1ZAAw"
           },
           {
-            "text": "Draw the five stages with three overlapping instructions, marking where values flow. Then run the Amdahl snippet and watch gains flatten fast for the larger serial fraction. Can you classify any slowdown as hazard, miss, or serial fraction? Then ISAs may enter.",
+            "type": "callout",
             "title": "Hands on",
-            "type": "callout"
+            "text": "Draw the five stages with three overlapping instructions, marking where values flow. Then run the Amdahl snippet and watch gains flatten fast for the larger serial fraction. Next, test the ceiling: run it with s=0.9 and watch 16 cores yield less than 2× — the serial fraction collecting its toll. Finally, write the most pipeline-hostile loop you can imagine (unpredictable branch inside, chained dependency) and explain, stage by stage, where it jams. Can you classify any slowdown as hazard, miss, or serial fraction? Then ISAs may enter."
           }
         ],
         "requires": [
@@ -22524,20 +22639,43 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — Connection before data",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 1 — The guarantee was born from chaos: where the idea came from"
+          },
+          {
+            "type": "paragraph",
+            "text": "The guarantee was born from chaos: in 1974, Cerf and Kahn published the protocol confirming delivery at the endpoints — a reliable tube built over the chaotic packet post. In 1980 the protocol split in two: IP kept addresses, TCP kept delivery, and UDP was specified as the simple sibling, connectionless and receipt-free. In 1983 ARPANET switched every machine to TCP/IP and the per-piece receipt became planetary infrastructure; in 1988, after collapses from runaway resends, braking before drowning the network became law. And in 2012 [QUIC](https://en.wikipedia.org/wiki/QUIC) took the UDP philosophy seriously: fast reliable connections atop datagrams, paving the way for HTTP/3 — one more layer in the [OSI model](https://en.wikipedia.org/wiki/OSI_model)'s spirit, reinvented. Every connection you open replays that history in milliseconds: agree on numbers, acknowledge pieces, brake when the network strains."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "1974, trust at the endpoints — the network may lose; the talkers confirm.",
+              "1980, division of labor — addresses (IP) on one side, delivery (TCP) on the other, hurry (UDP) on the third.",
+              "1983, planetary receipt — everyone on one protocol, overnight.",
+              "1988, mandatory brakes — resending without braking takes the whole network down.",
+              "2012, UDP taken seriously — fast and reliable is possible by reinventing receipts on top."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — Connection before data"
           },
           {
             "text": "[TCP](https://en.wikipedia.org/wiki/Transmission_Control_Protocol) only starts talking after opening a connection: handshake, agreed sequence numbers, and the promise that every byte arrives exactly once and in order. The work unit is the stream — a continuous river of bytes where the app writes on one side and reads on the other, never seeing packets. To avoid drowning the receiver, TCP uses a window: it announces how many bytes it can take, and the sender respects the limit, speeding and braking as the network answers. Elegant and expensive: every guarantee is paid in round trips and bookkeeping memory.",
             "type": "paragraph"
           },
           {
+            "type": "heading",
+            "text": "Step 3 — The deliberately leaky pipe: UDP"
+          },
+          {
             "text": "[UDP](https://en.wikipedia.org/wiki/User_Datagram_Protocol) does the opposite: no connection, no handshake, no numbers, no receipt — each packet (datagram) is a bottle thrown at sea with address and port. Lost? Tough luck: the sender never even learns. It looks like a flaw and it is design: for voice, live video, and games, a resent old packet is trash — better to drop one frame than freeze everything waiting for the late one. UDP is also the brick of modern protocols reinventing reliability atop it, their own way.",
             "type": "paragraph"
           },
           {
-            "text": "Step 2 — The receipt, piece by piece",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 4 — The receipt, piece by piece"
           },
           {
             "text": "TCP's heart is the acknowledgment: each sent piece awaits an ACK saying \"got everything up to here\". No ACK in time? Retransmission — send again, waiting longer with each failure. This acknowledgment-retransmission pair fixes loss, duplicates, and order scrambles unseen by the app. And the port stays the address's surname: TCP joins IP + port on both sides to keep conversations apart — your browser holds dozens of simultaneous connections without mixing streams because each port pair is unique.",
@@ -22562,8 +22700,47 @@
             "type": "list"
           },
           {
-            "text": "Step 3 — Picking the racehorse",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 5 — Each flag's job: the header panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "The TCP header looks like alphabet soup, but every field is a clerk with one job — and reading a header is reading the conversation. SYN opens the connection (\"shall we talk?\"), ACK confirms (\"got it up to here\"), FIN closes politely (\"I'm done, hang up\"), RST hangs up rudely (\"forget everything\"). The sequence number says where each piece lives in the stream; the window advertises how many bytes the receiver can take — the conversation's brake and throttle, the heart of [congestion control](https://en.wikipedia.org/wiki/Congestion_control). And the [port list](https://en.wikipedia.org/wiki/Port_(computer_networking)) delivers each stream to the right program: without the port, the packet reaches the right machine with no idea which program to climb to. Memorize this crew and `curl -v` becomes a subtitled film: every round trip before content is one of these clerks at work."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "SYN — opens: \"shall we talk?\" (the handshake's first leg).",
+              "ACK — confirms: \"got it up to here\" (releases the next piece).",
+              "FIN — closes politely: \"I'm done\" (each side closes its own).",
+              "RST — hangs up rudely: error or closed port, no ceremony.",
+              "Sequence — the address of each piece inside the stream.",
+              "Window — what the receiver can take: the retransmission's brake and throttle."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Classic traps: what every beginner gets wrong"
+          },
+          {
+            "type": "paragraph",
+            "text": "Four confusions repeat in every class. First: assuming TCP is always better — on a live call, retransmission delivers the past after the present has passed; a late guarantee is lag. Second: blaming bandwidth for everything — on a lossy network, the villain is excess retransmission (the receipt's price charged double), not pipe width. Third: confusing port with address — IP finds the machine, the port finds the program; without it, the stream has no owner. Fourth: forgetting that UDP without homemade receipts loses silently — online games confirm only the critical (position, shots), their own way, because confirming everything would be TCP under another name. Pocket rule: sketch, for any app, what hurts more — losing or waiting — and the horse picks itself."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Always TCP — in real time, a late receipt is trash; UDP with homemade receipts wins.",
+              "Blaming bandwidth — with loss, the villain is retransmission, not width.",
+              "Port = address — IP finds the machine, the port finds the program inside it.",
+              "UDP without homemade receipts — loses silently; confirm at least the critical.",
+              "Forgotten handshake — a fresh connection costs round trips before the first byte."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 7 — Picking the racehorse"
           },
           {
             "text": "The working rule fits in a pocket: need everything arriving, in order? TCP. Need it arriving now, with old data useless? UDP. Suspect slowness? Blame the handshake, a small window, or retransmission on a lossy network — the guarantee's price shows exactly where the network is worst. And nothing forbids mixing: classic [HTTP](https://en.wikipedia.org/wiki/HTTP) is TCP end to end, while video calls run media over UDP with chat on TCP beside it. Transport is no religion, it is budgeting: each app spends reliability where loss hurts and speed where waiting hurts.",
@@ -22636,9 +22813,9 @@
             "youtubeId": "uwoD5YsGACg"
           },
           {
-            "text": "In a terminal, compare the two horses: `curl -s -o /dev/null -w \"TCP+answer: %{time_total}s\\n\" https://www.wikipedia.org` times the full TCP race. No need to force packet loss: open `curl -v https://www.wikipedia.org` and count the round trips before content — each is the receipt's price. Move on only when you can list, from memory, what TCP guarantees and what it charges for it.",
+            "type": "callout",
             "title": "Hands on",
-            "type": "callout"
+            "text": "In a terminal, compare the two horses: `curl -s -o /dev/null -w \"TCP+answer: %{time_total}s\\n\" https://www.wikipedia.org` times the full TCP race. No need to force packet loss: open `curl -v https://www.wikipedia.org` and count the round trips before content — each is the receipt's price. Then read a real conversation: spot the handshake, the request, and the answer in the `-v` output — each `>` and `<` line is a stream piece with acknowledgment. Finally, decide from memory, for DNS, video calls, file downloads, and online games, who gets TCP and who gets UDP — and why. Move on only when you can list, from memory, what TCP guarantees and what it charges for it."
           }
         ],
         "requires": [
@@ -23502,8 +23679,27 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — The socket: the network's outlet",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 1 — The outlet was born at a university: where the idea came from"
+          },
+          {
+            "type": "paragraph",
+            "text": "The outlet was born at a university: in 1983 Berkeley Unix (the [Berkeley Software Distribution](https://en.wikipedia.org/wiki/Berkeley_Software_Distribution)) packed networking into a half-dozen calls — create, bind, listen, accept, read, write — and network programming became file programming. The idea stuck because Unix already treated everything as a file: the socket became a descriptor where a program reads and writes bytes, with TCP/IP humming underneath. Then the API traveled: it reached home PCs with Windows (1991), became coursework with Java (1996), held crowds with Node's event loop (2009), and multiplied by the millions with containers (2015). Every bind you do repeats the 1983 ritual: tie down the socket, open the listen, accept each arriving connection."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "1983, uniformity — a single API: networking becomes files, and every programmer already knew files.",
+              "1991, ubiquity — sockets on every PC: any program opens ports, from browsers to viruses.",
+              "1996, portability — the same calls on any system: clients and servers become coursework.",
+              "2009, scale — one event loop serves thousands of connections without thousands of threads.",
+              "2015, density — microservices and containers: millions of sockets, the 1983 ritual in swarm."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — The socket: the network's outlet"
           },
           {
             "text": "A [socket](https://en.wikipedia.org/wiki/Berkeley_sockets) is the outlet where a program plugs into the network: you create one, bind it to an address and port (the bind — \"I answer at this number\"), and from then on send and receive bytes. The server ritual has four verbs: create, bind, listen, accept — listening is standby mode, and accepting answers each knocking client with a fresh socket per conversation. The client side is shorter: create and connect — and the connection exists on both sides as a chatting socket pair. Everything past lessons called handshake, port, and stream happens right here, inside these calls.",
@@ -23518,8 +23714,8 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Client-server-model.svg"
           },
           {
-            "text": "Step 2 — Echo: the most honest server",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 3 — Echo: the most honest server"
           },
           {
             "text": "The program below is an echo server: it serves port 9000 and returns everything it gets, like a digital parrot. Note the choices: `SOCK_STREAM` means [TCP](https://en.wikipedia.org/wiki/Transmission_Control_Protocol) — a reliable tube with receipts; swapping in `SOCK_DGRAM` turns it into [UDP](https://en.wikipedia.org/wiki/User_Datagram_Protocol), connectionless and guarantee-free. `accept` blocks awaiting clients (code halted, no CPU burned), and each served connection runs until the client hangs up. No server does magic: behind every sleek API sits this loop — wait, accept, read, answer.",
@@ -23541,8 +23737,40 @@
             "type": "code"
           },
           {
-            "text": "Step 3 — Client, server, and the rest of the phase",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 4 — The connection's other side: the client in 5 lines"
+          },
+          {
+            "type": "paragraph",
+            "text": "Server ready; now the connection's other side: the client. The program below talks to Step 3's echo in five lines — dial 127.0.0.1:9000, send a sentence, read the reply. Note the pair: the server did the bind and opened the listen; the client just connects. `create_connection` opens the TCP socket and handshakes alone; `sendall` gets the whole sentence onto the wire; `recv` blocks until the reply returns or the server hangs up. Same [OSI model](https://en.wikipedia.org/wiki/OSI_model) inside, now with both actors visible: run server and client in two terminals, and each client run is a fresh connection served by `accept` — the full ritual, now with both actors on stage."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import socket\nwith socket.create_connection((\"127.0.0.1\", 9000), timeout=5) as cli:\n    cli.sendall(\"olá, eco!\\n\".encode(\"utf-8\"))\n    print(cli.recv(1024).decode(\"utf-8\"))"
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Classic traps: what every beginner gets wrong"
+          },
+          {
+            "type": "paragraph",
+            "text": "Three traps catch every beginner. First is the partial `recv`: TCP is a stream, not messages — one call may return half a sentence, so serious protocols define where each message ends (length in a header, `\\n`, or closing the connection). Second is the one-conversation server: this lesson's echo serves one client at a time in `accept`, and the second waits — and the listen has a short queue, so a crowd bigger than the queue gets refused; hence threads, processes, or an event loop (one [thread](https://en.wikipedia.org/wiki/Thread_(computing)) per connection is the natural next step). Third is binding the wrong address: `127.0.0.1` serves only your own machine; to serve the network, bind `0.0.0.0`. Add the classic busy port (`Address already in use` — the old socket still cooling down) and the timeout-free client, which hangs forever if the server vanishes."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Partial `recv` — a stream is not messages; define where each message ends.",
+              "One-at-a-time server — one `accept`, short listen queue; crowds need threads or events.",
+              "`bind` on the wrong address — `127.0.0.1` is local only; `0.0.0.0` serves the network.",
+              "Busy port — old socket cooling down; reuse or pick another port.",
+              "Timeout-free client — server gone? Without a deadline, `recv` waits forever."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Client, server, and the rest of the phase"
           },
           {
             "text": "Every network program is a client, a server, or both: the server listens still, the client dials in motion — and each side knows its role by the socket it opened. The address stays [IP](https://en.wikipedia.org/wiki/IP_address) + port (that surname from lesson one), and underneath the operating system minds handshakes, retransmission, and order unseen. From here on, every protocol of the phase becomes a program in your head: DNS is a UDP client asking and a server answering; WebSocket chat is an echo with upgrades; the CDN is an army of these servers scattered worldwide — the final lesson's subject.",
@@ -23615,9 +23843,9 @@
             "youtubeId": "FGdiSJakIS4"
           },
           {
-            "text": "In a terminal, start this lesson's echo server (`python3 echo.py`) and talk to it with a raw client, no Python: `telnet 127.0.0.1 9000` (install it with your package manager if missing), type anything, and watch the echo return. Then open two telnets at once and observe: one waits while the other talks — `accept` serves one at a time. Move on only after saying out loud where the bind, the listen, and the connection sit in that test.",
+            "type": "callout",
             "title": "Hands on",
-            "type": "callout"
+            "text": "In a terminal, start this lesson's echo server (`python3 echo.py`) and talk to it with a raw client, no Python: `telnet 127.0.0.1 9000` (install it with your package manager if missing), type anything, and watch the echo return. Then open two telnets at once and observe: one waits while the other talks — `accept` serves one at a time. Next swap telnet for Step 4's 5-line client, run it three times in a row, and confirm each run is a fresh connection in the server log. Move on only after saying out loud where the bind, the listen, and the connection sit in that test — and why the second client waited. Finally, break it on purpose: kill the server mid-chat and watch the client fail — that error message is the connection dying in your hands."
           }
         ],
         "requires": [
@@ -23825,8 +24053,27 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — The branch near you",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 1 — Before the branch: when the Web clogged"
+          },
+          {
+            "type": "paragraph",
+            "text": "In the 1990s, Web fame meant downtime: a link on the right page unleashed a flood of visits that knocked the server over — everyone hammering the same origin over the same wires at once. The era's workaround was mirrors: hand-made copies of the same file on volunteer servers, each user eyeballing the closest one. In 1998, two MIT researchers turned the workaround into a business and founded Akamai, inventing the CDN as a business: a network of automatic branches copying content close to every user. Online video (2005) proved the model, [cloud computing](https://en.wikipedia.org/wiki/Cloud_computing) (2008) sold branches on demand even to small sites, and around 2016 the edge learned to run code — the branch became a computer. Every replica carries that history: a cache with an expiry that shortens the latency between you and the origin."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Hand-made mirrors (1990s) — volunteer copies; users eyeballed the closest server.",
+              "Akamai (1998) — the automatic branch becomes a business: copying the world next to each user.",
+              "Mass video (2005) — serving one file to millions only pencils out with copies at the edge.",
+              "Branches on demand (2008) — the cloud rents CDNs by the click; small sites gain global branches.",
+              "Programmable edge (2016) — the branch runs code: assembling pages, filtering attacks, checking logins."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — The branch near you"
           },
           {
             "text": "A [CDN](https://en.wikipedia.org/wiki/Content_delivery_network) is a network of copy servers spread across the planet: the original content lives at the origin (the true server), and replicas live at points of presence near users. When you request a photo, [DNS](https://en.wikipedia.org/wiki/Domain_Name_System) answers with the nearest branch's address — not the origin's — and the branch delivers. Physics says thanks: fewer miles, fewer hops, less latency — that ask-to-receive delay no ocean-crossing fiber can zero out. Video, images, and static files love branches: identical for everyone, so one copy serves thousands without bothering the origin.",
@@ -23841,8 +24088,8 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Content_Distribution_Network_diagram.svg"
           },
           {
-            "text": "Step 2 — Copy, validate, repeat",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 3 — Copy, validate, repeat"
           },
           {
             "text": "A stale branch is worse than none, so every replica carries an expiry: the cache keeps the copy and re-asks the origin past due — exactly the `Cache-Control` you met in the HTTP lesson. A cache hit (the branch had it) answers in milliseconds; a miss (it didn't) fetches from origin and stores for the next. And per-user content (bank balance, personal feed) never tries living in branches: the CDN learns to tell copyable from personal and only speeds the former. The math works because the Web is 90% repetition: everyone downloads the same video, the same app, the same CSS.",
@@ -23859,12 +24106,51 @@
             "type": "list"
           },
           {
-            "text": "Step 3 — The edge becomes a computer",
-            "type": "heading"
+            "type": "heading",
+            "text": "Step 4 — Each part's job: the branch panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "A CDN looks like one creature, but it is a team with assigned positions — and each position exists to cure a different pain. The origin owns the truth: it keeps the original content and is only called when no replica will do. The point of presence (PoP) is the physical branch: racks of cache in a city, answering in milliseconds because short latency is the product it sells. The TTL is the contract between the two: how long the edge may serve the copy without asking again. A reverse [proxy server](https://en.wikipedia.org/wiki/Proxy_server) in front of the origin decides what is copyable and what passes straight through; [load balancing](https://en.wikipedia.org/wiki/Load_balancing_(computing)) spreads requests across branches so none drowns. And when a [denial-of-service attack](https://en.wikipedia.org/wiki/Denial-of-service_attack) arrives, the edge turns shield: it soaks the malicious flood far from the origin."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Origin — owns the truth; only works when no branch can answer.",
+              "PoP (point of presence) — the physical branch: nearby cache, short latency.",
+              "TTL — the replica's expiry; long expiry is speed, short expiry is freshness.",
+              "Cache hit — the branch had it: an answer in milliseconds.",
+              "Cache miss — it didn't: fetch from origin and store for the next.",
+              "Attack shield — the edge soaks the flood before it reaches the origin."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — The edge becomes a computer"
           },
           {
             "text": "The branch grew up: instead of merely storing copies, today's edge runs code — assembling pages near the user, filtering attacks, checking logins, all before touching origin. That is edge computing: the cloud descending from the far datacenter to the neighboring city. Look back at the whole stack from above: [HTTP](https://en.wikipedia.org/wiki/HTTP) asks, DNS points at the branch, TLS locks down to it, TCP delivers, [IP](https://en.wikipedia.org/wiki/IP_address) crosses BGP-stitched networks — and the answer leaves the edge instead of the far side of the world. You crossed the network top to bottom: from note to wire, from origin to edge.",
             "type": "paragraph"
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Classic traps: what every beginner gets wrong"
+          },
+          {
+            "type": "paragraph",
+            "text": "Mistake number one is caching what changes per user: storing a bank balance or a personal feed in a shared replica leaks other people's data — personal content passes straight through, no copies. Second is the stubborn TTL: too long serves stale news; too short turns the CDN into an expensive ornament that asks the origin about everything. Third is believing branches excuse a weak origin: on first fetch (and every expired TTL) the origin must answer — a good CDN with a weak origin merely moves the slowness elsewhere. Fourth is forgetting where the lock closes: TLS often terminates at the edge, so the edge-to-origin leg needs protection too. Pocket rule: if you cannot say, for any URL, what is copyable, what the TTL is, and where TLS ends, you haven't understood the branch yet."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Caching the personal — a shared replica holding per-user data leaks information.",
+              "Stubborn TTL — too long lies (stale content), too short costs (overloaded origin).",
+              "Weak origin — branches can't save a slow origin; the first fetch always charges.",
+              "Forgotten TLS — the lock may end at the edge; protect the leg back to the origin too.",
+              "Measuring wrong — compare with and without branches; lower latency is the cache's receipt."
+            ]
           },
           {
             "items": [
@@ -23933,9 +24219,9 @@
             "youtubeId": "nhhfSBm6v4A"
           },
           {
-            "text": "In a terminal, prove you use branches daily: `curl -sI https://www.wikipedia.org | grep -i -E \"^age:|x-cache\"` — the age header betrays the answer came from a copy, not the origin. Now measure the defeated distance: `curl -s -o /dev/null -w \"IP: %{remote_ip} time: %{time_total}s\\n\" https://www.wikipedia.org`. Finish the phase only when you can explain, for any big site, where the origin, the replica, and the cache between you and it sit.",
+            "type": "callout",
             "title": "Hands on",
-            "type": "callout"
+            "text": "In a terminal, prove you use branches daily: `curl -sI https://www.wikipedia.org | grep -i -E \"^age:|x-cache\"` — the age header betrays the answer came from a copy, not the origin. Now measure the defeated distance: `curl -s -o /dev/null -w \"IP: %{remote_ip} time: %{time_total}s\\n\" https://www.wikipedia.org`. Then run the TTL test: repeat the first command twice and watch the replica's age grow — the copy aging at the edge before your eyes. Finally, sort three URLs of a big site (an image, the homepage, a logged-in page) into copyable or personal, guessing each TTL before checking the `cache-control` headers. Finish the phase only when you can explain, for any big site, where the origin, the replica, and the cache between you and it sit."
           }
         ],
         "requires": [
