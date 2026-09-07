@@ -119,6 +119,10 @@ sugestão, não prisão.
    `sockets-pratica`. Dívida de curadoria (anotada p/ depois): embeds YouTube
    por tópico, `figures` nos verbetes novos, polish EN (timeline/keyTerms que
    ficaram verbatim PT). Quiz padrão: 10 questões (era 7q pós-Fase B).
+   Humanify 2026-09-07: verbetes+quizzes com tom humano (só texto livre; headings,
+   datas, termos, gabaritos, opções, código e URLs congelados, validador em
+   `/tmp/opencode/humanify/validate_h.py`) + 3 gabaritos corrigidos (`so-q6`,
+   `dm-q6`, `gadv-q6`).
 2. **Expansão do currículo (28 → 62 tópicos, 2026-09-05/06)** — cobertura além do plano
    original; cada novo com pacote completo ×2 idiomas (capa, verbete ~18 blocos,
    embed + 1 vídeo em lista, leitura, livro, prova de 7 com ordering —
