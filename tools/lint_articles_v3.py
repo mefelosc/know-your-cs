@@ -1,0 +1,122 @@
+"""Validador do verbete wiki-v3 (ordem canônica + scaffolding sem jargão solto).
+
+Uso:  python3 tools/lint_articles_v3.py            # audita tudo, falha se algum V3 violar
+      python3 tools/lint_articles_v3.py terminal-git  # só um tópico
+
+Regras V3 (só cobradas dos tópicos em V3_TOPICS; o resto é dívida listada):
+  1. blocos[0] é lede; último bloco é callout (mão na massa).
+  2. sem headings genéricos (História/Contexto/Uso); todo heading começa
+     com "Etapa" (pt) / "Step" (en) — a aula é uma escada numerada.
+  3. scaffolding: cada termo de keyTerms aparece no texto das etapas
+     ANTES do glossário (nada é cobrado sem ter sido ensinado acima).
+  4. >= 4 links wiki nas etapas (tudo se conecta; pt → pt.wikipedia, en → en.wikipedia).
+  5. timeline com textos longos (média >= 60 chars): datas explicam decisões.
+  6. paridade pt/en: mesma sequência de tipos de bloco.
+
+Verde = exit 0. Vermelho = exit 1 (não commitar).
+"""
+
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LINK_RE = re.compile(r"\[([^\[\]]+)\]\((https:\/\/(?:[^()\s]|\([^()\s]*\))*)\)")
+
+# Tópicos já reescritos no modelo V3 (aumentar a cada lote; 1 tópico = 1 commit).
+V3_TOPICS = {"terminal-git"}
+
+GENERIC_PT = {
+    "história",
+    "contexto: onde se encaixa",
+    "contexto: onde isso se encaixa",
+    "uso: para que serve",
+    "uso: para que serve hoje",
+    "uso: para que serve hoje?",
+}
+GENERIC_EN = {
+    "history",
+    "context: where this fits",
+    "context in the map",
+    "use: what it is for",
+    "usage: why it matters today",
+}
+
+
+def steps_text(blocks: list) -> str:
+    """Texto das etapas (tudo antes de timeline/figures/keyTerms/video/callout)."""
+    out = []
+    for b in blocks:
+        if b["type"] in ("timeline", "figures", "keyTerms", "video", "callout"):
+            break
+        out.append(json.dumps(b, ensure_ascii=False))
+    return "\n".join(out).lower()
+
+
+def check_topic(tid: str, blocks: list, lang: str) -> list[str]:
+    errs = []
+    types = [b["type"] for b in blocks]
+    if not blocks or blocks[0]["type"] != "lede":
+        errs.append("blocos[0] não é lede")
+    if not blocks or blocks[-1]["type"] != "callout":
+        errs.append("último bloco não é callout")
+    generic = GENERIC_PT if lang == "pt" else GENERIC_EN
+    want = "etapa" if lang == "pt" else "step"
+    headings = [b["text"] for b in blocks if b["type"] == "heading"]
+    if not headings:
+        errs.append("sem headings (aula sem etapas)")
+    for h in headings:
+        if h.strip().lower() in generic:
+            errs.append(f"heading genérico: {h!r}")
+        if not h.strip().lower().startswith(want):
+            errs.append(f"heading sem {want!r}: {h!r}")
+    # scaffolding: keyTerms ensinados antes de cobrados
+    taught = steps_text(blocks)
+    for b in blocks:
+        if b["type"] == "keyTerms":
+            for item in b["items"]:
+                if item["term"].lower() not in taught:
+                    errs.append(f"keyTerm sem ensino prévio: {item['term']!r}")
+    links = [m.group(2) for b in blocks for m in LINK_RE.finditer(json.dumps(b, ensure_ascii=False))]
+    host = "pt.wikipedia.org" if lang == "pt" else "en.wikipedia.org"
+    wiki = [u for u in links if host in u]
+    if len(wiki) < 4:
+        errs.append(f"poucos links wiki ({len(wiki)} < 4)")
+    for b in blocks:
+        if b["type"] == "timeline":
+            avg = sum(len(i["text"]) for i in b["items"]) / max(1, len(b["items"]))
+            if avg < 60:
+                errs.append(f"timeline rasa (média {avg:.0f} < 60 chars)")
+    return errs
+
+
+def main() -> None:
+    only = set(sys.argv[1:])
+    arts = {lang: json.loads((ROOT / "data" / f"articles.{lang}.json").read_text()) for lang in ("pt", "en")}
+    fails = 0
+    todo = 0
+    for tid in sorted(arts["pt"]):
+        if only and tid not in only:
+            continue
+        if tid not in V3_TOPICS:
+            todo += 1
+            continue
+        for lang in ("pt", "en"):
+            errs = check_topic(tid, arts[lang].get(tid, []), lang)
+            # paridade de estrutura pt/en
+            tp = [b["type"] for b in arts["pt"].get(tid, [])]
+            te = [b["type"] for b in arts["en"].get(tid, [])]
+            if lang == "en" and tp != te:
+                errs.append(f"sequência de blocos diverge pt/en: {tp} x {te}")
+            for e in errs:
+                print(f"V3-FAIL {tid} [{lang}]: {e}")
+            fails += len(errs)
+        if not errs:
+            print(f"V3-OK {tid}")
+    print(f"v3={len(V3_TOPICS)} dívida={todo} falhas={fails}")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()
