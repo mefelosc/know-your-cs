@@ -9208,6 +9208,43 @@
       "type": "list"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Guided example: the exploding mean"
+    },
+    {
+      "type": "paragraph",
+      "text": "Run the full cycle on a real, small, classic bug: the mean below explodes on an empty list — the same ZeroDivisionError as the lesson's block. First Reproduce: the try catches the crash and prints 'repro: ZeroDivisionError', the Step 1 minimal recipe. Then isolate and hypothesize: the culprit is `len(xs)` being zero, not the sum. The fix swaps the cryptic exception for an explicit guard — and the Stack trace, read bottom-up, confirms the whereabouts each round. Run and check the answer:"
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def media(xs):\n    return sum(xs) / len(xs)\ntry:\n    media([])\nexcept ZeroDivisionError as e:\n    print('repro:', type(e).__name__)  # answer: repro: ZeroDivisionError\ndef media_fixa(xs):\n    if not xs:\n        raise ValueError('empty list has no mean')\n    return sum(xs) / len(xs)\nprint('fixa:', media_fixa([2, 4, 6]))  # answer: fixa: 4.0\ntry:\n    media_fixa([])\nexcept ValueError as e:\n    print('guardada:', e)  # answer: guardada: empty list has no mean"
+    },
+    {
+      "type": "paragraph",
+      "text": "Close the loop per Step 4: pin the Regression with a test calling `media_fixa([])` and expecting ValueError — the original bug, a silent ZeroDivisionError, never rises from the dead unnoticed again. Debugging in [GDB](https://en.wikipedia.org/wiki/GDB) or DevTools is the same move with a Breakpoint instead of try: freeze at `len(xs)`, inspect the zero, carry on. Same method, different scaffolding — and the log (tried X, in this order) is gold on the next hunt."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic traps of debuggers"
+    },
+    {
+      "type": "paragraph",
+      "text": "With the method in your bones, memorize the traps — each has eaten hours of good people: littering prints and forgetting half at commit time (Breakpoints are scaffolding, out before push); fixing the symptom and calling it fixed, with no [regression](https://en.wikipedia.org/wiki/Regression_testing) test pinning the cause; changing three things at once and never learning which one cured it; blaming the compiler before re-reading your own diff; hunting Heisenbugs in a hurry — intermittent bugs want fixed seeds and calm, never guesses; and debugging tired without notes, retrying the same wrong hypothesis all night. The pocket summary:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Weird error? Stack trace bottom-up: the last line is the cause, the ones above the path.",
+        "Won't reproduce? Pin seed, data, and clock: intermittent smells of timing — hunt Heisenbugs with stability.",
+        "Suspect between two commits? Bisect: half out each step, in code or in git.",
+        "Found the neighborhood? Live Breakpoint instead of dead prints — inspect, don't guess.",
+        "Fixed it? Pin the Regression with a test before celebrating — untested bugs return.",
+        "Stuck for 30 minutes? Explain the bug out loud: the rubber duck charges little and delivers plenty."
+      ]
+    },
+    {
       "text": "Timeline",
       "title": "Timeline",
       "type": "timeline",
@@ -9303,7 +9340,7 @@
       "youtubeId": "Iq_r7IcNmUk"
     },
     {
-      "text": "Hands on — break on purpose: 1) take a program of yours and plant 3 bugs (division by zero, wrong name, burst index); 2) for each, write the repro, halve-isolate, debug with breakpoints — no prints; 3) pin each regression with a test and commit. Checklist: ☐ 3 numbered repros ☐ zero debug prints in the commit ☐ real breakpoint use ☐ regressions pinned with tests.",
+      "text": "Hands on — break on purpose: 1) take a program of yours and plant 3 bugs (division by zero, wrong name, empty list); 2) for each, write the repro in numbered steps before touching code; 3) fix with an explicit guard and pin each Regression with a test. Bonus: redo one with a Breakpoint instead of prints and compare the time — the right scaffolding repays learning in hours.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -9535,6 +9572,43 @@
       "type": "code"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Guided example: breaking Caesar in 4 tries"
+    },
+    {
+      "type": "paragraph",
+      "text": "Break it with your own hands so you never underestimate brute force again: the program below takes the Step 1 ciphertext and tries all 25 shifts — the same Symmetric cipher, now attacked by the dumbest, most honest method there is. Run it and check the answer: attempt 1 returns CVCECT, 2 returns BUBDBS, 3 returns the readable ATACAR AO AMANHECER, 4 has overshot with ZSZBZQ. Four lines of output and the two-thousand-year cipher falls — because the key space has only 25 doors. The AES this lesson promises has 2²⁵⁶: brute force stays honest, it just stopped being feasible before the Sun burns out."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def cesar(texto, desloca):\n    out = []\n    for ch in texto.upper():\n        if 'A' <= ch <= 'Z':\n            out.append(chr((ord(ch) - 65 + desloca) % 26 + 65))\n        else:\n            out.append(ch)\n    return ''.join(out)\ncifrado = cesar('ATACAR AO AMANHECER', 3)\nfor d in (1, 2, 3, 4):\n    print(d, cesar(cifrado, -d))\n# answer: 3 ATACAR AO AMANHECER"
+    },
+    {
+      "type": "paragraph",
+      "text": "The moral is not 'Caesar was dumb' — it is 'secret size rules'. Enigma fell to the same sin at larger scale: reused keys and a cramped space, and the modern [cryptographic hash function](https://en.wikipedia.org/wiki/Cryptographic_hash_function) learned the lesson inside out — a keyless digest whose security is the impossibility of going back from digest to original. Faced with any new primitive, ask first 'how many doors?': if a laptop afternoon covers them, it is a toy, not a safe."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Each primitive and what it is for, plus the traps"
+    },
+    {
+      "type": "paragraph",
+      "text": "Close the phase with the panorama of each primitive's job — and the traps living in each drawer: Asymmetric cipher straight onto a giant file (slow and capped; the right move wraps a symmetric key); plain Cryptographic hash storing passwords (too fast; passwords want salt and cost); [digital signature](https://en.wikipedia.org/wiki/Digital_signature) without checking the certificate chain (a forger's lovely seal); and [TLS](https://en.wikipedia.org/wiki/Transport_Layer_Security) with the certificate warning clicked away — the padlock exists to be obeyed. Memorize the map, not the names:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Symmetric cipher, for the bulk — disk, backup, and session, fast with an agreed key.",
+        "Asymmetric cipher, for the delivery — locking to the public key with no prior meeting.",
+        "Key exchange, for forging the session secret while talking in public.",
+        "Cryptographic hash, for integrity and fingerprints — one bit changed, everything changed.",
+        "Digital signature, for authorship — private locks, public verifies who wrote it.",
+        "TLS, for the orchestra — exchange, transport, certificate, and integrity in 300 ms."
+      ]
+    },
+    {
       "items": [
         {
           "text": "Alberti describes the cipher disk and polyalphabetic substitution: the key changes mid-message — the Renaissance invents the cipher that changes clothes.",
@@ -9647,7 +9721,7 @@
       "youtubeId": "2aHkqB2-46k"
     },
     {
-      "text": "Run the code and break the Caesar cipher by brute force (25 shifts, spot the readable one). Then build a toy RSA pair with small primes and encrypt a number by hand. Only move on when you can explain each term above without looking — the exam demands 100%.",
+      "text": "Run the code and break the Caesar cipher by brute force (25 shifts, spot the readable one). Then generate a key pair with `openssl genpkey` and sign a file — verify with the public key and flip one byte to watch verification fail. Breaking the toy and operating the safe in one afternoon: that is how the phase becomes intuition.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -14802,6 +14876,43 @@
       "type": "code"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Guided example: the Program counter looping back"
+    },
+    {
+      "type": "paragraph",
+      "text": "Time to watch the Program counter work for real: the program below counts from 3 down to 0 with a conditional jump JNZ (jump if not zero) — the first Machine instruction that rewrites the flow instead of just advancing. Each lap is a full fetch-decode-execute: fetch at the Program counter address, decode operation and operands, execute on the ALU or the jump. Run it and check the answer: the [microprocessor](https://en.wikipedia.org/wiki/Microprocessor) prints R0= 3, R0= 2, R0= 1 and ends with R0= 0 and PC= 4 — three laps on the JNZ from slot 3 back to slot 1, and on the fourth pass the zeroed Register lets the counter walk into HALT. Before running, cover the output and predict by hand: if you nailed where the counter loops back and where it walks on, the cycle is yours."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "mem = [('LOAD',0,3),('PRINT',0,0),('SUB',0,1),('JNZ',0,1),('HALT',0,0)]\nreg = [0,1]\npc = 0\nwhile True:\n    op,x,y = mem[pc]\n    if op == 'HALT': break\n    if op == 'LOAD': reg[x] = y\n    elif op == 'PRINT': print('R0=',reg[x])\n    elif op == 'SUB': reg[x] = reg[x]-reg[y]\n    elif op == 'JNZ':\n        if reg[x] != 0:\n            pc = y\n            continue\n    pc += 1\nprint('fim: R0=',reg[0],'PC=',pc)\n# answer: R0= 3, 2, 1 then 'fim: R0= 0 PC= 4'"
+    },
+    {
+      "type": "paragraph",
+      "text": "Notice what the example proves: the program is data in memory, like any number — the von Neumann layout does not tell instruction from data; the fetch loop at the Program counter does. Swap LOAD 3 for LOAD 5 and predict again before running: five laps, R0 from 5 to 1, same final PC. Whoever predicts the counter predicts the program — and that prediction is exactly what the next topic (pipelining) tries to do in hardware. Cover the output, write down the PC at each of the first six fetches, then run: 0, 1, 2, 3, 1, 2 is the rhythm of the loop, and knowing it by heart is the point."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic traps: where the loop jams"
+    },
+    {
+      "type": "paragraph",
+      "text": "With the loop mastered, tour the error museum — each trap below has caught someone who 'knew' the cycle: mixing up the Machine instruction address with a data address (the Program counter points at instructions, never variables); missing the jump target by 1 and landing mid-neighbor-instruction; believing Clock speed is speed — one loop with a slow memory trip walks less than two short loops, which is why [CPU cache](https://en.wikipedia.org/wiki/CPU_cache) and the [pipeline](https://en.wikipedia.org/wiki/Instruction_pipelining) exist: A fourth classic: single-stepping the JNZ loop and blaming the simulator when R0 prints 3, 2, 1 instead of 3, 2, 1, 0 — forgetting the guard exits before printing zero, exactly as the checked answer says. Keep the panorama of each part's job:"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Program counter, to know where the reading stands — sequence walks +1, jumps rewrite.",
+        "Register, to hold the hot values next to the ALU with no memory trip.",
+        "ALU, to compute and compare — the only place numbers become results.",
+        "Bus, to carry address and data between blocks without mixing them.",
+        "Clock, to beat the loop's pace — rhythm, not work done.",
+        "Fetch-decode-execute, the contract every CPU honors, from the 4004 to the Hack."
+      ]
+    },
+    {
       "items": [
         {
           "text": "Von Neumann writes that instructions should live in memory as data: the stored-program CPU is born, with program and data on the same bus.",
@@ -14859,7 +14970,7 @@
       "youtubeId": "dXdoim96v5A"
     },
     {
-      "text": "Trace three instructions by hand in a small table of PC, registers, and RAM. Then run the mini-CPU in the code block and check each step against your table. Fetch, decode, and execute flowing without notes? Then assembly may enter — the rest of the phase assumes this cycle.",
+      "text": "Trace three instructions by hand in a small table of PC, registers, and RAM. Then run the mini-CPU in the code and match every step against your table — and as a bonus, run the JNZ loop predicting each Program counter lap before checking. Three correctly predicted laps beat ten copied programs — and whoever predicts the counter predicts the machine.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -22299,6 +22410,43 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Guided example: sealing an order with HMAC"
+    },
+    {
+      "type": "paragraph",
+      "text": "Theory sealed with a real seal: the program below stamps a payment order with [HMAC](https://en.wikipedia.org/wiki/HMAC) — keyed hash, the stamp proving who wrote it and that nobody touched it. The ritual has three moves: agree the key beforehand (like all symmetric crypto), compute the seal over the exact message, and verify on arrival with a constant-time comparison. Run it and check the answer: the original message's seal starts with cb6ce543, the tampered one's (100→900) with aae0c931, and the intact verification answers True. One digit changed, unrecognizable seal — the avalanche effect from Step 3's KDF, now guarding integrity instead of passwords."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import hmac, hashlib\nchave = 'segredo-combinado-antes'.encode()\nmsg = 'pagar R$ 100, conta 42'.encode()\nselo = hmac.new(chave, msg, hashlib.sha256).hexdigest()\nprint('selo:', selo)  # answer: cb6ce543...\nprint('adulterado:', hmac.new(chave, msg.replace(b'100', b'900'), hashlib.sha256).hexdigest())  # answer: aae0c931...\nprint('iguais?', hmac.compare_digest(selo, hmac.new(chave, msg, hashlib.sha256).hexdigest()))  # answer: True"
+    },
+    {
+      "type": "paragraph",
+      "text": "Where HMAC lives in the real world: inside AES-GCM it ships built in as the authentication tag, and outside it signs webhooks, tokens, and backups — anything needing 'it was you and it arrived intact' without encrypting. Salt stays out here (a message is not a password and the key is already strong), but the Nonce lesson holds: seals verify over the exact bytes, first to last, because attackers love a trailing space. Try it: change 'conta 42' to 'conta 43' and predict — seal changes wholesale, the original still verifies True, and no shortcut leaks the key."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Classic traps: the museum of cracked safes"
+    },
+    {
+      "type": "paragraph",
+      "text": "Now the museum of cracked safes — every piece has a name, a date, and a victim, all fallen to this lesson's traps: encrypting an image in ECB mode and watching the picture leak through; reusing a Nonce under one AES-GCM key and handing over the message; storing passwords with plain fast hash instead of Argon2 with Salt; deriving a 'key' from song lyrics with no KDF — typed password straight into AES; and the queen of traps, inventing your own cipher because 'it looks scrambled'. Instead of memorizing, use [OpenSSL](https://en.wikipedia.org/wiki/OpenSSL) as your workbench: it generates, encrypts, and verifies with the audited primitives this lesson taught."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "AES-GCM, for secrecy + authentication tag at scale — the everyday default.",
+        "ECB mode, for nothing on real data — it serves as the poster of what not to do.",
+        "Salt, for per-password uniqueness, so equal passwords hash differently.",
+        "Argon2, for time-and-memory cost per guess, against mass guessing.",
+        "KDF, for stretching a weak secret into a strong key, with tunable cost.",
+        "Nonce, for one-time use per encryption — repeating under one key gives the game away."
+      ]
+    },
+    {
       "type": "timeline",
       "title": "Timeline",
       "items": [
@@ -22370,7 +22518,7 @@
       "title": "Hashing Algorithms and Security - Computerphile"
     },
     {
-      "text": "In the terminal, generate a serious key with `openssl rand -hex 32`, encrypt a file with `openssl enc -aes-256-cbc -pbkdf2 -in secret.txt -out secret.enc`, decrypt it back, and compare hashes with `sha256sum` before and after. Then run the Step 3 program with the password `123456` and feel the cost of 210 thousand rounds. Encrypt, verify, store passwords the right way: repeat until reflexive — the exam demands 100%.",
+      "text": "In the terminal, generate a serious key with `openssl rand -hex 32`, encrypt a file with `openssl enc -aes-256-gcm`, and verify by flipping one byte — opening must fail loudly. Then run the block's HMAC seal and change one digit of the message: two safes, one lesson — serious randomness, serious storage, serious one-time use.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -25797,6 +25945,43 @@
       "text": "Merge is not the end: watch issues citing your change, update the Changelog — the per-version change record — when the project requires, and help the next newcomer on the issue you now own. Log the contribution in your portfolio with a link to the merged PR: 'fixed bug X in project Y (link)' beats certificates. And repay the cycle: the well-received become the welcoming — reviewing a beginner's PR is the rarest, most remembered contribution. That is how public history becomes reputation, and reputation becomes invitation."
     },
     {
+      "type": "heading",
+      "text": "Step 5 — Each way to contribute and what it is for: the panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Code is not the only door — and for the busy Maintainer, it is rarely the best first door. Survey the map before choosing: documentation fixes the text every newcomer trips on and proves you read the whole project; translation brings the project to your language with fast review; tests cover behavior without demanding architecture mastery; issue triage — reproducing the reported bug, asking for version and logs, closing duplicates — is the work every Maintainer dreams of delegating; and reviewing another beginner's PR trains your Review eye with no delivery pressure. Each lane needs a tool: docs and translation need only basic [Git](https://en.wikipedia.org/wiki/Git) and an editor; triage needs the project running locally; code needs the test suite green before your first line. Pick by the good-first-issue label, but also by return: where your hour turns into merge fastest, your reputation is born earliest."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Document, to unblock the next newcomer and prove close reading of the project.",
+        "Translate, to carry the project into your language with fast, low-risk review.",
+        "Test, to cover behavior and learn the architecture through edge cases.",
+        "Triage issues, to reproduce bugs, request logs, close duplicates — relieving the Maintainer.",
+        "Review others' PRs, to train the Review eye and be remembered as a helper.",
+        "Write small code, a fix with a test, once the flow feels familiar."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — The PR ritual, from fork to merge"
+    },
+    {
+      "type": "paragraph",
+      "text": "With the issue discussed, rehearse the whole ritual in your clone before opening the PR — [fork](https://en.wikipedia.org/wiki/Fork_(software_development)), branch named after the issue, small commits, push, and a PR that tells the why. The block below is the runnable skeleton; replace <you>, <project>, and 123 with yours and run it line by line:"
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "git clone https://github.com/<you>/<project>.git\ncd <project>\ngit checkout -b fix/issue-123-short-description\n# ... edit, run the test suite ...\ngit add <files>\ngit commit -m \"fix: describe the fix and cite #123\"\ngit push -u origin fix/issue-123-short-description\n# open the PR against the upstream repo and await Review"
+    },
+    {
+      "type": "paragraph",
+      "text": "Classic traps, all familiar to reviewers: the giant PR mixing five changes (slice one change per PR); vanishing after the [code review](https://en.wikipedia.org/wiki/Code_review) — PRs die of abandonment, not criticism; arguing style like religion instead of following the project guide; committing straight to your fork's main and jamming sync; and opening a PR without running the tests, handing the Maintainer work that was yours. Update the Changelog when the project requires it, answer every comment even with a 'done', and never force-push once review started — rewritten history mid-review erases the reader's context. Clean ritual, clean conversation: that is how 'newcomer' becomes 'contributor'."
+    },
+    {
       "type": "timeline",
       "title": "Timeline",
       "items": [
@@ -25861,7 +26046,7 @@
     {
       "type": "callout",
       "title": "Hands on",
-      "text": "Today: pick a project you use, find a good-first-issue, and just talk on it — asking well already counts as contributing. This week: fork, green local tests, a small PR with a careful description. Only advance with the first PR opened (merged is bonus, opened already counts)."
+      "text": "Today: pick a project you use, find a good-first-issue, and just talk on it — asking well already counts. Runnable bonus: fork and clone, create the branch with the issue number, run the test suite, and report the result on the issue ('ran the tests at commit X: N passed'). Even without opening the PR, you practiced half the ritual — and the Maintainer already knows your name. Next round, slice a real micro-fix with a test and answer every review comment: small, tested, responsive."
     }
   ],
   "carreira-junior": [

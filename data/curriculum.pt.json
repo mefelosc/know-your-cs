@@ -5836,6 +5836,43 @@
             "type": "list"
           },
           {
+            "type": "heading",
+            "text": "Etapa 5 — Exemplo guiado: a média que explode"
+          },
+          {
+            "type": "paragraph",
+            "text": "Execute o ciclo completo num bug de verdade, pequeno e clássico: a média abaixo explode com lista vazia — o mesmo ZeroDivisionError do bloco da aula. Primeiro Reproduzir: o try captura a quebra e imprime 'repro: ZeroDivisionError', a receita mínima da Etapa 1. Depois isolar e levantar hipótese: o culpado é `len(xs)` valendo zero, não a soma. O conserto troca a exceção críptica por guarda explícita — e o Stack trace, lido de baixo para cima, confirma o onde em cada rodada. Rode e confira o gabarito:"
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "def media(xs):\n    return sum(xs) / len(xs)\ntry:\n    media([])\nexcept ZeroDivisionError as e:\n    print('repro:', type(e).__name__)  # gabarito: repro: ZeroDivisionError\ndef media_fixa(xs):\n    if not xs:\n        raise ValueError('lista vazia nao tem media')\n    return sum(xs) / len(xs)\nprint('fixa:', media_fixa([2, 4, 6]))  # gabarito: fixa: 4.0\ntry:\n    media_fixa([])\nexcept ValueError as e:\n    print('guardada:', e)  # gabarito: guardada: lista vazia nao tem media"
+          },
+          {
+            "type": "paragraph",
+            "text": "Feche o ciclo como manda a Etapa 4: prenda a Regressão com um teste que chama `media_fixa([])` e espera ValueError — o bug original, ZeroDivisionError silencioso, nunca mais volta dos mortos sem ser notado. Quem depura no [GDB](https://pt.wikipedia.org/wiki/GDB) ou no DevTools faz o mesmo gesto com Breakpoint em vez de try: congelar no `len(xs)`, inspecionar o zero, seguir. Método igual, andaime diferente — e o diário (tentei X, nessa ordem) vale ouro na próxima caçada."
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 6 — Armadilhas clássicas de quem depura"
+          },
+          {
+            "type": "paragraph",
+            "text": "Com o método no corpo, decore as armadilhas — cada uma já comeu horas de gente boa: lotear de print e esquecer metade no commit (Breakpoint é andaime, sai antes do push); consertar o sintoma e chamar de conserto, sem o teste de [regressão](https://pt.wikipedia.org/wiki/Teste_de_regress%C3%A3o) que prende a causa; mudar três coisas de uma vez e nunca saber qual curou; culpar o compilador antes de reler o próprio diff; caçar Heisenbug com pressa — intermitente se caça com semente fixa e calma, nunca com chute; e depurar cansado sem anotar, repetindo a mesma hipótese errada a noite inteira. O resumo de bolso:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Erro estranho? Stack trace de baixo para cima: a última linha é a causa, as de cima o caminho.",
+              "Não reproduz? Fixe semente, dado e relógio: intermitente cheira a timing, caça-se Heisenbug com estabilidade.",
+              "Suspeita entre dois commits? Bisect: metade fora a cada passo, no código ou no git.",
+              "Achou o bairro? Breakpoint vivo em vez de print morto — inspecione, não adivinhe.",
+              "Consertou? Prenda a Regressão com teste antes de comemorar — bug sem teste volta.",
+              "Travou há 30 minutos? Explique o bug em voz alta: o pato de borracha cobra pouco e entrega muito."
+            ]
+          },
+          {
             "text": "Linha do tempo",
             "title": "Linha do tempo",
             "type": "timeline",
@@ -5931,7 +5968,7 @@
             "youtubeId": "c2uGWy4Hn24"
           },
           {
-            "text": "Mão na massa — quebre de propósito: 1) pegue um programa seu e introduza 3 bugs (divisão por zero, nome errado, índice estourado); 2) para cada um, escreva a repro, isole por metades e depure com breakpoint — nada de print; 3) prenda cada regressão com um teste e commite. Checklist: ☐ 3 repros numeradas ☐ zero print de depuração no commit ☐ breakpoint usado de verdade ☐ regressões presas com teste.",
+            "text": "Mão na massa — quebre de propósito: 1) pegue um programa seu e introduza 3 bugs (divisão por zero, nome errado, lista vazia); 2) para cada um, escreva a repro em passos numerados antes de tocar no código; 3) conserte com guarda explícita e prenda cada Regressão com teste. Bônus: refaça um deles com Breakpoint em vez de print e compare o tempo — o andaime certo paga o aprendizado em horas.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -19190,6 +19227,43 @@
             "type": "code"
           },
           {
+            "type": "heading",
+            "text": "Etapa 5 — Exemplo guiado: o Contador de programa dando a volta"
+          },
+          {
+            "type": "paragraph",
+            "text": "Hora de ver o Contador de programa trabalhando de verdade: o programa abaixo conta de 3 até 0 usando um desvio condicional JNZ (salte se diferente de zero) — a primeira Instrução de máquina que reescreve o fluxo em vez de só avançar. Cada volta é um fetch-decode-execute completo: buscar no endereço do Contador de programa, decodificar operação e operandos, executar na ULA ou no desvio. Rode e confira o gabarito: o [microprocessador](https://pt.wikipedia.org/wiki/Microprocessador) imprime R0= 3, R0= 2, R0= 1 e termina com R0= 0 e PC= 4 — três voltas no JNZ da posição 3 para a posição 1, e na quarta vez o Registrador zerado deixa o contador andar para o HALT. Antes de rodar, cubra a saída e preveja à mão: se você acertou onde o contador volta e onde ele segue, o ciclo é seu."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "mem = [('LOAD',0,3),('PRINT',0,0),('SUB',0,1),('JNZ',0,1),('HALT',0,0)]\nreg = [0,1]\npc = 0\nwhile True:\n    op,x,y = mem[pc]\n    if op == 'HALT': break\n    if op == 'LOAD': reg[x] = y\n    elif op == 'PRINT': print('R0=',reg[x])\n    elif op == 'SUB': reg[x] = reg[x]-reg[y]\n    elif op == 'JNZ':\n        if reg[x] != 0:\n            pc = y\n            continue\n    pc += 1\nprint('fim: R0=',reg[0],'PC=',pc)\n# gabarito: R0= 3, 2, 1 e 'fim: R0= 0 PC= 4'"
+          },
+          {
+            "type": "paragraph",
+            "text": "Repare no que o exemplo prova: o programa é dado na memória, igual a qualquer número — a [arquitetura de von Neumann](https://pt.wikipedia.org/wiki/Arquitetura_de_von_Neumann) não distingue instrução de dado, quem distingue é o giro que busca no Contador de programa. Troque LOAD 3 por LOAD 5 e preveja de novo antes de rodar: cinco voltas, R0 de 5 a 1, mesmo PC final. Quem prevê o contador prevê o programa — e é exatamente essa previsão que o próximo tópico (pipeline) vai tentar adiantar em hardware."
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 6 — Armadilhas clássicas: onde o giro emperra"
+          },
+          {
+            "type": "paragraph",
+            "text": "Com o giro dominado, decore o museu de erros — cada armadilha abaixo já derrubou alguém que 'sabia' o ciclo: confundir o endereço da Instrução de máquina com endereço de dado (o Contador de programa aponta instrução, nunca variável); errar o alvo do salto em 1 e cair no meio da instrução vizinha; achar que Clock alto é velocidade — um giro com ida à memória lenta anda menos que dois giros curtos, e é por isso que a [memória cache](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_cache) e o [pipeline](https://pt.wikipedia.org/wiki/Pipeline_(hardware)) existem: manter fetch, decode e execute alimentados. Guarde o panorama de cada peça para quê:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Contador de programa para quê: saber onde está a leitura — sequência anda +1, desvio reescreve.",
+              "Registrador para quê: guardar o quente ao lado da ULA, sem pagar ida à memória.",
+              "ULA para quê: calcular e comparar — o único lugar onde número vira resultado.",
+              "Barramento para quê: levar endereço e dado entre blocos sem misturar os dois.",
+              "Clock para quê: marcar o passo do giro — ritmo, não trabalho feito.",
+              "Fetch-decode-execute para quê: o contrato que toda CPU cumpre, do 4004 ao Hack."
+            ]
+          },
+          {
             "items": [
               {
                 "text": "Von Neumann escreve que instruções devem morar na memória como dados: nasce a CPU de programa armazenado, com programa e dados no mesmo barramento.",
@@ -19247,7 +19321,7 @@
             "youtubeId": "x2UsuPvRD5k"
           },
           {
-            "text": "Trace três instruções à mão numa tabelinha de PC, registradores e RAM. Depois rode a mini-CPU do código e bata cada passo com a sua tabela. Fetch, decode e execute saindo sem consulta? Então o assembly pode entrar — o resto da fase assume esse ciclo.",
+            "text": "Trace três instruções à mão numa tabelinha de PC, registradores e RAM. Depois rode a mini-CPU do código e bata cada passo com sua tabela — e como bônus rode o loop com JNZ prevendo cada volta do Contador de programa antes de conferir. Três voltas previstas certas valem mais que dez programas copiados — e quem prevê o contador prevê a máquina.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -34873,6 +34947,43 @@
             "type": "code"
           },
           {
+            "type": "heading",
+            "text": "Etapa 5 — Exemplo guiado: quebrar César em 4 tentativas"
+          },
+          {
+            "type": "paragraph",
+            "text": "Quebre com as próprias mãos para nunca mais subestimar força bruta: o programa abaixo pega o cifrado da Etapa 1 e testa os 25 deslocamentos — a mesma Cifra simétrica, agora atacada pelo método mais burro e mais honesto que existe. Rode e confira o gabarito: a tentativa 1 devolve CVCECT, a 2 devolve BUBDBS, a 3 devolve ATACAR AO AMANHECER legível, a 4 já passou do ponto com ZSZBZQ. Quatro linhas de saída e a cifra de dois mil anos cai — porque o espaço de chaves tem só 25 portas. O AES que esta aula promete tem 2²⁵⁶: a força bruta continua honesta, só deixou de ser viável antes do Sol apagar."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "def cesar(texto, desloca):\n    out = []\n    for ch in texto.upper():\n        if 'A' <= ch <= 'Z':\n            out.append(chr((ord(ch) - 65 + desloca) % 26 + 65))\n        else:\n            out.append(ch)\n    return ''.join(out)\ncifrado = cesar('ATACAR AO AMANHECER', 3)\nfor d in (1, 2, 3, 4):\n    print(d, cesar(cifrado, -d))\n# gabarito: 3 ATACAR AO AMANHECER"
+          },
+          {
+            "type": "paragraph",
+            "text": "A moral não é 'César era burro' — é 'tamanho do segredo manda'. A Enigma caiu pelo mesmo pecado em escala maior: chave reutilizada e espaço apertado, e a [função hash criptográfica](https://pt.wikipedia.org/wiki/Fun%C3%A7%C3%A3o_hash_criptogr%C3%A1fica) moderna aprendeu a lição pelo avesso — resumo sem chave nenhuma, onde a segurança mora em ser impossível voltar do resumo ao original. Quando olhar qualquer primitiva nova, pergunte primeiro 'quantas portas tem?': se couber numa tarde de laptop, é brinquedo, não cofre."
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 6 — Cada primitiva para quê, e as armadilhas"
+          },
+          {
+            "type": "paragraph",
+            "text": "Feche a fase com o panorama de cada primitiva para quê — e as armadilhas que moram em cada gaveta: Cifra assimétrica direto em arquivo gigante (lenta e limitada; o certo é embrulhar uma chave simétrica); Hash criptográfico puro guardando senha (rápido demais; senha quer sal e custo); [assinatura digital](https://pt.wikipedia.org/wiki/Assinatura_digital) sem conferir a cadeia do certificado (selo lindo de falsário); e [TLS](https://pt.wikipedia.org/wiki/Transport_Layer_Security) com aviso de certificado ignorado no clique — o cadeado existe para ser obedecido. Decore o mapa, não os nomes:"
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Cifra simétrica para quê: o volume — disco, backup e sessão, rápida com chave combinada.",
+              "Cifra assimétrica para quê: a entrega — trancar para a pública sem encontro prévio.",
+              "Troca de chaves para quê: forjar o segredo da sessão conversando em público.",
+              "Hash criptográfico para quê: integridade e impressão digital — mudou um bit, mudou tudo.",
+              "Assinatura digital para quê: autoria — privada tranca, pública confere quem escreveu.",
+              "TLS para quê: a orquestra — troca, transporte, certificado e integridade em 300 ms."
+            ]
+          },
+          {
             "items": [
               {
                 "text": "Alberti descreve o disco de cifras e a substituição polialfabética: a chave troca no meio da mensagem — o Renascimento inventa a cifra que muda de roupa.",
@@ -34985,7 +35096,7 @@
             "youtubeId": "cWld3rMD7Wk"
           },
           {
-            "text": "Rode o código e quebre a cifra de César por força bruta (25 deslocamentos, ache o legível). Depois gere um par RSA de brinquedo com primos pequenos e cifre um número à mão. Só avance explicando cada termo acima sem olhar — a prova exige 100%.",
+            "text": "Rode o código e quebre a cifra de César por força bruta (25 deslocamentos, ache o legível). Depois gere um par de chaves com `openssl genpkey` e assine um arquivo — confira com a pública e adultere um byte para ver a verificação falhar. Quebrar o brinquedo e operar o cofre na mesma tarde: é assim que a fase vira intuição.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -47673,6 +47784,43 @@
             "type": "paragraph"
           },
           {
+            "type": "heading",
+            "text": "Etapa 5 — Exemplo guiado: lacrar uma ordem com HMAC"
+          },
+          {
+            "type": "paragraph",
+            "text": "Teoria selada com selo de verdade: o programa abaixo lacra uma ordem de pagamento com [HMAC](https://pt.wikipedia.org/wiki/HMAC) — hash com chave, o carimbo que prova quem escreveu e que ninguém mexeu. O ritual tem três gestos: combinar a chave antes (como toda simétrica), calcular o selo sobre a mensagem exata, e conferir na chegada com comparação em tempo constante. Rode e confira o gabarito: o selo da mensagem original começa com cb6ce543, o da mensagem adulterada (100→900) começa com aae0c931, e a conferência da intacta responde True. Um dígito trocado, selo irreconhecível — é o efeito avalanche que a Etapa 3 mostrou na KDF, agora protegendo integridade em vez de senha."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import hmac, hashlib\nchave = 'segredo-combinado-antes'.encode()\nmsg = 'pagar R$ 100, conta 42'.encode()\nselo = hmac.new(chave, msg, hashlib.sha256).hexdigest()\nprint('selo:', selo)  # gabarito: cb6ce543...\nprint('adulterado:', hmac.new(chave, msg.replace(b'100', b'900'), hashlib.sha256).hexdigest())  # gabarito: aae0c931...\nprint('iguais?', hmac.compare_digest(selo, hmac.new(chave, msg, hashlib.sha256).hexdigest()))  # gabarito: True"
+          },
+          {
+            "type": "paragraph",
+            "text": "Onde mora o HMAC no mundo real: dentro do AES-GCM ele já vem embutido como etiqueta de autenticação, e fora dele ele assina webhooks, tokens e backups — tudo que precisa de 'foi você e chegou intacto' sem cifrar. O Sal não entra aqui (mensagem não é senha e a chave já é forte), mas a lição do Nonce vale igual: selo se confere sobre os bytes exatos, do primeiro ao último, porque atacante adora um espaço a mais no fim. Teste você: mude 'conta 42' para 'conta 43' e preveja — selo muda por inteiro, conferência da original continua True, e nenhum atalho revela a chave."
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 6 — Armadilhas clássicas: o museu dos cofres arrombados"
+          },
+          {
+            "type": "paragraph",
+            "text": "Agora o museu dos cofres arrombados — cada peça tem nome, data e vítima, e todas caem em armadilhas desta aula: cifrar imagem no Modo ECB e ver o desenho vazar; reutilizar Nonce com a mesma chave no AES-GCM e entregar a mensagem; guardar senha com hash rápido puro em vez de Argon2 com Sal; derivar 'chave' de frase de música via KDF nenhuma — senha digitada direto no AES; e a rainha das armadilhas, inventar a própria cifra porque 'parece embaralhado'. Para não decorar, use o [OpenSSL](https://pt.wikipedia.org/wiki/OpenSSL) como bancada: ele gera, cifra e confere com as primitivas auditadas que esta aula ensinou."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "AES-GCM para quê: sigilo + etiqueta de autenticação no volume — o padrão do dia a dia.",
+              "Modo ECB para quê: para nada em dados reais — serve de cartaz do que não fazer.",
+              "Sal para quê: unicidade por senha, para senhas iguais gerarem resumos diferentes.",
+              "Argon2 para quê: custo de tempo e memória por tentativa, contra adivinhação em massa.",
+              "KDF para quê: esticar segredo fraco em chave forte, com custo ajustável.",
+              "Nonce para quê: uso único por cifragem — repetir com a mesma chave é entregar o jogo."
+            ]
+          },
+          {
             "type": "timeline",
             "title": "Linha do tempo",
             "items": [
@@ -47744,7 +47892,7 @@
             "title": "Criptografia (Guia Básico para Entender Como Funciona) // Dicionário do Programador (Código Fonte TV)"
           },
           {
-            "text": "No terminal, gere uma chave séria com `openssl rand -hex 32`, cifre um arquivo com `openssl enc -aes-256-cbc -pbkdf2 -in segredo.txt -out segredo.enc`, decifre de volta e compare os hashes com `sha256sum` antes e depois. Depois rode o programa da Etapa 3 trocando a senha por `123456` e observe o custo de 210 mil rodadas. Cifrar, conferir, guardar senha do jeito certo: repita até virar reflexo — a prova exige 100%.",
+            "text": "No terminal, gere uma chave séria com `openssl rand -hex 32`, cifre um arquivo com `openssl enc -aes-256-gcm` e confira adulterando um byte — a abertura deve falhar ruidosamente. Depois rode o selo HMAC do bloco e troque um dígito da mensagem: dois cofres, mesma lição — aleatoriedade séria, guarda séria, uso único sério.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -56142,6 +56290,43 @@
             "text": "Merge não é fim: acompanhe issues que citam sua mudança, atualize o Changelog — o registro de mudanças por versão — quando o projeto exigir, e ajude o próximo novato na issue que você dominou. Documente a contribuição no seu portfólio com link para o PR mesclado: 'corrigi bug X no projeto Y (link)' vale mais que certificado. E retribua o ciclo: quem foi bem recebido vira quem recebe bem — revisar PR de iniciante é a contribuição mais rara e mais lembrada. É assim que histórico público vira reputação, e reputação vira convite."
           },
           {
+            "type": "heading",
+            "text": "Etapa 5 — Cada forma de contribuir para quê: o panorama"
+          },
+          {
+            "type": "paragraph",
+            "text": "Código não é a única porta — e para o Mantenedor apressado, raramente é a melhor primeira porta. Faça o panorama antes de escolher: documentação conserta o texto que todo novato tropeça e prova que você lê o projeto inteiro; tradução abre o projeto para o seu idioma e tem revisão rápida; testes cobrem comportamento sem exigir dominar a arquitetura; triagem de issues — Reproduzir o bug reportado, pedir versão e log, fechar duplicada — é o trabalho que todo Mantenedor sonha em delegar; e revisar o PR de outro iniciante treina o olho da Revisão sem a pressão de entregar código. Cada forma pede uma ferramenta: para documentação e tradução basta o [Git](https://pt.wikipedia.org/wiki/Git) básico e o editor; triagem pede o projeto rodando local; código pede a suíte de testes verde antes da primeira linha sua. Escolha pela etiqueta good-first-issue, mas escolha também pelo retorno: onde sua hora vira merge mais rápido, sua reputação nasce mais cedo."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Documentar para quê: destravar o próximo novato e provar leitura atenta do projeto.",
+              "Traduzir para quê: levar o projeto ao seu idioma com revisão rápida e risco baixo.",
+              "Testar para quê: cobrir comportamento e aprender a arquitetura pelos casos de borda.",
+              "Triar issues para quê: Reproduzir bugs, pedir logs, fechar duplicadas — aliviar o Mantenedor.",
+              "Revisar PR alheio para quê: treinar o olho da Revisão e ser lembrado como quem ajuda.",
+              "Código pequeno para quê: fix com teste, depois que o fluxo já é familiar."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 6 — O ritual do PR, do fork ao merge"
+          },
+          {
+            "type": "paragraph",
+            "text": "Com a issue conversada, rode o ritual inteiro no seu clone antes de abrir o PR — fork, branch com o número da issue no nome, commits pequenos, push e PR que conta o porquê. O bloco abaixo é o esqueleto executável; troque <voce>, <projeto> e 123 pelos seus e rode linha a linha:"
+          },
+          {
+            "type": "code",
+            "language": "bash",
+            "code": "git clone https://github.com/<voce>/<projeto>.git\ncd <projeto>\ngit checkout -b corrige/issue-123-descricao-curta\n# ... edite, rode a suíte de testes ...\ngit add <arquivos>\ngit commit -m \"fix: descreve o conserto e cita #123\"\ngit push -u origin corrige/issue-123-descricao-curta\n# abra o PR contra o repositório original e aguarde a Revisão"
+          },
+          {
+            "type": "paragraph",
+            "text": "Armadilhas clássicas, todas já vistas por quem revisa: PR gigante com cinco mudanças misturadas (fatie em um PR por mudança); sumir depois da [Revisão de código](https://pt.wikipedia.org/wiki/Revis%C3%A3o_de_c%C3%B3digo) — o PR morre por abandono, não por crítica; discutir estilo como religião em vez de seguir o guia do projeto; commitar direto na main do seu fork e travar o sincronismo; e abrir PR sem rodar os testes, transferindo para o Mantenedor o trabalho que era seu. Atualize o Changelog quando o projeto exigir, responda cada comentário mesmo com um 'feito', e nunca force push depois que a revisão começou — histórico reescrito no meio do review apaga o contexto de quem está lendo. Ritual limpo, conversa limpa: é assim que 'novato' vira 'colaborador'."
+          },
+          {
             "type": "timeline",
             "title": "Linha do tempo",
             "items": [
@@ -56206,7 +56391,7 @@
           {
             "type": "callout",
             "title": "Mão na massa",
-            "text": "Hoje: escolha um projeto que você usa, ache uma good-first-issue e apenas converse nela — perguntar bem já é contribuir. Nesta semana: fork, teste local passando, PR pequeno com descrição caprichada. Só avance com o primeiro PR aberto (mesclado é bônus, aberto já conta)."
+            "text": "Hoje: escolha um projeto que você usa, ache uma good-first-issue e apenas converse nela — perguntar bem já conta. Bônus executável: faça fork e clone, crie a branch com o número da issue, rode a suíte de testes e anote o resultado na issue ('rodei os testes no commit X: N passaram'). Mesmo sem abrir o PR, você já praticou metade do ritual — e o Mantenedor já sabe o seu nome."
           }
         ],
         "requires": [
