@@ -24225,7 +24225,15 @@
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — Cada cruzamento decide sozinho",
+            "text": "Etapa 1 — O guardanapo de 1989: a história primeiro",
+            "type": "heading"
+          },
+          {
+            "text": "Nos anos 1980 a internet era uma colcha de retalhos: cada rede administrava seu pedaço e o primeiro protocolo de conversa entre redes, de 1982, trocava listas simples do tipo \"eu alcanço isto\" — ingênuo, sem política, confiando em todo mundo. Com a abertura comercial, operadora rival precisava combinar rotas levando em conta dinheiro, não só técnica — e lista simples não diz quem atravessa o quê. Em 1989, dois engenheiros desenharam num guardanapo, durante um almoço, a virada: em vez de distâncias, vizinhos trocariam o caminho inteiro de redes atravessadas. Nascia o [BGP](https://pt.wikipedia.org/wiki/Border_Gateway_Protocol), feito para política comercial desde o berço. Em 1994 o BGP-4 aprendeu a anunciar prefixos de qualquer tamanho e virou a língua franca entre operadoras — e todo [roteador](https://pt.wikipedia.org/wiki/Roteador) de borda fala esse dialeto até hoje. Guarde a moral: protocolo entre rivais precisa carregar intenção, não só distância.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 2 — Cada cruzamento decide sozinho",
             "type": "heading"
           },
           {
@@ -24237,7 +24245,7 @@
             "type": "paragraph"
           },
           {
-            "text": "Etapa 2 — Vizinhos trocando resumos",
+            "text": "Etapa 3 — Vizinhos trocando resumos",
             "type": "heading"
           },
           {
@@ -24263,11 +24271,42 @@
             "type": "list"
           },
           {
-            "text": "Etapa 3 — O endereço decide, a rota obedece",
+            "text": "Etapa 4 — Cada anúncio carrega uma mala de atributos",
             "type": "heading"
           },
           {
-            "text": "Volte duas aulas: o [endereço IP](https://pt.wikipedia.org/wiki/Endere%C3%A7o_IP) diz a rua, e o [roteamento](https://pt.wikipedia.org/wiki/Roteamento) é a arte de atravessar da sua rua até qualquer outra. As tabelas agregam ruas por prefixo (aquele `/24` do CIDR): um roteador não guarda bilhões de casas, guarda centenas de milhares de ruas — e o BGP anuncia ruas, nunca casas. [Camada 3](https://pt.wikipedia.org/wiki/Modelo_OSI) em ação pura: nada aqui sabe o que é página, vídeo ou mensagem; só redes, vizinhos e saltos. Na próxima aula subimos de novo ao transporte, onde mora a entrega garantida.",
+            "text": "Repare que o anúncio BGP nunca é só \"chego lá\": é uma ficha com vários campos, e cada campo serve a um patrão diferente. O prefixo diz qual rua está à venda — sempre agregado em [CIDR](https://pt.wikipedia.org/wiki/Classless_Inter-Domain_Routing), nunca casa por casa, porque a tabela mundial já passa de 900 mil ruas. O caminho de sistemas (AS_PATH) conta por onde o anúncio passou: serve para recusar voltas e estimar distância. O próximo salto diz para qual vizinho empurrar de fato. E os favoritos da política local: preferência local (qual saída eu prefiro) e MED (qual entrada eu sugiro ao vizinho) — é aqui que o contrato comercial vira número. Pense como legenda de mapa: prefixo é o destino, caminho é o itinerário, preferência é o gosto do dono. Quem lê um anúncio BGP lê três coisas de uma vez: alcance, trajeto e interesse.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 5 — As armadilhas clássicas (e a blindagem)",
+            "type": "heading"
+          },
+          {
+            "text": "Três desastres se repetem desde os anos 1990, e cada um tem nome. O sequestro (hijack): alguém anuncia bloco alheio e o tráfego desvia — como em 2008, quando o tráfego do YouTube fez escala forçada noutra operadora por horas. O vazamento (leak): uma rede repassa ao mundo rotas que aprendeu de graça e vira atalho indevido, entupindo o próprio cano e o dos outros. A oscilação (flapping): anúncio que some e volta sem parar, e cada piparote reescreve tabelas no planeta inteiro. A blindagem tem sigla: RPKI, a assinatura digital que amarra cada bloco ao dono verdadeiro, mais filtragem de prefixo na borda e o hábito de desconfiar de anúncio bom demais. Decore o trio antes de operar qualquer borda: sequestro rouba, vazamento entope, oscilação cansa — e contra os três, validação primeiro.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Sequestro: anúncio de bloco alheio desvia tráfego — valide a origem com RPKI antes de acreditar.",
+              "Vazamento: repassar rota aprendida vira atalho indevido — filtre o que você anuncia ao mundo.",
+              "Oscilação: anúncio some-volta reescreve o planeta — agregue e acalme (dampening) na borda.",
+              "Tabela cheia: prefixo demais derruba roteador velho — agregue em CIDR e aposente hardware curto."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Etapa 6 — Exemplo guiado: o prefixo mais longo vence",
+            "type": "heading"
+          },
+          {
+            "code": "import ipaddress  # so biblioteca padrao\n\ntabela = [\"0.0.0.0/0\", \"10.0.0.0/8\", \"10.1.0.0/16\"]  # ruas que o BGP anunciou\ndestino = ipaddress.ip_address(\"10.1.2.3\")\n\ncandidatas = [ipaddress.ip_network(r) for r in tabela if destino in ipaddress.ip_network(r)]\nmelhor = max(candidatas, key=lambda r: r.prefixlen)\nprint(\"destino\", destino, \"-> rota\", melhor)\n# gabarito: destino 10.1.2.3 -> rota 10.1.0.0/16 (prefixo mais longo vence)",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Acompanhe o programa com lápis: o destino 10.1.2.3 cabe nas três ruas da tabela — na padrão (tudo), na /8 e na /16. A regra de ouro do roteador é escolher o encaixe mais específico, o prefixo mais longo: 10.1.0.0/16. Rode o código e confira o gabarito no comentário final; depois troque o destino para 10.9.9.9 e preveja antes de rodar (resposta: cai na 10.0.0.0/8). Volte duas aulas: o [endereço IP](https://pt.wikipedia.org/wiki/Endere%C3%A7o_IP) diz a rua, e o [roteamento](https://pt.wikipedia.org/wiki/Roteamento) é a arte de atravessar da sua rua até qualquer outra. [Camada 3](https://pt.wikipedia.org/wiki/Modelo_OSI) em ação pura: nada aqui sabe o que é página, vídeo ou mensagem; só redes, vizinhos e saltos. Na próxima aula subimos de novo ao transporte, onde mora a entrega garantida — e onde o [OSPF](https://pt.wikipedia.org/wiki/Open_Shortest_Path_First) mostra como é o mapa completo dentro de casa.",
             "type": "paragraph"
           },
           {
@@ -24296,10 +24335,39 @@
                 "text": "Uma operadora anuncia como seu o bloco do YouTube e o tráfego do mundo desvia para dentro dela por horas: o sequestro acidental prova que confiar na palavra do vizinho não basta — começa a era da validação de rotas.",
                 "title": "Sequestro do YouTube",
                 "year": "2008"
+              },
+              {
+                "text": "A assinatura digital de origem vira padrão operacional: cada bloco carrega prova de quem é o dono, e roteador de borda passa a recusar anúncio sem credencial — o guardanapo de 1989 ganha cadeado.",
+                "title": "RPKI valida a origem",
+                "year": "2012"
               }
             ],
             "title": "Linha do tempo",
             "type": "timeline"
+          },
+          {
+            "items": [
+              {
+                "name": "Yakov Rekhter",
+                "years": "1953–",
+                "role": "BGP · RFC 1105",
+                "text": "Cocriador do BGP: trocou distâncias por caminhos inteiros para que política comercial coubesse no protocolo."
+              },
+              {
+                "name": "Radia Perlman",
+                "years": "1951–",
+                "role": "Roteamento interno · spanning-tree",
+                "text": "Resolveu os laços dentro das redes locais: sem o algoritmo dela, o mapa interno que alimenta a borda travaria em voltas."
+              },
+              {
+                "name": "Cisco Systems",
+                "years": "1984–",
+                "role": "Roteadores · berço do BGP",
+                "text": "Transformou o roteador em produto e empregou os autores do BGP: a borda da internet passou a ter marca e manual."
+              }
+            ],
+            "title": "Atores: pessoas e empresas",
+            "type": "figures"
           },
           {
             "items": [
@@ -24337,7 +24405,7 @@
             "youtubeId": "Bb9U_e1Al7A"
           },
           {
-            "text": "No terminal, execute `curl -s -o /dev/null -w \"IP: %{remote_ip} tempo: %{time_total}s\\n\" https://www.wikipedia.org` e anote o IP remoto: é onde sua rota terminou hoje — amanhã pode ser outro, e o caminho até ele muda sem avisar. Rode de novo com `https://pt.wikipedia.org` e compare tempos: destinos diferentes, rotas diferentes, mesma mágica de tabelas. Só avance quando conseguir explicar por que ninguém precisou do mapa completo para sua resposta chegar.",
+            "text": "Ritual de borda em três movimentos, tudo no seu computador. Primeiro, rode o programa desta aula e varie o destino até prever o prefixo vencedor de olhos fechados. Depois, no terminal, execute `curl -s -o /dev/null -w \"IP: %{remote_ip} tempo: %{time_total}s\\n\" https://www.wikipedia.org` e anote o IP remoto: é onde sua rota terminou hoje — amanhã pode ser outro, e o caminho até ele muda sem avisar. Por fim, escreva num cartão as três armadilhas (sequestro, vazamento, oscilação) com a defesa de cada uma. Só avance quando conseguir explicar por que ninguém precisou do mapa completo para sua resposta chegar — e por que o vizinho precisa provar quem é.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -41455,6 +41523,33 @@
             "type": "list"
           },
           {
+            "text": "Etapa 6 — Exemplo guiado: confira sem guardar",
+            "type": "heading"
+          },
+          {
+            "text": "Junte as cinco etapas num programinha só: imagine o login de um caderno de notas. O modelo de ameaça cabe em três linhas — protege as notas, de curioso e de ladrão de banco vazado, e a falha expõe a vida do usuário. O programa abaixo faz a parte do hash + salt com PBKDF2 (primo honesto do [Bcrypt](https://pt.wikipedia.org/wiki/Bcrypt)): gera sal aleatório, deriva o resumo lento e confere sem nunca guardar a senha. Rode e confira o gabarito no comentário: a senha certa confere, a errada é rejeitada — e o sal muda a cada execução, então dois cadastros iguais geram resumos diferentes. É o checklist do [OWASP](https://pt.wikipedia.org/wiki/OWASP) em miniatura: entrada tratada como hostil, segredo fora do código, falha que nega em vez de vazar.",
+            "type": "paragraph"
+          },
+          {
+            "code": "import hashlib, os  # so biblioteca padrao\n\nsal = os.urandom(16)  # tempero unico por usuario (o salt)\nresumo = hashlib.pbkdf2_hmac(\"sha256\", b\"senha-correta\", sal, 210000)  # lento de proposito\n\nconfere = hashlib.pbkdf2_hmac(\"sha256\", b\"senha-correta\", sal, 210000)\nerrada = hashlib.pbkdf2_hmac(\"sha256\", b\"senha-errada\", sal, 210000)\nprint(\"certa confere:\", resumo == confere, \"| errada rejeitada:\", resumo != errada)\n# gabarito: certa confere: True | errada rejeitada: True",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Agora extraia o valor do exercício: troque a senha por `123456` e rode de novo — continua conferindo, porque hash não julga senha fraca; quem julga é sua política (tamanho mínimo, lista de vazadas, segundo fator). Em seguida imagine o resto da aula em volta do programa: a senha viaja até ele por cifra (Etapa 3), o servidor prova quem é por certificado (Etapa 4), o atacante desiste do código e tenta o golpe no humano — engenharia social (Etapa 5 avisa) — e o compilador que rodou tudo merecia o mesmo ceticismo de Thompson, com dependência atualizada e backdoor fora do cardápio. Um login seguro é as cinco etapas de mãos dadas; decore as armadilhas abaixo antes de escrever o seu.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "MD5 ou SHA-1 para senha? Rápido é o problema: hash de senha tem que ser lento (bcrypt, Argon2, PBKDF2) — rápido serve ao atacante, não a você.",
+              "Cadeado = site honesto? Não: certificado prova o nome, não o caráter — golpe também usa TLS; confira domínio e contexto, porque engenharia social contorna cifra em vez de quebrá-la.",
+              "Segredo no código ou na URL? Cofre + variável de ambiente: git guarda para sempre e log vaza; rode scanner de segredos no pipeline.",
+              "“Só admin vê, então pode”? Thompson discorda: menor privilégio, dependência atualizada e log auditável — backdoor se combate com rotina, e confiança se audita, não se sente."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
             "type": "timeline",
             "title": "Linha do tempo",
             "items": [
@@ -41550,7 +41645,7 @@
             "title": "O Hacker que tirou a maior REDE SOCIAL do mundo do ar (Gabriel Pato)"
           },
           {
-            "text": "No seu computador, rode o ritual do defensor: gere um hash lento de uma senha com `python3 -c \"import hashlib,os; s=os.urandom(16); print(hashlib.pbkdf2_hmac('sha256',b'teste123',s,210000).hex())\"`, confira os cabeçalhos de um site com `curl -sI https://www.wikipedia.org | grep -i strict` e liste as dependências desatualizadas do seu projeto. Depois escreva seu primeiro modelo de ameaça em cinco linhas: o que protege, de quem, e o que dói se falhar. Só avance quando o básico estiver no dedo — a prova exige 100%.",
+            "text": "No seu computador, rode o ritual do defensor: gere um hash lento de uma senha com `python3 -c \"import hashlib,os; s=os.urandom(16); print(hashlib.pbkdf2_hmac('sha256',b'teste123',s,210000).hex())\"`, confira os cabeçalhos de um site com `curl -sI https://www.wikipedia.org | grep -i strict` e liste as dependências desatualizadas do seu projeto. Depois rode o programa da Etapa 6 com uma senha fraca e uma forte e anote o que muda (dica: no hash, nada — a política é você). Por fim escreva seu primeiro modelo de ameaça em cinco linhas: o que protege, de quem, e o que dói se falhar. Só avance quando o básico estiver no dedo — a prova exige 100%.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -42536,7 +42631,15 @@
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — O mapa antes da picareta",
+            "text": "Etapa 1 — Do apito ao framework: a história primeiro",
+            "type": "heading"
+          },
+          {
+            "text": "O pentest nasceu fora da lei e foi domesticado por ela. Nos anos 1970, os phreakers descobriram que um apito de brinquedo emitindo 2600 Hz enganava a rede telefônica e liberava chamadas — curiosidade virando acesso, sem tocar num computador. Em 1988, o worm Morris travou a internet jovem e criou os primeiros times de resposta: atacar para aprender deixava de ser brincadeira. Em 1995, o auditor SATAN escandalizou administradores ao automatizar a checagem de falhas — arma para uns, espelho para outros. Em 2003, o [Metasploit](https://pt.wikipedia.org/wiki/Metasploit) empacotou exploits com documentação e correção, e em 2012 as plataformas de bug bounty deram preço e regra à caça: hacker bom ganha dinheiro, empresa ganha correção antes do crime. A moral atravessa as décadas e abre esta aula: a técnica sempre existiu; o que separa você do criminoso é o escopo assinado — autorização, alvos e limites, tudo no papel antes do primeiro pacote.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 2 — O mapa antes da picareta",
             "type": "heading"
           },
           {
@@ -42552,7 +42655,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Lockpicking-Set.jpg"
           },
           {
-            "text": "Etapa 2 — Da porta aberta à prova de impacto",
+            "text": "Etapa 3 — Da porta aberta à prova de impacto",
             "type": "heading"
           },
           {
@@ -42568,7 +42671,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:John_Draper.jpg"
           },
           {
-            "text": "Etapa 3 — O relatório vale mais que o exploit",
+            "text": "Etapa 4 — O relatório vale mais que o exploit",
             "type": "heading"
           },
           {
@@ -42581,7 +42684,7 @@
             "code": "nmap -sV alvo.local        # o que está aberto?\nnikto -h alvo.local        # falhas conhecidas?\n# só no SEU laboratório — nunca em terceiros sem contrato"
           },
           {
-            "text": "Etapa 4 — O humano também entra no escopo",
+            "text": "Etapa 5 — O humano também entra no escopo",
             "type": "heading"
           },
           {
@@ -42594,6 +42697,24 @@
               "Mapeie antes de tocar: reconhecimento público, depois varredura no seu alvo autorizado.",
               "Prove com contenção: impacto mínimo que convence, com hora e comando anotados.",
               "Relate para corrigir: evidência, gravidade honesta, correção passo a passo e reteste."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Etapa 6 — Exemplo guiado: do achado ao relatório",
+            "type": "heading"
+          },
+          {
+            "text": "Feche o ciclo com um achado de mentira, de ponta a ponta, no seu ambiente controlado. O reconhecimento já disse que a sua VM roda um FTP antigo; a varredura confirma o banner com a versão. Pare aí: em vez de disparar exploit, o profissional defensivo anota a evidência (banner + hora + comando), confere a versão contra a base pública de vulnerabilidades e classifica com [CVSS](https://pt.wikipedia.org/wiki/CVSS) — exposição pela rede, sem privilégio, impacto total: gravidade alta. O relatório nasce pronto: título, evidência, causa raiz (versão sem patch), correção passo a passo (atualizar e retestar) e prioridade pelo risco real. Repare o que NÃO aconteceu: nenhum acesso além do banner, nada apagado, nada persistido — prova de impacto contida, dentro do escopo. É o [OWASP](https://pt.wikipedia.org/wiki/OWASP) como método: mapear, provar o mínimo que convence, relatar para corrigir.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Sem escopo assinado? Pare: testar sem autorização é crime, mesmo com boa intenção e mesmo se “não quebrou nada”.",
+              "Exploit sem contenção? Coisa de amador: prove o mínimo que convence, anote hora e comando, nunca persista nem vaze.",
+              "Relatório que só lista CVE? Entregue correção passo a passo + reteste, priorizado por risco real (dado e dinheiro).",
+              "Phishing sem saída segura? Combine com a direção e treine em vez de expor: divulgação responsável vale para gente também."
             ],
             "ordered": false,
             "type": "list"
@@ -42685,6 +42806,10 @@
               {
                 "definition": "Avisar o fabricante em privado e dar prazo antes de publicar: fama sem vítima.",
                 "term": "Divulgação responsável"
+              },
+              {
+                "definition": "O contrato assinado antes de qualquer toque: alvos, janelas e proibidos — sem ele, testar é crime.",
+                "term": "Escopo"
               }
             ]
           },
@@ -42694,7 +42819,7 @@
             "title": "Como Estudar Hacking e Pentest - Montando um ambiente de estudo (Técnicas de Invasão)"
           },
           {
-            "text": "Monte seu ambiente controlado: instale uma VM vulnerável feita para estudo (como a Metasploitable), rode o programa desta aula contra ELA, anote cada achado com hora e comando e escreva um relatório de uma página com correção. Depois destrua a VM e recomece. Autorizar, mapear, provar, relatar: o ciclo completo, sem atalho — a prova exige 100%.",
+            "text": "Monte seu ambiente controlado: instale uma VM vulnerável feita para estudo (como a Metasploitable), rode o programa desta aula contra ELA, anote cada achado com hora e comando e escreva um relatório de uma página com correção. Depois refaça o exercício da Etapa 6 com outro serviço da VM e classifique com CVSS antes de olhar qualquer correção pronta. Por fim destrua a VM e recomece. Autorizar, mapear, provar, relatar: o ciclo completo, sem atalho — a prova exige 100%.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -42884,7 +43009,15 @@
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — A memória não perdoa descuido",
+            "text": "Etapa 1 — Do worm ao checklist: a história primeiro",
+            "type": "heading"
+          },
+          {
+            "text": "Em 1988 um worm experimental atravessou a internet explorando utilitários crédulos — transbordar buffer deixava de ser bug teórico e virava manchete. Em 1996 o guia “Smashing the Stack” publicou a técnica da pilha para o mundo: defensores ganhavam o manual do atacante de presente. Em 2002, após uma onda de worms, a Microsoft parou tudo por um mês para revisar código — segurança virava processo agendado, não improviso. Em 2014 o Heartbleed sangrou a memória de meio mundo por uma biblioteca onipresente; em 2021 o Log4Shell virou uma linha de log em execução remota. Cada etapa desta aula responde a um desses sustos: memória disciplinada, caça a bugs, dependências vigiadas, entrega assinada — e o sorteio de endereços ([ASLR](https://pt.wikipedia.org/wiki/ASLR)) como cadeado extra em cada execução.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 2 — A memória não perdoa descuido",
             "type": "heading"
           },
           {
@@ -42900,7 +43033,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Kevin_Mitnick.jpg"
           },
           {
-            "text": "Etapa 2 — Caçar bug antes do lançamento",
+            "text": "Etapa 3 — Caçar bug antes do lançamento",
             "type": "heading"
           },
           {
@@ -42908,7 +43041,7 @@
             "type": "paragraph"
           },
           {
-            "text": "Etapa 3 — O inimigo dentro da lista de dependências",
+            "text": "Etapa 4 — O inimigo dentro da lista de dependências",
             "type": "heading"
           },
           {
@@ -42924,7 +43057,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Ken_Thompson_and_Dennis_Ritchie--1973.jpg"
           },
           {
-            "text": "Etapa 4 — Entrega com prova de origem",
+            "text": "Etapa 5 — Entrega com prova de origem",
             "type": "heading"
           },
           {
@@ -42937,6 +43070,29 @@
               "Antes do merge? Análise estática no pipeline + fuzzing noturno + revisão com checklist.",
               "Dependência nova? Audite, trave versão, gere SBOM, vigie o CVE dela para sempre.",
               "Release saindo? Assine, publique hash, build reproduzível — e segredo no cofre, nunca no código."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Etapa 6 — Exemplo guiado: feche a porta que o Top 10 mais ama",
+            "type": "heading"
+          },
+          {
+            "text": "A injeção mora na concatenação: onde o programa cola texto do usuário dentro de comando, o atacante escreve o comando. O programa abaixo mostra a defesa em miniatura — consulta parametrizada no SQLite (o banco obedece ao parâmetro como dado, nunca como ordem) e comparação de segredo com tempo constante, que não entrega prefixo certo por cronômetro. Rode e confira o gabarito no comentário; depois troque o login para `(\"ana\", \"x' OR '1'='1\")` e rode de novo — com parâmetro, o ataque vira só uma string boba sem match, e o `bool([])` responde `False`. É o [OWASP](https://pt.wikipedia.org/wiki/OWASP) em uma tela: entrada hostil por definição, segredo fora do código, falha que nega. Guarde o reflexo: viu texto do usuário encostando em comando — parametrize; viu segredo comparado — tempo constante.",
+            "type": "paragraph"
+          },
+          {
+            "code": "import sqlite3, secrets  # so biblioteca padrao\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE conta (usuario TEXT, token TEXT)\")\ncon.execute(\"INSERT INTO conta VALUES (?, ?)\", (\"ana\", \"tok-123\"))  # parametro, nunca f-string\n\nlogin = (\"ana\", \"tok-123\")  # veio do formulario (hostil por definicao)\nachou = con.execute(\"SELECT * FROM conta WHERE usuario=? AND token=?\", login).fetchall()\nprint(\"login confere:\", bool(achou))\n\nprint(\"comparacao segura:\", secrets.compare_digest(\"abc\", \"abc\"), secrets.compare_digest(\"abc\", \"abd\"))\n# gabarito: login confere: True | comparacao segura: True False",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "items": [
+              "f-string montando SQL, shell ou LDAP? Parametrizar sempre: concatenar entrada é entregar as chaves do comando.",
+              "Segredo no código, na URL ou no log? Cofre + ambiente + rotação: git guarda para sempre e log vaza.",
+              "Dependência sem versão travada nem SBOM? Na hora do CVE você não sabe onde dói: trave, inventarie, monitore.",
+              "Release sem assinatura nem hash? Cliente não tem como saber se é seu: assine, publique checksum, build reproduzível."
             ],
             "ordered": false,
             "type": "list"
@@ -43028,6 +43184,10 @@
               {
                 "definition": "O ataque que envenena pacote, build ou atualização: a guerra na retaguarda do software.",
                 "term": "Cadeia de suprimento"
+              },
+              {
+                "definition": "A senha, o token, a chave: viaja em cofre e ambiente, nunca no código — git guarda para sempre.",
+                "term": "Segredo"
               }
             ]
           },
@@ -43037,7 +43197,7 @@
             "title": "O Que é o OWASP Top 10? (Lucas Gates)"
           },
           {
-            "text": "No seu projeto, rode hoje: um scanner de segredos e dependências (procure por chaves no código e CVEs nas libs), ative um linter de segurança no pipeline e gere a lista de dependências com versões travadas — seu SBOM de bolso. Depois corrija um achado de verdade e registre o antes/depois. Camada por camada, o programa endurece — a prova exige 100%.",
+            "text": "No seu projeto, rode hoje: um scanner de segredos e dependências (procure por chaves no código e CVEs nas libs), ative um linter de segurança no pipeline e gere a lista de dependências com versões travadas — seu SBOM de bolso. Depois rode o programa da Etapa 6 com a injeção do comentário e confira que ela morre como string boba. Por fim corrija um achado de verdade e registre o antes/depois. Camada por camada, o programa endurece — a prova exige 100%.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -51053,7 +51213,15 @@
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — Feche tudo, abra a faca",
+            "text": "Etapa 1 — Do vizinho confiável ao nunca confie: a história primeiro",
+            "type": "heading"
+          },
+          {
+            "text": "Nos anos 1970, máquina vizinha era amiga por definição: a ARPANET confiava em quem estivesse na rede, sem porteiro. Em 1988 o worm Morris atravessou essa confiança e mostrou que vizinho também ataca. A resposta veio em camadas: em 1994 o firewall com estado aprendeu a acompanhar conversas em vez de pacotes soltos; em 1995 o [IPsec](https://pt.wikipedia.org/wiki/IPsec) padronizou túneis cifrados entre redes; em 2003 o Slammer dobrou a internet em dez minutos por banco desprotegido — correção publicada e ignorada. Em 2016 câmeras sequestradas formaram o exército Mirai, e em 2020 o instituto americano oficializou o veredito: nunca confie, sempre verifique. Cada etapa desta aula é uma camada dessa história — e o zero trust é só o nome novo da desconfiança antiga.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Etapa 2 — Feche tudo, abra a faca",
             "type": "heading"
           },
           {
@@ -51069,7 +51237,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Firewall.png"
           },
           {
-            "text": "Etapa 2 — Divida para conter",
+            "text": "Etapa 3 — Divida para conter",
             "type": "heading"
           },
           {
@@ -51085,7 +51253,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:VPN_overview-en.svg"
           },
           {
-            "text": "Etapa 3 — Vigie o tráfego, espere o pior",
+            "text": "Etapa 4 — Vigie o tráfego, espere o pior",
             "type": "heading"
           },
           {
@@ -51098,7 +51266,7 @@
             "code": "sudo ufw default deny incoming\nsudo ufw allow 22/tcp\nsudo ufw allow 443/tcp\nsudo ufw enable\nsudo tcpdump -i any -n port 80 -A -c 20\ntshark -r captura.pcap -Y http -T fields -e http.host | head"
           },
           {
-            "text": "Etapa 4 — Não confie em ninguém, nem dentro",
+            "text": "Etapa 5 — Não confie em ninguém, nem dentro",
             "type": "heading"
           },
           {
@@ -51178,6 +51346,52 @@
               {
                 "definition": "Nunca confie, sempre verifique: autenticar e autorizar todo pedido, toda vez, em todo lugar.",
                 "term": "Zero trust"
+              },
+              {
+                "definition": "A terra desmilitarizada: serviços públicos isolados tanto da internet quanto da rede interna.",
+                "term": "DMZ"
+              }
+            ]
+          },
+          {
+            "text": "Etapa 6 — Exemplo guiado: leia o fio antes de trancar",
+            "type": "heading"
+          },
+          {
+            "text": "No seu laboratório, rode a captura do programa da Etapa 4 e leia as 20 linhas como extrato bancário: cada linha diz quem chamou quem — IP de origem, porta de origem, IP de destino, porta de destino. Um mar de SYN para a porta 22 de fora para dentro é varredura; resposta seguida de sessão longa no 443 é uso normal; tráfego do servidor para país estranho de madrugada é incidente até prova em contrário. Confirme no [Wireshark](https://pt.wikipedia.org/wiki/Wireshark) com o filtro `tcp.port == 22` e compare com o que o IDS registrou na mesma janela de tempo — defensor bom cruza duas fontes antes de acusar. Depois desenhe onde cada peça mora: serviço público na [DMZ](https://pt.wikipedia.org/wiki/DMZ_(computa%C3%A7%C3%A3o)), banco inalcançável da internet, visita isolada, remoto só por túnel. Captura lida, zona desenhada, regra escrita: nessa ordem, sempre.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Firewall sem negação padrão? Porta aberta sem dono é convite — negue tudo, abra a faca, ligue antes de qualquer serviço.",
+              "IoT na mesma rede do servidor? Câmera sequestrada vira munição: segmente visita, IoT e servidores em zonas isoladas.",
+              "Log sem hora sincronizada? Na hora do incidente, relógio divergente vira adivinhação — sincronize tudo antes de precisar.",
+              "VPN sem segundo fator? Túnel com senha vazada é porta dos fundos: some MFA e monitore sessão como se fosse internet."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "title": "Atores: pessoas e empresas",
+            "type": "figures",
+            "items": [
+              {
+                "name": "Wietse Venema",
+                "years": "1951–",
+                "role": "TCP Wrapper · Postfix",
+                "text": "Ensinou o servidor a desconfiar por host: o Wrapper barrava na porta antes do serviço acordar — firewall pessoal antes do nome."
+              },
+              {
+                "name": "CERT.br",
+                "years": "1997–",
+                "role": "Resposta a incidentes · Brasil",
+                "text": "O pronto-socorro da internet brasileira: recebe notificação, coordena correção e publica as estatísticas que viram política."
+              },
+              {
+                "name": "NIST",
+                "years": "1901–",
+                "role": "Zero trust · SP 800-207",
+                "text": "O instituto americano que oficializou o nunca confie, sempre verifique: o fim em manual do “dentro é seguro”."
               }
             ]
           },
@@ -51187,7 +51401,7 @@
             "title": "DDoS (O ataque de segurança mais comum, mas que dá para prevenir) // Dicionário do Programador (Código Fonte TV)"
           },
           {
-            "text": "No seu laboratório, aplique o programa desta aula numa VM: negue tudo, abra duas portas, capture 20 pacotes e liste os destinos. Depois desenhe sua rede em zonas (visita, IoT, servidores, DMZ) e marque onde cada regra mora. Perímetro negado por padrão, rede dividida, tráfego vigiado: o básico que barra o ruído inteiro — a prova exige 100%.",
+            "text": "No seu laboratório, aplique o programa desta aula numa VM: negue tudo, abra duas portas, capture 20 pacotes e liste os destinos. Depois faça o exercício da Etapa 6 — leia a captura linha a linha e classifique cada conversa em varredura, uso ou suspeito — e desenhe sua rede em zonas (visita, IoT, servidores, DMZ), marcando onde cada regra mora. Perímetro negado por padrão, rede dividida, tráfego vigiado: o básico que barra o ruído inteiro — a prova exige 100%.",
             "title": "Mão na massa",
             "type": "callout"
           }

@@ -24207,7 +24207,15 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — Every intersection decides alone",
+            "text": "Step 1 — The 1989 napkin: history first",
+            "type": "heading"
+          },
+          {
+            "text": "In the 1980s the internet was a patchwork quilt: each network ran its own slice, and the first inter-network protocol, from 1982, traded naive lists of the form \"I reach this\" — no policy, trusting everyone. With the commercial opening, rival carriers needed to agree on routes weighing money, not just technique — and plain lists never say who crosses what. In 1989 two engineers sketched the turning point on a napkin over lunch: instead of distances, neighbors would trade whole paths of crossed networks. [BGP](https://en.wikipedia.org/wiki/Border_Gateway_Protocol) was born, built for business policy from the cradle. In 1994 BGP-4 learned to announce any-size prefixes and became the lingua franca between carriers — and every border [router](https://en.wikipedia.org/wiki/Router_(computing)) still speaks that dialect today. Keep the moral: a protocol between rivals must carry intent, not just distance.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 2 — Every intersection decides alone",
             "type": "heading"
           },
           {
@@ -24219,7 +24227,7 @@
             "type": "paragraph"
           },
           {
-            "text": "Step 2 — Neighbors trading summaries",
+            "text": "Step 3 — Neighbors trading summaries",
             "type": "heading"
           },
           {
@@ -24245,11 +24253,42 @@
             "type": "list"
           },
           {
-            "text": "Step 3 — The address decides, the route obeys",
+            "text": "Step 4 — Every announcement carries a suitcase of attributes",
             "type": "heading"
           },
           {
-            "text": "Back two lessons: the [IP address](https://en.wikipedia.org/wiki/IP_address) names the street, and [routing](https://en.wikipedia.org/wiki/Routing) is the art of crossing from your street to any other. Tables aggregate streets by prefix (that CIDR `/24`): a router never stores billions of houses, it stores hundreds of thousands of streets — and BGP announces streets, never houses. [Layer 3](https://en.wikipedia.org/wiki/OSI_model) in pure action: nothing here knows what a page, video, or message is; only networks, neighbors, and hops. Next lesson climbs back up to transport, home of guaranteed delivery.",
+            "text": "Note that a BGP announcement is never just \"I get there\": it is a record with several fields, and each field answers to a different boss. The prefix names which street is for sale — always aggregated in [CIDR](https://en.wikipedia.org/wiki/Classless_Inter-Domain_Routing), never house by house, because the world table already passes 900 thousand streets. The system path (AS_PATH) tells which networks the announcement crossed: it serves to refuse loops and estimate distance. The next hop names which neighbor to actually push toward. And the favorites of local policy: local preference (which exit I prefer) and MED (which entrance I suggest to the neighbor) — this is where the business contract becomes a number. Think of it as a map legend: prefix is the destination, path is the itinerary, preference is the owner's taste. Reading a BGP announcement means reading three things at once: reach, route, and interest.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 5 — The classic traps (and the armor)",
+            "type": "heading"
+          },
+          {
+            "text": "Three disasters repeat since the 1990s, and each has a name. Hijacking: someone announces another's block and traffic bends away — as in 2008, when YouTube's traffic took a forced layover inside another carrier for hours. Leaking: one network relays to the world routes it learned for free, becoming an undue shortcut, clogging its own pipe and others'. Flapping: an announcement vanishing and returning nonstop, each flap rewriting tables across the planet. The armor has an acronym: RPKI, the digital signature binding each block to its true owner, plus prefix filtering at the border and the habit of distrusting too-good announcements. Memorize the trio before operating any border: hijacks steal, leaks clog, flaps exhaust — and against all three, validate first.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Hijack: announced foreign blocks bend traffic — validate origin with RPKI before believing.",
+              "Leak: relaying a learned route becomes an undue shortcut — filter what you announce to the world.",
+              "Flap: vanishing-returning announcements rewrite the planet — aggregate and dampen at the border.",
+              "Full table: too many prefixes fell old routers — aggregate in CIDR and retire short hardware."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 6 — Guided example: longest prefix wins",
+            "type": "heading"
+          },
+          {
+            "code": "import ipaddress  # standard library only\n\ntable = [\"0.0.0.0/0\", \"10.0.0.0/8\", \"10.1.0.0/16\"]  # streets BGP announced\ndest = ipaddress.ip_address(\"10.1.2.3\")\n\ncands = [ipaddress.ip_network(r) for r in table if dest in ipaddress.ip_network(r)]\nbest = max(cands, key=lambda r: r.prefixlen)\nprint(\"dest\", dest, \"-> route\", best)\n# answer: dest 10.1.2.3 -> route 10.1.0.0/16 (longest prefix wins)",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Follow the program with a pencil: destination 10.1.2.3 fits all three table streets — the default (everything), the /8, and the /16. The router's golden rule picks the most specific match, the longest prefix: 10.1.0.0/16. Run the code and check the answer in the trailing comment; then change the destination to 10.9.9.9 and predict before running (answer: it falls into 10.0.0.0/8). Back two lessons: the [IP address](https://en.wikipedia.org/wiki/IP_address) names the street, and [routing](https://en.wikipedia.org/wiki/Routing) is the art of crossing from your street to any other. [Layer 3](https://en.wikipedia.org/wiki/OSI_model) in pure action: nothing here knows what a page, video, or message is; only networks, neighbors, and hops. Next lesson climbs back up to transport, home of guaranteed delivery — and where [OSPF](https://en.wikipedia.org/wiki/Open_Shortest_Path_First) shows what the full map looks like indoors.",
             "type": "paragraph"
           },
           {
@@ -24278,10 +24317,39 @@
                 "text": "One carrier announces YouTube's block as its own and the world's traffic bends into it for hours: the accidental hijack proves trusting the neighbor's word is not enough — the route-validation era begins.",
                 "title": "YouTube hijack",
                 "year": "2008"
+              },
+              {
+                "text": "Digital origin signing becomes operational standard: each block carries proof of its true owner, and border routers start refusing announcements without credentials — the 1989 napkin gains a padlock.",
+                "title": "RPKI validates origin",
+                "year": "2012"
               }
             ],
             "title": "Timeline",
             "type": "timeline"
+          },
+          {
+            "items": [
+              {
+                "name": "Yakov Rekhter",
+                "years": "1953–",
+                "role": "BGP · RFC 1105",
+                "text": "BGP co-creator: swapped distances for whole paths so business policy could fit inside the protocol."
+              },
+              {
+                "name": "Radia Perlman",
+                "years": "1951–",
+                "role": "Interior routing · spanning-tree",
+                "text": "Solved loops inside local networks: without her algorithm, the indoor map feeding the border would stall in circles."
+              },
+              {
+                "name": "Cisco Systems",
+                "years": "1984–",
+                "role": "Routers · home of BGP",
+                "text": "Turned the router into a product and employed BGP's authors: the internet's border gained a brand and a manual."
+              }
+            ],
+            "title": "People and companies",
+            "type": "figures"
           },
           {
             "items": [
@@ -24319,7 +24387,7 @@
             "youtubeId": "z8INzy9E628"
           },
           {
-            "text": "In a terminal, run `curl -s -o /dev/null -w \"IP: %{remote_ip} time: %{time_total}s\\n\" https://www.wikipedia.org` and note the remote IP: where your route ended today — tomorrow it may be another, and the path there changes unannounced. Run it again with `https://en.wikipedia.org` and compare timings: different destinations, different routes, same table magic. Move on only when you can explain why nobody needed the full map for your answer to arrive.",
+            "text": "A three-move border ritual, all on your machine. First, run this lesson's program and vary the destination until you can call the winning prefix with eyes closed. Then, in a terminal, run `curl -s -o /dev/null -w \"IP: %{remote_ip} time: %{time_total}s\\n\" https://www.wikipedia.org` and note the remote IP: where your route ended today — tomorrow it may be another, and the path there changes unannounced. Finally, write the three traps on a card (hijack, leak, flap) with each one's defense. Move on only when you can explain why nobody needed the full map for your answer to arrive — and why neighbors must now prove who they are.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -41414,6 +41482,33 @@
             "type": "list"
           },
           {
+            "text": "Step 6 — Guided example: verify without storing",
+            "type": "heading"
+          },
+          {
+            "text": "Fold all five steps into one little program: picture the login of a notebook app. The threat model fits in three lines — it protects the notes, from snoopers and leaked-database thieves, and failure exposes the user's life. The program below does the salted hash part with PBKDF2 (an honest cousin of [Bcrypt](https://en.wikipedia.org/wiki/Bcrypt)): it draws a random salt, derives the slow digest, and verifies without ever storing the password. Run it and check the answer in the comment: the right password verifies, the wrong one is rejected — and the salt changes every run, so two identical sign-ups yield different digests. It is the [OWASP](https://en.wikipedia.org/wiki/OWASP) checklist in miniature: input treated as hostile, secrets out of code, failures that deny instead of leaking.",
+            "type": "paragraph"
+          },
+          {
+            "code": "import hashlib, os  # standard library only\n\nsalt = os.urandom(16)  # unique seasoning per user (the salt)\ndigest = hashlib.pbkdf2_hmac(\"sha256\", b\"right-password\", salt, 210000)  # slow on purpose\n\nmatch = hashlib.pbkdf2_hmac(\"sha256\", b\"right-password\", salt, 210000)\nwrong = hashlib.pbkdf2_hmac(\"sha256\", b\"wrong-password\", salt, 210000)\nprint(\"right verifies:\", digest == match, \"| wrong rejected:\", digest != wrong)\n# answer: right verifies: True | wrong rejected: True",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "text": "Now squeeze the lesson out of the exercise: swap the password for `123456` and run again — it still verifies, because hashes never judge weak passwords; your policy does (minimum length, leaked lists, second factor). Then picture the rest of the lesson around the program: the password travels to it under a cipher (Step 3), the server proves itself by certificate (Step 4), the attacker gives up on code and tries the human instead — social engineering (Step 5 warned you) — and the compiler running it all deserved Thompson's same skepticism, with updated dependencies and no backdoor on the menu. A safe login is all five steps holding hands; memorize the traps below before writing yours.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "MD5 or SHA-1 for passwords? Speed is the bug: password hashing must be slow (bcrypt, Argon2, PBKDF2) — fast serves the attacker, not you.",
+              "Padlock equals honest site? No: a certificate proves the name, not the character — scams use TLS too; check domain and context, because social engineering walks around ciphers instead of breaking them.",
+              "Secret in code or URL? Vault plus environment variable: git keeps forever and logs leak; run a secret scanner in the pipeline.",
+              "“Only admins see it, so fine”? Thompson disagrees: least privilege, updated dependencies, auditable logs — backdoors are fought with routine, and trust is audited, never felt."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
             "type": "timeline",
             "title": "Timeline",
             "items": [
@@ -41509,7 +41604,7 @@
             "title": "Password Cracking - Computerphile"
           },
           {
-            "text": "On your own machine, run the defender's ritual: hash a password slowly with `python3 -c \"import hashlib,os; s=os.urandom(16); print(hashlib.pbkdf2_hmac('sha256',b'test123',s,210000).hex())\"`, inspect a site's headers with `curl -sI https://www.wikipedia.org | grep -i strict`, and list your project's outdated dependencies. Then write your first five-line threat model: what you protect, from whom, and what hurts if it fails. Only move on when the basics are at your fingertips — the exam demands 100%.",
+            "text": "On your own machine, run the defender's ritual: hash a password slowly with `python3 -c \"import hashlib,os; s=os.urandom(16); print(hashlib.pbkdf2_hmac('sha256',b'test123',s,210000).hex())\"`, inspect a site's headers with `curl -sI https://www.wikipedia.org | grep -i strict`, and list your project's outdated dependencies. Then run the Step 6 program with a weak and a strong password and note what changes (hint: in the hash, nothing — the policy is you). Finally write your first five-line threat model: what you protect, from whom, and what hurts if it fails. Only move on when the basics are at your fingertips — the exam demands 100%.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -42488,7 +42583,15 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — The map before the pickaxe",
+            "text": "Step 1 — From whistle to framework: history first",
+            "type": "heading"
+          },
+          {
+            "text": "Pentesting was born outside the law and domesticated by it. In the 1970s, phreakers found that a toy whistle emitting 2600 Hz fooled the phone network into free calls — curiosity becoming access, without touching a computer. In 1988 the Morris worm stalled the young Internet and created the first response teams: attacking to learn stopped being a prank. In 1995 the SATAN auditor scandalized admins by automating flaw checks — a weapon to some, a mirror to others. In 2003 [Metasploit](https://en.wikipedia.org/wiki/Metasploit) packaged exploits with documentation and fixes, and in 2012 bug-bounty platforms gave the hunt price and rules: good hackers earn money, companies earn fixes before crime. The moral crosses the decades and opens this lesson: technique always existed; what separates you from the criminal is the signed scope — authorization, targets and limits, all on paper before the first packet.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 2 — The map before the pickaxe",
             "type": "heading"
           },
           {
@@ -42504,7 +42607,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Lockpicking-Set.jpg"
           },
           {
-            "text": "Step 2 — From open door to proof of impact",
+            "text": "Step 3 — From open door to proof of impact",
             "type": "heading"
           },
           {
@@ -42520,7 +42623,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:John_Draper.jpg"
           },
           {
-            "text": "Step 3 — The report outweighs the exploit",
+            "text": "Step 4 — The report outweighs the exploit",
             "type": "heading"
           },
           {
@@ -42533,7 +42636,7 @@
             "code": "nmap -sV target.local        # what's open?\nnikto -h target.local        # known flaws?\n# only YOUR lab — never third parties without contract"
           },
           {
-            "text": "Step 4 — Humans are in scope too",
+            "text": "Step 5 — Humans are in scope too",
             "type": "heading"
           },
           {
@@ -42546,6 +42649,24 @@
               "Map before touching: public reconnaissance, then scanning of your authorized target.",
               "Prove with containment: minimum convincing impact, with time and command logged.",
               "Report to fix: evidence, honest severity, step-by-step fix and retest."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 6 — Guided example: from finding to report",
+            "type": "heading"
+          },
+          {
+            "text": "Close the loop with a toy finding, end to end, inside your controlled environment. Reconnaissance already said your VM runs an old FTP; scanning confirms the banner with its version. Stop there: instead of firing exploits, the defensive professional logs the evidence (banner plus time plus command), checks the version against the public vulnerability database, and scores it with [CVSS](https://en.wikipedia.org/wiki/CVSS) — network exposure, no privilege needed, total impact: high severity. The report writes itself: title, evidence, root cause (unpatched version), step-by-step fix (update and retest), priority by real risk. Notice what did NOT happen: no access beyond the banner, nothing deleted, nothing persisted — contained impact proof, inside the scope. It is [OWASP](https://en.wikipedia.org/wiki/OWASP) as method: map, prove the minimum that convinces, report to fix.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "No signed scope? Stop: testing without authorization is crime, even well-meant, even if “nothing broke”.",
+              "Exploit without containment? Amateur hour: prove the minimum that convinces, log time and command, never persist or leak.",
+              "Report listing only CVEs? Deliver step-by-step fixes plus retests, prioritized by real risk (data and money).",
+              "Phishing with no safe exit? Agree with leadership and train instead of shaming: responsible disclosure covers people too."
             ],
             "ordered": false,
             "type": "list"
@@ -42637,6 +42758,10 @@
               {
                 "definition": "Notifying the vendor privately with time before publishing: fame without victims.",
                 "term": "Responsible disclosure"
+              },
+              {
+                "definition": "The signed contract before any touch: targets, windows, off-limits — without it, testing is crime.",
+                "term": "Scope"
               }
             ]
           },
@@ -42646,7 +42771,7 @@
             "title": "HackTheBox - Retired (IppSec)"
           },
           {
-            "text": "Build your controlled environment: install a study-made vulnerable VM (like Metasploitable), run this lesson's program against IT, log each finding with time and command, and write a one-page report with fixes. Then destroy the VM and start over. Authorize, map, prove, report: the full cycle, no shortcuts — the exam demands 100%.",
+            "text": "Build your controlled environment: install a study-made vulnerable VM (like Metasploitable), run this lesson's program against IT, log each finding with time and command, and write a one-page report with fixes. Then redo the Step 6 drill on another VM service and score it with CVSS before peeking at any ready fix. Finally destroy the VM and start over. Authorize, map, prove, report: the full cycle, no shortcuts — the exam demands 100%.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -42836,7 +42961,15 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — Memory forgives no carelessness",
+            "text": "Step 1 — From worm to checklist: history first",
+            "type": "heading"
+          },
+          {
+            "text": "In 1988 an experimental worm crossed the Internet through gullible utilities — overflowing buffers stopped being theoretical bugs and became headlines. In 1996 the “Smashing the Stack” guide published the stack technique to the world: defenders received the attacker's manual as a gift. In 2002, after a worm wave, Microsoft halted everything for a month of code review — security became scheduled process, not improvisation. In 2014 Heartbleed bled half the planet's memory through one ubiquitous library; in 2021 Log4Shell turned one log line into remote execution. Each step of this lesson answers one of those scares: disciplined memory, bug hunting, watched dependencies, signed delivery — plus address shuffling ([ASLR](https://en.wikipedia.org/wiki/Address_space_layout_randomization)) as an extra padlock on every run.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 2 — Memory forgives no carelessness",
             "type": "heading"
           },
           {
@@ -42852,7 +42985,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Kevin_Mitnick.jpg"
           },
           {
-            "text": "Step 2 — Hunt bugs before launch",
+            "text": "Step 3 — Hunt bugs before launch",
             "type": "heading"
           },
           {
@@ -42860,7 +42993,7 @@
             "type": "paragraph"
           },
           {
-            "text": "Step 3 — The enemy inside the dependency list",
+            "text": "Step 4 — The enemy inside the dependency list",
             "type": "heading"
           },
           {
@@ -42876,7 +43009,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Ken_Thompson_and_Dennis_Ritchie--1973.jpg"
           },
           {
-            "text": "Step 4 — Delivery with proof of origin",
+            "text": "Step 5 — Delivery with proof of origin",
             "type": "heading"
           },
           {
@@ -42889,6 +43022,29 @@
               "Before the merge? Pipeline static analysis plus nightly fuzzing plus checklist review.",
               "New dependency? Audit, pin, generate SBOM, watch its CVEs forever.",
               "Release going out? Sign, publish hashes, reproducible build — secrets in the vault, never in code."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Step 6 — Guided example: shut the Top 10's favorite door",
+            "type": "heading"
+          },
+          {
+            "text": "Injection lives in concatenation: wherever the program glues user text inside a command, attackers write the command. The program below shows the miniature defense — a parameterized SQLite query (the database obeys the parameter as data, never as orders) plus constant-time secret comparison, which never leaks a right prefix by stopwatch. Run it and check the answer in the comment; then change the login to `(\"ana\", \"x' OR '1'='1\")` and run again — with parameters, the attack becomes just a silly string with no match, and `bool([])` answers `False`. It is [OWASP](https://en.wikipedia.org/wiki/OWASP) on one screen: hostile-by-definition input, secrets out of code, failures that deny. Keep the reflex: user text touching a command — parameterize; secrets compared — constant time.",
+            "type": "paragraph"
+          },
+          {
+            "code": "import sqlite3, secrets  # standard library only\n\ncon = sqlite3.connect(\":memory:\")\ncon.execute(\"CREATE TABLE acct (username TEXT, token TEXT)\")\ncon.execute(\"INSERT INTO acct VALUES (?, ?)\", (\"ana\", \"tok-123\"))  # parameter, never f-string\n\nlogin = (\"ana\", \"tok-123\")  # came from the form (hostile by definition)\nfound = con.execute(\"SELECT * FROM acct WHERE username=? AND token=?\", login).fetchall()\nprint(\"login checks:\", bool(found))\n\nprint(\"safe compare:\", secrets.compare_digest(\"abc\", \"abc\"), secrets.compare_digest(\"abc\", \"abd\"))\n# answer: login checks: True | safe compare: True False",
+            "language": "python",
+            "type": "code"
+          },
+          {
+            "items": [
+              "f-string building SQL, shell, or LDAP? Always parameterize: concatenating input hands over the command's keys.",
+              "Secret in code, URL, or logs? Vault plus environment plus rotation: git keeps forever and logs leak.",
+              "Dependency with no pinned version nor SBOM? At CVE time you cannot tell where it hurts: pin, inventory, watch.",
+              "Release with no signature nor hash? Clients cannot tell it is yours: sign, publish checksums, reproducible builds."
             ],
             "ordered": false,
             "type": "list"
@@ -42980,6 +43136,10 @@
               {
                 "definition": "Attacks poisoning packages, builds or updates: war on software's rear lines.",
                 "term": "Supply chain"
+              },
+              {
+                "definition": "Passwords, tokens, keys: they travel by vault and environment, never in code — git keeps forever.",
+                "term": "Secret"
               }
             ]
           },
@@ -42989,7 +43149,7 @@
             "title": "Writing a Simple Buffer Overflow Exploit (LiveOverflow)"
           },
           {
-            "text": "In your project, run today: a secret-and-dependency scanner (hunt keys in code and CVEs in libs), a security linter in the pipeline, and a pinned-version dependency list — your pocket SBOM. Then fix one real finding and log before/after. Layer by layer, the program hardens — the exam demands 100%.",
+            "text": "In your project, run today: a secret and dependency scanner (hunt keys in code and CVEs in libs), switch a security linter on in the pipeline, and generate the pinned-version dependency list — your pocket SBOM. Then run the Step 6 program with the comment's injection and confirm it dies as a silly string. Finally fix one real finding and log before/after. Layer by layer, the program hardens — the exam demands 100%.",
             "title": "Hands on",
             "type": "callout"
           }
@@ -50998,7 +51158,15 @@
             "type": "lede"
           },
           {
-            "text": "Step 1 — Close everything, open with a scalpel",
+            "text": "Step 1 — From trusted neighbor to never trust: history first",
+            "type": "heading"
+          },
+          {
+            "text": "In the 1970s a neighbor machine was a friend by definition: the ARPANET trusted whoever sat on the network, with no doorman. In 1988 the Morris worm crossed that trust and showed neighbors attack too. The answer came in layers: in 1994 the stateful firewall learned to follow conversations instead of lone packets; in 1995 [IPsec](https://en.wikipedia.org/wiki/IPsec) standardized encrypted tunnels between networks; in 2003 Slammer bent the Internet in ten minutes through unprotected databases — a published, ignored fix. In 2016 hijacked cameras formed the Mirai army, and in 2020 the American institute made the verdict official: never trust, always verify. Each step of this lesson is one layer of that story — and zero trust is just the new name of an old suspicion.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Step 2 — Close everything, open with a scalpel",
             "type": "heading"
           },
           {
@@ -51014,7 +51182,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:Firewall.png"
           },
           {
-            "text": "Step 2 — Divide to contain",
+            "text": "Step 3 — Divide to contain",
             "type": "heading"
           },
           {
@@ -51030,7 +51198,7 @@
             "creditUrl": "https://commons.wikimedia.org/wiki/File:VPN_overview-en.svg"
           },
           {
-            "text": "Step 3 — Watch traffic, expect the worst",
+            "text": "Step 4 — Watch traffic, expect the worst",
             "type": "heading"
           },
           {
@@ -51043,7 +51211,7 @@
             "code": "sudo ufw default deny incoming\nsudo ufw allow 22/tcp\nsudo ufw allow 443/tcp\nsudo ufw enable\nsudo tcpdump -i any -n port 80 -A -c 20\ntshark -r captura.pcap -Y http -T fields -e http.host | head"
           },
           {
-            "text": "Step 4 — Trust nobody, not even inside",
+            "text": "Step 5 — Trust nobody, not even inside",
             "type": "heading"
           },
           {
@@ -51123,6 +51291,52 @@
               {
                 "definition": "Never trust, always verify: authenticate and authorize every request, every time, everywhere.",
                 "term": "Zero trust"
+              },
+              {
+                "definition": "Demilitarized land: public services isolated from both the Internet and the inner network.",
+                "term": "DMZ"
+              }
+            ]
+          },
+          {
+            "text": "Step 6 — Guided example: read the wire before locking",
+            "type": "heading"
+          },
+          {
+            "text": "In your lab, run the Step 4 lesson program capture and read the 20 lines like a bank statement: each line says who called whom — source IP, source port, destination IP, destination port. A sea of SYNs toward port 22 from outside is scanning; replies followed by long 443 sessions are normal use; server traffic to a strange country at dawn is an incident until proven otherwise. Confirm in [Wireshark](https://en.wikipedia.org/wiki/Wireshark) with the filter `tcp.port == 22` and compare against what the IDS logged in the same window — good defenders cross two sources before accusing. Then draw where each piece lives: public services in the [DMZ](https://en.wikipedia.org/wiki/DMZ_(computing)), databases unreachable from the Internet, guests isolated, remote only by tunnel. Capture read, zones drawn, rules written: in that order, always.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              "Firewall with no default deny? An unowned open port is an invitation — deny all, open with a scalpel, enable before any service.",
+              "IoT on the server's network? A hijacked camera becomes ammunition: segment guests, IoT and servers into isolated zones.",
+              "Logs with no synchronized clocks? At incident time, drifting clocks mean guessing — synchronize everything before you need it.",
+              "VPN with no second factor? A tunnel with a leaked password is a back door: add MFA and watch sessions as if they were Internet."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "title": "People and companies",
+            "type": "figures",
+            "items": [
+              {
+                "name": "Wietse Venema",
+                "years": "1951–",
+                "role": "TCP Wrapper · Postfix",
+                "text": "Taught servers to distrust per host: the Wrapper blocked at the door before the service woke — personal firewall before the name."
+              },
+              {
+                "name": "CERT.br",
+                "years": "1997–",
+                "role": "Incident response · Brazil",
+                "text": "Brazil's internet emergency room: takes reports, coordinates fixes, publishes the statistics that become policy."
+              },
+              {
+                "name": "NIST",
+                "years": "1901–",
+                "role": "Zero trust · SP 800-207",
+                "text": "The American institute that manualized never trust, always verify: the end in print of “inside is safe”."
               }
             ]
           },
@@ -51132,7 +51346,7 @@
             "title": "Computer Networking Course - Network Engineering [CompTIA Network+ Exam Prep] (freeCodeCamp.org)"
           },
           {
-            "text": "In your lab, apply this lesson's program on a VM: deny all, open two ports, capture 20 packets and list destinations. Then draw your network in zones (guests, IoT, servers, DMZ) and mark where each rule lives. Default-deny perimeter, divided network, watched traffic: the basics blocking all the noise — the exam demands 100%.",
+            "text": "In your lab, apply this lesson's program on a VM: deny all, open two ports, capture 20 packets and list destinations. Then do the Step 6 drill — read the capture line by line, sorting each conversation into scan, use, or suspect — and draw your network in zones (guests, IoT, servers, DMZ), marking where each rule lives. Default-deny perimeter, divided network, watched traffic: the basics blocking all the noise — the exam demands 100%.",
             "title": "Hands on",
             "type": "callout"
           }
