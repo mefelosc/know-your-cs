@@ -45,8 +45,8 @@ const dict = {
   },
   how_2_t: { pt: '2. Quiz 100%', en: '2. 100% quizzes' },
   how_2_d: {
-    pt: 'Autoavaliação exigente: marque tudo como visto e crave 100%. Sem cadeado, sem desculpa.',
-    en: 'Demanding self-checks: mark all seen, score 100%. No locks, no excuses.'
+    pt: 'A prova cobra de verdade: marque tudo como visto e crave 100%. Sem cadeado — e sem desculpa.',
+    en: 'The test means business: mark everything seen and nail 100%. No locks — and no excuses.'
   },
   how_3_t: { pt: '3. Três níveis', en: '3. Three levels' },
   how_3_d: {
@@ -71,7 +71,7 @@ const dict = {
   next: { pt: 'Próxima', en: 'Next' },
   finish: { pt: 'Ver resultado', en: 'See result' },
   retry: { pt: 'Refazer o quiz', en: 'Retake the quiz' },
-  passed: { pt: '100% — tópico concluído.', en: '100% — topic complete.' },
+  passed: { pt: '100% — tópico dominado.', en: '100% — topic mastered.' },
   failed: { pt: 'Precisa de 100%. Revise e tente de novo.', en: 'You need 100%. Review and retry.' },
   reset: { pt: 'Zerar progresso local', en: 'Reset local progress' },
   language: { pt: 'Idioma', en: 'Language' },
@@ -79,29 +79,29 @@ const dict = {
   done_label: { pt: 'Concluído', en: 'Done' },
   seen_of: { pt: 'vistos', en: 'seen' },
   quiz_locked_hint: {
-    pt: 'Marque todo o conteúdo como visto para liberar o quiz.',
-    en: 'Mark all content as seen to unlock the quiz.'
+    pt: 'Marque tudo como visto e o quiz libera.',
+    en: 'Mark everything as seen and the quiz unlocks.'
   },
   level_title: { pt: 'Seu nível', en: 'Your level' },
   streak_title: { pt: 'Sequência', en: 'Streak' },
   badges_title: { pt: 'Conquistas', en: 'Achievements' },
   review_title: { pt: 'Revisar hoje', en: 'Review today' },
   review_sub: {
-    pt: 'Revisão espaçada: 3 questões vencidas, escolhidas pelo dia.',
-    en: 'Spaced review: 3 due questions, picked by the day.'
+    pt: 'Para não esquecer: 3 questões do dia, escolhidas para você.',
+    en: 'So it sticks: 3 questions of the day, picked for you.'
   },
   review_empty: {
-    pt: 'Nada vencido — volte amanhã. Concluir tópicos agenda revisões.',
-    en: 'Nothing due — come back tomorrow. Completing topics schedules reviews.'
+    pt: 'Nada para hoje — volte amanhã. Cada tópico concluído agenda revisões.',
+    en: 'Nothing due today — come back tomorrow. Every finished topic schedules reviews.'
   },
   review_thanks: {
-    pt: 'Revisão registrada. Até a próxima.',
-    en: 'Review logged. See you next time.'
+    pt: 'Anotado. Até a próxima revisão.',
+    en: 'Logged. See you at the next review.'
   },
   level_quiz: { pt: 'Quiz final do nível', en: 'Level final quiz' },
   level_quiz_req: {
-    pt: 'Conclua os tópicos do nível para abrir.',
-    en: 'Complete the level topics to open.'
+    pt: 'Feche os tópicos do nível para abrir.',
+    en: 'Finish the level topics to open.'
   },
   cur_kicker: { pt: 'O mapa', en: 'The map' },
   cur_search: { pt: 'Buscar tópico…', en: 'Search topics…' },
@@ -109,8 +109,8 @@ const dict = {
   cur_todo: { pt: 'Pendentes', en: 'To do' },
   cur_done: { pt: 'Concluídos', en: 'Done' },
   cur_empty: {
-    pt: 'Nada por aqui — ajuste a busca ou o filtro.',
-    en: 'Nothing here — adjust the search or filter.'
+    pt: 'Nada por aqui — tente outra busca ou filtro.',
+    en: 'Nothing here — try another search or filter.'
   },
   cur_open: { pt: 'Abrir o currículo', en: 'Open the curriculum' },
   cur_teaser_sub: {
@@ -149,22 +149,22 @@ const dict = {
   },
   up_next: { pt: 'Próximo', en: 'Up next' },
   toc_title: { pt: 'Nesta página', en: 'On this page' },
-  fact_sheet: { pt: 'Ficha do tópico', en: 'Topic facts' },
+  fact_sheet: { pt: 'Ficha do tópico', en: 'Topic at a glance' },
   fact_area: { pt: 'Área', en: 'Area' },
   fact_step: { pt: 'Tópico', en: 'Topic' },
   fact_resources: { pt: 'Recursos', en: 'Resources' },
   fact_exam: { pt: 'Quiz', en: 'Quiz' },
   fact_questions: { pt: 'questões', en: 'questions' },
   exam_title: { pt: 'Quiz do tópico', en: 'Topic quiz' },
-  exam_sub: { pt: 'Exige 100% — como certificação.', en: 'Requires 100% — like a certification.' },
-  start_exam: { pt: 'Fazer o quiz (exige 100%) →', en: 'Take the quiz (requires 100%) →' },
+  exam_sub: { pt: 'Só passa com 100% — como numa certificação.', en: 'Only 100% passes — like a certification exam.' },
+  start_exam: { pt: 'Fazer o quiz (100% para passar) →', en: 'Take the quiz (100% to pass) →' },
   all_done: {
     pt: 'Currículo completo. Você compilou tudo.',
     en: 'Curriculum complete. You compiled it all.'
   },
   footer_note: {
-    pt: 'Como funciona: cada tópico se conclui com quiz 100% + recursos vistos · complete o capítulo para desbloquear o próximo.',
-    en: 'How it works: each topic completes with a 100% quiz + seen resources · finish the chapter to unlock the next.'
+    pt: 'Funciona assim: cada tópico fecha com quiz 100% + recursos vistos · feche o capítulo para abrir o próximo.',
+    en: 'How it works: each topic closes out with a 100% quiz + seen resources · finish the chapter to open the next.'
   },
   roadmap_kicker: { pt: 'Roadmap · do alicerce à fluência', en: 'Roadmap · from bedrock to fluency' },
   brief_kicker: { pt: 'uma breve história', en: 'a brief history' },
@@ -195,8 +195,8 @@ const dict = {
   chapter_word: { pt: 'fase', en: 'phase' },
   locked: { pt: 'bloqueado', en: 'locked' },
   unlock_hint: {
-    pt: 'Conclua 100% das fases anteriores para desbloquear',
-    en: 'Complete 100% of previous phases to unlock'
+    pt: 'Feche 100% das fases anteriores para desbloquear',
+    en: 'Finish 100% of previous phases to unlock'
   },
   gate_locked: { pt: 'bloqueado', en: 'locked' },
   gate_body_a: {
@@ -204,31 +204,31 @@ const dict = {
     en: 'Complete 100% of'
   },
   gate_body_b: {
-    pt: 'para desbloquear esta fase. Cada tópico conta com quiz 100% + recursos vistos.',
-    en: 'to unlock this phase. Every topic counts with a 100% quiz + seen resources.'
+    pt: 'para abrir esta fase. Cada tópico pede quiz 100% + recursos vistos.',
+    en: 'to unlock this phase. Every topic asks for a 100% quiz + seen resources.'
   },
   back_chapters: { pt: '← Todas as fases', en: '← All phases' },
   lesson_gate_b: {
-    pt: 'para desbloquear esta aula. Cada aula conta com quiz 100% + recursos vistos.',
-    en: 'to unlock this lesson. Every lesson counts with a 100% quiz + seen resources.'
+    pt: 'para abrir esta aula. Cada aula pede quiz 100% + recursos vistos.',
+    en: 'to unlock this lesson. Every lesson asks for a 100% quiz + seen resources.'
   },
   milestone_label: { pt: 'marco do capítulo', en: 'chapter milestone' },
-  mark_chapter_done: { pt: 'Marcar capítulo concluído', en: 'Mark chapter done' },
+  mark_chapter_done: { pt: 'Concluí o capítulo', en: 'I finished the chapter' },
   review_done: { pt: 'Revisão concluída ✓', en: 'Review done ✓' },
   ritual_line: { pt: 'Ler → ver → quiz', en: 'Read → watch → quiz' },
   ritual_full: { pt: 'ler → ver → vistos → quiz 100%', en: 'read → watch → seen → 100% quiz' },
-  suggested_load: { pt: 'Carga sugerida', en: 'Suggested load' },
+  suggested_load: { pt: 'Ritmo sugerido', en: 'Suggested pace' },
   start_roadmap: { pt: 'Iniciar roadmap →', en: 'Start the roadmap →' },
   read_full_history: { pt: 'Ler a história completa →', en: 'Read the full history →' },
   full_map: { pt: 'Ver mapa completo (todos os tópicos) →', en: 'See the full map (all topics) →' },
   home_roadmap_t: { pt: 'Siga o roadmap', en: 'Follow the roadmap' },
   home_roadmap_d: {
-    pt: '16 fases do alicerce à fluência, um por vez, com 100% para avançar. Comece pela história ou vá direto ao caminho.',
+    pt: '16 fases do alicerce à fluência, uma por vez, com 100% para avançar. Comece pela história ou vá direto ao caminho.',
     en: '16 phases from bedrock to fluency, one at a time, 100% to advance. Start with the story or head straight to the path.'
   },
-  level_final: { pt: 'fim · quiz de nível', en: 'end · level quiz' },
-  uses_from: { pt: 'Você usa daqui', en: 'You build on' },
-  uses_from_none: { pt: 'Ponto de partida — sem pré-requisitos.', en: 'Starting point — no prerequisites.' },
+  level_final: { pt: 'fechamento · quiz do nível', en: 'wrap-up · level quiz' },
+  uses_from: { pt: 'Se apoia em', en: 'Builds on' },
+  uses_from_none: { pt: 'Começa aqui — sem pré-requisitos.', en: 'Starts here — no prerequisites.' },
 } as const;
 
 export type DictKey = keyof typeof dict;

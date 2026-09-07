@@ -226,7 +226,7 @@
     {:else if b.type === 'overview'}
       <section class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Mapa do tópico' : 'Topic map')}</h2>
-        <p class="text-[13px] text-stone-500 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes do lede.' : 'The essentials before the lede.'}</p>
+        <p class="text-[13px] text-stone-500 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes de começar.' : 'The essentials before you start.'}</p>
         <div class="grid gap-2 sm:grid-cols-2">
           {#each b.items as item}
             <div class="rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 flex items-center gap-3">

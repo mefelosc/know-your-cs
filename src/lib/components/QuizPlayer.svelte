@@ -237,7 +237,7 @@
     {#if checked && record}
       <div class="animate-pop-in mt-4 rounded-xl border px-4 py-3 text-sm {record.ok ? 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/40' : 'border-red-600/50 bg-red-50 dark:bg-red-950/40'}">
         <p class="font-semibold mb-1 {record.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
-          {record.ok ? ($locale === 'pt' ? '✓ Correto.' : '✓ Correct.') : ($locale === 'pt' ? '✗ Incorreto. Porquê:' : '✗ Incorrect. Why:')}
+          {record.ok ? ($locale === 'pt' ? '✓ Certo.' : '✓ Correct.') : ($locale === 'pt' ? '✗ Quase. Por quê:' : '✗ Almost. Why:')}
         </p>
         <p class="leading-relaxed text-stone-600 dark:text-stone-400">{q.explanation}</p>
         {#if !record.ok}
