@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Arquivos legítimos cujo nome não traz o sobrenome.
 ALLOW = {
-    "960px-Guido-portrait-2014-drc.jpg",  # Guido van Rossum
+    "Guido-portrait-2014-drc.jpg",  # Guido van Rossum
 }
 
 
