@@ -2373,8 +2373,16 @@
       "type": "lede"
     },
     {
-      "text": "Etapa 1 — O formato decide o preço",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 1 — Cada formato nasceu de um aperto: a história primeiro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Toda estrutura nasceu de um aperto: em 1958 John McCarthy inventou o Lisp e fez da Lista ligada a ideia central — memória encadeada por ponteiros em vez de blocos contínuos. Nos anos 1960, com Dijkstra, Hoare e os sistemas operacionais nascendo, o vocabulário se consolidou: Pilha guarda chamadas, Fila guarda espera, Árvore guarda hierarquia. Em 1976 Niklaus Wirth publicou a equação que virou tese — algoritmos mais estruturas igual a programas — e nos anos 1980-90 o Hash virou o formato default de chave-valor em toda linguagem séria. Decore a fila: cada formato é resposta datada a um gargalo, e o Array contínuo com O(1) no índice é o ponto de partida contra o qual todos os outros se medem."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — O formato decide o preço"
     },
     {
       "text": "Toda decisão de formato é decisão de custo, e a régua você já conhece: acessar por índice num bloco contínuo de memória — o array, que em Python aparece como `list` — custa O(1), mas inserir no meio desloca todo mundo e custa O(n). Quando a inserção manda, o formato muda: a lista ligada troca o bloco contínuo por nós encadeados, cada um guardando valor mais endereço do próximo — inserir com o nó na mão vira O(1), e o preço passa a ser a falta de índice direto. A [lista ligada](https://pt.wikipedia.org/wiki/Lista_ligada) da imagem abaixo é esse encadeamento desenhado: sem atalho, só seguindo setas. Moral da etapa: nunca pergunte “qual estrutura é melhor” — pergunte “qual operação meu programa mais repete”, e compre o formato que a barateia.",
@@ -2389,8 +2397,8 @@
       "type": "image"
     },
     {
-      "text": "Etapa 2 — Ordem de atendimento: pilha e fila",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 3 — Ordem de atendimento: pilha e fila"
     },
     {
       "text": "Dois formatos nascem de uma pergunta só: quem sai primeiro? A pilha responde “o último que entrou” — LIFO, como pratos empilhados: `append` empilha, `pop` desempilha, e é nela que o computador guarda chamadas de função e o desfazer do editor. A fila responde “o primeiro que chegou” — FIFO, como fila de banco: entra no fim, sai no começo, e é nela que vivem impressoras, requisições e mensagens. Em Python, a pilha é uma lista comum e a fila é um `deque` — porque `list.pop(0)` desloca tudo (O(n)) enquanto `popleft()` não. O bloco de código desta aula mostra os dois lado a lado; digite e sinta a diferença na ponta dos dedos. E guarde o par [pilha](https://pt.wikipedia.org/wiki/Pilha_(inform%C3%A1tica)) e [fila](https://pt.wikipedia.org/wiki/Fila_(inform%C3%A1tica)): metade das entrevistas de emprego mora aqui.",
@@ -2405,8 +2413,8 @@
       "type": "image"
     },
     {
-      "text": "Etapa 3 — Achar pelo nome e mandar por hierarquia",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 4 — Achar pelo nome e mandar por hierarquia"
     },
     {
       "text": "Buscar usuário por id milhões de vezes varrendo lista é O(n) por consulta — crime de desempenho. A saída é o hash (o `dict` do Python): uma função de espalhamento transforma a chave em endereço, e a média cai para O(1) — a quase-mágica da [tabela de dispersão](https://pt.wikipedia.org/wiki/Tabela_de_dispers%C3%A3o), que cobra o preço só nas colisões do pior caso. Para hierarquia e ordenação, o formato é a árvore: pastas, menus, índices de banco — busca em O(log n) descendo de pai para filho, com o heap como primo especializado que mantém mínimo ou máximo sempre à mão. E quando o problema são relações — amigo de amigo, rota entre cidades — o formato é o grafo, assunto com tópico próprio mais adiante. O fichário da imagem é o ancestral físico de todos eles: índice antes do struct.",
@@ -2418,8 +2426,8 @@
       "type": "code"
     },
     {
-      "text": "Etapa 4 — A tabela de decisão",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 5 — A tabela de decisão"
     },
     {
       "text": "Feche a aula transformando texto em reflexo: acesso por índice pede array; inserção nas pontas pede deque; chave-valor pede hash; mínimo e máximo repetidos pedem heap; hierarquia e prefixo pedem árvore; relações pedem grafo. Profissional não decora — consulta a tabela em segundos e segue, porque cada escolha errada vira lentidão que só aparece em produção, com dado grande e chefe olhando. O próximo passo natural é medir essas escolhas com Big-O de verdade e depois ordenar e atravessar grafos — mas a base está aqui: programa bom é algoritmo esperto sobre estrutura bem escolhida, como Wirth equacionou.",
@@ -2442,6 +2450,23 @@
       ],
       "ordered": false,
       "type": "list"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas: a estrutura que cobra em produção"
+    },
+    {
+      "type": "paragraph",
+      "text": "Estrutura errada não avisa — ela cobra em produção, com dado grande e chefe olhando. Os clássicos: fila com `list.pop(0)` — O(n) disfarçado que derrete com mil itens, quando o `deque` resolve; `dict` com chave mutável (lista como chave explode, use tupla); recursão para percorrer Lista ligada longa — estoura a pilha de chamadas, itere; [heap](https://pt.wikipedia.org/wiki/Heap) ignorado — ordenar tudo O(n log n) para pegar 2 extremos quando `nsmallest` basta; e o pecado original: procurar usuário por id com `in` em lista, O(n) por consulta, quando o Hash entrega O(1) médio. A defesa é o ritual da Etapa 5: nomeie a operação dominante antes de escolher o formato — e desconfie de qualquer escolha feita 'porque é o que eu sei usar'."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# guia extra: Hash contando de verdade + heap achando extremos\nfrom collections import Counter\nimport heapq\ntexto = 'fila pilha fila hash fila pilha array'.split()\nconta = Counter(texto)  # Hash: contar é O(1) médio por palavra\nprint(conta.most_common(2))  # [('fila', 3), ('pilha', 2)]\nprint(heapq.nsmallest(2, [5, 1, 4, 2, 3]))  # [1, 2]: heap sem ordenar tudo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode e confira: o Counter — um Hash — conta 7 palavras e devolve `[('fila', 3), ('pilha', 2)]`, as duas mais comuns sem ordenar nada; o `nsmallest` usa Heap e devolve `[1, 2]` sem pagar a ordenação completa. É a tabela de decisão funcionando: contagem pede Hash, extremos repetidos pedem heap. Troque o texto por um parágrafo seu e conte as palavras — depois implemente a mesma contagem com lista e `count` e sinta o O(n²) nascer."
     },
     {
       "text": "Linha do tempo",
@@ -2547,9 +2572,9 @@
       "youtubeId": "N3K8PjFOhy4"
     },
     {
-      "text": "Mão na massa — implemente sem olhar: 1) pilha com lista (`append`/`pop`) e fila com `deque`, cada uma com um programinha de teste; 2) lista ligada do zero com inserir-no-início e percorrer; 3) um `dict` contando palavras de um texto, dizendo o custo de cada operação em voz alta. Checklist: ☐ pilha, fila e lista ligada rodando ☐ custo de cada operação falado em voz alta ☐ hash usado para ao menos uma contagem real.",
+      "type": "callout",
       "title": "Mão na massa",
-      "type": "callout"
+      "text": "Mão na massa, agora com placar — implemente sem olhar. 1) Pilha com lista (`append`/`pop`) e Fila com `deque`, cada uma com programinha de teste; rode o bloco desta aula e confira `[('fila', 3), ('pilha', 2)]` e `[1, 2]`. 2) Lista ligada do zero com inserir-no-início e percorrer — iterativa, sem recursão. 3) Um `dict` contando palavras de um texto real seu, dizendo o custo de cada operação em voz alta. 4) Caça-armadilhas: ache um `list.pop(0)` ou um `in` em lista num projeto seu e meça a troca para `deque`/`dict`. Checklist: ☐ Array, Lista ligada, Pilha, Fila, Hash e Árvore explicados sem consulta ☐ seis formatos com custo falado em voz alta ☐ uma armadilha real corrigida. Só então avance para Big-O medindo de verdade."
     }
   ],
   "ordenacao-grafos": [
@@ -12125,7 +12150,15 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 1 — Estudar código por padrão, não por questão"
+      "text": "Etapa 1 — De conversa a arena: a história primeiro"
+    },
+    {
+      "type": "paragraph",
+      "text": "A entrevista técnica nem sempre foi arena: nos anos 2000, bastava conversar sobre experiência — até Spolsky publicar o Joel Test e McDowell catalogar 189 questões em 2008, transformando preparo em disciplina. Em 2015 o LeetCode virou o juiz online com correção automática; em 2018 o Blind 75 trocou volume por curadoria — 75 questões por padrão em vez de 300 aleatórias. E em 2020 o funil foi inteiro para o vídeo: quem treina em casa, de câmera ligada e Voz alta, chega no dia sem surpresa de formato. Decore a fila: cada era tirou um pouco da loteria e pôs método no lugar — e o [Stack Overflow](https://pt.wikipedia.org/wiki/Stack_Overflow), criado por Spolsky, virou a praça onde a arena conversa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Estudar código por padrão, não por questão"
     },
     {
       "type": "paragraph",
@@ -12145,7 +12178,7 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 2 — Narrar design com o Framework SDI"
+      "text": "Etapa 3 — Narrar design com o Framework SDI"
     },
     {
       "type": "paragraph",
@@ -12158,7 +12191,7 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 3 — Contar trajetória com STAR e fechar com Team matching"
+      "text": "Etapa 4 — Contar trajetória com STAR e fechar com Team matching"
     },
     {
       "type": "paragraph",
@@ -12176,11 +12209,44 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 4 — Treinar o funil inteiro antes do dia"
+      "text": "Etapa 5 — Treinar o funil inteiro antes do dia"
     },
     {
       "type": "paragraph",
       "text": "Na última semana, simule o dia real: coding cronometrado, design narrado e STAR em sequência, com alguém assistindo — amigo, câmera ou espelho. Prepare o ambiente (internet, editor, água), o discurso de abertura de dois minutos e as perguntas para a banca. E gerencie o pós-prova: agradeça em 24h, anote o que caiu para o próximo ciclo e negocie oferta com número de mercado, nunca com ansiedade. O [GitHub](https://pt.wikipedia.org/wiki/GitHub) com histórico ativo e PRs revisados conta como referência silenciosa na triagem — portfólio também entrevista por você."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Cada rodada mede uma coisa: o mapa-panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cada rodada do funil mede uma dimensão, e errar a dimensão é reprovar falando bem. O screening (30 min com recrutador) mede comunicação básica e motivação — travar no inglês ou não saber contar sua trajetória elimina antes do código. O coding mede padrão reconhecido + Voz alta: silêncio concentrado reprova mais que bug, e solução decorada desmorona na primeira variação ('e se o array vier ordenado?'). O design mede conversa dirigida com o Framework SDI: quem despeja diagrama sem levantar requisitos mostra que nunca operou [sistema distribuído](https://pt.wikipedia.org/wiki/Sistema_distribu%C3%ADdo) de verdade. O comportamental mede trajetória com STAR — e o Team matching mede encaixe: passar na banca sem casa não é oferta. A [programação dinâmica](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_din%C3%A2mica) que você teme é só mais um padrão do Blind 75: sinal, esqueleto, complexidade."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Screening: comunicação e motivação — trajetória em 2 minutos, inglês destravado.",
+        "Coding (Blind 75): padrão + Voz alta — clarificar, força bruta, otimizar, testar borda.",
+        "Design (Framework SDI): conversa dirigida — escopo, estimativa, evolução, trade-offs.",
+        "Comportamental (STAR): trajetória com números — fracasso com aprendizado medido.",
+        "Team matching: encaixe — perguntas sobre o time real, rotina e 90 dias.",
+        "Pós-prova: follow-up em 24h, log do que caiu, oferta negociada com número de mercado."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 7 — Simulado executável: 40 minutos com cronômetro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Plano sem cronômetro é intenção: este script imprime o simulado oficial da aula — 20 de coding, 10 de design, 10 de STAR, 40 minutos no total espelhando a prova de 45 com folga para respirar. Rode e confira: o total dá 40, e cada bloco sai com sua regra (Voz alta ligada, tudo gravado). Faça o ciclo completo com alguém assistindo — amigo, câmera ou espelho — e corrija com a régua de cada Etapa: padrão nomeado no coding? requisitos levantados no design? número e lição no STAR? Dois ciclos por semana desde a primeira semana do plano de 8 semanas: simulado é treino, não revisão de véspera."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# simulado executável: o funil inteiro em 40 minutos cronometrados\nplano = [('coding (Blind 75)', 20), ('design (Framework SDI)', 10), ('STAR', 10)]\nfor nome, minutos in plano:\n    print(f'{nome}: {minutos} min — cronometre, Voz alta ligada, grave tudo')\ntotal = sum(m for _, m in plano)\nprint('Simulado total:', total, 'minutos (espelha a prova de 45 com folga)')"
     },
     {
       "type": "timeline",
@@ -12283,7 +12349,7 @@
     {
       "type": "callout",
       "title": "Mão na massa",
-      "text": "Resolva o Two Sum sem olhar, explicando em voz alta — grave o áudio e ouça depois. Faça um simulado completo com cronômetro: 20 minutos de coding, 10 de design, 10 de STAR. Escreva hoje a primeira história STAR com número. Só avance com o áudio do Two Sum convincente."
+      "text": "Plano de 8 semanas, começando hoje. Semana 1: Two Sum sem olhar com Voz alta gravada + primeira história STAR com número. Semanas 2–6: um padrão do Blind 75 por semana (sinal, esqueleto, complexidade, questão nova) + dois simulados de 40 minutos por semana com o script desta aula + um design SDI por semana se mira sênior. Semana 7: funil inteiro em sequência com câmera ligada + 5 perguntas para a banca + [GitHub](https://pt.wikipedia.org/wiki/GitHub) arrumado como referência silenciosa. Semana 8: simulados leves, sono em dia, logística pronta (internet, editor, água, abertura de 2 minutos). Só avance com o áudio do Two Sum convincente, o banco STAR escrito e o Team matching entendido: oferta só existe com casa."
     }
   ],
   "etica-tecnologia": [
@@ -16094,8 +16160,16 @@
       "type": "lede"
     },
     {
-      "text": "Etapa 1 — A fila mais disputada da máquina",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 1 — Quem decide quem roda: a história primeiro"
+    },
+    {
+      "type": "paragraph",
+      "text": "O escalonador nem sempre existiu: nos anos 1960, uma CPU rodava um programa por vez até a [multiprogramação](https://pt.wikipedia.org/wiki/Multiprograma%C3%A7%C3%A3o) empilhar vários na memória — e alguém precisou decidir quem rodava. Em 1973 o Unix trouxe um escalonador simples o bastante para terminais dividirem a máquina sem ninguém notar a espera; nos anos 1980 as filas multinível com realimentação viraram padrão, tirando prioridade de quem abusava da CPU. Em 2007 o Linux adotou o CFS, medindo justiça por tempo virtual de execução, e em 2011 o htop pôs a fila na tela em cores. Decore a fila: cada era respondeu a uma injustiça — espera boba, abuso de CPU, fome silenciosa — e o Round-Robin com sua Troca de contexto cara é o preço mais antigo dessa justiça."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — A fila mais disputada da máquina"
     },
     {
       "text": "Pronto não significa rodando: a todo instante há mais [processos](https://pt.wikipedia.org/wiki/Processo_(inform%C3%A1tica)) querendo CPU do que CPU disponível, e eles esperam numa fila chamada fila de prontos. O [escalonador](https://pt.wikipedia.org/wiki/Escalonamento_de_processos) é o árbitro que tira um processo da fila, entrega a CPU por uma fatia de tempo e depois decide se ele continua ou volta para a fila. Cada entrega tem um custo real chamado Troca de contexto: salvar registradores, trocar mapas de memória, perder o cache quente do processador — milhares de trocas por segundo somem no arredondamento, mas política ruim transforma esse custo em lentidão visível. E toda fila tem seu fantasma: Starvation é a situação em que um processo nunca é escolhido e espera indefinidamente, preterido sempre por alguém 'mais importante'.",
@@ -16114,8 +16188,8 @@
       "type": "paragraph"
     },
     {
-      "text": "Etapa 2 — CFS e nice: justiça com ajuste manual",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 3 — CFS e nice: justiça com ajuste manual"
     },
     {
       "text": "Justiça automática não dispensa bom senso: o Unix herdou um botão manual chamado `nice`, um número de -20 (mais prioritário) a 19 (mais 'bonzinho', cede vez) que pesa a balança do CFS a seu favor ou contra você. Rodar o backup noturno com `nice 19` é cidadania: ele usa só a CPU que ninguém quer. O CFS ainda separa o joio com elegância — processos interativos, que dormem esperando tecla e rede, ganham bônus implícito sobre os devoradores de CPU, e é por isso que o terminal continua respondendo enquanto a compilação sua nos fundos. Entender esse mecanismo muda a leitura do sistema: lentidão com Load average baixo é espera de disco ou trava, não falta de CPU — e comprar processador não cura fila de I/O.",
@@ -16127,8 +16201,8 @@
       "type": "code"
     },
     {
-      "text": "Etapa 3 — Lendo a fila com top e load average",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 4 — Lendo a fila com top e load average"
     },
     {
       "text": "O `top` (ou seu primo colorido `htop`) é a fila de prontos em tempo real: PID, usuário, %CPU, estado e comando — e a coluna NI mostra o nice de cada um. Três leituras valem ouro: %CPU somando mais de 100% vezes o número de núcleos é normal em máquina múltipla; processo em estado D está em sono ininterruptível, geralmente esperando disco, e nem `kill -9` o acorda antes do disco responder; e o Load average no canto superior, lido contra o número de CPUs, diz se há fila (8 em 4 CPUs = metade esperando) ou folga. Compare com a [troca de contexto](https://pt.wikipedia.org/wiki/Troca_de_contexto) contada pelo `vmstat`: dezenas de milhares por segundo com CPU ociosa é sintoma de paralelismo exagerado — threads demais brigando por núcleos de menos.",
@@ -16146,12 +16220,45 @@
       "type": "list"
     },
     {
-      "text": "Etapa 4 — Dimensionar sem adivinhar",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 5 — Dimensionar sem adivinhar"
     },
     {
       "text": "A mesma lógica do CFS governa seus programas: um servidor com pool de threads pequeno demais enfileira pedidos, grande demais vira festival de Troca de contexto — e o ponto ótimo se mede, não se chuta. Compilar com quarenta jobs paralelos numa máquina de oito núcleos costuma ser mais lento que com dez, pelo mesmo motivo que Round-Robin com fatia minúscula: a CPU trabalha para a troca em vez do trabalho. Leve daqui o ritual de capacidade herdado do [Unix](https://pt.wikipedia.org/wiki/Unix): meça a fila (Load average), ache quem espera (estado e syscall), ajuste a fatia (nice, paralelismo, prioridades) e meça de novo. Escalonador não se configura no escuro — se observa, como o maître observa o salão antes de mudar a escala dos garçons.",
       "type": "paragraph"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Cada política teme uma coisa: o mapa-panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cada política é resposta a um medo — escolha pelo medo certo. FIFO teme a complexidade: ordem de chegada, zero custo de decisão, mas um longo na frente condena todos atrás (o efeito-comboio). Prioridades fixas temem a urgência: o crítico fura a fila, mas sem envelhecimento o resto morre de Starvation — e a inversão de prioridade (urgente esperando trava de um 'bonzinho') já parou sonda em Marte. Round-Robin teme a fome: fatia igual para todos, ninguém passa fome, ao preço de Troca de contexto em festival. O CFS teme a injustiça acumulada: quem recebeu menos CPU até agora passa na frente, com o nice como ajuste manual. E [tempo real](https://pt.wikipedia.org/wiki/Tempo_real) teme o atraso: freio de carro e marca-passo não querem justiça média — querem prazo garantido, nem que a CPU folgue o resto do dia."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "FIFO: lote simples sem urgência — ordem de chegada, cuidado com o comboio.",
+        "Round-Robin: terminais e interatividade — rodízio justo, fatia calibrada.",
+        "Prioridades + envelhecimento: urgências reais — urgente fura, ninguém morre de fome.",
+        "CFS: servidor e desktop gerais — justiça acumulada com nice manual.",
+        "Tempo real: freios e aviões — prazo garantido, justiça que espere.",
+        "Load average como bússola: fila alta + CPU ociosa = I/O; fila alta + CPU cheia = paralelismo ou fatia."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 7 — FIFO contra Round-Robin em números: exemplo guiado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode os dois scripts lado a lado e confira a troca: no FIFO, A termina em 5, B em 8, C em 10 — espera média 3,3. No Round-Robin com fatia 2, A termina em 10, B em 9, C em 6 — espera média 4,0, PIOR na média, mas C (o curto) sai primeiro e ninguém espera a fila inteira para ver a CPU pela primeira vez. É o dilema em números: FIFO otimiza a média e condena o curto atrás do longo; RR taxa todo mundo com Troca de contexto e entrega resposta rápida. Mude a fatia para 1 e para 5 e meça de novo — fatia minúscula vira festival de trocas, fatia gigante vira FIFO disfarçado. Escalonador bom não é o mais justo na média: é o que escolhe o medo certo."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# guia extra: Round-Robin com fatia 2 nos mesmos processos do FIFO\nfrom collections import deque\nprocs = [('A', 0, 5), ('B', 1, 3), ('C', 2, 2)]  # (nome, chegada, duracao)\ndef rr(ps, fatia=2):\n    cheg = sorted(ps, key=lambda p: p[1])\n    restantes = {n: d for n, a, d in ps}\n    q, fim, t = deque(), {}, 0\n    while len(fim) < len(ps):\n        while cheg and cheg[0][1] <= t:\n            q.append(cheg.pop(0)[0])\n        if not q:\n            t = cheg[0][1]\n            continue\n        n = q.popleft()\n        t += min(fatia, restantes[n])\n        restantes[n] -= min(fatia, restantes[n])\n        while cheg and cheg[0][1] <= t:\n            q.append(cheg.pop(0)[0])\n        (q.append(n) if restantes[n] else fim.__setitem__(n, t))\n    for n in sorted(fim):\n        print(n, 'termina em', fim[n])\nrr(procs)  # A termina em 10, B em 9, C em 6"
     },
     {
       "items": [
@@ -16216,9 +16323,9 @@
       "youtubeId": "MWbPgxOCrFk"
     },
     {
-      "text": "Brinque de escalonador antes de decorar siglas: copie o script FIFO para um arquivo, mude chegadas e durações e compare a espera média; depois implemente o Round-Robin com fatia 2 e sinta a diferença. Em seguida abra o `top` por cinco minutos e tente adivinhar quem vai ao topo antes de olhar. Só avance quando explicar CFS e Load average sem colar. A prova exige 100%.",
+      "type": "callout",
       "title": "Mão na massa",
-      "type": "callout"
+      "text": "Brinque de escalonador antes de decorar siglas — agora com placar. 1) Copie os dois scripts (FIFO e Round-Robin) para um arquivo, mude chegadas e durações e confira quem ganha em cada cenário; ache um caso onde o FIFO esfomeia o curto e um onde o RR desperdiça tudo em trocas. 2) Implemente prioridades com envelhecimento (+1 de bônus a cada rodada esperando) e mostre a Starvation sumindo. 3) Abra o `top` por cinco minutos: identifique nice, estado D e Load average contra seus núcleos. Só avance quando explicar CFS, Troca de contexto, Starvation, Round-Robin e Load average sem colar — e quando souber escolher a política pelo medo certo. A prova exige 100%."
     }
   ],
   "ipc-sinais": [
@@ -18526,8 +18633,16 @@
       "type": "lede"
     },
     {
-      "text": "Etapa 1 — Duas cidades: OLTP e OLAP",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 1 — A separação original: do mainframe ao warehouse"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos anos 1970 o banco era um só e servia a dois donos: o caixa, que não podia esperar nem um segundo, e o gerente, que queria o trimestre inteiro mastigado. Edgar Codd deu a teoria relacional e Bill Inmon pregou a separação: um dia a análise ganhou casa própria, o Data warehouse. O [OLTP](https://pt.wikipedia.org/wiki/OLTP) ficou com o presente — transações pequenas, uma linha por vez, consistência agora — e o [OLAP](https://pt.wikipedia.org/wiki/OLAP) ficou com o passado — agregação de multidões com atraso tolerável. Em 2004 o Google publicou o [MapReduce](https://pt.wikipedia.org/wiki/MapReduce): lote em escala planetária, milhares de máquinas mastigando logs. A esteira então virou código versionado, com agenda, teste e retry — e o ETL aprendeu a dizer não para lote ruim antes do dashboard mentir."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Duas cidades: OLTP e OLAP"
     },
     {
       "text": "O banco operacional fala OLTP: transações pequenas e rápidas, uma linha por vez, consistência agora. A análise fala OLAP: leitura de multidões, agregação de história, atraso tolerável — \"vendas por região no trimestre\". Misturar as duas cidades no mesmo banco é travar o caixa com relatório: a primeira decisão da engenharia é separar as cargas, lendo da réplica para não tocar na produção. OLTP registra o presente, OLAP interroga o passado — e entre elas corre a esteira.",
@@ -18542,8 +18657,8 @@
       "creditUrl": "https://commons.wikimedia.org/wiki/File:Extract,_Transform,_Load_Data_Flow_Diagram.svg"
     },
     {
-      "text": "Etapa 2 — A esteira: ETL",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 3 — A esteira: ETL e ELT"
     },
     {
       "text": "O ETL é o pipeline em três verbos: extrair das fontes (réplica, API, arquivo), transformar com limpeza e regras (nulo fora, duplicado fora, moeda padronizada) e carregar no destino analítico. A variante moderna inverte a ordem — ELT carrega o bruto e transforma dentro do warehouse com SQL versionado — mas o dever não muda: testar dado como se testa código, barrando o lote ruim antes do dashboard. Cada execução deixa rastro: o que rodou, quanto entrou, o que foi rejeitado e por quê.",
@@ -18565,8 +18680,8 @@
       "type": "list"
     },
     {
-      "text": "Etapa 3 — A casa da análise: data warehouse e schema estrela",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 4 — A casa da análise: data warehouse e schema estrela"
     },
     {
       "text": "O destino da esteira é o data warehouse: o repositório analítico estruturado e confiável que serve dashboards e relatórios — história limpa, versionada, com dono. A planta da casa é o schema estrela: a tabela fato central com as medidas (vendas, valores) cercada de dimensões com o contexto (tempo, loja, produto) — desnormalizado de propósito para a pergunta analítica voar. E o lago de dados? É o galpão do bruto barato, que ainda será governado: lago não substitui warehouse, os dois se combinam.",
@@ -18581,8 +18696,45 @@
       "creditUrl": "https://commons.wikimedia.org/wiki/File:Star-schema.png"
     },
     {
-      "text": "Etapa 4 — Confiança tem nome: linhagem",
-      "type": "heading"
+      "type": "heading",
+      "text": "Etapa 5 — Cada peça para quê: lago, warehouse e streaming"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com a casa pronta, chega a pergunta do arquiteto: onde mora cada dado? O banco operacional guarda o presente; o Data warehouse guarda a história limpa, modelada em Schema estrela, pronta para o SQL do dashboard. Ao lado fica o lago de dados — o galpão do bruto barato, ótimo para explorar depois, que sem governo vira pântano. Quando segundos importam (fraude, monitoramento, recomendação), entra o [streaming](https://pt.wikipedia.org/wiki/Streaming): eventos fluindo pelo [Apache Kafka](https://pt.wikipedia.org/wiki/Apache_Kafka) em vez de lotes noturnos. E a Linhagem costura tudo: cada número do dashboard aponta para a fonte, o lote e a regra que o gerou."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Banco operacional (OLTP): registra o presente; análise aqui trava o caixa — leia da réplica.",
+        "Data warehouse + Schema estrela: história limpa e modelada para dashboards e SQL voando.",
+        "Lago de dados: bruto barato para explorar depois; sem dono nem dicionário, vira pântano.",
+        "Streaming com Apache Kafka: eventos em segundos para fraude e alertas; o resto espera o lote.",
+        "Orquestrador da esteira: agenda, retry e alarme quando o lote atrasa — ETL com dono.",
+        "Teste de contrato em toda porta: nulo, duplicado e negativo barrados com motivo no log."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas: o dado que mente em silêncio"
+    },
+    {
+      "type": "paragraph",
+      "text": "O dado raramente erra gritando — ele mente em silêncio, e estas são as mentiras clássicas. Retry sem idempotência duplica a venda: a esteira roda de novo e o dashboard conta duas vezes. [Fuso horário](https://pt.wikipedia.org/wiki/Fuso_horário) trocado desloca o dia: a venda das 23h cai no dia errado e a meta 'bate' sem bater. Schema drift — coluna nova ou tipo mudado na fonte — quebra o SELECT * ou, pior, passa batido e mistura texto com número. Dado atrasado (late data) reescreve o passado depois do relatório enviado. E o pecado mortal: testar só olhando o dashboard, sem contrato na porta do ETL. A defesa é sempre a mesma: idempotência, timezone explícito em UTC, schema versionado e teste que barra com motivo — a Linhagem registra cada barreira."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import csv, io\nfrom collections import defaultdict\n# guia: contrato mínimo — duplicada e negativo não passam\nvendas = [\n    (\"2026-01-01\", 100.0), (\"2026-01-01\", 100.0),\n    (\"2026-01-01\", -20.0), (\"2026-01-02\", 50.0),\n]\nvistos, rejeitados, totais = set(), [], {}\nfor dia, valor in vendas:\n    if (dia, valor) in vistos:\n        rejeitados.append((dia, valor, \"duplicada\"))\n    elif valor < 0:\n        rejeitados.append((dia, valor, \"negativo\"))\n    else:\n        vistos.add((dia, valor))\n        totais[dia] = totais.get(dia, 0) + valor\nprint(totais)      # {'2026-01-01': 100.0, '2026-01-02': 50.0}\nprint(rejeitados)  # [('2026-01-01', 100.0, 'duplicada'), ('2026-01-01', -20.0, 'negativo')]"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode e confira: o total de 2026-01-01 dá 100.0 — a duplicada exata e o valor negativo caíram na lista de rejeitados, cada um com seu motivo. É o contrato mínimo funcionando: o lote bom passa, o ruim explica por que não passou. Estenda o teste com data malformada e moeda fora do padrão — e perceba que testar dado é testar código, só que o bug aparece no bolso de quem decide."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 7 — Confiança tem nome: linhagem"
     },
     {
       "text": "Número sem origem é rumor: a linhagem é o rastro de cada dado, da fonte ao dashboard, passando por cada transformação — sem ela, auditoria é adivinhação. A história repete a lição: Inmon e Codd separaram análise de transação nos anos 1970 com o [armazém de dados](https://pt.wikipedia.org/wiki/Armazém_de_dados); o MapReduce mostrou lote planetário em 2004; o Airflow virou pipeline em código em 2012; o dbt versionou a transformação em SQL. O [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) operacional alimenta, o [banco de dados relacional](https://pt.wikipedia.org/wiki/Banco_de_dados_relacional) ensina a modelar, e o [ETL](https://pt.wikipedia.org/wiki/ETL) entrega — decisão andando sobre dado testado, com linhagem e dono.",
@@ -18646,9 +18798,9 @@
       "title": "[Imersão Engenharia de Dados] Aula 1: Comece no Databricks e veja o que você vai construir (Alura)"
     },
     {
-      "text": "Mão na massa no Python (F0): rode o código desta aula, confira os totais por dia e o nulo descartado — depois estrague de propósito (duplicada exata, valor negativo, data malformada) e estenda o teste para barrar os três, logando o motivo de cada rejeição. Em seguida desenhe num papel o schema estrela das suas vendas (1 fato, 3 dimensões) e escreva a linhagem de uma métrica do CSV à frase do dashboard. Só avance quando OLAP, ETL, data warehouse, schema estrela e linhagem saírem sem consulta — a prova exige 100%.",
       "type": "callout",
-      "title": "Mão na massa"
+      "title": "Mão na massa",
+      "text": "Mão na massa em três frentes. 1) Rode os dois códigos desta aula e confira os números (totais por dia, duplicada e negativo rejeitados com motivo); depois estrague de propósito — data malformada, moeda com vírgula, coluna nova no CSV — e estenda o contrato para barrar tudo com log. 2) Desenhe num papel o Schema estrela das suas vendas (1 fato, 3 dimensões) e decida onde mora cada dado: operacional, Data warehouse, lago ou streaming. 3) Escreva a Linhagem de uma métrica do CSV até a frase do dashboard, passando por cada transformação. Só avance quando OLAP, ETL, Data warehouse, Schema estrela e Linhagem saírem sem consulta — e quando você souber dizer não para um lote ruim. A prova exige 100%."
     }
   ],
   "sintaxe-gramaticas": [
@@ -26006,7 +26158,15 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 1 — Entender o que a banca realmente mede"
+      "text": "Etapa 1 — De 'gostei dele' à régua: a história primeiro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Antes da régua, valia o gut: contratar era 'gostei dele', e o parecido com o chefe levava vantagem — o que a psicologia chama de [viés cognitivo](https://pt.wikipedia.org/wiki/Vi%C3%A9s_cognitivo). Nos anos 1970 a psicologia organizacional reagiu com a entrevista estruturada: mesmas perguntas-base, critérios explícitos, notas comparáveis. Nos 1990 o STAR virou o roteiro padrão das consultorias; em 1999 a [Amazon](https://pt.wikipedia.org/wiki/Amazon) inventou o bar-raiser, o guardião de fora do time com poder de veto; nos 2010s o [Google](https://pt.wikipedia.org/wiki/Google) e pares calibraram bancas com notas por dimensão. Moral da história: a banca moderna não procura a pessoa mais simpática — procura evidência passada, com número, de comportamento futuro."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Entender o que a banca realmente mede"
     },
     {
       "type": "paragraph",
@@ -26026,7 +26186,7 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 2 — Contar a História de erro sem se enterrar"
+      "text": "Etapa 3 — Contar a História de erro sem se enterrar"
     },
     {
       "type": "paragraph",
@@ -26044,7 +26204,7 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 3 — Fazer a Pergunta reversa que revela o time"
+      "text": "Etapa 4 — Fazer a Pergunta reversa que revela o time"
     },
     {
       "type": "paragraph",
@@ -26052,11 +26212,44 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 4 — Fechar com Follow-up e ler os sinais"
+      "text": "Etapa 5 — Fechar com Follow-up e ler os sinais"
     },
     {
       "type": "paragraph",
       "text": "A entrevista termina, a avaliação continua: em 24 horas, mande o Follow-up — mensagem curta agradecendo, citando um ponto específico da conversa e reafirmando interesse. É educação que vira critério de desempate. Durante o processo, colecione Sinal verde de verdade: entrevistadores que explicam o time com concretude, que admitem problemas, que respondem com franqueza sobre rotatividade e promoção. Fuja do inverso: pressa para fechar sem te conhecer, promessas vagas de 'cultura incrível' e desdém por perguntas difíceis. O [feedback](https://pt.wikipedia.org/wiki/Feedback) que você recebe no processo é amostra grátis do feedback que vai receber empregado."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Cada pergunta mede uma coisa: o mapa-panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "A banca tem um mapa fixo de perguntas, e cada uma mede uma coisa — decorar respostas é loteria, reconhecer a medida é método. 'Conte um conflito' mede colaboração sob atrito, não quem tinha razão. 'Fale de um fracasso' mede responsabilidade: a História de erro com causa sua e conserto seu. 'Prazo estourado' mede priorização e comunicação de má notícia. 'Lidere sem cargo' mede influência sem autoridade. 'Por que saiu do último emprego' mede motivação — e falar mal do ex-chefe reprova na hora, porque a banca se imagina como seu próximo ex-empregador. 'Pontos fracos' mede autoconhecimento: fraqueza real, pequena e em tratamento. Cada resposta volta ao STAR, cada STAR fecha com Follow-up mental: número, lição, crédito ao time."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Conflito: colaboração sob atrito — o que VOCÊ fez para destravar, não quem tinha razão.",
+        "Fracasso: responsabilidade — História de erro real, causa sua, conserto medido.",
+        "Prazo estourado: priorização — o que cortou, a quem avisou, o que entregou.",
+        "Liderança sem cargo: influência — quem você convenceu sem poder mandar.",
+        "Motivo da saída: motivação futura — fale do que procura, nunca do que odeia.",
+        "Sinal verde reverso: Pergunta reversa sobre incidente, rotatividade e promoção revela o time."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 7 — Simulado executável: 3 sorteadas, 2 minutos cada"
+    },
+    {
+      "type": "paragraph",
+      "text": "Framework sem simulado é teoria: este script sorteia 3 temas do seu banco de seis e impõe a regra de ouro — 2 minutos por resposta, STAR completo, gravando o áudio. Rode com a seed 7 e confira: saem 'prazo estourado', 'fracasso seu' e 'liderança sem cargo', 6 minutos de fala no total. Faça as três em voz alta, sem ler, cronômetro ligado; depois ouça a gravação com a régua da Etapa 2 (seu papel claro? raciocínio explícito? número e lição?). Repita trocando a seed e cubra o banco inteiro — História de erro, conflito e prazo primeiro, que são as que mais aprovam e mais reprovam."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import random, time\n# simulado executável: sorteia 3 temas e cronometra 2:00 por resposta STAR\nrandom.seed(7)\nbanco = ['conflito no time', 'fracasso seu', 'prazo estourado',\n         'lideranca sem cargo', 'aprendizado tecnico', 'ajuda a colega']\nfor i, tema in enumerate(random.sample(banco, 3), 1):\n    print(f'Rodada {i}/3: {tema} — fale 2:00 (S-T-A-R + numero + licao)')\nprint('Total de fala:', 3 * 2, 'minutos. Grave o audio e confira o rodeio.')"
     },
     {
       "type": "timeline",
@@ -26123,7 +26316,7 @@
     {
       "type": "callout",
       "title": "Mão na massa",
-      "text": "Escreva hoje três histórias STAR completas (conflito, erro e prazo), cada uma com número e lição. Grave-se contando a história de erro em dois minutos e ouça: cortou o rodeio? Envie uma pergunta reversa de verdade na próxima conversa com qualquer profissional. Só avance com o banco de seis histórias escrito."
+      "text": "Plano de 7 dias. Hoje: escreva o banco de seis histórias STAR, cada uma com número e lição — História de erro primeiro. Amanhã: rode o simulado desta aula (seed 7), grave as 3 respostas em 2 minutos cada e corte o rodeio. Dia 3: conte a história de erro para uma pessoa real e peça a régua dos três eixos. Dia 4: prepare 5 Perguntas reversas sobre incidentes, 90 dias e rotatividade. Dia 5: faça um simulado completo com vídeo ligado, roupa de entrevista e [linguagem corporal](https://pt.wikipedia.org/wiki/Linguagem_corporal) — verifique o link antes de decorar qualquer regra de postura. Dia 6: envie um Follow-up de treino para um amigo e peça nota. Dia 7: revise o banco inteiro em voz alta. Só avance com as seis histórias escritas, o erro ensaiado e o Sinal verde calibrado."
     }
   ],
   "system-design-entrevista": [
