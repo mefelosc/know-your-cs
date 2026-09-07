@@ -3819,6 +3819,42 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Cada modelo para quê: o panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com o trilema no bolso, a pergunta vira cardápio: cada modelo NoSQL nasceu para um padrão de acesso, e errar o padrão é pagar a conta em incidente. O documento ([MongoDB](https://pt.wikipedia.org/wiki/MongoDB)) guarda agregados inteiros — pedido com itens, perfil com endereços — e brilha quando você lê e escreve o agregado de uma vez, com esquema que evolui sem migração traumática. A chave-valor ([Redis](https://pt.wikipedia.org/wiki/Redis)) é o armário indexado pela etiqueta: sessão, cache, contador e fila leve, com latência de microssegundos na memória — e some sem dó se o dado pode ser reconstruído. O colunar ([Apache Cassandra](https://pt.wikipedia.org/wiki/Apache_Cassandra)) escreve séries temporais e eventos em escala planetária, particionando por chave e aceitando a consistência eventual como preço da escrita que nunca trava. O grafo serve vizinhança — amigos de amigos, fraude em rede, recomendação — onde a pergunta é o caminho, não a linha. E o [modelo relacional](https://pt.wikipedia.org/wiki/Modelo_relacional) continua dono do dinheiro: onde ACID é lei, comece relacional e só distribua quando a escala mandar, com Replicação para leitura e Particionamento para escrita — cada eixo com seu lag declarado."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Dinheiro e estoque que não podem divergir? Relacional com ACID: rollback se qualquer parte falhar.",
+        "Agregado lido inteiro (pedido, perfil)? Documento: um fetch traz tudo, sem join.",
+        "Sessão, cache e placar? Chave-valor em memória: etiqueta entra, valor sai em microssegundos.",
+        "Eventos e séries em volume brutal? Colunar particionado: escrita que nunca trava, leitura com atraso declarado.",
+        "Pergunta sobre caminhos (amigos, fraude)? Grafo: vizinhança é índice, não join caro.",
+        "Leitura velha aceitável (feed, catálogo)? Réplica com Consistência eventual e lag declarado resolve sem drama."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas: onde o trilema morde"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro mordidas se repetem. Primeira: tratar NoSQL como banco sem regras — sem esquema não é sem modelagem, e quem despeja documento sem pensar no padrão de acesso descobre no primeiro pico que índice continua existindo, só com outro nome. Segunda: esquecer o lag da Replicação — ler da réplica logo após escrever e acusar o sistema de perder dado, quando o contrato prometia apenas Consistência eventual em segundos. Terceira: particionar pela chave errada — escolher o campo da moda em vez da chave de acesso concentra tudo numa partição quente (hot partition) e o Particionamento vira enfeite: meça a distribuição antes de comemorar. Quarta: pôr saldo bancário em sistema eventualmente consistente — o CAP não perdoa romantismo: onde divergência temporária é prejuízo, a resposta é ACID e isolamento pago com latência, não gambiarra com retry. Regra de bolso: número estranho após escrita, pense em lag; pico que não escala, pense em chave quente."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 7 — Exemplo guiado: três casos, três vereditos"
+    },
+    {
+      "type": "paragraph",
+      "text": "Classifique sem olhar o gabarito e só então confira. Caso 1: transferência entre contas com débito e crédito — veredito: relacional com ACID, porque meio débito é roubo ou presente; isolamento alto, latência paga sem choro. Caso 2: feed de rede social lido milhões de vezes por segundo, onde post com 3 segundos de atraso ninguém nota — veredito: colunar ou documento com Replicação e Consistência eventual, lag declarado no contrato. Caso 3: carrinho de compras que precisa sobreviver a queda, mesclar sessões de dois aparelhos e raramente é lido junto — veredito: documento ou chave-valor com Particionamento pela chave do usuário, convergindo por reconciliação. Acertar os três dizendo modelo E consistência E por quê é ler o triângulo CAP como cardápio — e nunca mais escolher banco pela moda."
+    },
+    {
       "items": [
         {
           "text": "Gray define as transações tudo-ou-nada e mede bancos com benchmarks: o contrato que o dinheiro exige.",
@@ -3909,7 +3945,7 @@
       "title": "MongoDB – O Banco NoSQL mais Legal (Código Fonte TV)"
     },
     {
-      "text": "Mão na massa no SQLite: abra duas conexões no mesmo banco, rode `BEGIN; UPDATE conta SET saldo = saldo - 100 WHERE id = 1;` na primeira sem commitar e tente ler o saldo na segunda — observe o isolamento mordendo. Depois faça o commit e confira; repita com ROLLBACK e prove que nada mudou. Feche escrevendo num papel o ponto do seu app no triângulo CAP e qual atraso ele tolera. Só avance quando ACID, CAP, consistência eventual, replicação, particionamento e NoSQL saírem sem consulta — a prova exige 100%.",
+      "text": "Mão na massa no SQLite: abra duas conexões no mesmo banco, rode `BEGIN; UPDATE conta SET saldo = saldo - 100 WHERE id = 1;` na primeira sem commitar e tente ler o saldo na segunda — observe o isolamento mordendo. Depois faça o commit e confira; repita com ROLLBACK e prove que nada mudou. Feche escrevendo num papel o ponto do seu app no triângulo CAP e qual atraso ele tolera. Só avance quando ACID, CAP, consistência eventual, replicação, particionamento e NoSQL saírem sem consulta — a prova exige 100%. Depois complete o panorama da Etapa 5 em voz alta (um caso de uso por modelo), recite as quatro armadilhas da Etapa 6 com o preço de cada uma e refaça o exemplo guiado da Etapa 7 sem olhar o gabarito.",
       "type": "callout",
       "title": "Mão na massa"
     }
@@ -11356,6 +11392,41 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 4 — Cada peça para quê: VM, container, imagem e volume"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com dev igual a prod no bolso, vale pendurar o panorama na parede: cada peça da aula tem um emprego e um preço, e confundir os empregos é a fonte de metade dos incidentes. A Máquina virtual serve ao isolamento forte — kernels diferentes no mesmo ferro, convidado desconfiado ou legado que exige seu próprio sistema: pague gigabytes e minutos de boot quando a fronteira precisa ser o hardware virtual. O Container serve à densidade e à velocidade — dezenas de serviços no mesmo [núcleo](https://pt.wikipedia.org/wiki/N%C3%BAcleo_(sistema_operacional)), nascendo em milissegundos: pague com o kernel compartilhado e trate vazamento de kernel como vazamento de todos. A Imagem serve à repetição exata — o Dockerfile congela receita em camadas, e a mesma tag roda igual em dev, CI e prod: quebre o cache de propósito uma vez para nunca mais duvidar da ordem das camadas. O Volume serve à memória — tudo que precisa sobreviver ao container mora fora dele: banco sem Volume é loteria, sessão grudada em container específico é dívida. Decore pela pergunta: precisa de outro kernel? Máquina virtual. Precisa de outro ambiente igual? Imagem. Precisa que o dado sobreviva? Volume."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Isolamento forte ou kernel diferente? Máquina virtual: fronteira no hardware virtual, preço em GBs e minutos.",
+        "Densidade e nascimento rápido? Container: mesmo kernel, namespaces isolando e cgroups limitando.",
+        "Repetir igual em toda máquina? Imagem: Dockerfile em camadas, estáveis primeiro, tag por versão.",
+        "Dado que sobrevive ao restart? Volume: montado de fora, listado antes de qualquer apagão.",
+        "Milhares com deploy e cura? Orquestrador: container sozinho é detalhe, frota é sistema."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: onde o efêmero morde"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro mordidas clássicas. Primeira: banco de dados em Container sem Volume — funciona lindo até o primeiro restart, quando o dado evapora junto com a camada de escrita; dado que importa mora em Volume, sem exceção. Segunda: segredo com ENV no Dockerfile — vaza no histórico da Imagem para quem puxar qualquer tag; segredo entra por montagem ou gerenciador, nunca na receita. Terceira: tag latest mutável em produção — o rollback vira loteria porque latest de hoje não é a de ontem; Imagem publicada carrega tag imutável por commit, e latest fica para o playground. Quarta: tratar Container como Máquina virtual pequenininha — SSH dentro, edição manual, reboot como conserto: pet com nome carinhoso em vez de gado numerado; conserto em container é reconstruir a Imagem e recriar, nunca remendar por dentro. Regra de bolso: mexeu dentro do container à mão, o trabalho já está perdido — volte ao Dockerfile e refaça."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: do multistage ao dado que sobrevive"
+    },
+    {
+      "type": "paragraph",
+      "text": "Faça o percurso completo uma vez e confira cada gabarito. Primeiro, reescreva o Dockerfile da aula em dois estágios: estágio gordo que compila e instala, estágio magro que copia só o artefato — gabarito: a Imagem final encolhe porque ferramenta de build não embarca, e o cache continua valendo por estágio. Segundo, suba com porta publicada e prove a efemeridade: escreva um arquivo dentro, mate o Container, recrie da mesma Imagem — gabarito: o arquivo sumiu, porque a camada de escrita morre com o dono. Terceiro, repita com um Volume montado no mesmo caminho — gabarito: o arquivo sobrevive, porque o Volume mora fora do ciclo de vida do Container. Quarto, leia os logs sem entrar e inspecione sem morar: gabarito de quem entendeu o acordo — log é stdout, inspeção é visita, residência é na Imagem. Acertar os quatro gabaritos é nunca mais confundir efêmero com permanente."
+    },
+    {
       "items": [
         {
           "name": "Mendel Rosenblum",
@@ -11411,7 +11482,7 @@
       "youtubeId": "qZevFPMtQho"
     },
     {
-      "text": "Mão no Container de verdade: conteinerize um script seu, suba com porta publicada, leia os logs sem entrar nele, inspecione por dentro, mate e recrie — depois refaça com Volume e prove que o dado sobreviveu. Meça os dois builds e explique o cache em voz alta. Só avance para administração quando 'efêmero' sair natural. A prova exige 100%.",
+      "text": "Mão no Container de verdade: conteinerize um script seu, suba com porta publicada, leia os logs sem entrar nele, inspecione por dentro, mate e recrie — depois refaça com Volume e prove que o dado sobreviveu. Meça os dois builds e explique o cache em voz alta. Só avance para administração quando 'efêmero' sair natural. A prova exige 100%. Depois recite o panorama da Etapa 4 pela pergunta (outro kernel? outro ambiente? dado que sobrevive?), liste as quatro armadilhas da Etapa 5 com o preço de cada uma e refaça os quatro gabaritos da Etapa 6 até efêmero sair natural.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -14892,6 +14963,41 @@
       "type": "image"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Cada peça para quê: o panorama e quando não usar"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com as duas otimizações no bolso, a pergunta vira cardápio: cada operação tem seu emprego, e a estrutura tem fronteira. O find responde pertinência — está no mesmo grupo? — e é ele que carrega a Compressão de caminho, então chame sem cerimônia: finds repetidos ficam cada vez mais baratos. O union funde grupos e é ele que carrega a União por rank, então nunca pendure na mão — deixe o rank escolher a raiz. O rank em si não é altura exata, é teto administrado: só cresce quando duas árvores empatam, e é isso que segura o logaritmo no pior caso antes da compressão entrar. A Classe de equivalência é o contrato: a estrutura garante grupos disjuntos sob igualdade — duplicatas da mesma pessoa, vértices do mesmo [componente conexo](https://pt.wikipedia.org/wiki/Componente_conexo). E a fronteira, tão importante quanto o uso: union-find não lista membros do grupo, não remove elementos e não desfaz uniões — precisar de deleção ou de desfazer pede outra estrutura, e o Inverso de Ackermann só vale para a sequência de uniões e finds puros. Decore pelo verbo: perguntar e fundir, sim; enumerar e remover, não."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Mesmo grupo? find duas vezes e compare raízes — a Compressão de caminho barateia a repetição.",
+        "Fundir dois grupos? union com União por rank — nunca pendure na mão.",
+        "Contar grupos e detectar ciclo em grafo só-crescente? O esqueleto do Kruskal serve inteiro.",
+        "Listar quem está no grupo? Não é o trabalho desta estrutura — outro índice responde.",
+        "Remover elemento ou desfazer união? Fora da fronteira: o Inverso de Ackermann não cobre arrependimento."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas: onde o quase-constante quebra"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três armadilhas estragam a festa. Primeira: union sem rank achando que a compressão salva tudo — ela salva o find repetido, mas a primeira passada na lista funda continua O(n), e sequência adversária de uniões constrói exatamente essa lista; rank não é opcional, é metade do contrato. Segunda: find sem compressão por preguiça de recursão — funciona, devolve a raiz certa, mas paga altura cheia toda vez e o amortizado evapora; o achatamento é uma linha a mais no código e quase todo o ganho na prática. Terceira: usar a estrutura para conectividade com remoção — aresta sai, grupo racha, e não há operação de rachar: quem precisa de dinamismo total paga com estrutura dinâmica de verdade, não com union-find adaptado. Regra de bolso: custo estranho, confira se as duas otimizações estão ligadas; operação estranha (listar, remover, desfazer), confira se você está na estrutura certa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 7 — Exemplo guiado: seis elementos, três uniões, um find"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode à mão com 0..5, todos raiz de si mesmos com rank 0, e confira cada linha do gabarito antes de seguir. union(0,1): raízes 0 e 1 empatam em rank, 1 pendura sob 0 e o rank de 0 sobe a 1 — gabarito: pai[1]=0, rank[0]=1. union(2,3): idem — pai[3]=2, rank[2]=1. union(0,2): find(0)=0, find(2)=2, empate de novo, 2 pendura sob 0 e rank[0] sobe a 2 — gabarito: uma árvore de altura 2 com raiz 0. Agora find(3): sobe 3→2→0 devolvendo 0, e a Compressão de caminho reconecta 3 e 2 direto na raiz — gabarito: pai[3]=0, pai[2]=0, próximos finds nesses nós custam um passo. Pergunta final sem olhar: por que 0 venceu as três disputas? Porque o rank empatou e o desempate manteve a primeira raiz — com ranks diferentes, a maior engole a menor sem crescer. Acertar pais e ranks linha a linha é operar a estrutura de olhos abertos."
+    },
+    {
       "items": [
         {
           "text": "Joseph Kruskal publica o algoritmo da árvore geradora mínima: ordenar arestas e unir grupos davam certo na prática antes mesmo da estrutura que os tornaria baratos.",
@@ -14953,7 +15059,7 @@
       "youtubeId": "pC7jb2K03JY"
     },
     {
-      "text": "Implemente o UnionFind do código acima do zero, depois conte componentes conexos a partir de uma lista de arestas e rode o Kruskal à mão num grafo de 5 vértices. Teste o caso em que a união ingênua degenera em lista e veja o rank impedir isso. Só avance quando explicar sem consulta por que testar pertinência é quase grátis — e por que enumerar os membros do grupo não é o trabalho desta estrutura.",
+      "text": "Implemente o UnionFind do código acima do zero, depois conte componentes conexos a partir de uma lista de arestas e rode o Kruskal à mão num grafo de 5 vértices. Teste o caso em que a união ingênua degenera em lista e veja o rank impedir isso. Só avance quando explicar sem consulta por que testar pertinência é quase grátis — e por que enumerar os membros do grupo não é o trabalho desta estrutura. Depois recite o panorama da Etapa 5 pelo verbo (perguntar e fundir, sim; listar e remover, não), liste as três armadilhas da Etapa 6 dizendo qual otimização cada uma desliga e refaça a Etapa 7 inteira no papel até pais e ranks baterem com o gabarito.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -18210,6 +18316,41 @@
       "type": "code"
     },
     {
+      "type": "heading",
+      "text": "Etapa 4 — Cada linha para quê: o panorama do tempo real"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com linha aberta e contrato apresentados, a pergunta vira cardápio: cada técnica de tempo real serve a uma direção de conversa, e forçar WebSocket onde cabe polling é prender recurso à toa. O polling clássico serve ao \"quase ao vivo\" barato — cliente pergunta de tempos em tempos, servidor responde o que tem: simples e sem estado, à custa de latência média de meio intervalo e tráfego vazio. Os remendos ([long polling e eventos enviados pelo servidor](https://pt.wikipedia.org/wiki/HTTP/2)) servem ao servidor-que-fala-sozinho sem linha Full-duplex — painel e notificação onde o cliente quase nunca responde: o servidor segura e empurra, o cliente só escuta. O WebSocket serve à conversa de verdade — os dois lados falando a qualquer hora em Mensagens leves: chat, jogo, colaboração, onde esperar o próximo pedido estragaria a graça. O gRPC serve ao contrato entre serviços — chamadas tipadas geradas do Contrato, binárias e rápidas sobre [HTTP/2](https://pt.wikipedia.org/wiki/HTTP/2), com Streaming nos quatro sabores (unário, do servidor, do cliente e bidirecional): microsserviços internos onde errar o tipo precisa doer no compile, não às 3h da manhã. Decore pela direção: só o servidor fala? Evento empurrado. Os dois falam? WebSocket. Máquinas com contrato? gRPC."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Quase ao vivo sem estado? Polling: pergunta periódica, resposta imediata, latência de meio intervalo.",
+        "Só o servidor empurra (painel, notificação)? Evento empurrado: segura o pedido até ter novidade.",
+        "Os dois lados a qualquer hora? WebSocket: Full-duplex em Mensagens de texto ou binário.",
+        "Serviços com tipos e velocidade? gRPC: Contrato gerando cliente e servidor, Streaming nos quatro sabores.",
+        "API pública para terceiros? HTTP com JSON: simples de adotar, sem contrato pesado."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: onde a linha aberta cai"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro quedas clássicas. Primeira: conexão sem heartbeat nem reconexão — a linha cai em silêncio atrás de NAT e proxy, e o cliente descobre minutos depois; linha aberta exige ping periódico, timeout e reconexão com backoff, não fé. Segunda: estado grudado na conexão sem plano B — escalar horizontalmente derruba sessões porque o segundo servidor não conhece a conversa do primeiro; ou a conexão tem afinidade declarada, ou o estado mora fora dela. Terceira: Contrato dessincronizado entre pontas — cliente gerado de versão velha contra servidor novo, e o campo novo some no caminho; contrato versionado e gerado no pipeline, nunca copiado à mão. Quarta: WebSocket sem TLS achando que \"é só chat\" — Mensagem em texto puro atravessa rede aberta legível para qualquer sniffer; na internet, linha aberta é wss, com s de seguro, sem discussão. Regra de bolso: tempo real que não testou queda, reconexão e versão é demo, não produto."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o aperto de mão e o eco, número por número"
+    },
+    {
+      "type": "paragraph",
+      "text": "Suba o servidor de eco da aula e confira cada número do gabarito antes de seguir. Primeiro, o aperto de mão: o cliente manda HTTP com Upgrade: websocket e Sec-WebSocket-Version: 13 — gabarito: o servidor responde 101 (trocando protocolos), e não 200, porque 200 significaria resposta comum e fim de conversa, enquanto 101 significa a linha virou Full-duplex. Segundo, o eco: envie \"alo\" e receba \"alo\" — gabarito: a mesma Mensagem voltando intacta prova o ciclo nos dois sentidos sem novo handshake e sem cabeçalho repetido por mensagem. Terceiro, o Streaming em contraste: imagine o mesmo diálogo em polling de 1 segundo — gabarito: latência média de meio segundo por novidade mais tráfego vazio, contra entrega imediata da linha aberta ao preço da conexão ocupada. Acertar por que 101 e não 200, e quanto custa cada ritmo, é operar tempo real sem superstição."
+    },
+    {
       "items": [
         {
           "text": "O chat em tempo real explode na Web ainda jovem e expõe o limite do pedido-resposta: recarregar a página para ver mensagem nova vira piada pronta — a pressão pela linha aberta começa aqui.",
@@ -18281,7 +18422,7 @@
       "youtubeId": "T4unNrKogSA"
     },
     {
-      "text": "No terminal, suba o servidor de eco desta aula (`python3 eco.py`, com o código acima) e converse com ele sem navegador: `curl --include --no-buffer --header \"Connection: Upgrade\" --header \"Upgrade: websocket\" --header \"Sec-WebSocket-Version: 13\" --header \"Sec-WebSocket-Key: x\" http://localhost:8765/` — a resposta `101` prova o upgrade para linha aberta. Só avance quando entender cada cabeçalho do pedido e por que a resposta 101 (e não 200) significa sucesso.",
+      "text": "No terminal, suba o servidor de eco desta aula (`python3 eco.py`, com o código acima) e converse com ele sem navegador: `curl --include --no-buffer --header \"Connection: Upgrade\" --header \"Upgrade: websocket\" --header \"Sec-WebSocket-Version: 13\" --header \"Sec-WebSocket-Key: x\" http://localhost:8765/` — a resposta `101` prova o upgrade para linha aberta. Só avance quando entender cada cabeçalho do pedido e por que a resposta 101 (e não 200) significa sucesso. Depois recite o panorama da Etapa 4 pela direção (só o servidor fala? os dois falam? máquinas com contrato?), liste as quatro armadilhas da Etapa 5 com o preço de cada uma e refaça a Etapa 6 até explicar sem olhar por que o sucesso do upgrade é 101 e não 200.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -24159,6 +24300,41 @@
       "type": "paragraph"
     },
     {
+      "type": "heading",
+      "text": "Etapa 5 — Cada acordo para quê: 2PC, coreografia e orquestração"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com cadeado e dança apresentados, a pergunta vira cardápio: cada mecanismo de acordo serve a um tamanho de problema, e o erro clássico é levar saga para cofre — ou 2PC para feira. O 2PC fica no cofre: poucos participantes, mesmo time, mesma transação curta — débito e crédito dentro de casa, onde travar meio segundo custa menos que reconciliar por uma semana. A coreografia serve a feira de donos diferentes: cada serviço reage a evento e publica o próximo, sem maestro — barato de montar, caro de depurar quando a dança tem dez pares, porque o roteiro mora espalhado nos ouvidos de cada um. A Orquestração entra quando a Saga cresce: um maestro guarda o roteiro, manda cada passo e registra onde parou — centraliza o roteiro sem travar os participantes, e retoma do ponto exato após qualquer queda. E o Outbox mora embaixo de todas as danças: sem evento gravado na mesma transação local, coreografia e maestro trabalham sobre furo. Decore pelo dono: mesmo dono e curta duração, 2PC; donos diferentes e longa duração, Saga — informal até doer, com maestro quando doer."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Poucos recursos, mesmo time, segundos? 2PC: cadeado global pago com latência curta.",
+        "Serviços independentes, fluxo simples? Coreografia: evento chama evento, sem maestro.",
+        "Fluxo longo com ramificações e retry? Orquestração: roteiro central que retoma do ponto exato.",
+        "Evento que não pode se perder? Outbox: dado e evento no mesmo commit local.",
+        "Consumidor que pode receber duas vezes? [Idempotência](https://pt.wikipedia.org/wiki/Idempot%C3%AAncia): mesma chave, mesmo efeito, sempre."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Armadilhas clássicas: onde a dança tropeça"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro tropeços derrubam saga em produção. Primeiro: publicar o evento fora da transação local — o banco confirma e o processo cai antes de publicar, e o passo seguinte nunca acontece: Saga sem Outbox é promessa sem recibo. Segundo: Compensação que não é idempotente — o estorno roda duas vezes e o cliente recebe o reembolso em dobro, porque retry atingiu ação que só sabia rodar uma vez; toda Compensação precisa da mesma chave de Idempotência do passo original. Terceiro: compensar fora da ordem reversa — soltar o estoque antes de estornar o pagamento deixa janela onde o item vende duas vezes; o desfazer lógico anda de trás para frente, sem atalho. Quarto: coreografia gigante sem maestro — dez serviços reagindo a eventos cruzados e ninguém consegue desenhar o fluxo inteiro, então o incidente vira arqueologia de logs; quando o roteiro não cabe mais na cabeça, é hora da Orquestração. Regra de bolso: passo sem compensação testada é dívida com juros de madrugada."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 7 — Exemplo guiado: a compra que falha no pagamento"
+    },
+    {
+      "type": "paragraph",
+      "text": "Desenhe a compra em três serviços — estoque, pagamento, entrega — e rode mentalmente os dois finais antes de conferir. Caminho feliz: reserva o estoque (Compensação: soltar), cobra o cartão (Compensação: estornar), agenda a entrega (Compensação: cancelar); cada passo grava dado e evento no Outbox e publica, o próximo reage — gabarito do sucesso: três commits locais, três eventos, nenhuma trava global. Caminho triste: reserva ok, cobrança FALHA — gabarito: nada de rollback físico, e sim Compensação na ordem reversa, soltando a reserva; a entrega nem é chamada, e o cliente vê pedido cancelado com motivo, não pedido fantasma. Depois responda sem olhar: por que a Saga não tem rollback, e sim Compensação? Porque cada passo já commitou local e publicou — o passado não se apaga, se desfaz com nova ação. Acertar os dois caminhos com a ordem da Compensação é dançar sem pisar no pé."
+    },
+    {
       "items": [
         {
           "text": "Garcia-Molina e Salem publicam as Sagas: transações longas quebradas em passos com compensações — o paper que a era dos microsserviços ressuscitaria.",
@@ -24221,7 +24397,7 @@
       "youtubeId": "4AyInuG8bEk"
     },
     {
-      "text": "Rode o código e observe o caminho feliz e a compensação em ordem reversa quando o pagamento falha; depois adicione um quarto passo (nota fiscal) com sua compensação e teste. No papel, desenhe uma compra em 3 serviços e marque onde mora o outbox de cada um. Só avance quando responder: por que saga não tem rollback, e sim compensação? A prova exige 100%.",
+      "text": "Rode o código e observe o caminho feliz e a compensação em ordem reversa quando o pagamento falha; depois adicione um quarto passo (nota fiscal) com sua compensação e teste. No papel, desenhe uma compra em 3 serviços e marque onde mora o outbox de cada um. Só avance quando responder: por que saga não tem rollback, e sim compensação? A prova exige 100%. Depois recite o cardápio da Etapa 5 pelo dono (mesmo dono ou donos diferentes?), liste as quatro armadilhas da Etapa 6 com o preço de cada uma e refaça os dois finais da Etapa 7 marcando onde mora cada outbox.",
       "title": "Mão na massa",
       "type": "callout"
     }
@@ -26206,6 +26382,41 @@
       "type": "list"
     },
     {
+      "type": "heading",
+      "text": "Etapa 4 — Cada técnica para quê: o panorama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com filtro, resumo e reaproveitamento apresentados, a pergunta vira cardápio: cada técnica do kit tem um emprego, e chamar a errada é treinar à toa. A Convolução serve à estrutura local — borda, textura, parte de objeto onde quer que apareça: peso compartilhado dá a mesma detecção em qualquer posição com pouquíssimo parâmetro, e é por isso que ela abre toda rede de visão. O Pooling serve ao resumo — menos dimensão, mais invariância a deslocamento pequeno: use quando o mapa está grande demais e memorizando, nunca como substituto de dado variado. O Transfer learning serve à escassez — pouco rótulo, pouca conta: base genérica congelada mais cabeça nova treinada resolve o projeto de fim de semana que do zero pediria laboratório. O Data augmentation serve à variedade sem coleta — giro, corte e luz plausíveis mostram à rede uma variante inédita por época e combatem o Overfit visual. E a validação por classe serve à honestidade: matriz de confusão e erro por grupo revelam o que a acurácia global esconde — inclusive o viés de dataset que vira discriminação na rua. Decore pelo sintoma: mapa gigante, Pooling; dado curto, Transfer learning; fundo decorado, Data augmentation."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Detectar padrão local em qualquer posição? Convolução: filtro aprendido com peso compartilhado.",
+        "Mapa grande memorizando? Pooling: máximo ou média por região, menos dimensão.",
+        "Pouco rótulo e pouca GPU? Transfer learning: congela a base, treina só a cabeça.",
+        "Rede decorando fundo? Data augmentation: variante plausível por época, sem coletar foto.",
+        "Acurácia alta e erro concentrado? Validação por classe: Overfit visual se denuncia por grupo."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: onde a rede decora em vez de aprender"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro armadilhas derrubam projeto de visão. Primeira: treinar do zero sem motivo — milhões de parâmetros famintos com dataset de centenas de fotos só produzem [sobreajuste](https://pt.wikipedia.org/wiki/Sobreajuste): 100% no treino, vexame em foto nova; com dado curto, o padrão é backbone pronto e cabeça nova. Segunda: vazamento entre treino e validação — a mesma foto (ou o mesmo paciente, o mesmo aparelho) nos dois lados infla a métrica e esconde o fracasso; split honesto separa pela fonte, não pela fileira. Terceira: julgar só pela acurácia global — 95% geral com 40% na classe rara é modelo que ignora justamente o caso que importa; matriz de confusão e erro por classe, sempre. Quarta: augmentation implausível — girar raio-X de cabeça para baixo ou estourar o contraste além do aparelho real ensina a rede um mundo que não existe; variação precisa caber no domínio do deploy. Regra de bolso: métrica boa demais, desconfie do split; erro concentrado, desconfie do dataset."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: a conta da convolução à mão"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode o código da aula e confira cada número do gabarito antes de seguir. A imagem 8×8 vira Convolução 6×6 — gabarito das formas: cada dimensão encolhe 2 porque o filtro 3×3 só cabe em 6 posições por eixo (8 − 3 + 1). O Pooling 2×2 sobre o 6×6 vira 3×3 — gabarito: 6 dividido por 2 em cada eixo, sem resto nem chute. Agora o valor: na posição (0,0), o filtro soma a coluna da esquerda e subtrai a da direita — com a imagem valendo linha vezes 8 mais coluna sobre 64, a conta dá (0 + 8 + 16) − (2 + 10 + 18) sobre 64, ou seja, −6/64 = −0,09375 — gabarito exato do conv[0,0], conferido por execução. Negativo aqui significa transição clara-para-escura naquela vizinhança: o filtro é detector de borda vertical, e cada posição do mapa é um voto desses. Acertar formas e o −0,09375 sem olhar é enxergar a Convolução por dentro — e nunca mais chamar mapa de características de caixa-preta."
+    },
+    {
       "items": [
         {
           "text": "LeCun treina convolução com backprop para ler dígitos de cheque: a LeNet prova que filtro aprendido lê manuscrito antes do deep ser prático.",
@@ -26268,7 +26479,7 @@
       "youtubeId": "jYmwMKAXrB8"
     },
     {
-      "text": "Mão na massa no Colab: rode o código acima e confira as formas img → conv → pool na saída. Depois baixe um backbone pequeno (MobileNet), congele a base, treine só a cabeça num dataset de 2-3 classes e compare com e sem augmentation medindo por classe. Valide em foto nova, do dispositivo real — e reporte a matriz de confusão, não só a acurácia.",
+      "text": "Mão na massa no Colab: rode o código acima e confira as formas img → conv → pool na saída. Depois baixe um backbone pequeno (MobileNet), congele a base, treine só a cabeça num dataset de 2-3 classes e compare com e sem augmentation medindo por classe. Valide em foto nova, do dispositivo real — e reporte a matriz de confusão, não só a acurácia. Depois recite o panorama da Etapa 4 pelo sintoma, liste as quatro armadilhas da Etapa 5 com o preço de cada uma e refaça a Etapa 6 inteira à mão — formas e o −0,09375 — até bater com a saída do código.",
       "title": "Mão na massa",
       "type": "callout"
     }
