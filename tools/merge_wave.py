@@ -89,6 +89,8 @@ def main() -> None:
     mpath = WAVES / fase / "manifest.json"
     manifest = json.loads(mpath.read_text())
     assert manifest.get("done"), f"{fase}: manifest sem done:true"
+    if isinstance(manifest.get("topics"), list):  # tolera [{tid, ...}]
+        manifest["topics"] = {t.pop("tid"): t for t in manifest["topics"]}
 
     arts = {lang: json.loads((ROOT / "data" / f"articles.{lang}.json").read_text()) for lang in ("pt", "en")}
     cur = {lang: json.loads((ROOT / "data" / f"curriculum.{lang}.json").read_text()) for lang in ("pt", "en")}
