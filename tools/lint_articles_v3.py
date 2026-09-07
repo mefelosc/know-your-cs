@@ -25,7 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LINK_RE = re.compile(r"\[([^\[\]]+)\]\((https:\/\/(?:[^()\s]|\([^()\s]*\))*)\)")
 
 # Tópicos já reescritos no modelo V3 (aumentar a cada lote; 1 tópico = 1 commit).
-V3_TOPICS = {"terminal-git", "numeros-codigos", "logica-discreta"}
+V3_TOPICS = {"terminal-git", "numeros-codigos", "logica-discreta", "historia-da-computacao"}
 
 GENERIC_PT = {
     "história",
