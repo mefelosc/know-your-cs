@@ -68,35 +68,35 @@ export interface LevelMeta {
 export const LEVELS: LevelMeta[] = [
   {
     id: 'intro',
-    areaIds: ['comeco', 'fundamentos'],
+    areaIds: ['f0', 'f1', 'f2'],
     pt: {
       name: 'Intro — experimente',
-      tagline: 'Para descobrir se CS é para você: do mapa geral aos primeiros programas.',
-      prereq: 'Sem pré-requisito. Comece pelo tópico 01 e siga em ordem.'
+      tagline: 'Para descobrir se CS é para você: pré-requisitos, matemática e os primeiros programas.',
+      prereq: 'Sem pré-requisito. Comece pela Fase 0 e siga em ordem.'
     },
     en: {
       name: 'Intro — try it out',
-      tagline: 'To find out if CS is for you: from the big picture to first programs.',
-      prereq: 'No prerequisites. Start at topic 01 and follow in order.'
+      tagline: 'To find out if CS is for you: prerequisites, math and first programs.',
+      prereq: 'No prerequisites. Start at Phase 0 and follow in order.'
     }
   },
   {
     id: 'core',
-    areaIds: ['matematica', 'dsa', 'sistemas', 'banco-dados', 'engenharia', 'teoria'],
+    areaIds: ['f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12'],
     pt: {
       name: 'Core — obrigatório',
-      tagline: 'O núcleo que todo graduando cursa: matemática, algoritmos, sistemas, dados, engenharia e teoria.',
-      prereq: 'Intro concluído (ou equivalente). Matemática pode correr em paralelo desde o início.'
+      tagline: 'O núcleo que todo graduando cursa: algoritmos, arquitetura, SO, redes, dados, linguagens, engenharia, teoria, distribuídos e segurança.',
+      prereq: 'Intro concluído (ou equivalente).'
     },
     en: {
       name: 'Core — required',
-      tagline: 'The nucleus every major takes: math, algorithms, systems, data, engineering and theory.',
-      prereq: 'Intro done (or equivalent). Math can run in parallel from the start.'
+      tagline: 'The nucleus every major takes: algorithms, architecture, OS, networks, data, languages, engineering, theory, distributed and security.',
+      prereq: 'Intro done (or equivalent).'
     }
   },
   {
     id: 'avancado',
-    areaIds: ['eletivas'],
+    areaIds: ['f13', 'f14', 'f15'],
     pt: {
       name: 'Avançado — eletivas',
       tagline: 'Aprofunde por interesse: escolha a frente que quer dominar.',
