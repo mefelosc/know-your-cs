@@ -34,7 +34,7 @@
       <p>{$t('brief_p2')}</p>
       <p>{$t('brief_p3')}</p>
     </div>
-    <a href="/historia" class="inline-block mt-3 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
+    <a href="/topic/historia-da-computacao" class="inline-block mt-3 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
       {$t('read_full_history')}
     </a>
   </div>

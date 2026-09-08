@@ -88,13 +88,12 @@ sugestão, não prisão.
 
 - Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
-- Rotas: `/` (home + chamada do Roadmap), `/capitulos` (índice das 16 fases com cadeado),
-  `/historia` (narrativa em 10 partes pt/en), `/semestre/[id]` (caminho de nós + marco + gate),
+- Rotas: `/` (home + chamada do Roadmap — o card “breve história” leva à aula 1, `/topic/historia-da-computacao`), `/capitulos` (índice das 16 fases com cadeado),
   `/curriculo` (mapa completo, legado navegável), `/area/[id]`,
   `/topic/[id]`, `/quiz/[level]` (pré-renderizadas; `prerender = true` no layout).
 - Camada de fases Grok: `src/lib/semesters.ts` (16 fases F0–F15, 160 tópicos,
   10/fase, funções puras + `semesters.test.ts`, trilho via `phaseOrder`/
-  `phaseNeighbors`); história em `src/lib/history.ts` (paridade pt/en); palavra rotativa em
+  `phaseNeighbors`); palavra rotativa em
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
 - Termos: **Roadmap**; trilho chamado de **fase** ("Fase N — X", F0–F15 Grok);
   Tópico (não Etapa), Quiz (não Prova), Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
