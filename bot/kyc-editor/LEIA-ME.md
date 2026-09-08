@@ -7,7 +7,8 @@ o resto (skills padrão, caches) todo Hermes já tem.
 
 ```bash
 git clone https://github.com/mefelosc/know-your-cs   # se ainda não tem
-~/know-your-cs/bot/kyc-editor/setup.sh
+cd know-your-cs
+./bot/kyc-editor/setup.sh
 ```
 
 O script cria o perfil Hermes `kyc-editor`, liga SOUL/skill ao repo via
