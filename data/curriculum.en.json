@@ -15617,6 +15617,283 @@
         ],
         "buildsOn": "Uses arvores-heaps (flattened trees) and amortized big-o proof.",
         "depth": 3
+      },
+      {
+        "id": "coloracao-grafos",
+        "areaId": "dsa",
+        "title": "Graph coloring",
+        "why": "Four colors, timetables and registers: painting without conflict.",
+        "explainPrompt": "Explain chromatic number, bipartite graphs and greedy with an example.",
+        "readings": [
+          {
+            "title": "Graph coloring (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Graph_coloring",
+            "desc": "Definitions, chromatic number and heuristics: the English reference."
+          },
+          {
+            "title": "Four color theorem (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Four_color_theorem",
+            "desc": "From Guthrie's problem to the computer proof: the full story."
+          }
+        ],
+        "books": [
+          {
+            "title": "Graph Theory",
+            "author": "Reinhard Diestel",
+            "chapter": "Ch. 5: Colouring",
+            "desc": "Coloring with rigor and short proofs: the canonical reference."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "co-q1",
+            "question": "The chromatic number χ(G) of a graph is…",
+            "options": [
+              "The number of vertices",
+              "The number of edges",
+              "The smallest number of colors in a proper coloring",
+              "The length of the longest simple path"
+            ],
+            "correctIndex": 2,
+            "explanation": "Right: χ(G) is the minimum colors with neighbors always different — not a vertex or edge count."
+          },
+          {
+            "id": "co-q2",
+            "question": "Every bipartite graph…",
+            "options": [
+              "Needs 4 colors",
+              "Is 2-colorable",
+              "Contains an odd cycle",
+              "Is necessarily planar"
+            ],
+            "correctIndex": 1,
+            "explanation": "Right: bipartite equals 2-colorable, tested with two-color BFS in linear time."
+          },
+          {
+            "id": "co-q3",
+            "question": "The Four Color Theorem states that…",
+            "options": [
+              "Every planar map colors with at most 4 colors",
+              "Every graph needs exactly 4 colors",
+              "3 colors suffice for any graph",
+              "Map coloring is polynomial"
+            ],
+            "correctIndex": 0,
+            "explanation": "Right: it holds for planar maps — off the plane (e.g. K5) 4 colors may fail."
+          },
+          {
+            "id": "co-q4",
+            "question": "The greedy coloring algorithm…",
+            "options": [
+              "Always finds the chromatic number",
+              "Runs in exponential time",
+              "Only works on planar graphs",
+              "Is linear, but the result depends on vertex order"
+            ],
+            "correctIndex": 3,
+            "explanation": "Right: fast with no optimality guarantee — visit order changes the color count."
+          },
+          {
+            "id": "co-q5",
+            "question": "At a university, each exam is a vertex with edges between exams sharing a student. Each coloring color means…",
+            "options": [
+              "A conflict-free time slot",
+              "A classroom",
+              "A professor",
+              "A student"
+            ],
+            "correctIndex": 0,
+            "explanation": "Right: color = time slot; neighbors (conflicts) never share one."
+          },
+          {
+            "id": "co-q6",
+            "question": "In Chaitin's register allocator with K registers, the compiler tries to…",
+            "options": [
+              "Color the interference graph with K colors",
+              "Sort variables by name",
+              "Use K colors per variable",
+              "Eliminate the flow graph"
+            ],
+            "correctIndex": 0,
+            "explanation": "Right: K colors for K registers; an uncolored variable spills to the stack."
+          },
+          {
+            "id": "co-q7",
+            "question": "If a graph contains a 5-vertex clique (K5), then…",
+            "options": [
+              "χ(G) = 2",
+              "χ(G) ≤ 4",
+              "χ(G) ≥ 5",
+              "The graph is planar"
+            ],
+            "correctIndex": 2,
+            "explanation": "Right: 5 pairwise-adjacent vertices need 5 distinct colors — and K5 is not even planar."
+          },
+          {
+            "id": "co-q8",
+            "question": "Gotcha: a classmate 2-colored a graph containing a triangle. What happened?",
+            "options": [
+              "Nothing: triangles are 2-colorable",
+              "Mistake: an odd cycle needs at least 3 colors",
+              "Correct: planar always uses 2 colors",
+              "Mistake: triangles need 4 colors"
+            ],
+            "correctIndex": 1,
+            "explanation": "Right: a triangle is an odd cycle (3) — bipartite graphs have none, so 2 colors are impossible."
+          },
+          {
+            "id": "co-q9",
+            "question": "Gotcha: greedy used 5 colors on a graph. Can I conclude χ(G) = 5?",
+            "options": [
+              "No: greedy gives an upper bound, the optimum may be smaller",
+              "Yes: greedy is always optimal",
+              "Yes: 5 colors prove minimality",
+              "No: greedy only works on bipartite graphs"
+            ],
+            "correctIndex": 0,
+            "explanation": "Right: greedy proves 5 suffice, never that 5 are necessary — reorder and retry."
+          },
+          {
+            "id": "co-q10",
+            "question": "Gotcha: 'since planar maps use 4 colors, every graph uses 4 colors'. The error is…",
+            "options": [
+              "Maps are not graphs",
+              "The theorem is planar-only; K5 needs 5",
+              "4 colors never suffice",
+              "Coloring does not apply to maps"
+            ],
+            "correctIndex": 1,
+            "explanation": "Right: the theorem is about planar graphs — K5 (non-planar) is the classic 5-demanding counterexample."
+          }
+        ],
+        "videos": [
+          {
+            "title": "The Four Color Map Theorem (Numberphile)",
+            "url": "https://www.youtube.com/watch?v=NgbK43jB4rQ",
+            "meta": "Numberphile · Mathematics",
+            "desc": "A história do teorema das quatro cores: de Guthrie a Appel e Haken, com mapas de verdade."
+          }
+        ],
+        "content": [
+          {
+            "type": "lede",
+            "text": "How many colors suffice to paint a map so neighbors never share a color? How many exam slots fit in a week with no conflicts? Both questions are one: given a [graph](https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)), assign colors to vertices so neighbors never share one — [graph coloring](https://en.wikipedia.org/wiki/Graph_coloring). The smallest number of colors that manages it is the chromatic number, and it shows up in timetables, CPU registers, and radio frequencies."
+          },
+          {
+            "type": "heading",
+            "text": "Step 1 — History first: from map to theorem"
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1852, student Francis Guthrie was coloring the counties of England and noticed 4 colors always sufficed — he told his brother, who told Augustus De Morgan. The [four-color problem](https://en.wikipedia.org/wiki/Four_color_theorem) was born. In 1879 Alfred Kempe published a proof that seemed to settle it — and in 1890 Percy Heawood found the flaw, salvaging only the five-color theorem. The lesson for the whole course: wrong proofs teach too — Kempe chains became a permanent tool."
+          },
+          {
+            "type": "paragraph",
+            "text": "The ending came in 1976: Kenneth Appel and Wolfgang Haken proved four colors with computer help — 1936 configurations checked by machine, later cut to 633 by Robertson, Sanders, Seymour and Thomas (1996). It was the first major proof no human checks by hand, hence the controversy: what counts as proof when part of it runs on silicon? Keep the definition that runs through this lesson: a proper coloring assigns colors to vertices so every [edge](https://en.wikipedia.org/wiki/Edge_(graph_theory)) joins different colors — and the chromatic number χ(G) is the smallest number of colors achieving it."
+          },
+          {
+            "type": "code",
+            "lang": "python",
+            "text": "# Greedy: paint each vertex with the smallest color free among neighbors.\n# Fast (linear), but quality depends on the ORDER of vertices.\ndef greedy_coloring(adj):\n    color = {}\n    for v in adj:  # change the order and the color count may change!\n        used = {color[w] for w in adj[v] if w in color}\n        c = 0\n        while c in used:\n            c += 1\n        color[v] = c\n    return color\n\n# E.g. path A-B-C-D with order [A, C, B, D] uses 3 colors;\n# with order [A, B, C, D] it uses 2 (optimal). Order matters."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — Where it fits: from bipartite to NP-hard"
+          },
+          {
+            "type": "paragraph",
+            "text": "The simplest case decides everything: a graph is [bipartite](https://en.wikipedia.org/wiki/Bipartite_graph) if and only if it is 2-colorable — if and only if it has no odd cycle. And testing that is cheap: [breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search) painting alternating layers runs in linear time. The general case is hard: deciding whether 3 colors suffice is [NP-complete](https://en.wikipedia.org/wiki/NP-completeness), and approximating the chromatic number is worse. Planar maps are the famous exception — [every planar map needs at most 4 colors](https://en.wikipedia.org/wiki/Four_color_theorem) — but off the plane there is no shortcut."
+          },
+          {
+            "type": "paragraph",
+            "text": "Two bounds fence χ(G) from below and above: from below, the largest [clique](https://en.wikipedia.org/wiki/Clique_(graph_theory)) — 5 pairwise-adjacent vertices force 5 colors. From above, greedy never uses more than Δ+1 colors (Δ = max degree), since each vertex has at most Δ neighbors blocking colors. Practice lives between: heuristics like DSATUR and Welsh-Powell ordering find good colorings fast without promising optimality — the classic exact-exponential versus greedy-approximation trade-off."
+          },
+          {
+            "type": "timeline",
+            "items": [
+              {
+                "year": "1852",
+                "title": "Guthrie and four colors",
+                "text": "Francis Guthrie notices 4 colors suffice for the map of England; De Morgan spreads the problem among mathematicians."
+              },
+              {
+                "year": "1879–1890",
+                "title": "Kempe errs, Heawood salvages",
+                "text": "Kempe publishes a proof using color-swap chains; Heawood finds the flaw in 1890 and proves the five-color theorem with the same technique."
+              },
+              {
+                "year": "1976",
+                "title": "Appel and Haken with a computer",
+                "text": "First major machine-assisted proof: 1936 configurations checked by program. Controversy over what counts as proof."
+              },
+              {
+                "year": "1996",
+                "title": "Lean proof: 633 cases",
+                "text": "Robertson, Sanders, Seymour and Thomas cut the check to 633 configurations and publish a shorter, checkable proof."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 3 — What it is for: timetables, registers, frequencies"
+          },
+          {
+            "type": "paragraph",
+            "text": "Coloring is scheduling: each exam a vertex, each pair sharing a student an edge — each color a conflict-free slot. Compilers do the same with variables: Chaitin's [register allocator](https://en.wikipedia.org/wiki/Register_allocation) builds the interference graph and colors it with K colors for K registers; the rest spills to the stack. Radio and mobile repeat the pattern with frequencies, and [Sudoku](https://en.wikipedia.org/wiki/Sudoku) is coloring in disguise: 9 colors, 81 vertices, row, column and box constraints."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Exam and class timetables: one vertex per event, one edge per conflict, one color per slot.",
+              "Compiler registers: interference graph with K colors for K registers (Chaitin).",
+              "Radio and mobile frequencies: neighboring stations must not repeat a frequency.",
+              "Sudoku: 9 colors with row, column and box constraints — coloring with extra rules.",
+              "Maps and cartography: the original case — planar always fits in 4 colors."
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "items": [
+              {
+                "term": "Chromatic number χ(G)",
+                "definition": "Smallest number of colors in a proper coloring of the graph: neighbors always get different colors."
+              },
+              {
+                "term": "Bipartite graph",
+                "definition": "2-colorable graph; equivalent to having no odd cycle and testable with breadth-first search."
+              },
+              {
+                "term": "Greedy coloring",
+                "definition": "Linear heuristic painting each vertex with the smallest free color; fast, but the result depends on order."
+              },
+              {
+                "term": "Kempe chain",
+                "definition": "Connected component of two colors used to swap colors and free room; basis of the 4-color proof."
+              },
+              {
+                "term": "Planar graph",
+                "definition": "Graph drawable with no crossing edges; every planar graph is 4-colorable by the four-color theorem."
+              }
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "Study: run the greedy code with two different orders on the same graph and count colors. Then test whether a graph is bipartite with two-color BFS — if you find an odd cycle, 2 colors are impossible. Finish by coloring the France map on the cover with 4 colors by hand."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/France-four-color-map.svg/960px-France-four-color-map.svg.png",
+          "alt": "Map of France colored with four colors",
+          "caption": "Four colors, zero equal neighbors: the map of France as a proper coloring of a planar graph.",
+          "credit": "CC BY-SA 4.0 WalkingRadiance, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:France-four-color-map.svg"
+        },
+        "requires": [
+          "grafos-intro",
+          "ordenacao-grafos"
+        ],
+        "buildsOn": "Uses traversals and big-O to paint graphs with the fewest colors.",
+        "depth": 3
       }
     ]
   },

@@ -67,7 +67,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f3',
-    topicIds: ['two-pointers', 'ordenacao-grafos', 'algoritmos-strings', 'arvores-heaps', 'union-find', 'recursao', 'hash-dinamica', 'dp-greedy', 'grafos-avancados', 'arvores-avancadas'],
+    topicIds: ['two-pointers', 'ordenacao-grafos', 'algoritmos-strings', 'arvores-heaps', 'union-find', 'recursao', 'hash-dinamica', 'dp-greedy', 'grafos-avancados', 'arvores-avancadas', 'coloracao-grafos'],
     pt: {
       name: 'Fase 3 — Algoritmos',
       tagline: 'Medir, estruturar, dividir: o coração das entrevistas.',
