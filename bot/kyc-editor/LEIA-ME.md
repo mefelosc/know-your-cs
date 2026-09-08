@@ -23,3 +23,5 @@ Notas:
 - NUNCA commite `.env`, `state.db` ou caches — segredos ficam só na
   máquina local.
 - `config.yaml` aqui não tem segredos (só modelo + comentários).
+- Opcional recomendado: no `config.yaml` do perfil, aponte `terminal.cwd`
+  para o clone local do repo — a SOUL assume o diretório da sessão.

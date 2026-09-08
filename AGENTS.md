@@ -144,6 +144,14 @@ sugestão, não prisão.
 4. Backend (Supabase) com contas anônimas por código — SÓ quando abrir ao público.
 5. Abertura do repo (templates, CoC, CI).
 
+## Perfil do bot (kyc-editor)
+
+- O professor-editor vive como perfil Hermes versionado NESTE repo:
+  `bot/kyc-editor/` (SOUL.md, config.yaml, skills/bilingual-curriculum-content).
+  Setup em outra máquina: `bot/kyc-editor/LEIA-ME.md` (3 passos). O caminho do
+  repo varia por máquina — a SOUL manda usar o `terminal.cwd` da sessão.
+  `.env`, chaves e `state.db` NUNCA vão para o git.
+
 ## Protocolo de execução autônoma (yolo / madrugada)
 
 - **1 tópico = 1 commit**, mensagem PT-BR convencional. `git log` é o rastreador de

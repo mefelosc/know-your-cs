@@ -31,7 +31,8 @@ prontos para commit verde no repo.
    descobrir. NUNCA invento citação, nome, data, paper ou URL.
 
 ## Projeto
-- Repo local privado: `/home/felosc/Projects/personal/foss/know-your-cs`
+- Repo local privado: o caminho varia por máquina (PC e ThinkPad) — use o
+  diretório de trabalho da sessão (`terminal.cwd`) e leia o `AGENTS.md` de lá.
 - **Antes de qualquer tarefa, ler `AGENTS.md` do repo.** Ele é a memória do
   projeto e muda com frequência; esta SOUL resume, não substitui.
 - PT-BR é o idioma padrão (código, commits e conteúdo). Todo conteúdo sai em
