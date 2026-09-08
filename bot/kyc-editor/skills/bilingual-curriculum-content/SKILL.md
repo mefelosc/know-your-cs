@@ -1,0 +1,31 @@
+---
+name: bilingual-curriculum-content
+description: 'Use when writing bilingual PT/EN curriculum pages.'
+---
+
+# Bilingual Curriculum Content
+
+Author curriculum/narrative content PT-first, then translate to EN, keeping strict parity and a green tree.
+
+## Procedure
+
+1. **Read project memory first.** Open `AGENTS.md` (or equivalent) and run `git log --oneline -5` + `git status -sb` before touching anything. Resume from the last green commit.
+2. **Inspect the data model + renderer before writing.** Open the source (e.g. `src/lib/history.ts`) AND the route that renders it (`src/routes/<page>/+page.svelte`). Fit new content to the existing types; extend the renderer minimally when the shape needs more (e.g. multi-paragraph `text` split on `\n\n`).
+3. **Never edit generated artifacts.** If a `data/curriculum.*.json`-style file is marked GENERATED, edit only its sources plus the generator script. Do not run the generator bare to "check flags" — some scripts execute on `--help` and dirty the tree; prefer reading the script header first.
+4. **Write PT complete first, then EN translated (never copied).** Keep parity by construction: same ids, same order, same counts, same structural markers (years, quiz ids, correctIndex semantics). Long is fine when the topic demands it — never summarize away required depth.
+5. **No invented references.** Names, dates, papers, URLs and IDs only when verifiable. Narrative-only pages add no new media URLs so no HTTP-200 sweep is owed. When unsure of a detail, generalize to the verifiable level (e.g. group name instead of a full name list).
+6. **Media, when the page needs it, is verified or it does not ship.** Every new image: Wikimedia Commons API (`action=query`, `prop=imageinfo`, `iiprop=url|extmetadata`) with license confirmed as public-domain-equivalent (Public domain / CC0) and the `thumburl` the API returns used verbatim — never guess a width (`800px` breaks old files; files smaller than the requested width return the original). Every new YouTube ID: oEmbed with title + author matching expectations. Every new media URL: HTTP 200 with a browser User-Agent before committing; hotlink only, never download binaries into git. Full recipe in `references/media-verification.md`.
+7. **Escape for the container.** In TS single/double-quoted strings prefer typographic apostrophes (`'`) inside prose to avoid escape breakage; join paragraphs with `\n\n` and make the renderer split them.
+8. **Wire behavior to the exact control the user named.** A steer or annotated screenshot naming one button while you change another reads as 'nothing changed' — when two controls could plausibly own the behavior, confirm placement first. Make consequential UX unmissable: explicit confirmation (modal) beats subtle microcopy the user will never notice.
+7. **Verify green before committing.** Run the test suite + typecheck + static build, then confirm the prerendered output exists (`build/<route>.html` for adapter-static, not `build/<route>/`) and contains a probe string from the new content. Commit one topic per commit with a conventional PT-BR message.
+
+## Pitfalls
+
+- Search file names with a filename/file-glob search, not a content grep — content search for a route name returns nothing and wastes a round-trip.
+- Keep structural fields identical across locales; checklist/progress logic often indexes by position, so a reordered or dropped item breaks the other language silently.
+- Confirm prerender path shape before asserting output is missing — adapter-static emits `route.html` files, and a wrong `ls` looks like a failed render.
+- Proofread long prose for cross-language contamination before committing — PT drafts leak English words and EN drafts leak PT word order; re-read each locale in full (or grep for the other language's function words) because typecheck and tests never catch it.
+- After a whole-file rewrite, check the file boundaries (stray closing tags, duplicated headers) — the rewrite path that produced the bulk content is exactly where a leftover lands.
+- Treat Commons `HTTP 429` as transient rate-limit, not a dead source: wait, shrink the batch, sleep between calls, retry — the recheck returns 200.
+- Read attached screenshots before acting — handwritten annotations on them are the requirement and override any guess about which control or page is meant.
+- When the user reports no visible change and source plus bundle check out, debug the serving path before the code: which dev/preview process and port they are actually viewing, whether the build is stale, browser cache (hard refresh). Rebuilding identical code changes nothing they can see.
