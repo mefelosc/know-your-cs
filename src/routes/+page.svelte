@@ -5,6 +5,8 @@
   import { SEMESTERS } from '$lib/semesters';
   import Typewriter from '$lib/components/Typewriter.svelte';
 
+  let showStartModal = false;
+
   $: counts = resourceCounts($locale);
   $: allIds = SEMESTERS.flatMap((s) => s.topicIds);
   $: doneCount = allIds.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length;
@@ -14,6 +16,8 @@
       : ['fluency.', 'mastery.', 'autonomy.', 'certainty.', 'clarity.'];
 
 </script>
+
+<svelte:window on:keydown={(e) => { if (e.key === 'Escape') showStartModal = false; }} />
 
 <!-- HERO (roadmap) + BREVE HISTÓRIA + CTA: tudo em 1 viewport, sem scroll -->
 <div class="max-w-4xl mx-auto px-4 min-h-[calc(100dvh-61px)] flex flex-col justify-center py-6">
@@ -34,9 +38,13 @@
       <p>{$t('brief_p2')}</p>
       <p>{$t('brief_p3')}</p>
     </div>
-    <a href="/topic/historia-da-computacao" class="inline-block mt-3 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
+    <button
+      type="button"
+      on:click={() => (showStartModal = true)}
+      class="inline-block mt-3 text-sm font-semibold underline underline-offset-4 hover:opacity-80 cursor-pointer"
+    >
       {$t('read_full_history')}
-    </a>
+    </button>
   </div>
   <aside class="rounded-3xl bg-stone-200/60 text-stone-900 dark:bg-stone-900 dark:text-stone-100 ring-1 ring-stone-900/10 dark:ring-white/10 p-4 sm:p-5 text-center flex flex-col justify-center shadow-sm">
     <p class="mono text-[11px] uppercase tracking-[0.2em] opacity-70 tabular-nums">16 {$locale === 'pt' ? 'fases' : 'phases'} · {allIds.length} {$t('topics')}</p>
@@ -48,8 +56,32 @@
     >
       {$t('start_roadmap')}
     </a>
-    <p class="mt-2 text-[12px] opacity-70 leading-relaxed">{$t('start_warning')}</p>
     <p class="mono text-xs opacity-70 tabular-nums mt-2.5">{doneCount}/{allIds.length} · {allIds.length ? Math.round((doneCount / allIds.length) * 100) : 0}%</p>
   </aside>
 </section>
+
+{#if showStartModal}
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={$t('start_modal_title')}>
+    <button type="button" aria-label={$t('start_modal_back')} class="absolute inset-0 bg-black/50 cursor-default" on:click={() => (showStartModal = false)}></button>
+    <div class="relative rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl p-6 sm:p-7 max-w-sm text-center">
+      <h2 class="serif text-xl font-bold">{$t('start_modal_title')}</h2>
+      <p class="text-sm text-stone-600 dark:text-stone-300 mt-2 leading-relaxed">{$t('start_modal_body')}</p>
+      <div class="mt-5 flex gap-2 justify-center">
+        <a
+          href="/topic/historia-da-computacao"
+          class="inline-block rounded-lg bg-stone-950 text-stone-50 dark:bg-stone-50 dark:text-stone-950 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
+        >
+          {$t('start_modal_go')}
+        </a>
+        <button
+          type="button"
+          on:click={() => (showStartModal = false)}
+          class="inline-block rounded-lg ring-1 ring-stone-900/15 dark:ring-white/15 font-semibold text-sm px-6 py-3 hover:opacity-80 transition-opacity cursor-pointer"
+        >
+          {$t('start_modal_back')}
+        </button>
+      </div>
+    </div>
+  </div>
+{/if}
 </div>

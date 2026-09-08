@@ -219,10 +219,13 @@ const dict = {
   ritual_full: { pt: 'ler → ver → vistos → quiz 100%', en: 'read → watch → seen → 100% quiz' },
   suggested_load: { pt: 'Ritmo sugerido', en: 'Suggested pace' },
   start_roadmap: { pt: 'Iniciar roadmap →', en: 'Start the roadmap →' },
-  start_warning: {
-    pt: 'Ao apertar, o roadmap começa: as fases abrem em sequência, uma por vez.',
-    en: 'Pressing start begins the roadmap: phases open in sequence, one at a time.'
+  start_modal_title: { pt: 'Começar o roadmap?', en: 'Start the roadmap?' },
+  start_modal_body: {
+    pt: 'Ao continuar, o roadmap começa: as fases abrem em sequência, uma por vez, com 100% para avançar. Seu progresso fica salvo neste navegador.',
+    en: 'Continuing starts the roadmap: phases open in sequence, one at a time, 100% to move on. Your progress stays saved in this browser.'
   },
+  start_modal_go: { pt: 'Começar →', en: 'Start →' },
+  start_modal_back: { pt: 'Agora não', en: 'Not now' },
   read_full_history: { pt: 'Ler a história completa →', en: 'Read the full history →' },
   full_map: { pt: 'Ver mapa completo (todos os tópicos) →', en: 'See the full map (all topics) →' },
   home_roadmap_t: { pt: 'Siga o roadmap', en: 'Follow the roadmap' },
