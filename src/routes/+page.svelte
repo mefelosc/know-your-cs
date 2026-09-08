@@ -38,13 +38,13 @@
       {$t('read_full_history')}
     </a>
   </div>
-  <aside class="rounded-3xl bg-stone-950 text-stone-50 dark:bg-white dark:text-stone-950 p-4 sm:p-5 text-center flex flex-col justify-center shadow-sm">
+  <aside class="rounded-3xl bg-stone-200/60 text-stone-900 dark:bg-stone-900 dark:text-stone-100 ring-1 ring-stone-900/10 dark:ring-white/10 p-4 sm:p-5 text-center flex flex-col justify-center shadow-sm">
     <p class="mono text-[11px] uppercase tracking-[0.2em] opacity-70 tabular-nums">16 {$locale === 'pt' ? 'fases' : 'phases'} · {allIds.length} {$t('topics')}</p>
     <h2 class="serif text-xl mt-1.5">{$locale === 'pt' ? 'Pronto para começar?' : 'Ready to start?'}</h2>
     <p class="text-[13px] opacity-80 mt-1.5 leading-relaxed">{$t('chapters_sub')}</p>
     <a
       href="/capitulos"
-      class="inline-block mt-3 rounded-lg bg-stone-50 text-stone-950 dark:bg-stone-950 dark:text-stone-50 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
+      class="inline-block mt-3 rounded-lg bg-stone-950 text-stone-50 dark:bg-stone-50 dark:text-stone-950 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
     >
       {$t('start_roadmap')}
     </a>

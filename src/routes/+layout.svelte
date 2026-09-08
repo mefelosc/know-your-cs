@@ -23,9 +23,9 @@
       </a>
       <span class="mono hidden md:inline text-[11px] text-stone-500 dark:text-stone-400">roadmap · {allIds.length} {$t('topics')}</span>
       {#if $gamification.streak > 0}
-        <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]" title={$t('streak_title')}>🔥{$gamification.streak}</span>
+        <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title={$t('streak_title')}><span aria-hidden="true">🔥</span><span>{$gamification.streak}</span></span>
       {/if}
-      <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]" title="XP">⚡{$gamification.xp}</span>
+      <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title="XP"><span aria-hidden="true">⚡</span><span>{$gamification.xp}</span></span>
       <span class="flex-1 min-w-[100px]"><ProgressBar value={gScore} /></span>
       <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]">{gScore}%</span>
       <nav class="ml-auto flex items-center gap-1 text-sm">
