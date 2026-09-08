@@ -29640,5 +29640,112 @@
       "type": "callout",
       "text": "Study: run the greedy code with two different orders on the same graph and count colors. Then test whether a graph is bipartite with two-color BFS — if you find an odd cycle, 2 colors are impossible. Finish by coloring the France map on the cover with 4 colors by hand."
     }
+  ],
+  "treewidth-fpt": [
+    {
+      "type": "lede",
+      "text": "Why do some NP-hard problems turn easy on trees — and stay easy on 'almost-tree' graphs? The answer is treewidth: a number measuring how much a [graph](https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)) resembles a tree. Bounded-treewidth graphs admit efficient dynamic programming — yielding FPT (fixed-parameter tractable) algorithms that scale in input size when the parameter is small."
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from Robertson and Seymour to the parameter"
+    },
+    {
+      "type": "paragraph",
+      "text": "In the 1980s, Neil Robertson and Paul Seymour launched Graph Minors — 20+ papers culminating in the minor theorem: every minor-closed graph family has a finite obstruction set. Along the way they defined treewidth as 'how far a graph is from being a tree'. The idea stayed theoretical until the parameterized-complexity community (Downey and Fellows, 1990s) turned it into a tool: instead of asking 'is the problem polynomial?', ask 'is it polynomial when parameter k is small?'."
+    },
+    {
+      "type": "paragraph",
+      "text": "The definition uses tree decompositions: cover the graph with vertex 'bags' arranged in a tree so every [edge](https://en.wikipedia.org/wiki/Edge_(graph_theory)) lives in some bag and the bags containing a vertex form a connected subtree. Width is the largest bag size minus 1 — trees have treewidth 1, cycles 2, the [complete graph](https://en.wikipedia.org/wiki/Complete_graph) K_n has n−1. Keep the intuition: small treewidth means 'the graph has small bottlenecks' — and small bottlenecks are where dynamic programming wins."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "text": "# DP on trees: K-coloring in O(K^tw * n) time.\n# In each bag, try all local colorings and combine.\n# Small tw => small tables => exponential only in the parameter.\ndef dp_on_treedecomp(bags, K):\n    table = {}\n    for bag in postorder(bags):  # leaves -> root\n        for coloring in product(range(K), repeat=len(bag)):\n            if valid_local(bag, coloring):\n                table[bag, coloring] = combine_children(bag, coloring)\n    return min(table[root, c] for c in colorings(root))\n\n# FPT moral: f(k) * n^c — the exponential monster lives in k alone."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — Where it fits: FPT versus NP-completeness"
+    },
+    {
+      "type": "paragraph",
+      "text": "Many [NP-complete](https://en.wikipedia.org/wiki/NP-completeness) problems — clique, independent set, [coloring](https://en.wikipedia.org/wiki/Graph_coloring), Hamiltonian path — become polynomial under bounded treewidth: DP over the decomposition solves each in f(tw)·n^c. That is FPT: exponential time allowed only in the parameter, polynomial in input size. The contrast with classical [graph theory](https://en.wikipedia.org/wiki/Graph_theory) is direct: instead of classifying the problem (P vs NP), classify the problem+parameter pair."
+    },
+    {
+      "type": "paragraph",
+      "text": "Two techniques frame the area: kernelization — shrinking the input to a core sized by k alone (e.g. vertex cover gets a quadratic kernel) — and bounded search trees, branching only where the parameter dictates. And there is the other side: the W-hierarchy shows not every parameter helps — clique parameterized by clique size is W[1]-hard, likely not FPT. Knowing when the parameter saves you is the heart of the field."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1983–2004",
+          "title": "Robertson and Seymour: Graph Minors",
+          "text": "Paper series defines treewidth and proves the minor theorem: minor-closed families have finite obstructions."
+        },
+        {
+          "year": "1990s",
+          "title": "Downey and Fellows: parameterized complexity",
+          "text": "Formal FPT, kernelization and the W-hierarchy: the parameter becomes an object of study with its own theory."
+        },
+        {
+          "year": "2000s",
+          "title": "Courcelle and monadic logic",
+          "text": "Courcelle's theorem: every MSO property is linear-time decidable on bounded-treewidth graphs."
+        },
+        {
+          "year": "Today",
+          "title": "Treewidth in practice",
+          "text": "Heuristic decompositions in solvers, Bayesian networks and optimization: bounded-width DP off paper."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — What it is for: from solvers to maps"
+    },
+    {
+      "type": "paragraph",
+      "text": "In practice treewidth shows where almost-tree structure lives: telecom networks with few long cycles, VLSI circuits, [Bayesian network](https://en.wikipedia.org/wiki/Bayesian_network) inference (the moral graph's treewidth dictates variable-elimination cost) and bottleneck routes. Modern solvers estimate good decompositions with heuristics (min-fill, MCS) and run DP on top — never proving decomposition optimality, since exact treewidth is NP-hard too. Honest engineering: approximation in the decomposition, exactness in the DP."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Vertex cover and independent set: FPT via kernels and bounded-width DP.",
+        "Fixed-K coloring: DP over bags, exponential in tw only.",
+        "Bayesian networks: inference cost dictated by the moral graph's treewidth.",
+        "Circuits and routes: small bottlenecks become small bags and efficient DP.",
+        "Courcelle's theorem: any MSO property runs linear under bounded tw."
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "items": [
+        {
+          "term": "Treewidth",
+          "definition": "Measure of how much a graph resembles a tree: largest decomposition bag size minus 1."
+        },
+        {
+          "term": "Tree decomposition",
+          "definition": "Cover of the graph by bags arranged in a tree, with edges contained and per-vertex connectivity."
+        },
+        {
+          "term": "FPT",
+          "definition": "Problems solvable in f(k)·n^c: exponential in parameter k only, polynomial in input."
+        },
+        {
+          "term": "Kernelization",
+          "definition": "Polynomial-time shrink of the input to a core sized by k alone."
+        },
+        {
+          "term": "W[1]-hard",
+          "definition": "Evidence the parameter does not help: likely no FPT algorithm (e.g. clique by size)."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "text": "Study: compute by hand the treewidth of a tree (1), a cycle (2) and K4 (3) by drawing bags. Then implement independent-set DP on a path and time it as n grows with tw=1 fixed — the exponential vanishes."
+    }
   ]
 }

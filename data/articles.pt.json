@@ -29640,5 +29640,112 @@
       "type": "callout",
       "text": "Estudo: rode o código greedy com duas ordens diferentes no mesmo grafo e conte as cores. Depois teste se um grafo é bipartido com BFS bicolor — se achar ciclo ímpar, 2 cores são impossíveis. Feche colorindo o mapa da França da capa com 4 cores à mão."
     }
+  ],
+  "treewidth-fpt": [
+    {
+      "type": "lede",
+      "text": "Por que alguns problemas NP-difíceis ficam fáceis em árvores — e continuam fáceis em grafos 'quase-árvores'? A resposta é a largura de árvore (treewidth): um número que mede o quanto um [grafo](https://pt.wikipedia.org/wiki/Grafo) se parece com uma árvore. Grafos de treewidth pequena aceitam [programação dinâmica](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_din%C3%A2mica) eficiente — e isso vira algoritmos FPT (fixed-parameter tractable) que escalam no tamanho da entrada quando o parâmetro é pequeno."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — História primeiro: de Robertson e Seymour ao parâmetro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos anos 1980, Neil Robertson e Paul Seymour lançaram o Graph Minors — uma série de mais de 20 artigos que culminou no teorema dos menores: toda família de grafos fechada por menores tem obstrução finita. No caminho, eles definiram a treewidth como medida de 'quanto o grafo se afasta de ser árvore'. A ideia demorou a sair da teoria, até que a comunidade de complexidade parametrizada (Downey e Fellows, anos 1990) a transformou em ferramenta: em vez de perguntar 'o problema é polinomial?', perguntar 'o problema é polinomial quando o parâmetro k é pequeno?'."
+    },
+    {
+      "type": "paragraph",
+      "text": "A definição usa decomposição em árvore: cobre-se o grafo com 'sacos' (bags) de vértices organizados numa árvore, de modo que toda [aresta](https://pt.wikipedia.org/wiki/Grafo) more em algum saco e os sacos contendo um vértice formem uma subárvore conexa. A largura é o tamanho do maior saco menos 1 — árvores têm treewidth 1, ciclos têm 2, o [grafo completo](https://pt.wikipedia.org/wiki/Grafo_completo) K_n tem n−1. Guarde a intuição que atravessa a aula: treewidth pequena significa 'o grafo tem gargalos pequenos' — e gargalo pequeno é onde a programação dinâmica vence."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "text": "# DP em árvore: coloração com K cores em tempo O(K^tw * n).\n# Em cada saco, tentamos todas as colorações locais e combinamos.\n# tw pequena => tabela pequena => exponencial só no parâmetro.\ndef dp_on_treedecomp(bags, K):\n    table = {}\n    for bag in postorder(bags):  # folhas -> raiz\n        for coloring in product(range(K), repeat=len(bag)):\n            if valid_local(bag, coloring):\n                table[bag, coloring] = combine_children(bag, coloring)\n    return min(table[root, c] for c in colorings(root))\n\n# Moral FPT: f(k) * n^c — o monstro exponencial mora só no k."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Onde se encaixa: FPT contra NP-completude"
+    },
+    {
+      "type": "paragraph",
+      "text": "Muitos problemas [NP-completos](https://pt.wikipedia.org/wiki/NP-completo) — clique, conjunto independente, [coloração](https://pt.wikipedia.org/wiki/Colora%C3%A7%C3%A3o_de_grafos), caminho hamiltoniano — viram polinomiais quando a treewidth é limitada: DP sobre a decomposição resolve cada um em f(tw)·n^c. Isso é a classe FPT: tempo exponencial permitido só no parâmetro, polinomial no tamanho da entrada. O contraste com a [teoria dos grafos](https://pt.wikipedia.org/wiki/Teoria_dos_grafos) clássica é direto: em vez de classificar o problema (P vs NP), classifica-se o par problema+parâmetro."
+    },
+    {
+      "type": "paragraph",
+      "text": "Duas técnicas cercam o assunto: kernelization — comprimir a entrada para um núcleo cujo tamanho depende só de k (ex.: cobertura por vértices vira kernel quadrático) — e busca limitada (bounded search trees), que ramifica só onde o parâmetro manda. E há o outro lado: a hierarquia W mostra que nem todo parâmetro ajuda — clique parametrizado pelo tamanho da clique é W[1]-difícil, ou seja, provavelmente não é FPT. Saber quando o parâmetro salva e quando não salva é o coração da área."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1983–2004",
+          "title": "Robertson e Seymour: Graph Minors",
+          "text": "Série de artigos define treewidth e prova o teorema dos menores: famílias fechadas por menores têm obstrução finita."
+        },
+        {
+          "year": "1990s",
+          "title": "Downey e Fellows: complexidade parametrizada",
+          "text": "Formalização de FPT, kernelization e hierarquia W: o parâmetro vira objeto de estudo com teoria própria."
+        },
+        {
+          "year": "2000s",
+          "title": "Courcelle e lógica monádica",
+          "text": "Teorema de Courcelle: toda propriedade MSO é decidível em tempo linear em grafos de treewidth limitada."
+        },
+        {
+          "year": "Hoje",
+          "title": "Treewidth na prática",
+          "text": "Decomposições heurísticas em solvers, redes bayesianas e otimização: DP em largura limitada fora do papel."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Para que serve: do solver ao mapa"
+    },
+    {
+      "type": "paragraph",
+      "text": "Na prática, a treewidth aparece onde há estrutura quase-arbórea: redes de telecom com poucos ciclos longos, circuitos VLSI, inferência em [redes bayesianas](https://pt.wikipedia.org/wiki/Rede_bayesiana) (a treewidth do grafo moral dita o custo da eliminação de variáveis) e rotas com gargalos. Solvers modernos estimam decomposições boas com heurísticas (min-fill, MCS) e rodam DP em cima — sem nunca provar otimalidade da decomposição, porque achar a treewidth exata também é NP-difícil. É engenharia honesta: aproximação na decomposição, exatidão no DP."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Cobertura por vértices e conjunto independente: FPT com kernel e DP em largura limitada.",
+        "Coloração com K fixo: DP sobre sacos em tempo exponencial só em tw.",
+        "Redes bayesianas: custo da inferência ditado pela treewidth do grafo moral.",
+        "Circuitos e rotas: gargalos pequenos viram sacos pequenos e DP eficiente.",
+        "Teorema de Courcelle: qualquer propriedade MSO roda linear em tw limitada."
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "items": [
+        {
+          "term": "Treewidth",
+          "definition": "Medida de quanto um grafo se parece com árvore: tamanho do maior saco da decomposição menos 1."
+        },
+        {
+          "term": "Decomposição em árvore",
+          "definition": "Cobertura do grafo por sacos organizados em árvore, com arestas contidas e conexidade por vértice."
+        },
+        {
+          "term": "FPT",
+          "definition": "Classe de problemas solúveis em f(k)·n^c: exponencial só no parâmetro k, polinomial na entrada."
+        },
+        {
+          "term": "Kernelization",
+          "definition": "Compressão polinomial da entrada para um núcleo de tamanho função só de k."
+        },
+        {
+          "term": "W[1]-difícil",
+          "definition": "Evidência de que o parâmetro não ajuda: provavelmente sem algoritmo FPT (ex.: clique por tamanho)."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "text": "Estudo: calcule a treewidth de árvore (1), ciclo (2) e K4 (3) à mão desenhando os sacos. Depois implemente o DP de conjunto independente num caminho e meça o tempo ao crescer n com tw=1 fixa — o exponencial some."
+    }
   ]
 }
