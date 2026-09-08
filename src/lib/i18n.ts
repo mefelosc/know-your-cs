@@ -219,6 +219,10 @@ const dict = {
   ritual_full: { pt: 'ler → ver → vistos → quiz 100%', en: 'read → watch → seen → 100% quiz' },
   suggested_load: { pt: 'Ritmo sugerido', en: 'Suggested pace' },
   start_roadmap: { pt: 'Iniciar roadmap →', en: 'Start the roadmap →' },
+  start_warning: {
+    pt: 'Ao apertar, o roadmap começa: as fases abrem em sequência, uma por vez.',
+    en: 'Pressing start begins the roadmap: phases open in sequence, one at a time.'
+  },
   read_full_history: { pt: 'Ler a história completa →', en: 'Read the full history →' },
   full_map: { pt: 'Ver mapa completo (todos os tópicos) →', en: 'See the full map (all topics) →' },
   home_roadmap_t: { pt: 'Siga o roadmap', en: 'Follow the roadmap' },

@@ -48,6 +48,7 @@
     >
       {$t('start_roadmap')}
     </a>
+    <p class="mt-2 text-[12px] opacity-70 leading-relaxed">{$t('start_warning')}</p>
     <p class="mono text-xs opacity-70 tabular-nums mt-2.5">{doneCount}/{allIds.length} · {allIds.length ? Math.round((doneCount / allIds.length) * 100) : 0}%</p>
   </aside>
 </section>
