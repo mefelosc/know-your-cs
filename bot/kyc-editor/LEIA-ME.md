@@ -1,20 +1,24 @@
-# Bot kyc-editor no ThinkPad (3 passos)
-
-Este é o perfil do professor de CS do know-your-cs — só 28 KB,
-o resto (skills padrão, caches) todo Hermes já tem.
+# Bot kyc-editor no ThinkPad
 
 ```bash
-# 1. Clone o repo (se ainda não tem)
 git clone github.com/mefelosc/know-your-cs
 cd know-your-cs
+./bot/kyc-editor/setup.sh
+```
 
-# 2. Crie o perfil copiando estes arquivos
+Só isso — o script copia SOUL + configs + skill custom para
+`~/.hermes/profiles/kyc-editor/` (respeita `$HERMES_HOME`).
+Depois configure suas API keys no `.env` do perfil e abra o kyc-editor.
+
+<details>
+<summary>Sem script? Os 3 comandos manuais:</summary>
+
+```bash
 mkdir -p ~/.hermes/profiles/kyc-editor/skills
 cp bot/kyc-editor/SOUL.md bot/kyc-editor/profile.yaml bot/kyc-editor/config.yaml ~/.hermes/profiles/kyc-editor/
 cp -r bot/kyc-editor/skills/* ~/.hermes/profiles/kyc-editor/skills/
-
-# 3. Configure suas API keys no .env do perfil e abra o kyc-editor
 ```
+</details>
 
 Notas:
 
