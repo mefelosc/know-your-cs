@@ -18,10 +18,12 @@
 
   <article class="mt-6">
     {#each h.sections as s}
-      <section class="mt-8">
+      <section class="mt-10">
         <p class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums">{s.year}</p>
         <h2 class="serif text-2xl font-bold mt-1">{s.title}</h2>
-        <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-2 leading-relaxed">{s.text}</p>
+        {#each s.text.split('\n\n') as para}
+          <p class="text-[15px] text-stone-600 dark:text-stone-400 mt-3 leading-relaxed">{para}</p>
+        {/each}
       </section>
     {/each}
   </article>
