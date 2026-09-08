@@ -18,11 +18,11 @@
 </script>
 
 <svelte:head>
-  <title>Expedição · know-your-cs</title>
+  <title>Roadmap · know-your-cs</title>
 </svelte:head>
 
 <div class="max-w-4xl mx-auto px-4">
-  <!-- EXPEDIÇÃO: hero próprio, nada a ver com a home -->
+  <!-- ROADMAP: hero próprio, nada a ver com a home -->
   <header class="pt-10 pb-2">
     <div class="rounded-3xl bg-stone-950 text-stone-50 dark:bg-white dark:text-stone-950 p-6 sm:p-8 relative overflow-hidden">
       <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$t('exp_kicker')}</p>
@@ -43,7 +43,7 @@
             {/each}
           </div>
           <p class="mono mt-2 text-[11px] uppercase tracking-[0.15em] opacity-70 tabular-nums">
-            {donePhases}/16 {$locale === 'pt' ? 'bases' : 'basecamps'} · {doneAll}/{allIds.length} · {pctAll}%
+            {donePhases}/16 {$locale === 'pt' ? 'fases' : 'phases'} · {doneAll}/{allIds.length} · {pctAll}%
           </p>
         </div>
         {#if nextSem}
@@ -87,11 +87,11 @@
               <span class="w-12 h-12 rounded-2xl grid place-items-center font-bold tabular-nums text-lg {full ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : isNext ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 animate-soft-pulse' : 'border-2 border-stone-300 dark:border-stone-700 text-stone-500'}">
                 {full ? '✓' : isNext ? '▶' : String(i).padStart(2, '0')}
               </span>
-              <span class="mono text-[10px] text-stone-500 tabular-nums">B{i}</span>
+              <span class="mono text-[10px] text-stone-500 tabular-nums">F{i}</span>
             </span>
             <span class="min-w-0">
               <span class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
-                {full ? ($locale === 'pt' ? 'Base conquistada' : 'Basecamp claimed') : isNext ? ($locale === 'pt' ? 'Acampado aqui' : 'Camped here') : ($locale === 'pt' ? 'Base' : 'Basecamp')} · {pct}%
+                {full ? ($locale === 'pt' ? 'Fase concluída' : 'Phase complete') : isNext ? ($locale === 'pt' ? 'Próxima fase' : 'Next phase') : ($locale === 'pt' ? 'Fase' : 'Phase')} · {pct}%
               </span>
               <span class="block font-bold text-base sm:text-lg leading-snug mt-0.5 group-hover:underline underline-offset-4">{meta.name}</span>
               <span class="block text-[13px] text-stone-600 dark:text-stone-400 mt-0.5 leading-relaxed">{meta.tagline}</span>
@@ -111,7 +111,7 @@
         >
           <span class="flex flex-col items-center gap-1">
             <span class="w-12 h-12 rounded-2xl border-2 border-stone-300 dark:border-stone-700 grid place-items-center text-stone-400">🔒</span>
-            <span class="mono text-[10px] text-stone-400 tabular-nums">B{i}</span>
+            <span class="mono text-[10px] text-stone-400 tabular-nums">F{i}</span>
           </span>
           <span class="min-w-0">
             <span class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500">{$t('locked')}</span>
