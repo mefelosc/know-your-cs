@@ -29175,5 +29175,127 @@
       "correctIndex": 2,
       "explanation": "Na estreia cada página sofre um fault que a traz do disco; na releitura ela já está no page cache — o balcão serve sem voltar ao fogão."
     }
+  ],
+  "protecao-isolamento": [
+    {
+      "id": "pri-q1",
+      "question": "O que são os bits R/W/X de uma página e quem os fiscaliza?",
+      "options": [
+        "Cada página tem bits de ler, escrever e executar conferidos pelo hardware a cada acesso",
+        "A proteção é só convenção: o programa promete se comportar e o sistema acredita",
+        "Só existe um bit global de proteção para a memória inteira do processo",
+        "Permissões são conferidas uma vez no boot e nunca mais verificadas"
+      ],
+      "correctIndex": 0,
+      "explanation": "Cada página carrega os três interruptores R/W/X na tabela de páginas e o hardware confere a cada acesso; código legítimo é lido e executado, nunca escrito."
+    },
+    {
+      "id": "pri-q2",
+      "question": "Por que mapear uma página como escrita e executável (W+X) é perigoso?",
+      "options": [
+        "W+X é a combinação mais segura, recomendada para todo programa",
+        "W+X só afeta a velocidade, nunca a segurança",
+        "Combinar escrita e execução na mesma página permite injetar código e executá-lo no mesmo endereço",
+        "W+X é impossível: o hardware trava a máquina se tentado"
+      ],
+      "correctIndex": 2,
+      "explanation": "Escrever e executar na mesma página é o palco da injeção de código: o atacante escreve os bytes e manda executar no mesmo endereço; por isso só cantos vigiados como JITs usam W+X."
+    },
+    {
+      "id": "pri-q3",
+      "question": "O que separa o modo usuário do modo kernel nos anéis de proteção?",
+      "options": [
+        "Anéis definem a velocidade do clock de cada núcleo do processador",
+        "O programa comum roda no anel desprivilegiado e o processador recusa instruções sensíveis; só o kernel no anel privilegiado pode tudo",
+        "Anéis de proteção são argolas físicas dentro do chip que esfriam a memória",
+        "Qualquer programa pode trocar de anel quando quiser, sem restrição"
+      ],
+      "correctIndex": 1,
+      "explanation": "O programa roda no anel desprivilegiado, onde o processador recusa instruções sensíveis; só o kernel, no anel privilegiado, mexe em tabela de páginas e hardware direto."
+    },
+    {
+      "id": "pri-q4",
+      "question": "Como um programa em modo usuário pede um serviço ao kernel com segurança?",
+      "options": [
+        "A chamada de sistema é a única ponte vigiada entre os anéis: o processador troca de anel sob controle do hardware e o kernel valida o pedido",
+        "Syscall é um pulo direto para qualquer endereço do kernel escolhido pelo programa",
+        "Chamada de sistema desliga a proteção para o programa rodar mais rápido",
+        "Syscalls só existem no Windows; no Linux o programa fala direto com o disco"
+      ],
+      "correctIndex": 0,
+      "explanation": "A syscall é a porta vigiada: o processador troca de anel sob controle do hardware e o kernel confere cada argumento antes de obedecer."
+    },
+    {
+      "id": "pri-q5",
+      "question": "O que o ASLR faz e contra que tipo de ataque ele protege?",
+      "options": [
+        "ASLR acelera o programa colocando tudo em endereços fixos e conhecidos",
+        "ASLR criptografa o conteúdo da RAM com uma senha do usuário",
+        "ASLR desliga a execução especulativa do processador",
+        "ASLR embaralha os endereços-base a cada execução para que o atacante não saiba onde cada coisa mora"
+      ],
+      "correctIndex": 3,
+      "explanation": "O ASLR sorteia bases de executável, pilha, heap e bibliotecas a cada execução, então o endereço decorado de ontem não serve para o ataque de hoje."
+    },
+    {
+      "id": "pri-q6",
+      "question": "Qual é o papel do bit NX (não-executável)?",
+      "options": [
+        "O bit NX aumenta o tamanho das páginas para 2 MB",
+        "O bit NX desliga o ASLR para facilitar a depuração",
+        "O bit NX marca páginas de dados como não-executáveis, barrando a execução de código injetado em pilha ou heap",
+        "O bit NX impede qualquer leitura de páginas de dados"
+      ],
+      "correctIndex": 2,
+      "explanation": "O bit NX marca páginas de dados como não-executáveis, então mesmo que o atacante desvie o fluxo para a pilha ou o heap, o processador recusa a execução."
+    },
+    {
+      "id": "pri-q7",
+      "question": "Seu programa morreu com Segmentation fault (SIGSEGV). O que isso significa?",
+      "options": [
+        "Segfault significa que o disco rígido queimou e precisa ser trocado",
+        "Segfault é a proteção funcionando: o hardware barrou acesso ilegal (fora do mapa, escrita em só-leitura, pulo sem execução) e entregou SIGSEGV",
+        "Segfault é sempre bug do kernel, nunca do programa",
+        "Segfault acontece quando o programa usa memória demais, mesmo que legalmente"
+      ],
+      "correctIndex": 1,
+      "explanation": "SIGSEGV com Segmentation fault é o hardware travando a operação ilegal antes do estrago: pisou fora do mapa, escreveu onde só podia ler ou pulou para página sem execução."
+    },
+    {
+      "id": "pri-q8",
+      "question": "O que foi a falha Meltdown (2018)?",
+      "options": [
+        "Meltdown usou execução especulativa para vazar memória do kernel ao usuário via rastros no cache, sem quebrar carimbos formalmente",
+        "Meltdown era um vírus que apagava o disco de quem abria um anexo",
+        "Meltdown quebrava senhas testando todas as combinações em segundos",
+        "Meltdown exigia acesso físico à máquina com uma chave USB"
+      ],
+      "correctIndex": 0,
+      "explanation": "Meltdown explorou a execução especulativa para ler memória do kernel do espaço do usuário pelos rastros deixados no cache, sem violar nenhum carimbo formalmente."
+    },
+    {
+      "id": "pri-q9",
+      "question": "Como o Spectre (2018) vaza segredos e como se mitiga?",
+      "options": [
+        "Spectre era um cabo com defeito que corrompia a memória RAM",
+        "Spectre travava o computador esquentando o processador até desligar",
+        "Spectre induz a vítima a especular sobre segredos via predição de desvios e vaza pelos rastros no cache",
+        "Spectre só afetava impressoras e mouses, nunca CPUs"
+      ],
+      "correctIndex": 2,
+      "explanation": "Spectre engana a predição de desvios para fazer a vítima especular sobre segredos e vazar pelos canais laterais do cache; mitiga-se com barreiras, retpoline e isolamento de contextos."
+    },
+    {
+      "id": "pri-q10",
+      "question": "O que o KPTI (isolamento da tabela de páginas do kernel) fez contra o Meltdown?",
+      "options": [
+        "KPTI desliga todos os núcleos menos um para economizar energia",
+        "KPTI criptografa o disco inteiro com chave do TPM",
+        "KPTI aumenta a RAM reservando metade dela só para o kernel",
+        "KPTI remove o kernel da tabela de páginas do usuário, deixando só o trampolim da syscall — mais caro por troca, porém sem a fresta do Meltdown"
+      ],
+      "correctIndex": 3,
+      "explanation": "O KPTI tira o kernel do mapa do usuário, deixando só o trampolim mínimo da syscall — fecha a fresta do Meltdown ao preço de trocas de contexto mais caras."
+    }
   ]
 }

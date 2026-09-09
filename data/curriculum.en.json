@@ -30582,6 +30582,261 @@
         "depth": 2
       },
       {
+        "id": "protecao-isolamento",
+        "areaId": "f5",
+        "title": "Protection and isolation",
+        "why": "R/W/X, rings, ASLR and segfault as guard.",
+        "explainPrompt": "Explain R/W/X bits, user/kernel rings, ASLR, segfault as protection and Meltdown/Spectre/KPTI.",
+        "readings": [
+          {
+            "title": "Segmentation fault (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Segmentation_fault",
+            "desc": "The guard in action, in English."
+          },
+          {
+            "title": "Protection ring (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Protection_ring",
+            "desc": "Rings of privilege, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 13 + apêndice proteção",
+            "desc": "Proteção na bíblia gratuita."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "pri-q1",
+            "question": "What are a page's R/W/X bits and who enforces them?",
+            "options": [
+              "Each page has read, write, and execute bits enforced by the hardware on every access",
+              "Protection is mere convention: the program promises to behave and the system believes it",
+              "There is a single global protection bit for the whole process memory",
+              "Permissions are checked once at boot and never verified again"
+            ],
+            "correctIndex": 0,
+            "explanation": "Each page carries the three R/W/X switches in the page table and the hardware checks them on every access; legitimate code is read and executed, never written."
+          },
+          {
+            "id": "pri-q2",
+            "question": "Why is mapping a page both writable and executable (W+X) dangerous?",
+            "options": [
+              "W+X is the safest combination, recommended for every program",
+              "W+X only affects speed, never security",
+              "Combining write and execute on the same page lets injected code run at the same address",
+              "W+X is impossible: the hardware halts the machine if attempted"
+            ],
+            "correctIndex": 2,
+            "explanation": "Writing and executing on the same page is the stage for code injection: the attacker writes the bytes and jumps to them at the same address; that is why only watched corners like JITs use W+X."
+          },
+          {
+            "id": "pri-q3",
+            "question": "What separates user mode from kernel mode in protection rings?",
+            "options": [
+              "Rings set the clock speed of each processor core",
+              "Ordinary programs run in the unprivileged ring and the processor refuses sensitive instructions; only the kernel in the privileged ring can do everything",
+              "Protection rings are physical coils inside the chip that cool the memory",
+              "Any program may switch rings whenever it wants, with no restriction"
+            ],
+            "correctIndex": 1,
+            "explanation": "The program runs in the unprivileged ring, where the processor refuses sensitive instructions; only the kernel, in the privileged ring, touches page tables and raw hardware."
+          },
+          {
+            "id": "pri-q4",
+            "question": "How does a user-mode program safely request a service from the kernel?",
+            "options": [
+              "The system call is the only guarded bridge between rings: the processor switches rings under hardware control and the kernel validates the request",
+              "A syscall is a direct jump to any kernel address chosen by the program",
+              "System calls switch protection off so the program runs faster",
+              "Syscalls only exist on Windows; on Linux programs talk straight to the disk"
+            ],
+            "correctIndex": 0,
+            "explanation": "The syscall is the guarded door: the processor switches rings under hardware control and the kernel validates every argument before obeying."
+          },
+          {
+            "id": "pri-q5",
+            "question": "What does ASLR do and which kind of attack does it defend against?",
+            "options": [
+              "ASLR speeds the program up by placing everything at fixed, known addresses",
+              "ASLR encrypts RAM contents with a user password",
+              "ASLR switches off the processor's speculative execution",
+              "ASLR shuffles base addresses on every run so attackers cannot know where things live"
+            ],
+            "correctIndex": 3,
+            "explanation": "ASLR randomizes the bases of the executable, stack, heap, and libraries on every run, so the address memorized yesterday is useless to today's attack."
+          },
+          {
+            "id": "pri-q6",
+            "question": "What is the role of the NX (non-executable) bit?",
+            "options": [
+              "The NX bit grows pages to 2 MB",
+              "The NX bit switches ASLR off to ease debugging",
+              "The NX bit marks data pages non-executable, blocking execution of code injected into stack or heap",
+              "The NX bit forbids any reading of data pages"
+            ],
+            "correctIndex": 2,
+            "explanation": "The NX bit marks data pages non-executable, so even if the attacker redirects control flow to the stack or heap, the processor refuses to execute it."
+          },
+          {
+            "id": "pri-q7",
+            "question": "Your program died with Segmentation fault (SIGSEGV). What does that mean?",
+            "options": [
+              "A segfault means the hard drive burned out and must be replaced",
+              "A segfault is protection working: the hardware blocked an illegal access (off the map, write to read-only, jump without execute) and delivered SIGSEGV",
+              "A segfault is always a kernel bug, never the program's",
+              "A segfault happens when the program uses too much memory, even legally"
+            ],
+            "correctIndex": 1,
+            "explanation": "SIGSEGV with Segmentation fault is the hardware stopping the illegal operation before damage: stepped off the map, wrote where only reading was allowed, or jumped to a non-executable page."
+          },
+          {
+            "id": "pri-q8",
+            "question": "What was the Meltdown flaw (2018)?",
+            "options": [
+              "Meltdown used speculative execution to leak kernel memory to users via cache traces, without formally breaking permission stamps",
+              "Meltdown was a virus that wiped the disk of anyone opening an attachment",
+              "Meltdown cracked passwords by trying every combination in seconds",
+              "Meltdown required physical access to the machine with a USB stick"
+            ],
+            "correctIndex": 0,
+            "explanation": "Meltdown exploited speculative execution to read kernel memory from user space through traces left in the cache, without formally violating any permission stamp."
+          },
+          {
+            "id": "pri-q9",
+            "question": "How does Spectre (2018) leak secrets, and how is it mitigated?",
+            "options": [
+              "Spectre was a faulty cable corrupting RAM",
+              "Spectre froze the computer by heating the processor until shutdown",
+              "Spectre tricks the victim into speculating over secrets via branch prediction and leaks them through cache traces",
+              "Spectre only affected printers and mice, never CPUs"
+            ],
+            "correctIndex": 2,
+            "explanation": "Spectre tricks branch prediction into making the victim speculate over secrets and leaks them through cache side channels; it is mitigated with barriers, retpoline, and context isolation."
+          },
+          {
+            "id": "pri-q10",
+            "question": "What did KPTI (kernel page-table isolation) do against Meltdown?",
+            "options": [
+              "KPTI switches off all cores but one to save power",
+              "KPTI encrypts the whole disk with a TPM key",
+              "KPTI reserves half of RAM exclusively for the kernel",
+              "KPTI removes the kernel from the user's page table, leaving only the syscall trampoline — costlier per switch, but with the Meltdown gap closed"
+            ],
+            "correctIndex": 3,
+            "explanation": "KPTI removes the kernel from the user's page table, leaving only the minimal syscall trampoline — it closes the Meltdown gap at the price of costlier context switches."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Meltdown and Spectre in 3 Minutes",
+            "url": "https://www.youtube.com/watch?v=syAdX44pokE",
+            "meta": "Red Hat",
+            "desc": "The holes in 3 minutes, vendor-side."
+          },
+          {
+            "title": "Spectre & Meltdown - Computerphile",
+            "url": "https://www.youtube.com/watch?v=I5mRwzVvFGE",
+            "meta": "Computerphile",
+            "desc": "CPU speculation leaking secrets, explained."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Card_reader_segfault.jpg/960px-Card_reader_segfault.jpg",
+          "alt": "Real segfault on a card reader",
+          "caption": "Protection working: bad access, dead program.",
+          "credit": "CC BY-SA 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Card_reader_segfault.jpg"
+        },
+        "content": [
+          {
+            "text": "In the previous entry, the same file could show up in two [processes](https://en.wikipedia.org/wiki/Process_(computing)) with different permissions — one only reading, the other writing. The question left hanging is: who makes sure everyone respects their stamp? The answer is memory protection: every page of [virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) carries a read, write, and execute stamp, the processor checks that stamp on every access, and anyone who disrespects it takes a fault to the face. This entry shows how the R/W/X bits keep each page in its role, why the [kernel](https://en.wikipedia.org/wiki/Kernel_(operating_system)) lives in a separate privileged ring, how address shuffling and the segfault work in your favor — and how two famous flaws pierced that isolation and forced the system to reinvent itself.",
+            "type": "lede"
+          },
+          {
+            "text": "Every page carries a stamp: read, write, execute",
+            "type": "heading"
+          },
+          {
+            "text": "Every mapped page has three switches engraved in the page table: may read, may write, may execute. Legitimate code is read and executed, never written; data is read and written, never executed — and it is the hardware itself that enforces this, access by access, without asking the program's permission. You can swap the stamp later with mprotect: the loader marks the data region writable during relocation and then switches writing back off, locking the door from the inside. The forbidden combination is write plus execute (W+X): a page where you can both write and execute is a stage built for code injection — the attacker writes the malicious bytes and jumps to them at the same address. That is why modern systems treat W+X as the smell of smoke: allowed only in closely watched corners, like a browser's just-in-time compiler, and denied everywhere else.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Above the stamps stands a second wall: [protection rings](https://en.wikipedia.org/wiki/Protection_ring) and the split between user mode and [kernel](https://en.wikipedia.org/wiki/Kernel_(operating_system)) mode. Your program runs in the unprivileged ring, where sensitive instructions — touching the page table, disabling interrupts, talking straight to the disk — are simply refused by the processor. The [kernel](https://en.wikipedia.org/wiki/Kernel_(operating_system)) lives in the privileged ring, where everything is allowed, and the only bridge between the two worlds is the system call: a guarded door where the program hands over its request, the processor switches rings under hardware control, and the kernel checks every argument before obeying. That is why an ordinary program cannot even see another [process](https://en.wikipedia.org/wiki/Process_(computing))'s memory: each one has its own page table, each table only sees its own slice, and switching tables is an exclusive privilege of the kernel ring. Isolation here is no gentlemen's agreement — it is the processor refusing the operation.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Shuffling the map and punishing the intruder: ASLR and the segfault",
+            "type": "heading"
+          },
+          {
+            "text": "Even with stamps and rings, one problem remains: if the attacker knows exactly where everything lives in memory, they can tailor an attack to measure — call that library function at that exact address and hijack the program. [Address space layout randomization](https://en.wikipedia.org/wiki/Address_space_layout_randomization) (ASLR) breaks that recipe by shuffling the map on every run: the executable base, stack, heap, and libraries land at randomized addresses, so yesterday's memorized address is worthless today. It is not a wall, it is fog: the attack stays theoretically possible, but the intruder must guess the draw — and a wrong guess crashes the program instead of handing over control. Pair it with data pages marked non-executable (the [NX bit](https://en.wikipedia.org/wiki/NX_bit)) and the classic routine of injecting code onto the stack and jumping to it dies twice: the address is unknown and, even discovered, execution is refused.",
+            "type": "paragraph"
+          },
+          {
+            "text": "And when all of this works, the symptom has a famous name: the [segmentation fault](https://en.wikipedia.org/wiki/Segmentation_fault). That Segmentation fault that kills your program with SIGSEGV is not the system being difficult — it is protection doing exactly its job. You stepped off the map, wrote where you could only read, jumped to a page with no execute permission, and the hardware stopped the operation before the damage, handing the offending [process](https://en.wikipedia.org/wiki/Process_(computing)) a signal instead of letting corruption spread. Read it with this lens and the segfault becomes a compass: instead of cursing the system, ask which stamp you disrespected — wild pointer, use-after-free, stack overflow — and the fault address, combined with the /proc/self/maps map, points at the exact paragraph of the crime.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Timeline",
+            "text": "Timeline",
+            "type": "timeline",
+            "items": [
+              {
+                "text": "[Multics](https://en.wikipedia.org/wiki/Multics) draws concentric rings of privilege into hardware: the core runs in the innermost ring, the user in the outermost, and crossing from outside to inside passes only through guarded gates. The idea of isolating by ring is born here — and every modern processor still carries its grandchild.",
+                "title": "Multics (1965): the rings are born",
+                "year": "1965"
+              },
+              {
+                "text": "The [I386](https://en.wikipedia.org/wiki/I386) brings protection rings and paging with permission bits to the ordinary PC: every page gains an owner and a stamp, and user/kernel mode becomes reality on your desk computer. The NX bit, which forbids execution on data pages, arrives later — but this is the stage it plays on.",
+                "title": "80386 (1985): rings and stamps on the PC",
+                "year": "1985"
+              },
+              {
+                "text": "[Meltdown](https://en.wikipedia.org/wiki/Meltdown_(security_vulnerability)) and [Spectre](https://en.wikipedia.org/wiki/Spectre_(security_vulnerability)) show the isolation had a crack: speculative execution left traces in the cache that leaked other people's memory — including the kernel's — without formally violating any stamp. The hardware obeyed the rule and leaked the secret through behavior.",
+                "title": "Meltdown and Spectre (2018): isolation pierced",
+                "year": "2018"
+              },
+              {
+                "text": "The answer to Meltdown is to split the page tables for good: [kernel page-table isolation](https://en.wikipedia.org/wiki/Kernel_page-table_isolation) (KPTI) removes the kernel from the user's map, leaving only the minimal syscall trampoline — a price paid in costlier context switches, in the name of closing the crack. Linux adopts it and isolation holds again.",
+                "title": "KPTI (2018): the kernel leaves the map",
+                "year": "2018"
+              }
+            ]
+          },
+          {
+            "text": "Where this fits and what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "This entry is the lock on the door mmap opened: there, the same file earned mappings with distinct permissions in each [process](https://en.wikipedia.org/wiki/Process_(computing)) — code shared as collective read-only, data kept private by copy-on-write; here, you learn who stops everyone from leaving their square. The R/W/X stamp is what makes shared code safe to split and private data safe to dirty: without it, mapping together would be living without walls. On everyday Linux, the proof lives in /proc/self/maps and pmap — each line shows address, rwx permission, and origin — and the fine adjustment is reading that map as a contract: r-x is code you execute and never write, rw- is data you write and never execute, and any W+X outside a JIT is reason for suspicion.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "type": "list",
+            "items": [
+              "Suspect an executable page where only data should be? Open /proc/self/maps and look for w+x on the same line: outside a JIT it is an audit finding — confirm with pmap -x and trace the origin with mprotect under strace.",
+              "Program died with a segfault? Read the fault address and cross it with the map: an address outside every region is a wild pointer, a write to an r-- region is a disrespected stamp — dmesg and the core point at the paragraph of the crime.",
+              "Want to feel ASLR working? Run the same program twice in a row and compare the addresses in /proc/self/maps: different bases on every run is the fog doing its job — switch it off only in the lab, never in production.",
+              "Two processes sharing a library without suspicion? That is isolation working overtime: the code enters as read-only SHARED in both maps, each datum is born PRIVATE by copy-on-write — add up the shared RSS before accusing anyone of greed."
+            ]
+          },
+          {
+            "text": "Open a terminal and read the contract: run pmap -x on your shell, find one r-x line and one rw- line from the same library, and explain why the code is shared and the data is not. Then force a segfault on purpose in a tiny program that writes to a string literal, note the fault address, and find (or fail to find) it in the map — a fault off the map is a lost pointer, a fault in a read-only region is a pierced stamp. If every line of the map becomes a sentence you can justify, isolation stopped being a promise and became a reading.",
+            "title": "How to study this entry",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "mmap-arquivos"
+        ],
+        "buildsOn": "mmap-arquivos showed the same file earning mappings with distinct permissions in each process — shared read-only code, private copy-on-write data. Protection is what keeps everyone inside their square: the R/W/X stamp is the wall that lets shared code be safe to split and private data safe to dirty.",
+        "depth": 2
+      },
+      {
         "id": "ipc-sinais",
         "areaId": "f5",
         "title": "IPC and signals: processes talk",

@@ -29175,5 +29175,127 @@
       "correctIndex": 2,
       "explanation": "On debut each page faults in from disk; on re-read it is already in the page cache — the counter serves without going back to the stove."
     }
+  ],
+  "protecao-isolamento": [
+    {
+      "id": "pri-q1",
+      "question": "What are a page's R/W/X bits and who enforces them?",
+      "options": [
+        "Each page has read, write, and execute bits enforced by the hardware on every access",
+        "Protection is mere convention: the program promises to behave and the system believes it",
+        "There is a single global protection bit for the whole process memory",
+        "Permissions are checked once at boot and never verified again"
+      ],
+      "correctIndex": 0,
+      "explanation": "Each page carries the three R/W/X switches in the page table and the hardware checks them on every access; legitimate code is read and executed, never written."
+    },
+    {
+      "id": "pri-q2",
+      "question": "Why is mapping a page both writable and executable (W+X) dangerous?",
+      "options": [
+        "W+X is the safest combination, recommended for every program",
+        "W+X only affects speed, never security",
+        "Combining write and execute on the same page lets injected code run at the same address",
+        "W+X is impossible: the hardware halts the machine if attempted"
+      ],
+      "correctIndex": 2,
+      "explanation": "Writing and executing on the same page is the stage for code injection: the attacker writes the bytes and jumps to them at the same address; that is why only watched corners like JITs use W+X."
+    },
+    {
+      "id": "pri-q3",
+      "question": "What separates user mode from kernel mode in protection rings?",
+      "options": [
+        "Rings set the clock speed of each processor core",
+        "Ordinary programs run in the unprivileged ring and the processor refuses sensitive instructions; only the kernel in the privileged ring can do everything",
+        "Protection rings are physical coils inside the chip that cool the memory",
+        "Any program may switch rings whenever it wants, with no restriction"
+      ],
+      "correctIndex": 1,
+      "explanation": "The program runs in the unprivileged ring, where the processor refuses sensitive instructions; only the kernel, in the privileged ring, touches page tables and raw hardware."
+    },
+    {
+      "id": "pri-q4",
+      "question": "How does a user-mode program safely request a service from the kernel?",
+      "options": [
+        "The system call is the only guarded bridge between rings: the processor switches rings under hardware control and the kernel validates the request",
+        "A syscall is a direct jump to any kernel address chosen by the program",
+        "System calls switch protection off so the program runs faster",
+        "Syscalls only exist on Windows; on Linux programs talk straight to the disk"
+      ],
+      "correctIndex": 0,
+      "explanation": "The syscall is the guarded door: the processor switches rings under hardware control and the kernel validates every argument before obeying."
+    },
+    {
+      "id": "pri-q5",
+      "question": "What does ASLR do and which kind of attack does it defend against?",
+      "options": [
+        "ASLR speeds the program up by placing everything at fixed, known addresses",
+        "ASLR encrypts RAM contents with a user password",
+        "ASLR switches off the processor's speculative execution",
+        "ASLR shuffles base addresses on every run so attackers cannot know where things live"
+      ],
+      "correctIndex": 3,
+      "explanation": "ASLR randomizes the bases of the executable, stack, heap, and libraries on every run, so the address memorized yesterday is useless to today's attack."
+    },
+    {
+      "id": "pri-q6",
+      "question": "What is the role of the NX (non-executable) bit?",
+      "options": [
+        "The NX bit grows pages to 2 MB",
+        "The NX bit switches ASLR off to ease debugging",
+        "The NX bit marks data pages non-executable, blocking execution of code injected into stack or heap",
+        "The NX bit forbids any reading of data pages"
+      ],
+      "correctIndex": 2,
+      "explanation": "The NX bit marks data pages non-executable, so even if the attacker redirects control flow to the stack or heap, the processor refuses to execute it."
+    },
+    {
+      "id": "pri-q7",
+      "question": "Your program died with Segmentation fault (SIGSEGV). What does that mean?",
+      "options": [
+        "A segfault means the hard drive burned out and must be replaced",
+        "A segfault is protection working: the hardware blocked an illegal access (off the map, write to read-only, jump without execute) and delivered SIGSEGV",
+        "A segfault is always a kernel bug, never the program's",
+        "A segfault happens when the program uses too much memory, even legally"
+      ],
+      "correctIndex": 1,
+      "explanation": "SIGSEGV with Segmentation fault is the hardware stopping the illegal operation before damage: stepped off the map, wrote where only reading was allowed, or jumped to a non-executable page."
+    },
+    {
+      "id": "pri-q8",
+      "question": "What was the Meltdown flaw (2018)?",
+      "options": [
+        "Meltdown used speculative execution to leak kernel memory to users via cache traces, without formally breaking permission stamps",
+        "Meltdown was a virus that wiped the disk of anyone opening an attachment",
+        "Meltdown cracked passwords by trying every combination in seconds",
+        "Meltdown required physical access to the machine with a USB stick"
+      ],
+      "correctIndex": 0,
+      "explanation": "Meltdown exploited speculative execution to read kernel memory from user space through traces left in the cache, without formally violating any permission stamp."
+    },
+    {
+      "id": "pri-q9",
+      "question": "How does Spectre (2018) leak secrets, and how is it mitigated?",
+      "options": [
+        "Spectre was a faulty cable corrupting RAM",
+        "Spectre froze the computer by heating the processor until shutdown",
+        "Spectre tricks the victim into speculating over secrets via branch prediction and leaks them through cache traces",
+        "Spectre only affected printers and mice, never CPUs"
+      ],
+      "correctIndex": 2,
+      "explanation": "Spectre tricks branch prediction into making the victim speculate over secrets and leaks them through cache side channels; it is mitigated with barriers, retpoline, and context isolation."
+    },
+    {
+      "id": "pri-q10",
+      "question": "What did KPTI (kernel page-table isolation) do against Meltdown?",
+      "options": [
+        "KPTI switches off all cores but one to save power",
+        "KPTI encrypts the whole disk with a TPM key",
+        "KPTI reserves half of RAM exclusively for the kernel",
+        "KPTI removes the kernel from the user's page table, leaving only the syscall trampoline — costlier per switch, but with the Meltdown gap closed"
+      ],
+      "correctIndex": 3,
+      "explanation": "KPTI removes the kernel from the user's page table, leaving only the minimal syscall trampoline — it closes the Meltdown gap at the price of costlier context switches."
+    }
   ]
 }
