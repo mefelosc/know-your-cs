@@ -15,7 +15,7 @@
   $: gScore = globalScore($progress, allIds, counts);
 </script>
 
-<div class="min-h-screen bg-stone-200 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
+<div class="min-h-screen bg-engineering-grid text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
   <header class="border-b border-stone-300 dark:border-stone-800 sticky top-0 z-20 bg-stone-200/90 dark:bg-stone-950/90 backdrop-blur">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
       <a href="/" class="flex items-center gap-2" title="know-your-cs">
