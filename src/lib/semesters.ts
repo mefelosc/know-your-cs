@@ -81,7 +81,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f4',
-    topicIds: ['portas-logica', 'ula-circuitos', 'hardware-software', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'cpu-hack', 'assembly-riscv', 'arquitetura', 'conjunto-instrucoes-isa', 'registradores-pilha-chamadas', 'modos-enderecamento', 'interrupcoes-excecoes', 'syscall-abi', 'codigo-maquina-encoding', 'microarquitetura-intro', 'memoria-cache', 'pipeline-paralelismo', 'hierarquia-memoria', 'benchmark-profiling', 'risc-cisc-arm'],
+    topicIds: ['portas-logica', 'ula-circuitos', 'hardware-software', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'cpu-hack', 'assembly-riscv', 'arquitetura', 'conjunto-instrucoes-isa', 'registradores-pilha-chamadas', 'modos-enderecamento', 'interrupcoes-excecoes', 'syscall-abi', 'codigo-maquina-encoding', 'microarquitetura-intro', 'memoria-cache', 'pipeline-paralelismo', 'hierarquia-memoria', 'benchmark-profiling', 'predicao-desvios', 'risc-cisc-arm'],
     pt: {
       name: 'Fase 4 — Arquitetura',
       tagline: 'Do transistor ao pipeline: onde o software encontra o ferro.',

@@ -28006,5 +28006,84 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "predicao-desvios": [
+    {
+      "text": "What if your processor guessed the future — and got it right 95% of the time? At every `if`, the [instruction pipeline](https://en.wikipedia.org/wiki/Instruction_pipeline) needs the next instruction before knowing which one it is: waiting for the condition to resolve drains the pipe at a cost of dozens of cycles. The way out is to bet: [branch prediction](https://en.wikipedia.org/wiki/Branch_predictor) guesses the branch destination, executes speculatively, and only pays when wrong. The third topic of Phase 5 — Performance: after learning to measure (benchmark-profiling), the cause of the stalls.",
+      "type": "lede"
+    },
+    {
+      "text": "The pipe that cannot stop: pipelines and the price of a branch",
+      "type": "heading"
+    },
+    {
+      "text": "A modern [processor](https://en.wikipedia.org/wiki/Central_processing_unit) is an assembly line: while one instruction executes, the next is already being decoded and the one after already fetched — N instructions overlapped, one retiring per cycle when all goes well. The conditional branch is the fork in the middle of the pipe: the next instruction depends on a condition not yet computed, and the [pipeline](https://en.wikipedia.org/wiki/Instruction_pipeline) needs it now. Waiting for the answer opens a bubble — the [stall](https://en.wikipedia.org/wiki/Pipeline_stall), cycles with an empty pipe; guessing wrong is worse: the flush throws away all speculated work and restarts from the right address, a bill of 15 to 20 cycles on current cores.",
+      "type": "paragraph"
+    },
+    {
+      "text": "And why is betting worth it? Because the guess is good: being right 95% of the time dilutes the penalty of the 5% of misses into a small average cost — better than paying the wait every time. The first bet was static, decided by the [compiler](https://en.wikipedia.org/wiki/Compiler) without ever watching the program run: backward branches are taken (it is a loop, and loops repeat), forward branches are not taken (it is an `if`, and the path goes straight), with room for a programmer hint — likely/unlikely, `__builtin_expect`. It works, but it has a ceiling: a fixed rule never learns from the running program, and real programs change mood mid-execution.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Guessing with memory: from the 2-bit counter to the two-level predictor",
+      "type": "heading"
+    },
+    {
+      "text": "In 1981, Smith gave the guess a memory: a 2-bit saturating counter per branch address, with hysteresis — it takes two consecutive misses to flip the prediction. It sounds like a detail, but it fixes the most painful case: the loop taken 99 times and exited once, where a 1-bit counter misses twice per trip (at the exit and at the first iteration back) and the 2-bit counter misses only once. Alongside it, the BTB — the table remembering the destinations of taken branches — answers not just “taken or not”, but “taken where”. Memorize the pair: 1 bit flip-flops, 2 bits insist.",
+      "type": "paragraph"
+    },
+    {
+      "text": "But the address alone does not tell the whole story: sometimes this branch's destination depends on the path that led to it. In 1991, Yeh and Patt stacked the second level — the global history of recent branches plus the address index the table, and correlated branches turn into hits (if the previous `if` went one way, this one goes the other). Then came the Alpha 21264 tournament: several predictors bet in parallel and the most accurate one takes over — a democracy of hunches. Today accuracy exceeds 95% and hardware counters record every miss in `perf`. The dark side, in one sentence: the wrong bet left traces in the [cache](https://en.wikipedia.org/wiki/CPU_cache) — and in 2018 Spectre showed that traces leak secrets. And [Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) charges again: eliminating mispredicts off the hot path buys nothing.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Where this fits and what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "This is the third topic of Phase 5 — Performance: the memory hierarchy gave you the latencies, benchmark-profiling gave you the measuring ritual — [benchmarks](https://en.wikipedia.org/wiki/Benchmark_(computing)) to quantify, profiling to locate, Amdahl to prioritize; here comes the cause the measurement pointed at: the [pipeline](https://en.wikipedia.org/wiki/Instruction_pipeline) stalls born in conditional branches. The profiler found the hot function; the mispredict counters point at the hot `if` inside it. Use it to write predictor-friendly code — a predictable branch instead of a coin flip, sorting data before filtering, branchless code when the `if` is unpredictable — to read the `perf` counters without superstition, and to compute, before sweating, whether the optimization pays. Close the lesson reciting: stall versus flush, static versus dynamic, 2 bits versus two levels, bottleneck and Amdahl.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Smith publishes the 2-bit saturating counter per address: the predictor gains hysteresis and stops flip-flopping at loop exits — dynamic prediction is born, learning from the running program.",
+          "title": "Smith: the counter that learns",
+          "year": "1981"
+        },
+        {
+          "text": "Yeh and Patt present the two-level adaptive predictor: global history plus address index the table — correlation between branches turns into hits, the thesis behind every modern predictor.",
+          "title": "Yeh and Patt: context decides",
+          "year": "1991"
+        },
+        {
+          "text": "The [Pentium](https://en.wikipedia.org/wiki/Pentium) brings the BTB and dynamic prediction to commodity x86: every PC starts speculating — and the mispredict penalty becomes every programmer's business, not just a paper's.",
+          "title": "Pentium: guessing goes routine",
+          "year": "1993"
+        },
+        {
+          "text": "Spectre shows the wrong bet left traces in the [cache](https://en.wikipedia.org/wiki/CPU_cache), and traces leak secrets: the chip's most profitable bet sends its bill to security — speculating has a price.",
+          "title": "Spectre: the price of the bet",
+          "year": "2018"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "The [pipeline](https://en.wikipedia.org/wiki/Instruction_pipeline) is an assembly line: the conditional branch hides the next instruction — waiting is a stall (bubble, empty pipe), guessing wrong is a flush (discards speculated work, a ~15–20 cycle bill).",
+        "Static prediction (backward taken, [compiler](https://en.wikipedia.org/wiki/Compiler) hints) never learns; dynamic prediction learns: the 2-bit counter (hysteresis, it insists) and two-level prediction (global history + address, context decides).",
+        "Typical accuracy above 95%, yet every miss costs dozens of cycles: the average cost is miss rate × penalty — an unpredictable tail hurts more than a high average, and shuffled data is the predictor's worst enemy.",
+        "[Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) on the predictor: eliminate the mispredicts of the hot branch the profiler and the counters pointed at — optimizing a cold `if` buys zero."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Explain stall versus flush and 1 bit versus 2 bits without looking, and do the math by heart: 5% misses × 15 cycles ≈ 0.75 cycles per branch. Then open one of your loops and ask: is this `if` predictable or a coin flip? If stuck, return to Step 2. The exam demands 100%.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }

@@ -26504,6 +26504,260 @@
         "depth": 2
       },
       {
+        "id": "predicao-desvios",
+        "areaId": "f4",
+        "title": "Branch prediction",
+        "why": "The pipeline guesses the future — and pays when wrong.",
+        "explainPrompt": "Explain why pipelines must guess branches, 1-bit vs 2-bit predictors, global history, BTB and mispredict cost.",
+        "readings": [
+          {
+            "title": "Branch predictor (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Branch_predictor",
+            "desc": "The guesser: predictors and hysteresis, in English."
+          },
+          {
+            "title": "Instruction pipeline (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Instruction_pipeline",
+            "desc": "The pipe: overlapped stages, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Computer Organization and Design",
+            "author": "Patterson & Hennessy",
+            "chapter": "Cap. 4: pipeline e hazards",
+            "desc": "Hazards de controle no padrão-ouro."
+          }
+        ],
+        "quiz": [
+          {
+            "correctIndex": 0,
+            "explanation": "Predicting means betting the `if` destination to fetch the next instruction without waiting — a hit keeps the pipe full, a miss pays a flush.",
+            "id": "bp-q1",
+            "options": [
+              "The technique that guesses a conditional branch's destination before it resolves, to keep the pipeline full",
+              "A technique that removes every branch from the program at compile time",
+              "A compression method that reduces the processor's instruction count",
+              "A cache scheme that stores the results of already-executed branches"
+            ],
+            "question": "What is branch prediction?"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "The pipeline fetches the next instruction before knowing which one it is; on a conditional branch, the answer arrives cycles later.",
+            "id": "bp-q2",
+            "options": [
+              "Because it takes twice the transistors of an ordinary instruction",
+              "Because the compiler cannot translate branches into machine language",
+              "Because the next instruction is only known after the condition resolves — and waiting drains the pipeline",
+              "Because branches burn more energy than floating-point operations"
+            ],
+            "question": "Why does a conditional branch threaten the pipeline?"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "A predictable pattern means hits; a coin flip means miss after miss, each one discarding dozens of speculated cycles.",
+            "id": "bp-q3",
+            "options": [
+              "Sorted data takes less memory than shuffled data",
+              "With sorted data the `if` branch is predictable; shuffled, the predictor misses and every miss pays a flush",
+              "The processor switches the pipeline off when it detects shuffled data",
+              "Shuffled data permanently corrupts the 2-bit counter"
+            ],
+            "question": "The same loop runs fast on sorted data and slowly on shuffled data. Why?"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "A loop taken 99 times and exited once: the 1-bit predictor misses 2× per trip; the 2-bit one misses 1× — hysteresis holds the bet.",
+            "id": "bp-q4",
+            "options": [
+              "It predicts two different branches at the same time",
+              "It counts exactly how many times each branch executed",
+              "It removes the need for a pipeline in the processor",
+              "It has hysteresis: it must miss twice in a row to flip the prediction, without flip-flopping at loop exits"
+            ],
+            "question": "What does the 2-bit saturating counter (Smith, 1981) do that the 1-bit one cannot?"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "A static rule never learns, so it bets on structure: backward means loop (it repeats), forward means `if` (it goes straight).",
+            "id": "bp-q5",
+            "options": [
+              "Because backward branches usually close loops, which repeat the body many times before exiting",
+              "Because backward instructions execute faster in the pipeline",
+              "Because the processor cannot fetch instructions at lower addresses",
+              "Because loops never terminate, so the bet is never tested"
+            ],
+            "question": "Why is “backward branch = taken” a good static prediction rule?"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "The address alone says “this branch”; the history says “in this context” — and context decides: the previous `if` changes this one's bet.",
+            "id": "bp-q6",
+            "options": [
+              "Because storing addresses costs the chip too many transistors",
+              "Because global history can predict instructions that are not branches",
+              "Because correlated branches form patterns — this one's destination depends on the path that reached it",
+              "Because without history the processor cannot fetch any instruction"
+            ],
+            "question": "Why does the two-level predictor (Yeh and Patt, 1991) index the table with global history beyond the address?"
+          },
+          {
+            "correctIndex": 1,
+            "explanation": "Amdahl again: the gain is bounded by the untouched part — and the untouched part here is exactly the bottleneck.",
+            "id": "bp-q7",
+            "options": [
+              "Huge: optimizing 85% of branches is always the biggest win",
+              "Almost zero: the bottleneck is still there — Amdahl says optimize the hot 15%, not the cold 85%",
+              "The program starts predicting 100% of all branches automatically",
+              "The pipeline no longer needs branch prediction"
+            ],
+            "question": "15% of branches cause 80% of mispredicts; you eliminate every miss in the other 85%. What is the gain?"
+          },
+          {
+            "correctIndex": 3,
+            "explanation": "Same lesson as benchmark-profiling: a fake workload gives a fake number — predictors love patterns, real data is a coin flip.",
+            "id": "bp-q8",
+            "options": [
+              "The processor detected the benchmark and lowered its frequency on purpose",
+              "The compiler optimized the benchmark but miscompiled the real code",
+              "Real data always executes more instructions than the benchmark",
+              "The test pattern was predictable and the real one was not — a number measured on an unrealistic workload lies about your use"
+            ],
+            "question": "A microbenchmark with a regular alternating pattern shows high IPC; on real data the same code collapses. What happened?"
+          },
+          {
+            "correctIndex": 0,
+            "explanation": "The Phase 5 ritual never changes: a number before, the knife in the bottleneck, a number after — only the second number proves the effort.",
+            "id": "bp-q9",
+            "options": [
+              "Measure with profiler and counters → locate the hot branch → make the branch predictable or branchless → measure again",
+              "Rewrite every `if` in the program → measure once → publish the number",
+              "Swap in a faster processor → assume the stalls are gone",
+              "Switch branch prediction off → compare before and after"
+            ],
+            "question": "What is the correct ritual order when hunting branch stalls?"
+          },
+          {
+            "correctIndex": 2,
+            "explanation": "Smith gave the idea (1981), the Pentium gave it scale (1993): BTB plus dynamic prediction in every PC — and the miss penalty became every programmer's business.",
+            "id": "bp-q10",
+            "options": [
+              "The mathematical proof that branches are unpredictable in any program",
+              "The removal of conditional branches from the x86 instruction set",
+              "Dynamic prediction with a BTB in the commodity processor: guessing became routine in the common chip, not just a paper's thesis",
+              "A compiler that removes the pipeline to simplify prediction"
+            ],
+            "question": "What did the Pentium (1993) bring over Smith's counter (1981)?"
+          }
+        ],
+        "videos": [
+          {
+            "title": "Branch in a Pipeline - Georgia Tech - HPCA",
+            "url": "https://www.youtube.com/watch?v=ckQAlp7WeHo",
+            "meta": "Udacity · Georgia Tech HPCA",
+            "desc": "Branches inside a classic pipeline: timing and cost."
+          },
+          {
+            "title": "Branch Prediction Accuracy - Georgia Tech - HPCA",
+            "url": "https://www.youtube.com/watch?v=wse0huBFfZA",
+            "meta": "Udacity · Georgia Tech HPCA",
+            "desc": "Accuracy vs depth: the math of misprediction."
+          }
+        ],
+        "cover": {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/4/45/BranchPredictor.JPG",
+          "alt": "Branch predictor diagram",
+          "caption": "Guessing the future, one bit at a time.",
+          "credit": "Domínio público / Public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:BranchPredictor.JPG"
+        },
+        "content": [
+          {
+            "text": "What if your processor guessed the future — and got it right 95% of the time? At every `if`, the [instruction pipeline](https://en.wikipedia.org/wiki/Instruction_pipeline) needs the next instruction before knowing which one it is: waiting for the condition to resolve drains the pipe at a cost of dozens of cycles. The way out is to bet: [branch prediction](https://en.wikipedia.org/wiki/Branch_predictor) guesses the branch destination, executes speculatively, and only pays when wrong. The third topic of Phase 5 — Performance: after learning to measure (benchmark-profiling), the cause of the stalls.",
+            "type": "lede"
+          },
+          {
+            "text": "The pipe that cannot stop: pipelines and the price of a branch",
+            "type": "heading"
+          },
+          {
+            "text": "A modern [processor](https://en.wikipedia.org/wiki/Central_processing_unit) is an assembly line: while one instruction executes, the next is already being decoded and the one after already fetched — N instructions overlapped, one retiring per cycle when all goes well. The conditional branch is the fork in the middle of the pipe: the next instruction depends on a condition not yet computed, and the [pipeline](https://en.wikipedia.org/wiki/Instruction_pipeline) needs it now. Waiting for the answer opens a bubble — the [stall](https://en.wikipedia.org/wiki/Pipeline_stall), cycles with an empty pipe; guessing wrong is worse: the flush throws away all speculated work and restarts from the right address, a bill of 15 to 20 cycles on current cores.",
+            "type": "paragraph"
+          },
+          {
+            "text": "And why is betting worth it? Because the guess is good: being right 95% of the time dilutes the penalty of the 5% of misses into a small average cost — better than paying the wait every time. The first bet was static, decided by the [compiler](https://en.wikipedia.org/wiki/Compiler) without ever watching the program run: backward branches are taken (it is a loop, and loops repeat), forward branches are not taken (it is an `if`, and the path goes straight), with room for a programmer hint — likely/unlikely, `__builtin_expect`. It works, but it has a ceiling: a fixed rule never learns from the running program, and real programs change mood mid-execution.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Guessing with memory: from the 2-bit counter to the two-level predictor",
+            "type": "heading"
+          },
+          {
+            "text": "In 1981, Smith gave the guess a memory: a 2-bit saturating counter per branch address, with hysteresis — it takes two consecutive misses to flip the prediction. It sounds like a detail, but it fixes the most painful case: the loop taken 99 times and exited once, where a 1-bit counter misses twice per trip (at the exit and at the first iteration back) and the 2-bit counter misses only once. Alongside it, the BTB — the table remembering the destinations of taken branches — answers not just “taken or not”, but “taken where”. Memorize the pair: 1 bit flip-flops, 2 bits insist.",
+            "type": "paragraph"
+          },
+          {
+            "text": "But the address alone does not tell the whole story: sometimes this branch's destination depends on the path that led to it. In 1991, Yeh and Patt stacked the second level — the global history of recent branches plus the address index the table, and correlated branches turn into hits (if the previous `if` went one way, this one goes the other). Then came the Alpha 21264 tournament: several predictors bet in parallel and the most accurate one takes over — a democracy of hunches. Today accuracy exceeds 95% and hardware counters record every miss in `perf`. The dark side, in one sentence: the wrong bet left traces in the [cache](https://en.wikipedia.org/wiki/CPU_cache) — and in 2018 Spectre showed that traces leak secrets. And [Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) charges again: eliminating mispredicts off the hot path buys nothing.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Where this fits and what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "This is the third topic of Phase 5 — Performance: the memory hierarchy gave you the latencies, benchmark-profiling gave you the measuring ritual — [benchmarks](https://en.wikipedia.org/wiki/Benchmark_(computing)) to quantify, profiling to locate, Amdahl to prioritize; here comes the cause the measurement pointed at: the [pipeline](https://en.wikipedia.org/wiki/Instruction_pipeline) stalls born in conditional branches. The profiler found the hot function; the mispredict counters point at the hot `if` inside it. Use it to write predictor-friendly code — a predictable branch instead of a coin flip, sorting data before filtering, branchless code when the `if` is unpredictable — to read the `perf` counters without superstition, and to compute, before sweating, whether the optimization pays. Close the lesson reciting: stall versus flush, static versus dynamic, 2 bits versus two levels, bottleneck and Amdahl.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Smith publishes the 2-bit saturating counter per address: the predictor gains hysteresis and stops flip-flopping at loop exits — dynamic prediction is born, learning from the running program.",
+                "title": "Smith: the counter that learns",
+                "year": "1981"
+              },
+              {
+                "text": "Yeh and Patt present the two-level adaptive predictor: global history plus address index the table — correlation between branches turns into hits, the thesis behind every modern predictor.",
+                "title": "Yeh and Patt: context decides",
+                "year": "1991"
+              },
+              {
+                "text": "The [Pentium](https://en.wikipedia.org/wiki/Pentium) brings the BTB and dynamic prediction to commodity x86: every PC starts speculating — and the mispredict penalty becomes every programmer's business, not just a paper's.",
+                "title": "Pentium: guessing goes routine",
+                "year": "1993"
+              },
+              {
+                "text": "Spectre shows the wrong bet left traces in the [cache](https://en.wikipedia.org/wiki/CPU_cache), and traces leak secrets: the chip's most profitable bet sends its bill to security — speculating has a price.",
+                "title": "Spectre: the price of the bet",
+                "year": "2018"
+              }
+            ],
+            "title": "Timeline",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "The [pipeline](https://en.wikipedia.org/wiki/Instruction_pipeline) is an assembly line: the conditional branch hides the next instruction — waiting is a stall (bubble, empty pipe), guessing wrong is a flush (discards speculated work, a ~15–20 cycle bill).",
+              "Static prediction (backward taken, [compiler](https://en.wikipedia.org/wiki/Compiler) hints) never learns; dynamic prediction learns: the 2-bit counter (hysteresis, it insists) and two-level prediction (global history + address, context decides).",
+              "Typical accuracy above 95%, yet every miss costs dozens of cycles: the average cost is miss rate × penalty — an unpredictable tail hurts more than a high average, and shuffled data is the predictor's worst enemy.",
+              "[Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) on the predictor: eliminate the mispredicts of the hot branch the profiler and the counters pointed at — optimizing a cold `if` buys zero."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Explain stall versus flush and 1 bit versus 2 bits without looking, and do the math by heart: 5% misses × 15 cycles ≈ 0.75 cycles per branch. Then open one of your loops and ask: is this `if` predictable or a coin flip? If stuck, return to Step 2. The exam demands 100%.",
+            "title": "How to study this entry",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "benchmark-profiling"
+        ],
+        "buildsOn": "In benchmark-profiling you learned the ritual — benchmarks to quantify, profiling to locate, Amdahl to prioritize; here you meet the cause the measurement pointed at: the pipeline stalls born in conditional branches, and the bet that hides them — branch prediction.",
+        "depth": 2
+      },
+      {
         "id": "risc-cisc-arm",
         "areaId": "f4",
         "title": "RISC vs CISC: x86, ARM and RISC-V",

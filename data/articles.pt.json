@@ -28006,5 +28006,84 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "predicao-desvios": [
+    {
+      "text": "E se o seu processador adivinhasse o futuro — e acertasse 95% das vezes? A cada `if`, o [pipeline](https://pt.wikipedia.org/wiki/Pipeline) precisa da próxima instrução antes de saber qual ela é: esperar a condição resolver esvazia o cano e custa dezenas de ciclos. A saída é apostar: a predição de desvios chuta o destino do desvio, executa na especulação e só paga quando erra. Terceiro tópico da Fase 5 — Performance: depois de aprender a medir (benchmark-profiling), a causa dos stalls.",
+      "type": "lede"
+    },
+    {
+      "text": "O cano que não pode parar: pipeline e o preço do desvio",
+      "type": "heading"
+    },
+    {
+      "text": "Um [processador](https://pt.wikipedia.org/wiki/Processador) moderno é linha de montagem: enquanto uma instrução executa, a próxima já está sendo decodificada e a seguinte já foi buscada — N instruções sobrepostas, uma saindo por ciclo quando tudo corre bem. O desvio condicional é a encruzilhada no meio do cano: a próxima instrução depende de uma condição ainda não calculada, e o [pipeline](https://pt.wikipedia.org/wiki/Pipeline) precisa dela agora. Esperar a resposta abre uma bolha — o stall, ciclos com o cano vazio; chutar errado é pior: o flush descarta todo o trabalho especulado e recomeça do endereço certo, fatura de 15 a 20 ciclos nos núcleos atuais.",
+      "type": "paragraph"
+    },
+    {
+      "text": "E por que apostar compensa? Porque o chute é bom: acertar 95% das vezes dilui a multa dos 5% de erro num custo médio pequeno — melhor que pagar a espera sempre. A primeira aposta foi estática, decidida pelo [compilador](https://pt.wikipedia.org/wiki/Compilador) sem nunca ver o programa rodar: desvio para trás é tomado (é laço, e laço repete), desvio para frente não é tomado (é `if`, e o caminho segue reto), com direito a dica do programador — likely/unlikely, `__builtin_expect`. Funciona, mas tem teto: regra fixa não aprende com o programa rodando, e programa real muda de humor no meio da execução.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Adivinhar com memória: do contador de 2 bits ao preditor de dois níveis",
+      "type": "heading"
+    },
+    {
+      "text": "Em 1981, Smith deu memória ao chute: um contador saturado de 2 bits por endereço de desvio, com histerese — é preciso errar duas vezes seguidas para virar a previsão. Parece detalhe, mas resolve o caso que mais dói: o laço tomado 99 vezes e saído 1, onde o contador de 1 bit erra duas vezes por volta (na saída e na primeira da volta seguinte) e o de 2 bits erra uma só. Ao lado, o BTB — a tabela que lembra o destino dos desvios tomados — responde não só “vai ou não vai”, mas “para onde”. Decore o par: 1 bit alterna, 2 bits insistem.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Só o endereço, porém, não conta a história inteira: às vezes o destino deste desvio depende do caminho que chegou até ele. Em 1991, Yeh e Patt empilharam o segundo nível — a história global dos últimos desvios mais o endereço indexam a tabela, e desvios correlacionados viram acerto (se o `if` anterior foi por um lado, este vai pelo outro). Depois veio o torneio do Alpha 21264: vários preditores apostam em paralelo e o que mais acerta assume — democracia de palpites. Hoje o acerto passa de 95% e os contadores de hardware contam cada erro no `perf`. O lado sombrio, em uma frase: a aposta errada deixava rastros na [cache](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_cache) — e em 2018 o Spectre mostrou que rastro vaza segredo. E a [Lei de Amdahl](https://pt.wikipedia.org/wiki/Lei_de_Amdahl) cobra de novo: zerar mispredicts fora do gargalo rende zero.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Onde isto se encaixa e para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Este é o terceiro tópico da Fase 5 — Performance: hierarquia-memoria deu as latências, benchmark-profiling deu o ritual de medir — [benchmark](https://pt.wikipedia.org/wiki/Benchmark_(computa%C3%A7%C3%A3o)) para quantificar, profiling para localizar, Amdahl para priorizar; aqui aparece a causa que a medição apontou: os stalls de [pipeline](https://pt.wikipedia.org/wiki/Pipeline) nascidos nos desvios condicionais. O profiler achou a função quente, os contadores de mispredict apontam o `if` quente dentro dela. Serve para escrever código amigo do preditor — desvio previsível em vez de moeda ao ar, ordenar os dados antes de filtrar, branchless quando o `if` é imprevisível —, ler os contadores do `perf` sem superstição e calcular, antes de suar, se a otimização paga. Feche a aula recitando: stall contra flush, estática contra dinâmica, 2 bits contra dois níveis, gargalo e Amdahl.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Smith publica a estratégia do contador saturado de 2 bits por endereço: o preditor ganha histerese e para de alternar na saída do laço — nasce a previsão dinâmica, que aprende com o programa rodando.",
+          "title": "Smith: o contador que aprende",
+          "year": "1981"
+        },
+        {
+          "text": "Yeh e Patt apresentam o preditor adaptativo de dois níveis: história global mais endereço indexam a tabela — a correlação entre desvios vira acerto, tese que sustenta todo preditor moderno.",
+          "title": "Yeh e Patt: o contexto decide",
+          "year": "1991"
+        },
+        {
+          "text": "O [Pentium](https://pt.wikipedia.org/wiki/Pentium) leva BTB e predição dinâmica ao x86 de mesa: todo PC passa a especular — e a penalidade do erro vira assunto de programador comum, não só de artigo.",
+          "title": "Pentium: adivinhar vira rotina",
+          "year": "1993"
+        },
+        {
+          "text": "O Spectre mostra que a aposta errada deixava rastros na [cache](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_cache) e rastro vaza segredo: a aposta mais lucrativa do chip cobra a conta na segurança — especular tem preço.",
+          "title": "Spectre: o preço da aposta",
+          "year": "2018"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "[Pipeline](https://pt.wikipedia.org/wiki/Pipeline) é linha de montagem: o desvio condicional esconde a próxima instrução — esperar é stall (bolha, cano vazio), errar a aposta é flush (descarta o trabalho especulado, fatura de ~15–20 ciclos).",
+        "Previsão estática (para trás tomado, dica do [compilador](https://pt.wikipedia.org/wiki/Compilador)) não aprende; dinâmica aprende: contador de 2 bits (histerese, insiste) e dois níveis (história global + endereço, contexto decide).",
+        "Acerto típico acima de 95%, mas cada erro custa dezenas de ciclos: o custo médio é erro × penalidade — cauda imprevisível dói mais que média alta, e dado embaralhado é o pior inimigo do preditor.",
+        "A [Lei de Amdahl](https://pt.wikipedia.org/wiki/Lei_de_Amdahl) no preditor: zere os mispredicts do desvio quente que o profiler e os contadores apontaram — otimizar `if` frio rende zero."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Explique stall contra flush e 1 bit contra 2 bits sem olhar, e faça a conta de cabeça: 5% de erro × 15 ciclos ≈ 0,75 ciclo por desvio. Depois abra um laço seu e pergunte: este `if` é previsível ou moeda ao ar? Se travar, volte à Etapa 2. A prova exige 100%.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }
