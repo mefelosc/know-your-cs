@@ -55,7 +55,7 @@
   {#each ordered as b, i}
     {@const etapa = etapas[i]}
     {#if b.type === 'lede'}
-      <p class="dropcap text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{@html rt(b.text)}</p>
+      <p class="text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{@html rt(b.text)}</p>
       {#if totalSteps > 0}
         <p class="mono mt-3 text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
           {etapaWord}s · {totalSteps} {locale === 'pt' ? 'passos' : 'steps'} · {locale === 'pt' ? 'leia em ordem' : 'read in order'}
@@ -82,7 +82,7 @@
       <h2 id={ids[i]} class="scroll-mt-24 mt-8 flex items-start gap-3">
         <span class="mono mt-1 shrink-0 w-9 h-9 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 grid place-items-center text-sm font-bold tabular-nums" aria-hidden="true">{etapa}</span>
         <span class="min-w-0">
-          <span class="mono block text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">{etapaWord} {etapa} · {locale === 'pt' ? 'só usa o que já passou' : 'only uses what came before'}</span>
+          <span class="mono block text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">{etapaWord} {etapa}</span>
           <span class="serif block text-2xl font-bold mt-0.5">{@html rt(b.text)}
             <a href="#{ids[i]}" aria-label="link" class="ml-2 text-xs font-normal text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
           </span>
