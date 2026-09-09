@@ -30220,5 +30220,83 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "permissoes-acesso": [
+    {
+      "text": "O erro mais honesto do terminal é o permission denied: ele aparece bem na hora em que você tem certeza de que o arquivo é seu. Por trás dele mora um sistema inteiro de porteiros — o trio rwx repetido para dono, grupo e outros, o número octal que resume tudo em três dígitos, o root que ignora as placas, os bits especiais que emprestam poder temporário e as listas que furam a regra dos três. Esta aula ensina a ler essas placas e a decidir quem pode o quê.",
+      "type": "lede"
+    },
+    {
+      "text": "O trio rwx e a aritmética do octal",
+      "type": "heading"
+    },
+    {
+      "text": "Cada arquivo carrega nove interruptores agrupados em três trios: o que o dono pode, o que o grupo pode e o que o resto do mundo pode — e cada trio responde às mesmas três perguntas: dá para ler, dá para escrever, dá para executar. Na prática a resposta vira bit: r vale 4, w vale 2, x vale 1, e a soma de cada trio vira um dígito. É por isso que o [chmod](https://pt.wikipedia.org/wiki/Chmod) 755 significa rwxr-xr-x — dono com tudo, grupo e outros só lendo e executando — e 644 vira rw-r--r--, o padrão honesto dos arquivos comuns. O [sistema de arquivos](https://pt.wikipedia.org/wiki/Sistema_de_arquivos) não entende nomes bonitos, só esses bits, então quem decora a tabuada do octal lê qualquer ls -l como manchete.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Acima dessas placas existe quem as ignora: o root, usuário de número zero, passa por qualquer verificação de permissão como se a porta estivesse aberta. Como ninguém sensato trabalha logado como root o dia todo, o Unix inventou o empréstimo temporário de identidade: o bit [setuid](https://pt.wikipedia.org/wiki/Setuid) faz o programa rodar com os poderes do dono, não de quem chamou — é assim que o passwd, que pertence ao root, deixa um usuário comum trocar a própria senha sem ganhar o resto da coroa. O primo setgid faz o mesmo com o grupo, e o sticky bit protege os diretórios compartilhados como o /tmp: qualquer um cria arquivo ali, mas só apaga o que é seu.",
+      "type": "paragraph"
+    },
+    {
+      "text": "sudo contra su: emprestar a coroa com recibo",
+      "type": "heading"
+    },
+    {
+      "text": "Durante anos, virar root era trocar de usuário com o comando su e digitar a senha da conta mais poderosa da máquina — senha que, uma vez compartilhada com a equipe, ninguém mais trocava. O [sudo](https://pt.wikipedia.org/wiki/Sudo) trocou esse tudo ou nada por um empréstimo com recibo: você continua sendo você, digita a sua própria senha e ganha poderes de root só para aquele comando, com tudo registrado em log. A diferença parece burocrática até o dia do incidente: o log do sudo diz quem rodou o quê e quando, enquanto uma sessão de su compartilhada diz apenas que alguém com a senha fez alguma coisa. Menor privilégio pelo menor tempo — essa é a regra que separa improviso de administração.",
+      "type": "paragraph"
+    },
+    {
+      "text": "O modo clássico só conhece três públicos — dono, grupo, outros — e a vida real tem mais gente que isso: dois colegas precisam de acesso especial ao mesmo diretório sem virar donos nem lotar um grupo novo. A [lista de controle de acesso](https://pt.wikipedia.org/wiki/Lista_de_controle_de_acesso) resolve com uma lista nominal colada ao arquivo, algo como a Ana lê e escreve, o Beto só lê, e o resto segue a regra antiga. Os comandos getfacl e setfacl leem e editam essa lista, e o ls avisa que ela existe com um discreto sinal de mais no final das permissões, tipo -rw-rw-r--+. Quando o modo de três trios não comporta a exceção, a ACL é o lugar dela — com a contrapartida de que backup e auditoria precisam lembrar de copiar a lista junto.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Capabilities e o fim do root absoluto",
+      "type": "heading"
+    },
+    {
+      "text": "Durante décadas, root era tudo ou nada: ou o processo passava por todas as portas, ou não passava por nenhuma. As capabilities quebraram esse bloco monolítico em poderes avulsos — abrir porta baixa de rede, mudar a hora do sistema, ignorar uma checagem de dono — entregues um a um só para quem precisa. E o [SELinux](https://pt.wikipedia.org/wiki/SELinux) completou a virada com o controle obrigatório: mesmo o root obedece a uma política central que diz qual processo toca qual arquivo, de modo que um serviço invadido continua preso no seu cercadinho. É a mesma filosofia do sudo aplicada ao sistema inteiro: ninguém, nem o superusuário, ganha mais poder do que a tarefa exige.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "1969: o modo rwx nasce junto com o Unix",
+          "title": "1969 — dono, grupo e outros em nove bits",
+          "year": "1969"
+        },
+        {
+          "text": "1980: setuid consolidado e nasce o sudo",
+          "title": "1980 — emprestar o poder sem entregar a senha",
+          "year": "1980"
+        },
+        {
+          "text": "1993: ACLs entram no rascunho POSIX",
+          "title": "1993 — permissões nominais além dos três trios",
+          "year": "1993"
+        },
+        {
+          "text": "2008: capabilities em arquivo e SELinux no dia a dia",
+          "title": "2008 — o root fatiado vira rotina no Linux",
+          "year": "2008"
+        }
+      ],
+      "title": "Do modo rwx ao root fatiado",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "Antes do chmod 777, pare e pergunte: quem exatamente precisa de quê — quase sempre um ajuste de grupo ou de dono resolve sem abrir a porta para o mundo.",
+        "Desconfie de binário com setuid: confira o dono e pergunte se o programa precisa mesmo de poderes de root, porque cada setuid é uma escada até o usuário zero.",
+        "Prefira sudo a su compartilhado: o log com nome, comando e hora é o que transforma um incidente misterioso numa conversa objetiva.",
+        "Viu um + no ls -l? Rode getfacl antes de mexer: a permissão real pode estar na lista nominal, não nos três trios visíveis."
+      ],
+      "type": "list"
+    },
+    {
+      "text": "Abra um terminal e leia as permissões de cinco arquivos seus com ls -l, traduzindo cada trio para octal de cabeça. Depois monte a escada do poder — modo, setuid, sudo, ACL, capabilities — e explique em voz alta o que cada degrau adiciona ao anterior. Feche prevendo o estrago: o que acontece se um script do grupo ganhar escrita de outros, ou se um binário setuid pertencer ao root sem precisar.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }
