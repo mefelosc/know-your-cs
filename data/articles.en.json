@@ -28718,5 +28718,85 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "swap-demand-paging": [
+    {
+      "text": "Your program pretends it owns the entire RAM — and almost nobody calls the bluff. The secret is that not every [page](https://en.wikipedia.org/wiki/Paging) needs to sit in [main memory](https://en.wikipedia.org/wiki/Virtual_memory) at the same time: the system parks the surplus on disk, in the swap area, and fetches each page back only at the instant someone steps on it — the miss that triggers that rescue is called a page fault. This entry shows how swap stretches RAM, how demand paging decides what to bring in and when, how much a program really uses at a time (Denning's working set), what happens when the math stops working ([thrashing](https://en.wikipedia.org/wiki/Thrashing_(computer_science))) and how modern [Linux](https://en.wikipedia.org/wiki/Swapping) tightens that screw with swappiness, zram and compression.",
+      "type": "lede"
+    },
+    {
+      "text": "The trick: not every page needs to be in RAM",
+      "type": "heading"
+    },
+    {
+      "text": "RAM is expensive and small; disk is cheap and huge — swap is the deal between the two. When memory runs tight, the kernel picks cold pages nobody has touched in ages and dumps them to a swap partition or file on disk: that is the page out. The [process](https://en.wikipedia.org/wiki/Virtual_memory)'s virtual space stays intact — the page table simply marks those entries absent and notes where each one went. When someone touches one of them, the hardware raises the fault and the system fishes it back: the page in. Think of the valet at a packed parking lot: the cars of the moment sit up front, the rest wait in the side lot, and nobody needs to know where their own car slept — only that it shows up when called. The price is speed: fetching from disk costs thousands of times more than reading RAM, so swap saves the system from choking but works no miracles — it buys breathing room, not performance.",
+      "type": "paragraph"
+    },
+    {
+      "text": "And the system takes laziness seriously with demand paging: nothing is loaded before its time. When a program starts, the system does not even bother copying the whole executable into RAM — it maps the pages and deliberately leaves each one marked absent. The first touch on each page fires a [page fault](https://en.wikipedia.org/wiki/Page_fault), the kernel loads just that page, and the instruction restarts as if nothing had happened. Many faults are even free: a never-written page becomes a zeroed frame on the spot, and a code page is re-read from the program's own file without touching swap. A cheap fault like that, settled without disk, is called a minor fault; the expensive one, which must fetch bytes from disk or swap, is a major fault — and counting majors per second is how you measure whether memory truly hurts. It is the library that only takes the book off the shelf when someone asks: opening takes an instant longer the first time, and afterwards reading flies.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Working set: how much the program really uses",
+      "type": "heading"
+    },
+    {
+      "text": "A program can map gigabytes yet touch only a few megabytes at a time — and that gap is what makes swap viable. The set of pages it actually visits inside a time window is the [working set](https://en.wikipedia.org/wiki/Working_set), an idea Peter Denning formalized in the late 1960s: the recent past predicts the near future, because programs are creatures of habit, stuck in hot loops, functions and arrays. If RAM holds everyone's working sets put together, the system breathes: rare faults, quiet disk. If it does not, no clever eviction algorithm saves you — the arithmetic already condemned it. That is why measuring the working set matters more than memorizing replacement policy: it tells you the true size of the hunger, and whether one more process fits in the machine or someone goes unfed.",
+      "type": "paragraph"
+    },
+    {
+      "text": "When hunger strikes, the symptom has a name: [thrashing](https://en.wikipedia.org/wiki/Thrashing_(computer_science)), the system spending more time swapping pages than executing. The portrait is unmistakable and counterintuitive: the disk grinds nonstop, everything drags — and the CPU sits nearly idle, because everyone is queued waiting for pages to come back from disk instead of computing. To sniff it from afar, watch swap-in and swap-out per second (vmstat's si and so columns): sustained tens or hundreds, with high load and a free CPU, is thrashing almost for sure. The honest fix attacks the cause: close or kill the hog, give the machine more RAM, or shrink the working set by sweeping data in blocks that fit hot memory. Tuning the eviction algorithm while thrashing is swapping valets with the lot on fire — put the fire out first.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Timeline",
+      "title": "Timeline",
+      "type": "timeline",
+      "items": [
+        {
+          "text": "The University of Manchester's Atlas debuts demand paging: 512-word pages travel back and forth between magnetic core and drum, and the page fault is born as a mechanism — not an error. [Virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) stops being a thesis and becomes a switched-on machine.",
+          "title": "Atlas (1961): the page fault becomes a mechanism",
+          "year": "1961"
+        },
+        {
+          "text": "Berkeley's Unix gains a real swap and paging system: 3BSD swaps the old whole-process swapping scheme for moving pages, and on-demand [virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) arrives in the Unix that would shape generations.",
+          "title": "BSD (1979): Unix learns to page",
+          "year": "1979"
+        },
+        {
+          "text": "[Linux](https://en.wikipedia.org/wiki/Swapping) is born with a swap partition, later a swap file and the swappiness tuning knob: the administrator tells the kernel how much it should prefer evicting program pages over dropping file cache — swap becomes a tunable instrument, not a fate.",
+          "title": "Linux (1991): swap for every PC",
+          "year": "1991"
+        },
+        {
+          "text": "Instead of sending the cold page to slow disk, the system compresses it and keeps it in RAM itself (zram) or in a compressed cache in front of disk (zswap): with typical savings of 2–3x, modern Linux trades millisecond waits for microseconds of CPU — and phones and Chromebooks survive on little RAM.",
+          "title": "zram/zswap: compressed swap",
+          "year": "2010s"
+        }
+      ]
+    },
+    {
+      "text": "Where this fits and what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "This entry is the next step after the TLB one: there you learned to price each translation and hide its cost in a cache — here the question changed from where it is to whether it is resident: not every translatable page needs to be resident, and the page fault is the mechanism that keeps the illusion standing. Everything ahead — mapping files into memory, copying only on write, sharing pages between processes — assumes this deal: presence is temporary, absence is normal, and disk is memory's basement. On everyday Linux, the fine screw is swappiness: a high value evicts program pages early to favor file cache (good on file servers), a low value holds pages in RAM to the end (good on interactive desktops) — and with zram on, evicting gets so cheap the dilemma nearly vanishes. On SSD, swap hurts less than on spinning disk but charges writes: a machine chewing through a cheap SSD via swap is asking for more RAM, not more swap.",
+      "type": "paragraph"
+    },
+    {
+      "ordered": false,
+      "type": "list",
+      "items": [
+        "Machine dragging with a grinding disk and an idle CPU? Run vmstat 1 and watch si/so: high, sustained swap-in/out is thrashing — close the hog or add RAM, don't swap eviction algorithms.",
+        "Manual asking for swappiness on a server? File-heavy boxes like it high, interactive desktops like it low: tune it, watch majors per second, and only then decide.",
+        "Program slow to open the first time and flying after? That is demand paging, not a bug: each page takes one major fault on debut and becomes a hot hit right after.",
+        "Phone or Chromebook with little RAM that never chokes? Thank zram: a compressed page in RAM costs 2–3x less than a disk trip — check with zramctl and free -h."
+      ]
+    },
+    {
+      "text": "Open a terminal and run free -h and vmstat 1 while launching a heavy program: watch the swap column, si/so blinking in the first seconds, and the silence after. Then reread the entry marking each term that became a number on screen — major fault, cold page, working set. If every paragraph points at something you know how to measure, swap stopped being legend and became instrument.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }

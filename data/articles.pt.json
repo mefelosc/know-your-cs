@@ -28718,5 +28718,85 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "swap-demand-paging": [
+    {
+      "text": "Seu programa finge que tem a RAM inteira só para ele — e quase nunca alguém desmente a farsa. O segredo é que nem toda [página](https://pt.wikipedia.org/wiki/Pagina%C3%A7%C3%A3o) precisa estar na [memória principal](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_principal) ao mesmo tempo: o sistema estaciona o excedente no disco, na área de swap, e só traz cada página de volta no instante em que alguém pisa nela — a falta que dispara esse resgate chama-se page fault. Este verbete mostra como o swap estende a RAM, como a paginação por demanda decide o que trazer e quando, quanto um programa realmente usa de cada vez (o working set de Denning), o que acontece quando a conta não fecha (o [thrashing](https://pt.wikipedia.org/wiki/Thrashing)) e como o [Linux](https://pt.wikipedia.org/wiki/Linux) moderno aperta esse parafuso com swappiness, zram e compressão.",
+      "type": "lede"
+    },
+    {
+      "text": "O truque: nem toda página precisa estar na RAM",
+      "type": "heading"
+    },
+    {
+      "text": "A RAM é cara e pequena; o disco é barato e enorme — o swap é o acordo entre os dois. Quando a memória aperta, o [kernel](https://pt.wikipedia.org/wiki/Kernel) escolhe páginas frias, que ninguém toca há tempos, e as despeja numa partição ou arquivo de swap no disco: é o page out. O espaço virtual do [processo](https://pt.wikipedia.org/wiki/Processo) continua intacto — a tabela de páginas só marca essas entradas como ausentes e anota onde cada uma foi parar. Quando alguém acessa uma delas, o hardware acusa a falta e o sistema a pesca de volta: é o page in. Pense no manobrista de um estacionamento lotado: os carros da vez ficam nas vagas da frente, o resto espera no pátio ao lado, e ninguém precisa saber onde o próprio carro dormiu — só que ele aparece quando chamado. O preço é a velocidade: buscar no disco custa milhares de vezes mais que ler da RAM, então o swap salva o sistema do sufoco, mas não faz milagre — ele compra fôlego, não desempenho.",
+      "type": "paragraph"
+    },
+    {
+      "text": "E o sistema leva a preguiça a sério com a paginação por demanda: nada é carregado antes da hora. Quando um programa abre, o sistema nem se dá ao trabalho de copiar o executável inteiro para a RAM — mapeia as páginas e deixa cada uma marcada como ausente de propósito. O primeiro toque em cada página dispara um page fault, o [kernel](https://pt.wikipedia.org/wiki/Kernel) carrega só aquela página e a instrução recomeça como se nada tivesse acontecido. Muita falta é até gratuita: página nunca escrita vira um quadro zerado na hora, e página de código é relida do próprio arquivo do programa, sem passar pelo swap. Falta barata assim, resolvida sem disco, chama-se minor fault; a cara, que exige buscar bytes no disco ou no swap, é a major fault — e é contando majors por segundo que você mede se a memória está doendo de verdade. É a biblioteca que só tira o livro da estante quando alguém pede: abrir leva um instante a mais na primeira vez, e depois a leitura voa.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Working set: quanto o programa realmente usa",
+      "type": "heading"
+    },
+    {
+      "text": "Um programa pode mapear gigabytes e tocar só alguns megabytes por vez — e é essa diferença que torna o swap viável. O conjunto de páginas que ele realmente visita numa janela de tempo é o working set, ideia que Peter Denning formalizou no fim dos anos 1960: passado recente prevê futuro próximo, porque programa é bicho de hábito, preso em laços, funções e vetores quentes. Se a RAM comporta a soma dos working sets de todo mundo, o sistema respira: faltas raras, disco quieto. Se não comporta, nenhuma malandragem de algoritmo de despejo salva — a matemática já condenou. Por isso medir o working set importa mais que decorar política de substituição: ele diz qual é o tamanho real da fome, e se cabe mais um [processo](https://pt.wikipedia.org/wiki/Processo) na máquina ou se alguém vai passar fome.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Quando a fome chega, o sintoma tem nome: [thrashing](https://pt.wikipedia.org/wiki/Thrashing), o sistema passando mais tempo trocando páginas do que executando. O retrato é inconfundível e contraintuitivo: o disco range sem parar, tudo arrasta — e a CPU fica quase ociosa, porque todo mundo está na fila esperando página voltar do disco em vez de computar. Para cheirar de longe, olhe as colunas de swap-in e swap-out por segundo (o si e o so do vmstat): dezenas ou centenas sustentadas, com carga alta e CPU livre, é thrashing quase certo. O conserto honesto é atacar a causa: fechar ou matar o guloso, dar mais RAM à máquina, ou encolher o working set varrendo dados em blocos que caibam na memória quente. Ajustar algoritmo de despejo com thrashing instalado é trocar o manobrista com o pátio em chamas — apague o fogo primeiro.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Linha do tempo",
+      "title": "Linha do tempo",
+      "type": "timeline",
+      "items": [
+        {
+          "text": "O Atlas da Universidade de Manchester estreia a paginação por demanda: páginas de 512 palavras vão e voltam entre o núcleo magnético e o tambor, e a falta de página nasce como mecanismo — não como erro. A [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual) deixa de ser tese e vira máquina ligada.",
+          "title": "Atlas (1961): a falta de página vira mecanismo",
+          "year": "1961"
+        },
+        {
+          "text": "O Unix da Berkeley ganha um sistema de swap e paginação de verdade: o 3BSD troca o esquema antigo de trocar processos inteiros por mover páginas, e a [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual) por demanda chega ao Unix que formaria gerações.",
+          "title": "BSD (1979): o Unix aprende a paginar",
+          "year": "1979"
+        },
+        {
+          "text": "O [Linux](https://pt.wikipedia.org/wiki/Linux) nasce com partição de swap, depois arquivo de swap e o botão de ajuste swappiness: o administrador passa a dizer ao [kernel](https://pt.wikipedia.org/wiki/Kernel) o quanto ele deve preferir despejar páginas a descartar cache de arquivos — o swap vira instrumento afinável, não destino.",
+          "title": "Linux (1991): swap para todo PC",
+          "year": "1991"
+        },
+        {
+          "text": "Em vez de mandar a página fria para o disco lento, o sistema a comprime e a guarda na própria RAM (zram) ou num cache comprimido antes do disco (zswap): com folga típica de 2–3 vezes, o [Linux](https://pt.wikipedia.org/wiki/Linux) moderno troca espera de milissegundos por microssegundos de CPU — e celular e Chromebook sobrevivem com pouca RAM.",
+          "title": "zram/zswap: o swap comprimido",
+          "year": "2010s"
+        }
+      ]
+    },
+    {
+      "text": "Onde isto se encaixa e para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Este verbete é o passo seguinte ao da TLB: lá você aprendeu a precificar cada tradução e a esconder seu custo num cache — aqui a pergunta mudou de onde está para se está: nem toda página traduzível precisa estar residente, e a falta de página é o mecanismo que mantém a ilusão de pé. Tudo que vem adiante — mapear arquivos na memória, copiar só na escrita, compartilhar páginas entre processos — pressupõe este trato: presença é temporária, ausência é normal, e o disco é o porão da memória. No [Linux](https://pt.wikipedia.org/wiki/Linux) do dia a dia, o parafuso fino é o swappiness: valor alto despeja páginas de programa cedo para privilegiar cache de arquivos (bom em servidor de arquivos), valor baixo segura as páginas na RAM até o fim (bom em desktop interativo) — e com zram ligado, despejar fica tão barato que o dilema quase some. Em SSD o swap dói menos que no disco girando, mas cobra escrita: máquina com swap devorando SSD barato está pedindo mais RAM, não mais swap.",
+      "type": "paragraph"
+    },
+    {
+      "ordered": false,
+      "type": "list",
+      "items": [
+        "Máquina arrastando com disco roncando e CPU ociosa? Rode vmstat 1 e olhe si/so: swap-in/out alto e contínuo é thrashing — feche o guloso ou dê RAM, não troque algoritmo de despejo.",
+        "Servidor pedindo swappiness no manual? Arquivo puro gosta de valor alto, desktop interativo gosta de baixo: ajuste, observe majors por segundo, e só então decida.",
+        "Programa abrindo devagar na primeira vez e voando depois? É paginação por demanda, não bug: cada página sofre um major fault na estreia e vira hit quente em seguida.",
+        "Celular ou Chromebook com pouca RAM que não engasga? Agradeça ao zram: página comprimida na RAM sai 2–3 vezes mais barata que ida ao disco — confira com zramctl e free -h."
+      ]
+    },
+    {
+      "text": "Abra um terminal e rode free -h e vmstat 1 enquanto abre um programa pesado: veja a coluna de swap, o si/so piscando nos primeiros segundos e o silêncio depois. Depois releia o verbete marcando cada termo que virou número na tela — falta major, página fria, working set. Se cada parágrafo apontar para algo que você sabe medir, swap deixou de ser lenda e virou instrumento.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }

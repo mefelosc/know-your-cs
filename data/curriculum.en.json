@@ -30072,6 +30072,261 @@
         "depth": 2
       },
       {
+        "id": "swap-demand-paging",
+        "areaId": "f5",
+        "title": "Swap and demand paging",
+        "why": "Not every page needs RAM: faults, disk and thrashing.",
+        "explainPrompt": "Explain swap as extension, demand and page faults, working set, thrashing and zram.",
+        "readings": [
+          {
+            "title": "Swapping (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Swapping",
+            "desc": "RAM's extension on disk, in English."
+          },
+          {
+            "title": "Working set (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Working_set",
+            "desc": "Denning's idea: what must stay resident, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 20-22: além da RAM",
+            "desc": "Swap e working set na bíblia gratuita."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "swp-q1",
+            "question": "What is the swap area?",
+            "options": [
+              "Disk area holding cold RAM pages, brought back on demand",
+              "A mirror copy of RAM used to recover deleted files",
+              "A CPU cache that speeds up address translation",
+              "A log file where the kernel records memory errors"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: swap is RAM's side lot — cold pages sleep on disk and come back when someone steps on them. The process's virtual space never changes; only residency does."
+          },
+          {
+            "id": "swp-q2",
+            "question": "What do page out and page in mean?",
+            "options": [
+              "Compressing the page in RAM and discarding the original",
+              "Copying the page into the TLB and invalidating the table",
+              "Dumping the page to swap (page out) and bringing it back when accessed (page in)",
+              "Moving the page to another process with free memory"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: page out dumps the cold page to swap and marks the entry absent; page in fishes it back when a fault flags the access. Two legs of the same trip."
+          },
+          {
+            "id": "swp-q3",
+            "question": "How does demand paging work?",
+            "options": [
+              "Loading the whole program into RAM before running the first instruction",
+              "Mapping the pages and loading each one only on first access, via page fault",
+              "Keeping two copies of every page, one in RAM and one on disk",
+              "Turning off virtual memory until RAM runs out"
+            ],
+            "correctIndex": 1,
+            "explanation": "Exactly: demand paging loads each page only on first touch, via page fault. Opening a program maps; actually loading happens lazily, page by page."
+          },
+          {
+            "id": "swp-q4",
+            "question": "What is the difference between a minor fault and a major fault?",
+            "options": [
+              "Minor fault settles without disk; major fault requires reading from disk or swap",
+              "Minor fault crashes the program; major fault only logs a warning",
+              "Minor fault happens on the CPU; major fault happens on the disk",
+              "Minor fault is for reads; major fault is for writes"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: minor settles without disk (zeroed page, code re-read from the file), major must fetch bytes from disk or swap. Counting majors per second is memory pain's thermometer."
+          },
+          {
+            "id": "swp-q5",
+            "question": "What happens on the first access to a never-written page?",
+            "options": [
+              "The program gets a segmentation fault",
+              "The page is fetched from swap even though it never left",
+              "The system turns off demand paging",
+              "The kernel hands over a zeroed frame, with no disk access"
+            ],
+            "correctIndex": 3,
+            "explanation": "Exactly: first touch on a never-written page needs no disk — the kernel hands over a zeroed frame on the spot. A free fault, minor, settled with no swap trip."
+          },
+          {
+            "id": "swp-q6",
+            "question": "What is a program's working set?",
+            "options": [
+              "The total virtual memory mapped by the process",
+              "The TLB size divided by the number of processes",
+              "The set of pages the program actually visits in a time window",
+              "The amount of free swap on disk"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: the working set is the set of pages visited in a time window — the program's true hunger. If everyone's working sets fit in RAM, the system breathes; if not, nothing saves it."
+          },
+          {
+            "id": "swp-q7",
+            "question": "What is Denning's core idea about the working set?",
+            "options": [
+              "Programs tend to revisit the same pages (locality), so the recent past predicts the near future",
+              "Programs access pages in perfectly random order",
+              "A program's working set never changes while it runs",
+              "The bigger the swap, the smaller the working set"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: Denning formalized that the recent past predicts the near future — programs revisit the same pages through locality. That is why keeping the hot ones works."
+          },
+          {
+            "id": "swp-q8",
+            "question": "What is the classic portrait of thrashing?",
+            "options": [
+              "The CPU boils at 100% while the disk rests",
+              "The disk grinds nonstop and the CPU sits nearly idle, with everything dragging",
+              "RAM suddenly empties for no reason",
+              "The system turns swap off by itself"
+            ],
+            "correctIndex": 1,
+            "explanation": "Exactly: in thrashing everyone sleeps waiting for pages to return from disk, so the precious CPU idles while the disk grinds. Idle CPU with a frozen system is the signature."
+          },
+          {
+            "id": "swp-q9",
+            "question": "How do you sniff thrashing with vmstat?",
+            "options": [
+              "CPU temperature above 90 degrees",
+              "Zero swap use with full RAM",
+              "High, sustained si/so in vmstat, with heavy load and idle CPU",
+              "Many TLB entries with few processes"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: high, sustained si/so with heavy load and an idle CPU means thrashing. It is the blood test for it: pages shuttling to and from disk nonstop."
+          },
+          {
+            "id": "swp-q10",
+            "question": "What are swappiness and zram for on modern Linux?",
+            "options": [
+              "Turning off page faults for trusted programs",
+              "Doubling every page's size to 8 KiB",
+              "Moving swap to a USB stick",
+              "Tuning swappiness and using zram/zswap with compressed pages"
+            ],
+            "correctIndex": 3,
+            "explanation": "Exactly: swappiness tells the kernel how much to prefer evicting program pages over dropping file cache — high favors cache, low holds pages. And zram compresses the page in RAM instead of sending it to disk, trading millisecond waits for microseconds of CPU."
+          }
+        ],
+        "videos": [
+          {
+            "title": "What is a Page Fault",
+            "url": "https://www.youtube.com/watch?v=eoFcFqPiPjk",
+            "meta": "BitLemon",
+            "desc": "Minor vs major faults, ISR handling."
+          },
+          {
+            "title": "But, what is Virtual Memory?",
+            "url": "https://www.youtube.com/watch?v=A9WLYbE0p-I",
+            "meta": "Tech With Nikola",
+            "desc": "Demand paging and TLBs in the full picture."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Hard_disk_drive_platter.JPG/960px-Hard_disk_drive_platter.JPG",
+          "alt": "Hard disk platter",
+          "caption": "RAM's extension: swap lives here.",
+          "credit": "CC BY-SA 3.0 Anton 17, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Hard_disk_drive_platter.JPG"
+        },
+        "content": [
+          {
+            "text": "Your program pretends it owns the entire RAM — and almost nobody calls the bluff. The secret is that not every [page](https://en.wikipedia.org/wiki/Paging) needs to sit in [main memory](https://en.wikipedia.org/wiki/Virtual_memory) at the same time: the system parks the surplus on disk, in the swap area, and fetches each page back only at the instant someone steps on it — the miss that triggers that rescue is called a page fault. This entry shows how swap stretches RAM, how demand paging decides what to bring in and when, how much a program really uses at a time (Denning's working set), what happens when the math stops working ([thrashing](https://en.wikipedia.org/wiki/Thrashing_(computer_science))) and how modern [Linux](https://en.wikipedia.org/wiki/Swapping) tightens that screw with swappiness, zram and compression.",
+            "type": "lede"
+          },
+          {
+            "text": "The trick: not every page needs to be in RAM",
+            "type": "heading"
+          },
+          {
+            "text": "RAM is expensive and small; disk is cheap and huge — swap is the deal between the two. When memory runs tight, the kernel picks cold pages nobody has touched in ages and dumps them to a swap partition or file on disk: that is the page out. The [process](https://en.wikipedia.org/wiki/Virtual_memory)'s virtual space stays intact — the page table simply marks those entries absent and notes where each one went. When someone touches one of them, the hardware raises the fault and the system fishes it back: the page in. Think of the valet at a packed parking lot: the cars of the moment sit up front, the rest wait in the side lot, and nobody needs to know where their own car slept — only that it shows up when called. The price is speed: fetching from disk costs thousands of times more than reading RAM, so swap saves the system from choking but works no miracles — it buys breathing room, not performance.",
+            "type": "paragraph"
+          },
+          {
+            "text": "And the system takes laziness seriously with demand paging: nothing is loaded before its time. When a program starts, the system does not even bother copying the whole executable into RAM — it maps the pages and deliberately leaves each one marked absent. The first touch on each page fires a [page fault](https://en.wikipedia.org/wiki/Page_fault), the kernel loads just that page, and the instruction restarts as if nothing had happened. Many faults are even free: a never-written page becomes a zeroed frame on the spot, and a code page is re-read from the program's own file without touching swap. A cheap fault like that, settled without disk, is called a minor fault; the expensive one, which must fetch bytes from disk or swap, is a major fault — and counting majors per second is how you measure whether memory truly hurts. It is the library that only takes the book off the shelf when someone asks: opening takes an instant longer the first time, and afterwards reading flies.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Working set: how much the program really uses",
+            "type": "heading"
+          },
+          {
+            "text": "A program can map gigabytes yet touch only a few megabytes at a time — and that gap is what makes swap viable. The set of pages it actually visits inside a time window is the [working set](https://en.wikipedia.org/wiki/Working_set), an idea Peter Denning formalized in the late 1960s: the recent past predicts the near future, because programs are creatures of habit, stuck in hot loops, functions and arrays. If RAM holds everyone's working sets put together, the system breathes: rare faults, quiet disk. If it does not, no clever eviction algorithm saves you — the arithmetic already condemned it. That is why measuring the working set matters more than memorizing replacement policy: it tells you the true size of the hunger, and whether one more process fits in the machine or someone goes unfed.",
+            "type": "paragraph"
+          },
+          {
+            "text": "When hunger strikes, the symptom has a name: [thrashing](https://en.wikipedia.org/wiki/Thrashing_(computer_science)), the system spending more time swapping pages than executing. The portrait is unmistakable and counterintuitive: the disk grinds nonstop, everything drags — and the CPU sits nearly idle, because everyone is queued waiting for pages to come back from disk instead of computing. To sniff it from afar, watch swap-in and swap-out per second (vmstat's si and so columns): sustained tens or hundreds, with high load and a free CPU, is thrashing almost for sure. The honest fix attacks the cause: close or kill the hog, give the machine more RAM, or shrink the working set by sweeping data in blocks that fit hot memory. Tuning the eviction algorithm while thrashing is swapping valets with the lot on fire — put the fire out first.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Timeline",
+            "title": "Timeline",
+            "type": "timeline",
+            "items": [
+              {
+                "text": "The University of Manchester's Atlas debuts demand paging: 512-word pages travel back and forth between magnetic core and drum, and the page fault is born as a mechanism — not an error. [Virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) stops being a thesis and becomes a switched-on machine.",
+                "title": "Atlas (1961): the page fault becomes a mechanism",
+                "year": "1961"
+              },
+              {
+                "text": "Berkeley's Unix gains a real swap and paging system: 3BSD swaps the old whole-process swapping scheme for moving pages, and on-demand [virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) arrives in the Unix that would shape generations.",
+                "title": "BSD (1979): Unix learns to page",
+                "year": "1979"
+              },
+              {
+                "text": "[Linux](https://en.wikipedia.org/wiki/Swapping) is born with a swap partition, later a swap file and the swappiness tuning knob: the administrator tells the kernel how much it should prefer evicting program pages over dropping file cache — swap becomes a tunable instrument, not a fate.",
+                "title": "Linux (1991): swap for every PC",
+                "year": "1991"
+              },
+              {
+                "text": "Instead of sending the cold page to slow disk, the system compresses it and keeps it in RAM itself (zram) or in a compressed cache in front of disk (zswap): with typical savings of 2–3x, modern Linux trades millisecond waits for microseconds of CPU — and phones and Chromebooks survive on little RAM.",
+                "title": "zram/zswap: compressed swap",
+                "year": "2010s"
+              }
+            ]
+          },
+          {
+            "text": "Where this fits and what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "This entry is the next step after the TLB one: there you learned to price each translation and hide its cost in a cache — here the question changed from where it is to whether it is resident: not every translatable page needs to be resident, and the page fault is the mechanism that keeps the illusion standing. Everything ahead — mapping files into memory, copying only on write, sharing pages between processes — assumes this deal: presence is temporary, absence is normal, and disk is memory's basement. On everyday Linux, the fine screw is swappiness: a high value evicts program pages early to favor file cache (good on file servers), a low value holds pages in RAM to the end (good on interactive desktops) — and with zram on, evicting gets so cheap the dilemma nearly vanishes. On SSD, swap hurts less than on spinning disk but charges writes: a machine chewing through a cheap SSD via swap is asking for more RAM, not more swap.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "type": "list",
+            "items": [
+              "Machine dragging with a grinding disk and an idle CPU? Run vmstat 1 and watch si/so: high, sustained swap-in/out is thrashing — close the hog or add RAM, don't swap eviction algorithms.",
+              "Manual asking for swappiness on a server? File-heavy boxes like it high, interactive desktops like it low: tune it, watch majors per second, and only then decide.",
+              "Program slow to open the first time and flying after? That is demand paging, not a bug: each page takes one major fault on debut and becomes a hot hit right after.",
+              "Phone or Chromebook with little RAM that never chokes? Thank zram: a compressed page in RAM costs 2–3x less than a disk trip — check with zramctl and free -h."
+            ]
+          },
+          {
+            "text": "Open a terminal and run free -h and vmstat 1 while launching a heavy program: watch the swap column, si/so blinking in the first seconds, and the silence after. Then reread the entry marking each term that became a number on screen — major fault, cold page, working set. If every paragraph points at something you know how to measure, swap stopped being legend and became instrument.",
+            "title": "How to study this entry",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "tlb-traducao"
+        ],
+        "buildsOn": "Takes fast translation for granted and asks the next question: not every translated page needs to be resident — absence is normal, the page fault keeps the illusion standing.",
+        "depth": 2
+      },
+      {
         "id": "ipc-sinais",
         "areaId": "f5",
         "title": "IPC and signals: processes talk",
