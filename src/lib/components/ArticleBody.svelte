@@ -13,15 +13,22 @@
   $: ordered = orderForLearning(blocks);
   $: etapas = stepNumbersOrdered(ordered);
 
-  // IDs de âncora estáveis, na mesma ordem do extractTocKind (heading/timeline/keyTerms/figures).
+  // IDs de âncora estáveis, na mesma ordem do extractTocKind (heading/timeline/figures).
   $: ids = (() => {
     const seen = new Map<string, number>();
     return ordered.map((b) => {
-      if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'keyTerms' && b.type !== 'figures') return null;
+      if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'figures') return null;
       const label =
         b.type === 'heading'
           ? b.text
-          : (b.title ?? (b.type === 'timeline' ? 'Linha do tempo' : b.type === 'figures' ? 'Atores' : 'Conceitos-chave'));
+          : (b.title ??
+            (b.type === 'timeline'
+              ? locale === 'pt'
+                ? 'Linha do tempo'
+                : 'Timeline'
+              : locale === 'pt'
+                ? 'Atores'
+                : 'People'));
       const base = slugify(label) || 'secao';
       const n = seen.get(base) ?? 0;
       seen.set(base, n + 1);
@@ -30,24 +37,6 @@
   })();
 
   $: totalSteps = etapas.filter((n) => n !== null).length;
-
-  // flip-cards keyTerms: estado por bloco+termo
-  let flippedTerms: Record<string, boolean> = {};
-
-  // modo teste keyTerms: esconde respostas + conta revelados por bloco
-  let quizMode: Record<number, boolean> = {};
-  $: revealedByBlock = Object.fromEntries(
-    ordered.map((b, i) => [
-      i,
-      b.type === 'keyTerms' ? b.items.filter((_, ki) => flippedTerms[`${i}-${ki}`] ?? false).length : 0
-    ])
-  );
-
-  function toggleQuizMode(i: number, n: number): void {
-    const on = !(quizMode[i] ?? false);
-    quizMode[i] = on;
-    if (on) for (let k = 0; k < n; k++) flippedTerms[`${i}-${k}`] = false;
-  }
 
   /** legenda em texto puro p/ o modal (tira as tags do richtext). */
   function plainCaption(s: string): string {
@@ -169,51 +158,6 @@
             </li>
           {/each}
         </ol>
-      </section>
-    {:else if b.type === 'keyTerms'}
-      <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 sm:p-6">
-        <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts'))}</h2>
-        <p class="text-[13px] text-stone-500 mb-4">
-          {quizMode[i]
-            ? locale === 'pt'
-              ? 'Modo teste: vire cada carta e confira — sem olhar a resposta antes.'
-              : 'Quiz mode: flip each card and check yourself — no peeking.'
-            : locale === 'pt'
-              ? 'Se você explicar estes termos com suas palavras, pode avançar.'
-              : 'If you can explain these terms in your own words, you may move on.'}
-        </p>
-        <div class="flex items-center gap-2 mb-4">
-          <button
-            type="button"
-            on:click={() => toggleQuizMode(i, b.items.length)}
-            aria-pressed={quizMode[i] ?? false}
-            class="mono text-[11px] uppercase tracking-[0.15em] rounded-full border border-stone-300 dark:border-stone-700 px-3 py-1.5 hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
-          >{quizMode[i] ? (locale === 'pt' ? 'Sair do teste' : 'Exit quiz') : (locale === 'pt' ? 'Testar-me' : 'Quiz me')}</button>
-          {#if quizMode[i]}
-            <span class="mono text-[11px] tabular-nums text-stone-500 dark:text-stone-400" aria-live="polite">{revealedByBlock[i] ?? 0}/{b.items.length}</span>
-          {/if}
-        </div>
-        <dl class="grid gap-3 sm:grid-cols-2">
-          {#each b.items as item, ki}
-            {@const fkey = `${i}-${ki}`}
-            {@const flipped = flippedTerms[fkey] ?? false}
-            <button
-              type="button"
-              on:click={() => (flippedTerms[fkey] = !flipped)}
-              aria-pressed={flipped}
-              aria-label={item.term}
-              class="flip rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 text-left hover:border-stone-400 dark:hover:border-stone-600 transition-colors min-h-[88px]"
-            >
-              <span class="flip-inner block">
-                <span class="flip-face flip-front block">
-                  <span class="font-bold text-sm">{@html rt(item.term)}</span>
-                  <span class="mono block text-[11px] text-stone-500 dark:text-stone-400 mt-1">↻ {locale === 'pt' ? 'virar' : 'flip'}</span>
-                </span>
-                <span class="flip-face flip-back block text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed">{@html rt(item.definition)}</span>
-              </span>
-            </button>
-          {/each}
-        </dl>
       </section>
     {:else if b.type === 'figures'}
       <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 sm:p-6">

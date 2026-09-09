@@ -30,19 +30,15 @@ export function extractTocKind(
   const seen = new Map<string, number>();
   const out: (TocEntry & { kind: ContentBlock['type'] })[] = [];
   for (const b of blocks) {
-    if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'keyTerms' && b.type !== 'figures') continue;
+    if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'figures') continue;
     const fallback =
       b.type === 'timeline'
         ? locale === 'pt'
           ? 'Linha do tempo'
           : 'Timeline'
-        : b.type === 'figures'
-          ? locale === 'pt'
-            ? 'Atores'
-            : 'People'
-          : locale === 'pt'
-            ? 'Conceitos-chave'
-            : 'Key concepts';
+        : locale === 'pt'
+          ? 'Atores'
+          : 'People';
     const label = b.type === 'heading' ? b.text : (b.title ?? fallback);
     let base = slugify(label) || 'secao';
     const n = seen.get(base) ?? 0;
@@ -56,7 +52,7 @@ export function extractTocKind(
  * Ordem canônica de leitura (§wiki-v2): o verbete é uma construção em etapas.
  * Fonte pode vir em qualquer ordem; a UI sempre apresenta:
  * lede → overview → passos (heading/paragraph/list/code/svg/interactive/image)
- * → timeline → figures → keyTerms → video → callout.
+ * → timeline → figures → video → callout.
  * Estável (preserva a ordem relativa dentro de cada grupo).
  */
 export function orderForLearning(blocks: ContentBlock[]): ContentBlock[] {
@@ -78,12 +74,10 @@ export function orderForLearning(blocks: ContentBlock[]): ContentBlock[] {
         return 3;
       case 'figures':
         return 4;
-      case 'keyTerms':
-        return 5;
       case 'video':
-        return 6;
+        return 5;
       case 'callout':
-        return 7;
+        return 6;
       default:
         return 2;
     }

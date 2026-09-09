@@ -115,13 +115,12 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('historia verbete is the full model (timeline + figures + key terms + cover + 6-question exam)', () => {
+  it('historia verbete is the full model (timeline + figures + cover + 6-question exam)', () => {
     for (const areas of Object.values(langs)) {
       const topic = areas.flatMap((a) => a.topics).find((t) => t.id === 'historia-da-computacao')!;
       const types = (topic.content ?? []).map((b) => b.type);
       expect(types).toContain('timeline');
       expect(types).toContain('figures');
-      expect(types).toContain('keyTerms');
       expect(types).toContain('video');
       expect(types.filter((t) => t === 'heading').length).toBeGreaterThanOrEqual(3);
       expect(topic.quiz.length).toBeGreaterThanOrEqual(6);
@@ -130,7 +129,7 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('verbete blocks are valid (timeline + keyTerms + figures have content)', () => {
+  it('verbete blocks are valid (timeline + figures have content)', () => {
     for (const areas of Object.values(langs)) {
       for (const t of areas.flatMap((a) => a.topics)) {
         for (const b of t.content ?? []) {
@@ -140,13 +139,6 @@ describe('curriculum integrity', () => {
               expect(item.year.length).toBeGreaterThan(0);
               expect(item.title.length).toBeGreaterThan(0);
               expect(item.text.length).toBeGreaterThan(10);
-            }
-          }
-          if (b.type === 'keyTerms') {
-            expect(b.items.length).toBeGreaterThanOrEqual(3);
-            for (const item of b.items) {
-              expect(item.term.length).toBeGreaterThan(1);
-              expect(item.definition.length).toBeGreaterThan(10);
             }
           }
           if (b.type === 'figures') {

@@ -37,7 +37,6 @@ export type ContentBlock =
   | ({ type: 'callout'; title?: string; text: string } & BlockDepth)
   | ({ type: 'code'; language?: string; code: string } & BlockDepth)
   | ({ type: 'timeline'; title?: string; items: { year: string; title: string; text: string }[] } & BlockDepth)
-  | ({ type: 'keyTerms'; title?: string; items: { term: string; definition: string }[] } & BlockDepth)
   | ({ type: 'figures'; title?: string; items: FigureItem[] } & BlockDepth)
   /** Diagrama inline (código do app, tema-aware) — exceção à regra Commons. */
   | ({ type: 'svg'; id: string; alt: string; caption?: string } & BlockDepth)

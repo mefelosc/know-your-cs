@@ -61,10 +61,9 @@ sugestão, não prisão.
   Sound of Sorting; ENIAC + Hollerith `800px` quebraram e viraram `960px` via API.
 - **Lições são verbetes wiki** (modelo: `historia-da-computacao`): estrutura fixa
   `lede → História → timeline → Contexto (onde se encaixa) → Uso (para que serve)
-  → lista de exemplos → keyTerms (Conceitos-chave) → video → callout de estudo`.
+  → lista de exemplos → video → callout de estudo` (sem Conceitos-chave desde 2026-09-09, pedido do dono).
   Blocos (`ContentBlock` em `src/lib/types.ts`): `lede, heading, paragraph, list,
   image, video, callout, code` + `timeline {items: {year,title,text}[]}` +
-  `keyTerms {items: {term,definition}[]}` +
   `figures {items: {name,years?,role,text,src?,alt?,credit?,creditUrl?}[]}` (atores:
   pessoas + empresas, retratos verificados no Commons). Página do tópico tem capa
   (`topic.cover`, 21:9, só Commons verificado) + ficha lateral +
@@ -81,8 +80,7 @@ sugestão, não prisão.
   categoria (números vizinhos, conceitos adjacentes, confusões reais), gabarito distribuído
   (teste trava 14–40% por letra), `explanation` sempre preenchida. Posição do gabarito é
   a MESMA em pt/en (shuffle com seed do `qid`, salt compartilhado; teste trava
-  mesmos `quiz[].id` na mesma ordem + mesmo `correctIndex`). Termos de
-  `keyTerms` com 2+ letras (`P` sozinho quebra o teste).
+  mesmos `quiz[].id` na mesma ordem + mesmo `correctIndex`).
 
 ## Padrões de código
 
@@ -179,8 +177,8 @@ sugestão, não prisão.
   100% únicas, bloco `image` que seja retrato repetido é removido (3ª+ ocorrência).
   Exibição: imagem sempre inteira (`object-contain`, sem corte), tamanho contido
   (capa 21:9 com blur de fundo, inline máx 560px) e clique abre modal
-  (`Lightbox.svelte` global no layout, Esc/fundo fecha). `keyTerms` tem modo
-  teste (esconder respostas + contador) — recordação ativa em vez de glossário.
+  (`Lightbox.svelte` global no layout, Esc/fundo fecha). Conceitos-chave (`keyTerms`)
+  removidos em 2026-09-09 (pedido do dono): sem flip-cards nem modo teste.
 - `ERR 429` do Commons = rate limit transitório (amostra rechecada devolve 200).
 - `people.eecs.berkeley.edu` recusa conexão DESTA rede (000 até com UA browser;
   DNS resolve) — quase certo bloqueio anti-datacenter, não link morto. Mantido;

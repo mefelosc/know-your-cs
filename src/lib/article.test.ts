@@ -9,19 +9,18 @@ describe('article helpers', () => {
     expect(slugify('Uso: para que serve hoje')).toBe('uso-para-que-serve-hoje');
   });
 
-  it('extractToc lists headings + timeline + figures + keyTerms with stable ids', () => {
+  it('extractToc lists headings + timeline + figures with stable ids', () => {
     const blocks: ContentBlock[] = [
       { type: 'lede', text: 'x' },
       { type: 'heading', text: 'História' },
       { type: 'paragraph', text: 'y' },
       { type: 'timeline', title: 'Linha do tempo', items: [] },
       { type: 'heading', text: 'História' },
-      { type: 'figures', title: 'Atores', items: [] },
-      { type: 'keyTerms', items: [] }
+      { type: 'figures', title: 'Atores', items: [] }
     ];
     const toc = extractToc(blocks);
-    expect(toc.map((t) => t.text)).toEqual(['História', 'Linha do tempo', 'História', 'Atores', 'Conceitos-chave']);
-    expect(toc.map((t) => t.id)).toEqual(['historia', 'linha-do-tempo', 'historia-2', 'atores', 'conceitos-chave']);
+    expect(toc.map((t) => t.text)).toEqual(['História', 'Linha do tempo', 'História', 'Atores']);
+    expect(toc.map((t) => t.id)).toEqual(['historia', 'linha-do-tempo', 'historia-2', 'atores']);
   });
 
   it('ignores svg/interactive/overview blocks in TOC', () => {
@@ -42,9 +41,8 @@ describe('article helpers', () => {
     expect(quizSection(5, 6, 'en')).toBe('Part 3 · Classic pitfalls');
   });
 
-  it('orderForLearning canonicalizes wiki-v2 order (steps before timeline/figures/keyTerms/video/callout)', () => {
+  it('orderForLearning canonicalizes wiki-v2 order (steps before timeline/figures/video/callout)', () => {
     const blocks: ContentBlock[] = [
-      { type: 'keyTerms', items: [{ term: 'AB', definition: 'long enough definition here' }] },
       { type: 'heading', text: 'Passo 1' },
       { type: 'paragraph', text: 'passo' },
       { type: 'lede', text: 'lede' },
@@ -60,7 +58,6 @@ describe('article helpers', () => {
       'paragraph',
       'timeline',
       'figures',
-      'keyTerms',
       'video',
       'callout'
     ]);
@@ -71,10 +68,9 @@ describe('article helpers', () => {
       { type: 'lede', text: 'x' },
       { type: 'heading', text: 'A' },
       { type: 'paragraph', text: 'p' },
-      { type: 'heading', text: 'B' },
-      { type: 'keyTerms', items: [] }
+      { type: 'heading', text: 'B' }
     ];
-    expect(stepNumbersOrdered(ordered)).toEqual([null, 1, null, 2, null]);
+    expect(stepNumbersOrdered(ordered)).toEqual([null, 1, null, 2]);
   });
 
   it('extractTocKind keeps kind for Etapa numbering without breaking extractToc', () => {
