@@ -33521,6 +33521,260 @@
         "depth": 2
       },
       {
+        "id": "sincronizacao-locks",
+        "areaId": "f5",
+        "title": "Synchronization: mutexes and semaphores",
+        "why": "Without locks, races: critical sections, mutex, semaphores.",
+        "explainPrompt": "Explain races and critical sections, mutex vs semaphore, test-and-set, blocking vs spinning, monitors.",
+        "readings": [
+          {
+            "title": "Race condition (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Race_condition",
+            "desc": "The problem locks solve, in English."
+          },
+          {
+            "title": "Mutual exclusion (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Mutual_exclusion",
+            "desc": "One at a time: the principle, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 28-30: locks e condvars",
+            "desc": "Travas na bíblia gratuita."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "snc-q1",
+            "question": "When does a race condition happen?",
+            "options": [
+              "Two accesses contend for shared data with no ordering and the result varies",
+              "The machine runs out of RAM",
+              "The disk fills up mid-write",
+              "The network drops during the request"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: unpredictable interleaving plus unordered shared access means the result varies run to run. The cure is guarding the critical section with a lock."
+          },
+          {
+            "id": "snc-q2",
+            "question": "What is the difference between a mutex and a semaphore?",
+            "options": [
+              "They are exact synonyms, no difference",
+              "A mutex has a single owner; a semaphore is a counter of N permits",
+              "A semaphore is always faster than a mutex",
+              "Mutexes are for I/O, semaphores for CPU"
+            ],
+            "correctIndex": 1,
+            "explanation": "Exactly: a mutex has one owner (whoever locks, unlocks); a semaphore is a counter with N permits — with N=1 it becomes binary, with no declared owner."
+          },
+          {
+            "id": "snc-q3",
+            "question": "What guarantees atomicity at the base of locks?",
+            "options": [
+              "A kind of deadlock",
+              "A network timeout",
+              "Test-and-set: read the flag and mark it busy in one atomic operation",
+              "A process scheduler"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: read-and-mark in one atomic stroke admits no interleaving in between — the hardware brick on which mutex and semaphore are built."
+          },
+          {
+            "id": "snc-q4",
+            "question": "Busy waiting (spinlock) versus blocking: when to spin?",
+            "options": [
+              "Busy waiting sleeps in the kernel",
+              "Blocking spins testing the flag",
+              "Busy waiting always uses less CPU",
+              "Spinning only pays for a very short hold; a long hold should block and wake"
+            ],
+            "correctIndex": 3,
+            "explanation": "Exactly: spinning burns CPU and only pays off for very short holds with a core to spare; a long hold should sleep in the OS and wake on release."
+          },
+          {
+            "id": "snc-q5",
+            "question": "In a monitor with a condition variable, what does wait do?",
+            "options": [
+              "Wait releases the lock and sleeps; signal wakes the sleepers",
+              "Signal locks the hold forever",
+              "Wait spins on the flag without sleeping",
+              "A condvar needs no lock at all"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: wait releases the lock and sleeps atomically — without releasing, nobody else gets in to produce the item and the queue sleeps forever."
+          },
+          {
+            "id": "snc-q6",
+            "question": "Two functions lock A and B in opposite orders. How to avoid the deadly embrace?",
+            "options": [
+              "Use more threads in the same process",
+              "Build homemade locks from a plain flag",
+              "Enforce the same global acquisition order throughout the code",
+              "Hold the lock across slow I/O"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: opposite orders (A-before-B here, B-before-A there) close the waiting circle — a single global order prevents the cycle. The next entry dissects deadlock."
+          },
+          {
+            "id": "snc-q7",
+            "question": "What did pthreads (1995) and the futex (2002) bring?",
+            "options": [
+              "The futex came before Dijkstra's semaphore",
+              "pthreads standardized the mutex with OS waiting; the futex sleeps in the kernel only under contention",
+              "The monitor was invented after the futex",
+              "POSIX banned the spinlock"
+            ],
+            "correctIndex": 1,
+            "explanation": "Exactly: pthreads (1995) standardized the mutex with OS blocking on every Unix; the futex (2002) refined it — spin in user space, sleep in the kernel only under contention."
+          },
+          {
+            "id": "snc-q8",
+            "question": "Gotcha: is a binary semaphore the same as a mutex?",
+            "options": [
+              "A binary semaphore has no owner; a mutex has an owner and relocking without release wedges it",
+              "Every semaphore has a declared owner",
+              "A mutex admits N simultaneous slots",
+              "Binary is always slower than a mutex"
+            ],
+            "correctIndex": 0,
+            "explanation": "Classic gotcha: a binary semaphore counts 1 permit with no owner — anyone may release. A mutex demands ownership: only the locker unlocks, and relocking wedges the owner."
+          },
+          {
+            "id": "snc-q9",
+            "question": "Why retest the condvar condition in a while, never an if?",
+            "options": [
+              "Because signal is slower than broadcast",
+              "Because the compiler demands a semicolon",
+              "Because the condition must be retested in a while — spurious wakeups happen",
+              "Because if burns more CPU than while"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: spurious wakeups happen and the queue may have drained on the way — while retests and sleeps again; if proceeds on a false condition and corrupts the queue."
+          },
+          {
+            "id": "snc-q10",
+            "question": "Which mistake turns a correct lock into a frozen queue?",
+            "options": [
+              "Locking twice in a row without releasing",
+              "Creating the lock inside the critical section",
+              "Using a condvar without a monitor",
+              "Holding the lock across slow I/O instead of releasing first"
+            ],
+            "correctIndex": 3,
+            "explanation": "Exactly: a lock held across the network is a frozen queue — lock only memory, release before calling out, and release on the error path too."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Semaphores",
+            "url": "https://www.youtube.com/watch?v=XDIOC2EY5JE",
+            "meta": "Neso Academy",
+            "desc": "wait/signal, binary and counting semaphores."
+          },
+          {
+            "title": "Race Conditions and Dekker's Algorithm",
+            "url": "https://www.youtube.com/watch?v=MqnpIwN7dz0",
+            "meta": "Spanning Tree",
+            "desc": "Mutual exclusion before mutexes existed."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Lock_%2833786971191%29.jpg/960px-Lock_%2833786971191%29.jpg",
+          "alt": "Closed padlock",
+          "caption": "One at a time inside: the lock in one photo.",
+          "credit": "CC BY 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Lock_(33786971191).jpg"
+        },
+        "content": [
+          {
+            "text": "Tell two threads to add to the same counter and the total comes out short — nobody deleted anything, the operations just stepped on each other halfway through. Synchronizing with locks means saying \"one at a time\" in the stretch that admits no mess: the lock imposes atomicity where the race imposes chaos. This entry shows the deadbolt, the key, and the rules of whoever locks up.",
+            "type": "lede"
+          },
+          {
+            "text": "Races, interleaving, and the critical section",
+            "type": "heading"
+          },
+          {
+            "text": "Bad luck has mechanics: the scheduler interleaves [thread](https://en.wikipedia.org/wiki/POSIX_Threads) instructions in unpredictable order, and when two accesses contend for the same data with no ordering, the [race condition](https://en.wikipedia.org/wiki/Race_condition) decides the result — the classic is the increment that reads, adds, and writes in three steps, with the second thread reading the stale value midway so one addition gets lost. The stretch touching shared data has a name: critical section. And the law protecting it is [mutual exclusion](https://en.wikipedia.org/wiki/Mutual_exclusion): in there, one at a time, no exceptions.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Deep down, the deadbolt is born from an instruction the hardware guarantees indivisible: test-and-set reads a flag and marks it busy in a single atomic stroke, with no interleaving possible in between — mutex and semaphore are both built from this brick. Brick in hand, there are two ways to wait: busy waiting (spinlock), spinning on the flag, worth it only for very short holds on a machine with cores to spare; and blocking, where the operating system puts the thread to sleep and wakes it when the lock frees — sleeping saves CPU, spinning saves the trip into the kernel; long holds sleep, short ones spin.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Mutex, semaphore, and monitor: picking the right lock",
+            "type": "heading"
+          },
+          {
+            "text": "A mutex is the deadbolt with a single owner: whoever locks must unlock, and locking twice without releasing wedges the owner itself — simple, and the default for guarding one critical section. The [semaphore](https://en.wikipedia.org/wiki/Semaphore_(programming)), Dijkstra's invention, is a counter with two gestures, P (acquire: decrement, sleep if zero) and V (release: increment, wake someone): with N slots it guards resource pools — connections, slots, permits — and with a single slot it becomes a binary semaphore, the mutex's cousin with no declared owner. The pocket analogy: a mutex is the restroom key (one user, whoever took it returns it); a semaphore is the parking garage gate (N spaces, whoever fits gets in).",
+            "type": "paragraph"
+          },
+          {
+            "text": "When a thread must wait for a condition (\"queue empty — wake me when an item arrives\") rather than for the lock, enter the [monitor](https://en.wikipedia.org/wiki/Monitor_(synchronization)) with condition variable, Hoare's idea: wait releases the lock and sleeps atomically, signal (or broadcast) wakes the sleepers, and whoever wakes re-acquires before proceeding — sleeping without releasing would be locking the door with the key inside. Two habits save on-call nights: retest the condition in a while loop, never an if, because spurious wakeups happen and the queue may have drained on the way; and prefer broadcast when several waiters watch different conditions under the same lock.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Where the lock lives: pthreads, futex, and the order that avoids the deadly embrace",
+            "type": "heading"
+          },
+          {
+            "text": "A good lock lives in a battle-tested library, not in homemade code: the [POSIX Threads](https://en.wikipedia.org/wiki/POSIX_Threads) standard (pthreads, 1995) put the mutex with operating-system blocking on every Unix, and Linux's [futex](https://en.wikipedia.org/wiki/Futex) (2002) refined the trick — spin briefly in user space and only call into the kernel to sleep under real contention. Three pocket rules hold in every dialect: lock the smallest region possible and release before any slow I/O; acquire multiple locks always in the same global order, because differing orders build the [deadlock](https://en.wikipedia.org/wiki/Deadlock) circle — A-before-B here and B-before-A there is a deadlock booked in advance, the next entry's topic; and release on the error path, because an exception mid-critical-section with the lock held is a queue frozen until reboot.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Dijkstra names mutual exclusion and invents the semaphore: a counter with P and V deciding who enters the critical section — sleeping and waking in order.",
+                "title": "Dijkstra's semaphore",
+                "year": "1965"
+              },
+              {
+                "text": "Hoare presents the monitor: mutual exclusion plus condition variable (wait/signal) in one package — the theoretical basis of synchronized, pthreads condvars, and modern channels.",
+                "title": "Hoare's monitor",
+                "year": "1974"
+              },
+              {
+                "text": "The POSIX Threads standard brings the mutex with operating-system blocking to every Unix: a portable lock, with ownership and real waiting, instead of homemade spinning.",
+                "title": "pthreads mutex",
+                "year": "1995"
+              },
+              {
+                "text": "Linux fuses both worlds in the futex: fast spinning without leaving user space, kernel sleep only under contention — a lock that is swift when free and thrifty when contested.",
+                "title": "Futex on Linux",
+                "year": "2002"
+              }
+            ],
+            "title": "Timeline",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "Suspected race? Find the critical section and guard it with a mutex: the stretch touching shared data admits only one at a time.",
+              "Resource with N slots (connection pool)? Counting semaphore with N permits — mutex is for one owner, the gate is for N spaces.",
+              "Waiting on a condition, not on the lock? Monitor with condvar: wait sleeps releasing the lock, signal wakes, always retest in a while.",
+              "Two locks or more? Same global order everywhere, minimal region, release before I/O — the deadlock circle never closes by itself."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Read the critical section aloud and point at one stretch in your own code that deserved a lock and has none. Rewrite the racy counter with a mutex, then with a binary semaphore, and explain the ownership difference. Build a producer-consumer with a condvar and break it on purpose (if instead of while) to watch the spurious wakeup bite. Move on only when you can say without stammering why a global lock order breaks the circle — the next entry collects on that.",
+            "title": "How to study this entry",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "concorrencia"
+        ],
+        "buildsOn": "Takes the races and interleavings from concorrencia and imposes atomicity with locks: one at a time in the critical section.",
+        "depth": 2
+      },
+      {
         "id": "virtualizacao-containers",
         "areaId": "f5",
         "title": "Virtualization and containers",
