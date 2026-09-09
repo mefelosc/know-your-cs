@@ -2,7 +2,6 @@
   import { locale } from '$lib/i18n';
   import { progress, isTopicDone, viewedCount } from '$lib/progress';
   import { getOrderedTopics, resourceCounts, LEVELS, areasByLevel } from '$lib/curriculum';
-  import { level, DEPTHS } from '$lib/depth';
   import { reveal } from '$lib/reveal';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
 
@@ -38,7 +37,7 @@
 </script>
 
 <!-- HERO -->
-<section class="bg-stone-950 text-stone-50">
+<section class="hero-bleed text-stone-50">
   <div class="max-w-5xl mx-auto px-4 pt-16 pb-12 sm:pt-20 sm:pb-14">
     <p class="mono text-[11px] uppercase tracking-[0.25em] text-stone-300 mb-4">{$locale === 'pt' ? 'O mapa' : 'The map'}</p>
     <h1 class="serif text-5xl sm:text-6xl font-bold leading-[1.02]">{$locale === 'pt' ? 'Currículo' : 'Curriculum'}</h1>
@@ -71,17 +70,6 @@
           >{opt.label}</button>
         {/each}
       </div>
-    </div>
-    <div class="mt-4 flex flex-wrap items-center gap-2 max-w-2xl" role="group" aria-label={$locale === 'pt' ? 'Nível de profundidade' : 'Depth level'}>
-      <span class="mono text-[11px] uppercase tracking-[0.2em] text-stone-400">{$locale === 'pt' ? 'Seu nível' : 'Your level'}</span>
-      {#each DEPTHS as d}
-        <button
-          on:click={() => ($level = d.level)}
-          aria-pressed={$level === d.level}
-          title={d[$locale]}
-          class="mono rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors {$level === d.level ? 'bg-stone-50 text-stone-950 border-stone-50' : 'border-white/25 text-stone-300 hover:border-white/60'}"
-        >{d.letter} · {d[$locale]}</button>
-      {/each}
     </div>
     {#if q.trim() || f !== 'all'}
       <p class="mono mt-4 text-xs text-stone-400 tabular-nums">{shownCount}/{ids.length}</p>
@@ -120,15 +108,17 @@
         {#each levelAreas as area}
           {@const areaShown = area.topics.filter((t) => visibleIds.has(t.id))}
           {#if areaShown.length > 0}
+            {@const areaDone = area.topics.filter((t) => isTopicDone($progress, t.id, counts[t.id] ?? 0)).length}
             <div class="mt-8">
               <div use:reveal class="reveal flex items-baseline gap-2.5 flex-wrap">
                 <span class="mono text-xs text-stone-500 dark:text-stone-400">{area.icon}</span>
                 <a href="/area/{area.id}" class="font-bold text-lg hover:underline underline-offset-4">{area.title}</a>
                 <span class="mono ml-auto text-xs text-stone-500 tabular-nums">
-                  {area.topics.filter((t) => isTopicDone($progress, t.id, counts[t.id] ?? 0)).length}/{area.topics.length}
+                  {areaDone}/{area.topics.length}
                 </span>
               </div>
               <p class="text-[13px] text-stone-500 mt-1 ml-7">{area.tagline}</p>
+              <div class="mt-2 ml-7 max-w-xs"><ProgressBar value={area.topics.length ? Math.round((areaDone / area.topics.length) * 100) : 0} /></div>
               <div class="grid sm:grid-cols-2 gap-4 mt-4">
                 {#each areaShown as t, ti}
                   {@const tDone = isTopicDone($progress, t.id, counts[t.id] ?? 0)}
