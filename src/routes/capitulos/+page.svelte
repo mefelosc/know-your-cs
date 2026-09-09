@@ -21,6 +21,52 @@
   onMount(() => {
     document.getElementById('fase-atual')?.scrollIntoView({ inline: 'center', block: 'nearest' });
   });
+
+  // Arrastar com o mouse (desktop não tem gesto de scroll horizontal).
+  let rail: HTMLElement | null = null;
+  let dragging = false;
+  let dragMoved = false;
+  let startX = 0;
+  let startLeft = 0;
+
+  function onDown(e: PointerEvent) {
+    if (e.pointerType !== 'mouse' || !rail) return;
+    dragging = true;
+    dragMoved = false;
+    startX = e.clientX;
+    startLeft = rail.scrollLeft;
+  }
+  function onMove(e: PointerEvent) {
+    if (!dragging || !rail) return;
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 6) {
+      dragMoved = true;
+      rail.classList.add('is-drag');
+    }
+    if (dragMoved) rail.scrollLeft = startLeft - dx;
+  }
+  function endDrag() {
+    dragging = false;
+    rail?.classList.remove('is-drag');
+  }
+  // Depois de arrastar, o click no card seria disparado — engole ele.
+  function swallowIfDrag(e: MouseEvent) {
+    if (dragMoved) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragMoved = false;
+    }
+  }
+  function nudge(dir: 1 | -1) {
+    rail?.scrollBy({ left: dir * 300, behavior: 'smooth' });
+  }
+  function onKeys(e: KeyboardEvent) {
+    if (e.key === 'ArrowRight') nudge(1);
+    else if (e.key === 'ArrowLeft') nudge(-1);
+    else return;
+    e.preventDefault();
+  }
+  $: railIndex = nextSem ? SEMESTERS.indexOf(nextSem) : 0;
 </script>
 
 <svelte:head>
@@ -67,7 +113,40 @@
   <div class="mt-5 mb-5"><ReviewUnlock /></div>
 
   <!-- TRILHO HORIZONTAL: estações com corrente animada -->
-  <div class="overflow-x-auto -mx-4 px-4 pb-4">
+  <div class="mt-2 flex items-center gap-2">
+    <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 mr-auto">
+      {$locale === 'pt' ? 'Arraste para explorar' : 'Drag to explore'}
+    </p>
+    <button
+      type="button"
+      on:click={() => nudge(-1)}
+      aria-label={$locale === 'pt' ? 'Fases anteriores' : 'Previous phases'}
+      class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
+    >‹</button>
+    <button
+      type="button"
+      on:click={() => nudge(1)}
+      aria-label={$locale === 'pt' ? 'Próximas fases' : 'Next phases'}
+      class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
+    >›</button>
+  </div>
+  <div
+    bind:this={rail}
+    role="slider"
+    tabindex="0"
+    aria-label={$locale === 'pt' ? 'Fases do circuito' : 'Circuit phases'}
+    aria-valuemin={0}
+    aria-valuemax={SEMESTERS.length - 1}
+    aria-valuenow={railIndex}
+    aria-valuetext={nextSem ? nextSem[$locale].name : ''}
+    on:pointerdown={onDown}
+    on:pointermove={onMove}
+    on:pointerup={endDrag}
+    on:pointerleave={endDrag}
+    on:keydown={onKeys}
+    on:click|capture={swallowIfDrag}
+    class="rail-drag overflow-x-auto -mx-4 px-4 pb-4"
+  >
     <ol use:reveal class="reveal relative flex w-max gap-3">
       <span aria-hidden="true" class="flow-line absolute left-2 right-2 top-[7px] h-[3px]"></span>
       {#each SEMESTERS as sem, i}
@@ -77,7 +156,7 @@
         {@const isNext = nextSem?.id === sem.id}
         {@const meta = sem[$locale]}
         {@const pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0}
-        <li id={isNext ? 'fase-atual' : undefined} class="w-60 shrink-0 snap-start flex flex-col items-center">
+        <li id={isNext ? 'fase-atual' : undefined} class="w-60 shrink-0 flex flex-col items-center">
           <span
             aria-hidden="true"
             title={full
