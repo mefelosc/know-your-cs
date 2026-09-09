@@ -81,7 +81,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f4',
-    topicIds: ['portas-logica', 'ula-circuitos', 'hardware-software', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'cpu-hack', 'assembly-riscv', 'arquitetura', 'memoria-cache', 'pipeline-paralelismo', 'risc-cisc-arm'],
+    topicIds: ['portas-logica', 'ula-circuitos', 'hardware-software', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'cpu-hack', 'assembly-riscv', 'arquitetura', 'conjunto-instrucoes-isa', 'memoria-cache', 'pipeline-paralelismo', 'risc-cisc-arm'],
     pt: {
       name: 'Fase 4 — Arquitetura',
       tagline: 'Do transistor ao pipeline: onde o software encontra o ferro.',
