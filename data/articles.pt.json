@@ -27050,5 +27050,92 @@
       "title": "Como estudar este verbete",
       "text": "Como estudar este verbete | Converta de cabeça três letras em código: 'A' é 65, 'a' é 97, '0' é 48 — e diga sem olhar por que byte acima de 127 não é ASCII. Explique sem olhar o que é mojibake e por que U+00E9 não diz quantos bytes o 'é' ocupa. Recite sem olhar: 128, U+XXXX, 1 a 4 bytes — e confira os anos 1963, 1987, 1991 e 2003. A prova exige 100%."
     }
+  ],
+  "paridade-checksums": [
+    {
+      "type": "lede",
+      "text": "E se um bit virasse sozinho no caminho — um 1 que chega como 0 — e ninguém percebesse? Esta aula conta como o computador desconfia dos próprios dados: o [bit de paridade](https://pt.wikipedia.org/wiki/Bit_de_paridade) que fareja 1 erro sem saber onde, a [soma de verificação](https://pt.wikipedia.org/wiki/Soma_de_verificação) com dobra de carry que carimba IP e TCP, a divisão polinomial do [CRC](https://pt.wikipedia.org/wiki/Verificação_cíclica_de_redundância) que confere pelo resto, e o [código de Hamming](https://pt.wikipedia.org/wiki/Código_de_Hamming) que corrige 1 bit de passagem — o quarto tópico da Fase 3, logo após o texto em bits."
+    },
+    {
+      "type": "heading",
+      "text": "Um bit a mais para farejar erro: a paridade"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [bit de paridade](https://pt.wikipedia.org/wiki/Bit_de_paridade) é o seguro mais barato da computação: um bit extra grudado em cada bloco, só para dizer se a contagem de 1s continua certa. Na paridade par, o bit extra completa o total para um número par de 1s; na ímpar, para um número ímpar. Exemplo na unha: o dado 1011 tem três 1s — com paridade par, o emissor gruda um 1 e manda 10111 (quatro 1s, par); com paridade ímpar, gruda um 0 e manda 10110 (três 1s, ímpar). O receptor conta tudo de novo: se a conta não bate com o combinado, algo virou no caminho — barato, rápido, e cabe em qualquer hardware."
+    },
+    {
+      "type": "paragraph",
+      "text": "O método à prova de erro tem dois passos e resolve qualquer questão de aplicação. Primeiro, conte os 1s do dado e aplique o combinado: total já par + paridade par → bit 0; total ímpar + paridade par → bit 1 (na paridade ímpar, inverte tudo). Segundo, na recepção, conte tudo incluindo o bit de paridade: bateu com o combinado, passou; deu diferente, descarte e peça de novo. E decore o limite que a prova adora: 1 bit de paridade detecta qualquer número ÍMPAR de viradas (1, 3, 5...) — mas duas viradas se anulam na conta e passam batidas, e ele nunca diz ONDE errou, então não corrige nada. Sabe que há erro; não sabe onde."
+    },
+    {
+      "type": "heading",
+      "text": "Somar tudo e carimbar: o checksum"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [checksum](https://pt.wikipedia.org/wiki/Soma_de_verificação) usado nos cabeçalhos IP e nos segmentos TCP troca o farejador de 1 bit por uma conta sobre o pacote inteiro: soma todos os blocos de 16 bits em complemento de 1, e o vai-um (carry) que escaparia do topo dobra de volta para dentro da soma — a famosa dobra de carry — com os bits invertidos no fim. O receptor repete a soma incluindo o checksum: o resultado tem que ser só 1s (0xFFFF); qualquer 0 no meio é erro certo. É barato em software e pega os erros comuns de transmissão — mas trocas que se compensam (somar 1 aqui, subtrair 1 ali) deixam o total igual e passam. Guarde a frase: checksum é farejador, não juiz."
+    },
+    {
+      "type": "heading",
+      "text": "Dividir para conferir — e corrigir de passagem: CRC e Hamming"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [CRC](https://pt.wikipedia.org/wiki/Verificação_cíclica_de_redundância) troca a soma pela divisão: trata a mensagem como um polinômio de 0s e 1s, divide pelo polinômio gerador combinado entre emissor e receptor, e anexa o resto à mensagem. O receptor repete a divisão: resto zero, dado íntegro; resto diferente de zero, joga fora e pede de novo. Por olhar a mensagem inteira de uma vez, o CRC fareja rajadas de erro (bursts) que o checksum deixaria passar — por isso ele mora no Ethernet, no ZIP e no disco. Mais forte que a soma, mas com o mesmo teto: detecta, não corrige."
+    },
+    {
+      "type": "paragraph",
+      "text": "E quando pedir de novo sai caro — enlace de satélite, memória do computador — entra o [código de Hamming](https://pt.wikipedia.org/wiki/Código_de_Hamming) de [Richard Hamming](https://pt.wikipedia.org/wiki/Richard_Hamming) (1950): bits de paridade espalhados nas posições 1, 2, 4, 8..., cada um vigiando metade dos bits de dados. Quando um bit vira, os vigilantes que acusam erro somam exatamente a posição do culpado — a síndrome aponta o endereço e o receptor vira o bit de volta, de passagem, sem retransmitir. O Hamming(7,4) clássico guarda 4 bits de dados com 3 de paridade e corrige qualquer 1 erro; dois erros ele até percebe na versão estendida, mas pode apontar o suspeito errado — correção garantida só para 1 bit."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "Anos 1940",
+          "title": "O bit de paridade entra nas máquinas",
+          "text": "Fitas, cartões e memórias ganham um bit farejador por bloco: contar 1s era o alarme mais barato contra um hardware que falhava muito — nasce a ideia da aula: redundância que desconfia."
+        },
+        {
+          "year": "1950",
+          "title": "Hamming publica o código que corrige",
+          "text": "[Richard Hamming](https://pt.wikipedia.org/wiki/Richard_Hamming), cansado de erro que abortava seu programa no Bell Labs, publica o código que não só detecta como aponta e corrige 1 bit — redundância que conserta."
+        },
+        {
+          "year": "1961",
+          "title": "O CRC vira divisão polinomial",
+          "text": "Peterson formaliza a verificação cíclica: mensagem como polinômio, resto da divisão como carimbo — o farejador forte que mora até hoje no Ethernet e no ZIP."
+        },
+        {
+          "year": "1981",
+          "title": "IP e TCP carimbam o checksum",
+          "text": "Os protocolos da internet adotam a soma com dobra de carry nos cabeçalhos: cada pacote viaja com seu carimbo e cada roteador confere de passagem — soma barata em escala planetária."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Onde isto se encaixa e para que serve"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este é o quarto tópico da Fase 3 — Representação de Dados, logo após o texto em bits: ali você aprendeu a ler letras em número + tabela + codificação, aqui você aprende a desconfiar de todo bit que viaja — do farejador de 1 erro ao corretor de 1 bit. Serve para calcular paridade na unha, dizer por que dois erros passam batidos, explicar a dobra de carry do checksum, conferir um CRC pelo resto e apontar onde o Hamming corrige — a habilidade que separa quem manda dado de quem garante dado."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "[Bit de paridade](https://pt.wikipedia.org/wiki/Bit_de_paridade) par/ímpar: 1 bit extra por bloco detecta qualquer número ímpar de viradas — e nunca corrige, porque não diz onde errou.",
+        "[Checksum](https://pt.wikipedia.org/wiki/Soma_de_verificação) com dobra de carry (IP/TCP): soma em complemento de 1, carry dobra de volta, inverte no fim — o receptor soma tudo e espera 0xFFFF.",
+        "[CRC](https://pt.wikipedia.org/wiki/Verificação_cíclica_de_redundância): mensagem como polinômio dividida pelo gerador, resto anexado — o receptor divide de novo e resto zero é sinal verde; fareja rajadas.",
+        "[Código de Hamming](https://pt.wikipedia.org/wiki/Código_de_Hamming) (7,4): paridades nas posições 1, 2, 4... apontam o endereço do bit virado — corrige 1 bit de passagem, sem retransmitir."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Como estudar este verbete | Calcule de cabeça a paridade par de 1011 e de 10110 — e diga sem olhar por que dois erros passam batidos. Explique sem olhar a dobra de carry, o que o receptor do CRC espera (resto zero) e como a síndrome do Hamming aponta o culpado. Recite sem olhar: detecta ímpar, corrige 1, 1950, 1961, 1981 — e confira os limites: paridade não corrige, checksum não pega compensação, CRC não corrige. A prova exige 100%."
+    }
   ]
 }

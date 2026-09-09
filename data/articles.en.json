@@ -27050,5 +27050,92 @@
       "title": "How to study this entry",
       "text": "How to study this entry | Convert three letters to codes from memory: 'A' is 65, 'a' is 97, '0' is 48 — and say without looking why a byte above 127 is not ASCII. Explain without looking what mojibake is and why U+00E9 never says how many bytes 'é' takes. Recite without looking: 128, U+XXXX, 1 to 4 bytes — and check the years 1963, 1987, 1991 and 2003. The exam demands 100%."
     }
+  ],
+  "paridade-checksums": [
+    {
+      "type": "lede",
+      "text": "What if a single bit flipped on the way — a 1 arriving as 0 — and nobody noticed? This lesson is about how computers distrust their own data: the [parity bit](https://en.wikipedia.org/wiki/Parity_bit) that sniffs out 1 error without knowing where, the [checksum](https://en.wikipedia.org/wiki/Checksum) with end-around carry that stamps IP and TCP, the polynomial division of the [CRC](https://en.wikipedia.org/wiki/Cyclic_redundancy_check) that verifies by the remainder, and the [Hamming code](https://en.wikipedia.org/wiki/Hamming_code) that fixes 1 bit in passing — the fourth topic of Phase 3, right after text as bits."
+    },
+    {
+      "type": "heading",
+      "text": "One extra bit to sniff out errors: parity"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [parity bit](https://en.wikipedia.org/wiki/Parity_bit) is the cheapest insurance in computing: one extra bit glued onto each block, just to vouch that the count of 1s is still right. With even parity, the extra bit rounds the total up to an even number of 1s; with odd parity, to an odd number. Worked example: the data 1011 has three 1s — with even parity the sender appends a 1 and transmits 10111 (four 1s, even); with odd parity it appends a 0 and sends 10110 (three 1s, odd). The receiver counts everything again: if the tally disagrees with the agreement, something flipped in transit — cheap, fast, and fits any hardware."
+    },
+    {
+      "type": "paragraph",
+      "text": "The foolproof method has two steps and solves any application question. First, count the 1s in the data and apply the agreement: total already even + even parity → bit 0; odd total + even parity → bit 1 (with odd parity, flip everything). Second, on receipt, count everything including the parity bit: tally matches the agreement, accept; mismatch, discard and ask again. And memorize the limit exams love: 1 parity bit detects any ODD number of flips (1, 3, 5...) — but two flips cancel out in the tally and slip through, and it never says WHERE the error is, so it corrects nothing. It knows there is an error; it doesn't know where."
+    },
+    {
+      "type": "heading",
+      "text": "Add it all up and stamp it: the checksum"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [checksum](https://en.wikipedia.org/wiki/Checksum) used in IP headers and TCP segments trades the 1-bit sniffer for arithmetic over the whole packet: add up every 16-bit block in ones' complement, and the carry that would fall off the top wraps back around into the sum — the famous end-around carry — with the bits flipped at the end. The receiver repeats the addition including the checksum: the result must be all 1s (0xFFFF); any 0 in the middle means certain error. It is cheap in software and catches the common transmission errors — but compensating swaps (add 1 here, subtract 1 there) leave the total unchanged and slip past. Keep the sentence: a checksum is a sniffer, not a judge."
+    },
+    {
+      "type": "heading",
+      "text": "Divide to verify — and fix in passing: CRC and Hamming"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [CRC](https://en.wikipedia.org/wiki/Cyclic_redundancy_check) swaps addition for division: it treats the message as a polynomial of 0s and 1s, divides by the generator polynomial agreed by sender and receiver, and appends the remainder to the message. The receiver repeats the division: remainder zero, data intact; nonzero remainder, throw it away and ask again. Because it looks at the whole message at once, CRC sniffs out burst errors that checksums would miss — which is why it lives in Ethernet, ZIP files, and disks. Stronger than the sum, but under the same ceiling: it detects, it doesn't correct."
+    },
+    {
+      "type": "paragraph",
+      "text": "And when asking again costs too much — satellite link, computer memory — enter [Richard Hamming's](https://en.wikipedia.org/wiki/Richard_Hamming) [Hamming code](https://en.wikipedia.org/wiki/Hamming_code) (1950): parity bits scattered at positions 1, 2, 4, 8..., each watching over half the data bits. When one bit flips, the watchmen crying error add up to exactly the culprit's position — the syndrome points at the address and the receiver flips the bit back, in passing, with no retransmission. The classic Hamming(7,4) stores 4 data bits with 3 parity bits and fixes any single error; it can even notice two errors in the extended version, but it may finger the wrong suspect — guaranteed correction for 1 bit only."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1940s",
+          "title": "The parity bit enters the machines",
+          "text": "Tapes, cards, and memories gain one sniffer bit per block: counting 1s was the cheapest alarm against hardware that failed a lot — the birth of this lesson's idea: redundancy that distrusts."
+        },
+        {
+          "year": "1950",
+          "title": "Hamming publishes the code that corrects",
+          "text": "[Richard Hamming](https://en.wikipedia.org/wiki/Richard_Hamming), tired of errors aborting his weekend runs at Bell Labs, publishes the code that not only detects but points at and corrects 1 bit — redundancy that repairs."
+        },
+        {
+          "year": "1961",
+          "title": "CRC becomes polynomial division",
+          "text": "Peterson formalizes the cyclic check: message as polynomial, division remainder as stamp — the strong sniffer that still lives in Ethernet and ZIP today."
+        },
+        {
+          "year": "1981",
+          "title": "IP and TCP stamp the checksum",
+          "text": "The internet protocols adopt the end-around-carry sum in their headers: every packet travels with its stamp and every router verifies it in passing — cheap arithmetic at planetary scale."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "This is the fourth topic of Phase 3 — Data Representation, right after text as bits: there you learned to read letters as number + table + encoding, here you learn to distrust every bit that travels — from the 1-error sniffer to the 1-bit fixer. Good for computing parity by hand, saying why two errors slip through, explaining the checksum's end-around carry, verifying a CRC by its remainder, and pointing at where Hamming fixes — the skill that separates those who send data from those who guarantee it."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Even/odd [parity bit](https://en.wikipedia.org/wiki/Parity_bit): 1 extra bit per block detects any odd number of flips — and never corrects, because it never says where the error is.",
+        "[Checksum](https://en.wikipedia.org/wiki/Checksum) with end-around carry (IP/TCP): ones'-complement sum, carry wraps back around, flip at the end — the receiver adds everything and expects 0xFFFF.",
+        "[CRC](https://en.wikipedia.org/wiki/Cyclic_redundancy_check): message as polynomial divided by the generator, remainder appended — the receiver divides again and a zero remainder is the green light; sniffs out bursts.",
+        "[Hamming code](https://en.wikipedia.org/wiki/Hamming_code) (7,4): parities at positions 1, 2, 4... point at the flipped bit's address — fixes 1 bit in passing, with no retransmission."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "How to study this entry",
+      "text": "How to study this entry | Compute from memory the even parity of 1011 and of 10110 — and say without looking why two errors slip through. Explain without looking the end-around carry, what the CRC receiver expects (zero remainder), and how the Hamming syndrome fingers the culprit. Recite without looking: detects odd, fixes 1, 1950, 1961, 1981 — and check the limits: parity never corrects, checksums miss compensating errors, CRC never corrects. The exam demands 100%."
+    }
   ]
 }
