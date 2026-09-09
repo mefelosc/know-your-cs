@@ -31358,6 +31358,261 @@
         "depth": 2
       },
       {
+        "id": "copy-on-write-fork",
+        "areaId": "f5",
+        "title": "Copy-on-write e fork",
+        "why": "fork sem copiar: compartilha até escrever.",
+        "explainPrompt": "Explique fork compartilhando RO, primeira escrita copiando, MAP_PRIVATE igual, vfork/exec e CoW em containers.",
+        "readings": [
+          {
+            "title": "Copy-on-write (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Copy-on-write",
+            "desc": "Compartilhar até precisar copiar, em português."
+          },
+          {
+            "title": "Fork (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Fork",
+            "desc": "O fork que não copia, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 5 + apêndice CoW",
+            "desc": "fork eficiente na bíblia gratuita."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "cow-q1",
+            "question": "O fork com copy-on-write copia tudo na hora da chamada?",
+            "options": [
+              "Pai e filho compartilham as mesmas páginas físicas marcadas como só-leitura, copiando cada página só na primeira escrita",
+              "O kernel duplica toda a memória do pai antes de retornar do fork, como no Unix original",
+              "O filho recebe páginas zeradas e relê todo o conteúdo do disco sob demanda",
+              "Pai e filho passam a dividir o mesmo heap com um cadeado (lock) por alocação"
+            ],
+            "correctIndex": 0,
+            "explanation": "O fork com CoW não copia nada de saída: pai e filho compartilham as mesmas páginas físicas marcadas como só-leitura, e a cópia só acontece página a página quando alguém tenta escrever."
+          },
+          {
+            "id": "cow-q2",
+            "question": "O que dispara a cópia de uma página compartilhada?",
+            "options": [
+              "Uma interrupção de disco que recarrega a página a partir do executável",
+              "Um sinal de segmentation fault entregue ao programa, que decide o que copiar",
+              "Um page fault tratado pelo kernel: copia a página para um quadro novo e reexecuta a escrita",
+              "Uma troca de contexto forçada que migra o processo para outro núcleo"
+            ],
+            "correctIndex": 2,
+            "explanation": "A escrita numa página compartilhada gera um page fault proposital: o kernel copia a página para um quadro novo, atualiza a tabela de quem escreveu e reexecuta a instrução — o programa nunca percebe a falha."
+          },
+          {
+            "id": "cow-q3",
+            "question": "Um filho que só lê a memória herdada e chama exec causa quantas cópias?",
+            "options": [
+              "Nenhuma: leituras nunca disparam cópia, as páginas seguem compartilhadas",
+              "Uma cópia da página lida, descartada logo depois da leitura",
+              "A cópia de todas as páginas vizinhas por localidade (prefetch com cópia)",
+              "O congelamento do pai até o filho terminar a leitura"
+            ],
+            "correctIndex": 0,
+            "explanation": "Quem só lê nunca provoca cópia: as páginas continuam compartilhadas. Só a primeira escrita em cada página dispara o fault com cópia; escritas seguintes na mesma página já são diretas."
+          },
+          {
+            "id": "cow-q4",
+            "question": "Por que o mmap com MAP_PRIVATE é chamado de 'o mesmo truque' do fork com CoW?",
+            "options": [
+              "Ele comprime o arquivo em memória para ocupar menos quadros físicos",
+              "Ele compartilha as páginas do arquivo e só copia as que o processo modificar",
+              "Ele bloqueia o arquivo no disco contra escrita de outros processos",
+              "Ele carrega o arquivo inteiro para a memória no momento do mmap"
+            ],
+            "correctIndex": 1,
+            "explanation": "MAP_PRIVATE mapeia o arquivo compartilhado a partir do cache e só cria cópia privada das páginas que o processo modificar — exatamente o mecanismo do fork com CoW aplicado a arquivos."
+          },
+          {
+            "id": "cow-q5",
+            "question": "Como funcionava o vfork e por que ele era perigoso?",
+            "options": [
+              "Ele copiava só o heap e compartilhava a pilha, dividindo o risco pela metade",
+              "Ele adiava o fork até a primeira escrita, como um CoW implementado em espaço de usuário",
+              "Ele suspendia o pai e deixava o filho usar a memória do pai até o exec, sem proteção contra escrita",
+              "Ele criava o filho em outra máquina via rede para não copiar nada localmente"
+            ],
+            "correctIndex": 2,
+            "explanation": "O vfork congela o pai e empresta a memória dele ao filho até o exec, sem cópia nem proteção: qualquer escrita do filho antes do exec corrompe o pai — por isso foi aposentado em favor do fork com CoW e do posix_spawn."
+          },
+          {
+            "id": "cow-q6",
+            "question": "Por que otimizar o fork para o caso fork+exec foi a decisão certa?",
+            "options": [
+              "Porque o exec precisa das páginas marcadas como só-leitura para verificar a assinatura do binário",
+              "Porque sem CoW o filho herdaria os descritores de arquivo fechados do pai",
+              "Porque o escalonador não consegue rodar dois processos com a mesma prioridade sem CoW",
+              "Porque o padrão fork+exec descarta a memória herdada em seguida, e copiar tudo seria desperdício"
+            ],
+            "correctIndex": 3,
+            "explanation": "Quase todo fork nasce para morrer num exec segundos depois (o padrão do shell), então copiar tudo de antemão é jogar trabalho fora — o CoW faz o custo acompanhar só o que foi escrito antes do exec."
+          },
+          {
+            "id": "cow-q7",
+            "question": "Como o copy-on-write aparece nos contêineres?",
+            "options": [
+              "Camadas de imagem compartilhadas, com cada contêiner escrevendo só a própria diferença",
+              "Um kernel separado compilado por dentro de cada contêiner em execução",
+              "Cópia integral do sistema de arquivos a cada novo contêiner criado",
+              "Congelamento de todos os contêineres durante a escrita de qualquer um deles"
+            ],
+            "correctIndex": 0,
+            "explanation": "Camadas de imagem são compartilhadas entre contêineres e cada contêiner escreve só a sua diferença — o mesmo princípio do CoW: compartilhar tudo, copiar só o que diverge."
+          },
+          {
+            "id": "cow-q8",
+            "question": "O que um snapshot (de filesystem ou VM) com CoW faz com os blocos?",
+            "options": [
+              "Duplicando todos os blocos do volume no momento do snapshot",
+              "Movendo os blocos antigos para fita e servindo leituras a partir do backup",
+              "Compartilhando todos os blocos no instante do snapshot e copiando só o que mudar depois",
+              "Compactando o volume inteiro e descomprimindo a cada leitura"
+            ],
+            "correctIndex": 2,
+            "explanation": "O snapshot congela o instante compartilhando todos os blocos e copia (ou preserva) só os blocos que mudarem depois — leitura do passado segue compartilhada, escrita no presente diverge."
+          },
+          {
+            "id": "cow-q9",
+            "question": "Qual a diferença entre a compactação do GC e o CoW do fork quanto a copiar?",
+            "options": [
+              "São o mesmo algoritmo com nomes diferentes: ambos movem páginas sob page fault",
+              "O GC compactador copia objetos de verdade ao mover os vivos; o CoW do fork evita copiar, compartilhando até a escrita",
+              "O CoW copia mais que o GC, porque duplica tabelas de páginas além dos dados",
+              "Nenhuma: garbage collector nunca move objetos, só marca os mortos"
+            ],
+            "correctIndex": 1,
+            "explanation": "A compactação do GC move objetos vivos de verdade, byte a byte, para desfragmentar; o CoW do fork faz o oposto — evita a cópia, compartilhando páginas até a primeira escrita."
+          },
+          {
+            "id": "cow-q10",
+            "question": "Na migração de máquinas virtuais, o que é a estratégia pós-cópia (post-copy)?",
+            "options": [
+              "Copiar todo o disco da VM antes de copiar a memória, em duas fases fixas",
+              "Congelar a origem para sempre e redirecionar leituras pela rede até o fim",
+              "Compactar a memória com GC antes de migrar para caber no enlace",
+              "Migrar a execução primeiro e buscar as páginas sob demanda com faltas (pós-cópia)"
+            ],
+            "correctIndex": 3,
+            "explanation": "Pós-cópia migra o processo/VM primeiro e puxa as páginas sob demanda via faltas, priorizando a retomada rápida — o espelho do pré-cópia, que leva tudo antes de transferir a execução."
+          }
+        ],
+        "videos": [
+          {
+            "title": "(Corte de Aula) Aprendendo o FORK()",
+            "url": "https://www.youtube.com/watch?v=xZpL7nIjNJQ",
+            "meta": "Prof. Bruno Ribas",
+            "desc": "A syscall fork por dentro, em aula."
+          },
+          {
+            "title": "10 - Processos e fork",
+            "url": "https://www.youtube.com/watch?v=2oMd1yCZ3kE",
+            "meta": "Tiago Tavares",
+            "desc": "Um processo virando dois com fork()."
+          }
+        ],
+        "cover": {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/4/48/Pstree_in_Fedora.png",
+          "alt": "Árvore de processos no Fedora",
+          "caption": "Pai e filho dividindo páginas até a primeira escrita.",
+          "credit": "CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Pstree_in_Fedora.png"
+        },
+        "content": [
+          {
+            "text": "Criar um processo novo parece exigir xerox da memória inteira — e nos primeiros [Unix](https://pt.wikipedia.org/wiki/Unix) era exatamente isso: o [fork](https://pt.wikipedia.org/wiki/Fork) copiava tudo, página por página, antes de deixar o filho executar uma instrução. Este verbete mostra o golpe de esperteza que aposentou essa cópia: pai e filho passam a compartilhar as mesmas páginas marcadas como só-leitura, e só quando alguém tenta escrever o kernel intervém, copia aquela página específica e libera a escrita — [copy-on-write](https://pt.wikipedia.org/wiki/Copy-on-write), a preguiça elevada a mecanismo de sistema operacional.",
+            "type": "lede"
+          },
+          {
+            "text": "O fork que não copia nada: compartilhar primeiro, copiar depois",
+            "type": "heading"
+          },
+          {
+            "text": "Pense no fork original como fotocopiar um livro inteiro só porque alguém quer anotar uma margem: caro, lento e quase sempre desperdício, porque o destino mais comum do filho é chamar exec e jogar a cópia fora segundos depois. O copy-on-write troca a xerox antecipada por uma promessa: após o fork, pai e filho enxergam a mesma [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual), com as tabelas de páginas apontando para os mesmos quadros físicos — só que marcados como só-leitura. Enquanto ninguém escreve, não existe custo além das tabelas; a cópia só acontece sob demanda, página por página, no instante da primeira escrita.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O disparo é uma falta de página de propósito: ao tentar escrever numa página compartilhada, o [processo](https://pt.wikipedia.org/wiki/Processo_(inform%C3%A1tica)) toma um page fault, o kernel percebe que aquela página tem mais de um dono, aloca um quadro novo, copia o conteúdo, atualiza a tabela de páginas do escritor e reexecuta a instrução — tudo invisível ao programa, que jamais soube que a escrita falhou uma vez. Guarde a frase que separa júnior de pleno: quem só lê, compartilha; quem escreve primeiro, paga a cópia. Um fork seguido de exec imediato pode não copiar nenhuma página de dados; um filho que modifica metade da memória copia metade — o custo acompanha o que foi tocado, nunca o tamanho total.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O mesmo truque em outro uniforme: MAP_PRIVATE, vfork e exec",
+            "type": "heading"
+          },
+          {
+            "text": "O [mmap](https://pt.wikipedia.org/wiki/Mmap) com a flag MAP_PRIVATE é o mesmo mecanismo com outra roupa: o processo mapeia um arquivo para leitura e escrita privada, lê as páginas direto do cache do kernel compartilhadas com todo mundo e só ganha uma cópia particular das páginas que efetivamente modificar — por isso abrir uma biblioteca gigante custa quase nada até você mexer nela. O [Linux](https://pt.wikipedia.org/wiki/Linux) leva a ideia adiante com chamadas como clone, que deixam o programador escolher o que compartilhar e o que copiar, e com o fork moderno, que é essencialmente clone com compartilhamento total de páginas sob CoW.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Antes do CoW existir, o desespero gerou o vfork: uma [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) que nem compartilhava nem copiava — o pai congelava e o filho usava a memória do pai emprestada até chamar exec, com a regra brutal de que qualquer escrita do filho corrompia o pai. Funcionava para o padrão shell (fork, exec, adeus), mas era uma armadilha: hoje o vfork é peça de museu, substituído por fork com CoW — que é quase tão rápido — e por posix_spawn, que esconde a sequência inteira. A lição é geral: quase todo fork nasce para morrer num exec, então otimizar o fork significa otimizar o caso em que a cópia seria jogada fora.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Onde isto se encaixa e para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Este verbete fecha a Fase 7 amarrando dois jeitos opostos de lidar com cópia: no verbete anterior, a [coleta de lixo](https://pt.wikipedia.org/wiki/Coleta_de_lixo) compacta o heap movendo objetos vivos — cópia de verdade, byte a byte, para desfragmentar; aqui, o kernel evita a cópia ao máximo, compartilhando páginas até a última hora. E o mmap com MAP_PRIVATE, que você conheceu páginas atrás, já usava este truque sem dizer o nome: mapear privado é fork disfarçado de arquivo. Na prática, o CoW sustenta os [contêineres](https://pt.wikipedia.org/wiki/Docker_(software)) — camadas de imagem compartilhadas entre dezenas de contêineres, cada um escrevendo só a sua diferença — e os snapshots de sistemas de arquivos e máquinas virtuais, que congelam um instante compartilhando todos os blocos e copiando só o que mudar depois. Memória virtual começou como ilusão de espaço; termina como ilusão de cópia.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Ken Thompson e Dennis Ritchie implementam o fork no Unix nascente: criar um processo é duplicar o outro por inteiro — simples de entender, caríssimo de executar, e o padrão shell (fork seguido de exec) joga a cópia fora em milissegundos.",
+                "title": "Unix (1969): o fork copia o mundo",
+                "year": "1969"
+              },
+              {
+                "text": "Pesquisadores do [Mach](https://pt.wikipedia.org/wiki/Mach_(kernel)) e do BSD mostram que dá para compartilhar as páginas marcadas como só-leitura e copiar só na primeira escrita: nasce o fork com copy-on-write, e o custo do fork deixa de depender do tamanho do processo.",
+                "title": "Mach e BSD (anos 1980): compartilhar até precisar copiar",
+                "year": "anos 1980"
+              },
+              {
+                "text": "Linus Torvalds adota o CoW no gerenciamento de memória do [Linux](https://pt.wikipedia.org/wiki/Linux), junto com o mmap MAP_PRIVATE usando o mesmo mecanismo — e o clone expõe o controle fino: cada chamada escolhe o que compartilha e o que duplica.",
+                "title": "Linux (1991): CoW vira infraestrutura",
+                "year": "1991"
+              },
+              {
+                "text": "Camadas de imagem compartilhadas entre contêineres, snapshots que congelam blocos e migração pós-cópia de máquinas virtuais levam o truque além do fork: compartilhar tudo, copiar só a diferença — a mesma ideia, do processo ao datacenter.",
+                "title": "Contêineres e pós-cópia (2013–hoje): a cópia que nunca acontece",
+                "year": "2013–hoje"
+              }
+            ],
+            "title": "Linha do tempo",
+            "text": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "Filho que só lê e chama exec? Não se preocupe com o tamanho do pai: sem escrita não há cópia — o fork custa tabelas de páginas, não gigabytes.",
+              "Processo gigante com fork lento? Meça quantas páginas o filho suja antes do exec: cada primeira escrita dispara um page fault com cópia — adiar escritas para depois do exec elimina o custo.",
+              "Precisa ler um arquivo enorme sem carregar tudo? Mapeie com mmap MAP_PRIVATE: as páginas vêm compartilhadas do cache e só o que você modificar vira cópia privada.",
+              "Camadas de contêiner ou snapshots crescendo sem controle? Lembre que cada bloco modificado é uma cópia nova divergindo do original — escrita espalhada em camada compartilhada é divergência cara."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Escreva um programa que aloca 500 MB, faz fork e mede: o filho só lê um byte e chama exec (rápido, quase nada copiado) versus o filho que percorre o vetor escrevendo em tudo (lento, cada página copiada sob page fault). Depois mapeie um arquivo grande com mmap MAP_PRIVATE, altere um byte e observe que o arquivo no disco não mudou. Se você explicar por que o fork não copia nada, o que dispara cada cópia e por que o mmap privado é o mesmo truque, a Fase 7 está fechada: memória virtual, do endereço à cópia que nunca acontece.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "garbage-collection"
+        ],
+        "buildsOn": "Compartilhar versus copiar memória de verdade: o GC compactador move objetos vivos byte a byte para desfragmentar, enquanto o mmap privado já compartilha páginas até a primeira escrita — o fork com CoW é esse mesmo compartilhamento preguiçoso aplicado à criação de processos, fechando a Fase 7.",
+        "depth": 2
+      },
+      {
         "id": "ipc-sinais",
         "areaId": "f5",
         "title": "IPC e sinais: processos conversam",

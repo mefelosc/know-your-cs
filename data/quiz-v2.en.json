@@ -29541,5 +29541,127 @@
       "correctIndex": 3,
       "explanation": "GC retires double free and classic use-after-free, but not forgetting: a reference held by accident (cache with no expiry, static collection, forgotten listener) keeps the object alive — leaking with GC means forgetting, not freeing twice."
     }
+  ],
+  "copy-on-write-fork": [
+    {
+      "id": "cow-q1",
+      "question": "Does fork with copy-on-write copy everything at call time?",
+      "options": [
+        "Parent and child share the same physical pages marked read-only, copying each page only on first write",
+        "The kernel duplicates all of the parent's memory before returning from fork, as in original Unix",
+        "The child gets zeroed pages and re-reads all content from disk on demand",
+        "Parent and child start sharing one heap guarded by a lock per allocation"
+      ],
+      "correctIndex": 0,
+      "explanation": "Fork with CoW copies nothing upfront: parent and child share the same physical pages marked read-only, and copying happens page by page only when someone tries to write."
+    },
+    {
+      "id": "cow-q2",
+      "question": "What triggers the copy of a shared page?",
+      "options": [
+        "A disk interrupt that reloads the page from the executable",
+        "A segmentation-fault signal delivered to the program, which decides what to copy",
+        "A page fault handled by the kernel: it copies the page to a new frame and re-executes the write",
+        "A forced context switch that migrates the process to another core"
+      ],
+      "correctIndex": 2,
+      "explanation": "Writing to a shared page raises a deliberate page fault: the kernel copies the page to a fresh frame, updates the writer's table, and re-executes the instruction — the program never notices the fault."
+    },
+    {
+      "id": "cow-q3",
+      "question": "How many copies does a child that only reads inherited memory then execs cause?",
+      "options": [
+        "None: reads never trigger copies, pages stay shared",
+        "One copy of the page read, discarded right after the read",
+        "A copy of all neighboring pages for locality (prefetch with copy)",
+        "Freezing the parent until the child finishes reading"
+      ],
+      "correctIndex": 0,
+      "explanation": "Pure readers never trigger a copy: pages stay shared. Only the first write to each page fires the fault-with-copy; later writes to the same page go straight through."
+    },
+    {
+      "id": "cow-q4",
+      "question": "Why is mmap with MAP_PRIVATE called 'the same trick' as fork with CoW?",
+      "options": [
+        "It compresses the file in memory to use fewer physical frames",
+        "It shares the file's pages and copies only the ones the process modifies",
+        "It locks the on-disk file against writes from other processes",
+        "It loads the whole file into memory at mmap time"
+      ],
+      "correctIndex": 1,
+      "explanation": "MAP_PRIVATE maps the file shared from the cache and only creates private copies of pages the process modifies — exactly the fork-with-CoW mechanism applied to files."
+    },
+    {
+      "id": "cow-q5",
+      "question": "How did vfork work, and why was it dangerous?",
+      "options": [
+        "It copied only the heap and shared the stack, splitting the risk in half",
+        "It deferred the fork until the first write, like user-space CoW",
+        "It suspended the parent and let the child use the parent's memory until exec, with no write protection",
+        "It created the child on another machine over the network so nothing was copied locally"
+      ],
+      "correctIndex": 2,
+      "explanation": "vfork froze the parent and lent its memory to the child until exec, with no copy and no protection: any child write before exec corrupted the parent — hence retirement in favor of fork with CoW and posix_spawn."
+    },
+    {
+      "id": "cow-q6",
+      "question": "Why was optimizing fork for the fork+exec case the right call?",
+      "options": [
+        "Because exec needs pages marked read-only to verify the binary's signature",
+        "Because without CoW the child would inherit the parent's closed file descriptors",
+        "Because the scheduler cannot run two processes at the same priority without CoW",
+        "Because the fork+exec pattern discards inherited memory right away, so copying it all is waste"
+      ],
+      "correctIndex": 3,
+      "explanation": "Almost every fork is born to die in an exec seconds later (the shell pattern), so copying everything upfront is thrown-away work — CoW makes the cost track only what was written before exec."
+    },
+    {
+      "id": "cow-q7",
+      "question": "How does copy-on-write show up in containers?",
+      "options": [
+        "Shared image layers, with each container writing only its own diff",
+        "A separate kernel compiled inside each running container",
+        "A full copy of the filesystem for every new container created",
+        "Freezing all containers while any one of them writes"
+      ],
+      "correctIndex": 0,
+      "explanation": "Image layers are shared across containers and each container writes only its own diff — the same CoW principle: share everything, copy only what diverges."
+    },
+    {
+      "id": "cow-q8",
+      "question": "What does a CoW snapshot (filesystem or VM) do with blocks?",
+      "options": [
+        "By duplicating every block of the volume at snapshot time",
+        "By moving old blocks to tape and serving reads from the backup",
+        "By sharing all blocks at snapshot time and copying only what changes later",
+        "By compressing the whole volume and decompressing on every read"
+      ],
+      "correctIndex": 2,
+      "explanation": "The snapshot freezes the moment by sharing all blocks and copying (or preserving) only blocks that change afterwards — reads of the past stay shared, present writes diverge."
+    },
+    {
+      "id": "cow-q9",
+      "question": "How do GC compaction and fork CoW differ on copying?",
+      "options": [
+        "They are the same algorithm under different names: both move pages under fault",
+        "Compacting GC truly copies objects when moving the live ones; fork CoW avoids copying, sharing until written",
+        "CoW copies more than GC because it duplicates page tables on top of data",
+        "Neither: a garbage collector never moves objects, it only marks the dead"
+      ],
+      "correctIndex": 1,
+      "explanation": "Compacting GC really moves live objects, byte by byte, to defragment; fork CoW does the opposite — it avoids copying, sharing pages until the first write."
+    },
+    {
+      "id": "cow-q10",
+      "question": "In virtual-machine migration, what is the post-copy strategy?",
+      "options": [
+        "Copying the VM's whole disk before copying memory, in two fixed phases",
+        "Freezing the source forever and serving reads over the network indefinitely",
+        "Running GC compaction on memory before migrating to fit the link",
+        "Migrating execution first and fetching pages on demand through faults (post-copy)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Post-copy migrates the process/VM first and pulls pages on demand through faults, prioritizing fast resume — the mirror of pre-copy, which moves everything before handing over execution."
+    }
   ]
 }

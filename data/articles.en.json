@@ -29118,5 +29118,85 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "copy-on-write-fork": [
+    {
+      "text": "Spawning a new process sounds like it requires photocopying all of memory — and in early [Unix](https://en.wikipedia.org/wiki/Unix) that is exactly what happened: [fork](https://en.wikipedia.org/wiki/Fork_(system_call)) copied everything, page by page, before letting the child run a single instruction. This entry shows the trick that retired that copy: parent and child share the same pages marked read-only, and only when someone tries to write does the kernel step in, copy that one page, and allow the write — [copy-on-write](https://en.wikipedia.org/wiki/Copy-on-write), laziness elevated to operating-system mechanism.",
+      "type": "lede"
+    },
+    {
+      "text": "The fork that copies nothing: share first, copy later",
+      "type": "heading"
+    },
+    {
+      "text": "Think of the original fork as photocopying an entire book just because someone wants to annotate one margin: expensive, slow, and almost always waste, because the child's most common destiny is to call exec and throw the copy away seconds later. Copy-on-write replaces the upfront photocopy with a promise: after the fork, parent and child see the same [virtual memory](https://en.wikipedia.org/wiki/Virtual_memory), with page tables pointing at the same physical frames — but marked read-only. As long as nobody writes, there is no cost beyond the tables; copying happens on demand, page by page, at the moment of the first write.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The trigger is a deliberate page fault: when a process tries to write a shared page, it takes a [page fault](https://en.wikipedia.org/wiki/Page_fault), the kernel notices the page has more than one owner, allocates a fresh frame, copies the contents, updates the writer's page table, and re-executes the instruction — all invisible to the program, which never knew its write failed once. Keep the sentence that separates juniors from mid-level engineers: readers share, the first writer pays for the copy. A fork followed by an immediate exec may copy zero data pages; a child that dirties half of memory copies half — the cost follows what was touched, never the total size.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The same trick in another uniform: MAP_PRIVATE, vfork, and exec",
+      "type": "heading"
+    },
+    {
+      "text": "[Mmap](https://en.wikipedia.org/wiki/Mmap) with the MAP_PRIVATE flag is the same mechanism in different clothes: the process maps a file for private read-write, reads pages straight from the kernel's cache shared with everyone, and only gets a private copy of the pages it actually modifies — which is why opening a giant library costs almost nothing until you touch it. [Linux](https://en.wikipedia.org/wiki/Linux) pushes the idea further with calls like clone, which let the programmer choose what to share and what to copy, and with the modern fork, which is essentially clone with fully shared pages under CoW.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Before CoW existed, desperation produced vfork: a [system call](https://en.wikipedia.org/wiki/Exec_(system_call)) that neither shared nor copied — the parent froze while the child borrowed the parent's memory until exec, with the brutal rule that any write by the child corrupted the parent. It worked for the shell pattern (fork, exec, goodbye) but it was a trap: today vfork is a museum piece, replaced by fork with CoW — nearly as fast — and by posix_spawn, which hides the whole sequence. The general lesson: almost every fork is born to die in an exec, so optimizing fork means optimizing the case where the copy would be thrown away.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Where this fits and what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "This entry closes Phase 7 by tying together two opposite ways of dealing with copying: in the previous entry, the [garbage collector](https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)) compacts the heap by moving live objects — a real copy, byte by byte, to defragment; here, the kernel avoids copying for as long as possible, sharing pages until the last moment. And mmap with MAP_PRIVATE, met pages ago, was already using this trick without saying its name: a private mapping is a fork disguised as a file. In practice, CoW holds up [containers](https://en.wikipedia.org/wiki/OS-level_virtualization) — image layers shared across dozens of containers, each writing only its own diff — and filesystem and virtual-machine snapshots, which freeze a moment by sharing every block and copying only what changes afterwards. Virtual memory started as the illusion of space; it ends as the illusion of copying.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Ken Thompson and Dennis Ritchie implement fork in the nascent Unix: creating a process means duplicating the other one whole — simple to understand, brutally expensive to run, with the shell pattern (fork then exec) discarding the copy within milliseconds.",
+          "title": "Unix (1969): fork copies the world",
+          "year": "1969"
+        },
+        {
+          "text": "Mach and BSD researchers show pages can be shared marked read-only and copied only on first write: fork with copy-on-write is born, and the cost of fork stops depending on process size.",
+          "title": "Mach and BSD (1980s): share until forced to copy",
+          "year": "1980s"
+        },
+        {
+          "text": "Linus Torvalds adopts CoW in [Linux](https://en.wikipedia.org/wiki/Linux) memory management, with mmap MAP_PRIVATE reusing the same mechanism — and clone exposes fine control: every call chooses what to share and what to duplicate.",
+          "title": "Linux (1991): CoW becomes infrastructure",
+          "year": "1991"
+        },
+        {
+          "text": "Image layers shared between containers, snapshots freezing blocks, and post-copy migration of virtual machines carry the trick beyond fork: share everything, copy only the diff — the same idea, from the process to the datacenter.",
+          "title": "Containers and post-copy (2013–today): the copy that never happens",
+          "year": "2013–today"
+        }
+      ],
+      "title": "Timeline",
+      "text": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "Child that only reads then execs? Don't worry about the parent's size: with no writes there are no copies — fork costs page tables, not gigabytes.",
+        "Giant process with a slow fork? Measure how many pages the child dirties before exec: every first write fires a fault-with-copy — postponing writes until after exec removes the cost.",
+        "Need to read a huge file without loading it all? Map it with mmap MAP_PRIVATE: pages arrive shared from the cache and only what you modify becomes a private copy.",
+        "Container layers or snapshots growing out of control? Remember each modified block is a fresh copy diverging from the original — scattered writes on a shared layer are expensive divergence."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Write a program that allocates 500 MB, forks, and measures: the child reads one byte and execs (fast, almost nothing copied) versus the child that walks the array writing everywhere (slow, every page copied under fault). Then map a large file with mmap MAP_PRIVATE, change one byte, and observe the on-disk file is untouched. If you can explain why fork copies nothing, what triggers each copy, and why a private mapping is the same trick, Phase 7 is closed: virtual memory, from addresses to the copy that never happens.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }

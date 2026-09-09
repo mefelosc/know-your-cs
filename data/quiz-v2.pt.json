@@ -29541,5 +29541,127 @@
       "correctIndex": 3,
       "explanation": "GC aposenta double free e use-after-free clássico, mas não o esquecimento: referência mantida sem querer (cache sem expiração, coleção estática, listener) segura o objeto como vivo — vazar com GC é esquecer, não liberar duas vezes."
     }
+  ],
+  "copy-on-write-fork": [
+    {
+      "id": "cow-q1",
+      "question": "O fork com copy-on-write copia tudo na hora da chamada?",
+      "options": [
+        "Pai e filho compartilham as mesmas páginas físicas marcadas como só-leitura, copiando cada página só na primeira escrita",
+        "O kernel duplica toda a memória do pai antes de retornar do fork, como no Unix original",
+        "O filho recebe páginas zeradas e relê todo o conteúdo do disco sob demanda",
+        "Pai e filho passam a dividir o mesmo heap com um cadeado (lock) por alocação"
+      ],
+      "correctIndex": 0,
+      "explanation": "O fork com CoW não copia nada de saída: pai e filho compartilham as mesmas páginas físicas marcadas como só-leitura, e a cópia só acontece página a página quando alguém tenta escrever."
+    },
+    {
+      "id": "cow-q2",
+      "question": "O que dispara a cópia de uma página compartilhada?",
+      "options": [
+        "Uma interrupção de disco que recarrega a página a partir do executável",
+        "Um sinal de segmentation fault entregue ao programa, que decide o que copiar",
+        "Um page fault tratado pelo kernel: copia a página para um quadro novo e reexecuta a escrita",
+        "Uma troca de contexto forçada que migra o processo para outro núcleo"
+      ],
+      "correctIndex": 2,
+      "explanation": "A escrita numa página compartilhada gera um page fault proposital: o kernel copia a página para um quadro novo, atualiza a tabela de quem escreveu e reexecuta a instrução — o programa nunca percebe a falha."
+    },
+    {
+      "id": "cow-q3",
+      "question": "Um filho que só lê a memória herdada e chama exec causa quantas cópias?",
+      "options": [
+        "Nenhuma: leituras nunca disparam cópia, as páginas seguem compartilhadas",
+        "Uma cópia da página lida, descartada logo depois da leitura",
+        "A cópia de todas as páginas vizinhas por localidade (prefetch com cópia)",
+        "O congelamento do pai até o filho terminar a leitura"
+      ],
+      "correctIndex": 0,
+      "explanation": "Quem só lê nunca provoca cópia: as páginas continuam compartilhadas. Só a primeira escrita em cada página dispara o fault com cópia; escritas seguintes na mesma página já são diretas."
+    },
+    {
+      "id": "cow-q4",
+      "question": "Por que o mmap com MAP_PRIVATE é chamado de 'o mesmo truque' do fork com CoW?",
+      "options": [
+        "Ele comprime o arquivo em memória para ocupar menos quadros físicos",
+        "Ele compartilha as páginas do arquivo e só copia as que o processo modificar",
+        "Ele bloqueia o arquivo no disco contra escrita de outros processos",
+        "Ele carrega o arquivo inteiro para a memória no momento do mmap"
+      ],
+      "correctIndex": 1,
+      "explanation": "MAP_PRIVATE mapeia o arquivo compartilhado a partir do cache e só cria cópia privada das páginas que o processo modificar — exatamente o mecanismo do fork com CoW aplicado a arquivos."
+    },
+    {
+      "id": "cow-q5",
+      "question": "Como funcionava o vfork e por que ele era perigoso?",
+      "options": [
+        "Ele copiava só o heap e compartilhava a pilha, dividindo o risco pela metade",
+        "Ele adiava o fork até a primeira escrita, como um CoW implementado em espaço de usuário",
+        "Ele suspendia o pai e deixava o filho usar a memória do pai até o exec, sem proteção contra escrita",
+        "Ele criava o filho em outra máquina via rede para não copiar nada localmente"
+      ],
+      "correctIndex": 2,
+      "explanation": "O vfork congela o pai e empresta a memória dele ao filho até o exec, sem cópia nem proteção: qualquer escrita do filho antes do exec corrompe o pai — por isso foi aposentado em favor do fork com CoW e do posix_spawn."
+    },
+    {
+      "id": "cow-q6",
+      "question": "Por que otimizar o fork para o caso fork+exec foi a decisão certa?",
+      "options": [
+        "Porque o exec precisa das páginas marcadas como só-leitura para verificar a assinatura do binário",
+        "Porque sem CoW o filho herdaria os descritores de arquivo fechados do pai",
+        "Porque o escalonador não consegue rodar dois processos com a mesma prioridade sem CoW",
+        "Porque o padrão fork+exec descarta a memória herdada em seguida, e copiar tudo seria desperdício"
+      ],
+      "correctIndex": 3,
+      "explanation": "Quase todo fork nasce para morrer num exec segundos depois (o padrão do shell), então copiar tudo de antemão é jogar trabalho fora — o CoW faz o custo acompanhar só o que foi escrito antes do exec."
+    },
+    {
+      "id": "cow-q7",
+      "question": "Como o copy-on-write aparece nos contêineres?",
+      "options": [
+        "Camadas de imagem compartilhadas, com cada contêiner escrevendo só a própria diferença",
+        "Um kernel separado compilado por dentro de cada contêiner em execução",
+        "Cópia integral do sistema de arquivos a cada novo contêiner criado",
+        "Congelamento de todos os contêineres durante a escrita de qualquer um deles"
+      ],
+      "correctIndex": 0,
+      "explanation": "Camadas de imagem são compartilhadas entre contêineres e cada contêiner escreve só a sua diferença — o mesmo princípio do CoW: compartilhar tudo, copiar só o que diverge."
+    },
+    {
+      "id": "cow-q8",
+      "question": "O que um snapshot (de filesystem ou VM) com CoW faz com os blocos?",
+      "options": [
+        "Duplicando todos os blocos do volume no momento do snapshot",
+        "Movendo os blocos antigos para fita e servindo leituras a partir do backup",
+        "Compartilhando todos os blocos no instante do snapshot e copiando só o que mudar depois",
+        "Compactando o volume inteiro e descomprimindo a cada leitura"
+      ],
+      "correctIndex": 2,
+      "explanation": "O snapshot congela o instante compartilhando todos os blocos e copia (ou preserva) só os blocos que mudarem depois — leitura do passado segue compartilhada, escrita no presente diverge."
+    },
+    {
+      "id": "cow-q9",
+      "question": "Qual a diferença entre a compactação do GC e o CoW do fork quanto a copiar?",
+      "options": [
+        "São o mesmo algoritmo com nomes diferentes: ambos movem páginas sob page fault",
+        "O GC compactador copia objetos de verdade ao mover os vivos; o CoW do fork evita copiar, compartilhando até a escrita",
+        "O CoW copia mais que o GC, porque duplica tabelas de páginas além dos dados",
+        "Nenhuma: garbage collector nunca move objetos, só marca os mortos"
+      ],
+      "correctIndex": 1,
+      "explanation": "A compactação do GC move objetos vivos de verdade, byte a byte, para desfragmentar; o CoW do fork faz o oposto — evita a cópia, compartilhando páginas até a primeira escrita."
+    },
+    {
+      "id": "cow-q10",
+      "question": "Na migração de máquinas virtuais, o que é a estratégia pós-cópia (post-copy)?",
+      "options": [
+        "Copiar todo o disco da VM antes de copiar a memória, em duas fases fixas",
+        "Congelar a origem para sempre e redirecionar leituras pela rede até o fim",
+        "Compactar a memória com GC antes de migrar para caber no enlace",
+        "Migrar a execução primeiro e buscar as páginas sob demanda com faltas (pós-cópia)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Pós-cópia migra o processo/VM primeiro e puxa as páginas sob demanda via faltas, priorizando a retomada rápida — o espelho do pré-cópia, que leva tudo antes de transferir a execução."
+    }
   ]
 }
