@@ -29514,5 +29514,84 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "build-make-cmake": [
+    {
+      "text": "Rebuilding an entire project on every change is expensive foolishness: fine with ten files, unbearable with ten thousand. [Make](https://en.wikipedia.org/wiki/Make_(software)) solved it in 1976 with a simple idea — describe the program as a dependency graph and rebuild only what went stale. In this entry you will learn rules and recipes, timestamp-based incremental rebuilds, the reign of `configure`, and why almost every C++ project today starts life as a `CMakeLists` file that generates Ninja.",
+      "type": "lede"
+    },
+    {
+      "text": "Rules, recipes, and the graph that decides everything",
+      "type": "heading"
+    },
+    {
+      "text": "Every `Makefile` is a hand-written graph: each target depends on prerequisites, and each edge says \"if this changed, that one is out of date\". Make compares timestamps — if `main.o` is older than `main.c`, something changed and a rebuild is due; if it is newer, there is nothing to do. It is the same reasoning as the [linker](https://en.wikipedia.org/wiki/Linker_(computing)) joining parts, one level up: instead of stitching [object files](https://en.wikipedia.org/wiki/Object_file) together, it decides *what* needs recompiling before the join. With a correct graph, `make` after a tiny edit recompiles one file and relinks; with a wrong one — a forgotten header dependency — the binary comes out stale and the bug feels haunted.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The unit of a Makefile is the rule `target: prerequisites`, followed by the recipe — the shell commands that build the target, mandatorily indented with a TAB, not spaces. That TAB requirement has sunk more beginners than any [compiler](https://en.wikipedia.org/wiki/Compiler) error: it looks like pedantry, but it is the syntax that separates declaration from action. Targets that are not files, like `clean` or `test`, get the `.PHONY` mark so they always run. And incremental rebuilding works only because the recipe makes one simple promise: afterwards, the target exists and is newer than everything that produced it. Break the promise — a recipe that never creates the file — and Make rebuilds forever without knowing why.",
+      "type": "paragraph"
+    },
+    {
+      "text": "From configure to CMakeLists: surviving portability",
+      "type": "heading"
+    },
+    {
+      "text": "Plain Make answers *what* to rebuild but not *where*: every [Unix](https://en.wikipedia.org/wiki/Unix) put compilers, folders and libraries in different places, so a Makefile written on Solaris broke on BSD. The 1990s answer was the Autotools — `autoconf`, `automake`, and the famous `./configure`: a script that sniffs the system, probes for what exists, and spits out a tailor-made Makefile. It works, but charges plenty: slow shell, archaic syntax, painful debugging. A whole generation learned the mantra `./configure && make && make install` — and learned to pray the `configure` script would find the right library.",
+      "type": "paragraph"
+    },
+    {
+      "text": "[CMake](https://en.wikipedia.org/wiki/CMake) was born in 2000 to retire that suffering without abandoning Make: instead of hand-writing Makefiles, you describe the project in a high-level `CMakeLists.txt` — executables, libraries, dependencies — and CMake *generates* the native build system, whether Make, Ninja, or an IDE project. The two-step ritual (`cmake -B build` to configure, `cmake --build build` to compile) enables out-of-source builds: the [source code](https://en.wikipedia.org/wiki/Source_code) stays clean, every artifact lands in `build/`, and switching compilers means reconfiguring, not rewriting. It is a metabuild: CMake compiles nothing, it writes whatever compiles.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Where this shows up in everyday work",
+      "type": "heading"
+    },
+    {
+      "text": "When Make decides with one-second timestamps and re-runs shell on every check, giant projects feel the weight: Make itself becomes the bottleneck. Ninja, from 2012, was designed as the opposite — build files meant for machines to generate, precise dependency tracking, and aggressive parallelism by default. That is why the CMake + Ninja pair became the C++ industry standard: humans write readable intent in `CMakeLists`, machines execute raw speed in Ninja. And when the project grows into a multi-language monorepo, tools like [Bazel](https://en.wikipedia.org/wiki/Bazel_(software)) step in, trading timestamps for content hashes and distributed caches. The ladder is always the same: from handcrafted `make` to hashed graphs — deciding the minimum to redo, faster each time and with less blind trust in the clock.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Stuart Feldman writes Make at Bell Labs: dependencies as a graph, timestamp-driven rebuilding, TAB-indented recipes.",
+          "title": "Original Make",
+          "year": "1976"
+        },
+        {
+          "text": "The [GNU](https://en.wikipedia.org/wiki/GNU_Make) project consolidates GNU Make with parallel builds while Autoconf automates portability: the ./configure && make mantra is born.",
+          "title": "GNU Make and Autoconf",
+          "year": "1991"
+        },
+        {
+          "text": "Kitware creates [CMake](https://en.wikipedia.org/wiki/CMake): describe targets in CMakeLists and generate the native build, with out-of-source as hygiene.",
+          "title": "CMake",
+          "year": "2000"
+        },
+        {
+          "text": "Evan Martin releases [Ninja](https://en.wikipedia.org/wiki/Ninja_(build_system)): builds meant to be generated, precise dependencies and full parallelism — CMake's favorite backend on large projects.",
+          "title": "Ninja",
+          "year": "2012"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "`target: deps` plus a TAB recipe: forget a header dependency and the binary comes out stale; use spaces instead of TAB and `missing separator` tells on you.",
+        "A target that is no file (`clean`, `test`, `all`) wants `.PHONY` — without it, a file named `clean` on disk silences Make forever.",
+        "Out-of-source (`cmake -B build`) keeps sources clean: delete `build/` and you delete the whole build without touching code — experiment fearlessly.",
+        "`make -j$(nproc)` parallelizes, but it is only safe with honest dependencies; Ninja parallelizes by design and shows why a correct graph is performance."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Create a minimal project with `main.c` + `util.c` + `util.h` and a hand-written Makefile: break it on purpose (swap TAB for spaces, drop the header from the deps) and read each error. Then convert it to a `CMakeLists.txt` with an out-of-source build, compile with `cmake -B build && cmake --build build`, touch a single `.c` file and watch the incremental rebuild happen. Compare timings with the Ninja generator (`-G Ninja`) and explain out loud: what a target is, what a recipe is, and why Ninja skips Make's coarse clock. If you can run that loop without peeking, the entry became a tool — and the quiz demands 100%.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }

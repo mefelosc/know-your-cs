@@ -29514,5 +29514,84 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "build-make-cmake": [
+    {
+      "text": "Recompilar um projeto inteiro a cada mudança é burrice cara: com dez arquivos, tudo bem; com dez mil, você vai tomar café e volta amanhã. O [Make](https://pt.wikipedia.org/wiki/Make) resolveu isso em 1976 com uma ideia simples — descrever o programa como um grafo de dependências e refazer só o que ficou velho. Neste verbete você entende regras e receitas, recompilação incremental por timestamp, o reinado do `configure` e por que hoje quase todo projeto C++ nasce num `CMakeLists` que gera Ninja.",
+      "type": "lede"
+    },
+    {
+      "text": "Regras, receitas e o grafo que decide tudo",
+      "type": "heading"
+    },
+    {
+      "text": "Todo `Makefile` é um grafo escrito à mão: cada alvo depende de pré-requisitos, e cada aresta diz \"se este mudou, aquele está vencido\". O Make compara timestamps — se `main.o` é mais antigo que `main.c`, algo mudou e é hora de reconstruir; se é mais novo, nada a fazer. É o mesmo raciocínio do [ligador](https://pt.wikipedia.org/wiki/Ligador) casando peças, só que um nível acima: em vez de juntar [código objeto](https://pt.wikipedia.org/wiki/C%C3%B3digo_objeto), ele decide *o que* precisa ser recompilado antes de juntar. Quando o grafo está certo, `make` depois de uma edição mínima recompila um arquivo e relinka; quando está errado — dependência de cabeçalho esquecida — o binário nasce velho e o bug parece assombração.",
+      "type": "paragraph"
+    },
+    {
+      "text": "A unidade do Makefile é a regra `alvo: pré-requisitos`, seguida da receita — os comandos de shell que constroem o alvo, obrigatoriamente indentados com TAB, não espaços. Essa exigência do TAB já derrubou mais iniciantes que qualquer erro de [compilador](https://pt.wikipedia.org/wiki/Compilador): parece frescura, mas é a sintaxe que separa declaração de ação. Alvos que não são arquivos, como `clean` ou `test`, levam a marca `.PHONY`, avisando que sempre devem executar. E a recompilação incremental só funciona porque a receita promete uma coisa simples: depois de rodar, o alvo existe e está mais novo que tudo que o gerou. Quebrou a promessa — receita que não gera o arquivo — e o Make reconstrói para sempre, sem entender por quê.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Do configure ao CMakeLists: sobreviver à portabilidade",
+      "type": "heading"
+    },
+    {
+      "text": "Make puro resolve *o que* reconstruir, mas não resolve *onde*: cada [Unix](https://pt.wikipedia.org/wiki/Unix) tinha compilador, pastas e bibliotecas em lugares diferentes, e um Makefile escrito no Solaris quebrava no BSD. A resposta dos anos 1990 foi o Autotools — `autoconf`, `automake` e o famoso `./configure`: um script que fareja o sistema, testa o que existe e cospe um Makefile sob medida. Funciona, mas cobra caro: shell lento, sintaxe arcaica e depuração sofrida. Todo desenvolvedor da época aprendeu o mantra `./configure && make && make install` — e aprendeu também a rezar para o `configure` achar a biblioteca certa.",
+      "type": "paragraph"
+    },
+    {
+      "text": "O [CMake](https://pt.wikipedia.org/wiki/CMake) nasceu em 2000 para aposentar esse sofrimento sem abandonar o Make: em vez de escrever Makefile à mão, você descreve o projeto num `CMakeLists.txt` de alto nível — executáveis, bibliotecas, dependências — e o CMake *gera* o sistema de build nativo, seja Make, Ninja ou projeto de IDE. O ritual separado em duas etapas (`cmake -B build` para configurar, `cmake --build build` para compilar) permite o build out-of-source: o [código-fonte](https://pt.wikipedia.org/wiki/C%C3%B3digo-fonte) fica limpo, todo artefato vai para a pasta `build/`, e trocar de compilador é reconfigurar, não reescrever. É metabuild: o CMake não compila nada, ele escreve quem compila.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Onde isso aparece no dia a dia",
+      "type": "heading"
+    },
+    {
+      "text": "Se o Make decide com timestamps de um segundo e reexecuta shell a cada checagem, projetos gigantes sentem o peso: o próprio Make vira o gargalo. O Ninja, de 2012, foi desenhado como o oposto — arquivos de build feitos para máquina gerar, comparação fina de dependências e paralelismo agressivo por padrão. Por isso o par CMake + Ninja virou o padrão da indústria C++: o humano escreve intenção legível no `CMakeLists`, a máquina executa velocidade bruta no Ninja. E quando o projeto cresce para monorepo com dezenas de linguagens, entra gente como o Bazel, que troca timestamps por hashes de conteúdo e cache distribuído. A escada é sempre a mesma: do `make` artesanal ao grafo com hash — decidir o mínimo a refazer, cada vez mais rápido e com menos confiança cega no relógio.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Stuart Feldman escreve o Make nos Bell Labs: dependências como grafo, reconstrução decidida por timestamps, receitas indentadas com TAB.",
+          "title": "Make original",
+          "year": "1976"
+        },
+        {
+          "text": "O projeto [GNU](https://pt.wikipedia.org/wiki/GNU) consolida o GNU Make com paralelo e o Autoconf automatiza a portabilidade: nasce o mantra ./configure && make.",
+          "title": "GNU Make e Autoconf",
+          "year": "1991"
+        },
+        {
+          "text": "Kitware cria o [CMake](https://pt.wikipedia.org/wiki/CMake): descreva alvos em CMakeLists e gere o build nativo, com out-of-source como regra de higiene.",
+          "title": "CMake",
+          "year": "2000"
+        },
+        {
+          "text": "Evan Martin libera o Ninja: build pensado para ser gerado, dependências precisas e paralelismo total — o backend favorito do CMake em projetos grandes.",
+          "title": "Ninja",
+          "year": "2012"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "`alvo: deps` mais receita com TAB: esqueceu dependência de header, o binário nasce velho; usou espaço em vez de TAB, o erro `missing separator` entrega.",
+        "Alvo que não é arquivo (`clean`, `test`, `all`) pede `.PHONY` — sem isso, um arquivo chamado `clean` no disco cala o Make para sempre.",
+        "Out-of-source (`cmake -B build`) mantém o fonte limpo: apagou a pasta `build/`, apagou o build inteiro sem encostar no código — experimente sem medo.",
+        "`make -j$(nproc)` paraleliza, mas só é seguro com dependências honestas; Ninja paraleliza por projeto e mostra por que grafo correto é performance."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Crie um projeto mínimo com `main.c` + `util.c` + `util.h` e um Makefile à mão: quebre de propósito (troque TAB por espaços, esqueça o header nas deps) e leia cada erro. Depois converta para `CMakeLists.txt` com build out-of-source, compile com `cmake -B build && cmake --build build`, toque só num `.c` e observe a recompilação incremental acontecendo. Compare os tempos com gerador Ninja (`-G Ninja`) e explique em voz alta: o que é alvo, o que é receita, e por que o Ninja dispensa o relógio grosso do Make. Se montar esse ciclo sem olhar, o verbete virou ferramenta — e a prova exige 100%.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }
