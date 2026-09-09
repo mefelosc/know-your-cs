@@ -28085,5 +28085,84 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "paralelismo-simd": [
+    {
+      "text": "What if a single instruction could add 8 numbers at once? The pipeline and instruction-level parallelism squeezed the instruction stream to its ceiling — dependencies and branches tax every cycle. This topic opens a second front: [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data), one instruction applied to many data elements in a single blow. Fourth topic of Phase 5 — Performance, right after branch-prediction: from the loop that becomes a vector to the graphics chip that chews through matrices.",
+      "type": "lede"
+    },
+    {
+      "text": "One instruction, many data: Flynn's taxonomy",
+      "type": "heading"
+    },
+    {
+      "text": "In 1966, Flynn organized the zoo with two questions — how many instruction streams, how many data streams? — and [Flynn's taxonomy](https://en.wikipedia.org/wiki/Flynn%27s_taxonomy) came out with four cages: SISD is the plain von Neumann machine (one instruction, one datum at a time — your sequential program); [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) is one instruction over N data elements at once (adding 8 floats with a single command); MISD is a museum curiosity (many instructions over the same datum, almost nobody builds it); MIMD is many independent streams — multicore, threads, each core running its own program. Picture the teacher: SIMD dictates one order the whole class executes together; MIMD hands each student a different task. And the link to the previous lesson: branch-prediction showed instruction-level parallelism (ILP) at its limit — pipe full, predictor betting on every branch; SIMD does not fight for that pipe, it opens another one: instead of running different instructions in parallel, it runs the same one over parallel data.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Compilers call this vectorization: the loop `for i: c[i] = a[i] + b[i]` becomes one vector instruction adding the whole pack. It flies when access is contiguous — stride 1, element after element, every cache line used to the end. Start jumping 16 apart (large stride) or chasing random indices and the spell breaks: cache lines arrive full and serve a single element, the hardware falls back on gather/scatter, expensive and slow. Keep the pair: stride 1 flies, irregular stride drags. And two walls stop the vector at the door: loop-carried dependencies (`a[i] = a[i-1] + x`, each trip waiting on the previous one) and an unpredictable `if` inside the loop — the branch the predictor already feared, back disguised as mask and divergence.",
+      "type": "paragraph"
+    },
+    {
+      "text": "From the Cray to your pocket: MMX, SSE, AVX, and NEON",
+      "type": "heading"
+    },
+    {
+      "text": "The vector was born a supercomputer: the [Cray-1](https://en.wikipedia.org/wiki/Cray-1) (1976) traded the scalar for the vector register and humiliated the competition in physics simulation — whoever had regular loops rented Cray time. Twenty years later the idea moved to your desk: [MMX](https://en.wikipedia.org/wiki/MMX_(instruction_set)) (1996) packed integers into 64 bits (sound and image were crawling), [Streaming SIMD Extensions](https://en.wikipedia.org/wiki/Streaming_SIMD_Extensions) (1999) widened to 128 bits with real floats, [Advanced Vector Extensions](https://en.wikipedia.org/wiki/Advanced_Vector_Extensions) stretched to 256 and 512 bits — 4 floats per instruction became 8, then 16. On phones, the same movie under another name: NEON, the [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) of the [ARM architecture](https://en.wikipedia.org/wiki/ARM_architecture), accelerating camera and audio in your pocket. The working rule: the compiler with `-O2 -march=native` already auto-vectorizes the simple contiguous loop; intrinsics (those odd functions that look like assembly) only earn their place when the loop is hot, measured in the profiler, and the compiler has proven it cannot see the vector alone.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The [graphics processing unit](https://en.wikipedia.org/wiki/Graphics_processing_unit) is that movie at absurd scale: thousands of lanes running the same program (the kernel) over different data — the jargon says SIMT, same instruction on many threads, but the soul is massive [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data). Matrices, pixels, and neural-network weights are its favorite dish: everybody computes the same thing, nobody diverges, the chip spits teraflops. The bill arrives when lanes disagree: if half the threads in a group take the `then` and the other half the `else`, the hardware runs both paths in sequence under a mask — divergence serializes what was parallel. That is why a GPU crushes dense matrices and chokes on branchy linked lists: regularity is fuel, irregularity is brake.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Where this fits and what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "This is the fourth topic of Phase 5 — Performance, glued to branch-prediction: there, the pipeline squeezed to the ILP limit, with the [branch predictor](https://en.wikipedia.org/wiki/Branch_predictor) paying 15–20 cycles per lost bet; here, the answer for when the bottleneck is not instructions but repeated data. The pocket test before vectorizing has three questions: is access contiguous (stride 1)? Is each iteration independent of the previous one? Is control predictable, with no coin flip inside? Three yeses and the vector pays; one no and the gain evaporates into gather, masking, or serialization. Use it to read the compiler's vectorization report without superstition (`-fopt-info-vec`), to sort data before filtering (friend of the predictor and the vectorizer at once), to understand why the GPU got promoted from video card to AI engine — and to apply [Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) without mercy: vectorizing the hot loop the profiler flagged pays; polishing a cold loop pays zero.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Flynn (1966) organizes everything along two axes — instruction streams × data streams — and [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) inherits the vector throne: from the [Cray-1](https://en.wikipedia.org/wiki/Cray-1) to the [graphics processing unit](https://en.wikipedia.org/wiki/Graphics_processing_unit), one instruction over crowds of data.",
+          "title": "1966 — Flynn: the taxonomy",
+          "year": "1966"
+        },
+        {
+          "text": "The [Cray-1](https://en.wikipedia.org/wiki/Cray-1) trades the scalar for the vector register and becomes the fastest computer on earth: regular loops over contiguous vectors stop being a detail and become architecture — the ancestor of all modern [SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).",
+          "title": "1976 — Cray-1: the vector becomes a machine",
+          "year": "1976"
+        },
+        {
+          "text": "[MMX](https://en.wikipedia.org/wiki/MMX_(instruction_set)) (1996) packs integers into 64 bits and [Streaming SIMD Extensions](https://en.wikipedia.org/wiki/Streaming_SIMD_Extensions) (1999) delivers 128 bits with floats: the vector steps down from the supercomputer to the PC — sound, image, and games gain cheap parallel arithmetic.",
+          "title": "1996–1999 — MMX/SSE: the vector on your desk",
+          "year": "1996–1999"
+        },
+        {
+          "text": "[Advanced Vector Extensions](https://en.wikipedia.org/wiki/Advanced_Vector_Extensions) widen the x86 vector to 256/512 bits and the programmable [graphics processing unit](https://en.wikipedia.org/wiki/Graphics_processing_unit) becomes massive SIMD: matrices and neural networks — regular data at scale — inherit the chip that used to draw triangles.",
+          "title": "2008–2011 — AVX and the programmable GPU",
+          "year": "2008–2011"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "[SIMD](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) is one instruction over N data: [Flynn's taxonomy](https://en.wikipedia.org/wiki/Flynn%27s_taxonomy) splits SISD (sequential), SIMD (same order, many data), MIMD (many independent streams) — ILP squeezes instructions, SIMD squeezes data.",
+        "Vectors love stride 1 (contiguous, cache lines fully used) and hate irregular steps (costly gather/scatter); loop-carried dependencies and unpredictable `if`s block vectorization — or charge mask and divergence.",
+        "From the [Cray-1](https://en.wikipedia.org/wiki/Cray-1) through [MMX](https://en.wikipedia.org/wiki/MMX_(instruction_set))/[Streaming SIMD Extensions](https://en.wikipedia.org/wiki/Streaming_SIMD_Extensions)/[Advanced Vector Extensions](https://en.wikipedia.org/wiki/Advanced_Vector_Extensions)/NEON, width only grew (4 → 8 → 16 floats per instruction); the [graphics processing unit](https://en.wikipedia.org/wiki/Graphics_processing_unit) is massive SIMD (SIMT) — it crushes the regular, it chokes on the divergent.",
+        "[Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) on the vector: only vectorize the hot loop the profiler flagged — and the pocket test is contiguous, independent, and predictable."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Recite without looking: SISD versus SIMD versus MIMD, stride 1 versus irregular stride, and the three pocket-test questions (contiguous? independent? predictable?). Then open a numeric loop of yours and build with the vectorization report on: did the compiler vectorize or complain — and why? If stuck, revisit branch-prediction and redo the ILP-versus-data pair. The exam demands 100%.",
+      "title": "How to study this article",
+      "type": "callout"
+    }
   ]
 }

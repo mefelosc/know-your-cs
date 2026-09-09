@@ -28085,5 +28085,84 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "paralelismo-simd": [
+    {
+      "text": "E se uma só instrução somasse 8 números de uma vez? O [pipeline](https://pt.wikipedia.org/wiki/Pipeline) e o paralelismo de instruções espremeram o fluxo de instruções até o teto — dependências e desvios cobram cada ciclo. A saída deste tópico é outra frente: o [SIMD](https://pt.wikipedia.org/wiki/SIMD), uma instrução aplicada a muitos dados de uma tacada. Quarto tópico da Fase 5 — Performance, logo após predicao-desvios: do laço que vira vetor ao chip gráfico que tritura matrizes.",
+      "type": "lede"
+    },
+    {
+      "text": "Uma instrução, muitos dados: a taxonomia de Flynn",
+      "type": "heading"
+    },
+    {
+      "text": "Em 1966, Flynn organizou o zoológico com duas perguntas — quantos fluxos de instrução, quantos fluxos de dados? — e a [taxonomia de Flynn](https://pt.wikipedia.org/wiki/Taxonomia_de_Flynn) saiu com quatro jaulas: SISD é o von Neumann comum (uma instrução, um dado por vez, o seu programa sequencial); [SIMD](https://pt.wikipedia.org/wiki/SIMD) é uma instrução sobre N dados ao mesmo tempo (somar 8 floats com um comando só); MISD é curiosidade de museu (muitas instruções sobre o mesmo dado, quase ninguém constrói); MIMD são muitos fluxos independentes — multicore, threads, cada núcleo no seu programa. Pense no professor: SIMD é ditar a mesma ordem para a turma inteira fazer junta; MIMD é cada aluno com uma tarefa diferente. E o encaixe com a aula passada: predicao-desvios mostrou o [paralelismo](https://pt.wikipedia.org/wiki/Paralelismo) de instruções (ILP) no limite — cano cheio, preditor chutando desvio; SIMD não disputa esse cano, abre outro: em vez de executar instruções diferentes em paralelo, executa a mesma sobre dados paralelos.",
+      "type": "paragraph"
+    },
+    {
+      "text": "O compilador chama isso de vetorização: o laço `for i: c[i] = a[i] + b[i]` vira uma instrução vetorial que soma o pacote inteiro. Funciona lindo quando o acesso é contíguo — stride 1, elemento atrás de elemento, cada linha de cache aproveitada até o fim. Passe a pular de 16 em 16 (stride alto) ou a catar índices aleatórios e o feitiço desmancha: linhas de cache vêm cheias e usam um elemento só, o hardware apela para gather/scatter, caros e lentos. Guarde o par: stride 1 voa, stride irregular arrasta. E há dois muros onde o vetor nem entra: dependência entre iterações (`a[i] = a[i-1] + x`, cada volta espera a anterior) e `if` imprevisível no meio do laço — o desvio que o preditor já temia volta aqui fantasiado de máscara e divergência.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Do Cray ao seu bolso: MMX, SSE, AVX e NEON",
+      "type": "heading"
+    },
+    {
+      "text": "O vetor nasceu supercomputador: o [Cray-1](https://pt.wikipedia.org/wiki/Cray-1) (1976) trocou o escalar pelo registrador vetorial e humilhou a concorrência em simulação física — quem tinha laço regular alugava hora de Cray. Vinte anos depois a ideia desceu para a sua mesa: [MMX](https://pt.wikipedia.org/wiki/MMX) (1996) empacotou inteiros em 64 bits (era som e imagem engatinhando), [SSE](https://pt.wikipedia.org/wiki/SSE) (1999) alargou para 128 bits com float de verdade, [Advanced Vector Extensions](https://pt.wikipedia.org/wiki/Advanced_Vector_Extensions) esticou para 256 e 512 bits — 4 floats por instrução viraram 8, depois 16. No celular, o mesmo filme com outro nome: NEON, o [SIMD](https://pt.wikipedia.org/wiki/SIMD) do ARM, acelerando câmera e áudio no seu bolso. A regra prática: o compilador com `-O2 -march=native` já autovetoriza o laço simples e contíguo; o intrínseco (aquela função esquisita que parece assembly) só entra quando o laço é quente, medido no profiler, e o compilador provou que não enxerga o vetor sozinho.",
+      "type": "paragraph"
+    },
+    {
+      "text": "A [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico) é esse filme em escala absurda: milhares de vias executando o mesmo programa (o kernel) sobre dados diferentes — o jargão diz SIMT, mesma instrução em muitas threads, mas a alma é [SIMD](https://pt.wikipedia.org/wiki/SIMD) massivo. Matriz, pixel e peso de rede neural são o prato favorito: todo mundo faz a mesma conta, ninguém diverge, o chip cospe teraflops. O preço aparece quando as vias discordam: se metade das threads de um grupo entra no `then` e a outra metade no `else`, o hardware executa os dois caminhos em sequência com máscara — a divergência serializa o que era paralelo. Por isso GPU tritura matriz densa e engasga com fila encadeada cheia de `if`: regularidade é combustível, irregularidade é freio.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Onde isto se encaixa e para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Este é o quarto tópico da Fase 5 — Performance, colado em predicao-desvios: lá, o [pipeline](https://pt.wikipedia.org/wiki/Pipeline) espremido até o limite do ILP, com o preditor pagando 15–20 ciclos por aposta errada; aqui, a resposta quando o gargalo não é instrução, é dado repetido. O teste de bolso antes de vetorizar tem três perguntas: o acesso é contíguo (stride 1)? Cada iteração independe da anterior? O controle é previsível, sem moeda ao ar no meio? Três sins e o vetor paga; um não e o ganho evapora em gather, máscara ou serialização. Serve para ler o relatório do compilador sem superstição (`-fopt-info-vec`), ordenar os dados antes de filtrar (amigo do preditor e do vetorizador ao mesmo tempo), entender por que a GPU foi promovida de placa de vídeo a motor de IA — e para aplicar a [Lei de Amdahl](https://pt.wikipedia.org/wiki/Lei_de_Amdahl) sem dó: vetorizar o laço quente que o profiler apontou rende; polir laço frio rende zero.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Flynn (1966) organiza tudo em dois eixos — fluxos de instrução × fluxos de dados — e o [SIMD](https://pt.wikipedia.org/wiki/SIMD) herda o trono do vetor: do [Cray-1](https://pt.wikipedia.org/wiki/Cray-1) à [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico), a mesma instrução sobre multidões de dados.",
+          "title": "1966 — Flynn: a taxonomia",
+          "year": "1966"
+        },
+        {
+          "text": "O [Cray-1](https://pt.wikipedia.org/wiki/Cray-1) troca o escalar pelo registrador vetorial e vira o computador mais rápido do mundo: laço regular sobre vetor contíguo deixa de ser detalhe e vira arquitetura — o ancestral de todo [SIMD](https://pt.wikipedia.org/wiki/SIMD) moderno.",
+          "title": "1976 — Cray-1: o vetor vira máquina",
+          "year": "1976"
+        },
+        {
+          "text": "O [MMX](https://pt.wikipedia.org/wiki/MMX) (1996) empacota inteiros em 64 bits e o [SSE](https://pt.wikipedia.org/wiki/SSE) (1999) entrega 128 bits com float: o vetor desce do supercomputador para o PC — som, imagem e jogo ganham conta paralela barata.",
+          "title": "1996–1999 — MMX/SSE: o vetor na sua mesa",
+          "year": "1996–1999"
+        },
+        {
+          "text": "[Advanced Vector Extensions](https://pt.wikipedia.org/wiki/Advanced_Vector_Extensions) alarga o vetor x86 a 256/512 bits e a [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico) programável vira SIMD massivo: matriz e rede neural — dado regular em escala — herdam o chip que desenhava triângulo.",
+          "title": "2008–2011 — AVX e a GPU programável",
+          "year": "2008–2011"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "[SIMD](https://pt.wikipedia.org/wiki/SIMD) é uma instrução sobre N dados: a [taxonomia de Flynn](https://pt.wikipedia.org/wiki/Taxonomia_de_Flynn) separa SISD (sequencial), SIMD (mesma ordem, muitos dados), MIMD (muitos fluxos independentes) — ILP espreme instruções, SIMD espreme dados.",
+        "Vetor ama stride 1 (contíguo, cache cheia aproveitada) e odeia passo irregular (gather/scatter caros); dependência entre iterações e `if` imprevisível no laço barram a vetorização — ou cobram máscara e divergência.",
+        "Do [Cray-1](https://pt.wikipedia.org/wiki/Cray-1) ao [MMX](https://pt.wikipedia.org/wiki/MMX)/[SSE](https://pt.wikipedia.org/wiki/SSE)/[Advanced Vector Extensions](https://pt.wikipedia.org/wiki/Advanced_Vector_Extensions)/NEON, a largura só cresceu (4 → 8 → 16 floats por instrução); a [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico) é SIMD massivo (SIMT) — tritura o regular, engasga no divergente.",
+        "A [Lei de Amdahl](https://pt.wikipedia.org/wiki/Lei_de_Amdahl) no vetor: só vetoriza o laço quente que o profiler apontou — e o teste de bolso é contíguo, independente e previsível."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Recite sem olhar: SISD contra SIMD contra MIMD, stride 1 contra stride irregular, e as três perguntas do teste de bolso (contíguo? independente? previsível?). Depois abra um laço numérico seu e rode com o relatório de vetorização ligado: o compilador vetorizou ou reclamou — e por quê? Se travar, volte a predicao-desvios e refaça o par ILP contra dados. A prova exige 100%.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }
