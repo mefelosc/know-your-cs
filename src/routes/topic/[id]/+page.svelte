@@ -303,8 +303,11 @@
 
     {#if tab === 'learn'}
       <div class="mt-6 grid gap-8 lg:grid-cols-[1fr_300px] lg:items-start">
-        <!-- Coluna principal: verbete em etapas (medida contida: ~75ch p/ leitura) -->
-        <div class="grid gap-6 min-w-0 max-w-[75ch]">
+        <!-- Coluna principal: verbete em etapas (medida contida: ~75ch p/ leitura).
+             [&>*]:min-w-0 contém o "grid blowout": sem ele, o <pre> do snippet
+             (min-content largo) estica a trilha do grid e todos os irmãos
+             passam por baixo da sidebar. -->
+        <div class="grid gap-6 min-w-0 max-w-[75ch] [&>*]:min-w-0">
           <div class="rounded-3xl ring-1 ring-dashed ring-stone-300 dark:ring-stone-700 px-5 py-4 bg-white/60 dark:bg-white/[0.02]">
             <p class="font-semibold text-[14px]">🧭 {tt($locale, 'how_read_t')}</p>
             <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{tt($locale, 'how_read_d')}</p>
