@@ -27453,5 +27453,84 @@
       "title": "How to study this entry",
       "text": "How to study this entry | Explain without looking what PC, SP, FP, and RA hold, and why the stack lives in memory even though the SP is a register. Simulate by hand: stack three calls (push, SP goes down) and tear them down on return. Recite without looking: 1945, 1960, 1978, 1985 — stored program creates the PC, Algol invents the frame, 8086 spreads PUSH and POP, ARM fixes the etiquette. The exam demands 100%."
     }
+  ],
+  "modos-enderecamento": [
+    {
+      "type": "lede",
+      "text": "What if the same ADD instruction could grab the number 5 embedded inside itself, from a processor cubbyhole, or from deep inside memory — with the assembly saying exactly where to look? This lesson introduces addressing modes: immediate, register, and direct (the value close at hand or at the stated address), indirect and indexed-with-displacement (pointing at whoever points, and strolling through arrays), the [call stack](https://en.wikipedia.org/wiki/Call_stack) as an implicit mode that never names its place, and the price of reaching memory on [RISC-V](https://en.wikipedia.org/wiki/RISC-V), where only loads and stores touch RAM. The third topic of Phase 4 — CPU and Assembly, right after registers, stack, and calls."
+    },
+    {
+      "type": "heading",
+      "text": "The value is already in your hand: immediate, register, and direct"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every instruction must answer one simple question: where are the operands? Immediate mode answers \"in here\": the constant rides embedded in the instruction itself, as in ADDI x1, x2, 5 — add 5 to the contents of x2. It is blazing fast because there is no extra fetch, but the number must fit the instruction's field: an immediate too large will not fit, and the assembler complains. Register mode answers \"in the cubbyhole\": the operands already live in [processor registers](https://en.wikipedia.org/wiki/Processor_register), as in ADD x1, x2, x3 — three short names, zero trips to memory. Keep the pair like this: immediate carries a small constant with no fetching; register works on what the processor is already holding."
+    },
+    {
+      "type": "paragraph",
+      "text": "And here lives the first classic confusion: the number 5 as a value is different from the number 5 as an address. Direct (or absolute) mode says \"the operand lives at the address written here\": the instruction carries the full address, and the processor walks over to [memory](https://en.wikipedia.org/wiki/Load-store_architecture) to fetch it. It looks simple, but it costs dearly: a full address eats many bits, makes the instruction long, and pins the program to one fixed spot — move the address and everything breaks. That is why almost nobody uses pure direct mode today: immediate covers constants, register covers the hot work, and base-register modes (next) cover the rest without freezing the code in place."
+    },
+    {
+      "type": "heading",
+      "text": "Pointing at whoever points: indirect, indexed, and the implicit stack"
+    },
+    {
+      "type": "paragraph",
+      "text": "Indirect mode says \"the address is in the cubbyhole\": a register holds not the value but where the value lives — follow the pointer, then read. [RISC-V](https://en.wikipedia.org/wiki/RISC-V) lives on this in base-plus-displacement form: LW x1, 8(x2) reads the word 8 bytes past the address kept in x2. This is the mode of pointers, structs, and arrays: x2 points at the array's start, the displacement picks the element, and the same code works for any array anywhere in memory. Indexed mode completes the idea by adding base, index, and displacement — perfect for walking an array in a loop: each pass moves the index, the base stays, and the processor computes the final address on its own."
+    },
+    {
+      "type": "paragraph",
+      "text": "And the second classic confusion has a short answer: PUSH and POP never say where they write because they do not need to — the [call stack](https://en.wikipedia.org/wiki/Call_stack) is the implicit mode. The operand is understood: the top pointed at by the stack pointer, which steps down on every push and up on every pop, and the [program counter](https://en.wikipedia.org/wiki/Program_counter) plays the same trick on calls, saving the return address unasked. Implicit mode saves bits (the instruction carries no address) at the price of flexibility: it serves exactly one place, the agreed one. Stack too full? The same old overflow — too many frames, too little memory."
+    },
+    {
+      "type": "heading",
+      "text": "Where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "This is the third topic of Phase 4 — CPU and Assembly, right after registers, stack, and calls: there you met the cubbyholes and the functions' dressing room; here you learned how each instruction finds its operands. And get the modern [RISC](https://en.wikipedia.org/wiki/RISC) bet: on [RISC-V](https://en.wikipedia.org/wiki/RISC-V), arithmetic never touches memory — only loads and stores reach RAM, and everything else is register to register. The price of reaching memory shows up in passing in every LW: a dedicated instruction, an address computed, cycles spent waiting on memory. It lets you read real assembly (knowing whether the 5 is a value, a cubbyhole, or an address), explain why arrays walk with base plus displacement, and predict where the program will spend its time: every trip to memory costs. Close the lesson reciting: immediate embeds, register holds, direct freezes, indirect points, indexed strolls, stack implies — and on RISC, memory only by load and store."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1954",
+          "title": "The IBM 704 invents the index register",
+          "text": "Loops over arrays had their addresses added up by hand until the 704 brought dedicated index registers: the machine computes the element's address on its own, and indexed mode is born."
+        },
+        {
+          "year": "1970",
+          "title": "The PDP-11 overdoes the modes",
+          "text": "The PDP-11 offers eight [addressing modes](https://en.wikipedia.org/wiki/Addressing_mode), from direct to auto-increment indirect: programming turns expressive, but decoding turns into a maze — the lesson of excess that [RISC](https://en.wikipedia.org/wiki/RISC) would never forget."
+        },
+        {
+          "year": "1985",
+          "title": "RISC cuts the modes to the minimum",
+          "text": "With [RISC](https://en.wikipedia.org/wiki/RISC) philosophy, Berkeley RISC and MIPS keep almost only register and base plus displacement: short instructions, simple decoding, and memory reached only through dedicated loads and stores."
+        },
+        {
+          "year": "2010",
+          "title": "RISC-V freezes the short list",
+          "text": "[RISC-V](https://en.wikipedia.org/wiki/RISC-V) fixes base plus displacement as the standard memory mode and arithmetic only between [processor registers](https://en.wikipedia.org/wiki/Processor_register): few ways to reach RAM, documented to last decades."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Immediate, register, and direct (embedded value, cubbyhole, written address): immediate carries a small constant with no extra fetch; register works on [processor registers](https://en.wikipedia.org/wiki/Processor_register) without going to memory; direct carries the full address — simple, but long and rigid.",
+        "Indirect ([RISC-V](https://en.wikipedia.org/wiki/RISC-V) uses base plus displacement): the register holds the address, not the value — LW x1, 8(x2) reads 8 bytes past x2; the mode of pointers, structs, and code that works for any spot in memory.",
+        "Indexed with displacement (base plus index, the array mode): adds base, index, and displacement to find the element — the loop moves the index, the base stays, and the processor computes the final address on its own.",
+        "Implicit stack and the load-store price ([call stack](https://en.wikipedia.org/wiki/Call_stack), [RISC](https://en.wikipedia.org/wiki/RISC)): PUSH and POP imply the top and save bits; on [RISC-V](https://en.wikipedia.org/wiki/RISC-V) only loads and stores touch RAM — every trip to memory costs an instruction, a computation, and a wait."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "How to study this entry",
+      "text": "How to study this entry | Explain without looking the difference between 5-the-value (immediate), 5-the-cubbyhole (register), and 5-the-address (direct). Simulate by hand: x2 points at an array and the displacement picks the element — walk the index as in a loop. Recite without looking: 1954, 1970, 1985, 2010 — index on the 704, PDP-11 excess, RISC cut, list frozen on RISC-V. The exam demands 100%."
+    }
   ]
 }
