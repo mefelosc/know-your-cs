@@ -26876,5 +26876,92 @@
       "title": "Como estudar este verbete",
       "text": "Como estudar este verbete | Como estudar este verbete | Negue de cabeça um número de 8 bits nos três sistemas e diga onde mora o zero em cada um. Faça 5 + (−3) em complemento de 1 com o end-around carry e 7 − 5 em complemento de 2 usando só o somador. Recite sem olhar: inverter-mais-um, faixa −128 a +127, overflow é carry de entrada diferente do de saída no bit de sinal — e confira os anos 1952, 1960, 1964 e 1974. A prova exige 100%."
     }
+  ],
+  "ponto-flutuante-ieee": [
+    {
+      "type": "lede",
+      "text": "E se 0,1 + 0,2 não desse 0,3 no seu programa — e a culpa não fosse sua? Esta aula conta como os números reais foram parar dentro dos bits: a [vírgula flutuante](https://pt.wikipedia.org/wiki/Vírgula_flutuante), que guarda cada valor como sinal + expoente + mantissa, o clássico 0,1 + 0,2 ≠ 0,3, o expoente com viés, os casos especiais (zero, infinito, NaN, subnormal) e a regra de ouro de nunca comparar floats com == — o segundo tópico da Fase 3, logo após os inteiros em complemento de 2."
+    },
+    {
+      "type": "heading",
+      "text": "Sinal, expoente e mantissa: notação científica em binário"
+    },
+    {
+      "type": "paragraph",
+      "text": "A [vírgula flutuante](https://pt.wikipedia.org/wiki/Vírgula_flutuante) é a [notação científica](https://pt.wikipedia.org/wiki/Notação_científica) que você aprendeu na escola, traduzida para binário: em vez de 6,02 × 10²³, o computador guarda sinal × [significando](https://pt.wikipedia.org/wiki/Significando) × 2 elevado ao expoente. No formato simples de 32 bits — 1 bit de [sinal](https://pt.wikipedia.org/wiki/Bit_de_sinal), 8 de expoente e 23 de mantissa — o número −6,5 vira placa de negativo, expoente dizendo \"vezes 2²\" e mantissa guardando os dígitos 1,101. É aproximação por projeto: com casas finitas, quase todo real vira o vizinho representável mais próximo, e o erro mora aí."
+    },
+    {
+      "type": "paragraph",
+      "text": "O método à prova de erro tem três passos e resolve qualquer questão de aplicação. Primeiro, fatie os 32 bits: 1 de sinal, 8 de expoente, 23 de mantissa — nunca confunda com o formato duplo, que é 1 + 11 + 52. Segundo, tire o viés do expoente: subtraia 127 (no simples) do campo guardado, porque o viés deixa o expoente \"sem sinal\" e comparável como inteiro comum — campo 01111111 vale 127 − 127 = 0. Terceiro, normalize: todo valor normal se lê como 1,xxx em binário, com o 1 inicial implícito economizando um bit — exemplo de bolso, 0 01111100 01000000000000000000000: sinal 0 (positivo), expoente 124 − 127 = −3, mantissa 1,01₂ = 1,25, resultado 1,25 × 2⁻³ = 0,15625. Desconfie de expoente todo-zero ou todo-um: ali não mora número normal, e sim os casos especiais da próxima seção — é exatamente esse detalhe que a prova adora cobrar."
+    },
+    {
+      "type": "heading",
+      "text": "Por que 0,1 + 0,2 ≠ 0,3: a dízima periódica em binário"
+    },
+    {
+      "type": "paragraph",
+      "text": "O 0,1 é inocente no decimal e uma dízima periódica infinita no binário — 0,0001100110011... que nunca termina, igual a 1/3 no decimal. Como a mantissa tem fim, o computador guarda o 0,1 arredondado ([arredondamento](https://pt.wikipedia.org/wiki/Arredondamento)), já microscópicamente errado, e o 0,2 sofre o mesmo destino; somados, os dois erros estouram na 17ª casa e o programa cospe 0,30000000000000004. Não é bug da linguagem — Python, JavaScript, C e Java tropeçam no mesmo degrau, porque todos usam a mesma vírgula flutuante binária. A lição de passagem: dinheiro nunca vai em float (use inteiro de centavos ou decimal exato) e teste de igualdade direta em float é loteria."
+    },
+    {
+      "type": "heading",
+      "text": "Zero, infinito, NaN e subnormal: os casos especiais"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando o expoente está todo-zero ou todo-um, o formato larga a normalização e fala outra língua. Expoente e mantissa zerados dão o zero — que vem em par, +0 e −0, gêmeos do zero duplo dos inteiros com sinal que você viu no [complemento para dois](https://pt.wikipedia.org/wiki/Complemento_para_dois). Expoente cheio com mantissa zero é o [infinito](https://pt.wikipedia.org/wiki/Infinito): 1,0/0,0 não explode, devolve +∞ (e o [transbordamento](https://pt.wikipedia.org/wiki/Transbordamento) de um cálculo gigante estaciona lá em vez de embrulhar em silêncio). Expoente cheio com mantissa não-zero é o [NaN](https://pt.wikipedia.org/wiki/NaN) — \"não é um número\", filho de 0,0/0,0 ou raiz de negativo — e ele tem um temperamento famoso: NaN != NaN, nem dele mesmo. E expoente zerado com mantissa não-zero gera os subnormais, números minúsculos sem o 1 implícito que preenchem o vão entre zero e o menor normal, derretendo a precisão com dignidade em vez de pular para o zero de uma vez."
+    },
+    {
+      "type": "paragraph",
+      "text": "Resta a regra de ouro, e ela se chama [épsilon de máquina](https://pt.wikipedia.org/wiki/Épsilon_de_máquina): nunca pergunte se dois floats são iguais, pergunte se estão perto o bastante — |a − b| < ε, com ε pequeno como 1e-9 conforme a escala do problema. Comparar 0,1 + 0,2 == 0,3 dá falso e quebra o iniciante; comparar a diferença contra o épsilon dá verdadeiro e é o que a prova espera. Guarde também a leitura dupla que atravessa a Fase 3 inteira: os mesmos 32 bits podem ser lidos como inteiro ou como float, e reinterpretar um como o outro sem converter é o bug clássico de quem inspeciona memória — o [bit de sinal](https://pt.wikipedia.org/wiki/Bit_de_sinal) não muda os bits, muda a passagem com que você os lê."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1941",
+          "title": "O Z3 leva a vírgula flutuante para o hardware",
+          "text": "O Z3 de Konrad Zuse representa reais em [vírgula flutuante](https://pt.wikipedia.org/wiki/Vírgula_flutuante) binária direto no hardware: sinal, expoente e mantissa viram circuito, não mais rotina de papel — a ideia entra em serviço e mostra seus dentes."
+        },
+        {
+          "year": "1980",
+          "title": "O 8087 vira a calculadora do PC",
+          "text": "A Intel lança o coprocessador 8087 para acompanhar o 8086: ponto flutuante rápido no microcomputador acessível, e cada fabricante com seu formato próprio — a festa dos incompatíveis começa."
+        },
+        {
+          "year": "1985",
+          "title": "O padrão IEEE 754 unifica a festa",
+          "text": "O padrão IEEE 754 fixa os formatos simples e duplo, o [arredondamento](https://pt.wikipedia.org/wiki/Arredondamento), o [infinito](https://pt.wikipedia.org/wiki/Infinito) e o [NaN](https://pt.wikipedia.org/wiki/NaN): um programa passa a dar o mesmo resultado em qualquer máquina — a indústria inteira aprende a ler sinal, expoente e mantissa do mesmo jeito."
+        },
+        {
+          "year": "2008",
+          "title": "A revisão abraça a meia precisão",
+          "text": "A revisão do padrão consagra o formato de 16 bits e a aritmética decimal: do sensor embarcado ao treinamento de redes neurais, a [vírgula flutuante](https://pt.wikipedia.org/wiki/Vírgula_flutuante) encolhe e estica sem perder o dicionário comum de 1985."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Onde isto se encaixa e para que serve"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este é o segundo tópico da Fase 3 — Representação de Dados, logo após os inteiros em complemento de 2: ali você aprendeu a ler bits com sinal exatos, aqui você aprende a ler os aproximados — do inteiro que embrulha em silêncio ao float que arredonda em silêncio. Serve para decodificar um float hexadecimal na unha, prever quando 0,1 + 0,2 trai a igualdade, entender por que 1,0/0,0 dá infinito em vez de exceção, escolher float vs. decimal vs. inteiro de centavos, e nunca mais comparar reais com == — a habilidade que separa quem usa número de quem entende número."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Sinal + expoente + mantissa no formato simples (1 + 8 + 23): o expoente usa viés 127 para dispensar sinal próprio, e todo normal se lê 1,xxx com o 1 implícito — exemplo de bolso, 0 01111100 010...0 vale 1,25 × 2⁻³ = 0,15625.",
+        "0,1 é dízima periódica em binário e chega à mantissa já arredondado — por isso 0,1 + 0,2 dá 0,30000000000000004 em toda linguagem com [vírgula flutuante](https://pt.wikipedia.org/wiki/Vírgula_flutuante), e dinheiro jamais vai em float.",
+        "Casos especiais moram no expoente todo-zero ou todo-um: zero com sinal, [infinito](https://pt.wikipedia.org/wiki/Infinito) de 1,0/0,0 e do [transbordamento](https://pt.wikipedia.org/wiki/Transbordamento), [NaN](https://pt.wikipedia.org/wiki/NaN) de 0,0/0,0 que nem a si mesmo é igual, e subnormais sem o 1 implícito colados no zero.",
+        "Nunca compare floats com ==: use |a − b| < [épsilon](https://pt.wikipedia.org/wiki/Épsilon_de_máquina) na escala do problema — e lembre que os mesmos bits têm duas leituras, inteira e flutuante, que nunca podem se misturar sem conversão."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Como estudar este verbete | Decodifique de cabeça um float de 32 bits nos três passos: fatie 1 + 8 + 23, tire o viés 127, leia 1,xxx — e diga onde moram o zero, o infinito e o NaN. Explique sem olhar por que 0,1 + 0,2 ≠ 0,3 e por que NaN != NaN. Recite sem olhar: viés 127, 0,30000000000000004, comparação com épsilon — e confira os anos 1941, 1980, 1985 e 2008. A prova exige 100%."
+    }
   ]
 }
