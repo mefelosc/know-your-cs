@@ -43767,6 +43767,260 @@
         "depth": 3
       },
       {
+        "id": "linker-loader-elf",
+        "areaId": "f8",
+        "title": "Linker, loader e ELF",
+        "why": "Objetos viram executável: símbolos, relocação e ELF.",
+        "explainPrompt": "Explique relocação e símbolos, static vs dynamic, ELF por dentro, loader e o inferno das dependências.",
+        "readings": [
+          {
+            "title": "Ligador (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Ligador",
+            "desc": "Quem liga objetos em executável, em português."
+          },
+          {
+            "title": "Executable and Linkable Format (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Executable_and_Linkable_Format",
+            "desc": "O formato por dentro, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Computer Systems: A Programmer's Perspective",
+            "author": "Bryant & O'Hallaron",
+            "chapter": "Cap. 7: linking",
+            "desc": "Linking no CS:APP."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "lle-q1",
+            "question": "O que o linker faz?",
+            "options": [
+              "Juntar .o, resolver símbolos e gerar o executável",
+              "Traduzir C para assembly",
+              "Executar o programa passo a passo",
+              "Comprimir o binário para distribuir"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso: o linker junta os .o, casa cada símbolo usado com sua definição e gera o executável. Compilar traduz, linkar costura."
+          },
+          {
+            "id": "lle-q2",
+            "question": "Qual a diferença entre símbolo undefined e resolved?",
+            "options": [
+              "São dois nomes para o mesmo erro de sintaxe",
+              "Undefined é erro fatal, resolved é aviso",
+              "Undefined é símbolo usado mas não definido no arquivo; resolved é símbolo com definição localizada",
+              "Resolved é símbolo apagado pelo otimizador"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exato: undefined é promessa (uso sem definição no arquivo); resolved é entrega (definição encontrada). O nm marca U nos undefined."
+          },
+          {
+            "id": "lle-q3",
+            "question": "O que é relocação?",
+            "options": [
+              "Apagar símbolos duplicados para economizar disco",
+              "Ajustar trechos aos endereços finais, reescrevendo chamadas e acessos",
+              "Converter o binário para código-fonte",
+              "Assinar digitalmente o executável"
+            ],
+            "correctIndex": 1,
+            "explanation": "Isso mesmo: cada .o nasce achando que mora no endereço zero; o linker desloca e reescreve endereços de chamadas, saltos e globais."
+          },
+          {
+            "id": "lle-q4",
+            "question": "O que caracteriza a ligação estática?",
+            "options": [
+              "Binário independente e maior, com tudo copiado para dentro",
+              "Binário menor que baixa código da internet ao rodar",
+              "Binário que só roda com o código-fonte ao lado",
+              "Binário sem ponto de entrada"
+            ],
+            "correctIndex": 0,
+            "explanation": "Perfeito: estático copia tudo para dentro — binário gordo que roda em qualquer lugar, ao custo de tamanho e de recompilar para atualizar."
+          },
+          {
+            "id": "lle-q5",
+            "question": "Qual a vantagem e o preço da ligação dinâmica?",
+            "options": [
+              "Deixa o binário maior e mais rápido sempre",
+              "Elimina a necessidade de loader",
+              "Funciona sem sistema operacional",
+              "Binário menor e atualizável, porém dependente das .so na hora de rodar"
+            ],
+            "correctIndex": 3,
+            "explanation": "É a troca clássica: binário magro e atualizável sem recompilar, mas refém das .so certas na hora de rodar — daí o inferno das dependências."
+          },
+          {
+            "id": "lle-q6",
+            "question": "No ELF, qual a diferença entre sections e segments?",
+            "options": [
+              "São sinônimos no ELF",
+              "Sections guardam código-fonte, segments guardam testes",
+              "Sections servem ao linker, segments ao loader",
+              "Segments existem só em ligação estática"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso: sections são a visão do linker (o que costurar); segments são a visão do loader (o que mapear na memória com permissões)."
+          },
+          {
+            "id": "lle-q7",
+            "question": "O que o loader faz ao executar um programa?",
+            "options": [
+              "Mapear segments na memória e saltar para o ponto de entrada (_start)",
+              "Compilar o fonte para assembly durante a execução",
+              "Apagar as sections .symtab para economizar RAM",
+              "Reordenar o código-fonte em ordem alfabética"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exato: o loader mapeia os segments na memória com as permissões certas, o linker dinâmico resolve as .so restantes e o salto vai para o _start, antes do main."
+          },
+          {
+            "id": "lle-q8",
+            "question": "Para que serve LD_LIBRARY_PATH?",
+            "options": [
+              "Acelerar a compilação com paralelismo",
+              "Adicionar diretórios extras onde o loader procura bibliotecas .so",
+              "Fixar a versão do compilador usado",
+              "Criptografar o binário final"
+            ],
+            "correctIndex": 1,
+            "explanation": "Isso: pastas extras de busca para .so sem instalar nada — ótimo para testar, ruim como conserto permanente."
+          },
+          {
+            "id": "lle-q9",
+            "question": "O erro `undefined reference` significa o quê?",
+            "options": [
+              "Falta ponto e vírgula no fonte",
+              "Erro de indentação no Python",
+              "Símbolo declarado mas sem definição nos arquivos linkados",
+              "Disco cheio na hora de salvar"
+            ],
+            "correctIndex": 2,
+            "explanation": "Na mosca: algo foi declarado e usado, mas a definição nunca entrou no link — confira quais .o e -l faltaram no comando."
+          },
+          {
+            "id": "lle-q10",
+            "question": "No inferno das dependências, o que o `ldd` revela?",
+            "options": [
+              "Um vírus que apaga bibliotecas",
+              "Um otimizador de loops do compilador",
+              "Um editor de sections do ELF",
+              "O comando ldd mostrando as dependências .so do binário"
+            ],
+            "correctIndex": 3,
+            "explanation": "Isso: ldd lista as .so exigidas e onde o loader as encontra (ou não) — o primeiro passo para desemaranhar versões conflitantes."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Executáveis ELF - Símbolos, PLT e GOT",
+            "url": "https://www.youtube.com/watch?v=-nweIL5KoYs",
+            "meta": "Mente Binária · Engenharia Reversa",
+            "desc": "Símbolos, PLT e GOT no ELF real."
+          },
+          {
+            "title": "Execução de Programas - Função do Linker",
+            "url": "https://www.youtube.com/watch?v=sAYR1M0z7H4",
+            "meta": "Prof. Santiago · Entendendo Computação",
+            "desc": "Linker, loader e código-objeto."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/ELF_Executable_and_Linkable_Format_diagram_by_Ange_Albertini.png/960px-ELF_Executable_and_Linkable_Format_diagram_by_Ange_Albertini.png",
+          "alt": "Diagrama do formato ELF",
+          "caption": "O executável por dentro: o mapa do Ange Albertini.",
+          "credit": "CC BY 1.0 Ange Albertini, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:ELF_Executable_and_Linkable_Format_diagram_by_Ange_Albertini.png"
+        },
+        "content": [
+          {
+            "text": "O [compilador](https://pt.wikipedia.org/wiki/Compilador) entrega peças soltas — cada arquivo `.o` cheio de buracos onde faltam funções definidas em outro lugar. Quem preenche esses buracos e costura tudo num programa que roda é o [ligador](https://pt.wikipedia.org/wiki/Ligador), e quem põe esse programa na memória na hora de executar é o carregador do [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo). Neste verbete você entende símbolos, relocação, ligação estática e dinâmica, e o formato [ELF](https://pt.wikipedia.org/wiki/Executable_and_Linkable_Format) por dentro.",
+            "type": "lede"
+          },
+          {
+            "text": "Símbolos e relocação: o quebra-cabeça do linker",
+            "type": "heading"
+          },
+          {
+            "text": "Cada [código objeto](https://pt.wikipedia.org/wiki/C%C3%B3digo_objeto) carrega duas listas: os símbolos que ele define e os que ele usa mas não define — os famosos `undefined`. O trabalho do linker é casar cada uso com sua definição, seja em outro `.o`, seja numa biblioteca, e gritar `undefined reference` quando o par não existe. O comando `nm` mostra essa contabilidade símbolo por símbolo, e ler a saída dele é o jeito mais rápido de descobrir se o erro é falta de definição ou sobra de declaração.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Mas casar nomes não basta, porque cada `.o` foi montado como se começasse no endereço zero — é aí que entra a relocação. O linker desloca trechos para seus endereços finais e reescreve cada endereço gravado em [linguagem de máquina](https://pt.wikipedia.org/wiki/Linguagem_de_m%C3%A1quina): chamadas, saltos e acessos a globais ganham o número certo. Depois ele decide o regime da ligação: estática, copiando tudo para dentro do executável (binário gordo e independente), ou dinâmica, deixando chamadas para [bibliotecas compartilhadas](https://pt.wikipedia.org/wiki/Biblioteca_compartilhada) resolvidas só na hora de rodar (binário magro, mas dependente).",
+            "type": "paragraph"
+          },
+          {
+            "text": "ELF por dentro: headers, sections e segments",
+            "type": "heading"
+          },
+          {
+            "text": "No Linux quase todo executável e `.o` é um [ELF](https://pt.wikipedia.org/wiki/Executable_and_Linkable_Format) — e o ELF tem duas caras. Para o linker, o que importa são as *sections*: `.text` (código), `.data` e `.bss` (dados), `.symtab` (símbolos), `.rel.*` (pendências de relocação). Para o loader, o que importa são os *segments* descritos no program header: blocos com permissão de leitura, escrita ou execução prontos para mapear na memória. O `readelf -S` mostra a visão do linker, o `readelf -l` mostra a visão do loader — e quando as duas visões fecham, o programa nasce.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Na hora de rodar, o carregador do [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo) lê esses segments, reserva [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual) para o [processo](https://pt.wikipedia.org/wiki/Processo_(inform%C3%A1tica)) e copia cada trecho para o lugar certo, com as permissões certas — código executa, dados não. Se a ligação é dinâmica, ele chama o linker dinâmico (`ld-linux.so`), que localiza cada `.so`, resolve os últimos símbolos e só então salta para o ponto de entrada (o `_start`, antes mesmo do `main`). Entender esse salto final explica por que programa quebrado na carga morre antes da primeira linha do seu código.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Onde isso aparece no dia a dia",
+            "type": "heading"
+          },
+          {
+            "text": "Todo programador [Unix](https://pt.wikipedia.org/wiki/Unix) já tomou o `error while loading shared libraries: libcoisa.so: cannot open shared object file` — tradução: o loader procurou a `.so` nos diretórios padrão e na variável `LD_LIBRARY_PATH` e não achou. Essa variável é o jeitinho para apontar pastas extras de biblioteca sem instalar nada, ótima para testar, péssima como gambiarra permanente. E quando versões de `.so` se contradizem de projeto em projeto, nasce o inferno das dependências: o programa A quer a versão 1, o B quer a versão 2, e o sistema só tem uma. Ferramentas como `ldd` (mostra do que o binário depende) e gerenciadores de ambiente existem exatamente para domesticar esse caos.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Bibliotecas de sub-rotinas em fita e cartão precisam de um programa que junte trechos soltos — nasce o linker, costurando módulos num executável só.",
+                "title": "Linkers na IBM",
+                "year": "anos 1950"
+              },
+              {
+                "text": "O Unix adota o formato a.out: cabeçalho simples mais texto e dados, suficiente para máquinas pequenas e para o C recém-nascido.",
+                "title": "a.out no Unix",
+                "year": "anos 1970"
+              },
+              {
+                "text": "O System V padroniza o ELF: sections para linkar, segments para carregar, um formato só do `.o` ao executável e à biblioteca compartilhada.",
+                "title": "ELF no System V",
+                "year": "1983"
+              },
+              {
+                "text": "SunOS, Solaris e depois o Linux popularizam bibliotecas compartilhadas e o linker dinâmico: binários menores e atualizáveis, ao preço do inferno das dependências.",
+                "title": "Dynamic linking e `.so`",
+                "year": "1989"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "`undefined reference`? Erro de ligação, não de compilação: declarado mas nunca definido — confira quais `.o` e `-l` entraram no comando de link.",
+              "`ldd` mostra as `.so` que o binário pede, `nm` mostra símbolos undefined/resolved, `readelf -S` e `-l` mostram sections e segments — o trio de ferro do diagnóstico.",
+              "Estático é independente e gordo; dinâmico é magro e dependente: escolha independência para distribuir, dinamismo para atualizar sem recompilar tudo.",
+              "`LD_LIBRARY_PATH` resolve teste rápido de biblioteca fora do padrão, mas o conserto de verdade é instalar no caminho certo ou ajustar `rpath` — gambiarra permanente cobra juros."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Compile dois `.c` pequenos separados e junte com `ld`/`gcc` à mão para ver o linker casando símbolos; rode `nm` num `.o` e ache um `U` (undefined); compare `readelf -S` com `readelf -l` no mesmo binário e diga em voz alta qual visão é do linker e qual é do loader; por fim, rode `ldd` num programa comum e localize uma `.so` no disco. Se explicar relocação, estático vs. dinâmico e `LD_LIBRARY_PATH` sem olhar, o verbete virou ferramenta — e a prova exige 100%.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "compiladores"
+        ],
+        "buildsOn": "Pega o código-objeto que o compilador cospe e liga em executável: símbolos, ELF e carga em memória.",
+        "depth": 3
+      },
+      {
         "id": "sistemas-tipos",
         "areaId": "f8",
         "title": "Sistemas de tipos: estático, dinâmico e inferência",

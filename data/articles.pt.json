@@ -29435,5 +29435,84 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "linker-loader-elf": [
+    {
+      "text": "O [compilador](https://pt.wikipedia.org/wiki/Compilador) entrega peças soltas — cada arquivo `.o` cheio de buracos onde faltam funções definidas em outro lugar. Quem preenche esses buracos e costura tudo num programa que roda é o [ligador](https://pt.wikipedia.org/wiki/Ligador), e quem põe esse programa na memória na hora de executar é o carregador do [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo). Neste verbete você entende símbolos, relocação, ligação estática e dinâmica, e o formato [ELF](https://pt.wikipedia.org/wiki/Executable_and_Linkable_Format) por dentro.",
+      "type": "lede"
+    },
+    {
+      "text": "Símbolos e relocação: o quebra-cabeça do linker",
+      "type": "heading"
+    },
+    {
+      "text": "Cada [código objeto](https://pt.wikipedia.org/wiki/C%C3%B3digo_objeto) carrega duas listas: os símbolos que ele define e os que ele usa mas não define — os famosos `undefined`. O trabalho do linker é casar cada uso com sua definição, seja em outro `.o`, seja numa biblioteca, e gritar `undefined reference` quando o par não existe. O comando `nm` mostra essa contabilidade símbolo por símbolo, e ler a saída dele é o jeito mais rápido de descobrir se o erro é falta de definição ou sobra de declaração.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Mas casar nomes não basta, porque cada `.o` foi montado como se começasse no endereço zero — é aí que entra a relocação. O linker desloca trechos para seus endereços finais e reescreve cada endereço gravado em [linguagem de máquina](https://pt.wikipedia.org/wiki/Linguagem_de_m%C3%A1quina): chamadas, saltos e acessos a globais ganham o número certo. Depois ele decide o regime da ligação: estática, copiando tudo para dentro do executável (binário gordo e independente), ou dinâmica, deixando chamadas para [bibliotecas compartilhadas](https://pt.wikipedia.org/wiki/Biblioteca_compartilhada) resolvidas só na hora de rodar (binário magro, mas dependente).",
+      "type": "paragraph"
+    },
+    {
+      "text": "ELF por dentro: headers, sections e segments",
+      "type": "heading"
+    },
+    {
+      "text": "No Linux quase todo executável e `.o` é um [ELF](https://pt.wikipedia.org/wiki/Executable_and_Linkable_Format) — e o ELF tem duas caras. Para o linker, o que importa são as *sections*: `.text` (código), `.data` e `.bss` (dados), `.symtab` (símbolos), `.rel.*` (pendências de relocação). Para o loader, o que importa são os *segments* descritos no program header: blocos com permissão de leitura, escrita ou execução prontos para mapear na memória. O `readelf -S` mostra a visão do linker, o `readelf -l` mostra a visão do loader — e quando as duas visões fecham, o programa nasce.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Na hora de rodar, o carregador do [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo) lê esses segments, reserva [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual) para o [processo](https://pt.wikipedia.org/wiki/Processo_(inform%C3%A1tica)) e copia cada trecho para o lugar certo, com as permissões certas — código executa, dados não. Se a ligação é dinâmica, ele chama o linker dinâmico (`ld-linux.so`), que localiza cada `.so`, resolve os últimos símbolos e só então salta para o ponto de entrada (o `_start`, antes mesmo do `main`). Entender esse salto final explica por que programa quebrado na carga morre antes da primeira linha do seu código.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Onde isso aparece no dia a dia",
+      "type": "heading"
+    },
+    {
+      "text": "Todo programador [Unix](https://pt.wikipedia.org/wiki/Unix) já tomou o `error while loading shared libraries: libcoisa.so: cannot open shared object file` — tradução: o loader procurou a `.so` nos diretórios padrão e na variável `LD_LIBRARY_PATH` e não achou. Essa variável é o jeitinho para apontar pastas extras de biblioteca sem instalar nada, ótima para testar, péssima como gambiarra permanente. E quando versões de `.so` se contradizem de projeto em projeto, nasce o inferno das dependências: o programa A quer a versão 1, o B quer a versão 2, e o sistema só tem uma. Ferramentas como `ldd` (mostra do que o binário depende) e gerenciadores de ambiente existem exatamente para domesticar esse caos.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Bibliotecas de sub-rotinas em fita e cartão precisam de um programa que junte trechos soltos — nasce o linker, costurando módulos num executável só.",
+          "title": "Linkers na IBM",
+          "year": "anos 1950"
+        },
+        {
+          "text": "O Unix adota o formato a.out: cabeçalho simples mais texto e dados, suficiente para máquinas pequenas e para o C recém-nascido.",
+          "title": "a.out no Unix",
+          "year": "anos 1970"
+        },
+        {
+          "text": "O System V padroniza o ELF: sections para linkar, segments para carregar, um formato só do `.o` ao executável e à biblioteca compartilhada.",
+          "title": "ELF no System V",
+          "year": "1983"
+        },
+        {
+          "text": "SunOS, Solaris e depois o Linux popularizam bibliotecas compartilhadas e o linker dinâmico: binários menores e atualizáveis, ao preço do inferno das dependências.",
+          "title": "Dynamic linking e `.so`",
+          "year": "1989"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "`undefined reference`? Erro de ligação, não de compilação: declarado mas nunca definido — confira quais `.o` e `-l` entraram no comando de link.",
+        "`ldd` mostra as `.so` que o binário pede, `nm` mostra símbolos undefined/resolved, `readelf -S` e `-l` mostram sections e segments — o trio de ferro do diagnóstico.",
+        "Estático é independente e gordo; dinâmico é magro e dependente: escolha independência para distribuir, dinamismo para atualizar sem recompilar tudo.",
+        "`LD_LIBRARY_PATH` resolve teste rápido de biblioteca fora do padrão, mas o conserto de verdade é instalar no caminho certo ou ajustar `rpath` — gambiarra permanente cobra juros."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Compile dois `.c` pequenos separados e junte com `ld`/`gcc` à mão para ver o linker casando símbolos; rode `nm` num `.o` e ache um `U` (undefined); compare `readelf -S` com `readelf -l` no mesmo binário e diga em voz alta qual visão é do linker e qual é do loader; por fim, rode `ldd` num programa comum e localize uma `.so` no disco. Se explicar relocação, estático vs. dinâmico e `LD_LIBRARY_PATH` sem olhar, o verbete virou ferramenta — e a prova exige 100%.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }

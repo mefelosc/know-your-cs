@@ -29435,5 +29435,84 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "linker-loader-elf": [
+    {
+      "text": "The [compiler](https://en.wikipedia.org/wiki/Linker_(computing)) hands you loose parts — every `.o` file full of holes where functions defined elsewhere should go. The [linker](https://en.wikipedia.org/wiki/Linker_(computing)) fills those holes and stitches everything into a runnable program, and the operating system's [loader](https://en.wikipedia.org/wiki/Loader_(computing)) places that program into memory at run time. In this entry you will learn symbols, relocation, static vs. dynamic linking, and the [ELF](https://en.wikipedia.org/wiki/Executable_and_Linkable_Format) format from the inside.",
+      "type": "lede"
+    },
+    {
+      "text": "Symbols and relocation: the linker's jigsaw puzzle",
+      "type": "heading"
+    },
+    {
+      "text": "Each object file carries two lists: the symbols it defines and the ones it uses without defining — the famous `undefined` entries. The linker's job is matching every use to its definition, whether in another `.o` or in a [static library](https://en.wikipedia.org/wiki/Static_library), and reporting `undefined reference` when the partner does not exist. Running `nm` shows that accounting symbol by symbol, and reading its output is the fastest way to tell a missing definition apart from a spare declaration.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Matching names is not enough, though, because every `.o` was assembled as if it started at address zero — that is where relocation comes in. The linker slides each chunk to its final address and rewrites every address baked into the machine code: calls, jumps and global accesses all get the right number. Then it picks the linking regime: static, copying everything into the executable (a fat, self-contained binary), or dynamic, leaving calls to [shared libraries](https://en.wikipedia.org/wiki/Shared_library) to be resolved at run time by the [dynamic linker](https://en.wikipedia.org/wiki/Dynamic_linker) (a lean binary with dependencies).",
+      "type": "paragraph"
+    },
+    {
+      "text": "ELF from the inside: headers, sections and segments",
+      "type": "heading"
+    },
+    {
+      "text": "On Linux, nearly every executable and `.o` is an [ELF](https://en.wikipedia.org/wiki/Executable_and_Linkable_Format) file — and ELF has two faces. For the linker, what matters are the *sections*: `.text` (code), `.data` and `.bss` (data), `.symtab` (symbols), `.rel.*` (relocation errands). For the loader, what matters are the *segments* described by the program header: blocks with read, write or execute permission, ready to map into memory. `readelf -S` shows the linker's view, `readelf -l` shows the loader's view — and when both views agree, a program is born.",
+      "type": "paragraph"
+    },
+    {
+      "text": "At run time, the [loader](https://en.wikipedia.org/wiki/Loader_(computing)) reads those segments, reserves virtual memory for the process and copies each chunk to the right place with the right permissions — code executes, data does not. With dynamic linking it calls the dynamic linker (`ld-linux.so`), which locates each `.so` using [position-independent code](https://en.wikipedia.org/wiki/Position-independent_code), resolves the remaining symbols, and only then jumps to the entry point (`_start`, before `main` even runs). That final jump explains why a program broken at load time dies before the first line of your code.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Where this shows up in everyday work",
+      "type": "heading"
+    },
+    {
+      "text": "Every [Unix](https://en.wikipedia.org/wiki/Unix) programmer has met `error while loading shared libraries: libfoo.so: cannot open shared object file` — translation: the loader searched the standard directories plus `LD_LIBRARY_PATH` and found nothing. That variable is the handy way to point at extra library folders without installing anything: great for testing, terrible as a permanent hack. And when `.so` versions contradict each other across projects, you get dependency hell: program A wants version 1, program B wants version 2, and the system holds only one. Tools like `ldd` (which lists what a binary needs) and environment managers exist precisely to tame that chaos.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Subroutine libraries on tape and cards need a program that joins loose pieces into one — the linker is born, stitching modules into a single executable.",
+          "title": "Linkers at IBM",
+          "year": "1950s"
+        },
+        {
+          "text": "Unix adopts the a.out format: a small header plus text and data, enough for tiny machines and the newborn C language.",
+          "title": "a.out on Unix",
+          "year": "1970s"
+        },
+        {
+          "text": "System V standardizes ELF: sections for linking, segments for loading, one format from `.o` to executable to shared library.",
+          "title": "ELF in System V",
+          "year": "1983"
+        },
+        {
+          "text": "SunOS, Solaris and later Linux popularize shared libraries and the dynamic linker: smaller, updatable binaries at the price of dependency hell.",
+          "title": "Dynamic linking and `.so`",
+          "year": "1989"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "`undefined reference`? That is a link error, not a compile error: declared but never defined — check which `.o` files and `-l` flags went into the link command.",
+        "`ldd` lists the `.so` files a binary wants, `nm` shows undefined vs. resolved symbols, `readelf -S` and `-l` show sections and segments — the iron trio of diagnosis.",
+        "Static means self-contained and fat; dynamic means lean and dependent: pick independence for shipping, dynamism for updating without rebuilding everything.",
+        "`LD_LIBRARY_PATH` fixes a quick test with an off-path library, but the real fix is installing to the right path or adjusting `rpath` — permanent hacks charge interest."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Compile two small `.c` files separately and join them by hand with `gcc` to watch the linker match symbols; run `nm` on a `.o` and find a `U` (undefined); compare `readelf -S` against `readelf -l` on the same binary and say out loud which view belongs to the linker and which to the loader; finally, run `ldd` on an everyday program and locate one `.so` on disk. If you can explain relocation, static vs. dynamic, and `LD_LIBRARY_PATH` without peeking, the entry became a tool — and the quiz demands 100%.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }
