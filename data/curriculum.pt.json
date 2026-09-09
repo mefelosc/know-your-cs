@@ -10323,6 +10323,268 @@
         "depth": 2
       },
       {
+        "id": "latches-flipflops",
+        "areaId": "f2",
+        "title": "Latches e flip-flops",
+        "why": "Memória de 1 bit: SR, D, JK e a borda que sincroniza tudo.",
+        "explainPrompt": "Explique latch SR e o estado proibido, latch D com enable, flip-flop D de borda e a família SR/JK/T.",
+        "readings": [
+          {
+            "title": "Flip-flop (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Flip-flop",
+            "desc": "Latches e flip-flops SR, D, JK e T, em português."
+          },
+          {
+            "title": "Registrador (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Registrador",
+            "desc": "Flip-flops virando registrador: o próximo passo, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "The Elements of Computing Systems",
+            "author": "Nisan & Schocken",
+            "chapter": "Cap. 3: flip-flops e registradores",
+            "desc": "Do D ao registrador e à RAM, construindo no Nand2Tetris."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "ff-q1",
+            "question": "No latch SR com portas NOR, o que acontece com S = R = 0?",
+            "options": [
+              "Q mantém o valor anterior, sustentado pela realimentação",
+              "Q vai a 1 porque o set domina sozinho",
+              "Q vai a 0 porque o reset domina sozinho",
+              "Q e NOT Q trocam de valor a cada instante"
+            ],
+            "correctIndex": 0,
+            "explanation": "Sem comando novo, o laço de realimentação sustenta o último estado: é assim que o latch guarda 1 bit."
+          },
+          {
+            "id": "ff-q2",
+            "question": "Por que S = R = 1 é o estado proibido no latch SR-NOR?",
+            "options": [
+              "Porque queima as portas por sobrecorrente",
+              "Porque força Q e NOT Q contra a regra Q = NOT Q, e o destino ao soltar é imprevisível",
+              "Porque trava o latch para sempre em Q = 1",
+              "Porque desliga a realimentação e zera a memória"
+            ],
+            "correctIndex": 1,
+            "explanation": "Com S = R = 1 as duas saídas são forçadas contra a complementaridade; ao soltar juntas, quem vencer a corrida decide — loteria."
+          },
+          {
+            "id": "ff-q3",
+            "question": "No latch D, para que serve o enable (CLK)?",
+            "options": [
+              "Acelerar a propagação das portas internas",
+              "Inverter D automaticamente a cada ciclo",
+              "Com enable ativo Q copia D (transparente); com enable desligado Q congela",
+              "Escolher entre modo SR e modo JK"
+            ],
+            "correctIndex": 2,
+            "explanation": "Enable aberto é modo transparente, segue D; enable fechado segura o último valor."
+          },
+          {
+            "id": "ff-q4",
+            "question": "Qual é a diferença central entre latch e flip-flop?",
+            "options": [
+              "Latch usa NAND e flip-flop usa NOR",
+              "Latch guarda 1 bit e flip-flop guarda 2 bits",
+              "Latch tem enable e flip-flop não tem clock",
+              "Latch reage ao nível (transparente no ativo); flip-flop só muda na borda do clock"
+            ],
+            "correctIndex": 3,
+            "explanation": "Nível contra borda: é essa a fronteira que a prova mais cobra."
+          },
+          {
+            "id": "ff-q5",
+            "question": "Latch D com enable = 1 e D alternando 0-1-0. O que Q faz?",
+            "options": [
+              "Segue D a cada instante (transparente)",
+              "Fica congelado no valor de quando o enable abriu",
+              "Inverte a cada alternância de D",
+              "Cai num estado proibido"
+            ],
+            "correctIndex": 0,
+            "explanation": "Enable aberto é modo transparente: Q copia D sem parar."
+          },
+          {
+            "id": "ff-q6",
+            "question": "Flip-flop D com Q = 0; na subida do clock, D = 1. Quanto vale Q logo após a borda?",
+            "options": [
+              "0, porque o mestre ainda não reagiu",
+              "Metade entre 0 e 1 por um ciclo inteiro",
+              "1: Q assume D na borda (Q_próximo = D)",
+              "Indefinido, depende do estado proibido"
+            ],
+            "correctIndex": 2,
+            "explanation": "Na borda, Q copia D: Q_próximo = D, independente do valor anterior."
+          },
+          {
+            "id": "ff-q7",
+            "question": "Flip-flop JK com J = K = 1 na borda do clock. O que acontece?",
+            "options": [
+              "Estado proibido, igual ao do SR",
+              "Q inverte (toggle): era 0 vira 1, era 1 vira 0",
+              "Q congela para sempre nesse valor",
+              "O clock é ignorado nessa combinação"
+            ],
+            "correctIndex": 1,
+            "explanation": "A realimentação do JK converte o 1-1 em inversão: é o toggle que o SR não tem."
+          },
+          {
+            "id": "ff-q8",
+            "question": "Pegadinha: D muda exatamente junto da borda de subida do flip-flop. Qual é o risco real?",
+            "options": [
+              "Queimar o pino de clock por conflito elétrico",
+              "Travar Q em 1 até o próximo reset",
+              "Apagar a memória dos latches vizinhos",
+              "Violar setup/hold e cair em metaestabilidade: a saída demora tempo imprevisível para se decidir"
+            ],
+            "correctIndex": 3,
+            "explanation": "Dado colado na borda viola setup/hold; o flip-flop pode estacionar entre 0 e 1 por tempo imprevisível."
+          },
+          {
+            "id": "ff-q9",
+            "question": "Pegadinha: “vou ligar S = R = 1 e ver no que dá, o simulador mostra”. Por que isso é armadilha?",
+            "options": [
+              "O simulador mostra um valor, mas o chip real pode decidir outro: estado proibido não tem comportamento garantido",
+              "O simulador trava e é preciso reinstalar tudo",
+              "O chip real sempre decide melhor que o simulador",
+              "S = R = 1 só é proibido na prova; no hardware funciona"
+            ],
+            "correctIndex": 0,
+            "explanation": "Proibido significa sem garantia: a simulação determinística esconde a loteria do silício."
+          },
+          {
+            "id": "ff-q10",
+            "question": "Pegadinha: por que um botão ligado num latch com enable aberto gera contagens fantasmas, e num flip-flop de borda com sincronizador não?",
+            "options": [
+              "Porque o botão tem eletricidade demais para o latch",
+              "Porque o flip-flop filtra a corrente do botão",
+              "Porque o latch transparente deixa cada tremida do botão atravessar para a saída; o de borda lê um instante só, e o sincronizador estabiliza o sinal",
+              "Porque o latch é mais lento que o aperto do botão"
+            ],
+            "correctIndex": 2,
+            "explanation": "Latch aberto deixa cada tremida passar; o de borda lê um instante só, e o sincronizador estabiliza o sinal."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Eletrônica Digital 2: #12 Latch / Flip Flop JK - aprenda e nunca mais esqueça",
+            "url": "https://www.youtube.com/watch?v=gvH2r5X1EtA",
+            "meta": "GV ensino · Eletrônica Digital II",
+            "desc": "O JK por dentro: evolução do RS que acaba com o estado proibido."
+          },
+          {
+            "title": "FLIP FLOP SR BÁSICO (LATCH) | Fast Lesson #53",
+            "url": "https://www.youtube.com/watch?v=4ifBIRtI65A",
+            "meta": "WR Kits · Eletrônica",
+            "desc": "O começo do sequencial: o latch SR em portas NAND, rapidinho."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/D-Type_Flip-flop_dual.svg/960px-D-Type_Flip-flop_dual.svg.png",
+          "alt": "Símbolo do flip-flop D com clock e preset/clear",
+          "caption": "O D com borda de clock: Q copia D — 1 bit de memória confiável.",
+          "credit": "CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:D-Type_Flip-flop_dual.svg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "Se todo circuito esquecesse tudo a cada instante, nenhum programa sairia do lugar: alguém precisa segurar o bit — e esse alguém é o [flip-flop](https://pt.wikipedia.org/wiki/Flip-flop). Esta aula apresenta a memória de 1 bit do mundo digital: o latch SR com realimentação que guarda estado sozinho (e o estado proibido que embaralha tudo), o latch D com enable que aposenta a proibição, o flip-flop D mestre-escravo que só copia na borda do clock — e a família completa SR, JK e T, com o aviso final de que violar setup e hold cobra o preço em metaestabilidade."
+          },
+          {
+            "type": "heading",
+            "text": "O latch SR: duas portas que se seguram sozinhas"
+          },
+          {
+            "type": "paragraph",
+            "text": "Pegue duas portas [NOR](https://pt.wikipedia.org/wiki/Porta_NOR) e amarre a saída de cada uma na entrada da outra: nasce a realimentação, e com ela a memória. Com S = 1 a saída Q vai a 1 (set), com R = 1 ela volta a 0 (reset) e com S = R = 0 o laço se sustenta sozinho — o circuito lembra o último comando mesmo depois que as entradas calam. O mesmo truque vale com portas NAND (com ativação invertida), e tudo isso sem relógio: é [circuito sequencial](https://pt.wikipedia.org/wiki/Circuito_sequencial) assíncrono, que reage na hora em que a entrada mexe. Mas existe a combinação que ninguém deve apertar: S = R = 1 força as duas saídas contra a regra Q = NOT Q, e quando as entradas soltam juntas o destino final vira loteria — esse é o famoso estado proibido."
+          },
+          {
+            "type": "heading",
+            "text": "Latch D e flip-flop D: do transparente à borda do clock"
+          },
+          {
+            "type": "paragraph",
+            "text": "O latch D nasce de um incômodo legítimo: ninguém aguenta um componente com combinação proibida. Um inversor entre S e R garante que elas nunca valham 1 juntas — e o par vira uma única entrada de dados D. Some o enable: com CLK = 1 a saída copia D sem parar (modo transparente, daí o apelido de latch transparente), com CLK = 0 ela congela no último valor. A [tabela-verdade](https://pt.wikipedia.org/wiki/Tabela-verdade) resume sem mistério: enable desligado, Q fica; enable ligado, Q = D. O preço da transparência: enquanto o enable está aberto, qualquer espirro em D atravessa direto para Q."
+          },
+          {
+            "type": "paragraph",
+            "text": "O [flip-flop](https://pt.wikipedia.org/wiki/Flip-flop) D resolve a tagarelice do latch com dois latches em série e clocks opostos — o par mestre-escravo. O mestre escuta D enquanto o clock está num nível, o escravo só copia o mestre na virada: o resultado é que Q assume o valor de D exatamente na borda (em geral a de subida) e ignora todo o resto, com a equação característica Q_próximo = D. Grave a diferença que a prova adora cobrar: latch obedece a nível (transparente no enable ativo), flip-flop obedece a borda (muda só no instante da transição). É esse D de borda, simples e previsível, que empilhado forma [registradores](https://pt.wikipedia.org/wiki/Registrador) e memórias."
+          },
+          {
+            "type": "heading",
+            "text": "A família inteira: SR, JK, T — e o relógio que não perdoa"
+          },
+          {
+            "type": "paragraph",
+            "text": "Com clock na jogada, o SR vira flip-flop SR: S = 1 seta, R = 1 reseta, 0-0 segura — e 1-1 continua proibido, agora só na borda. O JK é o SR que fez terapia com realimentação: as saídas voltam às entradas de um jeito que J = K = 1, em vez de explodir, inverte o estado (toggle) — a mesma lógica do SR nos outros três casos, sem nenhuma combinação vetada. Amarre as entradas e nascem os simplificados: o flip-flop T tem uma entrada só — T = 0 segura, T = 1 inverte a cada borda — e por isso divide o clock por 2, a alma dos contadores; o D, que você já conhece, é o cavalo de batalha dos [registradores](https://pt.wikipedia.org/wiki/Registrador)."
+          },
+          {
+            "type": "paragraph",
+            "text": "Falta a lei do relógio: setup é o tempo que D precisa ficar parado antes da borda, hold é o tempo que precisa continuar parado depois — montadas só com [portas lógicas](https://pt.wikipedia.org/wiki/Porta_l%C3%B3gica), essas janelas vêm do atraso de propagação. Violar qualquer uma empurra o flip-flop para a metaestabilidade: a saída estaciona num meio-termo que não é 0 nem 1 e decide quando quer, atrasando o circuito inteiro. Sinais assíncronos (botão, outro domínio de clock) sempre atravessam um sincronizador — dois flip-flops D em cascata que dão tempo ao primeiro de se decidir. O método à prova de erro: primeiro pergunte nível ou borda; depois leia as entradas só no instante que importa; e desconfie dos quatro suspeitos clássicos — S = R = 1, enable aberto deixando glitch passar, dado mudando colado na borda e entrada assíncrona sem sincronizador."
+          },
+          {
+            "type": "timeline",
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "year": "1918",
+                "title": "Eccles e Jordan inventam o biestável",
+                "text": "Dois tríodos com realimentação guardam 1 bit: o circuito de disparo Eccles-Jordan, ancestral de todo [flip-flop](https://pt.wikipedia.org/wiki/Flip-flop), mostra que hardware pode lembrar."
+              },
+              {
+                "year": "1943",
+                "title": "O biestável vai à guerra no Colossus",
+                "text": "O computador britânico de quebra de códigos usa milhares de biestáveis a válvula como memória — o latch vira peça de máquina real."
+              },
+              {
+                "year": "1954",
+                "title": "A família ganha nome na UCLA",
+                "text": "No curso de projeto de computadores de Montgomery Phister, os tipos SR, D, T e JK são batizados — o vocabulário que usamos até hoje."
+              },
+              {
+                "year": "1971",
+                "title": "O flip-flop vira bloco de prateleira",
+                "text": "A família TTL entrega flip-flops D prontos: guardar 1 bit na borda do clock vira ligar pinos, não mais soldar [portas lógicas](https://pt.wikipedia.org/wiki/Porta_l%C3%B3gica) uma a uma."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Onde isto se encaixa e para que serve"
+          },
+          {
+            "type": "paragraph",
+            "text": "Este é o terceiro tópico da Fase 2 — Circuitos Digitais, logo após multiplexadores-decodificadores: ali você escolheu e traduziu bits, aqui você os guarda no tempo — é a estreia dos [circuitos sequenciais](https://pt.wikipedia.org/wiki/Circuito_sequencial), cuja saída depende do passado, não só do presente. Ele amarra a fase inteira: o [multiplexador](https://pt.wikipedia.org/wiki/Multiplexador) de ontem vai selecionar [registradores](https://pt.wikipedia.org/wiki/Registrador) feitos dos flip-flops de hoje, e contadores, memórias e máquinas de estado dos próximos tópicos são todos empilhamentos deste 1 bit. Serve para responder com segurança o que cada tipo guarda, quando cada um muda, por que o JK não tem proibido e quanto custa violar setup e hold."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Latch SR: duas portas com realimentação; S seta, R reseta, S = R = 0 guarda; S = R = 1 é proibido e o destino ao soltar é imprevisível.",
+              "Latch D com enable: o inversor interno aposenta o proibido; enable ativo copia D (transparente), enable desligado congela Q.",
+              "Flip-flop D mestre-escravo: dois latches em série, Q assume D só na borda; Q_próximo = D; empilhado vira registrador.",
+              "Família e relógio: JK troca o proibido pelo toggle, T inverte sob comando e divide o clock; setup e hold violados geram metaestabilidade — sincronize entradas assíncronas com dois flip-flops."
+            ]
+          },
+          {
+            "type": "callout",
+            "title": "Como estudar este verbete",
+            "text": "Como estudar este verbete | Monte o latch SR com NOR e confira Q para S = R = 0, set, reset e o proibido; depois tranque-o com enable e mostre quando Q segue D e quando congela. Desenhe o mestre-escravo e explique por que Q só muda na borda; compare SR, JK e T numa tabela e diga o que cada combinação faz. Por fim, explique sem olhar o que são setup, hold e metaestabilidade — e como dois flip-flops em cascata salvam um botão assíncrono. Se travar, volte à borda — a prova exige 100%."
+          }
+        ],
+        "requires": [
+          "multiplexadores-decodificadores"
+        ],
+        "buildsOn": "Memória de 1 bit com realimentação: latch SR e o proibido, latch D com enable, flip-flop D mestre-escravo de borda, família SR/JK/T, setup/hold e metaestabilidade.",
+        "depth": 2
+      },
+      {
         "id": "pensamento-computacional",
         "areaId": "f2",
         "title": "Pensamento computacional",
