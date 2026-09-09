@@ -137,7 +137,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f8',
-    topicIds: ['sintaxe-gramaticas', 'automatos', 'interpretadores-ast', 'bytecode-vm', 'compiladores', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'perfilamento-otimizacao', 'sistemas-tipos', 'paradigmas', 'programacao-logica', 'funcional-avancado', 'concorrencia-linguagens', 'ferramentas-dsl'],
+    topicIds: ['sintaxe-gramaticas', 'automatos', 'interpretadores-ast', 'bytecode-vm', 'compiladores', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'perfilamento-otimizacao', 'sistemas-tipos', 'paradigmas', 'programacao-logica', 'genericidade-traits', 'funcional-avancado', 'concorrencia-linguagens', 'ferramentas-dsl'],
     pt: {
       name: 'Fase 8 — Linguagens',
       tagline: 'Reconhecer, traduzir, escolher: autômatos, compiladores e paradigmas.',

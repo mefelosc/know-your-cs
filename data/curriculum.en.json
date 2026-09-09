@@ -45728,6 +45728,260 @@
         "depth": 3
       },
       {
+        "id": "genericidade-traits",
+        "areaId": "f8",
+        "title": "Generics and traits",
+        "why": "Reuse without inheritance: contract, not surname.",
+        "explainPrompt": "Explain parametric vs inheritance, monomorphization vs erasure, traits/bounds and when generics hurt.",
+        "readings": [
+          {
+            "title": "Generic programming (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Generic_programming",
+            "desc": "Parametrized reuse, in English."
+          },
+          {
+            "title": "Trait (computer programming) (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Trait_(computer_programming)",
+            "desc": "Behavior contracts, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Programming Rust",
+            "author": "Blandy & Orendorff",
+            "chapter": "Cap. 11: traits e genéricos",
+            "desc": "Traits na prática."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "gen-q1",
+            "question": "What sets parametric polymorphism apart from inheritance as a reuse mechanism?",
+            "options": [
+              "Reuse by demanded capability from any type, with no place in a hierarchy required",
+              "A deeper class hierarchy with multiple inheritance",
+              "An automatic subclass generator for every type used",
+              "A naming pattern that skips compiler checking"
+            ],
+            "correctIndex": 0,
+            "explanation": "Right: generics parameterize over the type and demand capability (compare, add), while inheritance demands kinship in the hierarchy. Any type implementing the contract is welcome, even from a third party."
+          },
+          {
+            "id": "gen-q2",
+            "question": "What is a bound like T: Ord in fn sort<T: Ord>(xs: &[T])?",
+            "options": [
+              "The capability constraint T must satisfy to be accepted (e.g. being comparable)",
+              "The maximum number of elements the function accepts for sorting",
+              "The duty of T to inherit from a base class fixed by the library",
+              "A decorative comment with no effect on compilation"
+            ],
+            "correctIndex": 0,
+            "explanation": "Right: sort<T: Ord> says 'any T as long as it can compare' — the bound is the contract. Without it, the compiler would refuse the comparison operator inside the function."
+          },
+          {
+            "id": "gen-q3",
+            "question": "How does the monomorphization used by C++ and Rust work?",
+            "options": [
+              "It erases types and uses runtime reflection for everything",
+              "It interprets the generic line by line with no native code",
+              "It emits one specialized copy per concrete type: fast with a bigger binary",
+              "It swaps the generic for dynamic inheritance with virtual dispatch"
+            ],
+            "correctIndex": 2,
+            "explanation": "Right: monomorphization emits one specialized copy per concrete type — fast, zero runtime cost, but the binary grows with every new type and builds take longer."
+          },
+          {
+            "id": "gen-q4",
+            "question": "Which real limitation does Java type erasure impose?",
+            "options": [
+              "Creating arrays of generic type T with no restriction at all",
+              "Discovering the type parameter at runtime",
+              "Using primitive types directly with no boxing",
+              "Mixing type safety with full reflection over T"
+            ],
+            "correctIndex": 3,
+            "explanation": "Right: under erasure the generic exists only at compile time; at runtime List<String> and List<Integer> are the same bytecode, so asking for the parameter at runtime fails — the compiler refuses."
+          },
+          {
+            "id": "gen-q5",
+            "question": "What is a trait (Rust) or a comparison interface (Comparable) in this context?",
+            "options": [
+              "A concrete base class with attributes inherited by copying",
+              "A behavior contract: methods the type promises to implement",
+              "A type alias that vanishes before compilation finishes",
+              "A macro duplicating source by textual substitution"
+            ],
+            "correctIndex": 1,
+            "explanation": "Right: a trait is the behavior contract — a promised set of methods, like Ord or Comparable. Implementing the trait is the ticket in; the generic algorithm trusts the compiler-checked promise."
+          },
+          {
+            "id": "gen-q6",
+            "question": "What is an associated type like Iterator::Item plus a bound for?",
+            "options": [
+              "Letting the iterator change element type on every call",
+              "Dropping every bound and accepting all input types",
+              "Tying the produced element to the iterator type (e.g. Iterator with Item = X)",
+              "Storing the history of produced elements on disk"
+            ],
+            "correctIndex": 2,
+            "explanation": "Right: the associated type ties the output to the implementor — each Iterator declares its Item, and the bound demands the coherent pair. Without it, input and output would hang loose and the bug would escape to runtime."
+          },
+          {
+            "id": "gen-q7",
+            "question": "How are traits, interfaces and type classes related?",
+            "options": [
+              "They are rival mechanisms, incompatible with each other by definition",
+              "They are the same instinct — behavior by contract — in different clothes",
+              "They exist only in pure functional languages, with no exception",
+              "They skip the compiler because they run only at runtime"
+            ],
+            "correctIndex": 1,
+            "explanation": "Right: type classes (Haskell), traits (Rust) and interfaces (Java) are the same instinct — contracted behavior checked at compile time. Only the clothing differs: instance, implementation, or implements."
+          },
+          {
+            "id": "gen-q8",
+            "question": "When do generics make a project worse?",
+            "options": [
+              "Bloated binaries, unreadable errors, and abstraction before the second real case",
+              "Too much execution speed in every possible scenario",
+              "No reuse at all, forcing every algorithm to be duplicated",
+              "Banning concrete types from every part of the code"
+            ],
+            "correctIndex": 0,
+            "explanation": "Right: bloated binaries (one copy per type), gigantic template errors, and premature abstraction before the second real case. Generalizing early freezes decisions in the dark."
+          },
+          {
+            "id": "gen-q9",
+            "question": "What did C++20 concepts change about template errors?",
+            "options": [
+              "Runtime type sieving with full reflection",
+              "Automatic subclass generation for every violated bound",
+              "Swapping generics for unchecked textual macros",
+              "Named requirements producing readable errors that point at the violated bound"
+            ],
+            "correctIndex": 3,
+            "explanation": "Right: concepts name the bound and the error points at the violated requirement ('T does not satisfy Sortable') instead of dumping template pages. The contract stays readable in code and in diagnostics."
+          },
+          {
+            "id": "gen-q10",
+            "question": "What is the practical rule for when to generalize?",
+            "options": [
+              "Abstract everything in the first draft, before any use",
+              "Forbid bounds to keep the function accepting anything",
+              "Generalize at the second concrete case, with an example documenting the bound",
+              "Swap every generic for multiple inheritance from base classes"
+            ],
+            "correctIndex": 2,
+            "explanation": "Right: abstract at the second concrete use — with two real cases the contract is born right; before that, prefer the readable concrete type. An example documenting the bound avoids the puzzle only its author can solve."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Templates in C++",
+            "url": "https://www.youtube.com/watch?v=I-hZkUa9mIs",
+            "meta": "The Cherno",
+            "desc": "Templates by the Cherno."
+          },
+          {
+            "title": "Rust: Generics, Traits, Lifetimes",
+            "url": "https://www.youtube.com/watch?v=JLfEiJhpTbE",
+            "meta": "The Dev Method",
+            "desc": "Traits and monomorphization."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Old-fashioned_cookie_cutters_11.jpg/960px-Old-fashioned_cookie_cutters_11.jpg",
+          "alt": "Molds: one mold, many shapes",
+          "caption": "Template is a mold: specializes per type.",
+          "credit": "CC BY 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Old-fashioned_cookie_cutters_11.jpg"
+        },
+        "content": [
+          {
+            "text": "What if one function could serve every type without collapsing into copy-paste? [Generic programming](https://en.wikipedia.org/wiki/Generic_programming) is exactly that: write the algorithm once and let the type system adapt it to each case — with explicit rules about what every type must be able to do.",
+            "type": "lede"
+          },
+          {
+            "text": "One function for every type: parametric polymorphism versus inheritance",
+            "type": "heading"
+          },
+          {
+            "text": "There is more than one way to reuse code, and mixing them up is expensive. With inheritance, you build a hierarchy — Animal, Dog, Cat — and reuse rides along with an \"is a\" relationship. It works, but it ties the code down: to reuse sorting, everything must hang from the same family tree. [Polymorphism](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) of the parametric kind asks for no kinship, only capability: sort<T> accepts any T that knows how to compare itself. The contract is about what the type does, not who its parent is.",
+            "type": "paragraph"
+          },
+          {
+            "text": "The difference shows when you extend the code. With inheritance, a new type outside the hierarchy — say, a record from a third-party library — cannot join without an adapter and without inheriting the base class. With generics, implementing the required capability is enough: in Rust, implement the Ord [trait](https://en.wikipedia.org/wiki/Trait_(computer_programming)); in Java, the Comparable interface; in Haskell, instantiate the [type class](https://en.wikipedia.org/wiki/Type_class). The algorithm stays the same, and the compiler checks at the door whether the invited type keeps its promise. Reuse without inheritance: composition of behavior instead of a family tree.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Under the hood: monomorphization versus type erasure",
+            "type": "heading"
+          },
+          {
+            "text": "Writing it once is the promise; how the machine delivers varies — and the bill arrives as performance or binary size. With monomorphization, used by [C++ templates](https://en.wikipedia.org/wiki/Template_(C%2B%2B)) and [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)), the compiler emits one specialized copy of the code per concrete type used: sort<int> and sort<String> become two real functions, fast, with zero runtime cost. The price is binary bloat — ten different types, ten copies — and slower builds. It is the classic trade: execution speed paid for with size and compile time.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Java chose the opposite road, [type erasure](https://en.wikipedia.org/wiki/Type_erasure): [generics](https://en.wikipedia.org/wiki/Generics_in_Java) exist only at compile time, for checking, and evaporate at runtime — List<String> and List<Integer> become the same bytecode with inserted casts. The binary stays lean and compatibility with legacy code was preserved, but there are real limits: you cannot learn the generic type at runtime, you cannot create arrays of T directly, and primitives need boxing (Integer instead of int). Knowing both strategies prevents surprises when an error mentions a cast where you swore you used a generic.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Behavior contracts: traits, bounds, and when generics get in the way",
+            "type": "heading"
+          },
+          {
+            "text": "An unbounded generic accepts everything — including what it should not. That is why bounds exist: constraints saying \"T can be any type, as long as it can order, add, clone\". In Rust this is written with traits (fn max<T: Ord>), sets of methods a type promises to implement, with associated types for outputs tied to the implementor — like Iterator::Item, which says what element each iterator yields. But too much genericity sickens a project too: C++ template error messages became legendary for their length, bloated binaries blow caches and deploy times, and abstracting before the second real use case freezes decisions in the dark — prefer a readable concrete type over a puzzle only its author can solve. This entry comes right after programacao-logica, in the Languages phase: there you declared relations without giving steps, here you write algorithms that serve many types without giving up type checking.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "In 1979, Bjarne Stroustrup starts C with Classes, which would become C++: the ambition of joining high-level abstraction with zero cost plants the seed of templates — reuse without paying for inheritance or dynamic dispatch.",
+                "title": "1979 — C++ is born and templates take seed",
+                "year": "1979"
+              },
+              {
+                "text": "In 2004, Java 5 ships [generics](https://en.wikipedia.org/wiki/Generics_in_Java) with [type erasure](https://en.wikipedia.org/wiki/Type_erasure): List<String> is checked at compile time without breaking billions of legacy lines — type safety with a lean binary and runtime limits.",
+                "title": "2004 — Java gets generics via erasure",
+                "year": "2004"
+              },
+              {
+                "text": "In 2015, [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) reaches 1.0 with traits and monomorphization: behavior by contract, explicit bounds, specialized copies per type — reuse without inheritance with full compile-time checking at zero runtime cost.",
+                "title": "2015 — Rust 1.0: traits as contracts",
+                "year": "2015"
+              },
+              {
+                "text": "In 2020, concepts land in C++20 and give bounds a readable name: parametric [polymorphism](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) gains legible constraints and errors that point at the violated requirement instead of dumping template pages — the generics circle closes with human messages.",
+                "title": "2020 — C++20 concepts humanize errors",
+                "year": "2020"
+              }
+            ],
+            "title": "Timeline",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "Parameterize behavior, not family ([polymorphism](https://en.wikipedia.org/wiki/Polymorphism_(computer_science))): sort<T: Ord> asks for comparison ability, not a surname in a hierarchy — any type implementing the contract is welcome.",
+              "Monomorphization trades binary for speed ([Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)), [C++ templates](https://en.wikipedia.org/wiki/Template_(C%2B%2B))): one specialized copy per concrete type, zero-cost execution, slower builds and a bigger binary.",
+              "Erasure trades reflection for compatibility ([type erasure](https://en.wikipedia.org/wiki/Type_erasure): the generic vanishes after compiling, the bytecode is one, and the price is never asking the type at runtime.",
+              "Bounds with associated types sharpen the contract ([generic programming](https://en.wikipedia.org/wiki/Generic_programming): requiring Iterator with Item = X ties input and output together, and the compiler stops non-compliers at the door."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Hands on: take one of your functions with duplicated code for two types (sorting ints and sorting strings, say) and merge both into a sort<T> with a comparison bound — in whatever language you use today. Then force the error on purpose: call it with a type that breaks the contract and read the compiler message calmly. Finally, measure: compare binary size and build time before and after, and judge whether the generic paid its bill. The quiz requires 100%.",
+            "title": "How to study this entry",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "paradigmas"
+        ],
+        "buildsOn": "Uses the paradigms map to reuse algorithms without inheritance: parametric polymorphism with trait bounds instead of class hierarchies.",
+        "depth": 3
+      },
+      {
         "id": "funcional-avancado",
         "areaId": "f8",
         "title": "Advanced functional: closures and immutability",

@@ -29826,5 +29826,84 @@
       "title": "How to study this entry",
       "text": "Hands on: install SWI-Prolog, model your family with 5 facts plus the grandparent rule, and ask ?- grandparent(X, ana). Then turn on the tracer, watch backtracking happen and reorder clauses to feel the difference. Finally, rewrite the same query as WITH RECURSIVE in your database. The quiz requires 100%."
     }
+  ],
+  "genericidade-traits": [
+    {
+      "text": "What if one function could serve every type without collapsing into copy-paste? [Generic programming](https://en.wikipedia.org/wiki/Generic_programming) is exactly that: write the algorithm once and let the type system adapt it to each case — with explicit rules about what every type must be able to do.",
+      "type": "lede"
+    },
+    {
+      "text": "One function for every type: parametric polymorphism versus inheritance",
+      "type": "heading"
+    },
+    {
+      "text": "There is more than one way to reuse code, and mixing them up is expensive. With inheritance, you build a hierarchy — Animal, Dog, Cat — and reuse rides along with an \"is a\" relationship. It works, but it ties the code down: to reuse sorting, everything must hang from the same family tree. [Polymorphism](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) of the parametric kind asks for no kinship, only capability: sort<T> accepts any T that knows how to compare itself. The contract is about what the type does, not who its parent is.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The difference shows when you extend the code. With inheritance, a new type outside the hierarchy — say, a record from a third-party library — cannot join without an adapter and without inheriting the base class. With generics, implementing the required capability is enough: in Rust, implement the Ord [trait](https://en.wikipedia.org/wiki/Trait_(computer_programming)); in Java, the Comparable interface; in Haskell, instantiate the [type class](https://en.wikipedia.org/wiki/Type_class). The algorithm stays the same, and the compiler checks at the door whether the invited type keeps its promise. Reuse without inheritance: composition of behavior instead of a family tree.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Under the hood: monomorphization versus type erasure",
+      "type": "heading"
+    },
+    {
+      "text": "Writing it once is the promise; how the machine delivers varies — and the bill arrives as performance or binary size. With monomorphization, used by [C++ templates](https://en.wikipedia.org/wiki/Template_(C%2B%2B)) and [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)), the compiler emits one specialized copy of the code per concrete type used: sort<int> and sort<String> become two real functions, fast, with zero runtime cost. The price is binary bloat — ten different types, ten copies — and slower builds. It is the classic trade: execution speed paid for with size and compile time.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Java chose the opposite road, [type erasure](https://en.wikipedia.org/wiki/Type_erasure): [generics](https://en.wikipedia.org/wiki/Generics_in_Java) exist only at compile time, for checking, and evaporate at runtime — List<String> and List<Integer> become the same bytecode with inserted casts. The binary stays lean and compatibility with legacy code was preserved, but there are real limits: you cannot learn the generic type at runtime, you cannot create arrays of T directly, and primitives need boxing (Integer instead of int). Knowing both strategies prevents surprises when an error mentions a cast where you swore you used a generic.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Behavior contracts: traits, bounds, and when generics get in the way",
+      "type": "heading"
+    },
+    {
+      "text": "An unbounded generic accepts everything — including what it should not. That is why bounds exist: constraints saying \"T can be any type, as long as it can order, add, clone\". In Rust this is written with traits (fn max<T: Ord>), sets of methods a type promises to implement, with associated types for outputs tied to the implementor — like Iterator::Item, which says what element each iterator yields. But too much genericity sickens a project too: C++ template error messages became legendary for their length, bloated binaries blow caches and deploy times, and abstracting before the second real use case freezes decisions in the dark — prefer a readable concrete type over a puzzle only its author can solve. This entry comes right after programacao-logica, in the Languages phase: there you declared relations without giving steps, here you write algorithms that serve many types without giving up type checking.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "In 1979, Bjarne Stroustrup starts C with Classes, which would become C++: the ambition of joining high-level abstraction with zero cost plants the seed of templates — reuse without paying for inheritance or dynamic dispatch.",
+          "title": "1979 — C++ is born and templates take seed",
+          "year": "1979"
+        },
+        {
+          "text": "In 2004, Java 5 ships [generics](https://en.wikipedia.org/wiki/Generics_in_Java) with [type erasure](https://en.wikipedia.org/wiki/Type_erasure): List<String> is checked at compile time without breaking billions of legacy lines — type safety with a lean binary and runtime limits.",
+          "title": "2004 — Java gets generics via erasure",
+          "year": "2004"
+        },
+        {
+          "text": "In 2015, [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) reaches 1.0 with traits and monomorphization: behavior by contract, explicit bounds, specialized copies per type — reuse without inheritance with full compile-time checking at zero runtime cost.",
+          "title": "2015 — Rust 1.0: traits as contracts",
+          "year": "2015"
+        },
+        {
+          "text": "In 2020, concepts land in C++20 and give bounds a readable name: parametric [polymorphism](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) gains legible constraints and errors that point at the violated requirement instead of dumping template pages — the generics circle closes with human messages.",
+          "title": "2020 — C++20 concepts humanize errors",
+          "year": "2020"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "Parameterize behavior, not family ([polymorphism](https://en.wikipedia.org/wiki/Polymorphism_(computer_science))): sort<T: Ord> asks for comparison ability, not a surname in a hierarchy — any type implementing the contract is welcome.",
+        "Monomorphization trades binary for speed ([Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)), [C++ templates](https://en.wikipedia.org/wiki/Template_(C%2B%2B))): one specialized copy per concrete type, zero-cost execution, slower builds and a bigger binary.",
+        "Erasure trades reflection for compatibility ([type erasure](https://en.wikipedia.org/wiki/Type_erasure): the generic vanishes after compiling, the bytecode is one, and the price is never asking the type at runtime.",
+        "Bounds with associated types sharpen the contract ([generic programming](https://en.wikipedia.org/wiki/Generic_programming): requiring Iterator with Item = X ties input and output together, and the compiler stops non-compliers at the door."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Hands on: take one of your functions with duplicated code for two types (sorting ints and sorting strings, say) and merge both into a sort<T> with a comparison bound — in whatever language you use today. Then force the error on purpose: call it with a type that breaks the contract and read the compiler message calmly. Finally, measure: compare binary size and build time before and after, and judge whether the generic paid its bill. The quiz requires 100%.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }

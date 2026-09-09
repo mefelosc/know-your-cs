@@ -45761,6 +45761,260 @@
         "depth": 3
       },
       {
+        "id": "genericidade-traits",
+        "areaId": "f8",
+        "title": "Genericidade e traits",
+        "why": "Reuso sem herança: contrato, não sobrenome.",
+        "explainPrompt": "Explique paramétrico vs herança, monomorfização vs erasure, traits/bounds e quando genérico piora.",
+        "readings": [
+          {
+            "title": "Programação genérica (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_gen%C3%A9rica",
+            "desc": "O reuso parametrizado, em português."
+          },
+          {
+            "title": "Herança (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Heran%C3%A7a_(programa%C3%A7%C3%A3o_orientada_a_objetos)",
+            "desc": "O outro reuso, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Programming Rust",
+            "author": "Blandy & Orendorff",
+            "chapter": "Cap. 11: traits e genéricos",
+            "desc": "Traits na prática."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "gen-q1",
+            "question": "O que diferencia polimorfismo paramétrico de herança como forma de reuso?",
+            "options": [
+              "Reuso por capacidade exigida de qualquer tipo, sem exigir lugar na hierarquia",
+              "Uma hierarquia de classes mais profunda com herança múltipla",
+              "Um gerador automático de subclasses para cada tipo usado",
+              "Um padrão de nomes que dispensa checagem do compilador"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso: genérico parametriza pelo tipo e pede capacidade (comparar, somar), enquanto herança exige parentesco na hierarquia. Qualquer tipo que implemente o contrato entra, mesmo vindo de terceiros."
+          },
+          {
+            "id": "gen-q2",
+            "question": "O que é um bound como T: Ord em fn ordenar<T: Ord>(xs: &[T])?",
+            "options": [
+              "A restrição de capacidade que T deve cumprir para ser aceito (ex: saber comparar)",
+              "O número máximo de elementos que a função aceita ordenar",
+              "A obrigação de T herdar de uma classe base fixada na biblioteca",
+              "Um comentário decorativo sem efeito na compilação"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso: ordenar<T: Ord> diz 'qualquer T desde que saiba comparar' — o bound é o contrato. Sem ele, o compilador não deixaria usar o operador de comparação dentro da função."
+          },
+          {
+            "id": "gen-q3",
+            "question": "Como funciona a monomorfização usada por C++ e Rust?",
+            "options": [
+              "Apaga os tipos e usa reflexão em tempo de execução para tudo",
+              "Interpreta o genérico linha a linha sem gerar código nativo",
+              "Gera uma cópia especializada por tipo concreto, rápida e com binário maior",
+              "Troca o genérico por herança dinâmica com despacho virtual"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso: monomorfização gera uma cópia especializada por tipo concreto — rápida, sem custo em execução, mas o binário cresce a cada tipo novo e a compilação demora mais."
+          },
+          {
+            "id": "gen-q4",
+            "question": "Qual limitação real o apagamento de tipos (type erasure) do Java impõe?",
+            "options": [
+              "Criar arrays de tipo genérico T sem nenhuma restrição",
+              "Descobrir o parâmetro de tipo em tempo de execução",
+              "Usar tipos primitivos diretamente sem boxing",
+              "Misturar segurança de tipos com reflexão total sobre T"
+            ],
+            "correctIndex": 3,
+            "explanation": "Isso: na erasure o genérico só existe na compilação; em execução List<String> e List<Integer> são o mesmo bytecode, então perguntar o parâmetro em runtime não funciona — o compilador barra."
+          },
+          {
+            "id": "gen-q5",
+            "question": "O que é um trait (Rust) ou interface de comparação (Comparable) nesse contexto?",
+            "options": [
+              "Uma classe base concreta com atributos herdados por cópia",
+              "Um contrato de comportamento: métodos que o tipo promete implementar",
+              "Um apelido de tipo que some antes da compilação terminar",
+              "Uma macro que duplica código-fonte por substituição textual"
+            ],
+            "correctIndex": 1,
+            "explanation": "Isso: trait é o contrato de comportamento — conjunto de métodos prometidos, como Ord ou Comparable. Implementar o trait é o ingresso; o algoritmo genérico confia na promessa checada pelo compilador."
+          },
+          {
+            "id": "gen-q6",
+            "question": "Para que serve um tipo associado como Iterator::Item combinado a um bound?",
+            "options": [
+              "Permitir que o iterador mude de tipo de elemento a cada chamada",
+              "Dispensar qualquer bound, aceitando todo tipo de entrada",
+              "Amarrar o elemento produzido ao tipo do iterador (ex: Iterator com Item = X)",
+              "Guardar o histórico de elementos já produzidos em disco"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso: o tipo associado amarra a saída ao implementador — cada Iterator declara seu Item, e o bound exige o par coerente. Sem isso, entrada e saída ficariam soltas e o erro escaparia para runtime."
+          },
+          {
+            "id": "gen-q7",
+            "question": "Qual a relação entre traits, interfaces e typeclasses?",
+            "options": [
+              "São mecanismos rivais e incompatíveis entre si por definição",
+              "São o mesmo instinto — contrato de comportamento — em roupas diferentes",
+              "Só existem em linguagens funcionais puras, sem exceção",
+              "Dispensam o compilador porque rodam só em tempo de execução"
+            ],
+            "correctIndex": 1,
+            "explanation": "Isso: typeclasses (Haskell), traits (Rust) e interfaces (Java) são o mesmo instinto — comportamento exigido por contrato, checado em compilação. Só muda a roupa: instância, implementação ou implements."
+          },
+          {
+            "id": "gen-q8",
+            "question": "Quando o genérico piora o projeto?",
+            "options": [
+              "Binário inchado, erros ilegíveis e abstração antes do segundo caso real",
+              "Excesso de velocidade de execução em todos os cenários possíveis",
+              "Falta de reuso, obrigando a duplicar todo algoritmo sempre",
+              "Proibição de usar tipos concretos em qualquer parte do código"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso: binário inchado (uma cópia por tipo), erros gigantescos de template e abstração prematura antes do segundo caso real. Generalizar cedo congela decisões no escuro."
+          },
+          {
+            "id": "gen-q9",
+            "question": "O que os concepts do C++20 mudaram nos erros de template?",
+            "options": [
+              "El crivo de tipos em tempo de execução com reflexão total",
+              "A geração de subclasses automáticas para cada bound violado",
+              "A troca de genéricos por macros de texto sem checagem alguma",
+              "Requisitos nomeados que geram erros legíveis apontando o bound violado"
+            ],
+            "correctIndex": 3,
+            "explanation": "Isso: concepts nomeiam o bound e o erro aponta o requisito violado ('T não satisfaz Ordenável') em vez de despejar páginas de template. O contrato fica legível no código e no diagnóstico."
+          },
+          {
+            "id": "gen-q10",
+            "question": "Qual a regra prática para decidir quando generalizar?",
+            "options": [
+              "Abstrair tudo no primeiro rascunho, antes de qualquer uso",
+              "Proibir bounds para manter a função aceitando qualquer coisa",
+              "Generalizar no segundo caso concreto, com exemplo documentando o bound",
+              "Trocar todo genérico por herança múltipla de classes base"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso: abstraia no segundo uso concreto — com dois casos reais o contrato nasce certo; antes disso, prefira o tipo concreto legível. Exemplo documentando o bound evita o quebra-cabeça que só o autor decifra."
+          }
+        ],
+        "videos": [
+          {
+            "title": "183 - Generics pt 01 - Introdução",
+            "url": "https://www.youtube.com/watch?v=YOHMTPIxRDk",
+            "meta": "DevDojo · Maratona Java",
+            "desc": "Genéricos do zero no Jiraya."
+          },
+          {
+            "title": "Generics no Java (Tipos genéricos)",
+            "url": "https://www.youtube.com/watch?v=Q9Z0hZLPAnc",
+            "meta": "Fiasco · Java OOP",
+            "desc": "Tipos genéricos na prática."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Old-fashioned_cookie_cutters_11.jpg/960px-Old-fashioned_cookie_cutters_11.jpg",
+          "alt": "Moldes: um molde, vários formatos",
+          "caption": "Template é molde: especializa por tipo.",
+          "credit": "CC BY 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Old-fashioned_cookie_cutters_11.jpg"
+        },
+        "content": [
+          {
+            "text": "E se uma função servisse para qualquer tipo sem virar bagunça de copiar e colar? A [programação genérica](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_gen%C3%A9rica) é isso: escrever o algoritmo uma vez e deixar o [sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos) adaptar para cada caso — com regras claras sobre o que cada tipo precisa saber fazer.",
+            "type": "lede"
+          },
+          {
+            "text": "Uma função para todos os tipos: polimorfismo paramétrico contra herança",
+            "type": "heading"
+          },
+          {
+            "text": "Existe mais de um jeito de reaproveitar código, e confundi-los custa caro. Na [herança](https://pt.wikipedia.org/wiki/Heran%C3%A7a_(programa%C3%A7%C3%A3o_orientada_a_objetos), você cria uma hierarquia — Animal, Cachorro, Gato — e o reuso anda junto com uma relação de \"é um\". Funciona, mas amarra o código: para reaproveitar a ordenação, você precisa pendurar todo mundo na mesma árvore genealógica. Já o [polimorfismo](https://pt.wikipedia.org/wiki/Polimorfismo_(ci%C3%AAncia_da_computa%C3%A7%C3%A3o) paramétrico não pede parentesco, pede capacidade: a função ordenar<T> aceita qualquer T que saiba se comparar. O contrato é sobre o que o tipo faz, não sobre quem é seu pai.",
+            "type": "paragraph"
+          },
+          {
+            "text": "A diferença aparece na hora de estender. Com herança, um tipo novo fora da hierarquia — digamos, um registro vindo de uma biblioteca de terceiros — não entra na festa sem adaptador e sem herdar a classe base. Com genéricos, basta implementar a capacidade exigida: em Rust, implementar o trait Ord; em Java, a [interface](https://pt.wikipedia.org/wiki/Interface_(programa%C3%A7%C3%A3o_orientada_a_objetos) Comparable; em Haskell, instanciar a typeclass. O algoritmo continua o mesmo, e o compilador confere na hora se o tipo convidado cumpre o combinado. Reuso sem herança: composição de comportamento em vez de árvore de família.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Por baixo do capô: monomorfização contra apagamento de tipos",
+            "type": "heading"
+          },
+          {
+            "text": "Escrever uma vez só é a promessa; como a máquina cumpre varia — e a conta chega em desempenho ou em binário. Na monomorfização, usada por [C++](https://pt.wikipedia.org/wiki/C%2B%2B) e [Rust](https://pt.wikipedia.org/wiki/Rust_(linguagem_de_programa%C3%A7%C3%A3o), o compilador gera uma cópia especializada do código para cada tipo concreto usado: ordenar<int> e ordenar<String> viram duas funções reais, rápidas, sem custo em tempo de execução. O preço é o binário inchado — dez tipos diferentes, dez cópias — e compilações mais lentas. É a troca clássica: velocidade de execução paga com tamanho e tempo de build.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O [Java](https://pt.wikipedia.org/wiki/Java_(linguagem_de_programa%C3%A7%C3%A3o) escolheu o caminho oposto, o apagamento de tipos (type erasure): o genérico existe só na compilação, para checar tipos, e evapora na execução — List<String> e List<Integer> viram o mesmo bytecode com casts inseridos. O binário fica magro e a compatibilidade com código antigo foi preservada, mas há limites reais: não dá para saber o tipo genérico em tempo de execução, nem criar arrays de T diretamente, e tipos primitivos precisam de caixas (Integer em vez de int). Entender as duas estratégias evita surpresas quando o erro fala de cast onde você jurou que usou genérico.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Contratos de comportamento: traits, bounds e quando o genérico atrapalha",
+            "type": "heading"
+          },
+          {
+            "text": "Genérico sem limite aceita tudo — inclusive o que não deveria. Por isso existem os bounds: restrições que dizem \"T pode ser qualquer tipo, desde que... saiba ordenar, somar, clonar\". Em Rust, isso se escreve com traits (fn maior<T: Ord>), que são conjuntos de métodos que um tipo promete implementar, com tipos associados para saídas ligadas ao implementador — como Iterator::Item, que diz qual elemento cada iterador produz. Mas genérico demais também adoece o projeto: mensagens de erro de template em [C++](https://pt.wikipedia.org/wiki/C%2B%2B) ficaram lendárias pelo tamanho, binários inchados estouram cache e deploy, e abstrair antes do segundo caso real congela decisões no escuro — prefira o tipo concreto legível ao quebra-cabeça que só o autor decifra. Este verbete vem após programacao-logica, na fase de Linguagens: ali você declarou relações sem dar passos, aqui você escreve algoritmos que servem a muitos tipos sem abrir mão da checagem do [sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos).",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Em 1979, Bjarne Stroustrup começa o C with Classes, que viraria o [C++](https://pt.wikipedia.org/wiki/C%2B%2B): a ambição de unir abstração de alto nível com custo zero planta a semente dos templates — reuso sem pagar herança nem despacho dinâmico.",
+                "title": "1979 — nasce o C++ e a semente dos templates",
+                "year": "1979"
+              },
+              {
+                "text": "Em 2004, o Java 5 entrega generics com apagamento de tipos na [linguagem Java](https://pt.wikipedia.org/wiki/Java_(linguagem_de_programa%C3%A7%C3%A3o): List<String> passa a ser checada em compilação sem quebrar bilhões de linhas legadas — segurança de tipos com binário magro e limites em tempo de execução.",
+                "title": "2004 — Java ganha generics com erasure",
+                "year": "2004"
+              },
+              {
+                "text": "Em 2015, o [Rust](https://pt.wikipedia.org/wiki/Rust_(linguagem_de_programa%C3%A7%C3%A3o) chega ao 1.0 com traits e monomorfização: comportamento por contrato, bounds explícitos e cópias especializadas por tipo — reuso sem herança com checagem total em compilação e custo zero em execução.",
+                "title": "2015 — Rust 1.0: traits como contrato",
+                "year": "2015"
+              },
+              {
+                "text": "Em 2020, os concepts aterrissam no C++20 e dão nome aos bounds: o [polimorfismo](https://pt.wikipedia.org/wiki/Polimorfismo_(ci%C3%AAncia_da_computa%C3%A7%C3%A3o) paramétrico ganha restrições legíveis e erros que apontam o requisito violado em vez de despejar páginas de template — o círculo dos genéricos se fecha com mensagens humanas.",
+                "title": "2020 — concepts do C++20 humanizam os erros",
+                "year": "2020"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "Parametrize o comportamento, não a família ([polimorfismo](https://pt.wikipedia.org/wiki/Polimorfismo_(ci%C3%AAncia_da_computa%C3%A7%C3%A3o)): ordenar<T: Ord> pede capacidade de comparar, não sobrenome em hierarquia — qualquer tipo que implemente o contrato entra.",
+              "Monomorfização troca binário por velocidade ([Rust](https://pt.wikipedia.org/wiki/Rust_(linguagem_de_programa%C3%A7%C3%A3o), [C++](https://pt.wikipedia.org/wiki/C%2B%2B): uma cópia especializada por tipo concreto, execução sem custo extra, compilação mais lenta e binário maior.",
+              "Apagamento troca reflexão por compatibilidade ([Java](https://pt.wikipedia.org/wiki/Java_(linguagem_de_programa%C3%A7%C3%A3o)): o genérico some após compilar, o bytecode é um só, e o preço é não perguntar o tipo em execução nem usar primitivos direto.",
+              "Bounds com tipos associados dão precisão ao contrato ([sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos): exigir Iterator com Item = X amarra entrada e saída juntas, e o compilador barra na porta quem não cumpre."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Mão na massa: pegue uma função sua com código duplicado para dois tipos (ordenar ints e ordenar strings, por exemplo) e funda as duas num ordenar<T> com bound de comparação — na linguagem que você usa hoje. Depois force o erro de propósito: chame com um tipo que não cumpre o contrato e leia a mensagem do compilador com calma. Por fim, meça: compare o tamanho do binário e o tempo de build antes e depois, e decida se o genérico pagou a conta. A prova exige 100%.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "paradigmas"
+        ],
+        "buildsOn": "Usa o mapa dos paradigmas para reaproveitar algoritmos sem herança: polimorfismo paramétrico com bounds de traits em vez de hierarquias de classes.",
+        "depth": 3
+      },
+      {
         "id": "funcional-avancado",
         "areaId": "f8",
         "title": "Funcional avançado: closures e imutabilidade",
