@@ -182,7 +182,6 @@ const dict = {
   },
   exp_next: { pt: 'Continuar', en: 'Continue' },
   exp_ritual: { pt: 'Ler → ver → marcar vistos → quiz 100%', en: 'Read → watch → mark seen → 100% quiz' },
-  exp_enter: { pt: 'Abrir fase →', en: 'Open phase →' },
   briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },
   how_read_t: { pt: 'Como ler esta aula', en: 'How to read this lesson' },
   how_read_d: {

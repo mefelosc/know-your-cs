@@ -72,43 +72,33 @@
         <li>
           <a
             href="/semestre/{sem.id}"
-            class="group grid grid-cols-[52px_1fr_auto] gap-4 items-center rounded-2xl border-2 p-4 sm:p-5 transition-colors {full ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-900/40 glass' : isNext ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-900/40 glass' : 'border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass hover:border-stone-400 dark:hover:border-stone-600'}"
+            class="group flex items-center gap-3 sm:gap-4 rounded-2xl border-2 px-4 py-3 transition-colors {full || isNext ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-900/40 glass' : 'border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass hover:border-stone-400 dark:hover:border-stone-600'}"
           >
-            <span class="flex flex-col items-center gap-1">
-              <span class="w-12 h-12 rounded-2xl grid place-items-center font-bold tabular-nums text-lg {full ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : isNext ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 animate-soft-pulse' : 'border-2 border-stone-300 dark:border-stone-700 text-stone-500'}">
-                {full ? '✓' : isNext ? '▶' : String(i).padStart(2, '0')}
+            <span class="w-10 h-10 rounded-xl grid place-items-center font-bold tabular-nums text-sm shrink-0 {full || isNext ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'border-2 border-stone-300 dark:border-stone-700 text-stone-500'} {isNext && !full ? 'animate-soft-pulse' : ''}">
+              {full ? '✓' : isNext ? '▶' : String(i).padStart(2, '0')}
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="flex items-baseline gap-2 flex-wrap">
+                <span class="font-bold text-[15px] leading-snug group-hover:underline underline-offset-4">{meta.name}</span>
+                <span class="mono text-[10px] text-stone-500 tabular-nums ml-auto shrink-0">{sc.done}/{sc.total} · {pct}%</span>
               </span>
-              <span class="mono text-[10px] text-stone-500 tabular-nums">F{i}</span>
+              <span class="block text-[12.5px] text-stone-600 dark:text-stone-400 leading-snug truncate">{meta.tagline}</span>
+              <span class="block mt-1.5 max-w-md"><ProgressBar value={pct} /></span>
             </span>
-            <span class="min-w-0">
-              <span class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
-                {full ? ($locale === 'pt' ? 'Fase concluída' : 'Phase complete') : isNext ? ($locale === 'pt' ? 'Próxima fase' : 'Next phase') : ($locale === 'pt' ? 'Fase' : 'Phase')} · {pct}%
-              </span>
-              <span class="block font-bold text-base sm:text-lg leading-snug mt-0.5 group-hover:underline underline-offset-4">{meta.name}</span>
-              <span class="block text-[13px] text-stone-600 dark:text-stone-400 mt-0.5 leading-relaxed">{meta.tagline}</span>
-              <span class="block mt-2 max-w-sm"><ProgressBar value={pct} /></span>
-            </span>
-            <span class="text-right shrink-0">
-              <span class="mono block font-bold text-sm tabular-nums">{sc.done}/{sc.total}</span>
-              <span class="mono block text-[11px] text-stone-500 mt-1 group-hover:translate-x-0.5 transition-transform">{$t('exp_enter')}</span>
-            </span>
+            <span class="mono text-stone-400 group-hover:translate-x-0.5 group-hover:text-stone-900 dark:group-hover:text-stone-100 transition-all shrink-0" aria-hidden="true">→</span>
           </a>
         </li>
       {:else}
         <li
-          class="grid grid-cols-[52px_1fr_auto] gap-4 items-center rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 p-4 sm:p-5 opacity-60"
+          class="flex items-center gap-3 sm:gap-4 rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-3 opacity-60"
           title={$t('unlock_hint')}
         >
-          <span class="flex flex-col items-center gap-1">
-            <span class="w-12 h-12 rounded-2xl border-2 border-stone-300 dark:border-stone-700 grid place-items-center text-stone-400">🔒</span>
-            <span class="mono text-[10px] text-stone-400 tabular-nums">F{i}</span>
+          <span class="w-10 h-10 rounded-xl border-2 border-stone-300 dark:border-stone-700 grid place-items-center text-stone-400 text-sm shrink-0">🔒</span>
+          <span class="min-w-0 flex-1">
+            <span class="block font-bold text-[15px] leading-snug">{meta.name}</span>
+            <span class="block text-[12.5px] text-stone-600 dark:text-stone-400 leading-snug truncate">{meta.tagline}</span>
           </span>
-          <span class="min-w-0">
-            <span class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500">{$t('locked')}</span>
-            <span class="block font-bold text-base">{meta.name}</span>
-            <span class="block text-[13px] text-stone-600 dark:text-stone-400 mt-0.5">{meta.tagline}</span>
-          </span>
-          <span class="mono font-bold text-sm">🔒</span>
+          <span class="mono text-[10px] uppercase tracking-[0.15em] text-stone-400 shrink-0">F{i}</span>
         </li>
       {/if}
     {/each}
