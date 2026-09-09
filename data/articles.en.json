@@ -28798,5 +28798,85 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "mmap-arquivos": [
+    {
+      "text": "Opening a 2 GB file does not have to mean reading 2 GB: you can ask the system to pretend the file is already memory — and fetch each chunk only when you step on it. That is mmap: instead of copying bytes with read and write, the [kernel](https://en.wikipedia.org/wiki/Kernel_(operating_system)) maps the file's pages straight into the [process](https://en.wikipedia.org/wiki/Process_(computing))'s virtual space, and each first touch triggers a page fault that brings the page from the cache. This entry shows when mapping beats copying, the difference between MAP_SHARED and MAP_PRIVATE, why the page cache is the hidden hero, how executables and libraries live off mmap — and when it is better not to map at all.",
+      "type": "lede"
+    },
+    {
+      "text": "The trick: the file pretends to be memory",
+      "type": "heading"
+    },
+    {
+      "text": "The classic path — read and write — is food delivery: every call copies bytes from the file into one of your buffers, passing through the [kernel](https://en.wikipedia.org/wiki/Kernel_(operating_system)), and you pay for that copy every time. mmap swaps the delivery for the pantry key: one call maps a stretch of the file into your virtual space and hands back a pointer, copying nothing up front. The magic comes later: as you learned in the swap entry, absence is normal — each page is deliberately born marked absent, and the first access triggers a page fault that the system resolves by fetching the page from disk. From then on, reading and writing the file becomes reading and writing memory: no repeated calls, no duplicated buffers, with the [process](https://en.wikipedia.org/wiki/Process_(computing)) walking over the file as if it were one giant array. For random scans over a large file, the difference shows immediately: fewer calls, fewer copies, and cold pages may never even get read.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The hidden hero of this story is the page cache: the [main memory](https://en.wikipedia.org/wiki/Primary_memory) that the [operating system](https://en.wikipedia.org/wiki/Operating_system) uses as a pantry for everything that came from disk. Whether you read via mmap or via read, the bytes come from the same place — if the page is already cached, the fault resolves without touching the disk; if two programs map the same file, both see the same physical pages without duplicating RAM. Writes go through there too: you modify the page in memory, it turns dirty, and the [kernel](https://en.wikipedia.org/wiki/Kernel_(operating_system)) flushes it to disk later, in one go — or right away if you ask with msync, or when unmapping with munmap. Think of the cache as the kitchen counter: the dish that just came out serves the next customer without going back to the stove, which is why re-reading a mapped file flies the second time.",
+      "type": "paragraph"
+    },
+    {
+      "text": "MAP_SHARED versus MAP_PRIVATE: who sees your writes?",
+      "type": "heading"
+    },
+    {
+      "text": "When you map, the question that matters is who sees what you write — and the answer is a flag. With MAP_SHARED, your writes go through the mapping and reach the file — and any other [process](https://en.wikipedia.org/wiki/Process_(computing)) that mapped the same stretch: it is shared memory with a filename attached, the standard way for two programs to talk through a file or to persist changes without write. With MAP_PRIVATE, your writes stay yours alone: on the first write attempt, the system silently copies the page and redirects your pointer to the copy — the famous copy-on-write. The original file never notices, the neighbors never dream of it. Keep the pocket rule: SHARED is conversation — what I scribble, everyone reads; PRIVATE is a draft — I scribble freely and the original stays intact.",
+      "type": "paragraph"
+    },
+    {
+      "text": "And here comes the detail that ties it all together: the program you run is already a walking mmap. The loader does not copy the executable into RAM — it maps the code as SHARED read-only (to share with everyone running the same program) and the writable data as PRIVATE (so each [process](https://en.wikipedia.org/wiki/Process_(computing)) gets its own dirty copy in peace). Dynamic [libraries](https://en.wikipedia.org/wiki/Library_(computing)) follow the same script: a single physical copy of the libc code serves hundreds of processes, each with its private data. But not everything asks for mapping: a small file read just once is cheaper with a direct read — mapping charges page-aligned offsets, table setup, and one fault per page, a toll not worth paying to cross the street. And there is a safety side: mapping writable and executable together (W+X) or trusting a file that someone else may truncate mid-read is begging for a SIGBUS in the face — in those cases, copying with read is the seatbelt.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Timeline",
+      "title": "Timeline",
+      "type": "timeline",
+      "items": [
+        {
+          "text": "[Multics](https://en.wikipedia.org/wiki/Multics) treats every memory segment as if it were a file: touching an address outside memory automatically brings the chunk in from disk. The idea of treating files as memory is born here — decades before becoming a popular system call.",
+          "title": "Multics (1960s): segments that are files",
+          "year": "1960s"
+        },
+        {
+          "text": "Berkeley Unix (4.2BSD) debuts mmap and munmap: mapping files into memory becomes an official call, alongside the demand [paging](https://en.wikipedia.org/wiki/Paging) BSD brought to Unix. Loading programs and sharing libraries without copying is born as a brilliant side effect.",
+          "title": "BSD (1983): mmap is born",
+          "year": "1983"
+        },
+        {
+          "text": "[POSIX](https://en.wikipedia.org/wiki/POSIX) standardizes mmap, munmap, mprotect, and msync: MAP_SHARED and MAP_PRIVATE, per-page protection, and explicit flush become a portable contract. Code that maps works from [Linux](https://en.wikipedia.org/wiki/Linux) to certified Unixes.",
+          "title": "POSIX: mapping becomes standard",
+          "year": "1988–2001"
+        },
+        {
+          "text": "SSDs, persistent memory, and modern async I/O change the price of every fault — but mmap still owns shared libraries, language heaps, and executable loading. [Virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) remains the single counter between files and RAM.",
+          "title": "Today: SSDs, persistent memory, and mmap going strong",
+          "year": "2010s–today"
+        }
+      ]
+    },
+    {
+      "text": "Where this fits and what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "This entry is the direct child of swap and demand paging: there, missing pages were normal and the disk was memory's basement — here, the same machinery becomes a product trick, with the file taking swap's place as the source of pages. Understanding the fault as on-demand delivery unlocks what comes next: shared memory between processes, copy-on-write in fork, executable loading, and the unified file cache. On everyday [Linux](https://en.wikipedia.org/wiki/Linux), the fine-tuning is choosing the tool: random scans over large files and sharing between processes call for mmap; single sequential reads of small files call for read; and the map of truth lives in /proc/self/maps and pmap — open both while your program runs and see every library, every heap, and every mapped file with address, permission, and name.",
+      "type": "paragraph"
+    },
+    {
+      "ordered": false,
+      "type": "list",
+      "items": [
+        "Need to comb through a large file in random order? Map it with mmap and walk it by pointer: each page faults only on its debut and then becomes direct access — check the misses with mincore and the time with strace -c against read.",
+        "Two processes swapping data fast? A file with MAP_SHARED is persistent shared memory: what one writes, the other reads with no copying — synchronize with msync or barriers, not with faith.",
+        "Program opening with a hundred libraries and RAM intact? That is SHARED mapping of code: run pmap -x on the [process](https://en.wikipedia.org/wiki/Process_(computing)) and watch the same [library](https://en.wikipedia.org/wiki/Library_(computing)) shared by all — add up the shared RSS before calling any program greedy.",
+        "Small file, single read, or a source that may change under your feet? Prefer read: no fault per page, no SIGBUS if the file gets truncated, no W+X — mapping for mapping's sake trades the seatbelt for haste."
+      ]
+    },
+    {
+      "text": "Open a terminal and compare: time grep against a script that maps a large file, run pmap -x on the process and find each mapped .so, and open /proc/self/maps to see r--, rw-, and r-x permissions side by side. Then re-read the entry marking every term that turned into a line on screen — fault, SHARED, PRIVATE, dirty. If every paragraph points at something you know how to measure, files stopped being drawers and became addresses.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }

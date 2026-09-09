@@ -29053,5 +29053,127 @@
       "correctIndex": 3,
       "explanation": "Isso mesmo: swappiness diz ao kernel o quanto preferir despejar páginas de programa em vez de descartar cache de arquivos — alto privilegia cache, baixo segura as páginas. E zram comprime a página na RAM em vez de mandá-la ao disco, trocando espera de milissegundos por microssegundos de CPU."
     }
+  ],
+  "mmap-arquivos": [
+    {
+      "id": "mmf-q1",
+      "question": "Qual é a diferença central entre ler um arquivo com read e com mmap?",
+      "options": [
+        "mmap mapeia as páginas do arquivo no espaço virtual e evita cópias por chamada; read copia bytes para um buffer a cada chamada",
+        "read mapeia páginas no espaço virtual; mmap copia bytes para um buffer a cada chamada",
+        "mmap só funciona em arquivos de texto; read só funciona em binários",
+        "não há diferença: ambos copiam o arquivo inteiro para a RAM na abertura"
+      ],
+      "correctIndex": 0,
+      "explanation": "mmap devolve um ponteiro sobre o espaço virtual sem copiar nada na hora; read copia bytes do kernel para o buffer do usuário a cada chamada."
+    },
+    {
+      "id": "mmf-q2",
+      "question": "O que acontece no primeiro acesso a uma página recém-mapeada com mmap?",
+      "options": [
+        "O sistema ignora o acesso e devolve zeros",
+        "O arquivo inteiro é carregado na RAM de uma vez",
+        "Um page fault dispara e o sistema busca a página no disco ou cache",
+        "O processo recebe SIGKILL automaticamente"
+      ],
+      "correctIndex": 2,
+      "explanation": "Cada página nasce marcada como ausente de propósito; o primeiro toque causa um page fault que o sistema resolve trazendo a página."
+    },
+    {
+      "id": "mmf-q3",
+      "question": "Qual é o papel do cache de páginas (page cache) no mmap?",
+      "options": [
+        "Guardar as páginas vindas do disco para que leituras repetidas e processos diferentes reaproveitem a mesma RAM",
+        "Criptografar o arquivo antes de mapear",
+        "Substituir a necessidade de espaço virtual",
+        "Impedir que dois processos mapeiem o mesmo arquivo"
+      ],
+      "correctIndex": 0,
+      "explanation": "O page cache é a despensa na memória principal: páginas já trazidas servem releituras e mapeamentos de outros processos sem voltar ao disco."
+    },
+    {
+      "id": "mmf-q4",
+      "question": "Com MAP_SHARED, o que acontece quando o processo escreve no mapeamento?",
+      "options": [
+        "A escrita é descartada ao desmapear",
+        "A escrita dobra o tamanho do arquivo automaticamente",
+        "A escrita só afeta registradores da CPU",
+        "A escrita chega ao arquivo e fica visível a outros processos que mapearam o mesmo trecho"
+      ],
+      "correctIndex": 3,
+      "explanation": "MAP_SHARED é conversa: a escrita atravessa o mapeamento, alcança o arquivo e os vizinhos que mapearam o mesmo trecho."
+    },
+    {
+      "id": "mmf-q5",
+      "question": "Como funciona o MAP_PRIVATE na primeira escrita?",
+      "options": [
+        "Trunca o arquivo até a página escrita",
+        "O sistema copia a página (cópia-na-escrita) e só o processo que escreveu enxerga a mudança",
+        "Envia SIGBUS ao processo vizinho",
+        "Bloqueia o arquivo contra qualquer leitura futura"
+      ],
+      "correctIndex": 1,
+      "explanation": "Em MAP_PRIVATE a primeira escrita dispara cópia-na-escrita: o processo ganha uma cópia só dele; o arquivo e os vizinhos nada percebem."
+    },
+    {
+      "id": "mmf-q6",
+      "question": "Como o carregador de executáveis usa mmap?",
+      "options": [
+        "Copia o programa inteiro com read antes de executar a primeira instrução",
+        "Mapeia tudo como escrita+execução (W+X) por padrão",
+        "Mapeia o código como SHARED só-leitura e os dados graváveis como PRIVATE",
+        "Desativa a paginação por demanda durante a carga"
+      ],
+      "correctIndex": 2,
+      "explanation": "Código executável é SHARED só-leitura (dividido entre todos que rodam o programa); dados graváveis são PRIVATE (cópia suja por processo). Bibliotecas dinâmicas seguem o mesmo roteiro."
+    },
+    {
+      "id": "mmf-q7",
+      "question": "Quando preferir read em vez de mmap?",
+      "options": [
+        "Arquivo pequeno lido uma única vez, ou fonte que pode ser truncada por outro processo (risco de SIGBUS)",
+        "Varredura aleatória em arquivo de gigabytes",
+        "Compartilhamento de código da libc entre centenas de processos",
+        "Comunicação persistente entre dois processos via arquivo"
+      ],
+      "correctIndex": 0,
+      "explanation": "Para arquivo pequeno de leitura única, o pedágio do mmap (alinhar offset, montar tabelas, um fault por página) não compensa; e copiar com read protege contra truncamento e W+X."
+    },
+    {
+      "id": "mmf-q8",
+      "question": "O que significam páginas sujas (dirty) e as chamadas msync/munmap?",
+      "options": [
+        "Páginas sujas são erros de disco; msync formata o disco",
+        "Páginas sujas são páginas com vírus; munmap remove o vírus",
+        "Páginas cifradas; msync troca a chave",
+        "Páginas modificadas em memória ainda não descarregadas no disco; msync força a descarga e munmap desmapeia (descarregando)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Escrever no mapeamento suja a página na RAM; o kernel a descarrega depois, ou na hora com msync, ou ao desmapear com munmap."
+    },
+    {
+      "id": "mmf-q9",
+      "question": "Quais ferramentas mostram na prática o que o mmap fez?",
+      "options": [
+        "grep e tar",
+        "pmap -x, /proc/self/maps e strace -c/mincore",
+        "ls e cp",
+        "ping e ifconfig"
+      ],
+      "correctIndex": 1,
+      "explanation": "pmap -x e /proc/self/maps revelam cada região mapeada com endereço, permissão e nome; strace -c compara chamadas e mincore mostra páginas residentes."
+    },
+    {
+      "id": "mmf-q10",
+      "question": "Por que reler um arquivo mapeado costuma ser muito mais rápido na segunda vez?",
+      "options": [
+        "Porque o disco gira mais rápido na segunda leitura",
+        "Porque o arquivo é compactado após a primeira leitura",
+        "Porque as páginas já estão no cache após o primeiro fault, sem novo acesso ao disco",
+        "Porque o kernel dobra a RAM a cada leitura"
+      ],
+      "correctIndex": 2,
+      "explanation": "Na estreia cada página sofre um fault que a traz do disco; na releitura ela já está no page cache — o balcão serve sem voltar ao fogão."
+    }
   ]
 }

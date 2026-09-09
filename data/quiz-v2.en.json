@@ -29053,5 +29053,127 @@
       "correctIndex": 3,
       "explanation": "Exactly: swappiness tells the kernel how much to prefer evicting program pages over dropping file cache — high favors cache, low holds pages. And zram compresses the page in RAM instead of sending it to disk, trading millisecond waits for microseconds of CPU."
     }
+  ],
+  "mmap-arquivos": [
+    {
+      "id": "mmf-q1",
+      "question": "What is the core difference between reading a file with read versus mmap?",
+      "options": [
+        "mmap maps the file's pages into virtual space and avoids per-call copies; read copies bytes into a buffer on every call",
+        "read maps pages into virtual space; mmap copies bytes into a buffer on every call",
+        "mmap only works on text files; read only works on binaries",
+        "there is no difference: both copy the whole file into RAM at open time"
+      ],
+      "correctIndex": 0,
+      "explanation": "mmap returns a pointer over virtual space without copying anything up front; read copies bytes from the kernel to your buffer on every call."
+    },
+    {
+      "id": "mmf-q2",
+      "question": "What happens on the first access to a freshly mmap-ed page?",
+      "options": [
+        "The system ignores the access and returns zeros",
+        "The whole file is loaded into RAM at once",
+        "A page fault fires and the system fetches the page from disk or cache",
+        "The process automatically receives SIGKILL"
+      ],
+      "correctIndex": 2,
+      "explanation": "Each page is deliberately born marked absent; the first touch raises a page fault that the system resolves by bringing the page in."
+    },
+    {
+      "id": "mmf-q3",
+      "question": "What is the role of the page cache in mmap?",
+      "options": [
+        "Holding pages fetched from disk so repeated reads and different processes reuse the same RAM",
+        "Encrypting the file before mapping",
+        "Replacing the need for virtual space",
+        "Preventing two processes from mapping the same file"
+      ],
+      "correctIndex": 0,
+      "explanation": "The page cache is the pantry in main memory: pages already brought in serve re-reads and other processes' mappings without going back to disk."
+    },
+    {
+      "id": "mmf-q4",
+      "question": "With MAP_SHARED, what happens when the process writes to the mapping?",
+      "options": [
+        "The write is discarded on unmap",
+        "The write automatically doubles the file size",
+        "The write only affects CPU registers",
+        "The write reaches the file and becomes visible to other processes that mapped the same stretch"
+      ],
+      "correctIndex": 3,
+      "explanation": "MAP_SHARED is conversation: the write goes through the mapping, reaches the file and the neighbors that mapped the same stretch."
+    },
+    {
+      "id": "mmf-q5",
+      "question": "How does MAP_PRIVATE behave on the first write?",
+      "options": [
+        "It truncates the file down to the written page",
+        "The system copies the page (copy-on-write) and only the writing process sees the change",
+        "It sends SIGBUS to the neighboring process",
+        "It locks the file against any future reads"
+      ],
+      "correctIndex": 1,
+      "explanation": "Under MAP_PRIVATE the first write triggers copy-on-write: the process gets a copy of its own; the file and the neighbors notice nothing."
+    },
+    {
+      "id": "mmf-q6",
+      "question": "How does the executable loader use mmap?",
+      "options": [
+        "It copies the whole program with read before running the first instruction",
+        "It maps everything as write+execute (W+X) by default",
+        "It maps code as SHARED read-only and writable data as PRIVATE",
+        "It disables demand paging during loading"
+      ],
+      "correctIndex": 2,
+      "explanation": "Executable code is SHARED read-only (shared by everyone running the program); writable data is PRIVATE (a dirty copy per process). Dynamic libraries follow the same script."
+    },
+    {
+      "id": "mmf-q7",
+      "question": "When should you prefer read over mmap?",
+      "options": [
+        "A small file read just once, or a source another process might truncate (SIGBUS risk)",
+        "Random scans over multi-gigabyte files",
+        "Sharing libc code across hundreds of processes",
+        "Persistent communication between two processes via a file"
+      ],
+      "correctIndex": 0,
+      "explanation": "For a small single-read file, mmap's toll (aligning offsets, setting up tables, one fault per page) does not pay off; and copying with read protects against truncation and W+X."
+    },
+    {
+      "id": "mmf-q8",
+      "question": "What do dirty pages and the msync/munmap calls mean?",
+      "options": [
+        "Dirty pages are disk errors; msync formats the disk",
+        "Dirty pages are virus-infected pages; munmap removes the virus",
+        "Encrypted pages; msync rotates the key",
+        "Pages modified in memory not yet flushed to disk; msync forces the flush and munmap unmaps (flushing)"
+      ],
+      "correctIndex": 3,
+      "explanation": "Writing to the mapping dirties the page in RAM; the kernel flushes it later, or right away with msync, or when unmapping with munmap."
+    },
+    {
+      "id": "mmf-q9",
+      "question": "Which tools show in practice what mmap did?",
+      "options": [
+        "grep and tar",
+        "pmap -x, /proc/self/maps, and strace -c/mincore",
+        "ls and cp",
+        "ping and ifconfig"
+      ],
+      "correctIndex": 1,
+      "explanation": "pmap -x and /proc/self/maps reveal every mapped region with address, permission, and name; strace -c compares calls and mincore shows resident pages."
+    },
+    {
+      "id": "mmf-q10",
+      "question": "Why is re-reading a mapped file usually much faster the second time?",
+      "options": [
+        "Because the disk spins faster on the second read",
+        "Because the file gets compressed after the first read",
+        "Because the pages are already cached after the first fault, with no new disk access",
+        "Because the kernel doubles the RAM on every read"
+      ],
+      "correctIndex": 2,
+      "explanation": "On debut each page faults in from disk; on re-read it is already in the page cache — the counter serves without going back to the stove."
+    }
   ]
 }

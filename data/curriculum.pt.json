@@ -30338,6 +30338,261 @@
         "depth": 2
       },
       {
+        "id": "mmap-arquivos",
+        "areaId": "f5",
+        "title": "mmap e arquivos mapeados",
+        "why": "Arquivo como memória: SHARED, PRIVATE e page cache.",
+        "explainPrompt": "Explique mmap vs read/write, MAP_SHARED vs PRIVATE, page cache, loader como mmap e quando não mapear.",
+        "readings": [
+          {
+            "title": "POSIX (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/POSIX",
+            "desc": "O padrão que consagrou o mmap, em português."
+          },
+          {
+            "title": "Biblioteca (computação) (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Biblioteca_(computa%C3%A7%C3%A3o)",
+            "desc": "Quem mora mapeada: as bibliotecas, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 13 + apêndice mmap",
+            "desc": "Mapeamento na bíblia gratuita."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "mmf-q1",
+            "question": "Qual é a diferença central entre ler um arquivo com read e com mmap?",
+            "options": [
+              "mmap mapeia as páginas do arquivo no espaço virtual e evita cópias por chamada; read copia bytes para um buffer a cada chamada",
+              "read mapeia páginas no espaço virtual; mmap copia bytes para um buffer a cada chamada",
+              "mmap só funciona em arquivos de texto; read só funciona em binários",
+              "não há diferença: ambos copiam o arquivo inteiro para a RAM na abertura"
+            ],
+            "correctIndex": 0,
+            "explanation": "mmap devolve um ponteiro sobre o espaço virtual sem copiar nada na hora; read copia bytes do kernel para o buffer do usuário a cada chamada."
+          },
+          {
+            "id": "mmf-q2",
+            "question": "O que acontece no primeiro acesso a uma página recém-mapeada com mmap?",
+            "options": [
+              "O sistema ignora o acesso e devolve zeros",
+              "O arquivo inteiro é carregado na RAM de uma vez",
+              "Um page fault dispara e o sistema busca a página no disco ou cache",
+              "O processo recebe SIGKILL automaticamente"
+            ],
+            "correctIndex": 2,
+            "explanation": "Cada página nasce marcada como ausente de propósito; o primeiro toque causa um page fault que o sistema resolve trazendo a página."
+          },
+          {
+            "id": "mmf-q3",
+            "question": "Qual é o papel do cache de páginas (page cache) no mmap?",
+            "options": [
+              "Guardar as páginas vindas do disco para que leituras repetidas e processos diferentes reaproveitem a mesma RAM",
+              "Criptografar o arquivo antes de mapear",
+              "Substituir a necessidade de espaço virtual",
+              "Impedir que dois processos mapeiem o mesmo arquivo"
+            ],
+            "correctIndex": 0,
+            "explanation": "O page cache é a despensa na memória principal: páginas já trazidas servem releituras e mapeamentos de outros processos sem voltar ao disco."
+          },
+          {
+            "id": "mmf-q4",
+            "question": "Com MAP_SHARED, o que acontece quando o processo escreve no mapeamento?",
+            "options": [
+              "A escrita é descartada ao desmapear",
+              "A escrita dobra o tamanho do arquivo automaticamente",
+              "A escrita só afeta registradores da CPU",
+              "A escrita chega ao arquivo e fica visível a outros processos que mapearam o mesmo trecho"
+            ],
+            "correctIndex": 3,
+            "explanation": "MAP_SHARED é conversa: a escrita atravessa o mapeamento, alcança o arquivo e os vizinhos que mapearam o mesmo trecho."
+          },
+          {
+            "id": "mmf-q5",
+            "question": "Como funciona o MAP_PRIVATE na primeira escrita?",
+            "options": [
+              "Trunca o arquivo até a página escrita",
+              "O sistema copia a página (cópia-na-escrita) e só o processo que escreveu enxerga a mudança",
+              "Envia SIGBUS ao processo vizinho",
+              "Bloqueia o arquivo contra qualquer leitura futura"
+            ],
+            "correctIndex": 1,
+            "explanation": "Em MAP_PRIVATE a primeira escrita dispara cópia-na-escrita: o processo ganha uma cópia só dele; o arquivo e os vizinhos nada percebem."
+          },
+          {
+            "id": "mmf-q6",
+            "question": "Como o carregador de executáveis usa mmap?",
+            "options": [
+              "Copia o programa inteiro com read antes de executar a primeira instrução",
+              "Mapeia tudo como escrita+execução (W+X) por padrão",
+              "Mapeia o código como SHARED só-leitura e os dados graváveis como PRIVATE",
+              "Desativa a paginação por demanda durante a carga"
+            ],
+            "correctIndex": 2,
+            "explanation": "Código executável é SHARED só-leitura (dividido entre todos que rodam o programa); dados graváveis são PRIVATE (cópia suja por processo). Bibliotecas dinâmicas seguem o mesmo roteiro."
+          },
+          {
+            "id": "mmf-q7",
+            "question": "Quando preferir read em vez de mmap?",
+            "options": [
+              "Arquivo pequeno lido uma única vez, ou fonte que pode ser truncada por outro processo (risco de SIGBUS)",
+              "Varredura aleatória em arquivo de gigabytes",
+              "Compartilhamento de código da libc entre centenas de processos",
+              "Comunicação persistente entre dois processos via arquivo"
+            ],
+            "correctIndex": 0,
+            "explanation": "Para arquivo pequeno de leitura única, o pedágio do mmap (alinhar offset, montar tabelas, um fault por página) não compensa; e copiar com read protege contra truncamento e W+X."
+          },
+          {
+            "id": "mmf-q8",
+            "question": "O que significam páginas sujas (dirty) e as chamadas msync/munmap?",
+            "options": [
+              "Páginas sujas são erros de disco; msync formata o disco",
+              "Páginas sujas são páginas com vírus; munmap remove o vírus",
+              "Páginas cifradas; msync troca a chave",
+              "Páginas modificadas em memória ainda não descarregadas no disco; msync força a descarga e munmap desmapeia (descarregando)"
+            ],
+            "correctIndex": 3,
+            "explanation": "Escrever no mapeamento suja a página na RAM; o kernel a descarrega depois, ou na hora com msync, ou ao desmapear com munmap."
+          },
+          {
+            "id": "mmf-q9",
+            "question": "Quais ferramentas mostram na prática o que o mmap fez?",
+            "options": [
+              "grep e tar",
+              "pmap -x, /proc/self/maps e strace -c/mincore",
+              "ls e cp",
+              "ping e ifconfig"
+            ],
+            "correctIndex": 1,
+            "explanation": "pmap -x e /proc/self/maps revelam cada região mapeada com endereço, permissão e nome; strace -c compara chamadas e mincore mostra páginas residentes."
+          },
+          {
+            "id": "mmf-q10",
+            "question": "Por que reler um arquivo mapeado costuma ser muito mais rápido na segunda vez?",
+            "options": [
+              "Porque o disco gira mais rápido na segunda leitura",
+              "Porque o arquivo é compactado após a primeira leitura",
+              "Porque as páginas já estão no cache após o primeiro fault, sem novo acesso ao disco",
+              "Porque o kernel dobra a RAM a cada leitura"
+            ],
+            "correctIndex": 2,
+            "explanation": "Na estreia cada página sofre um fault que a traz do disco; na releitura ela já está no page cache — o balcão serve sem voltar ao fogão."
+          }
+        ],
+        "videos": [
+          {
+            "title": "mmap-write.c e mmap-read.c: Memória Mapeada no Linux",
+            "url": "https://www.youtube.com/watch?v=epCn0oqA1RE",
+            "meta": "Fabricio Breve · SO II",
+            "desc": "mmap na prática: escrever e ler mapeado."
+          },
+          {
+            "title": "15 - Comunicação Inter-Processos com mmap()",
+            "url": "https://www.youtube.com/watch?v=CtwOseVcMI0",
+            "meta": "Tiago Tavares",
+            "desc": "Memória compartilhada entre processos via mmap."
+          }
+        ],
+        "cover": {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/9/93/Computer-memory-map.png",
+          "alt": "Mapa da memória do computador",
+          "caption": "Arquivo virando memória: o mapa onde o mmap encaixa.",
+          "credit": "CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Computer-memory-map.png"
+        },
+        "content": [
+          {
+            "text": "Abrir um arquivo de 2 GB não precisa significar ler 2 GB: dá para pedir ao sistema que finja que o arquivo já é memória — e só buscar cada pedaço quando você pisar nele. Esse é o mmap: em vez de copiar bytes com read e write, o [kernel](https://pt.wikipedia.org/wiki/Kernel) mapeia as páginas do arquivo direto no espaço virtual do [processo](https://pt.wikipedia.org/wiki/Processo), e cada primeiro toque dispara um page fault que traz a página do cache. Este verbete mostra quando mapear ganha do copiar, a diferença entre MAP_SHARED e MAP_PRIVATE, por que o cache de páginas é o herói escondido, como executáveis e bibliotecas vivem de mmap — e quando é melhor nem mapear.",
+            "type": "lede"
+          },
+          {
+            "text": "O truque: o arquivo finge que é memória",
+            "type": "heading"
+          },
+          {
+            "text": "O caminho clássico — read e write — é tele-entrega: cada chamada copia bytes do arquivo para um buffer seu, passando pelo [kernel](https://pt.wikipedia.org/wiki/Kernel), e você paga essa cópia toda vez. O mmap troca a entrega pela chave da despensa: uma chamada mapeia um trecho do arquivo no seu espaço virtual e devolve um ponteiro, sem copiar nada na hora. A mágica vem depois: como você aprendeu no verbete de swap, ausência é normal — cada página nasce marcada como ausente de propósito, e o primeiro acesso dispara um page fault que o sistema resolve buscando a página no disco. A partir daí, ler e escrever no arquivo vira ler e escrever em memória: sem chamadas repetidas, sem buffers duplicados, com o [processo](https://pt.wikipedia.org/wiki/Processo) andando sobre o arquivo como se fosse um vetor gigante. Para varredura aleatória num arquivo grande, a diferença aparece na hora: menos chamadas, menos cópias, páginas frias nem chegam a ser lidas.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O herói escondido dessa história é o cache de páginas: a [memória principal](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_principal) que o [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo) usa como despensa de tudo que veio do disco. Quando você lê via mmap ou via read, os bytes vêm do mesmo lugar — se a página já está no cache, o fault se resolve sem encostar no disco; se dois programas mapeiam o mesmo arquivo, os dois enxergam as mesmas páginas físicas, sem duplicar RAM. A escrita também passa por ali: você altera a página na memória, ela fica suja (dirty), e o [kernel](https://pt.wikipedia.org/wiki/Kernel) a descarrega no disco depois, de uma vez — ou na hora, se você pedir com msync, ou ao desmapear com munmap. Pense no cache como o balcão da cozinha: o prato que acabou de sair serve o próximo freguês sem voltar ao fogão, e é por isso que reler um arquivo mapeado voa na segunda vez.",
+            "type": "paragraph"
+          },
+          {
+            "text": "MAP_SHARED contra MAP_PRIVATE: quem vê a sua escrita?",
+            "type": "heading"
+          },
+          {
+            "text": "Na hora de mapear, a pergunta que importa é quem enxerga o que você escreve — e a resposta é uma flag. Com MAP_SHARED, a sua escrita atravessa o mapeamento e chega ao arquivo — e a qualquer outro [processo](https://pt.wikipedia.org/wiki/Processo) que mapeou o mesmo trecho: é memória compartilhada com sobrenome de arquivo, o jeito padrão de dois programas conversarem por um arquivo ou de persistir alterações sem write. Com MAP_PRIVATE, a sua escrita fica só com você: na primeira tentativa de escrever, o sistema copia a página em silêncio e desvia o seu ponteiro para a cópia — a famosa cópia-na-escrita. O arquivo original nem percebe, os vizinhos nem sonham. Guarde a regra de bolso: SHARED é conversa — o que eu rabisco, todos leem; PRIVATE é rascunho — eu rabisco à vontade e o original continua intacto.",
+            "type": "paragraph"
+          },
+          {
+            "text": "E aqui vem o detalhe que liga tudo: o programa que você roda já é um mmap ambulante. O carregador não copia o executável para a RAM — ele mapeia o código como SHARED só-leitura (para dividir com todo mundo que roda o mesmo programa) e os dados graváveis como PRIVATE (para cada [processo](https://pt.wikipedia.org/wiki/Processo) ter a sua cópia suja em paz). As [bibliotecas](https://pt.wikipedia.org/wiki/Biblioteca_(computa%C3%A7%C3%A3o)) dinâmicas seguem o mesmo roteiro: uma única cópia física do código da libc serve centenas de processos, cada um com seus dados privados. Mas nem tudo pede mapeamento: arquivo pequeno lido uma vez só sai mais barato com um read direto — mapear cobra alinhar offset em página, montar tabelas e sofrer um fault por página, pedágio que não se paga para atravessar a rua. E tem o lado da segurança: mapear escrita e execução juntas (W+X) ou confiar num arquivo que outro pode truncar no meio da leitura é pedir um SIGBUS na cara — nesses casos, copiar com read é o cinto de segurança.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Linha do tempo",
+            "title": "Linha do tempo",
+            "type": "timeline",
+            "items": [
+              {
+                "text": "O [Multics](https://pt.wikipedia.org/wiki/Multics) trata cada segmento de memória como se fosse um arquivo: acessar um endereço fora da memória traz o trecho do disco automaticamente. A ideia de tratar arquivo como memória nasce aqui — décadas antes de virar chamada de sistema popular.",
+                "title": "Multics (anos 1960): segmentos que são arquivos",
+                "year": "anos 1960"
+              },
+              {
+                "text": "O Unix de Berkeley (4.2BSD) estreia o mmap e o munmap: mapear arquivo em memória vira chamada oficial, junto da [paginação](https://pt.wikipedia.org/wiki/Pagina%C3%A7%C3%A3o) por demanda que o BSD trouxe ao Unix. Carregar programa e dividir biblioteca sem copiar nasce como efeito colateral genial.",
+                "title": "BSD (1983): nasce o mmap",
+                "year": "1983"
+              },
+              {
+                "text": "O [POSIX](https://pt.wikipedia.org/wiki/POSIX) padroniza mmap, munmap, mprotect e msync: MAP_SHARED e MAP_PRIVATE, proteção por página e descarga explícita viram contrato portátil. Escrever código que mapeia passa a funcionar do [Linux](https://pt.wikipedia.org/wiki/Linux) aos Unixes certificados.",
+                "title": "POSIX: o mapeamento vira padrão",
+                "year": "1988–2001"
+              },
+              {
+                "text": "SSDs, memória persistente e I/O assíncrono moderno mudam o preço de cada falta — mas o mmap segue dono das bibliotecas compartilhadas, dos heaps de linguagens e do carregamento de executáveis. A [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual) continua sendo o balcão único entre arquivo e RAM.",
+                "title": "Hoje: SSD, persistente e o mmap firme",
+                "year": "2010s–hoje"
+              }
+            ]
+          },
+          {
+            "text": "Onde isto se encaixa e para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Este verbete é o filho direto do swap e da paginação por demanda: lá, ausência de página era normal e o disco era o porão da memória — aqui, o mesmo mecanismo vira truque de produto, com o arquivo ocupando o lugar do swap como fonte das páginas. Entender o fault como entrega sob demanda destrava o que vem adiante: memória compartilhada entre processos, cópia-na-escrita no fork, carregamento de executáveis e o cache unificado de arquivos. No [Linux](https://pt.wikipedia.org/wiki/Linux) do dia a dia, o parafuso fino é escolher a ferramenta: varredura aleatória em arquivo grande e compartilhamento entre processos pedem mmap; leitura sequencial única de arquivo pequeno pede read; e o mapa da verdade mora em /proc/self/maps e no pmap — abra os dois enquanto seu programa roda e veja cada biblioteca, cada heap e cada arquivo mapeado com endereço, permissão e nome.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "type": "list",
+            "items": [
+              "Precisa vasculhar um arquivo grande em ordem aleatória? Mapeie com mmap e ande por ponteiro: cada página sofre um fault só na estreia e depois vira acesso direto — confira as faltas com mincore e o tempo com strace -c comparando contra read.",
+              "Dois processos trocando dados rápido? Um arquivo com MAP_SHARED é memória compartilhada persistente: o que um escreve, o outro lê sem copiar — sincronize com msync ou barreiras, não com fé.",
+              "Programa abrindo com cem bibliotecas e RAM intacta? É o mapeamento SHARED do código: rode pmap -x no [processo](https://pt.wikipedia.org/wiki/Processo) e veja a mesma [biblioteca](https://pt.wikipedia.org/wiki/Biblioteca_(computa%C3%A7%C3%A3o)) dividida entre todos — some o RSS compartilhado antes de acusar um programa de guloso.",
+              "Arquivo pequeno, leitura única, ou fonte que pode mudar debaixo dos seus pés? Prefira read: sem fault por página, sem SIGBUS se truncarem o arquivo, sem W+X — mapear por mapear é trocar o cinto pela pressa."
+            ]
+          },
+          {
+            "text": "Abra um terminal e compare: cronometre grep contra um script que mapeia um arquivo grande, rode pmap -x no processo e ache cada .so mapeado, e abra /proc/self/maps para ver permissões r--, rw- e r-x lado a lado. Depois releia o verbete marcando cada termo que virou linha na tela — fault, SHARED, PRIVATE, suja. Se cada parágrafo apontar para algo que você sabe medir, arquivo deixou de ser gaveta e virou endereço.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "swap-demand-paging"
+        ],
+        "buildsOn": "Em swap-demand-paging a ausência virou normal — páginas entram por fault só quando tocadas, amparadas pelo page cache. Aqui a mesma maquinaria vira do avesso: em vez de páginas anônimas derramando no swap, páginas de arquivo são mapeadas direto no espaço de endereço — mmap trata arquivo como memória.",
+        "depth": 2
+      },
+      {
         "id": "ipc-sinais",
         "areaId": "f5",
         "title": "IPC e sinais: processos conversam",
