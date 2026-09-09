@@ -24,7 +24,7 @@
 <div class="max-w-4xl mx-auto px-4">
   <!-- CIRCUITO: hero próprio, nada a ver com a home -->
   <header class="pt-10 pb-2">
-    <div class="rounded-3xl bg-stone-950 text-stone-50 dark:bg-white dark:text-stone-950 p-6 sm:p-8 relative overflow-hidden">
+    <div class="rounded-3xl bg-stone-950 text-stone-50 dark:bg-[#faf6ee] dark:text-stone-950 p-6 sm:p-8 relative overflow-hidden">
       <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$t('exp_kicker')}</p>
       <h1 class="serif text-3xl sm:text-5xl leading-[1.05] mt-2 font-bold">
         {$t('exp_title_a')}<br />{$t('exp_title_b')}
@@ -81,7 +81,7 @@
         <li>
           <a
             href="/semestre/{sem.id}"
-            class="group grid grid-cols-[52px_1fr_auto] gap-4 items-center rounded-2xl border-2 p-4 sm:p-5 transition-colors {full ? 'border-stone-900 dark:border-stone-100 bg-white dark:bg-stone-900/40' : isNext ? 'border-stone-900 dark:border-stone-100 bg-white dark:bg-stone-900/40' : 'border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/40 hover:border-stone-400 dark:hover:border-stone-600'}"
+            class="group grid grid-cols-[52px_1fr_auto] gap-4 items-center rounded-2xl border-2 p-4 sm:p-5 transition-colors {full ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-900/40' : isNext ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-900/40' : 'border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 hover:border-stone-400 dark:hover:border-stone-600'}"
           >
             <span class="flex flex-col items-center gap-1">
               <span class="w-12 h-12 rounded-2xl grid place-items-center font-bold tabular-nums text-lg {full ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : isNext ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 animate-soft-pulse' : 'border-2 border-stone-300 dark:border-stone-700 text-stone-500'}">

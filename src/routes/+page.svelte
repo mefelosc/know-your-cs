@@ -31,7 +31,7 @@
 </section>
 
 <section class="mt-5 grid gap-4 md:grid-cols-[1fr_280px] md:items-stretch">
-  <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-4 sm:p-5">
+  <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-4 sm:p-5">
     <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{$t('brief_kicker')}</p>
     <div class="grid gap-2 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
       <p>{$t('brief_p1')}</p>
@@ -63,7 +63,7 @@
 {#if showStartModal}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={$t('start_modal_title')}>
     <button type="button" aria-label={$t('start_modal_back')} class="absolute inset-0 bg-black/50 cursor-default" on:click={() => (showStartModal = false)}></button>
-    <div class="relative rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl p-6 sm:p-7 max-w-sm text-center">
+    <div class="relative rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl p-6 sm:p-7 max-w-sm text-center">
       <h2 class="serif text-xl font-bold">{$t('start_modal_title')}</h2>
       <p class="text-sm text-stone-600 dark:text-stone-300 mt-2 leading-relaxed">{$t('start_modal_body')}</p>
       <div class="mt-5 flex gap-2 justify-center">

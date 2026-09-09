@@ -102,7 +102,7 @@
       {/if}
     {:else if b.type === 'image'}
       <!-- Figura em destaque: inteira, centralizada, sem float (que quebrava o texto) -->
-      <figure class="my-8 mx-auto max-w-[560px] overflow-hidden rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 shadow-lg bg-white dark:bg-stone-900/40">
+      <figure class="my-8 mx-auto max-w-[560px] overflow-hidden rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 shadow-lg bg-[#faf6ee] dark:bg-stone-900/40">
         <button
           type="button"
           on:click={() => openLightbox({ src: b.src, alt: b.alt, caption: plainCaption(b.caption), credit: b.credit, creditUrl: b.creditUrl })}
