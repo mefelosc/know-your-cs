@@ -27690,5 +27690,84 @@
       "title": "Como estudar este verbete",
       "text": "Como estudar este verbete | Explique sem olhar por que o programa não pode tocar o hardware e como a exceção programada resolve isso. Recite de cabeça o ritual: número num registrador, argumentos nos seguintes, ecall ou svc, retorno no registrador combinado. Compare x86-64, ARM64 e RISC-V pelo desenho, não pela tabela — e recite sem olhar: 1964, 1971, 1991, 2005 — SVC do 360, trap do Unix, int 0x80 do Linux, ABI congelada do x86-64. A prova exige 100%."
     }
+  ],
+  "codigo-maquina-encoding": [
+    {
+      "type": "lede",
+      "text": "E se a instrução assembly que você escreve com tanto carinho fosse, no fundo, só mais um número — um punhado de bits guardado na mesma memória que os dados? Esta aula apresenta o [código de máquina](https://pt.wikipedia.org/wiki/Código_de_máquina): a instrução como bits (opcode mais campos), os formatos R/I/S/B/U do RISC-V de passagem, a briga silenciosa do [endianness](https://pt.wikipedia.org/wiki/Endianness) na ordem dos bytes e o desmontar como leitura reversa. O sexto tópico da Fase 4 — CPU e Assembly, logo após syscall-abi."
+    },
+    {
+      "type": "heading",
+      "text": "O bit que manda: opcode e campos dentro da instrução"
+    },
+    {
+      "type": "paragraph",
+      "text": "Guarda esta virada de chave: instrução também é bit. Aquele ADD que no assembly parece palavra é, na memória, um número de 32 bits — e a CPU o lê fatiando campos: o opcode diz qual operação é, e os campos seguintes dizem onde estão os registradores e o valor imediato. É por isso que programa e dado moram juntos sem confusão: quem decide se um 32 bits é número ou ordem é o contador de programa apontando para ele como próxima instrução. Entendeu isso, entendeu o [código de máquina](https://pt.wikipedia.org/wiki/Código_de_máquina): processador não lê letras, lê campos de bits combinados."
+    },
+    {
+      "type": "paragraph",
+      "text": "E os formatos existem porque nem toda instrução precisa da mesma coisa. No RISC-V, de passagem, são seis desenhos com o opcode sempre nos mesmos 7 bits: o tipo R soma registrador com registrador, o tipo I carrega um imediato de 12 bits, o S guarda na memória, o B desvia comparando, o U carrega 20 bits de uma vez para endereços grandes, e o J salta longe. Não decore a tabela — decore o motivo: cada formato é um jeito de espremer opcode, registradores e imediato em 32 bits sem desperdício, com o opcode fixo no mesmo lugar para a decodificação ser rápida. Quando o formato muda, muda o que cabe nos campos, nunca a lógica de fatiar."
+    },
+    {
+      "type": "heading",
+      "text": "A ordem dos bytes: little-endian contra big-endian"
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora o detalhe que derruba gente experiente: um número de 4 bytes não cabe num endereço só, então alguém precisa decidir qual byte mora no endereço menor — e esse alguém é o [endianness](https://pt.wikipedia.org/wiki/Endianness). No little-endian (x86, ARM por padrão), o byte menos significativo vai primeiro, no endereço mais baixo; no big-endian, o mais significativo abre a fila, como a gente escreve no papel. O valor lógico é o mesmo, a ordem física inverte — e é por isso que o mesmo dump de memória se lê de dois jeitos dependendo da máquina. Guarde assim: endianness é a direção de leitura dos bytes de um número."
+    },
+    {
+      "type": "paragraph",
+      "text": "Um exemplo concreto para nunca mais confundir. Pegue 0x12345678 guardado no endereço 1000: numa máquina little-endian você encontra 78 no 1000, 56 no 1001, 34 no 1002 e 12 no 1003 — o \"menor\" primeiro; numa big-endian, 12 no 1000 e 78 no 1003, na ordem em que se lê. Na prática, isso morde quando você troca bytes com outra máquina, lê arquivo binário ou depura dump hexadecimal: o número está certo, a ordem de leitura é que trai. E um alívio honesto: dentro dos registradores a conta funciona igual — a briga é só na hora de guardar e carregar bytes da memória."
+    },
+    {
+      "type": "heading",
+      "text": "Onde isto se encaixa e para que serve"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este é o sexto tópico da Fase 4 — CPU e Assembly, logo após syscall-abi: lá você viu o programa pedindo favor ao kernel por exceção programada, aqui você desceu um degrau e viu do que o pedido é feito — bits de [código de máquina](https://pt.wikipedia.org/wiki/Código_de_máquina) com opcode e campos, formatos R/I/S/B/U do RISC-V, ordem dos bytes pelo [endianness](https://pt.wikipedia.org/wiki/Endianness) e o desmontar como leitura reversa. Serve para ler objdump sem medo, entender por que um binário de uma arquitetura quebra em outra e preparar o terreno da compilação e da memória: todo programa, no fundo, é número que a CPU finge que é ordem. Feche a aula recitando: instrução é bit com opcode e campos, formato organiza os campos, endianness ordena os bytes, desmontar lê de volta."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1945",
+          "title": "O programa armazenado mistura tudo",
+          "text": "O desenho de von Neumann guarda instruções e dados na mesma memória: nasce a pergunta que este tópico responde — se é tudo bit, como a CPU sabe o que é ordem e o que é número."
+        },
+        {
+          "year": "1964",
+          "title": "O System/360 congela o dialeto",
+          "text": "A IBM promete uma família inteira falando o mesmo [código de máquina](https://pt.wikipedia.org/wiki/Código_de_máquina): o formato da instrução vira contrato de compatibilidade, e opcode com campos passa a valer por décadas."
+        },
+        {
+          "year": "1985",
+          "title": "O ARM escolhe o lado dos bytes",
+          "text": "O ARM nasce little-endian (com modo big-endian de teimoso): a briga do [endianness](https://pt.wikipedia.org/wiki/Endianness) sai da teoria e vira configuração de processador que atravessa até o celular no seu bolso."
+        },
+        {
+          "year": "2010",
+          "title": "O RISC-V abre os formatos",
+          "text": "O RISC-V publica de graça seus formatos R/I/S/B/U com opcode fixo nos mesmos bits: qualquer um pode ler a especificação e entender como 32 bits viram soma, salto ou carga."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "A instrução como bits (opcode mais campos): no [código de máquina](https://pt.wikipedia.org/wiki/Código_de_máquina) a operação viaja no opcode e os operandos em campos de registradores e imediatos — processador não lê letras, fatia bits combinados.",
+        "Os formatos R/I/S/B/U do RISC-V: seis desenhos de 32 bits com o opcode sempre no mesmo lugar — R soma registradores, I carrega imediato, S guarda, B desvia, U e J alcançam longe — cada um espremendo o que a instrução precisa.",
+        "Little-endian contra big-endian na ordem dos bytes: o [endianness](https://pt.wikipedia.org/wiki/Endianness) decide qual byte mora no endereço menor — little guarda o menos significativo primeiro, big escreve na ordem de leitura — e o dump só faz sentido sabendo o lado.",
+        "Desmontar como leitura reversa: o desmontador pega bytes do [código de máquina](https://pt.wikipedia.org/wiki/Código_de_máquina) e reconstrói o assembly — opcode vira mnemônico, campos viram registradores — a tradução inversa do montador, byte por byte."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Como estudar este verbete: explique sem olhar por que instrução e dado podem morar juntos e quem decide o que é o quê. Desenhe de cabeça um R somando e um I com imediato, e escreva 0x12345678 nas duas ordens de bytes sem colar. Recite sem olhar: 1945, 1964, 1985, 2010 — programa armazenado, System/360, ARM, RISC-V. A prova exige 100%."
+    }
   ]
 }
