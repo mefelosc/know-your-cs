@@ -27223,5 +27223,127 @@
       "correctIndex": 3,
       "explanation": "Exactly: an ISR that fails to restore the context returns the program with corrupted registers — the next computation comes out wrong and the bug surfaces far from its cause."
     }
+  ],
+  "syscall-abi": [
+    {
+      "id": "abi-q1",
+      "question": "What is a system call (syscall)?",
+      "options": [
+        "A hardware error that shuts the machine down",
+        "A stack addressing mode",
+        "A deliberate exception requesting a kernel service",
+        "A timer interrupt switching processes"
+      ],
+      "correctIndex": 2,
+      "explanation": "Exactly: a syscall is the exception the program causes on purpose — the official front door into the kernel, via ecall or svc."
+    },
+    {
+      "id": "abi-q2",
+      "question": "How does the program hand its request to the kernel at syscall time?",
+      "options": [
+        "The call number in one register and arguments in the next ones",
+        "The program's source code copied into the kernel",
+        "The disk address written straight into the program counter",
+        "The whole stack dumped into kernel memory"
+      ],
+      "correctIndex": 0,
+      "explanation": "Right: first the number says which service it is, and the arguments travel in the following registers, all agreed by the ABI."
+    },
+    {
+      "id": "abi-q3",
+      "question": "What are ecall and svc?",
+      "options": [
+        "A register counting how many syscalls happened",
+        "The table of processes waiting for the CPU",
+        "The area where installed drivers live",
+        "The programmed-exception instruction that crosses into the kernel"
+      ],
+      "correctIndex": 3,
+      "explanation": "Perfect: ecall (RISC-V) and svc (ARM) are the official doorbell — the instruction that switches the CPU mode and hands the request to the kernel handler."
+    },
+    {
+      "id": "abi-q4",
+      "question": "What is the ABI?",
+      "options": [
+        "A program translating source code between languages",
+        "The binary contract: registers, stack, and alignment",
+        "A kind of non-maskable interrupt",
+        "The queue of syscalls waiting for service"
+      ],
+      "correctIndex": 1,
+      "explanation": "That is it: the ABI is the binary contract — which register carries what, how the stack is laid out, how data aligns. A similar API is not enough."
+    },
+    {
+      "id": "abi-q5",
+      "question": "On Linux on x86-64, how do the number, arguments, and return travel?",
+      "options": [
+        "Number on the stack and arguments on the disk",
+        "Arguments in the program counter and return in the vector",
+        "Number in rax, arguments in rdi/rsi/rdx, return in rax",
+        "Number in the timer and arguments in the NMI"
+      ],
+      "correctIndex": 2,
+      "explanation": "Exactly: number in rax, arguments in rdi, rsi, rdx and friends, crossing via the syscall instruction, return in rax."
+    },
+    {
+      "id": "abi-q6",
+      "question": "Do ARM64 (w8/x0, svc) and RISC-V (a7/a0, ecall) change the syscall design?",
+      "options": [
+        "Number and arguments in registers, programmed exception, agreed return",
+        "Source code recompiled on every call",
+        "Disk accessed directly by the user program",
+        "Timer switched off for the whole call"
+      ],
+      "correctIndex": 0,
+      "explanation": "Right: the design is identical — only the register names and the doorbell change. Memorize the design, not the table."
+    },
+    {
+      "id": "abi-q7",
+      "question": "A userspace program needs to read a file. How is the protection crossed?",
+      "options": [
+        "The program edits the interrupt vector by itself",
+        "The program crosses only through the official door, which raises the CPU mode",
+        "The kernel switches protection off during the day",
+        "The hardware ignores the mode and obeys any order"
+      ],
+      "correctIndex": 1,
+      "explanation": "Perfect: unprivileged means the hardware blocks; only the official door — the programmed exception — raises the mode and lets the kernel serve."
+    },
+    {
+      "id": "abi-q8",
+      "question": "Two systems share the same API but different ABIs. Does the binary run on both? Watch the API vs. ABI confusion.",
+      "options": [
+        "That the timer starts serving syscalls",
+        "That the NMI is switched off forever",
+        "That a matching API guarantees nothing if the ABI differs",
+        "That polling replaces the programmed exception"
+      ],
+      "correctIndex": 2,
+      "explanation": "Classic trap: a matching API is a source-code agreement; the binary obeys the ABI — change the register contract and the request arrives scrambled."
+    },
+    {
+      "id": "abi-q9",
+      "question": "With ordinary interrupts masked in a critical section, what happens to syscalls?",
+      "options": [
+        "Syscalls keep being served; the mask only holds ordinary interrupts",
+        "Syscalls switch to polling",
+        "The syscall vector is erased",
+        "The kernel switches privileged mode off"
+      ],
+      "correctIndex": 0,
+      "explanation": "That is it: masking delays ordinary requests, but the official syscall door stays open — a program asking the kernel for service is no maskable interrupt."
+    },
+    {
+      "id": "abi-q10",
+      "question": "A program puts the syscall number in the wrong register. What is the symptom?",
+      "options": [
+        "The program runs faster, without the contract's cost",
+        "Nothing: the kernel guesses the right number",
+        "Only the interrupt vector needs rewriting",
+        "The kernel runs a different service, reading arguments from the wrong place"
+      ],
+      "correctIndex": 3,
+      "explanation": "Exactly: wrong number, wrong register, wrong request — the kernel faithfully serves what arrived, and the bug surfaces far from its cause, in the swapped service."
+    }
   ]
 }

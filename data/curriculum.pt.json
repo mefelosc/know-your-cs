@@ -24544,6 +24544,260 @@
         "depth": 2
       },
       {
+        "id": "syscall-abi",
+        "areaId": "f4",
+        "title": "Syscalls e ABI",
+        "why": "A porta do kernel: ecall, registradores e contrato.",
+        "explainPrompt": "Explique syscall como exceção programada, número+argumentos em registradores, ABI e userspace vs kernel.",
+        "readings": [
+          {
+            "title": "Chamada de sistema (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Chamada_de_sistema",
+            "desc": "A porta oficial: syscalls do Unix ao Linux, em português."
+          },
+          {
+            "title": "Interface binária de aplicação (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Interface_bin%C3%A1ria_de_aplica%C3%A7%C3%A3o",
+            "desc": "O contrato binário: ABI além da API, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Computer Systems: A Programmer's Perspective",
+            "author": "Bryant & O'Hallaron",
+            "chapter": "Cap. 8: exceções e syscalls",
+            "desc": "Do ecall ao handler: CS:APP na travessia."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "abi-q1",
+            "question": "O que é uma chamada de sistema (syscall)?",
+            "options": [
+              "Um erro de hardware que desliga a máquina",
+              "Um modo de endereçamento da pilha",
+              "Uma exceção proposital que pede um serviço ao kernel",
+              "Uma interrupção do timer que troca de processo"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso mesmo: syscall é a exceção que o programa causa de propósito — a porta oficial de entrada no kernel, via ecall ou svc."
+          },
+          {
+            "id": "abi-q2",
+            "question": "Como o programa entrega o pedido ao kernel na hora da syscall?",
+            "options": [
+              "O número da chamada num registrador e os argumentos nos seguintes",
+              "O código-fonte do programa copiado para o kernel",
+              "O endereço do disco escrito direto no contador de programa",
+              "A pilha inteira descarregada na memória do kernel"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exato: primeiro o número diz qual serviço é, e os argumentos viajam nos registradores seguintes, tudo combinado pela ABI."
+          },
+          {
+            "id": "abi-q3",
+            "question": "O que são ecall e svc?",
+            "options": [
+              "Um registrador que conta quantas syscalls ocorreram",
+              "A tabela de processos esperando pela CPU",
+              "A área onde ficam os drivers instalados",
+              "A instrução de exceção programada que atravessa para o kernel"
+            ],
+            "correctIndex": 3,
+            "explanation": "Perfeito: ecall (RISC-V) e svc (ARM) são a campainha oficial — a instrução que troca o modo da CPU e entrega o pedido ao tratador do kernel."
+          },
+          {
+            "id": "abi-q4",
+            "question": "O que é a ABI?",
+            "options": [
+              "Um programa que traduz código-fonte entre linguagens",
+              "O contrato binário: registradores, pilha e alinhamento",
+              "Um tipo de interrupção não mascarável",
+              "A fila de syscalls esperando atendimento"
+            ],
+            "correctIndex": 1,
+            "explanation": "Isso: a ABI é o contrato binário — qual registrador leva o quê, como a pilha se organiza, como os dados se alinham. API parecida não basta."
+          },
+          {
+            "id": "abi-q5",
+            "question": "No Linux em x86-64, como viajam número, argumentos e retorno?",
+            "options": [
+              "Número na pilha e argumentos no disco",
+              "Argumentos no contador de programa e retorno no vetor",
+              "Número no rax, argumentos em rdi/rsi/rdx, retorno no rax",
+              "Número no timer e argumentos na NMI"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exato: número no rax, argumentos em rdi, rsi, rdx e amigos, travessia pela instrução syscall, retorno no rax."
+          },
+          {
+            "id": "abi-q6",
+            "question": "ARM64 (w8/x0, svc) e RISC-V (a7/a0, ecall) mudam o desenho da syscall?",
+            "options": [
+              "Número e argumentos em registradores, exceção programada, retorno combinado",
+              "Código-fonte recompilado a cada chamada",
+              "Disco acessado direto pelo programa de usuário",
+              "Timer desligado durante toda a chamada"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso mesmo: o desenho é idêntico — só mudam os nomes dos registradores e da campainha. Decore o desenho, não a tabela."
+          },
+          {
+            "id": "abi-q7",
+            "question": "Um programa em userspace precisa ler um arquivo. Como a proteção é atravessada?",
+            "options": [
+              "O programa edita o vetor de interrupções sozinho",
+              "O programa atravessa só pela porta oficial, que eleva o modo da CPU",
+              "O kernel desliga a proteção durante o dia",
+              "O hardware ignora o modo e obedece qualquer ordem"
+            ],
+            "correctIndex": 1,
+            "explanation": "Perfeito: sem privilégio o hardware barra; só a porta oficial — a exceção programada — eleva o modo e deixa o kernel atender."
+          },
+          {
+            "id": "abi-q8",
+            "question": "Dois sistemas têm a mesma API, mas ABIs diferentes. O binário roda nos dois? Cuidado com a confusão API × ABI.",
+            "options": [
+              "Que o timer passa a atender syscalls",
+              "Que a NMI é desligada para sempre",
+              "Que API igual não garante nada se a ABI diferir",
+              "Que o polling substitui a exceção programada"
+            ],
+            "correctIndex": 2,
+            "explanation": "Pegadinha clássica: API igual é acordo de código-fonte; quem manda no binário é a ABI — mudou o contrato de registradores, o pedido chega trocado."
+          },
+          {
+            "id": "abi-q9",
+            "question": "Com as interrupções comuns mascaradas num trecho crítico, o que acontece com as syscalls?",
+            "options": [
+              "As syscalls continuam atendidas; máscara segura só interrupções comuns",
+              "As syscalls passam a usar polling",
+              "O vetor de syscalls é apagado",
+              "O kernel desliga o modo privilegiado"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso: mascarar adia os pedidos comuns, mas a porta oficial das syscalls continua — programa pedindo serviço ao kernel não é interrupção mascarável."
+          },
+          {
+            "id": "abi-q10",
+            "question": "Um programa põe o número da syscall no registrador errado. Qual o sintoma?",
+            "options": [
+              "O programa roda mais rápido, sem o custo do contrato",
+              "Nada: o kernel adivinha o número certo",
+              "Só o vetor de interrupções precisa ser reescrito",
+              "O kernel executa outro serviço, com argumentos lidos do lugar errado"
+            ],
+            "correctIndex": 3,
+            "explanation": "Exato: número errado, registrador errado, pedido errado — o kernel atende fielmente o que chegou, e o bug aparece longe da causa, no serviço trocado."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Me Salva Sistemas Operacionais: O que é um TRAP? Modo Kernel vs Modo Usuário",
+            "url": "https://www.youtube.com/watch?v=oYNx72O5r8I",
+            "meta": "Prof. Santiago · Me Salva SO",
+            "desc": "TRAP, kernel e usuário: a porta de entrada em 4 minutos."
+          },
+          {
+            "title": "Sistemas Operacionais: Modos de acesso e chamadas ao sistema",
+            "url": "https://www.youtube.com/watch?v=XxCR8dxVfNA",
+            "meta": "Rafael Feitosa · SO aula 6",
+            "desc": "Modos de acesso e syscalls: a aula completa."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Priv_rings.svg/960px-Priv_rings.svg.png",
+          "alt": "Anéis de proteção do processador",
+          "caption": "Anel 0 manda, anel 3 pede: a syscall atravessando as fronteiras.",
+          "credit": "CC BY-SA 3.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Priv_rings.svg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "E se um programa comum precisasse ler um arquivo do disco, mas fosse proibido de tocar o hardware diretamente — como ele pediria esse favor sem quebrar a proteção do sistema? Esta aula apresenta a chamada de sistema e a ABI: a [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) como porta de entrada do kernel através de uma exceção programada (ecall no RISC-V, svc no ARM), o número da chamada e os argumentos viajando em registradores, a [interface binária](https://pt.wikipedia.org/wiki/Interface_binária_de_aplicação) como contrato que diz qual registrador leva o quê, e a travessia entre o mundo do usuário e o mundo do kernel através do anel de proteção. O quinto tópico da Fase 4 — CPU e Assembly, logo após interrupções e exceções."
+          },
+          {
+            "type": "heading",
+            "text": "A porta de entrada: pedir favor ao kernel sem tocar o hardware"
+          },
+          {
+            "type": "paragraph",
+            "text": "Um programa de usuário vive numa redoma: ele não pode ler o disco, falar com a rede nem criar processos sozinho, porque o hardware só obedece essas ordens em modo privilegiado. A saída é elegante — em vez de furar a redoma, o programa bate à porta: ele coloca o número da [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) num registrador combinado, empilha os argumentos nos registradores seguintes e executa a instrução de exceção programada, o ecall no RISC-V ou o svc no ARM. Essa instrução não é um erro, é um pedido de propósito: a CPU troca de modo, salta para o tratador do kernel e o programa acorda só quando a resposta já está pronta. Guarde assim: syscall é exceção que o programa causa de propósito para atravessar a redoma."
+          },
+          {
+            "type": "paragraph",
+            "text": "E a travessia tem ritual de passaporte. A [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) chega com o número dizendo qual serviço é — abrir arquivo, escrever, sair — e cada argumento no seu registrador, exatamente como combinado; na volta, outro registrador traz o resultado ou o código de erro. Nada disso é improviso: quem decide qual registrador leva o número, quais levam argumentos e quem limpa a pilha é a [interface binária](https://pt.wikipedia.org/wiki/Interface_binária_de_aplicação), a ABI. Pense na ABI como o contrato do prédio: ela fixa larguras, alinhamento, ordem dos registradores e como a pilha é organizada, e qualquer compilador ou kernel que assine o contrato conversa sem precisar se conhecer. Quebrou o contrato, o argumento cai no registrador errado e o kernel entende outro pedido."
+          },
+          {
+            "type": "heading",
+            "text": "O contrato binário: registradores, pilha e alinhamento"
+          },
+          {
+            "type": "paragraph",
+            "text": "A [interface binária](https://pt.wikipedia.org/wiki/Interface_binária_de_aplicação) merece o nome com calma: interface porque define a fronteira entre dois mundos, binária porque vale para código já compilado, não para código-fonte. Duas partes dela aparecem em toda chamada: a convenção de chamada — qual registrador carrega cada argumento, onde vai o valor de retorno, quem preserva o quê — e as regras de dados — tamanho de cada tipo, alinhamento na memória, como estruturas são empacotadas. É por isso que um programa compilado para um sistema nem sempre roda em outro mesmo com a mesma CPU: mudou a ABI, mudou o combinado, e o número 1 na tabela de um pode ser \"escrever\" e no outro \"sair\". API parecida não basta; o binário precisa falar o mesmo dialeto de registradores."
+          },
+          {
+            "type": "paragraph",
+            "text": "Um exemplo concreto ajuda a fixar. No Linux em x86-64, o número da [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) vai no rax, os argumentos seguem em rdi, rsi, rdx e amigos, e a instrução syscall faz a travessia; o retorno volta no rax, com erro sinalizado por valores negativos. No ARM64 o número viaja no w8, os argumentos em x0 a x5, e a porta de entrada chama-se svc; no RISC-V, o número vai no a7, os argumentos em a0 a a5, e a porta é o ecall. Detalhes diferentes, desenho idêntico: número mais argumentos em registradores, instrução de exceção programada, kernel atende, retorno num registrador combinado. Quando decorar, decore o desenho, não a tabela — tabelas mudam, o desenho fica."
+          },
+          {
+            "type": "heading",
+            "text": "Onde isto se encaixa e para que serve"
+          },
+          {
+            "type": "paragraph",
+            "text": "Este é o quinto tópico da Fase 4 — CPU e Assembly, logo após interrupções e exceções: lá você viu a [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) como uma exceção de propósito no meio das síncronas e assíncronas, aqui você aprendeu a mecânica completa — número e argumentos em registradores, ecall e svc como campainha, ABI como contrato de registradores, pilha e alinhamento, e a passagem do userspace para o kernel através do anel de proteção. Serve para ler strace sem medo, entender por que um binário roda aqui e quebra ali, e preparar o terreno dos processos e da memória virtual: todo kernel moderno é, no fundo, um balcão de syscalls bem guardado. Feche a aula recitando: programa pede por exceção programada, número e argumentos em registradores, ABI é o contrato binário, userspace atravessa para o kernel pelo anel de proteção."
+          },
+          {
+            "type": "timeline",
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "year": "1964",
+                "title": "O System/360 inventa a campainha oficial",
+                "text": "A instrução SVC do System/360 transforma o pedido ao supervisor em parte da arquitetura: a [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) deixa de ser gambiarra e vira porta de entrada documentada do kernel."
+              },
+              {
+                "year": "1971",
+                "title": "O Unix organiza o balcão de pedidos",
+                "text": "As primeiras versões do Unix fixam a tabela de chamadas com números estáveis e a instrução trap como travessia: programa pede pelo número, kernel atende pelo número — nasce o dialeto que todo Unix herdaria."
+              },
+              {
+                "year": "1991",
+                "title": "O Linux atende pelo int 0x80",
+                "text": "O Linux inicial recebe syscalls pela interrupção de software 0x80, com número no eax e argumentos nos demais registradores: milhões de programadores aprendem o ritual número-em-registrador na prática."
+              },
+              {
+                "year": "2005",
+                "title": "A travessia fica rápida e o contrato congela",
+                "text": "As CPUs ganham instruções dedicadas de entrada no kernel e o Linux em x86-64 congela sua ABI de [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema): número no rax, argumentos em rdi e amigos, retorno no rax — o contrato que segura a compatibilidade até hoje."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "A [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) como exceção programada (ecall e svc): o programa não toca o hardware, ele executa de propósito a instrução que troca o modo da CPU e entrega o pedido ao tratador do kernel.",
+              "Número da chamada mais argumentos em registradores: cada serviço tem um número e os argumentos viajam em registradores combinados — rax e rdi no x86-64, w8 e x0 no ARM64, a7 e a0 no RISC-V — com o retorno voltando em registrador combinado.",
+              "A [interface binária](https://pt.wikipedia.org/wiki/Interface_binária_de_aplicação) como contrato (registradores, pilha, alinhamento): a ABI fixa qual registrador leva o quê, como a pilha é organizada e como os dados se alinham — binário só conversa com kernel que assine o mesmo contrato.",
+              "Userspace contra kernel e o anel de proteção na passagem: o programa roda sem privilégio e atravessa para o modo privilegiado só pela porta oficial; fora dela, o hardware barra o acesso e protege o sistema."
+            ]
+          },
+          {
+            "type": "callout",
+            "title": "Como estudar este verbete",
+            "text": "Como estudar este verbete | Explique sem olhar por que o programa não pode tocar o hardware e como a exceção programada resolve isso. Recite de cabeça o ritual: número num registrador, argumentos nos seguintes, ecall ou svc, retorno no registrador combinado. Compare x86-64, ARM64 e RISC-V pelo desenho, não pela tabela — e recite sem olhar: 1964, 1971, 1991, 2005 — SVC do 360, trap do Unix, int 0x80 do Linux, ABI congelada do x86-64. A prova exige 100%."
+          }
+        ],
+        "requires": [
+          "interrupcoes-excecoes"
+        ],
+        "buildsOn": "Avança de interrupcoes-excecoes: a exceção proposital vira a porta de entrada do kernel, com a ABI como contrato de registradores.",
+        "depth": 2
+      },
+      {
         "id": "memoria-cache",
         "areaId": "f4",
         "title": "Hierarquia de memória e cache",

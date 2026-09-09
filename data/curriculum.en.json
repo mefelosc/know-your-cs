@@ -24527,6 +24527,260 @@
         "depth": 2
       },
       {
+        "id": "syscall-abi",
+        "areaId": "f4",
+        "title": "Syscalls and ABI",
+        "why": "The kernel's door: ecall, registers and contract.",
+        "explainPrompt": "Explain syscalls as programmed exceptions, number+args in registers, ABI and userspace vs kernel.",
+        "readings": [
+          {
+            "title": "System call (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/System_call",
+            "desc": "The official door: syscalls from Unix to Linux, in English."
+          },
+          {
+            "title": "Application binary interface (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Application_binary_interface",
+            "desc": "The binary contract: ABI beyond API, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Computer Systems: A Programmer's Perspective",
+            "author": "Bryant & O'Hallaron",
+            "chapter": "Cap. 8: exceções e syscalls",
+            "desc": "Do ecall ao handler: CS:APP na travessia."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "abi-q1",
+            "question": "What is a system call (syscall)?",
+            "options": [
+              "A hardware error that shuts the machine down",
+              "A stack addressing mode",
+              "A deliberate exception requesting a kernel service",
+              "A timer interrupt switching processes"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: a syscall is the exception the program causes on purpose — the official front door into the kernel, via ecall or svc."
+          },
+          {
+            "id": "abi-q2",
+            "question": "How does the program hand its request to the kernel at syscall time?",
+            "options": [
+              "The call number in one register and arguments in the next ones",
+              "The program's source code copied into the kernel",
+              "The disk address written straight into the program counter",
+              "The whole stack dumped into kernel memory"
+            ],
+            "correctIndex": 0,
+            "explanation": "Right: first the number says which service it is, and the arguments travel in the following registers, all agreed by the ABI."
+          },
+          {
+            "id": "abi-q3",
+            "question": "What are ecall and svc?",
+            "options": [
+              "A register counting how many syscalls happened",
+              "The table of processes waiting for the CPU",
+              "The area where installed drivers live",
+              "The programmed-exception instruction that crosses into the kernel"
+            ],
+            "correctIndex": 3,
+            "explanation": "Perfect: ecall (RISC-V) and svc (ARM) are the official doorbell — the instruction that switches the CPU mode and hands the request to the kernel handler."
+          },
+          {
+            "id": "abi-q4",
+            "question": "What is the ABI?",
+            "options": [
+              "A program translating source code between languages",
+              "The binary contract: registers, stack, and alignment",
+              "A kind of non-maskable interrupt",
+              "The queue of syscalls waiting for service"
+            ],
+            "correctIndex": 1,
+            "explanation": "That is it: the ABI is the binary contract — which register carries what, how the stack is laid out, how data aligns. A similar API is not enough."
+          },
+          {
+            "id": "abi-q5",
+            "question": "On Linux on x86-64, how do the number, arguments, and return travel?",
+            "options": [
+              "Number on the stack and arguments on the disk",
+              "Arguments in the program counter and return in the vector",
+              "Number in rax, arguments in rdi/rsi/rdx, return in rax",
+              "Number in the timer and arguments in the NMI"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: number in rax, arguments in rdi, rsi, rdx and friends, crossing via the syscall instruction, return in rax."
+          },
+          {
+            "id": "abi-q6",
+            "question": "Do ARM64 (w8/x0, svc) and RISC-V (a7/a0, ecall) change the syscall design?",
+            "options": [
+              "Number and arguments in registers, programmed exception, agreed return",
+              "Source code recompiled on every call",
+              "Disk accessed directly by the user program",
+              "Timer switched off for the whole call"
+            ],
+            "correctIndex": 0,
+            "explanation": "Right: the design is identical — only the register names and the doorbell change. Memorize the design, not the table."
+          },
+          {
+            "id": "abi-q7",
+            "question": "A userspace program needs to read a file. How is the protection crossed?",
+            "options": [
+              "The program edits the interrupt vector by itself",
+              "The program crosses only through the official door, which raises the CPU mode",
+              "The kernel switches protection off during the day",
+              "The hardware ignores the mode and obeys any order"
+            ],
+            "correctIndex": 1,
+            "explanation": "Perfect: unprivileged means the hardware blocks; only the official door — the programmed exception — raises the mode and lets the kernel serve."
+          },
+          {
+            "id": "abi-q8",
+            "question": "Two systems share the same API but different ABIs. Does the binary run on both? Watch the API vs. ABI confusion.",
+            "options": [
+              "That the timer starts serving syscalls",
+              "That the NMI is switched off forever",
+              "That a matching API guarantees nothing if the ABI differs",
+              "That polling replaces the programmed exception"
+            ],
+            "correctIndex": 2,
+            "explanation": "Classic trap: a matching API is a source-code agreement; the binary obeys the ABI — change the register contract and the request arrives scrambled."
+          },
+          {
+            "id": "abi-q9",
+            "question": "With ordinary interrupts masked in a critical section, what happens to syscalls?",
+            "options": [
+              "Syscalls keep being served; the mask only holds ordinary interrupts",
+              "Syscalls switch to polling",
+              "The syscall vector is erased",
+              "The kernel switches privileged mode off"
+            ],
+            "correctIndex": 0,
+            "explanation": "That is it: masking delays ordinary requests, but the official syscall door stays open — a program asking the kernel for service is no maskable interrupt."
+          },
+          {
+            "id": "abi-q10",
+            "question": "A program puts the syscall number in the wrong register. What is the symptom?",
+            "options": [
+              "The program runs faster, without the contract's cost",
+              "Nothing: the kernel guesses the right number",
+              "Only the interrupt vector needs rewriting",
+              "The kernel runs a different service, reading arguments from the wrong place"
+            ],
+            "correctIndex": 3,
+            "explanation": "Exactly: wrong number, wrong register, wrong request — the kernel faithfully serves what arrived, and the bug surfaces far from its cause, in the swapped service."
+          }
+        ],
+        "videos": [
+          {
+            "title": "System Calls",
+            "url": "https://www.youtube.com/watch?v=lhToWeuWWfw",
+            "meta": "Neso Academy · Operating Systems",
+            "desc": "User mode, kernel mode and examples: syscalls from zero."
+          },
+          {
+            "title": "Types of System Calls",
+            "url": "https://www.youtube.com/watch?v=EavqupVh8ls",
+            "meta": "Neso Academy · Operating Systems",
+            "desc": "Process, file, device, info and comm: the five families."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Priv_rings.svg/960px-Priv_rings.svg.png",
+          "alt": "CPU protection rings",
+          "caption": "Ring 0 commands, ring 3 asks: the syscall crossing borders.",
+          "credit": "CC BY-SA 3.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Priv_rings.svg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "What if an ordinary program needed to read a file from disk but was forbidden from touching the hardware directly — how would it ask for that favor without breaking the system's protection? This lesson introduces the system call and the ABI: the [system call](https://en.wikipedia.org/wiki/System_call) as the kernel's front door through a programmed exception (ecall on RISC-V, svc on ARM), the call number and arguments traveling in registers, the [binary interface](https://en.wikipedia.org/wiki/Application_binary_interface) as the contract saying which register carries what, and the crossing from the user world to the kernel world through the protection ring. The fifth topic of Phase 4 — CPU and Assembly, right after interrupts and exceptions."
+          },
+          {
+            "type": "heading",
+            "text": "The front door: asking the kernel without touching hardware"
+          },
+          {
+            "type": "paragraph",
+            "text": "A user program lives inside a dome: it cannot read the disk, talk to the network, or spawn processes on its own, because the hardware only obeys such orders in privileged mode. The way out is elegant — instead of breaking the dome, the program knocks on the door: it puts the [system call](https://en.wikipedia.org/wiki/System_call) number in an agreed register, loads the arguments into the following registers, and executes the programmed-exception instruction, ecall on RISC-V or svc on ARM. That instruction is not a bug, it is a deliberate request: the CPU switches mode, jumps to the kernel handler, and the program wakes up only when the answer is ready. Remember it this way: a syscall is an exception the program causes on purpose to cross the dome."
+          },
+          {
+            "type": "paragraph",
+            "text": "And the crossing follows a passport ritual. The [system call](https://en.wikipedia.org/wiki/System_call) arrives with its number saying which service it wants — open a file, write, exit — and each argument in its own register, exactly as agreed; on the way back, another register carries the result or the error code. None of this is improvised: what decides which register holds the number, which hold arguments, and who cleans up the stack is the [binary interface](https://en.wikipedia.org/wiki/Application_binary_interface), the ABI. Think of the ABI as the building's contract: it fixes widths, alignment, register order, and stack layout, and any compiler or kernel that signs the contract can talk without ever meeting. Break the contract and the argument lands in the wrong register, so the kernel hears a different request."
+          },
+          {
+            "type": "heading",
+            "text": "The binary contract: registers, stack, and alignment"
+          },
+          {
+            "type": "paragraph",
+            "text": "The [binary interface](https://en.wikipedia.org/wiki/Application_binary_interface) earns its name slowly: interface because it defines the boundary between two worlds, binary because it holds for already-compiled code, not source code. Two parts of it show up in every call: the calling convention — which register carries each argument, where the return value goes, who preserves what — and the data rules — each type's size, memory alignment, how structs get packed. That is why a program compiled for one system may refuse to run on another even on the same CPU: change the ABI and the deal changes, so number 1 in one table can mean \"write\" and in another \"exit\". A similar API is not enough; the binary must speak the same register dialect."
+          },
+          {
+            "type": "paragraph",
+            "text": "A concrete example makes it stick. On Linux on x86-64, the [system call](https://en.wikipedia.org/wiki/System_call) number goes in rax, arguments follow in rdi, rsi, rdx and friends, and the syscall instruction makes the crossing; the return comes back in rax, with errors signaled by negative values. On ARM64 the number travels in w8, arguments in x0 through x5, and the front door is called svc; on RISC-V, the number goes in a7, arguments in a0 through a5, and the door is ecall. Different details, identical design: number plus arguments in registers, programmed-exception instruction, kernel serves, return in an agreed register. When memorizing, memorize the design, not the table — tables change, the design stays."
+          },
+          {
+            "type": "heading",
+            "text": "Where this fits and what it is for"
+          },
+          {
+            "type": "paragraph",
+            "text": "This is the fifth topic of Phase 4 — CPU and Assembly, right after interrupts and exceptions: there you met the [system call](https://en.wikipedia.org/wiki/System_call) as a deliberate exception among the synchronous and asynchronous ones, and here you learned the full mechanics — number and arguments in registers, ecall and svc as the doorbell, the ABI as the contract of registers, stack, and alignment, and the passage from userspace to the kernel through the protection ring. It lets you read strace without fear, understand why a binary runs here and breaks there, and prepares the ground for processes and virtual memory: every modern kernel is, at heart, a well-guarded counter of syscalls. Close the lesson by reciting: programs ask through a programmed exception, number and arguments in registers, the ABI is the binary contract, userspace crosses into the kernel through the protection ring."
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1964",
+                "title": "The System/360 invents the official doorbell",
+                "text": "The System/360's SVC instruction turns the request to the supervisor into part of the architecture: the [system call](https://en.wikipedia.org/wiki/System_call) stops being a hack and becomes the kernel's documented front door."
+              },
+              {
+                "year": "1971",
+                "title": "Unix organizes the request counter",
+                "text": "Early Unix versions fix the call table with stable numbers and the trap instruction as the crossing: programs ask by number, the kernel serves by number — the dialect every Unix would inherit."
+              },
+              {
+                "year": "1991",
+                "title": "Linux serves through int 0x80",
+                "text": "Early Linux receives syscalls via software interrupt 0x80, with the number in eax and arguments in the other registers: millions of programmers learn the number-in-a-register ritual hands-on."
+              },
+              {
+                "year": "2005",
+                "title": "The crossing gets fast and the contract freezes",
+                "text": "CPUs gain dedicated kernel-entry instructions and Linux on x86-64 freezes its [system call](https://en.wikipedia.org/wiki/System_call) ABI: number in rax, arguments in rdi and friends, return in rax — the contract holding compatibility to this day."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "The [system call](https://en.wikipedia.org/wiki/System_call) as a programmed exception (ecall and svc): the program never touches hardware; it deliberately executes the instruction that switches the CPU mode and hands the request to the kernel handler.",
+              "Call number plus arguments in registers: each service has a number and arguments travel in agreed registers — rax and rdi on x86-64, w8 and x0 on ARM64, a7 and a0 on RISC-V — with the return coming back in an agreed register.",
+              "The [binary interface](https://en.wikipedia.org/wiki/Application_binary_interface) as the contract (registers, stack, alignment): the ABI fixes which register carries what, how the stack is laid out, and how data aligns — a binary only talks to a kernel signing the same contract.",
+              "Userspace versus kernel and the protection ring at the crossing: the program runs unprivileged and steps into privileged mode only through the official door; anywhere else, the hardware blocks access and protects the system."
+            ]
+          },
+          {
+            "type": "callout",
+            "title": "How to study this entry",
+            "text": "How to study this entry | Explain without looking why the program cannot touch hardware and how the programmed exception solves it. Recite the ritual by heart: number in one register, arguments in the next ones, ecall or svc, return in the agreed register. Compare x86-64, ARM64, and RISC-V by design, not by table — and recite without looking: 1964, 1971, 1991, 2005 — the 360's SVC, Unix's trap, Linux's int 0x80, the frozen x86-64 ABI. The exam demands 100%."
+          }
+        ],
+        "requires": [
+          "interrupcoes-excecoes"
+        ],
+        "buildsOn": "Builds on interrupts-exceptions: the deliberate exception becomes the kernel's front door, with the ABI as the register contract.",
+        "depth": 2
+      },
+      {
         "id": "memoria-cache",
         "areaId": "f4",
         "title": "Memory hierarchy and cache",
