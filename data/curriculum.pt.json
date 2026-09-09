@@ -46015,6 +46015,260 @@
         "depth": 3
       },
       {
+        "id": "tratamento-erros",
+        "areaId": "f8",
+        "title": "Tratamento de erros",
+        "why": "Todo paradigma tropeça: exceções vs valores.",
+        "explainPrompt": "Explique códigos vs exceções, checked/unchecked, Result/Option e ?, panic e erros em concorrência.",
+        "readings": [
+          {
+            "title": "Tratamento de exceção (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Tratamento_de_exce%C3%A7%C3%A3o",
+            "desc": "Exceções em português."
+          },
+          {
+            "title": "Teste de software (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Teste_de_software",
+            "desc": "Quem pega o erro, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Effective Java",
+            "author": "Joshua Bloch",
+            "chapter": "Cap. 10: exceções",
+            "desc": "Exceções com juízo."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "err-q1",
+            "question": "Qual é a ideia central do tratamento de erros?",
+            "options": [
+              "Decidir de antemão quem detecta a falha, quem é avisado e o que acontece com a execução",
+              "Espalhar prints de debug pelo código para achar o culpado depois do estrago",
+              "Reiniciar o programa automaticamente sempre que algo sair do esperado",
+              "Esconder mensagens de erro para o usuário nunca perceber a falha"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso: tratar erro é combinar antes quem detecta, quem é avisado e o que acontece com a execução — em vez de improvisar na hora do estrago."
+          },
+          {
+            "id": "err-q2",
+            "question": "O que acontece quando uma exceção é lançada e ninguém a captura?",
+            "options": [
+              "A exceção sobe a pilha e, sem captura, aborta o programa com rastreamento de pilha",
+              "A exceção é ignorada e a função retorna zero automaticamente",
+              "O programa tenta de novo sozinho até a operação dar certo",
+              "A exceção vira aviso no log e a execução continua de onde parou"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso: exceção sem captura sobe a pilha até o topo e aborta o programa com o rastreamento — por isso todo lançamento precisa de um plano de captura."
+          },
+          {
+            "id": "err-q3",
+            "question": "O que são as exceções checadas do Java?",
+            "options": [
+              "Exceções tão graves que nem o programador mais experiente consegue capturar",
+              "Exceções verificadas só em tempo de execução por um monitor externo",
+              "Exceções que o compilador obriga a declarar na assinatura ou capturar no chamador",
+              "Exceções reservadas ao sistema operacional, fora do alcance do código comum"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso: na checada, o compilador fiscaliza — ou a função declara que lança, ou o chamador captura. É contrato cobrado em compilação, não conselho."
+          },
+          {
+            "id": "err-q4",
+            "question": "Por que recursos abertos exigem cuidado extra quando há exceções?",
+            "options": [
+              "Recursos abertos tornam as exceções mais rápidas por reaproveitar descritores",
+              "Exceções fecham recursos sozinhas, então nenhum cuidado extra é preciso",
+              "Recursos abertos impedem o lançamento de exceções por trava do sistema",
+              "A saída abrupta pode pular a limpeza, deixando arquivo, conexão ou trava vazando"
+            ],
+            "correctIndex": 3,
+            "explanation": "Isso: a saída não-local pula o caminho normal, então arquivo, conexão ou trava podem ficar abertos — daí a necessidade de limpeza garantida como finally e RAII."
+          },
+          {
+            "id": "err-q5",
+            "question": "O que significa um Result ser Ok com um valor dentro?",
+            "options": [
+              "Que a operação falhou mas o valor padrão foi usado no lugar",
+              "Que a operação teve sucesso e carrega o valor dentro de Ok",
+              "Que o resultado ainda está sendo calculado em segundo plano",
+              "Que o erro foi registrado e pode ser ignorado com segurança"
+            ],
+            "correctIndex": 1,
+            "explanation": "Isso: Ok carrega o valor do sucesso; o Err carrega o motivo da falha. O envelope obriga o chamador a abrir e encarar um dos dois."
+          },
+          {
+            "id": "err-q6",
+            "question": "O que o operador de propagação de erro faz ao encontrar um Err?",
+            "options": [
+              "Transforma o erro em exceção lançada para o topo da pilha",
+              "Registra o erro num arquivo de log e continua com valor nulo",
+              "Devolve o erro imediatamente ao chamador e desembrulha o sucesso",
+              "Tenta a operação de novo com espera exponencial até dar certo"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso: o operador de propagação é atalho para deu erro, devolva agora — o chamador recebe o Err sem pirâmide de ifs, e o Ok desembrulha e segue."
+          },
+          {
+            "id": "err-q7",
+            "question": "Qual a vantagem de Option sobre o null para representar ausência?",
+            "options": [
+              "Option ocupa menos memória que qualquer ponteiro nulo",
+              "O compilador obriga a tratar a ausência antes de usar o valor",
+              "Option converte ausência em exceção automaticamente",
+              "Null é checado em compilação e Option só em execução"
+            ],
+            "correctIndex": 1,
+            "explanation": "Isso: com Option, a ausência é um caso do tipo — Some ou None — e o compilador barra o uso direto sem tratar. Null deixa a ausência invisível até estourar."
+          },
+          {
+            "id": "err-q8",
+            "question": "Quando preferir erro como valor em vez de exceção?",
+            "options": [
+              "Em falhas esperadas e recuperáveis, que o chamador resolve no local",
+              "Em todo erro, sem exceção, para manter um único mecanismo",
+              "Só em programas sem testes, onde o valor substitui a cobertura",
+              "Apenas quando a linguagem não oferece nenhum suporte a exceções"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso: falha que faz parte do domínio — entrada ruim, rede fora — o chamador resolve ali. Exceção é para o extraordinário, não para o roteiro de todo dia."
+          },
+          {
+            "id": "err-q9",
+            "question": "Qual o problema do catch vazio que nada faz com a exceção?",
+            "options": [
+              "Ele deixa o programa mais lento por capturar classes demais",
+              "Ele quebra a compilação em linguagens de tipagem estática",
+              "Ele duplica a mensagem de erro no console sem necessidade",
+              "Ele esconde a falha e transforma o sintoma futuro em mistério sem rastro"
+            ],
+            "correctIndex": 3,
+            "explanation": "Isso: o catch vazio finge que nada aconteceu — o sintoma reaparece longe, sem rastro. Trate, propague ou registre; silêncio nunca."
+          },
+          {
+            "id": "err-q10",
+            "question": "Como separar falha recuperável de bug na hora de escolher o mecanismo?",
+            "options": [
+              "Toda falha deve virar exceção, e todo bug deve virar valor silencioso",
+              "A distinção não importa: o mecanismo é intercambiável sem custo",
+              "Falha esperada pede valor tratado ali; invariante quebrada pede falha alta e barulhenta",
+              "Falhas recuperáveis devem abortar o programa e bugs devem ser ignorados"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso: recuperável pede valor tratado no local; invariante quebrada — estado impossível, bug — pede falha alta e barulhenta, nunca disfarce de valor normal."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Tratamento de Erros com Try Catch Finally - Aula 37",
+            "url": "https://www.youtube.com/watch?v=wdavwJM6vaY",
+            "meta": "CFBCursos · Curso de Java",
+            "desc": "Try/catch/finally na prática."
+          },
+          {
+            "title": "Exceções, try, catch com Java",
+            "url": "https://www.youtube.com/watch?v=vYbwbyg-B8A",
+            "meta": "DevSuperior",
+            "desc": "Exceções em 8 minutos."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Induction_domino_effect.jpg/960px-Induction_domino_effect.jpg",
+          "alt": "Dominós: o erro derruba a pilha",
+          "caption": "Exceção não capturada: cai um, caem todos.",
+          "credit": "CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Induction_domino_effect.jpg"
+        },
+        "content": [
+          {
+            "text": "Todo programa encontra o dia em que o arquivo não existe, a rede cai ou o usuário digita o impensável. O [tratamento de exceção](https://pt.wikipedia.org/wiki/Tratamento_de_exce%C3%A7%C3%A3o) é a disciplina de decidir, antes da desgraça, o que o código faz quando o plano A falha: quem detecta o problema, quem é avisado e o que acontece com o resto da execução — em vez de deixar a [exceção](https://pt.wikipedia.org/wiki/Exce%C3%A7%C3%A3o) estourar onde ninguém esperava.",
+            "type": "lede"
+          },
+          {
+            "text": "Exceções: separar o caminho feliz do caminho triste",
+            "type": "heading"
+          },
+          {
+            "text": "Na estratégia das exceções, o código do caminho feliz corre limpo e o erro viaja por um canal lateral: um ponto lança o sinal e outro ponto, acima na pilha, captura e decide — se ninguém capturar, o programa aborta com o rastreamento de pilha. O [PL/I](https://pt.wikipedia.org/wiki/PL/I) estreou essa ideia com as ON-units nos anos 1960, e o [C++](https://pt.wikipedia.org/wiki/C%2B%2B) a popularizou com try, catch e throw. A força é separar o normal do raro; o preço é o fluxo não-local: lendo uma função, você não vê todos os caminhos pelos quais ela pode sair.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Mas exceção invisível cobra pedágio. Como qualquer chamada pode lançar, todo recurso aberto — arquivo, conexão, trava — precisa de um plano de limpeza para a saída abrupta, e o [sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos) raramente diz quais falhas escapam de cada função. O Java tentou resolver isso com exceções checadas, obrigando a declarar ou capturar, mas a comunidade se dividiu: metade viu documentação executável, metade viu burocracia que empurra todo mundo para o catch vazio. A moral é dura: exceção que ninguém trata com carinho vira goto de luxo.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Erros como valores: quando a falha vira dado",
+            "type": "heading"
+          },
+          {
+            "text": "A resposta oposta trata o erro como valor comum, não como evento extraordinário: a função devolve um envelope que diz sucesso-ou-fracasso, e o chamador é obrigado a abrir o envelope. É o Result com Ok ou Err, e o primo Option, que representa ausência sem o null ambíguo. A raiz vem da [programação funcional](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_funcional), onde tipos soma como Either e Maybe carregam o fracasso no próprio tipo — e o compilador barra quem esquece de olhar dentro do envelope.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O incômodo clássico — checar erro a cada duas linhas — foi podado com açúcar sintático: o operador de propagação devolve o erro ao chamador numa tacada, e combinadores encadeiam passos falíveis sem pirâmide de ifs. Linguagens sem esse maquinário expõem o par valor-erro cru e contam com disciplina: checar sempre, nunca ignorar em silêncio. O [padrão de projeto](https://pt.wikipedia.org/wiki/Padr%C3%A3o_de_projeto) aqui não é de classes, é de honestidade — a assinatura anuncia que pode falhar, e mentir, com pânico onde cabia resultado ou exceção onde cabia aviso, transfere o susto para o usuário.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Escolher a arma: contrato, teste e a arte de deixar quebrar",
+            "type": "heading"
+          },
+          {
+            "text": "A escolha entre exceções e valores depende do contrato: falha esperada e recuperável — arquivo ausente, entrada inválida — pede valor, que o chamador trata ali mesmo; falha de programador ou invariante quebrada — índice impossível, estado inconsistente — pede falha alta e barulhenta, nunca silêncio. Reforce o contrato com [testes](https://pt.wikipedia.org/wiki/Teste_de_software) que provocam o erro de propósito: rede fora, disco cheio, entrada maldosa. Este verbete vem após genericidade-traits, na fase de Linguagens: ali você escreveu um algoritmo para muitos tipos com bounds, aqui você decide como esse algoritmo confessa quando não há resposta — usando o mapa dos paradigmas para enxergar o tropeço universal, exceções que interrompem contra valores que explicitam.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Em 1965, o [PL/I](https://pt.wikipedia.org/wiki/PL/I) leva as ON-conditions ao mainstream: o erro vira construção da linguagem, com unidades de tratamento que interceptam condições como fim de arquivo e overflow — nasce a ideia de canal lateral para o fracasso.",
+                "title": "1965 — PL/I e as ON-conditions",
+                "year": "1965"
+              },
+              {
+                "text": "Em 1985, o [C++](https://pt.wikipedia.org/wiki/C%2B%2B) chega às livrarias e ao mercado: construtores e destrutores determinísticos plantam a semente do RAII, e o trio try, catch e throw logo depois transforma exceção em ferramenta popular — junto com a lição de que recurso sem dono vaza.",
+                "title": "1985 — C++ populariza try, catch e throw",
+                "year": "1985"
+              },
+              {
+                "text": "Em 1995, o Java aposta nas exceções checadas, fiscalizadas pelo [sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos): declarar ou capturar vira obrigação, e o debate que se segue — documentação executável contra burocracia — ainda divide linguagens novas.",
+                "title": "1995 — Java e as exceções checadas",
+                "year": "1995"
+              },
+              {
+                "text": "Em 2015, o Rust 1.0 consagra o erro como valor, com herança da [programação funcional](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_funcional): Result e Option obrigam o chamador a encarar o fracasso no próprio tipo, e a propagação sucinta aposenta de vez a desculpa de que tratar erro dá muito trabalho.",
+                "title": "2015 — Rust 1.0: erro como valor",
+                "year": "2015"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "Exceção para o excepcional: fluxo não-local, try e captura — [tratamento de exceção](https://pt.wikipedia.org/wiki/Tratamento_de_exce%C3%A7%C3%A3o) separa o caminho feliz do raro, mas exige plano de limpeza para cada recurso aberto.",
+              "Valor para o esperado: Result e Option anunciam a falha no [sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos) e o compilador cobra o tratamento — ausência e erro deixam de ser surpresa.",
+              "Nunca engula o erro em silêncio: catch vazio e ignorado com descarte transformam sintoma de hoje em mistério de amanhã — registre, propague ou trate, sempre.",
+              "Contrato decide a arma: recuperável pede valor tratado ali, invariante quebrada pede falha alta — e [testes](https://pt.wikipedia.org/wiki/Teste_de_software) que simulam rede fora e disco cheio provam que o plano existe."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Mão na massa: pegue uma função sua que pode falhar — ler arquivo, chamar rede, converter entrada — e reescreva de dois jeitos, com exceção e com retorno de erro, comparando quem lê melhor e quem esquece o tratamento com mais facilidade. Depois provoque o fracasso de propósito: arquivo ausente, resposta lenta, texto malformado, e confira se a limpeza acontece e a mensagem explica o que fazer. Por fim, revise um catch vazio herdado e decida: tratar, propagar ou registrar — silêncio nunca. A prova exige 100%.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "paradigmas"
+        ],
+        "buildsOn": "Usa o mapa dos paradigmas para decidir como o erro viaja: exceções que interrompem o fluxo contra valores que obrigam a tratar o fracasso como dado.",
+        "depth": 3
+      },
+      {
         "id": "funcional-avancado",
         "areaId": "f8",
         "title": "Funcional avançado: closures e imutabilidade",
