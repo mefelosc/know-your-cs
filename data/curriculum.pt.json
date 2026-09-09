@@ -30848,6 +30848,261 @@
         "depth": 2
       },
       {
+        "id": "alocadores-malloc",
+        "areaId": "f5",
+        "title": "Alocadores e malloc",
+        "why": "Quem divide o heap: free lists, arenas e os erros clássicos.",
+        "explainPrompt": "Explique brk/sbrk vs mmap anônimo, free lists e fragmentação, double free/use-after-free e arenas.",
+        "readings": [
+          {
+            "title": "Malloc (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Malloc",
+            "desc": "A função e seus primos, em português."
+          },
+          {
+            "title": "Heap (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Heap",
+            "desc": "O quintal que o malloc divide, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 13 + apêndice malloc",
+            "desc": "Alocação na bíblia gratuita."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "mal-q1",
+            "question": "O que o alocador userspace (malloc) faz entre o programa e o kernel?",
+            "options": [
+              "O malloc pede terra bruta ao kernel em atacado (brk/mmap), retalha em pedaços e controla os livres numa lista — o kernel só vê o pedido grande",
+              "O malloc é uma chamada de sistema que entrega bytes direto do disco a cada pedido",
+              "O malloc reserva registradores do processador para cada variável do programa",
+              "O malloc grava cada alocação num arquivo temporário e lê de volta no free"
+            ],
+            "correctIndex": 0,
+            "explanation": "O malloc é biblioteca userspace: pede terra bruta em atacado via brk/mmap, retalha em pedaços e controla os livres na free list — o kernel só vê o pedido grande."
+          },
+          {
+            "id": "mal-q2",
+            "question": "Como funcionam brk/sbrk e qual é a limitação central deles?",
+            "options": [
+              "brk aloca registradores e sbrk aloca cache L1, sem envolver memória RAM",
+              "brk e sbrk criptografam o heap a cada chamada para proteger contra vazamento",
+              "brk/sbrk esticam o heap contíguo empurrando o program break, mas buraco no meio nunca volta ao sistema — só a ponta encolhe",
+              "brk devolve cada bloco ao sistema no free, por isso é o método moderno preferido"
+            ],
+            "correctIndex": 2,
+            "explanation": "brk/sbrk esticam o heap contíguo empurrando o program break; buraco no meio não volta ao sistema — só a ponta encolhe — por isso o sbrk virou legado."
+          },
+          {
+            "id": "mal-q3",
+            "question": "Quando o alocador usa mmap anônimo e por que ele devolve memória de verdade?",
+            "options": [
+              "mmap anônimo só serve para mapear arquivos do disco, nunca para heap",
+              "Pedidos grandes (acima do limiar) viram mmap anônimo de páginas zeradas sem arquivo, e o munmap devolve as páginas de verdade ao sistema",
+              "mmap anônimo é mais lento que brk para qualquer tamanho e por isso nunca é usado",
+              "mmap anônimo devolve a memória aos poucos, um byte por chamada de sistema"
+            ],
+            "correctIndex": 1,
+            "explanation": "Acima do limiar (128 KiB na glibc) cada malloc grande vira um mmap anônimo de páginas zeradas sem arquivo; o munmap devolve de verdade — ao preço de uma syscall por alocação."
+          },
+          {
+            "id": "mal-q4",
+            "question": "O que é a free list e como funcionam split e coalescing?",
+            "options": [
+              "A free list guarda todos os blocos num arquivo de log que o kernel lê a cada malloc",
+              "A free list é uma tabela do processador que trava os núcleos durante a alocação",
+              "A free list comprime os dados do programa para caber mais bloco no heap",
+              "A free list encadeia blocos livres com cabeçalho de tamanho e próximo, parte bloco grande no pedido (split) e cola vizinhos no free (coalescing)"
+            ],
+            "correctIndex": 3,
+            "explanation": "A free list encadeia blocos livres com cabeçalho de tamanho/próximo; no pedido ela parte bloco grande (split) e no free cola vizinhos livres (coalescing)."
+          },
+          {
+            "id": "mal-q5",
+            "question": "Qual é a diferença entre fragmentação interna e externa?",
+            "options": [
+              "Fragmentação interna é a sobra dentro do bloco por arredondamento; externa é o heap picado em miolos livres que somados bastariam, mas nenhum pedaço sozinho atende",
+              "Fragmentação interna quebra o disco rígido e externa quebra a memória cache",
+              "As duas são iguais: qualquer byte livre serve para qualquer pedido, sem exceção",
+              "Fragmentação só existe em disco; heap de RAM nunca fragmenta"
+            ],
+            "correctIndex": 0,
+            "explanation": "Interna é a sobra dentro do bloco por arredondamento (pediu 20, levou 32); externa é o heap picado em miolos livres que somados bastariam, mas nenhum pedaço sozinho serve."
+          },
+          {
+            "id": "mal-q6",
+            "question": "Por que o double free (liberação dupla) é perigoso?",
+            "options": [
+              "Double free acelera o programa liberando memória em dobro com uma chamada",
+              "Double free é inofensivo: o segundo free é ignorado sempre e sem custo",
+              "Double free pendura o mesmo bloco duas vezes na free list e o alocador passa a entregá-lo a dois donos diferentes",
+              "Double free devolve o bloco ao sistema operacional duas vezes, dobrando a RAM livre"
+            ],
+            "correctIndex": 2,
+            "explanation": "Liberar o mesmo ponteiro duas vezes pendura o bloco duas vezes na lista e o alocador o entrega a dois donos — dois ponteiros vivos, mesma memória, corrupção garantida."
+          },
+          {
+            "id": "mal-q7",
+            "question": "O que acontece no use-after-free (uso-após-liberar)?",
+            "options": [
+              "Use-after-free só gasta um pouco mais de CPU, sem risco de corrupção",
+              "Usar memória já liberada escreve num bloco que a lista considera vago, envenena os ponteiros dela e sequestra as próximas entregas",
+              "Use-after-free trava o computador na hora, sem chance de exploit",
+              "Use-after-free é impossível em C porque o compilador proíbe o acesso"
+            ],
+            "correctIndex": 1,
+            "explanation": "Escrever em bloco já devolvido corrompe os ponteiros internos da free list e sequestra entregas futuras (tcache poisoning); ASLR dificulta o exploit, a cura é Valgrind/sanitizer."
+          },
+          {
+            "id": "mal-q8",
+            "question": "Por que alocadores modernos usam arenas e caches por thread?",
+            "options": [
+              "Threads nunca disputam o alocador, então nada muda com múltiplas threads",
+              "Arenas servem para criptografar o heap de cada thread com senha própria",
+              "Caches por thread deixam a alocação mais lenta para economizar memória",
+              "Uma lista global sob cadeado põe toda thread em fila; arenas paralelas e caches por thread atendem sem travar as vizinhas"
+            ],
+            "correctIndex": 3,
+            "explanation": "Uma lista global sob cadeado põe toda thread em fila; arenas paralelas e caches por thread atendem sem travar as vizinhas, trocando um pouco de memória extra por menos espera."
+          },
+          {
+            "id": "mal-q9",
+            "question": "Para onde vai a memória no free e quando o sistema a recupera?",
+            "options": [
+              "O free recicla o bloco na lista do processo; o sistema só retoma tudo no munmap ou na morte do processo",
+              "O free devolve cada byte ao sistema na hora, zerando o RSS imediatamente",
+              "Memória alocada nunca volta: nem o exit do processo libera nada",
+              "O sistema operacional coleta blocos não liberados a cada segundo, como um garbage collector"
+            ],
+            "correctIndex": 0,
+            "explanation": "O free só recicla o bloco na free list do processo; o sistema só retoma tudo no munmap de mapeamento grande ou na morte do processo — vazamento é segurar pedaço sem soltar."
+          },
+          {
+            "id": "mal-q10",
+            "question": "Qual é a linha do tempo dos alocadores, do K&R ao mimalloc?",
+            "options": [
+              "O malloc foi inventado junto com a nuvem, em 2015, sem antecessores",
+              "jemalloc veio antes do K&R malloc e inspirou o livro de 1978",
+              "K&R malloc (1978) retalhava sobre sbrk, dlmalloc (1987) virou o ancestral, a era multicore deu ptmalloc/tcmalloc/jemalloc e o mimalloc (2019) segue a disputa",
+              "dlmalloc substituiu o kernel e hoje gerencia memória sem sistema operacional"
+            ],
+            "correctIndex": 2,
+            "explanation": "K&R malloc (1978) retalhava sobre sbrk, dlmalloc de Doug Lea (1987) virou o ancestral portátil, a era multicore deu ptmalloc/tcmalloc/jemalloc e o mimalloc (2019) segue a disputa."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Linguagem C | Aula 62 - Alocação Dinâmica: malloc()",
+            "url": "https://www.youtube.com/watch?v=iU9CL5d-P5U",
+            "meta": "Programação Descomplicada · C",
+            "desc": "malloc, sizeof e free na Descomplicada."
+          },
+          {
+            "title": "Alocação dinâmica com a função MALLOC | Aula 197",
+            "url": "https://www.youtube.com/watch?v=_byMWMrwEdU",
+            "meta": "Wagner Gaspar · Programe seu futuro",
+            "desc": "malloc na prática do curso de C."
+          }
+        ],
+        "cover": {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/0/04/Morning_coffee_in_a_Valgrind_mug._%2811030778955%29.jpg",
+          "alt": "Café numa caneca do Valgrind",
+          "caption": "O café de quem caça leak: Valgrind vigia seu malloc.",
+          "credit": "CC BY-SA 2.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Morning_coffee_in_a_Valgrind_mug._(11030778955).jpg"
+        },
+        "content": [
+          {
+            "text": "No verbete anterior, cada processo ganhou um quintal murado: heap privado, páginas carimbadas com R/W/X e mapa embaralhado pelo [Address_space_layout_randomization](https://pt.wikipedia.org/wiki/Address_space_layout_randomization) — quem pisa fora toma [falha_de_segmentação](https://pt.wikipedia.org/wiki/Falha_de_segmenta%C3%A7%C3%A3o) na cara. Mas dentro do quintal surge uma pergunta doméstica: quem reparte esse heap entre os mallocs sucessivos do programa? A resposta mora um andar acima do kernel, numa [biblioteca](https://pt.wikipedia.org/wiki/Biblioteca_(computa%C3%A7%C3%A3o)) comum: o alocador — o [malloc](https://pt.wikipedia.org/wiki/Malloc) — pede terra bruta ao [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo), retalha em pedaços, anota os livres numa lista e entrega sob demanda. Este verbete mostra os dois jeitos de pedir terra (brk contra mmap anônimo), por que a lista de livres fragmenta, como a liberação dupla e o uso-após-liberar viram exploit — e por que o free devolve o pedaço à lista, nunca ao sistema: o sistema só retoma tudo quando o processo morre.",
+            "type": "lede"
+          },
+          {
+            "text": "Pedir terra ao kernel: brk e sbrk contra mmap anônimo",
+            "type": "heading"
+          },
+          {
+            "text": "O jeito antigo de pedir terra é esticar o próprio heap: a [chamada_de_sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) brk empurra o program break — o teto do segmento de dados — para cima, e o sbrk faz o mesmo em incrementos. O [malloc](https://pt.wikipedia.org/wiki/Malloc) original, o do livro de Kernighan e Ritchie (1978), vivia disso: pedia um latifúndio contíguo e retalhava no varejo. Funciona bem enquanto o heap é um retângulo que só cresce; o problema é devolver: dá para encolher o break e soltar a ponta, mas um buraco no meio do heap não volta ao sistema nunca — o kernel só conhece o teto, não os buracos. Por isso o sbrk hoje é peça de museu: continua existindo, mas o alocador moderno o usa com parcimônia, como quem mantém um tio aposentado por perto.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O jeito moderno para pedidos grandes é o mmap anônimo: em vez de esticar o heap, o alocador pede ao [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo) páginas avulsas, zeradas, sem arquivo por trás — um loteamento novo a cada pedido. Na [Glibc](https://pt.wikipedia.org/wiki/Glibc), acima de um limiar (128 KiB por padrão), cada malloc vira um mmap desses; e a beleza é a devolução: o munmap entrega as páginas de volta ao sistema de verdade, sem depender da ponta do heap. O preço é uma [chamada_de_sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) por alocação — cara demais para picadinhos de 32 bytes, perfeita para um buffer gigante. Rode strace -e trace=brk,mmap,munmap num programa e você vê a estratégia ao vivo: miudeza sai do heap esticado, gigantão ganha mapeamento próprio.",
+            "type": "paragraph"
+          },
+          {
+            "text": "A lista de pedaços vagos: free lists, fragmentação e os erros que viram exploit",
+            "type": "heading"
+          },
+          {
+            "text": "Entre o pedido ao kernel e a entrega ao programa mora a free list: os blocos livres encadeados uns nos outros, cada um com um cabeçalho discreto anotando tamanho e próximo. O malloc varre essa lista (first fit, best fit — cada alocador com sua mania), parte um bloco grande em dois quando precisa (split) e cola vizinhos livres na devolução (coalescing). O atrito desse retalho tem dois nomes, e vale decorar a diferença: [fragmentação](https://pt.wikipedia.org/wiki/Fragmenta%C3%A7%C3%A3o) interna é a sobra dentro do bloco — você pediu 20 bytes e levou 32 por arredondamento; externa é o heap picado em miolos livres que, somados, dariam para o pedido, mas nenhum pedaço sozinho serve. Um heap pode estar meio vazio e mesmo assim negar um pedido grande: cheio de frestas, sem nenhuma porta.",
+            "type": "paragraph"
+          },
+          {
+            "text": "E a free list é também onde mora o perigo, porque ela confia nos blocos devolvidos. Liberar duas vezes o mesmo [ponteiro](https://pt.wikipedia.org/wiki/Ponteiro_(programa%C3%A7%C3%A3o)) — o double free — pendura o mesmo bloco duas vezes na lista, e o alocador passa a entregá-lo a dois donos diferentes: dois ponteiros vivos, mesma memória, corrupção garantida. Usar memória já liberada — o use-after-free — é a versão espelhada: você escreve num bloco que a lista já considera vago e envenena os ponteiros internos dela, sequestrando as próximas entregas (a técnica do tcache poisoning, que a [Glibc](https://pt.wikipedia.org/wiki/Glibc) tenta travar com safe-linking). O embaralhamento do verbete anterior dificulta o exploit, mas não cura o bug — a cura é Valgrind e sanitizer em desenvolvimento. E quando o programa tem threads, o alocador multiplica o balcão: em vez de uma lista global sob um cadeado (onde toda thread faz fila), ele mantém arenas paralelas e caches por thread — cada uma pede terra ao kernel por conta própria e atende sem travar as vizinhas, trocando um pouco de memória extra por muito menos espera.",
+            "type": "paragraph"
+          },
+          {
+            "title": "Linha do tempo",
+            "text": "Linha do tempo",
+            "type": "timeline",
+            "items": [
+              {
+                "text": "O livro de Kernighan e Ritchie traz um malloc didático sobre sbrk: pede um latifúndio contíguo ao kernel e retalha com free list e first fit. Cabe em poucas páginas e ensina a mecânica inteira — pedir em atacado, vender no varejo, juntar vizinhos no free. Todo alocador desde então é variação sobre este tema.",
+                "title": "K&R malloc (1978): o retalho original",
+                "year": "1978"
+              },
+              {
+                "text": "Doug Lea escreve um alocador portátil, rápido e econômico — boundary tags, best fit aproximado, pedaço selvagem no fim do heap — que vira base do malloc de quase todo Unix e inspira a [Glibc](https://pt.wikipedia.org/wiki/Glibc). A lição que atravessa o curso: estruturas de dados comuns (listas, compartimentos por tamanho) resolvendo um problema de sistema.",
+                "title": "dlmalloc de Doug Lea (1987): o ancestral de todos",
+                "year": "1987"
+              },
+              {
+                "text": "Uma lista global com cadeado não sobrevive a dezenas de threads: o ptmalloc multiplica arenas, o tcmalloc dá um cache a cada thread e o jemalloc organiza tudo em classes de tamanho com a [fragmentação](https://pt.wikipedia.org/wiki/Fragmenta%C3%A7%C3%A3o) sob controle. O dilema novo é memória contra espera — e cada servidor escolhe o seu veneno.",
+                "title": "ptmalloc, tcmalloc e jemalloc (1997–2005): a era multicore",
+                "year": "1997–2005"
+              },
+              {
+                "text": "Um laboratório de pesquisa publica um alocador focado em localidade e páginas livres locais por thread, com devolução ansiosa ao sistema — menos pegada, menos [fragmentação](https://pt.wikipedia.org/wiki/Fragmenta%C3%A7%C3%A3o), bom comportamento em nuvem. Prova de que o problema continua aberto: pedir terra e retalhar bem ainda rende tese e produto.",
+                "title": "mimalloc (2019): o caçula continua a disputa",
+                "year": "2019"
+              }
+            ]
+          },
+          {
+            "text": "Onde isto se encaixa e para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Este verbete é o inquilino do cercadinho que o anterior múrou: lá, cada processo ganhou heap privado e páginas carimbadas — código que se executa e nunca se escreve, dado que se escreve e nunca se executa; aqui, você aprendeu quem administra esse dado por dentro. O [heap](https://pt.wikipedia.org/wiki/Heap) que aparece no /proc/self/maps como uma linha rw- privada e anônima é exatamente o latifúndio do brk — e cada mmap anônimo grande aparece como uma linha avulsa sem arquivo por trás, primo direto dos mapeamentos de arquivo do mmap. Guarde a regra de ouro da casa: malloc pede, free recicla na lista, e só o munmap e a morte do processo devolvem terra ao [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo) — vazamento de memória não é o sistema sendo lento, é você segurando pedaço que já podia ter soltado.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "type": "list",
+            "items": [
+              "Desconfia de vazamento? Rode o programa sob Valgrind ou com o sanitizer ligado e leia o relatório como extrato bancário: cada bloco definitely lost é um malloc sem free — conserte o par, não o sintoma.",
+              "Quer ver a estratégia ao vivo? Trace com strace -e trace=brk,mmap,munmap: enxurrada de brk é miudeza saindo do heap, um mmap gigante seguido de munmap é buffer grande indo e voltando de verdade.",
+              "Programa multithread devorando RAM? Olhe as arenas: a variável MALLOC_ARENA_MAX limita quantos balcões paralelos a [Glibc](https://pt.wikipedia.org/wiki/Glibc) abre — arenas demais trocam espera por pegada, e o /proc/self/maps cheio de heaps numerados é o sintoma.",
+              "Crash estranho depois de frees? Suspeite de liberação dupla ou uso-após-liberar antes de culpar o kernel: o endereço do segfault cruzado com o mapa separa ponteiro selvagem de carimbo desrespeitado — e o sanitizer aponta a linha exata do segundo free."
+            ]
+          },
+          {
+            "text": "Escreva um malloc de brinquedo sobre sbrk ou mmap anônimo: free list simples, split no alocar, coalescing no liberar — e um programinha que vaza de propósito para ver o RSS subir no top e só cair no exit. Depois provoque um double free sob o sanitizer e leia a denúncia linha por linha. Se você explicar por que o free não devolve ao sistema e por que duas threads pedem arenas separadas, o heap deixou de ser mágica e virou contabilidade.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "protecao-isolamento"
+        ],
+        "buildsOn": "protecao-isolamento deu a cada processo um heap privado de páginas carimbadas R/W/X sob ASLR — código dividido só-leitura, dados mantidos privados. alocadores-malloc sobe um andar: é o bibliotecário userspace dentro desse quintal murado, retalhando o heap privado via brk e mmap anônimo, onde o free só recicla na free list e o sistema retoma tudo no exit.",
+        "depth": 2
+      },
+      {
         "id": "ipc-sinais",
         "areaId": "f5",
         "title": "IPC e sinais: processos conversam",

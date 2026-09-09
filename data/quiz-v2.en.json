@@ -29297,5 +29297,127 @@
       "correctIndex": 3,
       "explanation": "KPTI removes the kernel from the user's page table, leaving only the minimal syscall trampoline — it closes the Meltdown gap at the price of costlier context switches."
     }
+  ],
+  "alocadores-malloc": [
+    {
+      "id": "mal-q1",
+      "question": "What does the userspace allocator (malloc) do between the program and the kernel?",
+      "options": [
+        "Malloc requests raw land from the kernel wholesale (brk/mmap), subdivides it, and tracks the free pieces in a list — the kernel only sees the large request",
+        "Malloc is a system call delivering bytes straight from disk on every request",
+        "Malloc reserves processor registers for each program variable",
+        "Malloc writes every allocation to a temp file and reads it back on free"
+      ],
+      "correctIndex": 0,
+      "explanation": "Malloc is a userspace library: it requests raw land wholesale via brk/mmap, subdivides it, and tracks the free pieces in a free list — the kernel only sees the large request."
+    },
+    {
+      "id": "mal-q2",
+      "question": "How do brk/sbrk work and what is their central limitation?",
+      "options": [
+        "brk allocates registers and sbrk allocates L1 cache, with no RAM involved",
+        "brk and sbrk encrypt the heap on every call to guard against leaks",
+        "brk/sbrk stretch the contiguous heap by pushing the program break, but a hole in the middle never returns to the system — only the tip shrinks",
+        "brk returns each block to the system on free, which is why it is the preferred modern method"
+      ],
+      "correctIndex": 2,
+      "explanation": "brk/sbrk stretch the contiguous heap by pushing the program break; a hole in the middle never returns to the system — only the tip shrinks — so sbrk became legacy."
+    },
+    {
+      "id": "mal-q3",
+      "question": "When does the allocator use anonymous mmap, and why does it genuinely return memory?",
+      "options": [
+        "Anonymous mmap only maps disk files, never heap memory",
+        "Large requests (above the threshold) become anonymous mmaps of zeroed fileless pages, and munmap genuinely returns them to the system",
+        "Anonymous mmap is slower than brk at every size and so is never used",
+        "Anonymous mmap returns memory gradually, one byte per system call"
+      ],
+      "correctIndex": 1,
+      "explanation": "Above the threshold (128 KiB in glibc) each large malloc becomes an anonymous mmap of zeroed fileless pages; munmap genuinely returns them — at the price of one syscall per allocation."
+    },
+    {
+      "id": "mal-q4",
+      "question": "What is the free list, and how do split and coalescing work?",
+      "options": [
+        "The free list stores every block in a log file the kernel reads on each malloc",
+        "The free list is a processor table that locks all cores during allocation",
+        "The free list compresses program data to fit more blocks in the heap",
+        "The free list chains free blocks with size-and-next headers, splits a large block on request and glues neighbors on free (coalescing)"
+      ],
+      "correctIndex": 3,
+      "explanation": "The free list chains free blocks with size/next headers; on request it splits a large block, on free it glues freed neighbors back together (coalescing)."
+    },
+    {
+      "id": "mal-q5",
+      "question": "What is the difference between internal and external fragmentation?",
+      "options": [
+        "Internal fragmentation is the leftover inside the block from rounding; external is the heap chopped into free middles which added up would suffice, yet no single piece serves",
+        "Internal fragmentation breaks the hard disk and external breaks the cache",
+        "Both are the same: any free byte serves any request, no exceptions",
+        "Fragmentation only exists on disk; RAM heaps never fragment"
+      ],
+      "correctIndex": 0,
+      "explanation": "Internal is the leftover inside the block from rounding (asked 20, got 32); external is the heap chopped into free middles which added up would suffice, yet no single piece serves."
+    },
+    {
+      "id": "mal-q6",
+      "question": "Why is double free dangerous?",
+      "options": [
+        "Double free speeds the program up by freeing memory twice over with one call",
+        "Double free is harmless: the second free is always ignored at no cost",
+        "Double free hangs the same block on the free list twice and the allocator starts handing it to two different owners",
+        "Double free returns the block to the operating system twice, doubling free RAM"
+      ],
+      "correctIndex": 2,
+      "explanation": "Freeing the same pointer twice hangs the block on the list twice and the allocator hands it to two owners — two live pointers, one memory, guaranteed corruption."
+    },
+    {
+      "id": "mal-q7",
+      "question": "What happens in a use-after-free?",
+      "options": [
+        "Use-after-free only burns a little extra CPU, with no corruption risk",
+        "Using already-freed memory writes into a block the list considers vacant, poisons its pointers, and hijacks future deliveries",
+        "Use-after-free freezes the machine instantly, with no exploit chance",
+        "Use-after-free is impossible in C because the compiler forbids the access"
+      ],
+      "correctIndex": 1,
+      "explanation": "Writing into a returned block corrupts the free list's internal pointers and hijacks future deliveries (tcache poisoning); ASLR hardens the exploit, Valgrind/sanitizers cure the bug."
+    },
+    {
+      "id": "mal-q8",
+      "question": "Why do modern allocators use arenas and per-thread caches?",
+      "options": [
+        "Threads never contend on the allocator, so nothing changes with many threads",
+        "Arenas exist to encrypt each thread's heap with its own password",
+        "Per-thread caches make allocation slower in order to save memory",
+        "One global list under a lock queues every thread; parallel arenas and per-thread caches serve without blocking neighbors"
+      ],
+      "correctIndex": 3,
+      "explanation": "One global list under a lock queues every thread; parallel arenas and per-thread caches serve without blocking neighbors, trading a little extra memory for less waiting."
+    },
+    {
+      "id": "mal-q9",
+      "question": "Where does memory go on free, and when does the system reclaim it?",
+      "options": [
+        "Free recycles the block into the process's list; the system takes everything back only via munmap or the process's death",
+        "Free returns every byte to the system instantly, zeroing RSS at once",
+        "Allocated memory never returns: not even process exit frees anything",
+        "The operating system collects unfreed blocks every second, like a garbage collector"
+      ],
+      "correctIndex": 0,
+      "explanation": "Free only recycles the block into the process's free list; the system takes everything back solely via munmap of a large mapping or the process's death — a leak is holding a piece unreleased."
+    },
+    {
+      "id": "mal-q10",
+      "question": "What is the allocators' timeline, from K&R to mimalloc?",
+      "options": [
+        "Malloc was invented with the cloud in 2015, with no predecessors",
+        "jemalloc predates K&R malloc and inspired the 1978 book",
+        "K&R malloc (1978) subdivided atop sbrk, dlmalloc (1987) became the ancestor, the multicore era produced ptmalloc/tcmalloc/jemalloc, and mimalloc (2019) keeps the race going",
+        "dlmalloc replaced the kernel and manages memory today with no operating system"
+      ],
+      "correctIndex": 2,
+      "explanation": "K&R malloc (1978) subdivided atop sbrk, Doug Lea's dlmalloc (1987) became the portable ancestor, the multicore era produced ptmalloc/tcmalloc/jemalloc, and mimalloc (2019) keeps the race going."
+    }
   ]
 }

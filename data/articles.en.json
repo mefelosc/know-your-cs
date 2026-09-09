@@ -28958,5 +28958,85 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "alocadores-malloc": [
+    {
+      "text": "In the previous entry, each process got a walled garden: a private heap, pages stamped R/W/X, and a map shuffled by address space layout randomization — step outside and a segfault hits you in the face. But inside the garden a domestic question arises: who divides that heap among the program's successive mallocs? The answer lives one floor above the kernel, in an ordinary userspace library: the allocator — [malloc](https://en.wikipedia.org/wiki/Malloc) — requests raw land from the operating system, cuts it into pieces, tracks the free ones in a list, and hands them out on demand. This entry covers both ways of requesting land (brk versus anonymous mmap), why the free list fragments, how double free and use-after-free become exploits — and why free returns the piece to the list, never to the system: the system only takes everything back when the process dies.",
+      "type": "lede"
+    },
+    {
+      "text": "Requesting land from the kernel: brk and sbrk versus anonymous mmap",
+      "type": "heading"
+    },
+    {
+      "text": "The old way to request land is to stretch your own heap: the brk system call pushes the program break — the ceiling of the data segment — upward, and [sbrk](https://en.wikipedia.org/wiki/Sbrk) does the same in increments. The original [malloc](https://en.wikipedia.org/wiki/Malloc), the one from Kernighan and Ritchie's book (1978), lived on this: it requested one contiguous estate and subdivided it retail. That works fine while the heap is a rectangle that only grows; the problem is giving back: you can lower the break and release the tip, but a hole in the middle of the heap never returns to the system — the kernel only knows the ceiling, not the holes. That is why sbrk is a museum piece today: it still exists, but the modern allocator uses it sparingly, like keeping a retired uncle around.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The modern way for large requests is the anonymous mmap: instead of stretching the heap, the allocator asks the operating system for loose, zeroed pages with no file behind them — a new allotment per request. Above a threshold (128 KiB by default in the GNU allocator), each malloc becomes one of these mmaps; and the beauty is in the return trip: munmap hands the pages genuinely back to the system, independent of the heap's tip. The price is one system call per allocation — too expensive for 32-byte crumbs, perfect for a giant buffer. Run strace -e trace=brk,mmap,munmap on a program and you watch the strategy live: small change comes from the stretched heap, giants get mappings of their own.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The list of vacant pieces: free lists, fragmentation, and the bugs that become exploits",
+      "type": "heading"
+    },
+    {
+      "text": "Between the request to the kernel and the delivery to the program lives the free list: free blocks chained to one another, each with a discreet header noting size and next. Malloc scans that list (first fit, best fit — every allocator with its own habits), splits a large block in two when needed, and glues freed neighbors back together on return (coalescing). The friction of this subdivision has two names, worth memorizing apart: internal [memory fragmentation](https://en.wikipedia.org/wiki/Memory_fragmentation) is the leftover inside the block — you asked for 20 bytes and got 32 through rounding; external is the heap chopped into free middles which, added up, would cover the request, yet no single piece serves. A heap can sit half empty and still refuse a large request: full of cracks, with not a single door.",
+      "type": "paragraph"
+    },
+    {
+      "text": "And the free list is also where the danger lives, because it trusts returned blocks. Freeing the same pointer twice — the [double free](https://en.wikipedia.org/wiki/Double_free) — hangs the same block on the list twice, and the allocator starts handing it to two different owners: two live pointers, one memory, guaranteed corruption. Using memory already freed — the [use after free](https://en.wikipedia.org/wiki/Use_after_free) — is the mirrored version: you write into a block the list already considers vacant and poison its internal pointers, hijacking future deliveries (the tcache poisoning technique, which the GNU allocator tries to stop with safe-linking). Shuffling the map makes the exploit harder but never cures the bug — the cure is Valgrind and sanitizers during development. And when the program has threads, the allocator multiplies the counters: instead of one global list under a lock (where every thread queues), it keeps parallel arenas and per-thread caches — each requests land from the kernel on its own and serves without blocking its neighbors, trading a little extra memory for a lot less waiting.",
+      "type": "paragraph"
+    },
+    {
+      "title": "Timeline",
+      "text": "Timeline",
+      "type": "timeline",
+      "items": [
+        {
+          "text": "Kernighan and Ritchie's book ships a didactic malloc on top of sbrk: request one contiguous estate from the kernel and subdivide it with a free list and first fit. It fits in a few pages and teaches the whole machine — buy wholesale, sell retail, merge neighbors on free. Every allocator since is a variation on this theme.",
+          "title": "K&R malloc (1978): the original subdivision",
+          "year": "1978"
+        },
+        {
+          "text": "Doug Lea writes a portable, fast, frugal allocator — boundary tags, approximate best fit, a wilderness chunk at the heap's end — that becomes the malloc under nearly every Unix and inspires [ptmalloc](https://en.wikipedia.org/wiki/Ptmalloc). The lesson crossing this whole course: common data structures (lists, bins by size) solving a systems problem.",
+          "title": "Doug Lea's dlmalloc (1987): the ancestor of all",
+          "year": "1987"
+        },
+        {
+          "text": "One global list under a lock cannot survive dozens of threads: ptmalloc multiplies arenas, [tcmalloc](https://en.wikipedia.org/wiki/Tcmalloc) hands each thread a cache, and [jemalloc](https://en.wikipedia.org/wiki/Jemalloc) organizes everything into size classes with fragmentation under control. The new dilemma is memory versus waiting — and every server picks its poison.",
+          "title": "ptmalloc, tcmalloc, jemalloc (1997–2005): the multicore era",
+          "year": "1997–2005"
+        },
+        {
+          "text": "A research lab publishes an allocator focused on locality and per-thread local free pages, with eager returns to the system — smaller footprint, less fragmentation, well-behaved in the cloud. Proof the problem stays open: requesting land and subdividing it well still earns theses and products.",
+          "title": "[mimalloc](https://en.wikipedia.org/wiki/Mimalloc) (2019): the youngster keeps the race going",
+          "year": "2019"
+        }
+      ]
+    },
+    {
+      "text": "Where this fits and what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "This entry is the tenant of the little garden the previous one walled: there, each process gained a private heap and stamped pages — code that executes and is never written, data that is written and never executed; here, you learned who manages that data from the inside. The heap showing in /proc/self/maps as a private anonymous rw- line is exactly the brk estate — and each large anonymous mmap shows as a standalone line with no file behind it, a direct cousin of file mappings. Keep the house golden rule: malloc requests, free recycles into the list, and only munmap and the process's death return land to the operating system — a memory leak is not the system being slow, it is you holding a piece you could already have released.",
+      "type": "paragraph"
+    },
+    {
+      "ordered": false,
+      "type": "list",
+      "items": [
+        "Suspect a leak? Run the program under Valgrind or with the sanitizer on and read the report like a bank statement: every definitely lost block is a malloc without a free — fix the pair, not the symptom.",
+        "Want to watch the strategy live? Trace with strace -e trace=brk,mmap,munmap: a flood of brk calls is small change from the heap, one giant mmap followed by munmap is a large buffer genuinely coming and going.",
+        "Multithreaded program devouring RAM? Look at the arenas: MALLOC_ARENA_MAX caps how many parallel counters the allocator opens — too many arenas trade waiting for footprint, and /proc/self/maps full of numbered heaps is the symptom.",
+        "Weird crash after frees? Suspect double free or use-after-free before blaming the kernel: the fault address crossed with the map separates a wild pointer from a disrespected stamp — and the sanitizer points at the exact line of the second free."
+      ]
+    },
+    {
+      "text": "Write a toy malloc on top of sbrk or anonymous mmap: a simple free list, split on allocate, coalescing on free — plus a program that leaks on purpose so you can watch RSS climb in top and drop only at exit. Then trigger a double free under the sanitizer and read the report line by line. If you can explain why free never returns memory to the system and why two threads want separate arenas, the heap stopped being magic and became bookkeeping.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }
