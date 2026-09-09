@@ -31103,6 +31103,261 @@
         "depth": 2
       },
       {
+        "id": "garbage-collection",
+        "areaId": "f5",
+        "title": "Garbage collection",
+        "why": "free automático: roots, mark-sweep, gerações e pausas.",
+        "explainPrompt": "Explique roots, mark-sweep vs refcount e ciclos, stop-the-world, hipótese geracional e vazamento lógico.",
+        "readings": [
+          {
+            "title": "Coleta de lixo (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Coleta_de_lixo",
+            "desc": "O free automático, em português."
+          },
+          {
+            "title": "Lisp (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Lisp",
+            "desc": "Onde o GC nasceu (1959), em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "The Garbage Collection Handbook",
+            "author": "Jones, Hosking & Moss",
+            "chapter": "Cap. 1-2: mark-sweep e refcount",
+            "desc": "O manual do coletor."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "gc-q1",
+            "question": "O que são as “raízes” (roots) para um coletor por rastreio?",
+            "options": [
+              "As variáveis na pilha, as globais e os registradores — os pontos de partida de onde o coletor começa a seguir referências",
+              "Os blocos livres da free list que o malloc ainda não entregou a ninguém",
+              "Os endereços de memória virtual que o kernel marcou como não presentes",
+              "Os arquivos temporários que o runtime cria durante a coleta"
+            ],
+            "correctIndex": 0,
+            "explanation": "As raízes são os pontos de partida do rastreio: pilha, globais e registradores — tudo que o programa alcança sem passar pelo heap; o resto do grafo se descobre seguindo referências a partir delas."
+          },
+          {
+            "id": "gc-q2",
+            "question": "Qual é a ordem correta das fases do mark-and-sweep?",
+            "options": [
+              "Compactar o heap primeiro e depois contar as referências de cada objeto",
+              "Liberar todos os objetos e depois reconstruir os que ainda têm referência",
+              "Marcar os objetos alcançáveis a partir das raízes e depois liberar os não marcados",
+              "Congelar as threads, dobrar o heap de tamanho e retomar a execução"
+            ],
+            "correctIndex": 2,
+            "explanation": "Mark-and-sweep tem duas fases nessa ordem: marcar o alcançável a partir das raízes e varrer (liberar) o que ficou sem marca — inverter a ordem liberaria objetos vivos."
+          },
+          {
+            "id": "gc-q3",
+            "question": "Por que o coletor clássico para o mundo (stop-the-world)?",
+            "options": [
+              "Impedir que o programa altere o grafo de referências no meio da marcação, o que corromperia o resultado",
+              "Acelerar a CPU ao máximo para terminar a varredura antes do próximo ciclo de clock",
+              "Desligar a paginação do sistema operacional durante a compactação",
+              "Garantir que nenhum outro processo roube páginas do heap coletado"
+            ],
+            "correctIndex": 0,
+            "explanation": "O stop-the-world congela as threads para o grafo de referências não mudar no meio da marcação; sem isso, o coletor poderia liberar objeto vivo ou perder lixo — a pausa é o preço da consistência."
+          },
+          {
+            "id": "gc-q4",
+            "question": "Como funciona a coleta por contagem de referências?",
+            "options": [
+              "O runtime percorre o heap inteiro uma vez por minuto liberando os blocos mais antigos",
+              "Cada objeto conta quantas referências apontam para ele e se auto-libera quando o contador zera",
+              "O compilador insere um free automático no fim de cada função, sem runtime",
+              "O kernel decrementa um contador de páginas a cada falta de página até zerar"
+            ],
+            "correctIndex": 1,
+            "explanation": "Na contagem de referências cada objeto guarda um contador: nova referência incrementa, referência largada decrementa, contador zerado libera na hora — sem varredura periódica."
+          },
+          {
+            "id": "gc-q5",
+            "question": "Por que a contagem de referências pura vaza memória diante de ciclos?",
+            "options": [
+              "O contador estoura (overflow) porque ciclos somam referências infinitas em loop",
+              "O coletor entra em loop infinito visitando o ciclo e nunca termina a varredura",
+              "Cada objeto do ciclo mantém o contador do outro acima de zero para sempre, mesmo sem ninguém alcançá-los",
+              "Ciclos corrompem a free list e o programa aborta com double free"
+            ],
+            "correctIndex": 2,
+            "explanation": "No ciclo A↔B os contadores nunca zeram porque cada um segura o outro, mesmo inalcançáveis — por isso Python e Swift combinam a contagem com referências fracas e um caçador de ciclos."
+          },
+          {
+            "id": "gc-q6",
+            "question": "O que diz a hipótese geracional (generational hypothesis)?",
+            "options": [
+              "Objetos grandes devem ficar no stack e objetos pequenos no heap, sem exceção",
+              "Ciclos de referência são impossíveis em heaps com mais de duas gerações",
+              "O coletor deve varrer o heap inteiro a cada coleta para não acumular lixo",
+              "A maioria dos objetos morre jovem, então convém coletar os novos sempre e os velhos raramente"
+            ],
+            "correctIndex": 3,
+            "explanation": "A hipótese geracional observa que a maioria dos objetos morre jovem; daí o berçário coletado sempre e a geração velha raramente — coletas pequenas e baratas no caminho comum."
+          },
+          {
+            "id": "gc-q7",
+            "question": "Qual é a diferença entre coleta pequena (minor) e grande (major)?",
+            "options": [
+              "A coleta pequena varre só o berçário e é barata; a grande alcança a geração velha e é rara e cara",
+              "A coleta pequena libera registradores e a grande libera o disco de swap",
+              "A coleta pequena roda no kernel e a grande no userspace, em alternância",
+              "A coleta pequena conta referências e a grande faz mark-and-sweep — são algoritmos rivais"
+            ],
+            "correctIndex": 0,
+            "explanation": "Coleta pequena (minor) varre só o berçário — rápida e frequente; coleta grande (major) inclui a geração velha — rara e cara. É essa assimetria que torna o GC geracional barato no caso comum."
+          },
+          {
+            "id": "gc-q8",
+            "question": "Qual é a troca central entre GC e liberação determinística (RAII/ownership)?",
+            "options": [
+              "RAII usa mark-and-sweep no fim de cada escopo, dispensando o programador de pensar",
+              "GC e RAII são o mesmo algoritmo com nomes diferentes em cada linguagem",
+              "RAII/ownership libera deterministicamente no fim do escopo sem pausas; GC libera por conta do runtime, com conforto e pausas",
+              "RAII só funciona em linguagens com máquina virtual, e GC só em linguagens compiladas"
+            ],
+            "correctIndex": 2,
+            "explanation": "RAII/ownership libera no fim do escopo de forma determinística e sem pausas, ao custo de disciplina do programador; GC libera quando quiser o runtime, com conforto e pausas — previsibilidade contra comodidade."
+          },
+          {
+            "id": "gc-q9",
+            "question": "Um app com GC cresce sem parar por causa de um listener esquecido. Por quê?",
+            "options": [
+              "O coletor tem um bug e libera objetos que ainda estão em uso",
+              "Um listener registrado e nunca removido segura referência forte e o objeto continua “vivo” para o coletor",
+              "A free list fragmenta e o heap nega pedidos mesmo meio vazio",
+              "O program break não encolhe porque o kernel nunca retoma páginas"
+            ],
+            "correctIndex": 1,
+            "explanation": "Listener registrado e nunca removido mantém referência forte: o objeto segue alcançável, o coletor o considera vivo e jamais o toca — vazamento lógico, invisível ao GC."
+          },
+          {
+            "id": "gc-q10",
+            "question": "Pegadinha final: dá para vazar memória mesmo com garbage collector?",
+            "options": [
+              "Não: com GC todo programa tem consumo de memória constante para sempre",
+              "Não: GC elimina vazamentos mas cria double free em compensação",
+              "Sim: basta alocar mais rápido do que o coletor varre, em qualquer programa",
+              "Sim: referência mantida sem querer — cache sem expiração, coleção estática, listener esquecido — segura o objeto como vivo"
+            ],
+            "correctIndex": 3,
+            "explanation": "GC aposenta double free e use-after-free clássico, mas não o esquecimento: referência mantida sem querer (cache sem expiração, coleção estática, listener) segura o objeto como vivo — vazar com GC é esquecer, não liberar duas vezes."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Entendendo COLETOR DE LIXO DO JAVA",
+            "url": "https://www.youtube.com/watch?v=cgUfurMJosE",
+            "meta": "Fernanda Kipper",
+            "desc": "Heap, stack e coletores do Java com a Kipper."
+          },
+          {
+            "title": "Estratégias de gestão de memória - O que é Garbage Collector",
+            "url": "https://www.youtube.com/watch?v=SZqp3_Mw9zk",
+            "meta": "Dias de Dev",
+            "desc": "Estratégias de GC comparadas no Dias de Dev."
+          }
+        ],
+        "cover": {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Animation_of_the_Naive_Mark_and_Sweep_Garbage_Collector_Algorithm.gif",
+          "alt": "Animação do mark-and-sweep",
+          "caption": "Marcar os vivos, varrer o resto: o GC em movimento.",
+          "credit": "CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Animation_of_the_Naive_Mark_and_Sweep_Garbage_Collector_Algorithm.gif"
+        },
+        "content": [
+          {
+            "text": "No verbete anterior, o [malloc](https://pt.wikipedia.org/wiki/Malloc) entregou a conta na sua mão: você pede, você devolve — e cada esquecimento vira vazamento, cada devolução dupla vira corrupção, cada uso-após-liberar vira exploit. A [coleta de lixo](https://pt.wikipedia.org/wiki/Coleta_de_lixo) (garbage collection, GC) é a tentativa de tirar essa conta da sua mão: em vez de o programador dizer quando cada objeto morre, o runtime descobre sozinho o que continua vivo e recicla o resto. Este verbete mostra os dois jeitos de descobrir — rastrear o grafo de referências a partir das raízes ou contar os donos de cada objeto —, por que a faxina clássica para o mundo, por que os coletores modernos apostam que objeto novo morre cedo, e por que, mesmo com faxineiro automático, ainda dá para vazar memória.",
+            "type": "lede"
+          },
+          {
+            "text": "Achar os vivos pelo grafo: raízes, marcação e varredura",
+            "type": "heading"
+          },
+          {
+            "text": "O coletor por rastreio começa com uma pergunta humilde: por onde eu começo a procurar? A resposta são as raízes (roots): as variáveis locais na pilha, as globais e o conteúdo dos registradores — tudo que o programa alcança sem passar pelo [heap](https://pt.wikipedia.org/wiki/Heap). A fase de marcação (mark) caminha a partir delas, seguindo referência por referência e carimbando cada objeto alcançável como vivo; o que termina sem carimbo, por definição, ninguém mais alcança. A fase de varredura (sweep) percorre então o heap liberando tudo que ficou sem carimbo. É o algoritmo que [John McCarthy](https://pt.wikipedia.org/wiki/John_McCarthy) inventou para o [Lisp](https://pt.wikipedia.org/wiki/Lisp): simples de explicar, e dono da definição mais honesta de lixo que existe — lixo é o inalcançável.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O problema é que ninguém pode mexer nos móveis durante a faxina: o coletor clássico paralisa todas as threads do programa — o famoso stop-the-world — para o grafo não mudar no meio da marcação. Em programa pequeno a pausa é um piscar de olhos; num servidor com gigabytes de heap, é uma tossida que o usuário sente. Daí o dilema clássico da área, que vale decorar: vazão (throughput) contra latência — varrer tudo de uma vez recicla muito por segundo, mas trava o programa; varrer aos poucos, com coletores incrementais e concorrentes, encurta cada pausa, mas cobra manutenção constante. E há o entulho: a varredura solta buracos espalhados, então muitos coletores compactam depois — arrastam os sobreviventes para um canto, eliminando a [fragmentação](https://pt.wikipedia.org/wiki/Fragmenta%C3%A7%C3%A3o) externa que o verbete do malloc apresentou.",
+            "type": "paragraph"
+          },
+          {
+            "text": "As respostas da indústria: contar donos, desatar ciclos e apostar na juventude",
+            "type": "heading"
+          },
+          {
+            "text": "A [coleta de lixo](https://pt.wikipedia.org/wiki/Coleta_de_lixo) por contagem de referências troca a faxina periódica por uma portaria contínua: cada objeto carrega um contador de quantas referências apontam para ele — criou uma referência, incrementa; largou, decrementa; zerou, libera na hora. É o esquema-base do [Python](https://pt.wikipedia.org/wiki/Python) e do [Swift](https://pt.wikipedia.org/wiki/Swift_(linguagem_de_programa%C3%A7%C3%A3o)): a liberação é imediata, sem aquela pausa gigante do stop-the-world, e objeto temporário mal nasce e já é reciclado. O preço aparece em dois lugares: cada atribuição de [ponteiro](https://pt.wikipedia.org/wiki/Ponteiro_(programa%C3%A7%C3%A3o)) paga o pedágio do incrementa/decrementa — com operações atômicas caras quando há threads — e a soma de todo esse pedágio pode superar o custo de uma varredura bem feita.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O calcanhar de Aquiles da contagem é o ciclo: dois objetos que apontam um para o outro — pai e filho, observador e observado — mantêm os contadores acima de zero para sempre, mesmo quando ninguém mais alcança a dupla, e o vazamento é silencioso. O remédio combina referências fracas (weak refs, que não seguram o objeto) com um caçador de ciclos periódico — o [Python](https://pt.wikipedia.org/wiki/Python) roda exatamente um por cima da contagem. A outra grande aposta da indústria mira a idade, não o grafo: a hipótese geracional diz que a maioria dos objetos morre jovem, então o heap se divide em berçário e geração velha — coletas pequenas e baratas varrem só o berçário o tempo todo, e a geração velha, onde moram os sobreviventes, é visitada raramente. É a arquitetura da [máquina virtual Java](https://pt.wikipedia.org/wiki/Java_(linguagem_de_programa%C3%A7%C3%A3o)) moderna, do G1 ao ZGC: regiões, coletas concorrentes e pausas de milissegundos mesmo em heaps gigantes.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "O [Lisp](https://pt.wikipedia.org/wiki/Lisp) de [John McCarthy](https://pt.wikipedia.org/wiki/John_McCarthy) é a primeira linguagem com alocação automática e coleta de lixo: o programador cria células de lista sem pensar em liberar, e o runtime assume a conta. O problema da liberação nasce junto com a solução — automação desde o berço.",
+                "title": "Lisp (1959): o lixo nasce junto com a automação",
+                "year": "1959"
+              },
+              {
+                "text": "McCarthy publica o algoritmo de marcação e varredura: parta das raízes, marque o alcançável, libere o resto. A definição de lixo como inalcançável atravessa seis décadas intacta — todo coletor por rastreio desde então é refinamento deste artigo.",
+                "title": "Mark-and-sweep (1960): marcar os vivos, varrer o resto",
+                "year": "1960"
+              },
+              {
+                "text": "George Collins propõe contar referências em vez de rastrear: cada objeto sabe quantos donos tem e se auto-libera ao zerar. Vira o mecanismo-base de [Python](https://pt.wikipedia.org/wiki/Python) e [Swift](https://pt.wikipedia.org/wiki/Swift_(linguagem_de_programa%C3%A7%C3%A3o)) — liberação imediata, mas cega a ciclos, o que obriga cada runtime a acoplar um caçador de ciclos.",
+                "title": "Contagem de referências (1960): a portaria contínua",
+                "year": "1960"
+              },
+              {
+                "text": "Lieberman e Hewitt formalizam a hipótese geracional — a maioria morre jovem — e a indústria adota: berçário coletado sempre, geração velha quase nunca. A [máquina virtual Java](https://pt.wikipedia.org/wiki/Java_(linguagem_de_programa%C3%A7%C3%A3o)) leva ao extremo com o G1 e o ZGC: heaps de terabytes com pausas de milissegundos, a faxina virando serviço de fundo.",
+                "title": "Geracional até o ZGC (1983–2018): a faxina vira serviço de fundo",
+                "year": "1983–2018"
+              }
+            ],
+            "title": "Linha do tempo",
+            "text": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "text": "Onde isto se encaixa e para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Este verbete é a continuação direta do anterior: lá, o [malloc](https://pt.wikipedia.org/wiki/Malloc) manual cobrava disciplina e punia o deslize com vazamento, liberação dupla e uso-após-liberar; aqui, o coletor aposenta duas dessas três categorias de bug — sem free manual, não há double free nem use-after-free clássico. Mas guarde a frase que separa júnior de pleno: GC automatiza a liberação, não o esquecimento. Toda referência que você mantém sem querer — listener registrado e nunca removido, cache sem expiração, coleção estática que só cresce — segura o objeto como vivo, e o coletor, obediente, jamais o toca: é o vazamento lógico, invisível ao GC. E há o outro lado do balcão: o [C++](https://pt.wikipedia.org/wiki/C%2B%2B) com RAII e o Rust com ownership liberam no fim do escopo, de forma determinística e sem pausas — disciplina manual em troca de latência previsível. Por isso jogo, áudio e trading de alta frequência fogem do GC, enquanto aplicação web o abraça: a escolha é entre previsibilidade e conforto, e um bom engenheiro sabe o preço dos dois.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "type": "list",
+            "items": [
+              "Suspeita de vazamento num app com GC? Tire um heap dump e leia como extrato bancário: os maiores retidos (dominator tree) quase sempre levam a uma coleção esquecida — conserte quem segura a referência, nunca culpe o coletor.",
+              "Listener ou cache crescendo sem parar? Troque a referência forte por fraca (WeakMap, weakref) ou dê expiração ao cache: se ninguém mais precisa do objeto, ninguém deveria segurá-lo como vivo.",
+              "Programa com travadinhas periódicas? Meça as pausas do GC nos logs do runtime antes de otimizar código: pausa longa e heap gigante pedem coletor concorrente ou menos alocação no caminho quente — não CPU mais rápida.",
+              "Escolhendo runtime para latência crítica (jogo, áudio, tempo real)? Prefira liberação determinística — RAII, ownership, arenas — onde cada liberação tem hora marcada; GC é conforto com pausas, não previsibilidade grátis."
+            ]
+          },
+          {
+            "text": "Escreva um contador de referências de brinquedo (incrementa, decrementa, libera ao zerar) e provoque um ciclo A↔B para ver o vazamento acontecer — depois quebre o ciclo com uma referência fraca. Em seguida rode um programa real com o log de GC ligado e identifique uma coleta pequena e uma grande. Se você explicar por que o ciclo vaza, por que o berçário é coletado sempre e por que um listener esquecido vaza mesmo com GC, a faxina automática deixou de ser mágica e virou engenharia.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "alocadores-malloc"
+        ],
+        "buildsOn": "O malloc/free manual e seus modos de falha (vazamento, liberação dupla, uso-após-liberar): o GC automatiza a liberação — aposentando o double free e o use-after-free clássico — mas não o esquecimento, por isso os vazamentos lógicos (listeners esquecidos, caches, coleções estáticas) persistem e devem ser entendidos como alcance (liveness), não como frees faltando.",
+        "depth": 2
+      },
+      {
         "id": "ipc-sinais",
         "areaId": "f5",
         "title": "IPC e sinais: processos conversam",

@@ -29419,5 +29419,127 @@
       "correctIndex": 2,
       "explanation": "K&R malloc (1978) subdivided atop sbrk, Doug Lea's dlmalloc (1987) became the portable ancestor, the multicore era produced ptmalloc/tcmalloc/jemalloc, and mimalloc (2019) keeps the race going."
     }
+  ],
+  "garbage-collection": [
+    {
+      "id": "gc-q1",
+      "question": "What are the “roots” for a tracing collector?",
+      "options": [
+        "The variables on the stack, the globals, and the registers — the starting points from which the collector follows references",
+        "The free blocks on the free list that malloc has not handed out yet",
+        "The virtual addresses the kernel marked as not present",
+        "The temporary files the runtime creates during collection"
+      ],
+      "correctIndex": 0,
+      "explanation": "Roots are where tracing starts: stack, globals, and registers — everything the program reaches without going through the heap; the rest of the graph is found by following references from them."
+    },
+    {
+      "id": "gc-q2",
+      "question": "What is the correct order of mark-and-sweep phases?",
+      "options": [
+        "Compact the heap first, then count each object's references",
+        "Free every object, then rebuild the ones still referenced",
+        "Mark the objects reachable from the roots, then free the unmarked ones",
+        "Freeze the threads, double the heap size, and resume execution"
+      ],
+      "correctIndex": 2,
+      "explanation": "Mark-and-sweep runs in this order: mark what is reachable from the roots, then sweep (free) what stayed unmarked — reversing the order would free live objects."
+    },
+    {
+      "id": "gc-q3",
+      "question": "Why does the classic collector stop the world?",
+      "options": [
+        "To stop the program from changing the reference graph mid-marking, which would corrupt the result",
+        "To overclock the CPU so the sweep finishes before the next clock cycle",
+        "To switch off OS paging during compaction",
+        "To guarantee no other process steals pages from the collected heap"
+      ],
+      "correctIndex": 0,
+      "explanation": "Stop-the-world freezes the threads so the reference graph cannot change mid-marking; without it the collector could free a live object or miss garbage — the pause is the price of consistency."
+    },
+    {
+      "id": "gc-q4",
+      "question": "How does reference counting collection work?",
+      "options": [
+        "The runtime walks the whole heap once a minute freeing the oldest blocks",
+        "Each object counts how many references point at it and frees itself when the count hits zero",
+        "The compiler inserts an automatic free at the end of every function, with no runtime",
+        "The kernel decrements a page counter on each page fault until it hits zero"
+      ],
+      "correctIndex": 1,
+      "explanation": "With reference counting each object keeps a counter: a new reference increments, a dropped one decrements, a zeroed counter frees immediately — no periodic sweep."
+    },
+    {
+      "id": "gc-q5",
+      "question": "Why does pure reference counting leak memory on cycles?",
+      "options": [
+        "The counter overflows because cycles add infinite references in a loop",
+        "The collector loops forever visiting the cycle and never finishes sweeping",
+        "Each object in the cycle keeps the other's count above zero forever, even with nobody reaching them",
+        "Cycles corrupt the free list and the program aborts with a double free"
+      ],
+      "correctIndex": 2,
+      "explanation": "In an A↔B cycle the counts never reach zero because each one holds the other, even when unreachable — which is why Python and Swift pair counting with weak references and a cycle hunter."
+    },
+    {
+      "id": "gc-q6",
+      "question": "What does the generational hypothesis say?",
+      "options": [
+        "Large objects must live on the stack and small ones on the heap, with no exceptions",
+        "Reference cycles are impossible in heaps with more than two generations",
+        "The collector must sweep the whole heap on every pass so garbage never piles up",
+        "Most objects die young, so collect the new ones always and the old ones rarely"
+      ],
+      "correctIndex": 3,
+      "explanation": "The generational hypothesis observes that most objects die young; hence the nursery collected always and the old generation rarely — small, cheap collections on the common path."
+    },
+    {
+      "id": "gc-q7",
+      "question": "What is the difference between a minor and a major collection?",
+      "options": [
+        "A minor collection sweeps only the nursery and is cheap; a major one reaches the old generation and is rare and expensive",
+        "A minor collection frees registers and a major one frees the swap disk",
+        "A minor collection runs in the kernel and a major one in userspace, alternating",
+        "A minor collection counts references and a major one mark-and-sweeps — they are rival algorithms"
+      ],
+      "correctIndex": 0,
+      "explanation": "A minor collection sweeps only the nursery — fast and frequent; a major one covers the old generation — rare and expensive. That asymmetry is what makes generational GC cheap in the common case."
+    },
+    {
+      "id": "gc-q8",
+      "question": "What is the core tradeoff between GC and deterministic freeing (RAII/ownership)?",
+      "options": [
+        "RAII runs mark-and-sweep at the end of each scope, freeing the programmer from thinking",
+        "GC and RAII are the same algorithm under different names in each language",
+        "RAII/ownership frees deterministically at scope exit with no pauses; GC frees at the runtime's discretion, with comfort and pauses",
+        "RAII only works in VM languages, and GC only in compiled languages"
+      ],
+      "correctIndex": 2,
+      "explanation": "RAII/ownership frees at scope exit deterministically and pause-free, at the cost of programmer discipline; GC frees whenever the runtime pleases, with comfort and pauses — predictability versus convenience."
+    },
+    {
+      "id": "gc-q9",
+      "question": "A GC'd app grows forever because of a forgotten listener. Why?",
+      "options": [
+        "The collector has a bug and frees objects still in use",
+        "A listener registered and never removed holds a strong reference, and the object stays “alive” for the collector",
+        "The free list fragments and the heap refuses requests while half empty",
+        "The program break never shrinks because the kernel never reclaims pages"
+      ],
+      "correctIndex": 1,
+      "explanation": "A listener registered and never removed holds a strong reference: the object stays reachable, the collector calls it alive and never touches it — a logical leak, invisible to GC."
+    },
+    {
+      "id": "gc-q10",
+      "question": "Final trick question: can memory leak even with a garbage collector?",
+      "options": [
+        "No: with GC every program's memory usage stays flat forever",
+        "No: GC removes leaks but creates double frees to compensate",
+        "Yes: just allocate faster than the collector sweeps, in any program",
+        "Yes: a reference held by accident — cache with no expiry, static collection, forgotten listener — keeps the object alive"
+      ],
+      "correctIndex": 3,
+      "explanation": "GC retires double free and classic use-after-free, but not forgetting: a reference held by accident (cache with no expiry, static collection, forgotten listener) keeps the object alive — leaking with GC means forgetting, not freeing twice."
+    }
   ]
 }

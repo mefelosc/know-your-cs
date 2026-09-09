@@ -31092,6 +31092,261 @@
         "depth": 2
       },
       {
+        "id": "garbage-collection",
+        "areaId": "f5",
+        "title": "Garbage collection",
+        "why": "Automatic free: roots, mark-sweep, generations and pauses.",
+        "explainPrompt": "Explain roots, mark-sweep vs refcount and cycles, stop-the-world, generational hypothesis and logical leaks.",
+        "readings": [
+          {
+            "title": "Garbage collection (computer science) (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)",
+            "desc": "Automatic free, in English."
+          },
+          {
+            "title": "Tracing garbage collection (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Tracing_garbage_collection",
+            "desc": "Reachability tracing, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "The Garbage Collection Handbook",
+            "author": "Jones, Hosking & Moss",
+            "chapter": "Cap. 1-2: mark-sweep e refcount",
+            "desc": "O manual do coletor."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "gc-q1",
+            "question": "What are the “roots” for a tracing collector?",
+            "options": [
+              "The variables on the stack, the globals, and the registers — the starting points from which the collector follows references",
+              "The free blocks on the free list that malloc has not handed out yet",
+              "The virtual addresses the kernel marked as not present",
+              "The temporary files the runtime creates during collection"
+            ],
+            "correctIndex": 0,
+            "explanation": "Roots are where tracing starts: stack, globals, and registers — everything the program reaches without going through the heap; the rest of the graph is found by following references from them."
+          },
+          {
+            "id": "gc-q2",
+            "question": "What is the correct order of mark-and-sweep phases?",
+            "options": [
+              "Compact the heap first, then count each object's references",
+              "Free every object, then rebuild the ones still referenced",
+              "Mark the objects reachable from the roots, then free the unmarked ones",
+              "Freeze the threads, double the heap size, and resume execution"
+            ],
+            "correctIndex": 2,
+            "explanation": "Mark-and-sweep runs in this order: mark what is reachable from the roots, then sweep (free) what stayed unmarked — reversing the order would free live objects."
+          },
+          {
+            "id": "gc-q3",
+            "question": "Why does the classic collector stop the world?",
+            "options": [
+              "To stop the program from changing the reference graph mid-marking, which would corrupt the result",
+              "To overclock the CPU so the sweep finishes before the next clock cycle",
+              "To switch off OS paging during compaction",
+              "To guarantee no other process steals pages from the collected heap"
+            ],
+            "correctIndex": 0,
+            "explanation": "Stop-the-world freezes the threads so the reference graph cannot change mid-marking; without it the collector could free a live object or miss garbage — the pause is the price of consistency."
+          },
+          {
+            "id": "gc-q4",
+            "question": "How does reference counting collection work?",
+            "options": [
+              "The runtime walks the whole heap once a minute freeing the oldest blocks",
+              "Each object counts how many references point at it and frees itself when the count hits zero",
+              "The compiler inserts an automatic free at the end of every function, with no runtime",
+              "The kernel decrements a page counter on each page fault until it hits zero"
+            ],
+            "correctIndex": 1,
+            "explanation": "With reference counting each object keeps a counter: a new reference increments, a dropped one decrements, a zeroed counter frees immediately — no periodic sweep."
+          },
+          {
+            "id": "gc-q5",
+            "question": "Why does pure reference counting leak memory on cycles?",
+            "options": [
+              "The counter overflows because cycles add infinite references in a loop",
+              "The collector loops forever visiting the cycle and never finishes sweeping",
+              "Each object in the cycle keeps the other's count above zero forever, even with nobody reaching them",
+              "Cycles corrupt the free list and the program aborts with a double free"
+            ],
+            "correctIndex": 2,
+            "explanation": "In an A↔B cycle the counts never reach zero because each one holds the other, even when unreachable — which is why Python and Swift pair counting with weak references and a cycle hunter."
+          },
+          {
+            "id": "gc-q6",
+            "question": "What does the generational hypothesis say?",
+            "options": [
+              "Large objects must live on the stack and small ones on the heap, with no exceptions",
+              "Reference cycles are impossible in heaps with more than two generations",
+              "The collector must sweep the whole heap on every pass so garbage never piles up",
+              "Most objects die young, so collect the new ones always and the old ones rarely"
+            ],
+            "correctIndex": 3,
+            "explanation": "The generational hypothesis observes that most objects die young; hence the nursery collected always and the old generation rarely — small, cheap collections on the common path."
+          },
+          {
+            "id": "gc-q7",
+            "question": "What is the difference between a minor and a major collection?",
+            "options": [
+              "A minor collection sweeps only the nursery and is cheap; a major one reaches the old generation and is rare and expensive",
+              "A minor collection frees registers and a major one frees the swap disk",
+              "A minor collection runs in the kernel and a major one in userspace, alternating",
+              "A minor collection counts references and a major one mark-and-sweeps — they are rival algorithms"
+            ],
+            "correctIndex": 0,
+            "explanation": "A minor collection sweeps only the nursery — fast and frequent; a major one covers the old generation — rare and expensive. That asymmetry is what makes generational GC cheap in the common case."
+          },
+          {
+            "id": "gc-q8",
+            "question": "What is the core tradeoff between GC and deterministic freeing (RAII/ownership)?",
+            "options": [
+              "RAII runs mark-and-sweep at the end of each scope, freeing the programmer from thinking",
+              "GC and RAII are the same algorithm under different names in each language",
+              "RAII/ownership frees deterministically at scope exit with no pauses; GC frees at the runtime's discretion, with comfort and pauses",
+              "RAII only works in VM languages, and GC only in compiled languages"
+            ],
+            "correctIndex": 2,
+            "explanation": "RAII/ownership frees at scope exit deterministically and pause-free, at the cost of programmer discipline; GC frees whenever the runtime pleases, with comfort and pauses — predictability versus convenience."
+          },
+          {
+            "id": "gc-q9",
+            "question": "A GC'd app grows forever because of a forgotten listener. Why?",
+            "options": [
+              "The collector has a bug and frees objects still in use",
+              "A listener registered and never removed holds a strong reference, and the object stays “alive” for the collector",
+              "The free list fragments and the heap refuses requests while half empty",
+              "The program break never shrinks because the kernel never reclaims pages"
+            ],
+            "correctIndex": 1,
+            "explanation": "A listener registered and never removed holds a strong reference: the object stays reachable, the collector calls it alive and never touches it — a logical leak, invisible to GC."
+          },
+          {
+            "id": "gc-q10",
+            "question": "Final trick question: can memory leak even with a garbage collector?",
+            "options": [
+              "No: with GC every program's memory usage stays flat forever",
+              "No: GC removes leaks but creates double frees to compensate",
+              "Yes: just allocate faster than the collector sweeps, in any program",
+              "Yes: a reference held by accident — cache with no expiry, static collection, forgotten listener — keeps the object alive"
+            ],
+            "correctIndex": 3,
+            "explanation": "GC retires double free and classic use-after-free, but not forgetting: a reference held by accident (cache with no expiry, static collection, forgotten listener) keeps the object alive — leaking with GC means forgetting, not freeing twice."
+          }
+        ],
+        "videos": [
+          {
+            "title": "How the Garbage Collector Works in Java, Python, and Go!",
+            "url": "https://www.youtube.com/watch?v=3Kqal7QaCCM",
+            "meta": "ByteByteGo",
+            "desc": "Reachability, generations and pause trade-offs."
+          },
+          {
+            "title": "Garbage Collection Algorithms: Mark Sweep, Generations",
+            "url": "https://www.youtube.com/watch?v=ZhbIReLe-r8",
+            "meta": "Gaurav Sen",
+            "desc": "Tricolor, generational hypothesis and JIT."
+          }
+        ],
+        "cover": {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Animation_of_the_Naive_Mark_and_Sweep_Garbage_Collector_Algorithm.gif",
+          "alt": "Mark-and-sweep animation",
+          "caption": "Mark the living, sweep the rest: GC in motion.",
+          "credit": "CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Animation_of_the_Naive_Mark_and_Sweep_Garbage_Collector_Algorithm.gif"
+        },
+        "content": [
+          {
+            "text": "In the previous entry, [malloc](https://en.wikipedia.org/wiki/Malloc) handed you the bill: you allocate, you free — and every forgotten free becomes a leak, every double free becomes corruption, every use-after-free becomes an exploit. [Garbage collection](https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)) (GC) tries to take that bill out of your hands: instead of the programmer saying when each object dies, the runtime figures out on its own what is still alive and recycles the rest. This entry shows the two ways of figuring it out — [tracing](https://en.wikipedia.org/wiki/Tracing_garbage_collection) the reference graph from the roots, or counting each object's owners — why the classic cleanup stops the world, why modern collectors bet that young objects die early, and why memory can still leak with an automatic janitor on duty.",
+            "type": "lede"
+          },
+          {
+            "text": "Finding the living through the graph: roots, marking, sweeping",
+            "type": "heading"
+          },
+          {
+            "text": "The tracing collector starts with a humble question: where do I begin searching? The answer is the roots: the local variables on the stack, the globals, and whatever sits in the registers — everything the program reaches without going through the heap. The mark phase walks from them, following reference after reference and stamping each reachable object as alive; whatever ends up unstamped is, by definition, reached by nobody. The sweep phase then walks the heap freeing everything left unstamped. It is the algorithm [John McCarthy](https://en.wikipedia.org/wiki/John_McCarthy) invented for [Lisp](https://en.wikipedia.org/wiki/Lisp_(programming_language)): simple to explain, and owner of the most honest definition of garbage there is — garbage is the unreachable.",
+            "type": "paragraph"
+          },
+          {
+            "text": "The catch is that nobody may move the furniture during the cleanup: the classic collector freezes every thread of the program — the famous [stop-the-world](https://en.wikipedia.org/wiki/Stop-the-world) — so the graph cannot change mid-marking. In a small program the pause is a blink; on a server with gigabytes of heap, it is a stutter the user feels. Hence the field's classic dilemma, worth memorizing: throughput versus latency — sweeping everything at once recycles a lot per second but freezes the program, while sweeping little by little, with incremental and concurrent collectors, shortens each pause but charges constant upkeep. And there is the rubble: sweeping leaves scattered holes, so many collectors compact afterwards — dragging the survivors into one corner, eliminating the external fragmentation the malloc entry introduced.",
+            "type": "paragraph"
+          },
+          {
+            "text": "The industry's answers: counting owners, untying cycles, betting on youth",
+            "type": "heading"
+          },
+          {
+            "text": "[Reference counting](https://en.wikipedia.org/wiki/Reference_counting) swaps the periodic cleanup for a continuous front desk: each object carries a count of how many references point at it — create a reference, increment; drop one, decrement; hit zero, free immediately. It is the base scheme of [Python](https://en.wikipedia.org/wiki/Python_(programming_language)) and [Swift](https://en.wikipedia.org/wiki/Swift_(programming_language)): freeing is immediate, with none of stop-the-world's giant pauses, and short-lived objects are barely born before they are recycled. The price shows up in two places: every pointer assignment pays the increment/decrement toll — with expensive atomic operations when threads are involved — and the sum of all that toll can exceed the cost of one well-made sweep.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Counting's Achilles' heel is the cycle: two objects pointing at each other — parent and child, observer and observed — keep both counts above zero forever, even when nobody can reach the pair anymore, and the leak is silent. The remedy combines weak references (which don't keep the object alive) with a periodic cycle hunter — [Python](https://en.wikipedia.org/wiki/Python_(programming_language)) runs exactly one on top of its counting. The industry's other big bet targets age, not the graph: the generational hypothesis says most objects die young, so the heap splits into a nursery and an old generation — small, cheap collections sweep just the nursery all the time, and the old generation, home of the survivors, is visited rarely. It is the architecture of the modern [Java](https://en.wikipedia.org/wiki/Java_(programming_language)) virtual machine, from G1 to ZGC: regions, concurrent collections, millisecond pauses even on giant heaps.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "[John McCarthy](https://en.wikipedia.org/wiki/John_McCarthy)'s [Lisp](https://en.wikipedia.org/wiki/Lisp_(programming_language)) is the first language with automatic allocation and garbage collection: the programmer builds list cells without thinking about freeing, and the runtime picks up the bill. The freeing problem is born together with its solution — automation from the cradle.",
+                "title": "Lisp (1959): garbage is born with automation",
+                "year": "1959"
+              },
+              {
+                "text": "McCarthy publishes the mark-and-sweep algorithm: start from the roots, mark the reachable, free the rest. The definition of garbage as the unreachable survives six decades intact — every tracing collector since is a refinement of this paper.",
+                "title": "Mark-and-sweep (1960): mark the living, sweep the rest",
+                "year": "1960"
+              },
+              {
+                "text": "George Collins proposes counting references instead of tracing: each object knows how many owners it has and frees itself at zero. It becomes the base mechanism of [Python](https://en.wikipedia.org/wiki/Python_(programming_language)) and [Swift](https://en.wikipedia.org/wiki/Swift_(programming_language)) — immediate freeing, but blind to cycles, forcing every runtime to bolt on a cycle hunter.",
+                "title": "Reference counting (1960): the continuous front desk",
+                "year": "1960"
+              },
+              {
+                "text": "Lieberman and Hewitt formalize the generational hypothesis — most objects die young — and the industry adopts it: the nursery collected always, the old generation almost never. The [Java](https://en.wikipedia.org/wiki/Java_(programming_language)) virtual machine takes it furthest with G1 and ZGC: terabyte heaps with millisecond pauses, the cleanup turned into a background service.",
+                "title": "Generational up to ZGC (1983–2018): cleanup becomes a background service",
+                "year": "1983–2018"
+              }
+            ],
+            "title": "Timeline",
+            "text": "Timeline",
+            "type": "timeline"
+          },
+          {
+            "text": "Where this fits and what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "This entry continues the previous one directly: there, manual [malloc](https://en.wikipedia.org/wiki/Malloc) demanded discipline and punished slips with leaks, double frees, and use-after-free; here, the collector retires two of those three bug classes — with no manual free, there is no classic double free or use-after-free. But keep the sentence that separates juniors from seniors: GC automates freeing, not forgetting. Every reference you hold by accident — a listener registered and never removed, a cache with no expiry, a static collection that only grows — keeps the object alive, and the obedient collector never touches it: the logical leak, invisible to GC. And there is the other side of the counter: C++ with [RAII](https://en.wikipedia.org/wiki/Resource_acquisition_is_initialization) and Rust with ownership free at scope exit, deterministically and pause-free — manual discipline in exchange for predictable latency. That is why games, audio, and high-frequency trading avoid GC while web apps embrace it: the choice is between predictability and comfort, and a good engineer knows the price of both.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "type": "list",
+            "items": [
+              "Suspect a leak in a GC'd app? Take a heap dump and read it like a bank statement: the biggest retained objects (dominator tree) almost always lead to a forgotten collection — fix whoever holds the reference, never blame the collector.",
+              "Listener or cache growing forever? Swap the strong reference for a weak one (WeakMap, weakref) or give the cache an expiry: if nobody needs the object anymore, nobody should hold it alive.",
+              "Program stuttering periodically? Measure the runtime's GC pauses in the logs before optimizing code: long pauses plus a giant heap call for a concurrent collector or less allocation on the hot path — not a faster CPU.",
+              "Choosing a runtime for latency-critical work (games, audio, real time)? Prefer deterministic freeing — RAII, ownership, arenas — where every release has an appointment; GC is comfort with pauses, not free predictability."
+            ]
+          },
+          {
+            "text": "Write a toy reference counter (increment, decrement, free at zero) and force an A↔B cycle to watch the leak happen — then break the cycle with a weak reference. Next, run a real program with GC logging on and identify one small and one large collection. If you can explain why the cycle leaks, why the nursery is always collected, and why a forgotten listener leaks even with GC, the automatic cleanup stopped being magic and became engineering.",
+            "title": "How to study this entry",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "alocadores-malloc"
+        ],
+        "buildsOn": "Manual malloc/free and its failure modes (leak, double free, use-after-free): GC automates freeing — retiring double free and classic use-after-free — but not forgetting, so logical leaks (forgotten listeners, caches, static collections) persist and must be reasoned about as liveness, not as missing frees.",
+        "depth": 2
+      },
+      {
         "id": "ipc-sinais",
         "areaId": "f5",
         "title": "IPC and signals: processes talk",

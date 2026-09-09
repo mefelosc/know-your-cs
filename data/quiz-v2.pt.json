@@ -29419,5 +29419,127 @@
       "correctIndex": 2,
       "explanation": "K&R malloc (1978) retalhava sobre sbrk, dlmalloc de Doug Lea (1987) virou o ancestral portátil, a era multicore deu ptmalloc/tcmalloc/jemalloc e o mimalloc (2019) segue a disputa."
     }
+  ],
+  "garbage-collection": [
+    {
+      "id": "gc-q1",
+      "question": "O que são as “raízes” (roots) para um coletor por rastreio?",
+      "options": [
+        "As variáveis na pilha, as globais e os registradores — os pontos de partida de onde o coletor começa a seguir referências",
+        "Os blocos livres da free list que o malloc ainda não entregou a ninguém",
+        "Os endereços de memória virtual que o kernel marcou como não presentes",
+        "Os arquivos temporários que o runtime cria durante a coleta"
+      ],
+      "correctIndex": 0,
+      "explanation": "As raízes são os pontos de partida do rastreio: pilha, globais e registradores — tudo que o programa alcança sem passar pelo heap; o resto do grafo se descobre seguindo referências a partir delas."
+    },
+    {
+      "id": "gc-q2",
+      "question": "Qual é a ordem correta das fases do mark-and-sweep?",
+      "options": [
+        "Compactar o heap primeiro e depois contar as referências de cada objeto",
+        "Liberar todos os objetos e depois reconstruir os que ainda têm referência",
+        "Marcar os objetos alcançáveis a partir das raízes e depois liberar os não marcados",
+        "Congelar as threads, dobrar o heap de tamanho e retomar a execução"
+      ],
+      "correctIndex": 2,
+      "explanation": "Mark-and-sweep tem duas fases nessa ordem: marcar o alcançável a partir das raízes e varrer (liberar) o que ficou sem marca — inverter a ordem liberaria objetos vivos."
+    },
+    {
+      "id": "gc-q3",
+      "question": "Por que o coletor clássico para o mundo (stop-the-world)?",
+      "options": [
+        "Impedir que o programa altere o grafo de referências no meio da marcação, o que corromperia o resultado",
+        "Acelerar a CPU ao máximo para terminar a varredura antes do próximo ciclo de clock",
+        "Desligar a paginação do sistema operacional durante a compactação",
+        "Garantir que nenhum outro processo roube páginas do heap coletado"
+      ],
+      "correctIndex": 0,
+      "explanation": "O stop-the-world congela as threads para o grafo de referências não mudar no meio da marcação; sem isso, o coletor poderia liberar objeto vivo ou perder lixo — a pausa é o preço da consistência."
+    },
+    {
+      "id": "gc-q4",
+      "question": "Como funciona a coleta por contagem de referências?",
+      "options": [
+        "O runtime percorre o heap inteiro uma vez por minuto liberando os blocos mais antigos",
+        "Cada objeto conta quantas referências apontam para ele e se auto-libera quando o contador zera",
+        "O compilador insere um free automático no fim de cada função, sem runtime",
+        "O kernel decrementa um contador de páginas a cada falta de página até zerar"
+      ],
+      "correctIndex": 1,
+      "explanation": "Na contagem de referências cada objeto guarda um contador: nova referência incrementa, referência largada decrementa, contador zerado libera na hora — sem varredura periódica."
+    },
+    {
+      "id": "gc-q5",
+      "question": "Por que a contagem de referências pura vaza memória diante de ciclos?",
+      "options": [
+        "O contador estoura (overflow) porque ciclos somam referências infinitas em loop",
+        "O coletor entra em loop infinito visitando o ciclo e nunca termina a varredura",
+        "Cada objeto do ciclo mantém o contador do outro acima de zero para sempre, mesmo sem ninguém alcançá-los",
+        "Ciclos corrompem a free list e o programa aborta com double free"
+      ],
+      "correctIndex": 2,
+      "explanation": "No ciclo A↔B os contadores nunca zeram porque cada um segura o outro, mesmo inalcançáveis — por isso Python e Swift combinam a contagem com referências fracas e um caçador de ciclos."
+    },
+    {
+      "id": "gc-q6",
+      "question": "O que diz a hipótese geracional (generational hypothesis)?",
+      "options": [
+        "Objetos grandes devem ficar no stack e objetos pequenos no heap, sem exceção",
+        "Ciclos de referência são impossíveis em heaps com mais de duas gerações",
+        "O coletor deve varrer o heap inteiro a cada coleta para não acumular lixo",
+        "A maioria dos objetos morre jovem, então convém coletar os novos sempre e os velhos raramente"
+      ],
+      "correctIndex": 3,
+      "explanation": "A hipótese geracional observa que a maioria dos objetos morre jovem; daí o berçário coletado sempre e a geração velha raramente — coletas pequenas e baratas no caminho comum."
+    },
+    {
+      "id": "gc-q7",
+      "question": "Qual é a diferença entre coleta pequena (minor) e grande (major)?",
+      "options": [
+        "A coleta pequena varre só o berçário e é barata; a grande alcança a geração velha e é rara e cara",
+        "A coleta pequena libera registradores e a grande libera o disco de swap",
+        "A coleta pequena roda no kernel e a grande no userspace, em alternância",
+        "A coleta pequena conta referências e a grande faz mark-and-sweep — são algoritmos rivais"
+      ],
+      "correctIndex": 0,
+      "explanation": "Coleta pequena (minor) varre só o berçário — rápida e frequente; coleta grande (major) inclui a geração velha — rara e cara. É essa assimetria que torna o GC geracional barato no caso comum."
+    },
+    {
+      "id": "gc-q8",
+      "question": "Qual é a troca central entre GC e liberação determinística (RAII/ownership)?",
+      "options": [
+        "RAII usa mark-and-sweep no fim de cada escopo, dispensando o programador de pensar",
+        "GC e RAII são o mesmo algoritmo com nomes diferentes em cada linguagem",
+        "RAII/ownership libera deterministicamente no fim do escopo sem pausas; GC libera por conta do runtime, com conforto e pausas",
+        "RAII só funciona em linguagens com máquina virtual, e GC só em linguagens compiladas"
+      ],
+      "correctIndex": 2,
+      "explanation": "RAII/ownership libera no fim do escopo de forma determinística e sem pausas, ao custo de disciplina do programador; GC libera quando quiser o runtime, com conforto e pausas — previsibilidade contra comodidade."
+    },
+    {
+      "id": "gc-q9",
+      "question": "Um app com GC cresce sem parar por causa de um listener esquecido. Por quê?",
+      "options": [
+        "O coletor tem um bug e libera objetos que ainda estão em uso",
+        "Um listener registrado e nunca removido segura referência forte e o objeto continua “vivo” para o coletor",
+        "A free list fragmenta e o heap nega pedidos mesmo meio vazio",
+        "O program break não encolhe porque o kernel nunca retoma páginas"
+      ],
+      "correctIndex": 1,
+      "explanation": "Listener registrado e nunca removido mantém referência forte: o objeto segue alcançável, o coletor o considera vivo e jamais o toca — vazamento lógico, invisível ao GC."
+    },
+    {
+      "id": "gc-q10",
+      "question": "Pegadinha final: dá para vazar memória mesmo com garbage collector?",
+      "options": [
+        "Não: com GC todo programa tem consumo de memória constante para sempre",
+        "Não: GC elimina vazamentos mas cria double free em compensação",
+        "Sim: basta alocar mais rápido do que o coletor varre, em qualquer programa",
+        "Sim: referência mantida sem querer — cache sem expiração, coleção estática, listener esquecido — segura o objeto como vivo"
+      ],
+      "correctIndex": 3,
+      "explanation": "GC aposenta double free e use-after-free clássico, mas não o esquecimento: referência mantida sem querer (cache sem expiração, coleção estática, listener) segura o objeto como vivo — vazar com GC é esquecer, não liberar duas vezes."
+    }
   ]
 }
