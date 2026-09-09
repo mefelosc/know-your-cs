@@ -26354,5 +26354,92 @@
       "title": "Como estudar este verbete",
       "text": "Como estudar este verbete | Monte o latch SR com NOR e confira Q para S = R = 0, set, reset e o proibido; depois tranque-o com enable e mostre quando Q segue D e quando congela. Desenhe o mestre-escravo e explique por que Q só muda na borda; compare SR, JK e T numa tabela e diga o que cada combinação faz. Por fim, explique sem olhar o que são setup, hold e metaestabilidade — e como dois flip-flops em cascata salvam um botão assíncrono. Se travar, volte à borda — a prova exige 100%."
     }
+  ],
+  "registradores-contadores": [
+    {
+      "type": "lede",
+      "text": "Se guardar 1 bit já pede um flip-flop com realimentação, guardar uma palavra inteira e contar até mil pedem time organizado — e esse time são registradores e contadores. Esta aula empilha os [flip-flops](https://pt.wikipedia.org/wiki/Flip-flop) da aula passada em registradores paralelos e de deslocamento (SISO, SIPO, PISO e PIPO), monta contadores ripple e síncronos que dividem o clock por 2^N — e fecha com overflow, contagem módulo-N e os CIs clássicos 7493 e 74161."
+    },
+    {
+      "type": "heading",
+      "text": "O registrador paralelo: N flip-flops marchando juntos"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um registrador de N bits é N flip-flops D lado a lado, todos pendurados no mesmo clock: a cada borda, cada um copia o seu bit de entrada e a palavra inteira é capturada de uma vez — é assim que a CPU segura operandos, endereços e o próprio contador de programa entre um ciclo e outro. Dois controles completam a peça: o enable (quando desligado, a borda passa batida e a palavra antiga fica) e o clear, que zera tudo de uma vez — assíncrono se zera na hora, síncrono se espera a borda. Repare no contraste com o [multiplexador](https://pt.wikipedia.org/wiki/Multiplexador): lá você escolhia bits no espaço, aqui você os segura no tempo — por isso o registrador é o primeiro [circuito sequencial](https://pt.wikipedia.org/wiki/Circuito_sequencial) de verdade que parece ter memória de gente grande."
+    },
+    {
+      "type": "heading",
+      "text": "Deslocamento e contagem: o bit que viaja e o que soma"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [registrador de deslocamento](https://pt.wikipedia.org/wiki/Registrador_de_deslocamento) liga a saída de cada flip-flop na entrada do vizinho: a cada borda, cada bit anda uma casa, como gente passando balde em fila. Dessa coreografia saem quatro sotaques, e a prova cobra as siglas sem piedade: SISO (entra serial, sai serial — linha de atraso), SIPO (entra serial, sai paralelo — converte o que chegou fio a fio em palavra pronta), PISO (o inverso, carrega a palavra e cospe bit a bit) e PIPO (carga e leitura paralelas, que é o registrador comum com nome chique). sacada prática: deslocar 1 casa para a esquerda multiplica por 2, para a direita divide por 2 — hardware de multiplicação barata muito antes de existir ULA folgada."
+    },
+    {
+      "type": "paragraph",
+      "text": "O contador é o primo que soma em vez de empurrar: encadeie flip-flops T (ou JK com J = K = 1) e cada estágio inverte quando o anterior cai — 000, 001, 010, 011… até 111, e então o estouro. No contador ripple (assíncrono) o clock só bate no primeiro flip-flop e cada estágio serve de clock para o seguinte, como dominó: simples e barato, mas o atraso acumula estágio a estágio e a saída passa por valores-fantasma antes de assentar. No contador síncrono todos os clocks batem juntos e a lógica combinacional decide quem inverte — mais portas, zero fantasma. E tem o brinde que a prova adora: cada estágio divide a frequência por 2, então N bits dividem o clock por 2^N — um contador de 3 bits transforma 8 MHz em 1 MHz sem pedir nada em troca."
+    },
+    {
+      "type": "heading",
+      "text": "Overflow, módulo-N e os clássicos de prateleira"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo contador tem teto: um binário de N bits vai de 0 a 2^N − 1 e na próxima borda volta a zero — esse retorno é o overflow (ou wrap-around), e ignorá-lo é a fonte clássica de bug em temporizador e em [tabela-verdade](https://pt.wikipedia.org/wiki/Tabela-verdade) de máquina de estados. Quando o teto natural não serve, entra a contagem módulo-N: detecta-se o valor N com portas e força-se um reset (ou um load) para recomeçar do zero — um contador de década é um mod-10, que conta 0–9 e recomeça, a alma dos relógios digitais. De passagem, os nomes que você vai cruzar nos esquemáticos antigos: o 7493 é um contador ripple TTL com dois blocos internos (÷2 e ÷8) que combinados contam até 16, e o 74161 é um contador síncrono de 4 bits com clear e carga paralela — a peça pronta que dispensava reinventar a roda com [portas lógicas](https://pt.wikipedia.org/wiki/Porta_l%C3%B3gica) avulsas."
+    },
+    {
+      "type": "paragraph",
+      "text": "O método à prova de erro em questão de registrador-contador: primeiro pergunte o que anda e quando — paralelo captura a palavra na borda, deslocamento anda uma casa por borda, contador soma um por borda. Depois confira o clock: é comum (síncrono) ou em cascata (ripple, com atraso acumulado)? E desconfie dos quatro suspeitos clássicos — confundir SIPO com PISO (direção da conversão), achar que ripple assenta na hora (ele atravessa estados-fantasma), esquecer o overflow no último valor e tratar clear assíncrono como se esperasse a borda. Dominado isso, o próximo tópico empilha estes blocos em memórias e máquinas de estado — onde a contagem vira endereço e o registrador vira estado."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1946",
+          "title": "O ENIAC conta em décadas",
+          "text": "O ENIAC usa anéis de contadores a válvula, uma década por unidade: contar pulsos em hardware vira peça de computador real, não só de laboratório."
+        },
+        {
+          "year": "1951",
+          "title": "O UNIVAC guarda em mercúrio",
+          "text": "O UNIVAC I usa linhas de atraso de mercúrio como registradores: a palavra circula como pulso acústico e é lida na hora certa — memória feita de espera."
+        },
+        {
+          "year": "1964",
+          "title": "A contagem vira chip de prateleira",
+          "text": "A Texas lança a série TTL 7400 e o 7493 empacota contadores ripple binários: montar um contador vira ligar pinos, não soldar válvula."
+        },
+        {
+          "year": "1971",
+          "title": "O registrador vira CPU",
+          "text": "O Intel 4004 organiza seu trabalho em registradores internos: a palavrinha guardada na borda do clock vira o coração do microprocessador."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Onde isto se encaixa e para que serve"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este é o quarto tópico da Fase 2 — Circuitos Digitais, logo após latches e flip-flops: ali você guardou 1 bit sensível à borda, aqui você empilha N deles em palavras que capturam, viajam e contam — é o segundo andar dos [circuitos sequenciais](https://pt.wikipedia.org/wiki/Circuito_sequencial). Ele amarra a fase inteira: o [multiplexador](https://pt.wikipedia.org/wiki/Multiplexador) escolhe entre registradores, o [contador](https://pt.wikipedia.org/wiki/Contador) vai gerar endereços para as memórias do próximo tópico e ritmo para as máquinas de estado. Serve para responder com segurança o que cada registrador carrega e quando, por que o ripple tem fantasma e o síncrono não, quanto vale a divisão de frequência e como nasce um módulo-N."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Registrador paralelo: N flip-flops D no mesmo clock capturam a palavra inteira na borda; enable desligado ignora a borda, clear zera tudo (assíncrono na hora, síncrono na borda).",
+        "Deslocamento SISO/SIPO/PISO/PIPO: cada borda anda 1 casa; SIPO junta bits seriais em palavra, PISO espalha palavra em bits; deslocar à esquerda multiplica por 2.",
+        "Contadores ripple vs síncrono: ripple encadeia clocks (barato, com atraso acumulado e estados-fantasma), síncrono bate todos os clocks juntos (limpo, mais portas); N bits dividem a frequência por 2^N.",
+        "Overflow e módulo-N: N bits vão de 0 a 2^N − 1 e retornam a zero; mod-N detecta o valor N e recomeça (década = mod-10); 7493 é ripple TTL e 74161 é síncrono de 4 bits com clear e carga."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Como estudar este verbete | Desenhe um registrador de 4 bits com enable e clear e diga o que cada borda faz com a palavra. Simule um SIPO recebendo 1011 bit a bit e um PISO cuspindo 1101; confira a divisão por 2 em cada estágio de um ripple de 3 bits. Monte um mod-10 no papel detectando o valor 10 e explique por que o ripple pisca estados-fantasma e o síncrono não. Por fim, recite sem olhar: SISO, SIPO, PISO, PIPO e a regra do 2^N — a prova exige 100%."
+    }
   ]
 }
