@@ -23,22 +23,22 @@
       </a>
       <span class="mono hidden md:inline text-[11px] text-stone-500 dark:text-stone-400">roadmap · {allIds.length} {$t('topics')}</span>
       {#if $gamification.streak > 0}
-        <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title={$t('streak_title')}><span aria-hidden="true">🔥</span><span>{$gamification.streak}</span></span>
+        <span class="rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title={$t('streak_title')}><span aria-hidden="true">🔥</span><span>{$gamification.streak}</span></span>
       {/if}
-      <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title="XP"><span aria-hidden="true">⚡</span><span>{$gamification.xp}</span></span>
+      <span class="rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title="XP"><span aria-hidden="true">⚡</span><span>{$gamification.xp}</span></span>
       <span class="flex-1 min-w-[100px]"><ProgressBar value={gScore} /></span>
-      <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]">{gScore}%</span>
+      <span class="rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]">{gScore}%</span>
       <nav class="ml-auto flex items-center gap-1 text-sm">
-        <a href="/capitulos" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
+        <a href="/capitulos" class="px-3 py-2 rounded-md text-stone-700 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
         <button
           on:click={toggleTheme}
-          class="mono ml-1 w-9 h-9 rounded-md border border-stone-200 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
+          class="mono ml-1 w-9 h-9 rounded-md border border-stone-400 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
           title={$t('theme')}
           aria-label={$t('theme')}
         >{$theme === 'light' ? '◐' : '◑'}</button>
         <button
           on:click={toggleLocale}
-          class="mono ml-1 px-2.5 h-9 rounded-md border border-stone-200 dark:border-stone-700 text-xs font-bold hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
+          class="mono ml-1 px-2.5 h-9 rounded-md border border-stone-400 dark:border-stone-700 text-xs font-bold hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
           title={$t('language')}
           aria-label={$t('language')}
         >{$locale === 'pt' ? 'PT' : 'EN'}</button>
@@ -46,7 +46,7 @@
           on:click={() => { if (confirm($locale === 'pt' ? 'Apagar tudo e recomeçar do zero?' : 'Wipe everything and start over?')) { resetProgress(); goto('/'); } }}
           title={$t('reset')}
           aria-label={$t('reset')}
-          class="mono w-9 h-9 rounded-md text-stone-500 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
+          class="mono w-9 h-9 rounded-md border border-stone-400 dark:border-transparent text-stone-600 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
         >↺</button>
       </nav>
     </div>
