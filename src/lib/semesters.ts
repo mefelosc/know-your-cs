@@ -53,7 +53,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f2',
-    topicIds: ['somadores-subtratores', 'multiplexadores-decodificadores', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'pensamento-computacional', 'python-basico', 'pacotes-ambientes', 'estruturas-essenciais', 'orientacao-objetos', 'tipos-memoria', 'debug-erros', 'testes-design', 'regex-ferramentas', 'git-avancado'],
+    topicIds: ['somadores-subtratores', 'multiplexadores-decodificadores', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'portas-logicas-familias', 'pensamento-computacional', 'python-basico', 'pacotes-ambientes', 'estruturas-essenciais', 'orientacao-objetos', 'tipos-memoria', 'debug-erros', 'testes-design', 'regex-ferramentas', 'git-avancado'],
     pt: {
       name: 'Fase 2 — Programação',
       tagline: 'Programar, organizar e testar: o ofício diário.',
