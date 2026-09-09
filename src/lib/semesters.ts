@@ -95,7 +95,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f5',
-    topicIds: ['boot-kernel', 'so-processos', 'escalonamento', 'gerenciamento-memoria', 'enderecos-fisicos-virtuais', 'ipc-sinais', 'drivers-modulos', 'sistemas-arquivos', 'shell-scripting', 'chamadas-sistema', 'concorrencia', 'virtualizacao-containers', 'linux-admin'],
+    topicIds: ['boot-kernel', 'so-processos', 'escalonamento', 'gerenciamento-memoria', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'ipc-sinais', 'drivers-modulos', 'sistemas-arquivos', 'shell-scripting', 'chamadas-sistema', 'concorrencia', 'virtualizacao-containers', 'linux-admin'],
     pt: {
       name: 'Fase 5 — Sistemas Operacionais',
       tagline: 'Processos, memória e containers: o SO como gerente.',

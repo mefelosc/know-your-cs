@@ -28559,5 +28559,84 @@
       "title": "Como estudar este verbete",
       "text": "Abra um terminal e rode `cat /proc/self/maps | head -20`: ache pilha, heap, código e uma biblioteca compartilhada — tudo virtual. Depois escreva um programinha que imprime o endereço de uma variável, rode duas vezes e compare: mesmo número, execuções diferentes. Se conseguir explicar por que os números repetem sem colidir, a tradução entrou."
     }
+  ],
+  "paginacao-segmentacao": [
+    {
+      "text": "Seu programa enxerga uma rua particular de endereços, mas alguém precisa decidir como fatiar essa rua: em pedaços do tamanho do significado ou em lotes todos iguais. A [segmentação](https://pt.wikipedia.org/wiki/Segmenta%C3%A7%C3%A3o_de_mem%C3%B3ria) segue o primeiro caminho — código, dados e pilha viram segmentos com base e limite — e a [paginação](https://pt.wikipedia.org/wiki/Pagina%C3%A7%C3%A3o) segue o segundo: páginas de tamanho fixo, traduzidas por tabela. Este verbete compara as duas técnicas que colocam a [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual) de pé: como cada endereço é decomposto, onde cada esquema desperdiça espaço e por que a paginação venceu.",
+      "type": "lede"
+    },
+    {
+      "text": "Segmentação: pedaços do tamanho do significado",
+      "type": "heading"
+    },
+    {
+      "text": "Na segmentação, cada pedaço do programa vira um segmento com nome, tamanho e permissão próprios: o código num, os dados noutro, a pilha noutro. O endereço virtual deixa de ser um número só e vira uma dupla — qual segmento, mais o deslocamento dentro dele. O hardware guarda para cada segmento uma base (onde ele começa na [memória principal](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_principal)) e um limite (até onde ele vai): a cada acesso, confere se o deslocamento passa do limite e soma a base, barrando com falha quem tenta atravessar a fronteira. É uma ideia quase literária de tão intuitiva — cada parte do programa mora num cômodo do seu tamanho, com a porta trancada pela [proteção de memória](https://pt.wikipedia.org/wiki/Prote%C3%A7%C3%A3o_de_mem%C3%B3ria) — e foi assim que máquinas como o [Burroughs](https://pt.wikipedia.org/wiki/Burroughs) B5000 organizaram a memória no começo dos anos 60.",
+      "type": "paragraph"
+    },
+    {
+      "text": "O problema aparece quando os cômodos têm tamanhos diferentes e entram e saem o tempo todo: sobram buracos espalhados, nenhum grande o bastante para o próximo segmento — a chamada [fragmentação](https://pt.wikipedia.org/wiki/Fragmenta%C3%A7%C3%A3o) externa. É o estacionamento cheio de motos com vagas picadas onde nenhum carro cabe: somando os espaços livres dá para acomodar todo mundo, mas não há um vão contínuo. A saída clássica é a compactação — parar tudo, arrastar segmentos até juntar os buracos num vão só e atualizar cada base —, que funciona mas custa caro e trava a máquina no meio da faxina. Pior: segmentos crescem (a pilha estica, o heap incha), então o sistema precisa adivinhar folga ou realocar na hora; errar a conta é pagar mudança no meio da execução.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Paginação: tudo do mesmo tamanho",
+      "type": "heading"
+    },
+    {
+      "text": "A paginação desiste de respeitar o significado e fatia tudo em páginas de tamanho fixo — o clássico é 4 KiB —, com a [memória principal](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_principal) dividida em molduras do mesmo tamanho. O endereço virtual vira outra dupla: número da página mais deslocamento (offset) dentro dela. A [Unidade de gerenciamento de memória](https://pt.wikipedia.org/wiki/Unidade_de_gerenciamento_de_mem%C3%B3ria) separa os dois com aritmética barata — os bits de cima escolhem a página, os de baixo andam dentro dela — e consulta a tabela de páginas: cada número virtual aponta para uma moldura física, ou para lugar nenhum. Cada entrada carrega ainda os bits que fazem a mágica administrativa: o bit presente diz se a página está na RAM ou espera no disco (ausência chama o [kernel](https://pt.wikipedia.org/wiki/Kernel) para trazer), o bit modificado diz se ela foi escrita desde que chegou (só página suja precisa voltar ao disco) e os bits de permissão repetem a [proteção de memória](https://pt.wikipedia.org/wiki/Prote%C3%A7%C3%A3o_de_mem%C3%B3ria) por página.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Página fixa desperdiça de outro jeito: o último pedaço de um segmento raramente enche a página inteira, e a sobra morre ali dentro — fragmentação interna, em média meia página por região, troco que o sistema aceita pagar. Em troca, a [gestão de memória](https://pt.wikipedia.org/wiki/Gest%C3%A3o_de_mem%C3%B3ria) fica deliciosamente simples: qualquer moldura livre serve para qualquer página, vizinhas no virtual podem morar longe no físico, trazer e devolver páginas ao disco vira operação uniforme — e adeus compactação. Foi por isso que a paginação venceu: trocar o desperdício imprevisível e caro (buracos externos + faxina) por um desperdício pequeno e previsível (sobra interna). Tanto que o modo 64 bits aposentou a segmentação de verdade — no [64 bits](https://pt.wikipedia.org/wiki/64_bits) moderno, segmentar é enfeite e paginar é lei.",
+      "type": "paragraph"
+    },
+    {
+      "title": "Linha do tempo",
+      "type": "timeline",
+      "items": [
+        {
+          "text": "O B5000 organiza a memória em segmentos com descritores de hardware: cada parte do programa tem base, limite e permissão — nasce a segmentação como recurso de máquina, não como convenção de programador.",
+          "title": "[Burroughs](https://pt.wikipedia.org/wiki/Burroughs) B5000: segmentação no hardware",
+          "year": "1961"
+        },
+        {
+          "text": "O sistema mistura segmentação e paginação: segmentos grandes dão significado e proteção, páginas pequenas acabam com os buracos — a combinação vira o manual de como fazer [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual) séria.",
+          "title": "[Multics](https://pt.wikipedia.org/wiki/Multics): segmentação + paginação",
+          "year": "1965"
+        },
+        {
+          "text": "A [Unidade de gerenciamento de memória](https://pt.wikipedia.org/wiki/Unidade_de_gerenciamento_de_mem%C3%B3ria) do 386 traz paginação para o PC: multitarefa com [processos](https://pt.wikipedia.org/wiki/Processo) isolados e protegidos deixa de ser luxo de mainframe e chega à mesa — cada programa no seu espaço.",
+          "title": "[80386](https://pt.wikipedia.org/wiki/Intel_80386): paginação chega ao PC",
+          "year": "1985"
+        },
+        {
+          "text": "Com espaço virtual de sobra, a segmentação vira peça de museu: o modo longo praticamente ignora base e limite, e tudo — isolamento, [proteção de memória](https://pt.wikipedia.org/wiki/Prote%C3%A7%C3%A3o_de_mem%C3%B3ria), swap, mapeamento de arquivos — passa pela tabela de páginas.",
+          "title": "Era [64 bits](https://pt.wikipedia.org/wiki/64_bits): só paginação",
+          "year": "2000s"
+        }
+      ]
+    },
+    {
+      "text": "Onde isto se encaixa e para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Este verbete é o segundo da fase de memória virtual e detalha a promessa do anterior: lá em enderecos-fisicos-virtuais você viu a ilusão — cada [processo](https://pt.wikipedia.org/wiki/Processo) com sua rua particular e a [Unidade de gerenciamento de memória](https://pt.wikipedia.org/wiki/Unidade_de_gerenciamento_de_mem%C3%B3ria) traduzindo no meio —, aqui você aprende as duas técnicas que implementam a ilusão. Tudo que vem adiante (tabelas multinível, TLB, swap, mapeamento de arquivos) pressupõe página, não segmento: quando o texto falar em falta de página, bit sujo ou moldura, é deste verbete que ele está falando. Serve para o dia em que a memória mente na sua cara: falha de segmentação que some ao trocar o tamanho do vetor, programa com memória virtual gigante e RAM modesta, disco chiando porque o sistema vive trocando página. Feche recitando: segmento é base mais limite com buraco externo, página é número mais offset com sobra interna, presente chama o disco, modificado decide a volta.",
+      "type": "paragraph"
+    },
+    {
+      "ordered": false,
+      "type": "list",
+      "items": [
+        "Falha de segmentação após crescer um vetor? Pense em limite estourado: o deslocamento passou do fim do segmento — ou a página não tem permissão de escrita. O endereço da mensagem diz qual dos dois.",
+        "Programa com 2 GB virtuais e 500 MB de RAM não é milagre: página sem bit presente mora no disco até ser tocada — compare o tamanho virtual com a residente antes de gritar vazamento.",
+        "Disco chiando com tudo lento? Cheire thrashing de paginação: as páginas disputadas não cabem nas molduras e vivem indo e voltando — menos programas simultâneos resolve mais que CPU nova.",
+        "Dois processos dividindo a mesma biblioteca sem gastar o dobro de RAM? Normal na paginação: a mesma moldura física aparece mapeada nas duas tabelas como só-leitura — cópia só acontece na primeira escrita."
+      ]
+    },
+    {
+      "type": "callout",
+      "text": "Pegue os tamanhos: descubra o tamanho de página da sua máquina com `getconf PAGESIZE` (quase sempre 4096). Depois escreva um programinha que aloca vetores de 1000, 4000 e 5000 bytes e chute quantas páginas cada um ocupa — contando a sobra interna da última. Se acertar as três sem calculadora, número mais offset entrou.",
+      "title": "Como estudar este verbete"
+    }
   ]
 }
