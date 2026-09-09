@@ -28164,5 +28164,84 @@
       "title": "How to study this article",
       "type": "callout"
     }
+  ],
+  "otimizacao-compilador": [
+    {
+      "text": "You write the loop, the [compiler](https://en.wikipedia.org/wiki/Compiler) rewrites the loop — and its version runs ten times faster than yours. No magic involved: a queue of small stubborn passes (folding constants, inlining functions, unrolling loops, deleting what nobody uses) plus the level of boldness you authorize with `-O2` or `-O3`. Fifth topic of Phase 5 — Performance, right after parallelism-SIMD: from the vectorization you did by hand to the optimizer that does it alone — and sometimes overdoes it.",
+      "type": "lede"
+    },
+    {
+      "text": "From -O0 to -O3: what each level promises",
+      "type": "heading"
+    },
+    {
+      "text": "Think of the `-O` flags as the courage contract you sign with the [compiler](https://en.wikipedia.org/wiki/Compiler). `-O0` is the honest, slow mode: no serious transformation, fast builds, easy debugging, every variable where you left it — the default for development. `-O1` switches on the cheap basics (constant folding, clearing the obvious) without blowing up build time. `-O2` is the balance point nearly every project ships with: moderate inlining, restrained loop unrolling, simple vectorization — big gains, small risk. `-O3` unleashes the beast: aggressive unrolling, hungry inlining, ambitious vectorization, transformations that trade size for speed. And `-Os` is the sensible sibling for constrained targets: it optimizes for a small binary (less cache pressure, less flash eaten), accepting a few percent of speed left on the table.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The classic passes are four old tricks that still earn the optimizer its keep. Constant folding settles at compile time what is already known (`2 * 8` becomes `16` before the program is born). [Inlining](https://en.wikipedia.org/wiki/Inline_expansion) pastes the small function body into the caller and saves the call — but every copy fattens the binary, and a large function inlined into a hot loop becomes cache bloat. [Loop unrolling](https://en.wikipedia.org/wiki/Loop_unrolling) repeats the body 4 or 8 times to dilute the cost of the test and the branch and to expose vectorizable packs — great in the counted, regular loop, a disaster in the giant loop that no longer fits the instruction cache. [Dead code elimination](https://en.wikipedia.org/wiki/Dead_code_elimination) deletes what no path reaches: `if (false)`, a variable written and never read, a function nobody calls. Alone each pass looks like pocket change; chained and repeated until they stabilize, they unlock each other — inlining reveals the constant, the constant kills the branch, the dead branch vanishes, and the surviving loop vectorizes.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The compiler vectorizes too: auto-vectorization, PGO, and LTO",
+      "type": "heading"
+    },
+    {
+      "text": "The bridge to the previous lesson is direct: in parallelism-SIMD you learned to vectorize by hand (contiguous loop, stride 1, independent iterations); here the [optimizing compiler](https://en.wikipedia.org/wiki/Optimizing_compiler) tries it alone with `-O2 -march=native`, and the `-fopt-info-vec` report tells you whether it managed. The wall that blocks auto-vectorization most often is called aliasing: two pointers that *might* point at the same memory stop [SIMD](https://en.wikipedia.org/wiki/SIMD) from reordering loads and stores — in C, `restrict` is you swearing to the compiler there is no overlap, and without that oath the vector never leaves the ground. A loop with an opaque call, an unpredictable branch, or an irregular stride completes the veto list: the optimizer only vectorizes what it can prove safe, and a conservative proof fails good loops for lack of information, not lack of merit.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Two techniques take optimization beyond what a single file can see. PGO ([profile-guided optimization](https://en.wikipedia.org/wiki/Profile-guided_optimization)) is the compiler learning from reality: you build with instrumentation, run the typical workload, and rebuild using the profile — hot branches get careful layout, inlining targets whoever is actually called, the pipeline gets the likely paths aligned. LTO (link-time optimization, a form of [interprocedural optimization](https://en.wikipedia.org/wiki/Interprocedural_optimization)) tears down the wall between files: without it every `.c` optimizes in the dark; with it the linker sees the whole program, inlines functions across modules, deletes global dead code, and propagates constants across the boundary. The price is slower builds and more confusing debugging — which is why the ritual is to measure before and after with the profiling lesson's benchmark, never with gut feeling.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Where this fits and what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "This is the fifth topic of Phase 5 — Performance, glued to parallelism-SIMD: there, the manual vector over regular data (stride 1, independence, predictability); here, whoever attempts the vector for you — plus everything else the optimizer does along the way. It serves three practical decisions: picking the flag without superstition (`-O2` to ship, `-O3` with a benchmark in hand, `-Os` for the tight binary), reading the vectorization report and unblocking aliasing instead of blaming the hardware, and distrusting `-O3` when it makes things worse — a bloated binary that bursts the instruction cache, unrolling that turns a lean loop into a monster, aliasing that vetoes [SIMD](https://en.wikipedia.org/wiki/SIMD) either way. And one serious C/C++ warning: the optimizer exploits [undefined behavior](https://en.wikipedia.org/wiki/Undefined_behavior) as a license to assume — signed overflow never happens, a null pointer is never dereferenced, racy data is never genuinely read — so a program with UB that \"acts weird at -O2 because of a compiler bug\" actually broke the contract, and the optimizer merely collected. Amdahl's law closes the account: optimize the hot spot the profiler pointed at; polishing the cold code with `-O3` yields zero and still fattens the binary.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "[Fortran](https://en.wikipedia.org/wiki/Fortran) arrives with the first real optimizer: hand-disassembling loops into registers stops being an obligation, and the idea is born that the [compiler](https://en.wikipedia.org/wiki/Compiler) should generate code as good as the expert's.",
+          "title": "1957 — FORTRAN: the first optimizer",
+          "year": "1957"
+        },
+        {
+          "text": "The [GNU Compiler Collection](https://en.wikipedia.org/wiki/GNU_Compiler_Collection) makes portable, free optimization mainstream: the `-O1/-O2/-O3/-Os` flags become common vocabulary, and the split front-end/back-end carries the same optimizer to dozens of architectures.",
+          "title": "1987 — GCC: optimization for everyone",
+          "year": "1987"
+        },
+        {
+          "text": "[LLVM](https://en.wikipedia.org/wiki/LLVM) swaps the monolith for modular infrastructure: pluggable passes over a common intermediate representation, and the optimizer becomes a laboratory — from clang to Rust, everybody reuses the same forge.",
+          "title": "2000 — LLVM: passes as Lego bricks",
+          "year": "2000"
+        },
+        {
+          "text": "PGO and LTO become production routine: the real workload's profile guides inlining and branch layout, and link-time optimization sees the whole program — with AVX and the GPU inheriting the vector the compiler learned to emit on its own.",
+          "title": "2010s — Modern PGO/LTO: the whole program on the radar",
+          "year": "2010s"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "`-O0` debugs (no optimizing), `-O1` cleans the cheap stuff, `-O2` ships (the default balance), `-O3` gambles (speed for size), `-Os` slims (small binary for cache and embedded).",
+        "Four passes earn the keep: constant folding settles early, inlining pastes the call away, unrolling dilutes the loop's test and branch, dead-code elimination deletes the unreachable — chained, each unlocks the next.",
+        "Auto-vectorization attempts [SIMD](https://en.wikipedia.org/wiki/SIMD) on its own; aliasing is the most common veto (no `restrict`, no reordering) — while PGO learns from the real workload and LTO optimizes across files.",
+        "`-O3` backfires when it bloats (instruction cache bursts) and [undefined behavior](https://en.wikipedia.org/wiki/Undefined_behavior) is a license to assume: UB at `-O2` is no compiler bug, it is a broken contract — and Amdahl's law says optimize only the hot path."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Recite without looking: what each `-O` promises, the four classic passes and when each one hurts, why aliasing vetoes the vector, and what PGO and LTO see that a single file cannot. Then take one numeric loop of yours, build it with `-O2 -march=native -fopt-info-vec`, and read the report: did it vectorize or complain — and why? The exam demands 100%.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }

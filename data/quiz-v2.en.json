@@ -28077,5 +28077,127 @@
       "correctIndex": 3,
       "explanation": "Amdahl says attack the measured bottleneck: vectorizing the hot loop multiplies the gain by the fraction it occupies; a cold loop, however sped up, barely moves the total."
     }
+  ],
+  "otimizacao-compilador": [
+    {
+      "id": "opt-q1",
+      "question": "What does optimization level -O0 promise?",
+      "options": [
+        "The level with no serious optimizations: fast builds, easy debugging, but slow code",
+        "The most aggressive level, which unrolls loops and vectors everything automatically",
+        "The level that optimizes for a tiny binary on embedded targets",
+        "The level that uses the real workload's profile to guide inlining"
+      ],
+      "correctIndex": 0,
+      "explanation": "-O0 disables serious transformations: fast builds and easy debugging, but the slowest code — the mode for developing, not shipping."
+    },
+    {
+      "id": "opt-q2",
+      "question": "Why is -O2 the shipping default of most projects?",
+      "options": [
+        "Disabling every optimization to debug without interference",
+        "Optimizing for size only, even if the program gets slower",
+        "The default production balance: solid gains with small risk",
+        "Using real-workload instrumentation before recompiling"
+      ],
+      "correctIndex": 2,
+      "explanation": "-O2 is the default production balance: moderate inlining, restrained unrolling, simple vectorization — large gains with small risk."
+    },
+    {
+      "id": "opt-q3",
+      "question": "When is -Os the right choice?",
+      "options": [
+        "Trading a few percent of speed for a smaller, cache-friendlier binary",
+        "Enabling the most aggressive unrolling possible in every loop",
+        "Inlining every function into every caller without exception",
+        "Profiling the real workload with instrumentation before optimizing"
+      ],
+      "correctIndex": 0,
+      "explanation": "-Os targets a small binary: less instruction-cache pressure and less flash eaten on embedded, accepting a few percent of speed left behind."
+    },
+    {
+      "id": "opt-q4",
+      "question": "What does inlining do — and what is its price?",
+      "options": [
+        "Deleting variables that are written and never read",
+        "Folding constants at compile time",
+        "Reordering branches using the typical workload's profile",
+        "Pasting the function body into the caller, saving the call at the cost of a bigger binary"
+      ],
+      "correctIndex": 3,
+      "explanation": "Inlining pastes the body into the caller and removes the call, but each copy fattens the binary — a large function inlined into hot code bursts the instruction cache."
+    },
+    {
+      "id": "opt-q5",
+      "question": "What is loop unrolling and when does it help?",
+      "options": [
+        "Swapping the loop for recursion to split work across cores",
+        "Deleting unreachable branches after constant propagation",
+        "Repeating the loop body to dilute test cost and expose vectors",
+        "Timing with a benchmark before applying any pass"
+      ],
+      "correctIndex": 2,
+      "explanation": "Unrolling repeats the body to dilute test-and-branch cost and expose vectorizable packs; in the counted, regular loop it flies, in the giant one it becomes bloat that misses the cache."
+    },
+    {
+      "id": "opt-q6",
+      "question": "How do constant folding and dead-code elimination work together?",
+      "options": [
+        "The compiler shuffles passes to confuse the profiler",
+        "Constant folding settles the known early and dead code vanishes, each unlocking the other",
+        "The linker sees every file and inlines functions across modules",
+        "The programmer swears with restrict that two pointers do not overlap"
+      ],
+      "correctIndex": 1,
+      "explanation": "Constant folding settles early what is already known and dead-code elimination deletes the unreachable — chained, each reveals the other's opportunity."
+    },
+    {
+      "id": "opt-q7",
+      "question": "What is aliasing and why does it veto auto-vectorization?",
+      "options": [
+        "Two pointers that may point at the same memory, blocking access reordering and vectorization",
+        "A loop with an irregular stride that forces expensive gather and scatter",
+        "An unpredictable branch the branch predictor always misses",
+        "A binary bloated by -O3 that bursts the instruction cache"
+      ],
+      "correctIndex": 0,
+      "explanation": "Aliasing is the doubt about pointer overlap: without proving there is none, the compiler cannot reorder loads and stores — and the vector stays vetoed."
+    },
+    {
+      "id": "opt-q8",
+      "question": "What is PGO (profile-guided optimization)?",
+      "options": [
+        "Optimizing each file in isolation without seeing the other modules",
+        "Force-inlining functions into every possible caller",
+        "Building with instrumentation, running the typical workload, and rebuilding guided by the collected profile",
+        "Disabling optimizations to debug the program with full fidelity"
+      ],
+      "correctIndex": 2,
+      "explanation": "PGO builds with instrumentation, runs the typical workload, and rebuilds guided by the profile: hot branches get layout, inlining targets whoever is truly called."
+    },
+    {
+      "id": "opt-q9",
+      "question": "What does LTO see that per-file compilation cannot?",
+      "options": [
+        "A report telling which loops the vectorizer managed to transform",
+        "Link-time optimization, which sees the whole program beyond one file",
+        "An oath of non-overlap between pointers that unlocks the vector",
+        "A flag that disables the aggressive unrolling of -O3"
+      ],
+      "correctIndex": 1,
+      "explanation": "LTO tears down the wall between files: the linker sees the whole program and inlines, deletes, and propagates across the boundary — at the cost of slower builds."
+    },
+    {
+      "id": "opt-q10",
+      "question": "Why does a program with undefined behavior (UB) “act weird” at -O2 without it being a compiler bug?",
+      "options": [
+        "That -O3 always beats -O2 on every workload",
+        "That a bigger binary from inlining never affects the instruction cache",
+        "That PGO removes the need to measure before and after with a benchmark",
+        "That a program with undefined behavior broke the contract — and the optimizer collects at -O2"
+      ],
+      "correctIndex": 3,
+      "explanation": "Under UB the optimizer assumes the contract (signed overflow never happens, null is never dereferenced) — the program broke the rule, -O2 merely collected."
+    }
   ]
 }

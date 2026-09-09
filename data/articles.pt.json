@@ -28164,5 +28164,84 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "otimizacao-compilador": [
+    {
+      "text": "Você escreve o laço, o [compilador](https://pt.wikipedia.org/wiki/Compilador) reescreve o laço — e a versão dele roda dez vezes mais rápido que a sua. Não é mágica: é uma fila de passes pequenos e teimosos (dobrar constante, embutir função, desenrolar laço, apagar o que ninguém usa) mais o nível de ousadia que você autoriza com `-O2` ou `-O3`. Quinto tópico da Fase 5 — Performance, logo após paralelismo-simd: da vetorização que você pediu à mão ao otimizador que faz sozinho — e às vezes exagera.",
+      "type": "lede"
+    },
+    {
+      "text": "Do -O0 ao -O3: o que cada nível promete",
+      "type": "heading"
+    },
+    {
+      "text": "Pense nas bandeiras `-O` como o contrato de coragem que você assina com o [compilador](https://pt.wikipedia.org/wiki/Compilador). `-O0` é o modo honesto e lerdo: nenhuma transformação séria, compila rápido, depura fácil, cada variável no lugar onde você a deixou — o padrão para desenvolver. `-O1` liga o básico barato (dobrar constantes, limpar o óbvio) sem estourar o tempo de build. `-O2` é o ponto de equilíbrio que quase todo projeto entrega em produção: inlining moderado, desenrolo de laço comedido, vetorização simples — ganho grande, risco pequeno. `-O3` solta a fera: desenrolo agressivo, inlining faminto, vetorização ambiciosa e transformações que trocam tamanho por velocidade. E `-Os` é o irmão sensato do embarcado: otimiza mirando binário pequeno (menos cache estourado, menos flash comido), aceitando abrir mão de uns por cento de velocidade.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Os passes clássicos são quatro truques velhos que continuam pagando o salário do otimizador. Constant folding resolve na compilação o que já se sabe (`2 * 8` vira `16` antes do programa nascer). Inlining cola o corpo da função pequena no chamador e economiza a chamada — mas cada cópia engorda o binário, e função grande embutida em laço quente vira inchaço de cache. Desenrolar o laço (unroll) repete o corpo 4 ou 8 vezes para diluir o custo do teste e do salto e expor pacotes vetorizáveis — ótimo no laço contado e regular, desastre no laço gigante que não cabe mais no cache de instruções. Eliminação de código morto apaga o que nenhum caminho alcança: `if (false)`, variável escrita e nunca lida, função que ninguém chama. Sozinho cada passe parece troco; encadeados e repetidos até estabilizar, eles destravam uns aos outros — o inlining revela a constante, a constante mata o ramo, o ramo morto some e o laço que sobrou vetoriza.",
+      "type": "paragraph"
+    },
+    {
+      "text": "O compilador também vetoriza: auto-vetorização, PGO e LTO",
+      "type": "heading"
+    },
+    {
+      "text": "A ponte com a aula passada é direta: em paralelismo-simd você aprendeu a vetorizar na mão (laço contíguo, stride 1, iterações independentes); aqui o [compilador](https://pt.wikipedia.org/wiki/Compilador) tenta fazer isso sozinho com `-O2 -march=native` e o relatório `-fopt-info-vec` conta se conseguiu. O muro que mais barra a auto-vetorização se chama aliasing: dois ponteiros que *podem* apontar para a mesma memória impedem o [SIMD](https://pt.wikipedia.org/wiki/SIMD) de reordenar cargas e escritas — em C, a palavra `restrict` é você jurando ao compilador que não há sobreposição, e sem esse juramento o vetor nem sai do papel. Laço com chamada opaca, `if` imprevisível ou passo irregular completa a lista de vetos: o otimizador só vetoriza o que prova seguro, e prova conservadora reprova laço bom por falta de informação, não por falta de mérito.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Duas técnicas levam a otimização além do que um arquivo enxerga sozinho. PGO (otimização guiada por perfil) é o compilador aprendendo com a realidade: você compila com instrumentação, roda a carga típica, e recompila usando o perfil — os ramos quentes ganham layout caprichado, o inlining mira quem realmente é chamado, o [pipeline](https://pt.wikipedia.org/wiki/Pipeline) recebe os caminhos prováveis alinhados. LTO (otimização em tempo de ligação) derruba o muro entre arquivos: sem ela cada `.c` otimiza no escuro; com ela o linker enxerga o programa inteiro, embute função de outro módulo, apaga código morto global e propaga constante através da fronteira. O preço é build mais lento e depuração mais confusa — por isso o ritual é medir antes e depois, com o benchmark da aula de profiling, nunca com achismo.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Onde isto se encaixa e para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Este é o quinto tópico da Fase 5 — Performance, colado em paralelismo-simd: lá, o vetor manual sobre dados regulares (stride 1, independência, previsibilidade); aqui, quem tenta o vetor por você — e tudo o mais que o otimizador faz no caminho. Serve para três decisões práticas: escolher a bandeira sem superstição (`-O2` para entregar, `-O3` com benchmark na mão, `-Os` no binário apertado), ler o relatório de vetorização e destravar o aliasing em vez de culpar o hardware, e desconfiar do `-O3` quando ele piora — binário inchado que estoura o cache de instruções, unroll que transforma laço enxuto em monstro, aliasing que veta o [SIMD](https://pt.wikipedia.org/wiki/SIMD) de qualquer jeito. E um aviso sério de C/C++: o otimizador explora o [comportamento indefinido](https://pt.wikipedia.org/wiki/Comportamento_indefinido) como licença para presumir — `signed overflow` nunca acontece, ponteiro nulo nunca é desreferenciado, dado com race nunca é lido de verdade — então programa com UB não \"roda esquisito no -O2 por bug do compilador\": ele quebrou o contrato, e o otimizador apenas cobrou. A [Lei de Amdahl](https://pt.wikipedia.org/wiki/Lei_de_Amdahl) fecha a conta: otimize o quente que o profiler apontou; polir o frio com `-O3` rende zero e ainda engorda o binário.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "O [Fortran](https://pt.wikipedia.org/wiki/Fortran) chega com o primeiro otimizador de verdade: desmontar laço em registradores à mão deixa de ser obrigação, e nasce a ideia de que o [compilador](https://pt.wikipedia.org/wiki/Compilador) deve gerar código tão bom quanto o do especialista.",
+          "title": "1957 — FORTRAN: o primeiro otimizador",
+          "year": "1957"
+        },
+        {
+          "text": "A [GNU Compiler Collection](https://pt.wikipedia.org/wiki/GNU_Compiler_Collection) populariza a otimização portátil e gratuita: as bandeiras `-O1/-O2/-O3/-Os` viram vocabulário comum e o front-end/back-end separado leva o mesmo otimizador a dezenas de arquiteturas.",
+          "title": "1987 — GCC: otimização para todo mundo",
+          "year": "1987"
+        },
+        {
+          "text": "O [LLVM](https://pt.wikipedia.org/wiki/LLVM) troca o monolito pela infraestrutura modular: passes plugáveis sobre uma representação intermediária comum, e o otimizador vira laboratório — de clang a Rust, todo mundo reusa a mesma forja.",
+          "title": "2000 — LLVM: passes como peças de Lego",
+          "year": "2000"
+        },
+        {
+          "text": "PGO e LTO viram rotina em produção: o perfil da carga real guia inlining e layout de ramos, e a otimização em tempo de ligação enxerga o programa inteiro — com [Advanced Vector Extensions](https://pt.wikipedia.org/wiki/Advanced_Vector_Extensions) e [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico) herdando o vetor que o compilador aprendeu a emitir sozinho.",
+          "title": "2010s — PGO/LTO modernos: o programa inteiro no radar",
+          "year": "2010s"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "`-O0` depura (sem otimizar), `-O1` limpa o barato, `-O2` entrega (equilíbrio padrão), `-O3` arrisca (velocidade por tamanho), `-Os` emagrece (binário pequeno para cache e embarcado).",
+        "Quatro passes pagam o salário: constant folding resolve cedo, inlining cola chamada, unroll dilui teste e salto do laço, eliminação de código morto apaga o inalcançável — encadeados, um destrava o outro.",
+        "Auto-vetorização tenta o [SIMD](https://pt.wikipedia.org/wiki/SIMD) sozinha; aliasing é o veto mais comum (sem `restrict`, sem reordenação) — e PGO aprende com a carga real enquanto o LTO otimiza através dos arquivos.",
+        "`-O3` piora quando incha (cache de instruções estoura) e o [comportamento indefinido](https://pt.wikipedia.org/wiki/Comportamento_indefinido) é licença para presumir: UB no `-O2` não é bug do compilador, é contrato quebrado — e a [Lei de Amdahl](https://pt.wikipedia.org/wiki/Lei_de_Amdahl) manda otimizar só o quente."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Recite sem olhar: o que cada `-O` promete, os quatro passes clássicos e quando cada um atrapalha, por que aliasing veta o vetor, e o que PGO e LTO enxergam que um arquivo só não vê. Depois pegue um laço numérico seu, compile com `-O2 -march=native -fopt-info-vec` e leia o relatório: vetorizou ou reclamou — e por quê? A prova exige 100%.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }
