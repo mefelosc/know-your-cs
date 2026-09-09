@@ -32218,6 +32218,260 @@
         "depth": 2
       },
       {
+        "id": "disco-particoes",
+        "areaId": "f5",
+        "title": "Discos e partições",
+        "why": "Base física: prato vs flash, MBR vs GPT.",
+        "explainPrompt": "Explique HDD vs SSD, setores/blocos, MBR vs GPT e partições.",
+        "readings": [
+          {
+            "title": "Disco rígido (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Disco_r%C3%ADgido",
+            "desc": "O prato magnético, em português."
+          },
+          {
+            "title": "GUID Partition Table (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/GUID_Partition_Table",
+            "desc": "O mapa moderno, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 37: discos",
+            "desc": "Discos no OSTEP."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "dsk-q1",
+            "question": "No HDD, o que são trilhas e setores?",
+            "options": [
+              "Trilhas são círculos concêntricos no prato e setores são os arcos de cada trilha que guardam os bytes",
+              "Trilhas são cabos que ligam o disco à placa-mãe e setores são os parafusos da carcaça",
+              "Trilhas são partições do Windows e setores são pastas do sistema",
+              "Trilhas são células de flash e setores são blocos de apagamento do SSD"
+            ],
+            "correctIndex": 0,
+            "explanation": "No HDD o endereço físico nasce da geometria: prato dividido em trilhas, trilha fatiada em setores; a cabeça viaja até a trilha e espera o setor passar."
+          },
+          {
+            "id": "dsk-q2",
+            "question": "Onde mora o bit dentro de um SSD?",
+            "options": [
+              "Como carga elétrica presa numa célula de memória flash, sem parte móvel",
+              "Como magnetização de um prato girando lida por cabeça móvel",
+              "Como sulco gravado a laser num disco ótico removível",
+              "Como pulso guardado num capacitor que precisa de refresh constante"
+            ],
+            "correctIndex": 0,
+            "explanation": "SSD é flash NAND: transistor guarda carga por célula, organizada em páginas e blocos de apagamento; nada gira, o acesso é eletrônico."
+          },
+          {
+            "id": "dsk-q3",
+            "question": "Qual é a diferença entre setor e bloco?",
+            "options": [
+              "São sinônimos: ambos têm sempre 512 bytes em qualquer disco",
+              "Setor é pasta do usuário e bloco é arquivo do sistema",
+              "Setor é a menor unidade endereçável pelo hardware e bloco é a unidade que o SO usa para ler e cachear",
+              "Bloco fica no HDD e setor só existe no SSD"
+            ],
+            "correctIndex": 2,
+            "explanation": "Setor é hardware — 512 ou 4096 bytes; bloco é software — em geral 4 KiB agregados via LBA para cache e filesystem."
+          },
+          {
+            "id": "dsk-q4",
+            "question": "Qual é o limite clássico de uma tabela MBR?",
+            "options": [
+              "128 partições e discos de até 9 zetabytes com CRC",
+              "Partições ilimitadas porque a tabela fica na nuvem",
+              "Apenas uma partição FAT32 por disco, sem boot",
+              "Até 4 partições primárias e cerca de 2 TB endereçáveis"
+            ],
+            "correctIndex": 3,
+            "explanation": "MBR tem 64 bytes de tabela, 4 entradas de 16 bytes, endereços de 32 bits: passou de 2 TB ou de 4 primárias, virou gambiarra de estendida."
+          },
+          {
+            "id": "dsk-q5",
+            "question": "Por que preferir GPT em máquina moderna com UEFI?",
+            "options": [
+              "Porque GPT gira os pratos mais rápido e dispensa o motor",
+              "Porque tem cópia reserva da tabela, CRC de integridade e dezenas de partições sem estendida",
+              "Porque GPT transforma HDD em SSD por software",
+              "Porque GPT elimina a necessidade de qualquer filesystem"
+            ],
+            "correctIndex": 1,
+            "explanation": "GPT guarda cabeçalho no início e backup no fim, confere CRC e usa GUIDs: corrompeu um lado, recupera do outro."
+          },
+          {
+            "id": "dsk-q6",
+            "question": "O que o NVMe mudou em relação ao SSD SATA?",
+            "options": [
+              "Trocou a memória flash por pratos magnéticos mais rápidos",
+              "Limitou o SSD a 2 TB para compatibilidade com MBR",
+              "Ligou o SSD direto ao PCIe com filas paralelas, cortando latência e gargalo do SATA",
+              "Passou a exigir desfragmentação semanal do SSD"
+            ],
+            "correctIndex": 2,
+            "explanation": "NVMe fala PCIe com milhares de filas paralelas em vez de uma fila SATA herdada do HDD: latência cai, IOPS dispara."
+          },
+          {
+            "id": "dsk-q7",
+            "question": "Você quer Linux e Windows no mesmo disco. Como ficam partições e filesystems?",
+            "options": [
+              "Uma partição só com um filesystem único que os dois sistemas dividem sem conflito",
+              "Uma partição por sistema, cada uma com seu filesystem — ext4 de um lado, NTFS do outro, mais a EFI de boot",
+              "Nenhuma partição: basta criar duas pastas com nomes diferentes",
+              "Duas placas-mãe, porque um disco nunca aceita dois sistemas"
+            ],
+            "correctIndex": 1,
+            "explanation": "Partição é fronteira no LBA; cada sistema formata a sua com o filesystem que entende, e a EFI em FAT32 carrega os dois."
+          },
+          {
+            "id": "dsk-q8",
+            "question": "Por que alinhar a partição em múltiplo de 1 MiB?",
+            "options": [
+              "Para cada bloco lógico casar com o setor físico de 4K e evitar ler-modificar-escrever dobrado",
+              "Para o disco girar em sentido horário em vez de anti-horário",
+              "Para dobrar a capacidade física do disco por compressão",
+              "Para dispensar o backup da tabela de partições"
+            ],
+            "correctIndex": 0,
+            "explanation": "Partição desalinhada morde dois setores físicos por escrita: dobra I/O no HDD e espalha lixo nos blocos de apagamento do SSD."
+          },
+          {
+            "id": "dsk-q9",
+            "question": "Onde mora o boot num disco GPT com UEFI?",
+            "options": [
+              "Escondido nos 446 bytes de código do MBR, sem partição própria",
+              "Num setor defeituoso marcado como ruim de propósito",
+              "Na memória RAM, gravada de fábrica e imutável",
+              "Numa partição própria EFI System Partition em FAT32, com carregadores como arquivos comuns"
+            ],
+            "correctIndex": 3,
+            "explanation": "GPT com UEFI troca código em setor mágico por arquivos na ESP: boot vira arquivo copiável, com backup e sem magia de setor zero."
+          },
+          {
+            "id": "dsk-q10",
+            "question": "O que fazem o TRIM e o nivelamento de desgaste no SSD?",
+            "options": [
+              "Lubrificam o braço do atuador para o seek ficar silencioso",
+              "Desfragmentam os pratos para a cabeça viajar menos",
+              "Avisam quais páginas estão livres e espalham gravações para nenhuma célula morrer antes da hora",
+              "Convertem células flash em trilhas magnéticas permanentes"
+            ],
+            "correctIndex": 2,
+            "explanation": "Flash desgasta por escrita e só apaga em bloco: TRIM evita copiar lixo e o nivelamento distribui ciclos por todas as células."
+          }
+        ],
+        "videos": [
+          {
+            "title": "O que são partições? Primárias, lógicas e estendidas",
+            "url": "https://www.youtube.com/watch?v=Vd-CEeoonIM",
+            "meta": "Diolinux",
+            "desc": "Partições e MBR/GPT com Diolinux."
+          },
+          {
+            "title": "GPT vs MBR para HD ou SSD",
+            "url": "https://www.youtube.com/watch?v=7vaFyh79NQQ",
+            "meta": "Bits em Foco",
+            "desc": "Qual esquema escolher."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Disque_dur_SSD_NVME_256_Go_02.jpg/960px-Disque_dur_SSD_NVME_256_Go_02.jpg",
+          "alt": "SSD NVMe: sem prato, sem agulha",
+          "caption": "Flash no lugar do magnetismo: o disco virou chip.",
+          "credit": "CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Disque_dur_SSD_NVME_256_Go_02.jpg"
+        },
+        "content": [
+          {
+            "text": "Por baixo de toda pasta existe um disco fingindo ser simples: um monte de blocos numerados que o sistema operacional fatia em partições, e cada fatia ganha um [sistema de arquivos](https://pt.wikipedia.org/wiki/Sistema_de_arquivos) próprio. Entender essa base física — prato ou chip, setor ou bloco, MBR ou GPT — é o que separa quem só formata no automático de quem recupera dual boot quebrado, alinha SSD e lê `fdisk -l` sem medo. Este verbete abre o disco por dentro, da trilha magnética à tabela de partições.",
+            "type": "lede"
+          },
+          {
+            "text": "Do prato girando ao chip silencioso: HDD contra SSD",
+            "type": "heading"
+          },
+          {
+            "text": "O [disco rígido](https://pt.wikipedia.org/wiki/Disco_r%C3%ADgido) é mecânica de precisão: pratos de alumínio ou vidro girando a 5400 ou 7200 rotações por minuto, cabeças flutuando a nanômetros da superfície, cada superfície dividida em trilhas concêntricas e cada trilha em arcos chamados setores. Ler o bloco 500 e depois o 7 custa movimento real — o braço viaja até o cilindro certo e espera o setor passar debaixo da cabeça — e esse tempo de busca mais latência de rotação explica por que HDD adora acesso sequencial e sofre no aleatório. A [unidade de estado sólido](https://pt.wikipedia.org/wiki/Unidade_de_estado_s%C3%B3lido) troca tudo isso por silêncio: nada gira, o bit mora como carga presa numa célula de [memória flash](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_flash), organizada em páginas que só se escrevem em grupo dentro de blocos de apagamento. O preço da velocidade é o desgaste — cada célula aguenta um número finito de gravações — e o firmware compensa com nivelamento de desgaste, reserva de sobra e o comando TRIM, que avisa quais páginas o sistema já largou para a limpeza não copiar lixo.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Por cima do ferro, dois tamanhos mandam no jogo: setor e bloco. O [setor de disco](https://pt.wikipedia.org/wiki/Setor_de_disco) é a menor fatia endereçável pelo hardware — 512 bytes no clássico, 4096 no Advanced Format moderno, com discos 512e fingindo 512 por fora para não quebrar sistema velho. O bloco é a unidade que o sistema operacional e o filesystem usam para ler, cachear e enfileirar — em geral 4 KiB — e cada bloco lógico vira um número LBA, um endereço linear de 0 até o fim do disco que esconde cilindros e cabeças do programa. A regra de ouro é o alinhamento: partição começando no meio de um setor físico de 4K condena cada escrita a ler-modificar-escrever dois setores em vez de um, e no SSD ainda espalha lixo pelos blocos de apagamento. Ferramenta moderna já alinha em múltiplos de 1 MiB por padrão — aceite o padrão, e desconfie de disco clonado de imagem antiga que começa no setor 63.",
+            "type": "paragraph"
+          },
+          {
+            "text": "MBR contra GPT: quem conta onde cada fatia começa",
+            "type": "heading"
+          },
+          {
+            "text": "O [Master boot record](https://pt.wikipedia.org/wiki/Master_boot_record) é o veterano de 1983: 512 bytes no setor zero, com 446 bytes de código de boot, 64 bytes de tabela — quatro entradas de 16 bytes, ou seja, quatro partições primárias — e 2 bytes de assinatura. Precisou de mais fatias? Uma das primárias vira estendida, um contêiner que abriga partições lógicas em corrente, truque esperto que cobra manutenção confusa. Os limites doem hoje: endereços de 32 bits travam o disco bootável em cerca de 2 TB, não há cópia reserva da tabela e nada confere integridade — um byte trocado e o [BIOS](https://pt.wikipedia.org/wiki/BIOS) lê mapa errado. Ainda aparece em pendrive simples e máquina velha, mas para disco de sistema moderno é nostalgia, não projeto.",
+            "type": "paragraph"
+          },
+          {
+            "text": "A [GUID Partition Table](https://pt.wikipedia.org/wiki/GUID_Partition_Table) é o mapa atual, casado com [UEFI](https://pt.wikipedia.org/wiki/UEFI): cabeçalho no início mais cópia reserva no fim do disco, cada partição identificada por um GUID único em vez de número curto, limite prático de 128 partições no Windows sem gambiarra de estendida e teto de tamanho na casa dos zetabytes. Cada cabeçalho carrega CRC32 que denuncia corrupção — o firmware pode recusar mapa adulterado em vez de dar boot errado — e um MBR protetor falso ocupa o setor zero para ferramenta antiga não enxergar disco vazio e sair escrevendo por cima. O boot mora numa partição própria, a EFI System Partition em FAT32, com os carregadores como arquivos comuns em vez de código escondido em setor mágico. Regra prática: máquina com UEFI e disco acima de 2 TB, GPT sem discutir; MBR só quando o hardware ou o sistema velho exigir.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Partição não é pasta: fatiar para organizar e proteger",
+            "type": "heading"
+          },
+          {
+            "text": "Particionar é desenhar fronteiras no LBA e entregar cada intervalo a um dono: uma partição com ext4 para a raiz do Linux, outra com NTFS para dividir a máquina com Windows, uma FAT32 ou exFAT no pendrive que precisa ser lido em todo lugar, uma pequena EFI para o boot e, se couber no projeto, uma área de swap ou um volume separado para `/home` que sobrevive à reinstalação. Cada partição tem filesystem próprio porque propósitos divergem — journaling e permissão Unix de um lado, compatibilidade máxima do outro — e formatar nunca cria fronteira, só pinta o interior: quem cria e apaga fronteira é `fdisk`, `gdisk`, `parted` ou o gerenciador gráfico, com `mkfs` vindo depois para escrever o filesystem vazio. Três hábitos salvam noites: backup da tabela antes de mexer, um filesystem por propósito em vez de tudo numa panela só, e rótulos claros nas partições para o eu do futuro não adivinhar qual fatia apaga. Disco é hardware que finge ser gavetas — partição é o marceneiro dizendo onde cada gaveta começa e termina.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "O IBM 305 RAMAC entrega 5 MB em cinquenta pratos de 24 polegadas: o byte deixa de morar em fita sequencial e passa a ter endereço — nasce o disco como acesso aleatório.",
+                "title": "IBM 350: o guarda-roupa que lia blocos",
+                "year": "1956"
+              },
+              {
+                "text": "A Seagate lança o ST-506 de 5 MB em 5,25 polegadas por preço que cabe no micro: o PC ganha disco interno padrão e particionar vira tarefa de gente comum.",
+                "title": "ST-506: o disco que coube no PC",
+                "year": "1980"
+              },
+              {
+                "text": "Chegam os primeiros SSDs comerciais em [memória flash](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_flash): sem motor nem cabeça, acesso eletrônico puro — caros e pequenos, mas o mapa do futuro já está desenhado.",
+                "title": "SSD flash chega ao mercado",
+                "year": "1991"
+              },
+              {
+                "text": "A especificação 1.0 do [NVM Express](https://pt.wikipedia.org/wiki/NVM_Express) liga o SSD direto ao PCIe com milhares de filas paralelas: herda-se o fim do gargalo SATA e o SSD finalmente anda na velocidade da flash.",
+                "title": "NVMe: o SSD aprende a falar PCIe",
+                "year": "2011"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "Leia o mapa antes de mexer: `lsblk` e `fdisk -l` mostram disco, partição, tamanho e tipo — se você não sabe qual `/dev/sdX` é o certo, pare e confira.",
+              "No SSD deixe folga livre e mantenha o TRIM ligado: disco cheio até a boca escreve mais devagar e desgasta célula à toa.",
+              "Disco acima de 2 TB ou máquina com UEFI pede GPT; confira com `gdisk -l` e não tente enfiar mapa novo em firmware velho.",
+              "Backup da tabela antes da cirurgia: `sfdisk -d /dev/sda > mapa.txt` guarda o particionamento — restaurar mapa é segundos, adivinhar fronteira é tragédia."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Abra `lsblk` na sua máquina e desenhe à mão disco, partições, tamanhos e filesystems — marque qual é EFI, qual é raiz e qual é dado. Explique em voz alta por que HDD sofre no aleatório e SSD não, e qual tamanho mandam setor e bloco em cada camada. Simule de mentira um dual boot: três fatias, tipos GPT, filesystem de cada uma e onde mora o boot — depois confira com `fdisk -l` o que mudou no mapa real. Só avance quando disser sem gaguejar o limite do MBR, a vantagem da GPT e por que formatar não é particionar.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "drivers-modulos"
+        ],
+        "buildsOn": "Pega o dispositivo de bloco numerado de drivers-modulos e o fatia: partições recortam o LBA em intervalos onde mora cada sistema de arquivos.",
+        "depth": 3
+      },
+      {
         "id": "sistemas-arquivos",
         "areaId": "f5",
         "title": "Arquivos e discos",

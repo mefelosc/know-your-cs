@@ -32207,6 +32207,260 @@
         "depth": 2
       },
       {
+        "id": "disco-particoes",
+        "areaId": "f5",
+        "title": "Disks and partitions",
+        "why": "Physical base: platter vs flash, MBR vs GPT.",
+        "explainPrompt": "Explain HDD vs SSD, sectors/blocks, MBR vs GPT and partitions.",
+        "readings": [
+          {
+            "title": "Hard disk drive (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Hard_disk_drive",
+            "desc": "The magnetic platter, in English."
+          },
+          {
+            "title": "GUID Partition Table (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/GUID_Partition_Table",
+            "desc": "The modern map, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 37: discos",
+            "desc": "Discos no OSTEP."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "dsk-q1",
+            "question": "On a HDD, what are tracks and sectors?",
+            "options": [
+              "Tracks are concentric circles on the platter and sectors are the arcs of each track that hold the bytes",
+              "Tracks are cables linking the disk to the motherboard and sectors are the case screws",
+              "Tracks are Windows partitions and sectors are system folders",
+              "Tracks are flash cells and sectors are SSD erase blocks"
+            ],
+            "correctIndex": 0,
+            "explanation": "On HDD the physical address comes from geometry: platter split into tracks, track sliced into sectors; the head travels to the track and waits for the sector to pass."
+          },
+          {
+            "id": "dsk-q2",
+            "question": "Where does the bit live inside an SSD?",
+            "options": [
+              "As electric charge trapped in a flash memory cell, with no moving part",
+              "As magnetization on a spinning platter read by a moving head",
+              "As a pit burned by laser on a removable optical disc",
+              "As a pulse held in a capacitor that needs constant refresh"
+            ],
+            "correctIndex": 0,
+            "explanation": "An SSD is NAND flash: a transistor holds charge per cell, arranged in pages and erase blocks; nothing spins, access is electronic."
+          },
+          {
+            "id": "dsk-q3",
+            "question": "What is the difference between a sector and a block?",
+            "options": [
+              "They are synonyms: both are always 512 bytes on every disk",
+              "A sector is a user folder and a block is a system file",
+              "A sector is the smallest hardware-addressable unit and a block is the unit the OS uses to read and cache",
+              "Blocks live on HDDs and sectors exist only on SSDs"
+            ],
+            "correctIndex": 2,
+            "explanation": "Sector is hardware — 512 or 4096 bytes; block is software — usually 4 KiB grouped through LBA for caching and the file system."
+          },
+          {
+            "id": "dsk-q4",
+            "question": "What is the classic limit of an MBR table?",
+            "options": [
+              "128 partitions and disks up to 9 zettabytes with CRC",
+              "Unlimited partitions because the table lives in the cloud",
+              "Only one FAT32 partition per disk, with no boot",
+              "Up to 4 primary partitions and about 2 TB addressable"
+            ],
+            "correctIndex": 3,
+            "explanation": "MBR has a 64-byte table, four 16-byte entries, 32-bit addresses: past 2 TB or 4 primaries it becomes an extended-partition workaround."
+          },
+          {
+            "id": "dsk-q5",
+            "question": "Why prefer GPT on a modern UEFI machine?",
+            "options": [
+              "Because GPT spins the platters faster and drops the motor",
+              "Because it has a backup copy of the table, integrity CRC, and dozens of partitions with no extended trick",
+              "Because GPT turns a HDD into an SSD in software",
+              "Because GPT removes the need for any file system"
+            ],
+            "correctIndex": 1,
+            "explanation": "GPT keeps a header up front and a backup at the end, checks CRC, and uses GUIDs: corrupt one side, recover from the other."
+          },
+          {
+            "id": "dsk-q6",
+            "question": "What did NVMe change over SATA SSDs?",
+            "options": [
+              "It swapped flash memory for faster magnetic platters",
+              "It capped SSDs at 2 TB for MBR compatibility",
+              "It wired the SSD straight into PCIe with parallel queues, cutting SATA latency and bottleneck",
+              "It started requiring weekly defragmentation of the SSD"
+            ],
+            "correctIndex": 2,
+            "explanation": "NVMe speaks PCIe with thousands of parallel queues instead of one HDD-era SATA queue: latency falls, IOPS jumps."
+          },
+          {
+            "id": "dsk-q7",
+            "question": "You want Linux and Windows on the same disk. How do partitions and file systems fit?",
+            "options": [
+              "One single partition with one shared file system that both systems use without conflict",
+              "One partition per system, each with its own file system — ext4 on one side, NTFS on the other, plus the boot EFI",
+              "No partitions at all: just create two folders with different names",
+              "Two motherboards, because one disk never holds two systems"
+            ],
+            "correctIndex": 1,
+            "explanation": "A partition is a border in LBA space; each system formats its own with the file system it understands, and the FAT32 EFI partition boots both."
+          },
+          {
+            "id": "dsk-q8",
+            "question": "Why align a partition to a 1 MiB multiple?",
+            "options": [
+              "So each logical block matches the 4K physical sector and avoids doubled read-modify-write",
+              "So the disk spins clockwise instead of counter-clockwise",
+              "So the physical capacity of the disk doubles through compression",
+              "So the partition-table backup becomes unnecessary"
+            ],
+            "correctIndex": 0,
+            "explanation": "A misaligned partition touches two physical sectors per write: doubled I/O on HDD and scattered garbage across SSD erase blocks."
+          },
+          {
+            "id": "dsk-q9",
+            "question": "Where does boot live on a GPT disk with UEFI?",
+            "options": [
+              "Hidden in the 446 boot-code bytes of the MBR, with no dedicated partition",
+              "On a defective sector marked bad on purpose",
+              "In RAM, factory-burned and immutable",
+              "On a dedicated EFI System Partition in FAT32, with loaders as plain files"
+            ],
+            "correctIndex": 3,
+            "explanation": "GPT with UEFI swaps code in a magic sector for files on the ESP: boot becomes a copyable file, with backup and no sector-zero magic."
+          },
+          {
+            "id": "dsk-q10",
+            "question": "What do TRIM and wear leveling do on an SSD?",
+            "options": [
+              "They lubricate the actuator arm so seeks stay silent",
+              "They defragment the platters so the head travels less",
+              "They report which pages are free and spread writes so no cell dies early",
+              "They convert flash cells into permanent magnetic tracks"
+            ],
+            "correctIndex": 2,
+            "explanation": "Flash wears on writes and erases only in blocks: TRIM avoids copying garbage and wear leveling spreads cycles across all cells."
+          }
+        ],
+        "videos": [
+          {
+            "title": "How do Hard Disk Drives Work?",
+            "url": "https://www.youtube.com/watch?v=wtdnatmVdIg",
+            "meta": "Branch Education",
+            "desc": "HDD inside, animated."
+          },
+          {
+            "title": "How do SSDs Work?",
+            "url": "https://www.youtube.com/watch?v=5Mh3o886qpg",
+            "meta": "Branch Education",
+            "desc": "SSD inside, animated."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Disque_dur_SSD_NVME_256_Go_02.jpg/960px-Disque_dur_SSD_NVME_256_Go_02.jpg",
+          "alt": "NVMe SSD: no platter, no needle",
+          "caption": "Flash instead of magnetism: the disk became a chip.",
+          "credit": "CC BY-SA 4.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Disque_dur_SSD_NVME_256_Go_02.jpg"
+        },
+        "content": [
+          {
+            "text": "Under every folder sits a disk pretending to be simple: a pile of numbered blocks that the operating system slices into partitions, each slice getting its own [file system](https://en.wikipedia.org/wiki/File_system). Grasping that physical base — platter or chip, sector or block, MBR or GPT — is what separates someone who only formats on autopilot from someone who rescues a broken dual boot, aligns an SSD, and reads `fdisk -l` without fear. This entry opens the disk from the magnetic track up to the partition table.",
+            "type": "lede"
+          },
+          {
+            "text": "From spinning platter to silent chip: HDD versus SSD",
+            "type": "heading"
+          },
+          {
+            "text": "The [hard disk drive](https://en.wikipedia.org/wiki/Hard_disk_drive) is precision mechanics: aluminium or glass platters spinning at 5400 or 7200 rpm, heads floating nanometres above the surface, each surface split into concentric tracks and each track into arcs called sectors. Reading block 500 and then block 7 costs real motion — the arm travels to the right cylinder and waits for the sector to pass under the head — and that seek time plus rotational latency explains why the HDD loves sequential access and suffers on random access. The [solid-state drive](https://en.wikipedia.org/wiki/Solid-state_drive) trades all of that for silence: nothing spins, the bit lives as charge trapped in a cell of [flash memory](https://en.wikipedia.org/wiki/Flash_memory), arranged in pages that can only be written as a group inside erase blocks. The price of speed is wear — each cell survives a finite number of writes — and the firmware pays it back with wear leveling, spare over-provisioning, and the TRIM command, which reports pages the system already dropped so cleaning stops copying garbage.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Above the iron, two sizes run the game: sector and block. The [disk sector](https://en.wikipedia.org/wiki/Disk_sector) is the smallest slice the hardware can address — 512 bytes in the classic layout, 4096 in the modern Advanced Format, with 512e drives faking 512 outside to avoid breaking old systems. The block is the unit the operating system and the file system use to read, cache, and queue — usually 4 KiB — and every logical block becomes an LBA number, a linear address from 0 to the end of the disk that hides cylinders and heads from software. The golden rule is alignment: a partition starting in the middle of a 4K physical sector condemns every write to a read-modify-write across two sectors, and on SSD it also scatters garbage across erase blocks. Modern tools already align to 1 MiB multiples by default — accept the default, and distrust any disk cloned from an ancient image that starts at sector 63.",
+            "type": "paragraph"
+          },
+          {
+            "text": "MBR versus GPT: who records where each slice starts",
+            "type": "heading"
+          },
+          {
+            "text": "The [Master boot record](https://en.wikipedia.org/wiki/Master_boot_record) is the 1983 veteran: 512 bytes in sector zero, with 446 bytes of boot code, 64 bytes of table — four 16-byte entries, in other words four primary partitions — and 2 bytes of signature. Need more slices? One primary becomes an extended container holding logical partitions in a chain, a clever trick that charges confusing maintenance. The limits hurt today: 32-bit addresses cap a bootable disk near 2 TB, there is no spare copy of the table, and nothing checks integrity — one flipped byte and the [BIOS](https://en.wikipedia.org/wiki/BIOS) reads the wrong map. It still shows up on plain USB sticks and old machines, but for a modern system disk it is nostalgia, not design.",
+            "type": "paragraph"
+          },
+          {
+            "text": "The [GUID Partition Table](https://en.wikipedia.org/wiki/GUID_Partition_Table) is the current map, married to [UEFI](https://en.wikipedia.org/wiki/UEFI): a header up front plus a backup copy at the end of the disk, each partition named by a unique GUID instead of a short number, a practical limit of 128 partitions on Windows with no extended trickery, and a size ceiling measured in zettabytes. Each header carries a CRC32 that exposes corruption — firmware can reject a tampered map instead of booting wrong — and a fake protective MBR sits in sector zero so an old tool never sees an empty disk and writes over it. Boot lives in its own partition, the EFI System Partition in FAT32, with loaders as plain files instead of code hidden in a magic sector. Practical rule: UEFI machine and disk over 2 TB means GPT without debate; MBR only when old hardware or an old system demands it.",
+            "type": "paragraph"
+          },
+          {
+            "text": "A partition is not a folder: slicing to organize and protect",
+            "type": "heading"
+          },
+          {
+            "text": "Partitioning draws borders in LBA space and hands each range to an owner: one partition with ext4 for the Linux root, another with NTFS to share the machine with Windows, a FAT32 or exFAT stick that must read everywhere, a small EFI partition for boot, and — when the plan allows — a swap area or a separate volume for `/home` that survives reinstalls. Each partition gets its own file system because purposes diverge — journaling and Unix permissions on one side, maximum compatibility on the other — and formatting never creates a border, it only paints the inside: the border makers are `fdisk`, `gdisk`, `parted`, or the graphical manager, with `mkfs` coming after to write the empty file system. Three habits save nights: back up the table before touching it, give each purpose its own file system instead of throwing everything in one pot, and label partitions clearly so your future self never guesses which slice to erase. A disk is hardware pretending to be drawers — a partition is the carpenter saying where each drawer starts and ends.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "The IBM 305 RAMAC ships 5 MB across fifty 24-inch platters: bytes stop living on sequential tape and gain addresses — the disk is born as random access.",
+                "title": "IBM 350: the wardrobe that read blocks",
+                "year": "1956"
+              },
+              {
+                "text": "Seagate ships the 5 MB 5.25-inch ST-506 at a price a microcomputer can swallow: the PC gets a standard internal disk and partitioning becomes an ordinary task.",
+                "title": "ST-506: the disk that fit the PC",
+                "year": "1980"
+              },
+              {
+                "text": "The first commercial [flash memory](https://en.wikipedia.org/wiki/Flash_memory) SSDs arrive: no motor, no heads, purely electronic access — expensive and tiny, yet the map of the future is already drawn.",
+                "title": "Flash SSD reaches the market",
+                "year": "1991"
+              },
+              {
+                "text": "Revision 1.0 of [NVM Express](https://en.wikipedia.org/wiki/NVM_Express) wires the SSD straight into PCIe with thousands of parallel queues: the SATA bottleneck ends and the SSD finally moves at the speed of flash.",
+                "title": "NVMe: the SSD learns to speak PCIe",
+                "year": "2011"
+              }
+            ],
+            "title": "Timeline",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "Read the map before touching it: `lsblk` and `fdisk -l` show disk, partition, size, and type — if you cannot tell which `/dev/sdX` is the right one, stop and check.",
+              "On SSD keep free slack and leave TRIM on: a disk packed to the brim writes slower and wears cells out for nothing.",
+              "A disk over 2 TB or a UEFI machine wants GPT; verify with `gdisk -l` and never force a new map onto old firmware.",
+              "Back up the table before surgery: `sfdisk -d /dev/sda > map.txt` saves the layout — restoring a map takes seconds, guessing borders is tragedy."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Open `lsblk` on your machine and sketch by hand each disk, partition, size, and file system — mark which is EFI, which is root, and which is data. Explain out loud why the HDD suffers on random access while the SSD does not, and which size sector and block dictate at each layer. Rehearse a fake dual boot: three slices, GPT types, one file system each, and where boot lives — then compare against `fdisk -l` on the real map. Move on only when you can state without stumbling the MBR limit, the GPT advantage, and why formatting is not partitioning.",
+            "title": "How to study this entry",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "drivers-modulos"
+        ],
+        "buildsOn": "Takes the numbered block device from drivers-modulos and slices it: partitions carve the LBA range into ranges where each file system lives.",
+        "depth": 3
+      },
+      {
         "id": "sistemas-arquivos",
         "areaId": "f5",
         "title": "Files and disks",
