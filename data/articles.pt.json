@@ -28480,5 +28480,84 @@
       "title": "Como estudar este verbete",
       "text": "Abra um terminal e rode `ls -l /dev | head`, `lsmod | head` e `dmesg | tail -20`: ache um `c` e um `b`, um major/minor e o nome de um módulo. Depois explique em voz alta por que rede não está ali e onde a interrupção virou read — se travar, volte à seção do módulo."
     }
+  ],
+  "enderecos-fisicos-virtuais": [
+    {
+      "type": "lede",
+      "text": "Seu programa acha que é dono da máquina: começa no zero, vai até onde precisa e nunca encontra vizinho. É mentira — e mentira bem contada. A [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual) dá a cada [processo](https://pt.wikipedia.org/wiki/Processo) uma rua particular de [endereços](https://pt.wikipedia.org/wiki/Endere%C3%A7o_de_mem%C3%B3ria), enquanto a [MMU](https://pt.wikipedia.org/wiki/Unidade_de_gerenciamento_de_mem%C3%B3ria) traduz cada número para a [RAM](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_de_acesso_aleat%C3%B3rio) de verdade. Esta aula abre a fase de memória virtual mostrando esse descolamento: por que endereço fixo não funciona, como a tradução acontece em todo acesso e por que seus [ponteiros](https://pt.wikipedia.org/wiki/Ponteiro_(programa%C3%A7%C3%A3o)) continuam valendo — só que com outro significado."
+    },
+    {
+      "type": "heading",
+      "text": "O problema do endereço fixo: ninguém cabe junto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sem tradução, o endereço que o programa usa é a posição física na [memória principal](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_principal): a variável mora no byte 10.000 porque o código disse 10.000. Funciona com um programa só; com dois, vira briga de terreno — ambos querem os mesmos endereços baixos, e carregar o segundo em outro lugar quebra cada salto, cada chamada e cada endereço guardado dentro dele. A gambiarra antiga era a relocação: na hora de carregar, o sistema somava um deslocamento a cada endereço do programa, como renumerar à mão todas as casas de uma rua porque o vizinho chegou primeiro. Dava para viver assim, mas ninguém estava protegido de ninguém — um índice errado num vetor atravessava a fronteira e corrompia o vizinho, e trocar programa de lugar no meio da execução era cirurgia a céu aberto."
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída foi descolar uma coisa da outra: o programa passa a enxergar um espaço de endereços só dele, numerado de zero até onde precisa, e a máquina decide onde cada pedaço mora na RAM de verdade — ou se está até fora dela, esperando no disco. Dois processos podem usar o mesmo endereço virtual ao mesmo tempo porque cada um tem sua própria tradução; o número é igual, o destino físico é outro. E aqui vai o ponto que confunde todo mundo uma vez só: seus [ponteiros](https://pt.wikipedia.org/wiki/Ponteiro_(programa%C3%A7%C3%A3o)) continuam valendo normalmente — `p + 1` anda uma posição, comparar ponteiros ordena, vetor indexa. O que mudou não foi a aritmética, foi o significado: o número deixou de ser posição na RAM e virou posição na rua particular, com a MMU fazendo a conversão no meio do caminho."
+    },
+    {
+      "type": "heading",
+      "text": "A MMU: a tradutora que trabalha em cada acesso"
+    },
+    {
+      "type": "paragraph",
+      "text": "A [MMU](https://pt.wikipedia.org/wiki/Unidade_de_gerenciamento_de_mem%C3%B3ria) é o pedaço de hardware que traduz endereço virtual em físico a cada acesso — instrução por instrução, sem o programa perceber. Ela consulta tabelas mantidas pelo [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo): cada faixa do espaço virtual aponta para uma moldura na RAM, ou para lugar nenhum, o que gera uma falta e chama o [kernel](https://pt.wikipedia.org/wiki/Kernel) para resolver. Como consultar tabela em todo acesso seria caro, um cache chamado TLB guarda as traduções recentes — quando ele acerta, a tradução sai quase de graça; quando erra, paga-se a caminhada pela tabela. É por isso que localidade importa: programa que passeia pela memória em ordem reaproveita tradução, programa que pula para todo lado vive pagando o caminho completo."
+    },
+    {
+      "type": "paragraph",
+      "text": "E a tradução traz um brinde que vale tanto quanto ela: proteção. Cada entrada da tabela carrega permissões — este pedaço lê, aquele escreve, aquele outro executa — e a MMU barra na hora quem desobedece, sem precisar conferir código-fonte nenhum. Um [processo](https://pt.wikipedia.org/wiki/Processo) simplesmente não tem tradução para a memória do vizinho, então não existe número que ele possa inventar para alcançar lá: a tentativa vira falha de segmentação, não espionagem. A [gestão de memória](https://pt.wikipedia.org/wiki/Gest%C3%A3o_de_mem%C3%B3ria) do sistema ganha ainda a liberdade de espalhar: páginas virtuais vizinhas podem morar em molduras físicas distantes, e o programa nunca fica sabendo — contiguidade no virtual não promete nada no físico."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1961",
+          "title": "[Atlas](https://pt.wikipedia.org/wiki/Atlas) inventa a memória virtual",
+          "text": "O Atlas de Manchester junta memória principal e tambor magnético num nível só aparente: o programa enxerga um espaço maior que a RAM e o sistema traz pedaços sob demanda — nasce a ilusão de que cada programa é dono da máquina."
+        },
+        {
+          "year": "1970s",
+          "title": "[System/360-67](https://pt.wikipedia.org/wiki/IBM_System/360) e [370](https://pt.wikipedia.org/wiki/IBM_System/370) levam ao mercado",
+          "text": "A IBM comercializa a tradução dinâmica de endereços: máquinas grandes passam a isolar clientes e processos com hardware de verdade, e memória virtual deixa de ser truque de laboratório para virar recurso de venda."
+        },
+        {
+          "year": "1985",
+          "title": "[80386](https://pt.wikipedia.org/wiki/Intel_80386) põe paginação no PC",
+          "text": "O 386 da Intel traz unidade de paginação para o computador pessoal: multitarefa protegida e cada programa no seu espaço deixam de ser luxo de mainframe e chegam à mesa — o Windows e o [Linux](https://pt.wikipedia.org/wiki/Linux) dali em diante contam com isso."
+        },
+        {
+          "year": "2000s",
+          "title": "Era [64 bits](https://pt.wikipedia.org/wiki/64_bits): espaço de sobra",
+          "text": "Com o x86-64, o espaço virtual vira praticamente inesgotável para uso comum: dá para mapear arquivos gigantes, espalhar bibliotecas ao acaso contra ataques e desperdiçar endereço à vontade — luxo que os 4 GB dos 32 bits nunca permitiram."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Onde isto se encaixa e para que serve"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este verbete é o primeiro da fase de memória virtual e a ideia-mãe dos oito seguintes: depois de gerenciamento-memoria — onde você aprendeu stack e heap, quem aloca e quem limpa —, agora descolamos o endereço que o programa vê da RAM onde o dado dorme. Tudo que vem adiante (paginação, tabelas multinível, TLB, swap, mapeamento de arquivos, proteção, fragmentação virtual) é detalhamento desta tradução. Serve para o dia em que o endereço mente na sua cara: falha de segmentação que não faz sentido, dois processos imprimindo o mesmo endereço de variável com conteúdos diferentes, mapa de memória cheio de buracos, biblioteca carregada num lugar diferente a cada execução. Feche recitando: programa vê virtual, MMU traduz para físico, tabela decide, falta chama o kernel, permissão protege."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Dois processos mostram a mesma variável no mesmo endereço com valores diferentes? Normal: o número é virtual e cada um tem sua tradução — compare com o mapa em `/proc/<pid>/maps` em vez de desconfiar do `printf`.",
+        "Falha de segmentação não é azar, é a MMU barrando: endereço sem tradução ou permissão errada (escrever onde só lê, executar onde não executa) — leia o endereço da mensagem antes de culpar a lógica.",
+        "Endereços virtuais vizinhos não prometem RAM vizinha: páginas lado a lado no programa podem morar em molduras distantes — otimize pela ordem do acesso, não pela ilusão de proximidade física.",
+        "Biblioteca que carrega num endereço diferente a cada execução não é bug: é o sistema espalhando o espaço de propósito contra ataques — endereço virtual é promessa renovável, não placa de rua fixa."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Abra um terminal e rode `cat /proc/self/maps | head -20`: ache pilha, heap, código e uma biblioteca compartilhada — tudo virtual. Depois escreva um programinha que imprime o endereço de uma variável, rode duas vezes e compare: mesmo número, execuções diferentes. Se conseguir explicar por que os números repetem sem colidir, a tradução entrou."
+    }
   ]
 }

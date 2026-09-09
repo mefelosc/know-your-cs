@@ -29309,6 +29309,260 @@
         "depth": 3
       },
       {
+        "id": "enderecos-fisicos-virtuais",
+        "areaId": "f5",
+        "title": "Physical vs virtual addresses",
+        "why": "Each process owns the machine: the illusion and the MMU.",
+        "explainPrompt": "Explain the private-space illusion, relocation, the MMU as translator and address space vs RAM.",
+        "readings": [
+          {
+            "title": "Virtual memory (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Virtual_memory",
+            "desc": "The whole illusion, in English."
+          },
+          {
+            "title": "Address space (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Address_space",
+            "desc": "What a pointer really holds, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 13: o espaço de endereço",
+            "desc": "A ilusão na bíblia gratuita."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "efv-q1",
+            "question": "What is a virtual address?",
+            "options": [
+              "The number the program sees, translated by the MMU to real RAM",
+              "The fixed position of the data in RAM, identical for every process",
+              "The disk address where the program was installed",
+              "The network port number the program uses"
+            ],
+            "correctIndex": 0,
+            "explanation": "A virtual address is the number the program uses; the physical one is where the data sits in RAM — the MMU converts one into the other."
+          },
+          {
+            "id": "efv-q2",
+            "question": "What is the difference between address space and RAM?",
+            "options": [
+              "They are synonyms: both mean the RAM installed in the machine",
+              "The address space is RAM and the physical address is disk",
+              "The address space is the process's private view; RAM is the shared physical resource",
+              "The address space lives on disk and RAM lives in the processor"
+            ],
+            "correctIndex": 2,
+            "explanation": "The address space is each process's private street; RAM is the real land shared by all — the translation table connects one to the other."
+          },
+          {
+            "id": "efv-q3",
+            "question": "Why does the fixed-address scheme (program = RAM position) fail with several programs?",
+            "options": [
+              "Two programs want the same addresses, and moving one breaks its internal addresses",
+              "RAM overheats when two programs run together",
+              "The processor can only run one program at a time for physical reasons",
+              "Fixed addresses consume more disk than virtual ones"
+            ],
+            "correctIndex": 0,
+            "explanation": "With fixed addresses, two programs claim the same numbers; loading the second elsewhere invalidates every internal address — hence manual relocation."
+          },
+          {
+            "id": "efv-q4",
+            "question": "What does the MMU do?",
+            "options": [
+              "It writes the program to disk when RAM runs out",
+              "It translates each virtual address to its physical match on every access",
+              "It compiles source code into machine code",
+              "It picks which program runs in each time slice"
+            ],
+            "correctIndex": 1,
+            "explanation": "The MMU translates virtual to physical on every access using the system's tables — the program never sees the physical number."
+          },
+          {
+            "id": "efv-q5",
+            "question": "How can two processes use the same virtual address at the same time?",
+            "options": [
+              "Because RAM is copied to each process at run time",
+              "Because processes take turns so fast they look simultaneous",
+              "Because each process has its own translation: the number matches, the physical target differs",
+              "Because the system gives half the RAM to each process"
+            ],
+            "correctIndex": 2,
+            "explanation": "The numbers are virtual and each process has its own translation: same number, different physical destinations."
+          },
+          {
+            "id": "efv-q6",
+            "question": "Do pointers still work under virtual memory?",
+            "options": [
+              "No: pointers stop working under virtual memory",
+              "Yes, but reads only — writes need physical addresses",
+              "Yes, but only inside the kernel, not in ordinary programs",
+              "Yes: the arithmetic stays the same, only the number's meaning changes"
+            ],
+            "correctIndex": 3,
+            "explanation": "Pointer arithmetic is unchanged; only the referent changes — the number now means a position in the virtual space, resolved by the MMU."
+          },
+          {
+            "id": "efv-q7",
+            "question": "Where does isolation between processes come from?",
+            "options": [
+              "The process has no translation for its neighbor's memory, and the MMU blocks unpermitted access",
+              "Processes sign a non-invasion pact at startup",
+              "The compiler hides other processes' addresses",
+              "RAM is disconnected from processes while they are not running"
+            ],
+            "correctIndex": 0,
+            "explanation": "Each table entry carries permissions, and the neighboring process has no translation for your memory at all — the attempt faults instead of succeeding."
+          },
+          {
+            "id": "efv-q8",
+            "question": "What is the TLB, and why does access order matter?",
+            "options": [
+              "The TLB grows RAM by installing extra modules automatically",
+              "The TLB caches recent translations, and a miss costs a table walk",
+              "The TLB switches the MMU off for small programs",
+              "The TLB converts RAM into disk to save power"
+            ],
+            "correctIndex": 1,
+            "explanation": "The TLB caches recent translations; missing means walking the tables — so orderly (local) access is cheaper than random jumping."
+          },
+          {
+            "id": "efv-q9",
+            "question": "Do neighboring virtual addresses mean neighboring RAM? (trick)",
+            "options": [
+              "Yes, always: translation preserves physical order and distance",
+              "Yes, except when RAM is full",
+              "No, never: neighboring virtual pages sit on different machines",
+              "No: neighboring virtual pages may live in distant physical frames"
+            ],
+            "correctIndex": 3,
+            "explanation": "Virtual contiguity promises nothing physical: neighboring pages in the program may live in distant frames — translation hides the scatter."
+          },
+          {
+            "id": "efv-q10",
+            "question": "Which milestone correctly summarizes virtual-memory history?",
+            "options": [
+              "ENIAC invented the MMU in 1945 and the 8086 removed it",
+              "IBM banned virtual memory until the 2000s",
+              "Atlas (1961) created the illusion; the 80386 (1985) brought paging to the PC",
+              "64 bits shrank the virtual space to save transistors"
+            ],
+            "correctIndex": 2,
+            "explanation": "Atlas (1961) merged RAM and drum into one apparent memory larger than the physical one; the 386 (1985) brought paging to the PC — with 64 bits the space became practically inexhaustible."
+          }
+        ],
+        "videos": [
+          {
+            "title": "16.2.2 Basics of Virtual Memory",
+            "url": "https://www.youtube.com/watch?v=8yO2FBBfaB0",
+            "meta": "MIT OpenCourseWare · 6.004",
+            "desc": "Paging implementation in MIT's 6.004."
+          },
+          {
+            "title": "What's Virtual Memory? - Computerphile",
+            "url": "https://www.youtube.com/watch?v=5lFnKYCZT5o",
+            "meta": "Computerphile",
+            "desc": "What virtual memory is and why it exists."
+          }
+        ],
+        "cover": {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/7/70/VirtualMem01.png",
+          "alt": "Virtual memory diagram",
+          "caption": "Programs see infinite memory; the MMU translates to real RAM.",
+          "credit": "Domínio público / Public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:VirtualMem01.png"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "Your program thinks it owns the machine: it starts at zero, grows as far as it needs, and never meets a neighbor. That is a lie — and a well-told one. [Virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) gives every [process](https://en.wikipedia.org/wiki/Process_(computing)) a private street of addresses, while the [MMU](https://en.wikipedia.org/wiki/Memory_management_unit) translates each number to real [RAM](https://en.wikipedia.org/wiki/Random-access_memory). This lesson opens the virtual-memory phase by showing that split: why fixed addresses cannot work, how translation happens on every access, and why your [pointers](https://en.wikipedia.org/wiki/Pointer_(computer_programming)) keep working — only with a different meaning."
+          },
+          {
+            "type": "heading",
+            "text": "The fixed-address problem: nobody fits together"
+          },
+          {
+            "type": "paragraph",
+            "text": "Without translation, the address a program uses is the physical spot in memory: the variable lives at byte 10,000 because the code said 10,000. That works with one program; with two, it becomes a land dispute — both want the same low addresses, and loading the second one elsewhere breaks every jump, every call, and every address stored inside it. The old workaround was relocation: at load time, the system added an offset to every address in the program, like renumbering every house on a street by hand because the neighbor arrived first. You could live that way, but nobody was protected from anybody — one wrong array index crossed the border and corrupted the neighbor, and moving a program mid-run was open-heart surgery."
+          },
+          {
+            "type": "paragraph",
+            "text": "The way out was to uncouple the two: the program now sees an [address space](https://en.wikipedia.org/wiki/Address_space) of its own, numbered from zero as far as it needs, and the machine decides where each chunk lives in real RAM — or whether it sits outside RAM altogether, waiting on disk. Two processes can use the same virtual address at the same time because each has its own translation; the number matches, the physical destination differs. And here is the point that confuses everyone exactly once: your [pointers](https://en.wikipedia.org/wiki/Pointer_(computer_programming)) keep working normally — `p + 1` steps one slot, comparing pointers orders them, arrays index as always. What changed was not the arithmetic but the meaning: the number stopped being a position in RAM and became a position on the private street, with the MMU converting along the way."
+          },
+          {
+            "type": "heading",
+            "text": "The MMU: the translator working on every access"
+          },
+          {
+            "type": "paragraph",
+            "text": "The [MMU](https://en.wikipedia.org/wiki/Memory_management_unit) is the hardware that translates virtual addresses into physical ones on every access — instruction by instruction, without the program noticing. It consults tables kept by the [operating system](https://en.wikipedia.org/wiki/Operating_system): each range of the virtual space points to a frame in RAM, or to nowhere, which raises a fault and calls the kernel to fix things up. Because walking tables on every access would be slow, a cache called the TLB holds recent translations — hits come out nearly free, misses pay the full table walk. That is why locality matters: a program that strolls through memory in order reuses translations, while one that jumps everywhere keeps paying full price."
+          },
+          {
+            "type": "paragraph",
+            "text": "And translation brings a bonus worth as much as itself: protection. Each table entry carries permissions — this chunk reads, that one writes, that other one executes — and the MMU stops violators on the spot, no source-code inspection needed. A [process](https://en.wikipedia.org/wiki/Process_(computing)) simply has no translation for its neighbor's memory, so there is no number it can invent to reach it: the attempt becomes a segmentation fault, not spying. The system's memory management also gains the freedom to scatter: neighboring virtual pages may live in far-apart physical frames and the program never knows — contiguous in the virtual space promises nothing about the physical side, which is exactly how [paging](https://en.wikipedia.org/wiki/Paging) likes it."
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1961",
+                "title": "[Atlas](https://en.wikipedia.org/wiki/Atlas_(computer)) invents virtual memory",
+                "text": "The Manchester Atlas merges main memory and magnetic drum into one apparent level: the program sees a space larger than RAM and the system fetches chunks on demand — the illusion that each program owns the machine is born."
+              },
+              {
+                "year": "1970s",
+                "title": "[System/360-67](https://en.wikipedia.org/wiki/IBM_System/360_Model_67) and 370 take it to market",
+                "text": "IBM ships dynamic address translation: big machines start isolating customers and processes with real hardware, and virtual memory stops being a lab trick and becomes a selling point."
+              },
+              {
+                "year": "1985",
+                "title": "[80386](https://en.wikipedia.org/wiki/Intel_80386) brings paging to the PC",
+                "text": "Intel's 386 puts a paging unit on the personal computer: protected multitasking with each program in its own space stops being a mainframe luxury and reaches the desk — everything after counts on it."
+              },
+              {
+                "year": "2000s",
+                "title": "[64-bit](https://en.wikipedia.org/wiki/64-bit_computing) era: room to spare",
+                "text": "With x86-64, the virtual space becomes practically inexhaustible for everyday use: mapping giant files, scattering libraries at random against attacks, wasting addresses freely — a luxury the 4 GB of 32 bits never allowed."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Where this fits and what it is for"
+          },
+          {
+            "type": "paragraph",
+            "text": "This entry is the first of the virtual-memory phase and the mother idea of the eight that follow: after memory management — where you learned stack and heap, who allocates and who cleans up — we now unstick the address the program sees from the RAM where the data sleeps. Everything ahead (paging, multilevel tables, TLB, swapping, file mapping, protection, virtual fragmentation) is this translation in finer detail. It pays off the day the address lies to your face: a senseless segfault, two processes printing the same variable address with different contents, a memory map full of holes, a library loading somewhere new on every run. Close by reciting: programs see virtual, the MMU translates to physical, the table decides, a fault calls the kernel, permissions protect."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Two processes show the same variable at the same address with different values? Normal: the number is virtual and each has its own translation — check `/proc/<pid>/maps` instead of blaming `printf`.",
+              "A segmentation fault is not bad luck, it is the MMU refusing: an address with no translation or the wrong permission (writing where it reads, executing where it must not) — read the faulting address before blaming the logic.",
+              "Neighboring virtual addresses promise no neighboring RAM: pages side by side in the program may live in distant frames — optimize for access order, not for the illusion of physical closeness.",
+              "A library loading at a different address on every run is not a bug: the system scatters the space on purpose against attacks — a virtual address is a renewable promise, not a fixed street sign."
+            ]
+          },
+          {
+            "type": "callout",
+            "title": "How to study this entry",
+            "text": "Open a terminal and run `cat /proc/self/maps | head -20`: find stack, heap, code, and one shared library — all virtual. Then write a tiny program that prints a variable's address, run it twice, and compare: same number, different runs. If you can explain why the numbers repeat without colliding, the translation has sunk in."
+          }
+        ],
+        "requires": [
+          "gerenciamento-memoria"
+        ],
+        "buildsOn": "The stack/heap allocation you learned in memory management gains a split: the address the program sees is no longer the spot in RAM — the MMU translates in between.",
+        "depth": 2
+      },
+      {
         "id": "ipc-sinais",
         "areaId": "f5",
         "title": "IPC and signals: processes talk",

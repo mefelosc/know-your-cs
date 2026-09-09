@@ -28480,5 +28480,84 @@
       "title": "How to study this entry",
       "text": "Open a terminal and run `ls -l /dev | head`, `lsmod | head`, and `dmesg | tail -20`: find one `c` and one `b`, one major/minor pair, and one module name. Then explain out loud why networking is not there and where the interrupt became a read — if you stall, go back to the module section."
     }
+  ],
+  "enderecos-fisicos-virtuais": [
+    {
+      "type": "lede",
+      "text": "Your program thinks it owns the machine: it starts at zero, grows as far as it needs, and never meets a neighbor. That is a lie — and a well-told one. [Virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) gives every [process](https://en.wikipedia.org/wiki/Process_(computing)) a private street of addresses, while the [MMU](https://en.wikipedia.org/wiki/Memory_management_unit) translates each number to real [RAM](https://en.wikipedia.org/wiki/Random-access_memory). This lesson opens the virtual-memory phase by showing that split: why fixed addresses cannot work, how translation happens on every access, and why your [pointers](https://en.wikipedia.org/wiki/Pointer_(computer_programming)) keep working — only with a different meaning."
+    },
+    {
+      "type": "heading",
+      "text": "The fixed-address problem: nobody fits together"
+    },
+    {
+      "type": "paragraph",
+      "text": "Without translation, the address a program uses is the physical spot in memory: the variable lives at byte 10,000 because the code said 10,000. That works with one program; with two, it becomes a land dispute — both want the same low addresses, and loading the second one elsewhere breaks every jump, every call, and every address stored inside it. The old workaround was relocation: at load time, the system added an offset to every address in the program, like renumbering every house on a street by hand because the neighbor arrived first. You could live that way, but nobody was protected from anybody — one wrong array index crossed the border and corrupted the neighbor, and moving a program mid-run was open-heart surgery."
+    },
+    {
+      "type": "paragraph",
+      "text": "The way out was to uncouple the two: the program now sees an [address space](https://en.wikipedia.org/wiki/Address_space) of its own, numbered from zero as far as it needs, and the machine decides where each chunk lives in real RAM — or whether it sits outside RAM altogether, waiting on disk. Two processes can use the same virtual address at the same time because each has its own translation; the number matches, the physical destination differs. And here is the point that confuses everyone exactly once: your [pointers](https://en.wikipedia.org/wiki/Pointer_(computer_programming)) keep working normally — `p + 1` steps one slot, comparing pointers orders them, arrays index as always. What changed was not the arithmetic but the meaning: the number stopped being a position in RAM and became a position on the private street, with the MMU converting along the way."
+    },
+    {
+      "type": "heading",
+      "text": "The MMU: the translator working on every access"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [MMU](https://en.wikipedia.org/wiki/Memory_management_unit) is the hardware that translates virtual addresses into physical ones on every access — instruction by instruction, without the program noticing. It consults tables kept by the [operating system](https://en.wikipedia.org/wiki/Operating_system): each range of the virtual space points to a frame in RAM, or to nowhere, which raises a fault and calls the kernel to fix things up. Because walking tables on every access would be slow, a cache called the TLB holds recent translations — hits come out nearly free, misses pay the full table walk. That is why locality matters: a program that strolls through memory in order reuses translations, while one that jumps everywhere keeps paying full price."
+    },
+    {
+      "type": "paragraph",
+      "text": "And translation brings a bonus worth as much as itself: protection. Each table entry carries permissions — this chunk reads, that one writes, that other one executes — and the MMU stops violators on the spot, no source-code inspection needed. A [process](https://en.wikipedia.org/wiki/Process_(computing)) simply has no translation for its neighbor's memory, so there is no number it can invent to reach it: the attempt becomes a segmentation fault, not spying. The system's memory management also gains the freedom to scatter: neighboring virtual pages may live in far-apart physical frames and the program never knows — contiguous in the virtual space promises nothing about the physical side, which is exactly how [paging](https://en.wikipedia.org/wiki/Paging) likes it."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1961",
+          "title": "[Atlas](https://en.wikipedia.org/wiki/Atlas_(computer)) invents virtual memory",
+          "text": "The Manchester Atlas merges main memory and magnetic drum into one apparent level: the program sees a space larger than RAM and the system fetches chunks on demand — the illusion that each program owns the machine is born."
+        },
+        {
+          "year": "1970s",
+          "title": "[System/360-67](https://en.wikipedia.org/wiki/IBM_System/360_Model_67) and 370 take it to market",
+          "text": "IBM ships dynamic address translation: big machines start isolating customers and processes with real hardware, and virtual memory stops being a lab trick and becomes a selling point."
+        },
+        {
+          "year": "1985",
+          "title": "[80386](https://en.wikipedia.org/wiki/Intel_80386) brings paging to the PC",
+          "text": "Intel's 386 puts a paging unit on the personal computer: protected multitasking with each program in its own space stops being a mainframe luxury and reaches the desk — everything after counts on it."
+        },
+        {
+          "year": "2000s",
+          "title": "[64-bit](https://en.wikipedia.org/wiki/64-bit_computing) era: room to spare",
+          "text": "With x86-64, the virtual space becomes practically inexhaustible for everyday use: mapping giant files, scattering libraries at random against attacks, wasting addresses freely — a luxury the 4 GB of 32 bits never allowed."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "This entry is the first of the virtual-memory phase and the mother idea of the eight that follow: after memory management — where you learned stack and heap, who allocates and who cleans up — we now unstick the address the program sees from the RAM where the data sleeps. Everything ahead (paging, multilevel tables, TLB, swapping, file mapping, protection, virtual fragmentation) is this translation in finer detail. It pays off the day the address lies to your face: a senseless segfault, two processes printing the same variable address with different contents, a memory map full of holes, a library loading somewhere new on every run. Close by reciting: programs see virtual, the MMU translates to physical, the table decides, a fault calls the kernel, permissions protect."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Two processes show the same variable at the same address with different values? Normal: the number is virtual and each has its own translation — check `/proc/<pid>/maps` instead of blaming `printf`.",
+        "A segmentation fault is not bad luck, it is the MMU refusing: an address with no translation or the wrong permission (writing where it reads, executing where it must not) — read the faulting address before blaming the logic.",
+        "Neighboring virtual addresses promise no neighboring RAM: pages side by side in the program may live in distant frames — optimize for access order, not for the illusion of physical closeness.",
+        "A library loading at a different address on every run is not a bug: the system scatters the space on purpose against attacks — a virtual address is a renewable promise, not a fixed street sign."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "How to study this entry",
+      "text": "Open a terminal and run `cat /proc/self/maps | head -20`: find stack, heap, code, and one shared library — all virtual. Then write a tiny program that prints a variable's address, run it twice, and compare: same number, different runs. If you can explain why the numbers repeat without colliding, the translation has sunk in."
+    }
   ]
 }
