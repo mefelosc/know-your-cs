@@ -61,7 +61,12 @@ describe('semester layer (roadmap phases F0-F16)', () => {
       'f13',
       'f14',
       'f15',
-      'f16'
+      'f16',
+      'f17',
+      'f18',
+      'f19',
+      'f20',
+      'f21'
     ]);
     expect(getSemester('f0')?.topicIds).toContain('historia-da-computacao');
     expect(getSemester('f15')?.topicIds).toContain('etica-tecnologia');

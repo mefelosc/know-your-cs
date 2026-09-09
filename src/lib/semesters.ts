@@ -249,7 +249,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f16',
-    topicIds: ['design-patterns-avancado'],
+    topicIds: ['design-patterns-avancado', 'testes-mutuacao', 'refatoracao-legado', 'cripto-aplicada-tls', 'pentest-red-team', 'resposta-incidentes'],
     pt: {
       name: 'Fase 16 — Escala e Segurança',
       tagline: 'Domínios, testes e segredos: software que aguenta o mundo.',
@@ -259,6 +259,76 @@ export const SEMESTERS: SemesterMeta[] = [
       name: 'Phase 16 — Scale and Security',
       tagline: 'Domains, tests and secrets: software that holds up the world.',
       milestone: '2011 · Software eats the world (Andreessen)'
+    }
+  },
+  {
+    id: 'f17',
+    topicIds: ['replicacao-consistencia', 'mensageria-streaming', 'service-mesh-observabilidade', 'nuvem-multi-regiao', 'chaos-resiliencia', 'capstone-plataforma'],
+    pt: {
+      name: 'Fase 17 — Distribuídos e Nuvem',
+      tagline: 'Do serviço ao planeta: réplicas, filas e regiões.',
+      milestone: '2014 · Kubernetes open-source (Google)'
+    },
+    en: {
+      name: 'Phase 17 — Distributed Systems and Cloud',
+      tagline: 'From service to planet: replicas, queues and regions.',
+      milestone: '2014 · Kubernetes open-source (Google)'
+    }
+  },
+  {
+    id: 'f18',
+    topicIds: ['arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu'],
+    pt: {
+      name: 'Fase 18 — GPU e CUDA',
+      tagline: 'Milhares de núcleos: do warp ao serving por token.',
+      milestone: '2012 · AlexNet nas GPUs (Krizhevsky)'
+    },
+    en: {
+      name: 'Phase 18 — GPU and CUDA',
+      tagline: 'Thousands of cores: from warp to per-token serving.',
+      milestone: '2012 · AlexNet on GPUs (Krizhevsky)'
+    }
+  },
+  {
+    id: 'f19',
+    topicIds: ['features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'capstone-tabular'],
+    pt: {
+      name: 'Fase 19 — ML Clássico',
+      tagline: 'Do feature ao boosting: aprender com dados tabulares.',
+      milestone: '2016 · XGBoost e o ML tabular (Chen & Guestrin)'
+    },
+    en: {
+      name: 'Phase 19 — Classical ML',
+      tagline: 'From features to boosting: learning from tabular data.',
+      milestone: '2016 · XGBoost and tabular ML (Chen & Guestrin)'
+    }
+  },
+  {
+    id: 'f20',
+    topicIds: ['nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'capstone-nlp'],
+    pt: {
+      name: 'Fase 20 — NLP e LLMs',
+      tagline: 'Do n-grama ao alinhamento: máquinas que leem e escrevem.',
+      milestone: '2017 · Attention is all you need (Vaswani et al.)'
+    },
+    en: {
+      name: 'Phase 20 — NLP and LLMs',
+      tagline: 'From n-grams to alignment: machines that read and write.',
+      milestone: '2017 · Attention is all you need (Vaswani et al.)'
+    }
+  },
+  {
+    id: 'f21',
+    topicIds: ['rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-agente'],
+    pt: {
+      name: 'Fase 21 — IA em Produção',
+      tagline: 'Do modelo ao agente: RAG, quantização e ação com ferramentas.',
+      milestone: '2022 · ChatGPT e o boom dos agentes (OpenAI)'
+    },
+    en: {
+      name: 'Phase 21 — Production AI',
+      tagline: 'From model to agent: RAG, quantization and tool-using action.',
+      milestone: '2022 · ChatGPT and the agent boom (OpenAI)'
     }
   }
 ];
