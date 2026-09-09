@@ -11,7 +11,7 @@
   $: lang = $locale as Locale;
 </script>
 
-<div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6 bg-[#faf6ee] dark:bg-transparent">
+<div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6 bg-[#faf6ee] dark:bg-transparent glass">
   <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-1">Interativo</p>
   <p class="font-bold text-[15px] mb-4">{title}</p>
   {#if component}

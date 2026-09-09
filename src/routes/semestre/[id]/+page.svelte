@@ -99,9 +99,9 @@
                   {done
                   ? 'bg-stone-900 border-stone-900 text-white dark:bg-stone-100 dark:border-stone-100 dark:text-stone-900'
                   : isNow
-                    ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-950 animate-soft-pulse'
+                    ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-950 glass animate-soft-pulse'
                     : isOpen
-                      ? 'border-stone-300 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-950 text-stone-400'
+                      ? 'border-stone-300 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-950 glass text-stone-400'
                       : 'border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 text-stone-400'}"
                 aria-hidden="true"
               >
@@ -110,7 +110,7 @@
               {#if isOpen}
                 <a
                   href="/topic/{tid}"
-                  class="block rounded-2xl border-2 p-4 transition-colors {isNow ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-900/40' : done ? 'border-stone-200 dark:border-stone-800 bg-stone-100/50 dark:bg-white/[0.02]' : 'border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 hover:border-stone-400 dark:hover:border-stone-600'}"
+                  class="block rounded-2xl border-2 p-4 transition-colors {isNow ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-900/40' : done ? 'border-stone-200 dark:border-stone-800 bg-stone-100/50 dark:bg-white/[0.02]' : 'border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass hover:border-stone-400 dark:hover:border-stone-600'}"
                 >
                   <span class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
                     {$locale === 'pt' ? 'Aula' : 'Lesson'} {i + 1}/{sem.topicIds.length}{isBoss ? ` · ★ ${$t('boss_label')}` : ''}{isNow ? ` · ${$locale === 'pt' ? 'sua vez' : 'your turn'}` : ''}

@@ -65,7 +65,7 @@
         {#if b}
           <button
             on:click={dismissToast}
-            class="toast-in text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-900 px-4 py-3 shadow-lg"
+            class="toast-in text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-900 glass px-4 py-3 shadow-lg"
           >
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
               {$locale === 'pt' ? '🏆 Conquista desbloqueada' : '🏆 Achievement unlocked'}

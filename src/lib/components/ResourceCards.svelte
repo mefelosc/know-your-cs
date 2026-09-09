@@ -60,7 +60,7 @@
             {@const isSeen = !!viewed[id]}
             {@const visual = r.thumb ?? (r.url ? youtubeThumb(r.url) : null)}
             {@const favicon = !visual && r.url ? faviconFor(r.url) : null}
-            <article class="rounded-3xl ring-1 overflow-hidden transition-all flex flex-col hover:shadow-md {isSeen ? 'ring-stone-300 dark:ring-stone-700 bg-stone-100/60 dark:bg-white/[0.03]' : 'ring-stone-900/10 dark:ring-white/10 bg-[#faf6ee] dark:bg-transparent shadow-sm'}">
+            <article class="rounded-3xl ring-1 overflow-hidden transition-all flex flex-col hover:shadow-md {isSeen ? 'ring-stone-300 dark:ring-stone-700 bg-stone-100/60 dark:bg-white/[0.03]' : 'ring-stone-900/10 dark:ring-white/10 bg-[#faf6ee] dark:bg-transparent glass shadow-sm'}">
               {#if visual}
                 {@const thumbLabel =
                   isSeen ? (locale === 'pt' ? 'Desmarcar' : 'Unmark') : (locale === 'pt' ? 'Marcar como visto' : 'Mark as seen')}
