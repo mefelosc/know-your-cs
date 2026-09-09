@@ -28401,5 +28401,84 @@
       "type": "callout",
       "title": "Como estudar este verbete"
     }
+  ],
+  "drivers-modulos": [
+    {
+      "type": "lede",
+      "text": "Quando você abre um arquivo, o caminho diz onde ele mora no disco — mas quando abre `/dev/sda` ou `/dev/ttyUSB0`, não há arquivo nenhum ali: há ferro do outro lado. Quem atende é o [driver de dispositivo](https://pt.wikipedia.org/wiki/Driver_de_dispositivo): o pedaço do [kernel](https://pt.wikipedia.org/wiki/Kernel) que traduz `open`, `read` e `write` em sinais para a placa. Esta aula fecha a fase de SO mostrando essa tradução — os dois tipos de dispositivo, os números que escolhem o driver certo, os módulos que entram sem reiniciar e a fronteira entre morar dentro do kernel ou atender de fora."
+    },
+    {
+      "type": "heading",
+      "text": "Caractere ou bloco: dois jeitos de conversar com o ferro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo dispositivo cai numa de duas famílias, e a diferença está no acesso. O dispositivo de caractere entrega um fluxo de bytes sem endereço — teclado, mouse, porta serial, impressora: você lê o que chegou e escreve o que vai sair, na ordem, sem voltar atrás. O dispositivo de bloco guarda pedaços numerados de tamanho fixo — disco, SSD, pen drive: dá para ler o bloco 500 e depois o 7, reler, montar um [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo) em cima com cache e fila de pedidos. O teste rápido: se faz sentido perguntar “qual posição?”, é bloco; se só faz sentido “o que chegou agora?”, é caractere. Rede, aliás, escapa dos dois — não aparece como arquivo em `/dev` e usa outra interface —, mas disco e terminal cobrem quase tudo que você vai depurar."
+    },
+    {
+      "type": "paragraph",
+      "text": "E como o `open` sabe qual driver chamar se tudo se abre como arquivo? Pelos números major e minor. Cada arquivo de dispositivo guarda dois números em vez de tamanho: o major escolhe o driver (qual peça de código atende) e o minor escolhe a unidade dentro dele (primeiro disco, segunda partição, primeira porta serial). Rode `ls -l /dev` e repare na letra inicial — `c` de caractere, `b` de bloco — seguida de pares como `8, 1`: é o endereço do ferro dentro do kernel. Antigamente se criava isso à mão com `mknod`; hoje o kernel anuncia o hardware e o gerenciador de dispositivos cria os nós sozinho na hora — e é por isso que plugar um adaptador faz um `/dev/ttyUSB0` “nascer” do nada: o número foi registrado, o nome apareceu, e a [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) passou a ter para onde bater."
+    },
+    {
+      "type": "heading",
+      "text": "Módulos: o kernel aprende peça nova sem reiniciar"
+    },
+    {
+      "type": "paragraph",
+      "text": "Driver mora dentro do kernel por três motivos nada românticos: ele precisa de privilégio para tocar registradores do hardware, precisa atender [interrupção](https://pt.wikipedia.org/wiki/Interrupção) na hora em que ela chega e não pode pagar a travessia de ida e volta a cada byte. O preço é alto — um ponteiro errado no driver derruba a máquina inteira, sem o isolamento que um [processo](https://pt.wikipedia.org/wiki/Processo) comum tem. A saída do [Linux](https://pt.wikipedia.org/wiki/Linux) foi o módulo carregável: um pedaço de kernel compilado à parte que entra em tempo de execução com `insmod` (na raça) ou `modprobe` (resolvendo dependências), aparece no `lsmod` e sai com `rmmod` — sem recompilar nada nem reiniciar. Placa nova, kernel antigo: em vez de trocar o sistema, carrega-se o tradutor."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por dentro, o atendimento é quase sempre uma interrupção que virou serviço: a placa avisa com um sinal elétrico, o processador larga o que fazia, o driver lê o estado do hardware, guarda o dado num buffer e acorda quem estava bloqueado no `read` — do lado do programa, parecia só uma leitura lenta. Nem tudo, porém, precisa morar no núcleo: drivers de espaço de usuário tocam o hardware por uma ponte segura (USB é o exemplo clássico — impressora, scanner, câmera) e trocam um pouco de velocidade por muito isolamento, do mesmo jeito que um servidor de arquivos em espaço de usuário prefere não arriscar o kernel. A regra de bolso: caminho quente e crítico — disco, rede, relógio — fica dentro; periférico lento e variado pode atender de fora, e quando quebra, derruba só o serviço, não a máquina."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1979",
+          "title": "Drivers viram tabela no [Unix](https://pt.wikipedia.org/wiki/Unix) V7",
+          "text": "O Unix V7 organiza os drivers numa tabela de operações por dispositivo: abrir, ler, escrever e fechar passam a cair no driver certo pelo número — nasce o contrato que o open num device respeita até hoje."
+        },
+        {
+          "year": "1995",
+          "title": "O [Linux](https://pt.wikipedia.org/wiki/Linux) ganha módulos carregáveis",
+          "text": "O kernel 1.2 traz `insmod` e `lsmod` de verdade: driver vira peça que entra e sai sem reiniciar — e distribuir suporte a hardware novo deixa de exigir kernel novo."
+        },
+        {
+          "year": "1996",
+          "title": "O [USB](https://pt.wikipedia.org/wiki/USB) inventa o plugar e usar",
+          "text": "O padrão USB chega com enumeração e hotplug: espetou, o barramento anuncia, o sistema casa driver com dispositivo e o nó em /dev aparece — hardware que se apresenta sozinho."
+        },
+        {
+          "year": "2003–2012",
+          "title": "DKMS recompila, assinatura confere",
+          "text": "O DKMS recompila módulos externos a cada kernel novo e os drivers assinados com boot seguro passam a barrar módulo adulterado: conveniência de um lado, corrente de confiança do outro."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Onde isto se encaixa e para que serve"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este tópico fecha a fase de SO depois de ipc-sinais: lá, processos conversavam entre si; aqui, o kernel conversa com o ferro em nome deles. Ele amarra duas pontas do curso: de um lado, chamadas-sistema — aquele `open` com número que você aprendeu vira, num device, um despacho para o driver; do outro, interrupções e exceções da Fase 4 — a campainha que atravessava para o modo privilegiado reaparece como placa avisando que o dado chegou. Serve para o dia em que o hardware “some”: dispositivo que não aparece em `/dev`, `dmesg` acusando módulo que não carregou, `lsmod` sem o nome esperado, permissão negada no serial. Feche a fase recitando: programa abre número, major escolhe o driver, minor escolhe a unidade, módulo entra sem reiniciar, interrupção vira dado no read."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Plugou e nada apareceu? `dmesg | tail` mostra se o kernel viu o hardware e `lsmod` diz se o [driver de dispositivo](https://pt.wikipedia.org/wiki/Driver_de_dispositivo) entrou — antes de culpar o cabo ou o programa.",
+        "`ls -l /dev` com letra `c` ou `b` mais o par major/minor responde “que driver atende isto?” — número registrado, programa com para onde pedir via [descritor de arquivo](https://pt.wikipedia.org/wiki/Descritor_de_arquivo).",
+        "Hardware novo em kernel antigo pede `modprobe nome-do-modulo`, não kernel novo: módulo carrega, dependência resolve, e o `open` passa a funcionar.",
+        "Travamento que leva a máquina inteira junto cheira a driver no kernel; serviço que morre sozinho cheira a driver fora dele — o endereço do defeito está no endereço do código."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Abra um terminal e rode `ls -l /dev | head`, `lsmod | head` e `dmesg | tail -20`: ache um `c` e um `b`, um major/minor e o nome de um módulo. Depois explique em voz alta por que rede não está ali e onde a interrupção virou read — se travar, volte à seção do módulo."
+    }
   ]
 }

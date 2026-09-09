@@ -28401,5 +28401,84 @@
       "type": "callout",
       "title": "How to study this entry"
     }
+  ],
+  "drivers-modulos": [
+    {
+      "type": "lede",
+      "text": "When you open a regular file, the path says where it lives on disk — but when you open `/dev/sda` or `/dev/ttyUSB0`, there is no file there: there is hardware on the other side. The [device driver](https://en.wikipedia.org/wiki/Device_driver) answers: the piece of the [kernel](https://en.wikipedia.org/wiki/Kernel_(operating_system)) that translates `open`, `read` and `write` into signals for the board. This lesson closes the OS phase by showing that translation — the two device kinds, the numbers that pick the right driver, the modules that load without a reboot, and the boundary between living inside the kernel and serving from outside."
+    },
+    {
+      "type": "heading",
+      "text": "Character or block: two ways to talk to the metal"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every device falls into one of two families, and the difference is access. A character device delivers a stream of bytes with no address — keyboard, mouse, serial port, printer: you read what arrived and write what goes out, in order, with no going back. A block device stores numbered fixed-size chunks — disk, SSD, flash drive: you can read block 500 then block 7, re-read, and mount an [operating system](https://en.wikipedia.org/wiki/Kernel_(operating_system)) layer on top with caches and request queues. The quick test: if asking \"which position?\" makes sense, it is block; if only \"what just arrived?\" makes sense, it is character. Networking escapes both — it never shows up as a file under `/dev` and uses a different interface — but disk and terminal cover almost everything you will debug."
+    },
+    {
+      "type": "paragraph",
+      "text": "So how does `open` know which driver to call when everything opens like a file? Through the major and minor numbers. Each [device file](https://en.wikipedia.org/wiki/Device_file) stores two numbers instead of a size: the major picks the driver (which code answers) and the minor picks the unit inside it (first disk, second partition, first serial port). Run `ls -l /dev` and notice the leading letter — `c` for character, `b` for block — followed by pairs like `8, 1`: that is the hardware's address inside the kernel. People once created these by hand with `mknod`; today the kernel announces the hardware and the device manager creates the nodes on the spot — which is why plugging in an adapter makes a `/dev/ttyUSB0` \"born\" out of nowhere: the number got registered, the name appeared, and the [system call](https://en.wikipedia.org/wiki/System_call) had somewhere to knock."
+    },
+    {
+      "type": "heading",
+      "text": "Modules: the kernel learns a new part without rebooting"
+    },
+    {
+      "type": "paragraph",
+      "text": "Drivers live inside the kernel for three unromantic reasons: they need privilege to touch hardware registers, they must answer an [interrupt](https://en.wikipedia.org/wiki/Interrupt) the moment it fires, and they cannot pay a round trip on every byte. The price is high — one bad pointer in a driver takes down the whole machine, with none of the isolation an ordinary process gets. [Linux](https://en.wikipedia.org/wiki/Linux) answered with the [loadable kernel module](https://en.wikipedia.org/wiki/Loadable_kernel_module): a slice of kernel compiled separately that slides in at runtime with `insmod` (the raw way) or `modprobe` (resolving dependencies), shows up in `lsmod`, and leaves with `rmmod` — no rebuild, no reboot. New board, old kernel: instead of replacing the system, you just load the translator."
+    },
+    {
+      "type": "paragraph",
+      "text": "Inside, the service is almost always an interrupt turned into a reply: the board raises an electric signal, the CPU drops what it was doing, the driver reads the hardware state, stashes the data in a buffer, and wakes whoever was blocked in `read` — from the program's side, it looked like one slow read. But not everything must live in the core: [user-space](https://en.wikipedia.org/wiki/User_space) drivers touch the hardware through a safe bridge ([USB](https://en.wikipedia.org/wiki/USB) is the classic example — printer, scanner, camera) and trade a little speed for a lot of isolation, the same way a user-space file server prefers not to risk the kernel. The rule of thumb: the hot, critical path — disk, network, clock — stays inside; a slow, varied peripheral can serve from outside, and when it breaks, only the service dies, not the machine."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1979",
+          "title": "Drivers become a table in [Unix](https://en.wikipedia.org/wiki/Unix) V7",
+          "text": "Unix V7 organizes drivers into a per-device operations table: open, read, write and close land on the right driver by number — the contract every device open still honors."
+        },
+        {
+          "year": "1995",
+          "title": "[Linux](https://en.wikipedia.org/wiki/Linux) gains loadable modules",
+          "text": "Kernel 1.2 ships real `insmod` and `lsmod`: drivers become parts that slide in and out without rebooting — and supporting new hardware stops requiring a new kernel."
+        },
+        {
+          "year": "1996",
+          "title": "[USB](https://en.wikipedia.org/wiki/USB) invents plug and play",
+          "text": "The USB standard arrives with enumeration and hotplug: plug it in, the bus announces itself, the system matches driver to device, and the node under /dev appears — hardware that introduces itself."
+        },
+        {
+          "year": "2003–2012",
+          "title": "DKMS rebuilds, signatures verify",
+          "text": "DKMS rebuilds out-of-tree modules on every new kernel, and signed drivers with secure boot start rejecting tampered modules: convenience on one side, a chain of trust on the other."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "This topic closes the OS phase after IPC and signals: there, processes talked to each other; here, the kernel talks to the metal on their behalf. It ties two threads of the course together: on one side, system calls — that numbered `open` you learned becomes, on a device, a dispatch into the driver; on the other, the interrupts and exceptions of phase 4 — the bell that crossed into privileged mode returns as a board reporting that data arrived. It pays off on the day the hardware \"vanishes\": a device missing from `/dev`, `dmesg` showing a module that never loaded, `lsmod` without the expected name, permission denied on the serial port. Close the phase reciting: the program opens a number, the major picks the driver, the minor picks the unit, the module loads without rebooting, the interrupt becomes data in the read."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Plugged it in and nothing showed up? `dmesg | tail` tells whether the kernel saw the hardware and `lsmod` says whether the [device driver](https://en.wikipedia.org/wiki/Device_driver) loaded — before blaming the cable or the program.",
+        "`ls -l /dev` with its `c` or `b` letter plus the major/minor pair answers \"which driver serves this?\" — number registered, program with somewhere to ask.",
+        "New hardware on an old kernel wants `modprobe module-name`, not a new kernel: the module loads, dependencies resolve, and `open` starts working.",
+        "A freeze that takes the whole machine down smells like an in-kernel driver; a service that dies alone smells like one outside it — the bug's address is the code's address."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "How to study this entry",
+      "text": "Open a terminal and run `ls -l /dev | head`, `lsmod | head`, and `dmesg | tail -20`: find one `c` and one `b`, one major/minor pair, and one module name. Then explain out loud why networking is not there and where the interrupt became a read — if you stall, go back to the module section."
+    }
   ]
 }
