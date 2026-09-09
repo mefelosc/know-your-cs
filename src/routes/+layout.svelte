@@ -21,7 +21,7 @@
       <a href="/" class="flex items-center gap-2" title="know-your-cs">
         <span class="mono w-8 h-8 rounded-md bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 flex items-center justify-center text-xs font-bold">kyc</span>
       </a>
-      <span class="mono hidden md:inline text-[11px] text-stone-500 dark:text-stone-400">roadmap · {allIds.length} {$t('topics')}</span>
+      <span class="mono hidden md:inline text-[11px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'circuito' : 'circuit'} · {allIds.length} {$t('topics')}</span>
       {#if $gamification.streak > 0}
         <span class="rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title={$t('streak_title')}><span aria-hidden="true">🔥</span><span>{$gamification.streak}</span></span>
       {/if}

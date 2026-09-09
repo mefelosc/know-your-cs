@@ -19,15 +19,15 @@
 
 <svelte:window on:keydown={(e) => { if (e.key === 'Escape') showStartModal = false; }} />
 
-<!-- HERO (roadmap) + BREVE HISTÓRIA + CTA: tudo em 1 viewport, sem scroll -->
+<!-- HERO (circuito) + BREVE HISTÓRIA + CTA: tudo em 1 viewport, sem scroll -->
 <div class="max-w-4xl mx-auto px-4 min-h-[calc(100dvh-61px)] flex flex-col justify-center py-6">
 <section>
-  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{$t('roadmap_kicker')}</p>
+  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{$t('circuit_kicker')}</p>
   <h1 class="serif text-4xl sm:text-5xl leading-[1.05] mt-2">
-    {$t('roadmap_title_a')}<br />{$t('roadmap_title_b')}
+    {$t('circuit_title_a')}<br />{$t('circuit_title_b')}
     <Typewriter {words} />
   </h1>
-  <p class="mt-3 text-stone-600 dark:text-stone-300 text-base max-w-2xl leading-relaxed">{$t('roadmap_lede')}</p>
+  <p class="mt-3 text-stone-600 dark:text-stone-300 text-base max-w-2xl leading-relaxed">{$t('circuit_lede')}</p>
 </section>
 
 <section class="mt-5 grid gap-4 md:grid-cols-[1fr_280px] md:items-stretch">
@@ -54,7 +54,7 @@
       href="/capitulos"
       class="inline-block mt-3 rounded-lg bg-stone-950 text-stone-50 dark:bg-stone-50 dark:text-stone-950 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
     >
-      {$t('start_roadmap')}
+      {$t('start_circuit')}
     </a>
     <p class="mono text-xs opacity-70 tabular-nums mt-2.5">{doneCount}/{allIds.length} · {allIds.length ? Math.round((doneCount / allIds.length) * 100) : 0}%</p>
   </aside>

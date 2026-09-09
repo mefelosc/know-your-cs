@@ -28,7 +28,7 @@ function doneState(ids: string[]): ProgressState {
   return { quizBest, selfCheck: {}, viewed };
 }
 
-describe('semester layer (roadmap phases F0-F16)', () => {
+describe('semester layer (circuit phases F0-F16)', () => {
   it('cada fase tem pelo menos 6 aulas (10 nas fases-base F0-F15; a fase da ponta nasce com 1 e cresce)', () => {
     SEMESTERS.forEach((s, i) => {
       const base = Number(s.id.slice(1)) >= 16 ? 6 : 10;

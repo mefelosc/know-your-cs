@@ -27,7 +27,7 @@ export function toggleLocale() {
 
 const dict = {
   nav_tracks: { pt: 'Dicas', en: 'Tips' },
-  nav_path: { pt: 'Roadmap', en: 'Roadmap' },
+  nav_path: { pt: 'Circuito', en: 'Circuit' },
   nav_nivel: { pt: 'Nível', en: 'Level' },
   hero_badge: { pt: 'Do ábaco à IA', en: 'From the abacus to AI' },
   hero_title_a: { pt: 'Saia da dúvida.', en: 'Quit doubting.' },
@@ -166,7 +166,7 @@ const dict = {
     pt: 'Funciona assim: cada tópico fecha com quiz 100% + recursos vistos · feche o capítulo para abrir o próximo.',
     en: 'How it works: each topic closes out with a 100% quiz + seen resources · finish the chapter to open the next.'
   },
-  roadmap_kicker: { pt: 'Roadmap · do alicerce à fluência', en: 'Roadmap · from bedrock to fluency' },
+  circuit_kicker: { pt: 'Circuito · do alicerce à fluência', en: 'Circuit · from bedrock to fluency' },
   brief_kicker: { pt: 'uma breve história', en: 'a brief history' },
   brief_p1: {
     pt: 'Há 5 mil anos, o ábaco transformava contas em movimento de contas. No século XIX, Babbage desenhou uma máquina que nunca foi construída — e Ada Lovelace escreveu para ela o primeiro algoritmo da história.',
@@ -177,16 +177,16 @@ const dict = {
     en: 'In 1936, Alan Turing described, on paper, what every machine can and cannot compute. Ten years later, ENIAC filled an entire room; twenty years after that, the transistor fit on a fingertip. From there to the PC, the web and the phone, the pattern repeated: machines shrink, software eats the world.'
   },
   brief_p3: {
-    pt: 'Hoje, máquinas aprendem com dados — e este roadmap percorre esse arco inteiro, do alicerce à fluência.',
-    en: 'Today, machines learn from data — and this roadmap walks that whole arc, from bedrock to fluency.'
+    pt: 'Hoje, máquinas aprendem com dados — e este circuito percorre esse arco inteiro, do alicerce à fluência.',
+    en: 'Today, machines learn from data — and this circuit walks that whole arc, from bedrock to fluency.'
   },
-  roadmap_title_a: { pt: 'A Ciência da Computação inteira,', en: 'All of computer science,' },
-  roadmap_title_b: { pt: 'num caminho até a', en: 'on one path to' },
-  roadmap_lede: {
+  circuit_title_a: { pt: 'A Ciência da Computação inteira,', en: 'All of computer science,' },
+  circuit_title_b: { pt: 'num circuito até a', en: 'on one circuit to' },
+  circuit_lede: {
     pt: 'Do ábaco à máquina que aprende: cada tópico abre o próximo, e você só avança quando domina de verdade. Feito para todos que querem saber — de verdade.',
     en: 'From the abacus to the learning machine: each topic opens the next, and you only move on when you truly master it. Made for everyone who wants to know — for real.'
   },
-  chapters_kicker: { pt: 'Roadmap · 16 fases', en: 'Roadmap · 16 phases' },
+  chapters_kicker: { pt: 'Circuito · 16 fases', en: 'Circuit · 16 phases' },
   chapters_title: { pt: 'Uma fase por vez.', en: 'One phase at a time.' },
   chapters_sub: {
     pt: 'Complete 100% para desbloquear o próximo. Sem pressa: a ordem sugere, a constância conclui.',
@@ -218,25 +218,25 @@ const dict = {
   ritual_line: { pt: 'Ler → ver → quiz', en: 'Read → watch → quiz' },
   ritual_full: { pt: 'ler → ver → vistos → quiz 100%', en: 'read → watch → seen → 100% quiz' },
   suggested_load: { pt: 'Ritmo sugerido', en: 'Suggested pace' },
-  start_roadmap: { pt: 'Iniciar roadmap →', en: 'Start the roadmap →' },
-  start_modal_title: { pt: 'Começar o roadmap?', en: 'Start the roadmap?' },
+  start_circuit: { pt: 'Iniciar circuito →', en: 'Start the circuit →' },
+  start_modal_title: { pt: 'Começar o circuito?', en: 'Start the circuit?' },
   start_modal_body: {
-    pt: 'Ao continuar, o roadmap começa: as fases abrem em sequência, uma por vez, com 100% para avançar. Seu progresso fica salvo neste navegador.',
-    en: 'Continuing starts the roadmap: phases open in sequence, one at a time, 100% to move on. Your progress stays saved in this browser.'
+    pt: 'Ao continuar, o circuito começa: as fases abrem em sequência, uma por vez, com 100% para avançar. Seu progresso fica salvo neste navegador.',
+    en: 'Continuing starts the circuit: phases open in sequence, one at a time, 100% to move on. Your progress stays saved in this browser.'
   },
   start_modal_go: { pt: 'Começar →', en: 'Start →' },
   start_modal_back: { pt: 'Agora não', en: 'Not now' },
   read_full_history: { pt: 'Ler a história completa →', en: 'Read the full history →' },
   full_map: { pt: 'Ver mapa completo (todos os tópicos) →', en: 'See the full map (all topics) →' },
-  home_roadmap_t: { pt: 'Siga o roadmap', en: 'Follow the roadmap' },
-  home_roadmap_d: {
+  home_circuit_t: { pt: 'Siga o circuito', en: 'Follow the circuit' },
+  home_circuit_d: {
     pt: '16 fases do alicerce à fluência, uma por vez, com 100% para avançar. Comece pela história ou vá direto ao caminho.',
     en: '16 phases from bedrock to fluency, one at a time, 100% to advance. Start with the story or head straight to the path.'
   },
   level_final: { pt: 'fechamento · quiz do nível', en: 'wrap-up · level quiz' },
   uses_from: { pt: 'Se apoia em', en: 'Builds on' },
   uses_from_none: { pt: 'Começa aqui — sem pré-requisitos.', en: 'Starts here — no prerequisites.' },
-  exp_kicker: { pt: 'Roadmap · 16 fases · 160 tópicos', en: 'Roadmap · 16 phases · 160 topics' },
+  exp_kicker: { pt: 'Circuito · 16 fases · 160 tópicos', en: 'Circuit · 16 phases · 160 topics' },
   exp_title_a: { pt: 'Do alicerce', en: 'From bedrock' },
   exp_title_b: { pt: 'à fluência, uma fase por vez.', en: 'to fluency, one phase at a time.' },
   exp_lede: {

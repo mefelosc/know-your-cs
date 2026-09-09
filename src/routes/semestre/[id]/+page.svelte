@@ -23,7 +23,7 @@
   $: bossId = sem?.topicIds[sem.topicIds.length - 1];
   $: boss = bossId ? getTopic($locale, bossId)?.topic : undefined;
 
-  $: docTitle = sem ? `${sem[$locale].name} · know-your-cs` : 'Roadmap · know-your-cs';
+  $: docTitle = sem ? `${sem[$locale].name} · know-your-cs` : 'Circuito · know-your-cs';
 </script>
 
 <svelte:head>
