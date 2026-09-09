@@ -1,0 +1,40 @@
+import { writable } from 'svelte/store';
+import { browser } from '$app/environment';
+
+/**
+ * Fases já celebradas com o popup de conclusão (1× por fase).
+ * Guarda só ids — o "é hora de celebrar?" é decidido na página da aula
+ * (última aula da fase + fase 100% + ainda não celebrada).
+ */
+const KEY = 'kyc-celebrated-v1';
+
+function load(): string[] {
+  if (!browser) return [];
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((x): x is string => typeof x === 'string');
+  } catch {
+    return [];
+  }
+}
+
+/** Pura e testável: marca a fase como celebrada; `fresh` diz se é a 1ª vez. */
+export function celebrateOnce(celebrated: string[], semId: string): { list: string[]; fresh: boolean } {
+  if (celebrated.includes(semId)) return { list: celebrated, fresh: false };
+  return { list: [...celebrated, semId], fresh: true };
+}
+
+export const celebratedPhases = writable<string[]>(load());
+
+if (browser) {
+  celebratedPhases.subscribe((v) => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(v));
+    } catch {
+      // ignora
+    }
+  });
+}

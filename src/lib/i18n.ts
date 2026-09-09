@@ -158,6 +158,18 @@ const dict = {
   },
   start_modal_go: { pt: 'Começar →', en: 'Start →' },
   start_modal_back: { pt: 'Agora não', en: 'Not now' },
+  phase_done_t: { pt: 'Fase concluída!', en: 'Phase complete!' },
+  phase_done_d: {
+    pt: 'Contato fechado: todas as aulas com quiz 100%. Respire — e energize a próxima.',
+    en: 'Closed contact: every lesson at a 100% quiz. Breathe — then power up the next one.'
+  },
+  phase_done_next: { pt: 'Ver próxima fase →', en: 'See next phase →' },
+  phase_done_all_t: { pt: 'Circuito fechado!', en: 'Circuit closed!' },
+  phase_done_all_d: {
+    pt: 'Você concluiu todas as fases, do ábaco à IA em produção. Isso é raro — parabéns de verdade.',
+    en: 'You finished every phase, from the abacus to production AI. That is rare — congratulations, for real.'
+  },
+  phase_done_close: { pt: 'Continuar estudando', en: 'Keep studying' },
   read_full_history: { pt: 'Ler a história completa →', en: 'Read the full history →' },
   full_map: { pt: 'Ver mapa completo (todos os tópicos) →', en: 'See the full map (all topics) →' },
   level_final: { pt: 'fechamento · quiz do nível', en: 'wrap-up · level quiz' },

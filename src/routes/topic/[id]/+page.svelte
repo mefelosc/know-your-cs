@@ -4,7 +4,7 @@
   import { onMount, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
   import { getTopic, getArea, getAreas, getOrderedTopics, resourceCounts, LEVELS } from '$lib/curriculum';
-  import { SEMESTERS, topicChapter, isTopicOpen, phaseNeighbors } from '$lib/semesters';
+  import { SEMESTERS, topicChapter, isTopicOpen, isSemesterDone, phaseNeighbors } from '$lib/semesters';
   import { level, visibleBlocks, depthMeta } from '$lib/depth';
   import { reviewUnlock } from '$lib/unlock';
   import { orderForLearning, extractTocKind } from '$lib/article';
@@ -18,6 +18,8 @@
     todayLocal
   } from '$lib/gamification';
   import { review, scheduleDone } from '$lib/review';
+  import { celebratedPhases, celebrateOnce } from '$lib/celebration';
+  import { get } from 'svelte/store';
 
   /** Contexto p/ badges derivados: conclusões atuais + tópicos por nível. */
   function badgeCtx() {
@@ -44,6 +46,7 @@
 
   let tab: 'learn' | 'quiz' = 'learn';
   let quizKey = 0;
+  let showPhaseDone = false;
 
   $: id = $page.params.id ?? '';
   // SvelteKit reaproveita a página ao navegar entre tópicos:
@@ -52,6 +55,7 @@
   function resetForTopic(_id: string) {
     tab = 'learn';
     quizKey += 1;
+    showPhaseDone = false;
   }
   $: found = getTopic($locale, id);
   $: topic = found?.topic;
@@ -86,7 +90,9 @@
   // Cadeado entre aulas: aula abre com 100% da anterior (capítulo aberto + anterior feita)
   $: lessonOpen = topic ? ($reviewUnlock || isTopicOpen($progress, counts, topic.id)) : false;
   $: nextOpen = nextEntry ? ($reviewUnlock || isTopicOpen($progress, counts, nextEntry.topic.id)) : false;
-  // Para onde voltar quando trancada: aula anterior do capítulo, ou capítulo anterior
+  // Fase da aula atual + próxima fase (resumo do popup de conclusão)
+  $: phasePos = topic ? topicChapter(topic.id) : null;
+  $: nextPhase = phasePos && phasePos.semIdx < SEMESTERS.length - 1 ? SEMESTERS[phasePos.semIdx + 1] : null;
   $: gatePrev = ((): { href: string; title: string } | null => {
     if (!topic) return null;
     const pos = topicChapter(topic.id);
@@ -178,6 +184,17 @@
         if (fresh.length) pushToast(fresh);
         return state;
       });
+      // fim de fase: última aula + fase 100% + ainda não celebrada → popup 1×
+      if (!$reviewUnlock) {
+        const pos = topicChapter(topic.id);
+        if (pos && pos.topicIdx === pos.sem.topicIds.length - 1 && isSemesterDone(get(progress), counts, pos.sem.id)) {
+          const { list, fresh } = celebrateOnce(get(celebratedPhases), pos.sem.id);
+          if (fresh) {
+            celebratedPhases.set(list);
+            showPhaseDone = true;
+          }
+        }
+      }
     }
   }
 
@@ -420,4 +437,41 @@
     {/if}
   </article>
   {/if}
+{/if}
+
+
+<svelte:window on:keydown={(e) => { if (e.key === 'Escape') showPhaseDone = false; }} />
+
+{#if showPhaseDone && phasePos}
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={tt($locale, 'phase_done_t')}>
+    <button type="button" aria-label={tt($locale, 'phase_done_close')} class="absolute inset-0 bg-black/50 cursor-default" on:click={() => (showPhaseDone = false)}></button>
+    <div class="relative rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-xl p-6 sm:p-7 max-w-sm text-center">
+      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">{phasePos.sem[$locale].name} · {phasePos.sem.topicIds.length} {tt($locale, 'topics')} · 100%</p>
+      <h2 class="serif text-2xl font-bold mt-1.5">{nextPhase ? tt($locale, 'phase_done_t') : tt($locale, 'phase_done_all_t')}</h2>
+      <p class="text-sm text-stone-600 dark:text-stone-300 mt-2 leading-relaxed">{nextPhase ? tt($locale, 'phase_done_d') : tt($locale, 'phase_done_all_d')}</p>
+      <div class="mt-5 grid gap-2">
+        {#if nextPhase}
+          <a
+            href="/semestre/{nextPhase.id}"
+            class="inline-block rounded-lg bg-stone-950 text-stone-50 dark:bg-stone-50 dark:text-stone-950 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
+          >
+            {tt($locale, 'phase_done_next')} {nextPhase[$locale].name} →
+          </a>
+        {/if}
+        <a
+          href="/capitulos"
+          class="inline-block rounded-lg ring-1 ring-stone-900/15 dark:ring-white/15 font-semibold text-sm px-6 py-3 hover:opacity-80 transition-opacity"
+        >
+          {tt($locale, 'back_chapters')}
+        </a>
+        <button
+          type="button"
+          on:click={() => (showPhaseDone = false)}
+          class="text-sm text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+        >
+          {tt($locale, 'phase_done_close')}
+        </button>
+      </div>
+    </div>
+  </div>
 {/if}
