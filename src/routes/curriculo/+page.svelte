@@ -163,7 +163,6 @@
                       <span class="mt-1.5 block text-[13px] leading-relaxed text-stone-300 line-clamp-2">{t.why}</span>
                       <span class="mono mt-2 block text-[11px] tabular-nums text-stone-400">
                         {t.quiz.length} {$locale === 'pt' ? 'questões' : 'questions'}
-                        {#if t.depth} · {t.depth === 1 ? 'F' : t.depth === 2 ? 'N' : t.depth === 3 ? 'D' : 'H'}{/if}
                       </span>
                     </span>
                   </a>

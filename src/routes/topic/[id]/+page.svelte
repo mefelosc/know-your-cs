@@ -5,7 +5,7 @@
   import { locale, tt } from '$lib/i18n';
   import { getTopic, getArea, getAreas, getOrderedTopics, resourceCounts, LEVELS } from '$lib/curriculum';
   import { SEMESTERS, topicChapter, isTopicOpen, isSemesterDone, phaseNeighbors } from '$lib/semesters';
-  import { level, visibleBlocks, depthMeta } from '$lib/depth';
+  import { level, visibleBlocks } from '$lib/depth';
   import { reviewUnlock } from '$lib/unlock';
   import { orderForLearning, extractTocKind } from '$lib/article';
   import { progress, recordTopicScore, recordSelfCheck, toggleViewed, viewedCount, isTopicDone } from '$lib/progress';
@@ -287,7 +287,6 @@
       <h1 class="serif text-3xl sm:text-[2.75rem] font-bold leading-[1.05]">{topic.title}</h1>
       <p class="text-[17px] text-stone-600 dark:text-stone-400 leading-relaxed mt-3 max-w-3xl">{topic.why}</p>
       <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
-        {#if topic.depth}<span title={depthMeta(topic.depth).pt} class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">{depthMeta(topic.depth).letter} · {depthMeta(topic.depth)[$locale]}</span>{/if}
         {#if done}<span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
         {#if best > 0}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
         <span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>

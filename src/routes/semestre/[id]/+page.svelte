@@ -5,7 +5,6 @@
   import { getTopic, resourceCounts } from '$lib/curriculum';
   import { SEMESTERS, getSemester, semesterScore, isSemesterOpen, isSemesterDone, isTopicOpen } from '$lib/semesters';
   import { reviewUnlock } from '$lib/unlock';
-  import { depthMeta } from '$lib/depth';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
 
@@ -104,7 +103,6 @@
                   <span class="mono flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] text-stone-500 tabular-nums">
                     <span>{counts[tid] ?? 0} {$locale === 'pt' ? 'recursos' : 'resources'}</span>
                     <span>{topic.quiz.length} quiz</span>
-                    {#if topic.depth}<span title={depthMeta(topic.depth).pt}>{depthMeta(topic.depth).letter} · {depthMeta(topic.depth)[$locale]}</span>{/if}
                     <span class="ml-auto font-bold">{done ? '✓' : isNow ? '▶' : '→'}</span>
                   </span>
                 </a>
