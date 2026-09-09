@@ -26789,5 +26789,92 @@
       "title": "Como estudar este verbete",
       "text": "Como estudar este verbete | Descreva de cabeça a diferença entre simulação e [síntese](https://pt.wikipedia.org/wiki/Síntese_lógica) e dê um exemplo do que sintetiza e do que não sintetiza. Explique em voz alta o papel do testbench e como ler uma forma de onda de trás para frente. Recite sem olhar: HDL descreve em vez de executar, Mealy e Moore viram registrador mais lógica, o fluxo é escrever, simular, sintetizar e gravar — e confira os anos 1983, 1984, 1985 e 2005. A prova exige 100%."
     }
+  ],
+  "inteiros-complemento2": [
+    {
+      "type": "lede",
+      "text": "E se o computador só soubesse somar — como ele faria 5 − 7? Esta aula conta como os inteiros com sinal foram parar dentro dos bits: o [sinal-e-magnitude](https://pt.wikipedia.org/wiki/Sinal_e_magnitude) com seus dois zeros constrangedores, o [complemento de 1](https://pt.wikipedia.org/wiki/Complemento_para_um) com o end-around carry, e o [complemento de 2](https://pt.wikipedia.org/wiki/Complemento_para_dois) — inverte e soma 1 — que eliminou o zero duplo, transformou a [subtração](https://pt.wikipedia.org/wiki/Subtração) em soma no [somador](https://pt.wikipedia.org/wiki/Somador) da Fase 2 e virou o padrão de todo processador moderno."
+    },
+    {
+      "type": "heading",
+      "text": "Sinal e magnitude: o jeito óbvio que quebra"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [sinal-e-magnitude](https://pt.wikipedia.org/wiki/Sinal_e_magnitude) é a ideia que qualquer pessoa teria primeiro: reserve o [bit de sinal](https://pt.wikipedia.org/wiki/Bit_de_sinal) — o mais significativo — para dizer se o número é positivo (0) ou negativo (1), e use os bits restantes para a magnitude. Em 8 bits, +5 é 00000101 e −5 é 10000101, leitura direta, sem conta nenhuma. O problema aparece no detalhe que ninguém pediu: o zero ganha gêmeo, porque 00000000 (+0) e 10000000 (−0) valem a mesma coisa com roupas diferentes — e somar dois números passa a exigir um ritual de comparar sinais, magnitudes e decidir quem subtrai de quem, um circuito cheio de casos especiais para uma operação que devia ser boba."
+    },
+    {
+      "type": "heading",
+      "text": "Complemento de 1: inverte tudo e devolve o carry pela porta dos fundos"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [complemento de 1](https://pt.wikipedia.org/wiki/Complemento_para_um) troca a placa de sinal pela inversão: negar um número é inverter todos os bits, então +5 (00000101) vira −5 (11111010) num gesto só, sem circuito de comparação. A soma volta a ser soma de verdade, quase: quando a conta estoura para fora do bit mais significativo, esse carry não é descartado — ele dá a volta e é somado de volta ao bit menos significativo, o famoso end-around carry. Funciona, e o preço continua na conta: o zero ainda é duplo (00000000 e 11111111), e toda soma carrega a taxa de uma segunda voltinha pelo somador."
+    },
+    {
+      "type": "paragraph",
+      "text": "O método à prova de erro tem três passos e resolve qualquer questão de aplicação. Primeiro, para negar, inverta todos os bits — nunca chute o sinal no bit mais significativo e mantenha o resto, isso é sinal-e-magnitude fantasiado. Segundo, some normalmente e olhe o carry de saída: se ele saiu 1, some 1 ao resultado (o end-around carry) — exemplo de bolso em 4 bits, 5 + (−3): 0101 + 1100 = 0001 com carry 1, volta o carry, 0001 + 1 = 0010, que é 2. Terceiro, desconfie do zero: se o resultado deu 11111111, você achou o −0, que vale zero mas não é igual ao +0 bit a bit — comparação de igualdade direta quebra aí, e é exatamente esse tipo de detalhe que a prova adora cobrar."
+    },
+    {
+      "type": "heading",
+      "text": "Complemento de 2: inverte, soma 1 e o zero duplo some"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [complemento de 2](https://pt.wikipedia.org/wiki/Complemento_para_dois) é um ajuste de uma linha que muda tudo: negar é inverter todos os bits e somar 1, então −5 vira 11111010 + 1 = 11111011. Esse +1 desloca a régua dos negativos e o zero duplo desaparece — existe um único zero, 00000000, e a faixa fica assimétrica: em 8 bits vai de −128 a +127, com o −128 sem par positivo. E a [subtração](https://pt.wikipedia.org/wiki/Subtração) some como operação separada: a − b vira a + (complemento de 2 de b), ou seja, o mesmo [somador](https://pt.wikipedia.org/wiki/Somador) da Fase 2 resolve soma e subtração sem um transistor a mais de circuito dedicado — o seletor soma/subtrai só escolhe se o segundo operando entra direto ou negado."
+    },
+    {
+      "type": "paragraph",
+      "text": "Resta um perigo, e ele se chama [transbordamento](https://pt.wikipedia.org/wiki/Transbordamento): quando o resultado verdadeiro não cabe na faixa, os bits embrulham em silêncio — 127 + 1 em 8 bits não dá 128, dá −128, sem aviso sonoro. A detecção é barata e cai em prova: houve overflow se e somente se o carry de entrada no bit de sinal difere do carry de saída dele — na prática, some dois positivos e achou negativo, ou dois negativos e achou positivo, e o resultado mente. Guarde também a leitura dupla que atravessa a Fase 3 inteira: os mesmos bits 11111011 são 251 sem sinal e −5 com sinal — o [bit de sinal](https://pt.wikipedia.org/wiki/Bit_de_sinal) não muda os bits, muda a passagem com que você os lê, e confundir as duas leituras é o bug clássico de comparar inteiro com sinal e sem sinal."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1952",
+          "title": "A máquina IAS usa sinal e magnitude",
+          "text": "O computador IAS de von Neumann representa negativos em [sinal-e-magnitude](https://pt.wikipedia.org/wiki/Sinal_e_magnitude): leitura humana direta, mas soma com casos especiais — o jeito óbvio entra em serviço e mostra seus dentes."
+        },
+        {
+          "year": "1960",
+          "title": "O PDP-1 aposta no complemento de 1",
+          "text": "O PDP-1 da DEC adota o [complemento de 1](https://pt.wikipedia.org/wiki/Complemento_para_um): negar vira inverter bits e somar volta a ser somar, ao preço do end-around carry e do zero duplo convivendo na máquina."
+        },
+        {
+          "year": "1964",
+          "title": "O System/360 consagra o complemento de 2",
+          "text": "A IBM padroniza o [complemento de 2](https://pt.wikipedia.org/wiki/Complemento_para_dois) em toda a linha System/360: zero único, subtração como soma, um padrão só do pequeno ao grande — a indústria inteira aprende o gesto de inverter e somar 1."
+        },
+        {
+          "year": "1974",
+          "title": "O 8080 leva o complemento de 2 para a bancada de todo mundo",
+          "text": "O Intel 8080 faz aritmética com sinal em complemento de 2 no microprocessador acessível: de repente, inverter-mais-um e cuidar do [transbordamento](https://pt.wikipedia.org/wiki/Transbordamento) é lição de casa de qualquer programador, não mais luxo de mainframe."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Onde isto se encaixa e para que serve"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este é o primeiro tópico da Fase 3 — Representação de Dados, logo após os somadores-subtratores da Fase 2: ali você montou o somador que soma (e subtrai na marra), aqui você descobre o truque que alimenta ele — a [subtração](https://pt.wikipedia.org/wiki/Subtração) virando soma de complemento, sem circuito novo. Serve para ler um despejo hexadecimal com sinal sem susto, prever quando 127 + 1 vira −128, entender por que o inteiro do C, do Java e do Rust é complemento de 2 por baixo dos panos, e nunca mais confundir a leitura com sinal e sem sinal dos mesmos bits — a habilidade que transforma conta binária em leitura fluente de máquina."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Sinal-e-magnitude gasta o [bit de sinal](https://pt.wikipedia.org/wiki/Bit_de_sinal) no positivo/negativo e paga com zero duplo (+0 e −0) e soma cheia de casos especiais — leitura fácil, circuito difícil.",
+        "Complemento de 1 nega invertendo todos os bits e soma com end-around carry (o carry de saída volta ao bit menos significativo) — soma volta a ser soma, mas o zero continua duplo e toda conta paga a voltinha extra.",
+        "Complemento de 2 nega invertendo e somando 1, tem zero único e faixa assimétrica (−128 a +127 em 8 bits) — e a [subtração](https://pt.wikipedia.org/wiki/Subtração) vira soma no [somador](https://pt.wikipedia.org/wiki/Somador) da Fase 2, sem circuito dedicado.",
+        "[Transbordamento](https://pt.wikipedia.org/wiki/Transbordamento) embrulha o resultado em silêncio (127 + 1 = −128 em 8 bits) e se detecta pelo carry de entrada e saída do bit de sinal — e os mesmos bits têm duas leituras, com sinal e sem sinal, que nunca podem se misturar."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Como estudar este verbete | Como estudar este verbete | Negue de cabeça um número de 8 bits nos três sistemas e diga onde mora o zero em cada um. Faça 5 + (−3) em complemento de 1 com o end-around carry e 7 − 5 em complemento de 2 usando só o somador. Recite sem olhar: inverter-mais-um, faixa −128 a +127, overflow é carry de entrada diferente do de saída no bit de sinal — e confira os anos 1952, 1960, 1964 e 1974. A prova exige 100%."
+    }
   ]
 }

@@ -26789,5 +26789,92 @@
       "title": "How to study this entry",
       "text": "How to study this entry | Recite from memory how simulation differs from [synthesis](https://en.wikipedia.org/wiki/Logic_synthesis), with one example of what synthesizes and one of what does not. Explain out loud the role of the testbench and how to read a waveform backwards. Chant without looking: HDL describes instead of executing, Mealy and Moore become register plus logic, the flow is write, simulate, synthesize, and program — and check the years 1983, 1984, 1985, and 2005. The exam demands 100%."
     }
+  ],
+  "inteiros-complemento2": [
+    {
+      "type": "lede",
+      "text": "What if the computer only knew how to add — how would it compute 5 − 7? This lesson tells how signed integers got inside the bits: [sign-magnitude](https://en.wikipedia.org/wiki/Signed_number_representations) with its awkward twin zeros, [ones' complement](https://en.wikipedia.org/wiki/Ones'_complement) with the end-around carry, and [two's complement](https://en.wikipedia.org/wiki/Two's_complement) — invert and add 1 — which killed the double zero, turned [subtraction](https://en.wikipedia.org/wiki/Subtraction) into addition on the Phase 2 [adder](https://en.wikipedia.org/wiki/Adder_(electronics)), and became the standard in every modern processor."
+    },
+    {
+      "type": "heading",
+      "text": "Sign-magnitude: the obvious idea that breaks"
+    },
+    {
+      "type": "paragraph",
+      "text": "[Sign-magnitude](https://en.wikipedia.org/wiki/Signed_number_representations) is the idea anyone would try first: reserve the sign bit — the most significant one — to say whether the number is positive (0) or negative (1), and use the remaining bits for the magnitude. In 8 bits, +5 is 00000101 and −5 is 10000101, instantly readable, no arithmetic needed. The trouble shows up in the uninvited detail: zero gets a twin, because 00000000 (+0) and 10000000 (−0) mean the same thing in different clothes — and adding two numbers now demands a ritual of comparing signs, comparing magnitudes, and deciding who subtracts from whom, a circuit full of special cases for an operation that should be trivial."
+    },
+    {
+      "type": "heading",
+      "text": "Ones' complement: flip everything, carry comes back through the back door"
+    },
+    {
+      "type": "paragraph",
+      "text": "[Ones' complement](https://en.wikipedia.org/wiki/Ones'_complement) replaces the sign plate with inversion: negating a number means flipping every bit, so +5 (00000101) becomes −5 (11111010) in a single gesture, with no comparison circuit. Addition becomes real addition again, almost: when the sum spills out of the most significant bit, that carry is not discarded — it wraps around and is added back into the least significant bit, the famous end-around carry. It works, and the price stays on the bill: zero is still double (00000000 and 11111111), and every addition pays the tax of a second lap through the adder."
+    },
+    {
+      "type": "paragraph",
+      "text": "The foolproof method has three steps and solves any applied question. First, to negate, flip every bit — never just poke the top bit and keep the rest, that is sign-magnitude in disguise. Second, add normally and watch the carry-out: if it came out 1, add 1 to the result (the end-around carry) — a pocket example in 4 bits, 5 + (−3): 0101 + 1100 = 0001 with carry 1, wrap the carry back, 0001 + 1 = 0010, which is 2. Third, distrust zero: if the result is 11111111, you found −0, which equals zero but is not bit-for-bit equal to +0 — direct equality comparison breaks there, and that is exactly the kind of detail exams love to charge for."
+    },
+    {
+      "type": "heading",
+      "text": "Two's complement: invert, add 1, and the double zero is gone"
+    },
+    {
+      "type": "paragraph",
+      "text": "[Two's complement](https://en.wikipedia.org/wiki/Two's_complement) is a one-line tweak that changes everything: negating means flipping every bit and adding 1, so −5 becomes 11111010 + 1 = 11111011. That +1 shifts the negative ruler and the double zero disappears — there is a single zero, 00000000, and the range turns asymmetric: in 8 bits it runs from −128 to +127, with −128 having no positive partner. And [subtraction](https://en.wikipedia.org/wiki/Subtraction) vanishes as a separate operation: a − b becomes a + (two's complement of b), meaning the same Phase 2 [adder](https://en.wikipedia.org/wiki/Adder_(electronics)) handles addition and subtraction with not one extra transistor of dedicated circuit — the add/subtract selector only chooses whether the second operand enters straight or negated."
+    },
+    {
+      "type": "paragraph",
+      "text": "One danger remains, and it is called [integer overflow](https://en.wikipedia.org/wiki/Integer_overflow): when the true result does not fit the range, the bits wrap around silently — 127 + 1 in 8 bits does not give 128, it gives −128, with no alarm bell. Detection is cheap and exam-favorite: overflow happened if and only if the carry into the sign bit differs from the carry out of it — in practice, add two positives and get a negative, or two negatives and get a positive, and the result is lying. Also keep the double reading that runs through all of Phase 3: the same bits 11111011 are 251 unsigned and −5 signed — the sign bit does not change the bits, it changes the lens you read them through, and mixing the two readings is the classic bug of comparing signed against unsigned integers."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1952",
+          "title": "The IAS machine uses sign-magnitude",
+          "text": "Von Neumann's IAS computer represents negatives in [sign-magnitude](https://en.wikipedia.org/wiki/Signed_number_representations): directly human-readable, but addition with special cases — the obvious approach enters service and shows its teeth."
+        },
+        {
+          "year": "1960",
+          "title": "The PDP-1 bets on ones' complement",
+          "text": "DEC's PDP-1 adopts [ones' complement](https://en.wikipedia.org/wiki/Ones'_complement): negating becomes flipping bits and adding becomes adding again, at the price of the end-around carry and the double zero living together in the machine."
+        },
+        {
+          "year": "1964",
+          "title": "System/360 establishes two's complement",
+          "text": "IBM standardizes [two's complement](https://en.wikipedia.org/wiki/Two's_complement) across the whole System/360 line: single zero, subtraction as addition, one standard from the smallest to the largest model — the entire industry learns the invert-and-add-1 gesture."
+        },
+        {
+          "year": "1974",
+          "title": "The 8080 brings two's complement to everyone's bench",
+          "text": "The Intel 8080 does signed arithmetic in two's complement in an affordable microprocessor: suddenly, invert-plus-one and watching for [integer overflow](https://en.wikipedia.org/wiki/Integer_overflow) is every programmer's homework, no longer a mainframe luxury."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "This is the first topic of Phase 3 — Data Representation, right after the adder-subtractor topics of Phase 2: there you built the adder that adds (and subtracts by force), here you learn the trick that feeds it — [subtraction](https://en.wikipedia.org/wiki/Subtraction) turning into complement addition, with no new circuit. It lets you read a signed hex dump without flinching, predict when 127 + 1 becomes −128, understand why the integer in C, Java, and Rust is two's complement under the hood, and never again confuse the signed and unsigned readings of the same bits — the skill that turns binary arithmetic into fluent machine reading."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Sign-magnitude spends the sign bit on positive/negative and pays with a double zero (+0 and −0) and addition full of special cases — easy to read, hard to wire.",
+        "Ones' complement negates by flipping every bit and adds with the end-around carry (the carry-out wraps back into the least significant bit) — addition is addition again, but zero stays double and every sum pays the extra lap.",
+        "Two's complement negates by inverting and adding 1, has a single zero and an asymmetric range (−128 to +127 in 8 bits) — and [subtraction](https://en.wikipedia.org/wiki/Subtraction) becomes addition on the Phase 2 [adder](https://en.wikipedia.org/wiki/Adder_(electronics)), with no dedicated circuit.",
+        "[Integer overflow](https://en.wikipedia.org/wiki/Integer_overflow) wraps the result silently (127 + 1 = −128 in 8 bits) and is detected via the carry in and out of the sign bit — and the same bits have two readings, signed and unsigned, that must never mix."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "How to study this entry",
+      "text": "How to study this article | How to study this article | Negate an 8-bit number from memory in all three systems and say where zero lives in each. Do 5 + (−3) in ones' complement with the end-around carry and 7 − 5 in two's complement using only the adder. Recite without looking: invert-plus-one, range −128 to +127, overflow is carry-in differing from carry-out at the sign bit — and check the years 1952, 1960, 1964, and 1974. The exam demands 100%."
+    }
   ]
 }
