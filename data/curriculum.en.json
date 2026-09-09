@@ -29817,6 +29817,261 @@
         "depth": 2
       },
       {
+        "id": "tlb-traducao",
+        "areaId": "f5",
+        "title": "TLB and translation cost",
+        "why": "Tables in RAM double every access: the TLB hides the price.",
+        "explainPrompt": "Explain 2 accesses per access, TLB as cache, hit/miss/shootdown, ASID and huge pages.",
+        "readings": [
+          {
+            "title": "Translation lookaside buffer (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Translation_lookaside_buffer",
+            "desc": "The translation cache, in English."
+          },
+          {
+            "title": "Page table (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Page_table",
+            "desc": "What the TLB caches, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 19: TLB",
+            "desc": "O custo da tradução na bíblia gratuita."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "tlb-q1",
+            "question": "What does the TLB store?",
+            "options": [
+              "Ready virtual-page-to-frame translations, with permissions",
+              "The program's most accessed data",
+              "The whole page table copied onto the chip",
+              "The instructions running on the core"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: the TLB caches ready translations — virtual page to physical frame — plus permission and status bits. The data stays in RAM; what is cached is the way there."
+          },
+          {
+            "id": "tlb-q2",
+            "question": "With no TLB and a single-level page table in RAM, what does each program access cost?",
+            "options": [
+              "One access, as without virtual memory",
+              "Three accesses, because of the offset",
+              "Two accesses: one for the table, one for the data",
+              "None, the MMU guesses the address"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: with no cache it would be two RAM trips per program access — one for the table entry, one for the data. That toll is what the TLB exists to hide."
+          },
+          {
+            "id": "tlb-q3",
+            "question": "What happens on a TLB miss when the hardware walks the table?",
+            "options": [
+              "The program is killed with a segmentation fault",
+              "The MMU rewalks the table, fills the TLB, and the instruction retries",
+              "The system turns paging off to speed up",
+              "The page is fetched from disk on the spot"
+            ],
+            "correctIndex": 1,
+            "explanation": "Exactly: on a miss with a hardware page walk, the MMU itself rewalks the table, fills the TLB, and the instruction is retried. A page fault (page on disk) is a different story."
+          },
+          {
+            "id": "tlb-q4",
+            "question": "What is a TLB shootdown?",
+            "options": [
+              "Telling the other cores to invalidate the dead TLB entry",
+              "Powering down idle cores to save energy",
+              "Copying the whole TLB to disk during swap",
+              "Locking the page table against writes"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: a shootdown is cross-invalidation — one core interrupts the others so they drop the dead translation before anyone reads garbage dressed as truth."
+          },
+          {
+            "id": "tlb-q5",
+            "question": "Why does a TLB with a few hundred entries hit almost always?",
+            "options": [
+              "Because the TLB is bigger than RAM",
+              "Because each entry holds a 1 GB page",
+              "Because the TLB clock runs faster than the CPU",
+              "Because of locality: the program reuses a few hot pages"
+            ],
+            "correctIndex": 3,
+            "explanation": "Exactly: locality — the program reuses the same few pages (loops, functions, swept arrays), so the working set fits in the hot entries."
+          },
+          {
+            "id": "tlb-q6",
+            "question": "What is the ASID (PCID on x86) for?",
+            "options": [
+              "Doubling the number of TLB entries",
+              "Tagging each entry with its owner to skip the flush on context switch",
+              "Encrypting translations against foreign reads",
+              "Growing the page size to 2 MB"
+            ],
+            "correctIndex": 1,
+            "explanation": "Exactly: the ASID/PCID stamps the owner on each entry, so switching processes no longer requires flushing the TLB — and whoever returns finds warm translations."
+          },
+          {
+            "id": "tlb-q7",
+            "question": "What is the advantage of a 2 MB huge page over 4 KiB pages?",
+            "options": [
+              "Each entry covers 512× more memory, with fewer misses",
+              "Translation stops needing the page table",
+              "Flushing on context switch disappears",
+              "Small pages become forbidden in the space"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: one 2 MB entry covers as much as 512 4 KiB ones — the same cache reaches huge sets with far fewer misses and page walks."
+          },
+          {
+            "id": "tlb-q8",
+            "question": "When should you NOT use huge pages?",
+            "options": [
+              "When the program sweeps gigabytes nonstop",
+              "When TLB misses dominate the profile",
+              "In a small program with varied use, for the internal waste",
+              "When the database manual asks for it"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: a giant page with small usage becomes internal waste — pricey rent on empty space — and finding contiguous 1 GB frames under pressure can be impossible. Measuring misses first decides."
+          },
+          {
+            "id": "tlb-q9",
+            "question": "On the MIPS software-managed TLB, who handles a miss?",
+            "options": [
+              "A dedicated circuit that never misses",
+              "A user-space daemon",
+              "The operating system, via a miss exception",
+              "The compiler, at compile time"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: on MIPS a miss becomes an exception and the operating system picks the victim, fills the entry, and resumes — simple hardware, clever OS, the RISC philosophy."
+          },
+          {
+            "id": "tlb-q10",
+            "question": "On x86-64 with 4-level paging and no TLB, what can translating one access cost?",
+            "options": [
+              "One access, since the levels sit on the chip",
+              "Two accesses, as with a single-level table",
+              "Three accesses, one per even level",
+              "Up to four accesses for translation alone, before the data"
+            ],
+            "correctIndex": 3,
+            "explanation": "Exactly: four chained levels mean up to four RAM reads before the data. That is the bill that buries uncached translation and justifies the TLB."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Virtual Memory: 11 TLB Example",
+            "url": "https://www.youtube.com/watch?v=95QpHJX55bM",
+            "meta": "David Black-Schaffer",
+            "desc": "TLB hit, miss and eviction worked out."
+          },
+          {
+            "title": "Translation Look Aside Buffer (TLB) - Georgia Tech HPCA",
+            "url": "https://www.youtube.com/watch?v=UWZIRmfUIVw",
+            "meta": "Udacity · Georgia Tech HPCA",
+            "desc": "The TLB in two minutes, HPCA style."
+          }
+        ],
+        "cover": {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/3/36/Hi%C3%A9rarchie_de_TLB.png",
+          "alt": "TLB hierarchy",
+          "caption": "Translation cache: the TLB between CPU and table.",
+          "credit": "CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Hi%C3%A9rarchie_de_TLB.png"
+        },
+        "content": [
+          {
+            "text": "Your program produces a virtual address with every instruction that touches memory — and someone must translate each one before the data shows up. The catch is that the table holding the answers lives in main memory itself: without a shortcut, every access would cost two, one to ask the way and one to walk it. This entry introduces the [Translation lookaside buffer](https://en.wikipedia.org/wiki/Translation_lookaside_buffer) — the TLB, a tiny [cache](https://en.wikipedia.org/wiki/Cache_(computing)) inside the [memory management unit](https://en.wikipedia.org/wiki/Memory_management_unit) that keeps ready-made translations —: when it hits and when it misses, why a handful of entries is enough, and when to trade 4 KiB pages for 2 MB or 1 GB giants.",
+            "type": "lede"
+          },
+          {
+            "text": "The problem: every access would cost two",
+            "type": "heading"
+          },
+          {
+            "text": "The [page table](https://en.wikipedia.org/wiki/Page_table) lives in RAM because it is far too big for the chip: millions of entries, one per virtual page. So the naive path of every read would be tragic — first read the table entry from memory to learn the physical frame, then read the actual data. It is the dictionary kept at the back of the library: every word you want to understand forces a trip across the hall, a look in the big book, and a walk back. With the multilevel paging of the previous entry, the bill grows: in [x86](https://en.wikipedia.org/wiki/X86) 64-bit mode there are up to four chained lookups before the data. [Virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) would look elegant on paper and unusable on the clock — translation needs a shortcut, and that shortcut is keeping recent answers in a cache glued to the MMU.",
+            "type": "paragraph"
+          },
+          {
+            "text": "The TLB stores ready pairs — virtual page leads to physical frame — plus the permission and status bits the original entry carries, and it is consulted on every access before any trip to RAM. If the translation is there, it is a hit: the physical address comes out instantly and the instruction proceeds without touching the table. If not, it is a miss: the hardware walks the long path again, the page walk the MMU itself performs on x86 — or, on machines with software-managed TLBs like [MIPS](https://en.wikipedia.org/wiki/MIPS_architecture), the miss becomes an exception and the [kernel](https://en.wikipedia.org/wiki/Kernel_(operating_system)) fills the entry — and the instruction is retried. And there is the other side of the coin: a stale entry lies. When the system unmaps a page or switches processes, every cached translation over that space turns into slander — pointing at a recycled frame or a revoked permission — so it must be invalidated: throw everything away at once or just the affected address. On multicore machines, invalidating means telling the others: the famous shootdown, an interrupt ordering every core to drop its local copy before anyone reads garbage dressed as truth.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Locality and ASIDs: why a tiny cache hits so often",
+            "type": "heading"
+          },
+          {
+            "text": "A typical TLB holds dozens to a little over a thousand entries — laughable next to the millions of pages in a virtual space. It works because real programs are creatures of habit: they spend their time looping over the same loop, calling the same functions, sweeping the same array — the working set fits in a few hot pages. It is the cook's workbench: the pantry holds a thousand ingredients, but salt, oil, and knife live at hand. And there used to be an old tax: with no owner tag, every context switch polluted the cache with foreign translations, so the system emptied the whole TLB on each switch — a burst of misses right after. The fix was stamping every entry with the address-space identifier, the ASID (on x86, the [process-context identifier](https://en.wikipedia.org/wiki/Process-context_identifier)): with the owner written on the entry, switching processes no longer demands a cleanup, and whoever returns still finds their translations warm.",
+            "type": "paragraph"
+          },
+          {
+            "text": "The other lever is fattening the page: with giant pages of 2 MB or 1 GB, each TLB entry covers hundreds of times more memory — one 2 MB entry stands in for 512 4 KiB ones — so the same tiny cache reaches huge working sets with far fewer misses. It is swapping envelopes for crates in the warehouse: fewer labels for the same volume. Whoever sweeps gigabytes nonstop feels it — databases, virtual machines, scientific simulation: fewer page walks, less TLB pressure, steadier latency. But big crates charge rent: if the program uses only one corner of a giant page, the rest is wasted internal fragmentation, and finding contiguous 1 GB frames in fragmented RAM can be impossible without preparation. The honest rule is to measure first: a high TLB-miss count with a large, stable set calls for [huge pages](https://en.wikipedia.org/wiki/Huge_pages); a small, varied program would only pay the rent.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Timeline",
+            "title": "Timeline",
+            "type": "timeline",
+            "items": [
+              {
+                "text": "[IBM](https://en.wikipedia.org/wiki/IBM)'s 3033 mainframe ships with a TLB in its translation hardware: the table-in-RAM path gains a cache of translations next to the processor — proof that serious production paging demanded a shortcut.",
+                "title": "IBM 3033: the TLB enters the mainframe",
+                "year": "1978"
+              },
+              {
+                "text": "On [MIPS](https://en.wikipedia.org/wiki/MIPS_architecture) processors, a TLB miss becomes an exception and the operating system picks the victim, fills the entry, and resumes: simple, cheap hardware with a clever system — the RISC school pushing policy into software.",
+                "title": "MIPS: software takes over the TLB",
+                "year": "1985"
+              },
+              {
+                "text": "[x86](https://en.wikipedia.org/wiki/X86) adopts context identifiers: every entry now carries its owner, and switching processes stops flushing the TLB — the end of miss bursts on every switch.",
+                "title": "x86 with PCID/ASID: no more cleanup per switch",
+                "year": "2010"
+              },
+              {
+                "text": "2 MB and 1 GB pages join the 64-bit menu: whoever sweeps gigabytes — databases, hypervisors, scientific computing — trades hundreds of small entries for a single one and takes the TLB out of the bottleneck.",
+                "title": "Huge pages become standard",
+                "year": "2010s"
+              }
+            ]
+          },
+          {
+            "text": "Where this fits and what it is for",
+            "type": "heading"
+          },
+          {
+            "text": "This entry is the third in the virtual-memory phase and settles the bill the previous one left open: back in paginacao-segmentacao you learned that the table maps page to frame — here you saw what consulting it costs, one extra access per access, four in multilevel 64-bit, and the cache that hides the cost. Everything ahead — swapping, file mapping, copy-on-write — assumes cheap translation: whenever the text mentions a page fault, an invalidation, or a shootdown, it is talking about this entry. It matters on the day the program crawls for no visible reason: latency exploding after context-switch spikes, cores spending time on cross-invalidation, a database manual asking for huge pages. Close by reciting: table in RAM doubles the access, TLB keeps ready translations, a miss walks the path again, stale entries get invalidated, [locality](https://en.wikipedia.org/wiki/Locality_of_reference) explains the hits, tags skip the cleanup, giant pages cover more with less.",
+            "type": "paragraph"
+          },
+          {
+            "ordered": false,
+            "type": "list",
+            "items": [
+              "Unstable latency that worsens under many processes? Suspect TLB thrashing or a flush on every switch: miss and invalidation counters tell whether translation — not the disk — is the bottleneck.",
+              "Database asking for huge pages at install time? Grant it if the machine dedicates stable gigabytes to it: fewer misses, rare page walks; on a shared, tight machine, measure first so you do not pay internal fragmentation for nothing.",
+              "Writing kernel or driver code that unmaps a page? Remember to invalidate the TLB at that address, on the other cores too: without it, the processor keeps using the dead translation — virtual memory's quietest bug.",
+              "Loop sweeping a giant array with faults to spare? Reorganize into blocks that fit the hot pages: locality is not theory, it is the difference between hitting almost always and page-walking every step."
+            ]
+          },
+          {
+            "text": "Open two terminals: in one, run a loop sweeping 10 MB; in the other, watch the system's memory statistics. Then reread the entry, marking every term that turns into an observable number — miss, invalidation, page size. If every paragraph points at something you know how to measure, translation stopped being a diagram and became an instrument.",
+            "title": "How to study this entry",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "paginacao-segmentacao"
+        ],
+        "buildsOn": "Uses the page table to price each translation and hide its cost behind a cache.",
+        "depth": 2
+      },
+      {
         "id": "ipc-sinais",
         "areaId": "f5",
         "title": "IPC and signals: processes talk",

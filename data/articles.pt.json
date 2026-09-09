@@ -28638,5 +28638,85 @@
       "text": "Pegue os tamanhos: descubra o tamanho de página da sua máquina com `getconf PAGESIZE` (quase sempre 4096). Depois escreva um programinha que aloca vetores de 1000, 4000 e 5000 bytes e chute quantas páginas cada um ocupa — contando a sobra interna da última. Se acertar as três sem calculadora, número mais offset entrou.",
       "title": "Como estudar este verbete"
     }
+  ],
+  "tlb-traducao": [
+    {
+      "text": "Seu programa gera um endereço virtual a cada instrução que toca memória — e alguém precisa traduzir cada um deles antes que o dado apareça. O problema é que a tabela com as respostas mora na própria [memória principal](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_principal): sem atalho, todo acesso custaria dois, um para perguntar o caminho e outro para andar nele. Este verbete apresenta a [Translation lookaside buffer](https://pt.wikipedia.org/wiki/Translation_lookaside_buffer) — a TLB, um [cache](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_cache) minúsculo dentro da [Unidade de gerenciamento de memória](https://pt.wikipedia.org/wiki/Unidade_de_gerenciamento_de_mem%C3%B3ria) que guarda traduções prontas —: quando ela acerta e quando erra, por que um punhado de entradas basta e quando vale trocar páginas de 4 KiB por gigantes de 2 MB ou 1 GB.",
+      "type": "lede"
+    },
+    {
+      "text": "O problema: cada acesso custaria dois",
+      "type": "heading"
+    },
+    {
+      "text": "A tabela de páginas mora na RAM porque é grande demais para caber no chip: milhões de entradas, uma por página virtual. Então o caminho ingênuo de cada leitura seria trágico — primeiro ler a entrada da tabela na memória para descobrir a moldura física, depois ler o dado de verdade. É o dicionário guardado no fundo da biblioteca: cada palavra que você quer entender exige atravessar o salão, consultar o livrão e voltar. Com a [paginação](https://pt.wikipedia.org/wiki/Pagina%C3%A7%C3%A3o) multinível do verbete anterior, a conta piora: no modo [64 bits](https://pt.wikipedia.org/wiki/64_bits) do [x86](https://pt.wikipedia.org/wiki/X86) são até quatro consultas encadeadas antes do dado. A [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual) ficaria elegante no papel e impraticável no relógio — a tradução precisa de um atalho, e esse atalho é guardar as respostas recentes num cache colado na MMU.",
+      "type": "paragraph"
+    },
+    {
+      "text": "A TLB guarda pares prontos — página virtual leva a moldura física — mais os bits de permissão e estado que a entrada original carrega, e é consultada a cada acesso antes de qualquer ida à RAM. Se a tradução está lá, é o hit: o endereço físico sai na hora e a instrução segue sem encostar na tabela. Se não está, é o miss: o hardware refaz o caminho longo, o chamado page walk que no x86 a própria MMU executa — ou, em máquinas de TLB gerenciada por software como as do [MIPS](https://pt.wikipedia.org/wiki/MIPS), o miss vira uma exceção e o [kernel](https://pt.wikipedia.org/wiki/Kernel) preenche a entrada — e a instrução é repetida. E há o outro lado da moeda: entrada velha mente. Quando o sistema desmapeia uma página ou troca de [processo](https://pt.wikipedia.org/wiki/Processo), cada tradução guardada sobre aquele espaço vira calúnia — apontando para moldura reaproveitada ou permissão revogada —, então é preciso invalidar: descartar tudo de uma vez ou só o endereço afetado. Em máquinas com vários núcleos, invalidar inclui avisar os outros: o famoso shootdown, uma interrupção que manda cada núcleo jogar fora a cópia local antes que alguém leia lixo com cara de verdade.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Localidade e ASID: por que um cache minúsculo acerta tanto",
+      "type": "heading"
+    },
+    {
+      "text": "Uma TLB típica tem de dezenas a pouco mais de mil entradas — ridícula perto dos milhões de páginas do espaço virtual. Ela funciona porque programa real é bicho de hábito: passa o tempo dando voltas no mesmo laço, chamando as mesmas funções, varrendo o mesmo vetor — o conjunto de trabalho cabe em poucas páginas quentes. É a bancada do cozinheiro: a despensa tem mil ingredientes, mas sal, óleo e faca moram na mão. E havia um imposto antigo: sem etiqueta de dono, cada troca de processo contaminava o cache com traduções alheias, então o sistema esvaziava a TLB inteira a cada troca — miss em rajada logo depois. A saída foi carimbar cada entrada com o identificador do espaço de endereço, o ASID (no x86, o PCID): com o dono escrito na entrada, trocar de [processo](https://pt.wikipedia.org/wiki/Processo) deixa de exigir faxina, e quem volta ainda encontra suas traduções mornas.",
+      "type": "paragraph"
+    },
+    {
+      "text": "A outra alavanca é engrossar a página: com páginas gigantes de 2 MB ou 1 GB, cada entrada da TLB cobre centenas de vezes mais memória — uma entrada de 2 MB vale por 512 de 4 KiB —, então o mesmo cache minúsculo alcança conjuntos enormes com muito menos miss. É trocar envelopes por caixas no armazém: menos etiquetas para o mesmo volume. Quem sente a diferença é quem varre gigabytes sem parar — bancos de dados, máquinas virtuais, simulação científica: menos page walks, menos pressão sobre a TLB, latência mais estável. Mas caixa grande cobra aluguel: se o programa usa só um canto da página gigante, o resto é sobra interna desperdiçada, e arrumar molduras contíguas de 1 GB numa RAM fragmentada pode ser impossível sem preparação. A regra honesta é medir antes: contador de TLB misses alto com conjunto grande e estável pede huge pages; programa pequeno e variado só pagaria o aluguel.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Linha do tempo",
+      "title": "Linha do tempo",
+      "type": "timeline",
+      "items": [
+        {
+          "text": "O mainframe 3033 da [IBM](https://pt.wikipedia.org/wiki/IBM) chega com TLB no hardware de tradução: o caminho tabela-na-RAM ganha um cache de traduções colado no processador — a prova de que paginação séria em produção exigia atalho.",
+          "title": "IBM 3033: a TLB entra no mainframe",
+          "year": "1978"
+        },
+        {
+          "text": "Nos processadores [MIPS](https://pt.wikipedia.org/wiki/MIPS), o miss de TLB vira exceção e o sistema operacional escolhe a vítima, preenche a entrada e retoma: hardware simples e barato, sistema esperto — a escola RISC empurrando política para o software.",
+          "title": "MIPS: o software assume a TLB",
+          "year": "1985"
+        },
+        {
+          "text": "O [x86](https://pt.wikipedia.org/wiki/X86) adota identificadores de contexto: cada entrada passa a carregar o dono, e a troca de [processo](https://pt.wikipedia.org/wiki/Processo) deixa de esvaziar a TLB — fim dos misses em rajada a cada chaveamento.",
+          "title": "x86 com PCID/ASID: fim da faxina a cada troca",
+          "year": "2010"
+        },
+        {
+          "text": "Páginas de 2 MB e 1 GB entram no cardápio do [64 bits](https://pt.wikipedia.org/wiki/64_bits): quem varre gigabytes — banco, hipervisor, computação científica — troca centenas de entradas pequenas por uma só e tira a TLB do gargalo.",
+          "title": "Huge pages viram recurso padrão",
+          "year": "2010s"
+        }
+      ]
+    },
+    {
+      "text": "Onde isto se encaixa e para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Este verbete é o terceiro da fase de memória virtual e responde à conta que o anterior deixou em aberto: lá em paginacao-segmentacao você aprendeu que a tabela traduz página em moldura — aqui você viu quanto custa consultá-la, um acesso extra por acesso, quatro no 64 bits multinível, e o cache que esconde esse custo. Tudo que vem adiante — swap, mapeamento de arquivos, cópia-na-escrita — pressupõe tradução barata: quando o texto falar em falta de página, invalidação ou shootdown, é deste verbete que ele está falando. Serve para o dia em que o programa anda sem motivo visível: latência que explode após picos de troca de contexto, núcleos gastando tempo com invalidação cruzada, banco de dados pedindo huge pages no manual. Feche recitando: tabela na RAM dobra o acesso, TLB guarda tradução pronta, miss refaz o caminho, entrada velha se invalida, localidade explica o acerto, etiqueta evita a faxina, página gigante cobre mais com menos.",
+      "type": "paragraph"
+    },
+    {
+      "ordered": false,
+      "type": "list",
+      "items": [
+        "Programa com latência instável que piora sob muitos processos? Suspeite de thrashing de TLB ou flush a cada troca: contadores de miss e de invalidações dizem se a tradução — e não o disco — é o gargalo.",
+        "Banco de dados pedindo huge pages na instalação? Atenda se a máquina dedica gigabytes estáveis a ele: menos misses, page walks raros; em máquina dividida e apertada, meça antes para não pagar sobra interna à toa.",
+        "Código de kernel ou driver que desmapeia página? Lembre-se de invalidar a TLB no endereço, e nos outros núcleos: sem isso, o processador segue usando a tradução morta — o bug mais silencioso da memória virtual.",
+        "Laço varrendo vetor gigante com faltas de sobra? Reorganize por blocos que caibam nas páginas quentes: localidade não é teoria, é a diferença entre hit quase sempre e page walk a cada passo."
+      ]
+    },
+    {
+      "text": "Abra dois terminais: num, rode um laço que varre 10 MB; noutro, observe as estatísticas de memória do sistema. Depois releia o verbete marcando cada termo que vira número observável — miss, invalidação, tamanho de página. Se cada parágrafo apontar para algo que você sabe medir, tradução deixou de ser diagrama e virou instrumento.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }
