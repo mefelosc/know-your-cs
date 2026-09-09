@@ -62,7 +62,7 @@
         </p>
       {/if}
     {:else if b.type === 'overview'}
-      <section class="mt-6 rounded-3xl ring-1 ring-stone-900/20 dark:ring-white/10 shadow-sm p-5 sm:p-6">
+      <section class="mt-6 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Mapa do tópico' : 'Topic map')}</h2>
         <p class="text-[13px] text-stone-500 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes de começar.' : 'The essentials before you start.'}</p>
         <div class="grid gap-2 sm:grid-cols-2">
@@ -102,7 +102,7 @@
       {/if}
     {:else if b.type === 'image'}
       <!-- Figura em destaque: inteira, centralizada, sem float (que quebrava o texto) -->
-      <figure class="my-8 mx-auto max-w-[560px] overflow-hidden rounded-3xl ring-1 ring-stone-900/20 dark:ring-white/10 shadow-lg bg-white dark:bg-stone-900/40">
+      <figure class="my-8 mx-auto max-w-[560px] overflow-hidden rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 shadow-lg bg-white dark:bg-stone-900/40">
         <button
           type="button"
           on:click={() => openLightbox({ src: b.src, alt: b.alt, caption: plainCaption(b.caption), credit: b.credit, creditUrl: b.creditUrl })}
@@ -145,7 +145,7 @@
     {:else if b.type === 'code'}
       <pre class="mono mt-4 rounded-2xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-5 py-4 text-[13px] leading-relaxed overflow-x-auto tabular-nums clear-both">{b.code}</pre>
     {:else if b.type === 'timeline'}
-      <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/20 dark:ring-white/10 shadow-sm p-5 sm:p-6">
+      <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold">{@html rt(b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline'))}</h2>
         <p class="text-[13px] text-stone-500 mt-1 mb-4">{locale === 'pt' ? 'Por que esta história importa: cada data explica uma decisão que você vai repetir no teclado.' : 'Why this history matters: each date explains a decision you will repeat at the keyboard.'}</p>
         <ol class="relative ml-2 border-l border-stone-300 dark:border-stone-700 space-y-5">
@@ -160,7 +160,7 @@
         </ol>
       </section>
     {:else if b.type === 'figures'}
-      <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/20 dark:ring-white/10 shadow-sm p-5 sm:p-6">
+      <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Atores' : 'People'))}</h2>
         <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'Quem abriu caminho — e o que roubar de cada um para o seu código.' : 'Who blazed the trail — and what to steal from each for your code.'}</p>
         <div class="grid gap-3 sm:grid-cols-2">
