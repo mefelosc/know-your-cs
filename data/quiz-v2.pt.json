@@ -29907,5 +29907,127 @@
       "correctIndex": 2,
       "explanation": "Pegadinha clássica: o compilador mata data race, não defeito de ordem — trave dois mutexes ao contrário em Rust e o abraço mortal fecha do mesmo jeito."
     }
+  ],
+  "paralelismo-smp": [
+    {
+      "id": "smp-q1",
+      "question": "Qual a diferença entre concorrência e paralelismo?",
+      "options": [
+        "Concorrência organiza fluxos intercalados e paralelismo executa de verdade ao mesmo tempo em N núcleos",
+        "Concorrência usa N núcleos e paralelismo usa 1 núcleo com revezamento",
+        "Concorrência é SIMD e paralelismo é pipeline de instruções",
+        "Concorrência elimina travas e paralelismo elimina a fração serial"
+      ],
+      "correctIndex": 0,
+      "explanation": "Isso mesmo: concorrência é organização dos fluxos (roda até em 1 núcleo), paralelismo é execução simultânea real — o cronômetro decide."
+    },
+    {
+      "id": "smp-q2",
+      "question": "O que é SMP (multiprocessamento simétrico)?",
+      "options": [
+        "Uma instrução aplicada a muitos dados de uma vez num processador vetorial",
+        "Vários núcleos iguais compartilhando a mesma memória, com execução simultânea real",
+        "Um núcleo alternando threads por fatias de tempo do escalonador",
+        "Vários computadores ligados em rede trocando mensagens"
+      ],
+      "correctIndex": 1,
+      "explanation": "Isso mesmo: SMP é N núcleos iguais enxergando a mesma memória — e é por isso que coerência de cache vira assunto obrigatório."
+    },
+    {
+      "id": "smp-q3",
+      "question": "Um programa é 90% paralelizável e roda em 8 núcleos. Qual o speedup máximo pela Lei de Amdahl?",
+      "options": [
+        "8x, pois 8 núcleos dividem o trabalho em partes iguais",
+        "2x, pois a fração serial dobra a cada núcleo adicionado",
+        "Cerca de 4,7x, pois os 10% seriais limitam o ganho",
+        "Cerca de 90x, pois 90% do programa acelera 100 vezes"
+      ],
+      "correctIndex": 2,
+      "explanation": "Conta honesta de Amdahl: 1 / (0,1 + 0,9/8) ≈ 4,7x — a fração serial de 10% proíbe os 8x."
+    },
+    {
+      "id": "smp-q4",
+      "question": "O que a coerência de cache garante, em uma frase?",
+      "options": [
+        "O protocolo MESI garante o valor mais recente invalidando cópias velhas nas outras caches a cada escrita",
+        "Cada núcleo tem sua memória privada e nunca compartilha nada com os outros",
+        "A cache é desligada quando há mais de um núcleo para evitar divergência",
+        "O escalonador copia a memória inteira para cada thread antes de rodar"
+      ],
+      "correctIndex": 0,
+      "explanation": "Exato: MESI invalida as cópias velhas nas outras caches a cada escrita — todo núcleo sempre lê o valor mais recente."
+    },
+    {
+      "id": "smp-q5",
+      "question": "O que é falso compartilhamento (false sharing)?",
+      "options": [
+        "Dois núcleos lendo o mesmo dado imutável ao mesmo tempo",
+        "Uma thread esperando para sempre pela trava da outra",
+        "Dois núcleos escrevendo em variáveis diferentes que caíram na mesma linha de cache",
+        "Um núcleo sem cache precisando buscar tudo na memória principal"
+      ],
+      "correctIndex": 2,
+      "explanation": "Isso: variáveis diferentes na mesma linha de cache geram invalidações sem parar — os núcleos se atropelam sem dividir dado algum."
+    },
+    {
+      "id": "smp-q6",
+      "question": "Quando criar mais threads PIORA o desempenho?",
+      "options": [
+        "Quando o programa é 100% paralelizável e não usa trava nenhuma",
+        "Quando há um núcleo por thread e cada uma tem sua cache privada",
+        "Quando o problema cresce junto com o número de núcleos",
+        "Quando o trabalho por thread é pequeno e o overhead de criar, sincronizar e disputar cache supera o ganho"
+      ],
+      "correctIndex": 3,
+      "explanation": "Perfeito: thread custa para nascer, sincronizar e disputar trava e cache — se o trabalho é miúdo, a conta fecha no vermelho."
+    },
+    {
+      "id": "smp-q7",
+      "question": "Qual a diferença entre a lei de Amdahl e a lei de Gustafson?",
+      "options": [
+        "Amdahl vale para problema de tamanho fixo e Gustafson para problema que cresce com a máquina",
+        "Gustafson vale para 1 núcleo e Amdahl só para GPUs",
+        "As duas dizem que o speedup é sempre linear com os núcleos",
+        "Amdahl mede latência e Gustafson mede consumo de energia"
+      ],
+      "correctIndex": 0,
+      "explanation": "Exato: Amdahl trata do bolo fixo (mais núcleos, mesmo problema); Gustafson trata do bolo que cresce com a máquina."
+    },
+    {
+      "id": "smp-q8",
+      "question": "Como se mede o speedup de um programa paralelo?",
+      "options": [
+        "Número de threads criadas dividido pelo número de núcleos",
+        "Tempo com 1 núcleo dividido pelo tempo com N núcleos",
+        "Número de invalidações de cache por segundo",
+        "Fração serial multiplicada pelo número de travas do programa"
+      ],
+      "correctIndex": 1,
+      "explanation": "Isso: speedup é tempo sequencial dividido pelo tempo paralelo — medido no relógio, não no número de threads criadas."
+    },
+    {
+      "id": "smp-q9",
+      "question": "Por que as travas de deadlock-livelock mordem o speedup em N núcleos?",
+      "options": [
+        "Travas aumentam o speedup porque organizam as threads",
+        "Deadlock acelera o programa ao suspender threads inúteis",
+        "Cada trava vira trecho serial que limita o speedup, e ordem errada trava tudo",
+        "Locks eliminam a necessidade de coerência de cache"
+      ],
+      "correctIndex": 2,
+      "explanation": "Na mosca: trava serializa — e trecho serial não acelera com mais núcleos, achatando a curva do speedup."
+    },
+    {
+      "id": "smp-q10",
+      "question": "Qual a diferença entre paralelismo SIMD e paralelismo SMP?",
+      "options": [
+        "São a mesma coisa com nomes diferentes por década",
+        "SIMD usa N núcleos e SMP usa instruções vetoriais",
+        "SIMD elimina a fração serial e SMP elimina as travas",
+        "SIMD é uma instrução sobre muitos dados e SMP é muitos fluxos em muitos núcleos"
+      ],
+      "correctIndex": 3,
+      "explanation": "Fechou a distinção do bloco: SIMD é uma instrução sobre muitos dados; SMP é muitos fluxos independentes em muitos núcleos."
+    }
   ]
 }

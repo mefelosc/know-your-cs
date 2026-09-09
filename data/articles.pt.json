@@ -29356,5 +29356,84 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "paralelismo-smp": [
+    {
+      "text": "Com um núcleo só, duas threads se revezam no mesmo banquinho: uma anda, a outra espera — parece junto, mas é fila andando rápido. Com dois núcleos, as duas andam ao mesmo tempo, e o cronômetro prova: o programa termina antes de verdade. Esse andar junto de verdade é o [paralelismo](https://pt.wikipedia.org/wiki/Paralelismo): vários fluxos rodando em vários núcleos ao mesmo tempo, dividindo a mesma memória — o mundo do [multiprocessamento simétrico](https://pt.wikipedia.org/wiki/Multiprocessamento_sim%C3%A9trico). Este verbete fecha o bloco da concorrência, logo após deadlock-livelock: lá você pagou o preço das travas; aqui descobre quanto esse preço morde quando N núcleos entram em campo. E não confunda com o vizinho SIMD: lá, uma instrução opera muitos dados de uma vez; aqui, muitos fluxos independentes correm em muitos núcleos — threads e processos com speedup medido no relógio.",
+      "type": "lede"
+    },
+    {
+      "text": "Concorrência organiza, paralelismo acelera",
+      "type": "heading"
+    },
+    {
+      "text": "Concorrência é estrutura: o programa dividido em fluxos que se intercalam, e isso funciona até com um núcleo só — o [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional) fatia o tempo e finge que todo mundo anda junto. Paralelismo é speedup: execução simultânea de verdade, que exige N núcleos, trabalho divisível e pedaços que não dependam uns dos outros. A [thread](https://pt.wikipedia.org/wiki/Thread_(computa%C3%A7%C3%A3o)) e o [processo](https://pt.wikipedia.org/wiki/Processo_(inform%C3%A1tica)) são os veículos nos dois casos — a diferença está na pista, não no carro. O teste de bolso é o cronômetro: botou mais núcleos e o tempo caiu? Era paralelismo. O tempo ficou igual e só a organização melhorou? Era concorrência bem feita, sem um ciclo a mais de velocidade.",
+      "type": "paragraph"
+    },
+    {
+      "text": "E mesmo com N núcleos o ganho tem teto, gravado na [Lei de Amdahl](https://pt.wikipedia.org/wiki/Lei_de_Amdahl): a fração serial do programa — o trecho que não dá para dividir — manda no resultado final. Faça a conta honesta: se 90% do programa paraleliza e 10% é serial, 8 núcleos entregam 1 / (0,1 + 0,9/8), cerca de 4,7 vezes — longe dos 8 que o marketing prometeu. Dobre para 16, 32, 64 núcleos e o ganho estaciona perto de 10 vezes, porque o serial não encolhe. A moral é de profiler, não de loja: meça a fração serial antes de pedir mais núcleo, e paralelize o trecho quente — acelerar o que já é paralelo e raro rende quase nada.",
+      "type": "paragraph"
+    },
+    {
+      "text": "N núcleos, uma memória: o preço da coerência",
+      "type": "heading"
+    },
+    {
+      "text": "No SMP, todos os núcleos enxergam a mesma [memória compartilhada](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_compartilhada), mas cada um guarda seus pedaços favoritos na própria [cache](https://pt.wikipedia.org/wiki/Cache_(computa%C3%A7%C3%A3o)) — e aí mora a confusão: dois núcleos podem ter cópias diferentes do mesmo endereço. A coerência resolve isso em uma frase: o protocolo MESI garante que todo núcleo enxergue sempre o valor mais recente, invalidando as cópias velhas nas outras caches sempre que alguém escreve. O imposto aparece de dois jeitos: o falso compartilhamento, quando dois núcleos escrevem em variáveis diferentes que caíram na mesma linha de cache e ficam invalidando um ao outro sem parar — andam juntos e se atropelam; e o overhead puro, porque criar thread, sincronizar e disputar trava custa ciclo. Some os dois e entenda o paradoxo do iniciante: botar mais thread às vezes deixa o programa mais lento, não mais rápido.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Onde isto se encaixa e para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Este é o fecho do bloco da concorrência: concorrência desenhou os fluxos, as travas impuseram a ordem, deadlock-livelock cobrou o preço da ordem errada — e agora N núcleos colocam tudo para correr junto, com o preço aparecendo no cronômetro. Cada trava vira trecho serial, cada contenção vira fila, cada linha de cache disputada vira invalidação: o speedup conta, sem piedade, quanto da sua paralelização sobreviveu à realidade. Para escalar o raciocínio existe o par de leis: a [Lei de Amdahl](https://pt.wikipedia.org/wiki/Lei_de_Amdahl) vale para problema de tamanho fixo — mais núcleos, mesmo bolo; a lei de Gustafson vale quando o problema cresce junto com a máquina — mais núcleos, bolo maior, como simulação com malha mais fina ou lote de imagens maior. Problema fixo, teto de Amdahl; problema que escala com a máquina, horizonte de Gustafson.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Na prática, vire medidor de speedup: rode com 1, 2, 4, 8 núcleos e desenhe a curva — se ela achata cedo, o serial ou a contenção mandaram parar, e o profiler diz onde. Desconfie de speedup linear em código com trava: trava é serial disfarçado, e serial não acelera. Três hábitos pagam aluguel: pool de threads em vez de criar thread por tarefa (criar thread custa caro), fatias nem miúdas demais — o overhead engole o ganho — nem graúdas demais — um núcleo termina e fica olhando os outros; e a pergunta proibida antes de paralelizar: o trabalho é grande o bastante para pagar a thread, a sincronização e a coerência? Trabalho pequeno com N threads é mutirão para carregar um copo d'água: muita gente, nenhum ganho.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "O [multiprocessador](https://pt.wikipedia.org/wiki/Multiprocessador) sai do laboratório: máquinas como Sequent e BBN vendem SMP comercial — vários processadores iguais dividindo a mesma memória, e o sistema operacional aprende a escalonar gente de verdade em paralelo.",
+          "title": "Anos 1980 — SMP comercial: Sequent e BBN",
+          "year": "Anos 1980"
+        },
+        {
+          "text": "O [Linux](https://pt.wikipedia.org/wiki/Linux) ganha suporte SMP e leva o paralelismo de verdade para PC comum e servidor barato: thread em N núcleos deixa de ser luxo de supercomputador e vira ferramenta de todo dia.",
+          "title": "Anos 1990 — o Linux vira SMP",
+          "year": "Anos 1990"
+        },
+        {
+          "text": "A frequência estaciona no teto do calor e a indústria dobra para o lado: o [microprocessador](https://pt.wikipedia.org/wiki/Microprocessador) dual-core põe dois núcleos na sua mesa — de repente todo programa com thread tem pista dupla, e o paralelismo vira assunto de programador comum.",
+          "title": "2004–2005 — o dual-core na sua mesa",
+          "year": "2004–2005"
+        },
+        {
+          "text": "Dezenas de núcleos no servidor e milhares de vias na [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico): o SMP escala para manycore de um lado e SIMD massivo do outro — os dois eixos do paralelismo, cada um na sua pista, dividindo o mesmo chip.",
+          "title": "Anos 2010 — manycore e a GPU",
+          "year": "Anos 2010"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "Concorrência é estrutura (fluxos intercalados, roda até em 1 núcleo), [paralelismo](https://pt.wikipedia.org/wiki/Paralelismo) é speedup (execução simultânea real em N núcleos) — o cronômetro decide qual você tem.",
+        "A [Lei de Amdahl](https://pt.wikipedia.org/wiki/Lei_de_Amdahl) dá o teto: a fração serial manda — 90% paralelizável em 8 núcleos rende ~4,7x, nunca 8x; problema que cresce com a máquina segue a lei de Gustafson.",
+        "N núcleos dividem a memória e cada um tem sua cache: a [coerência de cache](https://pt.wikipedia.org/wiki/Coer%C3%AAncia_de_cache) (MESI invalida cópias velhas a cada escrita) cobra pedágio — falso compartilhamento e overhead fazem thread a mais às vezes piorar.",
+        "No [multiprocessamento simétrico](https://pt.wikipedia.org/wiki/Multiprocessamento_sim%C3%A9trico), cada trava vira serial disfarçado: meça o speedup de 1 a N núcleos, use pool de threads, fatie na medida — e só paraleliza o quente que paga a conta."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Recite sem olhar: concorrência contra paralelismo, a conta de Amdahl com 90% em 8 núcleos, e a frase da coerência (MESI invalida cópia velha). Depois meça de verdade: pegue um laço paralelizável, rode com 1, 2, 4 e 8 threads e desenhe a curva — onde ela achata, e por quê? Se travar, volte a deadlock-livelock e refaça o par trava contra speedup. A prova exige 100%.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }

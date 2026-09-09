@@ -29356,5 +29356,84 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "paralelismo-smp": [
+    {
+      "text": "With a single core, two threads take turns on the same stool: one runs, the other waits — it looks joint, but it is a queue moving fast. With two cores, both truly run at once, and the stopwatch proves it: the program finishes earlier for real. That genuine running-together is [parallel computing](https://en.wikipedia.org/wiki/Parallel_computing): many flows executing on many cores at the same time, sharing one memory — the world of [symmetric multiprocessing](https://en.wikipedia.org/wiki/Symmetric_multiprocessing). This entry closes the concurrency block, right after deadlock-livelock: there you paid the price of locks; here you learn how much of that price bites when N cores take the field. And do not confuse it with its SIMD neighbor: there, one instruction operates on many data at once; here, many independent flows race on many cores — threads and processes with stopwatch-measured speedup.",
+      "type": "lede"
+    },
+    {
+      "text": "Concurrency organizes, parallelism accelerates",
+      "type": "heading"
+    },
+    {
+      "text": "Concurrency is structure: the program split into flows that interleave, and that works even on a single core — the operating system slices time and pretends everyone moves together. Parallelism is speedup: genuinely simultaneous execution, which demands N cores, divisible work, and pieces that do not depend on each other. The [thread](https://en.wikipedia.org/wiki/Thread_(computing)) is the vehicle in both cases — the difference is the road, not the car. The pocket test is the stopwatch: more cores and the time dropped? That was parallelism. The time stayed flat and only the organization improved? That was well-crafted concurrency, without a single extra cycle of speed.",
+      "type": "paragraph"
+    },
+    {
+      "text": "And even with N cores the gain has a ceiling, carved in [Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law): the serial fraction of the program — the stretch that cannot be split — rules the final result. Do the honest math: if 90% of the program parallelizes and 10% is serial, 8 cores deliver 1 / (0.1 + 0.9/8), about 4.7x — far from the 8 the marketing promised. Double to 16, 32, 64 cores and the gain parks near 10x, because the serial part never shrinks. The moral is a profiler's moral, not a store's: measure the serial fraction before asking for more cores, and parallelize the hot stretch — speeding up code that is parallel but rare pays almost nothing.",
+      "type": "paragraph"
+    },
+    {
+      "text": "N cores, one memory: the price of coherence",
+      "type": "heading"
+    },
+    {
+      "text": "In SMP every core sees the same shared memory, yet each one hoards its favorite pieces in its own private cache — and that is where the trouble starts: two cores can hold different copies of the same address. Coherence fixes it in one sentence: the MESI protocol guarantees every core always sees the freshest value by invalidating stale copies in the other caches on every write. The tax arrives two ways: [false sharing](https://en.wikipedia.org/wiki/False_sharing), when two cores write different variables that landed on the same cache line and keep invalidating each other forever — running together and tripping each other; and pure overhead, because spawning a thread, synchronizing, and fighting over a lock costs cycles. Add both and you get the beginner's paradox: adding more threads sometimes makes the program slower, not faster.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Where this fits and what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "This is the finale of the concurrency block: concurrency drew the flows, locks imposed order, deadlock-livelock charged the price of the wrong order — and now N cores set everything racing together, with the price showing up on the stopwatch. Every lock becomes disguised serial work, every contention a queue, every disputed cache line an invalidation: the speedup reports, mercilessly, how much of your parallelization survived reality. For scaling your reasoning there is a pair of laws: [Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) rules the fixed-size problem — more cores, same cake; [Gustafson's law](https://en.wikipedia.org/wiki/Gustafson%27s_law) rules when the problem grows with the machine — more cores, bigger cake, like a simulation with a finer mesh or a larger image batch. Fixed problem, Amdahl's ceiling; problem that scales with the machine, Gustafson's horizon.",
+      "type": "paragraph"
+    },
+    {
+      "text": "In practice, become a speedup surveyor: run with 1, 2, 4, 8 cores and draw the curve — if it flattens early, the serial fraction or contention called the halt, and the profiler tells you where. Distrust linear speedup in code full of locks: a lock is serial work in disguise, and serial work never accelerates. Three habits pay rent: a thread pool instead of spawning a thread per task (spawning is expensive), slices neither too fine — overhead eats the gain — nor too coarse — one core finishes and watches the others; and the forbidden question before parallelizing: is the work big enough to pay for the thread, the synchronization, and the coherence? Small work on N threads is a barn-raising to carry one glass of water: plenty of people, zero gain.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "The multiprocessor leaves the lab: machines like [Sequent](https://en.wikipedia.org/wiki/Sequent_Computer_Systems) sell commercial SMP — several identical processors sharing one memory, and the operating system learns to schedule real people in parallel.",
+          "title": "1980s — Commercial SMP: Sequent and BBN",
+          "year": "1980s"
+        },
+        {
+          "text": "The [Linux kernel](https://en.wikipedia.org/wiki/Linux_kernel) gains SMP support and takes true parallelism to the ordinary PC and the cheap server: threads on N cores stop being a supercomputer luxury and become an everyday tool.",
+          "title": "1990s — Linux goes SMP",
+          "year": "1990s"
+        },
+        {
+          "text": "Clock speed parks at the heat wall and the industry swerves sideways: the dual-core [multi-core processor](https://en.wikipedia.org/wiki/Multi-core_processor) puts two cores on your desk — suddenly every threaded program owns a double lane, and parallelism becomes every programmer's business.",
+          "title": "2004–2005 — Dual-core on your desk",
+          "year": "2004–2005"
+        },
+        {
+          "text": "Dozens of cores in the server and thousands of lanes in the [graphics processing unit](https://en.wikipedia.org/wiki/Graphics_processing_unit): SMP scales toward manycore on one side and massive SIMD on the other — the two axes of parallelism, each in its own lane, sharing one chip.",
+          "title": "2010s — Manycore and the GPU",
+          "year": "2010s"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "Concurrency is structure (interleaved flows, runs even on 1 core); [parallel computing](https://en.wikipedia.org/wiki/Parallel_computing) is speedup (truly simultaneous execution on N cores) — the stopwatch decides which one you have.",
+        "[Amdahl's law](https://en.wikipedia.org/wiki/Amdahl%27s_law) sets the ceiling: the serial fraction rules — 90% parallelizable on 8 cores yields ~4.7x, never 8x; problems that grow with the machine follow [Gustafson's law](https://en.wikipedia.org/wiki/Gustafson%27s_law).",
+        "N cores share memory and each owns a private cache: [cache coherence](https://en.wikipedia.org/wiki/Cache_coherence) (MESI invalidates stale copies on every write) charges its toll — [false sharing](https://en.wikipedia.org/wiki/False_sharing) and overhead mean extra threads sometimes hurt.",
+        "In [symmetric multiprocessing](https://en.wikipedia.org/wiki/Symmetric_multiprocessing), every lock is serial work in disguise: measure speedup from 1 to N cores, use a thread pool, slice to size — and only parallelize the hot part that pays the bill."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Recite without looking: concurrency versus parallelism, Amdahl's math with 90% on 8 cores, and the one-sentence coherence story (MESI invalidates stale copies). Then measure for real: take a parallelizable loop, run it with 1, 2, 4, and 8 threads, and draw the curve — where does it flatten, and why? If you get stuck, go back to deadlock-livelock and redo the lock-versus-speedup pair. The exam demands 100%.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }
