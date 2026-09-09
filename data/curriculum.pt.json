@@ -32811,6 +32811,259 @@
         "depth": 2
       },
       {
+        "id": "journaling-recuperacao",
+        "areaId": "f5",
+        "title": "Journaling e recuperação",
+        "why": "Queda no meio do write: journal e volta à consistência.",
+        "explainPrompt": "Explique queda mid-write, write-ahead, fsync, fsck vs replay, CoW.",
+        "readings": [
+          {
+            "title": "Journaling (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Journaling",
+            "desc": "O diário do FS, em português."
+          },
+          {
+            "title": "Ext4 (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Ext4",
+            "desc": "O FS padrão, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 42: journaling",
+            "desc": "Crash e consistência no OSTEP."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "jrn-q1",
+            "question": "A energia cai no meio de uma escrita sem journal. O que sobra no disco?",
+            "options": [
+              "Metadados pela metade, parte nova e parte velha, sem coerência",
+              "Nada: o disco sempre termina a escrita antes de desligar",
+              "Só o nome do arquivo some, o conteúdo fica intacto",
+              "O disco inteiro é zerado por segurança"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso mesmo: a queda interrompe a sequência de escritas e deixa metade nova e metade velha sem dono — é exatamente o estrago que o journal existe para desfazer."
+          },
+          {
+            "id": "jrn-q2",
+            "question": "O que o journal grava primeiro, na lógica write-ahead?",
+            "options": [
+              "A intenção completa da operação, antes de mexer nos blocos reais",
+              "Uma cópia compactada de todos os dados do disco",
+              "A senha do usuário para destravar a recuperação",
+              "O relatório do último fsck"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso mesmo: write-ahead significa intenção primeiro no diário, execução depois — na volta, o replay sabe o que refazer e o que descartar."
+          },
+          {
+            "id": "jrn-q3",
+            "question": "Para que serve o fsync?",
+            "options": [
+              "Acelerar a leitura com cache em memória",
+              "Apagar o journal antigo para liberar espaço",
+              "Bloquear até os bytes estarem duráveis no disco",
+              "Desfragmentar os blocos do arquivo"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso mesmo: write diz que o SO recebeu; fsync trava até os bytes estarem duráveis no armazenamento — sem ele, o ok é só promessa em RAM."
+          },
+          {
+            "id": "jrn-q4",
+            "question": "Qual a diferença entre journal replay e fsck?",
+            "options": [
+              "O fsck só funciona em SSD e o replay só em HD",
+              "Os dois fazem exatamente a mesma varredura completa",
+              "O replay apaga o disco e o fsck restaura do backup",
+              "O replay relê só o diário em segundos; o fsck varre tudo e demora"
+            ],
+            "correctIndex": 3,
+            "explanation": "Isso mesmo: replay relê só o diário e resolve em segundos; fsck varre o disco inteiro conferindo bloco por bloco, o que demora ordens de magnitude a mais."
+          },
+          {
+            "id": "jrn-q5",
+            "question": "O que faz o modo ordered do ext3?",
+            "options": [
+              "Confirmar metadados antes de gravar qualquer dado",
+              "Gravar os dados antes de confirmar os metadados no journal",
+              "Desligar o journal para ganhar velocidade",
+              "Gravar tudo duas vezes no journal"
+            ],
+            "correctIndex": 1,
+            "explanation": "Isso mesmo: dados primeiro no disco, metadados depois no journal — após a queda você perde no máximo os últimos segundos, nunca herda lixo velho com cara de novo."
+          },
+          {
+            "id": "jrn-q6",
+            "question": "O que é copy-on-write?",
+            "options": [
+              "Comprimir blocos repetidos para economizar espaço",
+              "Criptografar cada bloco com chave própria",
+              "Escrever o novo conteúdo em bloco livre e trocar o ponteiro",
+              "Manter duas cópias idênticas de cada bloco sempre"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso mesmo: em vez de sobrescrever o bloco vivo, escreve o novo conteúdo em bloco livre e troca o ponteiro — a versão antiga sobrevive a quedas no meio da troca."
+          },
+          {
+            "id": "jrn-q7",
+            "question": "Para que serve o checksum por bloco no ZFS e no btrfs?",
+            "options": [
+              "Acelerar a escrita dispensando o journal",
+              "Detectar corrupção silenciosa antes que ela se espalhe",
+              "Substituir o backup externo",
+              "Impedir quedas de energia"
+            ],
+            "correctIndex": 1,
+            "explanation": "Isso mesmo: a soma de verificação é conferida a cada leitura, então o bit apodrecido em silêncio é flagrado antes de se espalhar para backups e réplicas."
+          },
+          {
+            "id": "jrn-q8",
+            "question": "Depois da queda, o que o replay descarta?",
+            "options": [
+              "As transações incompletas do journal",
+              "Todos os arquivos criados na última semana",
+              "O journal inteiro, começando do zero",
+              "Os blocos de dados dos usuários"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso mesmo: transação sem commit no diário é rascunho — o replay a ignora e o sistema volta ao último estado coerente."
+          },
+          {
+            "id": "jrn-q9",
+            "question": "Por que bancos de dados chamam fsync no commit?",
+            "options": [
+              "Porque o fsync deixa a leitura mais rápida",
+              "Porque a lei exige fsync em todo commit",
+              "Porque o journal sozinho já faz backup",
+              "Porque sem durabilidade o commit confirmado pode evaporar na queda"
+            ],
+            "correctIndex": 3,
+            "explanation": "Isso mesmo: commit confirmado precisa estar durável; sem fsync a queda evapora confirmações e o banco mente sobre o que guardou."
+          },
+          {
+            "id": "jrn-q10",
+            "question": "Quando o fsck completo ainda é necessário?",
+            "options": [
+              "Sempre: o replay nunca dispensa o fsck",
+              "Nunca: o fsck foi abolido com o journal",
+              "Quando há corrupção fora do alcance do journal",
+              "Só quando o disco está cheio"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso mesmo: o journal cobre metadados, não corrupção de conteúdo, bit rot sem checksum ou bugs — aí só a varredura completa encontra o estrago."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Seu Linux está cheio de Inodes, entenda",
+            "url": "https://www.youtube.com/watch?v=B76JRbGq_08",
+            "meta": "Diolinux",
+            "desc": "Inodes e estrutura com Diolinux."
+          },
+          {
+            "title": "Sistemas de Arquivos do Linux: Ext2 ao BTRFS",
+            "url": "https://www.youtube.com/watch?v=Xw8gVV-NN6o",
+            "meta": "Vagner Fonseca",
+            "desc": "Journaling e resiliência."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/19430911_USS_Savannah_CL-42_Turret_Two_log_book_entry.jpg/960px-19430911_USS_Savannah_CL-42_Turret_Two_log_book_entry.jpg",
+          "alt": "Diário de bordo: anotar antes de agir",
+          "caption": "Journal é diário: primeiro anota, depois executa.",
+          "credit": "Domínio público (US Navy), via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:19430911_USS_Savannah_CL-42_Turret_Two_log_book_entry.jpg"
+        },
+        "content": [
+          {
+            "text": "Puxe o fio da tomada no meio do salvamento e aparece a verdade sobre o seu disco: sem proteção, metade do arquivo é novo e metade é velho, e ninguém sabe dizer qual é qual. Journaling e recuperação existem para essa cena — o diário que anota a intenção antes de agir, o replay que conserta em segundos o que a varredura completa levava horas para reparar, e as técnicas modernas que trocam a sobrescrita pela cópia e a confiança cega pela verificação. Esta aula ensina o protocolo da volta: como o sistema promete, cai e cumpre.",
+            "type": "lede"
+          },
+          {
+            "text": "A queda no meio do write e o diário que salva",
+            "type": "heading"
+          },
+          {
+            "text": "Todo [sistema de arquivos](https://pt.wikipedia.org/wiki/Sistema_de_arquivos) sério vive um dilema: escrever metadados e dados exige várias operações no disco, e a energia pode acabar entre uma e outra. O resultado clássico é o arquivo esquizofrênico — o tamanho diz uma coisa, os blocos apontam para outra, e o diretório jura algo diferente dos dois. O [journaling](https://pt.wikipedia.org/wiki/Journaling) resolve isso com disciplina de caderneta: antes de mexer em qualquer bloco real, o sistema grava no diário a intenção completa, algo como vou trocar estes blocos neste arquivo, e só então executa. É escrita antecipada de verdade, e o preço é pequeno perto do estrago que ela evita.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Existe ainda a mentira da velocidade: quando o programa chama write, os bytes quase sempre param num cache em memória, e o sistema operacional responde ok sem ter encostado no disco. Desligou ali? O ok evapora junto com a RAM. Por isso existe o fsync, a chamada que trava o programa até os bytes estarem duráveis no armazenamento — promessa virando fato. Banco de dados sério chama fsync no commit justamente por isso: confirmação sem durabilidade é teatro, e a queda de energia é a plateia que vaia.",
+            "type": "paragraph"
+          },
+          {
+            "text": "fsck contra replay: duas formas de voltar",
+            "type": "heading"
+          },
+          {
+            "text": "Antes do diário, voltar de uma queda significava rodar o fsck: varrer o disco inteiro, conferir cada bloco contra cada metadado e tentar adivinhar a intenção de uma escrita interrompida. Em disco pequeno era chato; em disco de terabytes, é uma tarde perdida — e a adivinhação nem sempre acerta. O replay do journal inverte a lógica: em vez de inspecionar tudo, o sistema relê só o diário, refaz as transações completas e descarta as incompletas, como quem rasga a última página borrada do caderno. Segundos depois, o sistema está consistente de novo, porque consistência aqui quer dizer metadados coerentes, não dados intactos.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O [Ext3](https://pt.wikipedia.org/wiki/Ext3) popularizou esse acordo no Linux com o modo ordered, que virou padrão por um motivo simples: primeiro ele grava os dados no disco, depois confirma os metadados no diário. Assim, depois da queda você pode perder os últimos segundos de conteúdo, mas nunca herda lixo antigo com cara de arquivo novo. O [NTFS](https://pt.wikipedia.org/wiki/NTFS) já fazia algo parecido no Windows desde os anos 1990, guardando as mudanças de metadados no log para repetir ou desfazer na reinicialização. A lição comum é humilde: o journal protege a estrutura, e quem quer proteger conteúdo precisa de fsync, checksum ou os dois.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Sem sobrescrever: copy-on-write e checksums",
+            "type": "heading"
+          },
+          {
+            "text": "A geração seguinte decidiu que sobrescrever bloco vivo é arriscado demais e adotou o [copy-on-write](https://pt.wikipedia.org/wiki/Copy-on-write): nunca mexa no bloco atual, escreva o novo conteúdo num bloco livre e só então troque o ponteiro. Queda no meio da troca? O ponteiro antigo continua valendo, e a versão anterior segue intacta — é assim que nascem os snapshots quase de graça. O [ZFS](https://pt.wikipedia.org/wiki/ZFS) empilhou em cima disso a verificação contínua: cada bloco carrega sua [soma de verificação](https://pt.wikipedia.org/wiki/Soma_de_verifica%C3%A7%C3%A3o), conferida a cada leitura, de modo que o bit apodrecido silenciosamente é detectado antes de contaminar o backup. O [Ext4](https://pt.wikipedia.org/wiki/Ext4) ficou no meio do caminho, com journal e extents rápidos sem prometer verificação total — e essa honestidade também é um recurso: escolha o sistema pelo desastre que você mais teme.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "1990: o fsck reina, e dói",
+                "title": "1990 — varredura total após cada queda",
+                "year": "1990"
+              },
+              {
+                "text": "1998: o diário entra no Linux",
+                "title": "1998 — journaling chega ao uso geral",
+                "year": "1998"
+              },
+              {
+                "text": "2001: o modo ordered vira padrão",
+                "title": "2001 — Ext3 estabiliza o replay em segundos",
+                "year": "2001"
+              },
+              {
+                "text": "2008: verificação vira rotina",
+                "title": "2008 — Ext4 estável e a era do copy-on-write",
+                "year": "2008"
+              }
+            ],
+            "title": "Do fsck ao copy-on-write",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "Queda de energia no laboratório? Deixe o replay do journal terminar antes de forçar qualquer fsck manual: interromper o conserto é a segunda queda.",
+              "Dado confirmado precisa de fsync: se o programa não chamou, trate o ok como promessa, não como fato gravado.",
+              "Ative o scrub periódico no ZFS ou btrfs: checksum sem leitura regular só descobre o apodrecimento quando já é tarde.",
+              "Journal não é backup: diário protege a estrutura contra quedas, mas rm errado, ransomware e disco morto pedem cópia externa testada."
+            ],
+            "type": "list"
+          },
+          {
+            "text": "Refaça de cabeça a cena da queda: o que estava no cache, o que já estava no journal e o que o replay vai refazer ou descartar. Depois compare os três voltas — fsck varrendo tudo, replay repetindo o diário, copy-on-write trocando o ponteiro — e pergunte para cada um: o que ele garante e o que ele admite perder. Feche explicando em voz alta por que banco de dados chama fsync no commit.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "sistemas-arquivos"
+        ],
+        "buildsOn": "Usa inodes, blocos e o diário do sistema de arquivos para voltar à consistência depois da queda.",
+        "depth": 3
+      },
+      {
         "id": "shell-scripting",
         "areaId": "f5",
         "title": "Shell scripting: automatizar o tédio",

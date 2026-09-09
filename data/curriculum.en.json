@@ -32800,6 +32800,259 @@
         "depth": 2
       },
       {
+        "id": "journaling-recuperacao",
+        "areaId": "f5",
+        "title": "Journaling and recovery",
+        "why": "Crash mid-write: journal and back to consistency.",
+        "explainPrompt": "Explain mid-write crashes, write-ahead, fsync, fsck vs replay, CoW.",
+        "readings": [
+          {
+            "title": "Journaling file system (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Journaling_file_system",
+            "desc": "The FS diary, in English."
+          },
+          {
+            "title": "Ext4 (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Ext4",
+            "desc": "The default FS, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Operating Systems: Three Easy Pieces",
+            "author": "Remzi & Andrea Arpaci-Dusseau",
+            "chapter": "Cap. 42: journaling",
+            "desc": "Crash e consistência no OSTEP."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "jrn-q1",
+            "question": "Power dies in the middle of a write with no journal. What is left on disk?",
+            "options": [
+              "Half-written metadata, part new and part old, with no coherence",
+              "Nothing: the disk always finishes the write before powering off",
+              "Only the file name vanishes, the content stays intact",
+              "The whole disk is zeroed for safety"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: the crash interrupts the write sequence and leaves half new, half old with no owner — that is precisely the wreckage the journal exists to undo."
+          },
+          {
+            "id": "jrn-q2",
+            "question": "What does the journal write first, in write-ahead logic?",
+            "options": [
+              "The full intention of the operation, before touching the real blocks",
+              "A compressed copy of all data on the disk",
+              "The user password to unlock recovery",
+              "The report of the last full scan"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: write-ahead means intention first in the log, execution after — on return, the replay knows what to redo and what to discard."
+          },
+          {
+            "id": "jrn-q3",
+            "question": "What is fsync for?",
+            "options": [
+              "Speeding up reads with an in-memory cache",
+              "Deleting the old journal to free space",
+              "Blocking until the bytes are durable on disk",
+              "Defragmenting the file blocks"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: write means the OS received it; fsync blocks until the bytes are durable on storage — without it, the ok is only a promise in RAM."
+          },
+          {
+            "id": "jrn-q4",
+            "question": "What is the difference between journal replay and a full scan?",
+            "options": [
+              "The full scan only works on SSDs and replay only on HDDs",
+              "Both perform exactly the same full sweep",
+              "Replay wipes the disk and the scan restores from backup",
+              "Replay re-reads only the log in seconds; the full scan sweeps everything and takes long"
+            ],
+            "correctIndex": 3,
+            "explanation": "Exactly: replay re-reads only the log and finishes in seconds; the full scan sweeps the whole disk checking block by block, which takes orders of magnitude longer."
+          },
+          {
+            "id": "jrn-q5",
+            "question": "What does ordered mode in ext3 do?",
+            "options": [
+              "Committing metadata before writing any data",
+              "Writing the data before committing metadata to the journal",
+              "Turning the journal off to gain speed",
+              "Writing everything twice into the journal"
+            ],
+            "correctIndex": 1,
+            "explanation": "Exactly: data first on disk, metadata after in the journal — after a crash you lose at most the last seconds, and never inherit stale garbage dressed as new."
+          },
+          {
+            "id": "jrn-q6",
+            "question": "What is copy-on-write?",
+            "options": [
+              "Compressing repeated blocks to save space",
+              "Encrypting each block with its own key",
+              "Writing the new content into a free block and swapping the pointer",
+              "Always keeping two identical copies of each block"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: instead of overwriting the live block, it writes the new content into a free block and swaps the pointer — the old version survives crashes mid-swap."
+          },
+          {
+            "id": "jrn-q7",
+            "question": "What are per-block checksums for on ZFS and Btrfs?",
+            "options": [
+              "Speeding up writes by skipping the journal",
+              "Detecting silent corruption before it spreads",
+              "Replacing the external backup",
+              "Preventing power outages"
+            ],
+            "correctIndex": 1,
+            "explanation": "Exactly: the checksum is verified on each read, so a silently rotted bit is caught before it spreads to backups and replicas."
+          },
+          {
+            "id": "jrn-q8",
+            "question": "After the crash, what does the replay discard?",
+            "options": [
+              "The incomplete transactions in the journal",
+              "Every file created in the last week",
+              "The entire journal, starting from zero",
+              "The users data blocks"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exactly: a transaction with no commit in the log is a draft — replay ignores it and the system returns to the last coherent state."
+          },
+          {
+            "id": "jrn-q9",
+            "question": "Why do databases call fsync on commit?",
+            "options": [
+              "Because fsync makes reads faster",
+              "Because the law mandates fsync on every commit",
+              "Because the journal alone already backs everything up",
+              "Because without durability a committed transaction can evaporate in the crash"
+            ],
+            "correctIndex": 3,
+            "explanation": "Exactly: a committed transaction must be durable; without fsync the crash evaporates acknowledgments and the database lies about what it stored."
+          },
+          {
+            "id": "jrn-q10",
+            "question": "When is a full scan still necessary?",
+            "options": [
+              "Always: replay never excuses a full scan",
+              "Never: the full scan was abolished with the journal",
+              "When corruption lies outside what the journal covers",
+              "Only when the disk is full"
+            ],
+            "correctIndex": 2,
+            "explanation": "Exactly: the journal covers metadata, not content corruption, checksum-less bit rot, or bugs — only the full scan finds that wreckage."
+          }
+        ],
+        "videos": [
+          {
+            "title": "EXT4 | How does it work?",
+            "url": "https://www.youtube.com/watch?v=4KaF2OXWfzg",
+            "meta": "Maple Circuit",
+            "desc": "Ext4 schematics and journal."
+          },
+          {
+            "title": "File System Journaling Explained: ext4 & XFS",
+            "url": "https://www.youtube.com/watch?v=YPjn3oTJ9O4",
+            "meta": "Kandi Brian",
+            "desc": "Surviving crashes in 6 minutes."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/19430911_USS_Savannah_CL-42_Turret_Two_log_book_entry.jpg/960px-19430911_USS_Savannah_CL-42_Turret_Two_log_book_entry.jpg",
+          "alt": "Logbook: write before acting",
+          "caption": "Journal is a diary: first write, then execute.",
+          "credit": "Domínio público (US Navy), via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:19430911_USS_Savannah_CL-42_Turret_Two_log_book_entry.jpg"
+        },
+        "content": [
+          {
+            "text": "Pull the plug in the middle of a save and you meet the truth about your disk: without protection, half the file is new and half is old, and nobody can tell which is which. Journaling and recovery exist for that scene — the log that records the intention before acting, the replay that fixes in seconds what a full scan took hours to repair, and the modern techniques that replace overwriting with copying and blind trust with verification. This lesson teaches the comeback protocol: how the system promises, crashes, and delivers.",
+            "type": "lede"
+          },
+          {
+            "text": "The crash in the middle of a write, and the log that saves you",
+            "type": "heading"
+          },
+          {
+            "text": "Every serious [file system](https://en.wikipedia.org/wiki/File_system) lives with one dilemma: writing metadata and data takes several disk operations, and the power can die between any two of them. The classic result is the split-brain file — the size says one thing, the blocks point somewhere else, and the directory swears something different from both. A [journaling file system](https://en.wikipedia.org/wiki/Journaling_file_system) answers with notebook discipline: before touching any real block, the system writes the full intention into the journal, something like I will swap these blocks in this file, and only then executes. That is true write-ahead, and its cost is small next to the wreckage it prevents.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Then there is the speed lie: when a program calls write, the bytes almost always land in a memory cache, and the operating system replies ok without having touched the disk. Power dies right there? The ok evaporates with the RAM. That is why [fsync](https://en.wikipedia.org/wiki/Fsync) exists, the call that blocks the program until the bytes are durable on storage — promise turned into fact. A serious database calls fsync on commit for exactly this reason: acknowledgment without durability is theater, and the power outage is the audience that boos.",
+            "type": "paragraph"
+          },
+          {
+            "text": "fsck versus replay: two ways back",
+            "type": "heading"
+          },
+          {
+            "text": "Before the journal, coming back from a crash meant running a full scan: checking every block against every piece of metadata and guessing the intention of an interrupted write. On a small disk it was annoying; on terabytes, it is a lost afternoon — and the guess is not always right. Journal replay flips the logic: instead of inspecting everything, the system re-reads only the log, redoes the complete transactions and discards the incomplete ones, like tearing out the last smudged notebook page. Seconds later the system is consistent again, where consistent means coherent metadata, not intact data.",
+            "type": "paragraph"
+          },
+          {
+            "text": "[Ext3](https://en.wikipedia.org/wiki/Ext3) made this deal mainstream on Linux with ordered mode, the default for one simple reason: it writes the data to disk first, then commits the metadata to the journal. After a crash you may lose the last seconds of content, but you never inherit stale garbage dressed up as a new file. [NTFS](https://en.wikipedia.org/wiki/NTFS) had done something similar on Windows since the 1990s, logging metadata changes to repeat or undo them at reboot. The shared lesson is humble: the journal protects the structure, and whoever wants to protect content needs fsync, checksums, or both.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Never overwrite: copy-on-write and checksums",
+            "type": "heading"
+          },
+          {
+            "text": "The next generation decided that overwriting a live block is too risky and adopted copy-on-write: never touch the current block, write the new content into a free block, and only then swap the pointer. Crash in the middle of the swap? The old pointer still holds, and the previous version survives intact — that is how nearly free snapshots are born. [ZFS](https://en.wikipedia.org/wiki/ZFS) stacked continuous verification on top: every block carries its checksum, checked on each read, so a silently rotted bit is caught before it poisons the backup. [Btrfs](https://en.wikipedia.org/wiki/Btrfs) follows the same school with checksums and snapshots of its own, while [Ext4](https://en.wikipedia.org/wiki/Ext4) stays in the middle, with a fast journal and extents but no promise of full verification — and that honesty is a feature too: pick the system for the disaster you fear most.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "1990: full scan rules, and it hurts",
+                "title": "1990 — full scan after every crash",
+                "year": "1990"
+              },
+              {
+                "text": "1998: the journal goes mainstream",
+                "title": "1998 — journaling reaches general use",
+                "year": "1998"
+              },
+              {
+                "text": "2001: ordered mode becomes the default",
+                "title": "2001 — Ext3 makes replay take seconds",
+                "year": "2001"
+              },
+              {
+                "text": "2008: verification becomes routine",
+                "title": "2008 — stable Ext4 and the copy-on-write era",
+                "year": "2008"
+              }
+            ],
+            "title": "From fsck to copy-on-write",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "Power cut in the lab? Let the journal replay finish before forcing any manual scan: interrupting the repair is the second crash.",
+              "Confirmed data needs fsync: if the program never called it, treat the ok as a promise, not as a written fact.",
+              "Run periodic scrub on ZFS or Btrfs: a checksum without regular reads only finds the rot when it is already late.",
+              "A journal is not a backup: the log protects structure against crashes, but a wrong rm, ransomware, and a dead disk demand a tested external copy."
+            ],
+            "type": "list"
+          },
+          {
+            "text": "Replay the crash scene in your head: what sat in the cache, what had reached the journal, and what the replay will redo or discard. Then compare the three comebacks — full scan sweeping everything, replay repeating the log, copy-on-write swapping the pointer — and ask each one: what does it guarantee and what does it admit losing. Finish by explaining out loud why a database calls fsync on commit.",
+            "title": "How to study this entry",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "sistemas-arquivos"
+        ],
+        "buildsOn": "Uses inodes, blocks and the file-system journal to return to consistency after a crash.",
+        "depth": 3
+      },
+      {
         "id": "shell-scripting",
         "areaId": "f5",
         "title": "Shell scripting: automating boredom",

@@ -31127,5 +31127,127 @@
       "correctIndex": 2,
       "explanation": "Flash wears on writes and erases only in blocks: TRIM avoids copying garbage and wear leveling spreads cycles across all cells."
     }
+  ],
+  "journaling-recuperacao": [
+    {
+      "id": "jrn-q1",
+      "question": "Power dies in the middle of a write with no journal. What is left on disk?",
+      "options": [
+        "Half-written metadata, part new and part old, with no coherence",
+        "Nothing: the disk always finishes the write before powering off",
+        "Only the file name vanishes, the content stays intact",
+        "The whole disk is zeroed for safety"
+      ],
+      "correctIndex": 0,
+      "explanation": "Exactly: the crash interrupts the write sequence and leaves half new, half old with no owner — that is precisely the wreckage the journal exists to undo."
+    },
+    {
+      "id": "jrn-q2",
+      "question": "What does the journal write first, in write-ahead logic?",
+      "options": [
+        "The full intention of the operation, before touching the real blocks",
+        "A compressed copy of all data on the disk",
+        "The user password to unlock recovery",
+        "The report of the last full scan"
+      ],
+      "correctIndex": 0,
+      "explanation": "Exactly: write-ahead means intention first in the log, execution after — on return, the replay knows what to redo and what to discard."
+    },
+    {
+      "id": "jrn-q3",
+      "question": "What is fsync for?",
+      "options": [
+        "Speeding up reads with an in-memory cache",
+        "Deleting the old journal to free space",
+        "Blocking until the bytes are durable on disk",
+        "Defragmenting the file blocks"
+      ],
+      "correctIndex": 2,
+      "explanation": "Exactly: write means the OS received it; fsync blocks until the bytes are durable on storage — without it, the ok is only a promise in RAM."
+    },
+    {
+      "id": "jrn-q4",
+      "question": "What is the difference between journal replay and a full scan?",
+      "options": [
+        "The full scan only works on SSDs and replay only on HDDs",
+        "Both perform exactly the same full sweep",
+        "Replay wipes the disk and the scan restores from backup",
+        "Replay re-reads only the log in seconds; the full scan sweeps everything and takes long"
+      ],
+      "correctIndex": 3,
+      "explanation": "Exactly: replay re-reads only the log and finishes in seconds; the full scan sweeps the whole disk checking block by block, which takes orders of magnitude longer."
+    },
+    {
+      "id": "jrn-q5",
+      "question": "What does ordered mode in ext3 do?",
+      "options": [
+        "Committing metadata before writing any data",
+        "Writing the data before committing metadata to the journal",
+        "Turning the journal off to gain speed",
+        "Writing everything twice into the journal"
+      ],
+      "correctIndex": 1,
+      "explanation": "Exactly: data first on disk, metadata after in the journal — after a crash you lose at most the last seconds, and never inherit stale garbage dressed as new."
+    },
+    {
+      "id": "jrn-q6",
+      "question": "What is copy-on-write?",
+      "options": [
+        "Compressing repeated blocks to save space",
+        "Encrypting each block with its own key",
+        "Writing the new content into a free block and swapping the pointer",
+        "Always keeping two identical copies of each block"
+      ],
+      "correctIndex": 2,
+      "explanation": "Exactly: instead of overwriting the live block, it writes the new content into a free block and swaps the pointer — the old version survives crashes mid-swap."
+    },
+    {
+      "id": "jrn-q7",
+      "question": "What are per-block checksums for on ZFS and Btrfs?",
+      "options": [
+        "Speeding up writes by skipping the journal",
+        "Detecting silent corruption before it spreads",
+        "Replacing the external backup",
+        "Preventing power outages"
+      ],
+      "correctIndex": 1,
+      "explanation": "Exactly: the checksum is verified on each read, so a silently rotted bit is caught before it spreads to backups and replicas."
+    },
+    {
+      "id": "jrn-q8",
+      "question": "After the crash, what does the replay discard?",
+      "options": [
+        "The incomplete transactions in the journal",
+        "Every file created in the last week",
+        "The entire journal, starting from zero",
+        "The users data blocks"
+      ],
+      "correctIndex": 0,
+      "explanation": "Exactly: a transaction with no commit in the log is a draft — replay ignores it and the system returns to the last coherent state."
+    },
+    {
+      "id": "jrn-q9",
+      "question": "Why do databases call fsync on commit?",
+      "options": [
+        "Because fsync makes reads faster",
+        "Because the law mandates fsync on every commit",
+        "Because the journal alone already backs everything up",
+        "Because without durability a committed transaction can evaporate in the crash"
+      ],
+      "correctIndex": 3,
+      "explanation": "Exactly: a committed transaction must be durable; without fsync the crash evaporates acknowledgments and the database lies about what it stored."
+    },
+    {
+      "id": "jrn-q10",
+      "question": "When is a full scan still necessary?",
+      "options": [
+        "Always: replay never excuses a full scan",
+        "Never: the full scan was abolished with the journal",
+        "When corruption lies outside what the journal covers",
+        "Only when the disk is full"
+      ],
+      "correctIndex": 2,
+      "explanation": "Exactly: the journal covers metadata, not content corruption, checksum-less bit rot, or bugs — only the full scan finds that wreckage."
+    }
   ]
 }
