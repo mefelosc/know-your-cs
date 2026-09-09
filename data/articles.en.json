@@ -30376,5 +30376,84 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "design-patterns-avancado": [
+    {
+      "type": "lede",
+      "text": "There comes a point when memorizing the catalog of [design patterns](https://en.wikipedia.org/wiki/Design_pattern) stops helping: the system grows, three teams touch the same code, and every change breaks something else. This entry is about that next step — using domain boundaries to slice the system, events to decouple it, and sagas to live with failure, without turning everything into a distributed tangle."
+    },
+    {
+      "type": "heading",
+      "text": "From the GoF catalog to the domain map"
+    },
+    {
+      "type": "paragraph",
+      "text": "The classic [design pattern](https://en.wikipedia.org/wiki/Design_pattern) catalogs solve the small scale well: creating objects, arranging classes, following solid principles. But they never say where one subsystem ends and the next begins. That is where domain-driven design steps in: instead of asking which classes to create, you ask which language the business speaks. If finance means invoice by what logistics calls a dispatch, forcing a single Document class is asking for trouble — each area deserves its own model, shaped by its own [software architecture](https://en.wikipedia.org/wiki/Software_architecture)."
+    },
+    {
+      "type": "paragraph",
+      "text": "The way out has two names that travel together. A bounded context draws the line: this model holds inside, with these rules, and does not have to hold outside. A ubiquitous language says: inside this context, everyone — developer, analyst, manager — uses the same words with the same meaning, and the code repeats those words in class and method names. When the team argues using the words of the code, and the code uses the words of the conversation, conceptual [coupling](https://en.wikipedia.org/wiki/Coupling) falls away: changing a tax rule no longer forces a change in freight calculation, because each context guards its own vocabulary."
+    },
+    {
+      "type": "heading",
+      "text": "How the system stays organized without freezing"
+    },
+    {
+      "type": "paragraph",
+      "text": "Inside each context, the aggregate is the consistency unit: a cluster of objects that only changes together, with a root that authorizes every change. Think of an order with its line items — nobody edits an item from outside, everything goes through the order, which enforces invariants like totals never going negative. And when something meaningful happens, the aggregate publishes a domain event, such as OrderApproved, for whoever cares to react. This pairing of explicit context boundaries with an [event-driven architecture](https://en.wikipedia.org/wiki/Event-driven_architecture) is what lets teams scale without scaling conflicts."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1994",
+          "title": "[GoF patterns](https://en.wikipedia.org/wiki/Design_pattern)",
+          "text": "Gamma, Helm, Johnson and Vlissides catalog 23 creational, structural and behavioral patterns. The book organizes the vocabulary of the small — classes and objects — while leaving open how to slice whole systems."
+        },
+        {
+          "year": "2003",
+          "title": "Evans on DDD",
+          "text": "Eric Evans publishes Domain-Driven Design and names what was missing: ubiquitous language, bounded contexts and [aggregates](https://en.wikipedia.org/wiki/Aggregate_pattern). Modeling starts from the business, not from the database schema."
+        },
+        {
+          "year": "2008",
+          "title": "Corporate SOA excess",
+          "text": "[Service-oriented architecture](https://en.wikipedia.org/wiki/Service-oriented_architecture) promises reuse through a corporate bus but delivers hidden coupling: giant contracts, lockstep deploys and a hub that becomes a single point of failure. The lesson sticks — distributing without autonomy just spreads the monolith around."
+        },
+        {
+          "year": "2014",
+          "title": "Microservices manifesto",
+          "text": "Lewis and Fowler name [microservices](https://en.wikipedia.org/wiki/Microservices): small services, independently deployable, each owning its data and its release cadence. The idea thrives where a real bounded context exists — and becomes a running joke wherever it is just sliced-up CRUD."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Slice by context, survive distribution"
+    },
+    {
+      "type": "paragraph",
+      "text": "The most common mistake is decomposing by database: one service for Customer, one for Order, one for Product, each mirroring a table, all reading each other's tables. That is distributed CRUD, and it delivers the worst of both worlds — the latency of [distributed computing](https://en.wikipedia.org/wiki/Distributed_computing) with the rigidity of a [monolith](https://en.wikipedia.org/wiki/Monolithic_application). The right cut follows the context: Sales owns the order as a commercial intent, Inventory owns the physical reservation, and neither reads the other's internal tables. Communication goes through explicit contracts, events or well-defined calls, and each side evolves its internal schema without asking permission. If two services must always change together and deploy together, the cut is wrong: merge them back without shame, because redrawing boundaries is part of the craft."
+    },
+    {
+      "type": "paragraph",
+      "text": "With no single transaction spanning everything, confirming a purchase becomes a chain of local steps — reserve stock, charge the card, issue the invoice — each able to fail. A [saga](https://en.wikipedia.org/wiki/Saga_pattern) organizes that chain with compensations: if payment fails after the reservation, an action undoes the reservation instead of leaving debris behind. In choreography each service hears events and decides the next step alone, simple at first and confusing as the flow grows because the logic ends up scattered; in orchestration a central coordinator drives each step and handles errors in one place, at the cost of one more component. Either way the design assumes [eventual consistency](https://en.wikipedia.org/wiki/Eventual_consistency): the system sits temporarily inconsistent mid-saga, so every step must be safe to retry and the user must see honest states like payment pending, as the [distributed transaction](https://en.wikipedia.org/wiki/Distributed_transaction) literature warns. And the symptom of excess is well known: ten deploys that only ship together, any wobble cascading everywhere. A real microservice deploys alone and fails alone without taking its neighbors down — so the humble rule is to start modular inside the monolith and only extract a service when one context needs different scale, technology or release pace, reaching across explicit [API](https://en.wikipedia.org/wiki/API) contracts."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Draw contexts before services: if two areas use the same word with different meanings, they are two contexts — forcing one shared model charges interest on every change.",
+        "Small aggregate, explicit event: one root per local transaction, invariants guarded at the root, meaningful facts published for whoever wants to listen.",
+        "Cut by business capability, never by table: the data owner decides the internal schema and exposes a contract; reading someone else's tables directly is the first step toward the distributed monolith.",
+        "Saga with compensation designed on day one: every distributed step must say what undoes it, what is safe to retry, and what the user sees while confirmation is still in flight."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "How to study this entry",
+      "text": "Explain out loud the difference between decomposing by context and decomposing by table, using an order-and-inventory example. Then sketch the 4-stop timeline from memory and say when choreography is enough and when orchestration pays off. If you stall on why sagas exist, return to the sagas section — the exam demands 100%."
+    }
   ]
 }

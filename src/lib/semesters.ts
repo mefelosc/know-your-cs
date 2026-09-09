@@ -246,6 +246,20 @@ export const SEMESTERS: SemesterMeta[] = [
       tagline: 'Prove and reflect: interviews and ethics.',
       milestone: '2015 · Blind 75 — patterns, not panic'
     }
+  },
+  {
+    id: 'f16',
+    topicIds: ['design-patterns-avancado'],
+    pt: {
+      name: 'Fase 16 — Escala e Segurança',
+      tagline: 'Domínios, testes e segredos: software que aguenta o mundo.',
+      milestone: '2011 · Software devora o mundo (Andreessen)'
+    },
+    en: {
+      name: 'Phase 16 — Scale and Security',
+      tagline: 'Domains, tests and secrets: software that holds up the world.',
+      milestone: '2011 · Software eats the world (Andreessen)'
+    }
   }
 ];
 

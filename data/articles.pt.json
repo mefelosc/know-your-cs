@@ -30376,5 +30376,84 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "design-patterns-avancado": [
+    {
+      "type": "lede",
+      "text": "Existe um momento em que decorar a lista de [padrões de projeto](https://pt.wikipedia.org/wiki/Padr%C3%A3o_de_projeto_de_software) para de ajudar: o sistema cresce, três times mexem no mesmo código e cada mudança quebra outra parte. Este verbete é sobre esse degrau seguinte — usar domínio para fatiar o sistema, eventos para desacoplar e sagas para lidar com falha, sem transformar tudo num emaranhado distribuído."
+    },
+    {
+      "type": "heading",
+      "text": "Do catálogo GoF ao mapa do domínio"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os catálogos clássicos de [padrões de projeto](https://pt.wikipedia.org/wiki/Padr%C3%A3o_de_projeto_de_software) resolvem bem o pequeno: criar objetos, organizar classes, seguir princípios como [SOLID](https://pt.wikipedia.org/wiki/SOLID). Mas eles não dizem onde um subsistema termina e outro começa. É aí que entra o desenho orientado ao domínio: em vez de perguntar que classes criar, você pergunta que linguagem o negócio fala. Se o financeiro chama de fatura o que o logística chama de despacho, forçar uma classe única chamada Documento é pedir confusão — cada área merece seu modelo."
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída tem dois nomes que andam juntos. O contexto delimitado diz: este modelo vale aqui dentro, com estas regras, e não precisa valer lá fora. A linguagem ubíqua diz: dentro deste contexto, todo mundo — programador, analista, gerente — usa as mesmas palavras com o mesmo sentido, e o código repete essas palavras nos nomes de classes e métodos. Quando o time discute usando os termos do código, e o código usa os termos da conversa, o [acoplamento](https://pt.wikipedia.org/wiki/Acoplamento) conceitual cai: mudar regra fiscal não obriga a mexer no cálculo de frete, porque cada contexto guarda o seu vocabulário."
+    },
+    {
+      "type": "heading",
+      "text": "Como o sistema se organiza sem travar"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dentro de cada contexto, o agregado é a unidade de consistência: um grupo de objetos que só muda junto, com uma raiz que autoriza qualquer alteração. Pense num pedido com seus itens — ninguém edita item por fora, tudo passa pelo pedido, que garante invariantes como total nunca negativo. E quando algo relevante acontece, o agregado publica um evento de domínio, como PedidoAprovado, numa [fila de mensagens](https://pt.wikipedia.org/wiki/Fila_de_mensagens): quem precisa reage, quem não precisa nem fica sabendo. Essa combinação de [arquitetura de software](https://pt.wikipedia.org/wiki/Arquitetura_de_software) explícita com [modelagem de dados](https://pt.wikipedia.org/wiki/Modelagem_de_dados) por contexto é o que permite escalar times sem escalar conflitos."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1994",
+          "title": "[Padrões GoF](https://pt.wikipedia.org/wiki/Padr%C3%A3o_de_projeto_de_software)",
+          "text": "Gamma, Helm, Johnson e Vlissides catalogam 23 padrões de criação, estrutura e comportamento. O livro organiza o vocabulário do pequeno — classes e objetos — mas deixa em aberto como fatiar sistemas inteiros."
+        },
+        {
+          "year": "2003",
+          "title": "DDD de Eric Evans",
+          "text": "Eric Evans publica o desenho orientado ao domínio e dá nome ao que faltava: linguagem ubíqua, contexto delimitado e agregados. Modelar passa a começar pelo negócio, não pelo banco de dados."
+        },
+        {
+          "year": "2008",
+          "title": "Excesso da SOA corporativa",
+          "text": "A [arquitetura orientada a serviços](https://pt.wikipedia.org/wiki/Arquitetura_orientada_a_servi%C3%A7os) promete reuso via barramento corporativo, mas entrega acoplamento escondido: contratos gigantes, deploys combinados e um centro que vira ponto único de falha. A lição fica — distribuir sem autonomia só espalha o monolito."
+        },
+        {
+          "year": "2014",
+          "title": "Manifesto dos microsserviços",
+          "text": "Lewis e Fowler batizam os [microsserviços](https://pt.wikipedia.org/wiki/Microsservi%C3%A7o): serviços pequenos, independentes, donos dos próprios dados e do próprio deploy. A ideia vinga onde há contexto delimitado de verdade — e vira piada pronta onde é só CRUD fatiado."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Fatiar por contexto e sobreviver à distribuição"
+    },
+    {
+      "type": "paragraph",
+      "text": "O erro mais comum é decompor pelo banco: um serviço para Cliente, um para Pedido, um para Produto, cada um espelhando uma tabela, todos consultando as tabelas uns dos outros. Isso é CRUD distribuído, e o resultado é o pior dos mundos — latência de [computação distribuída](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_distribu%C3%ADda) com rigidez de monolito. A decomposição certa segue o contexto: Vendas é dona do pedido como intenção comercial, Estoque é dono da reserva física, e nenhum lê a tabela interna do outro. A comunicação passa por contratos explícitos, como eventos ou chamadas bem definidas, e cada lado evolui seu esquema interno sem pedir permissão. Se dois serviços precisam sempre mudar juntos e implantar juntos, o corte está errado: junte-os de volta sem vergonha, pois [refatoração](https://pt.wikipedia.org/wiki/Refatora%C3%A7%C3%A3o) de fronteira faz parte do jogo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Sem transação única cobrindo tudo, confirmar uma compra vira uma sequência de passos locais — reservar estoque, cobrar cartão, emitir nota — cada um com sua possibilidade de falha. A saga organiza essa sequência com compensações: se o pagamento falha depois da reserva, uma ação desfaz a reserva em vez de deixar sujeira. Na coreografia, cada serviço ouve eventos e decide sozinho o próximo passo, o que é simples no começo e confuso quando o fluxo cresce, porque a regra fica espalhada; na orquestração, um coordenador central manda cada etapa e trata os erros num lugar só, ao custo de um componente a mais. O projeto assume [consistência eventual](https://pt.wikipedia.org/wiki/Consist%C3%AAncia_eventual): o sistema fica temporariamente inconsistente no meio da saga, o que exige operações com [idempotência](https://pt.wikipedia.org/wiki/Idempot%C3%AAncia) garantida e estados visíveis como pagamento pendente, conforme manda o [teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP). E o sintoma do exagero é conhecido: dez deploys que só saem juntos e qualquer instabilidade derrubando tudo em cascata. Microsserviço de verdade se implanta sozinho e cai sozinho sem levar os vizinhos, com [tolerância a falhas](https://pt.wikipedia.org/wiki/Toler%C3%A2ncia_a_falhas) de verdade — por isso a regra humilde é começar modular no monolito e só extrair um serviço quando um contexto pedir escala, tecnologia ou ritmo diferente, evitando o [banco de dados distribuído](https://pt.wikipedia.org/wiki/Banco_de_dados_distribu%C3%ADdo) até doer."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Desenhe contextos antes de serviços: se duas áreas usam a mesma palavra com sentido diferente, são dois contextos — e forçar um modelo único cobra juros em cada mudança.",
+        "Agregado pequeno, evento explícito: uma raiz por transação local, invariantes protegidos na raiz e fatos relevantes publicados para quem quiser ouvir.",
+        "Corte por capacidade de negócio, nunca por tabela: o dono dos dados decide o esquema interno e expõe contrato; leitura direta na tabela alheia é o primeiro passo para o monolito distribuído.",
+        "Saga com compensação desenhada no dia um: todo passo distribuído precisa dizer o que desfaz, o que repete com segurança e o que o usuário vê enquanto a confirmação não chega."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Explique em voz alta a diferença entre decompor por contexto e decompor por tabela, usando um exemplo de pedido e estoque. Depois desenhe de memória a linha do tempo em 4 paradas e diga quando coreografia basta e quando orquestração compensa. Se travar no porquê da saga existir, volte à seção de sagas — a prova exige 100%."
+    }
   ]
 }

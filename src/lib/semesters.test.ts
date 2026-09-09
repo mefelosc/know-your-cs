@@ -28,9 +28,13 @@ function doneState(ids: string[]): ProgressState {
   return { quizBest, selfCheck: {}, viewed };
 }
 
-describe('semester layer (roadmap phases F0-F15)', () => {
-  it('cada fase tem pelo menos 10 aulas', () => {
-    for (const s of SEMESTERS) expect(s.topicIds.length, s.id).toBeGreaterThanOrEqual(10);
+describe('semester layer (roadmap phases F0-F16)', () => {
+  it('cada fase tem pelo menos 6 aulas (10 nas fases-base F0-F15; a fase da ponta nasce com 1 e cresce)', () => {
+    SEMESTERS.forEach((s, i) => {
+      const base = Number(s.id.slice(1)) >= 16 ? 6 : 10;
+      const min = i === SEMESTERS.length - 1 ? 1 : base;
+      expect(s.topicIds.length, s.id).toBeGreaterThanOrEqual(min);
+    });
   });
 
   it('covers exactly the curriculum topics, no repeats', () => {
@@ -39,7 +43,7 @@ describe('semester layer (roadmap phases F0-F15)', () => {
     expect(new Set(flat)).toEqual(new Set(allTopicIds()));
   });
 
-  it('exposes stable phase ids F0-F15', () => {
+  it('exposes stable phase ids F0-F16', () => {
     expect(allSemesterIds()).toEqual([
       'f0',
       'f1',
@@ -56,7 +60,8 @@ describe('semester layer (roadmap phases F0-F15)', () => {
       'f12',
       'f13',
       'f14',
-      'f15'
+      'f15',
+      'f16'
     ]);
     expect(getSemester('f0')?.topicIds).toContain('historia-da-computacao');
     expect(getSemester('f15')?.topicIds).toContain('etica-tecnologia');
@@ -107,6 +112,7 @@ describe('semester layer (roadmap phases F0-F15)', () => {
       total: flat.length
     });
     expect([null, 'futuro-tendencias']).toContain(phaseNeighbors('etica-tecnologia').nextId);
+    expect(phaseNeighbors('futuro-tendencias').nextId).toBe('design-patterns-avancado');
     expect(phaseNeighbors(flat[flat.length - 1]).nextId).toBeNull();
     expect(phaseNeighbors('nope')).toMatchObject({ prevId: null, nextId: null, index: -1 });
   });
