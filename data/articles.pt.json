@@ -27532,5 +27532,84 @@
       "title": "Como estudar este verbete",
       "text": "Como estudar este verbete | Explique sem olhar a diferença entre o 5-valor (imediato), o 5-gaveta (registrador) e o 5-endereço (direto). Simule com a mão: x2 aponta um vetor e o deslocamento escolhe o elemento — ande o índice como num laço. Recite sem olhar: 1954, 1970, 1985, 2010 — índice no 704, exagero do PDP-11, corte RISC, lista congelada no RISC-V. A prova exige 100%."
     }
+  ],
+  "interrupcoes-excecoes": [
+    {
+      "type": "lede",
+      "text": "E se a CPU parasse de perguntar sem parar \"chegou alguma coisa?\" para cada teclado, disco e placa de rede — e em vez disso cada dispositivo batesse à porta quando precisasse? Esta aula apresenta interrupções e exceções: o hardware que avisa em vez de ser perguntado (adeus, polling), o vetor de interrupções com a rotina que salva o contexto, atende e restaura tudo como se nada tivesse acontecido, a diferença entre a exceção síncrona que nasce dentro da instrução (divisão por zero, page fault, a [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema)) e a [interrupção](https://pt.wikipedia.org/wiki/Interrupção) assíncrona que chega de fora a qualquer hora, e a etiqueta das urgências — máscara, prioridade e a NMI que ninguém cala. O quarto tópico da Fase 4 — CPU e Assembly, logo após modos de endereçamento."
+    },
+    {
+      "type": "heading",
+      "text": "Pare de perguntar: polling contra interrupção"
+    },
+    {
+      "type": "paragraph",
+      "text": "O jeito ingênuo de cuidar de um dispositivo chama-se polling: a CPU entra num laço perguntando \"tem dado? tem dado? tem dado?\", milhões de vezes por segundo, e na imensa maioria das vezes a resposta é não. Funciona, mas queima processador à toa — é como apertar F5 na página o dia inteiro em vez de ativar a notificação. A [interrupção](https://pt.wikipedia.org/wiki/Interrupção) inverte a lógica: a CPU segue a vida executando o programa, e quando o teclado recebe uma tecla ou o disco termina de ler um bloco, o dispositivo levanta um sinal elétrico pedindo atenção. Só então a CPU larga o que fazia, atende e volta. Guarde assim: no polling a CPU pergunta; na interrupção o hardware avisa."
+    },
+    {
+      "type": "paragraph",
+      "text": "E quem atende a porta precisa de uma agenda: o vetor de interrupções. Cada fonte de [interrupção](https://pt.wikipedia.org/wiki/Interrupção) tem um número, e o vetor é a tabela que diz \"interrupção número N → a rotina de atendimento mora neste endereço\". Essa rotina, a ISR (Interrupt Service Routine, ou handler), segue um ritual rígido: primeiro salva o contexto — contador de programa, registradores, flags — geralmente na pilha; depois faz o serviço (lê a tecla, copia o bloco do disco); por fim restaura tudo e executa o retorno de interrupção, e o programa interrompido continua exatamente de onde parou, sem nem desconfiar que foi pausado. Sem salvar e restaurar o contexto direito, a conta do programa principal voltava errada — por isso o ritual é sagrado."
+    },
+    {
+      "type": "heading",
+      "text": "Culpa de quem: exceção síncrona contra interrupção assíncrona"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nem todo desvio nasce do lado de fora. A [exceção](https://pt.wikipedia.org/wiki/Exceção) é síncrona: ela nasce dentro da própria instrução que está executando, no mesmo ponto, toda vez que o programa repetir a dose. Divisão por zero, instrução ilegal, acesso a endereço proibido, page fault quando a página não está na RAM — tudo isso é o programa tropeçando nos próprios pés, e a CPU desvia para o tratador correspondente. O caso mais nobre é a [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema): uma exceção de propósito, o jeito oficial de um programa de usuário pedir um favor ao kernel — \"leia este arquivo para mim\" — sem poder fuçar o hardware diretamente. Exceção, portanto, tem culpado e tem endereço: dá para apontar a instrução que causou."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [interrupção](https://pt.wikipedia.org/wiki/Interrupção), por contraste, é assíncrona: chega de fora, a qualquer momento, entre uma instrução e outra, sem nenhuma relação com o que a CPU executava. Tecla apertada, pacote que chegou na placa de rede, disco avisando \"terminei\", e o mais famoso de todos — o timer que dispara dezenas de vezes por segundo e permite ao sistema operacional repartir a CPU entre processos (é assim que nasce a multitarefa preemptiva: ninguém cede a vez, o relógio toma). A mecânica de atender é a mesma da exceção — salvar contexto, rodar a rotina, restaurar —, mas ninguém \"errou\": não há instrução culpada, e o programa rodaria perfeitamente sem ela, só que sozinho na máquina."
+    },
+    {
+      "type": "heading",
+      "text": "Onde isto se encaixa e para que serve"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este é o quarto tópico da Fase 4 — CPU e Assembly, logo após modos de endereçamento: lá você aprendeu como cada instrução encontra seus operandos, aqui você aprendeu como o mundo lá fora encontra a CPU — e como a CPU encontra o kernel. Falta só a etiqueta das urgências: nem toda [interrupção](https://pt.wikipedia.org/wiki/Interrupção) pode furar qualquer fila. Cada linha pode ser mascarada, isto é, temporariamente ignorada enquanto a CPU executa um trecho crítico que não pode ser pausado; fontes urgentes têm prioridade sobre as comuns; e existe a NMI, a interrupção não mascarável, que passa por cima de tudo — reservada para emergências de hardware como falha de energia ou erro grave de memória. Serve para entender drivers, preempção e chamadas de sistema de verdade: todo SO moderno é, no fundo, um despachante de interrupções e exceções. Feche a aula recitando: polling pergunta, interrupção avisa; vetor aponta, ISR salva e restaura; exceção é síncrona e tem culpado, interrupção é assíncrona e chega de fora; máscara segura, prioridade ordena, NMI ninguém cala."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1958",
+          "title": "O IBM 709 delega a E/S e é avisado",
+          "text": "Os canais de entrada e saída do 709 tocam a transferência sozinhos e avisam a CPU com uma [interrupção](https://pt.wikipedia.org/wiki/Interrupção) quando terminam: nasce a ideia de não prender o processador esperando dispositivo lento."
+        },
+        {
+          "year": "1959",
+          "title": "O PDP-1 organiza a fila com o sequence break",
+          "text": "O PDP-1 traz um sistema de interrupções com linhas de prioridade: vários dispositivos podem pedir atenção e a máquina decide quem atende primeiro — o ancestral da máscara e da prioridade."
+        },
+        {
+          "year": "1964",
+          "title": "O System/360 batiza as exceções e a chamada oficial",
+          "text": "O System/360 formaliza as interrupções de programa (o que hoje chamamos de [exceção](https://pt.wikipedia.org/wiki/Exceção)) e a instrução SVC, a [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) oficial: pedir favor ao kernel vira parte da arquitetura."
+        },
+        {
+          "year": "1978",
+          "title": "O 8086 congela a lista: vetor, máscara e NMI",
+          "text": "O Intel 8086 fixa a tabela com 256 vetores de [interrupção](https://pt.wikipedia.org/wiki/Interrupção), a linha INTR mascarável para os pedidos comuns e a NMI não mascarável para as emergências — o desenho que os PCs carregam até hoje."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Polling contra [interrupção](https://pt.wikipedia.org/wiki/Interrupção) (perguntar vs. avisar): no polling a CPU gasta o processador perguntando sem parar se há novidade; na interrupção o dispositivo levanta um sinal e a CPU só larga o programa quando há algo real para atender.",
+        "Vetor de interrupções e ISR com salvar e restaurar contexto: cada fonte tem um número e o vetor aponta a rotina de atendimento; a ISR salva contador de programa, registradores e flags na pilha, faz o serviço, restaura tudo e devolve o programa exatamente de onde parou.",
+        "[Exceção](https://pt.wikipedia.org/wiki/Exceção) síncrona contra interrupção assíncrona: a exceção nasce dentro da instrução e se repete no mesmo ponto — divisão por zero, page fault, instrução ilegal e a [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) de propósito; a interrupção chega de fora a qualquer momento — tecla, disco, pacote, timer da preempção — sem instrução culpada.",
+        "Máscara, prioridade e NMI (a etiqueta das urgências): linhas comuns podem ser mascaradas em trechos críticos, urgentes passam na frente por prioridade, e a interrupção não mascarável (NMI) fura tudo — reservada a emergências de hardware como falha de energia."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Como estudar este verbete | Como estudar este verbete | Explique sem olhar por que polling desperdiça CPU e como a interrupção inverte a pergunta. Simule com a mão o ritual da ISR: salve o contexto, atenda, restaure — e diga o que quebra se pular o salvamento. Recite sem olhar: 1958, 1959, 1964, 1978 — E/S do 709, sequence break do PDP-1, SVC do System/360, vetor e NMI do 8086. A prova exige 100%."
+    }
   ]
 }

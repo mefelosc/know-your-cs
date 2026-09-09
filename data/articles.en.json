@@ -27532,5 +27532,84 @@
       "title": "How to study this entry",
       "text": "How to study this entry | Explain without looking the difference between 5-the-value (immediate), 5-the-cubbyhole (register), and 5-the-address (direct). Simulate by hand: x2 points at an array and the displacement picks the element — walk the index as in a loop. Recite without looking: 1954, 1970, 1985, 2010 — index on the 704, PDP-11 excess, RISC cut, list frozen on RISC-V. The exam demands 100%."
     }
+  ],
+  "interrupcoes-excecoes": [
+    {
+      "type": "lede",
+      "text": "What if the CPU stopped asking \"anything new?\" over and over to every keyboard, disk, and network card — and instead each device knocked on the door only when needed? This lesson covers interrupts and exceptions: the hardware that notifies instead of being polled (goodbye, polling), the interrupt vector with the routine that saves the context, serves, and restores everything as if nothing happened, the difference between the synchronous exception born inside the instruction (division by zero, page fault, the [system call](https://en.wikipedia.org/wiki/System_call)) and the asynchronous [interrupt](https://en.wikipedia.org/wiki/Interrupt) arriving from outside at any time, and the etiquette of urgency — masking, priority, and the NMI nobody can silence. The fourth topic of Phase 4 — CPU and Assembly, right after addressing modes."
+    },
+    {
+      "type": "heading",
+      "text": "Stop asking: polling versus interrupt"
+    },
+    {
+      "type": "paragraph",
+      "text": "The naive way to look after a device is called polling: the CPU spins in a loop asking \"any data? any data? any data?\", millions of times per second, and the answer is almost always no. It works, but it burns processor time for nothing — like hitting refresh on a page all day instead of turning on notifications. The [interrupt](https://en.wikipedia.org/wiki/Interrupt) flips the logic: the CPU goes on with its program, and when the keyboard receives a key or the disk finishes reading a block, the device raises an electrical signal asking for attention. Only then does the CPU drop what it was doing, serve it, and come back. Remember it like this: with polling the CPU asks; with interrupts the hardware tells."
+    },
+    {
+      "type": "paragraph",
+      "text": "And whoever answers the door needs a schedule: the interrupt vector. Each [interrupt](https://en.wikipedia.org/wiki/Interrupt) source has a number, and the vector is the table that says \"interrupt number N → its service routine lives at this address\". That routine, the ISR (Interrupt Service Routine, or handler), follows a strict ritual: first it saves the context — program counter, registers, flags — usually onto the stack; then it does the job (reads the key, copies the disk block); finally it restores everything and executes the interrupt return, and the interrupted program resumes exactly where it stopped, never suspecting it was paused. Without saving and restoring the context properly, the main program would come back to corrupted math — which is why the ritual is sacred."
+    },
+    {
+      "type": "heading",
+      "text": "Whose fault: synchronous exception versus asynchronous interrupt"
+    },
+    {
+      "type": "paragraph",
+      "text": "Not every detour is born outside. An [exception](https://en.wikipedia.org/wiki/Exception_handling) is synchronous: it is born inside the very instruction being executed, at the same spot, every time the program repeats the offense. Division by zero, illegal instruction, access to a forbidden address, page fault when the page is not in RAM — all of these are the program tripping over its own feet, and the CPU diverts to the matching handler. The noblest case is the [system call](https://en.wikipedia.org/wiki/System_call): an on-purpose exception, the official way for a user program to ask the kernel a favor — \"read this file for me\" — without touching the hardware directly. An exception therefore has a culprit and an address: you can point at the instruction that caused it."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [interrupt](https://en.wikipedia.org/wiki/Interrupt), by contrast, is asynchronous: it arrives from outside, at any moment, between one instruction and the next, with no relation to whatever the CPU was running. A pressed key, a packet arriving at the network card, the disk reporting \"done\", and the most famous of all — the timer firing dozens of times per second so the operating system can share the CPU among processes (this is how preemptive multitasking is born: nobody yields, the clock takes). The serving mechanics match the exception's — save context, run the routine, restore — but nobody \"erred\": there is no guilty instruction, and the program would run perfectly fine without it, just alone on the machine."
+    },
+    {
+      "type": "heading",
+      "text": "Where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "This is the fourth topic of Phase 4 — CPU and Assembly, right after addressing modes: there you learned how each instruction finds its operands, here you learned how the outside world finds the CPU — and how the CPU finds the kernel. Only the etiquette of urgency is left: not every [interrupt](https://en.wikipedia.org/wiki/Interrupt) may jump any queue. Each line can be masked, that is, temporarily ignored while the CPU runs a critical section that must not be paused; urgent sources outrank common ones by priority; and there is the NMI, the non-maskable interrupt, which overrules everything — reserved for hardware emergencies such as power failure or severe memory errors. It matters for understanding drivers, preemption, and real system calls: every modern OS is, at heart, a dispatcher of interrupts and exceptions. Close the lesson by reciting: polling asks, interrupts tell; the vector points, the ISR saves and restores; exceptions are synchronous and have a culprit, interrupts are asynchronous and arrive from outside; the mask holds, priority orders, and nobody silences the NMI."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1958",
+          "title": "The IBM 709 delegates I/O and gets notified",
+          "text": "The 709's input/output channels carry the transfer on their own and notify the CPU with an [interrupt](https://en.wikipedia.org/wiki/Interrupt) when done: the idea is born of not holding the processor hostage to slow devices."
+        },
+        {
+          "year": "1959",
+          "title": "The PDP-1 queues with the sequence break",
+          "text": "The PDP-1 brings an interrupt system with priority lines: several devices can request attention and the machine decides whom to serve first — the ancestor of masking and priority."
+        },
+        {
+          "year": "1964",
+          "title": "System/360 names exceptions and the official call",
+          "text": "System/360 formalizes program interruptions (what we now call [exceptions](https://en.wikipedia.org/wiki/Exception_handling)) and the SVC instruction, the official [system call](https://en.wikipedia.org/wiki/System_call): asking the kernel a favor becomes part of the architecture."
+        },
+        {
+          "year": "1978",
+          "title": "The 8086 freezes the list: vector, mask, and NMI",
+          "text": "The Intel 8086 fixes the table of 256 [interrupt](https://en.wikipedia.org/wiki/Interrupt) vectors, the maskable INTR line for common requests, and the non-maskable NMI for emergencies — the design PCs still carry today."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Polling versus [interrupt](https://en.wikipedia.org/wiki/Interrupt) (asking vs. telling): in polling the CPU spends processor time asking nonstop whether there is news; with interrupts the device raises a signal and the CPU only drops the program when there is something real to serve.",
+        "Interrupt vector and ISR with context save and restore: each source has a number and the vector points to the service routine; the ISR saves the program counter, registers, and flags onto the stack, does the job, restores everything, and returns the program to exactly where it stopped.",
+        "Synchronous [exception](https://en.wikipedia.org/wiki/Exception_handling) versus asynchronous interrupt: the exception is born inside the instruction and repeats at the same spot — division by zero, page fault, illegal instruction, and the on-purpose [system call](https://en.wikipedia.org/wiki/System_call); the interrupt arrives from outside at any time — key, disk, packet, preemption timer — with no guilty instruction.",
+        "Mask, priority, and NMI (the etiquette of urgency): common lines can be masked during critical sections, urgent ones jump ahead by priority, and the non-maskable interrupt (NMI) overrules everything — reserved for hardware emergencies such as power failure."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "How to study this entry",
+      "text": "How to study this entry | How to study this entry | Explain without looking why polling wastes CPU and how the interrupt flips the question. Walk through the ISR ritual by hand: save the context, serve, restore — and say what breaks if you skip the saving. Recite without looking: 1958, 1959, 1964, 1978 — 709 I/O, PDP-1 sequence break, System/360 SVC, 8086 vector and NMI. The exam requires 100%."
+    }
   ]
 }
