@@ -25996,6 +25996,260 @@
         "depth": 3
       },
       {
+        "id": "hierarquia-memoria",
+        "areaId": "f4",
+        "title": "Memory hierarchy",
+        "why": "From registers to disk: latencies that decide everything.",
+        "explainPrompt": "Explain the register→disk pyramid, temporal and spatial locality, cache lines and miss cost.",
+        "readings": [
+          {
+            "title": "Memory hierarchy (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Memory_hierarchy",
+            "desc": "The pyramid itself: levels and gaps, in English."
+          },
+          {
+            "title": "Locality of reference (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Locality_of_reference",
+            "desc": "Why the pyramid works: locality, in English."
+          }
+        ],
+        "books": [
+          {
+            "title": "Computer Organization and Design",
+            "author": "Patterson & Hennessy",
+            "chapter": "Cap. 5: hierarquia de memória",
+            "desc": "O capítulo da pirâmide no padrão-ouro."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "hm-q1",
+            "question": "What is the correct order of the memory pyramid, from the top (fastest) to the bottom (slowest)?",
+            "options": [
+              "Registers → cache → RAM → SSD → hard drive",
+              "Cache → registers → SSD → RAM → hard drive",
+              "RAM → cache → registers → hard drive → SSD",
+              "Hard drive → SSD → RAM → cache → registers"
+            ],
+            "correctIndex": 0,
+            "explanation": "The order from fastest and smallest to slowest and biggest is: registers → cache (L1/L2/L3) → RAM → SSD → hard drive."
+          },
+          {
+            "id": "hm-q2",
+            "question": "What is temporal locality?",
+            "options": [
+              "Accessing neighboring addresses in sequence",
+              "Storing data on disk instead of RAM",
+              "Reusing the same address within a short time window",
+              "Increasing the size of RAM"
+            ],
+            "correctIndex": 2,
+            "explanation": "Temporal locality = reusing the same address shortly (loop counter, accumulator variable). That is why just-used data stays on the fast floors."
+          },
+          {
+            "id": "hm-q3",
+            "question": "What is spatial locality?",
+            "options": [
+              "Repeating the same address many times in the loop",
+              "Swapping RAM for an SSD",
+              "Executing instructions out of order",
+              "Using one address and then its neighboring addresses"
+            ],
+            "correctIndex": 3,
+            "explanation": "Spatial locality = using one address and then its neighbors (next array element, next instruction). The cache line exploits this by bringing 64 neighboring bytes along for the ride."
+          },
+          {
+            "id": "hm-q4",
+            "question": "What is a cache line?",
+            "options": [
+              "The cable connecting RAM to the motherboard",
+              "The block of bytes (e.g. 64) brought in on each cache access",
+              "The most executed instruction of the program",
+              "The disk sector holding virtual memory"
+            ],
+            "correctIndex": 1,
+            "explanation": "The cache line (typically 64 bytes) is the block moved on each miss: the requested byte plus neighbors, arriving before they are even asked for."
+          },
+          {
+            "id": "hm-q5",
+            "question": "In `for (i = 0; i < n; i++) sum += i`, the variable `i` is touched millions of times. Which locality explains why it almost never leaves the fast levels?",
+            "options": [
+              "Temporal locality: the counter is reused every iteration",
+              "Spatial locality: the counter occupies 64 bytes",
+              "Neither: loop variables always go to RAM",
+              "Neither: registers are not part of the hierarchy"
+            ],
+            "correctIndex": 0,
+            "explanation": "The counter is read and written every iteration within a tiny window: reuse of the same address = temporal locality, and it lives in registers/cache the whole loop."
+          },
+          {
+            "id": "hm-q6",
+            "question": "A large matrix is stored row by row in memory. Which traversal is faster, and why?",
+            "options": [
+              "Sweeping by columns, because it touches fewer elements",
+              "Either: the total element count is the same",
+              "Sweeping row by row, exploiting spatial locality",
+              "Sweeping by columns, because the cache prefers jumps"
+            ],
+            "correctIndex": 2,
+            "explanation": "The matrix is stored by rows: sweeping row by row uses neighboring addresses (hits after the line's first miss); sweeping by columns jumps row to row and suffers a miss per access."
+          },
+          {
+            "id": "hm-q7",
+            "question": "Roughly: how many times slower is a RAM access (~100 ns) than an L1 hit (~1 ns)?",
+            "options": [
+              "About 2 times slower",
+              "About 10 times slower",
+              "Equally fast: the cache only saves energy",
+              "About 100 times slower"
+            ],
+            "correctIndex": 3,
+            "explanation": "L1 ~1 ns versus RAM ~100 ns: about 100 times slower. Each cache miss reaching RAM costs hundreds of stalled processor cycles."
+          },
+          {
+            "id": "hm-q8",
+            "question": "“My program is slow because of memory; I will double the RAM and it will double in speed.” Where is the mistake?",
+            "options": [
+              "Not necessarily: if the bottleneck is the access pattern, more RAM does not cut misses",
+              "Yes, always: twice the RAM doubles any program's speed",
+              "Yes, because RAM is faster than cache",
+              "No, because bigger RAM makes each access slower"
+            ],
+            "correctIndex": 0,
+            "explanation": "Classic trap: if the bottleneck is the access pattern (miss after miss), doubling RAM changes nothing — data keeps arriving slowly. Size helps when memory is short; access speed is a different problem."
+          },
+          {
+            "id": "hm-q9",
+            "question": "Does a giant cache eliminate all misses?",
+            "options": [
+              "Yes: infinite cache means a hit on 100% of accesses",
+              "No: the first touch of each block (compulsory miss) always pays full cost",
+              "Yes, as long as the cache is L1",
+              "No, because bigger cache is slower than disk"
+            ],
+            "correctIndex": 1,
+            "explanation": "A bigger cache holds more working set and cuts capacity misses, but never reaches zero: the first touch of each line (compulsory miss) and accesses with no reuse still pay full fare."
+          },
+          {
+            "id": "hm-q10",
+            "question": "“I swapped the HDD for an SSD, now I have memory as fast as RAM.” Right or wrong?",
+            "options": [
+              "Yes: SSDs use flash memory, so they equal RAM",
+              "Yes, if the SSD is NVMe",
+              "No: the SSD is ~1000x slower than RAM and stays in the pyramid's basement",
+              "No, because the SSD sits outside the computer"
+            ],
+            "correctIndex": 2,
+            "explanation": "An SSD (~100 µs) is about 1000 times slower than RAM (~100 ns). An SSD is fast for a disk; for memory, it is still a distant basement."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Latency Numbers Every Programmer Should Know: Crash Course System Design #1",
+            "url": "https://www.youtube.com/watch?v=FqR5vESuKe0",
+            "meta": "ByteByteGo · System Design",
+            "desc": "ns, us, ms: the numbers every optimization consults."
+          },
+          {
+            "title": "Memory & Storage: Crash Course Computer Science #19",
+            "url": "https://www.youtube.com/watch?v=TQCr9RV7twk",
+            "meta": "CrashCourse",
+            "desc": "From punch cards to core: how memory got fast."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/ComputerMemoryHierarchy.svg/960px-ComputerMemoryHierarchy.svg.png",
+          "alt": "Memory hierarchy pyramid",
+          "caption": "Fast and small on top, slow and huge below — the whole pyramid.",
+          "credit": "Domínio público / Public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:ComputerMemoryHierarchy.svg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "What if your processor spends more time waiting for memory than computing? The processor thinks in nanoseconds, [RAM](https://en.wikipedia.org/wiki/Random-access_memory) answers in hundreds of nanoseconds, and disk in milliseconds — a gap of up to a million times between the top floor and the basement. This lesson introduces the [memory hierarchy](https://en.wikipedia.org/wiki/Memory_hierarchy): the register → cache → RAM → disk pyramid that hides this gap, the two [localities](https://en.wikipedia.org/wiki/Locality_of_reference) that make the pyramid work, and the price of every misplaced brick. The first new topic of Phase 5 — Performance."
+          },
+          {
+            "type": "heading",
+            "text": "The pyramid: fast and small versus big and slow"
+          },
+          {
+            "type": "paragraph",
+            "text": "Keep this picture: at the top, the [registers](https://en.wikipedia.org/wiki/Processor_register) — a handful of bytes inside the processor, reached in a fraction of a nanosecond; below, [cache memory](https://en.wikipedia.org/wiki/Cache_memory) in L1, L2 and L3 levels, from tens of kilobytes to tens of megabytes, answering in roughly 1 to 20 nanoseconds; then [RAM](https://en.wikipedia.org/wiki/Random-access_memory), gigabytes of it, around 100 nanoseconds; in the basement, [SSD](https://en.wikipedia.org/wiki/Solid-state_drive) (~100 microseconds) and [hard drive](https://en.wikipedia.org/wiki/Hard_disk_drive) (~milliseconds). Each step down multiplies capacity and divides speed by 10 to 1000 times: from top to basement spans a factor of a million. And every RAM access costs hundreds of processor cycles standing still, watching the clock."
+          },
+          {
+            "type": "paragraph",
+            "text": "The honest question is: why not build everything from the fast memory? Because speed charges in money, space, and energy: cache SRAM is expensive and takes a lot of silicon per bit, and registers even more so. The brilliant way out was to stop choosing and start stacking: the hierarchy keeps copies of what you use most on the upper floors and pretends, for the program, that the whole machine is fast and huge. The trick works for a behavioral reason, not an electronic one: no program uses memory evenly — it revisits the same addresses and strolls through neighbors. That is [locality of reference](https://en.wikipedia.org/wiki/Locality_of_reference), and it is the silent heroine of this lesson."
+          },
+          {
+            "type": "heading",
+            "text": "Why the pyramid works: temporal and spatial locality"
+          },
+          {
+            "type": "paragraph",
+            "text": "Memorize the pair: [temporal locality](https://en.wikipedia.org/wiki/Locality_of_reference) — used it now, will use it again (the loop variable, the counter, the instruction that just ran); [spatial locality](https://en.wikipedia.org/wiki/Locality_of_reference) — used this address, will use the neighbor (the next array element, the next program instruction). The cache exploits both at once with the [cache line](https://en.wikipedia.org/wiki/Cache_memory): instead of fetching 1 byte, it brings a whole 64-byte block — the neighbors ride along before they are even asked for. Found in cache, it is a hit and life goes on in nanoseconds; not found, it is a miss, and the processor pays the trip to the level below, tens or hundreds of times more expensive."
+          },
+          {
+            "type": "paragraph",
+            "text": "And notice how the same program can be fast or slow depending on its stride: walking an array start to finish, in order, misses only on the first byte of each 64-byte line and hits everything else — almost all hits. Jumping 4096 bytes at a time, or sweeping a matrix in the wrong order (column by column in a row-stored matrix), is miss after miss, every access a trip to RAM. Same amount of data, absurdly different times — sometimes 10x. The lesson crossing this whole phase: performance is not just how many instructions, it is the memory access pattern."
+          },
+          {
+            "type": "heading",
+            "text": "Where this fits and what it is for"
+          },
+          {
+            "type": "paragraph",
+            "text": "This is the first new topic of Phase 5 — Performance: back in Phase 4, in microarquitetura-intro, you saw the construction that chews bits — ISA contract versus microarchitecture construction, single-cycle datapath with PC, registers and ALU, and the control unit conducting fetch-decode-execute — here you saw where that construction stumbles — the processor runs in nanoseconds and memory cannot keep up, and the [memory hierarchy](https://en.wikipedia.org/wiki/Memory_hierarchy) with [locality](https://en.wikipedia.org/wiki/Locality_of_reference) hides that gap. It lets you read latency numbers without flinching, write cache-friendly code (sequential beats random), and prepares the ground for the coming topics of this phase, where every speed trick will bump into this pyramid. Close the lesson reciting: pyramid, orders of magnitude, temporal and spatial locality, cache line, price of the miss."
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1965",
+                "title": "Wilkes names the \"cache\"",
+                "text": "[Maurice Wilkes](https://en.wikipedia.org/wiki/Maurice_Wilkes) publishes the idea of a small, fast slave memory in front of main memory: the name cache is born, plus this topic's thesis — hiding slowness with a nearby copy."
+              },
+              {
+                "year": "1968",
+                "title": "The System/360 Model 85 debuts commercial cache",
+                "text": "[IBM](https://en.wikipedia.org/wiki/IBM) ships the first computer with real cache memory: the pyramid leaves paper and becomes product, and every processor since copies the drawing."
+              },
+              {
+                "year": "1968",
+                "title": "Denning formalizes locality",
+                "text": "[Peter J. Denning](https://en.wikipedia.org/wiki/Peter_J._Denning) describes the working set — the addresses a program revisits: proof that programs reuse little memory repeatedly, which is why a small upper floor works."
+              },
+              {
+                "year": "1995",
+                "title": "The \"memory wall\"",
+                "text": "Wulf and McKee show the processor pulling away from [RAM](https://en.wikipedia.org/wiki/Random-access_memory) year after year: the hierarchy stops being optimization and becomes survival — exactly the problem this phase attacks."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "The pyramid in order, fast to slow: [registers](https://en.wikipedia.org/wiki/Processor_register) (fraction of ns) → [cache](https://en.wikipedia.org/wiki/Cache_memory) L1/L2/L3 (~1–20 ns) → [RAM](https://en.wikipedia.org/wiki/Random-access_memory) (~100 ns) → [SSD](https://en.wikipedia.org/wiki/Solid-state_drive) (~100 µs) → [hard drive](https://en.wikipedia.org/wiki/Hard_disk_drive) (~ms) — each step 10 to 1000 times slower.",
+              "[Temporal locality](https://en.wikipedia.org/wiki/Locality_of_reference): reusing the same address (loops, counters) — what was just used stays on the upper floors because it will be asked for again.",
+              "[Spatial locality](https://en.wikipedia.org/wiki/Locality_of_reference) and the [cache line](https://en.wikipedia.org/wiki/Cache_memory): each miss brings 64 neighboring bytes along — walking in order is almost all hits, jumping is miss after miss.",
+              "The price of the miss: missing L1 and going to [RAM](https://en.wikipedia.org/wiki/Random-access_memory) costs hundreds of stalled cycles — which is why access pattern (sequential versus random) decides time as much as the algorithm."
+            ]
+          },
+          {
+            "type": "callout",
+            "title": "How to study this entry",
+            "text": "How to study this entry | Draw the pyramid from memory with all 5 floors and each one's latency (ns versus µs versus ms) and define both localities without looking. Then explain why walking the array in order is faster — if you stall, go back to Section 2. The exam demands 100%."
+          }
+        ],
+        "requires": [
+          "microarquitetura-intro"
+        ],
+        "buildsOn": "In microarquitetura-intro you saw the construction that chews bits (ISA contract vs microarchitecture, single-cycle datapath, fetch-decode-execute); here you saw where it stalls — memory cannot keep up — and how the hierarchy hides that gap.",
+        "depth": 2
+      },
+      {
         "id": "risc-cisc-arm",
         "areaId": "f4",
         "title": "RISC vs CISC: x86, ARM and RISC-V",

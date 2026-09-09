@@ -27848,5 +27848,84 @@
       "title": "Como estudar este verbete",
       "text": "Como estudar este verbete | Como estudar este verbete: explique sem olhar por que dois chips rodam o mesmo binário sendo diferentes por dentro. Desenhe de cabeça o single-cycle — PC, memória, registradores, ULA — e recite o ciclo buscar-decodificar-executar apontando quem faz o quê. Recite sem olhar: 1945, 1964, 1971, 2010 — programa armazenado, System/360, 4004, RISC-V. A prova exige 100%."
     }
+  ],
+  "hierarquia-memoria": [
+    {
+      "type": "lede",
+      "text": "E se eu te dissesse que o seu processador passa mais tempo esperando a memória do que calculando? O processador pensa em nanossegundos, a [memória RAM](https://pt.wikipedia.org/wiki/Memória_RAM) responde em centenas de nanossegundos e o disco em milissegundos — um abismo de até um milhão de vezes entre o andar de cima e o de baixo. Esta aula apresenta a [hierarquia de memória](https://pt.wikipedia.org/wiki/Hierarquia_de_memória): a pirâmide registrador → cache → RAM → disco que esconde esse abismo, as duas [localidades](https://pt.wikipedia.org/wiki/Localidade_de_referência) que fazem a pirâmide funcionar e o preço de cada tijolo fora do lugar. O primeiro tópico novo da Fase 5 — Performance."
+    },
+    {
+      "type": "heading",
+      "text": "A pirâmide: rápida e pequena contra grande e lenta"
+    },
+    {
+      "type": "paragraph",
+      "text": "Guarde o desenho: no topo, os [registradores](https://pt.wikipedia.org/wiki/Registrador_(informática)) — punhados de bytes dentro do processador, acessados em fração de nanossegundo; abaixo, a [memória cache](https://pt.wikipedia.org/wiki/Memória_cache) em níveis L1, L2 e L3, de dezenas de kilobytes a dezenas de megabytes, respondendo em cerca de 1 a 20 nanossegundos; depois a [memória RAM](https://pt.wikipedia.org/wiki/Memória_RAM), com gigabytes, em torno de 100 nanossegundos; no porão, [SSD](https://pt.wikipedia.org/wiki/Unidade_de_estado_sólido) (~100 microssegundos) e [disco rígido](https://pt.wikipedia.org/wiki/Disco_rígido) (~milissegundos). Cada degrau descido multiplica a capacidade e divide a velocidade por 10 a 1000 vezes: do topo ao porão vai um fator de um milhão. E cada acesso à RAM custa centenas de ciclos de processador parado, olhando para o relógio."
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta honesta é: por que não construir tudo com a memória rápida? Porque velocidade cobra em dinheiro, espaço e energia: a SRAM da cache é cara e ocupa muito silício por bit, e o registrador mais ainda. A saída genial foi parar de escolher e empilhar: a hierarquia mantém cópias do que você mais usa nos andares de cima e finge, para o programa, que a máquina inteira é rápida e gigante. O truque funciona por um motivo comportamental, não eletrônico: programa nenhum usa a memória por igual — ele revisita os mesmos endereços e passeia pelos vizinhos. É a [localidade de referência](https://pt.wikipedia.org/wiki/Localidade_de_referência), e ela é a heroína silenciosa desta aula."
+    },
+    {
+      "type": "heading",
+      "text": "Por que a pirâmide funciona: localidade temporal e espacial"
+    },
+    {
+      "type": "paragraph",
+      "text": "Decore o par: [localidade temporal](https://pt.wikipedia.org/wiki/Localidade_de_referência) — usou agora, usa de novo (a variável do loop, o contador, a instrução que acabou de executar); [localidade espacial](https://pt.wikipedia.org/wiki/Localidade_de_referência) — usou este endereço, vai usar o vizinho (o próximo elemento do vetor, a próxima instrução do programa). A cache explora as duas de uma vez com a [linha de cache](https://pt.wikipedia.org/wiki/Memória_cache): em vez de buscar 1 byte, ela traz um bloco inteiro de 64 bytes — os vizinhos vêm de carona, antes mesmo de serem pedidos. Achou na cache, é hit e a vida segue em nanossegundos; não achou, é miss, e o processador paga a viagem ao nível de baixo, dezenas ou centenas de vezes mais cara."
+    },
+    {
+      "type": "paragraph",
+      "text": "E repara como o mesmo programa pode ser rápido ou lento conforme o passo: percorrer um vetor do início ao fim, em sequência, erra só no primeiro byte de cada linha de 64 e acerta todo o resto — quase tudo hit. Pular de 4096 em 4096 bytes, ou varrer uma matriz na ordem errada (coluna por coluna numa matriz guardada por linhas), é miss atrás de miss, cada acesso uma viagem à RAM. Mesma quantidade de dados, tempos absurdamente diferentes — às vezes 10 vezes. A lição que atravessa a fase inteira: desempenho não é só quantas instruções, é o padrão de acesso à memória."
+    },
+    {
+      "type": "heading",
+      "text": "Onde isto se encaixa e para que serve"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este é o primeiro tópico novo da Fase 5 — Performance: lá na Fase 4, em microarquitetura-intro, você viu a construção que mastiga bits — contrato da ISA contra construção da microarquitetura, datapath single-cycle com PC, registradores e ULA, e a unidade de controle regendo o buscar-decodificar-executar — aqui você viu onde essa construção tropeça — o processador corre em nanossegundos e a memória não acompanha, e a [hierarquia de memória](https://pt.wikipedia.org/wiki/Hierarquia_de_memória) com [localidade](https://pt.wikipedia.org/wiki/Localidade_de_referência) esconde esse abismo. Serve para ler números de latência sem susto, escrever código amigo da cache (sequencial bate aleatório) e preparar o terreno dos próximos tópicos da fase, onde cada truque de velocidade vai esbarrar nesta pirâmide. Feche a aula recitando: pirâmide, ordens de magnitude, localidade temporal e espacial, linha de cache, preço do miss."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1965",
+          "title": "Wilkes batiza a \"cache\"",
+          "text": "[Maurice Wilkes](https://pt.wikipedia.org/wiki/Maurice_Wilkes) publica a ideia de uma memória escrava pequena e rápida diante da principal: nasce o nome cache e a tese deste tópico — esconder a lentidão com cópia próxima."
+        },
+        {
+          "year": "1968",
+          "title": "O System/360 Model 85 estreia a cache comercial",
+          "text": "A [IBM](https://pt.wikipedia.org/wiki/IBM) entrega o primeiro computador com memória cache de verdade: a pirâmide sai do papel e vira produto, e todo processador dali em diante copia o desenho."
+        },
+        {
+          "year": "1968",
+          "title": "Denning formaliza a localidade",
+          "text": "[Peter Denning](https://pt.wikipedia.org/wiki/Peter_Denning) descreve o working set — o conjunto de endereços que o programa revisita: a prova de que programa usa pouca memória repetidamente, e é por isso que andar de cima pequeno funciona."
+        },
+        {
+          "year": "1995",
+          "title": "O \"muro da memória\"",
+          "text": "Wulf e McKee mostram o processador se distanciando da [RAM](https://pt.wikipedia.org/wiki/Memória_RAM) ano após ano: a hierarquia deixa de ser otimização e vira sobrevivência — exatamente o problema que esta fase ataca."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "A pirâmide em ordem, do rápido ao lento: [registradores](https://pt.wikipedia.org/wiki/Registrador_(informática)) (fração de ns) → [cache](https://pt.wikipedia.org/wiki/Memória_cache) L1/L2/L3 (~1–20 ns) → [RAM](https://pt.wikipedia.org/wiki/Memória_RAM) (~100 ns) → [SSD](https://pt.wikipedia.org/wiki/Unidade_de_estado_sólido) (~100 µs) → [disco rígido](https://pt.wikipedia.org/wiki/Disco_rígido) (~ms) — cada degrau 10 a 1000 vezes mais lento.",
+        "[Localidade temporal](https://pt.wikipedia.org/wiki/Localidade_de_referência): reusar o mesmo endereço (loops, contadores) — o que foi usado agora fica nos andares de cima porque vai ser pedido de novo.",
+        "[Localidade espacial](https://pt.wikipedia.org/wiki/Localidade_de_referência) e a [linha de cache](https://pt.wikipedia.org/wiki/Memória_cache): cada miss traz 64 bytes vizinhos de carona — percorrer em sequência é quase só hit, pular é miss atrás de miss.",
+        "O preço do miss: errar na L1 e ir à [RAM](https://pt.wikipedia.org/wiki/Memória_RAM) custa centenas de ciclos parados — por isso padrão de acesso (sequencial contra aleatório) decide o tempo tanto quanto o algoritmo."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Como estudar este verbete | Desenhe a pirâmide de cabeça com os 5 andares e a latência de cada um (ns contra µs contra ms) e defina as duas localidades sem olhar. Depois explique por que percorrer o vetor em ordem é mais rápido — se travar, volte à Etapa 2. A prova exige 100%."
+    }
   ]
 }

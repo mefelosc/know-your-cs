@@ -26013,6 +26013,260 @@
         "depth": 3
       },
       {
+        "id": "hierarquia-memoria",
+        "areaId": "f4",
+        "title": "Hierarquia de memória",
+        "why": "Do registrador ao disco: latências que decidem tudo.",
+        "explainPrompt": "Explique a pirâmide registrador→disco, localidade temporal e espacial, linha de cache e o preço do miss.",
+        "readings": [
+          {
+            "title": "Localidade de referência (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Localidade_de_refer%C3%AAncia",
+            "desc": "O motivo da pirâmide funcionar: localidade, em português."
+          },
+          {
+            "title": "Memória cache (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Mem%C3%B3ria_cache",
+            "desc": "O andar do meio: cache L1, L2 e L3, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Computer Organization and Design",
+            "author": "Patterson & Hennessy",
+            "chapter": "Cap. 5: hierarquia de memória",
+            "desc": "O capítulo da pirâmide no padrão-ouro."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "hm-q1",
+            "question": "Qual é a ordem correta da pirâmide de memória, do topo (mais rápido) à base (mais lento)?",
+            "options": [
+              "Registradores → cache → RAM → SSD → disco rígido",
+              "Cache → registradores → SSD → RAM → disco rígido",
+              "RAM → cache → registradores → disco rígido → SSD",
+              "Disco rígido → SSD → RAM → cache → registradores"
+            ],
+            "correctIndex": 0,
+            "explanation": "A ordem do mais rápido e pequeno ao mais lento e grande é: registradores → cache (L1/L2/L3) → RAM → SSD → disco rígido."
+          },
+          {
+            "id": "hm-q2",
+            "question": "O que é localidade temporal?",
+            "options": [
+              "Acessar endereços vizinhos em sequência",
+              "Guardar dados no disco em vez da RAM",
+              "Reutilizar o mesmo endereço em um intervalo curto de tempo",
+              "Aumentar o tamanho da RAM"
+            ],
+            "correctIndex": 2,
+            "explanation": "Localidade temporal = reusar o mesmo endereço em breve (contador do loop, variável acumuladora). É por isso que o dado recém-usado fica nos andares rápidos."
+          },
+          {
+            "id": "hm-q3",
+            "question": "O que é localidade espacial?",
+            "options": [
+              "Repetir o mesmo endereço várias vezes no loop",
+              "Trocar a RAM por SSD",
+              "Executar instruções fora de ordem",
+              "Usar um endereço e em seguida os endereços vizinhos"
+            ],
+            "correctIndex": 3,
+            "explanation": "Localidade espacial = usar um endereço e em seguida os vizinhos (próximo elemento do vetor, próxima instrução). A linha de cache explora isso trazendo 64 bytes vizinhos de carona."
+          },
+          {
+            "id": "hm-q4",
+            "question": "O que é uma linha de cache?",
+            "options": [
+              "O cabo que liga a RAM à placa-mãe",
+              "O bloco de bytes (ex.: 64) trazido junto a cada acesso à cache",
+              "A instrução mais executada do programa",
+              "O setor do disco onde fica a memória virtual"
+            ],
+            "correctIndex": 1,
+            "explanation": "A linha de cache (tipicamente 64 bytes) é o bloco transferido a cada miss: o byte pedido mais os vizinhos, que chegam de carona antes de serem solicitados."
+          },
+          {
+            "id": "hm-q5",
+            "question": "Em `for (i = 0; i < n; i++) soma += i`, a variável `i` é acessada milhões de vezes. Qual localidade explica por que ela quase nunca sai dos níveis rápidos?",
+            "options": [
+              "Localidade temporal: o contador é reusado a cada iteração",
+              "Localidade espacial: o contador ocupa 64 bytes",
+              "Nenhuma: variável de loop sempre vai à RAM",
+              "Nenhuma: registradores não fazem parte da hierarquia"
+            ],
+            "correctIndex": 0,
+            "explanation": "O contador é lido e escrito a cada iteração em intervalo curtíssimo: reuso do mesmo endereço = localidade temporal, e ele mora nos registradores/cache o loop inteiro."
+          },
+          {
+            "id": "hm-q6",
+            "question": "Uma matriz grande está guardada por linhas na memória. Qual varredura é mais rápida e por quê?",
+            "options": [
+              "Varrer por colunas, porque acessa menos elementos",
+              "Tanto faz: o total de elementos é o mesmo",
+              "Varrer linha por linha, aproveitando a localidade espacial",
+              "Varrer por colunas, porque a cache prefere saltos"
+            ],
+            "correctIndex": 2,
+            "explanation": "A matriz é guardada por linhas: varrer linha por linha usa endereços vizinhos (hits após o primeiro miss da linha); varrer por colunas pula de linha em linha e sofre um miss a cada acesso."
+          },
+          {
+            "id": "hm-q7",
+            "question": "Aproximadamente: um acesso à RAM (~100 ns) é quantas vezes mais lento que um hit na L1 (~1 ns)?",
+            "options": [
+              "Cerca de 2 vezes mais lento",
+              "Cerca de 10 vezes mais lento",
+              "Igualmente rápido: a cache só economiza energia",
+              "Cerca de 100 vezes mais lento"
+            ],
+            "correctIndex": 3,
+            "explanation": "L1 ~1 ns contra RAM ~100 ns: cerca de 100 vezes mais lento. Cada miss na cache que chega à RAM custa centenas de ciclos de processador parado."
+          },
+          {
+            "id": "hm-q8",
+            "question": "“Meu programa está lento por causa da memória; vou dobrar a RAM e ele dobra de velocidade.” Onde está o erro?",
+            "options": [
+              "Não necessariamente: se o gargalo for o padrão de acesso, mais RAM não reduz os misses",
+              "Sim, sempre: o dobro de RAM dobra a velocidade de qualquer programa",
+              "Sim, porque a RAM é mais rápida que a cache",
+              "Não, porque RAM maior deixa cada acesso mais lento"
+            ],
+            "correctIndex": 0,
+            "explanation": "Pegadinha clássica: se o gargalo é padrão de acesso (miss atrás de miss), dobrar a RAM não muda nada — o dado continua vindo de mansinho. Tamanho ajuda quando falta memória; velocidade de acesso é outro problema."
+          },
+          {
+            "id": "hm-q9",
+            "question": "Uma cache gigante elimina todos os misses?",
+            "options": [
+              "Sim: cache infinita significa hit em 100% dos acessos",
+              "Não: o primeiro acesso a cada bloco (miss compulsório) sempre paga o custo cheio",
+              "Sim, desde que a cache seja L1",
+              "Não, porque cache maior é mais lenta que o disco"
+            ],
+            "correctIndex": 1,
+            "explanation": "Cache maior guarda mais working set e reduz misses de capacidade, mas nunca zera: o primeiro acesso a cada linha (miss compulsório) e acessos sem reuso continuam pagando a viagem."
+          },
+          {
+            "id": "hm-q10",
+            "question": "“Troquei o HD por SSD, agora tenho memória tão rápida quanto RAM.” Certo ou errado?",
+            "options": [
+              "Sim: SSD usa memória flash, logo equivale à RAM",
+              "Sim, se o SSD for NVMe",
+              "Não: o SSD é ~1000x mais lento que a RAM e segue no porão da pirâmide",
+              "Não, porque o SSD fica fora do computador"
+            ],
+            "correctIndex": 2,
+            "explanation": "SSD (~100 µs) é cerca de 1000 vezes mais lento que a RAM (~100 ns). SSD é rápido para disco; para memória, continua um porão distante."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Organização de Computadores - Aula 11 - Hierarquia de Memória: definições e desempenho",
+            "url": "https://www.youtube.com/watch?v=w3V4_x15cbU",
+            "meta": "UNIVESP · Organização de Computadores",
+            "desc": "Definições e desempenho: a hierarquia na aula 11."
+          },
+          {
+            "title": "Hierarquia de Memória (Parte 1) - Memória Cache L1, L2, L3 e Localidades Espacial e Temporal",
+            "url": "https://www.youtube.com/watch?v=1WGq74ptXGw",
+            "meta": "DesCOMPlica, Oliba! · prof. Olibário",
+            "desc": "L1, L2, L3 e as duas localidades: a parte 1 do professor."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/ComputerMemoryHierarchy.svg/960px-ComputerMemoryHierarchy.svg.png",
+          "alt": "Pirâmide da hierarquia de memória",
+          "caption": "Rápido e pequeno em cima, lento e gigante embaixo — a pirâmide inteira.",
+          "credit": "Domínio público / Public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:ComputerMemoryHierarchy.svg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "E se eu te dissesse que o seu processador passa mais tempo esperando a memória do que calculando? O processador pensa em nanossegundos, a [memória RAM](https://pt.wikipedia.org/wiki/Memória_RAM) responde em centenas de nanossegundos e o disco em milissegundos — um abismo de até um milhão de vezes entre o andar de cima e o de baixo. Esta aula apresenta a [hierarquia de memória](https://pt.wikipedia.org/wiki/Hierarquia_de_memória): a pirâmide registrador → cache → RAM → disco que esconde esse abismo, as duas [localidades](https://pt.wikipedia.org/wiki/Localidade_de_referência) que fazem a pirâmide funcionar e o preço de cada tijolo fora do lugar. O primeiro tópico novo da Fase 5 — Performance."
+          },
+          {
+            "type": "heading",
+            "text": "A pirâmide: rápida e pequena contra grande e lenta"
+          },
+          {
+            "type": "paragraph",
+            "text": "Guarde o desenho: no topo, os [registradores](https://pt.wikipedia.org/wiki/Registrador_(informática)) — punhados de bytes dentro do processador, acessados em fração de nanossegundo; abaixo, a [memória cache](https://pt.wikipedia.org/wiki/Memória_cache) em níveis L1, L2 e L3, de dezenas de kilobytes a dezenas de megabytes, respondendo em cerca de 1 a 20 nanossegundos; depois a [memória RAM](https://pt.wikipedia.org/wiki/Memória_RAM), com gigabytes, em torno de 100 nanossegundos; no porão, [SSD](https://pt.wikipedia.org/wiki/Unidade_de_estado_sólido) (~100 microssegundos) e [disco rígido](https://pt.wikipedia.org/wiki/Disco_rígido) (~milissegundos). Cada degrau descido multiplica a capacidade e divide a velocidade por 10 a 1000 vezes: do topo ao porão vai um fator de um milhão. E cada acesso à RAM custa centenas de ciclos de processador parado, olhando para o relógio."
+          },
+          {
+            "type": "paragraph",
+            "text": "A pergunta honesta é: por que não construir tudo com a memória rápida? Porque velocidade cobra em dinheiro, espaço e energia: a SRAM da cache é cara e ocupa muito silício por bit, e o registrador mais ainda. A saída genial foi parar de escolher e empilhar: a hierarquia mantém cópias do que você mais usa nos andares de cima e finge, para o programa, que a máquina inteira é rápida e gigante. O truque funciona por um motivo comportamental, não eletrônico: programa nenhum usa a memória por igual — ele revisita os mesmos endereços e passeia pelos vizinhos. É a [localidade de referência](https://pt.wikipedia.org/wiki/Localidade_de_referência), e ela é a heroína silenciosa desta aula."
+          },
+          {
+            "type": "heading",
+            "text": "Por que a pirâmide funciona: localidade temporal e espacial"
+          },
+          {
+            "type": "paragraph",
+            "text": "Decore o par: [localidade temporal](https://pt.wikipedia.org/wiki/Localidade_de_referência) — usou agora, usa de novo (a variável do loop, o contador, a instrução que acabou de executar); [localidade espacial](https://pt.wikipedia.org/wiki/Localidade_de_referência) — usou este endereço, vai usar o vizinho (o próximo elemento do vetor, a próxima instrução do programa). A cache explora as duas de uma vez com a [linha de cache](https://pt.wikipedia.org/wiki/Memória_cache): em vez de buscar 1 byte, ela traz um bloco inteiro de 64 bytes — os vizinhos vêm de carona, antes mesmo de serem pedidos. Achou na cache, é hit e a vida segue em nanossegundos; não achou, é miss, e o processador paga a viagem ao nível de baixo, dezenas ou centenas de vezes mais cara."
+          },
+          {
+            "type": "paragraph",
+            "text": "E repara como o mesmo programa pode ser rápido ou lento conforme o passo: percorrer um vetor do início ao fim, em sequência, erra só no primeiro byte de cada linha de 64 e acerta todo o resto — quase tudo hit. Pular de 4096 em 4096 bytes, ou varrer uma matriz na ordem errada (coluna por coluna numa matriz guardada por linhas), é miss atrás de miss, cada acesso uma viagem à RAM. Mesma quantidade de dados, tempos absurdamente diferentes — às vezes 10 vezes. A lição que atravessa a fase inteira: desempenho não é só quantas instruções, é o padrão de acesso à memória."
+          },
+          {
+            "type": "heading",
+            "text": "Onde isto se encaixa e para que serve"
+          },
+          {
+            "type": "paragraph",
+            "text": "Este é o primeiro tópico novo da Fase 5 — Performance: lá na Fase 4, em microarquitetura-intro, você viu a construção que mastiga bits — contrato da ISA contra construção da microarquitetura, datapath single-cycle com PC, registradores e ULA, e a unidade de controle regendo o buscar-decodificar-executar — aqui você viu onde essa construção tropeça — o processador corre em nanossegundos e a memória não acompanha, e a [hierarquia de memória](https://pt.wikipedia.org/wiki/Hierarquia_de_memória) com [localidade](https://pt.wikipedia.org/wiki/Localidade_de_referência) esconde esse abismo. Serve para ler números de latência sem susto, escrever código amigo da cache (sequencial bate aleatório) e preparar o terreno dos próximos tópicos da fase, onde cada truque de velocidade vai esbarrar nesta pirâmide. Feche a aula recitando: pirâmide, ordens de magnitude, localidade temporal e espacial, linha de cache, preço do miss."
+          },
+          {
+            "type": "timeline",
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "year": "1965",
+                "title": "Wilkes batiza a \"cache\"",
+                "text": "[Maurice Wilkes](https://pt.wikipedia.org/wiki/Maurice_Wilkes) publica a ideia de uma memória escrava pequena e rápida diante da principal: nasce o nome cache e a tese deste tópico — esconder a lentidão com cópia próxima."
+              },
+              {
+                "year": "1968",
+                "title": "O System/360 Model 85 estreia a cache comercial",
+                "text": "A [IBM](https://pt.wikipedia.org/wiki/IBM) entrega o primeiro computador com memória cache de verdade: a pirâmide sai do papel e vira produto, e todo processador dali em diante copia o desenho."
+              },
+              {
+                "year": "1968",
+                "title": "Denning formaliza a localidade",
+                "text": "[Peter Denning](https://pt.wikipedia.org/wiki/Peter_Denning) descreve o working set — o conjunto de endereços que o programa revisita: a prova de que programa usa pouca memória repetidamente, e é por isso que andar de cima pequeno funciona."
+              },
+              {
+                "year": "1995",
+                "title": "O \"muro da memória\"",
+                "text": "Wulf e McKee mostram o processador se distanciando da [RAM](https://pt.wikipedia.org/wiki/Memória_RAM) ano após ano: a hierarquia deixa de ser otimização e vira sobrevivência — exatamente o problema que esta fase ataca."
+              }
+            ]
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "A pirâmide em ordem, do rápido ao lento: [registradores](https://pt.wikipedia.org/wiki/Registrador_(informática)) (fração de ns) → [cache](https://pt.wikipedia.org/wiki/Memória_cache) L1/L2/L3 (~1–20 ns) → [RAM](https://pt.wikipedia.org/wiki/Memória_RAM) (~100 ns) → [SSD](https://pt.wikipedia.org/wiki/Unidade_de_estado_sólido) (~100 µs) → [disco rígido](https://pt.wikipedia.org/wiki/Disco_rígido) (~ms) — cada degrau 10 a 1000 vezes mais lento.",
+              "[Localidade temporal](https://pt.wikipedia.org/wiki/Localidade_de_referência): reusar o mesmo endereço (loops, contadores) — o que foi usado agora fica nos andares de cima porque vai ser pedido de novo.",
+              "[Localidade espacial](https://pt.wikipedia.org/wiki/Localidade_de_referência) e a [linha de cache](https://pt.wikipedia.org/wiki/Memória_cache): cada miss traz 64 bytes vizinhos de carona — percorrer em sequência é quase só hit, pular é miss atrás de miss.",
+              "O preço do miss: errar na L1 e ir à [RAM](https://pt.wikipedia.org/wiki/Memória_RAM) custa centenas de ciclos parados — por isso padrão de acesso (sequencial contra aleatório) decide o tempo tanto quanto o algoritmo."
+            ]
+          },
+          {
+            "type": "callout",
+            "title": "Como estudar este verbete",
+            "text": "Como estudar este verbete | Desenhe a pirâmide de cabeça com os 5 andares e a latência de cada um (ns contra µs contra ms) e defina as duas localidades sem olhar. Depois explique por que percorrer o vetor em ordem é mais rápido — se travar, volte à Etapa 2. A prova exige 100%."
+          }
+        ],
+        "requires": [
+          "microarquitetura-intro"
+        ],
+        "buildsOn": "Em microarquitetura-intro você viu a construção que mastiga bits (contrato da ISA contra microarquitetura, datapath single-cycle, buscar-decodificar-executar); aqui você viu onde ela tropeça — a memória não acompanha — e como a hierarquia esconde esse abismo.",
+        "depth": 2
+      },
+      {
         "id": "risc-cisc-arm",
         "areaId": "f4",
         "title": "RISC vs CISC: x86, ARM e RISC-V",

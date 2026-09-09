@@ -27848,5 +27848,84 @@
       "title": "How to study this entry",
       "text": "How to study this entry | How to study this entry: explain without looking why two chips run the same binary while differing inside. Sketch the single-cycle from memory — PC, memory, registers, ALU — and recite the fetch-decode-execute cycle pointing at who does what. Recite without looking: 1945, 1964, 1971, 2010 — stored program, System/360, 4004, RISC-V. The exam demands 100%."
     }
+  ],
+  "hierarquia-memoria": [
+    {
+      "type": "lede",
+      "text": "What if your processor spends more time waiting for memory than computing? The processor thinks in nanoseconds, [RAM](https://en.wikipedia.org/wiki/Random-access_memory) answers in hundreds of nanoseconds, and disk in milliseconds — a gap of up to a million times between the top floor and the basement. This lesson introduces the [memory hierarchy](https://en.wikipedia.org/wiki/Memory_hierarchy): the register → cache → RAM → disk pyramid that hides this gap, the two [localities](https://en.wikipedia.org/wiki/Locality_of_reference) that make the pyramid work, and the price of every misplaced brick. The first new topic of Phase 5 — Performance."
+    },
+    {
+      "type": "heading",
+      "text": "The pyramid: fast and small versus big and slow"
+    },
+    {
+      "type": "paragraph",
+      "text": "Keep this picture: at the top, the [registers](https://en.wikipedia.org/wiki/Processor_register) — a handful of bytes inside the processor, reached in a fraction of a nanosecond; below, [cache memory](https://en.wikipedia.org/wiki/Cache_memory) in L1, L2 and L3 levels, from tens of kilobytes to tens of megabytes, answering in roughly 1 to 20 nanoseconds; then [RAM](https://en.wikipedia.org/wiki/Random-access_memory), gigabytes of it, around 100 nanoseconds; in the basement, [SSD](https://en.wikipedia.org/wiki/Solid-state_drive) (~100 microseconds) and [hard drive](https://en.wikipedia.org/wiki/Hard_disk_drive) (~milliseconds). Each step down multiplies capacity and divides speed by 10 to 1000 times: from top to basement spans a factor of a million. And every RAM access costs hundreds of processor cycles standing still, watching the clock."
+    },
+    {
+      "type": "paragraph",
+      "text": "The honest question is: why not build everything from the fast memory? Because speed charges in money, space, and energy: cache SRAM is expensive and takes a lot of silicon per bit, and registers even more so. The brilliant way out was to stop choosing and start stacking: the hierarchy keeps copies of what you use most on the upper floors and pretends, for the program, that the whole machine is fast and huge. The trick works for a behavioral reason, not an electronic one: no program uses memory evenly — it revisits the same addresses and strolls through neighbors. That is [locality of reference](https://en.wikipedia.org/wiki/Locality_of_reference), and it is the silent heroine of this lesson."
+    },
+    {
+      "type": "heading",
+      "text": "Why the pyramid works: temporal and spatial locality"
+    },
+    {
+      "type": "paragraph",
+      "text": "Memorize the pair: [temporal locality](https://en.wikipedia.org/wiki/Locality_of_reference) — used it now, will use it again (the loop variable, the counter, the instruction that just ran); [spatial locality](https://en.wikipedia.org/wiki/Locality_of_reference) — used this address, will use the neighbor (the next array element, the next program instruction). The cache exploits both at once with the [cache line](https://en.wikipedia.org/wiki/Cache_memory): instead of fetching 1 byte, it brings a whole 64-byte block — the neighbors ride along before they are even asked for. Found in cache, it is a hit and life goes on in nanoseconds; not found, it is a miss, and the processor pays the trip to the level below, tens or hundreds of times more expensive."
+    },
+    {
+      "type": "paragraph",
+      "text": "And notice how the same program can be fast or slow depending on its stride: walking an array start to finish, in order, misses only on the first byte of each 64-byte line and hits everything else — almost all hits. Jumping 4096 bytes at a time, or sweeping a matrix in the wrong order (column by column in a row-stored matrix), is miss after miss, every access a trip to RAM. Same amount of data, absurdly different times — sometimes 10x. The lesson crossing this whole phase: performance is not just how many instructions, it is the memory access pattern."
+    },
+    {
+      "type": "heading",
+      "text": "Where this fits and what it is for"
+    },
+    {
+      "type": "paragraph",
+      "text": "This is the first new topic of Phase 5 — Performance: back in Phase 4, in microarquitetura-intro, you saw the construction that chews bits — ISA contract versus microarchitecture construction, single-cycle datapath with PC, registers and ALU, and the control unit conducting fetch-decode-execute — here you saw where that construction stumbles — the processor runs in nanoseconds and memory cannot keep up, and the [memory hierarchy](https://en.wikipedia.org/wiki/Memory_hierarchy) with [locality](https://en.wikipedia.org/wiki/Locality_of_reference) hides that gap. It lets you read latency numbers without flinching, write cache-friendly code (sequential beats random), and prepares the ground for the coming topics of this phase, where every speed trick will bump into this pyramid. Close the lesson reciting: pyramid, orders of magnitude, temporal and spatial locality, cache line, price of the miss."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1965",
+          "title": "Wilkes names the \"cache\"",
+          "text": "[Maurice Wilkes](https://en.wikipedia.org/wiki/Maurice_Wilkes) publishes the idea of a small, fast slave memory in front of main memory: the name cache is born, plus this topic's thesis — hiding slowness with a nearby copy."
+        },
+        {
+          "year": "1968",
+          "title": "The System/360 Model 85 debuts commercial cache",
+          "text": "[IBM](https://en.wikipedia.org/wiki/IBM) ships the first computer with real cache memory: the pyramid leaves paper and becomes product, and every processor since copies the drawing."
+        },
+        {
+          "year": "1968",
+          "title": "Denning formalizes locality",
+          "text": "[Peter J. Denning](https://en.wikipedia.org/wiki/Peter_J._Denning) describes the working set — the addresses a program revisits: proof that programs reuse little memory repeatedly, which is why a small upper floor works."
+        },
+        {
+          "year": "1995",
+          "title": "The \"memory wall\"",
+          "text": "Wulf and McKee show the processor pulling away from [RAM](https://en.wikipedia.org/wiki/Random-access_memory) year after year: the hierarchy stops being optimization and becomes survival — exactly the problem this phase attacks."
+        }
+      ]
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "The pyramid in order, fast to slow: [registers](https://en.wikipedia.org/wiki/Processor_register) (fraction of ns) → [cache](https://en.wikipedia.org/wiki/Cache_memory) L1/L2/L3 (~1–20 ns) → [RAM](https://en.wikipedia.org/wiki/Random-access_memory) (~100 ns) → [SSD](https://en.wikipedia.org/wiki/Solid-state_drive) (~100 µs) → [hard drive](https://en.wikipedia.org/wiki/Hard_disk_drive) (~ms) — each step 10 to 1000 times slower.",
+        "[Temporal locality](https://en.wikipedia.org/wiki/Locality_of_reference): reusing the same address (loops, counters) — what was just used stays on the upper floors because it will be asked for again.",
+        "[Spatial locality](https://en.wikipedia.org/wiki/Locality_of_reference) and the [cache line](https://en.wikipedia.org/wiki/Cache_memory): each miss brings 64 neighboring bytes along — walking in order is almost all hits, jumping is miss after miss.",
+        "The price of the miss: missing L1 and going to [RAM](https://en.wikipedia.org/wiki/Random-access_memory) costs hundreds of stalled cycles — which is why access pattern (sequential versus random) decides time as much as the algorithm."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "How to study this entry",
+      "text": "How to study this entry | Draw the pyramid from memory with all 5 floors and each one's latency (ns versus µs versus ms) and define both localities without looking. Then explain why walking the array in order is faster — if you stall, go back to Section 2. The exam demands 100%."
+    }
   ]
 }
