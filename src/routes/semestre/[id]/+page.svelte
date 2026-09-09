@@ -59,7 +59,7 @@
       <a href="/capitulos" class="inline-block mt-6 text-[13px] text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
 
       <!-- BRIEFING DA MISSÃO -->
-      <header class="mt-2 rounded-3xl bg-stone-950 text-stone-50 dark:bg-[#faf6ee] dark:text-stone-950 p-6 sm:p-8">
+      <header class="mt-2 rounded-3xl bg-stone-950 text-stone-50 dark:bg-[#eef3f6] dark:text-stone-950 p-6 sm:p-8">
         <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
           {$t('briefing_kicker')} · {$t('chapter_word')} {idx + 1}/16 · {sc.done}/{sc.total} · {pct}%
         </p>

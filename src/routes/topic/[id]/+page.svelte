@@ -276,7 +276,7 @@
         <span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
         {#if self === 'yes'}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400">✦ {tt($locale, 'can_explain')}</span>{/if}
         <span class="ml-auto flex gap-1 p-1 rounded-full bg-stone-100 dark:bg-stone-950 ring-1 ring-stone-200 dark:ring-stone-800">
-          <button on:click={() => (tab = 'learn')} class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'learn' ? 'bg-[#faf6ee] dark:bg-stone-800 shadow-sm' : 'text-stone-500'}">{tt($locale, 'learn_tab')}</button>
+          <button on:click={() => (tab = 'learn')} class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'learn' ? 'bg-white/80 dark:bg-stone-800 shadow-sm' : 'text-stone-500'}">{tt($locale, 'learn_tab')}</button>
           <button
             on:click={() => { if (quizOpen) tab = 'quiz'; }}
             disabled={!quizOpen}

@@ -24,7 +24,7 @@
 <div class="max-w-4xl mx-auto px-4">
   <!-- CIRCUITO: hero próprio, nada a ver com a home -->
   <header class="pt-10 pb-2">
-    <div class="rounded-3xl bg-stone-950 text-stone-50 dark:bg-[#faf6ee] dark:text-stone-950 p-6 sm:p-8 relative overflow-hidden">
+    <div class="rounded-3xl bg-stone-950 text-stone-50 dark:bg-[#eef3f6] dark:text-stone-950 p-6 sm:p-8 relative overflow-hidden">
       <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$t('exp_kicker')}</p>
       <h1 class="serif text-3xl sm:text-5xl leading-[1.05] mt-2 font-bold">
         {$t('exp_title_a')}<br />{$t('exp_title_b')}
