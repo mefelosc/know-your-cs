@@ -39,7 +39,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f1',
-    topicIds: ['sinais-analogico-digital', 'conjuntos-funcoes', 'teoria-numeros', 'prob-estatistica', 'algebra-linear', 'algebra-booleana', 'tabelas-verdade', 'simplificacao-karnaugh', 'amostragem-quantizacao', 'calculo-otimizacao', 'combinatoria-inducao', 'recorrencias-series', 'grafos-intro', 'big-o'],
+    topicIds: ['sinais-analogico-digital', 'conjuntos-funcoes', 'teoria-numeros', 'prob-estatistica', 'algebra-linear', 'algebra-booleana', 'tabelas-verdade', 'simplificacao-karnaugh', 'amostragem-quantizacao', 'relogio-clock-sincronismo', 'calculo-otimizacao', 'combinatoria-inducao', 'recorrencias-series', 'grafos-intro', 'big-o'],
     pt: {
       name: 'Fase 1 — Matemática',
       tagline: 'A matemática que o código cobra. Pode correr em paralelo desde o início.',
