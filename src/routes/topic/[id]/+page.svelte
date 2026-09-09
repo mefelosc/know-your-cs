@@ -253,7 +253,7 @@
     <div class="mono flex items-center gap-2 text-xs text-stone-500">
       <a href="/" class="hover:underline underline-offset-4">know-your-cs</a>
       <span>/</span>
-      <a href="/area/{area.id}" class="hover:underline underline-offset-4">{area.title}</a>
+      <span>{area.title}</span>
       <span class="ml-auto tabular-nums">{$locale === 'pt' ? 'tópico' : 'topic'} {String(neighbors.index + 1).padStart(2, '0')}/{String(neighbors.total).padStart(2, '0')}</span>
     </div>
 

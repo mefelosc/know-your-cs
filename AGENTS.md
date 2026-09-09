@@ -86,9 +86,9 @@ sugestão, não prisão.
 
 - Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
-- Rotas: `/` (home + chamada do Roadmap — o card “breve história” leva à aula 1, `/topic/historia-da-computacao`), `/capitulos` (índice das 16 fases com cadeado),
-  `/curriculo` (mapa completo, legado navegável), `/area/[id]`,
-  `/topic/[id]`, `/quiz/[level]` (pré-renderizadas; `prerender = true` no layout).
+- Rotas: `/` (home + chamada do Circuito — o card “breve história” leva à aula 1, `/topic/historia-da-computacao`), `/capitulos` (holofote das 22 fases com cadeado),
+  `/semestre/[id]`, `/topic/[id]` (pré-renderizadas; `prerender = true` no layout).
+  Rotas mortas removidas em 2026-09-09 (opção B do dono: só Circuito): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
 - Camada de fases Grok: `src/lib/semesters.ts` (16 fases F0–F15, 160 tópicos,
   10/fase, funções puras + `semesters.test.ts`, trilho via `phaseOrder`/
   `phaseNeighbors`); palavra rotativa em

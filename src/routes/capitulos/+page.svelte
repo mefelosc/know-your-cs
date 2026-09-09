@@ -196,8 +196,4 @@
       class="w-10 h-10 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold text-lg hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
     >›</button>
   </div>
-
-  <a href="/curriculo" class="inline-block mt-6 mb-2 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
-    {$t('full_map')}
-  </a>
 </div>
