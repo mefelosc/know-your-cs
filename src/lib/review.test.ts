@@ -4,7 +4,7 @@ import {
   migrateReview,
   scheduleDone,
   gradeReview,
-  dueTopics,
+  dueBlocks,
   pickReviewQuestions,
   pickPrereqQuestions,
   type ReviewState
@@ -41,13 +41,13 @@ describe('review schedule', () => {
     expect(r.z).toEqual({ due: '2026-09-11', intervalDays: 6 });
   });
 
-  it('dueTopics filtra e ordena por vencimento', () => {
+  it('dueBlocks filtra e ordena por vencimento', () => {
     const r: ReviewState = {
       a: { due: '2026-09-01', intervalDays: 3 },
       b: { due: '2026-09-10', intervalDays: 3 },
       c: { due: '2026-09-05', intervalDays: 6 }
     };
-    expect(dueTopics(r, D)).toEqual(['a', 'c']);
+    expect(dueBlocks(r, D)).toEqual(['a', 'c']);
   });
 
   it('migrate tolera lixo', () => {
@@ -61,17 +61,17 @@ describe('review schedule', () => {
 describe('pickReviewQuestions', () => {
   const quizzes = { a: [q('a1'), q('a2')], b: [q('b1')], c: [q('c1')], d: [q('d1')] };
 
-  it('até 3, tópicos distintos, determinístico por dia', () => {
+  it('até 3, blocos distintos, determinístico por dia', () => {
     const p1 = pickReviewQuestions(quizzes, ['a', 'b', 'c', 'd'], D);
     const p2 = pickReviewQuestions(quizzes, ['a', 'b', 'c', 'd'], D);
     expect(p1).toEqual(p2);
     expect(p1.length).toBe(3);
-    expect(new Set(p1.map((p) => p.topicId)).size).toBe(3);
+    expect(new Set(p1.map((p) => p.blockId)).size).toBe(3);
     const other = pickReviewQuestions(quizzes, ['a', 'b', 'c', 'd'], '2026-09-06');
     expect(JSON.stringify(other) === JSON.stringify(p1)).toBe(false);
   });
 
-  it('pula tópico sem questões; vazio dá vazio', () => {
+  it('pula bloco sem questões; vazio dá vazio', () => {
     expect(pickReviewQuestions({ a: [] }, ['a'], D)).toEqual([]);
     expect(pickReviewQuestions(quizzes, [], D)).toEqual([]);
   });
@@ -81,11 +81,11 @@ describe('pickPrereqQuestions (§8)', () => {
   const quizzes = { a: [q('a1'), q('a2')], b: [q('b1')], c: [q('c1')] };
   it('1 por pré-req, na ordem dos requires, determinístico', () => {
     const p1 = pickPrereqQuestions(quizzes, ['a', 'b', 'c', 'd'], D);
-    expect(p1.map((p) => p.topicId)).toEqual(['a', 'b', 'c']);
+    expect(p1.map((p) => p.blockId)).toEqual(['a', 'b', 'c']);
     expect(pickPrereqQuestions(quizzes, ['a', 'b', 'c', 'd'], D)).toEqual(p1);
   });
   it('pula pré-req sem questões; respeita max e dedup', () => {
     expect(pickPrereqQuestions({ a: [] }, ['a'], D)).toEqual([]);
-    expect(pickPrereqQuestions(quizzes, ['a', 'a', 'b'], D, 1).map((p) => p.topicId)).toEqual(['a']);
+    expect(pickPrereqQuestions(quizzes, ['a', 'a', 'b'], D, 1).map((p) => p.blockId)).toEqual(['a']);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   PASS_SCORE,
-  isTopicDone,
+  isBlockDone,
   globalScore,
   viewedCount
 } from '$lib/progress';
@@ -9,13 +9,13 @@ import type { ProgressState } from '$lib/types';
 
 const blank: ProgressState = { quizBest: {}, selfCheck: {}, viewed: {} };
 
-function stateWith(topicId: string, resCount: number): ProgressState {
+function stateWith(blockId: string, resCount: number): ProgressState {
   const viewed: Record<string, true> = {};
-  for (let i = 0; i < resCount; i++) viewed[`${topicId}#${i}`] = true;
-  return { quizBest: { [topicId]: 100 }, selfCheck: {}, viewed };
+  for (let i = 0; i < resCount; i++) viewed[`${blockId}#${i}`] = true;
+  return { quizBest: { [blockId]: 100 }, selfCheck: {}, viewed };
 }
 
-describe('topic completion (no locks: order is suggestion)', () => {
+describe('block completion (no locks: order is suggestion)', () => {
   const ids = ['a', 'b', 'c'];
   const counts = { a: 2, b: 2, c: 2 };
 
@@ -23,17 +23,17 @@ describe('topic completion (no locks: order is suggestion)', () => {
     expect(PASS_SCORE).toBe(100);
   });
 
-  it('topic done needs 100% quiz + all content seen', () => {
-    expect(isTopicDone(blank, 'a', 2)).toBe(false);
+  it('block done needs 100% quiz + all content seen', () => {
+    expect(isBlockDone(blank, 'a', 2)).toBe(false);
     // 100% mas sem vistos
-    expect(isTopicDone({ ...blank, quizBest: { a: 100 } }, 'a', 2)).toBe(false);
+    expect(isBlockDone({ ...blank, quizBest: { a: 100 } }, 'a', 2)).toBe(false);
     // 100% + vistos parciais
-    expect(isTopicDone({ ...blank, quizBest: { a: 100 }, viewed: { 'a#0': true } }, 'a', 2)).toBe(false);
+    expect(isBlockDone({ ...blank, quizBest: { a: 100 }, viewed: { 'a#0': true } }, 'a', 2)).toBe(false);
     // 99% + tudo visto
-    expect(isTopicDone(stateWith('a', 2), 'a', 2)).toBe(true);
+    expect(isBlockDone(stateWith('a', 2), 'a', 2)).toBe(true);
     const almost = stateWith('a', 2);
     almost.quizBest = { a: 99 };
-    expect(isTopicDone(almost, 'a', 2)).toBe(false);
+    expect(isBlockDone(almost, 'a', 2)).toBe(false);
   });
 
   it('global score = % of completed topics', () => {

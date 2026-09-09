@@ -1,36 +1,36 @@
 <script lang="ts">
   import { locale, t } from '$lib/i18n';
-  import { progress, isTopicDone } from '$lib/progress';
-  import { getTopic, resourceCounts } from '$lib/curriculum';
-  import { SEMESTERS, semesterScore, isSemesterOpen, isSemesterDone, phaseOrder } from '$lib/semesters';
+  import { progress, isBlockDone } from '$lib/progress';
+  import { getBlock, resourceCounts } from '$lib/curriculum';
+  import { FIELDS, fieldScore, isFieldOpen, isFieldDone, fieldOrder } from '$lib/fields';
   import { reviewUnlock } from '$lib/unlock';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
 
   $: counts = resourceCounts($locale);
-  $: allIds = phaseOrder();
-  $: doneAll = allIds.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length;
+  $: allIds = fieldOrder();
+  $: doneAll = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: pctAll = allIds.length ? Math.round((doneAll / allIds.length) * 100) : 0;
-  $: nextId = allIds.find((id) => !isTopicDone($progress, id, counts[id] ?? 0));
-  $: nextSem = SEMESTERS.find((s) => s.topicIds.includes(nextId ?? ''));
-  $: donePhases = SEMESTERS.filter((s) => isSemesterDone($progress, counts, s.id)).length;
+  $: nextId = allIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
+  $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
+  $: doneFields = FIELDS.filter((s) => isFieldDone($progress, counts, s.id)).length;
 
   // Holofote: navegação entre fases (padrão = fase atual).
   let sel: number | null = null;
-  $: cur = sel ?? (nextSem ? SEMESTERS.indexOf(nextSem) : 0);
+  $: cur = sel ?? (nextField ? FIELDS.indexOf(nextField) : 0);
   function go(d: 1 | -1) {
-    sel = (cur + d + SEMESTERS.length) % SEMESTERS.length;
+    sel = (cur + d + FIELDS.length) % FIELDS.length;
   }
   function jump(i: number) {
     sel = i;
   }
 
   // Dados da fase em foco.
-  $: sem = SEMESTERS[cur];
-  $: sc = semesterScore($progress, counts, sem.id);
-  $: open = $reviewUnlock || isSemesterOpen($progress, counts, sem.id);
+  $: field = FIELDS[cur];
+  $: sc = fieldScore($progress, counts, field.id);
+  $: open = $reviewUnlock || isFieldOpen($progress, counts, field.id);
   $: full = sc.done === sc.total && sc.total > 0;
-  $: meta = sem[$locale];
+  $: meta = field[$locale];
   $: pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0;
 </script>
 
@@ -42,7 +42,7 @@
   <!-- CIRCUITO: hero próprio, nada a ver com a home -->
   <header class="pt-10 pb-2">
     <div class="rounded-3xl hero-dark text-stone-50 dark:bg-[#eef3f6] dark:text-stone-950 p-6 sm:p-8 relative overflow-hidden">
-      <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$locale === 'pt' ? 'Circuito' : 'Circuit'} · {SEMESTERS.length} {$locale === 'pt' ? 'fases' : 'phases'} · {allIds.length} {$t('topics')}</p>
+      <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$locale === 'pt' ? 'Circuito' : 'Circuit'} · {FIELDS.length} {$locale === 'pt' ? 'fases' : 'phases'} · {allIds.length} {$t('topics')}</p>
       <h1 class="serif text-3xl sm:text-5xl leading-[1.05] mt-2 font-bold">
         {$t('exp_title_a')}<br />{$t('exp_title_b')}
       </h1>
@@ -50,9 +50,9 @@
       <div class="mt-5 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
         <div>
           <div class="flex items-center gap-2">
-            {#each SEMESTERS as s, i}
-              {@const done = isSemesterDone($progress, counts, s.id)}
-              {@const isNext = nextSem?.id === s.id}
+            {#each FIELDS as s, i}
+              {@const done = isFieldDone($progress, counts, s.id)}
+              {@const isNext = nextField?.id === s.id}
               <span
                 title={s[$locale].name}
                 class="h-2 flex-1 rounded-full {done ? 'bg-stone-50 dark:bg-stone-950' : isNext ? 'bg-stone-50/40 dark:bg-stone-950/40 animate-soft-pulse' : 'bg-stone-50/20 dark:bg-stone-950/20'}"
@@ -60,15 +60,15 @@
             {/each}
           </div>
           <p class="mono mt-2 text-[11px] uppercase tracking-[0.15em] opacity-70 tabular-nums">
-            {donePhases}/{SEMESTERS.length} {$locale === 'pt' ? 'fases' : 'phases'} · {doneAll}/{allIds.length} · {pctAll}%
+            {doneFields}/{FIELDS.length} {$locale === 'pt' ? 'fases' : 'phases'} · {doneAll}/{allIds.length} · {pctAll}%
           </p>
         </div>
-        {#if nextSem}
+        {#if nextField}
           <a
-            href="/semestre/{nextSem.id}"
+            href="/semestre/{nextField.id}"
             class="rounded-xl bg-stone-50 text-stone-950 dark:bg-stone-950 dark:text-stone-50 font-bold text-sm px-5 py-3 text-center hover:opacity-90 transition-opacity whitespace-nowrap"
           >
-            {$t('exp_next')}: {nextSem[$locale].name} →
+            {$t('exp_next')}: {nextField[$locale].name} →
           </a>
         {/if}
       </div>
@@ -80,8 +80,8 @@
   <!-- HOLOFOTE: fase em foco no centro, vizinhas menores ao lado -->
   <div class="flex items-stretch justify-center gap-3">
     {#if cur > 0}
-      {@const prev = SEMESTERS[cur - 1]}
-      {@const prevDone = isSemesterDone($progress, counts, prev.id)}
+      {@const prev = FIELDS[cur - 1]}
+      {@const prevDone = isFieldDone($progress, counts, prev.id)}
       <button
         type="button"
         on:click={() => jump(cur - 1)}
@@ -104,7 +104,7 @@
           </span>
           <div class="min-w-0">
             <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
-              {$locale === 'pt' ? 'Fase' : 'Phase'} {cur} · {cur + 1}/{SEMESTERS.length}
+              {$locale === 'pt' ? 'Fase' : 'Phase'} {cur} · {cur + 1}/{FIELDS.length}
             </p>
             <h2 class="font-bold text-xl sm:text-2xl leading-tight">{meta.name}</h2>
           </div>
@@ -116,19 +116,19 @@
         <div class="mt-3"><ProgressBar value={pct} /></div>
 
         <ol class="mt-4 max-h-52 overflow-auto divide-y divide-stone-200 dark:divide-stone-800 rounded-xl border border-stone-200 dark:border-stone-800">
-          {#each sem.topicIds as tid, j}
-            {@const topic = getTopic($locale, tid)?.topic}
-            {@const tdone = isTopicDone($progress, tid, counts[tid] ?? 0)}
+          {#each field.blockIds as bid, j}
+            {@const block = getBlock($locale, bid)?.block}
+            {@const tdone = isBlockDone($progress, bid, counts[bid] ?? 0)}
             <li>
-              {#if open && topic}
-                <a href="/topic/{tid}" class="flex items-center gap-2.5 px-3 py-2 text-[13px] hover:bg-stone-900/5 dark:hover:bg-stone-100/5 transition-colors">
+              {#if open && block}
+                <a href="/block/{bid}" class="flex items-center gap-2.5 px-3 py-2 text-[13px] hover:bg-stone-900/5 dark:hover:bg-stone-100/5 transition-colors">
                   <span class="mono text-[11px] tabular-nums w-6 shrink-0 {tdone ? 'text-stone-900 dark:text-stone-100 font-bold' : 'text-stone-400'}">{tdone ? '✓' : String(j + 1).padStart(2, '0')}</span>
-                  <span class="truncate {tdone ? 'line-through opacity-60' : ''}">{topic.title}</span>
+                  <span class="truncate {tdone ? 'line-through opacity-60' : ''}">{block.title}</span>
                 </a>
               {:else}
                 <span class="flex items-center gap-2.5 px-3 py-2 text-[13px] opacity-70">
                   <span class="mono text-[11px] tabular-nums w-6 shrink-0 text-stone-400">{String(j + 1).padStart(2, '0')}</span>
-                  <span class="truncate">{topic?.title ?? tid}</span>
+                  <span class="truncate">{block?.title ?? bid}</span>
                 </span>
               {/if}
             </li>
@@ -138,7 +138,7 @@
         <div class="mt-4">
           {#if open}
             <a
-              href="/semestre/{sem.id}"
+              href="/semestre/{field.id}"
               class="block rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm px-5 py-3 text-center hover:opacity-90 transition-opacity"
             >
               {full ? ($locale === 'pt' ? 'Revisar fase →' : 'Review phase →') : ($locale === 'pt' ? 'Abrir fase →' : 'Open phase →')}
@@ -150,9 +150,9 @@
       </article>
     {/key}
 
-    {#if cur < SEMESTERS.length - 1}
-      {@const nxt = SEMESTERS[cur + 1]}
-      {@const nxtOpen = $reviewUnlock || isSemesterOpen($progress, counts, nxt.id)}
+    {#if cur < FIELDS.length - 1}
+      {@const nxt = FIELDS[cur + 1]}
+      {@const nxtOpen = $reviewUnlock || isFieldOpen($progress, counts, nxt.id)}
       <button
         type="button"
         on:click={() => jump(cur + 1)}
@@ -176,8 +176,8 @@
       class="w-10 h-10 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold text-lg hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
     >‹</button>
     <div class="flex items-center gap-1.5" role="tablist" aria-label={$locale === 'pt' ? 'Fases' : 'Phases'}>
-      {#each SEMESTERS as s, i}
-        {@const done = isSemesterDone($progress, counts, s.id)}
+      {#each FIELDS as s, i}
+        {@const done = isFieldDone($progress, counts, s.id)}
         <button
           type="button"
           role="tab"

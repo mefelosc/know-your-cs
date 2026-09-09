@@ -9,9 +9,9 @@ import type { LevelId } from './curriculum';
  *
  * Campos antifraude (além do spec, para XP não ser farmável no clique):
  * - viewsAwarded: +5 de visto só na 1ª vez por recurso (desmarcar/remarcar não conta)
- * - selfcheckAwarded: +5 de self-check só 1 vez por tópico
- * - localesDone: tópico -> ['pt','en'] (poliglota; progress é cego a idioma)
- * - cleanFirstTry: tópicos com 100% de 1ª sem nenhum erro (century/perfect-run)
+ * - selfcheckAwarded: +5 de self-check só 1 vez por bloco
+ * - localesDone: bloco -> ['pt','en'] (poliglota; progress é cego a idioma)
+ * - cleanFirstTry: blocos com 100% de 1ª sem nenhum erro (century/perfect-run)
  * Migração tolerante: campos ausentes = default.
  */
 
@@ -138,8 +138,8 @@ export function last7Dots(streak: number, lastActiveDay: string, today: string):
 
 export type Activity =
   | { type: 'view'; rid: string }
-  | { type: 'quiz-pass'; topicId: string; attempts: number; clean: boolean; firstTime: boolean }
-  | { type: 'selfcheck'; topicId: string }
+  | { type: 'quiz-pass'; blockId: string; attempts: number; clean: boolean; firstTime: boolean }
+  | { type: 'selfcheck'; blockId: string }
   | { type: 'review-ok' };
 
 /** Aplica 1 atividade: XP + streak + bônus diário (+10) + bônus streak-7 (+25 ao atingir). XP nunca diminui. */
@@ -164,14 +164,14 @@ export function applyActivity(s: GamificationState, a: Activity, today: string):
       next.xp += 5;
     }
   } else if (a.type === 'quiz-pass') {
-    next.quizAttempts[a.topicId] = a.attempts;
-    if (a.clean && a.attempts === 1 && !next.cleanFirstTry.includes(a.topicId)) {
-      next.cleanFirstTry.push(a.topicId);
+    next.quizAttempts[a.blockId] = a.attempts;
+    if (a.clean && a.attempts === 1 && !next.cleanFirstTry.includes(a.blockId)) {
+      next.cleanFirstTry.push(a.blockId);
     }
     next.xp += a.firstTime ? 50 : 10;
   } else if (a.type === 'selfcheck') {
-    if (!next.selfcheckAwarded[a.topicId]) {
-      next.selfcheckAwarded[a.topicId] = true;
+    if (!next.selfcheckAwarded[a.blockId]) {
+      next.selfcheckAwarded[a.blockId] = true;
       next.xp += 5;
     }
   } else if (a.type === 'review-ok') {
@@ -180,20 +180,20 @@ export function applyActivity(s: GamificationState, a: Activity, today: string):
   return next;
 }
 
-/** Marca tópico concluído (data) e idioma estudado. Chamar quando isTopicDone virar true. */
-export function markTopicDone(
+/** Marca bloco concluído (data) e idioma estudado. Chamar quando isBlockDone virar true. */
+export function markBlockDone(
   s: GamificationState,
-  topicId: string,
+  blockId: string,
   locale: 'pt' | 'en',
   today: string
 ): GamificationState {
-  const locales = s.localesDone[topicId] ?? [];
+  const locales = s.localesDone[blockId] ?? [];
   return {
     ...s,
-    topicsCompletedAt: { ...s.topicsCompletedAt, [topicId]: s.topicsCompletedAt[topicId] ?? today },
+    topicsCompletedAt: { ...s.topicsCompletedAt, [blockId]: s.topicsCompletedAt[blockId] ?? today },
     localesDone: {
       ...s.localesDone,
-      [topicId]: locales.includes(locale) ? locales : [...locales, locale]
+      [blockId]: locales.includes(locale) ? locales : [...locales, locale]
     }
   };
 }
@@ -263,13 +263,13 @@ export const BADGES: BadgeDef[] = [
 
 export interface BadgeContext {
   completed: string[];
-  totalTopics: number;
-  levelTopics: Record<LevelId, string[]>;
-  /** topicId -> depth (§6). Ausente = sem selos de nível (compat). */
+  totalBlocks: number;
+  levelBlocks: Record<LevelId, string[]>;
+  /** blockId -> depth (§6). Ausente = sem selos de nível (compat). */
   depths?: Record<string, number>;
 }
 
-/** Ids conquistados a partir do estado + conclusões (pura; tópicos futuros inertes até existirem). */
+/** Ids conquistados a partir do estado + conclusões (pura; blocos futuros inertes até existirem). */
 export function earnedBadges(g: GamificationState, ctx: BadgeContext): string[] {
   const out = new Set<string>();
   const has = (arr: string[], id: string) => arr.includes(id);
@@ -278,22 +278,22 @@ export function earnedBadges(g: GamificationState, ctx: BadgeContext): string[] 
   if (g.cleanFirstTry.length >= 5) out.add('perfect-run');
   if (g.streak >= 3) out.add('streak-3');
   if (g.streak >= 7) out.add('streak-7');
-  const perLevel = (l: LevelId) => ctx.levelTopics[l].filter((id) => has(ctx.completed, id)).length;
+  const perLevel = (l: LevelId) => ctx.levelBlocks[l].filter((id) => has(ctx.completed, id)).length;
   if (perLevel('intro') >= 1 && perLevel('core') >= 1 && perLevel('avancado') >= 1) out.add('explorer');
   if (Object.values(g.localesDone).some((ls) => ls.includes('pt') && ls.includes('en'))) out.add('poliglota');
   if (ctx.completed.length >= 25) out.add('maratonista');
-  if (ctx.totalTopics > 0 && ctx.completed.length >= ctx.totalTopics) out.add('completista');
+  if (ctx.totalBlocks > 0 && ctx.completed.length >= ctx.totalBlocks) out.add('completista');
   if (has(ctx.completed, 'debug-erros')) out.add('debugger');
   if (has(ctx.completed, 'seguranca-pratica')) out.add('hacker');
-  if (ctx.levelTopics.intro.length > 0 && perLevel('intro') >= ctx.levelTopics.intro.length) out.add('intro-done');
-  if (ctx.levelTopics.core.length > 0 && perLevel('core') >= ctx.levelTopics.core.length) out.add('core-done');
-  if (ctx.levelTopics.avancado.length > 0 && perLevel('avancado') >= ctx.levelTopics.avancado.length) out.add('avancado-done');
+  if (ctx.levelBlocks.intro.length > 0 && perLevel('intro') >= ctx.levelBlocks.intro.length) out.add('intro-done');
+  if (ctx.levelBlocks.core.length > 0 && perLevel('core') >= ctx.levelBlocks.core.length) out.add('core-done');
+  if (ctx.levelBlocks.avancado.length > 0 && perLevel('avancado') >= ctx.levelBlocks.avancado.length) out.add('avancado-done');
   // selos de profundidade (§6): todos do nível concluídos
   const depths = ctx.depths ?? {};
   const atDepth = (d: number) => Object.keys(depths).filter((id) => depths[id] === d);
   const seal = (d: number, id: string) => {
     const list = atDepth(d);
-    if (list.length > 0 && list.every((tid) => has(ctx.completed, tid))) out.add(id);
+    if (list.length > 0 && list.every((bid) => has(ctx.completed, bid))) out.add(id);
   };
   seal(1, 'selo-iniciante');
   seal(2, 'selo-obrigatorio');

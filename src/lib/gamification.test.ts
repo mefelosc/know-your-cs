@@ -6,7 +6,7 @@ import {
   touchDay,
   last7Dots,
   applyActivity,
-  markTopicDone,
+  markBlockDone,
   levelForXp,
   earnedBadges,
   LEVELS_XP,
@@ -28,20 +28,20 @@ describe('gamification XP', () => {
 
   it('quiz: 50 primeira vez, 10 repetição; registra tentativas e clean', () => {
     let s = emptyGamification();
-    s = applyActivity(s, { type: 'quiz-pass', topicId: 'a', attempts: 3, clean: false, firstTime: true }, D);
+    s = applyActivity(s, { type: 'quiz-pass', blockId: 'a', attempts: 3, clean: false, firstTime: true }, D);
     expect(s.xp).toBe(60); // 50 + 10 diário
     expect(s.quizAttempts.a).toBe(3);
     expect(s.cleanFirstTry).toEqual([]);
-    s = applyActivity(s, { type: 'quiz-pass', topicId: 'a', attempts: 1, clean: true, firstTime: false }, D);
+    s = applyActivity(s, { type: 'quiz-pass', blockId: 'a', attempts: 1, clean: true, firstTime: false }, D);
     expect(s.xp).toBe(70); // +10 repetição
     expect(s.cleanFirstTry).toEqual(['a']);
   });
 
-  it('selfcheck premia 5 uma vez por tópico; review-ok dá 2 sempre', () => {
+  it('selfcheck premia 5 uma vez por bloco; review-ok dá 2 sempre', () => {
     let s = emptyGamification();
-    s = applyActivity(s, { type: 'selfcheck', topicId: 'a' }, D);
+    s = applyActivity(s, { type: 'selfcheck', blockId: 'a' }, D);
     expect(s.xp).toBe(15);
-    s = applyActivity(s, { type: 'selfcheck', topicId: 'a' }, D);
+    s = applyActivity(s, { type: 'selfcheck', blockId: 'a' }, D);
     expect(s.xp).toBe(15);
     s = applyActivity(s, { type: 'review-ok' }, D);
     s = applyActivity(s, { type: 'review-ok' }, D);
@@ -107,10 +107,10 @@ describe('levelForXp', () => {
 });
 
 describe('earnedBadges', () => {
-  const ctx: { completed: string[]; totalTopics: number; levelTopics: Record<'intro' | 'core' | 'avancado', string[]> } = {
+  const ctx: { completed: string[]; totalBlocks: number; levelBlocks: Record<'intro' | 'core' | 'avancado', string[]> } = {
     completed: ['a', 'b'],
-    totalTopics: 28,
-    levelTopics: { intro: ['a'], core: ['b'], avancado: ['c'] }
+    totalBlocks: 28,
+    levelBlocks: { intro: ['a'], core: ['b'], avancado: ['c'] }
   };
   it('first-byte, explorer e maratonista/completista por contagem', () => {
     expect(earnedBadges(emptyGamification(), { ...ctx, completed: [] })).toEqual([]);
@@ -133,8 +133,8 @@ describe('earnedBadges', () => {
     };
     const got = earnedBadges(g, {
       completed: ['a', 'debug-erros', 'seguranca-pratica'],
-      totalTopics: 3,
-      levelTopics: { intro: ['a'], core: [], avancado: [] }
+      totalBlocks: 3,
+      levelBlocks: { intro: ['a'], core: [], avancado: [] }
     });
     expect(got).toContain('perfect-run');
     expect(got).toContain('poliglota');
@@ -146,11 +146,11 @@ describe('earnedBadges', () => {
   });
 });
 
-describe('markTopicDone', () => {
+describe('markBlockDone', () => {
   it('registra data (mantém a primeira) e idiomas', () => {
     let s = emptyGamification();
-    s = markTopicDone(s, 'a', 'pt', D);
-    s = markTopicDone(s, 'a', 'en', '2026-09-06');
+    s = markBlockDone(s, 'a', 'pt', D);
+    s = markBlockDone(s, 'a', 'en', '2026-09-06');
     expect(s.topicsCompletedAt.a).toBe(D);
     expect(s.localesDone.a).toEqual(['pt', 'en']);
   });
@@ -171,8 +171,8 @@ describe('migrateGamification', () => {
 describe('selos de profundidade (§6)', () => {
   const ctx = {
     completed: [] as string[],
-    totalTopics: 4,
-    levelTopics: { intro: [], core: [], avancado: [] } as Record<'intro' | 'core' | 'avancado', string[]>,
+    totalBlocks: 4,
+    levelBlocks: { intro: [], core: [], avancado: [] } as Record<'intro' | 'core' | 'avancado', string[]>,
     depths: { a: 1, b: 1, c: 2, d: 4 }
   };
   it('selo por nível só com todos do nível concluídos', () => {

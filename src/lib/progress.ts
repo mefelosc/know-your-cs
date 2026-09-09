@@ -43,15 +43,15 @@ if (browser) {
   });
 }
 
-export function recordTopicScore(topicId: string, score: number) {
+export function recordBlockScore(blockId: string, score: number) {
   progress.update((p) => ({
     ...p,
-    quizBest: { ...p.quizBest, [topicId]: Math.max(p.quizBest[topicId] ?? 0, Math.round(score)) }
+    quizBest: { ...p.quizBest, [blockId]: Math.max(p.quizBest[blockId] ?? 0, Math.round(score)) }
   }));
 }
 
-export function recordSelfCheck(topicId: string, v: 'yes' | 'maybe' | 'no') {
-  progress.update((p) => ({ ...p, selfCheck: { ...p.selfCheck, [topicId]: v } }));
+export function recordSelfCheck(blockId: string, v: 'yes' | 'maybe' | 'no') {
+  progress.update((p) => ({ ...p, selfCheck: { ...p.selfCheck, [blockId]: v } }));
 }
 
 export function toggleViewed(resourceId: string) {
@@ -70,32 +70,32 @@ export function resetProgress() {
   if (browser) localStorage.removeItem(KEY);
 }
 
-// ---- conclusão por tópico (puras, testáveis; sem cadeado: ordem é sugestão) ----
+// ---- conclusão por bloco (puras, testáveis; sem cadeado: ordem é sugestão) ----
 
-/** Tópico concluído = quiz 100% + todo o conteúdo recomendado marcado como visto. */
-export function isTopicDone(p: ProgressState, topicId: string, resourceCount: number): boolean {
-  if ((p.quizBest[topicId] ?? 0) < PASS_SCORE) return false;
+/** Bloco concluído = quiz 100% + todo o conteúdo recomendado marcado como visto. */
+export function isBlockDone(p: ProgressState, blockId: string, resourceCount: number): boolean {
+  if ((p.quizBest[blockId] ?? 0) < PASS_SCORE) return false;
   for (let i = 0; i < resourceCount; i++) {
-    if (!p.viewed[`${topicId}#${i}`]) return false;
+    if (!p.viewed[`${blockId}#${i}`]) return false;
   }
   return true;
 }
 
-export function viewedCount(p: ProgressState, topicId: string, resourceCount: number): number {
+export function viewedCount(p: ProgressState, blockId: string, resourceCount: number): number {
   let n = 0;
   for (let i = 0; i < resourceCount; i++) {
-    if (p.viewed[`${topicId}#${i}`]) n++;
+    if (p.viewed[`${blockId}#${i}`]) n++;
   }
   return n;
 }
 
-/** % de tópicos concluídos (global ou por recorte de ids). */
+/** % de blocos concluídos (global ou por recorte de ids). */
 export function globalScore(
   p: ProgressState,
   orderedIds: string[],
   resourceCounts: Record<string, number>
 ): number {
   if (orderedIds.length === 0) return 0;
-  const done = orderedIds.filter((id) => isTopicDone(p, id, resourceCounts[id] ?? 0)).length;
+  const done = orderedIds.filter((id) => isBlockDone(p, id, resourceCounts[id] ?? 0)).length;
   return Math.round((done / orderedIds.length) * 100);
 }

@@ -5,7 +5,7 @@ import type { DepthLevel } from './types';
 /**
  * Níveis de dificuldade com selos (§6, aprovado pelo dono):
  * Fácil (superfície) → Normal (obrigatório) → Difícil → Hardcore.
- * O MESMO tópico tem camadas: blocos com minDepth > nível somem;
+ * O MESMO bloco tem camadas: blocos com minDepth > nível somem;
  * quiz 100% é igual em todos (o selo mede cobertura, não prova).
  */
 

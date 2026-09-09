@@ -3,7 +3,7 @@
  * Exceção aprovada à regra "só Commons": SVG aqui é código versionado,
  * não mídia externa — usa currentColor e respeita o tema via CSS.
  *
- * 1 tópico = 1 entrada: importe o componente e registre pelo id usado
+ * 1 bloco = 1 entrada: importe o componente e registre pelo id usado
  * no bloco `{ type: 'svg', id }` do verbete.
  */
 import type { Component } from 'svelte';

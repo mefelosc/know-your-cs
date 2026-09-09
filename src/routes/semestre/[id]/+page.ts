@@ -1,5 +1,5 @@
-import { allSemesterIds } from '$lib/semesters';
+import { allFieldIds } from '$lib/fields';
 
 export function entries() {
-  return allSemesterIds().map((id) => ({ id }));
+  return allFieldIds().map((id) => ({ id }));
 }

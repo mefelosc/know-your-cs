@@ -3,7 +3,7 @@
   import { locale, toggleLocale, t } from '$lib/i18n';
   import { theme, toggleTheme } from '$lib/theme';
   import { resetProgress, progress, globalScore } from '$lib/progress';
-  import { orderedTopicIds, resourceCounts } from '$lib/curriculum';
+  import { orderedBlockIds, resourceCounts } from '$lib/curriculum';
   import { gamification, badgeToast, dismissToast, BADGES } from '$lib/gamification';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
@@ -11,7 +11,7 @@
   import Lightbox from '$lib/components/Lightbox.svelte';
 
   $: counts = resourceCounts($locale);
-  $: allIds = orderedTopicIds($locale);
+  $: allIds = orderedBlockIds($locale);
   $: gScore = globalScore($progress, allIds, counts);
 </script>
 

@@ -1,31 +1,32 @@
-import { isTopicDone } from './progress';
+import { isBlockDone } from './progress';
 import type { ProgressState } from './types';
 
-export interface SemesterText {
+export interface FieldText {
   name: string;
   tagline: string;
   milestone: string;
 }
 
-export interface SemesterMeta {
+export interface FieldMeta {
   id: string;
-  topicIds: string[];
-  pt: SemesterText;
-  en: SemesterText;
+  blockIds: string[];
+  pt: FieldText;
+  en: FieldText;
 }
 
 /**
- * Trilho de FASES Grok (§4, decisão 2026-09-06): os 160 tópicos agrupados em
- * 16 fases (F0 Pré-requisitos → F15 Fluência), 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, 10 aulas por fase, exibidas como identidade
- * principal do circuito — sem numeração global "19/62" como rótulo.
- * Fase N abre com 100% da anterior concluída (cadeado entre fases;
- * dentro da fase e nas aulas, ordem segue sugestão, aula com cadeado
- * na anterior). Matemática (F1) pode correr em paralelo desde o início.
+ * Trilho de CAMPOS (§4, decisão 2026-09-06): os blocos agrupados em
+ * 22 campos (C0 Pré-requisitos → C21 IA em Produção), exibidos como identidade
+ * principal da jornada — sem numeração global "19/273" como rótulo.
+ * Campo N abre com 100% do anterior concluído (cadeado entre campos;
+ * dentro do campo e nos blocos, ordem segue sugestão, bloco com cadeado
+ * no anterior). Matemática (C1) pode correr em paralelo desde o início.
+ * (NOTA: ids ainda f0–f21 neste commit; viram c0–c21 na etapa de dados.)
  */
-export const SEMESTERS: SemesterMeta[] = [
+export const FIELDS: FieldMeta[] = [
   {
     id: 'f0',
-    topicIds: ['historia-da-computacao', 'babbage-ada-motores', 'von-neumann-modelo', 'transistor-moore', 'era-mainframe-pc', 'unix-c-historia', 'internet-web-origens', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'internet-como-funciona', 'numeros-codigos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
+    blockIds: ['historia-da-computacao', 'babbage-ada-motores', 'von-neumann-modelo', 'transistor-moore', 'era-mainframe-pc', 'unix-c-historia', 'internet-web-origens', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'internet-como-funciona', 'numeros-codigos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
     pt: {
       name: 'Fase 0 — Pré-requisitos',
       tagline: 'Método, terminal e lógica — e boas-vindas à máquina.',
@@ -39,7 +40,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f1',
-    topicIds: ['sinais-analogico-digital', 'conjuntos-funcoes', 'teoria-numeros', 'prob-estatistica', 'algebra-linear', 'algebra-booleana', 'tabelas-verdade', 'simplificacao-karnaugh', 'amostragem-quantizacao', 'relogio-clock-sincronismo', 'calculo-otimizacao', 'combinatoria-inducao', 'recorrencias-series', 'grafos-intro', 'big-o'],
+    blockIds: ['sinais-analogico-digital', 'conjuntos-funcoes', 'teoria-numeros', 'prob-estatistica', 'algebra-linear', 'algebra-booleana', 'tabelas-verdade', 'simplificacao-karnaugh', 'amostragem-quantizacao', 'relogio-clock-sincronismo', 'calculo-otimizacao', 'combinatoria-inducao', 'recorrencias-series', 'grafos-intro', 'big-o'],
     pt: {
       name: 'Fase 1 — Matemática',
       tagline: 'A matemática que o código cobra. Pode correr em paralelo desde o início.',
@@ -53,7 +54,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f2',
-    topicIds: ['somadores-subtratores', 'multiplexadores-decodificadores', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'portas-logicas-familias', 'maquinas-estado', 'simuladores-hdl', 'pensamento-computacional', 'python-basico', 'pacotes-ambientes', 'estruturas-essenciais', 'orientacao-objetos', 'tipos-memoria', 'debug-erros', 'testes-design', 'regex-ferramentas', 'git-avancado'],
+    blockIds: ['somadores-subtratores', 'multiplexadores-decodificadores', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'portas-logicas-familias', 'maquinas-estado', 'simuladores-hdl', 'pensamento-computacional', 'python-basico', 'pacotes-ambientes', 'estruturas-essenciais', 'orientacao-objetos', 'tipos-memoria', 'debug-erros', 'testes-design', 'regex-ferramentas', 'git-avancado'],
     pt: {
       name: 'Fase 2 — Programação',
       tagline: 'Programar, organizar e testar: o ofício diário.',
@@ -67,7 +68,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f3',
-    topicIds: ['two-pointers', 'ordenacao-grafos', 'algoritmos-strings', 'arvores-heaps', 'union-find', 'recursao', 'hash-dinamica', 'dp-greedy', 'grafos-avancados', 'arvores-avancadas', 'coloracao-grafos', 'treewidth-fpt'],
+    blockIds: ['two-pointers', 'ordenacao-grafos', 'algoritmos-strings', 'arvores-heaps', 'union-find', 'recursao', 'hash-dinamica', 'dp-greedy', 'grafos-avancados', 'arvores-avancadas', 'coloracao-grafos', 'treewidth-fpt'],
     pt: {
       name: 'Fase 3 — Algoritmos',
       tagline: 'Medir, estruturar, dividir: o coração das entrevistas.',
@@ -81,7 +82,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f4',
-    topicIds: ['portas-logica', 'ula-circuitos', 'hardware-software', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'cpu-hack', 'assembly-riscv', 'arquitetura', 'conjunto-instrucoes-isa', 'registradores-pilha-chamadas', 'modos-enderecamento', 'interrupcoes-excecoes', 'syscall-abi', 'codigo-maquina-encoding', 'microarquitetura-intro', 'memoria-cache', 'pipeline-paralelismo', 'hierarquia-memoria', 'benchmark-profiling', 'predicao-desvios', 'paralelismo-simd', 'otimizacao-compilador', 'energy-power-wall', 'risc-cisc-arm'],
+    blockIds: ['portas-logica', 'ula-circuitos', 'hardware-software', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'cpu-hack', 'assembly-riscv', 'arquitetura', 'conjunto-instrucoes-isa', 'registradores-pilha-chamadas', 'modos-enderecamento', 'interrupcoes-excecoes', 'syscall-abi', 'codigo-maquina-encoding', 'microarquitetura-intro', 'memoria-cache', 'pipeline-paralelismo', 'hierarquia-memoria', 'benchmark-profiling', 'predicao-desvios', 'paralelismo-simd', 'otimizacao-compilador', 'energy-power-wall', 'risc-cisc-arm'],
     pt: {
       name: 'Fase 4 — Arquitetura',
       tagline: 'Do transistor ao pipeline: onde o software encontra o ferro.',
@@ -95,7 +96,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f5',
-    topicIds: ['boot-kernel', 'so-processos', 'escalonamento', 'gerenciamento-memoria', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'swap-demand-paging', 'mmap-arquivos', 'protecao-isolamento', 'alocadores-malloc', 'garbage-collection', 'copy-on-write-fork', 'ipc-sinais', 'drivers-modulos', 'disco-particoes', 'sistemas-arquivos', 'journaling-recuperacao', 'permissoes-acesso', 'shell-scripting', 'chamadas-sistema', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'paralelismo-smp', 'virtualizacao-containers', 'linux-admin'],
+    blockIds: ['boot-kernel', 'so-processos', 'escalonamento', 'gerenciamento-memoria', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'swap-demand-paging', 'mmap-arquivos', 'protecao-isolamento', 'alocadores-malloc', 'garbage-collection', 'copy-on-write-fork', 'ipc-sinais', 'drivers-modulos', 'disco-particoes', 'sistemas-arquivos', 'journaling-recuperacao', 'permissoes-acesso', 'shell-scripting', 'chamadas-sistema', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'paralelismo-smp', 'virtualizacao-containers', 'linux-admin'],
     pt: {
       name: 'Fase 5 — Sistemas Operacionais',
       tagline: 'Processos, memória e containers: o SO como gerente.',
@@ -109,7 +110,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f6',
-    topicIds: ['modelos-osi', 'redes-http', 'ip-subredes', 'roteamento-bgp', 'redes-tcp-dns', 'tcp-udp', 'tls-certificados', 'websocket-grpc', 'sockets-pratica', 'cdn-edge'],
+    blockIds: ['modelos-osi', 'redes-http', 'ip-subredes', 'roteamento-bgp', 'redes-tcp-dns', 'tcp-udp', 'tls-certificados', 'websocket-grpc', 'sockets-pratica', 'cdn-edge'],
     pt: {
       name: 'Fase 6 — Redes',
       tagline: 'Do HTTP ao TCP: pacotes que atravessam o planeta.',
@@ -123,7 +124,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f7',
-    topicIds: ['sql-basico', 'sql-avancado', 'modelagem', 'normalizacao', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-nosql', 'nosql-documento', 'replicacao-backup', 'engenharia-dados'],
+    blockIds: ['sql-basico', 'sql-avancado', 'modelagem', 'normalizacao', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-nosql', 'nosql-documento', 'replicacao-backup', 'engenharia-dados'],
     pt: {
       name: 'Fase 7 — Bancos de Dados',
       tagline: 'Guardar bem e perguntar rápido: do SQL ao índice.',
@@ -137,7 +138,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f8',
-    topicIds: ['sintaxe-gramaticas', 'automatos', 'interpretadores-ast', 'bytecode-vm', 'compiladores', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'perfilamento-otimizacao', 'sistemas-tipos', 'paradigmas', 'programacao-logica', 'genericidade-traits', 'tratamento-erros', 'metaprogramacao-macros', 'funcional-avancado', 'concorrencia-linguagens', 'ferramentas-dsl'],
+    blockIds: ['sintaxe-gramaticas', 'automatos', 'interpretadores-ast', 'bytecode-vm', 'compiladores', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'perfilamento-otimizacao', 'sistemas-tipos', 'paradigmas', 'programacao-logica', 'genericidade-traits', 'tratamento-erros', 'metaprogramacao-macros', 'funcional-avancado', 'concorrencia-linguagens', 'ferramentas-dsl'],
     pt: {
       name: 'Fase 8 — Linguagens',
       tagline: 'Reconhecer, traduzir, escolher: autômatos, compiladores e paradigmas.',
@@ -151,7 +152,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f9',
-    topicIds: ['colaboracao', 'clean-code', 'apis-web', 'mensageria-eventos', 'caching-estrategias', 'arquitetura-software', 'design-patterns', 'system-design', 'cicd-deploy', 'observabilidade-sre'],
+    blockIds: ['colaboracao', 'clean-code', 'apis-web', 'mensageria-eventos', 'caching-estrategias', 'arquitetura-software', 'design-patterns', 'system-design', 'cicd-deploy', 'observabilidade-sre'],
     pt: {
       name: 'Fase 9 — Engenharia',
       tagline: 'Construir junto e publicar sempre: do monolito ao deploy.',
@@ -165,7 +166,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f10',
-    topicIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade', 'indecidibilidade', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'criptografia-informacao'],
+    blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade', 'indecidibilidade', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'criptografia-informacao'],
     pt: {
       name: 'Fase 10 — Teoria',
       tagline: 'O limite do computável: decidir, reduzir, criptografar.',
@@ -179,7 +180,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f11',
-    topicIds: ['distribuidos', 'consenso-raft', 'replicacao-sharding', 'consistencia-cap', 'relogios-distribuidos', 'tolerancia-falhas', 'streaming-kafka', 'armazenamento-distribuido', 'transacoes-saga', 'kubernetes-basico'],
+    blockIds: ['distribuidos', 'consenso-raft', 'replicacao-sharding', 'consistencia-cap', 'relogios-distribuidos', 'tolerancia-falhas', 'streaming-kafka', 'armazenamento-distribuido', 'transacoes-saga', 'kubernetes-basico'],
     pt: {
       name: 'Fase 11 — Distribuídos',
       tagline: 'Acordar sem centro: consistência sob partição.',
@@ -193,7 +194,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f12',
-    topicIds: ['seguranca', 'cripto-simetrica', 'pki-tls', 'seguranca-pratica', 'owasp-top10', 'auth-oauth', 'seguranca-software', 'seguranca-redes', 'forense-incidentes', 'privacidade-lgpd'],
+    blockIds: ['seguranca', 'cripto-simetrica', 'pki-tls', 'seguranca-pratica', 'owasp-top10', 'auth-oauth', 'seguranca-software', 'seguranca-redes', 'forense-incidentes', 'privacidade-lgpd'],
     pt: {
       name: 'Fase 12 — Segurança',
       tagline: 'Atacar para defender: do hash ao pentest.',
@@ -207,7 +208,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f13',
-    topicIds: ['ia-ml', 'busca-planejamento', 'regressao-validacao', 'ml-classico', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'embeddings-rag', 'llms-pratica', 'agentes-mlops'],
+    blockIds: ['ia-ml', 'busca-planejamento', 'regressao-validacao', 'ml-classico', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'embeddings-rag', 'llms-pratica', 'agentes-mlops'],
     pt: {
       name: 'Fase 13 — IA',
       tagline: 'Do clássico ao LLM: aprender com dados.',
@@ -221,7 +222,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f14',
-    topicIds: ['html-css', 'javascript-dom', 'react-spa', 'frontend-web', 'backend-rest', 'docker-compose', 'terraform-iac', 'cloud-aws', 'nuvem-devops', 'hci-ux'],
+    blockIds: ['html-css', 'javascript-dom', 'react-spa', 'frontend-web', 'backend-rest', 'docker-compose', 'terraform-iac', 'cloud-aws', 'nuvem-devops', 'hci-ux'],
     pt: {
       name: 'Fase 14 — Aplicadas',
       tagline: 'Sua frente: web ou nuvem, publique.',
@@ -235,7 +236,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f15',
-    topicIds: ['projeto-final', 'entrevistas-tecnicas', 'entrevista-comportamental', 'system-design-entrevista', 'portfolio-github', 'contribuicao-oss', 'carreira-junior', 'comunicacao-tecnica', 'etica-tecnologia', 'futuro-tendencias'],
+    blockIds: ['projeto-final', 'entrevistas-tecnicas', 'entrevista-comportamental', 'system-design-entrevista', 'portfolio-github', 'contribuicao-oss', 'carreira-junior', 'comunicacao-tecnica', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
       name: 'Fase 15 — Fluência',
       tagline: 'Provar e refletir: entrevista e ética.',
@@ -249,7 +250,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f16',
-    topicIds: ['design-patterns-avancado', 'testes-mutuacao', 'refatoracao-legado', 'cripto-aplicada-tls', 'pentest-red-team', 'resposta-incidentes'],
+    blockIds: ['design-patterns-avancado', 'testes-mutuacao', 'refatoracao-legado', 'cripto-aplicada-tls', 'pentest-red-team', 'resposta-incidentes'],
     pt: {
       name: 'Fase 16 — Escala e Segurança',
       tagline: 'Domínios, testes e segredos: software que aguenta o mundo.',
@@ -263,7 +264,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f17',
-    topicIds: ['replicacao-consistencia', 'mensageria-streaming', 'service-mesh-observabilidade', 'nuvem-multi-regiao', 'chaos-resiliencia', 'capstone-plataforma'],
+    blockIds: ['replicacao-consistencia', 'mensageria-streaming', 'service-mesh-observabilidade', 'nuvem-multi-regiao', 'chaos-resiliencia', 'capstone-plataforma'],
     pt: {
       name: 'Fase 17 — Distribuídos e Nuvem',
       tagline: 'Do serviço ao planeta: réplicas, filas e regiões.',
@@ -277,7 +278,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f18',
-    topicIds: ['arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu'],
+    blockIds: ['arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu'],
     pt: {
       name: 'Fase 18 — GPU e CUDA',
       tagline: 'Milhares de núcleos: do warp ao serving por token.',
@@ -291,7 +292,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f19',
-    topicIds: ['features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'capstone-tabular'],
+    blockIds: ['features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'capstone-tabular'],
     pt: {
       name: 'Fase 19 — ML Clássico',
       tagline: 'Do feature ao boosting: aprender com dados tabulares.',
@@ -305,7 +306,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f20',
-    topicIds: ['nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'capstone-nlp'],
+    blockIds: ['nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'capstone-nlp'],
     pt: {
       name: 'Fase 20 — NLP e LLMs',
       tagline: 'Do n-grama ao alinhamento: máquinas que leem e escrevem.',
@@ -319,7 +320,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f21',
-    topicIds: ['rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-agente'],
+    blockIds: ['rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-agente'],
     pt: {
       name: 'Fase 21 — IA em Produção',
       tagline: 'Do modelo ao agente: RAG, quantização e ação com ferramentas.',
@@ -333,28 +334,28 @@ export const SEMESTERS: SemesterMeta[] = [
   }
 ];
 
-export function allSemesterIds(): string[] {
-  return SEMESTERS.map((s) => s.id);
+export function allFieldIds(): string[] {
+  return FIELDS.map((s) => s.id);
 }
 
-export function getSemester(id: string): SemesterMeta | undefined {
-  return SEMESTERS.find((s) => s.id === id);
+export function getField(id: string): FieldMeta | undefined {
+  return FIELDS.find((s) => s.id === id);
 }
 
-/** Ordem do trilho: F0 → F15 (lista plana de tópicos na ordem sugerida). */
-export function phaseOrder(): string[] {
-  return SEMESTERS.flatMap((s) => s.topicIds);
+/** Ordem do trilho: F0 → F15 (lista plana de blocos na ordem sugerida). */
+export function fieldOrder(): string[] {
+  return FIELDS.flatMap((s) => s.blockIds);
 }
 
 /** Vizinhos no trilho (anterior/próxima + posição), p/ navegação entre aulas. */
-export function phaseNeighbors(topicId: string): {
+export function blockNeighbors(blockId: string): {
   prevId: string | null;
   nextId: string | null;
   index: number;
   total: number;
 } {
-  const flat = phaseOrder();
-  const index = flat.indexOf(topicId);
+  const flat = fieldOrder();
+  const index = flat.indexOf(blockId);
   if (index < 0) return { prevId: null, nextId: null, index: -1, total: flat.length };
   return {
     prevId: index > 0 ? flat[index - 1] : null,
@@ -364,65 +365,65 @@ export function phaseNeighbors(topicId: string): {
   };
 }
 
-/** {done, total} de tópicos concluídos na fase. */
-export function semesterScore(
+/** {done, total} de blocos concluídos na fase. */
+export function fieldScore(
   p: ProgressState,
   resourceCounts: Record<string, number>,
-  semesterId: string
+  fieldId: string
 ): { done: number; total: number } {
-  const sem = getSemester(semesterId);
-  if (!sem) return { done: 0, total: 0 };
-  const done = sem.topicIds.filter((id) => isTopicDone(p, id, resourceCounts[id] ?? 0)).length;
-  return { done, total: sem.topicIds.length };
+  const field = getField(fieldId);
+  if (!field) return { done: 0, total: 0 };
+  const done = field.blockIds.filter((id) => isBlockDone(p, id, resourceCounts[id] ?? 0)).length;
+  return { done, total: field.blockIds.length };
 }
 
-export function isSemesterDone(
+export function isFieldDone(
   p: ProgressState,
   resourceCounts: Record<string, number>,
-  semesterId: string
+  fieldId: string
 ): boolean {
-  const { done, total } = semesterScore(p, resourceCounts, semesterId);
+  const { done, total } = fieldScore(p, resourceCounts, fieldId);
   return total > 0 && done === total;
 }
 
-/** Posição de um tópico dentro da camada de fases. */
-export interface TopicPosition {
-  sem: SemesterMeta;
-  semIdx: number;
-  topicIdx: number;
+/** Posição de um bloco dentro da camada de fases. */
+export interface BlockPosition {
+  field: FieldMeta;
+  fieldIdx: number;
+  blockIdx: number;
 }
 
-export function topicChapter(topicId: string): TopicPosition | null {
-  const semIdx = SEMESTERS.findIndex((s) => s.topicIds.includes(topicId));
-  if (semIdx < 0) return null;
-  return { sem: SEMESTERS[semIdx], semIdx, topicIdx: SEMESTERS[semIdx].topicIds.indexOf(topicId) };
+export function blockField(blockId: string): BlockPosition | null {
+  const fieldIdx = FIELDS.findIndex((s) => s.blockIds.includes(blockId));
+  if (fieldIdx < 0) return null;
+  return { field: FIELDS[fieldIdx], fieldIdx, blockIdx: FIELDS[fieldIdx].blockIds.indexOf(blockId) };
 }
 
 /**
  * Aula aberta = fase aberta E (primeira da fase OU anterior 100% concluída).
  * Cadeado entre aulas (decisão 2026-09-06, noite).
  */
-export function isTopicOpen(
+export function isBlockOpen(
   p: ProgressState,
   resourceCounts: Record<string, number>,
-  topicId: string
+  blockId: string
 ): boolean {
-  const pos = topicChapter(topicId);
+  const pos = blockField(blockId);
   if (!pos) return false;
-  if (!isSemesterOpen(p, resourceCounts, pos.sem.id)) return false;
-  if (pos.topicIdx === 0) return true;
-  const prev = pos.sem.topicIds[pos.topicIdx - 1];
-  return isTopicDone(p, prev, resourceCounts[prev] ?? 0);
+  if (!isFieldOpen(p, resourceCounts, pos.field.id)) return false;
+  if (pos.blockIdx === 0) return true;
+  const prev = pos.field.blockIds[pos.blockIdx - 1];
+  return isBlockDone(p, prev, resourceCounts[prev] ?? 0);
 }
 
 /** Fase aberta = primeira, ou anterior 100% concluída (cadeado entre fases). */
-export function isSemesterOpen(
+export function isFieldOpen(
   p: ProgressState,
   resourceCounts: Record<string, number>,
-  semesterId: string
+  fieldId: string
 ): boolean {
-  const idx = SEMESTERS.findIndex((s) => s.id === semesterId);
+  const idx = FIELDS.findIndex((s) => s.id === fieldId);
   if (idx < 0) return false;
   if (idx === 0) return true;
-  return isSemesterDone(p, resourceCounts, SEMESTERS[idx - 1].id);
+  return isFieldDone(p, resourceCounts, FIELDS[idx - 1].id);
 }

@@ -5,7 +5,7 @@ import { mulberry32, hashSeed } from './quiz';
 
 /**
  * Revisão espaçada leve (spec §2.2, sem backend).
- * kyc-review-v1: { [topicId]: { due, intervalDays } }.
+ * kyc-review-v1: { [blockId]: { due, intervalDays } }.
  * Concluiu (100% + vistos) → due = hoje + 3d. Revisão ok → dobra
  * (3→6→12…); errou → volta a 3. Revisar NÃO mexe em quizBest
  * (só atualiza review), mas rende +2 XP por questão certa.
@@ -76,20 +76,20 @@ function shiftDay(today: string, days: number): string {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-/** Ao concluir o tópico: primeira revisão em 3 dias. */
-export function scheduleDone(r: ReviewState, topicId: string, today: string): ReviewState {
-  return { ...r, [topicId]: { due: shiftDay(today, 3), intervalDays: 3 } };
+/** Ao concluir o bloco: primeira revisão em 3 dias. */
+export function scheduleDone(r: ReviewState, blockId: string, today: string): ReviewState {
+  return { ...r, [blockId]: { due: shiftDay(today, 3), intervalDays: 3 } };
 }
 
 /** ok → dobra o intervalo; erro → volta a 3. Sem entrada prévia, agenda do zero. */
-export function gradeReview(r: ReviewState, topicId: string, ok: boolean, today: string): ReviewState {
-  const prev = r[topicId]?.intervalDays ?? 3;
+export function gradeReview(r: ReviewState, blockId: string, ok: boolean, today: string): ReviewState {
+  const prev = r[blockId]?.intervalDays ?? 3;
   const intervalDays = ok ? prev * 2 : 3;
-  return { ...r, [topicId]: { due: shiftDay(today, intervalDays), intervalDays } };
+  return { ...r, [blockId]: { due: shiftDay(today, intervalDays), intervalDays } };
 }
 
-/** Tópicos com revisão vencida hoje (ordenados por due). */
-export function dueTopics(r: ReviewState, today: string): string[] {
+/** Blocos com revisão vencida hoje (ordenados por due). */
+export function dueBlocks(r: ReviewState, today: string): string[] {
   return Object.entries(r)
     .filter(([, e]) => e.due <= today)
     .sort((a, b) => (a[1].due < b[1].due ? -1 : 1))
@@ -99,14 +99,14 @@ export function dueTopics(r: ReviewState, today: string): string[] {
 // ---- sorteio determinístico (seed = dia; helpers em quiz.ts) ----
 
 export interface ReviewPick {
-  topicId: string;
+  blockId: string;
   question: QuizQuestion;
 }
 
 /**
- * Fila "revisar pré-req" (§8): até 3 questões dos requires do tópico
+ * Fila "revisar pré-req" (§8): até 3 questões dos requires do bloco
  * (1 por pré-req), determinísticas por dia — aquecimento antes de começar.
- * Tópicos distintos e ordem estável: mesma seed, mesmo sorteio.
+ * Blocos distintos e ordem estável: mesma seed, mesmo sorteio.
  */
 export function pickPrereqQuestions(
   quizzes: Record<string, QuizQuestion[]>,
@@ -115,12 +115,12 @@ export function pickPrereqQuestions(
   max = 3
 ): ReviewPick[] {
   const rng = mulberry32(hashSeed(`prereq:${seed}`));
-  const topics = [...new Set(requires)].slice(0, Math.max(0, max));
+  const blocks = [...new Set(requires)].slice(0, Math.max(0, max));
   const out: ReviewPick[] = [];
-  for (const tid of topics) {
-    const qs = quizzes[tid] ?? [];
+  for (const bid of blocks) {
+    const qs = quizzes[bid] ?? [];
     if (!qs.length) continue;
-    out.push({ topicId: tid, question: qs[Math.floor(rng() * qs.length)] });
+    out.push({ blockId: bid, question: qs[Math.floor(rng() * qs.length)] });
   }
   return out;
 }
@@ -130,16 +130,16 @@ export function pickReviewQuestions(
   seed: string
 ): ReviewPick[] {
   const rng = mulberry32(hashSeed(seed));
-  const topics = [...due];
-  for (let i = topics.length - 1; i > 0; i--) {
+  const blocks = [...due];
+  for (let i = blocks.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
-    [topics[i], topics[j]] = [topics[j], topics[i]];
+    [blocks[i], blocks[j]] = [blocks[j], blocks[i]];
   }
   const out: ReviewPick[] = [];
-  for (const tid of topics.slice(0, 3)) {
-    const qs = quizzes[tid] ?? [];
+  for (const bid of blocks.slice(0, 3)) {
+    const qs = quizzes[bid] ?? [];
     if (!qs.length) continue;
-    out.push({ topicId: tid, question: qs[Math.floor(rng() * qs.length)] });
+    out.push({ blockId: bid, question: qs[Math.floor(rng() * qs.length)] });
   }
   return out;
 }

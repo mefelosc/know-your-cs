@@ -22,15 +22,15 @@ function load(): string[] {
 }
 
 /** Pura e testável: marca a fase como celebrada; `fresh` diz se é a 1ª vez. */
-export function celebrateOnce(celebrated: string[], semId: string): { list: string[]; fresh: boolean } {
-  if (celebrated.includes(semId)) return { list: celebrated, fresh: false };
-  return { list: [...celebrated, semId], fresh: true };
+export function celebrateOnce(celebrated: string[], fieldId: string): { list: string[]; fresh: boolean } {
+  if (celebrated.includes(fieldId)) return { list: celebrated, fresh: false };
+  return { list: [...celebrated, fieldId], fresh: true };
 }
 
-export const celebratedPhases = writable<string[]>(load());
+export const celebratedFields = writable<string[]>(load());
 
 if (browser) {
-  celebratedPhases.subscribe((v) => {
+  celebratedFields.subscribe((v) => {
     try {
       localStorage.setItem(KEY, JSON.stringify(v));
     } catch {

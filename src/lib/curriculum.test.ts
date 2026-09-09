@@ -3,7 +3,7 @@ import pt from '../../data/curriculum.pt.json';
 import en from '../../data/curriculum.en.json';
 import artsPt from '../../data/articles.pt.json';
 import artsEn from '../../data/articles.en.json';
-import { SEMESTERS } from '$lib/semesters';
+import { FIELDS } from '$lib/fields';
 import type { Area, ContentBlock } from '$lib/types';
 
 const langs = { pt: pt as unknown as Area[], en: en as unknown as Area[] };
@@ -85,7 +85,7 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('pt/en share the same topic structure', () => {
+  it('pt/en share the same block structure', () => {
     const ids = (areas: Area[]) => areas.flatMap((a) => a.topics.map((t) => t.id));
     expect(ids(langs.en)).toEqual(ids(langs.pt));
   });
@@ -117,15 +117,15 @@ describe('curriculum integrity', () => {
 
   it('historia verbete is the full model (timeline + figures + cover + 6-question exam)', () => {
     for (const areas of Object.values(langs)) {
-      const topic = areas.flatMap((a) => a.topics).find((t) => t.id === 'historia-da-computacao')!;
-      const types = (topic.content ?? []).map((b) => b.type);
+      const block = areas.flatMap((a) => a.topics).find((t) => t.id === 'historia-da-computacao')!;
+      const types = (block.content ?? []).map((b) => b.type);
       expect(types).toContain('timeline');
       expect(types).toContain('figures');
       expect(types).toContain('video');
       expect(types.filter((t) => t === 'heading').length).toBeGreaterThanOrEqual(3);
-      expect(topic.quiz.length).toBeGreaterThanOrEqual(6);
-      expect(topic.videos.length).toBeGreaterThanOrEqual(2);
-      expect(topic.cover?.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
+      expect(block.quiz.length).toBeGreaterThanOrEqual(6);
+      expect(block.videos.length).toBeGreaterThanOrEqual(2);
+      expect(block.cover?.src).toMatch(/^https:\/\/(upload|thumb)\.wikimedia\.org\//);
     }
   });
 
@@ -191,7 +191,7 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('readings are sites about the topic, never the books themselves', () => {
+  it('readings are sites about the block, never the books themselves', () => {
     for (const areas of Object.values(langs)) {
       for (const t of areas.flatMap((a) => a.topics)) {
         const bookTitles = t.books.map((b) => b.title.toLowerCase());
@@ -275,7 +275,7 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('depth é 1-4 em todo tópico (§6)', () => {
+  it('depth é 1-4 em todo bloco (§6)', () => {
     for (const areas of Object.values(langs)) {
       for (const t of areas.flatMap((a) => a.topics)) {
         expect([1, 2, 3, 4]).toContain(t.depth ?? 2);
@@ -287,7 +287,7 @@ describe('curriculum integrity', () => {
     for (const areas of Object.values(langs)) {
       const topics = areas.flatMap((a) => a.topics);
       const byId = new Map(topics.map((t) => [t.id, t]));
-      const phaseOf = (id: string) => SEMESTERS.findIndex((s) => s.topicIds.includes(id));
+      const phaseOf = (id: string) => FIELDS.findIndex((s) => s.blockIds.includes(id));
       for (const t of topics) {
         for (const r of t.requires ?? []) {
           expect(byId.has(r), `${t.id} requires ${r}?`).toBe(true);
@@ -299,14 +299,14 @@ describe('curriculum integrity', () => {
 
   it('intro topics have covers', () => {
     for (const areas of Object.values(langs)) {
-      for (const tid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {
-        const topic = areas.flatMap((a) => a.topics).find((t) => t.id === tid);
-        expect(topic?.cover?.src).toMatch(/^https:\/\//);
+      for (const bid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {
+        const block = areas.flatMap((a) => a.topics).find((t) => t.id === bid);
+        expect(block?.cover?.src).toMatch(/^https:\/\//);
       }
     }
   });
 
-  it('every topic has at least one video with a valid URL', () => {
+  it('every block has at least one video with a valid URL', () => {
     for (const areas of Object.values(langs)) {
       for (const a of areas) {
         for (const t of a.topics) {
@@ -322,9 +322,9 @@ describe('curriculum integrity', () => {
 
   it('intro topics have wiki-style articles with media', () => {
     for (const areas of Object.values(langs)) {
-      for (const tid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {
-        const topic = areas.flatMap((a) => a.topics).find((t) => t.id === tid);
-        const blocks = topic?.content ?? [];
+      for (const bid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {
+        const block = areas.flatMap((a) => a.topics).find((t) => t.id === bid);
+        const blocks = block?.content ?? [];
         expect(blocks.length).toBeGreaterThan(4);
         expect(blocks.some((b) => b.type === 'lede')).toBe(true);
         expect(blocks.some((b) => b.type === 'heading')).toBe(true);
@@ -332,7 +332,7 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('retratos de atores aparecem em no máx 2 tópicos (sem Hopper em toda aula)', () => {
+  it('retratos de atores aparecem em no máx 2 blocos (sem Hopper em toda aula)', () => {
     for (const areas of Object.values(langs)) {
       const seen = new Map<string, Set<string>>();
       for (const t of areas.flatMap((a) => a.topics)) {
@@ -351,7 +351,7 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('capas são únicas por tópico', () => {
+  it('capas são únicas por bloco', () => {
     for (const areas of Object.values(langs)) {
       const seen = new Map<string, string>();
       for (const t of areas.flatMap((a) => a.topics)) {

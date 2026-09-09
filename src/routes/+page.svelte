@@ -1,15 +1,15 @@
 <script lang="ts">
   import { locale, t } from '$lib/i18n';
-  import { progress, isTopicDone } from '$lib/progress';
+  import { progress, isBlockDone } from '$lib/progress';
   import { resourceCounts } from '$lib/curriculum';
-  import { SEMESTERS } from '$lib/semesters';
+  import { FIELDS } from '$lib/fields';
   import Typewriter from '$lib/components/Typewriter.svelte';
 
   let showStartModal = false;
 
   $: counts = resourceCounts($locale);
-  $: allIds = SEMESTERS.flatMap((s) => s.topicIds);
-  $: doneCount = allIds.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length;
+  $: allIds = FIELDS.flatMap((s) => s.blockIds);
+  $: doneCount = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: words =
     $locale === 'pt'
       ? ['fluência.', 'maestria.', 'autonomia.', 'certeza.', 'clareza.']
@@ -68,7 +68,7 @@
       <p class="text-sm text-stone-600 dark:text-stone-300 mt-2 leading-relaxed">{$t('start_modal_body')}</p>
       <div class="mt-5 flex gap-2 justify-center">
         <a
-          href="/topic/historia-da-computacao"
+          href="/block/historia-da-computacao"
           class="inline-block rounded-lg bg-stone-950 text-stone-50 dark:bg-stone-50 dark:text-stone-950 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
         >
           {$t('start_modal_go')}

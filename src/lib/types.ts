@@ -42,7 +42,7 @@ export type ContentBlock =
   | ({ type: 'svg'; id: string; alt: string; caption?: string } & BlockDepth)
   /** Simulação interativa (registry de playgrounds). */
   | ({ type: 'interactive'; id: string; title: string; caption?: string } & BlockDepth)
-  /** Mapa mental do tópico (P2): grade compacta antes do lede. */
+  /** Mapa mental do bloco (P2): grade compacta antes do lede. */
   | ({ type: 'overview'; title?: string; items: OverviewItem[] } & BlockDepth);
 
 export interface FigureItem {
@@ -64,7 +64,7 @@ export interface OverviewItem {
   alt?: string;
 }
 
-export interface TopicCover {
+export interface BlockCover {
   src: string;
   alt: string;
   caption?: string;
@@ -72,7 +72,7 @@ export interface TopicCover {
   creditUrl?: string;
 }
 
-export interface TopicResource {
+export interface BlockResource {
   title: string;
   url: string;
   meta?: string;
@@ -82,7 +82,7 @@ export interface TopicResource {
   thumb?: string;
 }
 
-export interface TopicBook {
+export interface BlockBook {
   title: string;
   author: string;
   chapter: string;
@@ -91,25 +91,25 @@ export interface TopicBook {
   desc?: string;
 }
 
-export interface Topic {
+export interface Block {
   id: string;
   areaId: string;
   title: string;
   why: string;
   explainPrompt: string;
-  /** Pré-requisitos explícitos (§4): ids de tópicos, máx 3. Vazio = ponto de partida. */
+  /** Pré-requisitos explícitos (§4): ids de blocos, máx 3. Vazio = ponto de partida. */
   requires?: string[];
-  /** 1 frase: o que este tópico usa dos pré-reqs (§4). Localizada por arquivo. */
+  /** 1 frase: o que este bloco usa dos pré-reqs (§4). Localizada por arquivo. */
   buildsOn?: string;
   /** Profundidade (§6): 1 Fácil → 4 Hardcore. Default 2 (Normal). */
   depth?: DepthLevel;
-  /** Lição estilo wiki (blocos). Ausente = tópico ainda sem lição escrita. */
+  /** Lição estilo wiki (blocos). Ausente = bloco ainda sem lição escrita. */
   content?: ContentBlock[];
-  /** Imagem de capa do verbete (16:9). Ausente = tópico ainda sem capa. */
-  cover?: TopicCover;
-  videos: TopicResource[];
-  readings: TopicResource[];
-  books: TopicBook[];
+  /** Imagem de capa do verbete (16:9). Ausente = bloco ainda sem capa. */
+  cover?: BlockCover;
+  videos: BlockResource[];
+  readings: BlockResource[];
+  books: BlockBook[];
   quiz: QuizQuestion[];
 }
 
@@ -119,13 +119,13 @@ export interface Area {
   title: string;
   tagline: string;
   description: string;
-  topics: Topic[];
+  topics: Block[];
 }
 
 export type SelfCheck = 'yes' | 'maybe' | 'no';
 
 export interface ProgressState {
-  quizBest: Record<string, number>; // topicId -> best score 0..100
+  quizBest: Record<string, number>; // blockId -> best score 0..100
   selfCheck: Record<string, SelfCheck>;
-  viewed: Record<string, true>; // `${topicId}#${resourceIndex}` -> visto
+  viewed: Record<string, true>; // `${blockId}#${resourceIndex}` -> visto
 }

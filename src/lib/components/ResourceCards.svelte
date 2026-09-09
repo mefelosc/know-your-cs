@@ -15,7 +15,7 @@
   }
 
   export let resources: CardResource[] = [];
-  export let topicId: string = '';
+  export let blockId: string = '';
   export let viewed: Record<string, true> = {};
   export let locale: Locale = 'pt';
   export let onToggle: (rid: string) => void = () => {};
@@ -27,7 +27,7 @@
   };
 
   function rid(idx: number): string {
-    return `${topicId}#${idx}`;
+    return `${blockId}#${idx}`;
   }
 
   // favicons que falham voltam para o ícone do tipo

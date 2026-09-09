@@ -1,6 +1,6 @@
 import pt from '../../data/curriculum.pt.json';
 import en from '../../data/curriculum.en.json';
-import type { Area, Topic } from './types';
+import type { Area, Block } from './types';
 import type { Locale } from './i18n';
 
 export function getAreas(locale: Locale): Area[] {
@@ -11,46 +11,46 @@ export function getArea(locale: Locale, id: string): Area | undefined {
   return getAreas(locale).find((a) => a.id === id);
 }
 
-export function getTopic(locale: Locale, topicId: string): OrderedTopic | undefined {
-  const ordered = getOrderedTopics(locale);
-  const found = ordered.find((t) => t.topic.id === topicId);
+export function getBlock(locale: Locale, blockId: string): OrderedBlock | undefined {
+  const ordered = getOrderedBlocks(locale);
+  const found = ordered.find((t) => t.block.id === blockId);
   return found;
 }
 
-export interface OrderedTopic {
+export interface OrderedBlock {
   area: Area;
-  topic: Topic;
+  block: Block;
   /** Posição na cadeia global (0 = começo absoluto). A ordem do JSON é a ordem do curso. */
   index: number;
   total: number;
-  prev: { areaId: string; topicId: string; title: string } | null;
-  next: { areaId: string; topicId: string; title: string } | null;
+  prev: { areaId: string; blockId: string; title: string } | null;
+  next: { areaId: string; blockId: string; title: string } | null;
 }
 
 /** Cadeia única e sequencial no estilo faculdade/OSSU: a ordem do JSON é o pré-requisito. */
-export function getOrderedTopics(locale: Locale): OrderedTopic[] {
+export function getOrderedBlocks(locale: Locale): OrderedBlock[] {
   const areas = getAreas(locale);
-  const flat: { area: Area; topic: Topic }[] = [];
-  for (const area of areas) for (const topic of area.topics) flat.push({ area, topic });
-  return flat.map(({ area, topic }, index) => ({
+  const flat: { area: Area; block: Block }[] = [];
+  for (const area of areas) for (const block of area.topics) flat.push({ area, block });
+  return flat.map(({ area, block }, index) => ({
     area,
-    topic,
+    block,
     index,
     total: flat.length,
-    prev: index > 0 ? { areaId: flat[index - 1].area.id, topicId: flat[index - 1].topic.id, title: flat[index - 1].topic.title } : null,
-    next: index + 1 < flat.length ? { areaId: flat[index + 1].area.id, topicId: flat[index + 1].topic.id, title: flat[index + 1].topic.title } : null
+    prev: index > 0 ? { areaId: flat[index - 1].area.id, blockId: flat[index - 1].block.id, title: flat[index - 1].block.title } : null,
+    next: index + 1 < flat.length ? { areaId: flat[index + 1].area.id, blockId: flat[index + 1].block.id, title: flat[index + 1].block.title } : null
   }));
 }
 
-export function orderedTopicIds(locale: Locale): string[] {
-  return getOrderedTopics(locale).map((t) => t.topic.id);
+export function orderedBlockIds(locale: Locale): string[] {
+  return getOrderedBlocks(locale).map((t) => t.block.id);
 }
 
-/** Quantidade de itens de conteúdo por tópico (vídeos + leituras + livros). Estável entre pt/en. */
+/** Quantidade de itens de conteúdo por bloco (vídeos + leituras + livros). Estável entre pt/en. */
 export function resourceCounts(locale: Locale): Record<string, number> {
   const counts: Record<string, number> = {};
-  for (const { topic } of getOrderedTopics(locale)) {
-    counts[topic.id] = topic.videos.length + topic.readings.length + topic.books.length;
+  for (const { block } of getOrderedBlocks(locale)) {
+    counts[block.id] = block.videos.length + block.readings.length + block.books.length;
   }
   return counts;
 }
@@ -60,7 +60,7 @@ export type LevelId = 'intro' | 'core' | 'avancado';
 
 export interface LevelMeta {
   id: LevelId;
-  areaIds: string[];
+  fieldIds: string[];
   pt: { name: string; tagline: string; prereq: string };
   en: { name: string; tagline: string; prereq: string };
 }
@@ -68,7 +68,7 @@ export interface LevelMeta {
 export const LEVELS: LevelMeta[] = [
   {
     id: 'intro',
-    areaIds: ['f0', 'f1', 'f2'],
+    fieldIds: ['f0', 'f1', 'f2'],
     pt: {
       name: 'Intro — experimente',
       tagline: 'Para descobrir se CS é para você: pré-requisitos, matemática e os primeiros programas.',
@@ -82,7 +82,7 @@ export const LEVELS: LevelMeta[] = [
   },
   {
     id: 'core',
-    areaIds: ['f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12'],
+    fieldIds: ['f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12'],
     pt: {
       name: 'Core — obrigatório',
       tagline: 'O núcleo que todo graduando cursa: algoritmos, arquitetura, SO, redes, dados, linguagens, engenharia, teoria, distribuídos e segurança.',
@@ -96,7 +96,7 @@ export const LEVELS: LevelMeta[] = [
   },
   {
     id: 'avancado',
-    areaIds: ['f13', 'f14', 'f15'],
+    fieldIds: ['f13', 'f14', 'f15'],
     pt: {
       name: 'Avançado — eletivas',
       tagline: 'Aprofunde por interesse: escolha a frente que quer dominar.',
@@ -113,12 +113,12 @@ export const LEVELS: LevelMeta[] = [
 /** Áreas de um nível, na ordem do currículo. */
 export function areasByLevel(locale: Locale, levelId: LevelId): Area[] {
   const meta = LEVELS.find((l) => l.id === levelId)!;
-  return getAreas(locale).filter((a) => meta.areaIds.includes(a.id));
+  return getAreas(locale).filter((a) => meta.fieldIds.includes(a.id));
 }
 
-/** ID estável do item de conteúdo para marcar como visto: `${topicId}#${i}` (ordem: vídeos, leituras, livros). */
-export function resourceId(topicId: string, i: number): string {
-  return `${topicId}#${i}`;
+/** ID estável do item de conteúdo para marcar como visto: `${blockId}#${i}` (ordem: vídeos, leituras, livros). */
+export function resourceId(blockId: string, i: number): string {
+  return `${blockId}#${i}`;
 }
 
 // IDs estáveis (iguais em pt/en) para prerender
@@ -126,6 +126,6 @@ export function allAreaIds(): string[] {
   return (pt as unknown as Area[]).map((a) => a.id);
 }
 
-export function allTopicIds(): string[] {
+export function allBlockIds(): string[] {
   return (pt as unknown as Area[]).flatMap((a) => a.topics.map((t) => t.id));
 }
