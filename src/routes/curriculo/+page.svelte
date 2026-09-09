@@ -12,9 +12,7 @@
 
   let q = '';
   let f: 'all' | 'todo' | 'done' = 'all';
-  let sort: 'ordem' | 'progresso' | 'az' | 'aulas' = 'ordem';
   let openArea: string | null = null;
-  let lucky: string | null = null;
 
   $: areas = LEVELS.flatMap((l) => areasByLevel($locale, l.id).map((a) => ({ level: l, area: a })));
 
@@ -22,8 +20,7 @@
     return area.topics.filter((t) => isTopicDone($progress, t.id, counts[t.id] ?? 0)).length;
   }
 
-  // Seções por nível com áreas filtradas + ordenadas (tudo derivado aqui;
-  // o template só lê — sem função no markup).
+  // Seções por nível com áreas filtradas (derivado aqui; o template só lê).
   $: sections = LEVELS.map((l) => {
     const needle = q.trim().toLowerCase();
     const list = areasByLevel($locale, l.id)
@@ -55,37 +52,17 @@
           complete: done === a.topics.length && a.topics.length > 0
         };
       });
-    const sorted = [...list];
-    if (sort === 'progresso') sorted.sort((x, y) => y.pct - x.pct);
-    else if (sort === 'az') sorted.sort((x, y) => x.area.title.localeCompare(y.area.title));
-    else if (sort === 'aulas') sorted.sort((x, y) => y.area.topics.length - x.area.topics.length);
     const tids = list.flatMap((x) => x.area.topics.map((t) => t.id));
     const levelDone = tids.filter((id) => isTopicDone($progress, id, counts[id] ?? 0)).length;
-    return { level: l, meta: l[$locale], shown: sorted, tids, levelDone };
+    return { level: l, meta: l[$locale], shown: list, tids, levelDone };
   });
 
   $: visibleCount = sections.reduce((n, s) => n + s.shown.length, 0);
-  $: allVisibleIds = sections.flatMap((s) => s.shown.flatMap((x) => x.area.topics.map((t) => t.id)));
-
-  function roll() {
-    if (!allVisibleIds.length) {
-      lucky = null;
-      return;
-    }
-    lucky = allVisibleIds[Math.floor(Math.random() * allVisibleIds.length)];
-  }
-
-  function findTitle(id: string): string {
-    for (const s of sections)
-      for (const x of s.shown) {
-        const t = x.area.topics.find((t) => t.id === id);
-        if (t) return t.title;
-      }
-    return id;
-  }
-
-  $: luckyText = lucky ? findTitle(lucky) : '';
+  $: modalArea = openArea ? areas.find((x) => x.area.id === openArea)?.area ?? null : null;
+  $: modalDone = modalArea ? areaDone(modalArea) : 0;
 </script>
+
+<svelte:window on:keydown={(e) => { if (e.key === 'Escape') openArea = null; }} />
 
 <!-- HERO -->
 <section class="hero-bleed text-stone-50">
@@ -94,15 +71,15 @@
     <h1 class="serif text-5xl sm:text-6xl font-bold leading-[1.02]">{$locale === 'pt' ? 'Currículo' : 'Curriculum'}</h1>
     <p class="mt-4 text-stone-300 text-base sm:text-lg max-w-2xl leading-relaxed">
       {$locale === 'pt'
-        ? 'Escolha uma área e abra as aulas. Aberto, sem cadeado: a ordem é sugestão, cada tópico termina num quiz de 100%.'
-        : 'Pick an area and open its lessons. Open, no locks: order is a suggestion, each topic ends in a 100% quiz.'}
+        ? 'Toque numa área para ver as aulas. Aberto, sem cadeado: a ordem é sugestão, cada tópico termina num quiz de 100%.'
+        : 'Tap an area to see its lessons. Open, no locks: order is a suggestion, each topic ends in a 100% quiz.'}
     </p>
     <div class="mono mt-6 flex flex-wrap gap-x-8 gap-y-2 text-xs text-stone-300 tabular-nums">
       <span><strong class="text-stone-50 text-base">{ids.length}</strong> {$locale === 'pt' ? 'tópicos' : 'topics'}</span>
       <span><strong class="text-stone-50 text-base">{totalQuiz}</strong> {$locale === 'pt' ? 'questões' : 'questions'}</span>
       <span><strong class="text-stone-50 text-base">100%</strong> {$locale === 'pt' ? 'para passar' : 'to pass'}</span>
     </div>
-    <div class="mt-8 grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-center max-w-3xl">
+    <div class="mt-8 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center max-w-2xl">
       <label class="block">
         <span class="sr-only">{$locale === 'pt' ? 'Buscar área ou aula' : 'Search areas or lessons'}</span>
         <input
@@ -121,31 +98,8 @@
           >{opt.label}</button>
         {/each}
       </div>
-      <div class="flex gap-2 items-center">
-        <label class="mono text-[11px] uppercase tracking-[0.2em] text-stone-400" for="sort">{$locale === 'pt' ? 'Ordem' : 'Sort'}</label>
-        <select
-          id="sort"
-          bind:value={sort}
-          class="mono rounded-lg border border-white/25 bg-transparent px-3 py-2.5 text-xs font-bold text-stone-200 outline-none focus:border-white/60 transition-colors [&>option]:text-stone-900"
-        >
-          <option value="ordem">{$locale === 'pt' ? 'Sugerida' : 'Suggested'}</option>
-          <option value="progresso">{$locale === 'pt' ? 'Progresso' : 'Progress'}</option>
-          <option value="az">A–Z</option>
-          <option value="aulas">{$locale === 'pt' ? 'Aulas' : 'Lessons'}</option>
-        </select>
-        <button
-          on:click={roll}
-          title={$locale === 'pt' ? 'Aula aleatória' : 'Random lesson'}
-          aria-label={$locale === 'pt' ? 'Me surpreenda' : 'Surprise me'}
-          class="mono rounded-lg border border-white/25 px-3 py-2.5 text-xs font-bold text-stone-200 hover:border-white/60 hover:rotate-12 transition-all"
-        >🎲</button>
-      </div>
     </div>
-    {#if luckyText}
-      <a href="/topic/{lucky}" class="inline-block mt-4 rounded-xl bg-stone-50 text-stone-950 font-bold text-sm px-5 py-3 hover:opacity-90 transition-opacity">
-        🎲 {luckyText} →
-      </a>
-    {:else if q.trim() || f !== 'all'}
+    {#if q.trim() || f !== 'all'}
       <p class="mono mt-4 text-xs text-stone-400 tabular-nums">{visibleCount} {$locale === 'pt' ? 'áreas' : 'areas'}</p>
     {/if}
   </div>
@@ -169,51 +123,21 @@
         {/if}
         <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {#each s.shown as x, ai}
-            {@const open = openArea === x.area.id}
-            <div
+            <button
+              on:click={() => (openArea = x.area.id)}
               use:reveal={{ delay: (ai % 6) * 50 }}
-              class="reveal rounded-2xl border-2 transition-all bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass {open ? 'border-stone-900 dark:border-stone-100 sm:col-span-2 lg:col-span-3' : x.complete ? 'border-stone-900 dark:border-stone-100' : 'border-transparent'}"
+              class="reveal text-left rounded-2xl border-2 p-5 transition-all bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass hover:-translate-y-0.5 cursor-pointer {x.complete ? 'border-stone-900 dark:border-stone-100' : 'border-transparent'}"
             >
-              <button
-                on:click={() => (openArea = open ? null : x.area.id)}
-                aria-expanded={open}
-                class="w-full text-left p-5 cursor-pointer"
-              >
-                <div class="flex items-center gap-2.5">
-                  <span class="mono text-sm" aria-hidden="true">{x.area.icon}</span>
-                  <span class="mono ml-auto text-[11px] text-stone-500 tabular-nums">{x.done}/{x.area.topics.length} · {x.pct}%</span>
-                  <span class="mono text-xs text-stone-400 transition-transform {open ? 'rotate-180' : ''}" aria-hidden="true">▾</span>
-                </div>
-                <p class="font-bold text-[17px] leading-snug mt-2">
-                  {#if x.complete}<span aria-hidden="true">✓ </span>{/if}{x.area.title}
-                </p>
-                <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed line-clamp-2">{x.area.tagline}</p>
-                <div class="mt-3"><ProgressBar value={x.pct} /></div>
-              </button>
-              {#if open}
-                <div class="px-5 pb-5">
-                  <ol class="grid gap-1 border-t border-stone-200 dark:border-stone-800 pt-3 sm:grid-cols-2">
-                    {#each x.area.topics as t, ti}
-                      {@const tDone = isTopicDone($progress, t.id, counts[t.id] ?? 0)}
-                      <li>
-                        <a
-                          href="/topic/{t.id}"
-                          class="group/lesson flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
-                        >
-                          <span class="mono text-[10px] tabular-nums w-6 shrink-0 {tDone ? 'text-stone-900 dark:text-stone-100 font-bold' : 'text-stone-400'}">
-                            {tDone ? '✓' : String(ti + 1).padStart(2, '0')}
-                          </span>
-                          <span class="{tDone ? 'text-stone-500 dark:text-stone-400' : 'font-medium'} group-hover/lesson:underline underline-offset-4 line-clamp-1">{t.title}</span>
-                        </a>
-                      </li>
-                    {/each}
-                  </ol>
-                  <a href="/area/{x.area.id}" class="inline-block mt-3 text-[13px] font-semibold underline underline-offset-4 hover:opacity-80">
-                    {$locale === 'pt' ? 'Abrir página da área →' : 'Open area page →'}
-                  </a>
-                </div>
-              {/if}
-            </div>
+              <div class="flex items-center gap-2.5">
+                <span class="mono text-sm" aria-hidden="true">{x.area.icon}</span>
+                <span class="mono ml-auto text-[11px] text-stone-500 tabular-nums">{x.done}/{x.area.topics.length} · {x.pct}%</span>
+              </div>
+              <p class="font-bold text-[17px] leading-snug mt-2">
+                {#if x.complete}<span aria-hidden="true">✓ </span>{/if}{x.area.title}
+              </p>
+              <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed line-clamp-2">{x.area.tagline}</p>
+              <div class="mt-3"><ProgressBar value={x.pct} /></div>
+            </button>
           {/each}
         </div>
       </section>
@@ -226,3 +150,43 @@
     </p>
   {/if}
 </div>
+
+<!-- MODAL DA ÁREA: as aulas, sem sair do mapa -->
+{#if modalArea}
+  <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={modalArea.title}>
+    <button type="button" aria-label={$locale === 'pt' ? 'Fechar' : 'Close'} class="absolute inset-0 bg-black/50 cursor-default" on:click={() => (openArea = null)}></button>
+    <div class="relative rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-xl p-6 sm:p-7 w-full max-w-lg max-h-[80dvh] flex flex-col">
+      <div class="flex items-center gap-2.5">
+        <span class="mono text-sm" aria-hidden="true">{modalArea.icon}</span>
+        <h2 class="serif text-xl font-bold leading-snug">{modalArea.title}</h2>
+        <button
+          type="button"
+          on:click={() => (openArea = null)}
+          aria-label={$locale === 'pt' ? 'Fechar' : 'Close'}
+          class="mono ml-auto w-8 h-8 rounded-lg border border-stone-300 dark:border-stone-700 text-sm hover:opacity-70 transition-opacity cursor-pointer"
+        >✕</button>
+      </div>
+      <p class="mono mt-1 text-[11px] text-stone-500 tabular-nums">{modalDone}/{modalArea.topics.length} · {modalArea.topics.length ? Math.round((modalDone / modalArea.topics.length) * 100) : 0}%</p>
+      <div class="mt-2"><ProgressBar value={modalArea.topics.length ? Math.round((modalDone / modalArea.topics.length) * 100) : 0} /></div>
+      <ol class="mt-4 grid gap-1 overflow-y-auto pr-1">
+        {#each modalArea.topics as t, ti}
+          {@const tDone = isTopicDone($progress, t.id, counts[t.id] ?? 0)}
+          <li>
+            <a
+              href="/topic/{t.id}"
+              class="group/lesson flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-stone-200/60 dark:hover:bg-white/5"
+            >
+              <span class="mono text-[11px] tabular-nums w-7 shrink-0 {tDone ? 'text-stone-900 dark:text-stone-100 font-bold' : 'text-stone-400'}">
+                {tDone ? '✓' : String(ti + 1).padStart(2, '0')}
+              </span>
+              <span class="{tDone ? 'text-stone-500 dark:text-stone-400' : 'font-medium'} group-hover/lesson:underline underline-offset-4 line-clamp-1">{t.title}</span>
+            </a>
+          </li>
+        {/each}
+      </ol>
+      <a href="/area/{modalArea.id}" class="mt-4 text-center text-sm font-semibold underline underline-offset-4 hover:opacity-80">
+        {$locale === 'pt' ? 'Abrir página da área →' : 'Open area page →'}
+      </a>
+    </div>
+  </div>
+{/if}
