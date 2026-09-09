@@ -1,11 +1,9 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import { locale, t } from '$lib/i18n';
   import { progress, isTopicDone } from '$lib/progress';
-  import { resourceCounts } from '$lib/curriculum';
+  import { getTopic, resourceCounts } from '$lib/curriculum';
   import { SEMESTERS, semesterScore, isSemesterOpen, isSemesterDone, phaseOrder } from '$lib/semesters';
   import { reviewUnlock } from '$lib/unlock';
-  import { reveal } from '$lib/reveal';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
 
@@ -17,56 +15,23 @@
   $: nextSem = SEMESTERS.find((s) => s.topicIds.includes(nextId ?? ''));
   $: donePhases = SEMESTERS.filter((s) => isSemesterDone($progress, counts, s.id)).length;
 
-  // Leva o trilho até a fase atual ao abrir a página.
-  onMount(() => {
-    document.getElementById('fase-atual')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  });
+  // Holofote: navegação entre fases (padrão = fase atual).
+  let sel: number | null = null;
+  $: cur = sel ?? (nextSem ? SEMESTERS.indexOf(nextSem) : 0);
+  function go(d: 1 | -1) {
+    sel = (cur + d + SEMESTERS.length) % SEMESTERS.length;
+  }
+  function jump(i: number) {
+    sel = i;
+  }
 
-  // Arrastar com o mouse (desktop não tem gesto de scroll horizontal).
-  let rail: HTMLElement | null = null;
-  let dragging = false;
-  let dragMoved = false;
-  let startX = 0;
-  let startLeft = 0;
-
-  function onDown(e: PointerEvent) {
-    if (e.pointerType !== 'mouse' || !rail) return;
-    dragging = true;
-    dragMoved = false;
-    startX = e.clientX;
-    startLeft = rail.scrollLeft;
-  }
-  function onMove(e: PointerEvent) {
-    if (!dragging || !rail) return;
-    const dx = e.clientX - startX;
-    if (Math.abs(dx) > 6) {
-      dragMoved = true;
-      rail.classList.add('is-drag');
-    }
-    if (dragMoved) rail.scrollLeft = startLeft - dx;
-  }
-  function endDrag() {
-    dragging = false;
-    rail?.classList.remove('is-drag');
-  }
-  // Depois de arrastar, o click no card seria disparado — engole ele.
-  function swallowIfDrag(e: MouseEvent) {
-    if (dragMoved) {
-      e.preventDefault();
-      e.stopPropagation();
-      dragMoved = false;
-    }
-  }
-  function nudge(dir: 1 | -1) {
-    rail?.scrollBy({ left: dir * 300, behavior: 'smooth' });
-  }
-  function onKeys(e: KeyboardEvent) {
-    if (e.key === 'ArrowRight') nudge(1);
-    else if (e.key === 'ArrowLeft') nudge(-1);
-    else return;
-    e.preventDefault();
-  }
-  $: railIndex = nextSem ? SEMESTERS.indexOf(nextSem) : 0;
+  // Dados da fase em foco.
+  $: sem = SEMESTERS[cur];
+  $: sc = semesterScore($progress, counts, sem.id);
+  $: open = $reviewUnlock || isSemesterOpen($progress, counts, sem.id);
+  $: full = sc.done === sc.total && sc.total > 0;
+  $: meta = sem[$locale];
+  $: pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0;
 </script>
 
 <svelte:head>
@@ -112,98 +77,124 @@
 
   <div class="mt-5 mb-5"><ReviewUnlock /></div>
 
-  <!-- TRILHO HORIZONTAL: estações com corrente animada -->
-  <div class="mt-2 flex items-center gap-2">
-    <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 mr-auto">
-      {$locale === 'pt' ? 'Arraste para explorar' : 'Drag to explore'}
-    </p>
-    <button
-      type="button"
-      on:click={() => nudge(-1)}
-      aria-label={$locale === 'pt' ? 'Fases anteriores' : 'Previous phases'}
-      class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
-    >‹</button>
-    <button
-      type="button"
-      on:click={() => nudge(1)}
-      aria-label={$locale === 'pt' ? 'Próximas fases' : 'Next phases'}
-      class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
-    >›</button>
-  </div>
-  <div
-    bind:this={rail}
-    role="slider"
-    tabindex="0"
-    aria-label={$locale === 'pt' ? 'Fases do circuito' : 'Circuit phases'}
-    aria-valuemin={0}
-    aria-valuemax={SEMESTERS.length - 1}
-    aria-valuenow={railIndex}
-    aria-valuetext={nextSem ? nextSem[$locale].name : ''}
-    on:pointerdown={onDown}
-    on:pointermove={onMove}
-    on:pointerup={endDrag}
-    on:pointerleave={endDrag}
-    on:keydown={onKeys}
-    on:click|capture={swallowIfDrag}
-    class="rail-drag overflow-x-auto -mx-4 px-4 pb-4"
-  >
-    <ol use:reveal class="reveal relative flex w-max gap-3">
-      <span aria-hidden="true" class="flow-line absolute left-2 right-2 top-[7px] h-[3px]"></span>
-      {#each SEMESTERS as sem, i}
-        {@const sc = semesterScore($progress, counts, sem.id)}
-        {@const open = $reviewUnlock || isSemesterOpen($progress, counts, sem.id)}
-        {@const full = sc.done === sc.total && sc.total > 0}
-        {@const isNext = nextSem?.id === sem.id}
-        {@const meta = sem[$locale]}
-        {@const pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0}
-        <li id={isNext ? 'fase-atual' : undefined} class="w-60 shrink-0 flex flex-col items-center">
-          <span
-            aria-hidden="true"
-            title={full
-              ? ($locale === 'pt' ? 'Contato fechado · fase 100%' : 'Closed contact · phase 100%')
-              : isNext
-                ? ($locale === 'pt' ? 'Estágio energizado · em andamento' : 'Live stage · in progress')
-                : ($locale === 'pt' ? 'Circuito aberto · feche a fase anterior' : 'Open circuit · finish the previous phase')}
-            class="w-4 h-4 rounded-full shrink-0 {full
-              ? 'bg-stone-900 dark:bg-stone-100'
-              : isNext
-                ? 'bg-stone-100 dark:bg-stone-950 border-[3px] border-stone-900 dark:border-stone-100 animate-soft-pulse'
-                : 'bg-stone-100 dark:bg-stone-950 border-2 border-dashed border-stone-400 dark:border-stone-600'}"
-          ></span>
+  <!-- HOLOFOTE: fase em foco no centro, vizinhas menores ao lado -->
+  <div class="flex items-stretch justify-center gap-3">
+    {#if cur > 0}
+      {@const prev = SEMESTERS[cur - 1]}
+      {@const prevDone = isSemesterDone($progress, counts, prev.id)}
+      <button
+        type="button"
+        on:click={() => jump(cur - 1)}
+        aria-label={prev[$locale].name}
+        class="hidden sm:flex w-36 shrink-0 flex-col gap-2 rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass p-4 text-left opacity-60 hover:opacity-100 hover:-translate-y-0.5 transition-all"
+      >
+        <span class="text-lg">{prevDone ? '✓' : '‹'}</span>
+        <span class="mono text-[10px] text-stone-500">F{cur - 1}</span>
+        <span class="font-bold text-xs leading-snug line-clamp-3">{prev[$locale].name}</span>
+      </button>
+    {:else}
+      <div class="hidden sm:block w-36 shrink-0"></div>
+    {/if}
+
+    {#key cur}
+      <article class="spot-in flex-1 max-w-xl rounded-3xl border-2 p-5 sm:p-7 {full || open ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-900/40 glass' : 'border-dashed border-stone-300 dark:border-stone-700'}">
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl grid place-items-center font-bold text-base shrink-0 {full || open ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'border-2 border-stone-300 dark:border-stone-700 text-stone-500'} {open && !full ? 'animate-soft-pulse' : ''}">
+            {full ? '✓' : open ? '▶' : '🔒'}
+          </span>
+          <div class="min-w-0">
+            <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
+              {$locale === 'pt' ? 'Fase' : 'Phase'} {cur} · {cur + 1}/{SEMESTERS.length}
+            </p>
+            <h2 class="font-bold text-xl sm:text-2xl leading-tight">{meta.name}</h2>
+          </div>
+          <span class="mono ml-auto text-[10px] uppercase tracking-[0.15em] tabular-nums shrink-0 {full ? 'text-stone-900 dark:text-stone-100 font-bold' : 'text-stone-500'}">
+            {full ? ($locale === 'pt' ? 'Fechada' : 'Closed') : `${sc.done}/${sc.total}`}
+          </span>
+        </div>
+        <p class="mt-2 text-sm text-stone-600 dark:text-stone-400 leading-relaxed">{meta.tagline}</p>
+        <div class="mt-3"><ProgressBar value={pct} /></div>
+
+        <ol class="mt-4 max-h-52 overflow-auto divide-y divide-stone-200 dark:divide-stone-800 rounded-xl border border-stone-200 dark:border-stone-800">
+          {#each sem.topicIds as tid, j}
+            {@const topic = getTopic($locale, tid)?.topic}
+            {@const tdone = isTopicDone($progress, tid, counts[tid] ?? 0)}
+            <li>
+              {#if open && topic}
+                <a href="/topic/{tid}" class="flex items-center gap-2.5 px-3 py-2 text-[13px] hover:bg-stone-900/5 dark:hover:bg-stone-100/5 transition-colors">
+                  <span class="mono text-[11px] tabular-nums w-6 shrink-0 {tdone ? 'text-stone-900 dark:text-stone-100 font-bold' : 'text-stone-400'}">{tdone ? '✓' : String(j + 1).padStart(2, '0')}</span>
+                  <span class="truncate {tdone ? 'line-through opacity-60' : ''}">{topic.title}</span>
+                </a>
+              {:else}
+                <span class="flex items-center gap-2.5 px-3 py-2 text-[13px] opacity-70">
+                  <span class="mono text-[11px] tabular-nums w-6 shrink-0 text-stone-400">{String(j + 1).padStart(2, '0')}</span>
+                  <span class="truncate">{topic?.title ?? tid}</span>
+                </span>
+              {/if}
+            </li>
+          {/each}
+        </ol>
+
+        <div class="mt-4">
           {#if open}
             <a
               href="/semestre/{sem.id}"
-              class="group mt-3 w-full rounded-2xl border-2 p-4 transition-all hover:-translate-y-0.5 {full || isNext ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-900/40 glass' : 'border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass hover:border-stone-400 dark:hover:border-stone-600'}"
+              class="block rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm px-5 py-3 text-center hover:opacity-90 transition-opacity"
             >
-              <span class="flex items-center gap-2">
-                <span class="w-9 h-9 rounded-xl grid place-items-center font-bold tabular-nums text-xs shrink-0 {full || isNext ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'border-2 border-stone-300 dark:border-stone-700 text-stone-500'}">
-                  {full ? '✓' : isNext ? '▶' : String(i).padStart(2, '0')}
-                </span>
-                <span class="mono text-[10px] text-stone-500 tabular-nums ml-auto">F{i} · {sc.done}/{sc.total}</span>
-              </span>
-              <span class="block font-bold text-[15px] leading-snug mt-2 min-h-[42px] group-hover:underline underline-offset-4">{meta.name}</span>
-              <span class="block text-xs text-stone-600 dark:text-stone-400 leading-snug line-clamp-2 min-h-[32px]">{meta.tagline}</span>
-              <span class="block mt-2"><ProgressBar value={pct} /></span>
-              <span class="mono block mt-1.5 text-[10px] uppercase tracking-[0.15em] text-stone-500 tabular-nums">
-                {full ? ($locale === 'pt' ? 'Contato fechado' : 'Closed contact') : isNext ? ($locale === 'pt' ? 'Energizada' : 'Live') : `${pct}%`}
-              </span>
+              {full ? ($locale === 'pt' ? 'Revisar fase →' : 'Review phase →') : ($locale === 'pt' ? 'Abrir fase →' : 'Open phase →')}
             </a>
           {:else}
-            <div
-              class="mt-3 w-full rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 p-4 opacity-60"
-              title={$t('unlock_hint')}
-            >
-              <span class="flex items-center gap-2">
-                <span class="w-9 h-9 rounded-xl border-2 border-stone-300 dark:border-stone-700 grid place-items-center text-stone-400 text-xs shrink-0">🔒</span>
-                <span class="mono text-[10px] text-stone-400 ml-auto">F{i}</span>
-              </span>
-              <span class="block font-bold text-[15px] leading-snug mt-2 min-h-[42px]">{meta.name}</span>
-              <span class="block text-xs text-stone-600 dark:text-stone-400 leading-snug line-clamp-2 min-h-[32px]">{meta.tagline}</span>
-            </div>
+            <p class="rounded-xl border border-dashed border-stone-300 dark:border-stone-700 text-sm text-stone-500 px-5 py-3 text-center">🔒 {$t('unlock_hint')}</p>
           {/if}
-        </li>
+        </div>
+      </article>
+    {/key}
+
+    {#if cur < SEMESTERS.length - 1}
+      {@const nxt = SEMESTERS[cur + 1]}
+      {@const nxtOpen = $reviewUnlock || isSemesterOpen($progress, counts, nxt.id)}
+      <button
+        type="button"
+        on:click={() => jump(cur + 1)}
+        aria-label={nxt[$locale].name}
+        class="hidden sm:flex w-36 shrink-0 flex-col gap-2 rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass p-4 text-left opacity-60 hover:opacity-100 hover:-translate-y-0.5 transition-all"
+      >
+        <span class="text-lg">{nxtOpen ? '›' : '🔒'}</span>
+        <span class="mono text-[10px] text-stone-500">F{cur + 1}</span>
+        <span class="font-bold text-xs leading-snug line-clamp-3">{nxt[$locale].name}</span>
+      </button>
+    {:else}
+      <div class="hidden sm:block w-36 shrink-0"></div>
+    {/if}
+  </div>
+
+  <div class="mt-4 flex items-center justify-center gap-3">
+    <button
+      type="button"
+      on:click={() => go(-1)}
+      aria-label={$locale === 'pt' ? 'Fase anterior' : 'Previous phase'}
+      class="w-10 h-10 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold text-lg hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
+    >‹</button>
+    <div class="flex items-center gap-1.5" role="tablist" aria-label={$locale === 'pt' ? 'Fases' : 'Phases'}>
+      {#each SEMESTERS as s, i}
+        {@const done = isSemesterDone($progress, counts, s.id)}
+        <button
+          type="button"
+          role="tab"
+          aria-selected={i === cur}
+          title={s[$locale].name}
+          aria-label={s[$locale].name}
+          on:click={() => jump(i)}
+          class="h-2 rounded-full transition-all {i === cur ? 'w-6 bg-stone-900 dark:bg-stone-100' : done ? 'w-2 bg-stone-400 dark:bg-stone-500 hover:bg-stone-600' : 'w-2 bg-stone-300 dark:bg-stone-700 hover:bg-stone-500'}"
+        ></button>
       {/each}
-    </ol>
+    </div>
+    <button
+      type="button"
+      on:click={() => go(1)}
+      aria-label={$locale === 'pt' ? 'Próxima fase' : 'Next phase'}
+      class="w-10 h-10 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold text-lg hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
+    >›</button>
   </div>
 
   <a href="/curriculo" class="inline-block mt-6 mb-2 text-sm font-semibold underline underline-offset-4 hover:opacity-80">
