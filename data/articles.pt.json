@@ -29668,5 +29668,84 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "perfilamento-otimizacao": [
+    {
+      "text": "Todo programador já viveu esta cena: o programa está lento, alguém aponta para uma função e decreta “é aqui que trava” — e depois de uma semana de micro-otimização o ganho é zero, porque o gargalo morava em outro lugar. Este verbete é o antídoto contra o chute: [profiling](https://pt.wikipedia.org/wiki/Gprof) para medir onde o tempo realmente vai, `perf` para enxergar o hot path, e o `-O2` com o PGO para deixar o [compilador](https://pt.wikipedia.org/wiki/Compilador) suar no seu lugar. A regra que organiza tudo cabe numa frase: meça antes de otimizar.",
+      "type": "lede"
+    },
+    {
+      "text": "Meça primeiro: quem manda é o hot path",
+      "type": "heading"
+    },
+    {
+      "text": "A intuição do programador sobre desempenho é quase sempre errada — estudos com profilers mostram, há décadas, que o tempo se concentra em pouquíssimos trechos, o chamado hot path, enquanto o resto do código mal aparece na conta. Otimizar fora do hot path é trabalho invisível: o programa fica mais bonito e continua igualmente lento. A análise de [complexidade](https://pt.wikipedia.org/wiki/Complexidade_computacional) diz como o custo cresce quando a entrada cresce; o profiler diz onde esse custo mora hoje, com estes dados, neste hardware, nesta versão do código. Por isso a medição vem antes de qualquer decisão: rode uma carga realista, colete números, e só então escolha o alvo. Quem pula essa etapa não está otimizando, está apostando.",
+      "type": "paragraph"
+    },
+    {
+      "text": "gprof e perf: o interrogatório e a vigilância",
+      "type": "heading"
+    },
+    {
+      "text": "O [gprof](https://pt.wikipedia.org/wiki/Gprof) é o interrogatório clássico: você recompila com a flag `-pg`, o programa conta cada chamada de função e no fim entrega o call graph — quem chamou quem, quantas vezes, quanto tempo em cada ramo. O preço é a instrumentação: o binário fica mais lento e precisa ser recompilado só para a medição. O `perf`, ferramenta do [Linux](https://pt.wikipedia.org/wiki/Linux), trabalha como vigilância: sem recompilar nada, ele congela o programa milhares de vezes por segundo, anota em que função ele estava e usa os contadores de hardware do processador — ciclos, instruções, erros de cache. O `perf report` resultante põe o hot path no topo da lista, com porcentagem. Regra prática: use o gprof quando quiser entender o grafo de chamadas de um binário seu; use o `perf` quando quiser a verdade nua sobre onde a CPU sua, inclusive dentro do kernel e das bibliotecas.",
+      "type": "paragraph"
+    },
+    {
+      "text": "O compilador trabalha de graça: -O2, inlining, loop unroll e PGO",
+      "type": "heading"
+    },
+    {
+      "text": "Antes de reescrever qualquer linha, confira se o [compilador](https://pt.wikipedia.org/wiki/Compilador) já não faz o serviço: o nível `-O2` liga um pacote de otimizações seguras — propagação de constantes, eliminação de código morto, inlining de funções pequenas e desenrolamento de loops. Inlining significa trocar a chamada de uma função pequena pelo próprio corpo dela: some o custo da chamada e ainda abre caminho para o otimizador enxergar mais longe. Loop unroll replica o corpo do loop para pagar menos testes de parada por iteração. O detalhe é que exagero nessas duas técnicas estufa o código e pressiona a [cache](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_cache) e os registradores — o compilador sabe dosar pelo perfil da máquina, o humano no chute quase nunca sabe. Moral: `-O2` primeiro, heroísmo manual depois, e só dentro do hot path.",
+      "type": "paragraph"
+    },
+    {
+      "text": "O PGO é o passo seguinte e fecha o círculo do medir: você compila com instrumentação de perfil, roda o programa com uma carga representativa e recompila guiado pelos dados reais — o compilador aprende quais desvios são prováveis, que funções merecem inlining agressivo e como deitar o código quente junto na memória. Navegadores, jogos e bancos de dados ganham de 10% a 20% assim, sem mudar uma linha de fonte. Mas há uma condição que decide tudo: o perfil precisa parecer com o uso real. Treinar o PGO com carga de mentira produz um binário otimizado para um mundo que não existe — mais rápido no teste, mais lento na rua. Perfil honesto, ganho honesto; perfil falso, otimização torta.",
+      "type": "paragraph"
+    },
+    {
+      "text": "E para enxergar tudo isso de uma vez existem os flame graphs, os gráficos de chamas: cada barra empilhada é uma pilha de chamadas amostrada pelo `perf`, a largura da barra é o tempo de CPU consumido ali, e o topo da chama é quem estava realmente queimando processador. Ler é simples — procure os blocos mais largos, clique, desça a pilha — e o efeito é imediato: discussões infinitas sobre “o que está lento” morrem em segundos diante da chama gigante na tela. O ritual profissional, então, é um ciclo: meça com `perf`, ache o bloco largo no flame graph, otimize só ali (ou ligue o `-O2`/PGO), e meça de novo para conferir o ganho. Sem a segunda medição, a otimização é boato; com ela, é engenharia.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Susan Graham, Peter Kessler e Marshall McKusick publicam o artigo do [gprof](https://pt.wikipedia.org/wiki/Gprof): um profiler de call graph que mostra quem chamou quem e quanto tempo cada ramo custou.",
+          "title": "O artigo do gprof",
+          "year": "1979"
+        },
+        {
+          "text": "O gprof chega distribuído com o Unix BSD e a flag `-pg` vira o ritual da instrumentação; na mesma época os compiladores C consolidam os níveis `-O` e o `-O2` como o ponto de equilíbrio entre velocidade e sanidade.",
+          "title": "gprof no BSD e a era do -O2",
+          "year": "1982"
+        },
+        {
+          "text": "O OProfile leva a amostragem com contadores de hardware ao [Linux](https://pt.wikipedia.org/wiki/Linux): dá para perfilar o sistema inteiro — kernel, bibliotecas, binários — sem recompilar nada.",
+          "title": "Amostragem sem recompilar",
+          "year": "2001"
+        },
+        {
+          "text": "O `perf` entra no kernel [Linux](https://pt.wikipedia.org/wiki/Linux) e vira a ferramenta padrão de medida; na mesma década o PGO guiado por perfil vira rotina nos grandes compiladores e os flame graphs popularizam a leitura dos resultados.",
+          "title": "perf, PGO e flame graphs",
+          "year": "2009"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "Nunca otimize no escuro: rode o profiler com carga realista antes de tocar no código e anote o hot path com porcentagem — alvo sem número é chute.",
+        "Para entender o grafo de chamadas recompile com `-pg` e leia o gprof; para saber onde a CPU sua de verdade use `perf record` + `perf report`, sem recompilar.",
+        "Ligue o `-O2` antes de qualquer heroísmo manual e reserve o PGO para quando tiver uma carga de treino fiel ao uso real — perfil falso gera binário otimizado para o mundo errado.",
+        "Transforme a saída do `perf` em flame graph, ataque o bloco mais largo e meça de novo: sem a segunda medição, a otimização é boato."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Pegue um programa seu que demore alguns segundos e faça o ciclo completo: compile com `-pg`, rode e leia o relatório do gprof anotando as três funções do topo. Depois rode o mesmo binário com `perf record` + `perf report` e compare — o topo coincide? Compile então com `-O0` e com `-O2`, cronometre os dois e anote o ganho gratuito. Por fim, gere um flame graph da execução e encontre o bloco mais largo. Se você explicar em voz alta por que cada ferramenta apontou (ou não) para o mesmo culpado — e a prova exige 100%.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }

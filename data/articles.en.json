@@ -29668,5 +29668,84 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "perfilamento-otimizacao": [
+    {
+      "text": "Every programmer has lived this scene: the program is slow, someone points at a function and declares “this is where it hangs” — and after a week of micro-optimization the gain is zero, because the bottleneck lived somewhere else. This entry is the antidote to guessing: [profiling](https://en.wikipedia.org/wiki/Profiling_(computer_programming)) to measure where time really goes, `perf` to see the hot path, and `-O2` plus PGO to let the [compiler](https://en.wikipedia.org/wiki/Compiler_optimization) do the sweating for you. The rule that organizes everything fits in one sentence: measure before you optimize.",
+      "type": "lede"
+    },
+    {
+      "text": "Measure first: the hot path rules",
+      "type": "heading"
+    },
+    {
+      "text": "A programmer's intuition about performance is almost always wrong — decades of profiler data show that time concentrates in very few stretches of code, the so-called hot path, while the rest barely registers. Optimizing outside the hot path is invisible work: the program gets prettier and stays exactly as slow. Complexity analysis tells you how cost grows as input grows; the profiler tells you where that cost lives today, with this data, on this hardware, in this version of the code. That is why measurement comes before any decision: run a realistic workload, collect numbers, and only then pick the target. Skipping this step is not optimizing — it is gambling.",
+      "type": "paragraph"
+    },
+    {
+      "text": "gprof and perf: the interrogation and the stakeout",
+      "type": "heading"
+    },
+    {
+      "text": "[gprof](https://en.wikipedia.org/wiki/Gprof) is the classic interrogation: you recompile with the `-pg` flag, the program counts every function call, and at the end it hands over the call graph — who called whom, how many times, how much time in each branch. The price is instrumentation: the binary runs slower and must be rebuilt just for measuring. [perf](https://en.wikipedia.org/wiki/Perf_(Linux)), the Linux tool, works like a stakeout: with no recompilation at all, it freezes the program thousands of times per second, notes which function it was in, and reads the processor's hardware counters — cycles, instructions, cache misses. The resulting `perf report` puts the hot path at the top of the list, with percentages. Rule of thumb: reach for gprof when you want to understand the call graph of your own binary; reach for perf when you want the bare truth about where the CPU sweats, including inside the kernel and shared libraries.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The compiler works for free: -O2, inlining, loop unrolling, and PGO",
+      "type": "heading"
+    },
+    {
+      "text": "Before rewriting a single line, check whether the [compiler](https://en.wikipedia.org/wiki/Compiler_optimization) already does the job: level `-O2` switches on a package of safe optimizations — constant propagation, dead-code elimination, small-function [inlining](https://en.wikipedia.org/wiki/Inline_expansion), and loop [unrolling](https://en.wikipedia.org/wiki/Loop_unrolling). Inlining means replacing the call of a small function with its own body: the call overhead disappears and the optimizer gets to see further. Loop unrolling replicates the loop body so each iteration pays for fewer branch tests. The catch is that overdoing either technique bloats the code and pressures caches and registers — the compiler doses it by machine profile, the guessing human almost never does. The moral: `-O2` first, manual heroics later, and only inside the hot path.",
+      "type": "paragraph"
+    },
+    {
+      "text": "[PGO](https://en.wikipedia.org/wiki/Profile-guided_optimization) is the next step and closes the measure loop: you build with profile instrumentation, run the program under a representative workload, and rebuild guided by real data — the compiler learns which branches are likely, which functions deserve aggressive inlining, and how to lay hot code together in memory. Browsers, games, and databases gain 10–20% this way without changing a single source line. But one condition decides everything: the profile must look like real usage. Training PGO on a fake workload produces a binary optimized for a world that does not exist — faster in the test, slower on the street. Honest profile, honest gain; fake profile, crooked optimization.",
+      "type": "paragraph"
+    },
+    {
+      "text": "And to see all of it at once there are [flame graphs](https://en.wikipedia.org/wiki/Flame_graph): every stacked bar is a call stack sampled by `perf`, the width of a bar is the CPU time burned there, and the top of the flame is whoever was really holding the processor. Reading one is simple — find the widest blocks, click, walk down the stack — and the effect is immediate: endless arguments about “what is slow” die within seconds in front of the giant flame on screen. The professional ritual is therefore a loop: measure with `perf`, find the wide block in the flame graph, optimize only there (or switch on `-O2`/PGO), and measure again to confirm the gain. Without the second measurement, the optimization is rumor; with it, it is engineering.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Susan Graham, Peter Kessler, and Marshall McKusick publish the [gprof](https://en.wikipedia.org/wiki/Gprof) paper: a call-graph profiler showing who called whom and how much time each branch cost.",
+          "title": "The gprof paper",
+          "year": "1979"
+        },
+        {
+          "text": "gprof ships with BSD Unix and the `-pg` flag becomes the instrumentation ritual; around the same time C compilers consolidate the `-O` levels, with `-O2` as the sweet spot between speed and sanity.",
+          "title": "gprof on BSD and the -O2 era",
+          "year": "1982"
+        },
+        {
+          "text": "OProfile brings hardware-counter sampling to Linux: the whole system — kernel, libraries, binaries — can be profiled with no recompilation.",
+          "title": "Sampling without rebuilding",
+          "year": "2001"
+        },
+        {
+          "text": "[perf](https://en.wikipedia.org/wiki/Perf_(Linux)) lands in the Linux kernel and becomes the standard measuring tool; in the same decade profile-guided optimization becomes routine in major compilers and [flame graphs](https://en.wikipedia.org/wiki/Flame_graph) popularize reading the results.",
+          "title": "perf, PGO, and flame graphs",
+          "year": "2009"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "Never optimize in the dark: run the profiler under a realistic workload before touching code, and write down the hot path with percentages — a target without numbers is a guess.",
+        "To understand the call graph, rebuild with `-pg` and read gprof; to learn where the CPU truly sweats, use `perf record` + `perf report` with no rebuild.",
+        "Switch on `-O2` before any manual heroics, and save PGO for when you have training input faithful to real usage — a fake profile yields a binary tuned for the wrong world.",
+        "Turn the `perf` output into a flame graph, attack the widest block, and measure again: without the second measurement, the optimization is rumor."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Take one of your programs that runs for a few seconds and do the full loop: build with `-pg`, run it, and read the gprof report, noting the top three functions. Then run the same binary under `perf record` + `perf report` and compare — does the top agree? Next build with `-O0` and with `-O2`, time both, and note the free gain. Finally generate a flame graph of the run and find the widest block. If you can explain out loud why each tool pointed (or not) at the same culprit — the quiz demands 100%.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }
