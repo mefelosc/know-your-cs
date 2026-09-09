@@ -15,8 +15,8 @@
   $: gScore = globalScore($progress, allIds, counts);
 </script>
 
-<div class="min-h-screen bg-stone-100 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
-  <header class="border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-100/90 dark:bg-stone-950/90 backdrop-blur">
+<div class="min-h-screen bg-stone-200 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
+  <header class="border-b border-stone-300 dark:border-stone-800 sticky top-0 z-20 bg-stone-200/90 dark:bg-stone-950/90 backdrop-blur">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
       <a href="/" class="flex items-center gap-2" title="know-your-cs">
         <span class="mono w-8 h-8 rounded-md bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 flex items-center justify-center text-xs font-bold">kyc</span>
@@ -78,7 +78,7 @@
   {/if}
 
   {#if $page.url.pathname !== '/'}
-  <footer class="border-t border-stone-200 dark:border-stone-800 mt-16">
+  <footer class="border-t border-stone-300 dark:border-stone-800 mt-16">
     <div class="max-w-4xl mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-500">
       <p>{$t('footer_note')}</p>
       <p class="mono tabular-nums">know-your-cs · v0.2.0 · MIT (local)</p>
