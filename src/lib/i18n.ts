@@ -129,7 +129,6 @@ const dict = {
     pt: 'Complete 100% para desbloquear o próximo. Sem pressa: a ordem sugere, a constância conclui.',
     en: 'Complete 100% to unlock the next. No rush: order suggests, consistency completes.'
   },
-  chapter_word: { pt: 'fase', en: 'phase' },
   locked: { pt: 'bloqueado', en: 'locked' },
   unlock_hint: {
     pt: 'Feche 100% das fases anteriores para desbloquear',
@@ -149,7 +148,6 @@ const dict = {
     pt: 'para abrir esta aula. Cada aula pede quiz 100% + recursos vistos.',
     en: 'to unlock this lesson. Every lesson asks for a 100% quiz + seen resources.'
   },
-  milestone_label: { pt: 'marco do capítulo', en: 'chapter milestone' },
   review_done: { pt: 'Revisão concluída ✓', en: 'Review done ✓' },
   ritual_line: { pt: 'Ler → ver → quiz', en: 'Read → watch → quiz' },
   suggested_load: { pt: 'Ritmo sugerido', en: 'Suggested pace' },
@@ -177,9 +175,7 @@ const dict = {
   exp_ritual: { pt: 'Ler → ver → marcar vistos → quiz 100%', en: 'Read → watch → mark seen → 100% quiz' },
   exp_parallel: { pt: 'Matemática em paralelo desde o dia 1', en: 'Math in parallel from day 1' },
   exp_enter: { pt: 'Abrir fase →', en: 'Open phase →' },
-  exp_boss: { pt: 'Prova final da fase', en: 'Phase final exam' },
   briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },
-  boss_label: { pt: 'Chefão da fase', en: 'Phase boss' },
   how_read_t: { pt: 'Como ler esta aula', en: 'How to read this lesson' },
   how_read_d: {
     pt: 'Construção em etapas: cada parte só usa palavras já explicadas acima. Travou? Volte uma etapa — quase sempre é pré-requisito, não inteligência.',

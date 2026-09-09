@@ -95,7 +95,6 @@
               </span>
               <span class="block font-bold text-base sm:text-lg leading-snug mt-0.5 group-hover:underline underline-offset-4">{meta.name}</span>
               <span class="block text-[13px] text-stone-600 dark:text-stone-400 mt-0.5 leading-relaxed">{meta.tagline}</span>
-              <span class="mono block text-[11px] text-stone-500 mt-1.5 italic">⌖ {meta.milestone}</span>
               <span class="block mt-2 max-w-sm"><ProgressBar value={pct} /></span>
             </span>
             <span class="text-right shrink-0">
