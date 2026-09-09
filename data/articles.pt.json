@@ -26441,5 +26441,92 @@
       "title": "Como estudar este verbete",
       "text": "Como estudar este verbete | Desenhe um registrador de 4 bits com enable e clear e diga o que cada borda faz com a palavra. Simule um SIPO recebendo 1011 bit a bit e um PISO cuspindo 1101; confira a divisão por 2 em cada estágio de um ripple de 3 bits. Monte um mod-10 no papel detectando o valor 10 e explique por que o ripple pisca estados-fantasma e o síncrono não. Por fim, recite sem olhar: SISO, SIPO, PISO, PIPO e a regra do 2^N — a prova exige 100%."
     }
+  ],
+  "memorias-sram-dram": [
+    {
+      "type": "lede",
+      "text": "Se o registrador guarda a palavra com flip-flops caros, quem guarda milhões delas sem falir? Esta aula abre as duas memórias que sustentam a hierarquia: a [SRAM](https://pt.wikipedia.org/wiki/SRAM), de célula de 6 transistores que segura o bit sem refresh e mora no cache, e a [DRAM](https://pt.wikipedia.org/wiki/DRAM), de 1 transistor + 1 capacitor cuja carga vaza e exige refresh — e fecha com densidade × velocidade × custo, endereço por linha e coluna e o preço da latência."
+    },
+    {
+      "type": "heading",
+      "text": "A célula SRAM: seis transistores que não largam o bit"
+    },
+    {
+      "type": "paragraph",
+      "text": "A célula [SRAM](https://pt.wikipedia.org/wiki/SRAM) é um biestável de 6 transistores: 4 formam dois inversores realimentados — o mesmo truque do [flip-flop](https://pt.wikipedia.org/wiki/Flip-flop) — e 2 [transistores](https://pt.wikipedia.org/wiki/Transistor) de acesso ligam a célula às bitlines quando a wordline abre a porta. Enquanto houver energia, o par cruzado segura o 0 ou o 1 sozinho, sem refresh e sem piedade: leitura é só sentir qual bitline puxa mais, rapidinho e sem destruir nada. O preço aparece na planta: 6 transistores por bit ocupam muito silício, então a SRAM é rápida, cara e magra — o inquilino natural do cache, onde cada nanossegundo vale ouro."
+    },
+    {
+      "type": "heading",
+      "text": "A célula DRAM: um transistor, um capacitor e um vazamento"
+    },
+    {
+      "type": "paragraph",
+      "text": "A célula [DRAM](https://pt.wikipedia.org/wiki/DRAM) troca os 6 transistores por 1 transistor + 1 [capacitor](https://pt.wikipedia.org/wiki/Capacitor): bit guardado é carga elétrica na plaquinha, 1 se cheio, 0 se vazio. O problema é física pura: a carga vaza pela corrente de fuga em milissegundos, e a própria leitura é destrutiva — ao abrir o acesso, a carga escorre para a bitline (charge sharing) e o sentido do bit sai fraquinho, pedindo amplificação e reescrita imediata. É memória com goteira: barata e densa porque 1T1C cabe em pouquíssimo silício, mas incapaz de se segurar sozinha por mais que alguns milissegundos."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por isso a DRAM vive de refresh: o controlador varre as linhas periodicamente, lê cada fileira e reescreve a carga antes que ela se apague — tipicamente a cada poucas dezenas de milissegundos. O custo é real: refresh rouba ciclos, banda e energia, e é por isso que DRAM parada esquenta e gasta mesmo sem programa rodando. E tem o segundo preço, o do endereço: para economizar pinos, linha e coluna chegam em duas etapas (RAS, depois CAS), então abrir uma fileira nova custa uma latência de passagem — ler o vizinho da linha já aberta é rápido, trocar de linha é pagar a viagem de novo."
+    },
+    {
+      "type": "heading",
+      "text": "Velocidade, densidade e bolso: quem mora onde"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponha lado a lado e a hierarquia se explica sozinha: SRAM é velocidade e preço por bit alto com densidade baixa — mora grudada na CPU como [memória cache](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_cache) (L1, L2, L3), pequena e faminta por nanossegundo. DRAM é densidade alta e preço por bit baixo com latência maior — mora como [memória RAM](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_RAM) principal, nos gigabytes onde cabe o programa inteiro. A CPU finge que tem o melhor dos dois mundos porque o cache acerta quase sempre (localidade): o programa roda na velocidade da SRAM enquanto o grueso dos dados dorme barato na DRAM."
+    },
+    {
+      "type": "paragraph",
+      "text": "O método à prova de erro em questão de SRAM-DRAM: primeiro pergunte pela célula — 6T com biestável segura sem refresh, 1T1C com capacitor vaza e pede refresh. Depois pergunte onde mora — cache pequeno e rápido é SRAM, memória principal grande e barata é DRAM. E desconfie dos quatro suspeitos clássicos — achar que SRAM é não-volátil (tire a energia e ela esquece tudo, como todo circuito biestável), achar que DRAM guarda para sempre (sem refresh ela apaga em milissegundos), confundir refresh com clock (refresh é manutenção da carga, não ritmo de captura) e tratar acesso por linha/coluna como custo único (trocar de fileira paga latência cheia). Dominado isso, o próximo passo é ver o cache em ação — onde essas duas memórias viram hierarquia de verdade."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1963",
+          "title": "A SRAM nasce integrada",
+          "text": "A Fairchild integra a célula SRAM de 6 transistores: o biestável vira memória rápida de verdade, cara e sem refresh — o futuro cache em embrião."
+        },
+        {
+          "year": "1966",
+          "title": "Dennard inventa a DRAM",
+          "text": "Robert Dennard, na IBM, propõe a célula de 1 transistor + 1 capacitor: a carga que vaza troca 6 transistores por densidade — memória barata por bit pela primeira vez."
+        },
+        {
+          "year": "1968",
+          "title": "O cache entra no mainframe",
+          "text": "O IBM System/360 Model 85 estreia memória cache rápida diante da principal lenta: nasce a hierarquia que esconde a latência da DRAM com um pouco de SRAM."
+        },
+        {
+          "year": "1970",
+          "title": "A DRAM vira produto",
+          "text": "A Intel lança o 1103, primeira DRAM comercial (1 kbit): a memória principal de semicondutor começa a aposentar os núcleos magnéticos."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Onde isto se encaixa e para que serve"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este é o quinto tópico da Fase 2 — Circuitos Digitais, logo após registradores e contadores: ali você empilhou flip-flops em palavras que capturam e contam, aqui cada palavra vira célula repetida aos milhões — e o [contador](https://pt.wikipedia.org/wiki/Contador) da aula passada reaparece gerando endereços que varrem essas fileiras. Ele amarra a fase inteira: o registrador vira a célula, o endereço vira linha e coluna, e a dupla SRAM-DRAM abre a porta para o tópico de memória cache. Serve para responder com segurança o que cada célula guarda e por quanto tempo, por que a DRAM precisa de refresh, quanto custa trocar de fileira e quem mora no cache e quem mora na memória principal."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Célula SRAM 6T: 4 transistores em biestável + 2 de acesso; segura o bit enquanto houver energia, leitura rápida e não-destrutiva; cara e pouco densa — mora no cache.",
+        "Célula DRAM 1T1C: bit é carga no capacitor que vaza em milissegundos; leitura destrutiva pede amplificar e reescrever; densa e barata por bit — mora na memória principal.",
+        "Refresh e endereço: controlador relê e reescreve as linhas a cada poucos milissegundos (custa ciclos, banda e energia); linha e coluna chegam em duas etapas, e trocar de fileira paga latência cheia.",
+        "Hierarquia densidade × velocidade × custo: SRAM pequena, rápida e cara (cache L1/L2/L3) esconde a latência da DRAM grande, lenta e barata (RAM principal); as duas são voláteis — sem energia, tudo esquece."
+      ]
+    },
+    {
+      "type": "callout",
+      "title": "Como estudar este verbete",
+      "text": "Como estudar este verbete | Desenhe a célula 6T e aponte o biestável e os acessos; desenhe a 1T1C e marque onde a carga vaza. Explique em voz alta por que a leitura da DRAM é destrutiva e o que o refresh faz a cada varredura. Compare trocar de coluna na mesma linha com trocar de fileira e diga onde dói a latência. Por fim, recite sem olhar: 6T segura, 1T1C vaza, SRAM é cache, DRAM é principal — a prova exige 100%."
+    }
   ]
 }
