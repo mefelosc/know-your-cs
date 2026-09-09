@@ -30298,5 +30298,83 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "otimizador-consultas": [
+    {
+      "text": "Você escreve o SELECT, o [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) decide como executá-lo — e o como muda tudo: a mesma consulta pode varrer dez milhões de linhas ou tocar em doze páginas de índice. Quem toma essa decisão é o otimizador de consultas: ele lê seu [SQL](https://pt.wikipedia.org/wiki/SQL), lista dezenas de planos equivalentes e escolhe o de menor custo estimado. Último tópico do bloco de Banco de Dados, logo após indices-otimizacao: lá você aprendeu a parar de ler tudo com o índice certo; aqui você conhece quem decide, consulta a consulta, se esse índice entra em campo — e quando ele prefere ignorá-lo.",
+      "type": "lede"
+    },
+    {
+      "text": "Do SQL ao plano: o que o otimizador decide",
+      "type": "heading"
+    },
+    {
+      "text": "O caminho tem três degraus. Primeiro o parser valida o SQL e o reescritor aplica transformações lógicas sobre a [álgebra relacional](https://pt.wikipedia.org/wiki/%C3%81lgebra_relacional): empurrar o filtro para baixo, aparar coluna que ninguém usa, achatar subconsulta em junção. Depois vem a explosão combinatória: para as mesmas tabelas existem dezenas de planos físicos — outra ordem de [junção](https://pt.wikipedia.org/wiki/Join_(SQL)), outro caminho de acesso, outro algoritmo de junção. Por fim o modelo de custo pontua cada candidato com as estatísticas da tabela e o mais barato vence. O EXPLAIN mostra exatamente esse plano vencedor: operações, ordem, caminhos e custos estimados, sem executar nada.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Custo, aqui, é estimativa educada — e estimativa vive de [estatística](https://pt.wikipedia.org/wiki/Estat%C3%ADstica). O [sistema de gerenciamento de banco de dados](https://pt.wikipedia.org/wiki/Sistema_de_gerenciamento_de_banco_de_dados) guarda por tabela e por coluna quantas linhas existem, quantos valores distintos há, como eles se distribuem em histogramas e quão seletivo é cada predicado. Disso sai a cardinalidade prevista de cada passo e o preço em leituras de disco, páginas de memória e CPU. Quando a estatística está fresca, a conta fecha; quando está velha — tabela que cresceu dez vezes desde o último ANALYZE — o otimizador elege com convicção um plano péssimo. Regra de bolso: plano ruim com estimativa errada é problema de estatística, não de falta de índice.",
+      "type": "paragraph"
+    },
+    {
+      "text": "O índice certo no plano errado: junções, predicados e armadilhas",
+      "type": "heading"
+    },
+    {
+      "text": "A ordem das junções é o fatorial que assombra o otimizador: com cinco tabelas há dezenas de ordens possíveis, com dez há milhões, e cada ordem muda quais resultados intermediários gigantes nascem no meio do caminho. Para cada par ele escolhe também o algoritmo: nested loop brilha quando o lado de fora é pequeno e o de dentro tem [índice](https://pt.wikipedia.org/wiki/%C3%8Dndice) — milhares de buscas pontuais baratas; hash join engole o caso médio e grande sem ordenação, construindo a tabela hash do menor lado; merge join vence quando as duas entradas já vêm ordenadas pela [árvore B](https://pt.wikipedia.org/wiki/%C3%81rvore_B) ou por um sort anterior barato. E há o veto silencioso: predicado com função em cima da coluna, LIKE com curinga à esquerda ou conversão implícita de tipo impede o uso do índice, porque a árvore está ordenada pelo valor puro, não pelo valor transformado.",
+      "type": "paragraph"
+    },
+    {
+      "text": "O ritual profissional é o EXPLAIN ANALYZE: ele executa de verdade e coloca lado a lado o estimado e o real — linhas previstas contra linhas obtidas, tempo por nó, páginas lidas do cache e do disco. Diferença de dez vezes entre estimado e real denuncia estatística podre: rode ANALYZE, confira o tamanho da amostra, procure coluna correlacionada que o histograma trata como independente. Desconfie também do parâmetro atípico: plano ótimo para o cliente de sempre pode ser trágico para o caso raro, e prepared statements reaproveitados herdam o plano do primeiro valor. Forçar a mão com hint ou desligando varredura sequencial serve como diagnóstico, nunca como cura — a correção de verdade é estatística em dia, [índice](https://pt.wikipedia.org/wiki/%C3%8Dndice) que o plano usa ou predicado reescrito de forma pesquisável.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Onde isto se encaixa e para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Este verbete fecha o bloco de Banco de Dados: modelagem e normalização disseram onde os dados moram, transações garantiram que eles sobrevivem ao caos, índices ensinaram a parar de ler tudo — e agora o otimizador mostra quem amarra tudo isso a cada consulta. Serve para três gestos práticos: ler um plano sem medo, criar o índice que o plano realmente usa em vez do índice decorativo, e reescrever o predicado assassino de índice antes de culpar o hardware. E vale o aviso do [PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL) que todo DBA repete: meça a consulta quente com EXPLAIN ANALYZE antes de otimizar, porque polir a consulta fria que roda duas vezes ao dia rende zero e ainda enche o banco de índice que cobra pedágio em cada escrita. A [otimização](https://pt.wikipedia.org/wiki/Otimiza%C3%A7%C3%A3o) começa no profiler do banco, nunca no achismo.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Em 1974 nascem os protótipos System R e INGRES, que provam a tese ousada: linguagem declarativa como o [SQL](https://pt.wikipedia.org/wiki/SQL) pode ser rápida, desde que um otimizador escolha o caminho físico.",
+          "title": "1974 — System R e INGRES: o SQL declarativo ganha um cérebro",
+          "year": "1974"
+        },
+        {
+          "text": "Pat Selinger e colegas publicam a seleção de caminho de acesso do System R: custo estimado mais programação dinâmica para a ordem de junção — o molde que todo otimizador por custo copia até hoje.",
+          "title": "1979 — Selinger: nasce a otimização por custo",
+          "year": "1979"
+        },
+        {
+          "text": "O arcabouço Volcano, de Goetz Graefe, vira Cascades e mostra como construir otimizadores extensíveis por regras e busca memoizada — a forja dos otimizadores comerciais modernos.",
+          "title": "1995 — Volcano e Cascades: o otimizador vira fábrica",
+          "year": "1995"
+        },
+        {
+          "text": "O pesquisador de autoajuste LEO, do DB2, aprende com os erros de estimativa comparando previsto e real a cada execução — ancestral direto da otimização adaptativa que corrige o modelo com a realidade.",
+          "title": "2007 — LEO e a virada adaptativa: o plano que aprende",
+          "year": "2007"
+        }
+      ],
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "O otimizador traduz [SQL](https://pt.wikipedia.org/wiki/SQL) declarativo em plano físico: ordem de junção, caminho de acesso e algoritmo de junção — o resultado é o mesmo, o custo varia em ordens de grandeza.",
+        "Custo é estimativa sobre [estatística](https://pt.wikipedia.org/wiki/Estat%C3%ADstica): seletividade, histogramas e ANALYZE em dia; estimativa errada elege plano errado com total convicção.",
+        "Cada junção tem seu ringue: nested loop no pequeno com [índice](https://pt.wikipedia.org/wiki/%C3%8Dndice), hash no médio e grande sem ordem, merge no já ordenado — e função em cima da coluna veta a [árvore B](https://pt.wikipedia.org/wiki/%C3%81rvore_B).",
+        "EXPLAIN ANALYZE é o ritual: estimado contra real, páginas e tempo; hint que força plano é diagnóstico, a cura é estatística fresca, índice usado ou predicado pesquisável."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Recite sem olhar: os três degraus até o plano, o que alimenta o modelo de custo, quando cada algoritmo de junção vence e o que mata o uso do índice. Depois pegue sua consulta mais lenta, rode EXPLAIN ANALYZE e ache a maior divergência entre linhas estimadas e reais — ela aponta a causa. A prova exige 100%.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }

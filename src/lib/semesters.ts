@@ -123,7 +123,7 @@ export const SEMESTERS: SemesterMeta[] = [
   },
   {
     id: 'f7',
-    topicIds: ['sql-basico', 'sql-avancado', 'modelagem', 'normalizacao', 'armazenamento-indices', 'indices-otimizacao', 'transacoes-nosql', 'nosql-documento', 'replicacao-backup', 'engenharia-dados'],
+    topicIds: ['sql-basico', 'sql-avancado', 'modelagem', 'normalizacao', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-nosql', 'nosql-documento', 'replicacao-backup', 'engenharia-dados'],
     pt: {
       name: 'Fase 7 — Bancos de Dados',
       tagline: 'Guardar bem e perguntar rápido: do SQL ao índice.',

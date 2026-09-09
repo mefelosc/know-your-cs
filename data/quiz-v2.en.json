@@ -31371,5 +31371,127 @@
       "correctIndex": 2,
       "explanation": "Exactly: on a directory, setgid makes new files inherit the directory's group, keeping the right team without a manual chmod on every creation."
     }
+  ],
+  "otimizador-consultas": [
+    {
+      "id": "opt-q1",
+      "question": "What does the query optimizer decide for you?",
+      "options": [
+        "Which physical plan runs the SQL — join order, access path, and join algorithm — by lowest estimated cost",
+        "Which rows the SELECT returns — it may discard rows it deems irrelevant to speed up",
+        "The schema of the tables — it creates new indexes and columns by itself on every query",
+        "The access permissions — it releases the data without checking authorization"
+      ],
+      "correctIndex": 0,
+      "explanation": "The optimizer does not change the result, it changes the path: it compares physically equivalent plans and keeps the one with the lowest estimated cost."
+    },
+    {
+      "id": "opt-q2",
+      "question": "What does the EXPLAIN of a query show?",
+      "options": [
+        "The chosen plan: operations, order, access paths, and estimated costs, without running the query",
+        "The query result with every returned row and the total time spent",
+        "The list of connected users and the active locks on the database at that moment",
+        "The creation script for the tables, indexes, and keys of the whole schema"
+      ],
+      "correctIndex": 0,
+      "explanation": "EXPLAIN shows the winning plan with operations, order, accesses, and estimated costs, without running the query — it is reading, not execution."
+    },
+    {
+      "id": "opt-q3",
+      "question": "A 500-row table, a query with no WHERE. Which path will the optimizer tend to prefer, and why?",
+      "options": [
+        "Index scan always, because an index is faster in every possible scenario",
+        "Hash lookup of the whole table, because hashing removes the need to read pages",
+        "Sequential scan, because reading everything at once is cheaper than hopping through the index page by page",
+        "Immediate halt with an error, because a query without WHERE is rejected by the optimizer"
+      ],
+      "correctIndex": 2,
+      "explanation": "With no filter and a small table, hopping through the index page by page costs more than reading everything sequentially in one pass."
+    },
+    {
+      "id": "opt-q4",
+      "question": "Why does WHERE UPPER(name) = 'ANA' rarely use the index on name?",
+      "options": [
+        "Because the table is too small for any index to ever work",
+        "Because the predicate uses OR, and OR always rules out any plan with an index",
+        "Because the server lacks RAM to load the index pages",
+        "Because the function on the column blocks navigation through the tree ordering, so the index is abandoned"
+      ],
+      "correctIndex": 3,
+      "explanation": "The tree is ordered by the raw column value; with a function wrapped around it, the engine cannot navigate the ordering and abandons the index."
+    },
+    {
+      "id": "opt-q5",
+      "question": "The table grew tenfold since the last ANALYZE and the plan got worse. What is the most likely cause?",
+      "options": [
+        "The hard disk heats up and the database auto-disables indexes for safety",
+        "Stale statistics lie about cardinality, so the plan is priced with unreal numbers",
+        "SQL changes meaning over time, so old queries start returning different rows",
+        "The index deletes its oldest entries by itself to save disk space"
+      ],
+      "correctIndex": 1,
+      "explanation": "Stale statistics lie about cardinality: the optimizer prices the plan with unreal numbers and elects the wrong path with full confidence."
+    },
+    {
+      "id": "opt-q6",
+      "question": "The plan uses nested loop with millions of repeated inner lookups. Which swap usually fixes it?",
+      "options": [
+        "Swapping hash join for nested loop raises CPU usage, which always speeds the query up",
+        "Disabling every index in the database so hash join stops competing with them",
+        "Swapping nested loop for hash join when the outer side is large and the inner lookup repeats thousands of times",
+        "Sorting both tables by hand before each query so nested loop reads sequentially"
+      ],
+      "correctIndex": 2,
+      "explanation": "Nested loop multiplies the inner lookup cost by every outer row: a large outer side with an expensive lookup turns tragic; hash join handles medium and large volumes with no ordering needed."
+    },
+    {
+      "id": "opt-q7",
+      "question": "Why does WHERE name LIKE '%silva' skip the index on name?",
+      "options": [
+        "Because indexes only work with numbers, never with text columns",
+        "Because LIKE with a leading wildcard offers no navigable prefix in the tree ordering",
+        "Because the optimizer bans LIKE in any query using an index, by definition",
+        "Because accented text can never be indexed in any database"
+      ],
+      "correctIndex": 1,
+      "explanation": "LIKE with a leading wildcard offers no searchable prefix: the B-tree has nowhere to start its ordered navigation."
+    },
+    {
+      "id": "opt-q8",
+      "question": "What is the difference between EXPLAIN and EXPLAIN ANALYZE?",
+      "options": [
+        "EXPLAIN ANALYZE truly executes and compares estimated versus actual, with time per node and pages read",
+        "EXPLAIN ANALYZE automatically rewrites the SQL into the fastest possible form",
+        "EXPLAIN ANALYZE creates the missing indexes and refreshes statistics by itself",
+        "EXPLAIN ANALYZE locks the tables to measure the plan without outside interference"
+      ],
+      "correctIndex": 0,
+      "explanation": "EXPLAIN estimates without running; EXPLAIN ANALYZE truly runs and shows estimated versus actual, time per node, and pages read — it is the diagnostic instrument."
+    },
+    {
+      "id": "opt-q9",
+      "question": "The query is fast for almost every customer but tragic for one rare value. What should you check first?",
+      "options": [
+        "Dropping every index and recreating them from scratch before any analysis",
+        "Restarting the database server to clear the plan cache",
+        "Rewriting the query in another programming language outside the database",
+        "Investigating an atypical parameter with a reused plan, stale statistics, or a predicate that vetoes the index"
+      ],
+      "correctIndex": 3,
+      "explanation": "A plan inherited from the first value, stale statistics, and a non-searchable predicate are the three classic causes to check before any drastic move."
+    },
+    {
+      "id": "opt-q10",
+      "question": "Why is forcing the plan with a hint diagnosis rather than cure?",
+      "options": [
+        "Pinning the plan with hints on every query in the system to freeze behavior",
+        "Disabling sequential scan globally so the optimizer never picks it again",
+        "Fixing the cause: fresh statistics, an index the plan uses, or a rewritten searchable predicate",
+        "Growing the server hardware until the bad plan becomes fast enough"
+      ],
+      "correctIndex": 2,
+      "explanation": "A hint pinning the plan masks the cause and rots at the next data change; the lasting fix is fresh statistics, an index the plan uses, or a rewritten predicate."
+    }
   ]
 }

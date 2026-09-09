@@ -30298,5 +30298,83 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "otimizador-consultas": [
+    {
+      "text": "You write the SELECT, the [database](https://en.wikipedia.org/wiki/Database) decides how to run it — and the how changes everything: the same query can sweep ten million rows or touch twelve index pages. That decision belongs to the query optimizer: it reads your [SQL](https://en.wikipedia.org/wiki/SQL), lists dozens of equivalent plans, and picks the one with the lowest estimated cost. Last topic of the Databases block, right after indices-otimizacao: there you learned to stop reading everything with the right index; here you meet whoever decides, query by query, whether that index takes the field — and when it prefers to ignore it.",
+      "type": "lede"
+    },
+    {
+      "text": "From SQL to plan: what the optimizer decides",
+      "type": "heading"
+    },
+    {
+      "text": "The path has three steps. First the parser validates the SQL and the rewriter applies logical rewrites over [relational algebra](https://en.wikipedia.org/wiki/Relational_algebra): pushing filters down, pruning columns nobody uses, flattening a subquery into a join. Then comes the combinatorial explosion: for the same tables there are dozens of physical plans — a different [join](https://en.wikipedia.org/wiki/Join_(SQL)) order, a different access path, a different join algorithm. Finally the cost model scores every candidate using table statistics and the cheapest wins. EXPLAIN shows exactly that winning [query plan](https://en.wikipedia.org/wiki/Query_plan): operations, order, access paths, and estimated costs, without running anything.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Cost, here, is an educated estimate — and estimates live on statistics. The engine keeps per-table and per-column figures: how many rows exist, how many distinct values there are, how they spread across histograms, and how selective each predicate is. From that come the predicted cardinality of every step and the price in disk reads, memory pages, and CPU. When statistics are fresh, the math holds; when they are stale — a table that grew tenfold since the last ANALYZE — the [query optimizer](https://en.wikipedia.org/wiki/Query_optimizer) confidently elects a terrible plan. Rule of thumb: a bad plan with a wrong estimate is a statistics problem, not a missing-index problem.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The right index in the wrong plan: joins, predicates, and traps",
+      "type": "heading"
+    },
+    {
+      "text": "Join ordering is the factorial that haunts the optimizer: five tables allow dozens of orders, ten allow millions, and each order changes which giant intermediate results are born halfway through. For every pair it also picks the algorithm: nested loop shines when the outer side is small and the inner side has a [database index](https://en.wikipedia.org/wiki/Database_index) — thousands of cheap point lookups; hash join swallows the medium and large cases with no ordering, building the hash table from the smaller side; merge join wins when both inputs already arrive sorted from the [B-tree](https://en.wikipedia.org/wiki/B-tree) or a cheap prior sort. And there is the silent veto: a predicate with a function wrapped around the column, a LIKE with a leading wildcard, or an implicit type cast blocks index use, because the tree is ordered by the raw value, not the transformed one.",
+      "type": "paragraph"
+    },
+    {
+      "text": "The professional ritual is EXPLAIN ANALYZE: it truly executes and places side by side the estimated and the real — predicted rows versus returned rows, time per node, pages read from cache and disk. A tenfold gap between estimated and actual denounces rotten statistics: run ANALYZE, check the sample size, hunt for correlated columns the histogram treats as independent. Suspect the atypical parameter too: a plan that is optimal for the everyday customer can be tragic for the rare case, and reused prepared statements inherit the first value's plan. Forcing its hand with a hint or by disabling sequential scan works as diagnosis, never as cure — the real fix is fresh statistics, an [index](https://en.wikipedia.org/wiki/Index_(database)) the plan actually uses, or a rewritten [sargable](https://en.wikipedia.org/wiki/Sargable) predicate.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Where this fits and what it is for",
+      "type": "heading"
+    },
+    {
+      "text": "This entry closes the Databases block: modeling and normalization said where the data lives, transactions made it survive chaos, indexes taught you to stop reading everything — and now the optimizer shows who ties it all together on every query. It serves three practical moves: reading a plan without fear, creating the index the plan really uses instead of a decorative one, and rewriting the index-killing predicate before blaming the hardware. And the warning every DBA repeats holds: measure the hot query with EXPLAIN ANALYZE before optimizing, because polishing the cold query that runs twice a day earns zero and still fills the database with indexes that tax every write.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "In 1974 the System R and INGRES prototypes prove the bold thesis: a declarative language like [SQL](https://en.wikipedia.org/wiki/SQL) can be fast, as long as an optimizer picks the physical path.",
+          "title": "1974 — System R and INGRES: declarative SQL gains a brain",
+          "year": "1974"
+        },
+        {
+          "text": "Pat Selinger and colleagues publish the System R access-path selection: estimated cost plus dynamic programming for join order — the mold every cost-based optimizer still copies.",
+          "title": "1979 — Selinger: cost-based optimization is born",
+          "year": "1979"
+        },
+        {
+          "text": "Goetz Graefe's Volcano framework becomes Cascades and shows how to build extensible optimizers from rules and memoized search — the forge of modern commercial optimizers.",
+          "title": "1995 — Volcano and Cascades: the optimizer becomes a factory",
+          "year": "1995"
+        },
+        {
+          "text": "The LEO self-tuning researcher inside DB2 learns from estimation mistakes by comparing predicted and actual on every run — the direct ancestor of adaptive optimization that corrects the model with reality.",
+          "title": "2007 — LEO and the adaptive turn: the plan that learns",
+          "year": "2007"
+        }
+      ],
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "The optimizer turns declarative [SQL](https://en.wikipedia.org/wiki/SQL) into a physical [query plan](https://en.wikipedia.org/wiki/Query_plan): join order, access path, and join algorithm — same result, cost spread over orders of magnitude.",
+        "Cost is an estimate over statistics: selectivity, histograms, and a fresh ANALYZE; a wrong estimate elects the wrong plan with full confidence.",
+        "Every join has its arena: nested loop for the small side with an [index](https://en.wikipedia.org/wiki/Index_(database)), hash for medium and large with no order, merge for already sorted inputs — and a function on the column vetoes the [B-tree](https://en.wikipedia.org/wiki/B-tree).",
+        "EXPLAIN ANALYZE is the ritual: estimated versus actual, pages and time; a hint that forces a plan is diagnosis, the cure is fresh statistics, a used index, or a [sargable](https://en.wikipedia.org/wiki/Sargable) predicate."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Recite without looking: the three steps to a plan, what feeds the cost model, when each join algorithm wins, and what kills index use. Then take your slowest query, run EXPLAIN ANALYZE, and find the largest gap between estimated and actual rows — it points at the cause. The exam demands 100%.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }

@@ -41378,6 +41378,259 @@
         "depth": 2
       },
       {
+        "id": "otimizador-consultas",
+        "areaId": "f7",
+        "title": "Otimizador de consultas",
+        "why": "Por dentro do EXPLAIN: custo e join ordering.",
+        "explainPrompt": "Explique EXPLAIN, custo/cardinalidade, join ordering, índices usados ou ignorados.",
+        "readings": [
+          {
+            "title": "Otimização (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Otimiza%C3%A7%C3%A3o",
+            "desc": "Otimizar em geral, em português."
+          },
+          {
+            "title": "Banco de dados (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Banco_de_dados",
+            "desc": "O terreno, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Database Internals",
+            "author": "Alex Petrov",
+            "chapter": "Cap. 6: otimização de consultas",
+            "desc": "Por dentro do otimizador."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "opt-q1",
+            "question": "O que o otimizador de consultas decide por você?",
+            "options": [
+              "Qual plano físico executa o SQL — ordem das junções, caminho de acesso e algoritmo de junção, pelo menor custo estimado",
+              "Quais linhas o SELECT retorna — ele pode descartar linhas que julga irrelevantes para acelerar",
+              "O esquema das tabelas — ele cria índices e colunas novos sozinho a cada consulta",
+              "As permissões de acesso — ele libera os dados sem verificar autorização"
+            ],
+            "correctIndex": 0,
+            "explanation": "O otimizador não muda o resultado, muda o caminho: ele compara planos fisicamente equivalentes e fica com o de menor custo estimado."
+          },
+          {
+            "id": "opt-q2",
+            "question": "O que o EXPLAIN de uma consulta mostra?",
+            "options": [
+              "O plano escolhido: operações, ordem, caminhos de acesso e custos estimados, sem executar a consulta",
+              "O resultado da consulta com todas as linhas retornadas e o tempo total gasto",
+              "A lista de usuários conectados e os bloqueios ativos no banco naquele instante",
+              "O script de criação das tabelas, índices e chaves do esquema inteiro"
+            ],
+            "correctIndex": 0,
+            "explanation": "EXPLAIN mostra o plano vencedor com operações, ordem, acessos e custos estimados, sem executar a consulta — é leitura, não execução."
+          },
+          {
+            "id": "opt-q3",
+            "question": "Tabela de 500 linhas, consulta sem WHERE. Qual caminho o otimizador tende a preferir, e por quê?",
+            "options": [
+              "Varredura por índice sempre, porque índice é mais rápido em qualquer cenário possível",
+              "Busca por hash da tabela inteira, porque o hash elimina a necessidade de ler páginas",
+              "Varredura sequencial, porque ler tudo de uma vez sai mais barato que passear pelo índice página a página",
+              "Parada imediata com erro, porque consulta sem WHERE é rejeitada pelo otimizador"
+            ],
+            "correctIndex": 2,
+            "explanation": "Sem filtro e com tabela pequena, passear pelo índice página a página sai mais caro que ler tudo de uma vez em sequência."
+          },
+          {
+            "id": "opt-q4",
+            "question": "Por que WHERE UPPER(nome) = 'ANA' raramente usa o índice sobre nome?",
+            "options": [
+              "Porque a tabela é pequena demais para qualquer índice funcionar algum dia",
+              "Porque o predicado usa OR, e OR sempre impede qualquer plano com índice",
+              "Porque falta memória RAM no servidor para carregar as páginas do índice",
+              "Porque a função sobre a coluna impede navegar pela ordem da árvore, e o índice é abandonado"
+            ],
+            "correctIndex": 3,
+            "explanation": "A árvore está ordenada pelo valor puro da coluna; com função em cima dela, o motor não consegue navegar pela ordem e abandona o índice."
+          },
+          {
+            "id": "opt-q5",
+            "question": "A tabela cresceu dez vezes desde o último ANALYZE e o plano piorou. Qual a causa mais provável?",
+            "options": [
+              "O disco rígido esquenta e o banco desliga índices automaticamente por segurança",
+              "A estatística desatualizada mente sobre a cardinalidade, e o plano é precificado com números irreais",
+              "O SQL muda de significado com o tempo, e consultas antigas passam a retornar outras linhas",
+              "O índice apaga sozinho as entradas mais antigas para economizar espaço em disco"
+            ],
+            "correctIndex": 1,
+            "explanation": "Estatística velha mente sobre cardinalidade: o otimizador precifica o plano com números irreais e elege o caminho errado com convicção."
+          },
+          {
+            "id": "opt-q6",
+            "question": "O plano usa nested loop com milhões de buscas internas repetidas. Qual troca costuma resolver?",
+            "options": [
+              "Trocar o hash join por nested loop aumenta o uso de CPU, o que sempre acelera a consulta",
+              "Desligar todos os índices do banco para o hash join não precisar competir com eles",
+              "Trocar o nested loop por hash join quando o lado externo é grande e a busca interna se repete milhares de vezes",
+              "Ordenar as duas tabelas na mão antes de cada consulta para o nested loop ler em sequência"
+            ],
+            "correctIndex": 2,
+            "explanation": "Nested loop multiplica o custo da busca interna por cada linha externa: lado externo grande com busca cara vira tragédia; hash join trata o volume médio e grande sem depender de ordem."
+          },
+          {
+            "id": "opt-q7",
+            "question": "Por que WHERE nome LIKE '%silva' não usa o índice sobre nome?",
+            "options": [
+              "Porque o índice só funciona com números, nunca com colunas de texto",
+              "Porque o LIKE com curinga à esquerda não oferece prefixo navegável na ordem da árvore",
+              "Porque o otimizador proíbe LIKE em qualquer consulta que use índice por definição",
+              "Porque texto com acento nunca pode ser indexado em banco de dados algum"
+            ],
+            "correctIndex": 1,
+            "explanation": "LIKE com curinga à esquerda não preserva prefixo pesquisável: a árvore B não tem por onde começar a navegação ordenada."
+          },
+          {
+            "id": "opt-q8",
+            "question": "Qual a diferença entre EXPLAIN e EXPLAIN ANALYZE?",
+            "options": [
+              "O EXPLAIN ANALYZE executa de verdade e compara estimado contra real, com tempo por nó e páginas lidas",
+              "O EXPLAIN ANALYZE reescreve o SQL automaticamente para a forma mais rápida possível",
+              "O EXPLAIN ANALYZE cria os índices que faltam e atualiza as estatísticas sozinho",
+              "O EXPLAIN ANALYZE bloqueia as tabelas para medir o plano sem interferência externa"
+            ],
+            "correctIndex": 0,
+            "explanation": "EXPLAIN estima sem executar; EXPLAIN ANALYZE executa de verdade e mostra estimado contra real, tempo por nó e páginas lidas — é o instrumento de diagnóstico."
+          },
+          {
+            "id": "opt-q9",
+            "question": "A consulta é rápida para quase todo cliente, mas trágica para um valor raro. O que investigar primeiro?",
+            "options": [
+              "Apagar todos os índices e recriá-los do zero antes de qualquer análise",
+              "Reiniciar o servidor de banco de dados para limpar o cache de planos",
+              "Reescrever a consulta em outra linguagem de programação fora do banco",
+              "Investigar parâmetro atípico com plano reaproveitado, estatística velha ou predicado que veta o índice"
+            ],
+            "correctIndex": 3,
+            "explanation": "Plano herdado do primeiro valor, estatística velha e predicado não pesquisável são as três causas clássicas antes de qualquer medida drástica."
+          },
+          {
+            "id": "opt-q10",
+            "question": "Por que forçar o plano com hint é diagnóstico, e não cura?",
+            "options": [
+              "Fixar o plano com hint em todas as consultas do sistema para congelar o comportamento",
+              "Desligar a varredura sequencial globalmente para o otimizador nunca mais escolhê-la",
+              "Corrigir a causa: estatística em dia, índice que o plano usa ou predicado reescrito de forma pesquisável",
+              "Aumentar o hardware do servidor até o plano ruim ficar rápido o suficiente"
+            ],
+            "correctIndex": 2,
+            "explanation": "Hint que prende o plano mascara a causa e apodrece na próxima mudança de dados; a correção dura é estatística fresca, índice que o plano usa ou predicado reescrito."
+          }
+        ],
+        "videos": [
+          {
+            "title": "EXPLAIN SQL fácil e visual | PostgreSQL",
+            "url": "https://www.youtube.com/watch?v=xfqFaJzN1xs",
+            "meta": "Dickson S. Guedes",
+            "desc": "EXPLAIN visual e amigável."
+          },
+          {
+            "title": "Queries lentas? Turbine com EXPLAIN ANALYZE e índices",
+            "url": "https://www.youtube.com/watch?v=5vWnGnib9pc",
+            "meta": "Ricardo Porfírio Vieira",
+            "desc": "Custo 930 para 22."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Aerial_view_of_Autobahnkreuz_K%C3%B6ln-Nord.jpg/960px-Aerial_view_of_Autobahnkreuz_K%C3%B6ln-Nord.jpg",
+          "alt": "Trevo: vários caminhos, um plano",
+          "caption": "Join ordering: o otimizador escolhe a rota.",
+          "credit": "CC BY-SA 3.0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Autobahnkreuz_K%C3%B6ln-Nord.jpg"
+        },
+        "content": [
+          {
+            "text": "Você escreve o SELECT, o [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) decide como executá-lo — e o como muda tudo: a mesma consulta pode varrer dez milhões de linhas ou tocar em doze páginas de índice. Quem toma essa decisão é o otimizador de consultas: ele lê seu [SQL](https://pt.wikipedia.org/wiki/SQL), lista dezenas de planos equivalentes e escolhe o de menor custo estimado. Último tópico do bloco de Banco de Dados, logo após indices-otimizacao: lá você aprendeu a parar de ler tudo com o índice certo; aqui você conhece quem decide, consulta a consulta, se esse índice entra em campo — e quando ele prefere ignorá-lo.",
+            "type": "lede"
+          },
+          {
+            "text": "Do SQL ao plano: o que o otimizador decide",
+            "type": "heading"
+          },
+          {
+            "text": "O caminho tem três degraus. Primeiro o parser valida o SQL e o reescritor aplica transformações lógicas sobre a [álgebra relacional](https://pt.wikipedia.org/wiki/%C3%81lgebra_relacional): empurrar o filtro para baixo, aparar coluna que ninguém usa, achatar subconsulta em junção. Depois vem a explosão combinatória: para as mesmas tabelas existem dezenas de planos físicos — outra ordem de [junção](https://pt.wikipedia.org/wiki/Join_(SQL)), outro caminho de acesso, outro algoritmo de junção. Por fim o modelo de custo pontua cada candidato com as estatísticas da tabela e o mais barato vence. O EXPLAIN mostra exatamente esse plano vencedor: operações, ordem, caminhos e custos estimados, sem executar nada.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Custo, aqui, é estimativa educada — e estimativa vive de [estatística](https://pt.wikipedia.org/wiki/Estat%C3%ADstica). O [sistema de gerenciamento de banco de dados](https://pt.wikipedia.org/wiki/Sistema_de_gerenciamento_de_banco_de_dados) guarda por tabela e por coluna quantas linhas existem, quantos valores distintos há, como eles se distribuem em histogramas e quão seletivo é cada predicado. Disso sai a cardinalidade prevista de cada passo e o preço em leituras de disco, páginas de memória e CPU. Quando a estatística está fresca, a conta fecha; quando está velha — tabela que cresceu dez vezes desde o último ANALYZE — o otimizador elege com convicção um plano péssimo. Regra de bolso: plano ruim com estimativa errada é problema de estatística, não de falta de índice.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O índice certo no plano errado: junções, predicados e armadilhas",
+            "type": "heading"
+          },
+          {
+            "text": "A ordem das junções é o fatorial que assombra o otimizador: com cinco tabelas há dezenas de ordens possíveis, com dez há milhões, e cada ordem muda quais resultados intermediários gigantes nascem no meio do caminho. Para cada par ele escolhe também o algoritmo: nested loop brilha quando o lado de fora é pequeno e o de dentro tem [índice](https://pt.wikipedia.org/wiki/%C3%8Dndice) — milhares de buscas pontuais baratas; hash join engole o caso médio e grande sem ordenação, construindo a tabela hash do menor lado; merge join vence quando as duas entradas já vêm ordenadas pela [árvore B](https://pt.wikipedia.org/wiki/%C3%81rvore_B) ou por um sort anterior barato. E há o veto silencioso: predicado com função em cima da coluna, LIKE com curinga à esquerda ou conversão implícita de tipo impede o uso do índice, porque a árvore está ordenada pelo valor puro, não pelo valor transformado.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O ritual profissional é o EXPLAIN ANALYZE: ele executa de verdade e coloca lado a lado o estimado e o real — linhas previstas contra linhas obtidas, tempo por nó, páginas lidas do cache e do disco. Diferença de dez vezes entre estimado e real denuncia estatística podre: rode ANALYZE, confira o tamanho da amostra, procure coluna correlacionada que o histograma trata como independente. Desconfie também do parâmetro atípico: plano ótimo para o cliente de sempre pode ser trágico para o caso raro, e prepared statements reaproveitados herdam o plano do primeiro valor. Forçar a mão com hint ou desligando varredura sequencial serve como diagnóstico, nunca como cura — a correção de verdade é estatística em dia, [índice](https://pt.wikipedia.org/wiki/%C3%8Dndice) que o plano usa ou predicado reescrito de forma pesquisável.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Onde isto se encaixa e para que serve",
+            "type": "heading"
+          },
+          {
+            "text": "Este verbete fecha o bloco de Banco de Dados: modelagem e normalização disseram onde os dados moram, transações garantiram que eles sobrevivem ao caos, índices ensinaram a parar de ler tudo — e agora o otimizador mostra quem amarra tudo isso a cada consulta. Serve para três gestos práticos: ler um plano sem medo, criar o índice que o plano realmente usa em vez do índice decorativo, e reescrever o predicado assassino de índice antes de culpar o hardware. E vale o aviso do [PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL) que todo DBA repete: meça a consulta quente com EXPLAIN ANALYZE antes de otimizar, porque polir a consulta fria que roda duas vezes ao dia rende zero e ainda enche o banco de índice que cobra pedágio em cada escrita. A [otimização](https://pt.wikipedia.org/wiki/Otimiza%C3%A7%C3%A3o) começa no profiler do banco, nunca no achismo.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Em 1974 nascem os protótipos System R e INGRES, que provam a tese ousada: linguagem declarativa como o [SQL](https://pt.wikipedia.org/wiki/SQL) pode ser rápida, desde que um otimizador escolha o caminho físico.",
+                "title": "1974 — System R e INGRES: o SQL declarativo ganha um cérebro",
+                "year": "1974"
+              },
+              {
+                "text": "Pat Selinger e colegas publicam a seleção de caminho de acesso do System R: custo estimado mais programação dinâmica para a ordem de junção — o molde que todo otimizador por custo copia até hoje.",
+                "title": "1979 — Selinger: nasce a otimização por custo",
+                "year": "1979"
+              },
+              {
+                "text": "O arcabouço Volcano, de Goetz Graefe, vira Cascades e mostra como construir otimizadores extensíveis por regras e busca memoizada — a forja dos otimizadores comerciais modernos.",
+                "title": "1995 — Volcano e Cascades: o otimizador vira fábrica",
+                "year": "1995"
+              },
+              {
+                "text": "O pesquisador de autoajuste LEO, do DB2, aprende com os erros de estimativa comparando previsto e real a cada execução — ancestral direto da otimização adaptativa que corrige o modelo com a realidade.",
+                "title": "2007 — LEO e a virada adaptativa: o plano que aprende",
+                "year": "2007"
+              }
+            ],
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "O otimizador traduz [SQL](https://pt.wikipedia.org/wiki/SQL) declarativo em plano físico: ordem de junção, caminho de acesso e algoritmo de junção — o resultado é o mesmo, o custo varia em ordens de grandeza.",
+              "Custo é estimativa sobre [estatística](https://pt.wikipedia.org/wiki/Estat%C3%ADstica): seletividade, histogramas e ANALYZE em dia; estimativa errada elege plano errado com total convicção.",
+              "Cada junção tem seu ringue: nested loop no pequeno com [índice](https://pt.wikipedia.org/wiki/%C3%8Dndice), hash no médio e grande sem ordem, merge no já ordenado — e função em cima da coluna veta a [árvore B](https://pt.wikipedia.org/wiki/%C3%81rvore_B).",
+              "EXPLAIN ANALYZE é o ritual: estimado contra real, páginas e tempo; hint que força plano é diagnóstico, a cura é estatística fresca, índice usado ou predicado pesquisável."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Recite sem olhar: os três degraus até o plano, o que alimenta o modelo de custo, quando cada algoritmo de junção vence e o que mata o uso do índice. Depois pegue sua consulta mais lenta, rode EXPLAIN ANALYZE e ache a maior divergência entre linhas estimadas e reais — ela aponta a causa. A prova exige 100%.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "indices-otimizacao"
+        ],
+        "buildsOn": "Em indices-otimizacao você parou de ler tudo — índice seletivo, árvore B, índice covering e o custo que cada um cobra na escrita; aqui você conhece quem decide, consulta a consulta, se esse índice entra no plano: o otimizador, seu modelo de custo e as estatísticas que o alimentam.",
+        "depth": 3
+      },
+      {
         "id": "transacoes-nosql",
         "areaId": "f7",
         "title": "Transações e NoSQL",

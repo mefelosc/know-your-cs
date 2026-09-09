@@ -31371,5 +31371,127 @@
       "correctIndex": 2,
       "explanation": "Isso mesmo: no diretório o setgid faz os arquivos novos herdarem o grupo do diretório, mantendo o time certo sem chmod manual a cada criação."
     }
+  ],
+  "otimizador-consultas": [
+    {
+      "id": "opt-q1",
+      "question": "O que o otimizador de consultas decide por você?",
+      "options": [
+        "Qual plano físico executa o SQL — ordem das junções, caminho de acesso e algoritmo de junção, pelo menor custo estimado",
+        "Quais linhas o SELECT retorna — ele pode descartar linhas que julga irrelevantes para acelerar",
+        "O esquema das tabelas — ele cria índices e colunas novos sozinho a cada consulta",
+        "As permissões de acesso — ele libera os dados sem verificar autorização"
+      ],
+      "correctIndex": 0,
+      "explanation": "O otimizador não muda o resultado, muda o caminho: ele compara planos fisicamente equivalentes e fica com o de menor custo estimado."
+    },
+    {
+      "id": "opt-q2",
+      "question": "O que o EXPLAIN de uma consulta mostra?",
+      "options": [
+        "O plano escolhido: operações, ordem, caminhos de acesso e custos estimados, sem executar a consulta",
+        "O resultado da consulta com todas as linhas retornadas e o tempo total gasto",
+        "A lista de usuários conectados e os bloqueios ativos no banco naquele instante",
+        "O script de criação das tabelas, índices e chaves do esquema inteiro"
+      ],
+      "correctIndex": 0,
+      "explanation": "EXPLAIN mostra o plano vencedor com operações, ordem, acessos e custos estimados, sem executar a consulta — é leitura, não execução."
+    },
+    {
+      "id": "opt-q3",
+      "question": "Tabela de 500 linhas, consulta sem WHERE. Qual caminho o otimizador tende a preferir, e por quê?",
+      "options": [
+        "Varredura por índice sempre, porque índice é mais rápido em qualquer cenário possível",
+        "Busca por hash da tabela inteira, porque o hash elimina a necessidade de ler páginas",
+        "Varredura sequencial, porque ler tudo de uma vez sai mais barato que passear pelo índice página a página",
+        "Parada imediata com erro, porque consulta sem WHERE é rejeitada pelo otimizador"
+      ],
+      "correctIndex": 2,
+      "explanation": "Sem filtro e com tabela pequena, passear pelo índice página a página sai mais caro que ler tudo de uma vez em sequência."
+    },
+    {
+      "id": "opt-q4",
+      "question": "Por que WHERE UPPER(nome) = 'ANA' raramente usa o índice sobre nome?",
+      "options": [
+        "Porque a tabela é pequena demais para qualquer índice funcionar algum dia",
+        "Porque o predicado usa OR, e OR sempre impede qualquer plano com índice",
+        "Porque falta memória RAM no servidor para carregar as páginas do índice",
+        "Porque a função sobre a coluna impede navegar pela ordem da árvore, e o índice é abandonado"
+      ],
+      "correctIndex": 3,
+      "explanation": "A árvore está ordenada pelo valor puro da coluna; com função em cima dela, o motor não consegue navegar pela ordem e abandona o índice."
+    },
+    {
+      "id": "opt-q5",
+      "question": "A tabela cresceu dez vezes desde o último ANALYZE e o plano piorou. Qual a causa mais provável?",
+      "options": [
+        "O disco rígido esquenta e o banco desliga índices automaticamente por segurança",
+        "A estatística desatualizada mente sobre a cardinalidade, e o plano é precificado com números irreais",
+        "O SQL muda de significado com o tempo, e consultas antigas passam a retornar outras linhas",
+        "O índice apaga sozinho as entradas mais antigas para economizar espaço em disco"
+      ],
+      "correctIndex": 1,
+      "explanation": "Estatística velha mente sobre cardinalidade: o otimizador precifica o plano com números irreais e elege o caminho errado com convicção."
+    },
+    {
+      "id": "opt-q6",
+      "question": "O plano usa nested loop com milhões de buscas internas repetidas. Qual troca costuma resolver?",
+      "options": [
+        "Trocar o hash join por nested loop aumenta o uso de CPU, o que sempre acelera a consulta",
+        "Desligar todos os índices do banco para o hash join não precisar competir com eles",
+        "Trocar o nested loop por hash join quando o lado externo é grande e a busca interna se repete milhares de vezes",
+        "Ordenar as duas tabelas na mão antes de cada consulta para o nested loop ler em sequência"
+      ],
+      "correctIndex": 2,
+      "explanation": "Nested loop multiplica o custo da busca interna por cada linha externa: lado externo grande com busca cara vira tragédia; hash join trata o volume médio e grande sem depender de ordem."
+    },
+    {
+      "id": "opt-q7",
+      "question": "Por que WHERE nome LIKE '%silva' não usa o índice sobre nome?",
+      "options": [
+        "Porque o índice só funciona com números, nunca com colunas de texto",
+        "Porque o LIKE com curinga à esquerda não oferece prefixo navegável na ordem da árvore",
+        "Porque o otimizador proíbe LIKE em qualquer consulta que use índice por definição",
+        "Porque texto com acento nunca pode ser indexado em banco de dados algum"
+      ],
+      "correctIndex": 1,
+      "explanation": "LIKE com curinga à esquerda não preserva prefixo pesquisável: a árvore B não tem por onde começar a navegação ordenada."
+    },
+    {
+      "id": "opt-q8",
+      "question": "Qual a diferença entre EXPLAIN e EXPLAIN ANALYZE?",
+      "options": [
+        "O EXPLAIN ANALYZE executa de verdade e compara estimado contra real, com tempo por nó e páginas lidas",
+        "O EXPLAIN ANALYZE reescreve o SQL automaticamente para a forma mais rápida possível",
+        "O EXPLAIN ANALYZE cria os índices que faltam e atualiza as estatísticas sozinho",
+        "O EXPLAIN ANALYZE bloqueia as tabelas para medir o plano sem interferência externa"
+      ],
+      "correctIndex": 0,
+      "explanation": "EXPLAIN estima sem executar; EXPLAIN ANALYZE executa de verdade e mostra estimado contra real, tempo por nó e páginas lidas — é o instrumento de diagnóstico."
+    },
+    {
+      "id": "opt-q9",
+      "question": "A consulta é rápida para quase todo cliente, mas trágica para um valor raro. O que investigar primeiro?",
+      "options": [
+        "Apagar todos os índices e recriá-los do zero antes de qualquer análise",
+        "Reiniciar o servidor de banco de dados para limpar o cache de planos",
+        "Reescrever a consulta em outra linguagem de programação fora do banco",
+        "Investigar parâmetro atípico com plano reaproveitado, estatística velha ou predicado que veta o índice"
+      ],
+      "correctIndex": 3,
+      "explanation": "Plano herdado do primeiro valor, estatística velha e predicado não pesquisável são as três causas clássicas antes de qualquer medida drástica."
+    },
+    {
+      "id": "opt-q10",
+      "question": "Por que forçar o plano com hint é diagnóstico, e não cura?",
+      "options": [
+        "Fixar o plano com hint em todas as consultas do sistema para congelar o comportamento",
+        "Desligar a varredura sequencial globalmente para o otimizador nunca mais escolhê-la",
+        "Corrigir a causa: estatística em dia, índice que o plano usa ou predicado reescrito de forma pesquisável",
+        "Aumentar o hardware do servidor até o plano ruim ficar rápido o suficiente"
+      ],
+      "correctIndex": 2,
+      "explanation": "Hint que prende o plano mascara a causa e apodrece na próxima mudança de dados; a correção dura é estatística fresca, índice que o plano usa ou predicado reescrito."
+    }
   ]
 }
