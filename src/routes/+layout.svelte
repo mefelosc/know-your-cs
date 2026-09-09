@@ -16,29 +16,29 @@
 </script>
 
 <div class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
-  <header class="border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
+  <header class="border-b border-stone-300 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
       <a href="/" class="flex items-center gap-2" title="know-your-cs">
         <span class="mono w-8 h-8 rounded-md bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 flex items-center justify-center text-xs font-bold">kyc</span>
       </a>
       <span class="mono hidden md:inline text-[11px] text-stone-500 dark:text-stone-400">roadmap · {allIds.length} {$t('topics')}</span>
       {#if $gamification.streak > 0}
-        <span class="rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title={$t('streak_title')}><span aria-hidden="true">🔥</span><span>{$gamification.streak}</span></span>
+        <span class="rounded-full border border-stone-900/20 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title={$t('streak_title')}><span aria-hidden="true">🔥</span><span>{$gamification.streak}</span></span>
       {/if}
-      <span class="rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title="XP"><span aria-hidden="true">⚡</span><span>{$gamification.xp}</span></span>
+      <span class="rounded-full border border-stone-900/20 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title="XP"><span aria-hidden="true">⚡</span><span>{$gamification.xp}</span></span>
       <span class="flex-1 min-w-[100px]"><ProgressBar value={gScore} /></span>
-      <span class="rounded-full border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]">{gScore}%</span>
+      <span class="rounded-full border border-stone-900/20 dark:border-stone-700 bg-white dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]">{gScore}%</span>
       <nav class="ml-auto flex items-center gap-1 text-sm">
         <a href="/capitulos" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
         <button
           on:click={toggleTheme}
-          class="mono ml-1 w-9 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
+          class="mono ml-1 w-9 h-9 rounded-md border border-stone-900/20 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
           title={$t('theme')}
           aria-label={$t('theme')}
         >{$theme === 'light' ? '◐' : '◑'}</button>
         <button
           on:click={toggleLocale}
-          class="mono ml-1 px-2.5 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-xs font-bold hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
+          class="mono ml-1 px-2.5 h-9 rounded-md border border-stone-900/20 dark:border-stone-700 text-xs font-bold hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
           title={$t('language')}
           aria-label={$t('language')}
         >{$locale === 'pt' ? 'PT' : 'EN'}</button>
