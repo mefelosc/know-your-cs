@@ -149,7 +149,6 @@ const dict = {
     en: 'to unlock this lesson. Every lesson asks for a 100% quiz + seen resources.'
   },
   review_done: { pt: 'Revisão concluída ✓', en: 'Review done ✓' },
-  ritual_line: { pt: 'Ler → ver → quiz', en: 'Read → watch → quiz' },
   suggested_load: { pt: 'Ritmo sugerido', en: 'Suggested pace' },
   start_circuit: { pt: 'Iniciar circuito →', en: 'Start the circuit →' },
   start_modal_title: { pt: 'Começar o circuito?', en: 'Start the circuit?' },
@@ -163,17 +162,14 @@ const dict = {
   full_map: { pt: 'Ver mapa completo (todos os tópicos) →', en: 'See the full map (all topics) →' },
   level_final: { pt: 'fechamento · quiz do nível', en: 'wrap-up · level quiz' },
   uses_from: { pt: 'Se apoia em', en: 'Builds on' },
-  exp_kicker: { pt: 'Circuito · 16 fases · 160 tópicos', en: 'Circuit · 16 phases · 160 topics' },
   exp_title_a: { pt: 'Do alicerce', en: 'From bedrock' },
-  exp_title_b: { pt: 'à fluência, uma fase por vez.', en: 'to fluency, one phase at a time.' },
+  exp_title_b: { pt: 'à fluência.', en: 'to fluency.' },
   exp_lede: {
-    pt: 'Cada fase reúne 10 tópicos encadeados: cada um abre o próximo, e a fase seguinte só desbloqueia com 100% da anterior. Sem pular etapas, sem pressa.',
-    en: 'Each phase packs 10 linked topics: each one unlocks the next, and the following phase only opens at 100% of the previous one. No skipping steps, no rush.'
+    pt: 'Uma fase por vez. 100% para avançar.',
+    en: 'One phase at a time. 100% to move on.'
   },
   exp_next: { pt: 'Continuar', en: 'Continue' },
-  exp_how_t: { pt: 'Como funciona', en: 'How it works' },
   exp_ritual: { pt: 'Ler → ver → marcar vistos → quiz 100%', en: 'Read → watch → mark seen → 100% quiz' },
-  exp_parallel: { pt: 'Matemática em paralelo desde o dia 1', en: 'Math in parallel from day 1' },
   exp_enter: { pt: 'Abrir fase →', en: 'Open phase →' },
   briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },
   how_read_t: { pt: 'Como ler esta aula', en: 'How to read this lesson' },

@@ -25,7 +25,7 @@
   <!-- CIRCUITO: hero próprio, nada a ver com a home -->
   <header class="pt-10 pb-2">
     <div class="rounded-3xl hero-dark text-stone-50 dark:bg-[#eef3f6] dark:text-stone-950 p-6 sm:p-8 relative overflow-hidden">
-      <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$t('exp_kicker')}</p>
+      <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$locale === 'pt' ? 'Circuito' : 'Circuit'} · {SEMESTERS.length} {$locale === 'pt' ? 'fases' : 'phases'} · {allIds.length} {$t('topics')}</p>
       <h1 class="serif text-3xl sm:text-5xl leading-[1.05] mt-2 font-bold">
         {$t('exp_title_a')}<br />{$t('exp_title_b')}
       </h1>
@@ -57,15 +57,6 @@
       </div>
     </div>
   </header>
-
-  <section class="mt-6 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$t('exp_how_t')}</p>
-    <div class="mt-2 grid gap-2 sm:grid-cols-3 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">
-      <p><strong class="text-stone-900 dark:text-stone-100">01 · {$t('ritual_line')}</strong><br />{$t('exp_ritual')}</p>
-      <p><strong class="text-stone-900 dark:text-stone-100">02 · 100%</strong><br />{$t('chapters_sub')}</p>
-      <p><strong class="text-stone-900 dark:text-stone-100">03 · ∑</strong><br />{$t('exp_parallel')}</p>
-    </div>
-  </section>
 
   <div class="mt-5 mb-5"><ReviewUnlock /></div>
 
