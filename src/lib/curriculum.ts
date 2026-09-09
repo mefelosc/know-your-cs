@@ -110,10 +110,6 @@ export const LEVELS: LevelMeta[] = [
   }
 ];
 
-export function levelOfArea(areaId: string): LevelMeta {
-  return LEVELS.find((l) => l.areaIds.includes(areaId)) ?? LEVELS[1];
-}
-
 /** Áreas de um nível, na ordem do currículo. */
 export function areasByLevel(locale: Locale, levelId: LevelId): Area[] {
   const meta = LEVELS.find((l) => l.id === levelId)!;

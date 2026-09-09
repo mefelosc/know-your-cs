@@ -72,10 +72,6 @@ export function resetProgress() {
 
 // ---- conclusão por tópico (puras, testáveis; sem cadeado: ordem é sugestão) ----
 
-export function topicScore(p: ProgressState, topicId: string): number {
-  return p.quizBest[topicId] ?? 0;
-}
-
 /** Tópico concluído = quiz 100% + todo o conteúdo recomendado marcado como visto. */
 export function isTopicDone(p: ProgressState, topicId: string, resourceCount: number): boolean {
   if ((p.quizBest[topicId] ?? 0) < PASS_SCORE) return false;
