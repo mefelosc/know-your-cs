@@ -46,7 +46,7 @@
           on:click={() => { if (confirm($locale === 'pt' ? 'Apagar tudo e recomeçar do zero?' : 'Wipe everything and start over?')) { resetProgress(); goto('/'); } }}
           title={$t('reset')}
           aria-label={$t('reset')}
-          class="mono w-9 h-9 rounded-md border border-stone-400 dark:border-transparent text-stone-600 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
+          class="mono w-9 h-9 rounded-md text-stone-500 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
         >↺</button>
       </nav>
     </div>
