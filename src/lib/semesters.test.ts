@@ -102,7 +102,7 @@ describe('semester layer (roadmap phases F0-F15)', () => {
     expect(new Set(flat)).toEqual(new Set(allTopicIds()));
     expect(phaseNeighbors('historia-da-computacao')).toMatchObject({
       prevId: null,
-      nextId: 'como-estudar',
+      nextId: 'babbage-ada-motores',
       index: 0,
       total: flat.length
     });

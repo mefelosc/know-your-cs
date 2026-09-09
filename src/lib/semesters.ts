@@ -25,7 +25,7 @@ export interface SemesterMeta {
 export const SEMESTERS: SemesterMeta[] = [
   {
     id: 'f0',
-    topicIds: ['historia-da-computacao', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'internet-como-funciona', 'numeros-codigos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
+    topicIds: ['historia-da-computacao', 'babbage-ada-motores', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'internet-como-funciona', 'numeros-codigos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
     pt: {
       name: 'Fase 0 — Pré-requisitos',
       tagline: 'Método, terminal e lógica — e boas-vindas à máquina.',
