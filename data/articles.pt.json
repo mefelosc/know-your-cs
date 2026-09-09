@@ -28322,5 +28322,84 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "chamadas-sistema": [
+    {
+      "text": "Todo programa que parece mágico — o navegador salvando um download, o editor gravando seu texto, o shell lançando um comando — faz tudo isso sem tocar o disco nem criar processo nenhum por conta própria: ele pede ao [kernel](https://pt.wikipedia.org/wiki/Kernel). Esta aula mostra esse outro lado da [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema): não os registradores e a campainha (isso ficou na Fase 4), mas a API que o processo enxerga — abrir, ler, escrever e fechar arquivos por número, duplicar-se e trocar de programa com fork e exec, consultar o manual certo e espiar tudo com o strace.",
+      "type": "lede"
+    },
+    {
+      "text": "Abrir, ler, escrever, fechar: o arquivo como número",
+      "type": "heading"
+    },
+    {
+      "text": "Quase tudo no Unix se usa como arquivo: arquivo mesmo, pasta, terminal, cano entre processos, até dispositivo. O truque é o [descritor de arquivo](https://pt.wikipedia.org/wiki/Descritor_de_arquivo): um inteiro pequeno que o kernel entrega no open e que funciona como senha para as próximas operações. O programa chama open e recebe, digamos, 3; depois chama read ou write passando esse 3; no fim chama close e devolve o número. Por convenção, todo [processo](https://pt.wikipedia.org/wiki/Processo) já nasce com três descritores prontos — 0 para entrada, 1 para saída, 2 para erro — e é por isso que redirecionar a saída no [shell](https://pt.wikipedia.org/wiki/Shell) com `>` funciona: o shell só troca para onde o número 1 aponta antes de lançar o programa.",
+      "type": "paragraph"
+    },
+    {
+      "text": "E quando algo dá errado, o kernel não devolve o dado — devolve -1 e anota o motivo num lugar chamado errno. Arquivo inexistente, permissão negada, disco cheio: cada causa tem um código, e é ele que vira mensagens como “No such file or directory”. Vale separar duas camadas que iniciantes confundem: a seção 2 do manual (`man 2 read`) documenta a [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) de verdade, nua e crua; a seção 3 (`man 3 printf`) documenta a função da biblioteca C, que é um embrulho confortável por cima — com buffer e formatação — e que por baixo acaba chamando write. Se o comportamento estranho está no buffer, o culpado é a biblioteca; se está na permissão ou no disco, o culpado é a syscall.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Nascer e trocar de programa: fork mais exec",
+      "type": "heading"
+    },
+    {
+      "text": "Criar um processo no Unix é um truque em duas etapas que parece piada até clicar: primeiro o [fork](https://pt.wikipedia.org/wiki/Fork) duplica o processo atual — pai e filho saem idênticos, só o valor de retorno difere, e é assim que cada lado sabe quem é. Depois o filho chama a família exec e troca o próprio programa por outro, mantendo o mesmo número de processo mas virando, por exemplo, o `ls` ou o compilador. É assim que o [shell](https://pt.wikipedia.org/wiki/Shell) roda cada comando que você digita: bifurca-se, ajusta os redirecionamentos nos descritores do filho e só então troca o filho pelo comando. Guardar o par ajuda para sempre: fork clona quem chama, exec vira outro programa.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Para enxergar tudo isso acontecendo de verdade existe o [strace](https://pt.wikipedia.org/wiki/Strace): um raio-X que mostra, linha por linha, cada [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) que um programa faz — qual arquivo abriu, quantos bytes leu, qual processo criou, onde falhou. Rode `strace cat texto.txt` e você verá open, read, write e close desfilando, com tempos e erros incluídos. Quando um programa “não abre o arquivo” e ninguém sabe por quê, o strace costuma encerrar o mistério em segundos: ele mostra o caminho exato que o programa tentou abrir e o errno que o kernel devolveu. Depois desta aula, programa parado deixa de ser caixa-preta: é só grampear as syscalls e ler a conversa com o kernel.",
+      "type": "paragraph"
+    },
+    {
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "text": "O Unix V6 distribui o sistema com código-fonte legível e um punhado de chamadas clássicas — open, read, write, close, fork, exec — que viram o vocabulário padrão de todo sistema herdeiro do [Unix](https://pt.wikipedia.org/wiki/Unix).",
+          "title": "Unix V6 organiza o vocabulário",
+          "year": "1975"
+        },
+        {
+          "text": "O padrão [POSIX](https://pt.wikipedia.org/wiki/POSIX) fixa a interface portátil do sistema operacional em C: mesmos nomes, mesmos argumentos, mesmo comportamento esperado — e programa bem escrito compila em qualquer Unix.",
+          "title": "POSIX padroniza a API",
+          "year": "1988"
+        },
+        {
+          "text": "O [strace](https://pt.wikipedia.org/wiki/Strace) vira a ferramenta de bolso do programador [Linux](https://pt.wikipedia.org/wiki/Linux): grampeia as syscalls de qualquer processo e mostra arquivos, rede e processos sendo criados ao vivo.",
+          "title": "Linux ganha o raio-X das syscalls",
+          "year": "1991"
+        },
+        {
+          "text": "O [Linux](https://pt.wikipedia.org/wiki/Linux) ganha o io_uring, um anel de filas moderno para pedir leitura e escrita sem uma syscall bloqueante por operação — a API clássica continua valendo, mas o caminho rápido fica mais rápido.",
+          "title": "io_uring acelera a entrada e saída",
+          "year": "2019"
+        }
+      ],
+      "type": "timeline"
+    },
+    {
+      "text": "Onde isto se encaixa e para que serve",
+      "type": "heading"
+    },
+    {
+      "text": "Este tópico abre a Fase 6 — SO e Kernel, logo após shell-scripting: lá você automatizava comandos por nome, aqui você aprende o que cada comando realmente pede ao [sistema operativo](https://pt.wikipedia.org/wiki/Sistema_operativo) por baixo — e prepara o terreno do boot e do kernel, que existem justamente para atender esses pedidos. A ponte com a Fase 4 é direta: lá, em syscall-abi, você viu o contrato de registradores e a travessia para o modo privilegiado; aqui, você usa esse contrato do lado do processo — descritores, arquivos, processos filhos, manual e rastreamento. Serve para depurar de verdade: ler `man 2`, interpretar errno, redirecionar descritores sem decorar e abrir o strace antes de chutar. Feche a aula recitando: processo pede, kernel atende — open dá número, read e write usam o número, close devolve, fork clona, exec troca.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        "Ler um programa travado com `strace -e openat,read,write,close` mostra qual [arquivo de computador](https://pt.wikipedia.org/wiki/Arquivo_de_computador) ele tentou abrir e onde falhou — antes de mexer no código.",
+        "Confundiu buffer com disco? `man 2 write` conta a syscall nua, `man 3 printf` conta o embrulho da biblioteca: escolha a seção pelo suspeito.",
+        "Todo `comando > saida.txt` no [terminal](https://pt.wikipedia.org/wiki/Terminal_(informática)) é só o shell trocando o descritor 1 do filho antes do exec — redirecionamento é manipulação de número, não mágica.",
+        "`fork` sem `exec` vira clone trabalhando em paralelo; `exec` sem `fork` troca você mesmo de programa — o shell usa os dois juntos para lançar comandos sem se matar."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Estude assim: abra um terminal e rode `strace -c ls` para ver o placar de syscalls, depois `man 2 open` e procure o errno EACCES — cada linha do strace que você souber ler é um programa a menos que parece magia.",
+      "type": "callout",
+      "title": "Como estudar este verbete"
+    }
   ]
 }
