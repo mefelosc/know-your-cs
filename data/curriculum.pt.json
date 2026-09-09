@@ -44275,6 +44275,256 @@
         "depth": 3
       },
       {
+        "id": "debug-gdb-valgrind",
+        "areaId": "f8",
+        "title": "Debug: GDB e Valgrind",
+        "why": "Interrogue o vivo, autopsi o morto, vigie a memória.",
+        "explainPrompt": "Explique breakpoints/watchpoints, -g/-O0, stack trace/core, memcheck, helgrind e sanitizers.",
+        "readings": [
+          {
+            "title": "GDB (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/GDB",
+            "desc": "O depurador GNU, em português."
+          },
+          {
+            "title": "Depurador (Wikipédia)",
+            "url": "https://pt.wikipedia.org/wiki/Depurador",
+            "desc": "A arte de depurar, em português."
+          }
+        ],
+        "books": [
+          {
+            "title": "Debugging with GDB",
+            "author": "FSF",
+            "chapter": "Cap. 5: breakpoints e stack",
+            "desc": "O manual oficial."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "dbg-q1",
+            "question": "O que faz um breakpoint no GDB?",
+            "options": [
+              "Pausar a execução numa linha marcada para inspecionar estado, variáveis e pilha",
+              "Encerrar o programa imediatamente com código de erro zero",
+              "Recompilar o trecho marcado com otimização máxima",
+              "Apagar a linha marcada do código-fonte em disco"
+            ],
+            "correctIndex": 0,
+            "explanation": "Isso: o breakpoint congela a execução na linha marcada para você inspecionar variáveis e pilha — é interrogatório, não chute."
+          },
+          {
+            "id": "dbg-q2",
+            "question": "Quando um watchpoint dispara?",
+            "options": [
+              "Parar a execução quando uma variável muda de valor, em qualquer ponto do código",
+              "Parar o relógio do sistema para medir o tempo de uma função",
+              "Congelar todas as threads menos a principal durante o passo a passo",
+              "Registrar cada chamada de função num arquivo de log"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exato: o watchpoint vigia o dado, não o lugar — para onde quer que a escrita indevida aconteça."
+          },
+          {
+            "id": "dbg-q3",
+            "question": "Por que compilar a versão de depuração com `-g -O0`?",
+            "options": [
+              "Ativar o modo gráfico do GDB com janelas e mouse",
+              "Ligar todos os warnings do compilador como erros fatais",
+              "Embutir símbolos de depuração e desligar a otimização para depurar com fidelidade",
+              "Gerar o core dump automaticamente a cada breakpoint atingido"
+            ],
+            "correctIndex": 2,
+            "explanation": "Perfeito: `-g` preserva os nomes e linhas, `-O0` impede o otimizador de embaralhar o que você quer observar."
+          },
+          {
+            "id": "dbg-q4",
+            "question": "O que é um stack trace e como ele se lê?",
+            "options": [
+              "A lista de arquivos objeto usados na linkedição do binário",
+              "O relatório de vazamentos emitido pelo Memcheck ao final da execução",
+              "A fila de breakpoints pendentes ainda não atingidos na sessão",
+              "A pilha de chamadas no momento da falha, lida de baixo para cima até o culpado"
+            ],
+            "correctIndex": 3,
+            "explanation": "Isso: lê-se de baixo para cima — o topo é o local da morte, o culpado costuma estar uns quadros abaixo, em quem passou o argumento errado."
+          },
+          {
+            "id": "dbg-q5",
+            "question": "Para que serve um core dump?",
+            "options": [
+              "Um backup automático do código-fonte feito antes de cada build",
+              "A fotografia da memória do processo morto, reaberta depois com `gdb programa core`",
+              "O cache de símbolos que o GDB grava para acelerar a próxima sessão",
+              "Um relatório de cobertura dizendo quais linhas foram executadas"
+            ],
+            "correctIndex": 1,
+            "explanation": "Exato: o core dump é a fotografia póstuma da memória — a autópsia espera por você de manhã, sem precisar reproduzir o crash."
+          },
+          {
+            "id": "dbg-q6",
+            "question": "O que o Memcheck denuncia como “invalid read/write”? (conceitos)",
+            "options": [
+              "Uma variável usada antes de receber qualquer valor inicial",
+              "Um `malloc` sem o `free` correspondente ao fim do programa",
+              "Uma leitura ou escrita fora do bloco de memória alocado",
+              "Uma thread acessando variável compartilhada sem trava"
+            ],
+            "correctIndex": 2,
+            "explanation": "Isso mesmo: encostar fora do bloco alocado é o estouro de buffer clássico — corrupção hoje, brecha de segurança amanhã."
+          },
+          {
+            "id": "dbg-q7",
+            "question": "O que é um vazamento de memória (leak)? (aplicação)",
+            "options": [
+              "Um breakpoint que nunca é atingido durante a execução",
+              "Memória alocada e nunca liberada, que cresce até esgotar o sistema",
+              "Um símbolo de depuração corrompido pela otimização `-O2`",
+              "Um core dump truncado por falta de espaço em disco"
+            ],
+            "correctIndex": 1,
+            "explanation": "Perfeito: `malloc` sem `free` engorda o processo aos poucos — o OOM killer é quem costuma dar o diagnóstico final."
+          },
+          {
+            "id": "dbg-q8",
+            "question": "Qual o comando certo para caçar leaks e acessos inválidos com o Valgrind?",
+            "options": [
+              "`valgrind --leak-check=full ./programa`, lendo cada denúncia com linha e endereço",
+              "`gcc -O3` com todas as otimizações ligadas para o bug sumir",
+              "Apagar os breakpoints e rodar o programa fora do GDB",
+              "Reinstalar a biblioteca C do sistema e torcer"
+            ],
+            "correctIndex": 0,
+            "explanation": "Exato: `valgrind --leak-check=full` transforma corrupção misteriosa em denúncia com linha e endereço — intimação, não palpite."
+          },
+          {
+            "id": "dbg-q9",
+            "question": "O que é um data race, que o Helgrind detecta? (pegadinha)",
+            "options": [
+              "Um breakpoint condicional que só dispara a cada mil iterações",
+              "Um vazamento de memória dentro de uma região de memória compartilhada",
+              "Um erro de compilação em código que usa threads POSIX",
+              "Duas threads acessando a mesma variável sem sincronização, com ao menos uma escrita"
+            ],
+            "correctIndex": 3,
+            "explanation": "Isso: o Helgrind acusa a corrida mesmo quando ela “deu sorte” — teste verde em código concorrente prova pouco."
+          },
+          {
+            "id": "dbg-q10",
+            "question": "O que são AddressSanitizer/UBSan e onde eles moram?",
+            "options": [
+              "Um depurador gráfico que substitui o GDB em todos os casos",
+              "Um verificador de estilo que formata o código automaticamente",
+              "Instrumentação embutida pelo compilador (`-fsanitize=address,undefined`) que roda no CI",
+              "Um compactador de core dumps para economizar disco no servidor"
+            ],
+            "correctIndex": 2,
+            "explanation": "Fechou: sensor embutido pelo compilador, rápido o bastante para morar no CI e pegar o bug no dia em que nasce."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Tutorial de GDB",
+            "url": "https://www.youtube.com/watch?v=7j6YY3vULQE",
+            "meta": "Rafael Schouery · UNICAMP",
+            "desc": "GDB na raça, da UNICAMP."
+          },
+          {
+            "title": "20 - Tutorial sobre GDB",
+            "url": "https://www.youtube.com/watch?v=L-o-q7o5yPA",
+            "meta": "Tiago Tavares",
+            "desc": "GDB passo a passo."
+          }
+        ],
+        "cover": {
+          "src": "https://upload.wikimedia.org/wikipedia/commons/6/69/GNU_gdb_12.1_screenshot.png",
+          "alt": "GDB 12.1 em sessão real",
+          "caption": "O interrogatório: breakpoint, backtrace, print.",
+          "credit": "GPLv3, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:GNU_gdb_12.1_screenshot.png"
+        },
+        "content": [
+          {
+            "text": "O programa quebrou e a única pista é um `Segmentation fault` seco, sem linha, sem culpado. É aqui que termina o chute: um [depurador](https://pt.wikipedia.org/wiki/Depurador) congela o programa no exato instante do crime e deixa você interrogar cada variável, cada chamada, cada byte. Neste verbete você aprende o interrogatório com o [GDB](https://pt.wikipedia.org/wiki/GDB), a autópsia de memória com o [Valgrind](https://pt.wikipedia.org/wiki/Valgrind) e a ronda preventiva dos sanitizers — o fecho do bloco toolchain: o build reproduzível agora pode ser aberto por dentro e inspecionado.",
+            "type": "lede"
+          },
+          {
+            "text": "Congele o tempo: breakpoints, passos e vigias",
+            "type": "heading"
+          },
+          {
+            "text": "Depurar com `printf` espalhado pelo código é como procurar vazamento quebrando a parede inteira: funciona, mas destrói a cena. O [GDB](https://pt.wikipedia.org/wiki/GDB) trabalha ao contrário — o programa roda normalmente até bater num breakpoint, a linha marcada onde tudo para e o estado fica congelado para inspeção. Dali você avança com passo fino (`step` entra na função, `next` passa por cima), imprime qualquer expressão viva naquele ponto com `print` e pergunta \"como vim parar aqui?\" com `backtrace`, que desenha a pilha de chamadas. É interrogatório, não adivinhação: em vez de imaginar o valor da variável, você olha para ele. Para crimes lentos, existe o watchpoint: em vez de parar numa linha, ele para quando uma variável *muda de valor*, não importa onde no código isso aconteça. É a ferramenta certa para o bug clássico do \"alguém está pisando na minha variável\" — aquele inteiro que amanhece com valor absurdo e ninguém confessa. Combine com pontos condicionais (`break ... if i == 1024`) e o [depurador](https://pt.wikipedia.org/wiki/Depurador) vira armadilha de precisão: o programa roda a toda velocidade por milhares de iterações e só para na cena exata do delito. Quem domina breakpoint condicional e watchpoint raramente volta ao `printf` — é a diferença entre vigiar a rua inteira e grampear só o suspeito.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Símbolos de depuração: o `-g` e o `-O0` que salvam vidas",
+            "type": "heading"
+          },
+          {
+            "text": "Nada disso funciona se o binário chega mudo ao interrogatório — e ele chega mudo por padrão. A flag `-g` manda o [compilador](https://pt.wikipedia.org/wiki/Compilador) embutir símbolos de depuração: a ponte entre endereços crus e nomes de variáveis, linhas do fonte, tipos. Sem `-g`, o GDB mostra `0x4011a3 em ??`; com `-g`, mostra `processa_pedido (id=42) em servidor.c:137`. Já o `-O0` desliga a otimização, porque otimizador embaralha, some com variável e reordena linha — ótimo para correr, péssimo para explicar. A regra de bolso da trincheira: depura-se com `-g -O0`, entrega-se com `-O2`. Binário otimizado sem símbolo não é programa ruim, é suspeito que se recusou a falar. Quando o programa morre antes de você abrir o depurador, restam duas testemunhas. A primeira é o stack trace — o rastro da [pilha](https://pt.wikipedia.org/wiki/Pilha_(inform%C3%A1tica)) no momento da queda, a lista de \"quem chamou quem\" até o desastre, que qualquer linguagem moderna imprime no crash. Ler de baixo para cima conta a história da execução; o topo aponta o local da morte, mas o culpado quase sempre mora uns quadros abaixo, em quem passou o argumento errado. A segunda é o core dump: o sistema fotografa a memória do defunto num arquivo, e o GDB reabre a cena depois (`gdb programa core`), com variáveis e pilha intactas. Servidor que quebrou de madrugada não precisa ser reproduzido — a autópsia espera por você de manhã.",
+            "type": "paragraph"
+          },
+          {
+            "text": "Memória não perdoa: Memcheck, Helgrind e a corrida silenciosa",
+            "type": "heading"
+          },
+          {
+            "text": "Em C e C++, o bug mais caro não trava na hora: ele corrompe um byte hoje e explode na sexta-feira, longe do culpado. O Memcheck, a ferramenta mais famosa do [Valgrind](https://pt.wikipedia.org/wiki/Valgrind), executa seu programa numa máquina virtual que vigia cada acesso à memória e denuncia três crimes clássicos: leitura ou escrita inválida (encostar fora do bloco alocado, o estouro de buffer que vira brecha de segurança), uso de valor não inicializado (o `if` que decide pelo lixo que estava no registrador) e [vazamento de memória](https://pt.wikipedia.org/wiki/Vazamento_de_mem%C3%B3ria) (o `malloc` sem `free` que engorda o processo até o OOM killer aparecer). O preço é a lentidão — dezenas de vezes mais devagar —, mas para caçar corrupção não existe atalho: rode a suíte de testes sob o Memcheck e leia cada denúncia como intimação. Com [threads](https://pt.wikipedia.org/wiki/Thread_(computa%C3%A7%C3%A3o)) o inimigo muda de nome: data race, duas threads encostando na mesma variável sem sincronização, com pelo menos uma escrevendo. O perverso do data race é ser intermitente — passa mil vezes no teste e quebra na demonstração ao vivo, porque depende do alinhamento dos astros do escalonador. O Helgrind, outro instrumento do [Valgrind](https://pt.wikipedia.org/wiki/Valgrind), observa a ordem dos acessos e dos travas e acusa a corrida mesmo quando ela \"deu sorte\" e não quebrou nada naquela execução. A lição dói, mas liberta: teste verde em código concorrente não prova ausência de bug, prova só que o bug faltou à aula naquele dia.",
+            "type": "paragraph"
+          },
+          {
+            "text": "O Valgrind é preciso e lento; os sanitizers inverteram a troca. AddressSanitizer, ThreadSanitizer e UndefinedBehaviorSanitizer são instrumentação embutida pelo próprio compilador (`-fsanitize=address,undefined`): o binário carrega os sensores dentro de si e roda só umas duas vezes mais devagar, em vez de vinte. Por isso eles moram no CI — cada pull request roda a suíte com sanitizer ligado, e o vazamento ou a corrida é pego no dia em que nasceu, não dois anos depois em produção. O ritual profissional fecha o ciclo deste bloco: o build reproduzível gera o binário, o depurador interroga o bug conhecido, o Valgrind faz a autópsia profunda e o sanitizer monta guarda permanente. Programa que passa por essa escolta toda ainda pode ter bug — mas bug preguiçoso, desses que se entregam fácil, não tem mais onde se esconder.",
+            "type": "paragraph"
+          },
+          {
+            "items": [
+              {
+                "text": "Bill Joy distribui o dbx com o BSD: depurador simbólico com breakpoints e inspeção de variáveis vira parte do Unix.",
+                "title": "dbx no BSD",
+                "year": "1978"
+              },
+              {
+                "text": "Richard Stallman lança o [GDB](https://pt.wikipedia.org/wiki/GDB) no projeto GNU: depurador livre, portável e extensível que acompanha o GCC para todo lado.",
+                "title": "Nasce o GDB",
+                "year": "1986"
+              },
+              {
+                "text": "Julian Seward publica o [Valgrind](https://pt.wikipedia.org/wiki/Valgrind): execução instrumentada que acha leaks e acessos inválidos sem recompilar nada.",
+                "title": "Valgrind",
+                "year": "2000"
+              },
+              {
+                "text": "Google abre o AddressSanitizer e o ThreadSanitizer: instrumentação em tempo de compilação rápida o bastante para morar no CI de todo projeto grande.",
+                "title": "Era dos sanitizers",
+                "year": "2011"
+              }
+            ],
+            "title": "Linha do tempo",
+            "type": "timeline"
+          },
+          {
+            "items": [
+              "Compile sempre a versão de depuração com `-g -O0` e guarde o binário otimizado para o release: símbolo e otimização brigam, e misturar os dois dá stack trace mentiroso.",
+              "Quebrou sem depurador por perto? Leia o stack trace de baixo para cima e, em servidor, ative core dump — a autópsia com `gdb programa core` vale mais que dez tentativas de reproduzir.",
+              "Rode sua suíte de testes sob o Memcheck antes de culpar a lógica: `valgrind --leak-check=full` transforma corrupção misteriosa de sexta-feira em denúncia com linha e endereço.",
+              "Ligue `-fsanitize=address,undefined` no CI e trate cada relatório como bug real, mesmo sem crash: sanitizer que \"passou por sorte\" hoje é CVE amanhã."
+            ],
+            "ordered": false,
+            "type": "list"
+          },
+          {
+            "text": "Escreva um C mínimo com três bugs plantados: estouro de buffer, `malloc` sem `free` e variável não inicializada. Compile com `-g -O0`, abra no GDB, marque breakpoint na função suspeita e caminhe com `step` e `print` até achar um deles. Depois rode o mesmo binário com `valgrind --leak-check=full` e confira se o Memcheck achou os três com linha e endereço. Por fim, recompile com `-fsanitize=address,undefined`, rode de novo e compare as mensagens. Se você explicar em voz alta o que cada ferramenta viu que as outras não viram — breakpoint, Memcheck e sanitizer —, o verbete virou ferramenta, e a prova exige 100%.",
+            "title": "Como estudar este verbete",
+            "type": "callout"
+          }
+        ],
+        "requires": [
+          "build-make-cmake"
+        ],
+        "buildsOn": "O build reproduzível gera o binário; este verbete o abre por dentro — interrogando estado vivo com GDB e auditando memória com Valgrind e sanitizers.",
+        "depth": 3
+      },
+      {
         "id": "sistemas-tipos",
         "areaId": "f8",
         "title": "Sistemas de tipos: estático, dinâmico e inferência",

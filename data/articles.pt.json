@@ -29593,5 +29593,80 @@
       "title": "Como estudar este verbete",
       "type": "callout"
     }
+  ],
+  "debug-gdb-valgrind": [
+    {
+      "text": "O programa quebrou e a única pista é um `Segmentation fault` seco, sem linha, sem culpado. É aqui que termina o chute: um [depurador](https://pt.wikipedia.org/wiki/Depurador) congela o programa no exato instante do crime e deixa você interrogar cada variável, cada chamada, cada byte. Neste verbete você aprende o interrogatório com o [GDB](https://pt.wikipedia.org/wiki/GDB), a autópsia de memória com o [Valgrind](https://pt.wikipedia.org/wiki/Valgrind) e a ronda preventiva dos sanitizers — o fecho do bloco toolchain: o build reproduzível agora pode ser aberto por dentro e inspecionado.",
+      "type": "lede"
+    },
+    {
+      "text": "Congele o tempo: breakpoints, passos e vigias",
+      "type": "heading"
+    },
+    {
+      "text": "Depurar com `printf` espalhado pelo código é como procurar vazamento quebrando a parede inteira: funciona, mas destrói a cena. O [GDB](https://pt.wikipedia.org/wiki/GDB) trabalha ao contrário — o programa roda normalmente até bater num breakpoint, a linha marcada onde tudo para e o estado fica congelado para inspeção. Dali você avança com passo fino (`step` entra na função, `next` passa por cima), imprime qualquer expressão viva naquele ponto com `print` e pergunta \"como vim parar aqui?\" com `backtrace`, que desenha a pilha de chamadas. É interrogatório, não adivinhação: em vez de imaginar o valor da variável, você olha para ele. Para crimes lentos, existe o watchpoint: em vez de parar numa linha, ele para quando uma variável *muda de valor*, não importa onde no código isso aconteça. É a ferramenta certa para o bug clássico do \"alguém está pisando na minha variável\" — aquele inteiro que amanhece com valor absurdo e ninguém confessa. Combine com pontos condicionais (`break ... if i == 1024`) e o [depurador](https://pt.wikipedia.org/wiki/Depurador) vira armadilha de precisão: o programa roda a toda velocidade por milhares de iterações e só para na cena exata do delito. Quem domina breakpoint condicional e watchpoint raramente volta ao `printf` — é a diferença entre vigiar a rua inteira e grampear só o suspeito.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Símbolos de depuração: o `-g` e o `-O0` que salvam vidas",
+      "type": "heading"
+    },
+    {
+      "text": "Nada disso funciona se o binário chega mudo ao interrogatório — e ele chega mudo por padrão. A flag `-g` manda o [compilador](https://pt.wikipedia.org/wiki/Compilador) embutir símbolos de depuração: a ponte entre endereços crus e nomes de variáveis, linhas do fonte, tipos. Sem `-g`, o GDB mostra `0x4011a3 em ??`; com `-g`, mostra `processa_pedido (id=42) em servidor.c:137`. Já o `-O0` desliga a otimização, porque otimizador embaralha, some com variável e reordena linha — ótimo para correr, péssimo para explicar. A regra de bolso da trincheira: depura-se com `-g -O0`, entrega-se com `-O2`. Binário otimizado sem símbolo não é programa ruim, é suspeito que se recusou a falar. Quando o programa morre antes de você abrir o depurador, restam duas testemunhas. A primeira é o stack trace — o rastro da [pilha](https://pt.wikipedia.org/wiki/Pilha_(inform%C3%A1tica)) no momento da queda, a lista de \"quem chamou quem\" até o desastre, que qualquer linguagem moderna imprime no crash. Ler de baixo para cima conta a história da execução; o topo aponta o local da morte, mas o culpado quase sempre mora uns quadros abaixo, em quem passou o argumento errado. A segunda é o core dump: o sistema fotografa a memória do defunto num arquivo, e o GDB reabre a cena depois (`gdb programa core`), com variáveis e pilha intactas. Servidor que quebrou de madrugada não precisa ser reproduzido — a autópsia espera por você de manhã.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Memória não perdoa: Memcheck, Helgrind e a corrida silenciosa",
+      "type": "heading"
+    },
+    {
+      "text": "Em C e C++, o bug mais caro não trava na hora: ele corrompe um byte hoje e explode na sexta-feira, longe do culpado. O Memcheck, a ferramenta mais famosa do [Valgrind](https://pt.wikipedia.org/wiki/Valgrind), executa seu programa numa máquina virtual que vigia cada acesso à memória e denuncia três crimes clássicos: leitura ou escrita inválida (encostar fora do bloco alocado, o estouro de buffer que vira brecha de segurança), uso de valor não inicializado (o `if` que decide pelo lixo que estava no registrador) e [vazamento de memória](https://pt.wikipedia.org/wiki/Vazamento_de_mem%C3%B3ria) (o `malloc` sem `free` que engorda o processo até o OOM killer aparecer). O preço é a lentidão — dezenas de vezes mais devagar —, mas para caçar corrupção não existe atalho: rode a suíte de testes sob o Memcheck e leia cada denúncia como intimação. Com [threads](https://pt.wikipedia.org/wiki/Thread_(computa%C3%A7%C3%A3o)) o inimigo muda de nome: data race, duas threads encostando na mesma variável sem sincronização, com pelo menos uma escrevendo. O perverso do data race é ser intermitente — passa mil vezes no teste e quebra na demonstração ao vivo, porque depende do alinhamento dos astros do escalonador. O Helgrind, outro instrumento do [Valgrind](https://pt.wikipedia.org/wiki/Valgrind), observa a ordem dos acessos e dos travas e acusa a corrida mesmo quando ela \"deu sorte\" e não quebrou nada naquela execução. A lição dói, mas liberta: teste verde em código concorrente não prova ausência de bug, prova só que o bug faltou à aula naquele dia.",
+      "type": "paragraph"
+    },
+    {
+      "text": "O Valgrind é preciso e lento; os sanitizers inverteram a troca. AddressSanitizer, ThreadSanitizer e UndefinedBehaviorSanitizer são instrumentação embutida pelo próprio compilador (`-fsanitize=address,undefined`): o binário carrega os sensores dentro de si e roda só umas duas vezes mais devagar, em vez de vinte. Por isso eles moram no CI — cada pull request roda a suíte com sanitizer ligado, e o vazamento ou a corrida é pego no dia em que nasceu, não dois anos depois em produção. O ritual profissional fecha o ciclo deste bloco: o build reproduzível gera o binário, o depurador interroga o bug conhecido, o Valgrind faz a autópsia profunda e o sanitizer monta guarda permanente. Programa que passa por essa escolta toda ainda pode ter bug — mas bug preguiçoso, desses que se entregam fácil, não tem mais onde se esconder.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Bill Joy distribui o dbx com o BSD: depurador simbólico com breakpoints e inspeção de variáveis vira parte do Unix.",
+          "title": "dbx no BSD",
+          "year": "1978"
+        },
+        {
+          "text": "Richard Stallman lança o [GDB](https://pt.wikipedia.org/wiki/GDB) no projeto GNU: depurador livre, portável e extensível que acompanha o GCC para todo lado.",
+          "title": "Nasce o GDB",
+          "year": "1986"
+        },
+        {
+          "text": "Julian Seward publica o [Valgrind](https://pt.wikipedia.org/wiki/Valgrind): execução instrumentada que acha leaks e acessos inválidos sem recompilar nada.",
+          "title": "Valgrind",
+          "year": "2000"
+        },
+        {
+          "text": "Google abre o AddressSanitizer e o ThreadSanitizer: instrumentação em tempo de compilação rápida o bastante para morar no CI de todo projeto grande.",
+          "title": "Era dos sanitizers",
+          "year": "2011"
+        }
+      ],
+      "title": "Linha do tempo",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "Compile sempre a versão de depuração com `-g -O0` e guarde o binário otimizado para o release: símbolo e otimização brigam, e misturar os dois dá stack trace mentiroso.",
+        "Quebrou sem depurador por perto? Leia o stack trace de baixo para cima e, em servidor, ative core dump — a autópsia com `gdb programa core` vale mais que dez tentativas de reproduzir.",
+        "Rode sua suíte de testes sob o Memcheck antes de culpar a lógica: `valgrind --leak-check=full` transforma corrupção misteriosa de sexta-feira em denúncia com linha e endereço.",
+        "Ligue `-fsanitize=address,undefined` no CI e trate cada relatório como bug real, mesmo sem crash: sanitizer que \"passou por sorte\" hoje é CVE amanhã."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Escreva um C mínimo com três bugs plantados: estouro de buffer, `malloc` sem `free` e variável não inicializada. Compile com `-g -O0`, abra no GDB, marque breakpoint na função suspeita e caminhe com `step` e `print` até achar um deles. Depois rode o mesmo binário com `valgrind --leak-check=full` e confira se o Memcheck achou os três com linha e endereço. Por fim, recompile com `-fsanitize=address,undefined`, rode de novo e compare as mensagens. Se você explicar em voz alta o que cada ferramenta viu que as outras não viram — breakpoint, Memcheck e sanitizer —, o verbete virou ferramenta, e a prova exige 100%.",
+      "title": "Como estudar este verbete",
+      "type": "callout"
+    }
   ]
 }

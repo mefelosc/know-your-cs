@@ -29593,5 +29593,80 @@
       "title": "How to study this entry",
       "type": "callout"
     }
+  ],
+  "debug-gdb-valgrind": [
+    {
+      "text": "The program crashed and the only clue is a dry `Segmentation fault` — no line, no culprit. This is where guessing ends: a [debugger](https://en.wikipedia.org/wiki/Debugger) freezes the program at the exact instant of the crime and lets you interrogate every variable, every call, every byte. In this entry you learn the interrogation with the [GNU Debugger](https://en.wikipedia.org/wiki/GNU_Debugger), the memory autopsy with [Valgrind](https://en.wikipedia.org/wiki/Valgrind), and the preventive patrol of the sanitizers — closing the toolchain block: the reproducible build can now be opened up and inspected from the inside.",
+      "type": "lede"
+    },
+    {
+      "text": "Freeze time: breakpoints, stepping, and watchers",
+      "type": "heading"
+    },
+    {
+      "text": "Debugging with scattered `printf` calls is like hunting a leak by smashing the whole wall: it works, but it destroys the scene. The [GNU Debugger](https://en.wikipedia.org/wiki/GNU_Debugger) works the other way around — the program runs normally until it hits a [breakpoint](https://en.wikipedia.org/wiki/Breakpoint), the marked line where everything stops and the state freezes for inspection. From there you advance with fine steps (`step` dives into the function, `next` steps over it), print any live expression with `print`, and ask “how did I get here?” with `backtrace`, which draws the call stack. It is an interrogation, not a guess: instead of imagining the variable's value, you look at it. For slow crimes there is the watchpoint: instead of stopping at a line, it stops when a variable *changes value*, no matter where in the code that happens. It is the right tool for the classic “somebody is stepping on my variable” bug — the integer that wakes up with an absurd value and nobody confesses. Combine it with conditional breakpoints (`break ... if i == 1024`) and the [debugger](https://en.wikipedia.org/wiki/Debugger) becomes a precision trap: the program runs at full speed through thousands of iterations and stops only at the exact scene of the offense. Whoever masters conditional breakpoints and watchpoints rarely goes back to `printf` — it is the difference between watching the whole street and wiretapping only the suspect.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Debug symbols: the `-g` and `-O0` that save lives",
+      "type": "heading"
+    },
+    {
+      "text": "None of this works if the binary arrives mute at the interrogation — and it arrives mute by default. The `-g` flag tells the compiler to embed debug symbols: the bridge between raw addresses and variable names, source lines, and types. Without `-g`, GDB shows `0x4011a3 in ??`; with `-g`, it shows `process_order (id=42) at server.c:137`. And `-O0` switches optimization off, because the optimizer shuffles, deletes variables, and reorders lines — great for running, terrible for explaining. The trench rule of thumb: debug with `-g -O0`, ship with `-O2`. An optimized binary without symbols is not a bad program; it is a suspect refusing to talk. When the program dies before you open the debugger, two witnesses remain. The first is the [stack trace](https://en.wikipedia.org/wiki/Stack_trace) — the trail of the stack at the moment of the fall, the “who called whom” list down to the disaster, which every modern language prints on a crash. Reading it bottom-up tells the story of the execution; the top points at the place of death, but the culprit almost always lives a few frames below, in whoever passed the wrong argument. The second is the [core dump](https://en.wikipedia.org/wiki/Core_dump): the system photographs the dead process's memory into a file, and GDB reopens the scene later (`gdb program core`), with variables and stack intact. A server that broke at dawn does not need to be reproduced — the autopsy waits for you in the morning.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Memory does not forgive: Memcheck, Helgrind, and the silent race",
+      "type": "heading"
+    },
+    {
+      "text": "In C and C++, the most expensive bug does not crash on the spot: it corrupts one byte today and explodes on Friday, far from the culprit. Memcheck, the most famous [Valgrind](https://en.wikipedia.org/wiki/Valgrind) tool, runs your program on a virtual machine that watches every memory access and reports three classic crimes: invalid reads or writes (touching outside the allocated block — the buffer overflow that becomes a security hole), use of uninitialized values (the `if` decided by whatever garbage sat in the register), and memory leaks (the `malloc` without `free` that fattens the process until the OOM killer shows up). The price is slowness — dozens of times slower — but for hunting corruption there is no shortcut: run your test suite under Memcheck and read every report like a subpoena. With threads, the enemy changes its name: data race — two threads touching the same variable with no synchronization, at least one writing. The perversity of a data race is that it is intermittent: it passes the test a thousand times and breaks during the live demo, because it depends on the scheduler's stars aligning. Helgrind, another [Valgrind](https://en.wikipedia.org/wiki/Valgrind) instrument, watches the order of accesses and locks and reports the race even when it got “lucky” and nothing broke in that run. The lesson hurts but liberates: a green test suite in concurrent code does not prove the absence of bugs — it only proves the bug skipped class that day.",
+      "type": "paragraph"
+    },
+    {
+      "text": "Valgrind is precise and slow; the sanitizers flipped the trade. AddressSanitizer, ThreadSanitizer, and UndefinedBehaviorSanitizer are instrumentation embedded by the compiler itself (`-fsanitize=address,undefined`): the binary carries the sensors inside and runs only about twice as slow instead of twenty times. That is why they live in CI — every pull request runs the suite with sanitizers on, and the leak or race is caught on the day it is born, not two years later in production. The professional ritual closes this block's loop: the reproducible build produces the binary, the debugger interrogates the known bug, Valgrind performs the deep autopsy, and the sanitizer stands permanent guard. A program that passes through this whole escort may still have bugs — but lazy bugs, the kind that give themselves up easily, have nowhere left to hide.",
+      "type": "paragraph"
+    },
+    {
+      "items": [
+        {
+          "text": "Bill Joy ships dbx with BSD: a symbolic debugger with breakpoints and variable inspection becomes part of Unix.",
+          "title": "dbx in BSD",
+          "year": "1978"
+        },
+        {
+          "text": "Richard Stallman releases the [GNU Debugger](https://en.wikipedia.org/wiki/GNU_Debugger) in the GNU project: a free, portable, extensible debugger that follows GCC everywhere.",
+          "title": "GDB is born",
+          "year": "1986"
+        },
+        {
+          "text": "Julian Seward publishes [Valgrind](https://en.wikipedia.org/wiki/Valgrind): instrumented execution that finds leaks and invalid accesses with no recompilation.",
+          "title": "Valgrind",
+          "year": "2000"
+        },
+        {
+          "text": "Google open-sources AddressSanitizer and ThreadSanitizer: compile-time instrumentation fast enough to live in every large project's CI.",
+          "title": "Sanitizer era",
+          "year": "2011"
+        }
+      ],
+      "title": "Timeline",
+      "type": "timeline"
+    },
+    {
+      "items": [
+        "Always compile the debug build with `-g -O0` and keep the optimized binary for release: symbols and optimization fight, and mixing the two yields lying stack traces.",
+        "Crashed with no debugger around? Read the [stack trace](https://en.wikipedia.org/wiki/Stack_trace) bottom-up and, on servers, enable core dumps — an autopsy with `gdb program core` beats ten attempts at reproducing.",
+        "Run your test suite under Memcheck before blaming the logic: `valgrind --leak-check=full` turns a mysterious Friday corruption into a report with line and address.",
+        "Turn on `-fsanitize=address,undefined` in CI and treat every report as a real bug even without a crash: a sanitizer that “got lucky” today is a CVE tomorrow."
+      ],
+      "ordered": false,
+      "type": "list"
+    },
+    {
+      "text": "Write a minimal C program with three planted bugs: a buffer overflow, a `malloc` without `free`, and an uninitialized variable. Compile with `-g -O0`, open it in GDB, set a [breakpoint](https://en.wikipedia.org/wiki/Breakpoint) in the suspect function, and walk with `step` and `print` until you find one of them. Then run the same binary under `valgrind --leak-check=full` and check whether Memcheck found all three with line and address. Finally, recompile with `-fsanitize=address,undefined`, run again, and compare the messages. If you can explain out loud what each tool saw that the others missed — breakpoint, Memcheck, and sanitizer — the entry has become a tool, and the exam demands 100%.",
+      "title": "How to study this entry",
+      "type": "callout"
+    }
   ]
 }
