@@ -242,7 +242,7 @@
 
     <!-- Manchete moderna: capa 21:9 + cartão sobreposto -->
     {#if tab === 'learn' && topic.cover}
-      <figure class="relative mt-4 overflow-hidden rounded-[2rem] ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl">
+      <figure class="relative mt-4 overflow-hidden rounded-[2rem] ring-1 ring-stone-900/20 dark:ring-white/10 shadow-xl">
         <button
           type="button"
           on:click={() => topic?.cover && openLightbox({ src: topic.cover.src, alt: topic.cover.alt, caption: topic.cover.caption, credit: topic.cover.credit, creditUrl: topic.cover.creditUrl })}
@@ -266,7 +266,7 @@
       {/if}
     {/if}
 
-    <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl px-6 py-6 sm:px-8 sm:py-7 mt-4">
+    <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/20 dark:ring-white/10 shadow-xl px-6 py-6 sm:px-8 sm:py-7 mt-4">
       <h1 class="serif text-3xl sm:text-[2.75rem] font-bold leading-[1.05]">{topic.title}</h1>
       <p class="text-[17px] text-stone-600 dark:text-stone-400 leading-relaxed mt-3 max-w-3xl">{topic.why}</p>
       <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
@@ -289,7 +289,7 @@
 
     <!-- Guia de sequência (§4): pré-reqs explícitos + frase-ponte -->
     {#if (topic.requires?.length ?? 0) > 0}
-      <div class="mt-4 rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5">
+      <div class="mt-4 rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/20 dark:ring-white/10 shadow-sm p-5">
         <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">🧭 {tt($locale, 'uses_from')} · {$locale === 'pt' ? 'traga na mochila' : 'pack it in'}</p>
         {#if topic.buildsOn}<p class="text-sm text-stone-600 dark:text-stone-400 mt-1.5">{topic.buildsOn}</p>{/if}
         <p class="flex flex-wrap gap-2 mt-2.5">
@@ -316,7 +316,7 @@
             <ArticleBody blocks={orderedBlocks} locale={$locale} />
           {/if}
 
-          <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 sm:p-6">
+          <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/20 dark:ring-white/10 shadow-sm p-5 sm:p-6">
             <div class="flex items-baseline gap-2 mb-4">
               <p class="font-bold text-base">📚 {tt($locale, 'go_deeper')}</p>
               <span class="mono text-[11px] text-stone-500 tabular-nums">{seen}/{resCount}</span>
@@ -327,7 +327,7 @@
             {/if}
           </div>
 
-          <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 sm:p-6">
+          <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/20 dark:ring-white/10 shadow-sm p-5 sm:p-6">
             <p class="font-semibold text-[15px]">🪞 {tt($locale, 'explain_check')}</p>
             <p class="text-[13px] text-stone-500 mt-1">{topic.explainPrompt}</p>
             <div class="flex gap-2 mt-3">
@@ -340,7 +340,7 @@
 
         <!-- Lateral: infobox + índice + prova -->
         <aside class="grid gap-4 lg:sticky lg:top-20 content-start">
-          <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm overflow-hidden">
+          <div class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/20 dark:ring-white/10 shadow-sm overflow-hidden">
             <p class="serif font-bold text-base px-5 pt-4">{topic.title}</p>
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 px-5 mt-0.5 mb-3">{tt($locale, 'fact_sheet')}</p>
             <dl class="text-sm border-t border-stone-100 dark:border-white/5">
@@ -351,7 +351,7 @@
             </dl>
           </div>
           {#if toc.length}
-            <nav aria-label={tt($locale, 'toc_title')} class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5">
+            <nav aria-label={tt($locale, 'toc_title')} class="rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/20 dark:ring-white/10 shadow-sm p-5">
               <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">{tt($locale, 'toc_title')}</p>
               <ol class="space-y-1 text-sm">
                 {#each toc as entry}
@@ -372,19 +372,19 @@
       <!-- Anterior / próximo tópico -->
       <nav class="mt-10 grid gap-3 sm:grid-cols-2">
         {#if prevEntry}
-          <a href="/topic/{prevEntry.topic.id}" class="group rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 hover:shadow-md transition-shadow">
+          <a href="/topic/{prevEntry.topic.id}" class="group rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/20 dark:ring-white/10 shadow-sm p-5 hover:shadow-md transition-shadow">
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">← {$locale === 'pt' ? 'Anterior' : 'Previous'}</p>
             <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4"><span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums mr-2">{String(neighbors.index).padStart(2, '0')}</span>{prevEntry.topic.title}</p>
           </a>
         {:else}<span></span>{/if}
         {#if nextEntry}
           {#if nextOpen}
-          <a href="/topic/{nextEntry.topic.id}" class="group rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 shadow-sm p-5 text-right hover:shadow-md transition-shadow">
+          <a href="/topic/{nextEntry.topic.id}" class="group rounded-3xl bg-white dark:bg-stone-900 ring-1 ring-stone-900/20 dark:ring-white/10 shadow-sm p-5 text-right hover:shadow-md transition-shadow">
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$locale === 'pt' ? 'Próxima' : 'Next'} →</p>
             <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.topic.title} <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums ml-2">{String(neighbors.index + 2).padStart(2, '0')}</span></p>
           </a>
           {:else}
-          <span class="rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 p-5 text-right opacity-60" title={tt($locale, 'unlock_hint')}>
+          <span class="rounded-3xl ring-1 ring-stone-900/20 dark:ring-white/10 p-5 text-right opacity-60" title={tt($locale, 'unlock_hint')}>
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">🔒 {tt($locale, 'locked')}</p>
             <p class="font-semibold text-[15px] mt-1">{nextEntry.topic.title}</p>
           </span>
