@@ -7,7 +7,6 @@
     fieldScore,
     isFieldOpen,
     isFieldDone,
-    isBlockOpen,
     fieldOrder,
     blockField
   } from '$lib/fields';
@@ -33,12 +32,6 @@
   $: heroBlock = getBlock($locale, heroBid)?.block;
   $: heroCover = heroBlock?.cover?.src ?? getBlock($locale, heroField.blockIds[0])?.block.cover?.src;
 
-  // Fileira "continuar": próximos blocos abertos ainda não concluídos.
-  $: upNext = allIds
-    .filter((id) => !isBlockDone($progress, id, counts[id] ?? 0))
-    .filter((id) => $reviewUnlock || isBlockOpen($progress, counts, id))
-    .slice(0, 12);
-
   // Fileira "rever": últimos concluídos (só aparece depois do primeiro).
   $: doneRow = doneAll > 0
     ? allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).slice(-12)
@@ -62,7 +55,6 @@
     el?.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
   }
 
-  let railUp: HTMLElement | null = null;
   let railFields: HTMLElement | null = null;
   let railDone: HTMLElement | null = null;
 </script>
@@ -139,66 +131,6 @@
   </header>
 
   <div class="mt-4 mb-2"><ReviewUnlock /></div>
-
-  <!-- FILEIRA: continuar estudando -->
-  {#if upNext.length > 0}
-    <section class="mt-8" aria-label={$locale === 'pt' ? 'Continuar estudando' : 'Continue studying'}>
-      <div class="flex items-center justify-between gap-2 px-1">
-        <h2 class="font-bold text-lg sm:text-xl">
-          {$locale === 'pt' ? 'Continuar estudando' : 'Continue studying'}
-        </h2>
-        <div class="hidden sm:flex items-center gap-2">
-          <button
-            type="button"
-            on:click={() => nudge(railUp, -1)}
-            aria-label="‹"
-            class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
-          >‹</button>
-          <button
-            type="button"
-            on:click={() => nudge(railUp, 1)}
-            aria-label="›"
-            class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
-          >›</button>
-        </div>
-      </div>
-      <div bind:this={railUp} use:dragscroll class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
-        {#each upNext as bid, i}
-          {@const b = getBlock($locale, bid)?.block}
-          {@const pos = fieldPos(bid)}
-          {@const f = FIELDS[pos]}
-          {#if b && f}
-            <a
-              href="/bloco/{bid}"
-              class="group relative w-60 sm:w-72 shrink-0 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl"
-            >
-              <div class="relative aspect-video overflow-hidden bg-stone-200 dark:bg-stone-800">
-                {#if b.cover?.src}
-                  <img
-                    src={b.cover.src}
-                    alt=""
-                    loading="lazy"
-                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                {/if}
-                <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
-                <span class="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span class="w-12 h-12 rounded-full bg-stone-50 text-stone-950 grid place-items-center font-bold text-lg">▶</span>
-                </span>
-                <span class="mono absolute left-2.5 bottom-2 text-[10px] uppercase tracking-[0.15em] text-stone-100 tabular-nums">
-                  C{pos} · {i === 0 ? ($locale === 'pt' ? 'a seguir' : 'up next') : `${$locale === 'pt' ? 'Bloco' : 'Block'} ${(blockField(bid)?.blockIdx ?? 0) + 1}`}
-                </span>
-              </div>
-              <div class="p-3">
-                <p class="font-bold text-sm leading-snug truncate">{b.title}</p>
-                <p class="mono mt-1 text-[11px] text-stone-500 truncate">{f[$locale].name}</p>
-              </div>
-            </a>
-          {/if}
-        {/each}
-      </div>
-    </section>
-  {/if}
 
   <!-- FILEIRA: campos -->
   <section class="mt-8" aria-label={$locale === 'pt' ? 'Campos' : 'Fields'}>
