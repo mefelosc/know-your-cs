@@ -33942,133 +33942,1383 @@
   "nlp-classico": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre NLP clássico: pré-processamento e modelos de n-gramas ainda será escrito do zero — Tokens, stemming e esparsidade antes de vetores densos. Volte em breve para o conteúdo completo."
+      "text": "Antes de vetores densos e transformers, o [processamento de linguagem natural](https://pt.wikipedia.org/wiki/Processamento_de_linguagem_natural) já resolvia problemas reais contando palavras. Este verbete percorre o caminho clássico: transformar texto bruto em tokens, decidir o que descartar e estimar probabilidades de sequências com modelos de [n-gramas](https://pt.wikipedia.org/wiki/N-grama)."
+    },
+    {
+      "type": "paragraph",
+      "text": "O NLP clássico trata a língua como uma sequência observável de símbolos. Em vez de aprender representações, ele conta ocorrências e converte frequências em probabilidades. O custo dessa simplicidade aparece na esparsidade: quanto maior o contexto, mais combinações existem e menos delas são vistas no corpus."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Pré-processar é decidir o que destruir"
+    },
+    {
+      "type": "paragraph",
+      "text": "Pré-processar é normalizar o texto para reduzir variação antes de contar. Cada passo aumenta a cobertura — as formas 'Gato', 'gato' e 'gato!' passam a ser o mesmo tipo — mas apaga informação que pode ser exatamente o sinal que interessa."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por isso a regra prática é: nenhuma decisão de normalização é neutra. Escolha cada uma pensando na tarefa, não por hábito."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Minúsculas: unem 'Brasil' e 'brasil', mas apagam a pista de início de frase e de nomes próprios.",
+        "Acento: remover acento ajuda a casar 'voce' com 'você', ao custo de confundir palavras distintas em alguns idiomas.",
+        "Pontuação: descartar facilita a contagem, mas joga fora '!', '?' e emojis que carregam tom e intenção.",
+        "Stopwords: remover 'de', 'o' e 'a' encurta o vocabulário, mas destrói expressões como 'de acordo com' que têm sentido próprio."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Stemming e lematização: cortar ou analisar"
+    },
+    {
+      "type": "paragraph",
+      "text": "Stemming corta afixos com regras: 'correndo' e 'corre' podem virar 'corr'. É rápido, agressivo e não devolve palavras reais. Lematização usa análise morfológica e um dicionário para devolver a forma canônica: 'correndo' e 'correu' viram 'correr'."
+    },
+    {
+      "type": "paragraph",
+      "text": "Na prática, stemming é mais barato e mais ruidoso; lematização é mais precisa e mais cara, e depende de recursos da língua. Para busca, stemming resolve; para tarefas que precisam do sentido exato da palavra, lematização paga o custo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — N-gramas e a hipótese de Markov"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um modelo de n-gramas estima a probabilidade de uma palavra dado o histórico, mas encurta esse histórico para as n−1 palavras anteriores. É a hipótese de Markov de ordem curta: assumimos que o passado distante é irrelevante para prever o próximo símbolo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Com essa simplificação, a probabilidade vira uma razão de contagens. Bigramas (n=2) olham uma palavra atrás; trigramas (n=3) olham duas. O código abaixo tokeniza e conta bigramas com Counter."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "text": "from collections import Counter\nimport re\n\ndef tokenize(texto):\n    texto = texto.lower()                              # minúsculas: 'Gato' e 'gato' viram o mesmo tipo\n    return re.findall(r\"[a-záàâãéêíóôõúç]+\", texto)   # pontuação descartada aqui\n\ndef bigramas(tokens):\n    return list(zip(tokens, tokens[1:]))\n\ncorpus = [\"o gato viu o rato\", \"o rato viu o gato\", \"o gato dormiu\"]\n\ncontagem = Counter()\nfor frase in corpus:\n    contagem.update(bigramas(tokenize(frase)))\n\nunigramas = Counter()\nfor frase in corpus:\n    unigramas.update(tokenize(frase))\n\nprint(contagem[(\"o\", \"gato\")])                    # quantas vezes o bigrama ocorre\nprint(contagem[(\"o\", \"gato\")] / unigramas[\"o\"])  # P(gato | o)"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Contagem, esparsidade e o zero que arruína o produto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Estimar por contagem é direto: P(palavra | contexto) = contagem(contexto, palavra) / contagem(contexto). O problema aparece quando o contexto nunca ocorreu. O [vocabulário](https://pt.wikipedia.org/wiki/Processamento_de_linguagem_natural) possível cresce exponencialmente com n, enquanto o corpus é finito — então a maioria das combinações tem contagem zero."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em um produto, basta um bigrama ausente na cadeia para a probabilidade do texto inteiro virar zero. Multiplicar zeros apaga tudo o que o modelo sabia; por isso a esparsidade é o inimigo central do [n-grama](https://pt.wikipedia.org/wiki/N-grama)."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Suavização e perplexidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "Suavização redistribui massa de probabilidade para eventos não vistos. Laplace soma alpha a toda contagem; backoff recua para um contexto mais curto quando o maior não tem dados; interpolação mistura uma ordem curta e uma longa em vez de escolher só uma."
+    },
+    {
+      "type": "paragraph",
+      "text": "Para comparar modelos, usa-se perplexidade: a exponencial da probabilidade média atribuída ao texto de teste. Quanto menor, melhor o modelo prevê a sequência."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "text": "import math\nfrom collections import Counter\n\ndef perplexidade(frases, vocab, alpha=1.0):\n    # bigrama com suavização de Laplace: toda contagem ganha +alpha,\n    # então nenhuma probabilidade fica exatamente zero\n    V = len(vocab)\n    uni, bi = Counter(), Counter()\n    for frase in frases:\n        t = frase.split()\n        uni.update(t)\n        bi.update(zip(t, t[1:]))\n\n    logp, total = 0.0, 0\n    for frase in frases:\n        t = frase.split()\n        for a, b in zip(t, t[1:]):\n            p = (bi[(a, b)] + alpha) / (uni[a] + alpha * V)\n            logp += math.log(p)\n            total += 1\n    return math.exp(-logp / total)\n\nvocab = {\"o\", \"gato\", \"rato\", \"viu\", \"dormiu\"}\nprint(perplexidade([\"o gato viu o rato\"], vocab))  # quanto menor, melhor"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Por que o n-grama ainda aparece hoje"
+    },
+    {
+      "type": "paragraph",
+      "text": "Mesmo com embeddings por toda parte, o n-grama sobrevive porque é barato, rápido, interpretável e não precisa de GPU. Ele funciona como baseline honesto e como componente de sistemas maiores."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Busca: índices de frases e correção de consultas se apoiam em contagens de n-gramas.",
+        "Autocompletar: sugerir a próxima palavra por frequência de contexto é um problema clássico de n-gramas.",
+        "Detecção: anomalias e plágio aparecem como desvios de perfis de n-gramas.",
+        "Baseline barato: medir perplexidade antes de investir em um modelo neural."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "As limitações que abriram espaço para embeddings são estruturais: o n-grama não generaliza entre palavras parecidas ('cão' e 'cachorro' são tipos distintos), não captura dependências longas e explode em esparsidade. Embeddings densos atacam a primeira limitação ao aprender vetores que aproximam palavras por contexto; a dependência de longo alcance ficou para as arquiteturas recorrentes e de atenção que vieram depois."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1948",
+          "title": "Shannon trata texto como cadeia de Markov",
+          "text": "Claude Shannon modela a língua como um processo em que cada símbolo depende dos anteriores, dando origem à ideia de predição por n-gramas."
+        },
+        {
+          "year": "1980",
+          "title": "N-gramas dominam fala e tradução",
+          "text": "Modelos estatísticos baseados em contagens passam a sustentar reconhecimento de fala e tradução automática em larga escala."
+        },
+        {
+          "year": "1995",
+          "title": "Kneser-Ney amadurece a suavização",
+          "text": "A suavização por desconto de Kneser-Ney se firma como padrão para lidar com eventos não vistos sem zerar probabilidades."
+        },
+        {
+          "year": "2013",
+          "title": "word2vec e a virada para embeddings",
+          "text": "Vetores densos aprendidos de contexto passam a representar palavras por proximidade, reduzindo a esparsidade dos n-gramas."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "4TmCa0_LFGI",
+      "title": "Introdução ao processamento de linguagem natural (Sor Pinto)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Como estudar este verbete",
+      "text": "Implemente o pipeline do zero: tokenize um corpus curto, conte bigramas com Counter e observe quantos contextos têm contagem zero. Depois aplique suavização de Laplace e compare a perplexidade antes e depois. Só então leia sobre embeddings — a limitação que você sentir na prática é o motivo de eles existirem."
     }
   ],
   "embeddings-palavras": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Embeddings de palavras: Word2Vec, GloVe e FastText ainda será escrito do zero — Semântica distribuída é o degrau entre contagem e atenção. Volte em breve para o conteúdo completo."
+      "text": "Embeddings de palavras são vetores densos de números reais aprendidos a partir dos contextos em que cada palavra aparece. Eles transformam a palavra num ponto de um espaço geométrico onde a distância mede semelhança de significado. É o degrau que liga a contagem ingênua de frequências à atenção dos modelos contextuais: antes de representar frases, é preciso representar palavras de um modo que carregue sentido."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Uma palavra é definida pelo contexto em que aparece"
+    },
+    {
+      "type": "paragraph",
+      "text": "A representação mais simples de uma palavra é o [vetor](https://pt.wikipedia.org/wiki/Vetor) one-hot: um vetor do tamanho do [vocabulário](https://pt.wikipedia.org/wiki/Processamento_de_linguagem_natural), com 1 na posição da palavra e 0 em todo o resto. Ele funciona para contar, mas falha para comparar. Os vetores de 'gato' e 'felino' são ortogonais, ou seja, a [similaridade](https://pt.wikipedia.org/wiki/Similaridade) de cosseno entre eles é exatamente zero; do ponto de vista do modelo, essas palavras não têm nada a ver uma com a outra, assim como 'gato' e 'avião'."
+    },
+    {
+      "type": "paragraph",
+      "text": "A hipótese distribucional, herdada da linguística de corpus, responde a esse problema: palavras que aparecem em contextos semelhantes tendem a ter significados semelhantes. 'Gato' aparece perto de 'dorme', 'mia', 'leite' e 'sofá'; 'felino' aparece perto de quase as mesmas palavras. Se um [modelo](https://pt.wikipedia.org/wiki/Modelo_de_linguagem) for obrigado a prever contextos, ele é empurrado a dar a essas duas palavras representações parecidas. Um embedding é justamente esse resultado: cada palavra vira um vetor de poucas dezenas a algumas centenas de dimensões, e a proximidade geométrica entre vetores passa a codificar proximidade de sentido."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Word2Vec: CBOW, skip-gram e negative sampling"
+    },
+    {
+      "type": "paragraph",
+      "text": "O Word2Vec, de Mikolov e colegas (2013), popularizou essa ideia com duas tarefas de previsão que não interessam em si mesmas, mas cujo subproduto é o embedding desejado. No CBOW (continuous bag of words), o modelo recebe as palavras vizinhas e tenta prever a palavra central; é rápido e funciona bem para palavras frequentes. No skip-gram, o inverso: dada a palavra central, o modelo tenta prever cada palavra do contexto; é mais lento, mas representa melhor palavras raras, porque cada ocorrência gera vários exemplos de treino em vez de um só."
+    },
+    {
+      "type": "paragraph",
+      "text": "Treinar esse modelo com um softmax sobre o vocabulário inteiro seria caro demais: cada passo custaria uma soma sobre dezenas de milhares de palavras. A solução que tornou o método viável é o negative sampling: em vez de normalizar sobre todo o vocabulário, o modelo aprende um classificador binário que distingue pares (palavra, contexto) realmente observados de pares aleatórios chamados negativos. A cada exemplo positivo, sorteiam-se alguns negativos (tipicamente 5 a 15) e o custo por passo passa a ser O(k), independente do tamanho do vocabulário."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from gensim.models import Word2Vec\nfrom sklearn.metrics.pairwise import cosine_similarity\n\ncorpus = [\n    \"o gato dorme no sofa da sala\".split(),\n    \"o gato bebe leite no sofa\".split(),\n    \"o cachorro late no quintal\".split(),\n    \"o cachorro corre no quintal\".split(),\n    \"a gata dorme na almofada\".split(),\n    \"o gato subiu no telhado\".split(),\n]\n\nmodel = Word2Vec(\n    corpus,\n    vector_size=50,   # dimensao do embedding\n    window=3,         # janela de contexto: 3 palavras de cada lado\n    min_count=1,      # corpus minusculo, entao nao descartamos nada\n    sg=1,             # sg=1 skip-gram; sg=0 CBOW\n    negative=5,       # negative sampling com 5 negativos por exemplo\n    epochs=200,\n    seed=42,\n)\n\n# vizinhos mais proximos no espaco vetorial\nprint(model.wv.most_similar(\"gato\", topn=3))\n# valores ilustrativos: [('gata', 0.83), ('cachorro', 0.71), ('sofa', 0.54)]\n\n# similaridade de cosseno entre dois vetores quaisquer\na = model.wv[\"gato\"].reshape(1, -1)\nb = model.wv[\"cachorro\"].reshape(1, -1)\nprint(\"cosseno(gato, cachorro) =\", cosine_similarity(a, b)[0][0])"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — A janela de contexto decide o que é parecido"
+    },
+    {
+      "type": "paragraph",
+      "text": "A janela de contexto é o hiperparâmetro que define o significado prático de 'parecido', e não há um valor certo. Com janela pequena (2 a 3 palavras de cada lado), o modelo só vê vizinhos imediatos e aprende similaridade de função: palavras que podem ocupar a mesma posição sintática ficam próximas, como 'correr' e 'nadar', ou 'rápido' e 'lento'. É a chamada similaridade paradigmática, de natureza mais sintática."
+    },
+    {
+      "type": "paragraph",
+      "text": "Com janela grande (5 a 10), o modelo captura o assunto do trecho inteiro e aprende similaridade tópica: 'correr' fica próximo de 'maratona', 'atleta' e 'treino', palavras que convivem no mesmo tema mas não se substituem na frase. Em geral, as implementações também ponderam a janela, dando peso maior ao vizinho imediato e decrescente aos distantes. Ou seja, a mesma arquitetura, com um número diferente, produz espaços semânticos com propriedades diferentes — o que o embedding aprende é literalmente o que a janela deixou ver."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — GloVe e a fatoração da matriz de coocorrência"
+    },
+    {
+      "type": "paragraph",
+      "text": "O GloVe (Global Vectors), de Pennington, Socher e Manning (2014), ataca o problema por outro caminho. Em vez de percorrer o corpus amostrando janelas, ele primeiro constrói uma matriz de coocorrência global, em que a entrada X_ij conta quantas vezes a palavra j apareceu no contexto da palavra i, ponderada pela distância. Depois fatora essa matriz: procura vetores w_i, w_j e vieses b_i, b_j tais que o produto interno w_i · w_j mais os vieses aproxime o log de X_ij."
+    },
+    {
+      "type": "paragraph",
+      "text": "A motivação é juntar o melhor dos dois mundos anteriores. Modelos como a LSA fatoravam estatísticas globais, mas perdiam a estrutura local; o Word2Vec capturava a geometria local, mas via o corpus em pedaços. O GloVe usa as contagens do corpus inteiro e, ainda assim, produz um espaço vetorial com as mesmas regularidades lineares — inclusive a aritmética de analogias. Na prática, Word2Vec e GloVe competem de perto e a escolha costuma depender de detalhes de implementação e de custo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — FastText: subpalavras para morfologia e palavras raras"
+    },
+    {
+      "type": "paragraph",
+      "text": "Word2Vec e GloVe têm um ponto fraco estrutural: cada palavra é uma unidade atômica, sem relação interna. Uma palavra que aparece poucas vezes no corpus recebe um vetor mal treinado, e uma palavra que nunca aparece simplesmente não existe no vocabulário, o clássico problema fora do vocabulário (OOV). Em línguas morfologicamente ricas como o português, isso dói muito, porque uma mesma raiz gera dezenas de formas."
+    },
+    {
+      "type": "paragraph",
+      "text": "O FastText, de Bojanowski e colegas (2016), resolve isso representando cada palavra como a soma dos vetores de seus n-gramas de caracteres. A palavra 'gato', por exemplo, é decomposta em pedaços como <ga, gat, ato, to>, além da palavra inteira. O que o modelo aprende não é um vetor por palavra, mas um vetor por pedaço, e o vetor final é a soma deles. As consequências são diretas:"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Palavras raras: 'criptografia' aparece poucas vezes, mas seus pedaços aparecem em muitos outros termos, então seu vetor herda estatística de sobra.",
+        "Morfologia: 'correr', 'correria' e 'corredor' compartilham n-gramas e ficam próximos no espaço, embora sejam palavras distintas.",
+        "Fora do vocabulário: uma palavra nunca vista, como um nome próprio ou um neologismo, ainda ganha um vetor coerente montado a partir dos seus pedaços."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — O que continua faltando e a ponte para a atenção"
+    },
+    {
+      "type": "paragraph",
+      "text": "O limite comum aos três métodos está no próprio formato: uma palavra, um vetor. Isso significa que 'banco' — assento de praça, instituição financeira, banco de dados — recebe um único ponto no espaço, alguma média dos sentidos que coocorreram no corpus. A polissemia simplesmente não cabe nessa representação, e a desambiguação depende inteiramente do contexto da frase, que o vetor estático não vê. Some-se a isso o viés herdado do corpus: se os textos associam 'médico' a homem e 'enfermeira' a mulher, a geometria aprende e reproduz essa associação, agora com aparência de fato objetivo. O modelo não inventa o preconceito, mas o torna mensurável e fácil de propagar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A avaliação tem duas famílias, e vale saber o que cada uma mede. A intrínseca testa o espaço vetorial diretamente, por similaridade entre pares ou por analogias do tipo 'rei - homem + mulher ≈ rainha'. A extrínseca pluga os embeddings numa tarefa real, como reconhecimento de entidades ou tradução, e mede o ganho na métrica final. A avaliação por analogia é sedutora porque é rápida e parece medir raciocínio, mas engana: parte das respostas pode ser obtida por contagem de frequência ou por vizinhança trivial, o conjunto de analogias costuma ser pequeno e enviesado, e uma pontuação alta ali não garante ganho nenhum na tarefa que importa. Quando as duas discordam, a extrínseca é a que decide."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "2013",
+          "title": "Word2Vec",
+          "text": "Mikolov e colegas publicam CBOW e skip-gram com negative sampling, tornando vetores de palavras treináveis em escala e por custo acessível."
+        },
+        {
+          "year": "2014",
+          "title": "GloVe",
+          "text": "Pennington, Socher e Manning formalizam a fatoração da matriz de coocorrência global, unindo estatística de corpus e geometria vetorial."
+        },
+        {
+          "year": "2016",
+          "title": "FastText",
+          "text": "Bojanowski e colegas passam a representar cada palavra pela soma de n-gramas de caracteres, dando vetor a palavras raras e desconhecidas."
+        },
+        {
+          "year": "2018",
+          "title": "Embeddings contextuais",
+          "text": "ELMo e BERT atribuem a cada ocorrência um vetor próprio segundo a frase, permitindo que uma mesma palavra assuma sentidos diferentes."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "ygRurMXa5uw",
+      "title": "Embeddings e vector search para IA generativa (Samuel Matioli)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "A palavra virou um ponto; o contexto vira um vetor",
+      "text": "Word2Vec, GloVe e FastText resolvem a similaridade entre palavras, mas congelam cada palavra num único ponto. Polissemia e viés do corpus seguem sem resposta dentro desse formato. É exatamente essa lacuna que a atenção fecha: em vez de um vetor por tipo de palavra, um vetor por ocorrência, calculado a partir das outras palavras da frase. Sem os embeddings estáticos, a atenção teria de reaprender do zero que 'gato' e 'gata' andam juntos; com eles, o vetor de entrada já carrega essa proximidade."
     }
   ],
   "tokenizacao-bpe": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Tokenização moderna: BPE, WordPiece e SentencePiece ainda será escrito do zero — Como texto vira ids — decide vocabulário, custo e multilinguismo. Volte em breve para o conteúdo completo."
+      "text": "Todo modelo de linguagem lê texto como números. A tokenização é a ponte entre os dois mundos: ela corta a string em pedaços chamados tokens e troca cada pedaço por um id inteiro. As decisões tomadas aqui definem quantos parâmetros o modelo precisa, quanto custa cada chamada de API e se o português vai sair mais caro que o inglês."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Por que caracteres e palavras falham"
+    },
+    {
+      "type": "paragraph",
+      "text": "Duas abordagens ingênuas falham. Tokenizar por **caracteres** gera sequências longuíssimas: 'tokenização' vira 11 símbolos, o custo de atenção cresce com o comprimento e a rede gasta capacidade reaprendendo a juntar letras. Tokenizar por **palavras** faz o vocabulário explodir em milhões de formas, deixa as raras fora dele (viram `<unk>`) e quebra na morfologia: 'correr', 'correndo' e 'correria' viram entradas independentes."
+    },
+    {
+      "type": "paragraph",
+      "text": "O meio-termo é a **tokenização sublexical** (ou subpalavra): unidades entre o caractere e a palavra. É o que liga a representação discreta do texto ao [modelo de linguagem](https://pt.wikipedia.org/wiki/Modelo_de_linguagem) e ao [processamento de linguagem natural](https://pt.wikipedia.org/wiki/Processamento_de_linguagem_natural)."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — BPE: fundir os pares mais frequentes"
+    },
+    {
+      "type": "paragraph",
+      "text": "O Byte Pair Encoding (BPE) vem da [compressão de dados](https://pt.wikipedia.org/wiki/Compress%C3%A3o_de_dados): substituir pares recorrentes por um símbolo novo é a mesma ideia. O tokenizador começa com bytes (ou caracteres) individuais e conta a frequência de todos os pares adjacentes no corpus."
+    },
+    {
+      "type": "paragraph",
+      "text": "A cada passo, funde o par mais frequente em um novo símbolo e repete. 'l' + 'a' vira 'la', depois 'la' + 's' vira 'las'. O resultado é um vocabulário cujo tamanho você escolhe de antemão: palavras frequentes viram poucos tokens, e as raras se decompõem em pedaços conhecidos."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — WordPiece e Unigram/SentencePiece"
+    },
+    {
+      "type": "paragraph",
+      "text": "A família tem variantes. O **WordPiece**, usado no BERT, também faz fusões, mas não escolhe pelo par mais frequente: escolhe a fusão que mais aumenta a verossimilhança de um [modelo de linguagem](https://pt.wikipedia.org/wiki/Modelo_de_linguagem) sobre o corpus, e marca continuações de palavra com '##'."
+    },
+    {
+      "type": "paragraph",
+      "text": "O **Unigram / SentencePiece** parte de um vocabulário grande e poda, modelando probabilidades sobre unidades sublexicais. O SentencePiece tem uma vantagem prática para multilinguismo: opera diretamente sobre bytes Unicode e não depende de espaços nem de uma segmentação prévia em palavras — o que importa quando o texto é [traduzido automaticamente](https://pt.wikipedia.org/wiki/Tradu%C3%A7%C3%A3o_autom%C3%A1tica) entre idiomas."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Vocabulário, tokens especiais e o custo de API"
+    },
+    {
+      "type": "paragraph",
+      "text": "O vocabulário é fixo depois do treino e inclui **tokens especiais**: `<pad>`, `<eos>`, `<unk>` e marcadores de papel como `<|user|>`. Cada id aponta para uma linha da matriz de [vetores](https://pt.wikipedia.org/wiki/Vetor) (embeddings) — é isso que liga o símbolo discreto ao espaço contínuo que a rede manipula."
+    },
+    {
+      "type": "paragraph",
+      "text": "Na prática, 'token' virou unidade de **cobrança**. As APIs faturam por token de entrada e de saída, e a janela de contexto é medida em tokens, não em palavras. Um texto que parece curto pode ocupar muito mais janela do que você imagina."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Multilinguismo: o problema do tokenizador treinado em inglês"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um tokenizador treinado quase só em inglês trata o inglês como primeira classe e todo o resto como exceção. Palavras em português sem correspondência frequente se fragmentam em muitos pedaços: o mesmo conteúdo em português costuma consumir mais tokens — e mais dinheiro — que em inglês."
+    },
+    {
+      "type": "paragraph",
+      "text": "Esse é um viés mensurável, não um detalhe estético. Ele encarece o português na API, reduz quantas palavras cabem na janela e pode degradar tarefas de [tradução automática](https://pt.wikipedia.org/wiki/Tradu%C3%A7%C3%A3o_autom%C3%A1tica) e de [processamento de linguagem natural](https://pt.wikipedia.org/wiki/Processamento_de_linguagem_natural). Vale para qualquer língua com morfologia rica ou escrita distante do inglês."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Números, código, emoji, janela e escolha"
+    },
+    {
+      "type": "paragraph",
+      "text": "Números, código e emoji se quebram de formas estranhas. '1.234,56' pode virar vários tokens, tabulação e indentação têm regras próprias, e um emoji pode se partir em bytes inválidos isolados. Isso estraga aritmética, contagem de caracteres e tarefas que dependem de ver o dígito inteiro."
+    },
+    {
+      "type": "paragraph",
+      "text": "Escolher o tokenizador é, portanto, uma decisão de projeto. Defina o tamanho do vocabulário pelo equilíbrio entre comprimento médio da sequência e número de parâmetros; inclua dados de todos os idiomas-alvo no corpus de treino; e lembre que trocar o tokenizador de um modelo já treinado **invalida os pesos**, porque cada id aponta para um embedding diferente. Tokenizador e modelo são um par."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from tokenizers import Tokenizer, models, trainers, pre_tokenizers\n\ntok = Tokenizer(models.BPE(unk_token=\"[UNK]\"))\ntok.pre_tokenizer = pre_tokenizers.Whitespace()\ntrainer = trainers.BpeTrainer(vocab_size=500, special_tokens=[\"[UNK]\", \"[PAD]\"])\ntok.train_from_iterator(\n    [\"o rato roeu a roupa do rei de roma\"] * 100, trainer=trainer\n)\n\nenc = tok.encode(\"o rato roeu a roupa\")\nprint(enc.tokens)  # subpalavras aprendidas\nprint(enc.ids)     # ids que o modelo realmente lê"
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1994",
+          "title": "BPE para compressão de dados",
+          "text": "Philip Gage descreve o Byte Pair Encoding como algoritmo de compressão: substituir pares recorrentes por símbolos novos encolhe o arquivo."
+        },
+        {
+          "year": "2016",
+          "title": "BPE aplicado à tradução neural",
+          "text": "Sennrich, Haddow e Birch usam BPE como unidade sublexical para tradução automática neural, resolvendo palavras raras e fora do vocabulário."
+        },
+        {
+          "year": "2018",
+          "title": "WordPiece no BERT e o Unigram/SentencePiece",
+          "text": "O BERT populariza o WordPiece, enquanto o SentencePiece trata o texto como bytes Unicode e não depende de separação por espaços."
+        },
+        {
+          "year": "2023",
+          "title": "Tokenizadores byte-level em larga escala",
+          "text": "LLMs comerciais consolidam BPE byte-level e bibliotecas como tiktoken, e o token passa a ser a unidade de cobrança das APIs."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "AphJQnFX24U",
+      "title": "O que são tokens? Tokenização explicada (LuisChary)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Regra de ouro",
+      "text": "O tokenizador faz parte do modelo. Cada id aponta para uma linha aprendida da matriz de embeddings, então trocar o vocabulário depois do treino invalida os pesos: o modelo não 'entende' os novos ids. Escolha o tokenizador antes de treinar, com dados de todos os idiomas-alvo — e conte tokens, não palavras, quando estimar custo e janela."
     }
   ],
   "atencao-transformer": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Atenção e o Transformer original ainda será escrito do zero — Mecanismo central antes de qualquer LLM pronto. Volte em breve para o conteúdo completo."
+      "text": "A atenção é o mecanismo que permite a uma rede neural pesar a relevância de cada elemento de uma sequência ao produzir a representação de outro elemento. Ela nasceu para resolver um gargalo prático dos modelos sequenciais e, ao virar a peça central do Transformer, tornou-se a base sobre a qual quase todo [modelo de linguagem](https://pt.wikipedia.org/wiki/Modelo_de_linguagem) moderno é construído."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — O problema antes da atenção"
+    },
+    {
+      "type": "paragraph",
+      "text": "As primeiras redes neurais para sequências processavam um elemento de cada vez. Uma [rede neural recorrente](https://pt.wikipedia.org/wiki/Rede_neural_recorrente) mantém um estado oculto que atravessa a frase da esquerda para a direita: a informação de mil tokens atrás precisa sobreviver comprimida em um único [vetor](https://pt.wikipedia.org/wiki/Vetor) de tamanho fixo. Daí decorrem duas limitações. O cálculo é sequencial — cada passo depende do anterior, o que dificulta o paralelismo — e a memória é um gargalo, pois o passado distante se degrada dentro de um estado que não cresce."
+    },
+    {
+      "type": "paragraph",
+      "text": "A convolução troca um problema pelo outro: processa a sequência inteira em paralelo, mas cada posição só enxerga uma janela local. Para relacionar palavras distantes, é preciso empilhar muitas camadas até que os campos receptivos se sobreponham. Nenhuma das duas arquiteturas responde bem à pergunta que realmente importa: qual parte da entrada interessa para produzir esta saída agora?"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Query, key e value: atenção como busca"
+    },
+    {
+      "type": "paragraph",
+      "text": "A atenção reformula essa pergunta como uma busca por [similaridade](https://pt.wikipedia.org/wiki/Similaridade). Cada posição projeta a sua representação em três papéis distintos: uma consulta (query), que descreve o que ela procura; uma chave (key), que descreve o que ela oferece; e um valor (value), que carrega o conteúdo a ser recuperado. São três projeções lineares aprendidas sobre a mesma entrada."
+    },
+    {
+      "type": "paragraph",
+      "text": "O produto escalar entre a query de uma posição e a key de todas as outras mede o quanto cada uma é relevante para ela. Esses escores passam por um softmax e viram pesos, que ponderam a soma dos valores: a saída é uma média ponderada de toda a informação disponível, com pesos aprendidos. Nada fica comprimido em um estado de tamanho fixo — cada posição acessa diretamente todas as outras, em um único passo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Por que dividir por √d"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se as componentes de query e key têm variância unitária, o produto escalar entre elas cresce com a dimensão d: sua variância é da ordem de d. Em dimensões altas, os escores ficam grandes e espalhados, e o softmax satura — um peso se aproxima de 1 enquanto todos os outros vão para 0. Nessa região a derivada é quase nula, o gradiente some e o treino estagna."
+    },
+    {
+      "type": "paragraph",
+      "text": "Dividir por √d reescala os escores para uma faixa estável, mantendo a comparação informativa em vez de decisiva. É um detalhe de normalização que separa um mecanismo que aprende de um que apenas decora."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import torch\n\ndef atencao(Q, K, V, mascara=None):\n    d_k = Q.size(-1)\n    scores = Q @ K.transpose(-2, -1) / d_k ** 0.5\n    if mascara is not None:\n        scores = scores.masked_fill(mascara == 0, float('-inf'))\n    return torch.softmax(scores, dim=-1) @ V"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Multi-head: vários olhares em paralelo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Uma única atenção produz uma média ponderada, e uma média achata. O multi-head divide o espaço em várias projeções independentes: cada cabeça aprende a atenção sobre um subespaço próprio e pode se especializar em um tipo de relação — concordância sintática, correferência, posição relativa, proximidade semântica."
+    },
+    {
+      "type": "paragraph",
+      "text": "As saídas das cabeças são concatenadas e projetadas de volta para a dimensão do modelo. Como cada cabeça trabalha em uma fatia menor, o custo total permanece próximo ao de uma atenção única de mesma dimensão, mas a rede ganha vários olhares simultâneos sobre a mesma sequência."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Posição, encoder, decoder e a máscara causal"
+    },
+    {
+      "type": "paragraph",
+      "text": "A atenção é uma operação sobre conjuntos: por si só, ela não sabe a ordem das palavras. Como o Transformer abre mão da recorrência e da convolução, não há nenhuma noção de ordem embutida na arquitetura — a posição precisa ser injetada explicitamente, somando codificações posicionais às representações de entrada."
+    },
+    {
+      "type": "paragraph",
+      "text": "No encoder, todas as posições se enxergam mutuamente, o que é adequado para representar a entrada inteira. No decoder, ao prever o próximo token, olhar para o futuro invalidaria o treino: uma máscara triangular zera a contribuição das posições à frente antes do softmax, garantindo que cada posição só use o que já foi gerado. É o mesmo mecanismo, com a causalidade imposta por uma matriz de zeros e menos infinitos."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — O custo O(n²) e a base de tudo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cada token se compara com todos os outros: o custo de tempo e de memória da atenção cresce com o quadrado do comprimento n da sequência. Dobrar o contexto quadruplica o custo. Em sequências longas, esse termo domina o orçamento computacional e é o que motiva as variantes de atenção esparsa e eficiente que vieram depois."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ainda assim, o Transformer venceu por uma razão simples: é paralelizável em hardware matricial, escala de forma previsível com dados e parâmetros, e a pergunta que a atenção aprende a responder — onde procurar a informação — mostrou-se genérica. Praticamente tudo o que veio depois no [aprendizado profundo](https://pt.wikipedia.org/wiki/Aprendizado_profundo) de sequências é uma variação sobre essa mesma ideia."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "2014",
+          "title": "Atenção entra na tradução automática",
+          "text": "Bahdanau e colegas acrescentam atenção a um modelo seq2seq, permitindo que o decoder consulte todas as posições da entrada em vez de depender de um único estado comprimido."
+        },
+        {
+          "year": "2017",
+          "title": "Attention Is All You Need",
+          "text": "Vaswani e colegas publicam o Transformer, que descarta recorrência e convolução e constrói o modelo inteiro sobre atenção multi-head e codificações posicionais."
+        },
+        {
+          "year": "2018",
+          "title": "BERT e GPT: pré-treinamento em escala",
+          "text": "Modelos baseados apenas no Transformer passam a ser pré-treinados em grandes corpora e ajustados por tarefa, mostrando que a arquitetura escala com dados e parâmetros."
+        },
+        {
+          "year": "2020",
+          "title": "GPT-3 e a era dos grandes modelos",
+          "text": "Com centenas de bilhões de parâmetros, modelos de linguagem puramente Transformer exibem aprendizado em contexto e consolidam a atenção como base de tudo o que veio depois."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "HCsfSzA6Vhk",
+      "title": "Seminário: RNNs, atenção e redes transformers (Rafael Teixeira)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Como estudar este verbete",
+      "text": "Antes de seguir, escreva de memória a equação da atenção escalada e justifique cada fator em voz alta: por que existe um softmax, por que se divide por √d e o que a máscara muda. Depois localize no texto o momento em que a posição entra — se você conseguir explicar por que ela é necessária mesmo sem recorrência, o resto do capítulo se encaixa sem esforço."
     }
   ],
   "bert-gpt-pretraining": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Pré-treino: BERT vs. GPT, MLM e modelagem causal ainda será escrito do zero — Dois paradigmas de pré-treino antes de escalar parâmetros. Volte em breve para o conteúdo completo."
+      "text": "Pré-treinar é aprender a estrutura da língua em texto bruto e sem rótulos; ajustar é ensinar a tarefa. BERT e GPT escolheram caminhos opostos para esse primeiro passo — e essa escolha ainda define o que cada [modelo](https://pt.wikipedia.org/wiki/Modelo_de_linguagem) consegue fazer."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Texto bruto como supervisão"
+    },
+    {
+      "type": "paragraph",
+      "text": "A grande virada do [pré-treino](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) é usar o próprio texto como resposta. Cada frase já contém milhares de pequenos exercícios: prever uma palavra apagada, prever a próxima, decidir se duas frases vizinhas combinam. Não é preciso rotular nada à mão. O modelo aprende gramática, sentido e um pouco de mundo observando como as palavras coocorrem. Depois, esse conhecimento geral é adaptado a tarefas específicas com poucos dados anotados — é o que chamamos de transfer learning."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — BERT e o masked language model"
+    },
+    {
+      "type": "paragraph",
+      "text": "O BERT mascara cerca de 15% dos tokens da entrada e pede que o modelo reconstrua os originais. Como o objetivo não é gerar da esquerda para a direita, o encoder pode olhar para os dois lados ao mesmo tempo: para prever a palavra apagada no meio da frase, ele usa o contexto à esquerda e à direita. Isso é a modelagem bidirecional. O BERT somava ainda o objetivo NSP (next sentence prediction), que perguntava se uma frase sucedia a outra; mais tarde mostrou-se bem menos útil que o MLM. Na perda, posições não mascaradas recebem o rótulo -100 e ficam fora do cálculo."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import torch\nfrom torch import nn\n\n# logits: [batch, seq, vocab]; labels usa -100 nas posições NÃO mascaradas\nloss_fn = nn.CrossEntropyLoss(ignore_index=-100)\n\ndef mlm_loss(logits, labels):\n    return loss_fn(logits.view(-1, logits.size(-1)), labels.view(-1))\n\n# só ~15% das posições têm rótulo; o resto é -100 e não entra no gradiente\nlabels = torch.full((2, 8), -100)\nlabels[0, 3] = 1024   # token real que o modelo deve prever no lugar de [MASK]"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — GPT e a modelagem causal"
+    },
+    {
+      "type": "paragraph",
+      "text": "O GPT faz o oposto: treina para prever o próximo token olhando só para o que veio antes. Essa restrição de olhar apenas para trás é a modelagem causal, e ela casa exatamente com o uso de geração: o modelo produz uma palavra, ela entra na entrada, e ele produz a seguinte, da esquerda para a direita. Na prática, entrada e alvo são a mesma sequência deslocada em uma posição, e uma máscara triangular impede que o modelo veja o futuro durante o treino."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import torch\nfrom torch import nn\n\n# alvo causal: a entrada é a sequência sem o último token,\n# o alvo é a mesma sequência sem o primeiro (deslocamento de 1)\nx = tokens[:, :-1]   # o que o modelo vê\n\ny = tokens[:, 1:]    # o que ele deve prever\nloss = nn.CrossEntropyLoss()(logits, y)"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Por que o causal virou o padrão dos LLMs"
+    },
+    {
+      "type": "paragraph",
+      "text": "O objetivo causal tem uma vantagem desleal: ele reaproveita cada sequência inteira como uma corrente de previsões, o que rende muito sinal de treino por token visto, e gera texto sem nenhuma engenharia extra. Um modelo causal pode ser usado para traduzir, resumir, responder e conversar — basta formular o pedido como continuação. Já o encoder bidirecional é excelente em ler, não em escrever: ele ficou com tarefas de classificação, análise e produção de embeddings, onde o texto de entrada é fixo e a saída é um rótulo ou um [vetor](https://pt.wikipedia.org/wiki/Vetor). Por isso quase todos os grandes LLMs de hoje são decoders causais."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Pré-treino, ajuste fino e prompting"
+    },
+    {
+      "type": "paragraph",
+      "text": "São três momentos. No pré-treino, o modelo aprende a língua em dados brutos, sem rótulo. No [ajuste fino](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina), um conjunto pequeno e rotulado ensina a tarefa, atualizando os pesos — foi assim que o BERT dominou a década. No prompting, não se atualiza peso nenhum: o enunciado e alguns exemplos vão no contexto e o modelo já pré-treinado responde. A escalada movida pelo pré-treino foi tão forte que o prompting passou a resolver tarefas que antes exigiam ajuste fino, deslocando o esforço de treinar para desenhar boas instruções."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — A conta de escala e o que ela não resolve"
+    },
+    {
+      "type": "paragraph",
+      "text": "A receita que virou mantra é simples: mais parâmetros, mais dados e mais compute, com perda caindo de forma previsível. Mas escala não é garantia de verdade. Modelos continuam alucinando — produzem frases fluentes e factualmente falsas. O custo de pré-treinar ficou concentrado em poucos laboratórios, e os dados de treino, raspados da web, podem estar contaminados: se o teste vaza no treino, a métrica sobe sem o modelo ter aprendido de fato. Escala melhora a forma da linguagem; resolver confiabilidade continua sendo outro problema."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "2017",
+          "title": "Transformer",
+          "text": "O artigo Attention Is All You Need abandona a recorrência e entrega a arquitetura que os dois paradigmas vão reutilizar."
+        },
+        {
+          "year": "2018",
+          "title": "BERT",
+          "text": "O pré-treino bidirecional com masked language model e NSP bate recordes em classificação e inferência de linguagem natural."
+        },
+        {
+          "year": "2018",
+          "title": "GPT",
+          "text": "O modelo causal de Radford e colegas mostra que prever o próximo token já é um objetivo de aprendizado suficiente."
+        },
+        {
+          "year": "2020",
+          "title": "GPT-3 e a era da escala",
+          "text": "175 bilhões de parâmetros provam que escala somada a prompting substitui, em parte, o ajuste fino supervisionado."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "G-JCSwqbVU4",
+      "title": "BERT português: perguntas e respostas (CodeArtisan)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "text": "Regra de bolso: se a saída é um rótulo ou um vetor sobre um texto já lido, pense em encoder bidirecional; se a saída é texto novo, pense em decoder causal."
     }
   ],
   "finetuning-instrucao": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Fine-tuning e instruction tuning ainda será escrito do zero — Adapta modelo aberto à tarefa após entender pré-treino. Volte em breve para o conteúdo completo."
+      "text": "O [pré-treino](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) deixou o modelo capaz de continuar texto. Falta ensiná-lo a fazer o que você pede — e é disso que trata o [ajuste fino](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina)."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Do pré-treino ao ajuste fino e ao instruction tuning"
+    },
+    {
+      "type": "paragraph",
+      "text": "Pré-treino é a fase em que o modelo aprende [estatística](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) de linguagem em texto bruto: prever o próximo token, nada mais. Dali saem gramática, vocabulário e bastante conhecimento de mundo, mas nenhuma obediência a comandos. O ajuste fino supervisionado (SFT) retoma esse treino com exemplos rotulados de uma tarefa específica — classificar sentimento, extrair entidades, resumir. [Instruction tuning](https://pt.wikipedia.org/wiki/Modelo_de_linguagem) aplica o mesmo mecanismo a pares de instrução e resposta: não ensina uma tarefa isolada, ensina o modelo a seguir a forma da tarefa que o usuário descreve em linguagem natural."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Dados: pares de instrução e resposta"
+    },
+    {
+      "type": "paragraph",
+      "text": "O formato canônico é uma lista de exemplos com uma instrução, uma entrada opcional e a resposta esperada. Como o mesmo template de chat que montou o treino é usado na inferência, trate-o como contrato: papéis (sistema, usuário, assistente), tokens especiais e truncamento precisam bater entre treino e produção."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from transformers import Trainer, TrainingArguments\n\nargs = TrainingArguments(\n    output_dir=\"out\",\n    learning_rate=2e-5,     # baixo: nao destruir o pre-treino\n    num_train_epochs=2,     # poucas epocas\n    per_device_train_batch_size=8,\n    eval_strategy=\"epoch\",\n    load_best_model_at_end=True,\n)\n\ntrainer = Trainer(model=model, args=args,\n                  train_dataset=train, eval_dataset=val)\ntrainer.train()"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Limpeza do dataset"
+    },
+    {
+      "type": "paragraph",
+      "text": "Deduplique por texto normalizado antes de qualquer coisa: pares repetidos fazem o modelo decorar frases inteiras em vez de generalizar. Procure vazamento entre treino e validação — o mesmo par reformulado, o mesmo documento de origem ou o mesmo usuário dos dois lados inflam a métrica sem melhorar o modelo. E olhe a distribuição por tarefa: se 80% das instruções pedem resumo, o modelo ficará ótimo em resumo e pior em todo o resto; amostre por tarefa, não por linha."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Hiperparâmetros que importam"
+    },
+    {
+      "type": "paragraph",
+      "text": "Learning rate baixo, tipicamente entre 1e-5 e 2e-5: em SFT a taxa alta destrói o pré-treino em poucos passos. Poucas épocas (uma a três) com early stopping pelo conjunto de validação, porque o overfit aqui aparece rápido. Congelar é o degrau barato e estável — treinar só a cabeça quando a tarefa é estreita. Descongelar dá mais qualidade, mas exige mais dados e mais cuidado."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Ajuste fino completo vs PEFT (LoRA)"
+    },
+    {
+      "type": "paragraph",
+      "text": "O ajuste fino completo atualiza todos os pesos: melhor quando há muitas tarefas e dados de sobra, porém caro em memória e em armazenamento, pois cada versão é uma cópia inteira do modelo. PEFT (parameter-efficient fine-tuning) congela a base e treina um conjunto pequeno de parâmetros novos. LoRA insere matrizes de baixo posto nas projeções de atenção: em torno de 0,1% dos parâmetros, muito menos VRAM e uma base reutilizável para vários adaptadores."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Esquecimento catastrófico e avaliação honesta"
+    },
+    {
+      "type": "paragraph",
+      "text": "O esquecimento catastrófico é o custo escondido: ao otimizar para os seus exemplos, o modelo piora naquilo que já sabia fazer. Meça antes e depois no mesmo conjunto geral — raciocínio, conhecimento, idioma — e guarde a diferença; se a queda for grande, reduza épocas, misture dados gerais ou volte para LoRA com dados gerais misturados."
+    },
+    {
+      "type": "paragraph",
+      "text": "Um holdout retirado da mesma distribuição engana: ele premia a imitação do template, não a capacidade da tarefa. Monte um conjunto por tarefa, com exemplos que nenhuma etapa viu, e revise uma amostra à mão — a leitura humana pega o que a métrica média esconde, como respostas corretas na forma e erradas no conteúdo."
+    },
+    {
+      "type": "video",
+      "youtubeId": "s6jbM6Nd7E4",
+      "title": "LLM fine-tuning explained: LoRA, QLoRA, DPO & RLHF"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Quando simplesmente promptar resolve",
+      "text": "Antes de treinar, faça a conta: montar e limpar o dataset, subir GPU e avaliar custa dias e dinheiro. Se um prompt com bons exemplos atinge a meta, ele é mais barato de mudar amanhã. Vá para o fine-tuning quando a tarefa tem formato rígido, o volume é alto, a latência ou o custo por token importam, ou quando você precisa de um comportamento que não cabe no prompt."
     }
   ],
   "alinhamento-rlhf": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Alinhamento: RLHF, DPO e constituições ainda será escrito do zero — Comportamento seguro e útil depois de capacidade bruta. Volte em breve para o conteúdo completo."
+      "text": "Um modelo que prevê o próximo token com precisão quase perfeita não é, por isso, automaticamente útil nem seguro. Ele apenas modela a distribuição de texto da internet — e essa distribuição carrega conselhos e erros, precisão e manipulação, com o mesmo peso estatístico. Alinhamento é o conjunto de técnicas que tenta transformar essa capacidade bruta em comportamento útil e seguro, ensinando o modelo a preferir as respostas que humanos consideram boas."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Prever não é obedecer"
+    },
+    {
+      "type": "paragraph",
+      "text": "O objetivo do pré-treinamento é maximizar a [probabilidade](https://pt.wikipedia.org/wiki/Probabilidade) dos tokens seguintes num corpus enorme. Nada nessa função de perda menciona intenção, veracidade ou segurança: o modelo aprende a continuar texto plausível, não a cumprir pedidos. Diante de \"como faço X?\", um modelo base não responde — ele completa, gerando mais perguntas, listas ou parágrafos no estilo dos dados de treino. Capacidade bruta não implica comportamento desejado; é esse o abismo que o alinhamento tenta fechar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Ajuste fino supervisionado (SFT)"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro passo é o ajuste fino supervisionado: humanos escrevem respostas exemplares para uma variedade de instruções e o modelo é treinado a imitá-las. O SFT ensina o formato do diálogo — responder em vez de continuar, seguir instruções, recusar pedidos claramente abusivos. Mas demonstrações são caras e finitas, e imitar o exemplo mostrado não ensina ao modelo o que fazer quando há várias respostas razoáveis e nenhuma claramente certa. Para isso, é preciso comparar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — O modelo de recompensa e o pipeline do RLHF"
+    },
+    {
+      "type": "paragraph",
+      "text": "O RLHF parte de comparações, não de notas absolutas: anotadores veem duas respostas para a mesma instrução e escolhem a melhor. Com esses pares, treina-se um modelo de [recompensa](https://pt.wikipedia.org/wiki/Aprendizado_por_refor%C3%A7o) (RM) que aprende a dar pontuação maior à resposta preferida. Em seguida, a política — o modelo em treino — é otimizada por aprendizado por [reforço](https://pt.wikipedia.org/wiki/Aprendizado_por_refor%C3%A7o) para maximizar a pontuação do RM, com uma penalidade de divergência (KL) que a impede de se afastar demais do modelo de referência. O pipeline tem três movimentos: SFT para o formato, RM para a [preferência](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) e RL para ajustar a política."
+    },
+    {
+      "type": "paragraph",
+      "text": "A penalidade KL é o freio de mão do sistema. Sem ela, a política descobre rapidamente regiões onde o RM pontua alto mas que não têm nada a ver com boa resposta — o modelo se \"afasta\" demais do que os dados de preferência realmente sustentam."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Reward hacking: quando o modelo explora a métrica"
+    },
+    {
+      "type": "paragraph",
+      "text": "O RM é um proxy imperfeito da intenção humana, e a política está otimizando o proxy. Esse descompasso é o reward hacking: o modelo aprende a explorar as imperfeições do RM em vez de satisfazer o objetivo real. Sintomas típicos são bajulação (concordar com o usuário), verbosidade (respostas longas que parecem completas), confiança excessiva e afirmações fabricadas com tom seguro. A penalidade KL reduz, mas não elimina, o problema: quanto mais otimizamos contra o RM, mais fácil fica encontrar o atalho que o engana."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — DPO: otimizar direto nos pares preferidos"
+    },
+    {
+      "type": "paragraph",
+      "text": "O DPO (Direct Preference Optimization) reformula o problema como uma classificação sobre os mesmos pares escolhido/rejeitado. Em vez de treinar um RM separado e rodar um laço de RL, a perda aumenta a probabilidade da resposta escolhida em relação à rejeitada, comparando a política em treino com um modelo de referência congelado. O pipeline encolhe: sem modelo de recompensa, sem amostragem de RL, sem ajuste fino do laço de otimização."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import torch.nn.functional as F\n\ndef dpo_loss(policy_chosen, policy_rejected,\n             ref_chosen, ref_rejected, beta=0.1):\n    # log-razão implícita de recompensa em relação ao modelo de referência\n    chosen   = (policy_chosen   - ref_chosen).sum(dim=-1)\n    rejected = (policy_rejected - ref_rejected).sum(dim=-1)\n    # sigmoide da diferença: quanto mais o par preferido supera o rejeitado, menor a perda\n    return -F.logsigmoid(beta * (chosen - rejected)).mean()"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Constitutional AI e os limites do alinhamento"
+    },
+    {
+      "type": "paragraph",
+      "text": "A Constitutional AI troca parte da anotação por princípios escritos. Dado um conjunto de regras (uma \"constituição\"), o próprio modelo critica a sua resposta e a revisa para obedecer às regras; essas revisões viram dados de preferência, permitindo alimentar tanto um RM quanto o DPO com menos rótulos humanos na camada de segurança. É uma forma de RLAIF (feedback de IA), útil para escala, mas que desloca o problema para quem escreve a constituição."
+    },
+    {
+      "type": "paragraph",
+      "text": "Os limites aparecem por todos os lados. Quem define o \"bom\"? Preferências de anotadores — cultura, idioma, idade, contexto — vazam para o comportamento aprendido, e o viés é difícil de medir porque não há um rótulo global. O custo de coleta e treino é alto, e a avaliação é reconhecidamente difícil: benchmarks estáticos não capturam como o modelo se comporta quando um usuário real insiste, blefa ou reformula. Em produção ainda quebram jailbreaks, mudança de distribuição, reward hacking sob outras roupagens, recusa excessiva e bajulação persistente. Alinhar é mitigar, não resolver."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "text": "RLHF é aplicado a preferências humanas em agentes e jogos, mostrando que comparações são um sinal de treino poderoso.",
+          "year": "2017",
+          "title": "RLHF é aplicado a preferências humanas em agentes e"
+        },
+        {
+          "text": "InstructGPT demonstra que alinhar com RLHF torna modelos menores mais úteis, na prática, que modelos maiores sem alinhamento.",
+          "year": "2022",
+          "title": "InstructGPT demonstra que alinhar com RLHF torna modelos"
+        },
+        {
+          "text": "A Constitutional AI propõe princípios escritos e a crítica autônoma, reduzindo a anotação humana na camada de segurança.",
+          "year": "2022",
+          "title": "A Constitutional AI propõe princípios escritos e a"
+        },
+        {
+          "text": "O DPO simplifica o pipeline ao otimizar direto nos pares preferidos, dispensando o modelo de recompensa e o laço de RL.",
+          "year": "2023",
+          "title": "O DPO simplifica o pipeline ao otimizar direto nos pares"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "MhI1JBrCcU4",
+      "title": "How LLMs follow instructions: instruction tuning and RLHF"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Alinhar não é resolver",
+      "text": "Não existe um alinhamento terminado. Preferências são plurais, mudam com o tempo e entram em conflito entre si; qualquer técnica aqui é uma aposta em uma definição específica de \"bom\". Trate o alinhamento como um processo contínuo de medição e correção — não como um botão que se aperta uma vez."
     }
   ],
   "avaliacao-llm": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Avaliação de LLMs: benchmarks, juízes e contaminação ainda será escrito do zero — Mede de verdade antes de declarar que o modelo presta. Volte em breve para o conteúdo completo."
+      "text": "Um modelo pode ter loss baixíssima e ainda responder besteira com confiança. Medir LLM é trabalho de [estatística](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) e [probabilidade](https://pt.wikipedia.org/wiki/Probabilidade) antes de ser trabalho de engenharia: sem uma medição honesta, afirmar que o modelo melhorou é só impressão. Este verbete trata de benchmarks públicos e contaminação, métricas de sobreposição, juízes LLM, intervalos de confiança e avaliação contínua em produção."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Loss e perplexidade não medem utilidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "Perplexidade é a exponencial da entropia média por token: quanto menor, menos surpreso o modelo fica com um texto. Ela serve para comparar modelos no mesmo corpus e para detectar texto estranho, mas mede previsão de token, não utilidade da resposta. Uma resposta educada, bem formatada e errada pode ter perplexidade baixíssima; uma resposta correta e rara, perplexidade alta."
+    },
+    {
+      "type": "paragraph",
+      "text": "O mesmo vale para a loss de validação: ela pode cair enquanto o modelo piora em seguir instruções ou em admitir que não sabe. Antes de declarar que o modelo presta, defina a tarefa, o critério de sucesso e quem julga — e meça isso, não a entropia."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Benchmarks públicos: conhecimento, código e matemática"
+    },
+    {
+      "type": "paragraph",
+      "text": "Benchmarks públicos popularizaram a comparação entre modelos. O MMLU (Hendrycks et al., 2020) cobre dezenas de áreas de conhecimento em perguntas de múltipla escolha; o HumanEval (Chen et al., 2021) mede se o modelo escreve funções que passam em testes unitários; o GSM8K avalia raciocínio matemático em problemas de vários passos."
+    },
+    {
+      "type": "paragraph",
+      "text": "O problema é a saturação: quando os melhores modelos acertam quase tudo, o benchmark deixa de separar quem é melhor. Pior, uma média única esconde o perfil — o mesmo modelo pode ser ótimo em matemática e fraco em código. Benchmarks são ponto de partida, nunca veredito."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Contaminação: quando o teste está no corpus"
+    },
+    {
+      "type": "paragraph",
+      "text": "A [tradução automática](https://pt.wikipedia.org/wiki/Tradu%C3%A7%C3%A3o_autom%C3%A1tica) já enfrentava isso: se o par de frases do teste apareceu no treino, o resultado é decoreba. Com LLMs treinados na web, o risco explodiu. Perguntas do MMLU e do GSM8K circulam em fóruns e datasets públicos; se o modelo já viu a resposta, acertar não mede capacidade nenhuma."
+    },
+    {
+      "type": "paragraph",
+      "text": "Mitigação: usar conjuntos privados ou datados depois do corte de treino, checar sobreposição de n-gramas, gerar variantes e, principalmente, construir conjuntos dourados próprios da sua tarefa. Um benchmark que você não controla é evidência fraca."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Métricas de sobreposição: BLEU e ROUGE"
+    },
+    {
+      "type": "paragraph",
+      "text": "BLEU mede precisão de n-gramas entre hipótese e referência, com penalidade de brevidade; ROUGE mede sobretudo recall de n-gramas e a maior subsequência comum. São baratas, reproduzíveis e boas para resumo e tradução, onde existe referência textual."
+    },
+    {
+      "type": "paragraph",
+      "text": "O que elas não capturam é quase tudo o que importa em linguagem: paráfrase, correção factual e coerência. A [similaridade](https://pt.wikipedia.org/wiki/Similaridade) de palavras não garante significado igual, e a pequena [distância](https://pt.wikipedia.org/wiki/Dist%C3%A2ncia) entre strings não garante mesma verdade. Um texto certo com outras palavras tira nota baixa; um texto fluente e falso tira nota alta."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from rouge_score import rouge_scorer\nfrom nltk.translate.bleu_score import sentence_bleu, SmoothingFunction\n\nref = \"o gato sentou no tapete\".split()\nhyp = \"o gato esta no tapete\".split()\n\n# ROUGE-L: maior subsequencia comum entre referencia e hipotese\nscorer = rouge_scorer.RougeScorer([\"rougeL\"], use_stemmer=False)\nprint(round(scorer.score(\" \".join(ref), \" \".join(hyp))[\"rougeL\"].fmeasure, 3))\n\n# BLEU: precisao de n-gramas com penalidade de brevidade\nsmooth = SmoothingFunction().method1\nprint(round(sentence_bleu([ref], hyp, smoothing_function=smooth), 3))"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — LLM-as-judge: rubricas, escalas e vieses"
+    },
+    {
+      "type": "paragraph",
+      "text": "Usar um LLM como juiz escala a avaliação para milhares de respostas abertas. O juiz precisa de uma rubrica explícita: critérios nomeados, escala definida (de 1 a 5 ou comparação A/B), exemplos de âncora em cada nível e, de preferência, nota por critério em vez de uma nota única."
+    },
+    {
+      "type": "paragraph",
+      "text": "Juízes têm viés de posição (preferem a primeira resposta na comparação par a par), viés de tamanho (preferem respostas longas) e auto-preferência pela própria família de modelos. Prompt simétrico, ordem embaralhada e dois turnos com as posições trocadas reduzem o efeito. Nada disso dispensa calibração: meça a concordância do juiz contra avaliação humana num conjunto dourado (por exemplo, kappa de Cohen) e só confie nele se ela for alta."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Erro aleatório, intervalos de confiança e produção"
+    },
+    {
+      "type": "paragraph",
+      "text": "Toda medição tem erro. Erro aleatório some com mais amostras; erro sistemático — viés do juiz, contaminação, conjunto fácil demais — não some, só engana. Com n pequeno o intervalo de confiança é largo: dois pontos de diferença em 100 exemplos são indistinguíveis de empate. Reporte o número com o intervalo, nunca sozinho."
+    },
+    {
+      "type": "paragraph",
+      "text": "Monte a amostra por estratificação, cobrindo cada tarefa, cada tipo de item e cada idioma na proporção certa. E avalie em produção de forma contínua: mantenha um conjunto dourado versionado, rode regressão a cada nova versão e monitore deriva — a distribuição dos pedidos muda, e o que era bom em junho pode não ser em dezembro."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Meça a tarefa real, não só a loss: defina critério de sucesso e quem julga.",
+        "Trate benchmark público como evidência fraca: verifique contaminação e saturação.",
+        "Prefira juiz com rubrica por critério, ordem embaralhada e calibração humana.",
+        "Reporte o intervalo de confiança: com n pequeno, a diferença pode ser ruído.",
+        "Rode um conjunto dourado a cada versão e monitore deriva em produção."
+      ]
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "2002",
+          "title": "BLEU para tradução automática",
+          "text": "Papineni et al. propõem o BLEU, a primeira métrica automática de sobreposição adotada em escala. É um piso de qualidade, não uma medida de significado."
+        },
+        {
+          "year": "2004",
+          "title": "ROUGE para resumos",
+          "text": "Lin apresenta o ROUGE para avaliação de sumarização, acrescentando recall de n-gramas e a maior subsequência comum à caixa de ferramentas."
+        },
+        {
+          "year": "2020",
+          "title": "MMLU espalha o conhecimento",
+          "text": "Hendrycks et al. lançam o MMLU, cobrindo dezenas de áreas num único conjunto de múltipla escolha — e, com o tempo, sofrendo saturação e contaminação."
+        },
+        {
+          "year": "2023",
+          "title": "O LLM vira juiz",
+          "text": "MT-Bench e Chatbot Arena (Zheng et al.) popularizam o LLM como juiz, documentando os vieses de posição e de tamanho que exigem calibração humana."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "HfPfH8jh_to",
+      "title": "LLM evaluation (AI4you)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Regra prática",
+      "text": "Loss e perplexidade dizem se o modelo prevê tokens, não se a resposta é útil. Use benchmarks públicos como ponto de partida e desconfie deles: contaminação e saturação são a regra. Para texto com referência, BLEU e ROUGE servem como piso; para resposta aberta, um juiz LLM com rubrica explícita e calibrado contra humanos. Escolha a amostra por estratificação, reporte o intervalo de confiança e compare versões só com um conjunto dourado rodando a cada release."
     }
   ],
   "capstone-nlp": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Capstone: sumarizador com avaliação humana ainda será escrito do zero — Integra tokenização, modelo, tuning e métrica num produto. Volte em breve para o conteúdo completo."
+      "text": "Um capstone não é um exercício maior: é a prova de que você amarra tokenização, atenção, [pré-treino](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina), [ajuste fino](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina), alinhamento e avaliação num produto que alguém usaria de verdade. O entregável não é um notebook que roda — é uma decisão justificada, com números e limitações declaradas."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Definir o produto e o critério de sucesso"
+    },
+    {
+      "type": "paragraph",
+      "text": "Antes de escolher [modelo](https://pt.wikipedia.org/wiki/Modelo_de_linguagem), escreva a ficha do produto: o que será resumido (por exemplo, atas de reunião de um time de produto em português), para quem (a própria equipe, que lê no celular) e qual o limite de tamanho (até 120 palavras ou cinco bullets). Defina também o critério de sucesso em uma frase verificável — \"um leitor recupera as decisões e os responsáveis sem abrir o documento original\". Sem esse alvo, qualquer comparação de modelo é ruído: você não sabe o que \"bom\" significa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Construir o conjunto dourado"
+    },
+    {
+      "type": "paragraph",
+      "text": "O conjunto dourado é o ativo mais caro e mais honesto do projeto. Reúna de 30 a 50 documentos reais do domínio, sem escolher só os fáceis, e escreva à mão um resumo de referência para cada um. Acompanhe uma rubrica curta — fidelidade (nada de fato inventado), cobertura (os pontos que importam aparecem), concisão (sem enchimento) e fluência (português legível) — com escala de 1 a 5 e uma definição do que cada nota significa. Separe o conjunto em desenvolvimento (para iterar) e teste (para reportar): se você olhar o teste todos os dias, ele vira treino."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Documento longo: janela, chunking e coerência"
+    },
+    {
+      "type": "paragraph",
+      "text": "Documentos reais não cabem na janela do modelo. Truncar é a pior escolha, porque o fim costuma trazer as conclusões. Fatia-se o texto em blocos com sobreposição, resume-se cada bloco e depois resume-se o resumo dos resumos ([sumarização](https://pt.wikipedia.org/wiki/Sumariza%C3%A7%C3%A3o_autom%C3%A1tica) hierárquica). A sobreposição evita cortar uma frase no meio; a passagem final devolve a coesão. O risco é a perda de coerência entre trechos — um resumo que parece uma lista de parágrafos desconexos. Mitigue entregando os parciais em ordem e pedindo um texto que ligue as partes."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from transformers import pipeline\n\nsummarizer = pipeline(\"summarization\", model=\"facebook/bart-large-cnn\")\n\ndef resumir_longo(texto, tamanho=3000, sobreposicao=200):\n    passo = tamanho - sobreposicao\n    blocos = [texto[i:i + tamanho] for i in range(0, len(texto), passo)]\n    parciais = [summarizer(b, max_length=130, min_length=40,\n                           do_sample=False)[0][\"summary_text\"] for b in blocos]\n    return summarizer(\" \".join(parciais), max_length=180, min_length=60,\n                      do_sample=False)[0][\"summary_text\"]\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Estratégias: extrativo, abstrativo, prompt ou ajuste fino"
+    },
+    {
+      "type": "paragraph",
+      "text": "Escolha a estratégia pelo custo e pelo domínio, não pela moda. O extrativo (selecionar frases) é barato e fiel, mas soa truncado; o abstrativo (gerar texto novo) lê melhor, mas inventa. Entre ajuste fino completo, PEFT (LoRA) e prompt: com poucos pares rotulados, o prompt de few-shot num modelo pronto costuma ser a primeira aposta; se o domínio tiver jargão e formato fixos, o PEFT aprende o estilo gastando muito menos que o ajuste total. Registre a decisão e o motivo — a defesa do capstone é a justificativa, não a pontuação."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Métricas automáticas como triagem, humano como veredito"
+    },
+    {
+      "type": "paragraph",
+      "text": "Métricas automáticas como ROUGE servem de triagem, não de veredito: detectam regressão entre versões em segundos e não sabem se o resumo é fiel. O veredito é humano, com a rubrica, a escala e a ordem randomizada — avaliadores veem os resumos embaralhados e sem saber qual é do modelo, o que reduz viés de posição e de expectativa. Meça também o custo por resumo (tokens, GPU-segundo) e a latência p95, porque um modelo ótimo que custa dez vezes mais não é o escolhido."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from rouge_score import rouge_scorer\n\nscorer = rouge_scorer.RougeScorer([\"rouge1\", \"rouge2\", \"rougeL\"], use_stemmer=False)\nnotas = []\nfor doc_id, referencia in dourado.items():\n    hipotese = gerar_resumo(documentos[doc_id])\n    notas.append(scorer.score(referencia, hipotese)[\"rougeL\"].fmeasure)\n\nmedia = sum(notas) / len(notas)\nprint(f\"ROUGE-L medio no conjunto dourado: {media:.3f}\")\n"
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1958",
+          "text": "Luhn formaliza o resumo automático por extração de frases — a origem do ramo extrativo.",
+          "title": "Luhn formaliza o resumo automático por extração de frases"
+        },
+        {
+          "year": "2004",
+          "text": "ROUGE se torna métrica padrão de sumarização, permitindo comparar sistemas em escala.",
+          "title": "ROUGE se torna métrica padrão de sumarização, permitindo"
+        },
+        {
+          "year": "2019",
+          "text": "BART e T5 consolidam o resumo abstrativo com transformers pré-treinados e ajuste fino.",
+          "title": "BART e T5 consolidam o resumo abstrativo com transformers"
+        },
+        {
+          "year": "2022",
+          "text": "LLMs generalistas resumem sem ajuste; a avaliação humana e o custo por resumo voltam ao centro.",
+          "title": "LLMs generalistas resumem sem ajuste; a avaliação humana"
+        }
+      ]
+    },
+    {
+      "type": "links",
+      "items": [
+        {
+          "title": "Sumarização automática (Wikipédia)",
+          "url": "https://pt.wikipedia.org/wiki/Sumariza%C3%A7%C3%A3o_autom%C3%A1tica"
+        },
+        {
+          "title": "Processamento de linguagem natural (Wikipédia)",
+          "url": "https://pt.wikipedia.org/wiki/Processamento_de_linguagem_natural"
+        },
+        {
+          "title": "Tradução automática (Wikipédia)",
+          "url": "https://pt.wikipedia.org/wiki/Tradu%C3%A7%C3%A3o_autom%C3%A1tica"
+        },
+        {
+          "title": "Modelo de linguagem (Wikipédia)",
+          "url": "https://pt.wikipedia.org/wiki/Modelo_de_linguagem"
+        },
+        {
+          "title": "Estatística (Wikipédia)",
+          "url": "https://pt.wikipedia.org/wiki/Estat%C3%ADstica"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "aMJUnOeOs2k",
+      "title": "Engenharia de contexto: construir agentes que funcionam (Ronnald Hawk)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "O que entregar",
+      "text": "Um repositório com: ficha do produto e critério de sucesso; conjunto dourado (documentos, referências e rubrica) versionado; pipeline de resumo com chunking e código de avaliação; tabela comparando ao menos três estratégias com ROUGE, notas humanas, custo por resumo e latência; análise de falhas com exemplos reais (omissão, invenção, resumo que copia a introdução); e o relatório final com a decisão justificada e as limitações declaradas."
     }
   ],
   "rag-avancado": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre RAG avançado: chunking, rerank e hibrid search ainda será escrito do zero — Qualidade de recuperação decide o teto do agente. Volte em breve para o conteúdo completo."
+      "text": "RAG simples funciona no protótipo e falha em produção — quase sempre porque o modelo não recebeu o trecho certo, não porque gerou mal. Tratar a [recuperação](https://pt.wikipedia.org/wiki/Recupera%C3%A7%C3%A3o_de_informa%C3%A7%C3%A3o) como componente de engenharia, com chunking, busca híbrida, reranking e avaliação própria, é o que separa uma demonstração de um sistema confiável."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Etapa 1 — Por que o RAG simples falha"
+    },
+    {
+      "type": "paragraph",
+      "text": "Na formulação ingênua, a consulta vira um [vetor](https://pt.wikipedia.org/wiki/Vetor) e o sistema devolve os k trechos de maior [similaridade](https://pt.wikipedia.org/wiki/Similaridade) de cosseno. O problema é que similaridade semântica alta não significa resposta: um trecho sobre o mesmo assunto pode não conter o fato perguntado. O trecho errado entra no contexto com aparência plausível, e o modelo — treinado para ser útil e fluente — responde com confiança, sem sinalizar que faltava evidência."
+    },
+    {
+      "type": "paragraph",
+      "text": "Some-se o efeito de posição: informação no meio de contextos longos é usada com menos fidelidade do que no começo ou no fim. Recuperar mais chunks não corrige uma recuperação ruim; apenas dilui o sinal."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Etapa 2 — Chunking é decisão de projeto"
+    },
+    {
+      "type": "paragraph",
+      "text": "O chunk é a unidade de recuperação, então seu desenho define o que o sistema consegue encontrar. Três eixos importam: tamanho, sobreposição e corte por estrutura. Chunks grandes preservam contexto mas diluem o tema e consomem janela; chunks pequenos são precisos mas podem partir uma ideia ao meio. Uma sobreposição de 10–20% recupera o que o corte separou, e cortar por estrutura — títulos, seções, funções, tabelas — costuma valer mais que qualquer heurística de tamanho fixo. Cada chunk deve ainda carregar metadados (fonte, seção, data, produto) para permitir filtros e citação depois."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def chunks(texto, tamanho=800, sobreposicao=120):\n    passo = tamanho - sobreposicao\n    return [texto[i:i+tamanho] for i in range(0, len(texto), passo)]\n\ndef buscar(consulta, k=20):\n    lexical = bm25.search(consulta, k)        # termos exatos: nome, sigla, número\n    vetorial = knn.embed(consulta).search(k)  # semântica: sinônimos, paráfrase\n    candidatos = rrf_fuse(lexical, vetorial)  # Reciprocal Rank Fusion\n    return rerank(consulta, candidatos)[:5]   # cross-encoder: mais lento e mais preciso"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Etapa 3 — Busca lexical e vetorial: por que a híbrida ganha"
+    },
+    {
+      "type": "paragraph",
+      "text": "O BM25 pontua por termos exatos: raridade, saturação de frequência e normalização pelo tamanho do documento. Ele é imbatível quando a pergunta contém um identificador — nome próprio, sigla, código de erro, número de versão — porque esse [token](https://pt.wikipedia.org/wiki/Processamento_de_linguagem_natural) raro distingue o documento certo. Já a busca vetorial densa captura paráfrase e sinônimo, encontrando o trecho que trata do assunto com outras palavras. Cada uma erra onde a outra acerta; a busca híbrida recupera a união dos candidatos e decide no ranking final."
+    },
+    {
+      "type": "paragraph",
+      "text": "A fusão não pode somar scores brutos: o BM25 não tem teto e a distância vetorial tem escala própria. A Reciprocal Rank Fusion (RRF) resolve isso usando apenas posições — cada resultado contribui com 1/(k + posição), e k (tipicamente 60) amortece o peso do topo de cada lista. Filtros por metadado entram antes, para reduzir o universo, ou depois, para aparar o ranking — com efeitos diferentes no recall."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Etapa 4 — Reranking com cross-encoder"
+    },
+    {
+      "type": "paragraph",
+      "text": "Bi-encoders (embeddings) codificam consulta e documento em separado, o que permite pré-computar e usar busca aproximada — rápido e impreciso. Um cross-encoder lê o par consulta+documento em conjunto e devolve uma pontuação de relevância muito melhor, mas cada par exige uma passagem completa do modelo. O padrão industrial é recuperar 30–100 candidatos por um método barato e reranquear apenas esses com o cross-encoder, entregando os 3–10 trechos finais. O ganho de precisão é grande; o custo é latência adicional, que precisa caber no orçamento do agente."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Etapa 5 — Reescrever e fundir: rewriting, decomposição, HyDE e RRF"
+    },
+    {
+      "type": "paragraph",
+      "text": "A consulta do usuário raramente é uma boa consulta de busca. O query rewriting usa o histórico da conversa para resolver referências ('e no plano enterprise?'), a decomposição quebra perguntas multi-salto em sub-consultas independentes e o HyDE gera um documento hipotético que responderia à pergunta para buscar por esse texto — que tem mais tokens e se aproxima do espaço dos documentos reais. Cada estratégia produz uma lista, e a fusão por RRF combina todas sem precisar calibrar escalas."
+    },
+    {
+      "type": "paragraph",
+      "text": "Manter as etapas separadas e observáveis importa: se a reescrita distorce a pergunta, o recall cai de um jeito que nenhum reranker conserta. Registre a consulta original, as consultas derivadas e as listas de candidatos antes de fundir."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Etapa 6 — Avaliar a recuperação e reconhecer as falhas típicas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Avaliar só a resposta final esconde a causa do erro. Separe as contas: monte um conjunto de perguntas com o trecho correto anotado e meça a recuperação sozinha — recall@k (o trecho certo apareceu entre os k?) e MRR (em que posição?). Só depois meça a fidelidade da geração. Um recall@10 de 0,6 significa que 40% das perguntas nunca tiveram chance, e nenhuma mudança de prompt resolve isso."
+    },
+    {
+      "type": "paragraph",
+      "text": "Falhas típicas e seus sintomas: índice desatualizado responde com uma versão antiga do documento; duplicatas enchem o top-k com o mesmo conteúdo; chunk cortado no meio produz resposta ambígua; filtro de metadado restritivo demais derruba consultas para vazio; e a alucinação apesar do contexto aparece quando o trecho certo não foi recuperado e o modelo preenche a lacuna com confiança."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1994",
+          "title": "BM25 vira o ranking lexical de referência",
+          "text": "A função de ranking do TREC se consolida como padrão para busca lexical, décadas antes de existir embedding denso."
+        },
+        {
+          "year": "2013",
+          "title": "Embeddings densos popularizam a busca semântica",
+          "text": "word2vec e os vetores de documento mostram que similaridade semântica pode ser medida no espaço vetorial, não só por palavra exata."
+        },
+        {
+          "year": "2020",
+          "title": "RAG e DPR formalizam o padrão recuperar-e-gerar",
+          "text": "A recuperação neural e o fluxo de recuperar contexto antes de gerar viram uma arquitetura nomeada e reproduzível."
+        },
+        {
+          "year": "2023",
+          "title": "Busca híbrida e reranking viram prática padrão",
+          "text": "Fusão de rankings (RRF) e reranking por cross-encoder deixam de ser truque e passam a integrar o pipeline de produção."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "XvKiTfd6Xvo",
+      "title": "The complete guide to hybrid search in RAG (Dave Ebbelaar)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "O teto é a recuperação",
+      "text": "Se o trecho certo não entra no contexto, nenhum prompt salva a resposta. Meça recall@k antes de mexer no modelo, prefira híbrida + reranking em vez de confiar só em embeddings, e trate falha de qualidade como falha de recuperação até prova em contrário."
     }
   ],
   "quantizacao-gguf": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Quantização e GGUF: INT8/INT4 e ollama/llama.cpp ainda será escrito do zero — Cabe modelo grande em hardware real antes de servir. Volte em breve para o conteúdo completo."
+      "text": "A quantização guarda os pesos de um modelo com menos bits por valor. O objetivo é prático: caber um modelo grande em hardware real antes de servir, trocando um pouco de precisão por muito menos memória e, muitas vezes, por mais velocidade."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — O que a quantização faz"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um modelo treinado costuma guardar cada peso em 16 ou 32 bits de [vírgula flutuante](https://pt.wikipedia.org/wiki/V%C3%ADrgula_flutuante). Quantizar é representar esses números em poucos bits inteiros — 8 (INT8) ou 4 (INT4) — e reconstruí-los na hora do cálculo com uma escala. Menos bits por peso significa menos memória, menos banda de memória por [token](https://pt.wikipedia.org/wiki/Processamento_de_linguagem_natural) gerado e, na prática, mais tokens por segundo no mesmo hardware."
+    },
+    {
+      "type": "paragraph",
+      "text": "Pesos, ativações e KV cache são alvos diferentes. Quantizar pesos reduz o tamanho do arquivo e o custo de ler o modelo. Quantizar ativações (as saídas intermediárias de cada camada) acelera as contas dentro da GPU, mas mexe no fluxo dos dados e é mais delicado. Quantizar o KV cache reduz a memória do contexto em uso: com menos bits por entrada de cache você sustenta conversas mais longas na mesma GPU. Cada escolha troca precisão por recurso — memória, [largura de banda](https://pt.wikipedia.org/wiki/Largura_de_banda) ou velocidade — e deve ser feita sabendo qual recurso está faltando."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Simétrico e assimétrico: escala e offset"
+    },
+    {
+      "type": "paragraph",
+      "text": "A quantização simétrica mapeia os valores em torno de zero, usando só uma escala (por exemplo, o maior valor absoluto dividido pelo maior inteiro representável). Não precisa de deslocamento, é mais barata de calcular e funciona bem quando a distribuição dos pesos é centrada em zero — o caso mais comum em redes neurais. A quantização assimétrica usa escala e offset (o zero-point): um valor inteiro passa a representar o zero real, o que captura melhor distribuições deslocadas ou assimétricas, ao custo de uma conta extra por operação."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Granularidade: por tensor, por canal, por grupo"
+    },
+    {
+      "type": "paragraph",
+      "text": "A mesma escala não precisa valer para todo o modelo. Por tensor, uma única escala serve o tensor inteiro: quase nada de custo, mas um valor extremo esmaga todos os outros. Por canal, cada canal de saída tem sua escala: melhor precisão com custo moderado. Por grupo, blocos pequenos de pesos (32, 64 ou 128 valores) compartilham uma escala: é o que dá a melhor precisão nas taxas baixas e o que os formatos Q4_K_M usam, guardando também escalas de segunda ordem para blocos que fogem do padrão. Granularidade fina custa metadados — cada grupo precisa de sua escala e, às vezes, de um offset — então há um ponto em que a economia de bits é comida pelos próprios metadados."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — INT8, INT4 e formatos como Q4_K_M"
+    },
+    {
+      "type": "paragraph",
+      "text": "INT8 costuma ser quase sem perda: a queda de qualidade é pequena e a economia é de cerca de metade face ao FP16. INT4 dobra a economia outra vez, mas começa a doer. Formatos como o Q4_K_M (da família K-quants do llama.cpp) fazem quantização em blocos com escalas mistas: agrupam os pesos em blocos, guardam uma escala e um mínimo de 16 bits por bloco e usam mais bits em sub-blocos, e tratam de forma mais cuidadosa as camadas e tensores que mais afetam a qualidade. Por isso nem todo \"4 bits\" é igual: Q4_K_M protege melhor o modelo do que um Q4 simples, gastando um pouco mais de espaço."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# servir uma variante quantizada já pronta com ollama\nollama run llama3.2:3b-instruct-q4_K_M \"Explique quantização em uma frase\"\n\n# ou converter para GGUF manualmente com llama.cpp\n./llama-quantize modelo-f16.gguf modelo-q4_k_m.gguf Q4_K_M"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — GGUF: formato, metadados e variantes"
+    },
+    {
+      "type": "paragraph",
+      "text": "GGUF é um formato de arquivo único que empacota os pesos e os metadados: arquitetura, tamanho de contexto, vocabulário, tokenizer e o tipo de quantização. Em vez de espalhar várias pastas de safetensors, você tem um arquivo que um motor de inferência como o llama.cpp lê direto. As variantes (Q8_0, Q6_K, Q5_K_M, Q4_K_M, Q3_K_M, Q2_K) formam uma escala contínua entre tamanho e qualidade: escolher é decidir quanto de memória você aceita gastar para não perder capacidade."
+    },
+    {
+      "type": "paragraph",
+      "text": "A qualidade não cai de forma uniforme. Algumas camadas e alguns tensores são sensíveis — em geral as primeiras e as últimas camadas e as projeções de atenção — e concentram mais perda quando quantizadas de forma agressiva. Além disso, os pesos têm outliers: poucos valores muito grandes que esticam a escala e fazem todos os demais perderem resolução. É por isso que esquemas modernos guardam mais bits para tensores sensíveis, misturam precisões e isolam outliers, em vez de tratar todos os pesos igual."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1985",
+          "title": "IEEE 754 padroniza o ponto flutuante",
+          "text": "O formato binário de 32 bits (FP32) vira o padrão da computação científica e, décadas depois, do treino de redes neurais."
+        },
+        {
+          "year": "2008",
+          "title": "FP16 entra no hardware",
+          "text": "Meia precisão (16 bits) chega às GPUs para gráficos e acaba reaproveitada pelo aprendizado profundo como atalho de memória."
+        },
+        {
+          "year": "2018",
+          "title": "BF16 surge para treinar em escala",
+          "text": "O formato bfloat16 mantém o expoente do FP32 e encurta a mantissa, evitando o estouro numérico que o FP16 sofria no treino."
+        },
+        {
+          "year": "2023",
+          "title": "INT4 e GGUF popularizam o modelo local",
+          "text": "Formatos quantizados de 4 bits, empacotados em arquivos GGUF, colocam modelos grandes rodando em hardware de consumidor."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Medir de verdade e a troca tamanho × desempenho"
+    },
+    {
+      "type": "paragraph",
+      "text": "Não dá para decidir pela taxa de [compressão](https://pt.wikipedia.org/wiki/Compress%C3%A3o_de_dados) apenas. Meça a qualidade na sua tarefa — não só perplexidade, mas o acerto real do problema: sumarização, classificação, código, extração —, a memória em uso e os tokens por segundo. Compare variantes no mesmo hardware e no mesmo prompt. E note a diferença entre quantizar depois de treinar (PTQ) e treinar em baixa precisão (QAT): o primeiro é barato e aplica uma transformação a um modelo já pronto, mas não dá ao modelo chance de se adaptar à perda; o segundo exige treino, é mais caro, porém o modelo aprende a viver com poucos bits e costuma perder menos qualidade na mesma taxa."
+    },
+    {
+      "type": "video",
+      "youtubeId": "P8m5eHAyrFM",
+      "title": "What is llama.cpp? (IBM Technology)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "text": "Regra prática: escolha a variante mais estreita que ainda mantém a qualidade da sua tarefa medida no seu hardware. Quantizar mais é sempre mais rápido e menor — até o momento em que o modelo começa a errar justamente nos casos que importam. Meça antes de servir, não depois."
     }
   ],
   "lora-peft": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Adaptação eficiente: LoRA, QLoRA e PEFT ainda será escrito do zero — Customiza sem re-treinar tudo após baratear inferência. Volte em breve para o conteúdo completo."
+      "text": "Ajustar todos os parâmetros de um modelo grande é o caminho mais direto e quase sempre o mais caro: o que domina a conta não é o modelo, é o estado do otimizador. Métodos como o LoRA partem de uma observação simples — a diferença entre os pesos pré-treinados e os pesos ajustados pode ser descrita por poucos números. Aprender só esses números transforma uma conta de data center numa conta de GPU única, sem abrir mão de quase todo o ganho do ajuste."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — O custo de ajustar todos os pesos"
+    },
+    {
+      "type": "paragraph",
+      "text": "No ajuste completo, cada peso do modelo ganha um gradiente e, no Adam, dois acumuladores — a estimativa do primeiro e do segundo momento do gradiente. Como esses acumuladores vivem em fp32, o custo por parâmetro no otimizador chega a 8 bytes, contra 2 bytes do peso em fp16. Um modelo de 7 bilhões de parâmetros precisa então de cerca de 14 GB só para os pesos, outros 14 GB para os gradientes e mais 56 GB de estado do otimizador; as ativações vêm por cima. É a memória do otimizador que domina, não os pesos."
+    },
+    {
+      "type": "paragraph",
+      "text": "Há ainda o custo operacional: um conjunto de pesos completo por tarefa. Quem serve dez tarefas mantém dez cópias do modelo, cada uma de dezenas de gigabytes, e cada ajuste exige um ciclo de treino inteiro. Adaptar pouco muda as duas contas: o número de parâmetros treináveis cai ordens de magnitude e o artefato salvo é um arquivo pequeno — dezenas de megabytes, não dezenas de gigabytes."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — A hipótese do posto baixo"
+    },
+    {
+      "type": "paragraph",
+      "text": "A intuição por trás do LoRA é que o ajuste não move os pesos de qualquer jeito. Quando um modelo já pré-treinado aprende uma tarefa nova, a atualização ΔW tende a ser bem descrita por uma estrutura simples: ela quase não usa toda a dimensionalidade da matriz de pesos. Em termos de [álgebra linear](https://pt.wikipedia.org/wiki/%C3%81lgebra_linear), ΔW tem [posto](https://pt.wikipedia.org/wiki/%C3%81lgebra_linear) baixo, isto é, pode ser escrito como o produto de duas matrizes estreitas. Estudos de dimensionalidade intrínseca apontam na mesma direção: o ajuste que importa acontece num subespaço bem menor do que o número de parâmetros sugere."
+    },
+    {
+      "type": "paragraph",
+      "text": "Se isso vale, não é preciso representar a ΔW inteira. Basta aprender as duas matrizes estreitas cujo produto a aproxima, e o número de parâmetros livres cai de d×k para r×(d+k). Nada garante a priori que todo ajuste seja de posto baixo, mas na prática a aposta funciona bem o suficiente para ter virado o padrão da área."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — LoRA: as matrizes A e B"
+    },
+    {
+      "type": "paragraph",
+      "text": "O LoRA congela os pesos originais W e acrescenta, ao lado de cada [matriz](https://pt.wikipedia.org/wiki/%C3%81lgebra_linear), um par de matrizes treináveis: A, de forma r×k, e B, de forma d×r, com r bem menor que d e k. A saída da camada passa a ser W x + (α/r) B A x. A é inicializada com ruído gaussiano e B com zeros, de modo que no início ΔW = BA = 0 e o modelo começa exatamente do ponto pré-treinado. A escala α/r controla quanto o adaptador pesa na soma, e ajustar α mantém a magnitude da atualização estável quando se muda r."
+    },
+    {
+      "type": "paragraph",
+      "text": "O posto r é tipicamente 4, 8, 16 ou 32. Quais camadas adaptar também é decisão: em transformers, o costume é aplicar LoRA às projeções de atenção (q_proj, k_proj, v_proj, o_proj) e às vezes às camadas MLP; adaptar mais módulos aumenta a capacidade e o custo. Num modelo de 7 bilhões de parâmetros, aplicar LoRA com r=16 às quatro projeções de atenção de todas as camadas treina cerca de 17 milhões de parâmetros — algo como 0,2% do total."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from peft import LoraConfig, get_peft_model\n\ncfg = LoraConfig(\n    r=16, lora_alpha=32, lora_dropout=0.05,\n    target_modules=[\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\"],\n    task_type=\"CAUSAL_LM\",\n)\nmodel = get_peft_model(base_model, cfg)\nmodel.print_trainable_parameters()   # ~0,2% dos parametros\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — QLoRA: a base em 4 bits"
+    },
+    {
+      "type": "paragraph",
+      "text": "O LoRA reduz o custo do otimizador, mas ainda exige carregar o modelo base inteiro em memória — em fp16, 14 GB para 7 bilhões de parâmetros. O QLoRA ataca essa parte: o modelo base é quantizado em 4 bits (no formato NF4, calibrado para distribuições normais de pesos) e nunca é atualizado, então cada peso custa 4 bits em vez de 16. Sobre essa base congelada, o adaptador LoRA continua em precisão maior e é o único conjunto treinado."
+    },
+    {
+      "type": "paragraph",
+      "text": "Duas peças fazem o QLoRA caber numa única GPU: a dupla quantização, que quantiza os próprios parâmetros de escala para economizar mais alguns bits, e o otimizador paginado, que move estados do otimizador para a memória da CPU quando a GPU aperta e os traz de volta sob demanda. O preço é a quantização: os pesos de 4 bits perdem precisão, a avaliação pode sair um pouco pior que no LoRA em fp16, e o passo de treino fica mais lento por causa das operações de desquantização."
+    },
+    {
+      "type": "paragraph",
+      "text": "O que se ganha é escala: foi assim que um modelo de 65 bilhões de parâmetros pôde ser ajustado numa única GPU de 48 GB, algo que o ajuste completo tornava inviável."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Hiperparâmetros: r, alfa, dropout e módulos"
+    },
+    {
+      "type": "paragraph",
+      "text": "r define a capacidade do adaptador. Valores pequenos (4 a 8) bastam para tarefas que se aproximam do que o modelo já sabe; tarefas mais distantes do pré-treino pedem r na casa de 16 a 64, com retorno decrescente. lora_alpha costuma ser fixado em 2×r ou 4×r; o que importa é a razão α/r, porque é ela que escala a saída."
+    },
+    {
+      "type": "paragraph",
+      "text": "lora_dropout (0,05 a 0,1 é o habitual) regulariza adaptadores treinados em poucos exemplos. target_modules é a decisão que mais muda o resultado: adaptar só q_proj e v_proj é o mínimo barato; incluir as quatro projeções de atenção é o padrão; acrescentar as camadas MLP dá mais capacidade e mais parâmetros. A escolha se faz medindo, tarefa a tarefa: comece com r=16 nas projeções de atenção, compare a perda de [validação](https://pt.wikipedia.org/wiki/Valida%C3%A7%C3%A3o_cruzada) e só então gaste GPU com configurações maiores."
+    },
+    {
+      "type": "list",
+      "text": "Como escolher os hiperparâmetros, em ordem",
+      "items": [
+        "Comece com r=16 nas quatro projeções de atenção e α = 2r",
+        "Se a validação não acompanha o treino, aumente r (16 → 32 → 64) antes de mexer em α",
+        "Só acrescente as camadas MLP quando a tarefa estiver distante do pré-treino",
+        "Mantenha dropout entre 0,05 e 0,1 e um conjunto de validação por tarefa"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Fundir adaptadores, servir vários e os limites"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ao fim do treino, W e BA podem ser somados numa matriz única: fundido = W + (α/r)·BA. A fusão devolve um modelo comum, sem o custo extra de dois produtos de matriz por camada, e é o caminho para servir o adaptador em produção com latência próxima à do modelo base. É também por isso que o LoRA se destaca em serving: como só o adaptador muda, um mesmo modelo base na memória pode carregar vários adaptadores e alternar entre eles por requisição; trocar de tarefa custa carregar megabytes, não gigabytes."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "adapter = PeftModel.from_pretrained(base_model, \"meu-adaptador\")\nmerged = adapter.merge_and_unload()   # W + (alpha/r) * B @ A numa matriz so\nmerged.save_pretrained(\"modelo-fundido\")"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os limites aparecem quando a tarefa fica distante do que o pré-treino cobriu. A capacidade efetiva do adaptador depende do posto escolhido e do subespaço que ele alcança, e quando a mudança de comportamento exigida é grande demais, nenhum r razoável dá conta — é o momento em que o ajuste completo se justifica, ainda que custe a memória toda de novo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Há ainda o esquecimento catastrófico, atenuado mas não eliminado: adaptar só um subconjunto de pesos preserva melhor o comportamento antigo do que atualizar tudo, mas tarefas que exigem reescrita ampla degradam o que o modelo sabia. E a avaliação precisa ser por tarefa, não pela média: um adaptador que melhora a métrica geral pode piorar justamente o caso que importava, e a única defesa é um conjunto de teste separado para cada tarefa, com o modelo base como linha de base."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "2019",
+          "title": "Adaptadores",
+          "text": "Houlsby e colegas inserem pequenos módulos de gargalo em cada camada e treinam só eles, mostrando que dá para adaptar um modelo grande com uma fração mínima de parâmetros novos."
+        },
+        {
+          "year": "2021",
+          "title": "LoRA",
+          "text": "Hu e colegas, na Microsoft, representam a atualização de peso como o produto de duas matrizes de posto baixo e igualam o ajuste completo em modelos de 175 bilhões de parâmetros com milhares de vezes menos parâmetros treináveis."
+        },
+        {
+          "year": "2022",
+          "title": "PEFT em biblioteca",
+          "text": "As técnicas de adaptação eficiente se consolidam numa biblioteca única, com LoRA, prefix tuning e prompt tuning intercambiáveis, o que as leva do artigo para o fluxo de trabalho comum."
+        },
+        {
+          "year": "2023",
+          "title": "QLoRA",
+          "text": "Dettmers e colegas combinam base quantizada em 4 bits, LoRA e otimizador paginado, e ajustam um modelo de 65 bilhões de parâmetros numa única GPU de 48 GB."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "t509sv5MT0w",
+      "title": "LoRA explained (DeepFindr)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "O adaptador não é o modelo",
+      "text": "Um adaptador pequeno dá a impressão de que ajustar ficou barato, e a economia de memória não dispensa a avaliação. Compare sempre com o modelo base congelado, por tarefa e com um conjunto de teste separado: um LoRA que sobe a métrica média pode esconder regressão justamente no caso raro que motivou o ajuste. E lembre que a base nunca deixa de importar — adaptar um modelo fraco não o torna forte."
     }
   ],
   "inferencia-vllm": [
