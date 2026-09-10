@@ -102,7 +102,7 @@ export function stepNumbersOrdered(ordered: ContentBlock[]): (number | null)[] {
 export function quizSection(index: number, total: number, locale: 'pt' | 'en'): string {
   if (total < 6) return locale === 'pt' ? 'Prova' : 'Exam';
   const third = total / 3;
-  if (index < third) return locale === 'pt' ? 'Parte 1 · Conceitos' : 'Part 1 · Concepts';
+  if (index < third) return locale === 'pt' ? 'Parte 1 · Fundamentos' : 'Part 1 · Foundations';
   if (index < third * 2) return locale === 'pt' ? 'Parte 2 · Aplicação' : 'Part 2 · Application';
-  return locale === 'pt' ? 'Parte 3 · Pegadinhas clássicas' : 'Part 3 · Classic pitfalls';
+  return locale === 'pt' ? 'Parte 3 · Armadilhas clássicas' : 'Part 3 · Classic traps';
 }

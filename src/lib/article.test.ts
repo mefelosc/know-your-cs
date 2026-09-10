@@ -35,10 +35,10 @@ describe('article helpers', () => {
 
   it('quizSection splits long exams into 3 parts, short stays single', () => {
     expect(quizSection(0, 3, 'pt')).toBe('Prova');
-    expect(quizSection(0, 6, 'pt')).toBe('Parte 1 · Conceitos');
+    expect(quizSection(0, 6, 'pt')).toBe('Parte 1 · Fundamentos');
     expect(quizSection(2, 6, 'pt')).toBe('Parte 2 · Aplicação');
-    expect(quizSection(5, 6, 'pt')).toBe('Parte 3 · Pegadinhas clássicas');
-    expect(quizSection(5, 6, 'en')).toBe('Part 3 · Classic pitfalls');
+    expect(quizSection(5, 6, 'pt')).toBe('Parte 3 · Armadilhas clássicas');
+    expect(quizSection(5, 6, 'en')).toBe('Part 3 · Classic traps');
   });
 
   it('orderForLearning canonicalizes wiki-v2 order (steps before timeline/figures/video/callout)', () => {
