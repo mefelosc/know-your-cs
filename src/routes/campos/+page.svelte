@@ -222,6 +222,7 @@
       {#each FIELDS as s, i}
         {@const open = $reviewUnlock || isFieldOpen($progress, counts, s.id)}
         {@const done = isFieldDone($progress, counts, s.id)}
+        {@const isNext = !done && nextField?.id === s.id}
         {@const sc = fieldScore($progress, counts, s.id)}
         {@const pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0}
         {@const cover = fieldCover(s.id)}
@@ -231,7 +232,9 @@
           href={open ? `/campo/${s.id}` : undefined}
           class="group relative w-56 sm:w-64 shrink-0 overflow-hidden rounded-2xl border {done
             ? 'border-stone-900 dark:border-stone-100'
-            : 'border-stone-200 dark:border-stone-800'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
+            : isNext
+              ? 'border-stone-900 dark:border-stone-100 field-next'
+              : 'border-stone-200 dark:border-stone-800'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
             ? 'hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl'
             : 'opacity-75'}"
         >
@@ -252,7 +255,7 @@
               : open
                 ? 'bg-stone-950/70 text-stone-50 border border-stone-50/30'
                 : 'bg-stone-950/70 text-stone-50 border border-stone-50/30'}">
-              {done ? '✓' : open ? `C${i}` : '🔒'}
+              {done ? '✓' : isNext ? '▶' : open ? `C${i}` : '🔒'}
             </span>
             {#if open && !done}
               <span class="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
