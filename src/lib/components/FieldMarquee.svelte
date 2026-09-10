@@ -8,7 +8,11 @@
   /**
    * Vitrine da home: os 17 campos em laço contínuo, da direita para a esquerda.
    * A capa de cada campo é a do seu primeiro bloco (as capas históricas do acervo);
-   * o cartão mostra só número + nome, como pedido.
+   * o cartão mostra só número + nome.
+   * NÃO é clicável de propósito (decisão do dono, 2026-09-10): é vitrine, não porta —
+   * os campos continuam acessíveis pela Jornada. Pelo mesmo motivo o bloco inteiro é
+   * decorativo para leitores de tela (aria-hidden) e quem pede menos movimento recebe
+   * a fileira parada e rolável.
    * Duas cópias idênticas da fileira + translateX(-50%) = laço sem emenda.
    */
 
@@ -37,30 +41,16 @@
   });
 </script>
 
-<div
-  class="marquee"
-  bind:this={track}
-  use:dragscroll
-  role="group"
-  aria-label={$locale === 'pt' ? 'Visão geral dos 17 campos' : 'Overview of the 17 fields'}
->
+<div class="marquee" bind:this={track} use:dragscroll aria-hidden="true">
   <div class="marquee-track">
     {#each [0, 1] as copia}
       {#each cartoes as c (copia + c.id)}
-        <a
-          href={`/campo/${c.id}`}
-          tabindex={copia === 1 ? -1 : 0}
-          aria-hidden={copia === 1 ? 'true' : undefined}
-          class="group relative mr-3 sm:mr-4 w-60 sm:w-72 shrink-0 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl"
+        <div
+          class="relative mr-3 sm:mr-4 w-60 sm:w-72 shrink-0 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass"
         >
           <div class="relative aspect-video overflow-hidden bg-stone-200 dark:bg-stone-800">
             {#if c.src}
-              <img
-                src={c.src}
-                alt=""
-                loading="lazy"
-                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
+              <img src={c.src} alt="" loading="lazy" class="h-full w-full object-cover" />
             {/if}
             <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
             <span class="mono absolute left-2.5 bottom-2 text-[10px] uppercase tracking-[0.15em] text-stone-100 tabular-nums">
@@ -70,7 +60,7 @@
           <div class="p-3">
             <p class="font-bold text-sm leading-snug truncate">{c.title}</p>
           </div>
-        </a>
+        </div>
       {/each}
     {/each}
   </div>
