@@ -347,7 +347,7 @@
           <!-- {#key}: o SSR sai sempre em PT e {@html} não reconcilia na hidratação
                (mesmo remédio do corpo do verbete). -->
           {#key bodyKey}
-            <p class="mt-3 text-[15px] leading-relaxed text-stone-200/90 max-w-3xl">{@html rt(lede.text)}</p>
+            <p class="mt-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-200/90 max-w-3xl">{@html rt(lede.text)}</p>
           {/key}
         {/if}
         <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
