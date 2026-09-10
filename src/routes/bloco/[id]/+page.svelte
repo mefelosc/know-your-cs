@@ -1,7 +1,7 @@
 <script lang="ts">
   import { page } from '$app/stores';
   import { browser } from '$app/environment';
-  import { onMount, tick } from 'svelte';
+  import { onMount, onDestroy, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
   import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS } from '$lib/curriculum';
   import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors } from '$lib/fields';
@@ -48,6 +48,35 @@
   let quizKey = 0;
   let showFieldDone = false;
 
+  // Cutucada da prova: canto de tela quando tudo é visto (complemento do
+  // botão lá de baixo). Some sozinha, some no ✕, e nunca aparece com 100%.
+  let nudgeOn = false;
+  let nudgedFor = '';
+  let nudgeTimer: ReturnType<typeof setTimeout> | null = null;
+  function hideNudge() {
+    nudgeOn = false;
+    if (nudgeTimer) {
+      clearTimeout(nudgeTimer);
+      nudgeTimer = null;
+    }
+  }
+  function armNudge() {
+    hideNudge();
+    nudgeTimer = setTimeout(() => {
+      nudgeOn = true;
+      if (nudgeTimer) clearTimeout(nudgeTimer);
+      nudgeTimer = setTimeout(() => {
+        nudgeOn = false;
+        nudgeTimer = null;
+      }, 15000);
+    }, 900);
+  }
+  $: if (block && allSeen && best < 100 && tab === 'learn' && nudgedFor !== block.id) {
+    nudgedFor = block.id;
+    armNudge();
+  }
+  onDestroy(hideNudge);
+
   $: id = $page.params.id ?? '';
   // SvelteKit reaproveita a página ao navegar entre tópicos:
   // volta sempre para o conteúdo, nunca cai direto no quiz do próximo tópico
@@ -56,6 +85,8 @@
     tab = 'learn';
     quizKey += 1;
     showFieldDone = false;
+    hideNudge();
+    nudgedFor = '';
   }
   $: found = getBlock($locale, id);
   $: fpos = blockField(id);
@@ -385,7 +416,7 @@
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 px-5 mt-0.5 mb-3">{tt($locale, 'fact_sheet')}</p>
             <dl class="text-sm border-t border-stone-100 dark:border-white/5">
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{neighbors.index + 1}/{neighbors.total}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{fpos ? `${fpos.blockIdx + 1}/${fpos.field.blockIds.length}` : ''}</dd></div>
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
               <div class="flex justify-between gap-3 px-5 py-2.5"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{block.quiz.length} {tt($locale, 'fact_questions')}</dd></div>
             </dl>
@@ -492,6 +523,40 @@
           {tt($locale, 'phase_done_close')}
         </button>
       </div>
+    </div>
+  </div>
+{/if}
+
+<!-- Cutucada da prova: canto inferior esquerdo, some sozinha, nunca com 100% -->
+{#if nudgeOn && tab === 'learn' && allSeen && best < 100 && block}
+  <div class="toast-in fixed bottom-4 left-4 z-40 max-w-[300px] rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-900 glass px-4 py-3 shadow-lg" role="status">
+    <div class="flex items-start gap-2">
+      <div class="min-w-0">
+        <p class="font-bold text-sm leading-snug">{$locale === 'pt' ? 'Tudo visto. Pronto para a prova?' : 'All seen. Ready for the quiz?'}</p>
+        <p class="mono mt-1 text-[11px] text-stone-500 tabular-nums">{$locale === 'pt' ? '100% para passar' : '100% to pass'}</p>
+      </div>
+      <button
+        type="button"
+        on:click={hideNudge}
+        aria-label="✕"
+        class="mono ml-auto w-7 h-7 shrink-0 rounded-md text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-900/5 dark:hover:bg-stone-100/10 transition-colors"
+      >✕</button>
+    </div>
+    <div class="mt-2.5 flex gap-2">
+      <button
+        type="button"
+        on:click={() => { hideNudge(); tab = 'quiz'; window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+        class="flex-1 rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-[13px] px-3 py-2.5 hover:opacity-90 transition-opacity"
+      >
+        {$locale === 'pt' ? 'Fazer a prova →' : 'Take the quiz →'}
+      </button>
+      <button
+        type="button"
+        on:click={hideNudge}
+        class="rounded-xl ring-1 ring-stone-300 dark:ring-stone-700 font-semibold text-[13px] px-3 py-2.5 hover:opacity-80 transition-opacity"
+      >
+        {$locale === 'pt' ? 'Depois' : 'Later'}
+      </button>
     </div>
   </div>
 {/if}
