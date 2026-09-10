@@ -43,7 +43,6 @@
   import ResourceCards from '$lib/components/ResourceCards.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
   import { openLightbox } from '$lib/lightbox';
-  import { youtubeIdFromUrl } from '$lib/media';
 
   let tab: 'learn' | 'quiz' = 'learn';
   let quizKey = 0;
@@ -291,23 +290,6 @@
 
     <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-xl px-6 py-6 sm:px-8 sm:py-7 mt-4">
       <h1 class="serif text-3xl sm:text-[2.75rem] font-bold leading-[1.05]">{block.title}</h1>
-      <!-- TESTE (só C0): primeiro vídeo do bloco embutido abaixo do título -->
-      {#if block.areaId === 'c0' && block.videos.length}
-        {@const ytid = youtubeIdFromUrl(block.videos[0].url)}
-        {#if ytid}
-          <div class="mt-5 overflow-hidden rounded-2xl bg-stone-950">
-            <iframe
-              src="https://www.youtube-nocookie.com/embed/{ytid}"
-              title={block.videos[0].title}
-              loading="lazy"
-              allow="accelerometer; encrypted-media; picture-in-picture"
-              allowfullscreen
-              class="block w-full aspect-video"
-            ></iframe>
-            <p class="px-4 py-2.5 text-xs text-stone-400 truncate">{block.videos[0].title}</p>
-          </div>
-        {/if}
-      {/if}
       <p class="text-xl text-amber-700 dark:text-amber-200/90 leading-relaxed mt-3 max-w-3xl">{block.why}</p>
       <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
         {#if done}<span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
