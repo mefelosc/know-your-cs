@@ -9,6 +9,7 @@
   import { level, visibleBlocks } from '$lib/depth';
   import { reviewUnlock } from '$lib/unlock';
   import { orderForLearning, extractTocKind } from '$lib/article';
+  import { renderInline as rt } from '$lib/richtext';
   import { progress, recordBlockScore, recordQuizTry, recordSelfCheck, toggleViewed, viewedCount, isBlockDone, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
   import {
     gamification,
@@ -115,6 +116,7 @@
   $: partial = block ? isBlockPartial($progress, block.id, resCount) : false;
   // Wiki-v2: ordem canônica de leitura (etapas → história → atores → termos → vídeo → prática).
   $: orderedBlocks = topic ? orderForLearning(visibleBlocks(topic.content ?? [], $level)) : [];
+  $: lede = orderedBlocks.find((b) => b.type === 'lede');
   $: tocRaw = block ? extractTocKind(orderedBlocks, $locale) : [];
   // Numera headings como Etapas no índice (timeline/atores/termos seguem sem número).
   $: toc = (() => {
@@ -334,6 +336,13 @@
         {/if}
         <h1 class="serif text-3xl sm:text-[2.75rem] font-bold leading-[1.05] mt-1">{block.title}</h1>
         <p class="text-xl text-amber-700 dark:text-amber-200/90 leading-relaxed mt-3 max-w-3xl">{block.why}</p>
+        {#if lede && 'text' in lede}
+          <!-- {#key}: o SSR sai sempre em PT e {@html} não reconcilia na hidratação
+               (mesmo remédio do corpo do verbete). -->
+          {#key bodyKey}
+            <p class="mt-3 text-[15px] leading-relaxed text-stone-200/90 max-w-3xl">{@html rt(lede.text)}</p>
+          {/key}
+        {/if}
         <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
           {#if done}<span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
           {#if partial}<span class="px-2.5 py-1 rounded-full ring-1 ring-amber-500/60 tabular-nums text-amber-700 dark:text-amber-200 text-[11px] font-bold">◐ {tt($locale, 'partial_label')}</span>{/if}
@@ -400,7 +409,7 @@
           {/if}
           {#if topic?.content?.length}
             {#key bodyKey}
-              <ArticleBody blocks={orderedBlocks} locale={$locale} />
+              <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede />
             {/key}
           {:else if topicErr || !bundle}
             <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-500">

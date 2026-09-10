@@ -8,6 +8,8 @@
 
   export let blocks: ContentBlock[] = [];
   export let locale: 'pt' | 'en' = 'pt';
+  /** O lede sobe para a capa do bloco (page.svelte); aqui só a linha "N passos". */
+  export let hideLede = false;
 
   // Ordem canônica wiki-v2 (derivada direta da prop — reativa sem esconder estado).
   $: ordered = orderForLearning(blocks);
@@ -42,7 +44,9 @@
   {#each ordered as b, i}
     {@const etapa = etapas[i]}
     {#if b.type === 'lede'}
-      <p class="text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{@html rt(b.text)}</p>
+      {#if !hideLede}
+        <p class="text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{@html rt(b.text)}</p>
+      {/if}
       {#if totalSteps > 0}
         <p class="mono mt-3 text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
           {etapaWord}s · {totalSteps} {locale === 'pt' ? 'passos' : 'steps'} · {locale === 'pt' ? 'leia em ordem' : 'read in order'}
