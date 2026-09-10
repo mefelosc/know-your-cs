@@ -89,6 +89,8 @@
     nudgedFor = '';
   }
   $: found = getBlock($locale, id);
+  /** Ver comentário no onMount: força re-render do corpo quando o idioma ≠ PT. */
+  let bodyKey = 0;
   $: fpos = blockField(id);
   $: block = found?.block;
   $: area = found ? getArea($locale, found.area.id) : undefined;
@@ -170,6 +172,10 @@
   }
 
   onMount(() => {
+    // O HTML pré-renderizado sai sempre em PT (SSR não lê o localStorage). O corpo
+    // do verbete usa {@html}, que a hidratação não reconcilia — então, quando o
+    // idioma do visitante não é PT, forçamos a re-renderização completa do corpo.
+    if ($locale !== 'pt') bodyKey = 1;
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
@@ -377,7 +383,9 @@
             </div>
           {/if}
           {#if block.content?.length}
-            <ArticleBody blocks={orderedBlocks} locale={$locale} />
+            {#key bodyKey}
+              <ArticleBody blocks={orderedBlocks} locale={$locale} />
+            {/key}
           {/if}
 
           <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
