@@ -89,6 +89,8 @@
     nudgedFor = '';
   }
   $: found = getBlock($locale, id);
+  /** Título da aba/SEO: as páginas de bloco são as canônicas de conteúdo. */
+  $: docTitle = block ? `${block.title} · Know Your CS` : 'Bloco · Know Your CS';
   /** Ver comentário no onMount: força re-render do corpo quando o idioma ≠ PT. */
   let bodyKey = 0;
   $: fpos = blockField(id);
@@ -260,6 +262,14 @@
     quizKey += 1;
   }
 </script>
+
+<svelte:head>
+  <title>{docTitle}</title>
+  <link rel="canonical" href="/bloco/{id}" />
+  {#if block?.why}
+    <meta name="description" content={block.why} />
+  {/if}
+</svelte:head>
 
 {#if !block || !area || !found}
   <div class="max-w-3xl mx-auto px-4 py-16 text-center">
