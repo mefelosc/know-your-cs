@@ -29,10 +29,10 @@
     for (const l of LEVELS) {
       for (const aid of l.fieldIds) {
         const a = areas.find((x) => x.id === aid);
-        if (a) levelBlocks[l.id].push(...a.topics.map((t) => t.id));
+        if (a) levelBlocks[l.id].push(...a.blocks.map((t) => t.id));
       }
     }
-    for (const a of areas) for (const t of a.topics) depths[t.id] = t.depth ?? 2;
+    for (const a of areas) for (const t of a.blocks) depths[t.id] = t.depth ?? 2;
     const completed = Object.values(levelBlocks)
       .flat()
       .filter((id) => isBlockDone($progress, id, counts[id] ?? 0));

@@ -3,20 +3,20 @@ import { celebrateOnce } from './celebration';
 
 describe('celebrateOnce (popup de fase 1×)', () => {
   it('primeira vez retorna fresh=true e inclui a fase', () => {
-    const { list, fresh } = celebrateOnce([], 'f0');
+    const { list, fresh } = celebrateOnce([], 'c0');
     expect(fresh).toBe(true);
-    expect(list).toEqual(['f0']);
+    expect(list).toEqual(['c0']);
   });
 
   it('repetição retorna fresh=false sem duplicar', () => {
-    const { list, fresh } = celebrateOnce(['f0'], 'f0');
+    const { list, fresh } = celebrateOnce(['c0'], 'c0');
     expect(fresh).toBe(false);
-    expect(list).toEqual(['f0']);
+    expect(list).toEqual(['c0']);
   });
 
   it('fases distintas celebram separadas', () => {
-    const { list, fresh } = celebrateOnce(['f0'], 'f1');
+    const { list, fresh } = celebrateOnce(['c0'], 'c1');
     expect(fresh).toBe(true);
-    expect(list).toEqual(['f0', 'f1']);
+    expect(list).toEqual(['c0', 'c1']);
   });
 });

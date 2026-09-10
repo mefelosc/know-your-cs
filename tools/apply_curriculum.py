@@ -44,25 +44,25 @@ def apply_requires(curriculum: list, lang: str) -> None:
     Valida: máx 3 pré-reqs, todo id existe, buildsOn presente e grafo acíclico.
     """
     deps = json.loads((ROOT / "data" / "requires.json").read_text())
-    ids = {t["id"] for area in curriculum for t in area["topics"]}
+    ids = {t["id"] for area in curriculum for t in area["blocks"]}
     assert set(deps) == ids, f"requires fora de sincronia: {set(deps) ^ ids}"
     for area in curriculum:
-        for topic in area["topics"]:
-            d = deps[topic["id"]]
+        for block in area["blocks"]:
+            d = deps[block["id"]]
             req = d.get("requires", [])
-            assert len(req) <= 3, f"requires>3 em {topic['id']}"
-            assert len(set(req)) == len(req), f"requires duplicado em {topic['id']}"
-            assert topic["id"] not in req, f"auto-require em {topic['id']}"
+            assert len(req) <= 3, f"requires>3 em {block['id']}"
+            assert len(set(req)) == len(req), f"requires duplicado em {block['id']}"
+            assert block["id"] not in req, f"auto-require em {block['id']}"
             for r in req:
-                assert r in ids, f"requires inexistente em {topic['id']}: {r}"
-            assert d.get("buildsOn", {}).get(lang), f"sem buildsOn.{lang} em {topic['id']}"
+                assert r in ids, f"requires inexistente em {block['id']}: {r}"
+            assert d.get("buildsOn", {}).get(lang), f"sem buildsOn.{lang} em {block['id']}"
             depth = d.get("depth", 2)
-            assert depth in (1, 2, 3, 4), f"depth inválido em {topic['id']}"
-            topic["requires"] = req
-            topic["buildsOn"] = d["buildsOn"][lang]
-            topic["depth"] = depth
+            assert depth in (1, 2, 3, 4), f"depth inválido em {block['id']}"
+            block["requires"] = req
+            block["buildsOn"] = d["buildsOn"][lang]
+            block["depth"] = depth
     # aciclicidade (Kahn)
-    order = [t["id"] for area in curriculum for t in area["topics"]]
+    order = [t["id"] for area in curriculum for t in area["blocks"]]
     indeg = {tid: 0 for tid in order}
     outs: dict[str, list[str]] = {tid: [] for tid in order}
     for tid in order:
@@ -82,19 +82,19 @@ def apply_requires(curriculum: list, lang: str) -> None:
 
 
 def check_no_duplicate_resources(curriculum: list, lang: str) -> None:
-    """Nenhuma URL de vídeo/leitura/livro em 2 tópicos (dedup §7).
+    """Nenhuma URL de vídeo/leitura/livro em 2 blocos (dedup §7).
 
     Retratos com teto próprio (máx 2 tópicos, teste em curriculum.test.ts) e
     capas únicas (idem) — ver regra anti-repetição no AGENTS.md.
     """
     seen: dict[str, str] = {}
     for area in curriculum:
-        for topic in area["topics"]:
-            tid = topic["id"]
+        for block in area["blocks"]:
+            tid = block["id"]
             urls = (
-                [(v["url"], "video") for v in topic.get("videos", [])]
-                + [(r["url"], "reading") for r in topic.get("readings", [])]
-                + [(b["url"], "book") for b in topic.get("books", []) if b.get("url")]
+                [(v["url"], "video") for v in block.get("videos", [])]
+                + [(r["url"], "reading") for r in block.get("readings", [])]
+                + [(b["url"], "book") for b in block.get("books", []) if b.get("url")]
             )
             for url, kind in urls:
                 if url in SHARED_URLS:
@@ -126,16 +126,16 @@ def main() -> None:
         n_articles = n_rewritten = n_shuffled = n_videos = n_covers = 0
         pending: list[dict] = []
         for area in curriculum:
-            for topic in area["topics"]:
-                tid = topic["id"]
+            for block in area["blocks"]:
+                tid = block["id"]
                 if tid in videos:
                     assert videos[tid], f"empty videos for {tid} ({lang})"
-                    topic["videos"] = videos[tid]
+                    block["videos"] = videos[tid]
                     n_videos += 1
                 if tid in covers:
                     c = covers[tid]
                     assert c.get("src", "").startswith("https://"), f"cover sem src em {tid}"
-                    topic["cover"] = {
+                    block["cover"] = {
                         "src": c["src"],
                         "alt": c["alt"][lang],
                         "caption": c.get("caption", {}).get(lang, ""),
@@ -144,11 +144,11 @@ def main() -> None:
                     }
                     n_covers += 1
                 if tid in articles:
-                    topic["content"] = articles[tid]
+                    block["content"] = articles[tid]
                     n_articles += 1
                 if tid in quiz_v2:
                     new_quiz = quiz_v2[tid]
-                    old_ids = [q["id"] for q in topic["quiz"]]
+                    old_ids = [q["id"] for q in block["quiz"]]
                     new_ids = [q["id"] for q in new_quiz]
                     removed = set(old_ids) - set(new_ids)
                     assert not removed, f"qid removido em {tid} ({lang}): {removed}"
@@ -166,21 +166,21 @@ def main() -> None:
                         if kind in ("multiple", "visual", "editing"):
                             assert len(q.get("options", [])) == 4, f"options!=4 em {tid}/{q.get('id')}"
                             assert q.get("correctIndex") in (0, 1, 2, 3), f"correctIndex inválido em {tid}/{q.get('id')}"
-                    topic["quiz"] = new_quiz
-                    topic.pop("quizShuffled", None)
+                    block["quiz"] = new_quiz
+                    block.pop("quizShuffled", None)
                     n_rewritten += 1
-                elif not topic.get("quizShuffled"):
-                    pending.extend(topic["quiz"])
-                    topic["quizShuffled"] = True
+                elif not block.get("quizShuffled"):
+                    pending.extend(block["quiz"])
+                    block["quizShuffled"] = True
 
         if pending and attempt is None:
             # encontra o salt que equilibra a distribuição total
             fixed = [0, 0, 0, 0]
             total = 0
             for area in curriculum:
-                for topic in area["topics"]:
-                    if topic["id"] in quiz_v2:
-                        for q in topic["quiz"]:
+                for block in area["blocks"]:
+                    if block["id"] in quiz_v2:
+                        for q in block["quiz"]:
                             fixed[q["correctIndex"]] += 1
                             total += 1
             total += len(pending)
@@ -207,8 +207,8 @@ def main() -> None:
 
         dist = [0, 0, 0, 0]
         for area in curriculum:
-            for topic in area["topics"]:
-                for q in topic["quiz"]:
+            for block in area["blocks"]:
+                for q in block["quiz"]:
                     dist[q["correctIndex"]] += 1
         print(f"[{lang}] articles={n_articles} rewritten={n_rewritten} "
               f"shuffled={n_shuffled} videos={n_videos} covers={n_covers} correctIndex dist={dist}")

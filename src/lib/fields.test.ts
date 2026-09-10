@@ -28,7 +28,7 @@ function doneState(ids: string[]): ProgressState {
   return { quizBest, selfCheck: {}, viewed };
 }
 
-describe('field layer (fields F0-F21)', () => {
+describe('field layer (fields C0-C21)', () => {
   it('cada campo tem pelo menos 6 blocos (10 nas fases-base F0-F15; a fase da ponta nasce com 1 e cresce)', () => {
     FIELDS.forEach((s, i) => {
       const base = Number(s.id.slice(1)) >= 16 ? 6 : 10;
@@ -45,65 +45,65 @@ describe('field layer (fields F0-F21)', () => {
 
   it('exposes stable field ids F0-F21', () => {
     expect(allFieldIds()).toEqual([
-      'f0',
-      'f1',
-      'f2',
-      'f3',
-      'f4',
-      'f5',
-      'f6',
-      'f7',
-      'f8',
-      'f9',
-      'f10',
-      'f11',
-      'f12',
-      'f13',
-      'f14',
-      'f15',
-      'f16',
-      'f17',
-      'f18',
-      'f19',
-      'f20',
-      'f21'
+      'c0',
+      'c1',
+      'c2',
+      'c3',
+      'c4',
+      'c5',
+      'c6',
+      'c7',
+      'c8',
+      'c9',
+      'c10',
+      'c11',
+      'c12',
+      'c13',
+      'c14',
+      'c15',
+      'c16',
+      'c17',
+      'c18',
+      'c19',
+      'c20',
+      'c21'
     ]);
-    expect(getField('f0')?.blockIds).toContain('historia-da-computacao');
-    expect(getField('f15')?.blockIds).toContain('etica-tecnologia');
+    expect(getField('c0')?.blockIds).toContain('historia-da-computacao');
+    expect(getField('c15')?.blockIds).toContain('etica-tecnologia');
     expect(getField('nope')).toBeUndefined();
   });
 
   it('field score counts done blocks', () => {
-    expect(fieldScore(blank, counts, 'f0')).toEqual({ done: 0, total: getField('f0')!.blockIds.length });
+    expect(fieldScore(blank, counts, 'c0')).toEqual({ done: 0, total: getField('c0')!.blockIds.length });
     const one = doneState(['historia-da-computacao']);
-    expect(fieldScore(one, counts, 'f0').done).toBe(1);
-    expect(isFieldDone(one, counts, 'f0')).toBe(false);
+    expect(fieldScore(one, counts, 'c0').done).toBe(1);
+    expect(isFieldDone(one, counts, 'c0')).toBe(false);
   });
 
-  it('locks fields: f1 opens only with f0 at 100%', () => {
-    expect(isFieldOpen(blank, counts, 'f0')).toBe(true);
-    expect(isFieldOpen(blank, counts, 'f1')).toBe(false);
-    const f0 = getField('f0')!;
+  it('locks fields: c1 opens only with c0 at 100%', () => {
+    expect(isFieldOpen(blank, counts, 'c0')).toBe(true);
+    expect(isFieldOpen(blank, counts, 'c1')).toBe(false);
+    const f0 = getField('c0')!;
     const full = doneState(f0.blockIds);
-    expect(isFieldDone(full, counts, 'f0')).toBe(true);
-    expect(isFieldOpen(full, counts, 'f1')).toBe(true);
-    expect(isFieldOpen(full, counts, 'f2')).toBe(false);
+    expect(isFieldDone(full, counts, 'c0')).toBe(true);
+    expect(isFieldOpen(full, counts, 'c1')).toBe(true);
+    expect(isFieldOpen(full, counts, 'c2')).toBe(false);
   });
 
   it('cadeado entre aulas: aula abre com 100% da anterior', () => {
-    const f0 = getField('f0')!;
+    const f0 = getField('c0')!;
     const [first, second] = f0.blockIds;
     expect(isBlockOpen(blank, counts, first)).toBe(true);
     expect(isBlockOpen(blank, counts, second)).toBe(false);
     const one = doneState([first]);
     expect(isBlockOpen(one, counts, second)).toBe(true);
     // aula da fase trancada segue trancada mesmo com anterior feita
-    expect(isBlockOpen(one, counts, getField('f1')!.blockIds[0])).toBe(false);
+    expect(isBlockOpen(one, counts, getField('c1')!.blockIds[0])).toBe(false);
     expect(isBlockOpen(blank, counts, 'nope')).toBe(false);
   });
 
   it('blockField localiza a aula', () => {
-    expect(blockField('bits-bytes')).toMatchObject({ fieldIdx: 4, blockIdx: getField('f4')!.blockIds.indexOf('bits-bytes') });
+    expect(blockField('bits-bytes')).toMatchObject({ fieldIdx: 4, blockIdx: getField('c4')!.blockIds.indexOf('bits-bytes') });
     expect(blockField('nope')).toBeNull();
   });
 

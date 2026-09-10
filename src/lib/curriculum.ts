@@ -31,7 +31,7 @@ export interface OrderedBlock {
 export function getOrderedBlocks(locale: Locale): OrderedBlock[] {
   const areas = getAreas(locale);
   const flat: { area: Area; block: Block }[] = [];
-  for (const area of areas) for (const block of area.topics) flat.push({ area, block });
+  for (const area of areas) for (const block of area.blocks) flat.push({ area, block });
   return flat.map(({ area, block }, index) => ({
     area,
     block,
@@ -68,7 +68,7 @@ export interface LevelMeta {
 export const LEVELS: LevelMeta[] = [
   {
     id: 'intro',
-    fieldIds: ['f0', 'f1', 'f2'],
+    fieldIds: ['c0', 'c1', 'c2'],
     pt: {
       name: 'Intro — experimente',
       tagline: 'Para descobrir se CS é para você: pré-requisitos, matemática e os primeiros programas.',
@@ -82,7 +82,7 @@ export const LEVELS: LevelMeta[] = [
   },
   {
     id: 'core',
-    fieldIds: ['f3', 'f4', 'f5', 'f6', 'f7', 'f8', 'f9', 'f10', 'f11', 'f12'],
+    fieldIds: ['c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'],
     pt: {
       name: 'Core — obrigatório',
       tagline: 'O núcleo que todo graduando cursa: algoritmos, arquitetura, SO, redes, dados, linguagens, engenharia, teoria, distribuídos e segurança.',
@@ -96,7 +96,7 @@ export const LEVELS: LevelMeta[] = [
   },
   {
     id: 'avancado',
-    fieldIds: ['f13', 'f14', 'f15'],
+    fieldIds: ['c13', 'c14', 'c15'],
     pt: {
       name: 'Avançado — eletivas',
       tagline: 'Aprofunde por interesse: escolha a frente que quer dominar.',
@@ -127,5 +127,5 @@ export function allAreaIds(): string[] {
 }
 
 export function allBlockIds(): string[] {
-  return (pt as unknown as Area[]).flatMap((a) => a.topics.map((t) => t.id));
+  return (pt as unknown as Area[]).flatMap((a) => a.blocks.map((t) => t.id));
 }

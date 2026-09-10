@@ -119,7 +119,7 @@ export interface Area {
   title: string;
   tagline: string;
   description: string;
-  topics: Block[];
+  blocks: Block[];
 }
 
 export type SelfCheck = 'yes' | 'maybe' | 'no';

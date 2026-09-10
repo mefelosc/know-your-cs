@@ -11,7 +11,7 @@ const langs = { pt: pt as unknown as Area[], en: en as unknown as Area[] };
 describe('curriculum integrity', () => {
   it('toda prova tem 10 questões', () => {
     for (const areas of Object.values(langs)) {
-      for (const t of areas.flatMap((a) => a.topics)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
         expect(t.quiz.length, t.id).toBe(10);
       }
     }
@@ -25,7 +25,7 @@ describe('curriculum integrity', () => {
       return /a\.C|BC/.test(y) ? -n : n;
     };
     for (const areas of Object.values(langs)) {
-      for (const t of areas.flatMap((a) => a.topics)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
         for (const b of t.content ?? []) {
           if (b.type !== 'timeline') continue;
           const ks = b.items.map((i) => key(i.year));
@@ -38,7 +38,7 @@ describe('curriculum integrity', () => {
   for (const [lang, areas] of Object.entries(langs)) {
     it(`${lang}: every question is valid for its qtype`, () => {
       for (const a of areas) {
-        for (const t of a.topics) {
+        for (const t of a.blocks) {
           expect(t.quiz.length).toBeGreaterThanOrEqual(3);
           for (const q of t.quiz) {
             const kind = q.kind ?? 'multiple';
@@ -70,7 +70,7 @@ describe('curriculum integrity', () => {
       const counts = [0, 0, 0, 0];
       let total = 0;
       for (const a of areas) {
-        for (const t of a.topics) {
+        for (const t of a.blocks) {
           for (const q of t.quiz) {
             if (!counted(q)) continue;
             counts[q.correctIndex]++;
@@ -86,12 +86,12 @@ describe('curriculum integrity', () => {
   });
 
   it('pt/en share the same block structure', () => {
-    const ids = (areas: Area[]) => areas.flatMap((a) => a.topics.map((t) => t.id));
+    const ids = (areas: Area[]) => areas.flatMap((a) => a.blocks.map((t) => t.id));
     expect(ids(langs.en)).toEqual(ids(langs.pt));
   });
 
   it('pt/en quizzes share the same qids in the same order with the same answers', () => {
-    const flat = (areas: Area[]) => areas.flatMap((a) => a.topics);
+    const flat = (areas: Area[]) => areas.flatMap((a) => a.blocks);
     const ptTopics = flat(langs.pt);
     const enTopics = flat(langs.en);
     expect(ptTopics.map((t) => t.id)).toEqual(enTopics.map((t) => t.id));
@@ -117,7 +117,7 @@ describe('curriculum integrity', () => {
 
   it('historia verbete is the full model (timeline + figures + cover + 6-question exam)', () => {
     for (const areas of Object.values(langs)) {
-      const block = areas.flatMap((a) => a.topics).find((t) => t.id === 'historia-da-computacao')!;
+      const block = areas.flatMap((a) => a.blocks).find((t) => t.id === 'historia-da-computacao')!;
       const types = (block.content ?? []).map((b) => b.type);
       expect(types).toContain('timeline');
       expect(types).toContain('figures');
@@ -131,7 +131,7 @@ describe('curriculum integrity', () => {
 
   it('verbete blocks are valid (timeline + figures have content)', () => {
     for (const areas of Object.values(langs)) {
-      for (const t of areas.flatMap((a) => a.topics)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
         for (const b of t.content ?? []) {
           if (b.type === 'timeline') {
             expect(b.items.length).toBeGreaterThanOrEqual(3);
@@ -181,7 +181,7 @@ describe('curriculum integrity', () => {
     // CMU playlist: página bloqueada para bot, sem thumb verificável — exceção única e documentada
     const allow = new Set(['transacoes-nosql: CMU Intro to Databases']);
     for (const areas of Object.values(langs)) {
-      for (const t of areas.flatMap((a) => a.topics)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
         for (const v of t.videos) {
           if (v.url.includes('youtube.com') && !v.url.includes('watch?v=') && !allow.has(`${t.id}: ${v.title}`)) {
             expect((v.thumb ?? '').length, `${t.id}: ${v.title}`).toBeGreaterThan(10);
@@ -193,7 +193,7 @@ describe('curriculum integrity', () => {
 
   it('readings are sites about the block, never the books themselves', () => {
     for (const areas of Object.values(langs)) {
-      for (const t of areas.flatMap((a) => a.topics)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
         const bookTitles = t.books.map((b) => b.title.toLowerCase());
         const bookUrls = t.books.map((b) => (b.url ?? '').toLowerCase()).filter(Boolean);
         for (const r of t.readings) {
@@ -215,7 +215,7 @@ describe('curriculum integrity', () => {
     for (const [lang, areas] of Object.entries(langs)) {
       const arts = lang === 'pt' ? artsPt : artsEn;
       for (const a of areas) {
-        for (const t of a.topics) {
+        for (const t of a.blocks) {
           const embeds = new Set(
             ((arts as Record<string, ContentBlock[]>)[t.id] ?? [])
               .filter((b) => b.type === 'video')
@@ -232,7 +232,7 @@ describe('curriculum integrity', () => {
 
   it('every resource (video/reading/book) has a one-line desc', () => {
     for (const areas of Object.values(langs)) {
-      for (const t of areas.flatMap((a) => a.topics)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
         for (const r of [...t.videos, ...t.readings, ...t.books]) {
           expect((r.desc ?? '').length, `${t.id}: ${r.title}`).toBeGreaterThan(10);
         }
@@ -240,10 +240,10 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('no resource URL repeats across topics (dedup; portraits excepted)', () => {
+  it('no resource URL repeats across blocks (dedup; portraits excepted)', () => {
     for (const areas of Object.values(langs)) {
       const seen = new Map<string, string>();
-      for (const t of areas.flatMap((a) => a.topics)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
         for (const u of [...t.videos.map((v) => v.url), ...t.readings.map((r) => r.url), ...t.books.map((b) => b.url ?? '')].filter(Boolean)) {
           expect(seen.has(u), `${t.id} reuses ${u} (first in ${seen.get(u)})`).toBe(false);
           seen.set(u, t.id);
@@ -254,9 +254,9 @@ describe('curriculum integrity', () => {
 
   it('requires form a valid guide graph (§4)', () => {
     for (const areas of Object.values(langs)) {
-      const topics = areas.flatMap((a) => a.topics);
-      const ids = new Set(topics.map((t) => t.id));
-      for (const t of topics) {
+      const blocks = areas.flatMap((a) => a.blocks);
+      const ids = new Set(blocks.map((t) => t.id));
+      for (const t of blocks) {
         const req = t.requires ?? [];
         expect(req.length, `${t.id} requires>3`).toBeLessThanOrEqual(3);
         expect(new Set(req).size, `${t.id} requires duplicado`).toBe(req.length);
@@ -265,19 +265,19 @@ describe('curriculum integrity', () => {
         expect((t.buildsOn ?? '').length, `${t.id} sem buildsOn`).toBeGreaterThan(10);
       }
       // acíclico
-      const indeg = new Map(topics.map((t) => [t.id, 0]));
-      const outs = new Map(topics.map((t) => [t.id, [] as string[]]));
-      for (const t of topics) for (const r of t.requires ?? []) { outs.get(r)!.push(t.id); indeg.set(t.id, indeg.get(t.id)! + 1); }
-      const q = topics.filter((t) => indeg.get(t.id) === 0).map((t) => t.id);
+      const indeg = new Map(blocks.map((t) => [t.id, 0]));
+      const outs = new Map(blocks.map((t) => [t.id, [] as string[]]));
+      for (const t of blocks) for (const r of t.requires ?? []) { outs.get(r)!.push(t.id); indeg.set(t.id, indeg.get(t.id)! + 1); }
+      const q = blocks.filter((t) => indeg.get(t.id) === 0).map((t) => t.id);
       let seen = 0;
       while (q.length) { const c = q.pop()!; seen++; for (const n of outs.get(c)!) { indeg.set(n, indeg.get(n)! - 1); if (indeg.get(n) === 0) q.push(n); } }
-      expect(seen).toBe(topics.length);
+      expect(seen).toBe(blocks.length);
     }
   });
 
   it('depth é 1-4 em todo bloco (§6)', () => {
     for (const areas of Object.values(langs)) {
-      for (const t of areas.flatMap((a) => a.topics)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
         expect([1, 2, 3, 4]).toContain(t.depth ?? 2);
       }
     }
@@ -285,10 +285,10 @@ describe('curriculum integrity', () => {
 
   it('requires point to same-or-earlier phases (§4, sem trava futura)', () => {
     for (const areas of Object.values(langs)) {
-      const topics = areas.flatMap((a) => a.topics);
-      const byId = new Map(topics.map((t) => [t.id, t]));
+      const blocks = areas.flatMap((a) => a.blocks);
+      const byId = new Map(blocks.map((t) => [t.id, t]));
       const phaseOf = (id: string) => FIELDS.findIndex((s) => s.blockIds.includes(id));
-      for (const t of topics) {
+      for (const t of blocks) {
         for (const r of t.requires ?? []) {
           expect(byId.has(r), `${t.id} requires ${r}?`).toBe(true);
           expect(phaseOf(r), `${t.id} requer ${r} de fase futura`).toBeLessThanOrEqual(phaseOf(t.id));
@@ -297,10 +297,10 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('intro topics have covers', () => {
+  it('intro blocks have covers', () => {
     for (const areas of Object.values(langs)) {
       for (const bid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {
-        const block = areas.flatMap((a) => a.topics).find((t) => t.id === bid);
+        const block = areas.flatMap((a) => a.blocks).find((t) => t.id === bid);
         expect(block?.cover?.src).toMatch(/^https:\/\//);
       }
     }
@@ -309,7 +309,7 @@ describe('curriculum integrity', () => {
   it('every block has at least one video with a valid URL', () => {
     for (const areas of Object.values(langs)) {
       for (const a of areas) {
-        for (const t of a.topics) {
+        for (const t of a.blocks) {
           expect(t.videos.length).toBeGreaterThanOrEqual(1);
           for (const v of t.videos) {
             expect(v.title.length).toBeGreaterThan(5);
@@ -320,10 +320,10 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('intro topics have wiki-style articles with media', () => {
+  it('intro blocks have wiki-style articles with media', () => {
     for (const areas of Object.values(langs)) {
       for (const bid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {
-        const block = areas.flatMap((a) => a.topics).find((t) => t.id === bid);
+        const block = areas.flatMap((a) => a.blocks).find((t) => t.id === bid);
         const blocks = block?.content ?? [];
         expect(blocks.length).toBeGreaterThan(4);
         expect(blocks.some((b) => b.type === 'lede')).toBe(true);
@@ -335,7 +335,7 @@ describe('curriculum integrity', () => {
   it('retratos de atores aparecem em no máx 2 blocos (sem Hopper em toda aula)', () => {
     for (const areas of Object.values(langs)) {
       const seen = new Map<string, Set<string>>();
-      for (const t of areas.flatMap((a) => a.topics)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
         for (const b of t.content ?? []) {
           if (b.type !== 'figures') continue;
           for (const item of b.items) {
@@ -354,7 +354,7 @@ describe('curriculum integrity', () => {
   it('capas são únicas por bloco', () => {
     for (const areas of Object.values(langs)) {
       const seen = new Map<string, string>();
-      for (const t of areas.flatMap((a) => a.topics)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
         const src = t.cover?.src ?? '';
         expect(seen.has(src), `${t.id} repete capa de ${seen.get(src)}`).toBe(false);
         if (src) seen.set(src, t.id);
