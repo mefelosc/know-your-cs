@@ -7,7 +7,6 @@
   import { reviewUnlock } from '$lib/unlock';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
-  import { youtubeIdFromUrl } from '$lib/media';
 
   $: fieldId = $page.params.id ?? '';
   $: field = getField(fieldId);
@@ -107,23 +106,6 @@
                     <span class="ml-auto font-bold">{done ? '✓' : isNow ? '▶' : '→'}</span>
                   </span>
                 </a>
-                <!-- TESTE (só C0): primeiro vídeo do bloco embutido abaixo do título -->
-                {#if field.id === 'c0' && block.videos.length}
-                  {@const ytid = youtubeIdFromUrl(block.videos[0].url)}
-                  {#if ytid}
-                    <div class="mt-2 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-stone-950">
-                      <iframe
-                        src="https://www.youtube-nocookie.com/embed/{ytid}"
-                        title={block.videos[0].title}
-                        loading="lazy"
-                        allow="accelerometer; encrypted-media; picture-in-picture"
-                        allowfullscreen
-                        class="block w-full aspect-video"
-                      ></iframe>
-                      <p class="px-3 py-2 text-xs text-stone-400 truncate">{block.videos[0].title}</p>
-                    </div>
-                  {/if}
-                {/if}
               {:else}
                 <span class="block rounded-2xl border border-stone-200 dark:border-stone-800 p-4 opacity-60" title={$t('unlock_hint')}>
                   <span class="mono text-[10px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">{$locale === 'pt' ? 'Bloco' : 'Block'} {i + 1}/{field.blockIds.length} · {$t('locked')}</span>
