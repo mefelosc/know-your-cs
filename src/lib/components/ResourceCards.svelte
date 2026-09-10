@@ -46,24 +46,26 @@
   // o Svelte 5 não reavalia chamadas que escondem estado — mesmo bug do quiz)
   // pt: Desmarcar / Marcar como visto · en: Unmark / Mark as seen
 
-  $: groups = (['video', 'reading', 'book'] as ResourceKind[]).map((kind) => ({
-    kind,
-    items: resources.filter((r) => r.kind === kind)
-  }));
+  $: groups = (['video', 'reading', 'book'] as ResourceKind[])
+    .map((kind) => ({ kind, items: resources.filter((r) => r.kind === kind) }))
+    .filter((g) => g.items.length > 0);
 </script>
 
-<div class="space-y-6">
+<!-- Colunas lado a lado: cada tipo é uma coluna com os seus cards embaixo.
+     auto-fit + minmax deixa 3 colunas quando cabe e 1 no celular, sem buraco
+     quando um tipo não existe no bloco. -->
+<div class="grid gap-x-5 gap-y-6" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr))">
   {#each groups as g}
     {#if g.items.length}
       {@const meta = KIND_META[g.kind]}
       {@const seenCount = g.items.filter((r) => viewed[rid(r.idx)]).length}
-      <section>
+      <section class="min-w-0">
         <div class="flex items-baseline gap-2 mb-1">
           <h3 class="font-bold text-[15px]"><span class="mr-1.5">{meta.icon}</span>{locale === 'pt' ? meta.pt : meta.en}</h3>
           <span class="mono text-[11px] text-stone-500 tabular-nums">{seenCount}/{g.items.length}</span>
         </div>
         <p class="text-[13px] text-stone-500 mb-3">{locale === 'pt' ? meta.hintPt : meta.hintEn}</p>
-        <div class="flex flex-wrap gap-3">
+        <div class="flex flex-col gap-3">
           {#each g.items as r}
             {@const id = rid(r.idx)}
             {@const isSeen = !!viewed[id]}
@@ -72,7 +74,7 @@
             {@const label =
               isSeen ? (locale === 'pt' ? 'Desmarcar' : 'Unmark') : (locale === 'pt' ? 'Marcar como visto' : 'Mark as seen')}
             <article
-              class="w-[212px] sm:w-[232px] shrink-0 flex flex-col overflow-hidden rounded-2xl ring-1 transition-all hover:shadow-md {isSeen
+              class="w-full flex flex-col overflow-hidden rounded-2xl ring-1 transition-all hover:shadow-md {isSeen
                 ? 'ring-stone-300 dark:ring-stone-700 bg-stone-100/60 dark:bg-white/[0.03]'
                 : 'ring-stone-900/10 dark:ring-white/10 bg-[#faf6ee] dark:bg-transparent glass shadow-sm'}"
             >
