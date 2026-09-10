@@ -30663,45 +30663,462 @@
   "refatoracao-legado": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Refatoração e strangler fig em legado ainda será escrito do zero — Transforma sistema real sem rewrite big-bang antes de modernizar. Volte em breve para o conteúdo completo."
+      "text": "Todo time herda código que ninguém quer tocar. Ele funciona, ninguém sabe bem por quê, e cada mudança parece um risco de derrubar a produção. Refatorar é melhorar a estrutura interna sem mudar o comportamento que os usuários veem, e isso é parte normal da [engenharia de software](https://pt.wikipedia.org/wiki/Engenharia_de_software) e da [manutenção de software](https://pt.wikipedia.org/wiki/Manuten%C3%A7%C3%A3o_de_software). O erro clássico é apostar que uma reescrita total resolve tudo — e descobrir, meses depois, que o sistema novo ainda não cobre metade dos casos do antigo. Este bloco mostra o caminho oposto: passos pequenos, testes que travam o comportamento atual e uma migração que substitui o legado por partes."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Sintoma: o código que ninguém quer tocar"
+    },
+    {
+      "type": "paragraph",
+      "text": "O sintoma aparece nas conversas, não nos relatórios. Ninguém quer assumir a alteração naquele módulo. O chamado fica parado porque a única pessoa que entendia o fluxo saiu da empresa. Cada bug na fila recebe um adiamento indefinido."
+    },
+    {
+      "type": "paragraph",
+      "text": "Essa paralisia tem causa concreta: não há como saber o que vai quebrar. Sem testes, qualquer edição é um salto no escuro. O custo que se acumula é a dívida técnica: cada mudança fica mais lenta até a equipe preferir contornar o código em vez de consertá-lo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Testes de caracterização antes de mexer"
+    },
+    {
+      "type": "paragraph",
+      "text": "Antes de mudar uma linha, escreva um teste que registre o que o código faz hoje. O nome vem do objetivo: ele descreve a característica atual, não a que você gostaria de ter. Se o imposto é aplicado depois do desconto, o teste afirma esse resultado — mesmo que pareça estranho."
+    },
+    {
+      "type": "paragraph",
+      "text": "Esse teste funciona como [teste de regressão](https://pt.wikipedia.org/wiki/Teste_de_regress%C3%A3o) durante todo o trabalho. Ele não precisa ser bonito nem ter nomes perfeitos. Precisa falhar no instante em que o comportamento mudar sem que ninguém tenha pedido."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def test_total_do_carrinho_legado():\n    # Caracterização: afirma o comportamento de HOJE, mesmo que pareça estranho.\n    pedido = Pedido(itens=[Item(\"livro\", 100.0)])\n    assert calcular_total(pedido) == 89.90  # desconto aplicado depois do frete\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Refatorar em passos pequenos"
+    },
+    {
+      "type": "paragraph",
+      "text": "[Refatoração](https://pt.wikipedia.org/wiki/Refatora%C3%A7%C3%A3o) é mudar a estrutura sem mudar o comportamento observável. Isso só é seguro se a suíte de testes rodar a cada passo. Um passo é pequeno quando você o descreve em uma frase e desfaz em segundos."
+    },
+    {
+      "type": "paragraph",
+      "text": "O catálogo de [padrão de projeto](https://pt.wikipedia.org/wiki/Padr%C3%A3o_de_projeto_de_software) ajuda aqui: extrair uma função, renomear uma variável, isolar uma dependência atrás de uma interface. Cada um desses movimentos é conhecido e tem efeito previsível."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Nunca misture refatoração com funcionalidade nova no mesmo commit.",
+        "Rode a suíte e a [integração contínua](https://pt.wikipedia.org/wiki/Integra%C3%A7%C3%A3o_cont%C3%ADnua) a cada commit pequeno.",
+        "Renomeie para revelar a intenção antes de mover blocos de código.",
+        "Pare quando o teste ficar vermelho e conserte antes de continuar.",
+        "Deixe o código mais fácil de apagar do que de estender quando a peça for descartável."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Strangler fig: envolver e substituir"
+    },
+    {
+      "type": "paragraph",
+      "text": "Reescrever tudo de uma vez falha porque o sistema antigo continua mudando enquanto o novo é construído. O padrão strangler fig faz o contrário: coloca o sistema novo na frente, roteia uma fatia pequena do tráfego para ele e cresce por dentro até o antigo poder ser desligado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A parte que dá errado nesse caminho é a comparação. Roteie 5% do tráfego, capture a entrada e a saída dos dois lados e compare. Quando os resultados divergem, você tem um caso concreto para corrigir — e o legado segue atendendo os outros 95% dos usuários."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Quando NÃO refatorar"
+    },
+    {
+      "type": "paragraph",
+      "text": "Refatorar custa tempo e risco, e nem sempre é a melhor saída. Se o módulo será descartado em poucas semanas, investir em testes de caracterização não se paga. Nesse caso, congele o módulo, escreva o novo ao lado e migre."
+    },
+    {
+      "type": "paragraph",
+      "text": "Também não refatore por estética enquanto o produto está em queda e a prioridade é parar o sangramento. A decisão é econômica: compare o custo de conviver com o código com o custo de mexer nele com segurança."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1992",
+          "title": "A metáfora da dívida técnica",
+          "text": "Ward Cunningham descreve a dívida técnica para explicar por que atalhos no código cobram juros em cada mudança futura."
+        },
+        {
+          "year": "1999",
+          "title": "Refactoring de Fowler",
+          "text": "Martin Fowler publica Refactoring e dá nome a um catálogo de transformações pequenas que preservam o comportamento observável."
+        },
+        {
+          "year": "2004",
+          "title": "Testes de caracterização",
+          "text": "Michael Feathers publica Working Effectively with Legacy Code e formaliza o teste de caracterização como rede de segurança antes de mexer."
+        },
+        {
+          "year": "2015",
+          "title": "Strangler fig em migrações",
+          "text": "Sam Newman populariza o strangler fig como caminho para quebrar um monolito legado em serviços, substituindo o sistema por partes."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "4neQ7h2_Odw",
+      "title": "Código Limpo: boas práticas de programação (Nerdzão)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "O que praticar e onde errar menos",
+      "text": "Pratique em um módulo pequeno e feio: escreva três testes de caracterização, refatore em commits de uma frase e mantenha a suíte verde. O erro que mais custa é misturar mudança de comportamento com refatoração na mesma alteração. O segundo é acreditar que o sistema novo está pronto antes de comparar resultados reais lado a lado com o antigo."
     }
   ],
   "cripto-aplicada-tls": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Cripto aplicada: TLS, certificados e segredos ainda será escrito do zero — Converte teoria em canais seguros e gestão de segredos. Volte em breve para o conteúdo completo."
+      "text": "Você abre o site do banco, o cadeado aparece e digita a senha. Isso é criptografia aplicada em ação: o TLS negocia chaves, o certificado prova quem é o servidor e o canal sai cifrado. O problema é que poucos times entendem o que o cadeado realmente garante. Chave privada vaza em repositório, certificado expira de madrugada e o alerta de erro é clicado como se fosse ruído. A teoria está em [criptografia](https://pt.wikipedia.org/wiki/Criptografia) e em [TLS](https://pt.wikipedia.org/wiki/Transport_Layer_Security); a dor mora na operação."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — O handshake TLS em três idas e vindas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Antes de qualquer byte útil, cliente e servidor combinam parâmetros. O cliente manda o que suporta: versão do protocolo e algoritmos de cifra. O servidor escolhe uma combinação e devolve o certificado dele. No fim, os dois derivam a mesma chave de sessão sem nunca trocá-la em texto claro. Esse acordo é o handshake do [TLS](https://pt.wikipedia.org/wiki/Transport_Layer_Security)."
+    },
+    {
+      "type": "paragraph",
+      "text": "O detalhe que evita desastre é a troca de chaves efêmera. Cada sessão usa uma chave pública temporária. Se alguém grava o tráfego hoje e rouba a chave privada do servidor amanhã, ainda assim não decifra a sessão antiga. Isso é o sigilo encaminhado, ou forward secrecy."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Certificados e a cadeia de confiança"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um [certificado digital](https://pt.wikipedia.org/wiki/Certificado_digital) liga uma chave pública a um nome. Ele não se prova sozinho: é assinado por uma autoridade certificadora. O navegador confia nessa autoridade, que assinou o certificado, que aponta para a chave pública do servidor. Quebrar um elo derruba a cadeia inteira."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [infraestrutura de chaves públicas](https://pt.wikipedia.org/wiki/Infraestrutura_de_chaves_p%C3%BAblicas) sustenta esse sistema. A autoridade usa a própria chave privada para assinar, e todos verificam com a chave pública dela. Aqui entra a [assinatura digital](https://pt.wikipedia.org/wiki/Assinatura_digital) junto de uma [função hash criptográfica](https://pt.wikipedia.org/wiki/Fun%C3%A7%C3%A3o_hash_criptogr%C3%A1fica), que mostra se o certificado foi alterado."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Onde a cripto aplicada falha"
+    },
+    {
+      "type": "paragraph",
+      "text": "HTTPS com certificado inválido é o caso mais comum. O time aceita um certificado expirado ou autoassinado para resolver rápido e desliga a verificação. A partir dali, qualquer intermediário se passa pelo servidor. O [HTTPS](https://pt.wikipedia.org/wiki/HTTPS) só é seguro enquanto alguém verifica a cadeia."
+    },
+    {
+      "type": "paragraph",
+      "text": "Downgrade é o segundo padrão de falha. Um atacante força a negociação para uma versão antiga, sem as proteções atuais. Chave privada vazada é o terceiro: ela permite assinar certificados falsos e decifrar tudo que não usou chave efêmera."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Segredos: cofre, rotação e variáveis de ambiente"
+    },
+    {
+      "type": "paragraph",
+      "text": "Uma senha de banco em variável de ambiente vaza no dump de processo, no log de erro e no core dump. Cofre de segredos é o serviço que guarda credenciais cifradas e entrega sob autenticação. Rotação é trocar a chave de tempos em tempos sem parar o serviço."
+    },
+    {
+      "type": "paragraph",
+      "text": "Sem rotação, um vazamento tem validade infinita. Com rotação automática, o dano tem prazo. O erro comum é rotacionar a chave e esquecer os sistemas que a consomem."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Mão na massa com openssl"
+    },
+    {
+      "type": "paragraph",
+      "text": "Você não precisa de navegador para inspecionar um canal. O openssl fala TLS direto e mostra o certificado, a cadeia e as datas. Rode contra um domínio real e confirme cada campo."
+    },
+    {
+      "type": "list",
+      "items": [
+        "s_client abre a conexão e imprime o certificado apresentado.",
+        "x509 lê um certificado de arquivo e extrai campos.",
+        "-servername envia o nome do host, exigido em servidores com vários sites.",
+        "showcerts exibe a cadeia de certificados inteira.",
+        "-noout evita imprimir o certificado em base64."
+      ]
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "openssl s_client -connect exemplo.com:443 -servername exemplo.com\nopenssl s_client -connect exemplo.com:443 -servername exemplo.com -showcerts\nopenssl x509 -in cert.pem -noout -dates\nopenssl x509 -in cert.pem -noout -subject -issuer"
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1995",
+          "text": "A Netscape lança o SSL 2.0 e o HTTPS começa a proteger o comércio na web que estava nascendo.",
+          "title": "SSL 2.0 e o HTTPS"
+        },
+        {
+          "year": "1999",
+          "text": "O TLS 1.0 é publicado como RFC 2246 e substitui o SSL, padronizando o handshake e o uso de certificados X.509.",
+          "title": "TLS 1.0 padroniza o handshake"
+        },
+        {
+          "year": "2014",
+          "text": "O Heartbleed expõe a memória de servidores OpenSSL e força a rotação em massa de chaves e certificados.",
+          "title": "Heartbleed expõe a memória do OpenSSL"
+        },
+        {
+          "year": "2018",
+          "text": "O TLS 1.3 é finalizado, remove cifras antigas e passa a exigir sigilo encaminhado por padrão.",
+          "title": "TLS 1.3 exige sigilo encaminhado"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "k4R8VOJ5mJg",
+      "title": "SSL/TLS — o que é, diferenças e versões, parte 1 (SegInfoBrasil)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Regra prática",
+      "text": "O cadeado prova que há uma cadeia de confiança até uma autoridade certificadora e que o canal está cifrado. Ele não prova que o site é honesto, que a chave privada está guardada em cofre nem que os segredos da aplicação são rotacionados. Verifique, rotacione e monitore: cripto aplicada vive de disciplina, não de configuração única."
     }
   ],
   "pentest-red-team": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Pentest e red team: metodologia e reporte ainda será escrito do zero — Pensa como atacante para validar as defesas construídas. Volte em breve para o conteúdo completo."
+      "text": "Você aplica patches, liga o firewall e exige autenticação em dois fatores. Mesmo assim, não sabe se essas defesas resistem a alguém que ataca de propósito. O [teste de penetração](https://pt.wikipedia.org/wiki/Teste_de_penetra%C3%A7%C3%A3o) existe para responder isso com evidência. Sem método e sem autorização, porém, ele vira invasão — e o relatório vira prova contra você."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Autorização e escopo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo teste começa com um contrato assinado. Sem documento, sem datas e sem lista de alvos, o trabalho é crime, independente da intenção. O escopo define IPs, domínios, horário permitido, contatos de emergência e o que está fora. Um teste sério escreve as regras de engajamento primeiro e só abre o terminal depois."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [segurança de computadores](https://pt.wikipedia.org/wiki/Seguran%C3%A7a_de_computadores) depende de confiança entre as partes. Se o alvo cai por acidente, a cláusula de escopo é o que separa um exercício autorizado de um incidente reportável."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Reconhecimento e enumeração"
+    },
+    {
+      "type": "paragraph",
+      "text": "Reconhecimento coleta informação sem agredir o alvo. Mapeia domínios, faixas de IP, tecnologia, e-mails e pessoas. Enumeração vai além: lista portas abertas, serviços, versões e nomes de usuário válidos. É aqui que a maioria dos testes encontra o caminho de entrada, antes de qualquer exploração."
+    },
+    {
+      "type": "paragraph",
+      "text": "Uma [vulnerabilidade](https://pt.wikipedia.org/wiki/Vulnerabilidade_%28computa%C3%A7%C3%A3o%29) explorável quase sempre aparece antes do exploit: versão desatualizada, painel administrativo exposto, credencial padrão. Esses sinais são o resultado direto de uma enumeração cuidadosa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Explorar para provar impacto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Explorar serve para provar que o problema é real, não para causar dano. O testador avança até onde o escopo permite, captura evidência e para. Ferramentas como o [Metasploit](https://pt.wikipedia.org/wiki/Metasploit) automatizam a exploração, mas a decisão de usar força continua humana."
+    },
+    {
+      "type": "paragraph",
+      "text": "Pós-exploração é onde o impacto fica claro: quais dados foram lidos, quais sistemas foram alcançados, quanto tempo o acesso durou. Sem essa medição, o achado é só uma curiosidade técnica. Exploit que não leva a lugar nenhum prova bug, não prova risco."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Pentest não é red team"
+    },
+    {
+      "type": "paragraph",
+      "text": "Pentest é um projeto com começo, fim e escopo. O objetivo é achar o maior número de falhas no tempo contratado. Red team é simulação de adversário: um objetivo definido, como alcançar dados financeiros, e liberdade para tentar caminhos variados, inclusive engenharia social."
+    },
+    {
+      "type": "paragraph",
+      "text": "O red team mede a capacidade de detecção e resposta, não só a existência de brechas. Um cenário de [ataque de negação de serviço](https://pt.wikipedia.org/wiki/Ataque_de_nega%C3%A7%C3%A3o_de_servi%C3%A7o) pode ser simulado para medir o tempo de reação. O pentest, em geral, não testa isso."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — O relatório é o produto final"
+    },
+    {
+      "type": "paragraph",
+      "text": "O teste termina quando o relatório é entregue e aceito. Um relatório sem evidência, sem severidade e sem remediação não gera mudança. Cada achado precisa de reprodução passo a passo, captura de tela ou log, e uma recomendação concreta. O [OWASP](https://pt.wikipedia.org/wiki/OWASP) mantém guias que ajudam a padronizar essa escrita."
+    },
+    {
+      "type": "paragraph",
+      "text": "Escreva para dois leitores: o executivo precisa do risco em uma página, o time técnico precisa do detalhe reproduzível. Severidade sem contexto de negócio atrapalha a priorização e faz o relatório ser ignorado."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Sumário executivo — risco geral em linguagem de negócio",
+        "Escopo e limitações — o que foi testado, quando e o que ficou fora",
+        "Achados — descrição, evidência e severidade (CVSS ou equivalente)",
+        "Reprodução — passos que permitem ao time confirmar cada falha",
+        "Remediação — correção recomendada e prioridade",
+        "Anexos — logs, capturas e parâmetros brutos"
+      ]
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Reconhecimento passivo: consulta registros publicos\nwhois alvo.example\n\n# Cabecalhos HTTP sem baixar o corpo inteiro\ncurl -I https://alvo.example\n\n# Enumeracao de servicos e versoes (somente com autorizacao)\nnmap -sV alvo.example"
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1993",
+          "text": "O termo \"teste de penetração\" passa a aparecer na literatura de segurança como processo documentado, e não como truque isolado.",
+          "title": "Pentest vira processo documentado"
+        },
+        {
+          "year": "2001",
+          "text": "Nasce a OWASP, que publica guias e listas de risco e dá aos testadores uma referência pública e reutilizável.",
+          "title": "Nasce a OWASP"
+        },
+        {
+          "year": "2015",
+          "text": "O framework MITRE ATT&CK se torna público e organiza táticas e técnicas de adversários reais em uma base consultável.",
+          "title": "MITRE ATT&CK organiza as técnicas"
+        },
+        {
+          "year": "2020",
+          "text": "Programas de divulgação coordenada e bug bounty consolidam o reporte responsável como parte do método de teste.",
+          "title": "Divulgação coordenada e bug bounty"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "ngN2gph1GUk",
+      "title": "Uma breve introdução ao Hacking (Colóquios de Ciência da Computação)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Autorização primeiro",
+      "text": "Nenhuma técnica compensa a falta de contrato. Se o escopo não está assinado, não comece: escreva as regras de engajamento e peça a assinatura antes de abrir qualquer ferramenta."
     }
   ],
   "resposta-incidentes": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Resposta a incidentes e forense aplicada ainda será escrito do zero — Capstone: quando a defesa falha, conter, investigar e aprender. Volte em breve para o conteúdo completo."
+      "text": "A defesa falhou. O alerta chega às 2h17 e ninguém de plantão sabe se a máquina comprometida pode ser desligada, quem precisa ser avisado antes do meio-dia nem o que a investigação de amanhã vai exigir que a equipe acabou de apagar ao reiniciar o servidor. Resposta a incidentes é a disciplina que transforma esse pânico em uma sequência previsível de decisões: conter o dano primeiro, preservar a evidência necessária para entender o que aconteceu e fechar o ciclo com um postmortem que muda o sistema. Sem esse processo, a organização repete o mesmo incidente e culpa a mesma pessoa. Ver [Forense computacional](https://pt.wikipedia.org/wiki/Forense_computacional) e [Segurança da informação](https://pt.wikipedia.org/wiki/Seguran%C3%A7a_da_informa%C3%A7%C3%A3o)."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — O ciclo de resposta em seis fases"
+    },
+    {
+      "type": "paragraph",
+      "text": "O NIST SP 800-61 descreve a resposta a incidentes como um ciclo de seis fases: preparação, detecção e análise, contenção, erradicação, recuperação e atividades pós-incidente. Nenhuma fase termina de forma limpa — a contenção costuma revelar um segundo host comprometido que manda a equipe de volta à análise."
+    },
+    {
+      "type": "paragraph",
+      "text": "A preparação acontece meses antes do incidente: contatos de plantão atualizados, acesso privilegiado documentado, imagens forenses de referência e canais de comunicação que não dependem da infraestrutura sob ataque. Quando o incidente chega, essa preparação é a diferença entre decisões em minutos e reuniões para definir o que fazer. Ela se apoia no trabalho mais amplo do [Plano de continuidade de negócios](https://pt.wikipedia.org/wiki/Plano_de_continuidade_de_neg%C3%B3cios)."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Triagem: o que é incidente e o que é ruído"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um SOC recebe milhares de alertas por dia e quase todos são falsos positivos. Triagem é o trabalho de separar um evento de segurança — algo observável, como um login fora de horário — de um incidente, que é o evento confirmado com impacto real ou potencial. A severidade combina três eixos: alcance (quantos sistemas), impacto no negócio e estágio da intrusão."
+    },
+    {
+      "type": "paragraph",
+      "text": "A classificação errada custa caro nos dois sentidos. Subestimar um incidente dá tempo ao atacante para se mover lateralmente; superestimar queima a equipe de plantão e treina a organização a ignorar o canal de alerta. Por isso a triagem precisa de critérios escritos, não de intuição sob pressão."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Ordem de volatilidade: colete antes de desligar"
+    },
+    {
+      "type": "paragraph",
+      "text": "A evidência mais frágil desaparece primeiro. Memória RAM, conexões de rede ativas e processos em execução vivem minutos; o disco sobrevive horas ou dias. Essa hierarquia é a ordem de volatilidade, e ela define a sequência de coleta."
+    },
+    {
+      "type": "paragraph",
+      "text": "É aqui que a forense precisa que você NÃO faça o que parece razoável: não desligue a máquina, não reinicie, não rode limpadores, não instale ferramentas no host sob suspeita. Desligar apaga processos, conexões e a chave de criptografia que existe só na RAM. Trabalhe de uma mídia externa ou de um console de rede, e trate o sistema como uma cena que precisa permanecer intocada até ser imagiada."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Registradores e cache da CPU — segundos, praticamente inacessíveis sem congelar o sistema.",
+        "Memória RAM e conexões de rede ativas — processos, chaves e sessões que somem ao desligar.",
+        "Armazenamento temporário e swap em disco — vestígios que o próximo boot sobrescreve.",
+        "Disco local e logs do sistema — o alvo da imagem forense, estável por muito mais tempo.",
+        "Backups e logs remotos — a cópia mais lenta de coletar e menos volátil, mas a mais difícil para o atacante alcançar."
+      ]
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Triagem rápida em host Linux sob suspeita — apenas leitura, nada de matar processos\nps aux --sort=-%mem | head -20\nss -tunap\njournalctl --since \"2 hours ago\" | tail -50\n# Ao preservar uma imagem de disco, registre o hash no mesmo momento da coleta\nsha256sum imagem.dd\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Cadeia de custódia e comunicação: quem avisar e quando"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cadeia de custódia é o registro ininterrupto de quem coletou cada evidência, quando, onde e quem teve acesso depois. Sem esse registro, a evidência pode ser tecnicamente perfeita e ainda assim inútil em um processo — e o atacante que a causou segue sem responsabilização."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comunicação é a outra metade que as equipes técnicas esquecem. Defina antes quem aciona o jurídico, quem notifica o regulador, quem informa o cliente e quem tem autorização para falar em público. Em setores regulados há prazos legais para notificar titulares de dados e autoridades; perder esse prazo empilha uma segunda falha sobre o incidente. O time técnico contém, o jurídico decide o que precisa ser dito e para quem — e as duas decisões precisam andar juntas."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Postmortem sem culpa e ações que fecham de verdade"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um postmortem sem culpa (blameless) parte do princípio de que pessoas cometem erros dentro de sistemas que permitem esses erros. O objetivo não é identificar quem apertou o botão, mas qual condição do sistema tornou aquele botão perigoso. Um relatório que termina em 'fulano clicou no anexo' não ensinou nada; um que termina em 'o filtro não bloqueava macros e não havia segmentação' aponta onde mexer."
+    },
+    {
+      "type": "paragraph",
+      "text": "Só conta como fechado o que tem dono e prazo. Cada ação precisa de um responsável nomeado, uma data e um critério de verificação. É comum o postmortem listar dez boas ideias que ninguém executa; a diferença entre uma equipe que amadurece e uma que repete o incidente está em acompanhar essas ações até o fim."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1988",
+          "text": "O verme Morris derruba parte da internet nascente e expõe a ausência de qualquer time capaz de coordenar a resposta; nasce o CERT/CC, o primeiro centro de coordenação de incidentes.",
+          "title": "Verme Morris e a criação do CERT/CC"
+        },
+        {
+          "year": "2004",
+          "text": "O NIST publica o SP 800-61, que consolida preparação, detecção, contenção, erradicação e recuperação em um ciclo único e vira a referência de fato das equipes de resposta.",
+          "title": "NIST SP 800-61 consolida o ciclo"
+        },
+        {
+          "year": "2012",
+          "text": "A revisão 2 do mesmo guia liga a resposta a incidentes ao gerenciamento de risco, tratando detecção contínua e reação como processo permanente, e não como evento isolado.",
+          "title": "Revisão 2 liga resposta a risco"
+        },
+        {
+          "year": "2018",
+          "text": "O RGPD entra em vigor e cria a notificação obrigatória de violações em até 72 horas, colocando prazos jurídicos no caminho técnico da resposta a incidentes.",
+          "title": "RGPD impõe notificação em 72 horas"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "QvawVK8BHVU",
+      "title": "Aplicando Forense Digital no Plano de Resposta a Incidentes (ISH Tecnologia)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Uma regra que não se negocia",
+      "text": "Na dúvida entre desligar a máquina e preservar o sistema, preserve. Um host comprometido mantido ligado e documentado conta a história do ataque; um host reiniciado para 'resolver rápido' apaga a prova e deixa o próximo incidente idêntico a este. Veja [Vulnerabilidade (computação)](https://pt.wikipedia.org/wiki/Vulnerabilidade_%28computa%C3%A7%C3%A3o%29) e [Segurança de computadores](https://pt.wikipedia.org/wiki/Seguran%C3%A7a_de_computadores)."
     }
   ],
   "replicacao-consistencia": [

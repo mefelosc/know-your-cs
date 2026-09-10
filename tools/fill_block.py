@@ -58,6 +58,15 @@ def check_payload(p):
         if len(q) != 10:
             fail(f"{tid}/{lang}: quiz com {len(q)} questões (esperado 10)")
         for item in q:
+            kind = item.get("kind", "multiple")
+            if kind in ("ordering", "match"):
+                if kind == "ordering" and len(item.get("items", [])) < 2:
+                    fail(f"{tid}/{lang}/{item.get('id')}: ordering sem items")
+                if kind == "match" and len(item.get("pairs", [])) < 2:
+                    fail(f"{tid}/{lang}/{item.get('id')}: match sem pairs")
+                if len(item.get("explanation", "")) < 10:
+                    fail(f"{tid}/{lang}/{item.get('id')}: sem explanation")
+                continue
             opts = item.get("options", [])
             if len(opts) != 4 or len(set(opts)) != 4:
                 fail(f"{tid}/{lang}/{item.get('id')}: opções != 4 únicas")
@@ -73,6 +82,8 @@ def check_payload(p):
                 for it in b["items"]:
                     if len(it.get("text", "")) <= 10:
                         fail(f"{tid}/{lang}: item de timeline raso: {it.get('year')}")
+                    if not it.get("year") or not it.get("title"):
+                        fail(f"{tid}/{lang}: item de timeline sem year/title: {it}")
             if b["type"] in ("image", "figures"):
                 def scan(x):
                     if x.get("src") and not x["src"].startswith("https://"):
