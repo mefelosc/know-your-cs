@@ -334,15 +334,6 @@
           <span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
           {#if self === 'yes'}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400">✦ {tt($locale, 'can_explain')}</span>{/if}
           {#if neighbors.index !== 0}<span title={tt($locale, 'how_read_d')} class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-500 cursor-help">?</span>{/if}
-          <span class="ml-auto flex gap-1 p-1 rounded-full bg-stone-100 dark:bg-stone-950 ring-1 ring-stone-200 dark:ring-stone-800">
-            <button on:click={() => (tab = 'learn')} class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'learn' ? 'bg-white/80 dark:bg-stone-800 shadow-sm' : 'text-stone-500'}">{tt($locale, 'learn_tab')}</button>
-            <button
-              on:click={() => { if (quizOpen) tab = 'quiz'; }}
-              disabled={!quizOpen}
-              title={quizOpen ? '' : tt($locale, 'quiz_locked_hint')}
-              class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-500'} disabled:opacity-40 disabled:cursor-not-allowed"
-            >{tt($locale, 'quiz_tab')} · {block.nq}</button>
-          </span>
         </div>
       </div>
       {#if tab === 'learn' && block.cover}
@@ -388,11 +379,12 @@
 
     {#if tab === 'learn'}
       <div class="mt-6 grid gap-8 lg:grid-cols-[1fr_300px] lg:items-start">
-        <!-- Coluna principal: verbete em etapas (medida contida: ~75ch p/ leitura).
+        <!-- Coluna principal: verbete em etapas (ocupa a trilha inteira; a
+             ficha do bloco fica colada no texto, sem vão).
              [&>*]:min-w-0 contém o "grid blowout": sem ele, o <pre> do snippet
              (min-content largo) estica a trilha do grid e todos os irmãos
              passam por baixo da sidebar. -->
-        <div class="grid gap-6 min-w-0 max-w-[75ch] [&>*]:min-w-0">
+        <div class="grid gap-6 min-w-0 [&>*]:min-w-0">
           {#if neighbors.index === 0}
             <div class="rounded-3xl ring-1 ring-dashed ring-stone-300 dark:ring-stone-700 px-5 py-4 bg-white/60 dark:bg-white/[0.02]">
               <p class="font-semibold text-[14px]">🧭 {tt($locale, 'how_read_t')}</p>
