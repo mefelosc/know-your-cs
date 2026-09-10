@@ -35,7 +35,7 @@
 <svelte:window on:keydown={(e) => { if (e.key === 'Escape') showStartModal = false; }} />
 
 <!-- TESTE vitrine: billboard + fileira (reverte com git se não colar) -->
-<div class="max-w-6xl mx-auto px-4">
+<div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
   <header class="pt-6 sm:pt-10">
     <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[420px] sm:min-h-[480px] flex">
       {#if heroCover}

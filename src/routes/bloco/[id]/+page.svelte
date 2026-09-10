@@ -307,7 +307,7 @@
       <p class="mt-4 flex justify-center"><ReviewUnlock /></p>
     </div>
   {:else}
-  <article class="max-w-6xl mx-auto px-4 pt-10 pb-8">
+  <article class="max-w-6xl 2xl:max-w-[1400px] mx-auto px-4 pt-10 pb-8">
     <!-- Progresso de leitura -->
     <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
     <!-- Retranca estilo enciclopédia (sem contador global: 9/273 desmotiva) -->

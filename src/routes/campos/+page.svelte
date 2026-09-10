@@ -71,7 +71,7 @@
   <title>Jornada · Know Your CS</title>
 </svelte:head>
 
-<div class="max-w-6xl mx-auto px-4">
+<div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
   <!-- VITRINE: o campo atual em cartaz, como capa de série -->
   <header class="pt-6 sm:pt-10">
     <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[380px] sm:min-h-[440px] flex">
@@ -80,11 +80,11 @@
           src={heroCover}
           alt=""
           aria-hidden="true"
-          class="absolute inset-0 h-full w-full object-cover opacity-50"
+          class="absolute inset-0 h-full w-full object-cover opacity-[0.62]"
         />
       {/if}
-      <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/55 to-stone-950/10"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-stone-950/80 via-transparent to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
 
       <div class="relative mt-auto w-full p-6 sm:p-10">
         <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">

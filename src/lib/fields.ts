@@ -342,7 +342,7 @@ export function getField(id: string): FieldMeta | undefined {
   return FIELDS.find((s) => s.id === id);
 }
 
-/** Ordem do trilho: F0 → F15 (lista plana de blocos na ordem sugerida). */
+/** Ordem do trilho: C0 → C21 (lista plana de blocos na ordem sugerida). */
 export function fieldOrder(): string[] {
   return FIELDS.flatMap((s) => s.blockIds);
 }

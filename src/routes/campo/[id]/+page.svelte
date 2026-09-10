@@ -52,7 +52,7 @@
 
 {#if field}
 
-  <div class="max-w-6xl mx-auto px-4">
+  <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
     {#if !open && prev}
       <div class="mt-10 rounded-2xl border-2 border-dashed border-stone-300 dark:border-stone-700 p-8 sm:p-12 text-center">
         <p class="text-4xl">🔒</p>
