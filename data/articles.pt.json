@@ -30544,12 +30544,120 @@
   "testes-mutuacao": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Testes além do unitário: contrato, mutação e caos ainda será escrito do zero — Garante comportamento sob mudança, pré-requisito de deploy contínuo. Volte em breve para o conteúdo completo."
+      "text": "Você tem 90% de [cobertura de código](https://pt.wikipedia.org/wiki/Cobertura_de_c%C3%B3digo) e o bug foi para produção mesmo assim. O painel estava verde, o pipeline passou, a suíte inteira passou — e o cliente achou o erro em cinco minutos. A explicação é incômoda: cobertura mede linhas executadas, não erros previstos. Um teste que chama a função e não verifica nada conta como cobertura. Este bloco trata das três camadas que ficam acima do [teste de unidade](https://pt.wikipedia.org/wiki/Teste_de_unidade) — mutação, contrato e caos — e mostra o que cada uma pega que a de baixo deixa passar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — O que a cobertura conta e o que ela esconde"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cobertura é uma métrica de execução: que porcentagem das linhas, ramos ou funções o seu código de teste passou. Ela é barata de medir e por isso virou meta — e virou meta justamente por isso. Quando a cobertura vira objetivo, a forma mais rápida de subir o número é escrever testes que executam código sem afirmar nada. O relatório fica bonito, o bug continua lá."
+    },
+    {
+      "type": "paragraph",
+      "text": "O problema não é a métrica, é a conclusão que se tira dela. Cobertura alta com asserções fracas é pior que cobertura média com asserções boas, porque dá falsa confiança. O que você quer saber é outra coisa: se eu trocar o sinal de um `+` por `-`, se eu remover um `if`, se eu trocar o operador de comparação — algum teste reclama? Essa pergunta tem nome, e a resposta é medida por outra ferramenta."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Teste de mutação: testar os próprios testes"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [teste de mutação](https://pt.wikipedia.org/wiki/Teste_de_muta%C3%A7%C3%A3o) funciona por sabotagem controlada. A ferramenta copia o seu código e injeta um defeito pequeno e deliberado — troca `>` por `>=`, apaga uma chamada, inverte um booleano, substitui uma constante por zero. Cada versão sabotada é um **mutante**. Depois ela roda a sua suíte contra esse mutante."
+    },
+    {
+      "type": "paragraph",
+      "text": "Se algum teste falha, o mutante foi **morto**: a suíte percebeu a sabotagem. Se a suíte inteira passa com o código sabotado, o mutante **sobreviveu** — e isso é uma prova concreta de que existe um defeito que os seus testes não pegam. A proporção de mutantes mortos é o **mutation score**. Repare no que mudou: em vez de medir se o código foi executado, você mede se o erro foi notado. Um mutante sobrevivente é um bug latente com endereço."
+    },
+    {
+      "type": "paragraph",
+      "text": "Na prática, mutação é cara: cada mutante exige rodar a suíte de novo, então roda-se em subconjunto ou à noite, não a cada commit. O valor não está no número global, está na lista de sobreviventes. Times usam mutação em módulos críticos — cálculo de preço, autorização, regra fiscal — onde um `>=` trocado custa dinheiro. Ferramentas conhecidas: Stryker (JavaScript e C#), PIT (Java), mutmut e Cosmic Ray (Python), go-mutesting (Go)."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Teste de contrato: o acordo entre dois times"
+    },
+    {
+      "type": "paragraph",
+      "text": "Serviços que conversam por HTTP, fila ou gRPC combinam um formato: quais campos existem, quais são obrigatórios, o que significa cada código de erro. Esse acordo é o **contrato**. O teste unitário não cobre contrato, porque cada serviço testa a si mesmo com o seu próprio entendimento de mundo. O bug aparece na integração: alguém renomeia `user_id` para `userId`, envia `null` onde o outro esperava string vazia, ou muda o significado do status 422."
+    },
+    {
+      "type": "paragraph",
+      "text": "Teste de contrato (ou *consumer-driven contract testing*) fixa esse acordo em um artefato versionado. Quem consome declara o que espera — as chamadas que faz e a resposta mínima que aceita — e esse documento roda contra o provedor no pipeline dele. Se o provedor quebrar o contrato, o build dele fica vermelho **antes** de subir, não depois que o consumidor já está quebrado em produção. É o que o Pact faz, e é o que rodar contra um mock que você mesmo escreveu nunca vai fazer: mock só confirma que o seu código faz o que você achou que ele faria."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Engenharia do caos: derrubar de propósito"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os testes acima verificam o que o código faz. Nenhum deles responde à pergunta que importa em produção: o que acontece quando o disco enche, quando a zona de disponibilidade cai, quando a rede atrasa 3 segundos, quando o banco de dados responde depois do timeout do cliente. A [engenharia do caos](https://pt.wikipedia.org/wiki/Toler%C3%A2ncia_a_falhas) transforma essa pergunta em experimento: você formula uma hipótese sobre o estado estável do sistema, injeta uma falha real em ambiente controlado e mede se a hipótese se sustenta."
+    },
+    {
+      "type": "paragraph",
+      "text": "O formato é científico de propósito. Primeiro o estado estável e a métrica que o define (taxa de erro, latência p99, fila consumida). Depois a hipótese: \"se eu matar uma das três réplicas, o erro medido continua abaixo de 1%\". Depois a falha injetada, com escopo e um botão de parada. Por último, o que sobrou: se a hipótese caiu, você achou uma fragilidade real sem pagar o preço de descobrir em produção, no pior dia."
+    },
+    {
+      "type": "paragraph",
+      "text": "Isso começou na Netflix com o Chaos Monkey, que desligava instâncias aleatórias em horário comercial para forçar times a projetar para falha. A prática amadureceu para *game days* agendados, injeção de falha em nível de rede e bibliotecas como o Chaos Toolkit. O requisito inegociável é o ambiente: caos em produção sem métricas de estado estável, sem escopo limitado e sem rollback não é engenharia, é indisponibilidade com nome bonito."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Qual camada pega o quê"
+    },
+    {
+      "type": "paragraph",
+      "text": "As quatro camadas não são substitutas: cada uma falha em um eixo diferente das outras. O teste unitário é rápido e local; ele não sabe nada sobre a rede. O teste de mutação mede a força da asserção, mas só dentro do que ele consegue executar — ele não inventa cenário de integração. O teste de contrato cobre a fronteira entre dois serviços, mas não cobre comportamento sob falha da infraestrutura. O caos cobre o que sobra: o comportamento do sistema inteiro quando algo, de fato, quebra."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Unitário: rápido, isolado, roda a cada commit — cobre lógica pura, não cobre rede.",
+        "Mutação: mede se o teste pega erro — roda em módulo crítico, não a cada commit.",
+        "Contrato: trava o acordo entre serviços — roda no build do provedor, antes do deploy.",
+        "Caos: mede o sistema sob falha real — roda em janela controlada, com hipótese e rollback.",
+        "Regra prática: suba a camada só quando o custo do erro na camada de baixo já é conhecido."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Uma última armadilha, de desenho e não de ferramenta: teste que nunca falha não é teste, é decoração. Todo teste novo deve ser verificado ao contrário — quebre a linha que ele cobre de propósito e confirme que ele fica vermelho. Se ele continuar verde com o código sabotado, você acabou de escrever um mutante sobrevivente com as próprias mãos."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1999",
+          "title": "Testes de mutação saem do papel",
+          "text": "Ferramentas acadêmicas como o Proteum e o Mothra viram produto, e mutação deixa de ser curiosidade de pesquisa para ser item de pipeline em Java."
+        },
+        {
+          "year": "2005",
+          "title": "Cobertura vira gate no CI",
+          "text": "Com a integração contínua popularizada, ferramentas de cobertura passam a reprovar o build abaixo de um limite — e nasce o incentivo para testes que executam sem afirmar."
+        },
+        {
+          "year": "2011",
+          "title": "Chaos Monkey entra em produção",
+          "text": "A Netflix abre o Chaos Monkey: desligar instâncias de propósito, em produção, para transformar tolerância a falha em requisito de projeto e não em esperança."
+        },
+        {
+          "year": "2015",
+          "title": "Contrato vira disciplina",
+          "text": "O Pact e o movimento *consumer-driven contract testing* colocam o contrato de API sob teste automatizado, resolvendo a quebra silenciosa entre serviços de times diferentes."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "wczL0iDtmuw",
+      "title": "Live de Python #42 — Mutação de testes (Eduardo Mendes)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Como estudar este bloco",
+      "text": "Explique em voz alta por que 90% de cobertura pode esconder um bug — se você travar no termo 'mutante sobrevivente', volte à Etapa 2. Depois responda de memória: qual das quatro camadas pega a renomeação de um campo na API? Qual pega a queda de uma réplica? Escreva um teste seu, sabote a linha que ele cobre e confirme que ele fica vermelho: essa é a única prova de que um teste serve. A prova exige 100%."
     }
   ],
   "refatoracao-legado": [
