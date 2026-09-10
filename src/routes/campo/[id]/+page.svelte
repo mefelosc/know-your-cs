@@ -20,7 +20,7 @@
   $: nextOpen = field ? next && isFieldDone($progress, counts, field.id) : false;
   $: firstTodo = field?.blockIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
 
-  $: docTitle = field ? `${field[$locale].name} · know-your-cs` : 'Jornada · know-your-cs';
+  $: docTitle = field ? `${field[$locale].name} · Know Your CS` : 'Jornada · Know Your CS';
 </script>
 
 <svelte:head>

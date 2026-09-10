@@ -9,7 +9,7 @@
 </script>
 
 <svelte:head>
-  <title>{$locale === 'pt' ? 'Mudamos de endereço · know-your-cs' : 'We moved · know-your-cs'}</title>
+  <title>{$locale === 'pt' ? 'Mudamos de endereço · Know Your CS' : 'We moved · Know Your CS'}</title>
   <meta http-equiv="refresh" content="0;url={dest}" />
   <link rel="canonical" href={dest} />
 </svelte:head>

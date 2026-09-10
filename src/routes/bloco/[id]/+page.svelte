@@ -289,7 +289,7 @@
     <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
     <!-- Retranca estilo enciclopédia (sem contador global: 9/273 desmotiva) -->
     <div class="mono flex items-center gap-2 text-xs text-stone-500">
-      <a href="/" class="hover:underline underline-offset-4">know-your-cs</a>
+      <a href="/" class="hover:underline underline-offset-4">KYCS</a>
       <span>/</span>
       <span>{area.title}</span>
     </div>
@@ -478,7 +478,7 @@
                 {#if neighbors.nextId && nextOpen}
                   <a href="/bloco/{neighbors.nextId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {nextEntry?.block.title} →</a>
                 {:else}
-                  <a href="/" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">know-your-cs ✓</a>
+                  <a href="/" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">KYCS ✓</a>
                 {/if}
               </div>
             </QuizPlayer>

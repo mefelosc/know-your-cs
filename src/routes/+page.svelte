@@ -17,6 +17,10 @@
 
 </script>
 
+<svelte:head>
+  <title>Know Your CS — Atlas da Computação</title>
+</svelte:head>
+
 <svelte:window on:keydown={(e) => { if (e.key === 'Escape') showStartModal = false; }} />
 
 <!-- HERO (circuito) + BREVE HISTÓRIA + CTA: tudo em 1 viewport, sem scroll -->

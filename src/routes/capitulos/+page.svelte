@@ -5,7 +5,7 @@
 </script>
 
 <svelte:head>
-  <title>{$locale === 'pt' ? 'Mudamos para /campos · know-your-cs' : 'We moved to /campos · know-your-cs'}</title>
+  <title>{$locale === 'pt' ? 'Mudamos para /campos · Know Your CS' : 'We moved to /campos · Know Your CS'}</title>
   <meta http-equiv="refresh" content="0;url=/campos" />
   <link rel="canonical" href="/campos" />
 </svelte:head>

@@ -67,7 +67,7 @@
 </script>
 
 <svelte:head>
-  <title>Jornada · know-your-cs</title>
+  <title>Jornada · Know Your CS</title>
 </svelte:head>
 
 <div class="max-w-6xl mx-auto px-4">

@@ -37,8 +37,13 @@
 <div class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
   <header class="border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
     <div class="max-w-4xl mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
-      <a href="/" class="flex items-center gap-2" title="know-your-cs">
-        <span class="mono w-8 h-8 rounded-md bg-stone-900 text-stone-50 dark:bg-stone-100 dark:text-stone-900 flex items-center justify-center text-xs font-bold">kyc</span>
+      <a href="/" class="flex items-center gap-2" title="Know Your CS — Atlas da Computação">
+        <svg viewBox="0 0 32 32" class="w-8 h-8" aria-hidden="true">
+          <rect width="32" height="32" rx="8" class="fill-stone-900 dark:fill-stone-100" />
+          <path d="M16 5 L18.5 13.5 L27 16 L18.5 18.5 L16 27 L13.5 18.5 L5 16 L13.5 13.5 Z" class="fill-stone-50 dark:fill-stone-950" />
+          <circle cx="16" cy="16" r="2.2" class="fill-stone-900 dark:fill-stone-100" />
+        </svg>
+        <span class="font-bold tracking-tight text-[15px]">KYCS</span>
       </a>
       <span class="mono hidden md:inline text-[11px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'jornada' : 'journey'}</span>
       {#if $gamification.streak > 0}
@@ -100,7 +105,7 @@
   <footer class="border-t border-stone-200 dark:border-stone-800 mt-16">
     <div class="max-w-4xl mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-500">
       <p>{$t('footer_note')}</p>
-      <p class="mono tabular-nums">know-your-cs · v0.2.0 · MIT (local)</p>
+      <p class="mono tabular-nums">Know Your CS · v0.2.0 · MIT (local)</p>
     </div>
   </footer>
   {/if}
