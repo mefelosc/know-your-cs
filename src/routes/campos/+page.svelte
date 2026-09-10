@@ -12,6 +12,7 @@
     blockField
   } from '$lib/fields';
   import { reviewUnlock } from '$lib/unlock';
+  import { dragscroll } from '$lib/dragscroll';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
 
   $: counts = resourceCounts($locale);
@@ -161,7 +162,7 @@
           >›</button>
         </div>
       </div>
-      <div bind:this={railUp} class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1">
+      <div bind:this={railUp} use:dragscroll class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
         {#each upNext as bid, i}
           {@const b = getBlock($locale, bid)?.block}
           {@const pos = fieldPos(bid)}
@@ -218,7 +219,7 @@
         >›</button>
       </div>
     </div>
-    <div bind:this={railFields} class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1">
+    <div bind:this={railFields} use:dragscroll class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
       {#each FIELDS as s, i}
         {@const open = $reviewUnlock || isFieldOpen($progress, counts, s.id)}
         {@const done = isFieldDone($progress, counts, s.id)}
@@ -298,7 +299,7 @@
           >›</button>
         </div>
       </div>
-      <div bind:this={railDone} class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1">
+      <div bind:this={railDone} use:dragscroll class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
         {#each doneRow as bid}
           {@const b = getBlock($locale, bid)?.block}
           {@const pos = fieldPos(bid)}

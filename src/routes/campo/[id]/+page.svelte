@@ -7,6 +7,7 @@
   import { reviewUnlock } from '$lib/unlock';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
+  import { dragscroll } from '$lib/dragscroll';
 
   $: fieldId = $page.params.id ?? '';
   $: field = getField(fieldId);
@@ -20,36 +21,10 @@
   $: nextOpen = field ? next && isFieldDone($progress, counts, field.id) : false;
   $: firstTodo = field?.blockIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
 
-  // Fileira da trilha: setas + arrasto no mouse (swipe nativo no touch).
+  // Fileira da trilha: setas + teclado (o arrasto com mouse é use:dragscroll).
   let railEl: HTMLElement | null = null;
-  let dragging = false;
-  let dragX = 0;
-  let dragScroll = 0;
-  let dragMoved = 0;
   function nudge(dir: 1 | -1) {
     railEl?.scrollBy({ left: dir * railEl.clientWidth * 0.8, behavior: 'smooth' });
-  }
-  function onDown(e: PointerEvent) {
-    if (e.pointerType !== 'mouse' || !railEl) return;
-    dragging = true;
-    dragMoved = 0;
-    dragX = e.clientX;
-    dragScroll = railEl.scrollLeft;
-  }
-  function onMove(e: PointerEvent) {
-    if (!dragging || !railEl) return;
-    dragMoved = Math.max(dragMoved, Math.abs(e.clientX - dragX));
-    railEl.scrollLeft = dragScroll - (e.clientX - dragX);
-  }
-  function endDrag() {
-    dragging = false;
-  }
-  function swallowIfDrag(e: MouseEvent) {
-    if (dragMoved > 8) {
-      e.preventDefault();
-      e.stopPropagation();
-      dragMoved = 0;
-    }
   }
   function onRailKeys(e: KeyboardEvent) {
     if (e.key === 'ArrowLeft') {
@@ -150,12 +125,8 @@
           tabindex="0"
           on:keydown={onRailKeys}
           on:scroll={syncRail}
-          class="rail mt-3 flex gap-4 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing"
-          on:pointerdown={onDown}
-          on:pointermove={onMove}
-          on:pointerup={endDrag}
-          on:pointerleave={endDrag}
-          on:click|capture={swallowIfDrag}
+          use:dragscroll
+          class="rail mt-3 flex gap-4 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none"
         >
           {#each field.blockIds as bid, i}
             {@const block = getBlock($locale, bid)?.block}

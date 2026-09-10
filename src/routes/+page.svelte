@@ -4,6 +4,7 @@
   import { resourceCounts, getBlock } from '$lib/curriculum';
   import { FIELDS, isBlockOpen } from '$lib/fields';
   import { reviewUnlock } from '$lib/unlock';
+  import { dragscroll } from '$lib/dragscroll';
   import Typewriter from '$lib/components/Typewriter.svelte';
 
   let showStartModal = false;
@@ -91,7 +92,7 @@
         >›</button>
       </div>
     </div>
-    <div bind:this={railStart} class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1">
+    <div bind:this={railStart} use:dragscroll class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
       {#each firstBlocks as bid, i}
         {@const b = getBlock($locale, bid)?.block}
         {@const open = $reviewUnlock || isBlockDone($progress, bid, counts[bid] ?? 0) || isBlockOpen($progress, counts, bid)}
