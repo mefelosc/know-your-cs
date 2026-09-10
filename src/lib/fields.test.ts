@@ -59,11 +59,7 @@ describe('field layer (fields C0-C21)', () => {
       'c12',
       'c13',
       'c14',
-      'c15',
-      'c18',
-      'c19',
-      'c20',
-      'c21'
+      'c15'
     ]);
     expect(getField('c0')?.blockIds).toContain('historia-da-computacao');
     expect(getField('c15')?.blockIds).toContain('etica-tecnologia');
@@ -114,7 +110,7 @@ describe('field layer (fields C0-C21)', () => {
       total: flat.length
     });
     expect([null, 'futuro-tendencias']).toContain(blockNeighbors('etica-tecnologia').nextId);
-    expect(blockNeighbors('futuro-tendencias').nextId).toBe('arquitetura-gpu');
+    expect(blockNeighbors('futuro-tendencias').nextId).toBeNull(); // último bloco da jornada
     expect(blockNeighbors(flat[flat.length - 1]).nextId).toBeNull();
     expect(blockNeighbors('nope')).toMatchObject({ prevId: null, nextId: null, index: -1 });
   });

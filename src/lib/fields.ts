@@ -16,7 +16,7 @@ export interface FieldMeta {
 
 /**
  * Trilho de CAMPOS (§4, decisão 2026-09-06): os blocos agrupados em
- * 21 campos (C0 Pré-requisitos → C21 IA em Produção), exibidos como identidade
+ * 17 campos (C0 Pré-requisitos → C15 Fluência) exibidos como identidade
  * principal da jornada — sem numeração global "19/273" como rótulo.
  * Campo N abre com 100% do anterior concluído (cadeado entre campos;
  * dentro do campo e nos blocos, ordem segue sugestão, bloco com cadeado
@@ -24,7 +24,9 @@ export interface FieldMeta {
  * 2026-09-10: campos que não eram áreas viraram blocos das suas áreas (c16→c9/c12,
  * c17→c11/c14); blocos de lógica/sistemas que estavam em C1/C2 foram para C4, que
  * se dividiu em "Sistemas digitais" (C4) e "Arquitetura e organização" (C4b).
- * Ids seguem estáveis; a numeração exibida é sequencial na ordem da jornada.
+ * 2026-09-10 (2): C18–C21 (GPU, ML clássico, NLP/LLMs, IA em produção) viraram blocos
+ * de C13 — a área de IA deixou de ser 5 campos. Ids seguem estáveis; a numeração
+ * exibida é sequencial na ordem da jornada.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -225,15 +227,15 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c13',
-    blockIds: ['ia-ml', 'busca-planejamento', 'regressao-validacao', 'ml-classico', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'embeddings-rag', 'llms-pratica', 'agentes-mlops'],
+    blockIds: ['ia-ml', 'busca-planejamento', 'regressao-validacao', 'ml-classico', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'embeddings-rag', 'llms-pratica', 'agentes-mlops', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu', 'nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-tabular', 'capstone-nlp', 'capstone-agente'],
     pt: {
       name: 'Campo 14 — IA',
-      tagline: 'Do clássico ao LLM: aprender com dados.',
+      tagline: 'Do clássico ao agente: aprender, treinar e pôr em produção.',
       milestone: '2012 · AlexNet — o verão profundo'
     },
     en: {
       name: 'Field 14 — AI',
-      tagline: 'From classic to LLM: learning from data.',
+      tagline: 'From classic to agent: learn, train and ship.',
       milestone: '2012 · AlexNet — the deep summer'
     }
   },
@@ -263,62 +265,6 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 16 — Fluency',
       tagline: 'Prove and reflect: interviews and ethics.',
       milestone: '2015 · Blind 75 — patterns, not panic'
-    }
-  },
-  {
-    id: 'c18',
-    blockIds: ['arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu'],
-    pt: {
-      name: 'Campo 17 — GPU e CUDA',
-      tagline: 'Milhares de núcleos: do warp ao serving por token.',
-      milestone: '2012 · AlexNet nas GPUs (Krizhevsky)'
-    },
-    en: {
-      name: 'Field 17 — GPU and CUDA',
-      tagline: 'Thousands of cores: from warp to per-token serving.',
-      milestone: '2012 · AlexNet on GPUs (Krizhevsky)'
-    }
-  },
-  {
-    id: 'c19',
-    blockIds: ['features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'capstone-tabular'],
-    pt: {
-      name: 'Campo 18 — ML Clássico',
-      tagline: 'Do feature ao boosting: aprender com dados tabulares.',
-      milestone: '2016 · XGBoost e o ML tabular (Chen & Guestrin)'
-    },
-    en: {
-      name: 'Field 18 — Classical ML',
-      tagline: 'From features to boosting: learning from tabular data.',
-      milestone: '2016 · XGBoost and tabular ML (Chen & Guestrin)'
-    }
-  },
-  {
-    id: 'c20',
-    blockIds: ['nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'capstone-nlp'],
-    pt: {
-      name: 'Campo 19 — NLP e LLMs',
-      tagline: 'Do n-grama ao alinhamento: máquinas que leem e escrevem.',
-      milestone: '2017 · Attention is all you need (Vaswani et al.)'
-    },
-    en: {
-      name: 'Field 19 — NLP and LLMs',
-      tagline: 'From n-grams to alignment: machines that read and write.',
-      milestone: '2017 · Attention is all you need (Vaswani et al.)'
-    }
-  },
-  {
-    id: 'c21',
-    blockIds: ['rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-agente'],
-    pt: {
-      name: 'Campo 20 — IA em Produção',
-      tagline: 'Do modelo ao agente: RAG, quantização e ação com ferramentas.',
-      milestone: '2022 · ChatGPT e o boom dos agentes (OpenAI)'
-    },
-    en: {
-      name: 'Field 20 — Production AI',
-      tagline: 'From model to agent: RAG, quantization and tool-using action.',
-      milestone: '2022 · ChatGPT and the agent boom (OpenAI)'
     }
   }
 ];
