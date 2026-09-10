@@ -47,7 +47,7 @@ const dict = {
   learn_tab: { pt: 'Estudar', en: 'Study' },
   quiz_tab: { pt: 'Quiz', en: 'Quiz' },
   video: { pt: 'Vídeos', en: 'Videos' },
-  reading: { pt: 'Leituras', en: 'Readings' },
+  reading: { pt: 'Websites', en: 'Websites' },
   book: { pt: 'Livros', en: 'Books' },
   go_deeper: { pt: 'Aprofunde-se', en: 'Go deeper' },
   explain_check: { pt: 'Você consegue explicar isso?', en: 'Can you explain this?' },
