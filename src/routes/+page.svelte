@@ -39,10 +39,10 @@
   <header class="pt-6 sm:pt-10">
     <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[420px] sm:min-h-[480px] flex">
       {#if heroCover}
-        <img src={heroCover} alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover opacity-50" />
+        <img src={heroCover} alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover opacity-[0.62]" />
       {/if}
-      <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/55 to-stone-950/10"></div>
-      <div class="absolute inset-0 bg-gradient-to-r from-stone-950/80 via-transparent to-transparent"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
 
       <div class="relative mt-auto w-full p-6 sm:p-10">
         <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$locale === 'pt' ? 'Know Your CS — Atlas da Computação' : 'Know Your CS — Atlas of Computing'}</p>
