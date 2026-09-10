@@ -33016,89 +33016,927 @@
   "features-avaliacao": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Features, data leakage e avaliação honesta ainda será escrito do zero — Qualidade de feature e split correto decidem mais que algoritmo. Volte em breve para o conteúdo completo."
+      "text": "Um modelo que acerta 99% e falha em produção quase sempre esconde o mesmo problema: a avaliação mediu a coisa errada. [Aprendizado de máquina](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) não termina no algoritmo escolhido; a forma de dividir, medir e desconfiar do próprio número é trabalho de [estatística](https://pt.wikipedia.org/wiki/Estat%C3%ADstica). Este verbete trata das duas alavancas que realmente mudam o resultado — qualidade das features e um split honesto — e das armadilhas que inflam qualquer métrica: vazamento de dados, acurácia em classe desbalanceada e ajuste feito no conjunto de teste."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Vazamento de dados: quando o futuro entra no treino"
+    },
+    {
+      "type": "paragraph",
+      "text": "Vazamento de dados (data leakage) é usar, no treino, informação que não estará disponível no momento da previsão. O caso mais banal é normalizar antes do split: se você ajusta média e desvio sobre o dataset inteiro, o scaler já conhece o teste e o modelo parece melhor do que é. O mesmo vale para target encoding calculado sobre todas as linhas, quando a média do alvo da própria linha entra na própria feature."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda forma é a feature que carrega o futuro. Um campo de status do cancelamento ou de valor final da fatura só existe depois do desfecho que você tenta prever. O modelo aprende a olhar a resposta, acerta no teste offline e desaba em produção, quando esse campo chega vazio ou tardio."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Split honesto e validação cruzada"
+    },
+    {
+      "type": "paragraph",
+      "text": "Divida em treino, validação e teste, ou em treino e teste com [validação cruzada](https://pt.wikipedia.org/wiki/Valida%C3%A7%C3%A3o_cruzada) sobre o treino. A regra é simples e inflexível: o conjunto de teste não participa de nenhuma decisão. Ele é tocado uma única vez, no fim, para estimar o desempenho final."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em séries temporais, embaralhar é vazamento. Use um corte cronológico: treine no passado, valide no futuro imediato e teste no futuro seguinte. Estratificar também importa quando a classe é rara, para que cada fold mantenha a mesma proporção de positivos."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from sklearn.model_selection import train_test_split, StratifiedKFold\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\n\n# stratify mantém a proporção de classes em treino e teste\nX_tr, X_te, y_tr, y_te = train_test_split(\n    X, y, test_size=0.2, stratify=y, random_state=42)\n\n# o Pipeline ajusta o scaler só no treino de cada fold:\n# nada do teste vaza para o pré-processamento\npipe = Pipeline([\n    (\"scaler\", StandardScaler()),\n    (\"model\", LogisticRegression(max_iter=1000)),\n])\ncv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)\nfor tr, va in cv.split(X_tr, y_tr):\n    pipe.fit(X_tr.iloc[tr], y_tr.iloc[tr])\n    print(pipe.score(X_tr.iloc[va], y_tr.iloc[va]))\n\npipe.fit(X_tr, y_tr)          # treino final\nprint(\"teste:\", pipe.score(X_te, y_te))   # uma única vez"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Métricas que enganam com classe desbalanceada"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se 99% das transações são legítimas, prever sempre legítima já rende 99% de acurácia. A acurácia mente. Olhe precisão (dos alertas que você disparou, quantos eram fraude de fato), recall (das fraudes reais, quantas você pegou) e o F1, que equilibra as duas. O ROC-AUC resume a separação entre as classes ao longo de todos os limiares e resiste melhor ao desbalanceamento."
+    },
+    {
+      "type": "paragraph",
+      "text": "Escolha a métrica antes de treinar, amarrando-a ao custo do erro. Deixar de bloquear uma fraude pode custar muito mais que bloquear um cliente legítimo — e nenhuma métrica única captura isso se você não decidir o que otimizar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Baseline ingênuo e a conta de complexidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "Antes de qualquer rede neural, meça o baseline ingênuo: sempre a classe majoritária, ou a média histórica. Ele é obrigatório porque fixa a referência que o modelo precisa superar. Sem ele, você não sabe se 97% de acurácia é ótimo ou apenas o piso do dataset."
+    },
+    {
+      "type": "paragraph",
+      "text": "Na prática, boa engenharia de features rende mais que trocar de algoritmo. Uma feature que expõe a razão entre consumo e renda costuma valer mais que um modelo mais profundo. Modelos flexíveis tendem ao [sobreajuste](https://pt.wikipedia.org/wiki/Sobreajuste), e regularizar é mais barato que decorar. Só aumente a complexidade depois que as features pararem de render."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — O erro de ajustar hiperparâmetro no teste"
+    },
+    {
+      "type": "paragraph",
+      "text": "Se você escolhe o melhor hiperparâmetro olhando o conjunto de teste, o teste virou validação. Cada olhada é uma decisão informada pelo dado, e o desempenho reportado passa a ser otimista. Ajuste tudo na validação ou na validação cruzada; guarde o teste selado até o relatório final."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Ajuste pré-processamento e scaler somente no treino, nunca no dataset inteiro.",
+        "Faça split estratificado e, em séries temporais, corte por data, sem embaralhar.",
+        "Escolha a métrica pelo custo do erro, não pela conveniência.",
+        "Compare sempre com o baseline ingênuo antes de comemorar qualquer número.",
+        "Toque no conjunto de teste uma única vez, depois de congelar todas as decisões."
+      ]
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1974",
+          "title": "Validação cruzada formalizada",
+          "text": "Stone sistematiza a validação cruzada como critério para escolher modelos estatísticos, base do que hoje é rotina de avaliação."
+        },
+        {
+          "year": "1995",
+          "title": "Estratificação vence o holdout",
+          "text": "Kohavi mostra com experimentos que a validação cruzada estratificada supera o holdout simples na estimativa de desempenho."
+        },
+        {
+          "year": "2001",
+          "title": "Viés e variância consolidados",
+          "text": "The Elements of Statistical Learning consolida viés-variância e a ideia de regularizar em vez de simplesmente decorar o treino."
+        },
+        {
+          "year": "2015",
+          "title": "Dívida técnica de features",
+          "text": "Hidden Technical Debt in Machine Learning Systems alerta que acoplamento de features e vazamento silencioso quebram modelos em produção."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "UYHCwBUjxeQ",
+      "title": "O que é data leakage: target e preprocessing leakage (Six Sigma Pro SMART)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Regra prática",
+      "text": "O algoritmo raramente é o gargalo: a feature e o split decidem mais que o modelo. Ajuste o pré-processamento só no treino, valide com validação cruzada estratificada ou corte cronológico, escolha a métrica pelo custo do erro, compare com um baseline ingênuo e guarde o teste para uma única medição final. Se o número do teste não bate com o da validação, procure vazamento antes de comemorar."
     }
   ],
   "regressao-regularizacao": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Regressão e regularização: Ridge, Lasso e ElasticNet ainda será escrito do zero — Primeiro modelo calibrável com controle explícito de overfitting. Volte em breve para o conteúdo completo."
+      "text": "A regressão linear é o primeiro modelo calibrável — e o primeiro que aprende a se conter. Regularização é o que impede o ajuste perfeito de virar armadilha."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Por que mínimos quadrados estoura"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com variáveis correlacionadas, a matriz XᵀX fica quase singular e sua inversa amplifica qualquer ruído nos [dados](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina). Um pequeno tremor no conjunto muda [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) inteiros de sinal: o modelo ajusta o treino perfeitamente e erra feio no teste. É overfitting com cara de precisão."
+    },
+    {
+      "type": "paragraph",
+      "text": "[multicolinearidade](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) não impede o ajuste; ela destrói a estabilidade. Dois preditores que dizem a mesma coisa recebem [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) grandes e opostos que se cancelam, e nenhum dos dois significa algo sozinho. É o sintoma clássico de [variância](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) alta."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Penalizar o tamanho dos coeficientes"
+    },
+    {
+      "type": "paragraph",
+      "text": "A ideia é simples: se [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) grandes são o sintoma, cobre-se um preço por eles. Adiciona-se à função de perda um termo que cresce com a magnitude dos coeficientes, e o modelo passa a equilibrar erro de ajuste contra complexidade."
+    },
+    {
+      "type": "paragraph",
+      "text": "O parâmetro alpha controla esse preço. Alpha zero devolve os [mínimos quadrados](https://pt.wikipedia.org/wiki/Regress%C3%A3o_linear) puros; alpha grande força os [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) para perto de zero e o modelo mais simples. No meio está o ponto em que a validação cruzada diz que a generalização é melhor."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Ridge, Lasso e ElasticNet"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ridge usa penalidade L2 (soma dos quadrados). Encolhe todos os [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) suavemente, distribuindo peso entre variáveis correlacionadas, mas nunca zera nenhum — todos continuam no modelo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Lasso usa penalidade L1 (soma dos valores absolutos). Como essa penalidade tem uma quina afiada no zero, ela empurra [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) exatamente para zero e faz seleção de variáveis embutida no próprio ajuste."
+    },
+    {
+      "type": "paragraph",
+      "text": "ElasticNet mistura as duas: L1 + L2. Fica com a seleção do Lasso e a estabilidade do Ridge, o que ajuda quando há grupos de variáveis correlacionadas. Variar alpha e plotar cada coeficiente produz o caminho de regularização — a curva mostra quais entram e quais caem para zero."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "text": "from sklearn.linear_model import Ridge, Lasso, ElasticNet\nfrom sklearn.preprocessing import StandardScaler\n\nX_std = StandardScaler().fit_transform(X)\n\nridge = Ridge(alpha=1.0).fit(X_std, y)                      # L2: encolhe, nao zera\nlasso = Lasso(alpha=0.1).fit(X_std, y)                      # L1: zera e seleciona\nenet  = ElasticNet(alpha=0.1, l1_ratio=0.5).fit(X_std, y)   # mistura L1 + L2\n\nprint(\"zerados por lasso:\", (lasso.coef_ == 0).sum())\nprint(\"zerados por ridge:\", (ridge.coef_ == 0).sum())"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Escala antes da penalidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "Penalizar sem padronizar pune a unidade errada. Se uma variável está em milhares (renda) e outra em metros, a penalidade recai só sobre a primeira — não porque ela é menos importante, mas porque seus números são maiores."
+    },
+    {
+      "type": "paragraph",
+      "text": "Padronize (média zero, desvio um) antes de qualquer regularização. Em pipeline, o escalonamento deve ser ajustado apenas no treino e reaplicado no teste; vazar a média do teste contamina a validação cruzada."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Escolhendo alpha por validação cruzada"
+    },
+    {
+      "type": "paragraph",
+      "text": "Alpha não se adivinha, se mede. Teste uma grade de valores com validação cruzada e escolha o que minimiza o erro médio fora da amostra. RidgeCV, LassoCV e ElasticNetCV fazem isso direto."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "text": "from sklearn.linear_model import RidgeCV\n\nalphas = [0.01, 0.1, 1.0, 10.0, 100.0]\nmodel = RidgeCV(alphas=alphas, cv=5).fit(X_std, y)\n\nprint(model.alpha_)        # alpha escolhido pela validacao cruzada\nprint(model.coef_[:3])     # coeficientes encolhidos"
+    },
+    {
+      "type": "paragraph",
+      "text": "O alpha escolhido é o que generaliza melhor, não o que ajusta melhor o treino. Quanto mais [dados](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) e mais folds, mais estável essa escolha — e vale plotar o erro de validação contra alpha para ver a curva em U."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Quando a regressão linear é a resposta certa"
+    },
+    {
+      "type": "paragraph",
+      "text": "Regressão linear é a resposta certa quando a relação é aproximadamente linear, você quer [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) interpretáveis e há poucas variáveis realmente relevantes. Ela é o padrão-ouro quando o objetivo é explicar efeito, não só prever."
+    },
+    {
+      "type": "paragraph",
+      "text": "Não é a resposta quando a relação é fortemente não linear, quando as observações são dependentes no tempo ou quando prever importa mais que entender. Aí entram árvores, modelos não lineares ou validação temporal."
+    },
+    {
+      "type": "paragraph",
+      "text": "Interpretar [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) exige padronização para comparar magnitudes, ausência de [multicolinearidade](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) severa e a lembrança de que o coeficiente mede associação, não causalidade. A regularização reduz a [variância](https://pt.wikipedia.org/wiki/Estat%C3%ADstica), mas encolhe o efeito: o coeficiente regularizado não é o efeito puro."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1970",
+          "title": "Ridge",
+          "text": "Hoerl e Kennard propõem a penalidade L2 para estabilizar regressões com preditores correlacionados e reduzir a variância."
+        },
+        {
+          "year": "1996",
+          "title": "Lasso",
+          "text": "Tibshirani introduz a penalidade L1, que zera coeficientes e faz seleção de variáveis embutida no próprio ajuste."
+        },
+        {
+          "year": "2005",
+          "title": "ElasticNet",
+          "text": "Zou e Hastie combinam L1 e L2 para obter seleção com estabilidade em grupos de variáveis correlacionadas."
+        },
+        {
+          "year": "2010",
+          "title": "Padrão na prática",
+          "text": "Com glmnet e scikit-learn, regularização com alpha escolhido por validação cruzada vira rotina no ajuste de modelos lineares."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "MdHi2H5dBXg",
+      "title": "Redes neurais: regularização com early stopping (Pytagore)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "text": "Resumo: padronize antes de penalizar, escolha alpha por validação cruzada e lembre que Ridge encolhe enquanto Lasso seleciona. Regularização troca viés por variância — e quase sempre vale a pena."
     }
   ],
   "arvores-boosting": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Árvores e boosting: random forest, XGBoost e LightGBM ainda será escrito do zero — Baseline tabular forte contra o qual redes neurais se provam. Volte em breve para o conteúdo completo."
+      "text": "Random forest, XGBoost e LightGBM são a linha de frente do aprendizado de máquina em tabelas. Entender por que árvores instáveis viram um baseline forte — e quando deixam de ser a escolha certa — é o que separa um projeto que funciona de um que apenas compila."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A árvore de decisão: interpretável, mas instável"
+    },
+    {
+      "type": "paragraph",
+      "text": "Uma [árvore de decisão](https://pt.wikipedia.org/wiki/%C3%81rvore_de_decis%C3%A3o) particiona o espaço de features com cortes sucessivos e é fácil de ler: cada nó é uma pergunta, cada folha uma previsão. Essa transparência é o seu apelo. O problema é a variância: mudar poucas linhas do treino pode mudar qual feature é escolhida na raiz e reorganizar toda a árvore. Uma árvore profunda decora o treino e generaliza mal — é o [sobreajuste](https://pt.wikipedia.org/wiki/Sobreajuste) clássico."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Bagging: a média de árvores descorrelacionadas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O bagging treina muitas árvores em [amostra](https://pt.wikipedia.org/wiki/Estat%C3%ADstica)s bootstrap e agrega suas previsões. A média de preditores de baixo viés e erros pouco correlacionados reduz a variância sem aumentar o viés. A [random forest](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) adiciona aleatoriedade na escolha das features em cada divisão, o que descorrelaciona ainda mais as árvores. A importância por permutação mede a queda de desempenho ao embaralhar uma feature e resume quais variáveis o modelo realmente usa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Boosting: aprender com os próprios erros"
+    },
+    {
+      "type": "paragraph",
+      "text": "O boosting segue o caminho oposto. Em vez de árvores independentes e rasas, ele treina modelos em sequência: cada nova árvore foca nos resíduos deixados pelas anteriores, e cada contribuição é somada com uma taxa de aprendizado pequena. O resultado é um modelo forte feito de muitos modelos fracos. Enquanto o bagging reduz a variância, o boosting reduz o viés — por isso costuma render mais, ao custo de ser mais sensível a hiperparâmetros."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Gradient boosting e o reinado do dado tabular"
+    },
+    {
+      "type": "paragraph",
+      "text": "No [gradient boosting](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina), cada árvore é ajustada ao gradiente da função de perda, o que generaliza a ideia para muitas perdas. É por isso que XGBoost e LightGBM dominam competições e produção em dados tabulares: capturam interações e não-linearidades, aceitam features heterogêneas e valores ausentes e treinam rápido em datasets de tamanho moderado."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Os hiperparâmetros que realmente importam"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro controles fazem a maior parte do trabalho: a profundidade (max_depth) define o tamanho das interações; a taxa de aprendizado e o número de árvores (n_estimators) andam juntos — taxas pequenas pedem mais árvores; subsample e colsample controlam quantas linhas e features cada árvore vê, reduzindo correlação e [sobreajuste](https://pt.wikipedia.org/wiki/Sobreajuste). Ajustar essas dimensões antes de partir para o refino fino já resolve a maioria dos casos."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Regularização, early stopping e a métrica errada"
+    },
+    {
+      "type": "paragraph",
+      "text": "Regularização e early stopping são o freio contra a memorização: penalidades nas folhas (reg_lambda) e a parada quando a validação estagna impedem que o modelo decore. Em dados desbalanceados, a acurácia engana — prever sempre a classe majoritária já dá números altos. Use precisão, recall, F1 ou AUC-PR, e trate o problema com class_weight ou re[amostra](https://pt.wikipedia.org/wiki/Estat%C3%ADstica)gem. E lembre os limites: em imagens e texto, onde as interações são suaves e espaciais, as redes vencem; em tabular, com poucas linhas e features heterogêneas, as árvores ainda mandam."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "text": "from xgboost import XGBClassifier\nfrom sklearn.model_selection import train_test_split\n\nX_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.2, random_state=42)\n\nmodel = XGBClassifier(\n    n_estimators=1000, max_depth=6, learning_rate=0.05,\n    subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0,\n    eval_metric=\"logloss\", early_stopping_rounds=50,\n)\nmodel.fit(X_tr, y_tr, eval_set=[(X_val, y_val)], verbose=False)\nprint(\"melhor iteração:\", model.best_iteration)"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Árvores ganham: dados tabulares, poucas linhas e features heterogêneas (categóricas, contagens, ordinais), inclusive com valores ausentes.",
+        "Árvores ganham: quando você precisa de importância de features e de um modelo auditável.",
+        "Redes ganham: imagens, áudio e texto, onde convém aprender representações em vez de cortar eixos.",
+        "Redes ganham: interações suaves e de alta ordem sobre features densas e homogêneas."
+      ]
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1984",
+          "title": "CART formaliza a árvore binária",
+          "text": "Breiman, Friedman, Olshen e Stone padronizam divisões binárias, poda e validação cruzada para árvores de classificação e regressão."
+        },
+        {
+          "year": "1995",
+          "title": "AdaBoost",
+          "text": "Freund propõe o boosting adaptativo, mostrando que muitos classificadores fracos somados em sequência formam um classificador forte."
+        },
+        {
+          "year": "2001",
+          "title": "Random forest e gradient boosting",
+          "text": "Breiman publica a random forest e Friedman formula o gradient boosting como descida de gradiente sobre árvores, unindo as duas famílias."
+        },
+        {
+          "year": "2016",
+          "title": "XGBoost",
+          "text": "Chen e Guestrin lançam o XGBoost, com regularização explícita e paralelismo, virando o padrão em competições; o LightGBM chega no ano seguinte."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "XSm2eqn5eI0",
+      "title": "Guia básico de XGBoost para cientistas de dados (Eduardo)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Como estudar este verbete",
+      "text": "Comece pelo random forest para entender bagging e importância de features; depois implemente um gradient boosting com early stopping e observe o efeito de learning rate, profundidade e subsample. Compare as duas famílias no mesmo dataset tabular e meça precisão, recall e AUC-PR, não só acurácia. Só então parta para as redes neurais — e tenha um baseline de árvores para provar que elas valem a pena."
     }
   ],
   "ml-probabilistico": [
     {
-      "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre ML probabilístico: Naive Bayes, GMMs e EM ainda será escrito do zero — Incerteza e dados sem rótulo antes do deep determinístico. Volte em breve para o conteúdo completo."
+      "text": "Classificar não é escolher o rótulo mais provável: é estimar uma [probabilidade](https://pt.wikipedia.org/wiki/Probabilidade) sobre as classes. Um classificador probabilístico devolve P(classe|x), e é essa distribuição — não o rótulo — que permite decidir quando os erros têm custos diferentes. Rejeitar um pagamento legítimo custa uma coisa; aprovar uma fraude custa outra. Naive Bayes e misturas de gaussianas são as duas peças clássicas desse raciocínio, e continuam na caixa de ferramentas de qualquer engenheiro de [aprendizado de máquina](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina).",
+      "type": "lede"
     },
     {
-      "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "type": "heading",
+      "text": "Etapa 1 — Trate a classe como probabilidade, não como rótulo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Trate a classe como probabilidade, não como rótulo. Um classificador que devolve apenas 'classe A' joga fora a informação de quão incerta é a decisão. Quando o custo dos erros é assimétrico — um falso negativo de doença, uma fraude aprovada, um email legítimo na caixa de spam — o ponto de corte ótimo deixa de ser 0,5 e passa a depender da razão entre os custos. Sem P(classe|x) não há como escolher esse corte; com ela, a decisão é só multiplicar probabilidade por custo. É por isso que a [estatística](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) trata classificação como estimação de densidade condicional, e não como um simples mapeamento de features para rótulos."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Aplique o Teorema de Bayes e entenda o 'naive'"
+    },
+    {
+      "type": "paragraph",
+      "text": "Aplique o [Teorema de Bayes](https://pt.wikipedia.org/wiki/Teorema_de_Bayes) e entenda o 'naive'. A posteriori é P(classe|x) ∝ P(x|classe) · P(classe): a verossimilhança de observar x naquela classe vezes a frequência prévia da classe, com P(x) normalizando sobre todas as classes. O Naive Bayes assume que as features são condicionalmente independentes dada a classe, o que transforma P(x|classe) num produto de probabilidades por feature. Essa é toda a 'ingenuidade' — e a razão do nome: o modelo ignora correlações entre features. Na prática, essa suposição errada costuma custar pouco na decisão final, porque o argmax tolera erros que não cruzam a fronteira entre as duas classes mais prováveis."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Resolva o zero com suavização de Laplace"
+    },
+    {
+      "type": "paragraph",
+      "text": "Resolva o zero com suavização de Laplace. No Naive Bayes de contagem, uma feature que nunca apareceu naquela classe recebe probabilidade zero — e como a verossimilhança é um produto, um único zero apaga a classe inteira, não importa o resto da evidência. A suavização de Laplace soma uma contagem pequena (tipicamente 1) a cada célula e ajusta o denominador pelo tamanho do vocabulário, garantindo que nenhuma probabilidade seja exatamente zero. Sem isso, uma palavra nova no conjunto de teste manda um documento para a classe errada. No Naive Bayes gaussiano o remédio é diferente: a variância estimada nunca pode ser zero, e adiciona-se um termo de regularização."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Modele os dados com mistura de gaussianas e variável latente"
+    },
+    {
+      "type": "paragraph",
+      "text": "Modele os dados como uma mistura de gaussianas. Em vez de fixar a classe como observada, suponha que cada ponto foi gerado por um entre K componentes gaussianos, e que a etiqueta do componente é uma variável latente que nunca observamos. O modelo gerativo tem três conjuntos de parâmetros: os pesos da mistura, as médias e as covariâncias. A [probabilidade](https://pt.wikipedia.org/wiki/Probabilidade) de cada componente para um ponto vem da regra de Bayes dentro do próprio modelo — e como o objeto é a densidade conjunta, e não só a fronteira de decisão, o mesmo modelo serve para gerar dados novos e para medir o quão plausível cada ponto é."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Rode o EM: o passo E calcula, o passo M reestima"
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode o algoritmo EM quando as etiquetas forem latentes. Cada iteração alterna dois passos: o passo E calcula a responsabilidade de cada componente para cada ponto — a posteriori P(componente k | x_i) pela regra de Bayes — e o passo M reestima os parâmetros tratando essas responsabilidades como pesos (média e covariância ponderadas, mais os pesos da mistura renormalizados). A verossimilhança nunca diminui a cada iteração, mas o EM só garante um máximo local: inicializações diferentes chegam a soluções diferentes. Rodar n_init vezes com sementes distintas e ficar com a maior verossimilhança é o preço honesto dessa garantia fraca."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Compare com o k-means e reconheça onde ainda ganha"
+    },
+    {
+      "type": "paragraph",
+      "text": "Compare honestamente com o k-means. Os dois buscam estrutura com uma variável latente; a diferença é que o k-means atribui cada ponto a um único cluster (responsabilidade dura), assume covariância esférica e ignora a probabilidade de pertencimento. A mistura de gaussianas substitui essa decisão dura por responsabilidades suaves e modela a covariância de cada componente, o que captura clusters alongados e sobrepostos. Em [aprendizado de máquina](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) real, isso importa quando os grupos têm forma, escala ou variância diferentes — exatamente o caso em que uma fronteira rígida erra."
+    },
+    {
+      "title": "Onde o ML probabilístico ainda ganha",
+      "items": [
+        "Poucos dados: com dezenas de exemplos, um modelo com poucos parâmetros e forte viés indutivo supera redes que exigiriam milhares de amostras.",
+        "Probabilidade calibrada: quando o valor numérico de P(classe|x) alimenta uma decisão de custo assimétrico, e não apenas um argmax.",
+        "Detecção de anomalia: uma mistura de gaussianas dá uma verossimilhança por ponto; log-likelihood muito baixo é candidato a anomalia, mesmo sem rótulos negativos.",
+        "Dados sem rótulo: o EM e os modelos gerativos exploram estrutura latente onde não há classe observada para treinar.",
+        "Interpretabilidade: cada parâmetro tem significado direto (peso, média, covariância), o que torna o modelo auditável."
+      ],
+      "type": "list"
+    },
+    {
+      "language": "python",
+      "code": "import numpy as np\nfrom sklearn.mixture import GaussianMixture\nfrom sklearn.naive_bayes import GaussianNB\n\nX = np.array([[1.0, 2.0], [1.1, 1.9], [8.0, 7.5], [8.2, 7.8]])\ny = np.array([0, 0, 1, 1])\n\n# Naive Bayes: probabilidade calibrada por classe\nnb = GaussianNB().fit(X, y)\nprint(nb.predict_proba(X))         # P(classe | x) para cada amostra\nprint(nb.predict_log_proba(X))     # log P, evita underflow no produto\n\n# Mistura de gaussianas: responsabilidade (posterior) por componente\ngm = GaussianMixture(n_components=2, n_init=10, random_state=0).fit(X)\nprint(gm.predict_proba(X))         # r_ik = P(componente k | x_i)\nprint(gm.means_, gm.covariances_)  # o passo M materializado\nprint(gm.score_samples(X))         # log-verossimilhança por amostra (anomalia)",
+      "caption": "Naive Bayes devolve a probabilidade por classe; a mistura de gaussianas devolve a responsabilidade por componente, e a log-verossimilhança por amostra serve de escore de anomalia.",
+      "type": "code"
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "title": "Teorema de Bayes",
+          "text": "O ensaio de Bayes é publicado postumamente por Richard Price e formaliza como atualizar crenças diante de nova evidência, a base de todo classificador probabilístico.",
+          "year": "1763"
+        },
+        {
+          "title": "Algoritmo EM",
+          "text": "Dempster, Laird e Rubin formalizam o algoritmo EM e mostram sua convergência monótona para o máximo local da verossimilhança em modelos com variáveis latentes.",
+          "year": "1977"
+        },
+        {
+          "title": "Naive Bayes contra spam",
+          "text": "Paul Graham populariza o filtro bayesiano de spam e mostra que a suposição ingênua de independência funciona bem em texto, mesmo sem ser verdadeira.",
+          "year": "2002"
+        },
+        {
+          "title": "scikit-learn",
+          "text": "A biblioteca scikit-learn reúne Naive Bayes e GaussianMixture num mesmo pacote e torna a estimativa de [probabilidade](https://pt.wikipedia.org/wiki/Probabilidade) padrão na prática do aprendizado de máquina.",
+          "year": "2007"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "H3EjCKtlVog",
+      "title": "Gaussian Naive Bayes, clearly explained (StatQuest)"
+    },
+    {
+      "text": "Rótulo é o que sobra depois que você já decidiu. Se a decisão tem custo, o que interessa é P(classe|x) — e é por isso que Naive Bayes e misturas de gaussianas, com toda a sua simplicidade, continuam no kit: entregam probabilidade calibrada, funcionam com poucos dados e ainda sabem dizer 'isso não se parece com nada que eu vi'. O deep learning determinístico é excelente, mas não substitui a conta de risco que o custo assimétrico exige.",
+      "type": "callout"
     }
   ],
   "otimizacao-ml": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Otimização para ML: SGD, Adam e schedules ainda será escrito do zero — Como parâmetros realmente convergem, base do treino neural. Volte em breve para o conteúdo completo."
+      "text": "Treinar uma rede é resolver um problema de otimização em um espaço de milhões a bilhões de dimensões: encontrar o ponto onde a perda é baixa usando apenas a direção do gradiente local. Nada garante que esse caminho seja reto, e a diferença entre um treino que converge e um que trava raramente está na arquitetura — está em como o passo é dado. Este verbete percorre o caminho da descida de gradiente pura até o SGD, o momentum, o Adam e o AdamW, e termina nos schedules, no acoplamento entre batch e learning rate e nos sinais que separam um problema de otimização de um problema de dado."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Da descida de gradiente ao gradiente estocástico"
+    },
+    {
+      "type": "paragraph",
+      "text": "A descida de gradiente clássica calcula a perda sobre o dataset inteiro, obtém o gradiente exato e dá um passo na direção oposta. Cada passo é caro e, pior, o gradiente exato é sempre o mesmo: o otimizador desce a mesma encosta e fica preso no primeiro ponto onde ela some. A variação estocástica troca o gradiente do conjunto inteiro por uma estimativa sobre um minibatch. O passo fica barato, mas passa a ter ruído — e esse ruído não é só um defeito. Ele empurra os parâmetros para fora de vales estreitos e de pontos de sela, onde o gradiente exato é pequeno em quase todas as direções e o progresso estagna. Como trabalhar com dados nunca vistos é o que define o [aprendizado de máquina](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina), um gradiente amostrado já é o que o modelo vê na prática."
+    },
+    {
+      "type": "paragraph",
+      "text": "O ruído tem escala. O gradiente do minibatch é uma estimativa cuja variância cai com o tamanho do lote, de modo que lotes pequenos produzem passos barulhentos e lotes grandes se aproximam do gradiente exato. É essa relação que faz o batch size e o learning rate serem duas faces da mesma decisão, tratada mais adiante. Vale lembrar que o gradiente em si não cai do céu: ele vem da [retropropagação](https://pt.wikipedia.org/wiki/Retropropaga%C3%A7%C3%A3o), que aplica a regra da cadeia camada por camada e entrega a cada peso a sua derivada parcial."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Momentum: a média móvel do gradiente"
+    },
+    {
+      "type": "paragraph",
+      "text": "O gradiente puro tem memória de um passo. Em superfícies com vales estreitos, a maior parte do gradiente aponta para as paredes do vale, e o otimizador vai e volta entre os lados sem avançar no fundo. O momentum guarda uma média móvel exponencial dos gradientes recentes e dá o passo nessa direção acumulada. É a inércia de uma bola descendo a encosta: deslocamentos que se repetem na mesma direção se somam, e oscilações que trocam de sinal se cancelam. O coeficiente beta controla o horizonte da média — 0,9 equivale a olhar algo como os últimos dez passos, e valores próximos de 0,99 olham muito mais longe, ao preço de reagir devagar a uma mudança real de inclinação."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — RMSProp, Adam e o segundo momento"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um único learning rate global trata todos os parâmetros igual, mesmo quando eles têm escalas de gradiente muito diferentes. Medir a curvatura da perda mostra que ela é dominada por poucas direções, do mesmo modo que uma [análise de componentes principais](https://pt.wikipedia.org/wiki/An%C3%A1lise_de_componentes_principais) resume uma matriz de variância em poucos eixos; nas demais direções o gradiente é pequeno, e um lr calibrado para as direções grandes faz as pequenas quase não andarem. O RMSProp ataca isso dividindo o passo pela raiz da média dos quadrados recentes do gradiente, de modo que cada parâmetro ganha uma escala própria de passo."
+    },
+    {
+      "type": "paragraph",
+      "text": "O Adam junta as duas ideias: uma média do gradiente (primeiro momento, o papel do momentum) e uma média do gradiente ao quadrado (segundo momento, o papel do RMSProp), com correção de viés nas primeiras iterações. Ele é eficiente e quase sem ajuste, mas há casos em que generaliza pior que o SGD com momentum. Parte da explicação está no decaimento de peso: quando ele é somado ao gradiente como penalidade L2, a normalização do segundo momento o reescala e reduz o efeito justamente nos parâmetros grandes, que são os que mais se quer encolher. O AdamW corrige isso aplicando o decaimento direto sobre os pesos, fora do gradiente, e por isso virou o padrão em transformadores."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Schedule de learning rate: escada, cosseno e warmup"
+    },
+    {
+      "type": "paragraph",
+      "text": "Learning rate constante raramente é o melhor arranjo. No começo, passos grandes exploram; no fim, passos grandes impedem o ajuste fino. Daí os schedules: o decaimento em escada reduz o lr por um fator em marcos fixos, o decaimento cosseno acompanha meia onda e desce suavemente até um valor mínimo, e ambos podem ser reiniciados para escapar de um vale. Treinar [aprendizado profundo](https://pt.wikipedia.org/wiki/Aprendizado_profundo) sem schedule funciona, mas costuma deixar qualidade na mesa — o lr final decide o quão fino é o ponto onde o treino para."
+    },
+    {
+      "type": "paragraph",
+      "text": "O warmup é uma etapa separada: começar com um lr minúsculo e subir até o valor de pico nos primeiros passos. Ele existe porque as estatísticas do segundo momento do Adam ainda estão erradas nas primeiras iterações, porque os gradientes iniciais têm norma grande e porque as ativações de uma rede profunda ainda não entraram em regime. Em transformadores grandes, tirar o warmup costuma significar divergência nos primeiros milhares de passos, e não uma convergência apenas um pouco pior — o lr de pico aplicado desde o passo zero é tempo suficiente para destruir os pesos."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Batch size e learning rate andam juntos"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um lote maior produz um gradiente menos ruidoso e, portanto, um passo mais confiável. A regra prática é escalar o learning rate junto com o lote — linearmente, na versão mais simples, ou pela raiz do fator, quando o otimizador já normaliza a magnitude do passo. Existe um limite: passado certo ponto, aumentar o lote não compensa o lr maior, porque o ruído quase desapareceu e o modelo faz menos atualizações por época; a partir daí mais lote apenas encarece sem ganho. Lote e lr não são decisões independentes, e escolher os dois é um problema de busca de hiperparâmetros, em que mexer em um botão muda o valor ótimo do outro."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Otimização doente: sinais e diagnóstico"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três sintomas se distinguem. Loss que explode, saltando para um valor absurdo ou para NaN: lr alto demais, warmup ausente ou gradiente sem corte por norma — a correção é reduzir o lr, cortar a norma do gradiente e conferir o warmup. Loss que não desce em momento nenhum: lr baixo demais, erro na retropropagação ou dados sem sinal. Loss que oscila em torno de um patamar, sem subir nem cair: lote pequeno demais ou lr no limite superior da faixa útil."
+    },
+    {
+      "type": "paragraph",
+      "text": "Para saber se o problema é de otimização ou de dado, faça o teste do lote minúsculo. Se o modelo não consegue minimizar nem cinco exemplos, o problema é de otimização — código, lr, arquitetura; se ele decora o lote pequeno mas erra no conjunto maior, o problema é de dado, de rótulo ou de generalização. O mesmo olhar [estatístico](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) que resume uma curva pela média e pela variância serve para decidir o que comparar: a curva de treino, a de validação e a norma do gradiente por camada."
+    },
+    {
+      "type": "list",
+      "title": "Sinais de otimização doente e o que checar",
+      "items": [
+        "Loss que explode para NaN — reduza o learning rate, corte a norma do gradiente e verifique se o warmup está ativo.",
+        "Loss que não desce em nenhum momento — confira a retropropagação, um lr mínimo e os rótulos dos dados.",
+        "Loss que oscila em torno de um patamar — lote pequeno demais ou learning rate no topo da faixa útil.",
+        "Modelo que decora o lote pequeno e falha no conjunto maior — o gargalo deixou de ser otimização e passou a ser dado ou generalização."
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import torch\nfrom torch.optim import AdamW\nfrom torch.optim.lr_scheduler import LambdaLR, CosineAnnealingLR, SequentialLR\n\nmodel = Net()\npeak_lr, min_lr = 3e-4, 3e-5\nwarmup_steps, total_steps = 500, 20_000\n\n# AdamW aplica o weight decay direto nos pesos, fora do gradiente\nopt = AdamW(model.parameters(), lr=peak_lr, betas=(0.9, 0.95), weight_decay=0.1)\nwarm = LambdaLR(opt, lambda step: (step + 1) / warmup_steps)          # 0 -> pico\ncos = CosineAnnealingLR(opt, T_max=total_steps - warmup_steps, eta_min=min_lr)\nsched = SequentialLR(opt, schedulers=[warm, cos], milestones=[warmup_steps])\n\nfor step, batch in enumerate(loader, start=1):\n    loss = model(batch).loss\n    opt.zero_grad()\n    loss.backward()\n    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)   # teto para o gradiente\n    opt.step()\n    sched.step()                                              # cosseno cai ate min_lr\n    if step >= total_steps:\n        break"
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1847",
+          "title": "Descida de gradiente",
+          "text": "Cauchy descreve o método de descida: mover cada parâmetro contra a direção do gradiente da função de perda, passo a passo, até que a inclinação se anule."
+        },
+        {
+          "year": "1951",
+          "title": "Aproximação estocástica",
+          "text": "Robbins e Monro formalizam o método de aproximação estocástica, base teórica do gradiente amostrado por minibatch que sustenta o treino de redes neurais."
+        },
+        {
+          "year": "1964",
+          "title": "Momentum e a bola pesada",
+          "text": "Polyak propõe o método da bola pesada, que dá inércia ao passo somando uma média dos gradientes recentes e acelera a convergência em vales estreitos."
+        },
+        {
+          "year": "2014",
+          "title": "Adam e o passo adaptativo",
+          "text": "Kingma e Ba publicam o Adam, que combina uma média do gradiente com uma média do gradiente ao quadrado e ajusta a escala do passo por parâmetro."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "tuU59-G1PgU",
+      "title": "Adam optimizer explained in detail (Learn With Jay)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Como diagnosticar um treino que não converge",
+      "text": "Antes de mexer na arquitetura, isole: tente vencer um lote minúsculo — se o modelo não vencer nem cinco exemplos, o problema é de otimização; se vencer e falhar no conjunto maior, é dado ou generalização. Depois ataque nesta ordem: learning rate e warmup, corte da norma do gradiente, escolha do otimizador e do decaimento, e por fim o schedule e o batch. Mude um item por vez, com a curva de perda anotada."
     }
   ],
   "cnns-rnns": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre CNNs e RNNs: viés indutivo para imagem e sequência ainda será escrito do zero — Arquiteturas com estrutura antes do Transformer genérico. Volte em breve para o conteúdo completo."
+      "text": "As arquiteturas convolucional e recorrente resolvem problemas que a camada densa trata mal: imagem e sequência. A [rede neural convolucional](https://pt.wikipedia.org/wiki/Rede_neural_convolucional) embute o viés indutivo de localidade e invariância à translação; a [rede neural recorrente](https://pt.wikipedia.org/wiki/Rede_neural_recorrente) embute ordem e estado. Entender essas suposições — e onde a conta da convolução realmente acontece — é o que separa quem empilha camadas de quem projeta a arquitetura certa para o dado."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Reconheça o viés indutivo de cada arquitetura"
+    },
+    {
+      "type": "paragraph",
+      "text": "Reconheça o viés indutivo de cada arquitetura. Viés indutivo é a suposição que o modelo faz sobre o dado antes de ver qualquer exemplo. A convolução supõe que pixels próximos importam juntos (localidade) e que um padrão vale o mesmo em qualquer posição da imagem (invariância à translação). A recorrência supõe que a ordem importa e que um resumo do que já foi visto se carrega para o próximo passo. Um Transformer genérico não assume nenhuma das duas coisas: aprende as relações do zero, mas paga por isso em dados e em atenção quadrática. Escolher arquitetura é escolher qual suposição o seu problema justifica."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Faça a conta da convolução"
+    },
+    {
+      "type": "paragraph",
+      "text": "Faça a conta da convolução. Um kernel pequeno desliza pela entrada; em cada posição ele multiplica os vizinhos e soma os produtos. Três escolhas decidem o formato da saída: tamanho do kernel (K), passo (stride, S) e preenchimento (padding, P). A saída espacial é (W − K + 2P) / S + 1 — com W=32, K=3, P=1 e S=1, a saída continua 32; sem padding, cairia para 30. O custo também se calcula: os pesos somam K × K × C_in × C_out, o mesmo número para uma imagem 224×224 ou 4K, porque o [peso é compartilhado](https://pt.wikipedia.org/wiki/Rede_neural_convolucional) por todas as posições. É esse compartilhamento que dá à [rede convolucional](https://pt.wikipedia.org/wiki/Rede_neural_convolucional) a invariância à translação e reduz drasticamente o [aprendizado profundo](https://pt.wikipedia.org/wiki/Aprendizado_profundo) a um número tratável de parâmetros."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "caption": "A mesma fórmula que o framework aplica internamente: kernel, padding e stride definem a saída, e o número de parâmetros não depende da resolução da imagem.",
+      "code": "import torch\nimport torch.nn as nn\n\n# entrada: 1 lote, 3 canais, 32x32\nconv = nn.Conv2d(in_channels=3, out_channels=16, kernel_size=3, padding=1, stride=1)\n\n# conta da saída: (W - K + 2P) / S + 1 = (32 - 3 + 2) / 1 + 1 = 32\nW, K, P, S = 32, 3, 1, 1\nout = (W - K + 2 * P) // S + 1\nprint(out)  # 32 — o padding preserva a resolução\n\n# parâmetros: K*K*C_in*C_out + C_out (bias)\nprint(conv.weight.shape)  # torch.Size([16, 3, 3, 3]) -> 432 pesos\nprint(conv.bias.shape)    # torch.Size([16])"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Empilhe hierarquia com pooling"
+    },
+    {
+      "type": "paragraph",
+      "text": "Empilhe hierarquia com pooling. O pooling reduz a resolução espacial pegando o máximo (max pooling) ou a média de cada janela. Isso tem dois efeitos: diminui o custo das camadas seguintes e amplia o campo receptivo — cada neurônio profundo enxerga uma região maior da entrada original. Empilhando convolução, ativação não linear e pooling, a rede monta uma hierarquia: as primeiras camadas detectam bordas e texturas, as intermediárias combinam em partes, e as finais reconhecem objetos. O [aprendizado profundo](https://pt.wikipedia.org/wiki/Aprendizado_profundo) na visão é, em grande parte, essa hierarquia bem treinada."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Modele ordem e estado com recorrência"
+    },
+    {
+      "type": "paragraph",
+      "text": "Modele ordem e estado com recorrência. Na [rede neural recorrente](https://pt.wikipedia.org/wiki/Rede_neural_recorrente), o mesmo módulo é aplicado a cada passo e o estado oculto resume tudo o que veio antes. Como os pesos são os mesmos em todos os passos, a RNN processa sequências de qualquer comprimento, mas tem que avançar um passo por vez — não há paralelismo ao longo do tempo."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "caption": "A LSTM devolve a saída de todos os passos e o estado final (h_n, c_n); é o estado que carrega a memória para a próxima sequência.",
+      "code": "import torch\nimport torch.nn as nn\n\nlstm = nn.LSTM(input_size=32, hidden_size=64, num_layers=1, batch_first=True)\nseq = torch.randn(8, 20, 32)          # lote 8, 20 passos, 32 features\nout, (h_n, c_n) = lstm(seq)\n\nprint(out.shape)   # torch.Size([8, 20, 64]) — saída em cada passo\nprint(h_n.shape)   # torch.Size([1, 8, 64]) — estado oculto final\nprint(c_n.shape)   # torch.Size([1, 8, 64]) — estado da célula final"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Veja o gradiente sumir ao longo dos passos"
+    },
+    {
+      "type": "paragraph",
+      "text": "Veja o gradiente sumir ao longo dos passos. Treinar uma RNN exige retropropagar o erro por todos os passos (backpropagation through time). O gradiente que chega ao passo inicial é um produto de muitas matrizes jacobianas; se os valores singulares são menores que 1, esse produto encolhe até virar zero — o gradiente que some — e a rede deixa de aprender dependências distantes. Se são maiores que 1, ele explode. A [retropropagação](https://pt.wikipedia.org/wiki/Retropropaga%C3%A7%C3%A3o) clássica não distingue um caso do outro; o problema precisa ser tratado na arquitetura ou no controle do gradiente."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Controle a memória com LSTM e GRU"
+    },
+    {
+      "type": "paragraph",
+      "text": "Controle a memória com LSTM e GRU. A LSTM resolve o gradiente que some separando a memória de longo prazo (estado da célula, c) da saída (estado oculto, h) e colocando portões que decidem o que esquecer, o que escrever e o que ler. A GRU simplifica: dois portões (atualização e reset) em vez de três, sem estado de célula separado, com desempenho parecido em muitos casos. Esses portões aprendem quando reter e quando descartar, o que estende o alcance efetivo da memória — mas não o torna infinito."
+    },
+    {
+      "type": "list",
+      "title": "Onde cada arquitetura ainda é a escolha certa",
+      "items": [
+        "Visão embarcada: a convolução tem menos parâmetros e menor custo de memória, o que cabe em câmera, drone ou celular sem GPU dedicada.",
+        "Séries temporais curtas: com poucos passos e padrões locais, uma LSTM ou GRU treina mais rápido e converge com menos dados que um Transformer.",
+        "Áudio em streaming: a recorrência processa amostra por amostra com estado constante, sem esperar uma janela inteira de contexto.",
+        "Dados pequenos com estrutura forte: o viés indutivo embutido vale mais que a flexibilidade de um modelo genérico que precisa aprender tudo do zero.",
+        "Imagens e vídeo com restrição de latência: operações locais e compartilhadas escalam melhor quando o orçamento de energia manda."
+      ]
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "title": "Convoluções e retropropagação",
+          "text": "Yann LeCun aplica a [retropropagação](https://pt.wikipedia.org/wiki/Retropropaga%C3%A7%C3%A3o) às camadas convolucionais e treina uma rede para ler dígitos manuscritos, fixando o modelo das visões que viriam.",
+          "year": "1989"
+        },
+        {
+          "title": "LSTM",
+          "text": "Hochreiter e Schmidhuber introduzem a célula de memória de longo e curto prazo, com [portões](https://pt.wikipedia.org/wiki/Rede_neural_recorrente) que controlam a memória e domam o gradiente que some ao longo dos passos.",
+          "year": "1997"
+        },
+        {
+          "title": "AlexNet",
+          "text": "Uma [rede convolucional](https://pt.wikipedia.org/wiki/Rede_neural_convolucional) profunda vence a ImageNet por larga margem e reacende a corrida do aprendizado profundo na visão computacional.",
+          "year": "2012"
+        },
+        {
+          "title": "Transformer",
+          "text": "O artigo Attention Is All You Need abandona recorrência e convolução, troca o viés sequencial por atenção paralela e coloca os limites com que cada arquitetura ainda convive.",
+          "year": "2017"
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "5vjg1CSWW70",
+      "title": "TensorFlow/Keras — redes neurais, aula 39 (CÓDIGO FLUENTE)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "Como estudar este verbete",
+      "text": "Convolução e recorrência não são degraus vencidos na linha do Transformer — são respostas a suposições diferentes sobre o dado. Antes de trocar tudo por atenção, pergunte que estrutura o seu problema tem: se há localidade e translação, a [rede convolucional](https://pt.wikipedia.org/wiki/Rede_neural_convolucional) ainda entrega o melhor resultado por parâmetro; se há ordem em fluxo contínuo, a [recorrência](https://pt.wikipedia.org/wiki/Rede_neural_recorrente) ainda processa com estado constante. O [aprendizado de máquina](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) não premia a arquitetura da moda, e sim o viés certo para o dado."
     }
   ],
   "treino-escala": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Treino em escala: normalização, dropout e tuning ainda será escrito do zero — Faz rede grande convergir de verdade em GPU (ponte com C18). Volte em breve para o conteúdo completo."
+      "text": "Treinar uma rede profunda em escala não é apenas somar camadas e dados: é fazer o sinal atravessar dezenas de camadas sem morrer nem explodir e, depois, achar os poucos números que importam sem queimar uma GPU-semana por tentativa. Normalização, dropout, inicialização e uma busca de hiperparâmetros disciplinada são o que separa um grafo que parece correto de um modelo que converge de verdade."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Por que uma rede profunda simplesmente não treinava"
+    },
+    {
+      "type": "paragraph",
+      "text": "Antes da normalização, empilhar mais de vinte camadas era uma aposta. Cada camada recebe como entrada a saída da anterior, e essa distribuição muda continuamente enquanto os pesos das camadas de baixo se atualizam. É o deslocamento interno de ativação: cada camada persegue um alvo que se move e precisa se readaptar a cada passo, antes mesmo de aprender o padrão."
+    },
+    {
+      "type": "paragraph",
+      "text": "A inicialização decide o resto. Pesos grandes demais fazem as ativações saturar em tanh e sigmoid, onde a derivada é quase zero e o [gradiente](https://pt.wikipedia.org/wiki/Retropropaga%C3%A7%C3%A3o) morre na porta. Pesos pequenos demais encolhem o sinal multiplicativamente a cada camada, e o produto de muitas matrizes pequenas chega às camadas iniciais como ruído. Sem corrigir escala, profundidade virava um passivo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — BatchNorm: normalizar por lote"
+    },
+    {
+      "type": "paragraph",
+      "text": "BatchNorm subtrai a média e divide pelo desvio padrão das ativações ao longo do lote, para cada característica, e depois reescala com dois parâmetros aprendidos — ganho e deslocamento. O efeito é segurar a distribuição de entrada de cada camada numa faixa estável, o que permite taxas de aprendizado maiores e redes muito mais profundas. O preço: a [estatística](https://pt.wikipedia.org/wiki/Estat%C3%ADstica)a é do lote, então lotes pequenos tornam a estimativa ruidosa, e na inferência é preciso usar as médias móveis acumuladas no treino em vez da estatística do lote atual."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "text": "import torch\nimport torch.nn as nn\n\nclass BlocoBatch(nn.Module):\n    def __init__(self, dim):\n        super().__init__()\n        self.fc = nn.Linear(dim, dim)\n        self.bn = nn.BatchNorm1d(dim)   # normaliza por lote e por característica\n        self.act = nn.ReLU()\n\n    def forward(self, x):               # x tem forma (lote, dim)\n        # train(): usa média/desvio do lote atual\n        # eval():  usa média/desvio móveis acumulados\n        return self.act(self.bn(self.fc(x)))\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — LayerNorm: quando o lote não é confiável"
+    },
+    {
+      "type": "paragraph",
+      "text": "LayerNorm faz a mesma conta em outro eixo: normaliza dentro de cada exemplo, somando sobre as características e não sobre o lote. Isso a torna independente do tamanho do lote e do conteúdo dos vizinhos — exatamente o que sequências de tamanho variável, lotes de um e transformers exigem. A regra prática é direta: lote grande com dados densos (visão, camadas densas) combina com BatchNorm; sequência, comprimento variável e lote pequeno pedem LayerNorm. Mesma forma lógica, com uma decisão explícita sobre qual [estatística](https://pt.wikipedia.org/wiki/Estat%C3%ADstica)a é confiável."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "text": "import torch, torch.nn as nn\n\nx = torch.randn(8, 16)      # (lote, característica)\n\nbn = nn.BatchNorm1d(16)     # média/desvio ao longo do LOTE (dim 0)\nln = nn.LayerNorm(16)       # média/desvio ao longo das CARACTERÍSTICAS (dim 1)\n\n# com um único exemplo, BatchNorm em treino não tem estatística confiável,\n# enquanto LayerNorm produz o mesmo resultado de sempre:\nprint(ln(x[:1]).shape, bn.eval()(x[:1]).shape)\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Dropout: ensemble implícito e o modo de inferência"
+    },
+    {
+      "type": "paragraph",
+      "text": "Dropout zera uma fração p das ativações a cada passo, escolhida ao acaso, e desliga esse sorteio na inferência. Cada máscara define uma sub-rede diferente; treinar com dropout aproxima a média de um número exponencial de sub-redes que compartilham pesos, e usar a rede inteira na inferência funciona como uma média geométrica aproximada delas. Para que a esperança das ativações não mude entre treino e inferência, as implementações escalam por 1/(1-p) já durante o treino — é o inverted dropout."
+    },
+    {
+      "type": "paragraph",
+      "text": "Daí o bug clássico: esquecer a chamada de avaliação. Sem ela, o dropout continua sorteando máscaras na validação, a métrica oscila a cada passada e um modelo que funciona parece quebrado. Com BatchNorm o estrago é duplo, porque o modo de treino também realimenta as médias móveis com o lote de validação."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "text": "import torch, torch.nn as nn\n\nmodel = nn.Sequential(\n    nn.Linear(128, 256), nn.ReLU(),\n    nn.Dropout(p=0.5),      # treino: zera 50% e escala por 1/(1-p)\n    nn.Linear(256, 10),\n)\n\nmodel.train()               # dropout ATIVO\nmodel.eval()                # dropout DESLIGADO (inferência)\n\nwith torch.no_grad():\n    logits = model(x)       # toda avaliação mora dentro de eval()\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Inicialização e gradiente: Xavier, He e clipping"
+    },
+    {
+      "type": "paragraph",
+      "text": "A inicialização fixa a variância dos pesos, e a variância certa depende da não-linearidade escolhida. Xavier (Glorot) assume ativações aproximadamente lineares perto de zero, o que vale para tanh e sigmoid. O ReLU zera metade das unidades, então He (Kaiming) mantém um fator 2 a mais para não encolher o sinal ao longo da profundidade. Usar Xavier com ReLU em rede funda faz a variância murchar camada após camada; usar He com tanh empurra as unidades para a saturação. Em sequências, o produto de muitos jacobianos faz o [gradiente](https://pt.wikipedia.org/wiki/Retropropaga%C3%A7%C3%A3o) explodir de vez em quando, e o gradient clipping limita a norma global antes do passo, preservando a direção e evitando um passo gigante."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "text": "import torch, torch.nn as nn, torch.nn.init as init\n\nlin = nn.Linear(512, 512)\ninit.kaiming_normal_(lin.weight, nonlinearity='relu')  # escolha para ReLU\n# init.xavier_normal_(lin.weight)                      # escolha para tanh/sigmoid\ninit.zeros_(lin.bias)\n\n# sequências: limita a norma antes de atualizar os pesos\nloss.backward()\ntorch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)\noptimizer.step()\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Busca de hiperparâmetros que caiba no orçamento"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com GPU cara, o objetivo não é varrer uma grade, é medir muito gastando pouco. O teste de faixa de taxa de aprendizado sobe a taxa exponencialmente por poucas centenas de passos e mostra onde a perda cai mais rápido e onde ela explode; a faixa útil fica um pouco abaixo do ponto de explosão. O successive halving roda poucas configurações por poucas épocas, descarta a metade pior e dobra o orçamento das sobreviventes. A disciplina é poucas rodadas e muita medição: registre a perda de treino e a de validação em cada época e confie mais na distância entre as duas do que no valor absoluto de qualquer uma."
+    },
+    {
+      "type": "paragraph",
+      "text": "E o ponto que mais economiza GPU: quando o treino já caiu e a validação não acompanha, o problema é dado, não [regularização](https://pt.wikipedia.org/wiki/Sobreajuste). Mais dados, mais variedade e augmentação coerente com a tarefa atacam a causa. Aumentar dropout num modelo que já decora o treino só piora os dois lados."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "text": "import torch\n\ndef lr_range_test(model, loader, optimizer, lr_min=1e-6, lr_max=1.0, passos=200):\n    estado = model.state_dict()\n    fator = (lr_max / lr_min) ** (1 / passos)\n    log, lr = [], lr_min\n    for i, (x, y) in enumerate(loader):\n        if i >= passos:\n            break\n        for g in optimizer.param_groups:\n            g['lr'] = lr\n        perda = torch.nn.functional.cross_entropy(model(x), y)\n        optimizer.zero_grad(); perda.backward(); optimizer.step()\n        log.append((lr, perda.item()))\n        lr *= fator\n    model.load_state_dict(estado)   # desfaz o teste: nada disso vira treino\n    return log                      # escolha a taxa um pouco antes da explosão\n"
+    },
+    {
+      "type": "list",
+      "text": "Rotina de busca, em ordem",
+      "items": [
+        "Meça primeiro: teste de faixa de taxa de aprendizado, poucas centenas de passos",
+        "Fixe a taxa logo abaixo do ponto em que a perda explode",
+        "Compare poucas configurações com orçamento curto e a mesma semente",
+        "Descarte a metade pior e dobre o orçamento das sobreviventes",
+        "Só então rode o treino longo, com o log de treino e validação lado a lado"
+      ]
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1998",
+          "title": "Efficient BackProp",
+          "text": "Yann LeCun sistematiza inicialização de pesos, embaralhamento dos dados e escolha da não-linearidade — o primeiro tratado prático sobre fazer uma rede profunda treinar sem explodir."
+        },
+        {
+          "year": "2012",
+          "title": "AlexNet e dropout em GPU",
+          "text": "Krizhevsky, Sutskever e Hinton vencem o ImageNet com uma CNN treinada em duas GPUs; ReLU e dropout entram no vocabulário padrão e provam que profundidade em escala é viável."
+        },
+        {
+          "year": "2015",
+          "title": "BatchNorm",
+          "text": "Ioffe e Szegedy normalizam as ativações por lote, atacam o deslocamento interno de ativação e liberam taxas de aprendizado maiores para redes muito mais profundas."
+        },
+        {
+          "year": "2016",
+          "title": "LayerNorm",
+          "text": "Ba, Kiros e Hinton normalizam dentro de cada exemplo, sem depender do lote — a peça que viabiliza transformers com sequências de tamanho variável."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "FDF_Q3_98GQ",
+      "title": "Dropout in neural networks — explained (DataMListic)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "O erro que custa uma GPU-semana",
+      "text": "Antes de culpar a arquitetura, verifique o modo de execução. Sem model.eval(), o dropout continua sorteando máscaras na validação e o BatchNorm realimenta as médias móveis com o lote de avaliação: a perda oscila, o modelo parece pior do que é e a busca de hiperparâmetros acaba perseguindo ruído."
     }
   ],
   "capstone-tabular": [
     {
       "type": "lede",
-      "text": "🚧 Esqueleto. O verbete sobre Capstone: competição tabular com análise de erro ainda será escrito do zero — Compara clássico vs. rede no mesmo dataset e justifica a escolha. Volte em breve para o conteúdo completo."
+      "text": "Este capstone amarra o campo C19 em um único projeto: você pega um dataset tabular real, percorre features, regressão, árvores, modelos probabilísticos, otimização e deep learning, e termina com uma decisão justificada sobre qual modelo colocar em produção. Compara o clássico e a rede no mesmo dado e defende a escolha pela análise dos erros, não por um único número."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — Baseline ingênuo e a métrica que importa"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo projeto tabular começa por um baseline que não pensa: prever a classe majoritária, ou a média no caso de regressão. Ele define o piso. Em seguida vem um [modelo](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) simples — regressão logística ou uma árvore rasa — e só depois a complexidade. Sem esse degrau você não sabe se ganhou algo ou só decorou os dados. A [métrica](https://pt.wikipedia.org/wiki/Estat%C3%ADstica), porém, não se escolhe por hábito: ela sai do custo do erro. Se um falso negativo custa cinco vezes um falso positivo, acurácia é a métrica errada; use uma matriz de custo, ou no mínimo precision/recall e AUC. Escreva o custo antes de olhar os resultados — escolhê-lo depois é escolher a métrica que faz seu modelo parecer bom."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Validação que não mente"
+    },
+    {
+      "type": "paragraph",
+      "text": "A [validação cruzada](https://pt.wikipedia.org/wiki/Valida%C3%A7%C3%A3o_cruzada) k-fold embaralha as linhas por conveniência e mente quando o dado é temporal ou tem grupos. Se as linhas são meses, o fold de teste precisa ser o futuro: o split por tempo mede generalização, enquanto embaralhar deixa o [modelo](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) ver o futuro e reportar um score que nunca acontece em produção. Se o dado tem cliente, paciente ou loja, agrupe pelo id (GroupKFold) — a mesma entidade não pode aparecer em treino e teste, senão há [vazamento](https://pt.wikipedia.org/wiki/Sobreajuste) (data leakage) e o número sobe sem que o modelo tenha aprendido algo útil. A validação deve imitar o uso real no máximo de detalhes possível."
+    },
+    {
+      "type": "paragraph",
+      "text": "O pré-processamento entra dentro do pipeline, nunca antes dele. Padronizar ou imputar no dataset inteiro transfere estatística do teste para o treino e reintroduz justamente o [vazamento](https://pt.wikipedia.org/wiki/Sobreajuste) que o agrupamento evitava: fit no treino, transform no teste."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Da árvore ao boosting e ao ensemble"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com a validação honesta, a escada de [modelo](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina)s fica clara. A árvore única sofre de sobreajuste e é instável; o Random Forest reduz a variância pela média de muitas árvores; o boosting (XGBoost, LightGBM) reduz o viés encaixando resíduos em sequência e costuma vencer em dados tabulares; a rede (MLP ou TabNet) só ganha quando há bastante dado, interações densas ou categóricos que embeddings ajudam a representar. Compare todos no mesmo esquema de validação e, se as previsões decorrelacionam, faça ensemble pela média das probabilidades."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "code": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\nfrom sklearn.neural_network import MLPClassifier\nfrom sklearn.model_selection import StratifiedGroupKFold\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.metrics import roc_auc_score\n\n# Um único esquema de validação honesto, reutilizado por todos os modelos.\ndef cv_scores(model, X, y, groups, n_splits=5):\n    cv = StratifiedGroupKFold(n_splits=n_splits)\n    scores = []\n    for tr, te in cv.split(X, y, groups):\n        model.fit(X[tr], y[tr])\n        p = model.predict_proba(X[te])[:, 1]\n        scores.append(roc_auc_score(y[te], p))\n    return np.array(scores)\n\n# Clássico: floresta. Rede: MLP com padronização dentro do pipeline.\nrf = RandomForestClassifier(n_estimators=400, min_samples_leaf=5, random_state=0)\nmlp = make_pipeline(\n    StandardScaler(),\n    MLPClassifier(hidden_layer_sizes=(64, 32), max_iter=800, random_state=0),\n)\n\nfor name, model in [(\"RandomForest\", rf), (\"MLP\", mlp)]:\n    s = cv_scores(model, X, y, groups)\n    print(f\"{name}: AUC {s.mean():.3f} +/- {s.std():.3f}\")"
+    },
+    {
+      "type": "list",
+      "items": [
+        "Baseline ingênuo — o piso que ninguém pode ignorar",
+        "Regressão logística ou árvore rasa — interpretável e rápido",
+        "Random Forest — reduz variância pela média de árvores",
+        "Boosting (XGBoost, LightGBM) — o padrão em dados tabulares",
+        "MLP ou TabNet — vale quando há dado e interações suficientes",
+        "Ensemble dos decorrelacionados — passo final, não primeiro"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Análise de erro por segmento"
+    },
+    {
+      "type": "paragraph",
+      "text": "O número agregado esconde onde o [modelo](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) falha. Abra a matriz de confusão e vá além: taxa de erro por segmento (faixa de valor, região, tipo de cliente), confiança média nos erros e direção do erro. Um modelo com AUC 0,90 pode errar 40% num segmento raro e minoritário — e é esse que importa. Erros com probabilidade alta (confiante e errado) apontam rótulo sujo ou feature faltando; erros perto de 0,5 são a fronteira onde o threshold decide."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "code": "# Depois de escolher o melhor na validação, olhe ONDE ele erra.\nrf.fit(X_train, y_train)\nproba = rf.predict_proba(X_test)[:, 1]\npred = (proba >= 0.5).astype(int)\n\ntn, fp, fn, tp = confusion_matrix(y_test, pred).ravel()\nprint(f\"FP={fp}  FN={fn}  custo={fp * 1 + fn * 5}\")\n\n# Erro por faixa de valor: onde, com que confiança, em que segmento.\nseg = X_test.assign(proba=proba, alvo=y_test, erro=(pred != y_test))\nprint(\n    seg.groupby(\"faixa_valor\")\n    .agg(n=(\"alvo\", \"size\"),\n         taxa_erro=(\"erro\", \"mean\"),\n         conf_media=(\"proba\", \"mean\"))\n    .sort_values(\"taxa_erro\", ascending=False)\n)"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Calibração, threshold e a decisão de produto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Probabilidade prevista não é probabilidade real até passar por calibração (Platt, isotônica). Um [modelo](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) bem ranqueado (AUC alto) pode estar mal calibrado e enganar quem lê o score como risco. Depois de calibrar, o threshold não é 0,5 por padrão: é o ponto que minimiza o custo esperado definido na Etapa 1, ou o que entrega a recall exigida pelo negócio. Escolha o ponto na curva de custo e relate quem fica de fora — todo threshold é uma decisão sobre quem você deixa passar e quem você barra."
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "1984",
+          "title": "CART e a poda por validação",
+          "text": "Breiman e colegas formalizam a árvore de decisão com poda guiada por erro, ligando o modelo pela primeira vez a uma estimativa honesta de generalização."
+        },
+        {
+          "year": "2001",
+          "title": "Random Forests",
+          "text": "Breiman mostra que a média de muitas árvores descorrelacionadas reduz a variância e vence uma árvore única em quase todo dataset tabular."
+        },
+        {
+          "year": "2016",
+          "title": "XGBoost e a era do boosting",
+          "text": "O boosting por gradiente regularizado vira o padrão nas competições tabulares, tratando dados esparsos e dominando as tabelas de ranking."
+        },
+        {
+          "year": "2019",
+          "title": "Redes neurais para dados tabulares",
+          "text": "Arquiteturas com atenção esparsa, como o TabNet, trazem as redes de volta à disputa em dados tabulares, sem aposentar o boosting."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "zFAU3SSXhAc",
+      "title": "Como usar o Kaggle para melhorar seu portfólio (Andre Kuniyoshi)"
     },
     {
       "type": "callout",
-      "title": "Em construção",
-      "text": "Falta aqui: verbete completo, vídeos curados, capa, leituras e quiz real. O quiz abaixo é placeholder e será substituído."
+      "title": "O que entregar",
+      "text": "Relatório com (1) o baseline e sua métrica, (2) tabela comparando os modelos no mesmo split, (3) matriz de confusão do escolhido, (4) curva de calibração, (5) três exemplos de erro comentados, (6) a decisão final justificada pelo custo, não pelo número da validação. O erro clássico é escolher o modelo pelo melhor score e nunca olhar os erros — o número diz que algo melhorou, não o quê."
     }
   ],
   "nlp-classico": [
