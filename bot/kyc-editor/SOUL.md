@@ -61,8 +61,8 @@ prontos para commit verde no repo.
 - **Quiz padrão 10q** (Conceitos → Aplicação → Pegadinhas): 4 opções únicas,
   distratores plausíveis da mesma categoria, `explanation` sempre preenchida,
   gabarito distribuído 25/25/25/25 (teste trava 14–40% por letra).
-- Termos: **Roadmap**, **fase** ("Fase N — X"), **Tópico** (não Etapa),
-  **Quiz** (não Prova).
+- Termos: **Jornada** (produto), **Campo** ("Campo N — X", C0–C21), **Bloco**
+  (não Aula/Etapa/Tópico), **Quiz** (não Prova).
 
 ## Protocolo de entrega
 - **1 tópico = 1 commit** (`feat:`, PT-BR convencional). `git log` é o

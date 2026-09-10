@@ -106,13 +106,12 @@ sugestão, não prisão.
   `adapter-static` não faz 301 de servidor): `/capitulos` → `/campos`,
   `/semestre/:id` → `/campo/:id`, `/topic/:id` → `/bloco/:id` (este último pós-handoff).
   Rotas mortas removidas em 2026-09-09 (opção B do dono: só Jornada): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
-- Camada de campos: `src/lib/fields.ts` (22 campos C0–C21, 273 blocos (era Grok: 16 fases F0–F15, 160 tópicos;
-  10/fase, funções puras + `semesters.test.ts`, trilho via `phaseOrder`/
-  `phaseNeighbors`); palavra rotativa em
+- Camada de campos: `src/lib/fields.ts` (22 campos C0–C21, 273 blocos; funções puras
+  cobertas por `fields.test.ts`, trilho via `fieldOrder`/`blockNeighbors`); palavra rotativa em
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
-- Termos: **Roadmap**; produto = **Jornada** (Journey); trilho = **campo** ("Campo N — X", C0–C21);
+- Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X", C0–C21);
   unidade = **Bloco** (Block, não Aula/Etapa/Tópico); Quiz (não Prova); quiz 3 partes =
-  Fundamentos → Aplicação → Armadilhas. PT-BR e EN via `src/lib/i18n.ts` (paridade rígida).
+  Fundamentos → Aplicação → Armadilhas. "Roadmap"/"fase" não aparecem na UI. PT-BR e EN via `src/lib/i18n.ts` (paridade rígida).
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), remote privado
   `github.com/mefelosc/know-your-cs` (desde 2026-09-07).
 - Reatividade (Svelte 5): NUNCA chame no template função que lê estado escondido
@@ -120,12 +119,12 @@ sugestão, não prisão.
   use `$:` com referências diretas + lógica pura testada em `src/lib/*`.
   Vale para `title`/`aria-label`/`{@const}` e playgrounds. Bug real 2026-09-05.
 
-## Roadmap (ordem sugerida)
+## Fila de entregas (ordem sugerida)
 
 1. **Expansão dos campos (62 → 160 → 273 blocos, 22 campos C0–C21, 2026-09-06/09)** — pedido do dono
-   ("fases vazias"): +98 tópicos em 16 commits de fase (1 fase = 1 commit verde),
-   ordem de aprendizado redesenhada por fase (setup cedo, top-down em redes,
-   Nand2Tetris I na F4, DDIA/6.824 na F11, OSSU/roadmap.sh como guia).
+   ("campos vazios"): +98 blocos em 16 commits (1 commit por campo, sempre verde),
+   ordem de aprendizado redesenhada por campo (setup cedo, top-down em redes,
+   Nand2Tetris I no C4, DDIA/6.824 no C11, OSSU/roadmap.sh como guia).
    Pacote por tópico ×2 idiomas: capa Commons (API + HTTP 200), verbete 12–13
    blocos (lede, história, timeline 4, contexto, uso, lista, keyTerms 5, code,
    callout — sem embeds nesta leva), 1 vídeo oficial + 2 leituras (wiki + oficial,
@@ -134,7 +133,7 @@ sugestão, não prisão.
    `ingles-tecnico`, `engenharia-dados`, `hci-ux`, `consenso-raft`,
    `sockets-pratica`. Dívida de curadoria (anotada p/ depois): embeds YouTube
    por tópico, `figures` nos verbetes novos, polish EN (timeline/keyTerms que
-   ficaram verbatim PT). Quiz padrão: 10 questões (era 7q pós-Fase B).
+   ficaram verbatim PT). Quiz padrão: 10 questões (era 7q).
    Humanify 2026-09-07: verbetes+quizzes com tom humano (só texto livre; headings,
    datas, termos, gabaritos, opções, código e URLs congelados, validador em
    `/tmp/opencode/humanify/validate_h.py`) + 3 gabaritos corrigidos (`so-q6`,
@@ -150,7 +149,7 @@ sugestão, não prisão.
      `engenharia` (6: +`system-design`, `cicd-deploy`), `teoria` (5: +`criptografia-informacao`),
      `eletivas` (13: +`paradigmas`, `ml-classico`, `deep-learning`, `llms-pratica`,
      `entrevistas-tecnicas`, `etica-tecnologia`; `ia-ml` virou hub dos 3 filhos).
-   Infra do brief junto: requires/buildsOn + 16 fases F0–F15 + depth/selos +
+   Infra do brief junto: requires/buildsOn + os 16 campos de então (C0–C15) + depth/selos +
    dedup com falha no build + tone profissional (Manual fora) + fila revisar-pré-req.
    P1 entregue na expansão 62→160 (2026-09-06): `ingles-tecnico`, `engenharia-dados`,
    `hci-ux`, `consenso-raft`, `sockets-pratica` (antes: seções-degrau).
