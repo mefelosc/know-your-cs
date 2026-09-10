@@ -7,7 +7,6 @@ export interface QuizQuestion {
   correctIndex: 0 | 1 | 2 | 3;
   explanation: string;
   /** Dica nível 1 (2.4): keyTerm relacionado. Nível 2 = 1ª frase da explanation. */
-  hint?: string;
   /** ordering: ORDEM CORRETA (player embaralha com seed do qid, igual pt/en). */
   items?: string[];
   /** match: pares com id estável (embaralha com seed do qid). */

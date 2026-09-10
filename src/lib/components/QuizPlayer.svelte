@@ -8,7 +8,6 @@
     shuffledRights,
     gradeAnswer,
     canCheckAnswer,
-    hintLevel2,
     type AnswerRecord
   } from '$lib/quiz';
   import { createEventDispatcher } from 'svelte';
@@ -28,7 +27,6 @@
   let order: string[] =
     questions[0] && (questions[0].kind ?? 'multiple') === 'ordering' ? initialOrder(questions[0]) : [];
   let matchSel: Record<string, string> = {};
-  let hintLevel = 0;
   let checked = false;
   let correctCount = 0;
   let finished = false;
@@ -50,12 +48,10 @@
   $: progressPct = questions.length ? Math.round((idx / questions.length) * 100) : 0;
   $: section = quizSection(idx, questions.length, $locale);
   $: rights = q && kind === 'match' ? shuffledRights(q) : [];
-  $: hint2 = q ? hintLevel2(q.explanation) : '';
 
   function resetQuestion(nq: QuizQuestion | undefined) {
     selected = null;
     checked = false;
-    hintLevel = 0;
     matchSel = {};
     if (nq && (nq.kind ?? 'multiple') === 'ordering') order = initialOrder(nq);
     else order = [];
@@ -220,19 +216,6 @@
           </button>
         {/each}
       </div>
-    {/if}
-
-    {#if !checked && (q.hint || q.explanation)}
-      <button
-        on:click={() => (hintLevel = q.hint && hintLevel === 0 ? 1 : 2)}
-        class="mt-3 text-[13px] font-semibold text-stone-500 dark:text-stone-400 hover:underline underline-offset-4"
-      >💡 {$locale === 'pt' ? 'Dica' : 'Hint'}{hintLevel > 0 ? ` ${hintLevel}/2` : ''}</button>
-    {/if}
-    {#if hintLevel === 1 && q.hint}
-      <p class="mt-2 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-3 text-sm text-stone-600 dark:text-stone-400">💡 {q.hint}</p>
-    {/if}
-    {#if hintLevel === 2}
-      <p class="mt-2 rounded-xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-3 text-sm text-stone-600 dark:text-stone-400">💡💡 {hint2}</p>
     {/if}
 
     {#if checked && record}

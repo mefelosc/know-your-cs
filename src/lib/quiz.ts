@@ -85,14 +85,6 @@ export function canCheckAnswer(
   return selected !== null;
 }
 
-// ---- dicas em 2 níveis (2.4, sem desconto de XP) ----
-
-/** Nível 2 = 1ª frase da explanation. */
-export function hintLevel2(explanation: string): string {
-  const m = explanation.match(/^[^.!?]+[.!?]/);
-  return (m ? m[0] : explanation).trim();
-}
-
 export type AnswerKind = 'multiple' | 'ordering' | 'match' | 'visual' | 'editing';
 
 export interface AnswerRecord {

@@ -6,7 +6,6 @@ import {
   gradeOrdering,
   shuffledRights,
   gradeMatch,
-  hintLevel2,
   gradeAnswer,
   canCheckAnswer
 } from '$lib/quiz';
@@ -66,13 +65,6 @@ describe('match', () => {
     expect(gradeMatch(q, { p1: 'heap', p2: 'páginas' })).toBe(true);
     expect(gradeMatch(q, { p1: 'páginas', p2: 'heap' })).toBe(false);
     expect(gradeMatch(q, { p1: 'heap' })).toBe(false);
-  });
-});
-
-describe('hints', () => {
-  it('nível 2 = primeira frase', () => {
-    expect(hintLevel2('Porque sim. Detalhe extra aqui.')).toBe('Porque sim.');
-    expect(hintLevel2('sem ponto final')).toBe('sem ponto final');
   });
 });
 
