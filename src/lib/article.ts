@@ -23,15 +23,17 @@ export function extractToc(blocks: ContentBlock[], locale: 'pt' | 'en' = 'pt'): 
 }
 
 /** Blocos que viram entrada no índice lateral (e âncora no corpo). */
-const TOC_KINDS = new Set<ContentBlock['type']>(['heading', 'timeline', 'figures', 'callout']);
+const TOC_KINDS = new Set<ContentBlock['type']>(['heading', 'timeline', 'figures']);
 
 export function isTocBlock(b: ContentBlock): boolean {
   return TOC_KINDS.has(b.type);
 }
 
 /** Rótulo da entrada no índice: título do bloco quando faz sentido, senão a
- *  mesma legenda que o corpo mostra. O bloco de vídeo ("assista para fixar")
- *  fica FORA do índice: é seção curta demais para merecer entrada. */
+ *  mesma legenda que o corpo mostra.
+ *  Fora do índice: o bloco de vídeo ("assista para fixar") e o callout de
+ *  estudo ("como estudar este verbete") — seções curtas demais para merecer
+ *  âncora. Eles continuam no corpo do verbete. */
 export function tocLabel(b: ContentBlock, locale: 'pt' | 'en' = 'pt'): string {
   switch (b.type) {
     case 'heading':
