@@ -3,7 +3,7 @@
   import { browser } from '$app/environment';
   import { onMount, onDestroy, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
-  import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS, loadTopic, payloadFor } from '$lib/curriculum';
+  import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS, payloadFor } from '$lib/curriculum';
   import type { TopicBundle } from '$lib/types';
   import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors } from '$lib/fields';
   import { level, visibleBlocks } from '$lib/depth';
@@ -94,9 +94,11 @@
   $: docTitle = block ? `${block.title} · Know Your CS` : 'Bloco · Know Your CS';
   /** Ver comentário no onMount: força re-render do corpo quando o idioma ≠ PT. */
   let bodyKey = 0;
-  /** Payload pesado (verbete + quiz + recursos) buscado sob demanda de /dados/t/<id>.json. */
-  let bundle: TopicBundle | null = null;
+  /** Payload pesado (verbete + quiz + recursos): vem do `load` de /dados/t/<id>.json —
+   *  pré-renderizado no build e servido do cache HTTP na navegação. */
+  export let data: { bundle: TopicBundle | null };
   let topicErr = '';
+  $: bundle = data.bundle;
   $: topic = payloadFor(bundle, $locale);
   $: fpos = blockField(id);
   $: block = found?.block;
@@ -176,19 +178,6 @@
       { rootMargin: '-30% 0px -60% 0px' }
     );
     els.forEach((el) => spy!.observe(el));
-  }
-
-  // Busca o payload do bloco sob demanda (cache no módulo: trocar idioma não refaz).
-  $: if (browser && id) {
-    bundle = null;
-    topicErr = '';
-    loadTopic(id)
-      .then((b) => {
-        if ($page.params.id === id) bundle = b;
-      })
-      .catch((e) => {
-        if ($page.params.id === id) topicErr = String(e?.message ?? e);
-      });
   }
 
   onMount(() => {
@@ -414,7 +403,7 @@
             {#key bodyKey}
               <ArticleBody blocks={orderedBlocks} locale={$locale} />
             {/key}
-          {:else if topicErr}
+          {:else if topicErr || !bundle}
             <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-500">
               {topicErr}
             </p>
