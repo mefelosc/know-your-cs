@@ -263,16 +263,16 @@
       <span class="ml-auto tabular-nums">{$locale === 'pt' ? 'bloco' : 'block'} {String(neighbors.index + 1).padStart(2, '0')}/{String(neighbors.total).padStart(2, '0')}</span>
     </div>
 
-    <!-- Manchete: capa 16:9 sem blur + why em destaque -->
+    <!-- Manchete: capa inteira sem corte (contain) + teto de altura p/ não roubar a tela -->
     {#if tab === 'learn' && block.cover}
       <figure class="relative mt-4 overflow-hidden rounded-[2rem] ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl">
         <button
           type="button"
           on:click={() => block?.cover && openLightbox({ src: block.cover.src, alt: block.cover.alt, caption: block.cover.caption, credit: block.cover.credit, creditUrl: block.cover.creditUrl })}
           aria-label="{block.cover.alt} — {$locale === 'pt' ? 'ampliar' : 'enlarge'}"
-          class="group relative block w-full aspect-[16/9] max-h-[280px] overflow-hidden bg-stone-200 dark:bg-stone-800 cursor-zoom-in"
+          class="group relative block w-full overflow-hidden bg-stone-200/70 dark:bg-stone-800/70 cursor-zoom-in"
         >
-          <img src={block.cover.src} alt={block.cover.alt} loading="eager" class="absolute inset-0 h-full w-full object-cover" />
+          <img src={block.cover.src} alt={block.cover.alt} loading="eager" class="mx-auto max-h-[300px] w-auto max-w-full object-contain" />
           <span class="mono absolute bottom-3 right-3 rounded-full bg-black/55 text-white text-[11px] px-3 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur">⤢ {$locale === 'pt' ? 'ampliar' : 'enlarge'}</span>
         </button>
       </figure>
