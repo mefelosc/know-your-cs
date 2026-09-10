@@ -9,6 +9,9 @@ export interface FieldText {
 
 export interface FieldMeta {
   id: string;
+  /** Papel na lei de pré-requisitos (docs/pre-requisitos.md): rampa = entrada,
+   * final = fechamento. Campos sem papel participam da escada de faixas (P7). */
+  papel?: 'rampa' | 'final';
   blockIds: string[];
   pt: FieldText;
   en: FieldText;
@@ -34,6 +37,7 @@ export interface FieldMeta {
 export const FIELDS: FieldMeta[] = [
   {
     id: 'c0',
+    papel: 'rampa',
     blockIds: ['historia-da-computacao', 'babbage-ada-motores', 'von-neumann-modelo', 'transistor-moore', 'era-mainframe-pc', 'unix-c-historia', 'internet-web-origens', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'internet-como-funciona', 'numeros-codigos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
     pt: {
       name: 'Campo 0 — Pré-requisitos',
@@ -258,6 +262,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c15',
+    papel: 'final',
     blockIds: ['projeto-final', 'entrevistas-tecnicas', 'entrevista-comportamental', 'system-design-entrevista', 'portfolio-github', 'contribuicao-oss', 'carreira-junior', 'comunicacao-tecnica', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
       name: 'Campo 16 — Fluência',
