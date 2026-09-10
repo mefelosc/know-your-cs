@@ -111,12 +111,12 @@ export const LEVELS: LevelMeta[] = [
     pt: {
       name: 'Intro — experimente',
       tagline: 'Para descobrir se CS é para você: pré-requisitos, matemática e os primeiros programas.',
-      prereq: 'Sem pré-requisito. Comece pela Fase 0 e siga em ordem.'
+      prereq: 'Sem pré-requisito. Comece pelo Campo 0 e siga em ordem.'
     },
     en: {
       name: 'Intro — try it out',
       tagline: 'To find out if CS is for you: prerequisites, math and first programs.',
-      prereq: 'No prerequisites. Start at Phase 0 and follow in order.'
+      prereq: 'No prerequisites. Start at Field 0 and follow in order.'
     }
   },
   {
