@@ -26,7 +26,7 @@
 <!-- HERO (circuito) + BREVE HISTÓRIA + CTA: tudo em 1 viewport, sem scroll -->
 <div class="max-w-4xl mx-auto px-4 min-h-[calc(100dvh-61px)] flex flex-col justify-center py-6">
 <section>
-  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{$t('circuit_kicker')}</p>
+  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Know Your CS — Atlas da Computação' : 'Know Your CS — Atlas of Computing'}</p>
   <h1 class="serif text-4xl sm:text-5xl leading-[1.05] mt-2">
     {$t('circuit_title_a')}<br />{$t('circuit_title_b')}
     <Typewriter {words} />
