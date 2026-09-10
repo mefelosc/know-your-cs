@@ -285,6 +285,19 @@ export function getField(id: string): FieldMeta | undefined {
   return FIELDS.find((s) => s.id === id);
 }
 
+/**
+ * Rótulo curto do campo para cartões (vitrine da home): separa o número exibido
+ * do nome, porque o nome guarda os dois ("Campo 5 — Sistemas digitais").
+ * O número vem do NOME (é ele que carrega a numeração sequencial da jornada —
+ * ids C14/C3 fora de ordem provam por que não dá para usar o id nem o índice).
+ */
+export function fieldLabel(meta: FieldMeta, locale: 'pt' | 'en'): { num: string; title: string } {
+  const nome = meta[locale].name;
+  const m = nome.match(/^(?:Campo|Field)\s+(\d+)\s+—\s+(.+)$/);
+  if (m) return { num: m[1], title: m[2].trim() };
+  return { num: String(FIELDS.indexOf(meta)), title: nome };
+}
+
 /** Ordem do trilho: C0 → C21 (lista plana de blocos na ordem sugerida). */
 export function fieldOrder(): string[] {
   return FIELDS.flatMap((s) => s.blockIds);

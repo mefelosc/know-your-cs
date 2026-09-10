@@ -2,10 +2,9 @@
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
   import { resourceCounts, getBlock } from '$lib/curriculum';
-  import { FIELDS, isBlockOpen } from '$lib/fields';
-  import { reviewUnlock } from '$lib/unlock';
-  import { dragscroll } from '$lib/dragscroll';
+  import { FIELDS } from '$lib/fields';
   import Typewriter from '$lib/components/Typewriter.svelte';
+  import FieldMarquee from '$lib/components/FieldMarquee.svelte';
 
   let showStartModal = false;
 
@@ -17,15 +16,8 @@
       ? ['fluência.', 'maestria.', 'autonomia.', 'certeza.', 'clareza.']
       : ['fluency.', 'mastery.', 'autonomy.', 'certainty.', 'clarity.'];
 
-  // Vitrine: capa do primeiro bloco como cartaz + fileira "comece do zero".
+  // Vitrine: capa do primeiro bloco como cartaz + laço contínuo dos 17 campos.
   $: heroCover = getBlock($locale, 'historia-da-computacao')?.block.cover?.src;
-  $: firstBlocks = allIds.slice(0, 8);
-
-  function nudge(el: HTMLElement | null, dir: 1 | -1) {
-    el?.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
-  }
-
-  let railStart: HTMLElement | null = null;
 </script>
 
 <svelte:head>
@@ -73,65 +65,11 @@
     </div>
   </header>
 
-  <!-- FILEIRA: comece do zero -->
-  <section class="mt-8" aria-label={$locale === 'pt' ? 'Comece do zero' : 'Start from zero'}>
-    <div class="flex items-center justify-between gap-2 px-1">
-      <h2 class="font-bold text-lg sm:text-xl">{$locale === 'pt' ? 'Comece do zero' : 'Start from zero'}</h2>
-      <div class="hidden sm:flex items-center gap-2">
-        <button
-          type="button"
-          on:click={() => nudge(railStart, -1)}
-          aria-label="‹"
-          class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
-        >‹</button>
-        <button
-          type="button"
-          on:click={() => nudge(railStart, 1)}
-          aria-label="›"
-          class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
-        >›</button>
-      </div>
-    </div>
-    <div bind:this={railStart} use:dragscroll class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
-      {#each firstBlocks as bid, i}
-        {@const b = getBlock($locale, bid)?.block}
-        {@const open = $reviewUnlock || isBlockDone($progress, bid, counts[bid] ?? 0) || isBlockOpen($progress, counts, bid)}
-        {@const done = isBlockDone($progress, bid, counts[bid] ?? 0)}
-        {#if b}
-          <svelte:element
-            this={open ? 'a' : 'div'}
-            href={open ? `/bloco/${bid}` : undefined}
-            class="group relative w-60 sm:w-72 shrink-0 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
-              ? 'hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl'
-              : 'opacity-75'}"
-          >
-            <div class="relative aspect-video overflow-hidden bg-stone-200 dark:bg-stone-800">
-              {#if b.cover?.src}
-                <img
-                  src={b.cover.src}
-                  alt=""
-                  loading="lazy"
-                  class="h-full w-full object-cover {open ? 'transition-transform duration-300 group-hover:scale-105' : 'grayscale'}"
-                />
-              {/if}
-              <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
-              {#if open}
-                <span class="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span class="w-12 h-12 rounded-full bg-stone-50 text-stone-950 grid place-items-center font-bold text-lg">▶</span>
-                </span>
-              {:else}
-                <span class="absolute left-2.5 top-2 w-8 h-8 rounded-lg grid place-items-center text-sm bg-stone-950/70 text-stone-50 border border-stone-50/30">🔒</span>
-              {/if}
-              <span class="mono absolute left-2.5 bottom-2 text-[10px] uppercase tracking-[0.15em] text-stone-100 tabular-nums">
-                {$locale === 'pt' ? 'Bloco' : 'Block'} {String(i + 1).padStart(2, '0')}{done ? ' · ✓' : ''}
-              </span>
-            </div>
-            <div class="p-3">
-              <p class="font-bold text-sm leading-snug truncate">{b.title}</p>
-            </div>
-          </svelte:element>
-        {/if}
-      {/each}
+  <!-- VITRINE: os 17 campos em laço contínuo, capa + número + nome (pedido 2026-09-10) -->
+  <section class="mt-8" aria-label={$locale === 'pt' ? 'Visão geral' : 'Overview'}>
+    <h2 class="font-bold text-lg sm:text-xl px-1">{$locale === 'pt' ? 'Visão geral' : 'Overview'}</h2>
+    <div class="mt-3">
+      <FieldMarquee />
     </div>
   </section>
 

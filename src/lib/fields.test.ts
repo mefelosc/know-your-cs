@@ -9,6 +9,7 @@ import {
   isFieldOpen,
   isBlockOpen,
   fieldOrder,
+  fieldLabel,
   blockNeighbors
 } from '$lib/fields';
 import { allBlockIds, resourceCounts } from '$lib/curriculum';
@@ -118,5 +119,25 @@ describe('field layer (fields C0-C21)', () => {
   it('unknown field is closed with zero score', () => {
     expect(isFieldOpen(blank, counts, 'nope')).toBe(false);
     expect(fieldScore(blank, counts, 'nope')).toEqual({ done: 0, total: 0 });
+  });
+
+  it('fieldLabel separa número e nome nos dois idiomas (número vem do nome, não do id)', () => {
+    const c14 = getField('c14')!; // id fora de ordem: é o "Campo 3"
+    expect(fieldLabel(c14, 'pt')).toEqual({ num: '3', title: 'Aplicadas' });
+    expect(fieldLabel(c14, 'en').num).toBe('3');
+
+    for (const f of FIELDS) {
+      for (const l of ['pt', 'en'] as const) {
+        const { num, title } = fieldLabel(f, l);
+        expect(num).toMatch(/^\d+$/);
+        expect(title.trim().length).toBeGreaterThan(1); // 'AI' (EN) tem 2 letras e é legítimo
+        expect(title).not.toMatch(/^(Campo|Field)\b/);
+      }
+    }
+  });
+
+  it('fieldLabel numera os campos em sequência na ordem da jornada', () => {
+    const nums = FIELDS.map((f) => Number(fieldLabel(f, 'pt').num));
+    expect(nums).toEqual(nums.map((_, i) => i));
   });
 });
