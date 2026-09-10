@@ -49,6 +49,12 @@
   }
 
   $: etapaWord = locale === 'pt' ? 'Etapa' : 'Step';
+
+  /** O dado guarda "Etapa N — Título" (convenção do lint), mas a UI já numera
+   *  o heading com um selo. Removemos o prefixo redundante na exibição. */
+  function semPrefixo(s: string): string {
+    return (s ?? '').replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '');
+  }
 </script>
 
 <div class="text-base sm:text-[1.05rem] leading-[1.7]">
@@ -83,7 +89,7 @@
         <span class="mono mt-1 shrink-0 w-9 h-9 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 grid place-items-center text-sm font-bold tabular-nums" aria-hidden="true">{etapa}</span>
         <span class="min-w-0">
           <span class="mono block text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">{etapaWord} {etapa}</span>
-          <span class="serif block text-2xl font-bold mt-0.5">{@html rt(b.text)}
+          <span class="serif block text-2xl font-bold mt-0.5">{@html rt(semPrefixo(b.text))}
             <a href="#{ids[i]}" aria-label="link" class="ml-2 text-xs font-normal text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
           </span>
         </span>
