@@ -7,12 +7,31 @@
   import { gamification, badgeToast, dismissToast, BADGES } from '$lib/gamification';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
+  import { onDestroy } from 'svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import Lightbox from '$lib/components/Lightbox.svelte';
 
   $: counts = resourceCounts($locale);
   $: allIds = orderedBlockIds($locale);
   $: gScore = globalScore($progress, allIds, counts);
+
+  // Toast de conquista some sozinho: 5s após a última chegada.
+  // (subscribe explícito de propósito: um `$:` leria toastTimer e
+  // cada atribuição reagendaria o timer em loop, sem nunca dispensar.)
+  let toastTimer: ReturnType<typeof setTimeout> | null = null;
+  const stopToastWatch = badgeToast.subscribe((list) => {
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+    if (list.length > 0) {
+      toastTimer = setTimeout(dismissToast, 5000);
+    }
+  });
+  onDestroy(() => {
+    stopToastWatch();
+    if (toastTimer) clearTimeout(toastTimer);
+  });
 </script>
 
 <div class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
