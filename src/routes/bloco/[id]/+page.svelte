@@ -79,6 +79,13 @@
   }
   onDestroy(hideNudge);
 
+  // Na prova a página é curta: marcamos o <html> para o rodapé (que vive no layout)
+  // encostar no card em vez de abrir 64px de vão e forçar barra de rolagem à toa.
+  $: if (typeof document !== 'undefined') document.documentElement.classList.toggle('kyc-quiz', tab === 'quiz');
+  onDestroy(() => {
+    if (typeof document !== 'undefined') document.documentElement.classList.remove('kyc-quiz');
+  });
+
   $: id = $page.params.id ?? '';
   // SvelteKit reaproveita a página ao navegar entre tópicos:
   // volta sempre para o conteúdo, nunca cai direto no quiz do próximo tópico
@@ -323,9 +330,11 @@
       <p class="mt-4 flex justify-center"><ReviewUnlock /></p>
     </div>
   {:else}
-  <article class="max-w-6xl 2xl:max-w-[1400px] mx-auto px-4 pt-10 pb-8">
-    <!-- Progresso de leitura -->
-    <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
+  <article class="max-w-6xl 2xl:max-w-[1400px] mx-auto px-4 pt-10 {tab === 'quiz' ? 'pb-2' : 'pb-8'}">
+    <!-- Progresso de leitura (só no estudo: mede o verbete, na prova não diz nada) -->
+    {#if tab === 'learn'}
+      <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
+    {/if}
     <!-- Retranca estilo enciclopédia (sem contador global: 9/273 desmotiva) -->
     <div class="mono flex items-center gap-2 text-xs text-stone-500">
       <a href="/" class="hover:underline underline-offset-4">KYCS</a>
@@ -511,14 +520,14 @@
         {/if}
       </nav>
     {:else}
-      <div class="mt-5 max-w-3xl">
+      <div class="mt-4 max-w-3xl">
         <!-- Sem manchete de prova: a regra vive no cabeçalho do jogador e o
              enquadramento de certificação acontece no resultado. Aqui só o
              aviso do parcial, que passa a valer a partir da 3ª tentativa. -->
         {#if !done && tries >= PARTIAL_ATTEMPTS}
           <p class="text-[13px] text-amber-700 dark:text-amber-200/90 mb-3">◐ {tt($locale, 'failed_partial_hint')}</p>
         {/if}
-        <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-8">
+        <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6">
           {#key quizKey}
             <QuizPlayer
               questions={topic?.quiz ?? []}
