@@ -27,6 +27,7 @@ export function toggleLocale() {
 
 const dict = {
   nav_path: { pt: 'Jornada', en: 'Journey' },
+  nav_faq: { pt: 'FAQ', en: 'FAQ' },
   how_1_t: { pt: '1. Ordem sugerida', en: '1. Suggested order' },
   how_1_d: {
     pt: 'Siga de cima para baixo e pule o que já domina. Matemática pode correr em paralelo desde o início.',
