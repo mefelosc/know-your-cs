@@ -1,8 +1,10 @@
 /**
  * Arrasto com o mouse em fileiras horizontais (vitrine).
  * Só mouse: touch continua 100% nativo (sem pointercancel nem briga).
- * Mata o arrasto nativo do link (ghost drag) e a seleção de texto, que
- * sequestravam o gesto; clique simples continua navegando normal.
+ * Mata o arrasto nativo do link (ghost drag) e a seleção de texto.
+ * Sem pointer capture de propósito: captura retargetiza o clique real
+ * para o trilho e o <a> nunca navega. A distinção é por distância:
+ * arrastou > 8px = scroll (clique engolido); senão = clique normal.
  */
 export function dragscroll(node: HTMLElement) {
   let dragging = false;
@@ -16,11 +18,6 @@ export function dragscroll(node: HTMLElement) {
     moved = 0;
     startX = e.clientX;
     startScroll = node.scrollLeft;
-    try {
-      node.setPointerCapture(e.pointerId);
-    } catch {
-      /* sem captura: o arrasto segue até sair do trilho */
-    }
   }
 
   function move(e: PointerEvent) {
@@ -29,13 +26,8 @@ export function dragscroll(node: HTMLElement) {
     node.scrollLeft = startScroll - (e.clientX - startX);
   }
 
-  function up(e: PointerEvent) {
+  function up() {
     dragging = false;
-    try {
-      if (node.hasPointerCapture(e.pointerId)) node.releasePointerCapture(e.pointerId);
-    } catch {
-      /* noop */
-    }
   }
 
   // Clique pós-arrasto não navega (captura: roda antes do <a>).
@@ -43,8 +35,8 @@ export function dragscroll(node: HTMLElement) {
     if (moved > 8) {
       e.preventDefault();
       e.stopPropagation();
-      moved = 0;
     }
+    moved = 0;
   }
 
   function noDrag(e: DragEvent) {
@@ -55,6 +47,7 @@ export function dragscroll(node: HTMLElement) {
   node.addEventListener('pointermove', move);
   node.addEventListener('pointerup', up);
   node.addEventListener('pointercancel', up);
+  node.addEventListener('pointerleave', up);
   node.addEventListener('click', click, true);
   node.addEventListener('dragstart', noDrag);
 
@@ -64,6 +57,7 @@ export function dragscroll(node: HTMLElement) {
       node.removeEventListener('pointermove', move);
       node.removeEventListener('pointerup', up);
       node.removeEventListener('pointercancel', up);
+      node.removeEventListener('pointerleave', up);
       node.removeEventListener('click', click, true);
       node.removeEventListener('dragstart', noDrag);
     }
