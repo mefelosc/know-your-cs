@@ -1,8 +1,9 @@
 <script lang="ts">
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
-  import { resourceCounts } from '$lib/curriculum';
-  import { FIELDS } from '$lib/fields';
+  import { resourceCounts, getBlock } from '$lib/curriculum';
+  import { FIELDS, isBlockOpen } from '$lib/fields';
+  import { reviewUnlock } from '$lib/unlock';
   import Typewriter from '$lib/components/Typewriter.svelte';
 
   let showStartModal = false;
@@ -15,6 +16,15 @@
       ? ['fluência.', 'maestria.', 'autonomia.', 'certeza.', 'clareza.']
       : ['fluency.', 'mastery.', 'autonomy.', 'certainty.', 'clarity.'];
 
+  // Vitrine: capa do primeiro bloco como cartaz + fileira "comece do zero".
+  $: heroCover = getBlock($locale, 'historia-da-computacao')?.block.cover?.src;
+  $: firstBlocks = allIds.slice(0, 8);
+
+  function nudge(el: HTMLElement | null, dir: 1 | -1) {
+    el?.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+  }
+
+  let railStart: HTMLElement | null = null;
 </script>
 
 <svelte:head>
@@ -23,46 +33,126 @@
 
 <svelte:window on:keydown={(e) => { if (e.key === 'Escape') showStartModal = false; }} />
 
-<!-- HERO (circuito) + BREVE HISTÓRIA + CTA: tudo em 1 viewport, sem scroll -->
-<div class="max-w-4xl mx-auto px-4 min-h-[calc(100dvh-61px)] flex flex-col justify-center py-6">
-<section>
-  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Know Your CS — Atlas da Computação' : 'Know Your CS — Atlas of Computing'}</p>
-  <h1 class="serif text-4xl sm:text-5xl leading-[1.05] mt-2">
-    {$t('circuit_title_a')}<br />{$t('circuit_title_b')}
-    <Typewriter {words} />
-  </h1>
-  <p class="mt-3 text-stone-600 dark:text-stone-300 text-base max-w-2xl leading-relaxed">{$t('circuit_lede')}</p>
-</section>
+<!-- TESTE vitrine: billboard + fileira (reverte com git se não colar) -->
+<div class="max-w-6xl mx-auto px-4">
+  <header class="pt-6 sm:pt-10">
+    <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[420px] sm:min-h-[480px] flex">
+      {#if heroCover}
+        <img src={heroCover} alt="" aria-hidden="true" class="absolute inset-0 h-full w-full object-cover opacity-50" />
+      {/if}
+      <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/55 to-stone-950/10"></div>
+      <div class="absolute inset-0 bg-gradient-to-r from-stone-950/80 via-transparent to-transparent"></div>
 
-<section class="mt-5 grid gap-4 md:grid-cols-[1fr_280px] md:items-stretch">
-  <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-4 sm:p-5">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{$t('brief_kicker')}</p>
-    <div class="grid gap-2 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
-      <p>{$t('brief_p1')}</p>
-      <p>{$t('brief_p2')}</p>
-      <p>{$t('brief_p3')}</p>
+      <div class="relative mt-auto w-full p-6 sm:p-10">
+        <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$locale === 'pt' ? 'Know Your CS — Atlas da Computação' : 'Know Your CS — Atlas of Computing'}</p>
+        <h1 class="serif text-4xl sm:text-6xl leading-[1.02] mt-2 font-bold max-w-3xl">
+          {$t('circuit_title_a')}<br />{$t('circuit_title_b')}
+          <Typewriter {words} />
+        </h1>
+        <p class="mt-3 text-sm sm:text-base opacity-80 leading-relaxed max-w-2xl">{$t('circuit_lede')}</p>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <a
+            href="/campos"
+            class="rounded-xl bg-stone-50 text-stone-950 font-bold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
+          >
+            {$t('start_circuit')}
+          </a>
+          <button
+            type="button"
+            on:click={() => (showStartModal = true)}
+            class="rounded-xl border border-stone-50/40 font-bold text-sm px-6 py-3 hover:bg-stone-50/10 transition-colors cursor-pointer"
+          >
+            {$t('read_full_history')}
+          </button>
+          <span class="mono text-[11px] uppercase tracking-[0.15em] opacity-70 tabular-nums">
+            {FIELDS.length} {$locale === 'pt' ? 'campos' : 'fields'} · {allIds.length} {$t('topics')} · {doneCount}/{allIds.length}
+          </span>
+        </div>
+      </div>
     </div>
-    <button
-      type="button"
-      on:click={() => (showStartModal = true)}
-      class="inline-block mt-3 text-sm font-semibold underline underline-offset-4 hover:opacity-80 cursor-pointer"
-    >
-      {$t('read_full_history')}
-    </button>
-  </div>
-  <aside class="rounded-3xl bg-stone-200/60 text-stone-900 dark:bg-stone-900 dark:text-stone-100 ring-1 ring-stone-900/10 dark:ring-white/10 glass p-4 sm:p-5 text-center flex flex-col justify-center shadow-sm">
-    <p class="mono text-[11px] uppercase tracking-[0.2em] opacity-70 tabular-nums">{FIELDS.length} {$locale === 'pt' ? 'campos' : 'fields'} · {allIds.length} {$t('topics')}</p>
-    <h2 class="serif text-xl mt-1.5">{$locale === 'pt' ? 'Pronto para começar?' : 'Ready to start?'}</h2>
-    <p class="text-[13px] opacity-80 mt-1.5 leading-relaxed">{$t('chapters_sub')}</p>
-    <a
-      href="/campos"
-      class="inline-block mt-3 rounded-lg bg-stone-950 text-stone-50 dark:bg-stone-50 dark:text-stone-950 font-semibold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
-    >
-      {$t('start_circuit')}
-    </a>
-    <p class="mono text-xs opacity-70 tabular-nums mt-2.5">{doneCount}/{allIds.length} · {allIds.length ? Math.round((doneCount / allIds.length) * 100) : 0}%</p>
-  </aside>
-</section>
+  </header>
+
+  <!-- FILEIRA: comece do zero -->
+  <section class="mt-8" aria-label={$locale === 'pt' ? 'Comece do zero' : 'Start from zero'}>
+    <div class="flex items-center justify-between gap-2 px-1">
+      <h2 class="font-bold text-lg sm:text-xl">{$locale === 'pt' ? 'Comece do zero' : 'Start from zero'}</h2>
+      <div class="hidden sm:flex items-center gap-2">
+        <button
+          type="button"
+          on:click={() => nudge(railStart, -1)}
+          aria-label="‹"
+          class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
+        >‹</button>
+        <button
+          type="button"
+          on:click={() => nudge(railStart, 1)}
+          aria-label="›"
+          class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
+        >›</button>
+      </div>
+    </div>
+    <div bind:this={railStart} class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1">
+      {#each firstBlocks as bid, i}
+        {@const b = getBlock($locale, bid)?.block}
+        {@const open = $reviewUnlock || isBlockDone($progress, bid, counts[bid] ?? 0) || isBlockOpen($progress, counts, bid)}
+        {@const done = isBlockDone($progress, bid, counts[bid] ?? 0)}
+        {#if b}
+          <svelte:element
+            this={open ? 'a' : 'div'}
+            href={open ? `/bloco/${bid}` : undefined}
+            class="group relative w-60 sm:w-72 shrink-0 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
+              ? 'hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl'
+              : 'opacity-75'}"
+          >
+            <div class="relative aspect-video overflow-hidden bg-stone-200 dark:bg-stone-800">
+              {#if b.cover?.src}
+                <img
+                  src={b.cover.src}
+                  alt=""
+                  loading="lazy"
+                  class="h-full w-full object-cover {open ? 'transition-transform duration-300 group-hover:scale-105' : 'grayscale'}"
+                />
+              {/if}
+              <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
+              {#if open}
+                <span class="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span class="w-12 h-12 rounded-full bg-stone-50 text-stone-950 grid place-items-center font-bold text-lg">▶</span>
+                </span>
+              {:else}
+                <span class="absolute left-2.5 top-2 w-8 h-8 rounded-lg grid place-items-center text-sm bg-stone-950/70 text-stone-50 border border-stone-50/30">🔒</span>
+              {/if}
+              <span class="mono absolute left-2.5 bottom-2 text-[10px] uppercase tracking-[0.15em] text-stone-100 tabular-nums">
+                {$locale === 'pt' ? 'Bloco' : 'Block'} {String(i + 1).padStart(2, '0')}{done ? ' · ✓' : ''}
+              </span>
+            </div>
+            <div class="p-3">
+              <p class="font-bold text-sm leading-snug truncate">{b.title}</p>
+            </div>
+          </svelte:element>
+        {/if}
+      {/each}
+    </div>
+  </section>
+
+  <!-- Breve história (mantida do layout anterior) -->
+  <section class="mt-8 mb-10">
+    <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-4 sm:p-5">
+      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400 mb-2">{$t('brief_kicker')}</p>
+      <div class="grid gap-2 text-sm text-stone-700 dark:text-stone-300 leading-relaxed">
+        <p>{$t('brief_p1')}</p>
+        <p>{$t('brief_p2')}</p>
+        <p>{$t('brief_p3')}</p>
+      </div>
+      <button
+        type="button"
+        on:click={() => (showStartModal = true)}
+        class="inline-block mt-3 text-sm font-semibold underline underline-offset-4 hover:opacity-80 cursor-pointer"
+      >
+        {$t('read_full_history')}
+      </button>
+    </div>
+  </section>
+</div>
 
 {#if showStartModal}
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={$t('start_modal_title')}>
@@ -88,4 +178,3 @@
     </div>
   </div>
 {/if}
-</div>
