@@ -150,6 +150,8 @@ def main(paths):
                     if blk["id"] != tid:
                         continue
                     blk["explainPrompt"] = p["explainPrompt"][lang]
+                    if p.get("why", {}).get(lang):
+                        blk["why"] = p["why"][lang]
                     blk["readings"] = p["readings"][lang]
                     blk["books"] = p["books"][lang]
                     books_old[lang] = True
