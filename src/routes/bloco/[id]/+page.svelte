@@ -119,13 +119,20 @@
   // Numera headings como Etapas no índice (timeline/atores/termos seguem sem número).
   $: toc = (() => {
     let n = 0;
-    return tocRaw.map((e) => {
+    const doVerbete = tocRaw.map((e) => {
       if (e.kind === 'heading') {
         n += 1;
-        return { ...e, etapa: n };
+        return { id: e.id, text: e.text, etapa: n as number | null };
       }
-      return { ...e, etapa: null as number | null };
+      return { id: e.id, text: e.text, etapa: null as number | null };
     });
+    // As seções que ficam FORA do verbete também são conteúdo do bloco:
+    // entram no índice para o leitor ver tudo o que a página tem.
+    return [
+      ...doVerbete,
+      { id: 'go-deeper', text: tt($locale, 'go_deeper'), etapa: null as number | null },
+      { id: 'explain-check', text: tt($locale, 'explain_check'), etapa: null as number | null }
+    ];
   })();
   $: orderedAll = getOrderedBlocks($locale);
   // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
@@ -407,7 +414,7 @@
             </div>
           {/if}
 
-          <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
+          <div id="go-deeper" class="scroll-mt-24 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
             <div class="flex items-baseline gap-2 mb-4">
               <p class="font-bold text-base">📚 {tt($locale, 'go_deeper')}</p>
               <span class="mono text-[11px] text-stone-500 tabular-nums">{seen}/{resCount}</span>
@@ -418,7 +425,7 @@
             {/if}
           </div>
 
-          <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
+          <div id="explain-check" class="scroll-mt-24 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
             <p class="font-semibold text-[15px]">🪞 {tt($locale, 'explain_check')}</p>
             <p class="text-[13px] text-stone-500 mt-1">{block.explainPrompt}</p>
             {#if quizOpen}

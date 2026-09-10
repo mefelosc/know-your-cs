@@ -2,7 +2,7 @@
   import type { ContentBlock } from '$lib/types';
   import { renderInline as rt } from '$lib/richtext';
   import { openLightbox } from '$lib/lightbox';
-  import { orderForLearning, stepNumbersOrdered, slugify } from '$lib/article';
+  import { orderForLearning, stepNumbersOrdered, anchorIds } from '$lib/article';
   import InlineSvg from './InlineSvg.svelte';
   import PlaygroundHost from './PlaygroundHost.svelte';
 
@@ -13,28 +13,9 @@
   $: ordered = orderForLearning(blocks);
   $: etapas = stepNumbersOrdered(ordered);
 
-  // IDs de âncora estáveis, na mesma ordem do extractTocKind (heading/timeline/figures).
-  $: ids = (() => {
-    const seen = new Map<string, number>();
-    return ordered.map((b) => {
-      if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'figures') return null;
-      const label =
-        b.type === 'heading'
-          ? b.text
-          : (b.title ??
-            (b.type === 'timeline'
-              ? locale === 'pt'
-                ? 'Linha do tempo'
-                : 'Timeline'
-              : locale === 'pt'
-                ? 'Atores'
-                : 'People'));
-      const base = slugify(label) || 'secao';
-      const n = seen.get(base) ?? 0;
-      seen.set(base, n + 1);
-      return n === 0 ? base : `${base}-${n + 1}`;
-    });
-  })();
+  // Âncoras: vêm do mesmo helper que monta o índice (article.ts), então
+  // corpo e índice nunca divergem — inclui vídeo e callout.
+  $: ids = anchorIds(ordered, locale);
 
   $: totalSteps = etapas.filter((n) => n !== null).length;
 
@@ -127,7 +108,7 @@
         </figcaption>
       </figure>
     {:else if b.type === 'video'}
-      <figure class="mt-8 clear-both rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
+      <figure id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
         <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-1">{locale === 'pt' ? 'Assista para fixar' : 'Watch to lock it in'}</p>
         <div class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 aspect-video bg-stone-900">
           <iframe
@@ -144,7 +125,7 @@
         </figcaption>
       </figure>
     {:else if b.type === 'callout'}
-      <aside class="mt-6 clear-both rounded-2xl border border-stone-300 dark:border-stone-700 bg-stone-100/70 dark:bg-white/[0.03] px-5 py-4">
+      <aside id={ids[i]} class="mt-6 clear-both scroll-mt-24 rounded-2xl border border-stone-300 dark:border-stone-700 bg-stone-100/70 dark:bg-white/[0.03] px-5 py-4">
         {#if b.title}<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-1">{b.title}</p>{/if}
         <p class="text-[15px] text-stone-700 dark:text-stone-300">{@html rt(b.text)}</p>
       </aside>

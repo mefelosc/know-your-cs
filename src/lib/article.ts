@@ -22,29 +22,57 @@ export function extractToc(blocks: ContentBlock[], locale: 'pt' | 'en' = 'pt'): 
   return extractTocKind(blocks, locale).map(({ id, text }) => ({ id, text }));
 }
 
+/** Blocos que viram entrada no índice lateral (e âncora no corpo). */
+const TOC_KINDS = new Set<ContentBlock['type']>(['heading', 'timeline', 'figures', 'video', 'callout']);
+
+export function isTocBlock(b: ContentBlock): boolean {
+  return TOC_KINDS.has(b.type);
+}
+
+/** Rótulo da entrada no índice: título do bloco quando faz sentido, senão a
+ *  mesma legenda que o corpo mostra (vídeo é sempre a seção "assista para fixar"). */
+export function tocLabel(b: ContentBlock, locale: 'pt' | 'en' = 'pt'): string {
+  switch (b.type) {
+    case 'heading':
+      return b.text;
+    case 'timeline':
+      return b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline');
+    case 'figures':
+      return b.title ?? (locale === 'pt' ? 'Atores' : 'People');
+    case 'video':
+      return locale === 'pt' ? 'Assista para fixar' : 'Watch to lock it in';
+    case 'callout':
+      return b.title ?? (locale === 'pt' ? 'Para levar' : 'Takeaway');
+    default:
+      return '';
+  }
+}
+
+/** Uma âncora por bloco (null quando o bloco não tem entrada no índice).
+ *  É a ÚNICA fonte dos ids: o índice e o corpo consomem esta função, então
+ *  não há como os dois divergirem. */
+export function anchorIds(blocks: ContentBlock[], locale: 'pt' | 'en' = 'pt'): (string | null)[] {
+  const seen = new Map<string, number>();
+  return blocks.map((b) => {
+    if (!isTocBlock(b)) return null;
+    const base = slugify(tocLabel(b, locale)) || 'secao';
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    return n === 0 ? base : `${base}-${n + 1}`;
+  });
+}
+
 /** Variante com o tipo do bloco (p/ numerar Etapas no índice sem quebrar o contrato antigo). */
 export function extractTocKind(
   blocks: ContentBlock[],
   locale: 'pt' | 'en' = 'pt'
 ): (TocEntry & { kind: ContentBlock['type'] })[] {
-  const seen = new Map<string, number>();
+  const ids = anchorIds(blocks, locale);
   const out: (TocEntry & { kind: ContentBlock['type'] })[] = [];
-  for (const b of blocks) {
-    if (b.type !== 'heading' && b.type !== 'timeline' && b.type !== 'figures') continue;
-    const fallback =
-      b.type === 'timeline'
-        ? locale === 'pt'
-          ? 'Linha do tempo'
-          : 'Timeline'
-        : locale === 'pt'
-          ? 'Atores'
-          : 'People';
-    const label = b.type === 'heading' ? b.text : (b.title ?? fallback);
-    let base = slugify(label) || 'secao';
-    const n = seen.get(base) ?? 0;
-    seen.set(base, n + 1);
-    out.push({ id: n === 0 ? base : `${base}-${n + 1}`, text: label, kind: b.type });
-  }
+  blocks.forEach((b, i) => {
+    if (!isTocBlock(b)) return;
+    out.push({ id: ids[i] ?? 'secao', text: tocLabel(b, locale), kind: b.type });
+  });
   return out;
 }
 
