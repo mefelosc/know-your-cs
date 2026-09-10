@@ -90,7 +90,7 @@
         <span class="min-w-0">
           <span class="mono block text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">{etapaWord} {etapa}</span>
           <span class="serif block text-2xl font-bold mt-0.5">{@html rt(semPrefixo(b.text))}
-            <a href="#{ids[i]}" aria-label="link" class="ml-2 text-xs font-normal text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
+            <a href="#{ids[i]}" aria-label={locale === 'pt' ? 'Link para esta seção' : 'Link to this section'} class="ml-2 text-xs font-normal text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
           </span>
         </span>
       </h2>
