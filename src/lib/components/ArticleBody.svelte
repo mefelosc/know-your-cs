@@ -51,7 +51,7 @@
   $: etapaWord = locale === 'pt' ? 'Etapa' : 'Step';
 </script>
 
-<div class="text-[16px] leading-relaxed">
+<div class="text-base sm:text-[1.05rem] leading-[1.7]">
   {#each ordered as b, i}
     {@const etapa = etapas[i]}
     {#if b.type === 'lede'}
@@ -63,7 +63,7 @@
       {/if}
     {:else if b.type === 'overview'}
       <section class="mt-6 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
-        <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Mapa do tópico' : 'Topic map')}</h2>
+        <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Mapa do bloco' : 'Block map')}</h2>
         <p class="text-[13px] text-stone-500 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes de começar.' : 'The essentials before you start.'}</p>
         <div class="grid gap-2 sm:grid-cols-2">
           {#each b.items as item}

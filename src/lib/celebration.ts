@@ -15,7 +15,10 @@ function load(): string[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((x): x is string => typeof x === 'string');
+    // Migração silenciosa F→C (era F0–F21, hoje C0–C21)
+    return parsed
+      .filter((x): x is string => typeof x === 'string')
+      .map((x) => x.replace(/^f(\d+)$/, 'c$1'));
   } catch {
     return [];
   }

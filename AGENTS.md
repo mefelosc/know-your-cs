@@ -23,11 +23,16 @@ sugestão, não prisão.
 
 ## Regras de conclusão (sem cadeado — não reintroduzir sem pedir)
 
-- `PASS_SCORE = 100` (`src/lib/progress.ts`). Quiz exige 100%, sem exceção.
-- Tópico concluído = quiz 100% **E** todos os recursos marcados como vistos.
-- **Cadeado em sequência (decisão 2026-09-06)**: fase N abre com 100% da anterior
-  (`isSemesterOpen`) e aula abre com 100% da anterior da fase (`isTopicOpen`, tudo em
-  `src/lib/semesters.ts` com tela de bloqueio e volta). Dentro da aula, ritual sem bloqueio.
+- `PASS_SCORE = 100` (`src/lib/progress.ts`). Conclusão plena = quiz 100% **E** todos os
+  recursos marcados como vistos. **Desbloqueio parcial (template 2026-09-10)**:
+  3+ tentativas (`PARTIAL_ATTEMPTS`) com 80%+ (`PARTIAL_SCORE`) + tudo visto =
+  concluído marcado como **parcial** (◐; `isBlockPartial`, `passed_partial`);
+  destrava o próximo, sem o carimbo de "dominado". Tentativas viajam em
+  `kyc-progress-v2` como prop `tries` (runtime; formalizar em `types.ts` pós-handoff).
+- **Cadeado em sequência (decisão 2026-09-06)**: campo N abre com 100% do anterior
+  (`isFieldOpen`) e bloco abre com 100% do anterior do campo (`isBlockOpen`, tudo em
+  `src/lib/fields.ts` com tela de bloqueio e volta). Dentro do bloco, ritual sem bloqueio
+  (quiz libera após marcar vistos; parcial conta como concluído para a porta).
 - Ordem sugerida (nunca bloqueio): Intro → Core → Avançado; matemática pode
   correr em paralelo. Níveis em `LEVELS` (`src/lib/curriculum.ts`).
 - Progresso = `% de tópicos concluídos`, global e por nível. Sem ranks
@@ -37,7 +42,8 @@ sugestão, não prisão.
 
 ## Conteúdo bilíngue (contratos rígidos)
 
-- `data/curriculum.{pt,en}.json` é GERADO — nunca edite à mão. Fontes + script:
+- `data/curriculum.{pt,en}.json` é GERADO — nunca edite à mão (IDs de campo com
+  prefixo "C": C0–C21). Fontes + script:
   `data/articles.*.json`, `data/quiz-v2.*.json`, `data/videos.*.json`,
   `data/covers.json` (capas 21:9, mesmos `src` pt/en, `alt/caption` por idioma),
   `tools/apply_curriculum.py` (idempotente; re-execução não muda nada).
@@ -59,9 +65,16 @@ sugestão, não prisão.
   `800px` passou a dar HTTP 400 em arquivos antigos (só larguras da tabela valem).
   Precedentes: um “ID famoso” de sorting estava deletado e foi trocado pelo hub
   Sound of Sorting; ENIAC + Hollerith `800px` quebraram e viraram `960px` via API.
-- **Lições são verbetes wiki** (modelo: `historia-da-computacao`): estrutura fixa
-  `lede → História → timeline → Contexto (onde se encaixa) → Uso (para que serve)
-  → lista de exemplos → video → callout de estudo` (sem Conceitos-chave desde 2026-09-09, pedido do dono).
+- **Blocos são verbetes wiki** (modelo: `historia-da-computacao`): ordem didática fixa
+  **O Problema → A Resposta → O Conceito → Termos-chave → Prática → Aprofundar**
+  (+ Auto-checagem 🪞 antes do quiz). Mapeamento no `ContentBlock`: Problema = `lede`
+  (dor, 3–5 frases) + 1º `heading`; Resposta = prosa com ≥1 conflito/fracasso;
+  Conceito = explicação própria (2+ parágrafos + subseções); Termos-chave = `overview`
+ /`list` em grid 2 col (3–8 termos, 1 frase cada — reintroduzidos pelo template
+  2026-09-10, reversão autorizada pelo dono); Prática = `code`/`interactive`/`explain`
+  (concreto); Aprofundar = `videos`/`readings`/`books` com `desc` = why (1 frase,
+  obrigatória). `timeline` (4 itens) e `figures` (só nome + links + texto, ZERO
+  retratos) seguem após o Conceito; `video` + `callout` de estudo fecham.
   Blocos (`ContentBlock` em `src/lib/types.ts`): `lede, heading, paragraph, list,
   image, video, callout, code` + `timeline {items: {year,title,text}[]}` +
   `figures {items: {name,years?,role,text,src?,alt?,credit?,creditUrl?}[]}` (atores:
@@ -72,8 +85,8 @@ sugestão, não prisão.
 - **Vídeos por tópico**: explicador moderno por idioma (PT BR / EN) + filmagem de
   época quando existir (mesmo ID pt/en, ex: ENIAC 1946 via Hagley). PT evita canais
   amadores: prefira Manual do Mundo, Ciência Todo Dia, UNIVESP, Curso em Vídeo, Bóson.
-- **Prova da etapa** (`QuizPlayer.svelte`, estilo freeCodeCamp): provas de 10 questões
-  em 3 partes (`quizSection`: Conceitos → Aplicação → Pegadinhas),
+- **Quiz do bloco** (`QuizPlayer.svelte`, estilo freeCodeCamp): provas de 10 questões
+  em 3 partes (`quizSection`: Fundamentos → Aplicação → Armadilhas),
   cronômetro `mm:ss` e tela de certificação com **revisão questão por questão**
   (sua resposta vs. correta + explicação). 100% segue obrigatório.
 - **Barra de qualidade dos quizzes**: 4 opções únicas, distratores plausíveis da mesma
@@ -86,15 +99,20 @@ sugestão, não prisão.
 
 - Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
-- Rotas: `/` (home + chamada do Circuito — o card “breve história” leva à aula 1, `/topic/historia-da-computacao`), `/capitulos` (holofote das 22 fases com cadeado),
-  `/semestre/[id]`, `/topic/[id]` (pré-renderizadas; `prerender = true` no layout).
-  Rotas mortas removidas em 2026-09-09 (opção B do dono: só Circuito): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
-- Camada de fases Grok: `src/lib/semesters.ts` (16 fases F0–F15, 160 tópicos,
+- Rotas: `/` (home + chamada da Jornada — o card “breve história” leva ao bloco 1,
+  `/bloco/historia-da-computacao`), `/campos` (holofote dos 22 campos com cadeado),
+  `/campo/[id]`, `/bloco/[id]` (pré-renderizadas; `prerender = true` no layout).
+  Rotas antigas viram redirects estáticos (meta refresh + `location.replace` + link,
+  `adapter-static` não faz 301 de servidor): `/capitulos` → `/campos`,
+  `/semestre/:id` → `/campo/:id`, `/topic/:id` → `/bloco/:id` (este último pós-handoff).
+  Rotas mortas removidas em 2026-09-09 (opção B do dono: só Jornada): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
+- Camada de campos: `src/lib/fields.ts` (22 campos C0–C21, 273 blocos (era Grok: 16 fases F0–F15, 160 tópicos;
   10/fase, funções puras + `semesters.test.ts`, trilho via `phaseOrder`/
   `phaseNeighbors`); palavra rotativa em
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
-- Termos: **Roadmap**; trilho chamado de **fase** ("Fase N — X", F0–F15 Grok);
-  Tópico (não Etapa), Quiz (não Prova), Seções/Dicas. PT-BR e EN via `src/lib/i18n.ts`.
+- Termos: **Roadmap**; produto = **Jornada** (Journey); trilho = **campo** ("Campo N — X", C0–C21);
+  unidade = **Bloco** (Block, não Aula/Etapa/Tópico); Quiz (não Prova); quiz 3 partes =
+  Fundamentos → Aplicação → Armadilhas. PT-BR e EN via `src/lib/i18n.ts` (paridade rígida).
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), remote privado
   `github.com/mefelosc/know-your-cs` (desde 2026-09-07).
 - Reatividade (Svelte 5): NUNCA chame no template função que lê estado escondido
@@ -104,7 +122,7 @@ sugestão, não prisão.
 
 ## Roadmap (ordem sugerida)
 
-1. **Expansão das fases (62 → 160 tópicos, 10/fase, 2026-09-06)** — pedido do dono
+1. **Expansão dos campos (62 → 160 → 273 blocos, 22 campos C0–C21, 2026-09-06/09)** — pedido do dono
    ("fases vazias"): +98 tópicos em 16 commits de fase (1 fase = 1 commit verde),
    ordem de aprendizado redesenhada por fase (setup cedo, top-down em redes,
    Nand2Tetris I na F4, DDIA/6.824 na F11, OSSU/roadmap.sh como guia).
@@ -166,7 +184,9 @@ sugestão, não prisão.
 ## Anti-metas (não fazer)
 
 - Sem backend/auth por email agora; sem ranks; sem diagnóstico; cadeado SÓ em sequência
-  (capítulo e aula, regra 2026-09-06); sem cor fora do feedback de quiz; sem URL não verificada; sem editar `curriculum.*.json` à mão.
+  (campo e bloco, regra 2026-09-06; parcial destrava); cor só didática (âmbar no `why`,
+  caixa O Problema e selo ◐ Parcial) + feedback de quiz; sem URL não verificada;
+  sem editar `curriculum.*.json` à mão; sem 301 de servidor (static: meta refresh).
 
 ## Auditoria de mídia (2026-09-05, script `/tmp/opencode/media_audit.py`)
 
@@ -175,10 +195,10 @@ sugestão, não prisão.
   texto (5 homônimos errados provaram o risco: McCarthy/Brewer hóquei, juiz
   Sedgewick, boxeador Levin, Floyd-2026); imagens só de objetos/diagramas, capas
   100% únicas, bloco `image` que seja retrato repetido é removido (3ª+ ocorrência).
-  Exibição: imagem sempre inteira (`object-contain`, sem corte), tamanho contido
-  (capa 21:9 com blur de fundo, inline máx 560px) e clique abre modal
-  (`Lightbox.svelte` global no layout, Esc/fundo fecha). Conceitos-chave (`keyTerms`)
-  removidos em 2026-09-09 (pedido do dono): sem flip-cards nem modo teste.
+  Exibição: inline sempre inteira (`object-contain`, sem corte, máx 560px); **capa
+  16:9 `object-cover`, max-height 280px, sem blur** (template 2026-09-10) + legenda
+  12px muted; clique abre modal (`Lightbox.svelte` global no layout, Esc/fundo fecha).
+  Termos-chave em grid (reintroduzidos 2026-09-10, reversão autorizada): sem flip-cards.
 - `ERR 429` do Commons = rate limit transitório (amostra rechecada devolve 200).
 - `people.eecs.berkeley.edu` recusa conexão DESTA rede (000 até com UA browser;
   DNS resolve) — quase certo bloqueio anti-datacenter, não link morto. Mantido;
@@ -192,10 +212,33 @@ sugestão, não prisão.
 - Fila de curadoria de verbetes (reescrita por tópico, 3 por rodada).
 - `system-design` + `entrevistas-tecnicas`: ponte carreira que falta no mapa.
 
+## Template Jornada›Campo›Bloco (2026-09-10, autorizado pelo dono)
+
+- Hierarquia: Jornada (produto/landing) › Campo (22, C0–C21) › Bloco (273 unidades).
+- Página do bloco (`/bloco/[id]`): barra 3px fixa + breadcrumb `know-your-cs / {campo} /
+  bloco N/M` + capa 16:9 + H1 + `why` 1.25rem âmbar + chips (✓ concluída · quiz % ·
+  vistos N/M · ✦/◐) + abas [Estudar | Quiz] + coluna ~75ch (tipografia 1.05rem/1.7)
+  + sidebar sticky (Ficha do Bloco: Campo, Bloco N/M, Recursos, Questões; Nesta página
+  com scrollspy) + Aprofundar em cards (thumbnail, título, fonte, why, toggle visto,
+  grid 2 col) + Auto-checagem 🪞 (3 botões, +5 XP, 1 clique) + CTA único [Fazer o Quiz →]
+  + Anterior/Próximo (próximo trancado: opacity + 🔒, sem link). "Como ler" só no 1º
+  bloco; demais viram `?` na manchete. Fim de campo → popup 1× (`celebrateOnce`).
+- Metodologia: hook antes de conteúdo; narrativa com conflito/fracasso; progressive
+  disclosure (H3 puláveis pelo TOC); retrieval practice (🪞 + quiz do porquê);
+  spaced repetition (+3d); mastery gate 100% com parcial 80%/3 tries; todo recurso
+  com justificativa ou não entra.
+- Pendências pós-handoff (outra sessão commitar os 15 arquivos primeiro):
+  `/topic/:id` → stub redirect; formalizar `tries` em `types.ts`; schema pleno
+  problem/answer/concept/terms/practice/resources por bloco via curadoria progressiva
+  (1 bloco = 1 commit), mantendo `ContentBlock` como storage.
+
 ## Gamificação, revisão e playgrounds (spec §1–4)
 
-- Stores: `kyc-progress-v2` (vistos/quiz), `kyc-gamification-v1` (XP/streak/badges),
-  `kyc-review-v1` (revisões). `resetProgress` zera os três. Migração tolerante sempre.
+- Stores: `kyc-progress-v2` (vistos/quiz/tentativas `tries`), `kyc-gamification-v1`
+  (XP/streak/badges), `kyc-review-v1` (revisões), `kyc-celebrated-v1` (campos celebrados).
+  `resetProgress` zera os três primeiros. Migração silenciosa sempre: prefixo F→C
+  (`celebrated`, buildsOn), `topicsCompletedAt` → `blocksCompletedAt` (fallback legado),
+  tipos→blocos nos dados via `tools/apply_curriculum.py`. Nomes das chaves NUNCA mudam.
 - XP via `applyActivity` (`gamification.ts`, pura): visto 1× (+5), quiz 1ª vez (+50) /
   repetição (+10), selfcheck 1× (+5), revisão certa (+2), bônus diário (+10), streak-7
   (+25 na transição 6→7). Antifraude: `viewsAwarded`, `selfcheckAwarded`.

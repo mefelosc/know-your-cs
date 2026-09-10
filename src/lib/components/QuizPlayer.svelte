@@ -276,7 +276,7 @@
         {/each}
       </div>
     {/if}
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Quiz do tópico' : 'Topic quiz'}</p>
+    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Quiz do bloco' : 'Block quiz'}</p>
     <p class="mono text-5xl font-bold tabular-nums mt-2">{finalScore}%</p>
     <p class="text-sm text-stone-500 mt-1 tabular-nums">{correctCount}/{questions.length} {$locale === 'pt' ? 'corretas' : 'correct'} · ⏱ {elapsedLabel}</p>
     <p class="text-sm mt-3 font-medium {passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">

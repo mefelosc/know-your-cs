@@ -1,7 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import {
   PASS_SCORE,
+  PARTIAL_SCORE,
+  PARTIAL_ATTEMPTS,
   isBlockDone,
+  isBlockFull,
+  isBlockPartial,
+  quizTries,
   globalScore,
   viewedCount
 } from '$lib/progress';
@@ -39,6 +44,29 @@ describe('block completion (no locks: order is suggestion)', () => {
   it('global score = % of completed topics', () => {
     expect(globalScore(blank, ids, counts)).toBe(0);
     expect(globalScore(stateWith('a', 2), ids, counts)).toBe(33);
+  });
+
+  it('desbloqueio parcial: 3 tentativas + 80% + vistos = concluído (marcado parcial)', () => {
+    expect(PARTIAL_SCORE).toBe(80);
+    expect(PARTIAL_ATTEMPTS).toBe(3);
+    const seen: Record<string, true> = { 'a#0': true, 'a#1': true };
+    const two = { quizBest: { a: 85 }, selfCheck: {}, viewed: seen };
+    expect(quizTries(two, 'a')).toBe(0);
+    expect(isBlockPartial(two, 'a', 2)).toBe(false);
+    expect(isBlockDone(two, 'a', 2)).toBe(false);
+    const three = { ...two, tries: { a: 3 } } as unknown as ProgressState;
+    expect(quizTries(three, 'a')).toBe(3);
+    expect(isBlockPartial(three, 'a', 2)).toBe(true);
+    expect(isBlockFull(three, 'a', 2)).toBe(false);
+    expect(isBlockDone(three, 'a', 2)).toBe(true);
+    // 100% nunca é parcial
+    expect(isBlockPartial(stateWith('a', 2), 'a', 2)).toBe(false);
+    // sem vistos, sem parcial
+    const noSeen = { quizBest: { a: 90 }, selfCheck: {}, viewed: {}, tries: { a: 5 } } as unknown as ProgressState;
+    expect(isBlockPartial(noSeen, 'a', 2)).toBe(false);
+    // abaixo de 80%, sem parcial
+    const low = { quizBest: { a: 79 }, selfCheck: {}, viewed: seen, tries: { a: 9 } } as unknown as ProgressState;
+    expect(isBlockPartial(low, 'a', 2)).toBe(false);
   });
 
   it('viewedCount counts seen items', () => {

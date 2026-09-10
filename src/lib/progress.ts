@@ -7,6 +7,9 @@ import type { ProgressState } from './types';
 const KEY = 'kyc-progress-v2'; // v2: chaves por índice; mudou quando o embed saiu da lista de vídeos (v1 virou legado)
 
 export const PASS_SCORE = 100;
+/** Desbloqueio parcial (template Jornada›Campo›Bloco): após N tentativas, M% libera o próximo como parcial. */
+export const PARTIAL_SCORE = 80;
+export const PARTIAL_ATTEMPTS = 3;
 
 const empty: ProgressState = {
   quizBest: {},
@@ -14,18 +17,36 @@ const empty: ProgressState = {
   viewed: {}
 };
 
+// Tentativas de quiz por bloco (porta de desbloqueio parcial). Viajam DENTRO da
+// mesma chave kyc-progress-v2 como prop extra `tries` (runtime), sem mudar a
+// interface ProgressState: após o handoff da outra sessão, formalizar o campo
+// em src/lib/types.ts. Leitura sempre tolerante (ausente = {}).
+type Tries = Record<string, number>;
+
+export function triesOf(p: ProgressState): Tries {
+  return (p as unknown as { tries?: Tries }).tries ?? {};
+}
+
+function withTries(base: ProgressState, tries: Tries): ProgressState {
+  (base as unknown as { tries?: Tries }).tries = tries;
+  return base;
+}
+
 function load(): ProgressState {
   if (!browser) return empty;
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return empty;
-    const parsed = JSON.parse(raw) as Partial<ProgressState>;
-    // Migração: ignora campos antigos (diagnosticBest, startedFromZero) e mantém só o válido
-    return {
+    const parsed = JSON.parse(raw) as Partial<ProgressState> & { tries?: Tries };
+    // Migração silenciosa: ignora campos antigos (diagnosticBest, startedFromZero)
+    // e chaves de campo com prefixo F (era F0–F21, hoje C0–C21); mantém só o válido.
+    // (quizBest/selfCheck/viewed são por slug de bloco ou `bloco#índice` — estáveis.)
+    const state: ProgressState = {
       quizBest: parsed.quizBest ?? {},
       selfCheck: parsed.selfCheck ?? {},
       viewed: parsed.viewed ?? {}
     };
+    return withTries(state, parsed.tries ?? {});
   } catch {
     return empty;
   }
@@ -50,6 +71,19 @@ export function recordBlockScore(blockId: string, score: number) {
   }));
 }
 
+/** Conta 1 tentativa de quiz (chamar a cada conclusão, junto de recordBlockScore). */
+export function recordQuizTry(blockId: string) {
+  progress.update((p) => {
+    const tries = { ...triesOf(p) };
+    tries[blockId] = (tries[blockId] ?? 0) + 1;
+    return withTries({ ...p }, tries);
+  });
+}
+
+export function quizTries(p: ProgressState, blockId: string): number {
+  return triesOf(p)[blockId] ?? 0;
+}
+
 export function recordSelfCheck(blockId: string, v: 'yes' | 'maybe' | 'no') {
   progress.update((p) => ({ ...p, selfCheck: { ...p.selfCheck, [blockId]: v } }));
 }
@@ -72,13 +106,36 @@ export function resetProgress() {
 
 // ---- conclusão por bloco (puras, testáveis; sem cadeado: ordem é sugestão) ----
 
-/** Bloco concluído = quiz 100% + todo o conteúdo recomendado marcado como visto. */
-export function isBlockDone(p: ProgressState, blockId: string, resourceCount: number): boolean {
-  if ((p.quizBest[blockId] ?? 0) < PASS_SCORE) return false;
+function allSeen(p: ProgressState, blockId: string, resourceCount: number): boolean {
   for (let i = 0; i < resourceCount; i++) {
     if (!p.viewed[`${blockId}#${i}`]) return false;
   }
   return true;
+}
+
+/**
+ * Bloco parcial: 3+ tentativas com 80%+ e tudo visto. Avança, mas sem o
+ * carimbo de "dominado" — o quiz 100% continua sendo a conclusão plena.
+ */
+export function isBlockPartial(p: ProgressState, blockId: string, resourceCount: number): boolean {
+  if (isBlockFull(p, blockId, resourceCount)) return false;
+  if (quizTries(p, blockId) < PARTIAL_ATTEMPTS) return false;
+  if ((p.quizBest[blockId] ?? 0) < PARTIAL_SCORE) return false;
+  return allSeen(p, blockId, resourceCount);
+}
+
+/** Conclusão plena = quiz 100% + todo o conteúdo recomendado marcado como visto. */
+export function isBlockFull(p: ProgressState, blockId: string, resourceCount: number): boolean {
+  if ((p.quizBest[blockId] ?? 0) < PASS_SCORE) return false;
+  return allSeen(p, blockId, resourceCount);
+}
+
+/**
+ * Bloco concluído = pleno OU parcial. A porta (isBlockOpen/isFieldOpen) usa
+ * esta função, então o parcial destrava o próximo — marcado como parcial.
+ */
+export function isBlockDone(p: ProgressState, blockId: string, resourceCount: number): boolean {
+  return isBlockFull(p, blockId, resourceCount) || isBlockPartial(p, blockId, resourceCount);
 }
 
 export function viewedCount(p: ProgressState, blockId: string, resourceCount: number): number {

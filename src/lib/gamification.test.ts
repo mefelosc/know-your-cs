@@ -151,7 +151,7 @@ describe('markBlockDone', () => {
     let s = emptyGamification();
     s = markBlockDone(s, 'a', 'pt', D);
     s = markBlockDone(s, 'a', 'en', '2026-09-06');
-    expect(s.topicsCompletedAt.a).toBe(D);
+    expect(s.blocksCompletedAt.a).toBe(D);
     expect(s.localesDone.a).toEqual(['pt', 'en']);
   });
 });
@@ -161,6 +161,11 @@ describe('migrateGamification', () => {
     expect(migrateGamification(null)).toEqual(emptyGamification());
     expect(migrateGamification({ xp: 'muito' }).xp).toBe(0);
     expect(migrateGamification({ xp: 42, badges: ['x'] }).xp).toBe(42);
+  });
+
+  it('migra topicsCompletedAt legado para blocksCompletedAt', () => {
+    const m = migrateGamification({ topicsCompletedAt: { a: '2026-09-01' } });
+    expect(m.blocksCompletedAt.a).toBe('2026-09-01');
   });
 
   it('todayLocal formata YYYY-MM-DD', () => {

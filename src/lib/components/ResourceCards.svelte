@@ -21,9 +21,9 @@
   export let onToggle: (rid: string) => void = () => {};
 
   const KIND_META: Record<ResourceKind, { icon: string; pt: string; en: string; hintPt: string; hintEn: string }> = {
-    video: { icon: '▶', pt: 'Vídeos', en: 'Videos', hintPt: 'Assista com atenção — cai na prova.', hintEn: 'Watch closely — it is on the exam.' },
-    reading: { icon: '📄', pt: 'Leituras', en: 'Readings', hintPt: 'Leitura guiada, no seu ritmo.', hintEn: 'Guided reading, at your pace.' },
-    book: { icon: '📕', pt: 'Livros', en: 'Books', hintPt: 'Aprofundamento de referência.', hintEn: 'Reference deep dive.' }
+    video: { icon: '📹', pt: 'Vídeos', en: 'Videos', hintPt: 'Assista com atenção — cai na prova.', hintEn: 'Watch closely — it is on the exam.' },
+    reading: { icon: '🌐', pt: 'Leituras', en: 'Readings', hintPt: 'Leitura guiada, no seu ritmo.', hintEn: 'Guided reading, at your pace.' },
+    book: { icon: '📖', pt: 'Livros', en: 'Books', hintPt: 'Aprofundamento de referência.', hintEn: 'Reference deep dive.' }
   };
 
   function rid(idx: number): string {

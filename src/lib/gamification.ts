@@ -20,7 +20,7 @@ export interface GamificationState {
   streak: number;
   lastActiveDay: string; // 'YYYY-MM-DD' (local), '' = nunca
   badges: string[];
-  topicsCompletedAt: Record<string, string>;
+  blocksCompletedAt: Record<string, string>;
   quizAttempts: Record<string, number>;
   localesDone: Record<string, string[]>;
   cleanFirstTry: string[];
@@ -34,7 +34,7 @@ export function emptyGamification(): GamificationState {
     streak: 0,
     lastActiveDay: '',
     badges: [],
-    topicsCompletedAt: {},
+    blocksCompletedAt: {},
     quizAttempts: {},
     localesDone: {},
     cleanFirstTry: [],
@@ -50,7 +50,8 @@ export function migrateGamification(raw: unknown): GamificationState {
     streak: typeof p.streak === 'number' && p.streak > 0 ? Math.floor(p.streak) : 0,
     lastActiveDay: typeof p.lastActiveDay === 'string' ? p.lastActiveDay : '',
     badges: Array.isArray(p.badges) ? p.badges.filter((b) => typeof b === 'string') : [],
-    topicsCompletedAt: p.topicsCompletedAt ?? {},
+    blocksCompletedAt:
+      p.blocksCompletedAt ?? (p as unknown as { topicsCompletedAt?: Record<string, string> }).topicsCompletedAt ?? {},
     quizAttempts: p.quizAttempts ?? {},
     localesDone: p.localesDone ?? {},
     cleanFirstTry: Array.isArray(p.cleanFirstTry) ? p.cleanFirstTry : [],
@@ -190,7 +191,7 @@ export function markBlockDone(
   const locales = s.localesDone[blockId] ?? [];
   return {
     ...s,
-    topicsCompletedAt: { ...s.topicsCompletedAt, [blockId]: s.topicsCompletedAt[blockId] ?? today },
+    blocksCompletedAt: { ...s.blocksCompletedAt, [blockId]: s.blocksCompletedAt[blockId] ?? today },
     localesDone: {
       ...s.localesDone,
       [blockId]: locales.includes(locale) ? locales : [...locales, locale]
