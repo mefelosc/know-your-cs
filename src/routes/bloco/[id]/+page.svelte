@@ -334,26 +334,30 @@
     </div>
 
     <!-- Manchete: título à esquerda, capa à direita, lado a lado -->
-    <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-xl px-6 py-6 sm:px-8 sm:py-7 mt-4 flex flex-col sm:flex-row gap-6">
+    <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-xl px-6 mt-4 flex flex-col sm:flex-row gap-6 {tab === 'quiz' ? 'py-4 sm:py-5' : 'py-6 sm:py-7'}">
       <div class="flex-1 min-w-0">
         {#if fpos}
           <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
             {$locale === 'pt' ? 'Bloco' : 'Block'} {fpos.blockIdx + 1}/{fpos.field.blockIds.length}
           </p>
         {/if}
-        <h1 class="serif text-3xl sm:text-[2.75rem] font-bold leading-[1.05] mt-1">{block.title}</h1>
-        <p class="text-xl text-amber-700 dark:text-amber-200/90 leading-relaxed mt-3 max-w-3xl">{block.why}</p>
-        {#if lede && 'text' in lede}
-          <!-- {#key}: o SSR sai sempre em PT e {@html} não reconcilia na hidratação
-               (mesmo remédio do corpo do verbete). -->
-          {#key bodyKey}
-            <p class="mt-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-200/90 max-w-3xl">{@html rt(lede.text)}</p>
-          {/key}
+        <h1 class="serif font-bold leading-[1.05] mt-1 {tab === 'quiz' ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-[2.75rem]'}">{block.title}</h1>
+        {#if tab === 'learn'}
+          <p class="text-xl text-amber-700 dark:text-amber-200/90 leading-relaxed mt-3 max-w-3xl">{block.why}</p>
+          {#if lede && 'text' in lede}
+            <!-- {#key}: o SSR sai sempre em PT e {@html} não reconcilia na hidratação
+                 (mesmo remédio do corpo do verbete). -->
+            {#key bodyKey}
+              <p class="mt-3 text-[15px] leading-relaxed text-stone-700 dark:text-stone-200/90 max-w-3xl">{@html rt(lede.text)}</p>
+            {/key}
+          {/if}
         {/if}
         <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
-          {#if done}<span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
-          {#if partial}<span class="px-2.5 py-1 rounded-full ring-1 ring-amber-500/60 tabular-nums text-amber-700 dark:text-amber-200 text-[11px] font-bold">◐ {tt($locale, 'partial_label')}</span>{/if}
-          {#if best > 0}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
+          {#if tab === 'learn'}
+            {#if done}<span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
+            {#if partial}<span class="px-2.5 py-1 rounded-full ring-1 ring-amber-500/60 tabular-nums text-amber-700 dark:text-amber-200 text-[11px] font-bold">◐ {tt($locale, 'partial_label')}</span>{/if}
+            {#if best > 0}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
+          {/if}
           <span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
           {#if self === 'yes'}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400">✦ {tt($locale, 'can_explain')}</span>{/if}
           {#if neighbors.index !== 0}<span title={tt($locale, 'how_read_d')} class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-500 cursor-help">?</span>{/if}
@@ -445,7 +449,7 @@
             <p class="font-semibold text-[15px]">🪞 {tt($locale, 'explain_check')}</p>
             <p class="text-[13px] text-stone-500 mt-1">{block.explainPrompt}</p>
             {#if quizOpen}
-              <button on:click={() => (tab = 'quiz')} class="mt-4 w-full rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 shadow-lg hover:opacity-90 transition-opacity">
+              <button on:click={() => { tab = 'quiz'; window.scrollTo({ top: 0, behavior: 'smooth' }); }} class="mt-4 w-full rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 shadow-lg hover:opacity-90 transition-opacity">
                 {tt($locale, 'start_exam')} ({block.nq} {tt($locale, 'fact_questions')})
               </button>
             {:else}
@@ -508,13 +512,12 @@
       </nav>
     {:else}
       <div class="mt-5 max-w-3xl">
-        <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6 mb-4">
-          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{tt($locale, 'exam_title')} · {block.nq} {tt($locale, 'fact_questions')}</p>
-          <p class="font-bold text-lg mt-1">{tt($locale, 'exam_sub')}</p>
-          {#if !done && tries >= PARTIAL_ATTEMPTS}
-            <p class="text-[13px] text-amber-700 dark:text-amber-200/90 mt-1.5">◐ {tt($locale, 'failed_partial_hint')}</p>
-          {/if}
-        </div>
+        <!-- Sem manchete de prova: a regra vive no cabeçalho do jogador e o
+             enquadramento de certificação acontece no resultado. Aqui só o
+             aviso do parcial, que passa a valer a partir da 3ª tentativa. -->
+        {#if !done && tries >= PARTIAL_ATTEMPTS}
+          <p class="text-[13px] text-amber-700 dark:text-amber-200/90 mb-3">◐ {tt($locale, 'failed_partial_hint')}</p>
+        {/if}
         <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-8">
           {#key quizKey}
             <QuizPlayer
