@@ -58,6 +58,7 @@
     showFieldDone = false;
   }
   $: found = getBlock($locale, id);
+  $: fpos = blockField(id);
   $: block = found?.block;
   $: area = found ? getArea($locale, found.area.id) : undefined;
   $: counts = resourceCounts($locale);
@@ -255,59 +256,66 @@
   <article class="max-w-6xl mx-auto px-4 pt-10 pb-8">
     <!-- Progresso de leitura -->
     <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
-    <!-- Retranca estilo enciclopédia -->
+    <!-- Retranca estilo enciclopédia (sem contador global: 9/273 desmotiva) -->
     <div class="mono flex items-center gap-2 text-xs text-stone-500">
       <a href="/" class="hover:underline underline-offset-4">know-your-cs</a>
       <span>/</span>
       <span>{area.title}</span>
-      <span class="ml-auto tabular-nums">{$locale === 'pt' ? 'bloco' : 'block'} {String(neighbors.index + 1).padStart(2, '0')}/{String(neighbors.total).padStart(2, '0')}</span>
     </div>
 
-    <!-- Manchete: capa inteira sem corte (contain) + teto de altura p/ não roubar a tela -->
-    {#if tab === 'learn' && block.cover}
-      <figure class="relative mt-4 overflow-hidden rounded-[2rem] ring-1 ring-stone-900/10 dark:ring-white/10 shadow-xl">
-        <button
-          type="button"
-          on:click={() => block?.cover && openLightbox({ src: block.cover.src, alt: block.cover.alt, caption: block.cover.caption, credit: block.cover.credit, creditUrl: block.cover.creditUrl })}
-          aria-label="{block.cover.alt} — {$locale === 'pt' ? 'ampliar' : 'enlarge'}"
-          class="group relative block w-full overflow-hidden bg-stone-200/70 dark:bg-stone-800/70 cursor-zoom-in"
-        >
-          <img src={block.cover.src} alt={block.cover.alt} loading="eager" class="mx-auto max-h-[300px] w-auto max-w-full object-contain" />
-          <span class="mono absolute bottom-3 right-3 rounded-full bg-black/55 text-white text-[11px] px-3 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur">⤢ {$locale === 'pt' ? 'ampliar' : 'enlarge'}</span>
-        </button>
-      </figure>
-      {#if block.cover.caption}
-        <p class="mt-2 text-right text-[12px] text-stone-500">
-          {block.cover.caption}
-          {#if block.cover.credit}
-            <span class="opacity-80">
-              · {@html block.cover.creditUrl ? `<a href="${block.cover.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${block.cover.credit}</a>` : block.cover.credit}
-            </span>
-          {/if}
-        </p>
-      {/if}
-    {/if}
-
-    <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-xl px-6 py-6 sm:px-8 sm:py-7 mt-4">
-      <h1 class="serif text-3xl sm:text-[2.75rem] font-bold leading-[1.05]">{block.title}</h1>
-      <p class="text-xl text-amber-700 dark:text-amber-200/90 leading-relaxed mt-3 max-w-3xl">{block.why}</p>
-      <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
-        {#if done}<span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
-        {#if partial}<span class="px-2.5 py-1 rounded-full ring-1 ring-amber-500/60 tabular-nums text-amber-700 dark:text-amber-200 text-[11px] font-bold">◐ {tt($locale, 'partial_label')}</span>{/if}
-        {#if best > 0}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
-        <span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
-        {#if self === 'yes'}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400">✦ {tt($locale, 'can_explain')}</span>{/if}
-        {#if neighbors.index !== 0}<span title={tt($locale, 'how_read_d')} class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-500 cursor-help">?</span>{/if}
-        <span class="ml-auto flex gap-1 p-1 rounded-full bg-stone-100 dark:bg-stone-950 ring-1 ring-stone-200 dark:ring-stone-800">
-          <button on:click={() => (tab = 'learn')} class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'learn' ? 'bg-white/80 dark:bg-stone-800 shadow-sm' : 'text-stone-500'}">{tt($locale, 'learn_tab')}</button>
-          <button
-            on:click={() => { if (quizOpen) tab = 'quiz'; }}
-            disabled={!quizOpen}
-            title={quizOpen ? '' : tt($locale, 'quiz_locked_hint')}
-            class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-500'} disabled:opacity-40 disabled:cursor-not-allowed"
-          >{tt($locale, 'quiz_tab')} · {block.quiz.length}</button>
-        </span>
+    <!-- Manchete: título à esquerda, capa à direita, lado a lado -->
+    <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-xl px-6 py-6 sm:px-8 sm:py-7 mt-4 flex flex-col sm:flex-row gap-6">
+      <div class="flex-1 min-w-0">
+        {#if fpos}
+          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
+            {$locale === 'pt' ? 'Bloco' : 'Block'} {fpos.blockIdx + 1}/{fpos.field.blockIds.length}
+          </p>
+        {/if}
+        <h1 class="serif text-3xl sm:text-[2.75rem] font-bold leading-[1.05] mt-1">{block.title}</h1>
+        <p class="text-xl text-amber-700 dark:text-amber-200/90 leading-relaxed mt-3 max-w-3xl">{block.why}</p>
+        <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
+          {#if done}<span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
+          {#if partial}<span class="px-2.5 py-1 rounded-full ring-1 ring-amber-500/60 tabular-nums text-amber-700 dark:text-amber-200 text-[11px] font-bold">◐ {tt($locale, 'partial_label')}</span>{/if}
+          {#if best > 0}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
+          <span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
+          {#if self === 'yes'}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400">✦ {tt($locale, 'can_explain')}</span>{/if}
+          {#if neighbors.index !== 0}<span title={tt($locale, 'how_read_d')} class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-500 cursor-help">?</span>{/if}
+          <span class="ml-auto flex gap-1 p-1 rounded-full bg-stone-100 dark:bg-stone-950 ring-1 ring-stone-200 dark:ring-stone-800">
+            <button on:click={() => (tab = 'learn')} class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'learn' ? 'bg-white/80 dark:bg-stone-800 shadow-sm' : 'text-stone-500'}">{tt($locale, 'learn_tab')}</button>
+            <button
+              on:click={() => { if (quizOpen) tab = 'quiz'; }}
+              disabled={!quizOpen}
+              title={quizOpen ? '' : tt($locale, 'quiz_locked_hint')}
+              class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-500'} disabled:opacity-40 disabled:cursor-not-allowed"
+            >{tt($locale, 'quiz_tab')} · {block.quiz.length}</button>
+          </span>
+        </div>
       </div>
+      {#if tab === 'learn' && block.cover}
+        <div class="sm:w-[290px] lg:w-[330px] shrink-0 sm:self-start">
+          <figure class="overflow-hidden rounded-2xl ring-1 ring-stone-900/10 dark:ring-white/10">
+            <button
+              type="button"
+              on:click={() => block?.cover && openLightbox({ src: block.cover.src, alt: block.cover.alt, caption: block.cover.caption, credit: block.cover.credit, creditUrl: block.cover.creditUrl })}
+              aria-label="{block.cover.alt} — {$locale === 'pt' ? 'ampliar' : 'enlarge'}"
+              class="group relative block w-full overflow-hidden bg-stone-200/70 dark:bg-stone-800/70 cursor-zoom-in"
+            >
+              <img src={block.cover.src} alt={block.cover.alt} loading="eager" class="mx-auto max-h-[260px] w-auto max-w-full object-contain" />
+              <span class="mono absolute bottom-3 right-3 rounded-full bg-black/55 text-white text-[11px] px-3 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur">⤢ {$locale === 'pt' ? 'ampliar' : 'enlarge'}</span>
+            </button>
+          </figure>
+          {#if block.cover.caption}
+            <p class="mt-2 text-[12px] leading-relaxed text-stone-500">
+              {block.cover.caption}
+              {#if block.cover.credit}
+                <span class="opacity-80">
+                  · {@html block.cover.creditUrl ? `<a href="${block.cover.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${block.cover.credit}</a>` : block.cover.credit}
+                </span>
+              {/if}
+            </p>
+          {/if}
+        </div>
+      {/if}
     </div>
 
     <!-- Guia de sequência (§4): pré-reqs explícitos + frase-ponte -->
