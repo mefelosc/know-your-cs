@@ -230,11 +230,9 @@
         <svelte:element
           this={open ? 'a' : 'div'}
           href={open ? `/campo/${s.id}` : undefined}
-          class="group relative w-56 sm:w-64 shrink-0 overflow-hidden rounded-2xl border {done
+          class="group relative shrink-0 overflow-hidden rounded-2xl border {done
             ? 'border-stone-900 dark:border-stone-100'
-            : isNext
-              ? 'border-stone-900 dark:border-stone-100 field-next'
-              : 'border-stone-200 dark:border-stone-800'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
+            : 'border-stone-200 dark:border-stone-800'} {isNext ? 'w-72 sm:w-80' : 'w-56 sm:w-64'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
             ? 'hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl'
             : 'opacity-75'}"
         >
@@ -255,7 +253,7 @@
               : open
                 ? 'bg-stone-950/70 text-stone-50 border border-stone-50/30'
                 : 'bg-stone-950/70 text-stone-50 border border-stone-50/30'}">
-              {done ? '✓' : isNext ? '▶' : open ? `C${i}` : '🔒'}
+              {done ? '✓' : open ? `C${i}` : '🔒'}
             </span>
             {#if open && !done}
               <span class="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
