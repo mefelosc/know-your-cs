@@ -1,0 +1,24 @@
+<script lang="ts">
+  import { page } from '$app/stores';
+  import { locale } from '$lib/i18n';
+
+  // Alias legado: a árvore já linkava /block/:id antes da rota existir.
+  // Destino canônico: /bloco/:id (template Jornada›Campo›Bloco).
+  $: id = $page.params.id ?? '';
+  $: dest = `/bloco/${id}`;
+</script>
+
+<svelte:head>
+  <title>{$locale === 'pt' ? 'Mudamos de endereço · know-your-cs' : 'We moved · know-your-cs'}</title>
+  <meta http-equiv="refresh" content="0;url={dest}" />
+  <link rel="canonical" href={dest} />
+</svelte:head>
+
+<div class="max-w-xl mx-auto px-4 py-16 text-center">
+  <p class="text-sm text-stone-500">301 · {$locale === 'pt' ? 'esta página mudou' : 'this page moved'}</p>
+  <p class="mt-3">
+    <a href={dest} class="font-semibold underline underline-offset-4">{dest} →</a>
+  </p>
+</div>
+
+<svelte:window on:load={() => location.replace(dest)} />
