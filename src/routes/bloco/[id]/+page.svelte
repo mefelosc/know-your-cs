@@ -162,31 +162,36 @@
     return { href: '/campos', title: 'campos' };
   })();
 
-  // Barra de progresso de leitura + scrollspy do índice
+  // Barra de progresso de leitura + marcação do índice
   let scrollPct = 0;
   let activeId = '';
-  let spy: IntersectionObserver | null = null;
+
+  /** Qual seção está em foco. Regra: a última entrada cujo topo passou da linha
+   *  de 30% da tela — e, no fim da página, a última entrada vale sempre.
+   *  (Antes era um IntersectionObserver de faixa estreita: o último item não
+   *  tinha rolagem sobrando para entrar na faixa e jamais marcava.) */
+  function trackActive() {
+    if (!browser || !toc.length) return;
+    const doc = document.documentElement;
+    if (window.innerHeight + window.scrollY >= doc.scrollHeight - 8) {
+      activeId = toc[toc.length - 1].id;
+      return;
+    }
+    const limite = window.innerHeight * 0.3;
+    let atual = toc[0].id;
+    for (const t of toc) {
+      const el = document.getElementById(t.id);
+      if (el && el.getBoundingClientRect().top <= limite) atual = t.id;
+    }
+    activeId = atual;
+  }
 
   function onScroll() {
     if (!browser) return;
     const h = document.documentElement;
     const max = h.scrollHeight - h.clientHeight;
     scrollPct = max > 0 ? Math.min(100, (h.scrollTop / max) * 100) : 0;
-  }
-
-  async function setupSpy() {
-    if (!browser) return;
-    spy?.disconnect();
-    await tick();
-    const els = document.querySelectorAll('article [id]');
-    if (!els.length) return;
-    spy = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) activeId = (e.target as HTMLElement).id;
-      },
-      { rootMargin: '-30% 0px -60% 0px' }
-    );
-    els.forEach((el) => spy!.observe(el));
+    trackActive();
   }
 
   onMount(() => {
@@ -196,15 +201,17 @@
     if ($locale !== 'pt') bodyKey = 1;
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
-      spy?.disconnect();
+      window.removeEventListener('resize', onScroll);
     };
   });
 
-  $: if (browser && tab === 'learn' && block) {
-    id;
-    void setupSpy();
+  // Recalcula quando o índice muda (troca de bloco ou de idioma).
+  $: if (browser && tab === 'learn') {
+    toc;
+    void tick().then(trackActive);
   }
   $: resources = topic
     ? [
