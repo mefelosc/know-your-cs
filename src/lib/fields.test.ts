@@ -29,11 +29,9 @@ function doneState(ids: string[]): ProgressState {
 }
 
 describe('field layer (fields C0-C21)', () => {
-  it('cada campo tem pelo menos 6 blocos (10 nas fases-base F0-F15; a fase da ponta nasce com 1 e cresce)', () => {
-    FIELDS.forEach((s, i) => {
-      const base = Number(s.id.slice(1)) >= 16 ? 6 : 10;
-      const min = i === FIELDS.length - 1 ? 1 : base;
-      expect(s.blockIds.length, s.id).toBeGreaterThanOrEqual(min);
+  it('cada campo tem pelo menos 6 blocos', () => {
+    FIELDS.forEach((s) => {
+      expect(s.blockIds.length, s.id).toBeGreaterThanOrEqual(6);
     });
   });
 
@@ -43,13 +41,14 @@ describe('field layer (fields C0-C21)', () => {
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
   });
 
-  it('exposes stable field ids F0-F21', () => {
+  it('exposes stable field ids na ordem da jornada', () => {
     expect(allFieldIds()).toEqual([
       'c0',
       'c1',
       'c2',
       'c3',
       'c4',
+      'c4b',
       'c5',
       'c6',
       'c7',
@@ -61,8 +60,6 @@ describe('field layer (fields C0-C21)', () => {
       'c13',
       'c14',
       'c15',
-      'c16',
-      'c17',
       'c18',
       'c19',
       'c20',
@@ -117,7 +114,7 @@ describe('field layer (fields C0-C21)', () => {
       total: flat.length
     });
     expect([null, 'futuro-tendencias']).toContain(blockNeighbors('etica-tecnologia').nextId);
-    expect(blockNeighbors('futuro-tendencias').nextId).toBe('design-patterns-avancado');
+    expect(blockNeighbors('futuro-tendencias').nextId).toBe('arquitetura-gpu');
     expect(blockNeighbors(flat[flat.length - 1]).nextId).toBeNull();
     expect(blockNeighbors('nope')).toMatchObject({ prevId: null, nextId: null, index: -1 });
   });
