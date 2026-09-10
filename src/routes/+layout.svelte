@@ -60,7 +60,7 @@
           class="mono ml-1 px-2.5 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-xs font-bold hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
           title={$t('language')}
           aria-label={$t('language')}
-        >{$locale === 'pt' ? 'PT' : 'EN'}</button>
+        >{$locale === 'pt' ? 'BR' : 'EN'}</button>
         <button
           on:click={() => { if (confirm($locale === 'pt' ? 'Apagar tudo e recomeçar do zero?' : 'Wipe everything and start over?')) { resetProgress(); goto('/'); } }}
           title={$t('reset')}
