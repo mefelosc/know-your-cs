@@ -3,7 +3,8 @@
   import { browser } from '$app/environment';
   import { onMount, onDestroy, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
-  import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS } from '$lib/curriculum';
+  import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS, loadTopic, payloadFor } from '$lib/curriculum';
+  import type { TopicBundle } from '$lib/types';
   import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors } from '$lib/fields';
   import { level, visibleBlocks } from '$lib/depth';
   import { reviewUnlock } from '$lib/unlock';
@@ -93,6 +94,10 @@
   $: docTitle = block ? `${block.title} · Know Your CS` : 'Bloco · Know Your CS';
   /** Ver comentário no onMount: força re-render do corpo quando o idioma ≠ PT. */
   let bodyKey = 0;
+  /** Payload pesado (verbete + quiz + recursos) buscado sob demanda de /dados/t/<id>.json. */
+  let bundle: TopicBundle | null = null;
+  let topicErr = '';
+  $: topic = payloadFor(bundle, $locale);
   $: fpos = blockField(id);
   $: block = found?.block;
   $: area = found ? getArea($locale, found.area.id) : undefined;
@@ -107,7 +112,7 @@
   $: tries = block ? quizTries($progress, block.id) : 0;
   $: partial = block ? isBlockPartial($progress, block.id, resCount) : false;
   // Wiki-v2: ordem canônica de leitura (etapas → história → atores → termos → vídeo → prática).
-  $: orderedBlocks = block ? orderForLearning(visibleBlocks(block.content ?? [], $level)) : [];
+  $: orderedBlocks = topic ? orderForLearning(visibleBlocks(topic.content ?? [], $level)) : [];
   $: tocRaw = block ? extractTocKind(orderedBlocks, $locale) : [];
   // Numera headings como Etapas no índice (timeline/atores/termos seguem sem número).
   $: toc = (() => {
@@ -173,6 +178,19 @@
     els.forEach((el) => spy!.observe(el));
   }
 
+  // Busca o payload do bloco sob demanda (cache no módulo: trocar idioma não refaz).
+  $: if (browser && id) {
+    bundle = null;
+    topicErr = '';
+    loadTopic(id)
+      .then((b) => {
+        if ($page.params.id === id) bundle = b;
+      })
+      .catch((e) => {
+        if ($page.params.id === id) topicErr = String(e?.message ?? e);
+      });
+  }
+
   onMount(() => {
     // O HTML pré-renderizado sai sempre em PT (SSR não lê o localStorage). O corpo
     // do verbete usa {@html}, que a hidratação não reconcilia — então, quando o
@@ -190,11 +208,11 @@
     id;
     void setupSpy();
   }
-  $: resources = block
+  $: resources = topic
     ? [
-        ...block.videos.map((v, i) => ({ kind: 'video' as const, title: v.title, url: v.url, meta: v.meta, desc: v.desc, thumb: v.thumb, idx: i })),
-        ...block.readings.map((r, i) => ({ kind: 'reading' as const, title: r.title, url: r.url, meta: r.meta, desc: r.desc, thumb: r.thumb, idx: block!.videos.length + i })),
-        ...block.books.map((b, i) => ({ kind: 'book' as const, title: `${b.title} — ${b.author}`, url: b.url, meta: b.chapter, desc: b.desc, idx: block!.videos.length + block!.readings.length + i }))
+        ...topic.videos.map((v, i) => ({ kind: 'video' as const, title: v.title, url: v.url, meta: v.meta, desc: v.desc, thumb: v.thumb, idx: i })),
+        ...topic.readings.map((r, i) => ({ kind: 'reading' as const, title: r.title, url: r.url, meta: r.meta, desc: r.desc, thumb: r.thumb, idx: topic!.videos.length + i })),
+        ...topic.books.map((b, i) => ({ kind: 'book' as const, title: `${b.title} — ${b.author}`, url: b.url, meta: b.chapter, desc: b.desc, idx: topic!.videos.length + topic!.readings.length + i }))
       ]
     : [];
 
@@ -334,7 +352,7 @@
               disabled={!quizOpen}
               title={quizOpen ? '' : tt($locale, 'quiz_locked_hint')}
               class="px-4 py-1.5 rounded-full text-xs font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-500'} disabled:opacity-40 disabled:cursor-not-allowed"
-            >{tt($locale, 'quiz_tab')} · {block.quiz.length}</button>
+            >{tt($locale, 'quiz_tab')} · {block.nq}</button>
           </span>
         </div>
       </div>
@@ -392,10 +410,20 @@
               <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{tt($locale, 'how_read_d')}</p>
             </div>
           {/if}
-          {#if block.content?.length}
+          {#if topic?.content?.length}
             {#key bodyKey}
               <ArticleBody blocks={orderedBlocks} locale={$locale} />
             {/key}
+          {:else if topicErr}
+            <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-500">
+              {topicErr}
+            </p>
+          {:else}
+            <div class="animate-pulse space-y-3" aria-hidden="true">
+              <div class="h-4 w-3/4 rounded bg-stone-200 dark:bg-stone-800"></div>
+              <div class="h-4 w-full rounded bg-stone-200 dark:bg-stone-800"></div>
+              <div class="h-4 w-5/6 rounded bg-stone-200 dark:bg-stone-800"></div>
+            </div>
           {/if}
 
           <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
@@ -414,7 +442,7 @@
             <p class="text-[13px] text-stone-500 mt-1">{block.explainPrompt}</p>
             {#if quizOpen}
               <button on:click={() => (tab = 'quiz')} class="mt-4 w-full rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 shadow-lg hover:opacity-90 transition-opacity">
-                {tt($locale, 'start_exam')} ({block.quiz.length} {tt($locale, 'fact_questions')})
+                {tt($locale, 'start_exam')} ({block.nq} {tt($locale, 'fact_questions')})
               </button>
             {:else}
               <p class="mono text-[11px] text-stone-500 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
@@ -436,7 +464,7 @@
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{fpos ? `${fpos.blockIdx + 1}/${fpos.field.blockIds.length}` : ''}</dd></div>
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2.5"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{block.quiz.length} {tt($locale, 'fact_questions')}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{block.nq} {tt($locale, 'fact_questions')}</dd></div>
             </dl>
           </div>
           {#if toc.length}
@@ -477,7 +505,7 @@
     {:else}
       <div class="mt-5 max-w-3xl">
         <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-6 mb-4">
-          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{tt($locale, 'exam_title')} · {block.quiz.length} {tt($locale, 'fact_questions')}</p>
+          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{tt($locale, 'exam_title')} · {block.nq} {tt($locale, 'fact_questions')}</p>
           <p class="font-bold text-lg mt-1">{tt($locale, 'exam_sub')}</p>
           {#if !done && tries >= PARTIAL_ATTEMPTS}
             <p class="text-[13px] text-amber-700 dark:text-amber-200/90 mt-1.5">◐ {tt($locale, 'failed_partial_hint')}</p>
@@ -486,7 +514,7 @@
         <div class="rounded-2xl border border-stone-200 dark:border-stone-800 p-5 sm:p-8">
           {#key quizKey}
             <QuizPlayer
-              questions={block.quiz}
+              questions={topic?.quiz ?? []}
               reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste bloco' : 'Review this block’s content'}
               on:finish={onFinish}
               on:review={() => (tab = 'learn')}

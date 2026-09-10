@@ -178,7 +178,7 @@
                   <p class="mt-1 text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2">{block.why}</p>
                   <p class="mono mt-2.5 flex items-center gap-3 text-[11px] text-stone-500 tabular-nums">
                     <span>{counts[bid] ?? 0} {$locale === 'pt' ? 'recursos' : 'resources'}</span>
-                    <span>{block.quiz.length} quiz</span>
+                    <span>{block.nq} quiz</span>
                     <span class="ml-auto font-bold text-sm">{done ? '✓' : isNow ? '▶' : isOpen ? '→' : '🔒'}</span>
                   </p>
                 </div>

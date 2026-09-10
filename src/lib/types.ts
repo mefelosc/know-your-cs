@@ -124,6 +124,42 @@ export interface Area {
 
 export type SelfCheck = 'yes' | 'maybe' | 'no';
 
+/** Bloco do índice leve: tudo do bloco, MENOS content/quiz/listas de recursos. */
+export interface SlimBlock {
+  id: string;
+  areaId: string;
+  title: string;
+  why: string;
+  explainPrompt: string;
+  requires?: string[];
+  buildsOn?: string;
+  depth?: DepthLevel;
+  cover?: BlockCover;
+  /** Contagens dos recursos (nv/nr/nb) e do quiz (nq) — o progresso usa contagens, não as listas. */
+  nv: number;
+  nr: number;
+  nb: number;
+  nq: number;
+}
+
+export interface SlimArea extends Omit<Area, 'blocks'> {
+  blocks: SlimBlock[];
+}
+
+/** Payload pesado do bloco, carregado sob demanda de /dados/t/<id>.json (pt e en juntos). */
+export interface TopicPayload {
+  content: ContentBlock[];
+  quiz: QuizQuestion[];
+  videos: BlockResource[];
+  readings: BlockResource[];
+  books: BlockBook[];
+}
+
+export interface TopicBundle {
+  pt: TopicPayload;
+  en: TopicPayload;
+}
+
 export interface ProgressState {
   quizBest: Record<string, number>; // blockId -> best score 0..100
   selfCheck: Record<string, SelfCheck>;

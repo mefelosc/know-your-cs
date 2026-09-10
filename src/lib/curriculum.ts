@@ -1,25 +1,29 @@
-import pt from '../../data/curriculum.pt.json';
-import en from '../../data/curriculum.en.json';
-import type { Area, Block } from './types';
+import pt from './dados/index.pt.json';
+import en from './dados/index.en.json';
+import type { SlimArea, SlimBlock, TopicBundle, TopicPayload } from './types';
 import type { Locale } from './i18n';
 
-export function getAreas(locale: Locale): Area[] {
-  return ((locale === 'pt' ? pt : en) as unknown as Area[]);
+/**
+ * Currículo LEVE: este módulo importa só o índice (id, título, capa, contagens).
+ * O conteúdo pesado (verbete + quiz + recursos) vive em /dados/t/<id>.json e é
+ * buscado sob demanda por `loadTopic` — antes, o currículo inteiro (8,3 MB) entrava
+ * no bundle e era baixado em toda página.
+ *
+ * Fonte da verdade dos dados continua sendo `data/curriculum.{pt,en}.json`
+ * (gerado por tools/apply_curriculum.py e fatiado por tools/split_curriculum.py).
+ */
+
+export function getAreas(locale: Locale): SlimArea[] {
+  return (locale === 'pt' ? pt : en) as unknown as SlimArea[];
 }
 
-export function getArea(locale: Locale, id: string): Area | undefined {
+export function getArea(locale: Locale, id: string): SlimArea | undefined {
   return getAreas(locale).find((a) => a.id === id);
 }
 
-export function getBlock(locale: Locale, blockId: string): OrderedBlock | undefined {
-  const ordered = getOrderedBlocks(locale);
-  const found = ordered.find((t) => t.block.id === blockId);
-  return found;
-}
-
 export interface OrderedBlock {
-  area: Area;
-  block: Block;
+  area: SlimArea;
+  block: SlimBlock;
   /** Posição na cadeia global (0 = começo absoluto). A ordem do JSON é a ordem do curso. */
   index: number;
   total: number;
@@ -27,10 +31,14 @@ export interface OrderedBlock {
   next: { areaId: string; blockId: string; title: string } | null;
 }
 
+export function getBlock(locale: Locale, blockId: string): OrderedBlock | undefined {
+  return getOrderedBlocks(locale).find((t) => t.block.id === blockId);
+}
+
 /** Cadeia única e sequencial no estilo faculdade/OSSU: a ordem do JSON é o pré-requisito. */
 export function getOrderedBlocks(locale: Locale): OrderedBlock[] {
   const areas = getAreas(locale);
-  const flat: { area: Area; block: Block }[] = [];
+  const flat: { area: SlimArea; block: SlimBlock }[] = [];
   for (const area of areas) for (const block of area.blocks) flat.push({ area, block });
   return flat.map(({ area, block }, index) => ({
     area,
@@ -46,13 +54,44 @@ export function orderedBlockIds(locale: Locale): string[] {
   return getOrderedBlocks(locale).map((t) => t.block.id);
 }
 
-/** Quantidade de itens de conteúdo por bloco (vídeos + leituras + livros). Estável entre pt/en. */
+/** Quantidade de itens de conteúdo por bloco (vídeos + leituras + livros). Vem das contagens do índice. */
 export function resourceCounts(locale: Locale): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const { block } of getOrderedBlocks(locale)) {
-    counts[block.id] = block.videos.length + block.readings.length + block.books.length;
+    counts[block.id] = block.nv + block.nr + block.nb;
   }
   return counts;
+}
+
+/* ------------------------------------------------------------------ *
+ * Payload sob demanda: verbete + quiz + recursos de UM bloco (pt+en).
+ * Guardado em cache de módulo — trocar de idioma não refaz a requisição.
+ * ------------------------------------------------------------------ */
+
+const cache = new Map<string, Promise<TopicBundle>>();
+
+/** URL do payload do bloco (arquivo estático gerado por tools/split_curriculum.py). */
+export function topicUrl(blockId: string): string {
+  return `/dados/t/${blockId}.json`;
+}
+
+/** Promise do payload (pt+en) do bloco, com cache. */
+export function loadTopic(blockId: string, fetchFn: typeof fetch = fetch): Promise<TopicBundle> {
+  const hit = cache.get(blockId);
+  if (hit) return hit;
+  const p = fetchFn(topicUrl(blockId)).then((r) => {
+    if (!r.ok) throw new Error(`tópico ${blockId}: HTTP ${r.status}`);
+    return r.json() as Promise<TopicBundle>;
+  });
+  cache.set(blockId, p);
+  p.catch(() => cache.delete(blockId)); // falhou: não envenena o cache
+  return p;
+}
+
+/** Recorte por idioma do payload já carregado. */
+export function payloadFor(bundle: TopicBundle | null, locale: Locale): TopicPayload | null {
+  if (!bundle) return null;
+  return bundle[locale] ?? null;
 }
 
 /** Níveis do currículo no espírito OSSU: Intro (experimente) → Core (obrigatório) → Avançado (eletivas). */
@@ -111,7 +150,7 @@ export const LEVELS: LevelMeta[] = [
 ];
 
 /** Áreas de um nível, na ordem do currículo. */
-export function areasByLevel(locale: Locale, levelId: LevelId): Area[] {
+export function areasByLevel(locale: Locale, levelId: LevelId): SlimArea[] {
   const meta = LEVELS.find((l) => l.id === levelId)!;
   return getAreas(locale).filter((a) => meta.fieldIds.includes(a.id));
 }
@@ -123,9 +162,9 @@ export function resourceId(blockId: string, i: number): string {
 
 // IDs estáveis (iguais em pt/en) para prerender
 export function allAreaIds(): string[] {
-  return (pt as unknown as Area[]).map((a) => a.id);
+  return (pt as unknown as SlimArea[]).map((a) => a.id);
 }
 
 export function allBlockIds(): string[] {
-  return (pt as unknown as Area[]).flatMap((a) => a.blocks.map((t) => t.id));
+  return (pt as unknown as SlimArea[]).flatMap((a) => a.blocks.map((t) => t.id));
 }

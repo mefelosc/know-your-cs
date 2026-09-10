@@ -32,6 +32,7 @@ def slim_block(b: dict) -> dict:
     out["nv"] = len(b.get("videos") or [])
     out["nr"] = len(b.get("readings") or [])
     out["nb"] = len(b.get("books") or [])
+    out["nq"] = len(b.get("quiz") or [])
     return out
 
 
