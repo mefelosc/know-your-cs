@@ -46,6 +46,7 @@ describe('field layer (fields C0-C21)', () => {
       'c0',
       'c1',
       'c2',
+      'c14',
       'c3',
       'c4',
       'c4b',
@@ -58,7 +59,6 @@ describe('field layer (fields C0-C21)', () => {
       'c11',
       'c12',
       'c13',
-      'c14',
       'c15'
     ]);
     expect(getField('c0')?.blockIds).toContain('historia-da-computacao');
@@ -96,7 +96,7 @@ describe('field layer (fields C0-C21)', () => {
   });
 
   it('blockField localiza a aula', () => {
-    expect(blockField('bits-bytes')).toMatchObject({ fieldIdx: 4, blockIdx: getField('c4')!.blockIds.indexOf('bits-bytes') });
+    expect(blockField('bits-bytes')).toMatchObject({ fieldIdx: 5, blockIdx: getField('c4')!.blockIds.indexOf('bits-bytes') });
     expect(blockField('nope')).toBeNull();
   });
 
