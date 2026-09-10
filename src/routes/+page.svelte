@@ -45,7 +45,7 @@
 
       <div class="relative mt-auto w-full p-6 sm:p-10">
         <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70">{$locale === 'pt' ? 'Know Your CS — Atlas da Computação' : 'Know Your CS — Atlas of Computing'}</p>
-        <h1 class="serif text-4xl sm:text-6xl leading-[1.02] mt-2 font-bold max-w-3xl">
+        <h1 class="serif text-4xl sm:text-6xl leading-[1.02] mt-2 font-bold max-w-5xl">
           {$t('circuit_title_a')}<br />{$t('circuit_title_b')}
           <Typewriter {words} />
         </h1>
