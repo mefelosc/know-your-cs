@@ -37392,123 +37392,123 @@
         "quiz": [
           {
             "id": "snc-q1",
-            "question": "Quando acontece uma condição de corrida?",
+            "question": "Duas threads rodam `contador++` um milhão de vezes cada uma, sem trava. Você roda o programa cinco vezes e o total muda a cada rodada — sempre abaixo de 2.000.000. Qual leitura explica isso?",
             "options": [
-              "O disco enche no meio da escrita",
-              "Falta memória RAM na máquina",
-              "Dois acessos disputam dado compartilhado sem ordem e o resultado varia",
-              "A rede cai durante a requisição"
+              "O compilador gerou um binário defeituoso — recompilar dá o total exato",
+              "O hardware tem um defeito que perde bits aleatoriamente entre execuções",
+              "As threads se entrelaçam e às vezes leem o mesmo valor, perdendo somas",
+              "O sistema operacional mata threads antes do fim de vez em quando"
             ],
             "correctIndex": 2,
-            "explanation": "Isso mesmo: interleaving imprevisível + acesso compartilhado sem ordem = resultado que varia a cada rodada. A cura é proteger a seção crítica com trava."
+            "explanation": "O contador é lido, somado e escrito em três passos; duas threads podem ler o mesmo valor e as duas escreverem por cima uma da outra, perdendo um incremento. Quanto pior o entrelaçamento, mais somas evaporam — daí o total variar e ficar abaixo de 2.000.000."
           },
           {
             "id": "snc-q2",
-            "question": "Qual a diferença entre mutex e semáforo?",
+            "question": "Uma thread só lê uma struct de dois campos (saldo e data); outra atualiza os dois. Qual acesso precisa de proteção?",
             "options": [
-              "São sinônimos exatos, sem diferença",
-              "Mutex serve para I/O, semáforo para CPU",
-              "Semáforo é sempre mais rápido que mutex",
-              "Mutex tem dono único; semáforo é contador de N permissões"
+              "Só a escrita — leituras nunca quebram nada",
+              "Só a leitura — escrever é sempre atômico",
+              "Nenhum, se os dois campos forem pequenos",
+              "Os dois — a leitura pode ver metade da atualização"
             ],
             "correctIndex": 3,
-            "explanation": "Isso mesmo: mutex tem um dono (quem tranca, destranca); semáforo é contador com N permissões — com N=1 vira binário, sem dono declarado."
+            "explanation": "A escrita mexe em dois campos, e entre um e outro a struct fica inconsistente. Sem trava, a leitura pode cair exatamente nesse vão e ver saldo novo com data velha. Por isso a seção crítica cobre o dado compartilhado inteiro: leitura e escrita."
           },
           {
             "id": "snc-q3",
-            "question": "O que garante a atomicidade na base das travas?",
+            "question": "Por que toda trava se apoia numa instrução atômica como test-and-set ou compare-and-swap?",
             "options": [
-              "Test-and-set: ler o flag e marcá-lo ocupado numa operação atômica",
-              "Um timeout de rede",
-              "Um tipo de deadlock",
-              "Um escalonador de processos"
+              "Porque o hardware é mais rápido que qualquer biblioteca",
+              "Porque ler-e-marcar sem interleaving não deixa dois vencedores",
+              "Porque o kernel exige uma instrução especial por trava",
+              "Porque essas instruções têm prioridade no escalonador"
             ],
-            "correctIndex": 0,
-            "explanation": "Isso mesmo: ler-e-marcar numa tacada atômica impede qualquer interleaving no meio — é o tijolo de hardware sobre o qual mutex e semáforo são construídos."
+            "correctIndex": 1,
+            "explanation": "Um flag lido e marcado em duas instruções separadas abre vão para os dois lados lerem \"livre\". O test-and-set fecha o vão no hardware: quem chega primeiro marca ocupado e o segundo já vê ocupado. Mutex e semáforo são software em cima desse tijolo."
           },
           {
             "id": "snc-q4",
-            "question": "Espera ocupada (spinlock) versus bloqueio: quando girar?",
+            "question": "Uma seção crítica cobre um contador por uns 20 ns; outra chama disco no meio. Qual espera para cada uma?",
             "options": [
-              "Espera ocupada dorme no kernel",
-              "Girar (spin) só vale para trava curtíssima; trava longa deve bloquear e acordar",
-              "Espera ocupada usa menos CPU sempre",
-              "Bloqueio gira testando o flag"
+              "Spin na curta e bloqueio na longa",
+              "Bloqueio nas duas, pelo risco de corrida",
+              "Spin nas duas, pelo custo do kernel",
+              "Bloqueio na curta e spin na longa"
             ],
-            "correctIndex": 1,
-            "explanation": "Isso mesmo: girar queima CPU e só compensa em trava curtíssima com núcleo sobrando; trava longa deve dormir no SO e acordar na liberação."
+            "correctIndex": 0,
+            "explanation": "Girar só compensa quando a espera provável é mais curta que uma ida ao kernel — dezenas de nanossegundos, não milissegundos. Trava de 20 ns gira; seção que chama disco dorme, porque girar ali queima um núcleo inteiro à toa."
           },
           {
             "id": "snc-q5",
-            "question": "No monitor com variável de condição, o que faz o wait?",
+            "question": "Um semáforo foi inicializado com 3. O que isso significa na prática?",
             "options": [
-              "Wait gira testando o flag sem dormir",
-              "Signal tranca a trava para sempre",
-              "Wait solta a trava e dorme; signal acorda quem esperava",
-              "Condvar dispensa trava por completo"
+              "Três threads podem entrar juntas na mesma seção crítica",
+              "A quarta aquisição derruba o programa com falha",
+              "Até três pedidos passam sem bloquear; o quarto dorme",
+              "A trava passa a aceitar três donos simultâneos"
             ],
             "correctIndex": 2,
-            "explanation": "Isso mesmo: wait solta a trava e dorme atomicamente — sem soltar, ninguém mais entra para produzir o item e a fila dorme para sempre."
+            "explanation": "Semáforo é contador: cada P tira uma permissão e cada V devolve uma. Com três permissões, três aquisições passam na hora e a quarta espera na fila até alguém liberar. É esse contador que modela pool de conexões e vagas."
           },
           {
             "id": "snc-q6",
-            "question": "Duas funções travam A e B em ordens opostas. Como evitar o abraço mortal?",
+            "question": "Por que o wait() precisa soltar a trava enquanto dorme?",
             "options": [
-              "Usar mais threads no mesmo processo",
-              "Criar travas caseiras com flag comum",
-              "Atravessar I/O lento com a trava presa",
-              "Impor a mesma ordem global de aquisição em todo o código"
+              "Para o produtor conseguir entrar e gerar o item",
+              "Para o sinal não se perder entre as acordadas",
+              "Para a fila do semáforo avançar em ordem",
+              "Para o kernel escolher outra thread na CPU"
             ],
-            "correctIndex": 3,
-            "explanation": "Isso mesmo: ordens opostas (A-antes-de-B aqui, B-antes-de-A ali) fecham o círculo da espera — ordem global única impede o ciclo. O próximo verbete destrincha o deadlock."
+            "correctIndex": 0,
+            "explanation": "Quem gera o item precisa entrar na seção crítica — a mesma que o monitor controla. Se o wait dormisse segurando a trava, o produtor ficaria do lado de fora e a fila dormiria para sempre. Por isso wait solta a trava e dorme num gesto só."
           },
           {
             "id": "snc-q7",
-            "question": "O que pthreads (1995) e o futex (2002) trouxeram?",
+            "question": "O consumidor acorda de um wait() e a fila está vazia (acordar à toa). Se a checagem usa if, o que acontece?",
             "options": [
-              "pthreads padronizou o mutex com espera no SO; futex só dorme no kernel sob contenção",
-              "O futex veio antes do semáforo de Dijkstra",
-              "Monitor foi inventado depois do futex",
-              "Spinlock foi proibido pelo padrão POSIX"
+              "Volta a dormir na hora: a condvar reavalia sozinha",
+              "Segue com a fila vazia e corrompe o estado",
+              "Recebe um erro do sistema operacional e aborta",
+              "Acorda também o próximo thread da fila"
             ],
-            "correctIndex": 0,
-            "explanation": "Isso mesmo: pthreads (1995) padronizou o mutex com bloqueio no SO em todo Unix; o futex (2002) refinou — gira em usuário e só dorme no kernel sob contenção."
+            "correctIndex": 1,
+            "explanation": "O if checa uma vez e segue adiante mesmo com a condição falsa: o consumidor tenta remover de uma fila vazia e quebra o estado. Acordar à toa acontece por design em condvars — o while retesta e volta a dormir."
           },
           {
             "id": "snc-q8",
-            "question": "Pegadinha: semáforo binário é igual a mutex?",
+            "question": "Um semáforo binário (inicializado com 1) recebe dois V seguidos, sem nenhum P no meio. O que acontece?",
             "options": [
-              "Todo semáforo tem dono declarado",
-              "Semáforo binário não tem dono; mutex tem dono e retrancar sem soltar trava",
-              "Mutex aceita N vagas simultâneas",
-              "Binário é sempre mais lento que mutex"
+              "O contador fica preso em 1 — o V extra satura",
+              "O segundo V é ignorado silenciosamente",
+              "O programa aborta com um erro de semáforo",
+              "O contador vai a 2 e dois P passam sem bloquear"
             ],
-            "correctIndex": 1,
-            "explanation": "Pegadinha clássica: binário conta 1 permissão sem dono — qualquer um pode liberar. Mutex cobra dono: só quem trancou destranca, e retrancar trava o dono."
+            "correctIndex": 3,
+            "explanation": "Semáforo é contador sem dono: V extra incrementa mesmo, e o valor chega a 2. Dois P depois passam na hora — duas threads dentro da seção crítica. É a diferença de dono: mutex só destranca quem trancou; semáforo aceita V de qualquer um."
           },
           {
             "id": "snc-q9",
-            "question": "Por que retestar a condição da condvar em while, nunca em if?",
+            "question": "F1 trava A e depois B; F2 trava B e depois A. Qual mudança realmente elimina o impasse?",
             "options": [
-              "Porque signal é mais lento que broadcast",
-              "Porque o compilador exige ponto e vírgula",
-              "Porque a condição deve ser retestada em while — acordar à toa acontece",
-              "Porque if gasta mais CPU que while"
+              "Aumentar o timeout de espera das travas",
+              "Adotar uma ordem global de aquisição no código",
+              "Reduzir a seção crítica para uma linha só",
+              "Trocar as travas por espera ocupada (spin)"
             ],
-            "correctIndex": 2,
-            "explanation": "Isso mesmo: acordar à toa acontece e a fila pode ter esvaziado no caminho — o while retesta e volta a dormir; o if segue com condição falsa e corrompe a fila."
+            "correctIndex": 1,
+            "explanation": "Timeout só faz desistir e tentar de novo — pode girar em círculo. Reduzir a seção ajuda o desempenho, não a ordem. O impasse nasce do ciclo A→B / B→A; com uma ordem única, um dos lados nunca forma o círculo — e espera ocupada não muda a ordem de aquisição."
           },
           {
             "id": "snc-q10",
-            "question": "Qual erro transforma uma trava correta em fila parada?",
+            "question": "Por que o mutex do glibc é rápido quando ninguém disputa a trava?",
             "options": [
-              "Trancar duas vezes seguidas sem soltar",
-              "Criar a trava dentro da seção crítica",
-              "Usar condvar sem monitor",
-              "Segurar a trava atravessando I/O lento em vez de soltar antes"
+              "Sem contenção, a trava se resolve em espaço de usuário",
+              "Porque o kernel mantém um cache especial de travas",
+              "Porque a trava desliga quando só há uma thread",
+              "Porque o processo ganha prioridade ao segurar a trava"
             ],
-            "correctIndex": 3,
-            "explanation": "Isso mesmo: trava presa atravessando rede é fila parada — trave só a memória, solte antes de chamar fora, e libere também no caminho de erro."
+            "correctIndex": 0,
+            "explanation": "O mutex do glibc é um futex: sem disputa, lock e unlock se resolvem com instruções atômicas no espaço de usuário, sem chamada de sistema. O kernel só entra (FUTEX_WAIT e FUTEX_WAKE) quando alguém precisa dormir na fila."
           }
         ],
         "videos": [
@@ -37542,23 +37542,28 @@
             "type": "heading"
           },
           {
-            "text": "O azar tem mecânica: o escalonador intercala (interleaving) as instruções das [threads](https://pt.wikipedia.org/wiki/Thread_(computa%C3%A7%C3%A3o)) em ordem imprevisível, e quando dois acessos disputam o mesmo dado sem ordem, a [condição de corrida](https://pt.wikipedia.org/wiki/Condi%C3%A7%C3%A3o_de_corrida) decide o resultado — o clássico é o incremento que lê, soma e escreve em três passos, com o segundo thread lendo o valor velho no meio e uma soma se perdendo. O trecho que mexe em dado compartilhado tem nome: seção crítica. E a lei que a protege é a [exclusão mútua](https://pt.wikipedia.org/wiki/Exclus%C3%A3o_m%C3%BAtua): ali dentro, um por vez, sem exceção.",
+            "text": "O azar tem mecânica. O escalonador intercala (interleaving) as instruções das [threads](https://pt.wikipedia.org/wiki/Thread_(computa%C3%A7%C3%A3o)) em ordem imprevisível, e quando dois acessos disputam o mesmo dado sem ordem, a [condição de corrida](https://pt.wikipedia.org/wiki/Condi%C3%A7%C3%A3o_de_corrida) decide o resultado. O clássico é o contador: `contador++` parece uma operação só, mas o processador a quebra em três passos — lê o valor, soma um, escreve de volta. Se a thread A lê 41 e perde a vez, a thread B lê o mesmo 41, as duas somam em cima do mesmo número e as duas escrevem 42: um dos incrementos evapora. Repita um milhão de vezes em cada thread e o total termina abaixo de 2.000.000, variando a cada rodada — quanto pior o entrelaçamento, mais atualizações se perdem. O trecho que mexe em dado compartilhado tem nome: seção crítica. E a lei que a protege é a [exclusão mútua](https://pt.wikipedia.org/wiki/Exclus%C3%A3o_m%C3%BAtua): ali dentro, um por vez, sem exceção.",
             "type": "paragraph"
           },
           {
-            "text": "Lá no fundo, a fechadura nasce de uma instrução que o hardware garante indivisível: o test-and-set lê um flag e o marca como ocupado na mesma tacada atômica, sem interleaving possível no meio — é desse tijolo que se erguem mutex e semáforo. Com o tijolo na mão há duas esperas: a espera ocupada (spinlock), que fica girando testando o flag e só vale para travas curtíssimas em máquina com núcleo sobrando, e o bloqueio, em que o [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional) põe o thread para dormir e o acorda quando a trava libera — dormir economiza CPU, girar economiza a ida ao kernel; trava longa dorme, trava curta gira.",
+            "text": "Lá no fundo, a fechadura nasce de uma instrução que o hardware garante indivisível: o test-and-set lê um flag e o marca como ocupado na mesma tacada atômica, sem interleaving possível no meio — é desse tijolo que se erguem mutex e semáforo (no x86, é o `lock cmpxchg`; no ARM, o par LDREX/STREX: o nome muda, a garantia não). Com o tijolo na mão há duas esperas: a espera ocupada (spinlock), que fica girando testando o flag e só vale para travas curtíssimas em máquina com núcleo sobrando, e o bloqueio, em que o [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional) põe a thread para dormir e a acorda quando a trava libera. Dormir economiza CPU e cobra uma ida ao kernel; girar economiza a ida e queima o processador. Trava longa dorme, trava curta gira.",
             "type": "paragraph"
+          },
+          {
+            "type": "code",
+            "language": "c",
+            "code": "#include <pthread.h>\n\nint contador = 0;                 /* compartilhado entre as threads */\npthread_mutex_t trava = PTHREAD_MUTEX_INITIALIZER;\n\nvoid *sem_trava(void *arg) {      /* duas threads, 1.000.000 de incrementos cada */\n    for (int i = 0; i < 1000000; i++)\n        contador++;               /* lê, soma, escreve — intercalável no meio */\n    return NULL;\n}\n\nvoid *com_trava(void *arg) {\n    for (int i = 0; i < 1000000; i++) {\n        pthread_mutex_lock(&trava);\n        contador++;               /* um por vez: o interleaving some */\n        pthread_mutex_unlock(&trava);\n    }\n    return NULL;\n}\n\n/* sem trava: o total termina abaixo de 2.000.000 e muda a cada execução.\n   com trava: 2.000.000 em toda execução; o preço é a espera pela fechadura. */"
           },
           {
             "text": "Etapa 2 — Mutex, semáforo e monitor: escolher a fechadura certa",
             "type": "heading"
           },
           {
-            "text": "O mutex é a fechadura com um dono só: quem tranca tem que destrancar, e trancar duas vezes sem soltar trava o próprio dono — simples, e é o padrão para proteger uma seção crítica. O [semáforo](https://pt.wikipedia.org/wiki/Sem%C3%A1foro_(computa%C3%A7%C3%A3o)), invenção de [Dijkstra](https://pt.wikipedia.org/wiki/Edsger_Dijkstra), é um contador com dois gestos, P (pedir, decrementa e dorme se zerado) e V (liberar, incrementa e acorda alguém): com N vagas ele controla piscina de recursos — conexões, vagas, permissões — e com uma vaga só vira semáforo binário, primo do mutex sem dono declarado. A analogia de bolso: mutex é a chave do banheiro (um usuário, devolve quem pegou), semáforo é o estacionamento com cancela (N vagas, entra quem couber).",
+            "text": "O mutex é a fechadura com um dono só: quem tranca tem que destrancar, e trancar duas vezes sem soltar trava o próprio dono — simples, e é o padrão para proteger uma seção crítica. O [semáforo](https://pt.wikipedia.org/wiki/Sem%C3%A1foro_(computa%C3%A7%C3%A3o)), invenção de [Dijkstra](https://pt.wikipedia.org/wiki/Edsger_Dijkstra), é um contador com dois gestos, P (pedir: decrementa e dorme se zerado) e V (liberar: incrementa e acorda alguém). Os nomes vêm do holandês — passeren (passar) e vrijgeven (liberar) na descrição original — e o mecanismo resolve a exclusão mútua de n processos de forma geral. Com N vagas ele controla piscina de recursos: conexões, vagas, permissões. Com uma vaga só, vira semáforo binário, primo do mutex sem dono declarado. A analogia de bolso: mutex é a chave do banheiro (um usuário, devolve quem pegou); semáforo é o estacionamento com cancela (N vagas, entra quem couber).",
             "type": "paragraph"
           },
           {
-            "text": "Quando a thread precisa esperar por uma condição (“fila vazia, me acorde quando chegar item”) em vez de esperar pela trava, entra o monitor com variável de condição, ideia de [Hoare](https://pt.wikipedia.org/wiki/Charles_Antony_Richard_Hoare): o wait solta a trava e dorme atomicamente, o signal (ou broadcast) acorda quem esperava, e quem acorda retranca antes de continuar — dormir sem soltar a trava seria trancar a porta com a chave do lado de dentro. Duas manias salvam plantões: retestar a condição num while, nunca num if, porque acordar à toa acontece e a fila pode ter esvaziado no caminho; e preferir broadcast quando vários esperam condições diferentes sobre a mesma trava.",
+            "text": "Quando a thread precisa esperar por uma condição — “fila vazia, me acorde quando chegar item” — em vez de esperar pela trava, entra o monitor com variável de condição, ideia de [Hoare](https://pt.wikipedia.org/wiki/Charles_Antony_Richard_Hoare) desenvolvida a partir do conceito de Brinch-Hansen e publicada em 1974. O wait solta a trava e dorme num gesto atômico; o signal (ou broadcast) acorda quem esperava; e quem acorda retranca antes de continuar — dormir sem soltar a trava seria trancar a porta com a chave do lado de dentro. Duas manias salvam plantões. A primeira: retestar a condição num while, nunca num if, porque acordar à toa acontece e a fila pode ter esvaziado no caminho. A segunda: lembrar que variável de condição não tem memória — signal dado antes de alguém estar esperando evapora, diferente do semáforo, que conta. Com vários esperando condições diferentes sob a mesma trava, prefira broadcast.",
             "type": "paragraph"
           },
           {
@@ -37566,30 +37571,30 @@
             "type": "heading"
           },
           {
-            "text": "Trava boa mora em biblioteca batida, não em código caseiro: o padrão [POSIX Threads](https://pt.wikipedia.org/wiki/POSIX_Threads) (pthreads, 1995) pôs o mutex com espera no [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional) em todo Unix, e o futex do Linux (2002) refinou o truque — gira rapidinho em espaço de usuário e só chama o kernel para dormir quando há contenção de verdade. Três regras de bolso valem em qualquer dialeto: trave a menor região possível e solte antes de qualquer I/O lento; adquira múltiplas travas sempre na mesma ordem global, porque ordens diferentes montam o círculo do [impasse](https://pt.wikipedia.org/wiki/Impasse) — A-antes-de-B aqui e B-antes-de-A ali é deadlock marcado, assunto do próximo verbete; e libere no caminho de erro, porque exceção no meio da seção crítica com a trava presa é fila parada até o reboot.",
+            "text": "Trava boa mora em biblioteca batida, não em código caseiro. O padrão [POSIX Threads](https://pt.wikipedia.org/wiki/POSIX_Threads) (POSIX.1c, 1995) pôs o mutex com espera no [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional) em todo Unix, e o futex do Linux (2002) refinou o truque: a trava vira uma palavra de 32 bits em espaço de usuário. Sem disputa, lock e unlock se resolvem com uma instrução atômica e o kernel nem fica sabendo; só quando a contenção é de verdade as chamadas FUTEX_WAIT e FUTEX_WAKE entram em cena e alguém dorme na fila. O mutex do glibc (pthread_mutex_t) é construído exatamente sobre isso. Três regras de bolso valem em qualquer dialeto: trave a menor região possível e solte antes de qualquer I/O lento; adquira múltiplas travas sempre na mesma ordem global, porque ordens diferentes montam o círculo do [impasse](https://pt.wikipedia.org/wiki/Impasse) — A-antes-de-B aqui e B-antes-de-A ali é deadlock marcado, assunto do próximo verbete; e libere no caminho de erro, porque exceção no meio da seção crítica com a trava presa é fila parada até o reboot.",
             "type": "paragraph"
           },
           {
             "items": [
               {
-                "text": "Dijkstra nomeia a exclusão mútua e inventa o semáforo: um contador com P e V que decide quem entra na região crítica — dormir e acordar com ordem.",
+                "year": "1965",
                 "title": "Semáforo de Dijkstra",
-                "year": "1965"
+                "text": "Em “Cooperating Sequential Processes”, Dijkstra propõe o semáforo — um contador com fila e os gestos P e V — e formaliza o problema da exclusão mútua, que a nota no CACM daquele ano põe em circulação. Ele também batiza o impasse de “abraço mortal”: o deadly embrace."
               },
               {
-                "text": "Hoare apresenta o monitor: exclusão mútua mais variável de condição (wait/signal) no mesmo pacote — a base teórica de synchronized, pthreads condvar e canais modernos.",
+                "year": "1974",
                 "title": "Monitor de Hoare",
-                "year": "1974"
+                "text": "C. A. R. Hoare publica “Monitors: An Operating System Structuring Concept” (CACM 17(10), pp. 549–557), desenvolvendo o conceito de monitor de Brinch-Hansen: exclusão mútua mais variável de condição no mesmo pacote — a base teórica do synchronized, das condvars de pthreads e dos canais modernos."
               },
               {
-                "text": "O padrão POSIX Threads leva o mutex com bloqueio no sistema operacional a todo Unix: trava portátil, com dono e espera de verdade, em vez de giro caseiro.",
+                "year": "1995",
                 "title": "Mutex pthreads",
-                "year": "1995"
+                "text": "A extensão POSIX.1c (IEEE 1003.1c-1995) padroniza as POSIX Threads: pthread_mutex_lock e unlock portáveis, com dono e espera de verdade no kernel, em vez de giro caseiro em flag."
               },
               {
-                "text": "O Linux funde os dois mundos no futex: gira rápido sem sair do usuário e só dorme no kernel sob contenção — trava veloz quando livre, econômica quando disputada.",
+                "year": "2002",
                 "title": "Futex no Linux",
-                "year": "2002"
+                "text": "Franke, Russell e Kirkwood apresentam o futex na Ottawa Linux Symposium (“Fuss, Futexes and Furwocks”): a trava gira em espaço de usuário e só chama o kernel sob contenção — o desenho sobre o qual o mutex do glibc é construído até hoje."
               }
             ],
             "title": "Linha do tempo",
@@ -37607,8 +37612,8 @@
           },
           {
             "type": "video",
-            "youtubeId": "iwJt6hqWfTE",
-            "title": "Mutex vs Semaphore Explained | Concurrency in a Nutshell"
+            "youtubeId": "p5k2DTWGo3I",
+            "title": "Sistemas Distribuídos - Aula 5"
           },
           {
             "text": "Releia a seção crítica em voz alta e aponte no seu código um trecho que merecia trava e não tem. Reescreva o contador da corrida com mutex, depois com semáforo binário, e explique a diferença de dono. Monte produtor-consumidor com condvar e quebre de propósito (if em vez de while) para ver o acordar-à-toa morder. Só avance quando disser sem gaguejar por que ordem global de travas quebra o círculo — o próximo verbete cobra isso.",

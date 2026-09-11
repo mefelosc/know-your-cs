@@ -29667,123 +29667,123 @@
  "sincronizacao-locks": [
   {
    "id": "snc-q1",
-   "question": "When does a race condition happen?",
+   "question": "Two threads run `counter++` a million times each, with no lock. You run the program five times and the total changes every round — always below 2,000,000. Which reading explains that?",
    "options": [
-    "The disk fills up mid-write",
-    "The machine runs out of RAM",
-    "Two accesses contend for shared data with no ordering and the result varies",
-    "The network drops during the request"
+    "The compiler produced a broken binary — recompiling yields the exact total",
+    "The hardware has a defect that drops random bits between runs",
+    "The threads interleave and sometimes read the same value, losing additions",
+    "The operating system kills threads before they finish now and then"
    ],
    "correctIndex": 2,
-   "explanation": "Exactly: unpredictable interleaving plus unordered shared access means the result varies run to run. The cure is guarding the critical section with a lock."
+   "explanation": "The counter is read, added and written in three steps; two threads can read the same value and both write over each other, losing an increment. The worse the interleaving, the more additions evaporate — hence the total varying and landing below 2,000,000."
   },
   {
    "id": "snc-q2",
-   "question": "What is the difference between a mutex and a semaphore?",
+   "question": "One thread only reads a two-field struct (balance and date); another updates both. Which access needs protection?",
    "options": [
-    "They are exact synonyms, no difference",
-    "Mutexes are for I/O, semaphores for CPU",
-    "A semaphore is always faster than a mutex",
-    "A mutex has a single owner; a semaphore is a counter of N permits"
+    "Only the write — reads never break anything",
+    "Only the read — writes are always atomic",
+    "Neither, as long as the fields are small",
+    "Both — the read can catch half of the update"
    ],
    "correctIndex": 3,
-   "explanation": "Exactly: a mutex has one owner (whoever locks, unlocks); a semaphore is a counter with N permits — with N=1 it becomes binary, with no declared owner."
+   "explanation": "The write touches two fields, and between them the struct is inconsistent. With no lock, the read can land exactly in that gap and see a new balance with an old date. That is why the critical section covers the whole shared datum: reads and writes."
   },
   {
    "id": "snc-q3",
-   "question": "What guarantees atomicity at the base of locks?",
+   "question": "Why does every lock rest on an atomic instruction such as test-and-set or compare-and-swap?",
    "options": [
-    "Test-and-set: read the flag and mark it busy in one atomic operation",
-    "A network timeout",
-    "A kind of deadlock",
-    "A process scheduler"
+    "Because the hardware is faster than any library",
+    "Because read-and-mark with no interleaving blocks two winners",
+    "Because the kernel demands one special instruction per lock",
+    "Because those instructions get priority from the scheduler"
    ],
-   "correctIndex": 0,
-   "explanation": "Exactly: read-and-mark in one atomic stroke admits no interleaving in between — the hardware brick on which mutex and semaphore are built."
+   "correctIndex": 1,
+   "explanation": "A flag read and marked in two separate instructions opens a gap for both sides to read \"free\". Test-and-set closes the gap in hardware: whoever arrives first marks it busy and the second already sees it busy. Mutex and semaphore are software on top of that brick."
   },
   {
    "id": "snc-q4",
-   "question": "Busy waiting (spinlock) versus blocking: when to spin?",
+   "question": "One critical section covers a counter for about 20 ns; another calls the disk in the middle. Which wait for each?",
    "options": [
-    "Busy waiting sleeps in the kernel",
-    "Spinning only pays for a very short hold; a long hold should block and wake",
-    "Busy waiting always uses less CPU",
-    "Blocking spins testing the flag"
+    "Spin on the short one and block on the long one",
+    "Block on both, to avoid race conditions",
+    "Spin on both, to save the kernel trip",
+    "Block on the short one and spin on the long one"
    ],
-   "correctIndex": 1,
-   "explanation": "Exactly: spinning burns CPU and only pays off for very short holds with a core to spare; a long hold should sleep in the OS and wake on release."
+   "correctIndex": 0,
+   "explanation": "Spinning only pays when the expected wait is shorter than a trip into the kernel — tens of nanoseconds, not milliseconds. A 20 ns lock spins; a section that calls the disk sleeps, because spinning there burns a whole core for nothing."
   },
   {
    "id": "snc-q5",
-   "question": "In a monitor with a condition variable, what does wait do?",
+   "question": "A semaphore was initialized with 3. What does that mean in practice?",
    "options": [
-    "Wait spins on the flag without sleeping",
-    "Signal locks the hold forever",
-    "Wait releases the lock and sleeps; signal wakes the sleepers",
-    "A condvar needs no lock at all"
+    "Three threads may enter the same critical section together",
+    "The fourth acquire crashes the program with a fault",
+    "Up to three acquires pass without blocking; the fourth sleeps",
+    "The lock now accepts three simultaneous owners"
    ],
    "correctIndex": 2,
-   "explanation": "Exactly: wait releases the lock and sleeps atomically — without releasing, nobody else gets in to produce the item and the queue sleeps forever."
+   "explanation": "A semaphore is a counter: each P takes one permit and each V returns one. With three permits, three acquires pass right away and the fourth waits in the queue until someone releases. That counter is what models connection pools and slots."
   },
   {
    "id": "snc-q6",
-   "question": "Two functions lock A and B in opposite orders. How to avoid the deadly embrace?",
+   "question": "Why must wait() release the lock while it sleeps?",
    "options": [
-    "Use more threads in the same process",
-    "Build homemade locks from a plain flag",
-    "Hold the lock across slow I/O",
-    "Enforce the same global acquisition order throughout the code"
+    "So the producer can get in and make the item",
+    "So the signal is not lost between wakeups",
+    "So the semaphore queue moves in arrival order",
+    "So the kernel can pick another thread for the CPU"
    ],
-   "correctIndex": 3,
-   "explanation": "Exactly: opposite orders (A-before-B here, B-before-A there) close the waiting circle — a single global order prevents the cycle. The next entry dissects deadlock."
+   "correctIndex": 0,
+   "explanation": "Whoever produces the item must enter the critical section — the same one the monitor controls. If wait slept while holding the lock, the producer would be stuck outside and the queue would sleep forever. That is why wait releases the lock and sleeps in one gesture."
   },
   {
    "id": "snc-q7",
-   "question": "What did pthreads (1995) and the futex (2002) bring?",
+   "question": "A consumer wakes from wait() and the queue is empty (a spurious wakeup). If the check uses an if, what happens?",
    "options": [
-    "pthreads standardized the mutex with OS waiting; the futex sleeps in the kernel only under contention",
-    "The futex came before Dijkstra's semaphore",
-    "The monitor was invented after the futex",
-    "POSIX banned the spinlock"
+    "It sleeps again right away: the condvar re-checks",
+    "It proceeds with an empty queue and corrupts the state",
+    "It receives an operating-system error and aborts",
+    "It wakes the next thread in the queue as well"
    ],
-   "correctIndex": 0,
-   "explanation": "Exactly: pthreads (1995) standardized the mutex with OS blocking on every Unix; the futex (2002) refined it — spin in user space, sleep in the kernel only under contention."
+   "correctIndex": 1,
+   "explanation": "The if checks once and moves on even with the condition false: the consumer tries to remove from an empty queue and breaks the state. Spurious wakeups happen by design in condvars — the while retests and goes back to sleep."
   },
   {
    "id": "snc-q8",
-   "question": "Gotcha: is a binary semaphore the same as a mutex?",
+   "question": "A binary semaphore (initialized to 1) receives two V operations in a row, with no P in between. What happens?",
    "options": [
-    "Every semaphore has a declared owner",
-    "A binary semaphore has no owner; a mutex has an owner and relocking without release wedges it",
-    "A mutex admits N simultaneous slots",
-    "Binary is always slower than a mutex"
+    "The counter sticks at 1 — the extra V saturates",
+    "The second V is silently ignored",
+    "The program aborts with a semaphore error",
+    "The counter reaches 2 and two P's pass without blocking"
    ],
-   "correctIndex": 1,
-   "explanation": "Classic gotcha: a binary semaphore counts 1 permit with no owner — anyone may release. A mutex demands ownership: only the locker unlocks, and relocking wedges the owner."
+   "correctIndex": 3,
+   "explanation": "A semaphore is a counter with no owner: the extra V really does increment, and the value reaches 2. Two P's then pass right away — two threads inside the critical section. That is the ownership difference: a mutex only unlocks for its locker; a semaphore accepts a V from anyone."
   },
   {
    "id": "snc-q9",
-   "question": "Why retest the condvar condition in a while, never an if?",
+   "question": "F1 locks A then B; F2 locks B then A. Which change really removes the deadlock?",
    "options": [
-    "Because signal is slower than broadcast",
-    "Because the compiler demands a semicolon",
-    "Because the condition must be retested in a while — spurious wakeups happen",
-    "Because if burns more CPU than while"
+    "Increasing the wait timeout on the locks",
+    "Adopting one global acquisition order in the code",
+    "Shrinking the critical section to a single line",
+    "Replacing the locks with busy waiting (spin)"
    ],
-   "correctIndex": 2,
-   "explanation": "Exactly: spurious wakeups happen and the queue may have drained on the way — while retests and sleeps again; if proceeds on a false condition and corrupts the queue."
+   "correctIndex": 1,
+   "explanation": "A timeout only makes a side give up and retry — it can spin in circles. Shrinking the section helps performance, not ordering. The deadlock comes from the A→B / B→A cycle; with a single order, one side can never close the circle — and busy waiting does not change the acquisition order."
   },
   {
    "id": "snc-q10",
-   "question": "Which mistake turns a correct lock into a frozen queue?",
+   "question": "Why is the glibc mutex fast when nobody contends for the lock?",
    "options": [
-    "Locking twice in a row without releasing",
-    "Creating the lock inside the critical section",
-    "Using a condvar without a monitor",
-    "Holding the lock across slow I/O instead of releasing first"
+    "Uncontended, the lock resolves in user space",
+    "Because the kernel keeps a special cache for locks",
+    "Because the lock turns itself off when there is one thread",
+    "Because the process gets priority while holding the lock"
    ],
-   "correctIndex": 3,
-   "explanation": "Exactly: a lock held across the network is a frozen queue — lock only memory, release before calling out, and release on the error path too."
+   "correctIndex": 0,
+   "explanation": "The glibc mutex is a futex: uncontended, lock and unlock resolve with atomic instructions in user space, with no system call. The kernel only steps in (FUTEX_WAIT and FUTEX_WAKE) when someone needs to sleep in the queue."
   }
  ],
  "deadlock-livelock": [

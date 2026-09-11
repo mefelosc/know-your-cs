@@ -29667,123 +29667,123 @@
  "sincronizacao-locks": [
   {
    "id": "snc-q1",
-   "question": "Quando acontece uma condição de corrida?",
+   "question": "Duas threads rodam `contador++` um milhão de vezes cada uma, sem trava. Você roda o programa cinco vezes e o total muda a cada rodada — sempre abaixo de 2.000.000. Qual leitura explica isso?",
    "options": [
-    "O disco enche no meio da escrita",
-    "Falta memória RAM na máquina",
-    "Dois acessos disputam dado compartilhado sem ordem e o resultado varia",
-    "A rede cai durante a requisição"
+    "O compilador gerou um binário defeituoso — recompilar dá o total exato",
+    "O hardware tem um defeito que perde bits aleatoriamente entre execuções",
+    "As threads se entrelaçam e às vezes leem o mesmo valor, perdendo somas",
+    "O sistema operacional mata threads antes do fim de vez em quando"
    ],
    "correctIndex": 2,
-   "explanation": "Isso mesmo: interleaving imprevisível + acesso compartilhado sem ordem = resultado que varia a cada rodada. A cura é proteger a seção crítica com trava."
+   "explanation": "O contador é lido, somado e escrito em três passos; duas threads podem ler o mesmo valor e as duas escreverem por cima uma da outra, perdendo um incremento. Quanto pior o entrelaçamento, mais somas evaporam — daí o total variar e ficar abaixo de 2.000.000."
   },
   {
    "id": "snc-q2",
-   "question": "Qual a diferença entre mutex e semáforo?",
+   "question": "Uma thread só lê uma struct de dois campos (saldo e data); outra atualiza os dois. Qual acesso precisa de proteção?",
    "options": [
-    "São sinônimos exatos, sem diferença",
-    "Mutex serve para I/O, semáforo para CPU",
-    "Semáforo é sempre mais rápido que mutex",
-    "Mutex tem dono único; semáforo é contador de N permissões"
+    "Só a escrita — leituras nunca quebram nada",
+    "Só a leitura — escrever é sempre atômico",
+    "Nenhum, se os dois campos forem pequenos",
+    "Os dois — a leitura pode ver metade da atualização"
    ],
    "correctIndex": 3,
-   "explanation": "Isso mesmo: mutex tem um dono (quem tranca, destranca); semáforo é contador com N permissões — com N=1 vira binário, sem dono declarado."
+   "explanation": "A escrita mexe em dois campos, e entre um e outro a struct fica inconsistente. Sem trava, a leitura pode cair exatamente nesse vão e ver saldo novo com data velha. Por isso a seção crítica cobre o dado compartilhado inteiro: leitura e escrita."
   },
   {
    "id": "snc-q3",
-   "question": "O que garante a atomicidade na base das travas?",
+   "question": "Por que toda trava se apoia numa instrução atômica como test-and-set ou compare-and-swap?",
    "options": [
-    "Test-and-set: ler o flag e marcá-lo ocupado numa operação atômica",
-    "Um timeout de rede",
-    "Um tipo de deadlock",
-    "Um escalonador de processos"
+    "Porque o hardware é mais rápido que qualquer biblioteca",
+    "Porque ler-e-marcar sem interleaving não deixa dois vencedores",
+    "Porque o kernel exige uma instrução especial por trava",
+    "Porque essas instruções têm prioridade no escalonador"
    ],
-   "correctIndex": 0,
-   "explanation": "Isso mesmo: ler-e-marcar numa tacada atômica impede qualquer interleaving no meio — é o tijolo de hardware sobre o qual mutex e semáforo são construídos."
+   "correctIndex": 1,
+   "explanation": "Um flag lido e marcado em duas instruções separadas abre vão para os dois lados lerem \"livre\". O test-and-set fecha o vão no hardware: quem chega primeiro marca ocupado e o segundo já vê ocupado. Mutex e semáforo são software em cima desse tijolo."
   },
   {
    "id": "snc-q4",
-   "question": "Espera ocupada (spinlock) versus bloqueio: quando girar?",
+   "question": "Uma seção crítica cobre um contador por uns 20 ns; outra chama disco no meio. Qual espera para cada uma?",
    "options": [
-    "Espera ocupada dorme no kernel",
-    "Girar (spin) só vale para trava curtíssima; trava longa deve bloquear e acordar",
-    "Espera ocupada usa menos CPU sempre",
-    "Bloqueio gira testando o flag"
+    "Spin na curta e bloqueio na longa",
+    "Bloqueio nas duas, pelo risco de corrida",
+    "Spin nas duas, pelo custo do kernel",
+    "Bloqueio na curta e spin na longa"
    ],
-   "correctIndex": 1,
-   "explanation": "Isso mesmo: girar queima CPU e só compensa em trava curtíssima com núcleo sobrando; trava longa deve dormir no SO e acordar na liberação."
+   "correctIndex": 0,
+   "explanation": "Girar só compensa quando a espera provável é mais curta que uma ida ao kernel — dezenas de nanossegundos, não milissegundos. Trava de 20 ns gira; seção que chama disco dorme, porque girar ali queima um núcleo inteiro à toa."
   },
   {
    "id": "snc-q5",
-   "question": "No monitor com variável de condição, o que faz o wait?",
+   "question": "Um semáforo foi inicializado com 3. O que isso significa na prática?",
    "options": [
-    "Wait gira testando o flag sem dormir",
-    "Signal tranca a trava para sempre",
-    "Wait solta a trava e dorme; signal acorda quem esperava",
-    "Condvar dispensa trava por completo"
+    "Três threads podem entrar juntas na mesma seção crítica",
+    "A quarta aquisição derruba o programa com falha",
+    "Até três pedidos passam sem bloquear; o quarto dorme",
+    "A trava passa a aceitar três donos simultâneos"
    ],
    "correctIndex": 2,
-   "explanation": "Isso mesmo: wait solta a trava e dorme atomicamente — sem soltar, ninguém mais entra para produzir o item e a fila dorme para sempre."
+   "explanation": "Semáforo é contador: cada P tira uma permissão e cada V devolve uma. Com três permissões, três aquisições passam na hora e a quarta espera na fila até alguém liberar. É esse contador que modela pool de conexões e vagas."
   },
   {
    "id": "snc-q6",
-   "question": "Duas funções travam A e B em ordens opostas. Como evitar o abraço mortal?",
+   "question": "Por que o wait() precisa soltar a trava enquanto dorme?",
    "options": [
-    "Usar mais threads no mesmo processo",
-    "Criar travas caseiras com flag comum",
-    "Atravessar I/O lento com a trava presa",
-    "Impor a mesma ordem global de aquisição em todo o código"
+    "Para o produtor conseguir entrar e gerar o item",
+    "Para o sinal não se perder entre as acordadas",
+    "Para a fila do semáforo avançar em ordem",
+    "Para o kernel escolher outra thread na CPU"
    ],
-   "correctIndex": 3,
-   "explanation": "Isso mesmo: ordens opostas (A-antes-de-B aqui, B-antes-de-A ali) fecham o círculo da espera — ordem global única impede o ciclo. O próximo verbete destrincha o deadlock."
+   "correctIndex": 0,
+   "explanation": "Quem gera o item precisa entrar na seção crítica — a mesma que o monitor controla. Se o wait dormisse segurando a trava, o produtor ficaria do lado de fora e a fila dormiria para sempre. Por isso wait solta a trava e dorme num gesto só."
   },
   {
    "id": "snc-q7",
-   "question": "O que pthreads (1995) e o futex (2002) trouxeram?",
+   "question": "O consumidor acorda de um wait() e a fila está vazia (acordar à toa). Se a checagem usa if, o que acontece?",
    "options": [
-    "pthreads padronizou o mutex com espera no SO; futex só dorme no kernel sob contenção",
-    "O futex veio antes do semáforo de Dijkstra",
-    "Monitor foi inventado depois do futex",
-    "Spinlock foi proibido pelo padrão POSIX"
+    "Volta a dormir na hora: a condvar reavalia sozinha",
+    "Segue com a fila vazia e corrompe o estado",
+    "Recebe um erro do sistema operacional e aborta",
+    "Acorda também o próximo thread da fila"
    ],
-   "correctIndex": 0,
-   "explanation": "Isso mesmo: pthreads (1995) padronizou o mutex com bloqueio no SO em todo Unix; o futex (2002) refinou — gira em usuário e só dorme no kernel sob contenção."
+   "correctIndex": 1,
+   "explanation": "O if checa uma vez e segue adiante mesmo com a condição falsa: o consumidor tenta remover de uma fila vazia e quebra o estado. Acordar à toa acontece por design em condvars — o while retesta e volta a dormir."
   },
   {
    "id": "snc-q8",
-   "question": "Pegadinha: semáforo binário é igual a mutex?",
+   "question": "Um semáforo binário (inicializado com 1) recebe dois V seguidos, sem nenhum P no meio. O que acontece?",
    "options": [
-    "Todo semáforo tem dono declarado",
-    "Semáforo binário não tem dono; mutex tem dono e retrancar sem soltar trava",
-    "Mutex aceita N vagas simultâneas",
-    "Binário é sempre mais lento que mutex"
+    "O contador fica preso em 1 — o V extra satura",
+    "O segundo V é ignorado silenciosamente",
+    "O programa aborta com um erro de semáforo",
+    "O contador vai a 2 e dois P passam sem bloquear"
    ],
-   "correctIndex": 1,
-   "explanation": "Pegadinha clássica: binário conta 1 permissão sem dono — qualquer um pode liberar. Mutex cobra dono: só quem trancou destranca, e retrancar trava o dono."
+   "correctIndex": 3,
+   "explanation": "Semáforo é contador sem dono: V extra incrementa mesmo, e o valor chega a 2. Dois P depois passam na hora — duas threads dentro da seção crítica. É a diferença de dono: mutex só destranca quem trancou; semáforo aceita V de qualquer um."
   },
   {
    "id": "snc-q9",
-   "question": "Por que retestar a condição da condvar em while, nunca em if?",
+   "question": "F1 trava A e depois B; F2 trava B e depois A. Qual mudança realmente elimina o impasse?",
    "options": [
-    "Porque signal é mais lento que broadcast",
-    "Porque o compilador exige ponto e vírgula",
-    "Porque a condição deve ser retestada em while — acordar à toa acontece",
-    "Porque if gasta mais CPU que while"
+    "Aumentar o timeout de espera das travas",
+    "Adotar uma ordem global de aquisição no código",
+    "Reduzir a seção crítica para uma linha só",
+    "Trocar as travas por espera ocupada (spin)"
    ],
-   "correctIndex": 2,
-   "explanation": "Isso mesmo: acordar à toa acontece e a fila pode ter esvaziado no caminho — o while retesta e volta a dormir; o if segue com condição falsa e corrompe a fila."
+   "correctIndex": 1,
+   "explanation": "Timeout só faz desistir e tentar de novo — pode girar em círculo. Reduzir a seção ajuda o desempenho, não a ordem. O impasse nasce do ciclo A→B / B→A; com uma ordem única, um dos lados nunca forma o círculo — e espera ocupada não muda a ordem de aquisição."
   },
   {
    "id": "snc-q10",
-   "question": "Qual erro transforma uma trava correta em fila parada?",
+   "question": "Por que o mutex do glibc é rápido quando ninguém disputa a trava?",
    "options": [
-    "Trancar duas vezes seguidas sem soltar",
-    "Criar a trava dentro da seção crítica",
-    "Usar condvar sem monitor",
-    "Segurar a trava atravessando I/O lento em vez de soltar antes"
+    "Sem contenção, a trava se resolve em espaço de usuário",
+    "Porque o kernel mantém um cache especial de travas",
+    "Porque a trava desliga quando só há uma thread",
+    "Porque o processo ganha prioridade ao segurar a trava"
    ],
-   "correctIndex": 3,
-   "explanation": "Isso mesmo: trava presa atravessando rede é fila parada — trave só a memória, solte antes de chamar fora, e libere também no caminho de erro."
+   "correctIndex": 0,
+   "explanation": "O mutex do glibc é um futex: sem disputa, lock e unlock se resolvem com instruções atômicas no espaço de usuário, sem chamada de sistema. O kernel só entra (FUTEX_WAIT e FUTEX_WAKE) quando alguém precisa dormir na fila."
   }
  ],
  "deadlock-livelock": [
