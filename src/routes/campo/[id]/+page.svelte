@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
+  import { onDestroy } from 'svelte';
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
   import { getBlock, resourceCounts } from '$lib/curriculum';
@@ -45,6 +46,12 @@
 
   $: docTitle = field ? `${field[$locale].name} · Know Your CS` : 'Jornada · Know Your CS';
   $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
+
+  // Campo cabe na viewport como o quiz: marca o html para o rodapé encostar.
+  $: if (typeof document !== 'undefined') document.documentElement.classList.add('kyc-campo');
+  onDestroy(() => {
+    if (typeof document !== 'undefined') document.documentElement.classList.remove('kyc-campo');
+  });
 </script>
 
 <svelte:head>
@@ -77,46 +84,49 @@
         <p class="mt-4 flex justify-center"><ReviewUnlock /></p>
       </div>
     {:else}
-      <a href="/campos" class="inline-block mt-6 text-[13px] text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
+      <a href="/campos" class="inline-block mt-4 text-[13px] text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
 
-      <!-- BRIEFING DO CAMPO: texto + capa do campo (arte estática do Commons) -->
-      <header class="mt-2 rounded-3xl hero-dark text-stone-50 dark:bg-[#eef3f6] dark:text-stone-950 p-6 sm:p-8">
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,360px)] lg:items-center lg:gap-10">
-          <div>
+      <!-- BRIEFING DO CAMPO: capa como fundo do título (billboard, como na home) -->
+      <header class="mt-2">
+        <div class="relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[270px] flex">
+          <img
+            src={field.cover.src}
+            alt={field.cover.alt[$locale]}
+            style="object-position: {field.cover.pos ?? '50% 50%'}"
+            class="absolute inset-0 h-full w-full object-cover opacity-[0.62]"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
+
+          <div class="relative mt-auto w-full p-6 sm:p-8">
             <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
               {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {sc.done}/{sc.total} · {pct}%
             </p>
-            <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-60 mt-6">
+            <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-60 mt-4">
               {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
             </p>
             <h1 class="serif text-4xl sm:text-5xl mt-1 font-bold tracking-tight">{lbl.title}</h1>
-            <p class="text-[15px] opacity-80 mt-3 max-w-xl leading-relaxed">{field[$locale].tagline}</p>
-            <p class="mono text-[11px] opacity-60 mt-3 tabular-nums">{field[$locale].milestone}</p>
-            <div class="mt-5 max-w-md"><ProgressBar value={pct} /></div>
-            <p class="mono mt-4 text-[11px] opacity-70">
+            <p class="text-[15px] opacity-80 mt-2 max-w-2xl leading-relaxed">{field[$locale].tagline}</p>
+            <p class="mono text-[11px] opacity-60 mt-2 tabular-nums">{field[$locale].milestone}</p>
+            <div class="mt-4 max-w-md"><ProgressBar value={pct} /></div>
+            <p class="mono mt-3 text-[11px] opacity-70">
               {$t('suggested_load')}: {sc.total} {$t('topics')} · {$t('exp_ritual')}
             </p>
           </div>
 
-          <figure class="w-full lg:justify-self-end">
-            <img
-              src={field.cover.src}
-              alt={field.cover.alt[$locale]}
-              loading="eager"
-              class="w-full aspect-[4/3] object-cover rounded-2xl shadow-lg ring-1 ring-black/10"
-            />
-            <figcaption class="mt-2 text-[12px] leading-snug opacity-75">
-              {field.cover.caption[$locale]}
-              <span class="mono block text-[10px] mt-1 opacity-80">
-                {@html field.cover.creditUrl ? `<a href="${field.cover.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${field.cover.credit}</a>` : field.cover.credit}
-              </span>
-            </figcaption>
-          </figure>
+          <a
+            href={field.cover.creditUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="mono absolute bottom-2 right-3 max-w-[55%] text-right text-[9px] leading-tight text-white/55 underline underline-offset-2 hover:text-white/90"
+          >
+            {field.cover.credit}
+          </a>
         </div>
       </header>
 
       <!-- TRILHA estilo vitrine: fileira horizontal com capas, arrasto e setas -->
-      <div class="mt-6">
+      <div class="mt-4">
         <div class="flex items-center justify-between gap-2 px-1">
           <h2 class="font-bold text-lg sm:text-xl">
             {$locale === 'pt' ? 'Blocos' : 'Blocks'}
@@ -150,7 +160,7 @@
           on:keydown={onRailKeys}
           on:scroll={syncRail}
           use:dragscroll
-          class="rail mt-3 flex gap-4 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none"
+          class="rail mt-2 flex gap-4 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none"
         >
           {#each field.blockIds as bid, i}
             {@const block = getBlock($locale, bid)?.block}
@@ -221,9 +231,7 @@
         </div>
       {/if}
 
-      <div class="mt-4 max-w-md mx-auto"><ProgressBar value={pct} /></div>
-
-      <nav class="border-t border-stone-200 dark:border-stone-800 mt-6 pt-4 pb-2 flex items-center justify-between gap-3 text-sm">
+      <nav class="border-t border-stone-200 dark:border-stone-800 mt-4 pt-3 pb-1 flex items-center justify-between gap-3 text-sm">
         <span>{#if prev}<a href="/campo/{prev.id}" class="font-semibold hover:underline underline-offset-4">← {prev[$locale].name}</a>{:else}<a href="/campos" class="hover:underline underline-offset-4">{$t('back_chapters')}</a>{/if}</span>
         <span class="mono text-xs text-stone-500 tabular-nums">{sc.done}/{sc.total}</span>
         <span>

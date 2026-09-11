@@ -10,6 +10,8 @@ export interface FieldText {
 /** Capa do campo (briefing): imagem estática no Commons, domínio público, com crédito. */
 export interface FieldCover {
   src: string;
+  /** object-position do recorte no hero (retratos: '50% 22%' etc). Padrão: centro. */
+  pos?: string;
   alt: { pt: string; en: string };
   caption: { pt: string; en: string };
   credit: string;
@@ -82,11 +84,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '300 BC · Euclid — algorithms before computers'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Title_page_of_Sir_Henry_Billingsley%27s_first_English_version_of_Euclid%27s_Elements%2C_1570_%28560x900%29.jpg/960px-Title_page_of_Sir_Henry_Billingsley%27s_first_English_version_of_Euclid%27s_Elements%2C_1570_%28560x900%29.jpg',
-      alt: { pt: 'Página de rosto de Os Elementos de Euclides, edição de 1570', en: 'Title page of Euclid’s Elements, 1570 edition' },
-      caption: { pt: 'Os Elementos de Euclides, edição de 1570: axiomas, provas e a matemática que o código herdou.', en: 'Euclid’s Elements, 1570 edition: axioms, proofs and the mathematics code inherited.' },
-      credit: 'Página de rosto (1570), domínio público / Title page (1570), public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Title_page_of_Sir_Henry_Billingsley%27s_first_English_version_of_Euclid%27s_Elements,_1570_(560x900).jpg'
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Bentley_Snowflake_565.jpg/960px-Bentley_Snowflake_565.jpg',
+      alt: { pt: 'Floco de neve nº 565 fotografado por Wilson Bentley (1902)', en: 'Snowflake #565 photographed by Wilson Bentley (1902)' },
+      caption: { pt: 'Floco de Bentley (nº 565, 1902): a simetria hexagonal que a matemática descreve e a natureza desenha.', en: 'Bentley’s snowflake #565 (1902): the hexagonal symmetry mathematics describes and nature draws.' },
+      credit: 'Wilson Bentley / NOAA, domínio público / Wilson Bentley, NOAA, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Bentley_Snowflake_565.jpg'
     }
   },
   {
@@ -103,11 +105,12 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1991 · Python — readable as pseudocode'
     },
     cover: {
-      src: 'https://upload.wikimedia.org/wikipedia/commons/6/6e/Grace_Hopper_in_the_1940s.webp',
-      alt: { pt: 'Retrato de Grace Hopper nos anos 1940', en: 'Portrait of Grace Hopper in the 1940s' },
-      caption: { pt: 'Grace Hopper (anos 1940): criou o compilador e ensinou a máquina a ler linguagem humana.', en: 'Grace Hopper (1940s): she built the compiler and taught machines to read human language.' },
-      credit: 'Grace Hopper, anos 1940, domínio público / Grace Hopper in the 1940s, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Grace_Hopper_in_the_1940s.webp'
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Grace_Hopper.tiff/lossy-page1-960px-Grace_Hopper.tiff.jpg',
+      pos: '50% 32%',
+      alt: { pt: 'Retrato oficial de Grace Hopper, contra-almirante da Marinha dos EUA', en: 'Official portrait of Grace Hopper, U.S. Navy rear admiral' },
+      caption: { pt: 'Grace Hopper: inventou o compilador e ensinou a máquina a ler linguagem humana.', en: 'Grace Hopper: she built the compiler and taught machines to read human language.' },
+      credit: 'Foto: James S. Davis, Marinha dos EUA, domínio público / U.S. Navy photo by James S. Davis, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Grace_Hopper.tiff'
     }
   },
   {
@@ -124,11 +127,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1991 · Web + Linux — shipping became power'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/US_Navy_040614-N-7952W-001_Information_Systems_Technician_1st_Class_Thomas_Dull%2C_left%2C_Lt._Stella_Nealy%2C_center%2C_and_Information_Systems_Technician_2nd_Class_Eduardo_Pallanes_study_a_computer_monitor_at_Naval_Network_and_Space.jpg/960px-thumbnail.jpg',
-      alt: { pt: 'Técnicos de sistemas da Marinha dos EUA analisando um monitor', en: 'U.S. Navy information systems technicians studying a monitor' },
-      caption: { pt: 'Sistemas em operação (Marinha dos EUA, 2004): a aplicação só existe quando alguém a usa.', en: 'Systems in operation (U.S. Navy, 2004): an application only exists when someone uses it.' },
-      credit: 'Foto da Marinha dos EUA, domínio público / U.S. Navy photo, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:US_Navy_040614-N-7952W-001_Information_Systems_Technician_1st_Class_Thomas_Dull,_left,_Lt._Stella_Nealy,_center,_and_Information_Systems_Technician_2nd_Class_Eduardo_Pallanes_study_a_computer_monitor_at_Naval_Network_and_Space.jpg'
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Defense.gov_News_Photo_110426-N-0569K-005_-_Seaman_Nathalie_G._Sanchez_operates_an_advanced_combat_direction_system_console_in_the_commanding_officer_s_tactical_plot_room_aboard_the_aircraft.jpg/960px-thumbnail.jpg',
+      alt: { pt: 'Operadora em console de sistema com telas iluminadas', en: 'Operator at a system console with glowing screens' },
+      caption: { pt: 'Console em operação (Marinha dos EUA): software em uso, no calor do momento.', en: 'A console in operation (U.S. Navy): software in use, in the heat of the moment.' },
+      credit: 'Foto: Seaman Jared M. King, Marinha dos EUA, domínio público / U.S. Navy photo by Seaman Jared M. King, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Defense.gov_News_Photo_110426-N-0569K-005_-_Seaman_Nathalie_G._Sanchez_operates_an_advanced_combat_direction_system_console_in_the_commanding_officer_s_tactical_plot_room_aboard_the_aircraft.jpg'
     }
   },
   {
@@ -145,11 +148,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1968 · Dijkstra — shorter paths'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Solutio_problematis_ad_geometriam_situs_pertinentis%2C_Fig._1_-_Cleaned_Up.png/960px-Solutio_problematis_ad_geometriam_situs_pertinentis%2C_Fig._1_-_Cleaned_Up.png',
-      alt: { pt: 'Figura do artigo de Euler sobre as pontes de Königsberg (1736)', en: 'Figure from Euler’s 1736 Königsberg bridges paper' },
-      caption: { pt: 'Königsberg, 1736: Euler prova que não existe caminho — e a teoria dos grafos nasce.', en: 'Königsberg, 1736: Euler proves no such path exists — and graph theory is born.' },
-      credit: 'Gravura do artigo de Euler (1736), domínio público / Euler’s paper figure (1736), public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Solutio_problematis_ad_geometriam_situs_pertinentis,_Fig._1_-_Cleaned_Up.png'
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg/960px-Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg',
+      alt: { pt: 'Vista aérea de um entroncamento rodoviário', en: 'Aerial view of a highway interchange' },
+      caption: { pt: 'Visto do céu, um entroncamento é um grafo: nós, arestas e a arte de achar o melhor caminho.', en: 'Seen from above, an interchange is a graph: nodes, edges and the art of finding the best path.' },
+      credit: 'David E. Lucas (DPLA), domínio público / David E. Lucas (DPLA), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg'
     }
   },
   {
@@ -229,11 +232,12 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1983 · TCP/IP — the internet switches on'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Arpanet_logical_map%2C_march_1977.png/960px-Arpanet_logical_map%2C_march_1977.png',
-      alt: { pt: 'Mapa lógico da ARPANET, março de 1977', en: 'ARPANET logical map, March 1977' },
-      caption: { pt: 'ARPANET, 1977: 57 nós ligados por linhas alugadas — o mapa fundador da internet.', en: 'ARPANET, 1977: 57 nodes on leased lines — the founding map of the internet.' },
-      credit: 'Mapa da ARPANET (1977), domínio público / ARPANET map (1977), public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Arpanet_logical_map,_march_1977.png'
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/US_Navy_090902-N-9928E-009_Information_Systems_Technician_2nd_Class_Piotr_Zelaskowski%2C_from_San_Antonio%2C_Texas%2C_re-attaches_the_hard_drive_of_a_computer_in_the_automated_data_processing_server_room.jpg/960px-thumbnail.jpg',
+      pos: '50% 55%',
+      alt: { pt: 'Técnico de sistemas trabalhando no servidor de uma sala de processamento', en: 'Information systems technician working on a server in the data processing room' },
+      caption: { pt: 'O cabo que carrega tudo: a rede é física antes de ser protocolo.', en: 'The cable that carries it all: the network is physical before it is protocol.' },
+      credit: 'Foto da Marinha dos EUA, domínio público / U.S. Navy photo, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:US_Navy_090902-N-9928E-009_Information_Systems_Technician_2nd_Class_Piotr_Zelaskowski,_from_San_Antonio,_Texas,_re-attaches_the_hard_drive_of_a_computer_in_the_automated_data_processing_server_room.jpg'
     }
   },
   {
@@ -250,11 +254,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1970 · Codd — the relational model'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Keypunch_operator_1950_census_IBM_016.jpg/960px-Keypunch_operator_1950_census_IBM_016.jpg',
-      alt: { pt: 'Operadora de perfuratriz de cartões do censo de 1950', en: 'Keypunch operator, 1950 U.S. census' },
-      caption: { pt: 'Cartões perfurados, 1950: o dado entrava perfurado e saía relatório — o ancestral do banco de dados.', en: 'Punched cards, 1950: data went in as holes and came out as reports — the database’s ancestor.' },
-      credit: 'Censo dos EUA (1950), domínio público / U.S. Census Bureau (1950), public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Keypunch_operator_1950_census_IBM_016.jpg'
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Magnetic_tape_library_at_USDA.jpg/960px-Magnetic_tape_library_at_USDA.jpg',
+      alt: { pt: 'Prateleiras de uma biblioteca de fitas magnéticas', en: 'Shelves of a magnetic tape library' },
+      caption: { pt: 'Biblioteca de fitas (USDA): onde os dados dormiam antes da nuvem.', en: 'A tape library (USDA): where data slept before the cloud.' },
+      credit: 'Departamento de Agricultura dos EUA, domínio público / U.S. Department of Agriculture photo, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Magnetic_tape_library_at_USDA.jpg'
     }
   },
   {
@@ -271,11 +275,11 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1958 · Lisp — code is data'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Motorola_6800_Assembly_Language.png/960px-Motorola_6800_Assembly_Language.png',
-      alt: { pt: 'Listagem em linguagem de montagem do Motorola 6800', en: 'Motorola 6800 assembly language listing' },
-      caption: { pt: 'Listing de assembly do 6800: entre a linguagem e o chip existe um tradutor — objeto de estudo do campo.', en: 'A 6800 assembly listing: between the language and the chip sits a translator — this field’s object of study.' },
-      credit: 'Listing de assembly (Wikimedia Commons), domínio público / Assembly listing, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Motorola_6800_Assembly_Language.png'
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/PaperTapes-5and8Hole.jpg/960px-PaperTapes-5and8Hole.jpg',
+      alt: { pt: 'Rolos de fita de papel perfurada', en: 'Rolls of punched paper tape' },
+      caption: { pt: 'Fita de papel perfurada: o programa em papel — antes do disquete e da tela.', en: 'Punched paper tape: the program on paper — before floppies and screens.' },
+      credit: 'Foto: TedColes, domínio público / Photo: TedColes, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:PaperTapes-5and8Hole.jpg'
     }
   },
   {
@@ -293,6 +297,7 @@ export const FIELDS: FieldMeta[] = [
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Margaret_Hamilton_-_restoration.jpg/960px-Margaret_Hamilton_-_restoration.jpg',
+      pos: '50% 30%',
       alt: { pt: 'Margaret Hamilton ao lado das pilhas de listagens do Apollo', en: 'Margaret Hamilton beside the stacks of Apollo listings' },
       caption: { pt: 'Margaret Hamilton e o código de voo do Apollo (1969): engenharia de software antes do nome existir.', en: 'Margaret Hamilton and the Apollo flight code (1969): software engineering before the name existed.' },
       credit: 'NASA, restauração de Adam Cuerden, domínio público / NASA photo, restored by Adam Cuerden, public domain, via Wikimedia Commons',
@@ -355,11 +360,12 @@ export const FIELDS: FieldMeta[] = [
       milestone: '1976 · Diffie-Hellman — secrets in public'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Interior_view_shows_large_walk-in_safe_in_main_room._Inscription_on_same_reads_Herring_Hall_Marvin_Safe_Co.%2C_Hamilton%2C_Ohio._Radial_markings_around_combination_lock_are_stains_HAER_WASH%2C18-BAISL%2C1F-4.tif/lossy-page1-960px-thumbnail.tif.jpg',
-      alt: { pt: 'Porta de cofre de aço com mostrador de combinação', en: 'Steel walk-in vault door with combination lock' },
-      caption: { pt: 'Cofre de aço: sigilo, integridade e disponibilidade — a tríade da segurança numa só porta.', en: 'A steel vault: secrecy, integrity, availability — the security triad in a single door.' },
-      credit: 'HAER / Serviço de Parques Nacionais dos EUA, domínio público / HAER, U.S. National Park Service, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Interior_view_shows_large_walk-in_safe_in_main_room._Inscription_on_same_reads_Herring_Hall_Marvin_Safe_Co.,_Hamilton,_Ohio._Radial_markings_around_combination_lock_are_stains_HAER_WASH,18-BAISL,1F-4.tif'
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Porta_caveau_banca_-_Bank_vault_door_-_1967.png/960px-Porta_caveau_banca_-_Bank_vault_door_-_1967.png',
+      pos: '58% 50%',
+      alt: { pt: 'Porta de cofre de banco com volante de aço (1967)', en: 'Bank vault door with steel wheel (1967)' },
+      caption: { pt: 'Cofre de banco (1967): a fechadura física que a criptografia traduz em matemática.', en: 'A bank vault (1967): the physical lock that cryptography translates into mathematics.' },
+      credit: 'Foto: Aldo Moisio (1967), domínio público / Photo: Aldo Moisio (1967), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Porta_caveau_banca_-_Bank_vault_door_-_1967.png'
     }
   },
   {
@@ -376,11 +382,12 @@ export const FIELDS: FieldMeta[] = [
       milestone: '2012 · AlexNet — the deep summer'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Organization_of_a_biological_brain_and_a_perceptron.png/960px-Organization_of_a_biological_brain_and_a_perceptron.png',
-      alt: { pt: 'Diagrama de 1958 comparando o cérebro biológico ao perceptron', en: '1958 diagram comparing a biological brain and a perceptron' },
-      caption: { pt: 'Rosenblatt, 1958: o perceptron lado a lado com o cérebro — a pergunta fundadora da IA.', en: 'Rosenblatt, 1958: the perceptron next to the brain — the founding question of AI.' },
-      credit: 'F. Rosenblatt (1958), domínio público / F. Rosenblatt (1958), public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Organization_of_a_biological_brain_and_a_perceptron.png'
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Robonaut_2.jpg/960px-Robonaut_2.jpg',
+      pos: '50% 35%',
+      alt: { pt: 'Robonaut 2, o robô humanóide da NASA', en: 'Robonaut 2, NASA’s humanoid robot' },
+      caption: { pt: 'Robonaut 2 (NASA): a inteligência que sai do software e passa a agir no mundo.', en: 'Robonaut 2 (NASA): intelligence leaving software to act in the world.' },
+      credit: 'NASA / Robert Markowitz, domínio público / NASA photo by Robert Markowitz, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Robonaut_2.jpg'
     }
   },
   {
