@@ -79,21 +79,40 @@
     {:else}
       <a href="/campos" class="inline-block mt-6 text-[13px] text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
 
-      <!-- BRIEFING DO CAMPO -->
+      <!-- BRIEFING DO CAMPO: texto + capa do campo (arte estática do Commons) -->
       <header class="mt-2 rounded-3xl hero-dark text-stone-50 dark:bg-[#eef3f6] dark:text-stone-950 p-6 sm:p-8">
-        <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
-          {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {sc.done}/{sc.total} · {pct}%
-        </p>
-        <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-60 mt-6">
-          {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
-        </p>
-        <h1 class="serif text-4xl sm:text-5xl mt-1 font-bold tracking-tight">{lbl.title}</h1>
-        <p class="text-[15px] opacity-80 mt-3 max-w-xl leading-relaxed">{field[$locale].tagline}</p>
-        <p class="mono text-[11px] opacity-60 mt-3 tabular-nums">{field[$locale].milestone}</p>
-        <div class="mt-5 max-w-md"><ProgressBar value={pct} /></div>
-        <p class="mono mt-4 text-[11px] opacity-70">
-          {$t('suggested_load')}: {sc.total} {$t('topics')} · {$t('exp_ritual')}
-        </p>
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,360px)] lg:items-center lg:gap-10">
+          <div>
+            <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
+              {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {sc.done}/{sc.total} · {pct}%
+            </p>
+            <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-60 mt-6">
+              {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
+            </p>
+            <h1 class="serif text-4xl sm:text-5xl mt-1 font-bold tracking-tight">{lbl.title}</h1>
+            <p class="text-[15px] opacity-80 mt-3 max-w-xl leading-relaxed">{field[$locale].tagline}</p>
+            <p class="mono text-[11px] opacity-60 mt-3 tabular-nums">{field[$locale].milestone}</p>
+            <div class="mt-5 max-w-md"><ProgressBar value={pct} /></div>
+            <p class="mono mt-4 text-[11px] opacity-70">
+              {$t('suggested_load')}: {sc.total} {$t('topics')} · {$t('exp_ritual')}
+            </p>
+          </div>
+
+          <figure class="w-full lg:justify-self-end">
+            <img
+              src={field.cover.src}
+              alt={field.cover.alt[$locale]}
+              loading="eager"
+              class="w-full aspect-[4/3] object-cover rounded-2xl shadow-lg ring-1 ring-black/10"
+            />
+            <figcaption class="mt-2 text-[12px] leading-snug opacity-75">
+              {field.cover.caption[$locale]}
+              <span class="mono block text-[10px] mt-1 opacity-80">
+                {@html field.cover.creditUrl ? `<a href="${field.cover.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${field.cover.credit}</a>` : field.cover.credit}
+              </span>
+            </figcaption>
+          </figure>
+        </div>
       </header>
 
       <!-- TRILHA estilo vitrine: fileira horizontal com capas, arrasto e setas -->

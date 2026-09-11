@@ -140,4 +140,17 @@ describe('field layer (fields C0-C21)', () => {
     const nums = FIELDS.map((f) => Number(fieldLabel(f, 'pt').num));
     expect(nums).toEqual(nums.map((_, i) => i));
   });
+
+  it('cada campo tem capa do Commons (domínio público, com crédito e creditUrl)', () => {
+    for (const f of FIELDS) {
+      const c = f.cover;
+      expect(c.src, f.id).toMatch(/^https:\/\/(thumb|upload)\.wikimedia\.org\//);
+      expect(c.creditUrl, f.id).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+      expect(c.credit.length, f.id).toBeGreaterThan(20);
+      for (const l of ['pt', 'en'] as const) {
+        expect(c.alt[l].length, `${f.id}/alt/${l}`).toBeGreaterThan(8);
+        expect(c.caption[l].length, `${f.id}/caption/${l}`).toBeGreaterThan(20);
+      }
+    }
+  });
 });

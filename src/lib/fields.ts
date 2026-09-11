@@ -7,6 +7,15 @@ export interface FieldText {
   milestone: string;
 }
 
+/** Capa do campo (briefing): imagem estática no Commons, domínio público, com crédito. */
+export interface FieldCover {
+  src: string;
+  alt: { pt: string; en: string };
+  caption: { pt: string; en: string };
+  credit: string;
+  creditUrl: string;
+}
+
 export interface FieldMeta {
   id: string;
   /** Papel na lei de pré-requisitos (docs/pre-requisitos.md): rampa = entrada,
@@ -15,6 +24,8 @@ export interface FieldMeta {
   blockIds: string[];
   pt: FieldText;
   en: FieldText;
+  /** Capa do briefing (paridade pt/en; só Commons domínio público). */
+  cover: FieldCover;
 }
 
 /**
@@ -48,6 +59,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 0 — Prerequisites',
       tagline: 'Method, terminal and logic — plus a welcome to the machine.',
       milestone: '1945 · the map before the territory'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/TI-Silent-700-745-Keyboard-View.JPG/960px-TI-Silent-700-745-Keyboard-View.JPG',
+      alt: { pt: 'Teclado do terminal TI Silent 700, teclas bege e uma tecla vermelha', en: 'Keyboard of a TI Silent 700 terminal, beige keys and one red key' },
+      caption: { pt: 'O terminal TI Silent 700 (1971): a porta de entrada da máquina — teclado, linha de comando e paciência.', en: 'The TI Silent 700 terminal (1971): the door into the machine — keyboard, command line and patience.' },
+      credit: 'Foto: Engicoder, domínio público / Photo: Engicoder, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:TI-Silent-700-745-Keyboard-View.JPG'
     }
   },
   {
@@ -62,6 +80,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 1 — Mathematics',
       tagline: 'The math code charges. May run in parallel from the start.',
       milestone: '300 BC · Euclid — algorithms before computers'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Title_page_of_Sir_Henry_Billingsley%27s_first_English_version_of_Euclid%27s_Elements%2C_1570_%28560x900%29.jpg/960px-Title_page_of_Sir_Henry_Billingsley%27s_first_English_version_of_Euclid%27s_Elements%2C_1570_%28560x900%29.jpg',
+      alt: { pt: 'Página de rosto de Os Elementos de Euclides, edição de 1570', en: 'Title page of Euclid’s Elements, 1570 edition' },
+      caption: { pt: 'Os Elementos de Euclides, edição de 1570: axiomas, provas e a matemática que o código herdou.', en: 'Euclid’s Elements, 1570 edition: axioms, proofs and the mathematics code inherited.' },
+      credit: 'Página de rosto (1570), domínio público / Title page (1570), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Title_page_of_Sir_Henry_Billingsley%27s_first_English_version_of_Euclid%27s_Elements,_1570_(560x900).jpg'
     }
   },
   {
@@ -76,6 +101,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 2 — Programming',
       tagline: 'Program, organize and test: the daily craft.',
       milestone: '1991 · Python — readable as pseudocode'
+    },
+    cover: {
+      src: 'https://upload.wikimedia.org/wikipedia/commons/6/6e/Grace_Hopper_in_the_1940s.webp',
+      alt: { pt: 'Retrato de Grace Hopper nos anos 1940', en: 'Portrait of Grace Hopper in the 1940s' },
+      caption: { pt: 'Grace Hopper (anos 1940): criou o compilador e ensinou a máquina a ler linguagem humana.', en: 'Grace Hopper (1940s): she built the compiler and taught machines to read human language.' },
+      credit: 'Grace Hopper, anos 1940, domínio público / Grace Hopper in the 1940s, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Grace_Hopper_in_the_1940s.webp'
     }
   },
   {
@@ -90,6 +122,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 3 — Applied',
       tagline: 'Build and ship: from page to service in production.',
       milestone: '1991 · Web + Linux — shipping became power'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/US_Navy_040614-N-7952W-001_Information_Systems_Technician_1st_Class_Thomas_Dull%2C_left%2C_Lt._Stella_Nealy%2C_center%2C_and_Information_Systems_Technician_2nd_Class_Eduardo_Pallanes_study_a_computer_monitor_at_Naval_Network_and_Space.jpg/960px-thumbnail.jpg',
+      alt: { pt: 'Técnicos de sistemas da Marinha dos EUA analisando um monitor', en: 'U.S. Navy information systems technicians studying a monitor' },
+      caption: { pt: 'Sistemas em operação (Marinha dos EUA, 2004): a aplicação só existe quando alguém a usa.', en: 'Systems in operation (U.S. Navy, 2004): an application only exists when someone uses it.' },
+      credit: 'Foto da Marinha dos EUA, domínio público / U.S. Navy photo, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:US_Navy_040614-N-7952W-001_Information_Systems_Technician_1st_Class_Thomas_Dull,_left,_Lt._Stella_Nealy,_center,_and_Information_Systems_Technician_2nd_Class_Eduardo_Pallanes_study_a_computer_monitor_at_Naval_Network_and_Space.jpg'
     }
   },
   {
@@ -104,6 +143,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 4 — Algorithms',
       tagline: 'Measure, structure, divide: the heart of interviews.',
       milestone: '1968 · Dijkstra — shorter paths'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Solutio_problematis_ad_geometriam_situs_pertinentis%2C_Fig._1_-_Cleaned_Up.png/960px-Solutio_problematis_ad_geometriam_situs_pertinentis%2C_Fig._1_-_Cleaned_Up.png',
+      alt: { pt: 'Figura do artigo de Euler sobre as pontes de Königsberg (1736)', en: 'Figure from Euler’s 1736 Königsberg bridges paper' },
+      caption: { pt: 'Königsberg, 1736: Euler prova que não existe caminho — e a teoria dos grafos nasce.', en: 'Königsberg, 1736: Euler proves no such path exists — and graph theory is born.' },
+      credit: 'Gravura do artigo de Euler (1736), domínio público / Euler’s paper figure (1736), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Solutio_problematis_ad_geometriam_situs_pertinentis,_Fig._1_-_Cleaned_Up.png'
     }
   },
   {
@@ -118,6 +164,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 5 — Digital Systems',
       tagline: 'From transistor to machine: representation, gates, memory and what runs underneath.',
       milestone: '1947 · Bardeen, Brattain and Shockley — the transistor'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg/960px-Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg',
+      alt: { pt: 'Glen Beck e Betty Snyder programando o ENIAC, sala cheia de painéis', en: 'Glen Beck and Betty Snyder programming the ENIAC, a hall of panels' },
+      caption: { pt: 'ENIAC (1946): válvulas, interruptores e cabos — o digital no osso.', en: 'ENIAC (1946): vacuum tubes, switches and cables — digital down to the bone.' },
+      credit: 'Foto do Exército dos EUA, domínio público / U.S. Army photo, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg'
     }
   },
   {
@@ -132,6 +185,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 6 — Architecture and Organization',
       tagline: 'ISA, pipeline and cache: where software meets silicon.',
       milestone: '1964 · IBM System/360 — the ISA that split software from hardware'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Cray-1_%281%29.jpg/960px-Cray-1_%281%29.jpg',
+      alt: { pt: 'Supercomputador Cray-1 com o banco circular ao redor', en: 'Cray-1 supercomputer with its circular bench around it' },
+      caption: { pt: 'Cray-1 (1975): arquitetura como escultura — a máquina mais bela já construída.', en: 'Cray-1 (1975): architecture as sculpture — the most beautiful machine ever built.' },
+      credit: 'Foto: NecroBones, domínio público / Photo: NecroBones, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Cray-1_(1).jpg'
     }
   },
   {
@@ -146,6 +206,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 7 — Operating Systems',
       tagline: 'Processes, memory and containers: the OS as manager.',
       milestone: '1969 · Unix — almost everything is a file'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A_computer_operator_works_at_an_IBM_4381_four-window_work_station_in_a_computer_room_at_the_Arnold_Engineering_Development_Center%2C_where_numerous_mainframe_and_super_computers_are_u_-_DPLA_-_b8ef28c4e9b101b7ccc7f2e5ee1a68ed.jpeg/960px-thumbnail.jpeg',
+      alt: { pt: 'Operador em estação IBM 4381 numa sala de computadores iluminada de vermelho', en: 'Operator at an IBM 4381 workstation in a red-lit computer room' },
+      caption: { pt: 'Sala de computadores dos anos 1980: o SO é quem reparte a máquina entre todos.', en: 'A 1980s computer room: the OS is what shares the machine among everyone.' },
+      credit: 'Foto do Departamento de Defesa dos EUA (DPLA), domínio público / U.S. Department of Defense photo (DPLA), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:A_computer_operator_works_at_an_IBM_4381_four-window_work_station_in_a_computer_room_at_the_Arnold_Engineering_Development_Center,_where_numerous_mainframe_and_super_computers_are_u_-_DPLA_-_b8ef28c4e9b101b7ccc7f2e5ee1a68ed.jpeg'
     }
   },
   {
@@ -160,6 +227,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 8 — Networks',
       tagline: 'From HTTP to TCP: packets crossing the planet.',
       milestone: '1983 · TCP/IP — the internet switches on'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Arpanet_logical_map%2C_march_1977.png/960px-Arpanet_logical_map%2C_march_1977.png',
+      alt: { pt: 'Mapa lógico da ARPANET, março de 1977', en: 'ARPANET logical map, March 1977' },
+      caption: { pt: 'ARPANET, 1977: 57 nós ligados por linhas alugadas — o mapa fundador da internet.', en: 'ARPANET, 1977: 57 nodes on leased lines — the founding map of the internet.' },
+      credit: 'Mapa da ARPANET (1977), domínio público / ARPANET map (1977), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Arpanet_logical_map,_march_1977.png'
     }
   },
   {
@@ -174,6 +248,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 9 — Databases',
       tagline: 'Store well, ask fast: from SQL to indexes.',
       milestone: '1970 · Codd — the relational model'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Keypunch_operator_1950_census_IBM_016.jpg/960px-Keypunch_operator_1950_census_IBM_016.jpg',
+      alt: { pt: 'Operadora de perfuratriz de cartões do censo de 1950', en: 'Keypunch operator, 1950 U.S. census' },
+      caption: { pt: 'Cartões perfurados, 1950: o dado entrava perfurado e saía relatório — o ancestral do banco de dados.', en: 'Punched cards, 1950: data went in as holes and came out as reports — the database’s ancestor.' },
+      credit: 'Censo dos EUA (1950), domínio público / U.S. Census Bureau (1950), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Keypunch_operator_1950_census_IBM_016.jpg'
     }
   },
   {
@@ -188,6 +269,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 10 — Languages',
       tagline: 'Recognize, translate, choose: automata, compilers, paradigms.',
       milestone: '1958 · Lisp — code is data'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Motorola_6800_Assembly_Language.png/960px-Motorola_6800_Assembly_Language.png',
+      alt: { pt: 'Listagem em linguagem de montagem do Motorola 6800', en: 'Motorola 6800 assembly language listing' },
+      caption: { pt: 'Listing de assembly do 6800: entre a linguagem e o chip existe um tradutor — objeto de estudo do campo.', en: 'A 6800 assembly listing: between the language and the chip sits a translator — this field’s object of study.' },
+      credit: 'Listing de assembly (Wikimedia Commons), domínio público / Assembly listing, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Motorola_6800_Assembly_Language.png'
     }
   },
   {
@@ -202,6 +290,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 11 — Engineering',
       tagline: 'Build together, ship always: from monolith to deploy.',
       milestone: '2001 · Agile — working software'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Margaret_Hamilton_-_restoration.jpg/960px-Margaret_Hamilton_-_restoration.jpg',
+      alt: { pt: 'Margaret Hamilton ao lado das pilhas de listagens do Apollo', en: 'Margaret Hamilton beside the stacks of Apollo listings' },
+      caption: { pt: 'Margaret Hamilton e o código de voo do Apollo (1969): engenharia de software antes do nome existir.', en: 'Margaret Hamilton and the Apollo flight code (1969): software engineering before the name existed.' },
+      credit: 'NASA, restauração de Adam Cuerden, domínio público / NASA photo, restored by Adam Cuerden, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Margaret_Hamilton_-_restoration.jpg'
     }
   },
   {
@@ -216,6 +311,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 12 — Theory',
       tagline: 'The limits of computing: decide, reduce, encrypt.',
       milestone: '1936 · Turing — what can be decided'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/ARL_EDVAC_01.png/960px-ARL_EDVAC_01.png',
+      alt: { pt: 'Corredor de gabinetes da sala de máquinas do EDVAC', en: 'Cabinet corridor of the EDVAC machine room' },
+      caption: { pt: 'EDVAC (1949): o programa armazenado na memória — a ideia que tornou a computação universal.', en: 'EDVAC (1949): the program stored in memory — the idea that made computing universal.' },
+      credit: 'Foto do Exército dos EUA, domínio público / U.S. Army photo, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:ARL_EDVAC_01.png'
     }
   },
   {
@@ -230,6 +332,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 13 — Distributed',
       tagline: 'Agree with no center: consistency under partition.',
       milestone: '2007 · Dynamo — extreme availability'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg/960px-Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg',
+      alt: { pt: 'Mapa-múndi com as luzes das cidades vistas à noite', en: 'World map of city lights seen at night' },
+      caption: { pt: 'A Terra à noite (DMSP, 1994-95): a malha de luzes que os sistemas distribuídos imitam.', en: 'Earth at night (DMSP, 1994-95): the mesh of lights that distributed systems imitate.' },
+      credit: 'NASA/DMSP, domínio público / NASA/DMSP, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Earth%27s_City_Lights_by_DMSP,_1994-1995_(large).jpg'
     }
   },
   {
@@ -244,6 +353,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 14 — Security',
       tagline: 'Attack to defend: from hashes to pentests.',
       milestone: '1976 · Diffie-Hellman — secrets in public'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Interior_view_shows_large_walk-in_safe_in_main_room._Inscription_on_same_reads_Herring_Hall_Marvin_Safe_Co.%2C_Hamilton%2C_Ohio._Radial_markings_around_combination_lock_are_stains_HAER_WASH%2C18-BAISL%2C1F-4.tif/lossy-page1-960px-thumbnail.tif.jpg',
+      alt: { pt: 'Porta de cofre de aço com mostrador de combinação', en: 'Steel walk-in vault door with combination lock' },
+      caption: { pt: 'Cofre de aço: sigilo, integridade e disponibilidade — a tríade da segurança numa só porta.', en: 'A steel vault: secrecy, integrity, availability — the security triad in a single door.' },
+      credit: 'HAER / Serviço de Parques Nacionais dos EUA, domínio público / HAER, U.S. National Park Service, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Interior_view_shows_large_walk-in_safe_in_main_room._Inscription_on_same_reads_Herring_Hall_Marvin_Safe_Co.,_Hamilton,_Ohio._Radial_markings_around_combination_lock_are_stains_HAER_WASH,18-BAISL,1F-4.tif'
     }
   },
   {
@@ -258,6 +374,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 15 — AI',
       tagline: 'From classic to agent: learn, train and ship.',
       milestone: '2012 · AlexNet — the deep summer'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Organization_of_a_biological_brain_and_a_perceptron.png/960px-Organization_of_a_biological_brain_and_a_perceptron.png',
+      alt: { pt: 'Diagrama de 1958 comparando o cérebro biológico ao perceptron', en: '1958 diagram comparing a biological brain and a perceptron' },
+      caption: { pt: 'Rosenblatt, 1958: o perceptron lado a lado com o cérebro — a pergunta fundadora da IA.', en: 'Rosenblatt, 1958: the perceptron next to the brain — the founding question of AI.' },
+      credit: 'F. Rosenblatt (1958), domínio público / F. Rosenblatt (1958), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Organization_of_a_biological_brain_and_a_perceptron.png'
     }
   },
   {
@@ -273,6 +396,13 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 16 — Fluency',
       tagline: 'Prove and reflect: interviews and ethics.',
       milestone: '2015 · Blind 75 — patterns, not panic'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/LOC_Main_Reading_Room_Highsmith.jpg/960px-LOC_Main_Reading_Room_Highsmith.jpg',
+      alt: { pt: 'Sala de leitura principal da Biblioteca do Congresso', en: 'Main Reading Room of the Library of Congress' },
+      caption: { pt: 'Biblioteca do Congresso: o fim da jornada é saber estudar, perguntar e se apresentar.', en: 'The Library of Congress: the end of the journey is knowing how to study, ask and present yourself.' },
+      credit: 'Carol M. Highsmith, Biblioteca do Congresso, domínio público / Carol M. Highsmith, Library of Congress, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:LOC_Main_Reading_Room_Highsmith.jpg'
     }
   }
 ];
