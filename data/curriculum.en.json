@@ -37644,123 +37644,123 @@
         "quiz": [
           {
             "id": "ddl-q1",
-            "question": "What is a deadlock?",
+            "question": "One thread locks account A then asks for B; another locks B then asks for A. The program freezes. What is the right reading?",
             "options": [
-              "Each thread holds one resource and waits forever on the other's resource",
-              "A thread burning 100% CPU while spinning",
-              "A stack overflow from overly deep recursion",
-              "A disk failure corrupting the database"
+              "It is a data race: the balances become inconsistent",
+              "It is starvation: one of the two never gets a turn",
+              "It is a livelock: both retry without stopping",
+              "It is circular wait: each holds what the other waits for"
             ],
-            "correctIndex": 0,
-            "explanation": "Exactly: circular waiting with no exit — nothing breaks, nothing moves. Spinning at 100% CPU is a different story (spinlock), not deadlock."
+            "correctIndex": 3,
+            "explanation": "Each thread holds one lock and waits for the other's — the cycle A→B→A closes the circular wait, Coffman's fourth condition. A race is an unpredictable result with no cycle; starvation is never getting a turn; livelock is moving without getting anywhere."
           },
           {
             "id": "ddl-q2",
-            "question": "What are Coffman's 4 conditions?",
+            "question": "To prevent deadlock, a system now requires every thread to request all the locks it needs at once, before starting. Which Coffman condition does this rule kill?",
             "options": [
-              "Cache, pipeline, branch, and clock",
-              "Mutual exclusion, hold-and-wait, no preemption, and circular wait",
-              "Mutex, semaphore, monitor, and barrier",
-              "Read, write, execute, and paging"
+              "Mutual exclusion — resources become shareable",
+              "Hold-and-wait — nobody holds anything while waiting",
+              "Circular wait — the order stops mattering",
+              "No preemption — locks can be taken back"
             ],
             "correctIndex": 1,
-            "explanation": "Exactly: all four together close the circle — and killing any one of them already rules out deadlock."
+            "explanation": "Holding a resource while waiting for another is exactly hold-and-wait; asking for everything at once removes the \"while waiting\". Mutual exclusion stays (the resource is still held one at a time) and circular wait only dies with a global order."
           },
           {
             "id": "ddl-q3",
-            "question": "What does the dining philosophers illustrate?",
+            "question": "In the dining philosophers, all five grab the left fork at the same time. What happens?",
             "options": [
-              "A sorting algorithm with 5 comparators",
-              "A network protocol with 5 routers",
-              "Five philosophers contending for five forks and wedging in circular wait",
-              "Five processes adding to the same counter"
+              "Each holds the left and waits for the right — nobody eats",
+              "One philosopher eats twice while the others wait",
+              "The forks come back by timeout and dinner goes on",
+              "Whoever grabs first eats; the others go hungry"
             ],
-            "correctIndex": 2,
-            "explanation": "Exactly: each holds the left fork and waits on the right one — circular wait drawn with cutlery, by Dijkstra (1965)."
+            "correctIndex": 0,
+            "explanation": "Everyone holding one fork and waiting for the second is circular wait in person: nobody lets go because nobody has what the neighbour needs. The classic exits are numbering the forks (global order) or taking both at once."
           },
           {
             "id": "ddl-q4",
-            "question": "Why does global acquisition order prevent deadlock?",
+            "question": "You cannot always impose an acquisition order — sometimes the order comes from outside. Which defence still avoids the endless wait?",
             "options": [
-              "Because ordered locks are faster",
-              "Because it removes the need for a mutex in the critical section",
-              "Because the compiler optimizes ordered locks",
-              "Because it rules out circular wait: everyone locks in the same sequence"
+              "Increasing the number of threads in the process",
+              "Removing all locks from the critical section",
+              "try-lock with timeout: release what you hold and retry",
+              "Lowering the priority of whoever is waiting"
             ],
-            "correctIndex": 3,
-            "explanation": "Exactly: with no opposite orders there is no cycle — A-before-B everywhere in the code and the circle never closes."
+            "correctIndex": 2,
+            "explanation": "With try-lock and timeout nobody waits forever: the thread gives up, releases what it holds and comes back later (preferably with backoff) — circular wait cannot hold if nobody stays stuck. More threads, fewer locks or priority do not change the acquisition order."
           },
           {
             "id": "ddl-q5",
-            "question": "What does the Banker's algorithm do?",
+            "question": "In the banker's algorithm a request is refused even though resources are free. Why?",
             "options": [
-              "It grants the resource only if a safe sequence exists letting everyone finish",
-              "It always aborts the oldest transaction",
-              "It reboots the system on detecting any cycle",
-              "It orders locks by memory address"
+              "Because granting would leave no safe sequence to the end",
+              "Because free resources are reserved for the scheduler",
+              "Because arrival order stops mattering",
+              "Because refusing is always cheaper than deciding"
             ],
             "correctIndex": 0,
-            "explanation": "Exactly: that is avoidance — checking before granting, releasing only the request that keeps the system in a safe state."
+            "explanation": "Avoidance looks at the future: even with free resources, granting may lead to a state where no completion order exists. The banker only hands over if a safe sequence remains — it is pessimistic on purpose."
           },
           {
             "id": "ddl-q6",
-            "question": "How does the database handle deadlock?",
+            "question": "The database detects a cycle in the wait-for graph. What is the typical move?",
             "options": [
-              "It forbids concurrent transactions entirely",
-              "It detects the cycle in the wait-for graph and aborts the cheapest victim transaction",
-              "It restarts the server every hour",
-              "It raises the timeout until the cycle disappears"
+              "Restart the whole server to clear the graph",
+              "Abort the cheapest victim transaction and release its locks",
+              "Wait for the cycle to undo itself over time",
+              "Block new connections until the cycle drains"
             ],
             "correctIndex": 1,
-            "explanation": "Exactly: detection and recovery — let it happen, find the cycle, and roll back the cheapest victim."
+            "explanation": "Detection and recovery: the detector finds the cycle and undoes the cheapest victim — the transaction is aborted, its locks released and the application gets the classic error with a built-in instruction: retry. No server restarts."
           },
           {
             "id": "ddl-q7",
-            "question": "What is the difference between deadlock and livelock?",
+            "question": "Two threads collide, drop everything and retry — always at the same instant, forever. Neither is blocked. This is:",
             "options": [
-              "Livelock is always worse than deadlock",
-              "Deadlock only exists in databases",
-              "In livelock threads move and retry but nobody progresses; in deadlock everything stops",
-              "They are exact synonyms"
+              "Deadlock: the classic circular wait between the two",
+              "Starvation: one of them never gets a turn",
+              "Livelock: synchronized movement without progress",
+              "Race: the shared data becomes inconsistent"
             ],
             "correctIndex": 2,
-            "explanation": "Exactly: stopped (deadlock) versus running without getting anywhere (livelock) — two polite people sidestepping to the same side of the hallway."
+            "explanation": "Deadlock is stopped; here both are active, retrying in step, getting nowhere — livelock. The cure is to de-synchronize with backoff and random jitter, so the retries stop marching together."
           },
           {
             "id": "ddl-q8",
-            "question": "What is starvation and how is it fixed?",
+            "question": "A low-priority thread never gets the lock: every time it is ready, the high-priority one gets there first. Which change attacks the cause?",
             "options": [
-              "Lack of RAM; fixed with swap",
-              "Disk corruption; fixed with backup",
-              "Kernel freeze; fixed with reboot",
-              "A thread that never wins its turn; fixed with fairness, FIFO queues, and priority aging"
+              "Increasing the lock's wait timeout",
+              "Replacing the mutex with busy waiting (spinlock)",
+              "Adding more cores to the machine",
+              "Priority aging: whoever waits long enough gets a turn"
             ],
             "correctIndex": 3,
-            "explanation": "Exactly: hunger for a turn from unfair scheduling — fairness and aging hand the turn back to whoever waits."
+            "explanation": "This is starvation, not deadlock: scheduling is unfair and always rewards the same side. Aging raises the priority of whoever has waited long (or a FIFO lock queue) and returns the turn — timeout, spinning and more cores do not change who is picked next."
           },
           {
             "id": "ddl-q9",
-            "question": "Gotcha: two threads collide, release everything, and retry together forever. What is that?",
+            "question": "A Rust service freezes with two mutexes locked in opposite orders. What is the right reading?",
             "options": [
-              "Livelock: synchronized motion with no progress — the cure is random jitter",
-              "Classic deadlock with circular wait",
-              "A race condition on the counter",
-              "A stack overflow"
+              "It was a deadlock: ownership kills data races, not lock cycles",
+              "Impossible: Rust does not compile code that can freeze",
+              "It was a livelock: the compiler turns deadlock into retries",
+              "Missing unsafe: without unsafe, mutexes do not really lock"
             ],
             "correctIndex": 0,
-            "explanation": "Classic gotcha: nobody is standing still waiting — they are marching in step. Jitter desynchronizes the retries and the system moves."
+            "explanation": "The borrow checker kills data races at compile time but cannot see acquisition order — two mutexes in opposite orders close the circle just like in C or Java. Deadlock is a defect of order; the language only removes the other class of bug."
           },
           {
             "id": "ddl-q10",
-            "question": "Gotcha: does Rust ownership eliminate deadlock?",
+            "question": "Three locks, A, B and C: T1 takes A→B, T2 takes B→C and T3 takes C→A. Which change really breaks the cycle?",
             "options": [
-              "Yes, Rust code never wedges",
-              "No: it wipes out data races at compile time, but mutexes and channels in the wrong order still wedge",
-              "Yes, as long as it uses a single thread",
-              "No, because Rust has no threads"
+              "Increasing the wait timeout on each lock",
+              "Shrinking each thread's critical section to one line",
+              "Ordering every acquisition: A before B, B before C",
+              "Raising the priority of all three threads"
             ],
-            "correctIndex": 1,
-            "explanation": "Classic gotcha: the compiler kills data races, not ordering defects — lock two mutexes backwards in Rust and the deadly embrace closes just the same."
+            "correctIndex": 2,
+            "explanation": "The cycle comes from the order; with one global order (A→B→C everywhere), one side never waits in the forbidden direction and the circle cannot close. A timeout only postpones; a smaller region and higher priority do not touch the acquisition order."
           }
         ],
         "videos": [
@@ -37794,23 +37794,28 @@
             "type": "heading"
           },
           {
-            "text": "Bad luck has a checklist here, published by Coffman in 1971: [deadlock](https://en.wikipedia.org/wiki/Deadlock) only happens with four conditions together — [mutual exclusion](https://en.wikipedia.org/wiki/Mutual_exclusion) (the resource can't be shared, one at a time), hold-and-wait (holding one resource while asking for another), no preemption (nobody can rip the lock out of anyone's hands), and circular wait (A waits on B waits on A). The good news lives in the logic: break any one of the four and the circle never closes — every anti-deadlock strategy is, deep down, a way to murder one condition.",
+            "text": "The bad luck here has a checklist, published by Coffman, Elphick and Shoshani in “System Deadlocks” (ACM Computing Surveys, 1971): a [deadlock](https://en.wikipedia.org/wiki/Deadlock) only happens when four conditions hold together — [mutual exclusion](https://en.wikipedia.org/wiki/Mutual_exclusion) (the resource admits no sharing, one at a time), hold-and-wait (keeping a held resource while asking for another), no preemption (nobody can snatch the lock from anyone's hand) and circular wait (A waits for B who waits for A). The logic is generous: break any one of the four and the circle never closes — every strategy in Step 2 is, at heart, a way to assassinate one specific condition. With a single instance per resource, the pocket test is direct: draw the wait-for graph — nodes are threads, an arrow from A to B when A waits for something B holds — and look for a cycle; a cycle on paper is a deadly embrace in the machine.",
             "type": "paragraph"
           },
           {
-            "text": "The canonical picture is the dining philosophers, [Dijkstra's](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) puzzle (1965): five philosophers around a table, five forks, each needing two to eat — the left one and the right one. If all grab the left fork at once, nobody gets the right one and dinner becomes a wake: circular wait drawn with cutlery. The dinner matters because each cure rehearses a real strategy: numbering the forks and always taking the lowest first (lock hierarchy), seating an arbiter who lets only four sit down (limiting contention), or grab-and-release-on-failure (try-lock with backoff). Full story at the [dining philosophers problem](https://en.wikipedia.org/wiki/Dining_philosophers_problem).",
+            "text": "The canonical image is the dining philosophers, which Dijkstra formulated in 1965 as an exam exercise — five processes and five tape drives, in the original. Hoare gave it the shape that stuck: five philosophers around a table, five forks, and each needs both neighbours' forks to eat spaghetti. If all grab the left fork at once, nobody grabs the right one and dinner becomes a wake: circular wait drawn with cutlery. Published in “Hierarchical Ordering of Sequential Processes” (1971) — the paper where Dijkstra writes “deadly embrace” — the problem works as a catalogue of real strategies: number the forks and always take the lowest first (lock hierarchy — the same global order that fixes the two-account case), pick up both forks at once or none (killing hold-and-wait), or a waiter who seats at most four (limiting contention).",
             "type": "paragraph"
+          },
+          {
+            "type": "code",
+            "language": "c",
+            "code": "pthread_mutex_t account_a = PTHREAD_MUTEX_INITIALIZER;\npthread_mutex_t account_b = PTHREAD_MUTEX_INITIALIZER;\n\nvoid *transfer_1(void *arg) {      /* debits A and credits B */\n    pthread_mutex_lock(&account_a);   /* holds A... */\n    pthread_mutex_lock(&account_b);   /* ...and waits for B */\n    /* transfer funds */\n    pthread_mutex_unlock(&account_b);\n    pthread_mutex_unlock(&account_a);\n}\n\nvoid *transfer_2(void *arg) {      /* debits B and credits A */\n    pthread_mutex_lock(&account_b);   /* holds B... */\n    pthread_mutex_lock(&account_a);   /* ...and waits for A: circle closed */\n    /* transfer funds */\n    pthread_mutex_unlock(&account_a);\n    pthread_mutex_unlock(&account_b);\n}\n\n/* Cure: both lock in the SAME global order — account_a before account_b.\n   transfer_2 becomes a clone of transfer_1. */"
           },
           {
             "text": "Step 2 — Prevent, avoid, detect — or pretend not to see",
             "type": "heading"
           },
           {
-            "text": "There are four postures, and every system picks one: prevention forbids a condition by construction — global acquisition order and lock timeouts kill circular and endless waiting; avoidance checks before granting, like the [Banker's algorithm](https://en.wikipedia.org/wiki/Banker%27s_algorithm), which hands over the resource only if some safe sequence exists that lets everyone finish; detection and recovery lets it happen, draws the wait-for graph, and elects a victim to roll back — what the database does when it aborts the cheapest transaction; and ignoring it is the [ostrich algorithm](https://en.wikipedia.org/wiki/Ostrich_algorithm): head in the sand, because deadlock is rare and rebooting costs less than preventing — confessed Unix and Windows.",
+            "text": "Four postures, and every system picks its own — the bill arrives later. Prevention forbids a condition by construction: a global acquisition order kills circular wait, timeouts kill the endless wait, asking for everything at once kills hold-and-wait. Avoidance checks before granting, like the [banker's algorithm](https://en.wikipedia.org/wiki/Banker%27s_algorithm): it grants only if some safe sequence exists in which everyone finishes — the price is demanding that every process declare its peak demand upfront, a luxury open systems rarely have; that is why the banker shows up in exams and almost never in production. Detection and recovery lets it happen, keeps the wait-for graph and picks a victim: that is what the [database](https://en.wikipedia.org/wiki/Database) does — the detector finds the cycle and aborts the cheapest transaction to undo, and the application gets the classic error (“deadlock detected” in Postgres; “Deadlock found… try restarting transaction” in MySQL) with a built-in instruction: retry. And ignoring is the [ostrich algorithm](https://en.wikipedia.org/wiki/Ostrich_algorithm): head in the sand because deadlock is rare and restarting is cheaper than preventing — the confessed bet of Unix and Windows.",
             "type": "paragraph"
           },
           {
-            "text": "Not every standstill is deadlock: in [livelock](https://en.wikipedia.org/wiki/Livelock) everyone moves and nobody advances — two people sidestepping to the same side of the hallway, or two polite threads that detect the collision, release everything, and retry at exactly the same instant, forever. The cure is desynchronizing: backoff with random jitter so retries stop marching in step. [Starvation](https://en.wikipedia.org/wiki/Starvation_(computer_science)), meanwhile, is hunger for a turn: a ready thread that never wins the lock because scheduling is unfair — priority without aging starves the poor thing. Fairness, FIFO queues, and priority with aging give the turn back to whoever waits.",
+            "text": "Not every freeze is a deadlock: in a livelock everyone moves and nobody advances — two people sidestepping to the same side in a hallway, or two polite threads that detect the collision, drop everything and retry at exactly the same moment, forever. The cure is to de-synchronize: backoff with random jitter so the retries stop marching in step — the same medicine Ethernet invented for collisions (exponential wait with a random draw). [Starvation](https://en.wikipedia.org/wiki/Starvation_(computer_science)) is a different hunger: a ready thread that never gets the lock because scheduling is unfair — priority without aging starves the poor thing while the one above keeps cutting in line. Fairness, FIFO queues and priority with aging return the turn to whoever waits — and note that starvation is not deadlock: the resource moves, it just never moves your way.",
             "type": "paragraph"
           },
           {
@@ -37818,30 +37823,30 @@
             "type": "heading"
           },
           {
-            "text": "Deadlock lives wherever locks live, and each neighborhood pays differently: the database sweeps the wait-for graph and aborts the cheapest victim — one transaction rolled back, the rest moves on; the general-purpose operating system plays ostrich with timeouts and restarts; in your own code three commandments hold — one global acquisition order, a minimal locked region, and try-lock with timeout instead of blocking forever; and modern languages help without saving: [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) ownership wipes out data races at compile time, yet mutexes and channels locked in the wrong order still wedge in Rust exactly as in C — deadlock is a defect of ordering, not of language.",
+            "text": "Deadlock lives wherever there is a lock, and each neighbourhood charges differently. In the [database](https://en.wikipedia.org/wiki/Database), the detector scans the wait-for graph for a cycle and aborts the cheapest victim — short transactions tend to be the victim and tend to suffer less; hence the informal rule of transactional systems: keep transactions short and retry on deadlock errors. In a general-purpose [operating system](https://en.wikipedia.org/wiki/Operating_system), the ostrich rules with timeouts and restarts — restarting one stuck process is cheaper than carrying a detector on the hot path. In your own code, three commandments: a single global acquisition order, the smallest locked region, and try-lock with timeout instead of locking forever; and watch for the disguised variant — spinning (a spinlock) on a single core closes the same circle, because whoever spins never releases what they hold. Modern languages help but do not save you: Rust's ownership eliminates data races at compile time, yet mutexes and channels locked in the wrong order freeze in [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) just like in C — deadlock is a defect of order, not of language.",
             "type": "paragraph"
           },
           {
             "items": [
               {
-                "text": "Dijkstra poses the dining philosophers: five philosophers and five forks exhibit circular wait — the drawing every concurrency course still uses to explain the deadly embrace.",
+                "year": "1965",
                 "title": "Dijkstra's dinner",
-                "year": "1965"
+                "text": "Dijkstra formulates the dining philosophers as an exam exercise (five processes competing for five tape drives, in the original); Hoare soon gives it the forks-and-spaghetti shape. The problem becomes the definitive drawing of circular wait."
               },
               {
-                "text": "Coffman lists the four conditions of deadlock — mutual exclusion, hold-and-wait, no preemption, circular wait: break one and deadlock is gone; every cure is born here.",
+                "year": "1971",
                 "title": "Coffman's 4 conditions",
-                "year": "1971"
+                "text": "Coffman, Elphick and Shoshani publish “System Deadlocks” (ACM Computing Surveys): mutual exclusion, hold-and-wait, no preemption and circular wait — together they close the circle, and every cure is born from killing one of them."
               },
               {
-                "text": "Databases adopt the wait-for graph: let deadlock happen, detect the cycle, and abort the cheapest victim transaction — pragmatism still running in production today.",
-                "title": "Detection in databases",
-                "year": "1980s"
+                "year": "1972",
+                "title": "Holt's graph",
+                "text": "R. C. Holt formalizes the resource allocation graph (“Some Deadlock Properties of Computer Systems”, Computing Surveys): process and resource nodes, hold and wait arrows — a cycle in the graph means a deadlock in the machine; it is the tool detectors use to this day."
               },
               {
-                "text": "Rust 1.0 brings ownership mainstream and wipes out data races at compile time; detectors, sanitizers, and OS wait-for graphs start hunting the cycle before production — the lock stays yours, the safety net grows.",
+                "year": "2015",
                 "title": "Rust and modern tooling",
-                "year": "2015"
+                "text": "Rust 1.0 takes ownership mainstream and eliminates data races at compile time; detectors, sanitizers and OS wait-for graphs hunt the cycle before production — the lock is still yours, the safety net grows."
               }
             ],
             "title": "Timeline",
@@ -37863,7 +37868,7 @@
             "title": "Deadlocks vs Livelocks - Java Concurrency - Java Brains"
           },
           {
-            "text": "Draw the minimal deadly embrace: two threads and two locks in opposite orders, with hold and wait arrows — point at all 4 conditions in the drawing. Rehearse the dinner with 5 coins and 5 real forks, wedging everyone grabbing left. Break it on purpose: impose a global order and watch the circle open; then swap fixed pauses for jittered backoff and watch the livelock vanish. Only move on when you can recite without stumbling which condition each cure kills — prevention, avoidance, detection, and ostrich.",
+            "text": "Draw the minimal deadly embrace: two threads and two locks in opposite orders, with holds and waits as arrows — point at the 4 conditions in the drawing. Rehearse the dinner with 5 coins and 5 real forks and freeze everyone by grabbing from the left. Break it on purpose: impose a global order and watch the circle open; then swap the fixed pause for jittered backoff and watch the livelock vanish. Move on only when you can recite without stammering which condition each cure kills — prevention, avoidance, detection and ostrich. The next entry asks what changes when the problem stops being sharing one CPU and becomes using several real cores.",
             "title": "How to study this entry",
             "type": "callout"
           }

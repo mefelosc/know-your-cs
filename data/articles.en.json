@@ -29937,23 +29937,28 @@
    "type": "heading"
   },
   {
-   "text": "Bad luck has a checklist here, published by Coffman in 1971: [deadlock](https://en.wikipedia.org/wiki/Deadlock) only happens with four conditions together — [mutual exclusion](https://en.wikipedia.org/wiki/Mutual_exclusion) (the resource can't be shared, one at a time), hold-and-wait (holding one resource while asking for another), no preemption (nobody can rip the lock out of anyone's hands), and circular wait (A waits on B waits on A). The good news lives in the logic: break any one of the four and the circle never closes — every anti-deadlock strategy is, deep down, a way to murder one condition.",
+   "text": "The bad luck here has a checklist, published by Coffman, Elphick and Shoshani in “System Deadlocks” (ACM Computing Surveys, 1971): a [deadlock](https://en.wikipedia.org/wiki/Deadlock) only happens when four conditions hold together — [mutual exclusion](https://en.wikipedia.org/wiki/Mutual_exclusion) (the resource admits no sharing, one at a time), hold-and-wait (keeping a held resource while asking for another), no preemption (nobody can snatch the lock from anyone's hand) and circular wait (A waits for B who waits for A). The logic is generous: break any one of the four and the circle never closes — every strategy in Step 2 is, at heart, a way to assassinate one specific condition. With a single instance per resource, the pocket test is direct: draw the wait-for graph — nodes are threads, an arrow from A to B when A waits for something B holds — and look for a cycle; a cycle on paper is a deadly embrace in the machine.",
    "type": "paragraph"
   },
   {
-   "text": "The canonical picture is the dining philosophers, [Dijkstra's](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) puzzle (1965): five philosophers around a table, five forks, each needing two to eat — the left one and the right one. If all grab the left fork at once, nobody gets the right one and dinner becomes a wake: circular wait drawn with cutlery. The dinner matters because each cure rehearses a real strategy: numbering the forks and always taking the lowest first (lock hierarchy), seating an arbiter who lets only four sit down (limiting contention), or grab-and-release-on-failure (try-lock with backoff). Full story at the [dining philosophers problem](https://en.wikipedia.org/wiki/Dining_philosophers_problem).",
+   "text": "The canonical image is the dining philosophers, which Dijkstra formulated in 1965 as an exam exercise — five processes and five tape drives, in the original. Hoare gave it the shape that stuck: five philosophers around a table, five forks, and each needs both neighbours' forks to eat spaghetti. If all grab the left fork at once, nobody grabs the right one and dinner becomes a wake: circular wait drawn with cutlery. Published in “Hierarchical Ordering of Sequential Processes” (1971) — the paper where Dijkstra writes “deadly embrace” — the problem works as a catalogue of real strategies: number the forks and always take the lowest first (lock hierarchy — the same global order that fixes the two-account case), pick up both forks at once or none (killing hold-and-wait), or a waiter who seats at most four (limiting contention).",
    "type": "paragraph"
+  },
+  {
+   "type": "code",
+   "language": "c",
+   "code": "pthread_mutex_t account_a = PTHREAD_MUTEX_INITIALIZER;\npthread_mutex_t account_b = PTHREAD_MUTEX_INITIALIZER;\n\nvoid *transfer_1(void *arg) {      /* debits A and credits B */\n    pthread_mutex_lock(&account_a);   /* holds A... */\n    pthread_mutex_lock(&account_b);   /* ...and waits for B */\n    /* transfer funds */\n    pthread_mutex_unlock(&account_b);\n    pthread_mutex_unlock(&account_a);\n}\n\nvoid *transfer_2(void *arg) {      /* debits B and credits A */\n    pthread_mutex_lock(&account_b);   /* holds B... */\n    pthread_mutex_lock(&account_a);   /* ...and waits for A: circle closed */\n    /* transfer funds */\n    pthread_mutex_unlock(&account_a);\n    pthread_mutex_unlock(&account_b);\n}\n\n/* Cure: both lock in the SAME global order — account_a before account_b.\n   transfer_2 becomes a clone of transfer_1. */"
   },
   {
    "text": "Step 2 — Prevent, avoid, detect — or pretend not to see",
    "type": "heading"
   },
   {
-   "text": "There are four postures, and every system picks one: prevention forbids a condition by construction — global acquisition order and lock timeouts kill circular and endless waiting; avoidance checks before granting, like the [Banker's algorithm](https://en.wikipedia.org/wiki/Banker%27s_algorithm), which hands over the resource only if some safe sequence exists that lets everyone finish; detection and recovery lets it happen, draws the wait-for graph, and elects a victim to roll back — what the database does when it aborts the cheapest transaction; and ignoring it is the [ostrich algorithm](https://en.wikipedia.org/wiki/Ostrich_algorithm): head in the sand, because deadlock is rare and rebooting costs less than preventing — confessed Unix and Windows.",
+   "text": "Four postures, and every system picks its own — the bill arrives later. Prevention forbids a condition by construction: a global acquisition order kills circular wait, timeouts kill the endless wait, asking for everything at once kills hold-and-wait. Avoidance checks before granting, like the [banker's algorithm](https://en.wikipedia.org/wiki/Banker%27s_algorithm): it grants only if some safe sequence exists in which everyone finishes — the price is demanding that every process declare its peak demand upfront, a luxury open systems rarely have; that is why the banker shows up in exams and almost never in production. Detection and recovery lets it happen, keeps the wait-for graph and picks a victim: that is what the [database](https://en.wikipedia.org/wiki/Database) does — the detector finds the cycle and aborts the cheapest transaction to undo, and the application gets the classic error (“deadlock detected” in Postgres; “Deadlock found… try restarting transaction” in MySQL) with a built-in instruction: retry. And ignoring is the [ostrich algorithm](https://en.wikipedia.org/wiki/Ostrich_algorithm): head in the sand because deadlock is rare and restarting is cheaper than preventing — the confessed bet of Unix and Windows.",
    "type": "paragraph"
   },
   {
-   "text": "Not every standstill is deadlock: in [livelock](https://en.wikipedia.org/wiki/Livelock) everyone moves and nobody advances — two people sidestepping to the same side of the hallway, or two polite threads that detect the collision, release everything, and retry at exactly the same instant, forever. The cure is desynchronizing: backoff with random jitter so retries stop marching in step. [Starvation](https://en.wikipedia.org/wiki/Starvation_(computer_science)), meanwhile, is hunger for a turn: a ready thread that never wins the lock because scheduling is unfair — priority without aging starves the poor thing. Fairness, FIFO queues, and priority with aging give the turn back to whoever waits.",
+   "text": "Not every freeze is a deadlock: in a livelock everyone moves and nobody advances — two people sidestepping to the same side in a hallway, or two polite threads that detect the collision, drop everything and retry at exactly the same moment, forever. The cure is to de-synchronize: backoff with random jitter so the retries stop marching in step — the same medicine Ethernet invented for collisions (exponential wait with a random draw). [Starvation](https://en.wikipedia.org/wiki/Starvation_(computer_science)) is a different hunger: a ready thread that never gets the lock because scheduling is unfair — priority without aging starves the poor thing while the one above keeps cutting in line. Fairness, FIFO queues and priority with aging return the turn to whoever waits — and note that starvation is not deadlock: the resource moves, it just never moves your way.",
    "type": "paragraph"
   },
   {
@@ -29961,30 +29966,30 @@
    "type": "heading"
   },
   {
-   "text": "Deadlock lives wherever locks live, and each neighborhood pays differently: the database sweeps the wait-for graph and aborts the cheapest victim — one transaction rolled back, the rest moves on; the general-purpose operating system plays ostrich with timeouts and restarts; in your own code three commandments hold — one global acquisition order, a minimal locked region, and try-lock with timeout instead of blocking forever; and modern languages help without saving: [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) ownership wipes out data races at compile time, yet mutexes and channels locked in the wrong order still wedge in Rust exactly as in C — deadlock is a defect of ordering, not of language.",
+   "text": "Deadlock lives wherever there is a lock, and each neighbourhood charges differently. In the [database](https://en.wikipedia.org/wiki/Database), the detector scans the wait-for graph for a cycle and aborts the cheapest victim — short transactions tend to be the victim and tend to suffer less; hence the informal rule of transactional systems: keep transactions short and retry on deadlock errors. In a general-purpose [operating system](https://en.wikipedia.org/wiki/Operating_system), the ostrich rules with timeouts and restarts — restarting one stuck process is cheaper than carrying a detector on the hot path. In your own code, three commandments: a single global acquisition order, the smallest locked region, and try-lock with timeout instead of locking forever; and watch for the disguised variant — spinning (a spinlock) on a single core closes the same circle, because whoever spins never releases what they hold. Modern languages help but do not save you: Rust's ownership eliminates data races at compile time, yet mutexes and channels locked in the wrong order freeze in [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) just like in C — deadlock is a defect of order, not of language.",
    "type": "paragraph"
   },
   {
    "items": [
     {
-     "text": "Dijkstra poses the dining philosophers: five philosophers and five forks exhibit circular wait — the drawing every concurrency course still uses to explain the deadly embrace.",
+     "year": "1965",
      "title": "Dijkstra's dinner",
-     "year": "1965"
+     "text": "Dijkstra formulates the dining philosophers as an exam exercise (five processes competing for five tape drives, in the original); Hoare soon gives it the forks-and-spaghetti shape. The problem becomes the definitive drawing of circular wait."
     },
     {
-     "text": "Coffman lists the four conditions of deadlock — mutual exclusion, hold-and-wait, no preemption, circular wait: break one and deadlock is gone; every cure is born here.",
+     "year": "1971",
      "title": "Coffman's 4 conditions",
-     "year": "1971"
+     "text": "Coffman, Elphick and Shoshani publish “System Deadlocks” (ACM Computing Surveys): mutual exclusion, hold-and-wait, no preemption and circular wait — together they close the circle, and every cure is born from killing one of them."
     },
     {
-     "text": "Databases adopt the wait-for graph: let deadlock happen, detect the cycle, and abort the cheapest victim transaction — pragmatism still running in production today.",
-     "title": "Detection in databases",
-     "year": "1980s"
+     "year": "1972",
+     "title": "Holt's graph",
+     "text": "R. C. Holt formalizes the resource allocation graph (“Some Deadlock Properties of Computer Systems”, Computing Surveys): process and resource nodes, hold and wait arrows — a cycle in the graph means a deadlock in the machine; it is the tool detectors use to this day."
     },
     {
-     "text": "Rust 1.0 brings ownership mainstream and wipes out data races at compile time; detectors, sanitizers, and OS wait-for graphs start hunting the cycle before production — the lock stays yours, the safety net grows.",
+     "year": "2015",
      "title": "Rust and modern tooling",
-     "year": "2015"
+     "text": "Rust 1.0 takes ownership mainstream and eliminates data races at compile time; detectors, sanitizers and OS wait-for graphs hunt the cycle before production — the lock is still yours, the safety net grows."
     }
    ],
    "title": "Timeline",
@@ -30006,7 +30011,7 @@
    "title": "Deadlocks vs Livelocks - Java Concurrency - Java Brains"
   },
   {
-   "text": "Draw the minimal deadly embrace: two threads and two locks in opposite orders, with hold and wait arrows — point at all 4 conditions in the drawing. Rehearse the dinner with 5 coins and 5 real forks, wedging everyone grabbing left. Break it on purpose: impose a global order and watch the circle open; then swap fixed pauses for jittered backoff and watch the livelock vanish. Only move on when you can recite without stumbling which condition each cure kills — prevention, avoidance, detection, and ostrich.",
+   "text": "Draw the minimal deadly embrace: two threads and two locks in opposite orders, with holds and waits as arrows — point at the 4 conditions in the drawing. Rehearse the dinner with 5 coins and 5 real forks and freeze everyone by grabbing from the left. Break it on purpose: impose a global order and watch the circle open; then swap the fixed pause for jittered backoff and watch the livelock vanish. Move on only when you can recite without stammering which condition each cure kills — prevention, avoidance, detection and ostrich. The next entry asks what changes when the problem stops being sharing one CPU and becomes using several real cores.",
    "title": "How to study this entry",
    "type": "callout"
   }

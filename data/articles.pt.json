@@ -29938,23 +29938,28 @@
    "type": "heading"
   },
   {
-   "text": "O azar aqui tem checklist, publicado por Coffman em 1971: o [impasse](https://pt.wikipedia.org/wiki/Impasse) só acontece com quatro condições juntas — [exclusão mútua](https://pt.wikipedia.org/wiki/Exclus%C3%A3o_m%C3%BAtua) (o recurso não admite divisão, só um por vez), posse-e-espera (segurar um recurso travado enquanto pede outro), sem preempção (ninguém pode arrancar a trava da mão de ninguém) e espera circular (A espera B que espera A). A boa notícia mora na lógica: quebre qualquer uma das quatro e o círculo não fecha — cada estratégia contra deadlock é, no fundo, um jeito de assassinar uma condição.",
+   "text": "O azar aqui tem checklist, publicado por Coffman, Elphick e Shoshani em “System Deadlocks” (ACM Computing Surveys, 1971): o [impasse](https://pt.wikipedia.org/wiki/Impasse) só acontece com quatro condições juntas — [exclusão mútua](https://pt.wikipedia.org/wiki/Exclus%C3%A3o_m%C3%BAtua) (o recurso não admite divisão, só um por vez), posse-e-espera (segurar um recurso travado enquanto pede outro), sem preempção (ninguém pode arrancar a trava da mão de ninguém) e espera circular (A espera B que espera A). A lógica é generosa: quebre qualquer uma das quatro e o círculo nunca fecha — cada estratégia da Etapa 2 é, no fundo, um jeito de assassinar uma condição específica. Com uma instância de cada recurso, o teste de bolso é direto: desenhe o grafo de espera — nós são as threads, seta de A para B quando A espera por algo que B segura — e procure um ciclo; ciclo no papel, abraço mortal na máquina.",
    "type": "paragraph"
   },
   {
-   "text": "A imagem canônica é o jantar dos filósofos, quebra-cabeça de [Dijkstra](https://pt.wikipedia.org/wiki/Edsger_Dijkstra) (1965): cinco filósofos em volta da mesa, cinco garfos, cada um precisa de dois para comer — o da esquerda e o da direita. Se todos pegarem o da esquerda ao mesmo tempo, ninguém pega o da direita e o jantar vira velório: espera circular desenhada com talher. O jantar vale porque cada cura ensaia uma estratégia real: numerar os garfos e pegar sempre o menor primeiro (hierarquia de travas), pôr um árbitro que só deixa quatro sentarem (limitar a contenção) ou tentar pegar e soltar se falhar (try-lock com desistência).",
+   "text": "A imagem canônica é o jantar dos filósofos, que Dijkstra formulou em 1965 como exercício de prova — cinco processos e cinco fitas magnéticas, na versão original. Hoare deu ao problema a forma que pegou: cinco filósofos em volta da mesa, cinco garfos, e cada um precisa dos dois vizinhos para comer espaguete. Se todos pegarem o garfo da esquerda ao mesmo tempo, ninguém pega o da direita e o jantar vira velório: espera circular desenhada com talher. Publicado em “Hierarchical Ordering of Sequential Processes” (1971) — o texto onde Dijkstra escreve “deadly embrace” —, o problema funciona como catálogo de estratégias reais: numerar os garfos e pegar sempre o menor primeiro (hierarquia de travas — a mesma ordem global que resolve o caso das duas contas), pegar os dois garfos de uma vez ou nenhum (matando a posse-e-espera) ou um garçom que só deixa quatro filósofos sentarem (limitando a contenção).",
    "type": "paragraph"
+  },
+  {
+   "type": "code",
+   "language": "c",
+   "code": "pthread_mutex_t conta_a = PTHREAD_MUTEX_INITIALIZER;\npthread_mutex_t conta_b = PTHREAD_MUTEX_INITIALIZER;\n\nvoid *transferencia_1(void *arg) {   /* debita de A e credita em B */\n    pthread_mutex_lock(&conta_a);    /* segura A... */\n    pthread_mutex_lock(&conta_b);    /* ...e espera B */\n    /* transfere */\n    pthread_mutex_unlock(&conta_b);\n    pthread_mutex_unlock(&conta_a);\n}\n\nvoid *transferencia_2(void *arg) {   /* debita de B e credita em A */\n    pthread_mutex_lock(&conta_b);    /* segura B... */\n    pthread_mutex_lock(&conta_a);    /* ...e espera A: o circulo fechou */\n    /* transfere */\n    pthread_mutex_unlock(&conta_a);\n    pthread_mutex_unlock(&conta_b);\n}\n\n/* Cura: as duas trancam SEMPRE na mesma ordem global — conta_a antes de\n   conta_b. A transferencia_2 vira clone da transferencia_1. */"
   },
   {
    "text": "Etapa 2 — Prevenir, evitar, detectar — ou fingir que não viu",
    "type": "heading"
   },
   {
-   "text": "São quatro posturas, e cada sistema escolhe a sua: prevenir é proibir uma condição por construção — ordem global de aquisição e travas com timeout matam a espera circular e a espera infinita; evitar é checar antes de conceder, como o [algoritmo do banqueiro](https://pt.wikipedia.org/wiki/Algoritmo_do_banqueiro), que só entrega o recurso se existir ao menos uma sequência segura até todo mundo terminar; detectar e recuperar é deixar acontecer, desenhar o grafo de espera e eleger uma vítima para desfazer — é o que o [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) faz ao abortar a transação mais barata; e ignorar é o [algoritmo do avestruz](https://pt.wikipedia.org/wiki/Algoritmo_do_avestruz): cabeça na areia porque impasse é raro e reiniciar sai mais barato que prevenir — Unix e Windows confessos.",
+   "text": "São quatro posturas, e cada sistema escolhe a sua — a conta chega depois. Prevenir é proibir uma condição por construção: ordem global de aquisição mata a espera circular, travas com timeout matam a espera infinita, pedir tudo de uma vez mata a posse-e-espera. Evitar é checar antes de conceder, como o [algoritmo do banqueiro](https://pt.wikipedia.org/wiki/Algoritmo_do_banqueiro): só entrega o recurso se existir ao menos uma sequência segura até todo mundo terminar — o preço é exigir que cada processo declare seu pico de demanda de antemão, luxo que sistema aberto raramente tem; é por isso que o banqueiro aparece em prova e quase nunca em produção. Detectar e recuperar é deixar acontecer, manter o grafo de espera e eleger uma vítima: é o que o [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) faz — o detector acha o ciclo e aborta a transação mais barata de desfazer, e o aplicativo recebe o erro clássico (“deadlock detected” no Postgres; “Deadlock found… try restarting transaction” no MySQL) com um recado embutido: retente. E ignorar é o [algoritmo do avestruz](https://pt.wikipedia.org/wiki/Algoritmo_do_avestruz): cabeça na areia porque o impasse é raro e reiniciar sai mais barato que prevenir — a aposta confessa de Unix e Windows.",
    "type": "paragraph"
   },
   {
-   "text": "Nem toda paralisia é deadlock: no livelock todo mundo se mexe e ninguém avança — duas pessoas desviando para o mesmo lado no corredor, ou duas threads educadas que detectam a colisão, soltam tudo e tentam de novo exatamente juntas, para sempre. A cura é dessincronizar: backoff com jitter aleatório para as retentativas não marcharem em passo. Já a [inanição](https://pt.wikipedia.org/wiki/Inani%C3%A7%C3%A3o_(computa%C3%A7%C3%A3o)) é a fome de vez: um thread pronto que nunca ganha a trava porque o escalonamento é injusto — prioridade sem envelhecimento esfomeia o coitado. Justiça (fairness), filas FIFO e prioridade com envelhecimento devolvem a vez a quem espera.",
+   "text": "Nem toda paralisia é deadlock: no livelock todo mundo se mexe e ninguém avança — duas pessoas desviando para o mesmo lado no corredor, ou duas threads educadas que detectam a colisão, soltam tudo e retentam exatamente juntas, para sempre. A cura é dessincronizar: backoff com jitter aleatório para as retentativas não marcharem em passo — o mesmo remédio que o Ethernet inventou para colisões (espera exponencial com sorteio). Já a [inanição](https://pt.wikipedia.org/wiki/Inani%C3%A7%C3%A3o_(computa%C3%A7%C3%A3o)) é a fome de vez: um thread pronto que nunca ganha a trava porque o escalonamento é injusto — prioridade sem envelhecimento esfomeia o coitado enquanto o de cima passa na frente. Justiça (fairness), fila FIFO e prioridade com envelhecimento devolvem a vez a quem espera — e repare que inanição não é deadlock: o recurso anda, só não anda na sua direção.",
    "type": "paragraph"
   },
   {
@@ -29962,30 +29967,30 @@
    "type": "heading"
   },
   {
-   "text": "O impasse mora onde há trava, e cada vizinhança cobra de um jeito: no [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) o detector varre o grafo de espera e aborta a vítima mais barata — transação desfeita, resto segue; no [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional) de uso geral vale o avestruz com timeout e reinício; no seu código valem três mandamentos — ordem global única de aquisição, região travada mínima e try-lock com timeout em vez de travar para sempre; e nas linguagens modernas o compilador ajuda mas não salva: Rust com ownership elimina corrida de dados em tempo de compilação, porém mutex e canal travados em ordem errada continuam travando em [Rust](https://pt.wikipedia.org/wiki/Rust_(linguagem_de_programa%C3%A7%C3%A3o)) como em C — deadlock é defeito de ordem, não de linguagem.",
+   "text": "O impasse mora onde há trava, e cada vizinhança cobra de um jeito. No [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados), o detector varre o grafo de espera em busca de ciclo e aborta a vítima mais barata — transação curta tende a ser a vítima e tende a sofrer menos; daí a regra informal dos sistemas transacionais: mantenha transações curtas e reaja a erro de deadlock retentando. No [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional) de uso geral vale o avestruz com timeout e reinício — reiniciar um processo travado é mais barato que carregar um detector no caminho quente. No seu código valem três mandamentos: ordem global única de aquisição, região travada mínima e try-lock com timeout em vez de travar para sempre; e cuidado com a variante disfarçada — girar (spinlock) em núcleo único fecha o círculo do mesmo jeito, porque quem gira nunca solta o que segura. Nas linguagens modernas o compilador ajuda mas não salva: o ownership do [Rust](https://pt.wikipedia.org/wiki/Rust_(linguagem_de_programa%C3%A7%C3%A3o)) elimina corrida de dados em tempo de compilação, porém mutex e canais travados em ordem errada congelam em Rust como em C — deadlock é defeito de ordem, não de linguagem.",
    "type": "paragraph"
   },
   {
    "items": [
     {
-     "text": "Dijkstra propõe o jantar dos filósofos: cinco filósofos e cinco garfos mostram a espera circular — o desenho que todo curso de concorrência usa até hoje para explicar o abraço mortal.",
+     "year": "1965",
      "title": "O jantar de Dijkstra",
-     "year": "1965"
+     "text": "Dijkstra formula o jantar dos filósofos como exercício de prova (cinco processos disputando cinco fitas magnéticas, na versão original); Hoare logo dá a forma de garfos e espaguete. O problema vira o desenho definitivo da espera circular."
     },
     {
-     "text": "Coffman lista as quatro condições do impasse — exclusão mútua, posse-e-espera, sem preempção, espera circular: quebre uma e o deadlock some; cada cura nasce daqui.",
+     "year": "1971",
      "title": "As 4 condições de Coffman",
-     "year": "1971"
+     "text": "Coffman, Elphick e Shoshani publicam “System Deadlocks” (ACM Computing Surveys): exclusão mútua, posse-e-espera, sem preempção e espera circular — as quatro juntas fecham o círculo, e cada cura nasce de matar uma delas."
     },
     {
-     "text": "Bancos de dados adotam o grafo de espera: deixar o impasse acontecer, detectar o ciclo e abortar a transação vítima mais barata — pragmatismo que roda em produção até hoje.",
-     "title": "Detecção nos bancos de dados",
-     "year": "Anos 1980"
+     "year": "1972",
+     "title": "O grafo de Holt",
+     "text": "R. C. Holt formaliza o grafo de alocação de recursos (“Some Deadlock Properties of Computer Systems”, Computing Surveys): nós de processo e de recurso, setas de posse e de espera — ciclo no grafo, impasse na máquina; é a ferramenta que os detectores usam até hoje."
     },
     {
-     "text": "Rust 1.0 leva ownership ao mainstream e elimina corridas de dados na compilação; detectores, sanitizers e grafos de espera do SO passam a caçar o ciclo antes da produção — a trava continua sua, a rede de proteção cresce.",
+     "year": "2015",
      "title": "Rust e as ferramentas modernas",
-     "year": "2015"
+     "text": "Rust 1.0 leva ownership ao mainstream e elimina corridas de dados na compilação; detectores, sanitizers e grafos de espera dos sistemas operacionais passam a caçar o ciclo antes da produção — a trava continua sua, a rede de proteção cresce."
     }
    ],
    "title": "Linha do tempo",
@@ -30003,11 +30008,11 @@
   },
   {
    "type": "video",
-   "youtubeId": "NUazC4EUG50",
-   "title": "Deadlocks vs Livelocks - Java Concurrency - Java Brains"
+   "youtubeId": "o9wbX9vAlfA",
+   "title": "Sistemas Operacionais – Aula 15 – Tratamento de Deadlocks I"
   },
   {
-   "text": "Desenhe o abraço mortal mínimo: duas threads e duas travas em ordens opostas, com setas de segura e espera — aponte as 4 condições no desenho. Ensaie o jantar com 5 moedas e 5 garfos de verdade e trave todo mundo pegando pela esquerda. Quebre de propósito: imponha ordem global e veja o círculo abrir; depois troque pausa fixa por backoff com jitter e observe o livelock sumir. Só avance quando recitar sem gaguejar qual condição cada cura mata — prevenção, evitação, detecção e avestruz.",
+   "text": "Desenhe o abraço mortal mínimo: duas threads e duas travas em ordens opostas, com setas de segura e espera — aponte as 4 condições no desenho. Ensaie o jantar com 5 moedas e 5 garfos de verdade e trave todo mundo pegando pela esquerda. Quebre de propósito: imponha ordem global e veja o círculo abrir; depois troque pausa fixa por backoff com jitter e observe o livelock sumir. Só avance quando recitar sem gaguejar qual condição cada cura mata — prevenção, evitação, detecção e avestruz. O próximo verbete pergunta o que muda quando o problema deixa de ser dividir uma CPU e passa a ser usar vários núcleos de verdade.",
    "title": "Como estudar este verbete",
    "type": "callout"
   }
