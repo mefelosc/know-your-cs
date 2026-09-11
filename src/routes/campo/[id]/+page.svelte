@@ -3,7 +3,8 @@
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
   import { getBlock, resourceCounts } from '$lib/curriculum';
-  import { FIELDS, getField, fieldScore, isFieldOpen, isFieldDone, isBlockOpen } from '$lib/fields';
+  import { FIELDS, getField, fieldScore, fieldLabel, isFieldOpen, isFieldDone, isBlockOpen } from '$lib/fields';
+  import { youtubeThumb } from '$lib/media';
   import { reviewUnlock } from '$lib/unlock';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
@@ -44,6 +45,11 @@
   }
 
   $: docTitle = field ? `${field[$locale].name} · Know Your CS` : 'Jornada · Know Your CS';
+  $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
+
+  // Trailer do briefing: capa → player inline (zera ao trocar de campo).
+  let playing = false;
+  $: if (fieldId) playing = false;
 </script>
 
 <svelte:head>
@@ -78,17 +84,59 @@
     {:else}
       <a href="/campos" class="inline-block mt-6 text-[13px] text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
 
-      <!-- BRIEFING DO CAMPO -->
+      <!-- BRIEFING DO CAMPO: texto + trailer (capa → player inline, estilo trailer de série) -->
       <header class="mt-2 rounded-3xl hero-dark text-stone-50 dark:bg-[#eef3f6] dark:text-stone-950 p-6 sm:p-8">
-        <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
-          {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {sc.done}/{sc.total} · {pct}%
-        </p>
-        <h1 class="serif text-3xl sm:text-4xl mt-2 font-bold">{field[$locale].name}</h1>
-        <p class="text-[15px] opacity-80 mt-2 max-w-xl leading-relaxed">{field[$locale].tagline}</p>
-        <div class="mt-4 max-w-md"><ProgressBar value={pct} /></div>
-        <p class="mono mt-4 text-[11px] opacity-70">
-          {$t('suggested_load')}: {sc.total} {$t('topics')} · {$t('exp_ritual')}
-        </p>
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,400px)] lg:items-center lg:gap-10">
+          <div>
+            <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
+              {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {sc.done}/{sc.total} · {pct}%
+            </p>
+            <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-60 mt-6">
+              {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
+            </p>
+            <h1 class="serif text-4xl sm:text-5xl mt-1 font-bold tracking-tight">{lbl.title}</h1>
+            <p class="text-[15px] opacity-80 mt-3 max-w-xl leading-relaxed">{field[$locale].tagline}</p>
+            <p class="mono text-[11px] opacity-60 mt-3 tabular-nums">{field[$locale].milestone}</p>
+            <div class="mt-5 max-w-md"><ProgressBar value={pct} /></div>
+            <p class="mono mt-4 text-[11px] opacity-70">
+              {$t('suggested_load')}: {sc.total} {$t('topics')} · {$t('exp_ritual')}
+            </p>
+          </div>
+
+          <figure class="relative overflow-hidden rounded-2xl bg-stone-950 shadow-lg">
+            {#if playing}
+              <iframe
+                class="aspect-video w-full"
+                src={`https://www.youtube-nocookie.com/embed/${field.trailer[$locale].id}?autoplay=1&rel=0`}
+                title={field.trailer[$locale].title}
+                allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            {:else}
+              <button
+                type="button"
+                class="group relative block w-full text-left"
+                aria-label={`${$t('trailer_play')}: ${field.trailer[$locale].title}`}
+                on:click={() => (playing = true)}
+              >
+                <img
+                  src={youtubeThumb(`https://www.youtube.com/watch?v=${field.trailer[$locale].id}`)}
+                  alt=""
+                  loading="lazy"
+                  class="aspect-video w-full object-cover opacity-85 transition duration-300 group-hover:scale-[1.03] group-hover:opacity-100"
+                />
+                <span class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/5 to-black/25" aria-hidden="true"></span>
+                <span class="absolute inset-0 grid place-items-center" aria-hidden="true">
+                  <span class="grid h-14 w-14 place-items-center rounded-full bg-white/95 text-stone-900 text-lg shadow-lg transition group-hover:scale-110">▶</span>
+                </span>
+                <span class="absolute inset-x-0 bottom-0 p-4">
+                  <span class="mono block text-[10px] uppercase tracking-[0.22em] text-white/70">{$t('trailer_label')}</span>
+                  <span class="block text-sm font-semibold text-white leading-snug mt-1">{field.trailer[$locale].title}</span>
+                </span>
+              </button>
+            {/if}
+          </figure>
+        </div>
       </header>
 
       <!-- TRILHA estilo vitrine: fileira horizontal com capas, arrasto e setas -->

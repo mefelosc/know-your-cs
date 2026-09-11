@@ -190,6 +190,8 @@ const dict = {
   exp_next: { pt: 'Continuar', en: 'Continue' },
   exp_ritual: { pt: 'Ler → ver → marcar vistos → quiz 100%', en: 'Read → watch → mark seen → 100% quiz' },
   briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },
+  trailer_label: { pt: 'Trailer do campo', en: 'Field trailer' },
+  trailer_play: { pt: 'Assistir ao trailer', en: 'Watch the trailer' },
   how_read_t: { pt: 'Como ler este bloco', en: 'How to read this block' },
   how_read_d: {
     pt: 'Construção em etapas: cada parte só usa palavras já explicadas acima. Travou? Volte uma etapa — quase sempre é pré-requisito, não inteligência.',

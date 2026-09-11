@@ -7,6 +7,14 @@ export interface FieldText {
   milestone: string;
 }
 
+/** Trailer do campo exibido no briefing — 1 vídeo por idioma (estilo "trailer da série"). */
+export interface FieldTrailer {
+  /** Id de 11 caracteres do vídeo no YouTube (verificado via oEmbed). */
+  id: string;
+  /** Legenda curta do card: tema · canal. */
+  title: string;
+}
+
 export interface FieldMeta {
   id: string;
   /** Papel na lei de pré-requisitos (docs/pre-requisitos.md): rampa = entrada,
@@ -15,6 +23,8 @@ export interface FieldMeta {
   blockIds: string[];
   pt: FieldText;
   en: FieldText;
+  /** Trailer do briefing: capa + player inline (paridade pt/en). */
+  trailer: { pt: FieldTrailer; en: FieldTrailer };
 }
 
 /**
@@ -48,6 +58,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 0 — Prerequisites',
       tagline: 'Method, terminal and logic — plus a welcome to the machine.',
       milestone: '1945 · the map before the territory'
+    },
+    trailer: {
+      pt: { id: 'dy0wpDfnpzo', title: 'A história do ENIAC · TecMundo' },
+      en: { id: 'O5nskjZ_GoI', title: 'Early Computing · Crash Course CS #1' }
     }
   },
   {
@@ -62,6 +76,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 1 — Mathematics',
       tagline: 'The math code charges. May run in parallel from the start.',
       milestone: '300 BC · Euclid — algorithms before computers'
+    },
+    trailer: {
+      pt: { id: 'THieoMyTrLs', title: 'Fundamentos Matemáticos da Computação · UNIVESP' },
+      en: { id: 'fNk_zzaMoSs', title: 'Essence of Linear Algebra · 3Blue1Brown' }
     }
   },
   {
@@ -76,6 +94,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 2 — Programming',
       tagline: 'Program, organize and test: the daily craft.',
       milestone: '1991 · Python — readable as pseudocode'
+    },
+    trailer: {
+      pt: { id: 's3AKKqPclSw', title: 'Conceitos básicos de computação · UNIVESP' },
+      en: { id: '3LPJfIKxwWc', title: 'Lecture 0 — Scratch · CS50x' }
     }
   },
   {
@@ -90,6 +112,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 3 — Applied',
       tagline: 'Build and ship: from page to service in production.',
       milestone: '1991 · Web + Linux — shipping became power'
+    },
+    trailer: {
+      pt: { id: '37SwqREHRGI', title: 'O que estudar antes do React · Rocketseat' },
+      en: { id: 'krfUjg0S2uI', title: 'Build a Simple Website · freeCodeCamp' }
     }
   },
   {
@@ -104,6 +130,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 4 — Algorithms',
       tagline: 'Measure, structure, divide: the heart of interviews.',
       milestone: '1968 · Dijkstra — shorter paths'
+    },
+    trailer: {
+      pt: { id: 'dVXP8lAcE7M', title: 'O que é a Teoria dos Grafos · Bóson' },
+      en: { id: 'rL8X2mlNHPM', title: 'Intro to Algorithms · Crash Course CS #13' }
     }
   },
   {
@@ -118,6 +148,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 5 — Digital Systems',
       tagline: 'From transistor to machine: representation, gates, memory and what runs underneath.',
       milestone: '1947 · Bardeen, Brattain and Shockley — the transistor'
+    },
+    trailer: {
+      pt: { id: 'p3IQU-PmJGU', title: 'Sinal analógico vs digital · Nerdologia' },
+      en: { id: 'gI-qXk7XojA', title: 'Boolean Logic & Logic Gates · Crash Course CS #3' }
     }
   },
   {
@@ -132,6 +166,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 6 — Architecture and Organization',
       tagline: 'ISA, pipeline and cache: where software meets silicon.',
       milestone: '1964 · IBM System/360 — the ISA that split software from hardware'
+    },
+    trailer: {
+      pt: { id: 'J0adFq97U_s', title: 'A CPU por dentro · Curso em Vídeo' },
+      en: { id: 'Ml3-kVYLNr8', title: 'Von Neumann Architecture · Computerphile' }
     }
   },
   {
@@ -146,6 +184,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 7 — Operating Systems',
       tagline: 'Processes, memory and containers: the OS as manager.',
       milestone: '1969 · Unix — almost everything is a file'
+    },
+    trailer: {
+      pt: { id: '_J4CVHgXQ1c', title: 'Tipos e estruturas de SO · UNIVESP' },
+      en: { id: 'XvDZLjaCJuw', title: 'UNIX (1982) · AT&T Archives' }
     }
   },
   {
@@ -160,6 +202,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 8 — Networks',
       tagline: 'From HTTP to TCP: packets crossing the planet.',
       milestone: '1983 · TCP/IP — the internet switches on'
+    },
+    trailer: {
+      pt: { id: '1csTmCZj-io', title: 'Introdução às Redes · UNIVESP' },
+      en: { id: 'sMHzfigUxz4', title: 'How the Internet Works · ByteByteGo' }
     }
   },
   {
@@ -174,6 +220,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 9 — Databases',
       tagline: 'Store well, ask fast: from SQL to indexes.',
       milestone: '1970 · Codd — the relational model'
+    },
+    trailer: {
+      pt: { id: 'pmAxIs5U1KI', title: 'Visão geral de bancos de dados · UNIVESP' },
+      en: { id: 'wY1qqBFnKhk', title: 'Normalização 1NF→5NF · Database Star' }
     }
   },
   {
@@ -188,6 +238,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 10 — Languages',
       tagline: 'Recognize, translate, choose: automata, compilers, paradigms.',
       milestone: '1958 · Lisp — code is data'
+    },
+    trailer: {
+      pt: { id: '7R9ZYaDTAAc', title: 'Do código ao binário · Arthur Takeda' },
+      en: { id: 'xLuKxomEUiQ', title: 'How Compilers Work · Timothy Blumberg' }
     }
   },
   {
@@ -202,6 +256,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 11 — Engineering',
       tagline: 'Build together, ship always: from monolith to deploy.',
       milestone: '2001 · Agile — working software'
+    },
+    trailer: {
+      pt: { id: 'AJmCNoi9NTI', title: 'Introdução à Engenharia de Software · UNIVESP' },
+      en: { id: 'i7twT3x5yv8', title: 'System Design · ByteByteGo' }
     }
   },
   {
@@ -216,6 +274,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 12 — Theory',
       tagline: 'The limits of computing: decide, reduce, encrypt.',
       milestone: '1936 · Turing — what can be decided'
+    },
+    trailer: {
+      pt: { id: 'G4MvFT8TGII', title: 'O Computador de Turing e Von Neumann · Fabio Akita' },
+      en: { id: 'YX40hbAHx3s', title: 'P vs. NP · Computational Complexity Zoo' }
     }
   },
   {
@@ -230,6 +292,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 13 — Distributed',
       tagline: 'Agree with no center: consistency under partition.',
       milestone: '2007 · Dynamo — extreme availability'
+    },
+    trailer: {
+      pt: { id: 'hE9ksH4kOlQ', title: 'O que é um sistema distribuído? · Marcus Carvalho' },
+      en: { id: 'cQP8WApzIQQ', title: 'Lecture 1 · MIT 6.824' }
     }
   },
   {
@@ -244,6 +310,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 14 — Security',
       tagline: 'Attack to defend: from hashes to pentests.',
       milestone: '1976 · Diffie-Hellman — secrets in public'
+    },
+    trailer: {
+      pt: { id: 'JrVS7YsGw8w', title: 'Segurança da Informação, aula 1 · UNIVESP' },
+      en: { id: 'bPVaOlJ6ln0', title: 'Cybersecurity · Crash Course CS #31' }
     }
   },
   {
@@ -258,6 +328,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 15 — AI',
       tagline: 'From classic to agent: learn, train and ship.',
       milestone: '2012 · AlexNet — the deep summer'
+    },
+    trailer: {
+      pt: { id: 'Bcw5YZA-Avw', title: 'Introdução à IA · UNIVESP' },
+      en: { id: 'IHZwWFHWa-w', title: 'Gradient Descent · 3Blue1Brown' }
     }
   },
   {
@@ -273,6 +347,10 @@ export const FIELDS: FieldMeta[] = [
       name: 'Field 16 — Fluency',
       tagline: 'Prove and reflect: interviews and ethics.',
       milestone: '2015 · Blind 75 — patterns, not panic'
+    },
+    trailer: {
+      pt: { id: 'o9xzz_76DBM', title: 'Processos seletivos em big techs · DIO' },
+      en: { id: '1pkOgXD63yU', title: 'Sliding Window · NeetCode' }
     }
   }
 ];
