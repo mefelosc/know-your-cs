@@ -26861,123 +26861,123 @@
  "registradores-pilha-chamadas": [
   {
    "id": "chm-q1",
-   "question": "O que é um registrador?",
+   "question": "A chama B, e B chama C. Quando C termina, qual endereço de retorno é usado primeiro?",
    "options": [
-    "As gavetas rapidíssimas do processador, com nomes fixos",
-    "Um tipo de memória lenta de grande capacidade",
-    "O programa que instala o sistema operacional",
-    "A ventoinha que resfria o processador"
+    "O primeiro empilhado, quando A chamou B — a pilha seria FIFO",
+    "O RA antigo, que o FP guarda para sempre",
+    "Nenhum endereço: cada função usa um registrador fixo de retorno",
+    "O empilhado por último, quando B chamou C — a pilha é LIFO"
    ],
-   "correctIndex": 0,
-   "explanation": "Registrador é a gaveta rapidíssima do processador: poucas unidades, nomes fixos, acesso quase imediato. É onde mora o que está sendo usado agora — o resto espera na memória."
+   "correctIndex": 3,
+   "explanation": "A pilha é LIFO: o último endereço empilhado (o de voltar para dentro de B) é o primeiro consumido. É essa ordem que faz chamadas aninhadas funcionarem sem nenhum contador extra."
   },
   {
    "id": "chm-q2",
-   "question": "O que o registrador RA guarda?",
+   "question": "Uma variável local mora na pilha mesmo com registradores livres. Qual é a razão principal?",
    "options": [
-    "O resultado de todas as somas do programa",
-    "O endereço de retorno — para onde voltar ao fim da função",
-    "O endereço da próxima instrução a executar",
-    "A quantidade de memória livre na máquina"
+    "Registradores são lentos demais para guardar locais",
+    "Cada chamada precisa de cópia própria, e nem toda variável cabe em registrador",
+    "A pilha é mais rápida que os registradores do processador",
+    "Só a pilha é visível para o depurador"
    ],
    "correctIndex": 1,
-   "explanation": "RA guarda o endereço de retorno: para onde o PC deve saltar quando a função terminar. Sem ele, a função não saberia como voltar a quem a chamou."
+   "explanation": "Recursão exige uma cópia dos locais por chamada, e variáveis de endereço conhecido (vetores, ponteiros) precisam de memória. Registradores são o lugar mais rápido — mas sem endereço e sem cópia por frame."
   },
   {
    "id": "chm-q3",
-   "question": "O que é a pilha (stack)?",
+   "question": "O compilador 'derrama' (spill) um valor quando:",
    "options": [
-    "Um cabo que liga o processador à memória",
-    "Um registrador mágico que guarda funções inteiras",
-    "Uma estrutura LIFO: push empilha, pop desempilha",
-    "Um tipo de vírus que empilha arquivos"
+    "o valor é grande demais para caber numa gaveta de 64 bits",
+    "o programa encontra um erro de tipo no meio da expressão",
+    "acabam os registradores livres e o valor desce para a pilha",
+    "a função chama outra função no meio do cálculo das contas"
    ],
    "correctIndex": 2,
-   "explanation": "A pilha é uma estrutura LIFO na memória: push empilha, pop desempilha, e só o topo é acessível. É o camarim das chamadas de função."
+   "explanation": "Spill é o transbordo das gavetas: sem registrador livre, o valor mora na pilha por um tempo e volta depois. Ver muito spill é sinal de que o compilador (ou o código) está pressionando poucos registradores."
   },
   {
    "id": "chm-q4",
-   "question": "Para onde o registrador SP aponta?",
+   "question": "No x86-64, onde vão os argumentos do sétimo em diante?",
    "options": [
-    "Para a primeira instrução do programa",
-    "Para o endereço de retorno da função atual",
-    "Para as variáveis globais do programa",
-    "Para o topo da pilha"
+    "Na pilha — só os seis primeiros cabem em registradores",
+    "Em gavetas extras reservadas do registrador rax",
+    "Num arquivo temporário mantido pelo sistema",
+    "Argumentos além de seis simplesmente não existem"
    ],
-   "correctIndex": 3,
-   "explanation": "SP aponta para o topo da pilha e é ajustado a cada push e pop. A pilha em si mora na memória RAM — o SP é só o dedo que aponta para ela."
+   "correctIndex": 0,
+   "explanation": "A convenção do x86-64 reserva seis registradores para argumentos; do sétimo em diante, tudo vai pela pilha. É por isso que função com muitos parâmetros custa mais — cada acesso extra é um passo na memória."
   },
   {
    "id": "chm-q5",
-   "question": "Uma função A chama B, que chama C. Quantos endereços de retorno estão guardados na pilha?",
+   "question": "Por que a recursão sem caso base estoura a pilha?",
    "options": [
-    "Três — um endereço de retorno por frame empilhado",
-    "Um só, porque o RA é sobrescrito a cada chamada",
-    "Nenhum, pois chamadas aninhadas dispensam retorno",
-    "Infinitos, porque a pilha nunca tem limite"
+    "Porque o processador perde o endereço de retorno logo na primeira volta",
+    "Porque cada chamada empilha um frame e nada desempilha — a pilha acaba",
+    "Porque os registradores ficam cheios de resultados parciais",
+    "Porque a função recomeça do zero a cada volta"
    ],
-   "correctIndex": 0,
-   "explanation": "Cada chamada aninhada empilha seu próprio RA. Com três chamadas uma dentro da outra, há três endereços de retorno guardados — um por frame."
+   "correctIndex": 1,
+   "explanation": "Cada chamada monta um frame novo (RA, FP, locais) e só o desmonta ao retornar. Sem caso base, nada retorna: a pilha enche até o estouro — stack overflow, literalmente sem metáfora."
   },
   {
    "id": "chm-q6",
-   "question": "Pela convenção de chamada, onde vão os argumentos de uma função?",
+   "question": "Um colega afirma: “no x86, cada push aumenta o SP”. Como corrigir?",
    "options": [
-    "Sempre gravados num arquivo temporário",
-    "Os primeiros em registradores combinados, o resto na pilha",
-    "Sempre empilhados na pilha, sem exceção",
-    "Enviados por e-mail ao processador"
+    "Está certo: push sempre soma um valor ao SP",
+    "Push não mexe no SP; quem muda de valor é o PC",
+    "A pilha desce: push subtrai do SP (x86, ARM, RISC-V)",
+    "Só a primeira chamada subtrai; depois o SP fica congelado"
    ],
-   "correctIndex": 1,
-   "explanation": "A convenção manda os primeiros argumentos em registradores combinados e o resto pela pilha. É o contrato de etiqueta que chamador e chamada seguem juntos."
+   "correctIndex": 2,
+   "explanation": "A pilha é descendente nas arquiteturas mainstream: empilhar significa subtrair do SP e escrever no endereço apontado. Pop faz o inverso — soma o SP de volta. A exceção existe, mas é rara."
   },
   {
    "id": "chm-q7",
-   "question": "O que acontece com uma recursão sem caso base?",
+   "question": "Quem preserva rbx, rbp e r12–r15 através de uma chamada?",
    "options": [
-    "Os registradores se multiplicam sozinhos",
-    "O programa roda mais rápido a cada volta",
-    "Estouro de pilha (stack overflow)",
-    "Nada acontece, a pilha é infinita"
+    "O chamador, salvando todos os registradores antes de chamar",
+    "A função chamada, salvando na pilha os que for usar",
+    "O sistema operacional, a cada troca de contexto",
+    "Ninguém: esses registradores são voláteis"
    ],
-   "correctIndex": 2,
-   "explanation": "Sem caso base, cada volta empilha um frame novo até a memória da pilha acabar: stack overflow. É exatamente o que o nome diz — pilha transbordada."
+   "correctIndex": 1,
+   "explanation": "São os callee-saved: quem for usá-los precisa salvá-los na pilha na entrada e restaurá-los na saída. Os temporários (rax, rdi...) são o oposto — o chamador não pode contar com eles."
   },
   {
    "id": "chm-q8",
-   "question": "Qual frase sobre pilha e registradores está CERTA?",
+   "question": "Qual frase sobre pilha e SP está certa?",
    "options": [
-    "A pilha é um registrador gigante dentro do processador",
-    "O SP sempre sobe a cada push, em toda arquitetura",
-    "Registradores e memória RAM são a mesma coisa",
-    "A pilha mora na memória; o SP é só quem aponta para ela"
+    "A pilha é um banco de registradores gigante dentro do processador",
+    "O SP é uma região da memória dedicada à pilha",
+    "A pilha mora na memória; o SP é só quem aponta para o topo dela",
+    "Push e pop copiam dados entre registradores"
    ],
-   "correctIndex": 3,
-   "explanation": "Pegadinha clássica: a pilha mora na memória RAM, e o SP é só um registrador que aponta para o topo dela. Confundir o dedo com o lugar apontado é o erro mais comum do tópico."
+   "correctIndex": 2,
+   "explanation": "A pilha é um trecho da RAM organizado em LIFO; o SP é um registrador-ponteiro para o topo. Registrador é gaveta do processador, memória é o galpão — e o SP é o dedo apontando o que está no topo do galpão."
   },
   {
    "id": "chm-q9",
-   "question": "Quem deve preservar os registradores salvos (callee-saved)?",
+   "question": "Para que serve a convenção de chamada, na prática?",
    "options": [
-    "A função chamada preserva os registradores salvos",
-    "Ninguém precisa preservar nada",
-    "O chamador preserva todos os registradores",
-    "O sistema operacional, sempre"
+    "Para códigos de compiladores e linguagens diferentes se entenderem ao chamar",
+    "Para o depurador encontrar o programa no disco",
+    "Para o sistema operacional escolher o processo vencedor",
+    "Para a CPU detectar estouro de pilha sozinha"
    ],
    "correctIndex": 0,
-   "explanation": "Registradores salvos (callee-saved) devem ser preservados pela função chamada; temporários (caller-saved) ela pode pisar à vontade. Quem garante a etiqueta dos salvos é a chamada, não o chamador."
+   "explanation": "Convenção é contrato de interoperabilidade: sua função pode chamar código compilado ontem por outro compilador. Sem o manual comum, cada biblioteca inventaria seu próprio jeito de passar argumentos."
   },
   {
    "id": "chm-q10",
-   "question": "O que o SP faz a cada push?",
+   "question": "Quando uma função termina, o que acontece com o frame?",
    "options": [
-    "Sobe sempre, em toda arquitetura",
-    "Desce a cada push, na maioria das arquiteturas",
-    "Fica parado no mesmo endereço",
-    "É zerado a cada chamada de função"
+    "O PC continua de onde estava, sem nenhum salto",
+    "A pilha é zerada para a próxima chamada da função",
+    "O RA é apagado e a função recomeça do início",
+    "SP e FP voltam, e o PC salta para o retorno guardado"
    ],
-   "correctIndex": 1,
-   "explanation": "Na maioria das arquiteturas a pilha cresce para endereços menores: cada push desce o SP. Decore pelo gesto — empilhar pratos faz a pilha crescer para baixo no mapa da memória."
+   "correctIndex": 3,
+   "explanation": "Desmontagem na ordem inversa: libera locais, restaura FP e devolve o RA ao PC — o salto de volta. A pilha não é zerada; os bytes velhos ficam lá até a próxima chamada sobrescrever."
   }
  ],
  "modos-enderecamento": [

@@ -27185,123 +27185,123 @@
         "quiz": [
           {
             "id": "chm-q1",
-            "question": "What is a register?",
+            "question": "A calls B, and B calls C. When C finishes, which return address is used first?",
             "options": [
-              "The processor's lightning-fast cubbyholes, with fixed names",
-              "A kind of slow, high-capacity memory",
-              "The program that installs the operating system",
-              "The fan that cools the processor"
+              "The first one pushed, when A called B — the stack would be FIFO",
+              "The old RA, which the FP keeps forever",
+              "No address: every function uses a fixed return register",
+              "The one pushed last, when B called C — the stack is LIFO"
             ],
-            "correctIndex": 0,
-            "explanation": "A register is the processor's lightning-fast cubbyhole: few in number, fixed names, near-instant access. It holds whatever is being used right now — the rest waits in memory."
+            "correctIndex": 3,
+            "explanation": "The stack is LIFO: the last address pushed (the way back into B) is the first one consumed. That order is what makes nested calls work with no extra counter."
           },
           {
             "id": "chm-q2",
-            "question": "What does the RA register hold?",
+            "question": "A local variable lives on the stack even with free registers around. What is the main reason?",
             "options": [
-              "The result of every addition in the program",
-              "The return address — where to go back when the function ends",
-              "The address of the next instruction to run",
-              "The amount of free memory in the machine"
+              "Registers are too slow to hold locals",
+              "Each call needs its own copy, and not every variable fits in a register",
+              "The stack is faster than the processor's registers",
+              "Only the stack is visible to the debugger"
             ],
             "correctIndex": 1,
-            "explanation": "RA holds the return address: where the PC should jump when the function finishes. Without it, the function would not know how to get back to its caller."
+            "explanation": "Recursion demands one copy of the locals per call, and variables with known addresses (arrays, pointers) need memory. Registers are the fastest storage — but addressless and without a per-frame copy."
           },
           {
             "id": "chm-q3",
-            "question": "What is the stack?",
+            "question": "The compiler spills a value when:",
             "options": [
-              "A cable connecting the processor to memory",
-              "A magic register that stores whole functions",
-              "A LIFO structure: push piles on, pop takes off",
-              "A kind of virus that piles up files"
+              "the value is too big to fit in a slot",
+              "the program hits a type error in the expression",
+              "the free registers run out and the value goes to the stack until needed",
+              "the function calls another function mid-computation"
             ],
             "correctIndex": 2,
-            "explanation": "The stack is a LIFO structure in memory: push piles on, pop takes off, and only the top is reachable. It is the dressing room of function calls."
+            "explanation": "A spill is a slot overflow: with no free register, the value lives on the stack for a while and comes back later. Heavy spilling means the compiler (or the code) is squeezing too few registers."
           },
           {
             "id": "chm-q4",
-            "question": "Where does the SP register point?",
+            "question": "On x86-64, where do the 7th and later arguments go?",
             "options": [
-              "At the first instruction of the program",
-              "At the current function's return address",
-              "At the program's global variables",
-              "At the top of the stack"
+              "On the stack — only the first six fit in registers",
+              "Into extra rax slots",
+              "Into a scratch file kept by the system",
+              "Seven arguments never exist"
             ],
-            "correctIndex": 3,
-            "explanation": "SP points at the top of the stack and is adjusted on every push and pop. The stack itself lives in RAM — the SP is just the finger pointing at it."
+            "correctIndex": 0,
+            "explanation": "The x86-64 convention reserves six registers for arguments; from the seventh on, everything rides the stack. That is why functions with many parameters cost more — each extra access is a trip to memory."
           },
           {
             "id": "chm-q5",
-            "question": "Function A calls B, which calls C. How many return addresses are stored on the stack?",
+            "question": "Why does recursion without a base case overflow the stack?",
             "options": [
-              "Three — one return address per stacked frame",
-              "Just one, because RA is overwritten on every call",
-              "None, since nested calls need no return",
-              "Infinitely many, because the stack has no limit"
+              "Because the processor loses the return address on the very first round",
+              "Because every call pushes a frame and nothing pops — the stack runs out",
+              "Because the registers fill up with partial results",
+              "Because the function restarts from scratch each round"
             ],
-            "correctIndex": 0,
-            "explanation": "Each nested call stacks its own RA. With three calls inside one another, three return addresses are stored — one per frame."
+            "correctIndex": 1,
+            "explanation": "Every call builds a new frame (RA, FP, locals) and only tears it down on return. Without a base case nothing returns: the stack fills up to the overflow — stack overflow, literally."
           },
           {
             "id": "chm-q6",
-            "question": "By the calling convention, where do a function's arguments go?",
+            "question": "A colleague claims: \"on x86, every push increases the SP\". How do you correct it?",
             "options": [
-              "Always written to a temporary file",
-              "The first ones in agreed registers, the rest on the stack",
-              "Always pushed on the stack, with no exceptions",
-              "Emailed to the processor"
+              "They are right: push always adds one value to the SP",
+              "Push does not touch the SP; the PC is the one that changes value",
+              "The stack descends: push subtracts from the SP (x86, ARM, RISC-V)",
+              "Only the first call subtracts; afterwards the SP stays frozen"
             ],
-            "correctIndex": 1,
-            "explanation": "The convention sends the first arguments in agreed registers and the rest on the stack. It is the etiquette contract caller and callee follow together."
+            "correctIndex": 2,
+            "explanation": "The stack descends on mainstream architectures: pushing means subtracting from the SP and writing at the address it points to. Popping adds back. Exceptions exist, but they are rare."
           },
           {
             "id": "chm-q7",
-            "question": "What happens with recursion that has no base case?",
+            "question": "Who preserves rbx, rbp and r12–r15 across a call?",
             "options": [
-              "The registers multiply by themselves",
-              "The program runs faster with every round",
-              "Stack overflow",
-              "Nothing happens, the stack is infinite"
+              "The caller, saving every register before calling",
+              "The callee, saving on the stack the ones it will use",
+              "The operating system, on every context switch",
+              "Nobody: those registers are volatile"
             ],
-            "correctIndex": 2,
-            "explanation": "With no base case, every round stacks a fresh frame until the stack memory runs out: stack overflow. Exactly what the name says — a stack that spilled over."
+            "correctIndex": 1,
+            "explanation": "These are the callee-saved set: whoever uses them must save them on the stack at entry and restore them on exit. The temporaries (rax, rdi...) are the opposite — the caller cannot count on them."
           },
           {
             "id": "chm-q8",
-            "question": "Which sentence about stacks and registers is CORRECT?",
+            "question": "Which statement about the stack and the SP is right?",
             "options": [
-              "The stack is a giant register inside the processor",
-              "The SP always moves up on every push, on all architectures",
-              "Registers and RAM are the same thing",
-              "The stack lives in memory; the SP merely points at it"
+              "The stack is a giant register bank inside the processor",
+              "The SP is a memory region dedicated to the stack",
+              "The stack lives in memory; the SP just points to its top",
+              "Push and pop copy data between registers"
             ],
-            "correctIndex": 3,
-            "explanation": "Classic trap: the stack lives in RAM, and the SP is just a register pointing at its top. Mistaking the finger for the place it points at is the most common error in this topic."
+            "correctIndex": 2,
+            "explanation": "The stack is a piece of RAM organized as LIFO; the SP is a pointer register to its top. A register is a processor drawer, memory is the warehouse — and the SP is the finger pointing at the top of the warehouse."
           },
           {
             "id": "chm-q9",
-            "question": "Who must preserve the saved (callee-saved) registers?",
+            "question": "What is the calling convention for, in practice?",
             "options": [
-              "The called function preserves the saved registers",
-              "Nobody needs to preserve anything",
-              "The caller preserves every register",
-              "The operating system, always"
+              "So code from different compilers and languages can call each other",
+              "So the debugger can find the program file on disk",
+              "So the operating system can pick the winning process",
+              "So the CPU can detect stack overflows all by itself"
             ],
             "correctIndex": 0,
-            "explanation": "Saved (callee-saved) registers must be preserved by the called function; temporaries (caller-saved) it may freely trample. The callee guarantees the etiquette for saved registers, not the caller."
+            "explanation": "A convention is an interoperability contract: your function can call code compiled yesterday by another compiler. Without the shared manual, every library would invent its own way of passing arguments."
           },
           {
             "id": "chm-q10",
-            "question": "What does the SP do on every push?",
+            "question": "When a function returns, what happens to the frame?",
             "options": [
-              "It always moves up, on every architecture",
-              "It moves down on every push, on most architectures",
-              "It stays put at the same address",
-              "It is zeroed on every function call"
+              "The PC continues where it was, with no jumps at all",
+              "The stack gets zeroed for the next function call",
+              "The RA gets erased and the function restarts from its top",
+              "SP and FP come back, and the PC jumps to the saved return"
             ],
-            "correctIndex": 1,
-            "explanation": "On most architectures the stack grows toward lower addresses: every push moves the SP down. Memorize it by the gesture — stacking plates grows the pile downward on the memory map."
+            "correctIndex": 3,
+            "explanation": "Teardown in reverse order: free the locals, restore FP and hand the RA back to the PC — the jump home. The stack is not zeroed; the old bytes stay until the next call overwrites them."
           }
         ],
         "videos": [
@@ -27328,7 +27328,7 @@
         "content": [
           {
             "type": "lede",
-            "text": "What if every time your program called a function it had to set up a dressing room — stashing the arguments, noting the way back, and reserving space for local variables, all in microseconds? This block introduces [registers](https://en.wikipedia.org/wiki/Processor_register) (the processor's cubbyholes, including PC, SP, FP, and RA), the [stack](https://en.wikipedia.org/wiki/Call_stack) that grows with push and pop, and the calling convention that decides who saves what. The second topic of Field 4 — CPU and Assembly, right after the ISA."
+            "text": "What if every time your program called a function it had to set up a dressing room — stash the arguments, note the way back and reserve space for local variables, all in microseconds? It does, and nobody sees it: the [registers](https://en.wikipedia.org/wiki/Processor_register) everyone quotes without knowing (PC, SP, FP and RA), the [stack](https://en.wikipedia.org/wiki/Call_stack) that grows with push and pop and the [calling convention](https://en.wikipedia.org/wiki/Calling_convention) that decides who saves what form the invisible protocol of every call — assembled and torn down millions of times per second, under your program's floor."
           },
           {
             "type": "heading",
@@ -27336,7 +27336,7 @@
           },
           {
             "type": "paragraph",
-            "text": "The processor keeps whatever it is using right now in [registers](https://en.wikipedia.org/wiki/Processor_register): a tiny file of lightning-fast cubbyholes, about thirty in modern architectures, each with a fixed name. Four of them are special and sit at the heart of every function call: the PC ([program counter](https://en.wikipedia.org/wiki/Program_counter)), pointing at the next instruction; the SP, pointing at the top of the [stack](https://en.wikipedia.org/wiki/Call_stack); the FP, marking the base of the current frame; and the RA, holding the return address — where to go back when the function finishes. Memorize it like this: PC knows where it is, SP knows where it piles, FP knows where the frame starts, RA knows where to return."
+            "text": "The processor keeps whatever it is using right now in [registers](https://en.wikipedia.org/wiki/Processor_register): a tiny file of lightning-fast cubbyholes, about thirty in modern architectures, each with a fixed name. Four of them are special and sit at the heart of every function call: the PC ([program counter](https://en.wikipedia.org/wiki/Program_counter)), pointing at the next instruction; the SP, pointing at the top of the [stack](https://en.wikipedia.org/wiki/Call_stack); the FP, marking the base of the current frame; and the RA, holding the return address — where to go back when the function finishes. Memorize it like this: PC knows where it is, SP knows where it piles, FP knows where the frame starts, RA knows where to return. On x86-64 the cast has fixed names: rdi, rsi, rdx, rcx, r8 and r9 carry the first six arguments; rax returns the result; and rbx, rbp, r12–r15 make up the team the callee must preserve. Every architecture renames at will — RISC-V uses a0–a7 for arguments and ra for the return — but the roles are the same."
           },
           {
             "type": "paragraph",
@@ -27348,11 +27348,11 @@
           },
           {
             "type": "paragraph",
-            "text": "Calling functions with no rules would be chaos: every programmer would pass arguments differently and nobody would know which registers are safe to use. The [calling convention](https://en.wikipedia.org/wiki/Calling_convention) fixes this like a etiquette contract: the first arguments go in agreed registers, the return value comes back in an agreed register, and the rest travels on the [stack](https://en.wikipedia.org/wiki/Call_stack). The other half of the contract splits registers into two teams: the saved ones, which the called function must preserve, and the temporaries, which it may freely trample. Caller and callee trust each other because both read the same manual."
+            "text": "Calling functions with no rules would be chaos: every programmer would pass arguments differently and nobody would know which registers are safe to use. The [calling convention](https://en.wikipedia.org/wiki/Calling_convention) fixes this like a etiquette contract: the first arguments go in agreed registers, the return value comes back in an agreed register, and the rest travels on the [stack](https://en.wikipedia.org/wiki/Call_stack). The other half of the contract splits registers into two teams: the saved ones, which the called function must preserve, and the temporaries, which it may freely trample. Caller and callee trust each other because both read the same manual. And there is spilling: when the slots run out mid-computation, the compiler pours values onto the stack and brings them back later. A good compiler is one that allocates registers well — and understanding spills explains why seemingly equal code can get faster just by reordering variables."
           },
           {
             "type": "paragraph",
-            "text": "Each call builds its activation frame: push the RA (to know the way back), push the old FP, adjust FP and SP, and reserve room for locals. Nested calls pile frames on top of each other — and recursion is just this taken to the extreme: the same function stacking a fresh frame every round. On return, everything comes apart in reverse order: locals freed, FP and RA restored, and the PC jumps back to the saved address. A stack overflow is exactly what the name says: too many frames, too little memory — recursion with no base case piles up until it falls."
+            "text": "Each call builds its activation frame: push the RA (to know the way back), push the old FP, adjust FP and SP, and reserve room for locals. Nested calls pile frames on top of each other — and recursion is just this taken to the extreme: the same function stacking a fresh frame every round. On return, everything comes apart in reverse order: locals freed, FP and RA restored, and the PC jumps back to the saved address. A stack overflow is exactly what the name says: too many frames, too little memory — recursion with no base case piles up until it falls. It pays to sketch the frame once in a lifetime: leftover arguments → return address → old FP → locals and temporaries. The FP is the stable anchor that finds everything by fixed offsets even as the SP moves during the function — which is why the debugger can show the stacked frame trail (backtrace)."
           },
           {
             "type": "heading",
