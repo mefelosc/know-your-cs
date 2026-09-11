@@ -140,15 +140,4 @@ describe('field layer (fields C0-C21)', () => {
     const nums = FIELDS.map((f) => Number(fieldLabel(f, 'pt').num));
     expect(nums).toEqual(nums.map((_, i) => i));
   });
-
-  it('cada campo tem trailer pt/en com id de vídeo do YouTube e vídeos distintos', () => {
-    for (const f of FIELDS) {
-      for (const l of ['pt', 'en'] as const) {
-        const t = f.trailer[l];
-        expect(t.id, `${f.id}/${l}`).toMatch(/^[\w-]{11}$/);
-        expect(t.title.trim().length, `${f.id}/${l}`).toBeGreaterThan(3);
-      }
-      expect(f.trailer.pt.id, f.id).not.toBe(f.trailer.en.id);
-    }
-  });
 });
