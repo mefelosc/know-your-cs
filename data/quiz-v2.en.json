@@ -38181,66 +38181,66 @@
  "inferencia-vllm": [
   {
    "id": "iv21-q1",
-   "question": "Why is LLM inference described as memory-bound?",
+   "question": "The chat service generates few tokens per second and GPU compute usage is low. What is the explanation?",
    "kind": "multiple",
-   "explanation": "Each generated token is limited by reading weights and the attention cache; memory saturates before compute.",
+   "explanation": "Every token requires reading weights and attention cache; memory bandwidth saturates before compute does. Low FLOPs with low tokens/s is the classic signature of the memory bottleneck.",
    "options": [
-    "Because training uses more memory than inference.",
-    "Because the GPU lacks enough cores to multiply matrices.",
-    "Because the prompt must be downloaded from the internet.",
-    "Because generating each token must read the weights and the KV cache, and memory bandwidth saturates before the FLOPs."
-   ],
-   "correctIndex": 3
-  },
-  {
-   "id": "iv21-q2",
-   "question": "What does the KV cache store?",
-   "kind": "multiple",
-   "explanation": "It keeps the K and V vectors of processed tokens, avoiding recomputation of the history for each new token.",
-   "options": [
-    "The attention keys and values of every token already processed, so they are not recomputed.",
-    "The gradients of each layer during training.",
-    "Only the input embeddings of the prompt.",
-    "The model's quantized weights."
+    "Inference is memory-bound: the GPU waits on memory",
+    "The network is saturated and caps tokens per second",
+    "The model has too few parameters for this task",
+    "The GPU lacks cores to multiply the matrices"
    ],
    "correctIndex": 0
   },
   {
-   "id": "iv21-q3",
-   "question": "How does the KV cache size vary with context?",
+   "id": "iv21-q2",
+   "question": "Without a KV cache, what would it cost to generate token n of a sequence?",
    "kind": "multiple",
-   "explanation": "The cache grows linearly with sequence length, multiplied by layers, heads, and head dimension.",
+   "explanation": "Without the cache, each new token reprocesses the previous n−1 to recompute keys and values — total cost explodes quadratically. With the cache, each step reads the stored state and appends one token: linear cost.",
    "options": [
-    "It stays constant regardless of the number of tokens.",
-    "It grows linearly with the number of tokens in the context.",
-    "It grows with the square of the context.",
-    "It shrinks as more tokens are generated."
+    "Nothing: cost per token would stay the same as today",
+    "One extra disk read for every token generated",
+    "Recalculating the whole history each step — quadratic cost",
+    "Only prefill would get more expensive than today"
+   ],
+   "correctIndex": 2
+  },
+  {
+   "id": "iv21-q3",
+   "question": "70B model, 80 layers, 8 KV heads of dimension 128, FP16 (GQA). How much KV cache per token?",
+   "kind": "multiple",
+   "explanation": "2 × 80 × 8 × 128 × 2 bytes ≈ 320 KB per token. Without GQA (64 KV heads) it would be ~2.6 MB — nearly 8× — and that difference is what makes long contexts in batch possible today.",
+   "options": [
+    "About 40 KB",
+    "About 320 KB",
+    "About 2.6 MB",
+    "About 25 MB"
    ],
    "correctIndex": 1
   },
   {
    "id": "iv21-q4",
-   "question": "Which problem does PagedAttention solve?",
+   "question": "What does PagedAttention change in KV cache management?",
    "kind": "multiple",
-   "explanation": "By paging the cache into fixed-size blocks with a mapping table, it cuts waste and fits more sequences per GPU.",
+   "explanation": "It borrows operating-system virtual memory: fixed-size pages, a mapping table and allocation on demand. Waste nearly disappears and far more simultaneous sequences fit on the same GPU.",
    "options": [
-    "It reduces the number of model layers.",
-    "It removes the need for a KV cache.",
-    "The fragmentation of KV cache memory, by allocating it in blocks mapped through a table.",
-    "It speeds up training through gradient accumulation."
+    "It reduces the number of layers the model keeps in memory",
+    "It removes the need to keep an attention cache around",
+    "It speeds up training with gradient accumulation in batches",
+    "It pages the cache into mapped blocks — waste falls below 4%"
    ],
-   "correctIndex": 2
+   "correctIndex": 3
   },
   {
    "id": "iv21-q5",
-   "question": "What is the key difference between continuous and static batching?",
+   "question": "One long request holds up the whole batch and p95 latency spikes. What is the diagnosis?",
    "kind": "multiple",
-   "explanation": "Continuous batching swaps requests dynamically at each decode step, so one slow request does not hold up the rest.",
+   "explanation": "In static batching nobody leaves before the last one finishes — and the tail pays the bill. Continuous batching swaps requests every decode step: fast ones finish, new ones join, and the GPU does not sit idle.",
    "options": [
-    "Both produce exactly the same p95 latency.",
-    "Static batching always has lower latency than continuous.",
-    "Continuous batching waits for the batch to fill before starting.",
-    "Continuous batching inserts and removes requests at every step, lowering p95 latency under load."
+    "Continuous batching is inserting too many requests at once",
+    "The GPU is too slow for the size of the model",
+    "The KV cache is too small for the current context",
+    "The batch is static: everyone waits for the slowest request"
    ],
    "correctIndex": 3
   },
@@ -38267,38 +38267,38 @@
    "id": "iv21-q7",
    "question": "When is tensor parallelism worth it?",
    "kind": "multiple",
-   "explanation": "It pays off when the model or the load does not fit one board; on small models the extra communication can cost more than it helps.",
+   "explanation": "It shards weights across GPUs and synchronizes every layer — dozens of collective sums per token. It pays when the model or the load does not fit one board, and depends on NVLink: slow interconnect eats the gain.",
    "options": [
-    "When the model does not fit in a single GPU's memory and the weights must be split across them.",
-    "Always, even for small models that fit on a single GPU.",
-    "Only during training, never at inference.",
-    "When you want to reduce on-disk storage cost."
+    "When the model does not fit on one GPU and communication is fast",
+    "Always: splitting the weights across GPUs never costs",
+    "Only in training, where synchronization comes for free",
+    "When you want to save disk space on the training server"
    ],
    "correctIndex": 0
   },
   {
    "id": "iv21-q8",
-   "question": "Which metric best captures the user's perception at the start of the response?",
+   "question": "Users complain about the wait until the FIRST word appears. Which metric and which phase explain it?",
    "kind": "multiple",
-   "explanation": "TTFT measures how long the user waits to see the first word, which is what they feel first.",
+   "explanation": "The wait for the first token is TTFT, and prefill rules it — processing the whole prompt. Tokens per second describe decode, the \"typing speed\" once the answer has started.",
    "options": [
-    "Aggregate server tokens per second.",
-    "Time to first token (TTFT).",
-    "GPU utilization percentage.",
-    "Total requests per day."
+    "Aggregate tokens per second across the whole server",
+    "TTFT: prefill dominates the wait for the first token",
+    "GPU utilization and memory bandwidth in percent",
+    "Average latency measured at the load balancer"
    ],
    "correctIndex": 1
   },
   {
    "id": "iv21-q9",
-   "question": "Which common mistake undermines the predictability of an inference service?",
+   "question": "Mean of 200 ms and p95 of 3 s under high concurrency. What is the right reading?",
    "kind": "multiple",
-   "explanation": "The mean hides the tail; ignoring p95 under load makes a service look good in the report and bad in practice.",
+   "explanation": "The mean hides the tail, and the tail is what generates complaints and timeouts. Without a ceiling on concurrency and context, one giant prompt drags everyone's latency — the p95 chart is the one telling the story.",
    "options": [
-    "Measuring p95 latency in addition to the mean.",
-    "Setting a concurrency limit on the server.",
-    "Measuring only the mean and ignoring the tail (p95) under high concurrency.",
-    "Capping the maximum context length."
+    "The mean is fine, so the tail can be ignored",
+    "High p95 with a low mean is always a network problem, not the service",
+    "The tail is what users feel: cap concurrency and context to fix it",
+    "Just buy a faster GPU and the p95 drops by itself"
    ],
    "correctIndex": 2
   },

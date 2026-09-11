@@ -36392,11 +36392,11 @@
   },
   {
    "type": "paragraph",
-   "text": "A [Server (computing)](https://en.wikipedia.org/wiki/Server_(computing)) for inference rarely slows down for lack of FLOPs. To generate a single token, the model must read all of its weights and the whole attention cache — the GPU spends more time waiting for data to arrive from memory than multiplying matrices. That is why we say inference is memory-bound: memory bandwidth saturates before compute does. Deep learning made these models large enough that this imbalance became the central problem for anyone serving models."
+   "text": "An inference [Server (computing)](https://en.wikipedia.org/wiki/Server_(computing)) rarely slows down for lack of FLOPs. To generate a single token, the model must read all of its weights and the whole attention cache — the GPU spends more time waiting for data to arrive from memory than multiplying matrices. The arithmetic is harsh: a 70B model in FP16 holds about 140 GB of weights, and each decoding step reads that entire amount, no matter how few FLOPs it does. That is why we say inference is memory-bound: memory bandwidth saturates before compute does. It is also why batching helps so much — the same weights read in one pass serve every request in the batch at once."
   },
   {
    "type": "paragraph",
-   "text": "The practical consequence is direct: optimizing inference is, above all, optimizing memory traffic. Shrinking what must be read per step, reusing what was already computed, and grouping work in parallel pay off more than buying faster GPUs. It is the same logic as any AI system in production: the real cost comes from moving data, not from doing arithmetic."
+   "text": "The practical consequence is direct: optimizing inference is, above all, optimizing memory traffic. Shrinking what must be read per step (quantization), reusing what was already computed (caching) and grouping work in parallel (batching) pay off more than buying faster GPUs. The logic of any AI system in production applies: the real cost comes from moving data, not from doing arithmetic."
   },
   {
    "type": "heading",
@@ -36408,7 +36408,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Its size grows linearly with context: roughly 2 (K and V) × number of layers × number of heads × head dimension × sequence length × bytes per value. A 32k-token context on a 70B model can consume tens of gigabytes of cache alone. A huge context is not just 'more text': it is memory that is no longer available to serve more requests at the same time."
+   "text": "Its size grows linearly with context: 2 (K and V) × number of layers × KV heads × head dimension × sequence length × bytes per value. In today's numbers: a 70B model with 80 layers and 8 KV heads of dimension 128 (GQA) spends 2 × 80 × 8 × 128 × 2 bytes ≈ 320 KB per token in FP16 — a 32k-token context eats about 10 GB of cache alone. Without GQA, with 64 KV heads, it would be nearly 8× that. A huge context is not just \"more text\": it is memory that is no longer available to serve more requests at the same time."
   },
   {
    "type": "heading",
@@ -36416,11 +36416,11 @@
   },
   {
    "type": "paragraph",
-   "text": "Allocating the KV cache as one contiguous block per request wastes memory: reserved space is never used and, once memory fragments, the GPU cannot fit new requests. PagedAttention fixes this by treating the cache as fixed-size pages mapped through a table — essentially indexing memory applied to attention."
+   "text": "Allocating the KV cache as one contiguous block per request wastes memory in three ways: reservation for a maximum length that may never arrive, internal fragmentation (the allocator's rounding) and external fragmentation (scattered holes that block a new sequence even when total memory is free). The vLLM paper measured that earlier systems used only 20–38% of the allocated cache. PagedAttention fixes this by treating the cache as fixed-size pages mapped through a table — operating-system virtual memory applied to attention: allocation on demand, no contiguity required."
   },
   {
    "type": "paragraph",
-   "text": "With paged blocks, two sequences can share identical pages (the same prefix, for instance) and allocation becomes almost waste-free. The result is more simultaneous sequences on the same GPU — that is, more [Throughput](https://en.wikipedia.org/wiki/Throughput) for the same money."
+   "text": "With paged blocks, two sequences can share identical pages (the same system prefix, say), with copy-on-write when their paths diverge — and waste drops below 4%, against the 60–80% typical of contiguous allocation. The result is more simultaneous sequences on the same GPU — that is, more [Throughput](https://en.wikipedia.org/wiki/Throughput) for the same money."
   },
   {
    "type": "heading",
@@ -36428,11 +36428,11 @@
   },
   {
    "type": "paragraph",
-   "text": "Serving a request has two phases. Prefill processes the whole prompt in parallel and tends to be compute-bound; decode generates one token per step, always reading the KV cache, and is memory-bound. Prefill dominates time to first token; decode dominates tokens per second."
+   "text": "Serving a request has two phases. Prefill processes the whole prompt at once, in parallel, and tends to be compute-bound; decode generates one token per step, always rereading the KV cache, and is memory-bound. Prefill dominates time to first token (TTFT); decode dominates time per output token (TPOT) — what users feel as \"time to start\" and \"typing speed\"."
   },
   {
    "type": "paragraph",
-   "text": "Static batching gathers a batch of requests and only releases when all of them finish — one slow request holds up the rest and the tail (p95) explodes. Continuous batching inserts and removes requests at every decoding step, keeping the GPU busy without penalizing whoever arrived later. It is the difference between a single queue and [Scheduling (computing)](https://en.wikipedia.org/wiki/Scheduling_(computing)) that continuously hands out work, plus [Concurrency (computer science)](https://en.wikipedia.org/wiki/Concurrency_(computer_science)) control to bound how much runs at once."
+   "text": "Static batching gathers a batch of requests and only releases when all of them finish — one slow request holds up the rest and the tail (p95) explodes. Continuous batching — iteration-level scheduling, introduced by the Orca system (OSDI 2022) — inserts and removes requests at every decoding step, keeping the GPU busy without penalizing whoever arrived later. It is the difference between a single stuck queue and [Scheduling (computing)](https://en.wikipedia.org/wiki/Scheduling_(computing)) that continuously hands out work."
   },
   {
    "type": "heading",
@@ -36440,7 +36440,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Tensor parallelism shards the weights of each layer across several GPUs and synchronizes at every step. It pays off when the model does not fit on one GPU or when a single board cannot handle the load; for small models, the extra communication can cost more than it helps."
+   "text": "Tensor parallelism shards the weights of each layer across several GPUs and synchronizes at every step — one collective sum per layer, dozens of times per generated token. It pays off when the model does not fit on one GPU or when a single board cannot handle the load; what makes it viable is fast interconnect (NVLink inside the server, not Ethernet across machines). For small models, the synchronization toll costs more than it helps."
   },
   {
    "type": "paragraph",
@@ -36457,22 +36457,22 @@
     {
      "year": "2017",
      "title": "Attention Is All You Need",
-     "text": "The transformer establishes attention as the central operation and creates the state that would become the KV cache."
-    },
-    {
-     "year": "2020",
-     "title": "Serving in production",
-     "text": "Teams start separating prefill and decode and measuring time to first token, tokens per second, and p95 latency."
+     "text": "Vaswani and team establish attention as the transformer's central operation — and create the per-token state (K and V) that would become the KV cache."
     },
     {
      "year": "2022",
      "title": "Continuous batching",
-     "text": "Continuous batching replaces the static batch and dramatically improves throughput under mixed load."
+     "text": "Orca (OSDI 2022) shows iteration-level scheduling: swapping requests every step instead of waiting for the whole batch — throughput under mixed load jumps."
     },
     {
      "year": "2023",
      "title": "PagedAttention and vLLM",
-     "text": "PagedAttention pages the KV cache and reduces fragmentation, enabling far more sequences per GPU."
+     "text": "Kwon and team (SOSP 2023) page the KV cache with a block table: waste drops from 60–80% to under 4%, and far more sequences fit per GPU."
+    },
+    {
+     "year": "2024",
+     "title": "The pattern spreads",
+     "text": "Continuous batching and paged cache become checklist items for open engines (TGI, TensorRT-LLM, SGLang with RadixAttention), and prefix caching reuses prefill across similar requests."
     }
    ]
   },
@@ -36484,7 +36484,7 @@
   {
    "type": "callout",
    "title": "The bottleneck is memory, not math",
-   "text": "Generate less, reread less, and group better. A paged KV cache, continuous batching, and a bounded context do more for latency and cost than any faster GPU. And remember: a good mean with a bad p95 is still a bad service."
+   "text": "Generate less, reread less, and group better. A paged KV cache, continuous batching, and a bounded context do more for latency and cost than any faster GPU. And remember: a good mean with a bad p95 is still a bad service. The next entry goes up a floor: if serving is remembering and rereading fast, an agent is that in a loop — think, act, observe and repeat inside a budget."
   }
  ],
  "agentes-react": [

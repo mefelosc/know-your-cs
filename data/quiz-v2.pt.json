@@ -38181,66 +38181,66 @@
  "inferencia-vllm": [
   {
    "id": "iv21-q1",
-   "question": "Por que a inferência de LLMs é descrita como memory-bound?",
+   "question": "O serviço de chat gera poucos tokens por segundo e a GPU mostra uso de cálculo baixo. Qual é a explicação?",
    "kind": "multiple",
-   "explanation": "O gargalo de cada token gerado é ler pesos e cache de atenção; a memória satura antes do cálculo.",
+   "explanation": "Cada token exige ler pesos e cache de atenção; a banda de memória satura antes do poder de cálculo. Uso baixo de FLOPs com tokens/s baixo é a assinatura clássica do gargalo de memória.",
    "options": [
-    "Porque o treino consome mais memória do que a inferência.",
-    "Porque a GPU não tem núcleos suficientes para multiplicar matrizes.",
-    "Porque o prompt precisa ser baixado da internet.",
-    "Porque gerar cada token exige ler os pesos e o KV cache, e a banda de memória satura antes dos FLOPs."
-   ],
-   "correctIndex": 3
-  },
-  {
-   "id": "iv21-q2",
-   "question": "O que o KV cache armazena?",
-   "kind": "multiple",
-   "explanation": "Ele guarda os vetores K e V dos tokens já processados, evitando recomputar o histórico a cada novo token.",
-   "options": [
-    "As chaves e valores de atenção de cada token já processado, para não recomputá-los.",
-    "Os gradientes de cada camada durante o treino.",
-    "Apenas os embeddings de entrada do prompt.",
-    "Os pesos quantizados do modelo."
+    "A inferência é memory-bound: a GPU espera pela memória",
+    "A rede está saturada e limita os tokens por segundo",
+    "O modelo tem poucos parâmetros para esta tarefa",
+    "A GPU não tem núcleos suficientes para as matrizes"
    ],
    "correctIndex": 0
   },
   {
-   "id": "iv21-q3",
-   "question": "Como o tamanho do KV cache varia com o contexto?",
+   "id": "iv21-q2",
+   "question": "Sem KV cache, qual seria o custo de gerar o token n de uma sequência?",
    "kind": "multiple",
-   "explanation": "O cache cresce linearmente com o comprimento da sequência, multiplicado por camadas, cabeças e dimensão da cabeça.",
+   "explanation": "Sem o cache, cada token novo reprocessa os n−1 anteriores para recalcular chaves e valores — o custo total explode quadraticamente. Com o cache, cada passo lê o estado guardado e agrega um token: custo linear.",
    "options": [
-    "Fica constante, independentemente do número de tokens.",
-    "Cresce linearmente com o número de tokens no contexto.",
-    "Cresce com o quadrado do contexto.",
-    "Diminui à medida que mais tokens são gerados."
+    "Nada: o custo por token seria o mesmo de hoje",
+    "Uma leitura de disco a mais para cada token gerado",
+    "Reprocessar todo o histórico a cada passo — custo quadrático",
+    "Somente o prefill ficaria mais caro que hoje"
+   ],
+   "correctIndex": 2
+  },
+  {
+   "id": "iv21-q3",
+   "question": "Modelo de 70B, 80 camadas, 8 cabeças de KV de dimensão 128, FP16 (GQA). Quanto o KV cache ocupa por token?",
+   "kind": "multiple",
+   "explanation": "2 × 80 × 8 × 128 × 2 bytes ≈ 320 KB por token. Sem GQA (64 cabeças de KV) seria ~2,6 MB — quase 8× mais; é essa diferença que permite contextos longos em batch hoje.",
+   "options": [
+    "Cerca de 40 KB",
+    "Cerca de 320 KB",
+    "Cerca de 2,6 MB",
+    "Cerca de 25 MB"
    ],
    "correctIndex": 1
   },
   {
    "id": "iv21-q4",
-   "question": "Qual problema o PagedAttention resolve?",
+   "question": "O que o PagedAttention muda na gestão do KV cache?",
    "kind": "multiple",
-   "explanation": "Ao paginar o cache em blocos de tamanho fixo com tabela de mapeamento, ele corta o desperdício e permite mais sequências por GPU.",
+   "explanation": "Ele empresta a memória virtual do sistema operacional: páginas de tamanho fixo, tabela de mapeamento e alocação sob demanda. O desperdício quase desaparece e cabem muito mais sequências simultâneas na mesma GPU.",
    "options": [
-    "Reduz o número de camadas do modelo.",
-    "Elimina a necessidade de KV cache.",
-    "A fragmentação de memória do KV cache, alocando-o em blocos mapeados por tabela.",
-    "Acelera o treino com acumulação de gradiente."
+    "Reduz o número de camadas ativas do modelo em memória",
+    "Elimina a necessidade de manter cache de atenção",
+    "Acelera o treino com acumulação de gradiente em lote",
+    "Pagina o cache em blocos mapeados — desperdício cai a menos de 4%"
    ],
-   "correctIndex": 2
+   "correctIndex": 3
   },
   {
    "id": "iv21-q5",
-   "question": "Qual é a diferença central entre batching contínuo e batching estático?",
+   "question": "Uma requisição longa segura o lote inteiro e a latência p95 dispara. Qual é o diagnóstico?",
    "kind": "multiple",
-   "explanation": "O batching contínuo troca requisições dinamicamente a cada passo de decode, evitando que uma requisição lenta segure as demais.",
+   "explanation": "No lote estático, ninguém sai antes do último terminar — e a cauda paga a conta. O batching contínuo troca requisições a cada passo de decode: os rápidos saem, os novos entram, e a GPU não fica esperando.",
    "options": [
-    "Ambos produzem exatamente a mesma latência p95.",
-    "O estático sempre tem latência menor do que o contínuo.",
-    "O contínuo espera o lote encher antes de começar.",
-    "O contínuo insere e remove requisições a cada passo, reduzindo a latência p95 sob carga."
+    "O batching contínuo está inserindo requisições demais",
+    "A GPU é lenta demais para o tamanho do modelo",
+    "O KV cache está pequeno para o contexto atual",
+    "O lote é estático: todos esperam a requisição mais lenta"
    ],
    "correctIndex": 3
   },
@@ -38267,38 +38267,38 @@
    "id": "iv21-q7",
    "question": "Quando o tensor parallel vale a pena?",
    "kind": "multiple",
-   "explanation": "Ele compensa quando o modelo ou a carga não cabem em uma placa; em modelos pequenos, a comunicação extra pode custar mais do que ajuda.",
+   "explanation": "Ele fatia os pesos entre GPUs e sincroniza a cada camada — dezenas de somas coletivas por token. Compensa quando o modelo ou a carga não cabem numa placa, e depende de NVLink: comunicação lenta come o ganho.",
    "options": [
-    "Quando o modelo não cabe na memória de uma única GPU e os pesos precisam ser divididos entre elas.",
-    "Sempre, mesmo para modelos pequenos que cabem em uma GPU.",
-    "Somente no treino, nunca na inferência.",
-    "Quando se quer reduzir o custo de armazenamento em disco."
+    "Quando o modelo não cabe em uma GPU e a comunicação é rápida",
+    "Sempre: dividir os pesos entre GPUs nunca tem custo",
+    "Somente no treino, onde a sincronização sai de graça",
+    "Quando se quer economizar espaço em disco no servidor"
    ],
    "correctIndex": 0
   },
   {
    "id": "iv21-q8",
-   "question": "Qual métrica melhor captura a percepção do usuário no início da resposta?",
+   "question": "O usuário reclama da demora até a PRIMEIRA palavra aparecer. Qual métrica e qual fase explicam isso?",
    "kind": "multiple",
-   "explanation": "O TTFT mede quanto o usuário espera até ver a primeira palavra, que é o que ele sente primeiro.",
+   "explanation": "A espera até o primeiro token é o TTFT, e quem manda nele é o prefill — processar o prompt inteiro. Tokens por segundo descrevem o decode, a \"velocidade de digitação\" depois que a resposta começou.",
    "options": [
-    "Tokens por segundo agregados do servidor.",
-    "Time to first token (TTFT).",
-    "Utilização de GPU em porcentagem.",
-    "Número total de requisições por dia."
+    "Tokens por segundo agregados de todo o servidor",
+    "TTFT: o prefill domina a espera até o primeiro token",
+    "Utilização da GPU e da banda de memória do servidor",
+    "Latência média medida no balanceador de carga"
    ],
    "correctIndex": 1
   },
   {
    "id": "iv21-q9",
-   "question": "Qual erro comum compromete a previsibilidade de um serviço de inferência?",
+   "question": "Média de 200 ms e p95 de 3 s sob concorrência alta. Qual é a leitura certa?",
    "kind": "multiple",
-   "explanation": "A média esconde a cauda; sem olhar o p95 sob concorrência, o serviço parece bom no relatório e ruim na prática.",
+   "explanation": "A média esconde a cauda, e é a cauda que gera reclamação e timeout. Sem teto de concorrência e de contexto, um prompt gigante arrasta a latência de todo mundo — o gráfico de p95 é que conta a história.",
    "options": [
-    "Medir a latência p95 além da média.",
-    "Definir um limite de concorrência no servidor.",
-    "Medir apenas a média e ignorar a cauda (p95) sob concorrência alta.",
-    "Limitar o tamanho máximo do contexto."
+    "A média está boa, então a cauda pode ser ignorada",
+    "P95 alto com média baixa é sempre problema de rede, não do serviço",
+    "É a cauda que o usuário sente: limitar concorrência e contexto resolve",
+    "Basta comprar uma GPU mais rápida que o p95 cai sozinho"
    ],
    "correctIndex": 2
   },

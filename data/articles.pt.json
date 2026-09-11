@@ -36393,11 +36393,11 @@
   },
   {
    "type": "paragraph",
-   "text": "Um [Servidor](https://pt.wikipedia.org/wiki/Servidor) de inferência raramente fica lento por falta de FLOPs. Para gerar um único token, o modelo precisa ler todos os seus pesos e todo o cache de atenção — a GPU passa mais tempo esperando os dados chegarem da memória do que multiplicando matrizes. É por isso que dizemos que a inferência é memory-bound: a banda de memória satura antes do poder de cálculo. A [Aprendizagem profunda](https://pt.wikipedia.org/wiki/Aprendizagem_profunda) tornou esses modelos grandes o suficiente para que esse desequilíbrio virasse o problema central de quem serve modelos."
+   "text": "Um [Servidor](https://pt.wikipedia.org/wiki/Servidor) de inferência raramente fica lento por falta de FLOPs. Para gerar um único token, o modelo precisa ler todos os seus pesos e todo o cache de atenção — a GPU passa mais tempo esperando os dados chegarem da memória do que multiplicando matrizes. A conta é dura: um modelo de 70B em FP16 guarda cerca de 140 GB de pesos, e cada passo de decodificação lê esse montante inteiro, faça um FLOP que for. É por isso que dizemos que a inferência é memory-bound: a [banda de memória](https://pt.wikipedia.org/wiki/Largura_de_banda) satura antes do poder de cálculo. E é também por isso que lote ajuda tanto — o mesmo peso lido na mesma passada serve todos os pedidos do lote de uma vez."
   },
   {
    "type": "paragraph",
-   "text": "A consequência prática é direta: otimizar inferência é, antes de tudo, otimizar o tráfego de memória. Reduzir o tamanho do que se lê por passo, reaproveitar o que já foi calculado e agrupar trabalho em paralelo rendem mais do que comprar GPUs mais rápidas. Vale a mesma lógica de qualquer sistema de [Inteligência artificial](https://pt.wikipedia.org/wiki/Intelig%C3%AAncia_artificial) em produção: o custo real vem de mover dados, não de fazer contas."
+   "text": "A consequência prática é direta: otimizar inferência é, antes de tudo, otimizar o tráfego de memória. Reduzir o que se lê por passo (quantização), reaproveitar o que já foi calculado (cache) e agrupar trabalho em paralelo (lote) rendem mais do que comprar GPUs mais rápidas. Vale a lógica de qualquer sistema de [Inteligência artificial](https://pt.wikipedia.org/wiki/Intelig%C3%AAncia_artificial) em produção: o custo real vem de mover dados, não de fazer contas."
   },
   {
    "type": "heading",
@@ -36409,7 +36409,7 @@
   },
   {
    "type": "paragraph",
-   "text": "O tamanho cresce linearmente com o contexto: grosso modo, 2 (K e V) × número de camadas × número de cabeças × dimensão da cabeça × comprimento da sequência × bytes por valor. Um contexto de 32 mil tokens em um modelo de 70B pode consumir dezenas de gigabytes só de cache. Contexto gigante não é apenas 'mais texto': é memória que deixa de sobrar para atender mais requisições ao mesmo tempo."
+   "text": "O tamanho cresce linearmente com o contexto: 2 (K e V) × número de camadas × cabeças de KV × dimensão da cabeça × comprimento da sequência × bytes por valor. Nos números de hoje: um 70B de 80 camadas com 8 cabeças de KV de dimensão 128 (GQA) gasta 2 × 80 × 8 × 128 × 2 bytes ≈ 320 KB por token em FP16 — um contexto de 32 mil tokens ocupa uns 10 GB só de cache. Sem GQA, com 64 cabeças de KV, seria quase 8× mais. Contexto gigante não é apenas “mais texto”: é memória que deixa de sobrar para atender mais requisições ao mesmo tempo."
   },
   {
    "type": "heading",
@@ -36417,11 +36417,11 @@
   },
   {
    "type": "paragraph",
-   "text": "Alocar o KV cache como um bloco contíguo por requisição desperdiça memória: sobra espaço reservado que nunca é usado e, quando a memória fragmenta, a GPU não consegue encaixar novas requisições. O PagedAttention resolve isso tratando o cache como páginas de tamanho fixo, mapeadas por uma tabela — essencialmente [Indexação](https://pt.wikipedia.org/wiki/Indexa%C3%A7%C3%A3o) de memória aplicada à atenção."
+   "text": "Alocar o KV cache como um bloco contíguo por requisição desperdiça memória de três jeitos: reserva pelo comprimento máximo que talvez nunca chegue, fragmentação interna (o arredondamento do alocador) e fragmentação externa (buracos espalhados impedem encaixar uma sequência nova mesmo com memória total sobrando). Medições do paper do vLLM mostram que os sistemas anteriores usavam só 20–38% do cache alocado. O PagedAttention resolve tratando o cache como páginas de tamanho fixo mapeadas por uma tabela — memória virtual de sistema operacional aplicada à atenção: aloca sob demanda, sem exigir contiguidade."
   },
   {
    "type": "paragraph",
-   "text": "Com blocos paginados, duas sequências podem compartilhar páginas idênticas (por exemplo, o mesmo prefixo) e a alocação passa a ser quase sem desperdício. O resultado é mais sequências simultâneas na mesma GPU — ou seja, mais throughput pelo mesmo dinheiro."
+   "text": "Com blocos paginados, duas sequências podem compartilhar páginas idênticas (o mesmo prefixo de sistema, por exemplo), com copy-on-write quando os caminhos divergem — e o desperdício cai para menos de 4%, contra os 60–80% típicos da alocação contígua. O resultado é mais sequências simultâneas na mesma GPU — ou seja, mais throughput pelo mesmo dinheiro."
   },
   {
    "type": "heading",
@@ -36429,11 +36429,11 @@
   },
   {
    "type": "paragraph",
-   "text": "Servir uma requisição tem duas fases. O prefill processa o prompt inteiro em paralelo e tende a ser compute-bound; o decode gera um token por passo, sempre lendo o KV cache, e é memory-bound. O prefill domina o tempo até o primeiro token; o decode domina os tokens por segundo."
+   "text": "Servir uma requisição tem duas fases. O prefill processa o prompt inteiro de uma vez, em paralelo, e tende a ser compute-bound; o decode gera um token por passo, sempre relendo o KV cache, e é memory-bound. O prefill domina o tempo até o primeiro token (TTFT); o decode domina o tempo por token de saída (TPOT) — que é o que o usuário sente como “demora para começar” e “velocidade de digitação”."
   },
   {
    "type": "paragraph",
-   "text": "Batching estático junta um lote de requisições e só libera quando todas terminam — uma requisição lenta segura as demais e a cauda (p95) explode. O batching contínuo insere e remove requisições a cada passo de decodificação, mantendo a GPU ocupada sem penalizar quem chegou depois. É a diferença entre uma fila única e um [Sistema distribuído](https://pt.wikipedia.org/wiki/Sistema_distribu%C3%ADdo) que agenda trabalho continuamente."
+   "text": "Batching estático junta um lote de requisições e só libera quando todas terminam — uma requisição lenta segura as demais e a cauda (p95) explode. O batching contínuo — agendamento por iteração, apresentado no sistema Orca (OSDI 2022) — insere e remove requisições a cada passo de decodificação, mantendo a GPU ocupada sem penalizar quem chegou depois. É a diferença entre uma fila única travada e um [Sistema distribuído](https://pt.wikipedia.org/wiki/Sistema_distribu%C3%ADdo) que agenda trabalho continuamente."
   },
   {
    "type": "heading",
@@ -36441,11 +36441,11 @@
   },
   {
    "type": "paragraph",
-   "text": "Tensor parallel fatia os pesos de cada camada entre várias GPUs e sincroniza a cada passo. Vale a pena quando o modelo não cabe em uma GPU ou quando uma única placa não dá conta da carga; para modelos pequenos, a comunicação extra pode custar mais do que ajuda."
+   "text": "Tensor parallel fatia os pesos de cada camada entre várias GPUs e sincroniza a cada passo — uma soma coletiva por camada, dezenas de vezes por token gerado. Vale a pena quando o modelo não cabe em uma GPU ou quando uma placa sozinha não dá conta da carga; o que torna isso viável é a comunicação rápida (NVLink dentro do servidor, não Ethernet entre máquinas). Para modelos pequenos, o pedágio de sincronização custa mais do que ajuda."
   },
   {
    "type": "paragraph",
-   "text": "Meça o que o usuário sente: time to first token (TTFT), tokens por segundo (throughput), latência p95 e custo por milhão de tokens. A média esconde a cauda — e é a cauda que faz o usuário reclamar. Fixe um limite de concorrência e um teto de contexto; sem eles, um único prompt gigante derruba a latência de todos."
+   "text": "Meça o que o usuário sente: tempo até o primeiro token (TTFT), tokens por segundo (throughput), [latência](https://pt.wikipedia.org/wiki/Lat%C3%AAncia) p95 e custo por milhão de tokens. A média esconde a cauda — e é a cauda que faz o usuário reclamar. Fixe um limite de concorrência e um teto de contexto; sem eles, um único prompt gigante derruba a latência de todos."
   },
   {
    "type": "code",
@@ -36458,22 +36458,22 @@
     {
      "year": "2017",
      "title": "Attention Is All You Need",
-     "text": "O transformer consolida a atenção como operação central e cria o estado que depois viraria o KV cache."
-    },
-    {
-     "year": "2020",
-     "title": "Serving em produção",
-     "text": "Times passam a separar prefill e decode e a medir time to first token, tokens por segundo e latência p95."
+     "text": "Vaswani e equipe consolidam a atenção como operação central do transformer — e criam o estado (K e V) por token que depois viraria o KV cache."
     },
     {
      "year": "2022",
      "title": "Batching contínuo",
-     "text": "O batching contínuo substitui o lote estático e melhora drasticamente o throughput sob carga mista."
+     "text": "O Orca (OSDI 2022) mostra o agendamento por iteração: trocar pedidos a cada passo, em vez de esperar o lote inteiro terminar — o throughput sob carga mista salta."
     },
     {
      "year": "2023",
      "title": "PagedAttention e vLLM",
-     "text": "O PagedAttention pagina o KV cache e reduz a fragmentação, viabilizando muito mais sequências por GPU."
+     "text": "Kwon e equipe (SOSP 2023) paginam o KV cache com tabela de blocos: o desperdício de 60–80% cai para menos de 4% e cabem muito mais sequências por GPU."
+    },
+    {
+     "year": "2024",
+     "title": "O padrão se espalha",
+     "text": "Batching contínuo e cache paginado viram item obrigatório dos motores abertos (TGI, TensorRT-LLM, SGLang com RadixAttention), e o prefix caching reaproveita o prefill entre requisições parecidas."
     }
    ]
   },
@@ -36485,7 +36485,7 @@
   {
    "type": "callout",
    "title": "O gargalo é a memória, não a conta",
-   "text": "Gere menos, releia menos e agrupe melhor. KV cache paginado, batching contínuo e contexto limitado fazem mais pela latência e pelo custo do que qualquer GPU mais rápida. E lembre: média boa com p95 ruim ainda é um serviço ruim."
+   "text": "Gere menos, releia menos e agrupe melhor. KV cache paginado, batching contínuo e contexto limitado fazem mais pela latência e pelo custo do que qualquer GPU mais rápida. E lembre: média boa com p95 ruim ainda é um serviço ruim. O próximo verbete sobe um andar: se servir é lembrar e reler rápido, um agente é isso em laço — pensar, agir, observar e repetir dentro de um orçamento."
   }
  ],
  "agentes-react": [
