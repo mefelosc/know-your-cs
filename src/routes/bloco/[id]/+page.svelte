@@ -472,8 +472,12 @@
           </div>
         </div>
 
-        <!-- Lateral: infobox + índice + prova -->
-        <aside class="grid gap-4 lg:sticky lg:top-20 content-start">
+        <!-- Lateral: a ficha fica na posição inicial (rola junto com o texto) e só
+             o índice "Nesta página" gruda no topo — o sticky no aside inteiro
+             empurrava o índice para baixo do rodapé da janela. O aside vira coluna
+             flex esticada (o grid pai usa items-start) para o nav ter trilha
+             suficiente para o sticky viajar. -->
+        <aside class="flex flex-col gap-4 lg:self-stretch">
           <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm overflow-hidden">
             <p class="serif font-bold text-base px-5 pt-4">{block.title}</p>
             <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 px-5 mt-0.5 mb-3">{tt($locale, 'fact_sheet')}</p>
@@ -485,7 +489,7 @@
             </dl>
           </div>
           {#if toc.length}
-            <nav aria-label={tt($locale, 'toc_title')} class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5">
+            <nav aria-label={tt($locale, 'toc_title')} class="lg:sticky lg:top-20 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5">
               <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">{tt($locale, 'toc_title')}</p>
               <ol class="space-y-1 text-sm">
                 {#each toc as entry}
