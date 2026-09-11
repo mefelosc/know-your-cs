@@ -36157,10 +36157,10 @@
             "id": "jrn-q1",
             "question": "A energia cai no meio de uma escrita sem journal. O que sobra no disco?",
             "options": [
-              "Só o nome do arquivo some, o conteúdo fica intacto",
-              "Nada: o disco sempre termina a escrita antes de desligar",
-              "Metadados pela metade, parte nova e parte velha, sem coerência",
-              "O disco inteiro é zerado por segurança"
+              "O arquivo inteiro volta sozinho ao estado anterior",
+              "Nada: sem journal, o disco nem tenta escrever",
+              "Metadados pela metade — parte nova, parte velha, sem coerência",
+              "O sistema retoma a escrita exatamente de onde parou, ao religar"
             ],
             "correctIndex": 2,
             "explanation": "Isso mesmo: a queda interrompe a sequência de escritas e deixa metade nova e metade velha sem dono — é exatamente o estrago que o journal existe para desfazer."
@@ -36169,9 +36169,9 @@
             "id": "jrn-q2",
             "question": "O que o journal grava primeiro, na lógica write-ahead?",
             "options": [
-              "O relatório do último fsck",
-              "Uma cópia compactada de todos os dados do disco",
-              "A senha do usuário para destravar a recuperação",
+              "O mapa dos blocos livres, atualizado a cada operação",
+              "Uma cópia compactada de todos os dados do volume inteiro",
+              "O ponteiro de escrita de cada arquivo, para retomar depois",
               "A intenção completa da operação, antes de mexer nos blocos reais"
             ],
             "correctIndex": 3,
@@ -36182,9 +36182,9 @@
             "question": "Para que serve o fsync?",
             "options": [
               "Bloquear até os bytes estarem duráveis no disco",
-              "Apagar o journal antigo para liberar espaço",
-              "Acelerar a leitura com cache em memória",
-              "Desfragmentar os blocos do arquivo"
+              "Apagar o journal antigo para liberar espaço em disco",
+              "Acelerar a leitura deixando o arquivo no cache de memória",
+              "Desfragmentar os blocos do arquivo em segundo plano"
             ],
             "correctIndex": 0,
             "explanation": "Isso mesmo: write diz que o SO recebeu; fsync trava até os bytes estarem duráveis no armazenamento — sem ele, o ok é só promessa em RAM."
@@ -36253,10 +36253,10 @@
             "id": "jrn-q9",
             "question": "Por que bancos de dados chamam fsync no commit?",
             "options": [
-              "Porque o fsync deixa a leitura mais rápida",
-              "Porque a lei exige fsync em todo commit",
-              "Porque sem durabilidade o commit confirmado pode evaporar na queda",
-              "Porque o journal sozinho já faz backup"
+              "Porque o fsync deixa as leituras seguintes mais rápidas",
+              "Porque a legislação exige fsync em todo commit de banco",
+              "Porque um commit confirmado sem durabilidade evapora na queda",
+              "Porque o journal sozinho já funciona como backup completo"
             ],
             "correctIndex": 2,
             "explanation": "Isso mesmo: commit confirmado precisa estar durável; sem fsync a queda evapora confirmações e o banco mente sobre o que guardou."
@@ -36305,11 +36305,11 @@
             "type": "heading"
           },
           {
-            "text": "Todo [sistema de arquivos](https://pt.wikipedia.org/wiki/Sistema_de_arquivos) sério vive um dilema: escrever metadados e dados exige várias operações no disco, e a energia pode acabar entre uma e outra. O resultado clássico é o arquivo esquizofrênico — o tamanho diz uma coisa, os blocos apontam para outra, e o diretório jura algo diferente dos dois. O [journaling](https://pt.wikipedia.org/wiki/Journaling) resolve isso com disciplina de caderneta: antes de mexer em qualquer bloco real, o sistema grava no diário a intenção completa, algo como vou trocar estes blocos neste arquivo, e só então executa. É escrita antecipada de verdade, e o preço é pequeno perto do estrago que ela evita.",
+            "text": "Todo [sistema de arquivos](https://pt.wikipedia.org/wiki/Sistema_de_arquivos) sério vive um dilema: escrever metadados e dados exige várias operações no disco, e a energia pode acabar entre uma e outra. O resultado clássico é o arquivo esquizofrênico — o tamanho diz uma coisa, os blocos apontam para outra, e o diretório jura algo diferente dos dois. O [journaling](https://pt.wikipedia.org/wiki/Journaling) resolve isso com disciplina de caderneta: antes de mexer em qualquer bloco real, o sistema grava no diário a intenção completa, algo como vou trocar estes blocos neste arquivo, e só então executa. É escrita antecipada de verdade, e o preço é pequeno perto do estrago que ela evita. E há um detalhe de protocolo que muda tudo: a transação só vale quando o registro de commit chega ao diário. Antes dele, o replay trata o registro como incompleta e descarta; depois, refaz. No Linux, ainda se escolhe o ânimo do diário: journal (dados e metadados no diário, mais lento e mais seguro), ordered (dados primeiro, padrão do ext4) e writeback (só metadados, rápido e mais frágil).",
             "type": "paragraph"
           },
           {
-            "text": "Existe ainda a mentira da velocidade: quando o programa chama write, os bytes quase sempre param num cache em memória, e o sistema operacional responde ok sem ter encostado no disco. Desligou ali? O ok evapora junto com a RAM. Por isso existe o fsync, a chamada que trava o programa até os bytes estarem duráveis no armazenamento — promessa virando fato. Banco de dados sério chama fsync no commit justamente por isso: confirmação sem durabilidade é teatro, e a queda de energia é a plateia que vaia.",
+            "text": "Existe ainda a mentira da velocidade: quando o programa chama write, os bytes quase sempre param num cache em memória, e o sistema operacional responde ok sem ter encostado no disco. Desligou ali? O ok evapora junto com a RAM. Por isso existe o fsync, a chamada que trava o programa até os bytes estarem duráveis no armazenamento — promessa virando fato. Banco de dados sério chama fsync no commit justamente por isso: confirmação sem durabilidade é teatro, e a queda de energia é a plateia que vaia. Vale lembrar que o disco também tem cache próprio — o fsync desce até a ordem real de gravação no prato ou na célula, não só até a RAM do sistema.",
             "type": "paragraph"
           },
           {
@@ -36317,7 +36317,7 @@
             "type": "heading"
           },
           {
-            "text": "Antes do diário, voltar de uma queda significava rodar o fsck: varrer o disco inteiro, conferir cada bloco contra cada metadado e tentar adivinhar a intenção de uma escrita interrompida. Em disco pequeno era chato; em disco de terabytes, é uma tarde perdida — e a adivinhação nem sempre acerta. O replay do journal inverte a lógica: em vez de inspecionar tudo, o sistema relê só o diário, refaz as transações completas e descarta as incompletas, como quem rasga a última página borrada do caderno. Segundos depois, o sistema está consistente de novo, porque consistência aqui quer dizer metadados coerentes, não dados intactos.",
+            "text": "Antes do diário, voltar de uma queda significava rodar o fsck: varrer o disco inteiro, conferir cada bloco contra cada metadado e tentar adivinhar a intenção de uma escrita interrompida. Em disco pequeno era chato; em disco de terabytes, é uma tarde perdida — e a adivinhação nem sempre acerta. O replay do journal inverte a lógica: em vez de inspecionar tudo, o sistema relê só o diário, refaz as transações completas e descarta as incompletas, como quem rasga a última página borrada do caderno. Segundos depois, o sistema está consistente de novo, porque consistência aqui quer dizer metadados coerentes, não dados intactos. A diferença de escala explica o milagre: o diário tem dezenas de megabytes; o disco, terabytes. O replay lê o pequeno; o fsck relê o grande.",
             "type": "paragraph"
           },
           {
@@ -36329,7 +36329,7 @@
             "type": "heading"
           },
           {
-            "text": "A geração seguinte decidiu que sobrescrever bloco vivo é arriscado demais e adotou o [copy-on-write](https://pt.wikipedia.org/wiki/Copy-on-write): nunca mexa no bloco atual, escreva o novo conteúdo num bloco livre e só então troque o ponteiro. Queda no meio da troca? O ponteiro antigo continua valendo, e a versão anterior segue intacta — é assim que nascem os snapshots quase de graça. O [ZFS](https://pt.wikipedia.org/wiki/ZFS) empilhou em cima disso a verificação contínua: cada bloco carrega sua [soma de verificação](https://pt.wikipedia.org/wiki/Soma_de_verifica%C3%A7%C3%A3o), conferida a cada leitura, de modo que o bit apodrecido silenciosamente é detectado antes de contaminar o backup. O [Ext4](https://pt.wikipedia.org/wiki/Ext4) ficou no meio do caminho, com journal e extents rápidos sem prometer verificação total — e essa honestidade também é um recurso: escolha o sistema pelo desastre que você mais teme.",
+            "text": "A geração seguinte decidiu que sobrescrever bloco vivo é arriscado demais e adotou o [copy-on-write](https://pt.wikipedia.org/wiki/Copy-on-write): nunca mexa no bloco atual, escreva o novo conteúdo num bloco livre e só então troque o ponteiro. Queda no meio da troca? O ponteiro antigo continua valendo, e a versão anterior segue intacta — é assim que nascem os snapshots quase de graça. O [ZFS](https://pt.wikipedia.org/wiki/ZFS) empilhou em cima disso a verificação contínua: cada bloco carrega sua [soma de verificação](https://pt.wikipedia.org/wiki/Soma_de_verifica%C3%A7%C3%A3o), conferida a cada leitura, de modo que o bit apodrecido silenciosamente é detectado antes de contaminar o backup. O [Ext4](https://pt.wikipedia.org/wiki/Ext4) ficou no meio do caminho, com journal e extents rápidos sem prometer verificação total — e essa honestidade também é um recurso: escolha o sistema pelo desastre que você mais teme. O preço dessa elegância existe: os blocos novos se espalham pelo disco (fragmentação) e alguém precisa recolher as versões antigas — todo sistema copy-on-write carrega um coletor de lixo por baixo.",
             "type": "paragraph"
           },
           {

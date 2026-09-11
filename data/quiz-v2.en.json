@@ -31133,10 +31133,10 @@
    "id": "jrn-q1",
    "question": "Power dies in the middle of a write with no journal. What is left on disk?",
    "options": [
-    "Only the file name vanishes, the content stays intact",
-    "Nothing: the disk always finishes the write before powering off",
-    "Half-written metadata, part new and part old, with no coherence",
-    "The whole disk is zeroed for safety"
+    "The whole file rolls back to its previous state by itself",
+    "Nothing: without a journal, the disk never attempts the write",
+    "Metadata half-written — part new, part old, with no coherence",
+    "The system resumes the write exactly where it stopped, on reboot"
    ],
    "correctIndex": 2,
    "explanation": "Exactly: the crash interrupts the write sequence and leaves half new, half old with no owner — that is precisely the wreckage the journal exists to undo."
@@ -31145,10 +31145,10 @@
    "id": "jrn-q2",
    "question": "What does the journal write first, in write-ahead logic?",
    "options": [
-    "The report of the last full scan",
-    "A compressed copy of all data on the disk",
-    "The user password to unlock recovery",
-    "The full intention of the operation, before touching the real blocks"
+    "The map of free blocks, refreshed on every operation",
+    "A compressed copy of every byte of the volume",
+    "The write pointer of each file, so it can resume later",
+    "The full intention of the operation, before touching real blocks"
    ],
    "correctIndex": 3,
    "explanation": "Exactly: write-ahead means intention first in the log, execution after — on return, the replay knows what to redo and what to discard."
@@ -31157,10 +31157,10 @@
    "id": "jrn-q3",
    "question": "What is fsync for?",
    "options": [
-    "Blocking until the bytes are durable on disk",
-    "Deleting the old journal to free space",
-    "Speeding up reads with an in-memory cache",
-    "Defragmenting the file blocks"
+    "Block until the bytes are durable on disk",
+    "Erase the old journal to free up disk space",
+    "Speed up reads by keeping the file in the memory cache",
+    "Defragment the file's blocks in the background"
    ],
    "correctIndex": 0,
    "explanation": "Exactly: write means the OS received it; fsync blocks until the bytes are durable on storage — without it, the ok is only a promise in RAM."
@@ -31169,10 +31169,10 @@
    "id": "jrn-q4",
    "question": "What is the difference between journal replay and a full scan?",
    "options": [
-    "The full scan only works on SSDs and replay only on HDDs",
-    "Replay re-reads only the log in seconds; the full scan sweeps everything and takes long",
-    "Replay wipes the disk and the scan restores from backup",
-    "Both perform exactly the same full sweep"
+    "fsck only works on solid-state drives and replay only on spinning disks",
+    "Replay rereads just the journal; fsck scans the whole disk and is slow",
+    "Replay erases the disk and fsck restores the files from the backup",
+    "Both perform exactly the same complete disk sweep, just at different speeds"
    ],
    "correctIndex": 1,
    "explanation": "Exactly: replay re-reads only the log and finishes in seconds; the full scan sweeps the whole disk checking block by block, which takes orders of magnitude longer."
@@ -31229,10 +31229,10 @@
    "id": "jrn-q9",
    "question": "Why do databases call fsync on commit?",
    "options": [
-    "Because fsync makes reads faster",
-    "Because the law mandates fsync on every commit",
-    "Because without durability a committed transaction can evaporate in the crash",
-    "Because the journal alone already backs everything up"
+    "Because fsync makes the following reads faster",
+    "Because legislation requires fsync on every commit",
+    "Because a confirmed commit without durability evaporates in a crash",
+    "Because the journal alone already works as a full backup"
    ],
    "correctIndex": 2,
    "explanation": "Exactly: a committed transaction must be durable; without fsync the crash evaporates acknowledgments and the database lies about what it stored."
