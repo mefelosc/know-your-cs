@@ -34049,7 +34049,7 @@
  "regressao-regularizacao": [
   {
    "type": "lede",
-   "text": "A regressão linear é o primeiro modelo calibrável — e o primeiro que aprende a se conter. Regularização é o que impede o ajuste perfeito de virar armadilha."
+   "text": "Os mínimos quadrados ajustam até o ruído e chamam isso de precisão: basta um punhado de variáveis correlacionadas para os coeficientes explodirem de sinal e o teste desmentir o treino. Você já aprendeu a medir esse buraco pela validação cruzada; este verbete o fecha por dentro do modelo, cobrando um preço pela complexidade. É a regularização — o primeiro controle explícito de overfitting e a régua que acompanha todo modelo que vem depois."
   },
   {
    "type": "heading",
@@ -34057,11 +34057,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Com variáveis correlacionadas, a matriz XᵀX fica quase singular e sua inversa amplifica qualquer ruído nos [dados](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina). Um pequeno tremor no conjunto muda [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) inteiros de sinal: o modelo ajusta o treino perfeitamente e erra feio no teste. É overfitting com cara de precisão."
-  },
-  {
-   "type": "paragraph",
-   "text": "[multicolinearidade](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) não impede o ajuste; ela destrói a estabilidade. Dois preditores que dizem a mesma coisa recebem [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) grandes e opostos que se cancelam, e nenhum dos dois significa algo sozinho. É o sintoma clássico de [variância](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) alta."
+   "text": "O problema tem mecânica: com variáveis correlacionadas, a matriz XᵀX fica quase singular e sua inversa amplifica qualquer ruído — um tremor pequeno no conjunto de dados muda [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) inteiros de sinal. Dois preditores que dizem quase a mesma coisa (renda em reais e renda em salários mínimos, por exemplo) recebem coeficientes enormes e opostos que se cancelam, e nenhum dos dois significa algo sozinho. É a [multicolinearidade](https://pt.wikipedia.org/wiki/Multicolinearidade): ela não impede o ajuste, destrói a estabilidade — o modelo decora o treino e erra feio fora dele. O diagnóstico de bolso é a VIF (fator de inflação da variância): acima de 10, aquela variável está contando mais a história das vizinhas do que a própria."
   },
   {
    "type": "heading",
@@ -34069,27 +34065,15 @@
   },
   {
    "type": "paragraph",
-   "text": "A ideia é simples: se [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) grandes são o sintoma, cobre-se um preço por eles. Adiciona-se à função de perda um termo que cresce com a magnitude dos coeficientes, e o modelo passa a equilibrar erro de ajuste contra complexidade."
-  },
-  {
-   "type": "paragraph",
-   "text": "O parâmetro alpha controla esse preço. Alpha zero devolve os [mínimos quadrados](https://pt.wikipedia.org/wiki/Regress%C3%A3o_linear) puros; alpha grande força os [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) para perto de zero e o modelo mais simples. No meio está o ponto em que a validação cruzada diz que a generalização é melhor."
+   "text": "A cura tem uma ideia só: se coeficientes grandes são o sintoma, cobre-se um preço por eles. A função de perda vira “erro² + α × (tamanho dos coeficientes)” — e o modelo passa a equilibrar ajuste contra complexidade. O α controla o preço: zero devolve os [mínimos quadrados](https://pt.wikipedia.org/wiki/Regress%C3%A3o_linear) puros; grande demais achata tudo para perto de zero e o modelo fica simplório; no meio está o ponto em que a generalização é melhor. O nome contábil disso é troca de viés por variância: aceita-se errar um pouco mais no treino para errar muito menos no mundo — quase sempre um bom negócio. Variar α e plotar cada coeficiente desenha o caminho de regularização, a curva que mostra quem encolhe e quem some."
   },
   {
    "type": "heading",
-   "text": "Etapa 3 — Ridge, Lasso e ElasticNet"
+   "text": "Etapa 3 — Ridge, Lasso e ElasticNet: a geometria explica os zeros"
   },
   {
    "type": "paragraph",
-   "text": "Ridge usa penalidade L2 (soma dos quadrados). Encolhe todos os [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) suavemente, distribuindo peso entre variáveis correlacionadas, mas nunca zera nenhum — todos continuam no modelo."
-  },
-  {
-   "type": "paragraph",
-   "text": "Lasso usa penalidade L1 (soma dos valores absolutos). Como essa penalidade tem uma quina afiada no zero, ela empurra [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) exatamente para zero e faz seleção de variáveis embutida no próprio ajuste."
-  },
-  {
-   "type": "paragraph",
-   "text": "ElasticNet mistura as duas: L1 + L2. Fica com a seleção do Lasso e a estabilidade do Ridge, o que ajuda quando há grupos de variáveis correlacionadas. Variar alpha e plotar cada coeficiente produz o caminho de regularização — a curva mostra quais entram e quais caem para zero."
+   "text": "As penalidades têm nomes. O Ridge usa a norma L2 (soma dos quadrados): encolhe todos os [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) suavemente e reparte o peso entre variáveis correlacionadas — mas nunca zera nenhum, todos ficam no modelo. O Lasso usa a norma L1 (soma dos valores absolutos), e a diferença parece pequena até você olhar a geometria: a restrição do L2 é um círculo, a do L1 é um losango com quinas em cima dos eixos — e a solução encosta exatamente numa quina, onde um coeficiente vale zero. É por isso que o Lasso zera de verdade e faz seleção de variáveis embutida no ajuste; com grupos de variáveis correlacionadas, porém, ele escolhe uma e descarta as outras, o que pode instabilizar. O ElasticNet soma as duas penalidades (L1 + L2): fica com a seleção do Lasso e a estabilidade do Ridge, e o l1_ratio decide a mistura."
   },
   {
    "type": "code",
@@ -34102,11 +34086,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Penalizar sem padronizar pune a unidade errada. Se uma variável está em milhares (renda) e outra em metros, a penalidade recai só sobre a primeira — não porque ela é menos importante, mas porque seus números são maiores."
-  },
-  {
-   "type": "paragraph",
-   "text": "Padronize (média zero, desvio um) antes de qualquer regularização. Em pipeline, o escalonamento deve ser ajustado apenas no treino e reaplicado no teste; vazar a média do teste contamina a validação cruzada."
+   "text": "Penalizar sem padronizar pune a unidade errada. Área em m² e renda em reais: o coeficiente da área sai na casa dos milhares, o da renda na casa dos centésimos — e a penalidade, que olha o tamanho do coeficiente, recai quase toda sobre a área. Não porque a área seja menos importante, mas porque a unidade dela é menor. Padronize (média zero, desvio um) antes de qualquer regularização — e ajuste o padronizador apenas no treino, reaplicando no teste: usar a média do dataset inteiro vaza informação do teste para dentro da validação cruzada e maquia a nota."
   },
   {
    "type": "heading",
@@ -34114,7 +34094,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Alpha não se adivinha, se mede. Teste uma grade de valores com validação cruzada e escolha o que minimiza o erro médio fora da amostra. RidgeCV, LassoCV e ElasticNetCV fazem isso direto."
+   "text": "Alpha não se adivinha, se mede fora da amostra: teste uma grade de valores com validação cruzada e escolha o que minimiza o erro médio de validação. RidgeCV, LassoCV e ElasticNetCV fazem isso direto, e a curva do erro contra α costuma ter forma de U — de um lado o overfitting, do outro o modelo achatado demais. Mais dados e mais folds deixam a escolha mais estável; com poucos dados, vale preferir o α um pouco maior (a regra do “um desvio” é o clássico: fique com o modelo mais simples que ainda está a um desvio-padrão do melhor)."
   },
   {
    "type": "code",
@@ -34122,47 +34102,40 @@
    "code": "from sklearn.linear_model import RidgeCV\n\nalphas = [0.01, 0.1, 1.0, 10.0, 100.0]\nmodel = RidgeCV(alphas=alphas, cv=5).fit(X_std, y)\n\nprint(model.alpha_)        # alpha escolhido pela validacao cruzada\nprint(model.coef_[:3])     # coeficientes encolhidos"
   },
   {
-   "type": "paragraph",
-   "text": "O alpha escolhido é o que generaliza melhor, não o que ajusta melhor o treino. Quanto mais [dados](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) e mais folds, mais estável essa escolha — e vale plotar o erro de validação contra alpha para ver a curva em U."
-  },
-  {
    "type": "heading",
    "text": "Etapa 6 — Quando a regressão linear é a resposta certa"
   },
   {
    "type": "paragraph",
-   "text": "Regressão linear é a resposta certa quando a relação é aproximadamente linear, você quer [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) interpretáveis e há poucas variáveis realmente relevantes. Ela é o padrão-ouro quando o objetivo é explicar efeito, não só prever."
+   "text": "Com o cinto apertado, quando a regressão linear ainda é a resposta certa? Quando a relação é aproximadamente linear, o efeito por variável é o produto (algo que se lê e se defende) e há poucas variáveis realmente relevantes. Ela é o padrão-ouro quando o objetivo é explicar, não só prever. Não é a resposta quando o sinal é fortemente não linear (árvores e modelos não lineares ganham), quando as observações são dependentes no tempo (aí a validação precisa ser temporal) ou quando prever importa mais do que entender."
   },
   {
    "type": "paragraph",
-   "text": "Não é a resposta quando a relação é fortemente não linear, quando as observações são dependentes no tempo ou quando prever importa mais que entender. Aí entram árvores, modelos não lineares ou validação temporal."
-  },
-  {
-   "type": "paragraph",
-   "text": "Interpretar [coeficientes](https://pt.wikipedia.org/wiki/Regress%C3%A3o_log%C3%ADstica) exige padronização para comparar magnitudes, ausência de [multicolinearidade](https://pt.wikipedia.org/wiki/Estat%C3%ADstica) severa e a lembrança de que o coeficiente mede associação, não causalidade. A regularização reduz a [variância](https://pt.wikipedia.org/wiki/Estat%C3%ADstica), mas encolhe o efeito: o coeficiente regularizado não é o efeito puro."
+   "text": "Ler coeficientes exige disciplina: padronize para comparar magnitudes, confira a multicolinearidade antes de interpretar e lembre sempre que coeficiente mede associação, não causalidade. A regularização encolhe o efeito de propósito — o coeficiente regularizado não é o efeito “puro”, é o efeito depois de pagar o pedágio da estabilidade."
   },
   {
    "type": "timeline",
+   "title": "Linha do tempo",
    "items": [
     {
      "year": "1970",
      "title": "Ridge",
-     "text": "Hoerl e Kennard propõem a penalidade L2 para estabilizar regressões com preditores correlacionados e reduzir a variância."
+     "text": "Hoerl e Kennard propõem na Technometrics somar λ à diagonal da matriz: a regressão ridge doma preditores correlacionados trocando um pouco de viés por muito de estabilidade."
     },
     {
      "year": "1996",
      "title": "Lasso",
-     "text": "Tibshirani introduz a penalidade L1, que zera coeficientes e faz seleção de variáveis embutida no próprio ajuste."
+     "text": "Tibshirani publica a penalidade L1 no JRSS-B: coeficientes caem exatos a zero e a seleção de variáveis vem embutida no próprio ajuste."
     },
     {
      "year": "2005",
      "title": "ElasticNet",
-     "text": "Zou e Hastie combinam L1 e L2 para obter seleção com estabilidade em grupos de variáveis correlacionadas."
+     "text": "Zou e Hastie combinam L1 e L2 no JRSS-B para selecionar sem perder a estabilidade em grupos de variáveis correlacionadas."
     },
     {
      "year": "2010",
-     "title": "Padrão na prática",
-     "text": "Com glmnet e scikit-learn, regularização com alpha escolhido por validação cruzada vira rotina no ajuste de modelos lineares."
+     "title": "glmnet",
+     "text": "Friedman, Hastie e Tibshirani publicam o glmnet no Journal of Statistical Software: os caminhos de regularização viram uma descida por coordenadas barata e a rotina se espalha do R ao scikit-learn."
     }
    ]
   },
@@ -34173,7 +34146,7 @@
   },
   {
    "type": "callout",
-   "text": "Resumo: padronize antes de penalizar, escolha alpha por validação cruzada e lembre que Ridge encolhe enquanto Lasso seleciona. Regularização troca viés por variância — e quase sempre vale a pena."
+   "text": "Resumo: padronize antes de penalizar, escolha alpha por validação cruzada e lembre que Ridge encolhe enquanto Lasso seleciona. Regularização troca viés por variância — e quase sempre vale a pena. Exercício de fechamento: rode o código da Etapa 3 com duas variáveis quase idênticas e veja o Ridge repartir o peso enquanto o Lasso escolhe uma; depois, o próximo verbete troca o modelo linear por florestas — e mostra por que a regularização muda de nome, mas não de espírito, quando as árvores entram em cena."
   }
  ],
  "arvores-boosting": [

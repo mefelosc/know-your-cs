@@ -34048,7 +34048,7 @@
  "regressao-regularizacao": [
   {
    "type": "lede",
-   "text": "Linear regression is the first calibratable model — and the first that learns to hold back. Regularization is what keeps a perfect fit from becoming a trap."
+   "text": "Least squares fit all the way to the noise and call it precision: a handful of correlated features is enough for coefficients to blow up and flip signs while the test set refutes the training score. You already learned to measure that gap with cross-validation; this entry closes it from inside the model, charging a price for complexity. That is regularization — the first explicit control of overfitting and the yardstick for everything that comes next."
   },
   {
    "type": "heading",
@@ -34056,11 +34056,7 @@
   },
   {
    "type": "paragraph",
-   "text": "With correlated features, the matrix XᵀX becomes nearly singular and its inverse amplifies any noise in the data. A tiny tremor in the dataset flips whole [coefficients](https://en.wikipedia.org/wiki/Logistic_regression)' signs: the model fits the training set perfectly and fails badly on the test set. It is [overfitting](https://en.wikipedia.org/wiki/Overfitting) disguised as precision."
-  },
-  {
-   "type": "paragraph",
-   "text": "Multicollinearity does not stop the fit; it destroys stability. Two predictors saying the same thing get large, opposite [coefficients](https://en.wikipedia.org/wiki/Logistic_regression) that cancel out, and neither means anything on its own. It is the classic symptom of high [variance](https://en.wikipedia.org/wiki/Linear_regression)."
+   "text": "The problem has mechanics: with correlated features, the XᵀX matrix becomes nearly singular and its inverse amplifies any noise — a small tremor in the dataset flips whole [coefficients](https://en.wikipedia.org/wiki/Logistic_regression) in sign. Two predictors saying nearly the same thing (income in dollars and income in minimum wages, say) get huge, opposite coefficients that cancel out, and neither means anything on its own. That is [multicollinearity](https://en.wikipedia.org/wiki/Multicollinearity): it does not block the fit, it destroys stability — the model memorizes the training set and misses badly outside it. The pocket diagnostic is VIF (variance inflation factor): above 10, that feature is telling its neighbors' story more than its own."
   },
   {
    "type": "heading",
@@ -34068,27 +34064,15 @@
   },
   {
    "type": "paragraph",
-   "text": "The idea is simple: if large [coefficients](https://en.wikipedia.org/wiki/Logistic_regression) are the symptom, charge a price for them. A term that grows with coefficient magnitude is added to the loss, and the model balances fit error against complexity."
-  },
-  {
-   "type": "paragraph",
-   "text": "The alpha parameter sets that price. Alpha zero gives back plain [least squares](https://en.wikipedia.org/wiki/Linear_regression); large alpha pushes [coefficients](https://en.wikipedia.org/wiki/Logistic_regression) toward zero and a simpler model. Somewhere in between lies the point where cross-validation says generalization is best."
+   "text": "The cure has a single idea: if large coefficients are the symptom, charge a price for them. The loss becomes \"error² + α × (size of the coefficients)\" — and the model starts balancing fit against complexity. α sets the price: zero brings back plain [least squares](https://en.wikipedia.org/wiki/Linear_regression); too large flattens everything near zero and the model turns dull; in between lies the point where generalization is best. The accounting name for this is the bias–variance trade: you accept a bit more error on the training set to make far fewer errors in the world — almost always a good deal. Sweeping α and plotting each coefficient draws the regularization path, the curve that shows who shrinks and who vanishes."
   },
   {
    "type": "heading",
-   "text": "Step 3 — Ridge, Lasso and ElasticNet"
+   "text": "Step 3 — Ridge, Lasso and ElasticNet: the geometry explains the zeros"
   },
   {
    "type": "paragraph",
-   "text": "[Ridge](https://en.wikipedia.org/wiki/Ridge_regression) uses an L2 penalty (sum of squares). It shrinks all [coefficients](https://en.wikipedia.org/wiki/Logistic_regression) smoothly, sharing weight among correlated features, but never zeroes any of them — they all stay in the model."
-  },
-  {
-   "type": "paragraph",
-   "text": "[Lasso](https://en.wikipedia.org/wiki/Lasso_%28statistics%29) uses an L1 penalty (sum of absolute values). Because that penalty has a sharp corner at zero, it drives [coefficients](https://en.wikipedia.org/wiki/Logistic_regression) exactly to zero and performs variable selection built into the fit itself."
-  },
-  {
-   "type": "paragraph",
-   "text": "[ElasticNet](https://en.wikipedia.org/wiki/Elastic_net) mixes the two: L1 + L2. It keeps [Lasso](https://en.wikipedia.org/wiki/Lasso_%28statistics%29)'s selection and [Ridge](https://en.wikipedia.org/wiki/Ridge_regression)'s stability, which helps when correlated features come in groups. Varying alpha and plotting each coefficient yields the regularization path — the curve shows which ones enter and which fall to zero."
+   "text": "The penalties have names. Ridge uses the L2 norm (sum of squares): it shrinks every [coefficient](https://en.wikipedia.org/wiki/Logistic_regression) smoothly and splits the weight among correlated features — but never zeroes any, all stay in the model. Lasso uses the L1 norm (sum of absolute values), and the difference looks small until you look at the geometry: the L2 constraint is a circle, the L1 constraint is a diamond with corners sitting on the axes — and the solution lands exactly on a corner, where one coefficient is zero. That is why Lasso really zeroes coefficients and bakes variable selection into the fit; with groups of correlated features, however, it picks one and drops the rest, which can be unstable. ElasticNet adds both penalties (L1 + L2): it keeps Lasso's selection and Ridge's stability, and l1_ratio sets the mix."
   },
   {
    "type": "code",
@@ -34101,11 +34085,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Penalizing without standardizing punishes the wrong unit. If one feature is in thousands (income) and another in meters, the penalty lands only on the first — not because it matters less, but because its numbers are larger."
-  },
-  {
-   "type": "paragraph",
-   "text": "Standardize (zero mean, unit [variance](https://en.wikipedia.org/wiki/Linear_regression)) before any regularization. In a pipeline, scaling must be fit on the training set only and reapplied to the test set; leaking the test mean contaminates cross-validation."
+   "text": "Penalizing without standardizing charges the wrong unit. Area in m² and income in dollars: the area coefficient lands in the thousands, the income coefficient in the hundredths — and the penalty, which looks at coefficient size, falls almost entirely on the area. Not because area matters less, but because its unit is smaller. Standardize (zero mean, unit variance) before any regularization — and fit the scaler on the training set only, reapplying it to the test set: using the whole dataset's mean leaks test information into cross-validation and inflates the grade."
   },
   {
    "type": "heading",
@@ -34113,7 +34093,7 @@
   },
   {
    "type": "paragraph",
-   "text": "Alpha is not guessed, it is measured. Try a grid of values with cross-validation and pick the one minimizing average out-of-sample error. [Ridge](https://en.wikipedia.org/wiki/Ridge_regression)CV, [Lasso](https://en.wikipedia.org/wiki/Lasso_%28statistics%29)CV and [ElasticNet](https://en.wikipedia.org/wiki/Elastic_net)CV do this directly."
+   "text": "Alpha is not guessed, it is measured out of sample: sweep a grid of values with cross-validation and pick the one minimizing the mean validation error. RidgeCV, LassoCV and ElasticNetCV do it out of the box, and the error-versus-α curve usually looks like a U — overfitting on one side, an overly flat model on the other. More data and more folds make the choice more stable; with little data, prefer a slightly larger α (the \"one standard error\" rule is the classic: keep the simplest model still within one standard deviation of the best)."
   },
   {
    "type": "code",
@@ -34121,47 +34101,40 @@
    "code": "from sklearn.linear_model import RidgeCV\n\nalphas = [0.01, 0.1, 1.0, 10.0, 100.0]\nmodel = RidgeCV(alphas=alphas, cv=5).fit(X_std, y)\n\nprint(model.alpha_)        # alpha chosen by cross-validation\nprint(model.coef_[:3])     # shrunk coefficients"
   },
   {
-   "type": "paragraph",
-   "text": "The alpha chosen is the one that generalizes best, not the one that fits training best. More data and more folds make that choice more stable — and it is worth plotting validation error against alpha to see the U-shaped curve."
-  },
-  {
    "type": "heading",
    "text": "Step 6 — When linear regression is the right answer"
   },
   {
    "type": "paragraph",
-   "text": "Linear regression is the right answer when the relationship is roughly linear, you want interpretable [coefficients](https://en.wikipedia.org/wiki/Logistic_regression) and there are few genuinely relevant features. It is the gold standard when you need to explain effects, not just predict."
+   "text": "With the belt tightened, when is linear regression still the right answer? When the relationship is roughly linear, the effect per feature is the deliverable (something to read and defend) and few variables truly matter. It is the gold standard when the goal is to explain, not just to predict. It is not the answer when the signal is strongly non-linear (trees and non-linear models win), when observations depend on time (then validation must be temporal) or when predicting matters more than understanding."
   },
   {
    "type": "paragraph",
-   "text": "It is not the answer when the relationship is strongly non-linear, when observations are time-dependent or when predicting matters more than understanding. That is where trees, non-linear models or time-aware validation come in."
-  },
-  {
-   "type": "paragraph",
-   "text": "Interpreting [coefficients](https://en.wikipedia.org/wiki/Logistic_regression) requires standardization to compare magnitudes, the absence of severe multicollinearity and the reminder that a coefficient measures association, not causation. Regularization reduces [variance](https://en.wikipedia.org/wiki/Linear_regression) but shrinks the effect: the regularized coefficient is not the pure effect."
+   "text": "Reading coefficients takes discipline: standardize to compare magnitudes, check multicollinearity before interpreting, and always remember that a coefficient measures association, not causation. Regularization shrinks the effect on purpose — the regularized coefficient is not the \"pure\" effect, it is the effect after paying the stability toll."
   },
   {
    "type": "timeline",
+   "title": "Linha do tempo",
    "items": [
     {
      "year": "1970",
      "title": "Ridge",
-     "text": "Hoerl and Kennard propose the L2 penalty to stabilize regressions with correlated predictors and reduce variance."
+     "text": "Hoerl and Kennard propose in Technometrics adding λ to the matrix diagonal: ridge regression tames correlated predictors by trading a little bias for a lot of stability."
     },
     {
      "year": "1996",
      "title": "Lasso",
-     "text": "Tibshirani introduces the L1 penalty, which zeroes coefficients and performs variable selection built into the fit."
+     "text": "Tibshirani publishes the L1 penalty in JRSS-B: coefficients fall exactly to zero and variable selection comes built into the fit itself."
     },
     {
      "year": "2005",
      "title": "ElasticNet",
-     "text": "Zou and Hastie combine L1 and L2 to get selection with stability across groups of correlated features."
+     "text": "Zou and Hastie combine L1 and L2 in JRSS-B to select features without losing stability across groups of correlated variables."
     },
     {
      "year": "2010",
-     "title": "Standard in practice",
-     "text": "With glmnet and scikit-learn, regularization with alpha chosen by cross-validation becomes routine for fitting linear models."
+     "title": "glmnet",
+     "text": "Friedman, Hastie and Tibshirani publish glmnet in the Journal of Statistical Software: regularization paths become a cheap coordinate descent, and the routine spreads from R to scikit-learn."
     }
    ]
   },
@@ -34172,7 +34145,7 @@
   },
   {
    "type": "callout",
-   "text": "Summary: standardize before penalizing, choose alpha by cross-validation and remember that Ridge shrinks while Lasso selects. Regularization trades bias for variance — and it is almost always worth it."
+   "text": "Summary: standardize before penalizing, choose alpha by cross-validation and remember Ridge shrinks while Lasso selects. Regularization trades bias for variance — and almost always pays off. Closing exercise: run the Step 3 code with two nearly identical features and watch Ridge split the weight while Lasso picks one; then, the next entry swaps the linear model for forests — and shows why regularization changes its name, but not its spirit, when trees take the stage."
   }
  ],
  "arvores-boosting": [
