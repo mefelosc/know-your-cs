@@ -21,6 +21,11 @@ Author curriculum/narrative content PT-first, then translate to EN, keeping stri
 
 ## Pitfalls
 
+- **JSON indent varies per file in know-your-cs**: `data/articles.*.json` and `data/quiz-v2.*.json` use `indent=1`; `data/curriculum.*.json` and `data/videos.*.json` use `indent=2`. Round-trip check (`json.dumps(d, ensure_ascii=False, indent=N) + '\n' == raw`) before writing, or one write reformats the whole file.
+- **`git add` must include `src/lib/dados/`**: the site index changes whenever a block's nv/nr/nb/nq (resource/question counts) change; `git add -A data static` misses it.
+- **Test traps that bite**: `article embeds never repeat in aprofunde-se lists` (the article's inline `video` block must differ from the block's `videos` list); resource URLs are deduped across all blocks; PT steps need **≥4 wiki links** (V3 lint: `python3 tools/lint_articles_v3.py <block>`); timeline items must be chronological with avg ≥60 chars.
+- **Quiz 'tell' QA**: reject any multiple-choice question where the correct option is >1.5× the longest distractor; keep answer index ~2-3 per letter per block; pt/en share the same correctIndex; never ship absurd distractors ('e-mail ao processador').
+- **Media gates**: YouTube = oEmbed (title+author must match); every new URL = HTTP 200 with browser UA before commit.
 - Search file names with a filename/file-glob search, not a content grep — content search for a route name returns nothing and wastes a round-trip.
 - Keep structural fields identical across locales; checklist/progress logic often indexes by position, so a reordered or dropped item breaks the other language silently.
 - Confirm prerender path shape before asserting output is missing — adapter-static emits `route.html` files, and a wrong `ls` looks like a failed render.
