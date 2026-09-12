@@ -29329,6 +29329,14 @@
    "text": "Without translation, the address a program uses is the physical spot in memory: the variable lives at byte 10,000 because the code said 10,000. That works with one program; with two, it becomes a land dispute, both want the same low addresses, and loading the second one elsewhere breaks every jump, every call, and every address stored inside it. The old workaround was relocation: at load time, the system added an offset to every address in the program, like renumbering every house on a street by hand because the neighbor arrived first. You could live that way, but nobody was protected from anybody, one wrong array index crossed the border and corrupted the neighbor, and moving a program mid-run was open-heart surgery."
   },
   {
+   "type": "image",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Vinland_Map_HiRes.jpg/960px-Vinland_Map_HiRes.jpg",
+   "alt": "Medieval world map (the Vinland Map) drawn on parchment.",
+   "caption": "The map is not the territory: the virtual address is the map the program reads, and physical memory is the territory the MMU reaches behind it.",
+   "credit": "Vinland Map (15th century), public domain, via Wikimedia Commons",
+   "creditUrl": "https://commons.wikimedia.org/wiki/File:Vinland_Map_HiRes.jpg"
+  },
+  {
    "type": "paragraph",
    "text": "The way out was to uncouple the two: the program now sees an [address space](https://en.wikipedia.org/wiki/Address_space) of its own, numbered from zero as far as it needs, and the machine decides where each chunk lives in real RAM, or whether it sits outside RAM altogether, waiting on disk. Two processes can use the same virtual address at the same time because each has its own translation; the number matches, the physical destination differs. And here is the point that confuses everyone exactly once: your [pointers](https://en.wikipedia.org/wiki/Pointer_(computer_programming)) keep working normally, `p + 1` steps one slot, comparing pointers orders them, arrays index as always. What changed was not the arithmetic but the meaning: the number stopped being a position in RAM and became a position on the private street, with the MMU converting along the way."
   },
@@ -30131,6 +30139,14 @@
   {
    "text": "A mutex is the deadbolt with a single owner: whoever locks must unlock, and locking twice without releasing wedges the owner itself, simple, and the default for guarding one critical section. The [semaphore](https://en.wikipedia.org/wiki/Semaphore_(programming)), Dijkstra's invention, is a counter with two gestures, P (acquire: decrement and sleep if zero) and V (release: increment and wake someone). The names come from Dutch (passeren (to pass) and vrijgeven (to release) in the original description) and the mechanism solves the mutual exclusion of n processes in general. With N slots it guards resource pools: connections, slots, permits. With a single slot it becomes a binary semaphore, the mutex's cousin with no declared owner. The pocket analogy: a mutex is the restroom key (one user, whoever took it returns it); a semaphore is the parking garage gate (N spaces, whoever fits gets in).",
    "type": "paragraph"
+  },
+  {
+   "type": "image",
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/German_-_Lock_Nut_with_Key_-_Walters_52137.jpg/960px-German_-_Lock_Nut_with_Key_-_Walters_52137.jpg",
+   "alt": "Old German lock with its key, a museum piece.",
+   "caption": "Every lock serves a door: a mutex is a single-owner latch, a semaphore admits N keys, and a monitor builds the lock into the guarded data itself.",
+   "credit": "Walters Art Museum, public domain, via Wikimedia Commons",
+   "creditUrl": "https://commons.wikimedia.org/wiki/File:German_-_Lock_Nut_with_Key_-_Walters_52137.jpg"
   },
   {
    "text": "When a thread must wait for a condition (\"queue empty, wake me when an item arrives\") rather than for the lock, enter the monitor with condition variable, Hoare's idea built on Brinch-Hansen's concept and published in 1974. Wait releases the lock and sleeps in one atomic gesture; signal (or broadcast) wakes the sleepers; and whoever wakes re-acquires before proceeding, sleeping without releasing would be locking the door with the key inside. Two habits save on-call nights. First: retest the condition in a while loop, never an if, because spurious wakeups happen and the queue may have drained on the way. Second: remember that a condition variable has no memory, a signal delivered before anyone is waiting evaporates, unlike the semaphore, which counts. With several waiters on different conditions under the same lock, prefer broadcast.",
