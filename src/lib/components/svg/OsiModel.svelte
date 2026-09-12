@@ -8,5 +8,5 @@
     <text x={x + 16} y={y + 24} font-size="16" fill="currentColor" font-family="monospace">{layer[0]}</text>
     <text x={x + w - 16} y={y + 24} text-anchor="end" font-size="13" fill="currentColor" opacity="0.6">{layer[1]}</text>
   {/each}
-  <text x="300" y="330" text-anchor="middle" font-size="15" fill="currentColor" opacity="0.7">cada camada ignora as outras — por isso escala</text>
+  <text x="300" y="330" text-anchor="middle" font-size="15" fill="currentColor" opacity="0.7">cada camada ignora as outras, por isso escala</text>
 </svg>

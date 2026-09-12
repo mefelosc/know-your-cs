@@ -227,7 +227,7 @@
 
       {#if sc.done === sc.total && sc.total > 0}
         <div class="mt-4 rounded-2xl border-2 border-stone-900 dark:border-stone-100 p-5 text-center">
-          <p class="font-bold">✓ {$t('review_done')} — {field[$locale].name}</p>
+          <p class="font-bold">✓ {$t('review_done')} · {field[$locale].name}</p>
         </div>
       {/if}
 

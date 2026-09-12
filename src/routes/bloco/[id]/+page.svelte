@@ -224,7 +224,7 @@
     ? [
         ...topic.videos.map((v, i) => ({ kind: 'video' as const, title: v.title, url: v.url, meta: v.meta, desc: v.desc, thumb: v.thumb, idx: i })),
         ...topic.readings.map((r, i) => ({ kind: 'reading' as const, title: r.title, url: r.url, meta: r.meta, desc: r.desc, thumb: r.thumb, idx: topic!.videos.length + i })),
-        ...topic.books.map((b, i) => ({ kind: 'book' as const, title: `${b.title} — ${b.author}`, url: b.url, meta: b.chapter, desc: b.desc, idx: topic!.videos.length + topic!.readings.length + i }))
+        ...topic.books.map((b, i) => ({ kind: 'book' as const, title: `${b.title} · ${b.author}`, url: b.url, meta: b.chapter, desc: b.desc, idx: topic!.videos.length + topic!.readings.length + i }))
       ]
     : [];
 
@@ -378,7 +378,7 @@
             <button
               type="button"
               on:click={() => block?.cover && openLightbox({ src: block.cover.src, alt: block.cover.alt, caption: block.cover.caption, credit: block.cover.credit, creditUrl: block.cover.creditUrl })}
-              aria-label="{block.cover.alt} — {$locale === 'pt' ? 'ampliar' : 'enlarge'}"
+              aria-label="{block.cover.alt}, {$locale === 'pt' ? 'ampliar' : 'enlarge'}"
               class="group relative block w-full overflow-hidden bg-stone-200/70 dark:bg-stone-800/70 cursor-zoom-in"
             >
               <img src={block.cover.src} alt={block.cover.alt} loading="eager" class="mx-auto max-h-[260px] w-auto max-w-full object-contain" />

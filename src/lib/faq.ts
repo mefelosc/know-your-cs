@@ -18,8 +18,8 @@ export const FAQ_PAGE: Record<'title' | 'lede' | 'closing', Record<Locale, strin
     en: 'Who made it, who it is for, why quizzes demand 100%, and what does not exist yet. No brochure answers: if I cannot back it, it does not go in.'
   },
   closing: {
-    pt: 'Faltou a sua pergunta? Mande — este FAQ cresce com as dúvidas reais, não com as que eu imaginei.',
-    en: 'Missing your question? Send it — this FAQ grows from real questions, not from the ones I guessed.'
+    pt: 'Faltou a sua pergunta? Mande, este FAQ cresce com as dúvidas reais, não com as que eu imaginei.',
+    en: 'Missing your question? Send it, this FAQ grows from real questions, not from the ones I guessed.'
   }
 };
 
@@ -30,11 +30,11 @@ export const FAQ: FaqItem[] = [
     a: {
       pt: [
         'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **17 campos** e **273 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança e inteligência artificial.',
-        'Cada bloco é um verbete de estudo — com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar — fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
+        'Cada bloco é um verbete de estudo (com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar) fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
       ],
       en: [
         'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **17 fields** and **273 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security and artificial intelligence.',
-        'Each block is a study article — history, explanation, key terms, practice, one video and sources to go deeper — closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
+        'Each block is a study article (history, explanation, key terms, practice, one video and sources to go deeper) closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
       ]
     }
   },
@@ -44,11 +44,11 @@ export const FAQ: FaqItem[] = [
     a: {
       pt: [
         'Para quatro pessoas, principalmente: quem quer aprender computação por conta própria e não sabe por onde começar; quem fez curso ou bootcamp e sente buracos na base; quem está na faculdade e quer enxergar a ordem das matérias; e quem já programa, mas quer entender o que roda embaixo.',
-        'O que não serve: quem procura certificado rápido, atalho ou lista de macetes. O quiz exige 100% — não porque eu seja rígido, mas porque passar com 70% é decorar e esquecer.'
+        'O que não serve: quem procura certificado rápido, atalho ou lista de macetes. O quiz exige 100%, não porque eu seja rígido, mas porque passar com 70% é decorar e esquecer.'
       ],
       en: [
         'Mainly four kinds of people: those who want to learn computing on their own and do not know where to start; those who took a course or bootcamp and feel holes in their foundations; those in college who want to see how the subjects fit in order; and those who already code but want to understand what runs underneath.',
-        'Who it does not serve: anyone after a fast certificate, a shortcut or a cheat sheet. Quizzes demand 100% — not out of strictness, but because passing at 70% is memorising and forgetting.'
+        'Who it does not serve: anyone after a fast certificate, a shortcut or a cheat sheet. Quizzes demand 100%, not out of strictness, but because passing at 70% is memorising and forgetting.'
       ]
     }
   },
@@ -57,12 +57,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Por que ele existe?', en: 'Why does it exist?' },
     a: {
       pt: [
-        'A dor é velha e conhecida: material bom e gratuito existe aos montes, mas está espalhado em mil lugares — e quase ninguém diz a **ordem**. O resultado é previsível: a pessoa começa por um framework, trava em algo que não entende, e conclui que "não leva jeito para isso".',
-        'O objetivo é tirar quem estuda da dúvida sobre a própria capacidade. Na prática, "eu não consigo" quase sempre quer dizer "eu comecei no lugar errado" — e isso tem conserto: basta a ordem certa.'
+        'A dor é velha e conhecida: material bom e gratuito existe aos montes, mas está espalhado em mil lugares, e quase ninguém diz a **ordem**. O resultado é previsível: a pessoa começa por um framework, trava em algo que não entende, e conclui que "não leva jeito para isso".',
+        'O objetivo é tirar quem estuda da dúvida sobre a própria capacidade. Na prática, "eu não consigo" quase sempre quer dizer "eu comecei no lugar errado", e isso tem conserto: basta a ordem certa.'
       ],
       en: [
-        'The pain is old and well known: good free material exists in abundance, scattered across a thousand places — and hardly anyone tells you the **order**. The outcome is predictable: you start with a framework, get stuck on something you never learned, and conclude you are "not cut out for this".',
-        'The goal is to pull learners out of doubt about their own capacity. In practice, "I cannot do this" almost always means "I started in the wrong place" — and that is fixable: you just need the right order.'
+        'The pain is old and well known: good free material exists in abundance, scattered across a thousand places, and hardly anyone tells you the **order**. The outcome is predictable: you start with a framework, get stuck on something you never learned, and conclude you are "not cut out for this".',
+        'The goal is to pull learners out of doubt about their own capacity. In practice, "I cannot do this" almost always means "I started in the wrong place", and that is fixable: you just need the right order.'
       ]
     }
   },
@@ -71,11 +71,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto custa? Tem conta, login ou anúncio?', en: 'What does it cost? Any account, login or ads?' },
     a: {
       pt: [
-        'Zero. Não há login, conta, assinatura, anúncio nem rastreamento — não existe nenhum script de analytics no site.',
+        'Zero. Não há login, conta, assinatura, anúncio nem rastreamento, não existe nenhum script de analytics no site.',
         'O progresso fica gravado apenas no seu navegador. O código é MIT.'
       ],
       en: [
-        'Nothing. No login, no account, no subscription, no ads and no tracking — there is not a single analytics script on the site.',
+        'Nothing. No login, no account, no subscription, no ads and no tracking, there is not a single analytics script on the site.',
         'Your progress is stored only in your browser. The code is MIT.'
       ]
     }
@@ -85,11 +85,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Preciso saber programar (ou matemática) antes de começar?', en: 'Do I need to know programming or math before starting?' },
     a: {
       pt: [
-        'Não. A jornada começa na história da computação e no método — terminal, arquivos e lógica — antes de pedir código. O primeiro bloco é justamente para situar o mapa inteiro: [História da computação](/bloco/historia-da-computacao).',
+        'Não. A jornada começa na história da computação e no método (terminal, arquivos e lógica) antes de pedir código. O primeiro bloco é justamente para situar o mapa inteiro: [História da computação](/bloco/historia-da-computacao).',
         'A matemática entra cedo e continua correndo em paralelo, mas não é porteira de tudo: ela sustenta algoritmos e teoria, não o primeiro `for`.'
       ],
       en: [
-        'No. The journey starts with the history of computing and with method — terminal, files and logic — before asking for code. The very first block is meant to place the whole map: [History of computing](/bloco/historia-da-computacao).',
+        'No. The journey starts with the history of computing and with method (terminal, files and logic) before asking for code. The very first block is meant to place the whole map: [History of computing](/bloco/historia-da-computacao).',
         'Math shows up early and keeps running in parallel, but it is not the gate for everything: it underpins algorithms and theory, not your first `for`.'
       ]
     }
@@ -100,11 +100,11 @@ export const FAQ: FaqItem[] = [
     a: {
       pt: [
         'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Matemática, Programação, Sistemas digitais, Arquitetura, Sistemas operacionais, Redes, Banco de dados, Linguagens e compiladores, Engenharia de software, Teoria da computação, Distribuídos, Segurança, IA, Web e outras). O bloco é a unidade de estudo.',
-        'Dentro de um bloco a ordem é sempre a mesma: o problema, a resposta, o conceito, os termos-chave, a prática e o aprofundamento — mais a auto-checagem e o quiz.'
+        'Dentro de um bloco a ordem é sempre a mesma: o problema, a resposta, o conceito, os termos-chave, a prática e o aprofundamento, mais a auto-checagem e o quiz.'
       ],
       en: [
         'In three levels: **Journey › field › block**. A field is an area of knowledge (Math, Programming, Digital systems, Architecture, Operating systems, Networking, Databases, Languages and compilers, Software engineering, Theory of computation, Distributed systems, Security, AI, Web and others). A block is the unit of study.',
-        'Inside a block the order never changes: the problem, the answer, the concept, the key terms, practice and going deeper — plus a self-check and the quiz.'
+        'Inside a block the order never changes: the problem, the answer, the concept, the key terms, practice and going deeper, plus a self-check and the quiz.'
       ]
     }
   },
@@ -113,11 +113,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quem decidiu essa ordem? Ela é confiável?', en: 'Who decided that order? Can I trust it?' },
     a: {
       pt: [
-        'A ordem não é opinião. Cada bloco declara de quais outros blocos depende, e existe uma lei escrita de pré-requisitos — três faixas (fundamento, intermediário, avançado) — fiscalizada em todo teste automatizado. Se alguém inverter a base (ensinar cache antes de memória), a verificação falha e o projeto não fecha.',
+        'A ordem não é opinião. Cada bloco declara de quais outros blocos depende, e existe uma lei escrita de pré-requisitos, três faixas (fundamento, intermediário, avançado), fiscalizada em todo teste automatizado. Se alguém inverter a base (ensinar cache antes de memória), a verificação falha e o projeto não fecha.',
         'Os campos, por sua vez, vieram da comparação entre currículos reais e correntes — CS2023/ACM, ABET, SWEBOK, CC2020, GI, NIST/SFIA — mais uma frente que cartilha antiga não cobre: criptografia pós-quântica, governança de IA e engenharia de sistemas de IA.'
       ],
       en: [
-        'The order is not an opinion. Every block declares which other blocks it depends on, and there is a written prerequisite law — three bands (foundational, intermediate, advanced) — checked by the automated test suite. Invert the base (teach cache before memory) and the check fails; the project does not ship.',
+        'The order is not an opinion. Every block declares which other blocks it depends on, and there is a written prerequisite law, three bands (foundational, intermediate, advanced), checked by the automated test suite. Invert the base (teach cache before memory) and the check fails; the project does not ship.',
         'The fields came from comparing real, current curricula — CS2023/ACM, ABET, SWEBOK, CC2020, GI, NIST/SFIA — plus a front that old syllabi do not cover: post-quantum cryptography, AI governance and AI systems engineering.'
       ]
     }
@@ -127,12 +127,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Por que o quiz exige 100%?', en: 'Why does the quiz demand 100%?' },
     a: {
       pt: [
-        'Porque 100% é o critério de domínio (mastery learning): só avança quem erra zero. Com 70% você não passou — você foi aprovado por média, e a média esconde exatamente o buraco que vai te travar três blocos depois.',
-        'E ninguém fica preso: após 3 tentativas, 80% destrava o próximo bloco com o selo **◐ parcial** — honesto com você e com o mapa: você seguiu, mas não dominou.'
+        'Porque 100% é o critério de domínio (mastery learning): só avança quem erra zero. Com 70% você não passou, você foi aprovado por média, e a média esconde exatamente o buraco que vai te travar três blocos depois.',
+        'E ninguém fica preso: após 3 tentativas, 80% destrava o próximo bloco com o selo **◐ parcial**, honesto com você e com o mapa: você seguiu, mas não dominou.'
       ],
       en: [
-        'Because 100% is the mastery criterion: only those who miss zero move on. At 70% you did not pass — you were passed by an average, and the average hides precisely the hole that will block you three blocks later.',
-        'And nobody gets stuck: after 3 attempts, 80% unlocks the next block with the **◐ partial** seal — honest with you and with the map: you moved on, but you did not master it.'
+        'Because 100% is the mastery criterion: only those who miss zero move on. At 70% you did not pass, you were passed by an average, and the average hides precisely the hole that will block you three blocks later.',
+        'And nobody gets stuck: after 3 attempts, 80% unlocks the next block with the **◐ partial** seal, honest with you and with the map: you moved on, but you did not master it.'
       ]
     }
   },
@@ -141,11 +141,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Preciso seguir tudo em ordem?', en: 'Do I have to follow everything in order?' },
     a: {
       pt: [
-        'Dentro do bloco, sim: a sequência problema → conceito → prática é o que faz o texto colar. Entre blocos, a ordem é a sugestão mais forte que existe — construída sobre os pré-requisitos acima.',
+        'Dentro do bloco, sim: a sequência problema → conceito → prática é o que faz o texto colar. Entre blocos, a ordem é a sugestão mais forte que existe, construída sobre os pré-requisitos acima.',
         'Se você já domina uma parte da base, existe um atalho de revisão para destravar campos à mão. O que eu não recomendo é furar a fila para chegar no assunto bonito: é assim que se cria o buraco que aparece seis meses depois.'
       ],
       en: [
-        'Inside a block, yes: the sequence problem → concept → practice is what makes the text stick. Between blocks, the order is the strongest suggestion there is — built on the prerequisites above.',
+        'Inside a block, yes: the sequence problem → concept → practice is what makes the text stick. Between blocks, the order is the strongest suggestion there is, built on the prerequisites above.',
         'If part of the foundation is already yours, there is a review switch to unlock fields by hand. What I do not recommend is cutting the line to reach the fun topic: that is exactly how you dig the hole that shows up six months later.'
       ]
     }
@@ -155,12 +155,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto tempo leva para terminar?', en: 'How long does it take to finish?' },
     a: {
       pt: [
-        'Depende do quanto você já sabe e do tempo que tem por dia — mas a escala é mensurável: **273 blocos**, cerca de **384 mil palavras** em português (≈ 32 horas só de leitura), **2.730 questões** de quiz e **1.168 recursos** recomendados (411 vídeos, 484 websites, 273 livros).',
-        'Traduzindo: no ritmo de um bloco por dia, dá uns nove meses. Não é curso de fim de semana — e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
+        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **273 blocos**, cerca de **384 mil palavras** em português (≈ 32 horas só de leitura), **2.730 questões** de quiz e **1.168 recursos** recomendados (411 vídeos, 484 websites, 273 livros).',
+        'Traduzindo: no ritmo de um bloco por dia, dá uns nove meses. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
       ],
       en: [
-        'It depends on how much you already know and how much time you have per day — but the scale is measurable: **273 blocks**, roughly **384 thousand words** in Portuguese (≈ 32 hours of reading alone), **2,730 quiz questions** and **1,168 recommended resources** (411 videos, 484 websites, 273 books).',
-        'In plain terms: at one block per day, about nine months. This is no weekend course — and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
+        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **273 blocks**, roughly **384 thousand words** in Portuguese (≈ 32 hours of reading alone), **2,730 quiz questions** and **1,168 recommended resources** (411 videos, 484 websites, 273 books).',
+        'In plain terms: at one block per day, about nine months. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
       ]
     }
   },
@@ -169,11 +169,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Meu progresso fica salvo? Sincroniza entre aparelhos?', en: 'Is my progress saved? Does it sync across devices?' },
     a: {
       pt: [
-        'Fica salvo no seu navegador, não em servidor. Duas consequências honestas: limpar os dados do navegador apaga o progresso, e trocar de navegador ou de aparelho começa do zero — sincronizar entre aparelhos ainda **não existe** (é dívida do projeto, não promessa cumprida).',
+        'Fica salvo no seu navegador, não em servidor. Duas consequências honestas: limpar os dados do navegador apaga o progresso, e trocar de navegador ou de aparelho começa do zero, sincronizar entre aparelhos ainda **não existe** (é dívida do projeto, não promessa cumprida).',
         'A contrapartida é o que você ganha: sem conta, sem e-mail, sem senha, sem rastreamento. Nada seu sai da sua máquina.'
       ],
       en: [
-        'It is saved in your browser, not on a server. Two honest consequences: clearing browser data wipes your progress, and switching browser or device starts from zero — cross-device sync does **not** exist yet (it is project debt, not a fulfilled promise).',
+        'It is saved in your browser, not on a server. Two honest consequences: clearing browser data wipes your progress, and switching browser or device starts from zero, cross-device sync does **not** exist yet (it is project debt, not a fulfilled promise).',
         'The trade-off is what you get: no account, no email, no password, no tracking. Nothing of yours leaves your machine.'
       ]
     }
@@ -183,11 +183,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'De onde vêm os vídeos, as imagens e os livros?', en: 'Where do the videos, images and books come from?' },
     a: {
       pt: [
-        'De curadoria manual, item por item. Imagem só do Wikimedia Commons, em domínio público, com crédito e link para o arquivo original. Vídeo verificado pelo título e pelo autor reais antes de entrar — e os vídeos **mudam conforme o idioma**: em português, aula brasileira; em inglês, CS50, MIT e 3Blue1Brown.',
+        'De curadoria manual, item por item. Imagem só do Wikimedia Commons, em domínio público, com crédito e link para o arquivo original. Vídeo verificado pelo título e pelo autor reais antes de entrar, e os vídeos **mudam conforme o idioma**: em português, aula brasileira; em inglês, CS50, MIT e 3Blue1Brown.',
         'Link quebrado ou vídeo apagado é tratado como bug, não como detalhe. Toda a mídia do site é auditada e nenhum binário é copiado para dentro do projeto: tudo é servido da fonte original.'
       ],
       en: [
-        'From manual curation, item by item. Images only from Wikimedia Commons, in the public domain, with credit and a link to the original file. Videos are verified by real title and author before they go in — and videos **change with the language**: Brazilian lectures in Portuguese, CS50, MIT and 3Blue1Brown in English.',
+        'From manual curation, item by item. Images only from Wikimedia Commons, in the public domain, with credit and a link to the original file. Videos are verified by real title and author before they go in, and videos **change with the language**: Brazilian lectures in Portuguese, CS50, MIT and 3Blue1Brown in English.',
         'A broken link or a deleted video counts as a bug, not a detail. All media is audited, and no binary is copied into the project: everything is served from its original source.'
       ]
     }
@@ -197,12 +197,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'O conteúdo foi escrito por IA?', en: 'Was the content written by AI?' },
     a: {
       pt: [
-        'Boa parte sim, sob curadoria — e é justo desconfiar disso. O que sustenta o material não é a origem, são os contratos: toda fonte é verificada uma a uma antes de entrar, o texto é reescrito por bloco, e erro de conteúdo é tratado como bug, não como "opinião".',
-        'Onde um dado não pôde ser confirmado na fonte primária, ele sai do texto ou entra declarado como incerto. Você vai encontrar números com fonte — e vai encontrar ausência de número onde a fonte não apareceu.'
+        'Boa parte sim, sob curadoria, e é justo desconfiar disso. O que sustenta o material não é a origem, são os contratos: toda fonte é verificada uma a uma antes de entrar, o texto é reescrito por bloco, e erro de conteúdo é tratado como bug, não como "opinião".',
+        'Onde um dado não pôde ser confirmado na fonte primária, ele sai do texto ou entra declarado como incerto. Você vai encontrar números com fonte, e vai encontrar ausência de número onde a fonte não apareceu.'
       ],
       en: [
-        'Much of it, yes, under curation — and it is fair to be suspicious of that. What holds the material up is not its origin but its contracts: every source is verified one by one before it goes in, text is rewritten block by block, and a content error is treated as a bug, not as an "opinion".',
-        'Wherever a figure could not be confirmed in the primary source, it either leaves the text or enters flagged as uncertain. You will find sourced numbers — and you will find no number where no source showed up.'
+        'Much of it, yes, under curation, and it is fair to be suspicious of that. What holds the material up is not its origin but its contracts: every source is verified one by one before it goes in, text is rewritten block by block, and a content error is treated as a bug, not as an "opinion".',
+        'Wherever a figure could not be confirmed in the primary source, it either leaves the text or enters flagged as uncertain. You will find sourced numbers, and you will find no number where no source showed up.'
       ]
     }
   },
@@ -211,12 +211,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Substitui a faculdade? Serve para entrevista?', en: 'Does it replace college? Is it useful for interviews?' },
     a: {
       pt: [
-        'Para entrevista, serve de base — e não de cursinho de macete. Estruturas de dados, complexidade, sistemas, redes, banco de dados, distribuídos e desenho de sistemas estão todos no mapa, e é exatamente isso que as entrevistas técnicas cobram.',
-        'Para faculdade, não substitui: diploma, estágio, laboratório e trabalho em equipe só se ganham lá. Aqui você ganha a base que faz essas quatro coisas renderem — e o mapa para saber o que você ainda não sabe.'
+        'Para entrevista, serve de base, e não de cursinho de macete. Estruturas de dados, complexidade, sistemas, redes, banco de dados, distribuídos e desenho de sistemas estão todos no mapa, e é exatamente isso que as entrevistas técnicas cobram.',
+        'Para faculdade, não substitui: diploma, estágio, laboratório e trabalho em equipe só se ganham lá. Aqui você ganha a base que faz essas quatro coisas renderem, e o mapa para saber o que você ainda não sabe.'
       ],
       en: [
-        'For interviews it gives you the foundation — not a trick sheet. Data structures, complexity, systems, networking, databases, distributed systems and system design are all on the map, and that is exactly what technical interviews probe.',
-        'It does not replace college: degree, internship, labs and teamwork are only earned there. What you get here is the foundation that makes those four pay off — plus the map that shows what you do not know yet.'
+        'For interviews it gives you the foundation, not a trick sheet. Data structures, complexity, systems, networking, databases, distributed systems and system design are all on the map, and that is exactly what technical interviews probe.',
+        'It does not replace college: degree, internship, labs and teamwork are only earned there. What you get here is the foundation that makes those four pay off, plus the map that shows what you do not know yet.'
       ]
     }
   },
@@ -225,11 +225,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Em que idiomas o site está?', en: 'Which languages is the site in?' },
     a: {
       pt: [
-        'Português e inglês, com paridade rígida: os mesmos blocos, os mesmos quizzes, na mesma ordem e com as mesmas respostas certas — o que muda são os textos, **traduzidos** e não copiados, e a curadoria de vídeos e leituras.',
+        'Português e inglês, com paridade rígida: os mesmos blocos, os mesmos quizzes, na mesma ordem e com as mesmas respostas certas, o que muda são os textos, **traduzidos** e não copiados, e a curadoria de vídeos e leituras.',
         'O idioma fica salvo no navegador, e dá para trocar a qualquer momento pelo botão no topo. Trocar de idioma não perde progresso: o que conta é o bloco, não a língua.'
       ],
       en: [
-        'Portuguese and English, under strict parity: same blocks, same quizzes, in the same order and with the same correct answers — what changes are the texts, **translated** rather than copied, and the video and reading curation.',
+        'Portuguese and English, under strict parity: same blocks, same quizzes, in the same order and with the same correct answers, what changes are the texts, **translated** rather than copied, and the video and reading curation.',
         'Your language is stored in the browser and can be switched anytime from the top bar. Switching does not cost progress: what counts is the block, not the language.'
       ]
     }
@@ -239,11 +239,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Por que o nome "Know Your CS"?', en: 'Why the name "Know Your CS"?' },
     a: {
       pt: [
-        '"Conheça sua ciência da computação". A ideia é a de um inventário: saber o que você sabe, o que não sabe e onde está o buraco — antes que a entrevista, a prova ou o bug em produção descubram por você.',
+        '"Conheça sua ciência da computação". A ideia é a de um inventário: saber o que você sabe, o que não sabe e onde está o buraco, antes que a entrevista, a prova ou o bug em produção descubram por você.',
         'Autoexame constante, sem autoengano: é por isso que todo bloco fecha com uma auto-checagem e um quiz de 100%, e não com um "eu acho que entendi".'
       ],
       en: [
-        '"Know your computer science." The idea is an inventory: knowing what you know, what you do not, and where the hole is — before an interview, an exam or a production bug finds out for you.',
+        '"Know your computer science." The idea is an inventory: knowing what you know, what you do not, and where the hole is, before an interview, an exam or a production bug finds out for you.',
         'Constant self-examination, no self-deception: that is why every block closes with a self-check and a 100% quiz instead of a vague "I think I got it".'
       ]
     }
@@ -253,11 +253,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Tem app? Funciona offline?', en: 'Is there an app? Does it work offline?' },
     a: {
       pt: [
-        'Não há app para instalar: é um site, e funciona em qualquer navegador, no computador ou no celular. Offline ainda não — o site depende de rede para abrir os blocos novos e para tocar os vídeos.',
+        'Não há app para instalar: é um site, e funciona em qualquer navegador, no computador ou no celular. Offline ainda não, o site depende de rede para abrir os blocos novos e para tocar os vídeos.',
         'A leitura offline está na lista de ideias (junto com trilhas por objetivo, tipo "entrevista" e "dados"). Está anotada, não prometida com data.'
       ],
       en: [
-        'There is no app to install: it is a website, and it runs in any browser, on desktop or phone. Offline is not there yet — the site needs a connection to open new blocks and to play videos.',
+        'There is no app to install: it is a website, and it runs in any browser, on desktop or phone. Offline is not there yet, the site needs a connection to open new blocks and to play videos.',
         'Offline reading sits on the ideas list (next to goal-based tracks such as "interviews" and "data"). It is written down, not promised with a date.'
       ]
     }

@@ -97,7 +97,7 @@
         <button
           type="button"
           on:click={() => openLightbox({ src: b.src, alt: b.alt, caption: plainCaption(b.caption), credit: b.credit, creditUrl: b.creditUrl })}
-          aria-label="{b.alt} — {locale === 'pt' ? 'ampliar' : 'enlarge'}"
+          aria-label="{b.alt}, {locale === 'pt' ? 'ampliar' : 'enlarge'}"
           class="block w-full cursor-zoom-in bg-stone-100 dark:bg-stone-900"
         >
           <img src={b.src} alt={b.alt} loading="lazy" class="w-full max-h-[380px] object-contain" />
@@ -153,7 +153,7 @@
     {:else if b.type === 'figures'}
       <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Atores' : 'People'))}</h2>
-        <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'Quem abriu caminho — e o que roubar de cada um para o seu código.' : 'Who blazed the trail — and what to steal from each for your code.'}</p>
+        <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'Quem abriu caminho, e o que roubar de cada um para o seu código.' : 'Who blazed the trail, and what to steal from each for your code.'}</p>
         <div class="grid gap-3 sm:grid-cols-2">
           {#each b.items as item}
             <div class="rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
@@ -161,7 +161,7 @@
                 <button
                   type="button"
                   on:click={() => openLightbox({ src: item.src ?? '', alt: item.alt ?? item.name })}
-                  aria-label="{item.alt ?? item.name} — {locale === 'pt' ? 'ampliar' : 'enlarge'}"
+                  aria-label="{item.alt ?? item.name}, {locale === 'pt' ? 'ampliar' : 'enlarge'}"
                   class="block w-full cursor-zoom-in"
                 >
                   <img src={item.src} alt={item.alt ?? item.name} loading="lazy" class="w-full aspect-[16/10] object-cover object-top bg-stone-200 dark:bg-stone-800" />

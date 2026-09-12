@@ -36,7 +36,7 @@
         { id: 'A', state: 'freed' },
         { id: 'B', state: 'ok' }
       ],
-      note: ['free(A): bloco livre, mas o ponteiro continua apontando — pendurado.', 'free(A): block freed, pointer still points — dangling.']
+      note: ['free(A): bloco livre, mas o ponteiro continua apontando, pendurado.', 'free(A): block freed, pointer still points, dangling.']
     },
     {
       frames: [{ name: 'main', vars: ['A = ✝ (free)', 'B = malloc()'] }],
@@ -44,7 +44,7 @@
         { id: 'A', state: 'double' },
         { id: 'B', state: 'ok' }
       ],
-      note: ['free(A) de novo: DOUBLE-FREE — corrupção na certa.', 'free(A) again: DOUBLE-FREE — certain corruption.']
+      note: ['free(A) de novo: DOUBLE-FREE: corrupção na certa.', 'free(A) again: DOUBLE-FREE: certain corruption.']
     },
     {
       frames: [{ name: 'main', vars: ['B = malloc()'] }],

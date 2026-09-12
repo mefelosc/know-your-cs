@@ -54,18 +54,18 @@ export const FIELDS: FieldMeta[] = [
     blockIds: ['historia-da-computacao', 'babbage-ada-motores', 'von-neumann-modelo', 'transistor-moore', 'era-mainframe-pc', 'unix-c-historia', 'internet-web-origens', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'internet-como-funciona', 'numeros-codigos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
     pt: {
       name: 'Campo 0 — Pré-requisitos',
-      tagline: 'Método, terminal e lógica — e boas-vindas à máquina.',
+      tagline: 'Método, terminal e lógica, e boas-vindas à máquina.',
       milestone: '1945 · o mapa antes do território'
     },
     en: {
       name: 'Field 0 — Prerequisites',
-      tagline: 'Method, terminal and logic — plus a welcome to the machine.',
+      tagline: 'Method, terminal and logic, plus a welcome to the machine.',
       milestone: '1945 · the map before the territory'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/TI-Silent-700-745-Keyboard-View.JPG/960px-TI-Silent-700-745-Keyboard-View.JPG',
       alt: { pt: 'Teclado do terminal TI Silent 700, teclas bege e uma tecla vermelha', en: 'Keyboard of a TI Silent 700 terminal, beige keys and one red key' },
-      caption: { pt: 'O terminal TI Silent 700 (1971): a porta de entrada da máquina — teclado, linha de comando e paciência.', en: 'The TI Silent 700 terminal (1971): the door into the machine — keyboard, command line and patience.' },
+      caption: { pt: 'O terminal TI Silent 700 (1971): a porta de entrada da máquina, teclado, linha de comando e paciência.', en: 'The TI Silent 700 terminal (1971): the door into the machine, keyboard, command line and patience.' },
       credit: 'Foto: Engicoder, domínio público / Photo: Engicoder, public domain, via Wikimedia Commons',
       creditUrl: 'https://commons.wikimedia.org/wiki/File:TI-Silent-700-745-Keyboard-View.JPG'
     }
@@ -76,12 +76,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 1 — Matemática',
       tagline: 'A matemática que o código cobra. Pode correr em paralelo desde o início.',
-      milestone: '300 a.C. · Euclides — algoritmo antes do computador'
+      milestone: '300 a.C. · Euclides: algoritmo antes do computador'
     },
     en: {
       name: 'Field 1 — Mathematics',
       tagline: 'The math code charges. May run in parallel from the start.',
-      milestone: '300 BC · Euclid — algorithms before computers'
+      milestone: '300 BC · Euclid: algorithms before computers'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Bentley_Snowflake_565.jpg/960px-Bentley_Snowflake_565.jpg',
@@ -97,12 +97,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 2 — Programação',
       tagline: 'Programar, organizar e testar: o ofício diário.',
-      milestone: '1991 · Python — legível como pseudocódigo'
+      milestone: '1991 · Python: legível como pseudocódigo'
     },
     en: {
       name: 'Field 2 — Programming',
       tagline: 'Program, organize and test: the daily craft.',
-      milestone: '1991 · Python — readable as pseudocode'
+      milestone: '1991 · Python: readable as pseudocode'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Grace_Hopper.tiff/lossy-page1-960px-Grace_Hopper.tiff.jpg',
@@ -119,12 +119,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 3 — Aplicadas',
       tagline: 'Construir e publicar: da página ao serviço no ar.',
-      milestone: '1991 · Web + Linux — publicar virou poder'
+      milestone: '1991 · Web + Linux: publicar virou poder'
     },
     en: {
       name: 'Field 3 — Applied',
       tagline: 'Build and ship: from page to service in production.',
-      milestone: '1991 · Web + Linux — shipping became power'
+      milestone: '1991 · Web + Linux: shipping became power'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Defense.gov_News_Photo_110426-N-0569K-005_-_Seaman_Nathalie_G._Sanchez_operates_an_advanced_combat_direction_system_console_in_the_commanding_officer_s_tactical_plot_room_aboard_the_aircraft.jpg/960px-thumbnail.jpg',
@@ -140,12 +140,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 4 — Algoritmos',
       tagline: 'Medir, estruturar, dividir: o coração das entrevistas.',
-      milestone: '1968 · Dijkstra — caminhos mais curtos'
+      milestone: '1968 · Dijkstra: caminhos mais curtos'
     },
     en: {
       name: 'Field 4 — Algorithms',
       tagline: 'Measure, structure, divide: the heart of interviews.',
-      milestone: '1968 · Dijkstra — shorter paths'
+      milestone: '1968 · Dijkstra: shorter paths'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg/960px-Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg',
@@ -161,17 +161,17 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 5 — Sistemas digitais',
       tagline: 'Do transistor à máquina: representação, portas, memória e o que roda embaixo.',
-      milestone: '1947 · Bardeen, Brattain e Shockley — o transistor'
+      milestone: '1947 · Bardeen, Brattain e Shockley: o transistor'
     },
     en: {
       name: 'Field 5 — Digital Systems',
       tagline: 'From transistor to machine: representation, gates, memory and what runs underneath.',
-      milestone: '1947 · Bardeen, Brattain and Shockley — the transistor'
+      milestone: '1947 · Bardeen, Brattain and Shockley: the transistor'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg/960px-Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg',
       alt: { pt: 'Glen Beck e Betty Snyder programando o ENIAC, sala cheia de painéis', en: 'Glen Beck and Betty Snyder programming the ENIAC, a hall of panels' },
-      caption: { pt: 'ENIAC (1946): válvulas, interruptores e cabos — o digital no osso.', en: 'ENIAC (1946): vacuum tubes, switches and cables — digital down to the bone.' },
+      caption: { pt: 'ENIAC (1946): válvulas, interruptores e cabos, o digital no osso.', en: 'ENIAC (1946): vacuum tubes, switches and cables, digital down to the bone.' },
       credit: 'Foto do Exército dos EUA, domínio público / U.S. Army photo, public domain, via Wikimedia Commons',
       creditUrl: 'https://commons.wikimedia.org/wiki/File:Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg'
     }
@@ -182,17 +182,17 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 6 — Arquitetura e organização',
       tagline: 'ISA, pipeline e cache: onde o software encontra o silício.',
-      milestone: '1964 · IBM System/360 — a ISA que separou software de hardware'
+      milestone: '1964 · IBM System/360: a ISA que separou software de hardware'
     },
     en: {
       name: 'Field 6 — Architecture and Organization',
       tagline: 'ISA, pipeline and cache: where software meets silicon.',
-      milestone: '1964 · IBM System/360 — the ISA that split software from hardware'
+      milestone: '1964 · IBM System/360: the ISA that split software from hardware'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Cray-1_%281%29.jpg/960px-Cray-1_%281%29.jpg',
       alt: { pt: 'Supercomputador Cray-1 com o banco circular ao redor', en: 'Cray-1 supercomputer with its circular bench around it' },
-      caption: { pt: 'Cray-1 (1975): arquitetura como escultura — a máquina mais bela já construída.', en: 'Cray-1 (1975): architecture as sculpture — the most beautiful machine ever built.' },
+      caption: { pt: 'Cray-1 (1975): arquitetura como escultura, a máquina mais bela já construída.', en: 'Cray-1 (1975): architecture as sculpture, the most beautiful machine ever built.' },
       credit: 'Foto: NecroBones, domínio público / Photo: NecroBones, public domain, via Wikimedia Commons',
       creditUrl: 'https://commons.wikimedia.org/wiki/File:Cray-1_(1).jpg'
     }
@@ -203,12 +203,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 7 — Sistemas Operacionais',
       tagline: 'Processos, memória e containers: o SO como gerente.',
-      milestone: '1969 · Unix — quase tudo é arquivo'
+      milestone: '1969 · Unix: quase tudo é arquivo'
     },
     en: {
       name: 'Field 7 — Operating Systems',
       tagline: 'Processes, memory and containers: the OS as manager.',
-      milestone: '1969 · Unix — almost everything is a file'
+      milestone: '1969 · Unix: almost everything is a file'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A_computer_operator_works_at_an_IBM_4381_four-window_work_station_in_a_computer_room_at_the_Arnold_Engineering_Development_Center%2C_where_numerous_mainframe_and_super_computers_are_u_-_DPLA_-_b8ef28c4e9b101b7ccc7f2e5ee1a68ed.jpeg/960px-thumbnail.jpeg',
@@ -224,12 +224,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 8 — Redes',
       tagline: 'Do HTTP ao TCP: pacotes que atravessam o planeta.',
-      milestone: '1983 · TCP/IP — a internet liga'
+      milestone: '1983 · TCP/IP: a internet liga'
     },
     en: {
       name: 'Field 8 — Networks',
       tagline: 'From HTTP to TCP: packets crossing the planet.',
-      milestone: '1983 · TCP/IP — the internet switches on'
+      milestone: '1983 · TCP/IP: the internet switches on'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/US_Navy_090902-N-9928E-009_Information_Systems_Technician_2nd_Class_Piotr_Zelaskowski%2C_from_San_Antonio%2C_Texas%2C_re-attaches_the_hard_drive_of_a_computer_in_the_automated_data_processing_server_room.jpg/960px-thumbnail.jpg',
@@ -246,12 +246,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 9 — Bancos de Dados',
       tagline: 'Guardar bem e perguntar rápido: do SQL ao índice.',
-      milestone: '1970 · Codd — o modelo relacional'
+      milestone: '1970 · Codd: o modelo relacional'
     },
     en: {
       name: 'Field 9 — Databases',
       tagline: 'Store well, ask fast: from SQL to indexes.',
-      milestone: '1970 · Codd — the relational model'
+      milestone: '1970 · Codd: the relational model'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Magnetic_tape_library_at_USDA.jpg/960px-Magnetic_tape_library_at_USDA.jpg',
@@ -267,17 +267,17 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 10 — Linguagens',
       tagline: 'Reconhecer, traduzir, escolher: autômatos, compiladores e paradigmas.',
-      milestone: '1958 · Lisp — código é dado'
+      milestone: '1958 · Lisp: código é dado'
     },
     en: {
       name: 'Field 10 — Languages',
       tagline: 'Recognize, translate, choose: automata, compilers, paradigms.',
-      milestone: '1958 · Lisp — code is data'
+      milestone: '1958 · Lisp: code is data'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/PaperTapes-5and8Hole.jpg/960px-PaperTapes-5and8Hole.jpg',
       alt: { pt: 'Rolos de fita de papel perfurada', en: 'Rolls of punched paper tape' },
-      caption: { pt: 'Fita de papel perfurada: o programa em papel — antes do disquete e da tela.', en: 'Punched paper tape: the program on paper — before floppies and screens.' },
+      caption: { pt: 'Fita de papel perfurada: o programa em papel, antes do disquete e da tela.', en: 'Punched paper tape: the program on paper, before floppies and screens.' },
       credit: 'Foto: TedColes, domínio público / Photo: TedColes, public domain, via Wikimedia Commons',
       creditUrl: 'https://commons.wikimedia.org/wiki/File:PaperTapes-5and8Hole.jpg'
     }
@@ -288,12 +288,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 11 — Engenharia',
       tagline: 'Construir junto e publicar sempre: do monolito ao deploy.',
-      milestone: '2001 · Agile — software funcionando'
+      milestone: '2001 · Agile: software funcionando'
     },
     en: {
       name: 'Field 11 — Engineering',
       tagline: 'Build together, ship always: from monolith to deploy.',
-      milestone: '2001 · Agile — working software'
+      milestone: '2001 · Agile: working software'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Margaret_Hamilton_-_restoration.jpg/960px-Margaret_Hamilton_-_restoration.jpg',
@@ -310,17 +310,17 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 12 — Teoria',
       tagline: 'O limite do computável: decidir, reduzir, criptografar.',
-      milestone: '1936 · Turing — o que dá para decidir'
+      milestone: '1936 · Turing: o que dá para decidir'
     },
     en: {
       name: 'Field 12 — Theory',
       tagline: 'The limits of computing: decide, reduce, encrypt.',
-      milestone: '1936 · Turing — what can be decided'
+      milestone: '1936 · Turing: what can be decided'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/ARL_EDVAC_01.png/960px-ARL_EDVAC_01.png',
       alt: { pt: 'Corredor de gabinetes da sala de máquinas do EDVAC', en: 'Cabinet corridor of the EDVAC machine room' },
-      caption: { pt: 'EDVAC (1949): o programa armazenado na memória — a ideia que tornou a computação universal.', en: 'EDVAC (1949): the program stored in memory — the idea that made computing universal.' },
+      caption: { pt: 'EDVAC (1949): o programa armazenado na memória, a ideia que tornou a computação universal.', en: 'EDVAC (1949): the program stored in memory, the idea that made computing universal.' },
       credit: 'Foto do Exército dos EUA, domínio público / U.S. Army photo, public domain, via Wikimedia Commons',
       creditUrl: 'https://commons.wikimedia.org/wiki/File:ARL_EDVAC_01.png'
     }
@@ -331,12 +331,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 13 — Distribuídos',
       tagline: 'Acordar sem centro: consistência sob partição.',
-      milestone: '2007 · Dynamo — disponibilidade extrema'
+      milestone: '2007 · Dynamo: disponibilidade extrema'
     },
     en: {
       name: 'Field 13 — Distributed',
       tagline: 'Agree with no center: consistency under partition.',
-      milestone: '2007 · Dynamo — extreme availability'
+      milestone: '2007 · Dynamo: extreme availability'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg/960px-Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg',
@@ -352,12 +352,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 14 — Segurança',
       tagline: 'Atacar para defender: do hash ao pentest.',
-      milestone: '1976 · Diffie-Hellman — segredo em público'
+      milestone: '1976 · Diffie-Hellman: segredo em público'
     },
     en: {
       name: 'Field 14 — Security',
       tagline: 'Attack to defend: from hashes to pentests.',
-      milestone: '1976 · Diffie-Hellman — secrets in public'
+      milestone: '1976 · Diffie-Hellman: secrets in public'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Porta_caveau_banca_-_Bank_vault_door_-_1967.png/960px-Porta_caveau_banca_-_Bank_vault_door_-_1967.png',
@@ -374,12 +374,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 15 — IA',
       tagline: 'Do clássico ao agente: aprender, treinar e pôr em produção.',
-      milestone: '2012 · AlexNet — o verão profundo'
+      milestone: '2012 · AlexNet: o verão profundo'
     },
     en: {
       name: 'Field 15 — AI',
       tagline: 'From classic to agent: learn, train and ship.',
-      milestone: '2012 · AlexNet — the deep summer'
+      milestone: '2012 · AlexNet: the deep summer'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Robonaut_2.jpg/960px-Robonaut_2.jpg',
@@ -397,12 +397,12 @@ export const FIELDS: FieldMeta[] = [
     pt: {
       name: 'Campo 16 — Fluência',
       tagline: 'Provar e refletir: entrevista e ética.',
-      milestone: '2015 · Blind 75 — padrões, não pânico'
+      milestone: '2015 · Blind 75: padrões, não pânico'
     },
     en: {
       name: 'Field 16 — Fluency',
       tagline: 'Prove and reflect: interviews and ethics.',
-      milestone: '2015 · Blind 75 — patterns, not panic'
+      milestone: '2015 · Blind 75: patterns, not panic'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/LOC_Main_Reading_Room_Highsmith.jpg/960px-LOC_Main_Reading_Room_Highsmith.jpg',

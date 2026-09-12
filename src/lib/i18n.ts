@@ -35,8 +35,8 @@ const dict = {
   },
   how_2_t: { pt: '2. Quiz 100%', en: '2. 100% quizzes' },
   how_2_d: {
-    pt: 'A prova cobra de verdade: marque tudo como visto e crave 100%. Sem cadeado — e sem desculpa.',
-    en: 'The test means business: mark everything seen and nail 100%. No locks — and no excuses.'
+    pt: 'A prova cobra de verdade: marque tudo como visto e crave 100%. Sem cadeado, e sem desculpa.',
+    en: 'The test means business: mark everything seen and nail 100%. No locks, and no excuses.'
   },
   how_3_t: { pt: '3. Três níveis', en: '3. Three levels' },
   how_3_d: {
@@ -59,8 +59,8 @@ const dict = {
   next: { pt: 'Próximo', en: 'Next' },
   finish: { pt: 'Ver resultado', en: 'See result' },
   retry: { pt: 'Refazer o quiz', en: 'Retake the quiz' },
-  passed: { pt: '100% — bloco dominado.', en: '100% — block mastered.' },
-  passed_partial: { pt: '80%+ após 3 tentativas — bloco parcial, pode avançar.', en: '80%+ after 3 tries — partial block, you may move on.' },
+  passed: { pt: '100%, bloco dominado.', en: '100%, block mastered.' },
+  passed_partial: { pt: '80%+ após 3 tentativas, bloco parcial, pode avançar.', en: '80%+ after 3 tries, partial block, you may move on.' },
   failed: { pt: 'Precisa de 100%. Revise e tente de novo.', en: 'You need 100%. Review and retry.' },
   failed_partial_hint: { pt: 'Após 3 tentativas, 80% libera o próximo como parcial.', en: 'After 3 tries, 80% unlocks the next as partial.' },
   reset: { pt: 'Zerar progresso local', en: 'Reset local progress' },
@@ -103,7 +103,7 @@ const dict = {
   fact_exam: { pt: 'Quiz', en: 'Quiz' },
   fact_questions: { pt: 'questões', en: 'questions' },
   exam_title: { pt: 'Quiz do bloco', en: 'Block quiz' },
-  exam_sub: { pt: 'Só passa com 100% — como numa certificação.', en: 'Only 100% passes — like a certification exam.' },
+  exam_sub: { pt: 'Só passa com 100%, como numa certificação.', en: 'Only 100% passes, like a certification exam.' },
   start_exam: { pt: 'Fazer o quiz (100% para passar) →', en: 'Take the quiz (100% to pass) →' },
   footer_note: {
     pt: 'Funciona assim: cada bloco fecha com quiz 100% + recursos vistos · feche o campo para abrir o próximo.',
@@ -112,22 +112,22 @@ const dict = {
   circuit_kicker: { pt: 'Jornada · do alicerce à fluência', en: 'Journey · from bedrock to fluency' },
   brief_kicker: { pt: 'uma breve história', en: 'a brief history' },
   brief_p1: {
-    pt: 'Há 5 mil anos, o ábaco transformava contas em movimento de contas. No século XIX, Babbage desenhou uma máquina que nunca foi construída — e Ada Lovelace escreveu para ela o primeiro algoritmo da história.',
-    en: 'Five thousand years ago, the abacus turned counting into moving beads. In the 19th century, Babbage designed a machine that was never built — and Ada Lovelace wrote the first algorithm in history for it.'
+    pt: 'Há 5 mil anos, o ábaco transformava contas em movimento de contas. No século XIX, Babbage desenhou uma máquina que nunca foi construída, e Ada Lovelace escreveu para ela o primeiro algoritmo da história.',
+    en: 'Five thousand years ago, the abacus turned counting into moving beads. In the 19th century, Babbage designed a machine that was never built, and Ada Lovelace wrote the first algorithm in history for it.'
   },
   brief_p2: {
     pt: 'Em 1936, Alan Turing descreveu, no papel, o que toda máquina pode e não pode calcular. Dez anos depois, o ENIAC ocupava uma sala inteira; vinte anos depois, o transistor cabia na ponta do dedo. Dali ao PC, à web e ao celular, o padrão se repetiu: a máquina encolhe, o software engole o mundo.',
     en: 'In 1936, Alan Turing described, on paper, what every machine can and cannot compute. Ten years later, ENIAC filled an entire room; twenty years after that, the transistor fit on a fingertip. From there to the PC, the web and the phone, the pattern repeated: machines shrink, software eats the world.'
   },
   brief_p3: {
-    pt: 'Hoje, máquinas aprendem com dados — e esta jornada percorre esse arco inteiro, do alicerce à fluência.',
-    en: 'Today, machines learn from data — and this journey walks that whole arc, from bedrock to fluency.'
+    pt: 'Hoje, máquinas aprendem com dados, e esta jornada percorre esse arco inteiro, do alicerce à fluência.',
+    en: 'Today, machines learn from data, and this journey walks that whole arc, from bedrock to fluency.'
   },
   circuit_title_a: { pt: 'A Ciência da Computação inteira,', en: 'All of computer science,' },
   circuit_title_b: { pt: 'numa jornada até a', en: 'on one journey to' },
   circuit_lede: {
-    pt: 'Do ábaco à máquina que aprende: cada bloco abre o próximo, e você só avança quando domina de verdade. Feito para todos que querem saber — de verdade.',
-    en: 'From the abacus to the learning machine: each block opens the next, and you only move on when you truly master it. Made for everyone who wants to know — for real.'
+    pt: 'Do ábaco à máquina que aprende: cada bloco abre o próximo, e você só avança quando domina de verdade. Feito para todos que querem saber, de verdade.',
+    en: 'From the abacus to the learning machine: each block opens the next, and you only move on when you truly master it. Made for everyone who wants to know, for real.'
   },
   chapters_sub: {
     pt: 'Complete 100% para desbloquear o próximo. Sem pressa: a ordem sugere, a constância conclui.',
@@ -168,18 +168,18 @@ const dict = {
   start_modal_back: { pt: 'Agora não', en: 'Not now' },
   phase_done_t: { pt: 'Fim do campo!', en: 'Field complete!' },
   phase_done_d: {
-    pt: 'Contato fechado: todos os blocos com quiz 100%. Respire — e energize o próximo.',
-    en: 'Closed contact: every block at a 100% quiz. Breathe — then power up the next one.'
+    pt: 'Contato fechado: todos os blocos com quiz 100%. Respire, e energize o próximo.',
+    en: 'Closed contact: every block at a 100% quiz. Breathe, then power up the next one.'
   },
   phase_done_next: { pt: 'Ver próximo campo →', en: 'See next field →' },
   phase_done_all_t: { pt: 'Jornada fechada!', en: 'Journey closed!' },
   phase_done_all_d: {
-    pt: 'Você concluiu todos os campos, do ábaco à IA em produção. Isso é raro — parabéns de verdade.',
-    en: 'You finished every field, from the abacus to production AI. That is rare — congratulations, for real.'
+    pt: 'Você concluiu todos os campos, do ábaco à IA em produção. Isso é raro, parabéns de verdade.',
+    en: 'You finished every field, from the abacus to production AI. That is rare, congratulations, for real.'
   },
   phase_done_close: { pt: 'Continuar estudando', en: 'Keep studying' },
   read_full_history: { pt: 'Ler a história completa →', en: 'Read the full history →' },
-  level_final: { pt: 'fim da Jornada — até aqui, de verdade', en: 'end of the Journey — you made it this far' },
+  level_final: { pt: 'fim da Jornada, até aqui, de verdade', en: 'end of the Journey, you made it this far' },
   uses_from: { pt: 'Se apoia em', en: 'Builds on' },
   exp_title_a: { pt: 'Do alicerce', en: 'From bedrock' },
   exp_title_b: { pt: 'à fluência.', en: 'to fluency.' },
@@ -192,8 +192,8 @@ const dict = {
   briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },
   how_read_t: { pt: 'Como ler este bloco', en: 'How to read this block' },
   how_read_d: {
-    pt: 'Construção em etapas: cada parte só usa palavras já explicadas acima. Travou? Volte uma etapa — quase sempre é pré-requisito, não inteligência.',
-    en: 'Built in steps: each part only uses words already explained above. Stuck? Go back one step — it is almost always a prerequisite, not intelligence.'
+    pt: 'Construção em etapas: cada parte só usa palavras já explicadas acima. Travou? Volte uma etapa, quase sempre é pré-requisito, não inteligência.',
+    en: 'Built in steps: each part only uses words already explained above. Stuck? Go back one step, it is almost always a prerequisite, not intelligence.'
   },
 } as const;
 

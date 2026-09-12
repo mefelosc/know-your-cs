@@ -109,12 +109,12 @@ export const LEVELS: LevelMeta[] = [
     id: 'intro',
     fieldIds: ['c0', 'c1', 'c2'],
     pt: {
-      name: 'Intro — experimente',
+      name: 'Intro: experimente',
       tagline: 'Para descobrir se CS é para você: pré-requisitos, matemática e os primeiros programas.',
       prereq: 'Sem pré-requisito. Comece pelo Campo 0 e siga em ordem.'
     },
     en: {
-      name: 'Intro — try it out',
+      name: 'Intro: try it out',
       tagline: 'To find out if CS is for you: prerequisites, math and first programs.',
       prereq: 'No prerequisites. Start at Field 0 and follow in order.'
     }
@@ -123,12 +123,12 @@ export const LEVELS: LevelMeta[] = [
     id: 'core',
     fieldIds: ['c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'],
     pt: {
-      name: 'Core — obrigatório',
+      name: 'Core: obrigatório',
       tagline: 'O núcleo que todo graduando cursa: algoritmos, arquitetura, SO, redes, dados, linguagens, engenharia, teoria, distribuídos e segurança.',
       prereq: 'Intro concluído (ou equivalente).'
     },
     en: {
-      name: 'Core — required',
+      name: 'Core: required',
       tagline: 'The nucleus every major takes: algorithms, architecture, OS, networks, data, languages, engineering, theory, distributed and security.',
       prereq: 'Intro done (or equivalent).'
     }
@@ -137,14 +137,14 @@ export const LEVELS: LevelMeta[] = [
     id: 'avancado',
     fieldIds: ['c13', 'c14', 'c15'],
     pt: {
-      name: 'Avançado — eletivas',
+      name: 'Avançado: eletivas',
       tagline: 'Aprofunde por interesse: escolha a frente que quer dominar.',
-      prereq: 'Core em andamento ou concluído. Escolha pela curiosidade — ou pela vaga.'
+      prereq: 'Core em andamento ou concluído. Escolha pela curiosidade, ou pela vaga.'
     },
     en: {
-      name: 'Advanced — electives',
+      name: 'Advanced: electives',
       tagline: 'Go deep by interest: pick the front you want to master.',
-      prereq: 'Core underway or done. Pick by curiosity — or by the job post.'
+      prereq: 'Core underway or done. Pick by curiosity, or by the job post.'
     }
   }
 ];
