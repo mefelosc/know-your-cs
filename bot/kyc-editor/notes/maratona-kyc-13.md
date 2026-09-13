@@ -6,29 +6,29 @@ Ordem: quiz → imagens por etapa → texto. **Se o C0 fechar: seguir pro C1.**
 
 ## Feitos
 
-### Quiz (concluído no C0)
-- **Lote global (antes do pivô):** 7 blocos — commits `4d4093e`..`2ff17ba`
-  (logica-discreta, portfolio-github, pipeline-paralelismo, websocket-grpc,
-  combinatoria-inducao, complexidade-pnp, seguranca).
-- **C0 — 12 blocos com tell, pt/en, todos com max <1,4:**
-  historia-da-computacao, babbage-ada-motores, von-neumann-modelo, transistor-moore,
-  era-mainframe-pc, unix-c-historia, internet-web-origens, como-estudar,
-  instalacao-ambiente, terminal-git, ingles-tecnico, pesquisa-eficaz.
-  (logica-discreta fechado no lote global; limpos de origem: internet-como-funciona,
-  numeros-codigos, comunidade-oss.)
-- **Fecho do lado EN** (sweep por língua — obrigatório checar PT **e** EN):
-  commits `5cd6601`..`9881f50`, regen `cb20bb4` (tudo pushado).
+### Quiz — CONCLUÍDO (C0)
+- Lote global (antes do pivô): 7 blocos — `4d4093e`..`2ff17ba`.
+- C0: 12 blocos com tell corrigidos pt/en (<1,4); fecho do lado EN `5cd6601`..`9881f50`;
+  regen `cb20bb4`. Limpos de origem: internet-como-funciona, numeros-codigos, comunidade-oss.
 
-### Próximo (nesta ordem)
-1. **Imagens por etapa — método rápido**: busca em lote no Commons PD, verificação
-   automática de licença/URL por script, 1 folha de contato por bloco p/ escolha única,
-   inserção pt/en com legenda ligada ao texto. Alvo ~1 imagem/etapa (3–5 por bloco);
-   hoje a média é 1,4.
-2. **Texto**: releitura completa bloco a bloco.
-3. **C1** se o C0 fechar.
+### Imagens — CONCLUÍDO (C0)
+Método rápido: busca em lote (Commons busca + imagens de artigos da Wikipedia + arquivos
+específicos, só PD/CC0) → verificação automática de licença/URL → 1 folha de contato por lote
+(escolha visual única) → inserção pt/en com legenda ligada ao texto → HTTP 200 + gates + commit.
+**35 imagens novas em 6 grupos; 16/16 blocos agora com 3–6 imagens (total C0: 59).**
+- G1 `d273ca1`: babbage (cartões Jacquard, Nota G), von-neumann (ENIAC, 1º rascunho, módulos), transistor (válvula, CI) — 7
+- G2 `e7b8e7b`: era (System/360, PDP-8, Altair), unix (terminal tempo compartilhado, fitas), web (mapas ARPANET 73/77, Mosaic) — 8
+- G3 `632b3af`: internet-como-funciona (switchboard, Agamemnon 1858, rack), numeros (osciloscópio, fita KOI-18), logica (tablete, XOR, Euler) — 8
+- G4 `12dfd06`: historia (régua de cálculo, relés Z3, Sputnik), como-estudar (calendário), instalacao (micro anos 80) — 5
+- G5+G6 `eda015e`: terminal-git (disquetes), pesquisa (balcão referência, estantes), comunidade (MINIX, listagem OMNITAB, mariposa de 1947), ingles (óculos/texto) — 7
+- Descartados na curadoria: mapas de textura 3D, retratos, capas de livro erradas, sinais de trânsito,
+  "fichas" do Bletchley (removida pós-inserção), tela em alemão, etc. Licenças: só PD/CC0 + crédito + creditUrl.
+
+### Texto — EM ANDAMENTO
+Releitura bloco a bloco (clareza, fluidez, exemplos). 1 bloco = 1 commit.
 
 ## Notas de processo
 - Inventário C0 em `c0-inventory.json` (ao lado).
-- Quiz: `qview` → payload com `ci` lido → `qfix` (conferir ratios E correta) →
-  sweep **por língua** a cada lote (sweep só-PT pega metade — já mordeu).
-- Ferramentas: `bot/kyc-editor/tools/`.
+- Quiz: `qview` → payload com `ci` lido → `qfix` → sweep **por língua** (sweep só-PT pega metade).
+- Imagens: ferramentas `kyc_img_search.py` / `kyc_img_wiki.py` / `kyc_sheet.py` / `kyc_img_insert.py`;
+  folhas de contato em `~/Pictures/kyc-curadoria/c0-*.png`.
