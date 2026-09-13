@@ -9,11 +9,11 @@
 
 | Frente | Campo 0 | Campo 1 | Campo 2 | Campo 3 | Campo 4 |
 |---|---|---|---|---|---|
-| Blocos | 16/16 | 9/9 | 10/10 | 7/7 | 12 (lote 1: 3 blocos) |
-| Quiz (pt/en) | 12 blocos + 16 resid. EN | 6 blocos + 3 resid. EN | 70 questões/10 blocos | 34 questões/6 blocos | 20 questões/3 blocos |
-| Pior distrator (antes → depois) | 3,6× → 1,38 | 3,0× → 1,39 | 3,5× → 1,43 | 2,4× → 1,30 | 3,0× → 1,15 |
-| Imagens | **24 → 72** (+48) | **17 → 39** (+22) | **18 → 29** (+11) | 8 → 9 (+1) | — |
-| Texto (pt+en) | 16/16 nos dois idiomas | 9/9 nos dois idiomas | 10/10 nos dois idiomas | 7/7 nos dois idiomas | — |
+| Blocos | 16/16 | 9/9 | 10/10 | 7/7 | 12/12 |
+| Quiz (pt/en) | 12 blocos + 16 resid. EN | 6 blocos + 3 resid. EN | 70 questões/10 blocos | 34 questões/6 blocos | **49 questões/12 blocos** |
+| Pior distrator (antes → depois) | 3,6× → 1,38 | 3,0× → 1,39 | 3,5× → 1,43 | 2,4× → 1,30 | 2,7× → 1,20 |
+| Imagens | **24 → 72** (+48) | **17 → 39** (+22) | **18 → 29** (+11) | 8 → 9 (+1) | pendente |
+| Texto (pt+en) | 16/16 | 9/9 | 10/10 | 7/7 | **12/12** |
 
 **Total: 82 imagens novas (141 no site); 97 vídeos auditados via oEmbed; todas as imagens verificadas em HTTP 200 (sweep de 139 + individuais); todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273, 0 falhas); paridade pt/en de estrutura e quiz: 0 divergências.**
 
@@ -27,7 +27,7 @@ Método: distratores parelhos (mesma categoria e tamanho), `correctIndex` intact
 - **C1:** 6 blocos (29 edições); duplicata de "autovetor" em `algebra-linear` virou pergunta de **autovalor**.
 - **C2:** 10 blocos, 70 questões; pior 3,5× → 1,43.
 - **C3:** 6 blocos, 34 questões; pior 2,4× → 1,30 (0 restantes ≥1,45).
-- **C4 (lote 1):** `algoritmos-strings` (2,63→1,43), `hash-dinamica` (2,74→1,30), `union-find` (3,0→1,15) — 20 questões; restam ~29 na fila.
+- **C4:** **49 questões nos 12 blocos** (`algoritmos-strings` 2,63→1,43; `hash-dinamica` 2,74→1,30; `union-find` 3,0→1,15; `grafos-avancados`, `treewidth-fpt`, `coloracao-grafos`, `ordenacao-grafos`, `recursao`, `arvores-heaps`, `dp-greedy`, `two-pointers`, `arvores-avancadas`); **0 restantes ≥1,45** — a fila dos 208 tells fechou até o Campo 4.
 
 ## Fase 2 — Imagens (o alvo "~1 por etapa")
 
@@ -46,6 +46,7 @@ Método: busca Commons em lote (só **PD/CC0**), folha de contato, 1 revisão vi
 - **Frases/pontuação:** "sua contra", "inventaram esse jogo em cartas", parênteses aninhados ilegíveis (calculo, estruturas, oo, debug, testes, docker, frontend), "inocenta", `26–16`, referência órfã "Etapa 6 de privacidade", Ctrl+crase, "2 x 5", **"bloco de código deste bloco" (4×)**, frase solta no react ("…) é a lista…"), "each with its address".
 - **Bugs reais das varreduras novas:** 5 links markdown quebrados (`genericidade-traits`), parênteses não fechados (`deep-learning`), link errado da busca binária, "in dice letters", "is-not an statement", "the block's block", "the private's privilege", "dependencies"→Dependency_hell.
 - **Espelhos EN:** todos os blocos tocados conferidos nos dois idiomas.
+- **C4:** 12/12 lidos; parênteses quebrados em `ordenacao-grafos`, `arvores-heaps`, `recursao`, `hash-dinamica`, `dp-greedy`; "reaproveito"→"reaproveitamento".
 
 ## Sistema, mídia e verificação
 
