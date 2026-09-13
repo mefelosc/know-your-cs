@@ -12,12 +12,12 @@
 | Blocos | 16/16 | 9/9 |
 | Quiz corrigido (pt/en) | 12 blocos + resíduos EN (7 blocos) | 6 blocos + resíduos EN (3 blocos) |
 | Pior ratio de distrator (antes → depois) | 3,6× → <1,4 (pior final 1,38) | 3,0× → 1,39 |
-| Imagens | **24 → 61** (+37) | **17 → 37** (+20) |
-| Média por bloco | 3,8 | 4,1 |
+| Imagens | **24 → 68** (+44) | **17 → 39** (+22) |
+| Média por bloco | 4,3 | 4,3 |
 | Texto (pt+en) | 16/16 lidos nos dois idiomas | 9/9 lidos nos dois idiomas |
 | Vídeos auditados (oEmbed) | 16 OK | 9 OK |
 
-**Total: 57 imagens novas, 98 nos dois campos; 25 vídeos verificados; 45/45 URLs novas em HTTP 200; todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273 blocos, 0 falhas).**
+**Total: 66 imagens novas, 107 nos dois campos; 25 vídeos verificados; sweep completo de todas as 107 imagens em HTTP 200; todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273 blocos, 0 falhas). Paridade pt/en de estrutura e quiz: 0 divergências.**
 
 ---
 

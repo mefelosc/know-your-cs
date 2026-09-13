@@ -6,14 +6,14 @@
 ## Campo 0 — CONCLUÍDO (quiz + imagens + texto)
 
 - **Quiz:** 12 blocos com tell (pt/en) + 16 questões EN residuais; pior 3,6× → <1,4.
-- **Imagens:** 24 → 61 (6 grupos; método rápido de folha de contato; +3 reposicionadas).
+- **Imagens:** 24 → 68 (6 grupos + extras; reposicionamentos; dedup de 2 repetidas).
 - **Texto:** 16/16 lidos nos dois idiomas; grafia pt-BR sitewide, concordâncias (23 casos), frases quebradas, Ctrl+crase.
 - Log do dia: `maratona-kyc-13.md` (este), relatório: `relatorio-madrugada-13-kyc.md`.
 
 ## Campo 1 — CONCLUÍDO (quiz + imagens + texto)
 
 - **Quiz:** 6 blocos (29 edições) + duplicata autovetor→autovalor + resíduos EN; máx final 1,39.
-- **Imagens:** 17 → 37 (grupos A/B + extras: cadeados, samambaia, função, Pascal, dispersão, grafo com pesos, tour TSP).
+- **Imagens:** 17 → 39 (grupos A/B + extras: cadeados, samambaia, função, Pascal, dispersão, grafo com pesos, tour TSP, Mercator, bijeção).
 - **Texto:** 9/9 lidos nos dois idiomas; lotes 1–3 + espelhos EN.
 
 ## QA extra (além do pedido)
