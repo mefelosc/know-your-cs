@@ -48,6 +48,12 @@ Método: busca Commons em lote (só **PD/CC0**), folha de contato, 1 revisão vi
 - **Espelhos EN:** todos os blocos tocados conferidos nos dois idiomas.
 - **C4:** 12/12 lidos; parênteses quebrados em `ordenacao-grafos`, `arvores-heaps`, `recursao`, `hash-dinamica`, `dp-greedy`; "reaproveito"→"reaproveitamento".
 
+## Fase 4 — Fila global de tells (depois dos campos)
+
+Com a fila dos campos em dia, o resto da madrugada atacou os **piores restantes da fila global** (worst-first), 4 lotes / 14 blocos:
+`projeto-final` (5,80→1,10), `tls-certificados` (4,44→1,19), `redes-http` (3,94→1,31), `so-processos` (3,54→1,20), `concorrencia` (3,50→1,20, **com um bug real: a resposta certa do PT apontava para "Só em Python" — opções desalinhadas; trocadas**), `deep-learning` (3,39→1,10), `distribuidos`, `llms-pratica`, `linux-admin`, `shell-scripting` (duplicata q0/q8 detectada — anotada), `roteamento-bgp`, `virtualizacao-containers`, `indices-otimizacao`, `automatos`.
+**Restam 169 blocos ≥1,45 na fila global** (fila salva em `tells-queue-13.json`; próximos piores: `indices-otimizacao` q4/q5, `maquinas-estado`, `mmap-arquivos`, `ferramentas-dsl`, `sql-basico`).
+
 ## Sistema, mídia e verificação
 
 - **Sweep:** 139 URLs únicas → 139 OK (1 throttle rechecado 200); adições posteriores verificadas uma a uma.

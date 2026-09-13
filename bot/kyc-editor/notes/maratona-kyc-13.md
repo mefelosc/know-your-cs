@@ -26,7 +26,12 @@
 ### Campo 4 — COMPLETO (quiz + texto)
 - **Quiz:** 49 questões/12 blocos; 0 ofensores ≥1,45 (a fila fecha até aqui).
 - **Texto:** 12/12 nos dois idiomas (parênteses quebrados em 5 blocos + espelhos EN).
-- **Imagens:** pendente (~1/etapa por fazer na próxima janela).
+- **Imagens:** 20 → 24 (Königsberg e bonecas russas no e1; +2 pendentes do relatório).
+- **Vídeos:** 20/20 oEmbed OK.
+
+### Fila global — lotes 1-4 (14 blocos, ~70 questões)
+`projeto-final` 5,80→1,10 · `tls-certificados` 4,44→1,19 · `redes-http` 3,94→1,31 · `so-processos` →1,20 · `concorrencia` →1,20 (+bug da resposta trocada!) · `deep-learning` →1,10 · `distribuidos` · `llms-pratica` · `linux-admin` · `shell-scripting` (+duplicata anotada) · `roteamento-bgp` · `virtualizacao-containers` · `indices-otimizacao` (parcial) · `automatos` (parcial).
+**Restam 169 blocos ≥1,45** — fila principal em `notes/tells-queue-13.json`.
 - **Vídeos:** 20/20 oEmbed OK.
 
 ## Verificação
