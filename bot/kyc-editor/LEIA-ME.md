@@ -25,6 +25,8 @@ ganha backup `.bak.*`).
 | `SOUL.md` (perfil → symlink)         | `.env` (chaves)               |
 | `profile.yaml` (descrição, symlink)  | `config.yaml` (regenerado com cwd local) |
 | `skills/bilingual-curriculum-content`| sessions, memórias, state.db  |
+| `tools/` (scripts de curadoria kyc_*) | contato-sheets gerados (ficam em `~/Pictures/kyc-curadoria`) |
+| `notes/` (maratonas e relatórios)    |                               |
 | `config.yaml` (template, sem segredos)|                              |
 
 Edite SOUL/skill aqui, commite, e o `git pull` no outro lado atualiza o
