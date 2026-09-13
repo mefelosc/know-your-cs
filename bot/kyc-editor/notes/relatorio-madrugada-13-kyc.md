@@ -1,6 +1,6 @@
 # Relatório da madrugada — 13/09 · Campos 0, 1, 2, 3 e 4(parcial)
 
-**Janela:** 04:20 → agora · **~95 commits** · **baseline `ce3785a` → HEAD**
+**Janela:** 04:20 → 07:13 · **127 commits** · **baseline `ce3785a` → `6c383a2`**
 **Missão do dono:** "refatorar completamente o Campo 0" (tudo); se fechar, começar o Campo 1; mínimo 4h contínuas; relatório no fim. C0 e C1 entregues como combinado; **a fila seguiu: C2 completo, C3 completo e C4 em andamento** (quiz).
 
 ---
@@ -50,7 +50,7 @@ Método: busca Commons em lote (só **PD/CC0**), folha de contato, 1 revisão vi
 
 ## Fase 4 — Fila global de tells (depois dos campos)
 
-Com a fila dos campos em dia, o resto da madrugada atacou os **piores restantes da fila global** (worst-first), **17 lotes / ~45 blocos**:
+Com a fila dos campos em dia, o resto da madrugada atacou os **piores restantes da fila global** (worst-first), **26 lotes / ~65 blocos**:
 `projeto-final` (5,80→1,10), `tls-certificados` (4,44→1,19), `redes-http` (3,94→1,31), `so-processos` (3,54→1,20), `concorrencia` (3,50→1,20, **com um bug real: a resposta certa do PT apontava para "Só em Python" — opções desalinhadas; trocadas**), `deep-learning` (3,39→1,10), `distribuidos`, `llms-pratica`, `linux-admin`, `shell-scripting` (duplicata q0/q8 detectada — anotada), `roteamento-bgp`, `virtualizacao-containers`, `indices-otimizacao`, `automatos`, `maquinas-estado` (q9 era uma **questão corrompida** — "toda FSM tem memória infinita por definição" — substituída por pergunta correta), `mmap-arquivos`, `ferramentas-dsl`, `sql-basico`, `latches-flipflops`, `ml-classico`, `memoria-cache`, `ipc-sinais`, `forense-incidentes`, `privacidade-lgpd` e **`seguranca-llm` — 4 questões do quiz EN nunca traduzidas (estavam em português!)**.
 **Restam 159 blocos ≥1,45 na fila global** (fila salva em `tells-queue-13.json`; próximos piores: `drivers-modulos`, `nosql-documento` restos, `visao-cnn` restos, `escalonamento` restos, seguindo o worst-first).
 

@@ -29,7 +29,7 @@
 - **Imagens:** 20 → 22 (Königsberg e bonecas russas no e1).
 - **Vídeos:** 20/20 oEmbed OK.
 
-### Fila global — lotes 1-17 (~45 blocos, ~190 questões)
+### Fila global — lotes 1-26 (~65 blocos, ~270 questões)
 `projeto-final` 5,80→1,10 · `tls-certificados` 4,44→1,19 · `redes-http` 3,94→1,31 · `so-processos` →1,20 · `concorrencia` →1,20 (+bug da resposta trocada!) · `deep-learning` →1,10 · `maquinas-estado` (q9 corrompida substituída!) · `seguranca-llm` (**4 questões do EN estavam em português — traduzidas**) · + `distribuidos`, `llms-pratica`, `linux-admin`, `shell-scripting`, `roteamento-bgp`, `virtualizacao-containers`, `indices-otimizacao`, `automatos`, `mmap-arquivos`, `ferramentas-dsl`, `sql-basico`, `latches-flipflops`, `ml-classico`, `memoria-cache`, `ipc-sinais`, `forense-incidentes`, `privacidade-lgpd`, `features-avaliacao`, `visao-cnn`, `nuvem-multi-regiao`, `arquitetura-software`, `aleatoriedade-aproximacao`, `entrevistas-tecnicas`, `logica-computacional`, `compiladores`, `computabilidade`, `gerenciamento-memoria`, `seguranca-pratica`, `bits-bytes`, `modelagem`, `hardware-software`, `arquitetura`, `escalonamento`, `drivers-modulos`, `nosql-documento`, `refatoracao-legado`.
 **Restam 159 blocos ≥1,45** — fila principal em `notes/tells-queue-13.json`.
 - **Vídeos:** 20/20 oEmbed OK.
