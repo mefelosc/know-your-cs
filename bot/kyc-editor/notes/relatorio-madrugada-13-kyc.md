@@ -52,7 +52,7 @@ Método: busca Commons em lote (só **PD/CC0**), folha de contato, 1 revisão vi
 
 Com a fila dos campos em dia, o resto da madrugada atacou os **piores restantes da fila global** (worst-first), **26 lotes / ~65 blocos**:
 `projeto-final` (5,80→1,10), `tls-certificados` (4,44→1,19), `redes-http` (3,94→1,31), `so-processos` (3,54→1,20), `concorrencia` (3,50→1,20, **com um bug real: a resposta certa do PT apontava para "Só em Python" — opções desalinhadas; trocadas**), `deep-learning` (3,39→1,10), `distribuidos`, `llms-pratica`, `linux-admin`, `shell-scripting` (duplicata q0/q8 detectada — anotada), `roteamento-bgp`, `virtualizacao-containers`, `indices-otimizacao`, `automatos`, `maquinas-estado` (q9 era uma **questão corrompida** — "toda FSM tem memória infinita por definição" — substituída por pergunta correta), `mmap-arquivos`, `ferramentas-dsl`, `sql-basico`, `latches-flipflops`, `ml-classico`, `memoria-cache`, `ipc-sinais`, `forense-incidentes`, `privacidade-lgpd` e **`seguranca-llm` — 4 questões do quiz EN nunca traduzidas (estavam em português!)**.
-**Restam 159 blocos ≥1,45 na fila global** (fila salva em `tells-queue-13.json`; próximos piores: `drivers-modulos`, `nosql-documento` restos, `visao-cnn` restos, `escalonamento` restos, seguindo o worst-first).
+**Restam 157 blocos ≥1,45 na fila global** (fila salva em `tells-queue-13.json`; próximos piores: `drivers-modulos`, `nosql-documento` restos, `visao-cnn` restos, `escalonamento` restos, seguindo o worst-first).
 
 ## Sistema, mídia e verificação
 
