@@ -7,7 +7,7 @@
 
 ### Campo 0 — COMPLETO (quiz + imagens + texto)
 - **Quiz:** 12 blocos com tell + 16 resíduos EN; pior 3,6× → 1,38.
-- **Imagens:** 24 → 69; grupos 1-6 + extras; 2 duplicatas resolvidas; 3 imagens realocadas.
+- **Imagens:** 24 → 72 (grupos 1-6 + extras; quipu, Burroughs, corda do Apollo, rosa dos ventos, Koch; dedup; 3 realocadas).
 - **Texto:** pt/en lido; correções (transístor, sistema operacional, concordâncias, travessões, links quebrados).
 
 ### Campo 1 — COMPLETO (quiz + imagens + texto)
@@ -18,7 +18,7 @@
 ### Campo 2 — BÔNUS (quiz + texto completos; imagens parciais)
 - **Quiz:** 70 questões em 10 blocos; pior 3,5× → 1,43; 0 ofensores ≥1,45.
 - **Texto:** pt/en lido (2 lotes + espelhos EN); Fampo x3, "bloco de código deste bloco" x4, 4 blocos com parênteses quebrados + espelhos.
-- **Imagens:** 18 → 21 (Fibonacci, contêineres, píton); caça PD pobre nos temas modernos — continuar com ângulos alternativos.
+- **Imagens:** 18 → 28 (Fibonacci, contêineres, píton, trem, planta, Dyea, Tektronix, cerejas, servidores, triagem).
 - **Vídeos:** 20/20 oEmbed OK.
 
 ## Verificação

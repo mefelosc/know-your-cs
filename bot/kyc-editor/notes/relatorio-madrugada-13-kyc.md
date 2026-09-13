@@ -12,11 +12,13 @@
 | Blocos | 16/16 | 9/9 | 10/10 |
 | Quiz revisado (pt/en) | 12 blocos + resíduos EN (7 blocos) | 6 blocos + resíduos EN (3 blocos) | **70 questões em 10 blocos** |
 | Pior distrator (antes → depois) | 3,6× → 1,38 | 3,0× → 1,39 | **3,5× → 1,43** |
-| Imagens | **24 → 69** (+45) | **17 → 39** (+22) | **18 → 21** (+3) |
+| Imagens | **24 → 72** (+48) | **17 → 39** (+22) | **18 → 28** (+10) |
 | Texto (pt+en) | 16/16 lidos nos dois idiomas | 9/9 lidos nos dois idiomas | 10/10 lidos nos dois idiomas |
 | Vídeos auditados (oEmbed) | 16 OK | 9 OK | 20 OK |
 
-**Total: 70 imagens novas (129 nos três campos); 45 vídeos verificados; todas as imagens em HTTP 200; todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273 blocos, 0 falhas). Paridade pt/en de estrutura e quiz: 0 divergências.**
+**Total: 80 imagens novas (139 nos três campos); 45 vídeos verificados; todas as imagens em HTTP 200; todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273 blocos, 0 falhas). Paridade pt/en de estrutura e quiz: 0 divergências.**
+
+<!-- média por bloco: 4,5 | 4,3 | 2,8 -->
 
 ---
 
@@ -34,7 +36,7 @@ Método rápido: busca Commons em lote (só **PD/CC0**), folha de contato única
 
 - **C0:** cartões de Jacquard e Nota G de Ada; ENIAC (2 fotos), First Draft (1945), módulos das primeiras máquinas; válvula HF300 e trio Bardeen/Shockley/Brattain (1948); System/360, PDP-8, Altair; terminal de tempo compartilhado, fitas, sessão do Unix V7 (1979); mapas ARPANET, relatório BBN, Mosaic; quadro telefônico (DNS), osciloscópio, KOI-18; porta XOR, Euler 4 conjuntos; relógio modular, Enigma, cripto; disquetes; mariposa de 1947; MINIX; OMNITAB; memória de corda do Apollo; rosa dos ventos (1375); caixas de correio; lista telefônica de 1972; compasso; curva de Koch.
 - **C1:** cadeados de Paris (RSA); dado, Bayes, dispersão; função W→D, Hasse, Pascal/Tartaglia; matriz, autovetor animado; Sierpinski→Koch, espiral, samambaia; escada Big-O, curvas, busca binária, tour TSP; grafo com pesos, K7, teia NetworkX; Mercator 1569; bijeção.
-- **C2:** padrão de Fibonacci (sementes), contêineres lacrados (venv casa), píton de verdade.
+- **C2:** padrão de Fibonacci (sementes), contêineres lacrados (venv), píton de verdade, mapa esquemático de trem (abstração), planta técnica, fila de Dyea (1898, FIFO), osciloscópio Tektronix (breakpoint), cerejas do cherry-pick, sala de servidores (CI), triagem de correio (grep).
 - **Qualidade:** 7 imagens realocadas para as etapas corretas, 2 duplicatas resolvidas, 40+ URLs legadas normalizadas para thumbs-padrão (a API "snapa" larguras; host `thumb.wikimedia.org`).
 
 ## Fase 3 — Texto (releitura completa nos dois idiomas)
