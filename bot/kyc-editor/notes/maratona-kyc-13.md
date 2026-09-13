@@ -29,9 +29,9 @@
 - **Imagens:** 20 → 24 (Königsberg e bonecas russas no e1; +2 pendentes do relatório).
 - **Vídeos:** 20/20 oEmbed OK.
 
-### Fila global — lotes 1-4 (14 blocos, ~70 questões)
-`projeto-final` 5,80→1,10 · `tls-certificados` 4,44→1,19 · `redes-http` 3,94→1,31 · `so-processos` →1,20 · `concorrencia` →1,20 (+bug da resposta trocada!) · `deep-learning` →1,10 · `distribuidos` · `llms-pratica` · `linux-admin` · `shell-scripting` (+duplicata anotada) · `roteamento-bgp` · `virtualizacao-containers` · `indices-otimizacao` (parcial) · `automatos` (parcial).
-**Restam 169 blocos ≥1,45** — fila principal em `notes/tells-queue-13.json`.
+### Fila global — lotes 1-10 (25 blocos, ~120 questões)
+`projeto-final` 5,80→1,10 · `tls-certificados` 4,44→1,19 · `redes-http` 3,94→1,31 · `so-processos` →1,20 · `concorrencia` →1,20 (+bug da resposta trocada!) · `deep-learning` →1,10 · `maquinas-estado` (q9 corrompida substituída!) · `seguranca-llm` (**4 questões do EN estavam em português — traduzidas**) · + `distribuidos`, `llms-pratica`, `linux-admin`, `shell-scripting`, `roteamento-bgp`, `virtualizacao-containers`, `indices-otimizacao`, `automatos`, `mmap-arquivos`, `ferramentas-dsl`, `sql-basico`, `latches-flipflops`, `ml-classico`, `memoria-cache`, `ipc-sinais`, `forense-incidentes`, `privacidade-lgpd`.
+**Restam 164 blocos ≥1,45** — fila principal em `notes/tells-queue-13.json`.
 - **Vídeos:** 20/20 oEmbed OK.
 
 ## Verificação
