@@ -19,6 +19,12 @@
 - **Quiz:** 70 questões em 10 blocos; pior 3,5× → 1,43; 0 ofensores ≥1,45.
 - **Texto:** pt/en lido (2 lotes + espelhos EN); Fampo x3, "bloco de código deste bloco" x4, 4 blocos com parênteses quebrados + espelhos.
 - **Imagens:** 18 → 29 (Fibonacci, contêineres, píton, trem, planta, Dyea, Tektronix, cerejas, servidores, triagem, Polaroid).
+
+### Campo 3 — COMPLETO (quiz + texto + 1 imagem)
+- **Quiz:** 34 questões/6 blocos (pior 2,4× → 1,30); **Texto:** 7/7 nos dois idiomas (parênteses-monstro frontend/docker, frase solta react); **Imagens:** 8 → 9 (Macintosh 128K CC0); campo magro de imagens (fila salva).
+
+### Campo 4 — PARCIAL (quiz lote 1)
+- **Quiz:** 20 questões — algoritmos-strings (2,63→1,43), hash-dinamica (2,74→1,30), union-find (3,0→1,15); restam ~29 ofensores na fila.
 - **Vídeos:** 20/20 oEmbed OK.
 
 ## Verificação
