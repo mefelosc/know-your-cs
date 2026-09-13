@@ -1,34 +1,37 @@
-# Maratona kyc-13 — madrugada 13/09 (Campo 0)
+# Maratona kyc-13 — madrugada 13/09 (Campos 0 e 1)
 
 **Baseline:** `ce3785a` · **Início:** ~04:20 · **Janela combinada:** 4–8h contínuas, relatório no fim.
-**Pivô do dono:** "hoje foque apenas no Campo 0, para tudo — refatorar completamente".
-Ordem: quiz → imagens por etapa → texto. **Se o C0 fechar: seguir pro C1.**
+**Pivô do dono:** "hoje foque apenas no Campo 0, para tudo, vamos refatorar completamente" + "se conseguir terminar o C0, pode começar o C1" + "mínimo 4h e máximo 8h".
 
-## Feitos
+## Campo 0 — CONCLUÍDO (quiz + imagens + texto)
 
-### Quiz — CONCLUÍDO (C0)
-- Lote global (antes do pivô): 7 blocos — `4d4093e`..`2ff17ba`.
-- C0: 12 blocos com tell corrigidos pt/en (<1,4); fecho do lado EN `5cd6601`..`9881f50`;
-  regen `cb20bb4`. Limpos de origem: internet-como-funciona, numeros-codigos, comunidade-oss.
+- **Quiz:** 12 blocos com tell (pt/en) + 16 questões EN residuais; pior 3,6× → <1,4.
+- **Imagens:** 24 → 61 (6 grupos; método rápido de folha de contato; +3 reposicionadas).
+- **Texto:** 16/16 lidos nos dois idiomas; grafia pt-BR sitewide, concordâncias (23 casos), frases quebradas, Ctrl+crase.
+- Log do dia: `maratona-kyc-13.md` (este), relatório: `relatorio-madrugada-13-kyc.md`.
 
-### Imagens — CONCLUÍDO (C0)
-Método rápido: busca em lote (Commons busca + imagens de artigos da Wikipedia + arquivos
-específicos, só PD/CC0) → verificação automática de licença/URL → 1 folha de contato por lote
-(escolha visual única) → inserção pt/en com legenda ligada ao texto → HTTP 200 + gates + commit.
-**35 imagens novas em 6 grupos; 16/16 blocos agora com 3–6 imagens (total C0: 59).**
-- G1 `d273ca1`: babbage (cartões Jacquard, Nota G), von-neumann (ENIAC, 1º rascunho, módulos), transistor (válvula, CI) — 7
-- G2 `e7b8e7b`: era (System/360, PDP-8, Altair), unix (terminal tempo compartilhado, fitas), web (mapas ARPANET 73/77, Mosaic) — 8
-- G3 `632b3af`: internet-como-funciona (switchboard, Agamemnon 1858, rack), numeros (osciloscópio, fita KOI-18), logica (tablete, XOR, Euler) — 8
-- G4 `12dfd06`: historia (régua de cálculo, relés Z3, Sputnik), como-estudar (calendário), instalacao (micro anos 80) — 5
-- G5+G6 `eda015e`: terminal-git (disquetes), pesquisa (balcão referência, estantes), comunidade (MINIX, listagem OMNITAB, mariposa de 1947), ingles (óculos/texto) — 7
-- Descartados na curadoria: mapas de textura 3D, retratos, capas de livro erradas, sinais de trânsito,
-  "fichas" do Bletchley (removida pós-inserção), tela em alemão, etc. Licenças: só PD/CC0 + crédito + creditUrl.
+## Campo 1 — CONCLUÍDO (quiz + imagens + texto)
 
-### Texto — EM ANDAMENTO
-Releitura bloco a bloco (clareza, fluidez, exemplos). 1 bloco = 1 commit.
+- **Quiz:** 6 blocos (29 edições) + duplicata autovetor→autovalor + resíduos EN; máx final 1,39.
+- **Imagens:** 17 → 37 (grupos A/B + extras: cadeados, samambaia, função, Pascal, dispersão, grafo com pesos, tour TSP).
+- **Texto:** 9/9 lidos nos dois idiomas; lotes 1–3 + espelhos EN.
 
-## Notas de processo
-- Inventário C0 em `c0-inventory.json` (ao lado).
-- Quiz: `qview` → payload com `ci` lido → `qfix` → sweep **por língua** (sweep só-PT pega metade).
-- Imagens: ferramentas `kyc_img_search.py` / `kyc_img_wiki.py` / `kyc_sheet.py` / `kyc_img_insert.py`;
-  folhas de contato em `~/Pictures/kyc-curadoria/c0-*.png`.
+## QA extra (além do pedido)
+
+- **5 links markdown quebrados** consertados em `genericidade-traits` (renderizavam cru).
+- Parênteses não fechados em `deep-learning` e `logica-discreta` (2 idiomas onde aplicável).
+- Varredura de parênteses balanceados: 505 falsos positivos descartados → 0 reais restantes.
+- 0 palavras duplicadas nos dois idiomas; acentos PT em EN = exemplos legítimos.
+- Encaixe de imagens no build: 0 problemas; vídeos 25/25 vivos; 45/45 URLs novas 200.
+
+## Pendências
+
+- Diagrama de bijeção (conjuntos e4) preso no throttle; demais lacunas são etapas de "panorama/armadilhas" (lista no relatório).
+- Throttle da Wikimedia durante verificação em rajada: re-checagens devem espaçar ≥4s.
+
+## Convenções/lições (para a skill — já commitadas)
+
+- Larguras de thumb "snapam" para baldes padrão; host novo `thumb.wikimedia.org`; URL de original quando arquivo < largura pedida (refetch menor).
+- `kyc_sheet.py` só aceita URLs; arquivos locais → folha via PIL; nada de truncar nome em [:20] (colide).
+- Verificar posições de imagem por etapa antes de inserir (não empilhar na mesma etapa).
+- Varreduras globais que rendem: grafia/concordância/parênteses/links/duplicatas de pergunta.
