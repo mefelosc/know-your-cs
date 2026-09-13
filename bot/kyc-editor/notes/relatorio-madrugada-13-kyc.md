@@ -12,10 +12,10 @@
 | Blocos | 16/16 | 9/9 | 10/10 | 7/7 | 12/12 |
 | Quiz (pt/en) | 12 blocos + 16 resid. EN | 6 blocos + 3 resid. EN | 70 questões/10 blocos | 34 questões/6 blocos | **49 questões/12 blocos** |
 | Pior distrator (antes → depois) | 3,6× → 1,38 | 3,0× → 1,39 | 3,5× → 1,43 | 2,4× → 1,30 | 2,7× → 1,20 |
-| Imagens | **24 → 72** (+48) | **17 → 39** (+22) | **18 → 29** (+11) | 8 → 9 (+1) | pendente |
+| Imagens | **24 → 72** (+48) | **17 → 39** (+22) | **18 → 29** (+11) | 8 → 10 (+2) | 20 → 22 (+2) |
 | Texto (pt+en) | 16/16 | 9/9 | 10/10 | 7/7 | **12/12** |
 
-**Total: 82 imagens novas (141 no site); 97 vídeos auditados via oEmbed; todas as imagens verificadas em HTTP 200 (sweep de 139 + individuais); todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273, 0 falhas); paridade pt/en de estrutura e quiz: 0 divergências.**
+**Total: ~85 imagens novas nos Campos 0-4 (172 no site: 24→72, 17→39, 18→29, 8→10, 20→22); 45 vídeos auditados via oEmbed; todas as imagens verificadas em HTTP 200; todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273, 0 falhas); paridade pt/en de estrutura e quiz: 0 divergências.**
 
 ---
 
@@ -50,9 +50,9 @@ Método: busca Commons em lote (só **PD/CC0**), folha de contato, 1 revisão vi
 
 ## Fase 4 — Fila global de tells (depois dos campos)
 
-Com a fila dos campos em dia, o resto da madrugada atacou os **piores restantes da fila global** (worst-first), **10 lotes / 25 blocos**:
+Com a fila dos campos em dia, o resto da madrugada atacou os **piores restantes da fila global** (worst-first), **17 lotes / ~45 blocos**:
 `projeto-final` (5,80→1,10), `tls-certificados` (4,44→1,19), `redes-http` (3,94→1,31), `so-processos` (3,54→1,20), `concorrencia` (3,50→1,20, **com um bug real: a resposta certa do PT apontava para "Só em Python" — opções desalinhadas; trocadas**), `deep-learning` (3,39→1,10), `distribuidos`, `llms-pratica`, `linux-admin`, `shell-scripting` (duplicata q0/q8 detectada — anotada), `roteamento-bgp`, `virtualizacao-containers`, `indices-otimizacao`, `automatos`, `maquinas-estado` (q9 era uma **questão corrompida** — "toda FSM tem memória infinita por definição" — substituída por pergunta correta), `mmap-arquivos`, `ferramentas-dsl`, `sql-basico`, `latches-flipflops`, `ml-classico`, `memoria-cache`, `ipc-sinais`, `forense-incidentes`, `privacidade-lgpd` e **`seguranca-llm` — 4 questões do quiz EN nunca traduzidas (estavam em português!)**.
-**Restam 164 blocos ≥1,45 na fila global** (fila salva em `tells-queue-13.json`).
+**Restam 159 blocos ≥1,45 na fila global** (fila salva em `tells-queue-13.json`; próximos piores: `drivers-modulos`, `nosql-documento` restos, `visao-cnn` restos, `escalonamento` restos, seguindo o worst-first).
 
 ## Sistema, mídia e verificação
 
