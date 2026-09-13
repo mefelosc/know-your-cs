@@ -1,32 +1,34 @@
-# Maratona kyc-13 — madrugada dos quizzes (tell de tamanho)
+# Maratona kyc-13 — madrugada 13/09 (Campo 0)
 
-**Baseline:** `ce3785a` · **Início:** ~02:35 de 13/09 (dono foi dormir)
-**Objetivo:** fechar o tell "a correta é a opção mais longa" nos 208 blocos restantes
-(max ≥ 1,5). Piores primeiro. **1 bloco = 1 commit verde, push a cada commit.**
-
-## Processo (lições das noites anteriores)
-
-1. `qview <bloco>` — **ler o `ci=N` de CADA questão** e montar o payload com a correta
-   exatamente nessa posição (nunca "correta primeiro").
-2. `qfix` — conferir **os dois prints**: `--- CORRETA APLICADA` (sentido) E as razões
-   (não filtrar com grep que engole as linhas de razão!).
-3. `apply_curriculum + split + npm test + npx svelte-check + npm run build` → commit.
-4. **Varredura a cada ~5 blocos**: imprimir a correta de todos os blocos tocados (pt/en)
-   e conferir o sentido — pega trocas que passam batido nos prints individuais.
-
-## Fila
-
-- Inventário inicial: 208 blocos ≥1,5 (ver `tells-queue-13.json` ao lado).
-- Ordem: piores primeiro.
+**Baseline:** `ce3785a` · **Início:** ~04:20 · **Janela combinada:** 4–8h contínuas, relatório no fim.
+**Pivô do dono:** "hoje foque apenas no Campo 0, para tudo — refatorar completamente".
+Ordem: quiz → imagens por etapa → texto. **Se o C0 fechar: seguir pro C1.**
 
 ## Feitos
 
-| # | bloco | max antes | commit |
-|---|-------|-----------|--------|
-| _(preenchendo)_ | | | |
+### Quiz (concluído no C0)
+- **Lote global (antes do pivô):** 7 blocos — commits `4d4093e`..`2ff17ba`
+  (logica-discreta, portfolio-github, pipeline-paralelismo, websocket-grpc,
+  combinatoria-inducao, complexidade-pnp, seguranca).
+- **C0 — 12 blocos com tell, pt/en, todos com max <1,4:**
+  historia-da-computacao, babbage-ada-motores, von-neumann-modelo, transistor-moore,
+  era-mainframe-pc, unix-c-historia, internet-web-origens, como-estudar,
+  instalacao-ambiente, terminal-git, ingles-tecnico, pesquisa-eficaz.
+  (logica-discreta fechado no lote global; limpos de origem: internet-como-funciona,
+  numeros-codigos, comunidade-oss.)
+- **Fecho do lado EN** (sweep por língua — obrigatório checar PT **e** EN):
+  commits `5cd6601`..`9881f50`, regen `cb20bb4` (tudo pushado).
 
-## Pendências fora de escopo (não decidir sem o dono)
+### Próximo (nesta ordem)
+1. **Imagens por etapa — método rápido**: busca em lote no Commons PD, verificação
+   automática de licença/URL por script, 1 folha de contato por bloco p/ escolha única,
+   inserção pt/en com legenda ligada ao texto. Alvo ~1 imagem/etapa (3–5 por bloco);
+   hoje a média é 1,4.
+2. **Texto**: releitura completa bloco a bloco.
+3. **C1** se o C0 fechar.
 
-- Capas CC BY (~113): aguardando decisão (manter CC BY / aceitar CC0 / redesenhar).
-- 57 blocos sem imagem inline (rodadas de imagem se sobrar fôlego).
-- 2 blocos PT com embed EN; 29 blocos <1000 palavras (fila antiga).
+## Notas de processo
+- Inventário C0 em `c0-inventory.json` (ao lado).
+- Quiz: `qview` → payload com `ci` lido → `qfix` (conferir ratios E correta) →
+  sweep **por língua** a cada lote (sweep só-PT pega metade — já mordeu).
+- Ferramentas: `bot/kyc-editor/tools/`.
