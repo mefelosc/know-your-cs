@@ -12,11 +12,11 @@
 | Blocos | 16/16 | 9/9 | 10/10 |
 | Quiz revisado (pt/en) | 12 blocos + resíduos EN (7 blocos) | 6 blocos + resíduos EN (3 blocos) | **70 questões em 10 blocos** |
 | Pior distrator (antes → depois) | 3,6× → 1,38 | 3,0× → 1,39 | **3,5× → 1,43** |
-| Imagens | **24 → 72** (+48) | **17 → 39** (+22) | **18 → 28** (+10) |
+| Imagens | **24 → 72** (+48) | **17 → 39** (+22) | **18 → 29** (+11) |
 | Texto (pt+en) | 16/16 lidos nos dois idiomas | 9/9 lidos nos dois idiomas | 10/10 lidos nos dois idiomas |
 | Vídeos auditados (oEmbed) | 16 OK | 9 OK | 20 OK |
 
-**Total: 80 imagens novas (139 nos três campos); 45 vídeos verificados; todas as imagens em HTTP 200; todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273 blocos, 0 falhas). Paridade pt/en de estrutura e quiz: 0 divergências.**
+**Total: 81 imagens novas (140 nos três campos); 45 vídeos verificados; todas as imagens em HTTP 200; todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273 blocos, 0 falhas). Paridade pt/en de estrutura e quiz: 0 divergências.**
 
 <!-- média por bloco: 4,5 | 4,3 | 2,8 -->
 
@@ -49,7 +49,7 @@ Método rápido: busca Commons em lote (só **PD/CC0**), folha de contato única
 
 ## Sistema, mídia e verificação
 
-- **Wikimedia:** novo host `thumb.wikimedia.org` (200 ✓); throttling (429) atinge rajadas do verificador, nunca o site; sweep completo 0 falhas; larguras sempre em baldes padrão.
+- **Legenda:** sweep de 139 URLs únicas: 139 OK (1 throttle 429 rechecado 200); adições posteriores verificadas uma a uma.
 - **Vídeos:** auditoria oEmbed dos 45 blocos (título+canal conferidos).
 - **Build:** cada bloco contém todas as imagens no HTML pré-renderizado (checagem automatizada, 0 problemas).
 - **Preview:** rotas 200 após rebuild (`/campo/c0`, `/campo/c1`, blocos) — servidor rodando para navegar de manhã.

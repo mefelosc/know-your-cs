@@ -18,7 +18,7 @@
 ### Campo 2 — BÔNUS (quiz + texto completos; imagens parciais)
 - **Quiz:** 70 questões em 10 blocos; pior 3,5× → 1,43; 0 ofensores ≥1,45.
 - **Texto:** pt/en lido (2 lotes + espelhos EN); Fampo x3, "bloco de código deste bloco" x4, 4 blocos com parênteses quebrados + espelhos.
-- **Imagens:** 18 → 28 (Fibonacci, contêineres, píton, trem, planta, Dyea, Tektronix, cerejas, servidores, triagem).
+- **Imagens:** 18 → 29 (Fibonacci, contêineres, píton, trem, planta, Dyea, Tektronix, cerejas, servidores, triagem, Polaroid).
 - **Vídeos:** 20/20 oEmbed OK.
 
 ## Verificação
