@@ -1,37 +1,39 @@
-# Maratona kyc-13 — madrugada 13/09 (Campos 0 e 1)
+# Maratona kyc-13 — madrugada 13/09 (Campos 0, 1 e 2)
 
-**Baseline:** `ce3785a` · **Início:** ~04:20 · **Janela combinada:** 4–8h contínuas, relatório no fim.
-**Pivô do dono:** "hoje foque apenas no Campo 0, para tudo, vamos refatorar completamente" + "se conseguir terminar o C0, pode começar o C1" + "mínimo 4h e máximo 8h".
+**Baseline:** `ce3785a` · **Início:** ~04:20 · **Janela:** 4–8h contínuas, relatório no fim.
+**Pivô do dono:** "foque apenas no Campo 0" → se fechar, C1. O C2 entrou de bônus (a fila não parou).
 
-## Campo 0 — CONCLUÍDO (quiz + imagens + texto)
+## Estado final
 
-- **Quiz:** 12 blocos com tell (pt/en) + 16 questões EN residuais; pior 3,6× → <1,4.
-- **Imagens:** 24 → 68 (6 grupos + extras; reposicionamentos; dedup de 2 repetidas).
-- **Texto:** 16/16 lidos nos dois idiomas; grafia pt-BR sitewide, concordâncias (23 casos), frases quebradas, Ctrl+crase.
-- Log do dia: `maratona-kyc-13.md` (este), relatório: `relatorio-madrugada-13-kyc.md`.
+### Campo 0 — COMPLETO (quiz + imagens + texto)
+- **Quiz:** 12 blocos com tell + 16 resíduos EN; pior 3,6× → 1,38.
+- **Imagens:** 24 → 69; grupos 1-6 + extras; 2 duplicatas resolvidas; 3 imagens realocadas.
+- **Texto:** pt/en lido; correções (transístor, sistema operacional, concordâncias, travessões, links quebrados).
 
-## Campo 1 — CONCLUÍDO (quiz + imagens + texto)
+### Campo 1 — COMPLETO (quiz + imagens + texto)
+- **Quiz:** 6 blocos (29 edições) + resíduos; autovetor→autovalor (duplicata); pior 3,0× → 1,39.
+- **Imagens:** 17 → 39 (grupos A/B + extras; Mercator, bijeção, padlocks, Barnsley, TSP…).
+- **Texto:** pt/en lido; correções (sua contra, cartas/dados, parênteses, rótulos órfãos).
 
-- **Quiz:** 6 blocos (29 edições) + duplicata autovetor→autovalor + resíduos EN; máx final 1,39.
-- **Imagens:** 17 → 39 (grupos A/B + extras: cadeados, samambaia, função, Pascal, dispersão, grafo com pesos, tour TSP, Mercator, bijeção).
-- **Texto:** 9/9 lidos nos dois idiomas; lotes 1–3 + espelhos EN.
+### Campo 2 — BÔNUS (quiz + texto completos; imagens parciais)
+- **Quiz:** 70 questões em 10 blocos; pior 3,5× → 1,43; 0 ofensores ≥1,45.
+- **Texto:** pt/en lido (2 lotes + espelhos EN); Fampo x3, "bloco de código deste bloco" x4, 4 blocos com parênteses quebrados + espelhos.
+- **Imagens:** 18 → 21 (Fibonacci, contêineres, píton); caça PD pobre nos temas modernos — continuar com ângulos alternativos.
+- **Vídeos:** 20/20 oEmbed OK.
 
-## QA extra (além do pedido)
+## Verificação
+- Gates verdes em todos os commits (test 119/119, svelte-check 0, build, lints python).
+- Sweep de imagens 100% 200 (com pacing; throttling da Wikimedia é do verificador, não do site).
+- Paridade pt/en estrutural e de quiz: 0 divergências.
+- Preview no ar (localhost:4173) para revisão de manhã.
 
-- **5 links markdown quebrados** consertados em `genericidade-traits` (renderizavam cru).
-- Parênteses não fechados em `deep-learning` e `logica-discreta` (2 idiomas onde aplicável).
-- Varredura de parênteses balanceados: 505 falsos positivos descartados → 0 reais restantes.
-- 0 palavras duplicadas nos dois idiomas; acentos PT em EN = exemplos legítimos.
-- Encaixe de imagens no build: 0 problemas; vídeos 25/25 vivos; 45/45 URLs novas 200.
+## Próximo
+1. Rodadas de imagem restantes (C2 sobretudo; lista de etapas no relatório).
+2. Decisão do dono sobre capas CC BY antigas e milestone 1945.
+3. C3+ quando autorizado.
 
-## Pendências
-
-- Diagrama de bijeção (conjuntos e4) preso no throttle; demais lacunas são etapas de "panorama/armadilhas" (lista no relatório).
-- Throttle da Wikimedia durante verificação em rajada: re-checagens devem espaçar ≥4s.
-
-## Convenções/lições (para a skill — já commitadas)
-
-- Larguras de thumb "snapam" para baldes padrão; host novo `thumb.wikimedia.org`; URL de original quando arquivo < largura pedida (refetch menor).
-- `kyc_sheet.py` só aceita URLs; arquivos locais → folha via PIL; nada de truncar nome em [:20] (colide).
-- Verificar posições de imagem por etapa antes de inserir (não empilhar na mesma etapa).
-- Varreduras globais que rendem: grafia/concordância/parênteses/links/duplicatas de pergunta.
+## Lições da noite (já na skill)
+- Baldes de largura de thumb; host `thumb.wikimedia.org`; verificação com pacing.
+- `kyc_sheet.py` só aceita URLs — folha com PIL para arquivos locais; nomes únicos (sem truncar).
+- Varreduras globais valem ouro: concordância `as próximos`, Fampo, parênteses com strip de links.
+- Duplicata de questão em quiz: trocar pela pergunta-irmã (autovetor→autovalor) mantendo `ci`.

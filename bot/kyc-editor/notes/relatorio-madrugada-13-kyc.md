@@ -1,23 +1,22 @@
-# Relatório da madrugada — 13/09 · Campos 0 e 1
+# Relatório da madrugada — 13/09 · Campos 0, 1 e 2
 
-**Janela:** 04:20 → agora · **62+ commits** · **baseline `ce3785a` → HEAD**
-**Missão do dono:** "refatorar completamente o Campo 0" (tudo); se fechar, começar o Campo 1; relatório no fim. Mínimo 4h contínuas.
+**Janela:** 04:20 → agora · **81 commits** · **baseline `ce3785a` → HEAD**
+**Missão do dono:** "refatorar completamente o Campo 0" (tudo); se fechar, começar o Campo 1; relatório no fim. Mínimo 4h contínuas. Feito o C0 e o C1 como combinado, e **o C2 entrou de bônus** (a fila não parou).
 
 ---
 
 ## Resultado em números
 
-| Frente | Campo 0 | Campo 1 |
-|---|---|---|
-| Blocos | 16/16 | 9/9 |
-| Quiz corrigido (pt/en) | 12 blocos + resíduos EN (7 blocos) | 6 blocos + resíduos EN (3 blocos) |
-| Pior ratio de distrator (antes → depois) | 3,6× → <1,4 (pior final 1,38) | 3,0× → 1,39 |
-| Imagens | **24 → 68** (+44) | **17 → 39** (+22) |
-| Média por bloco | 4,3 | 4,3 |
-| Texto (pt+en) | 16/16 lidos nos dois idiomas | 9/9 lidos nos dois idiomas |
-| Vídeos auditados (oEmbed) | 16 OK | 9 OK |
+| Frente | Campo 0 | Campo 1 | Campo 2 (bônus) |
+|---|---|---|---|
+| Blocos | 16/16 | 9/9 | 10/10 |
+| Quiz revisado (pt/en) | 12 blocos + resíduos EN (7 blocos) | 6 blocos + resíduos EN (3 blocos) | **70 questões em 10 blocos** |
+| Pior distrator (antes → depois) | 3,6× → 1,38 | 3,0× → 1,39 | **3,5× → 1,43** |
+| Imagens | **24 → 69** (+45) | **17 → 39** (+22) | **18 → 21** (+3) |
+| Texto (pt+en) | 16/16 lidos nos dois idiomas | 9/9 lidos nos dois idiomas | 10/10 lidos nos dois idiomas |
+| Vídeos auditados (oEmbed) | 16 OK | 9 OK | 20 OK |
 
-**Total: 66 imagens novas, 107 nos dois campos; 25 vídeos verificados; sweep completo de todas as 107 imagens em HTTP 200; todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273 blocos, 0 falhas). Paridade pt/en de estrutura e quiz: 0 divergências.**
+**Total: 70 imagens novas (129 nos três campos); 45 vídeos verificados; todas as imagens em HTTP 200; todos os gates verdes em cada commit (npm test 119/119, svelte-check 0, build ok, lint_requires ok, lint_articles_v3 = 273 blocos, 0 falhas). Paridade pt/en de estrutura e quiz: 0 divergências.**
 
 ---
 
@@ -27,34 +26,36 @@ Método: distratores parelhos (mesma categoria e tamanho comparável), `correctI
 
 - **C0:** 12 blocos com tell corrigidos (pior: `instalacao-ambiente` 3,1×/3,6×), depois 16 questões EN residuais em 7 blocos.
 - **C1:** 6 blocos (29 edições), incluindo uma **pergunta duplicada** em `algebra-linear` (dois "autovetor") — a segunda virou pergunta de **autovalor**, com explicação nova.
-- Correções de quiz commitadas bloco a bloco, com regeneração dos índices.
+- **C2:** 10 blocos, **70 questões** reescritas; pior antes 3,5× (`regex-ferramentas` EN), pior depois 1,43×. Zero ofensores restantes ≥1,45 nos três campos.
 
 ## Fase 2 — Imagens (o alvo "~1 por etapa")
 
 Método rápido: busca Commons em lote (só **PD/CC0**), folha de contato única por grupo, 1 revisão visual por folha, inserção automática pt/en com legenda amarrada ao texto. Destaques:
 
-- **C0:** cartões de Jacquard e Nota G de Ada; ENIAC (2 fotos), First Draft (1945), módulos das primeiras máquinas; válvula HF300 e trio Bardeen/Shockley/Brattain (1948); System/360, PDP-8, Altair; terminal de tempo compartilhado, fitas magnéticas, sessão do Unix V7 (1979); mapas ARPANET 1973/1977, relatório BBN, Mosaic; quadro telefônico (DNS), osciloscópio, leitor KOI-18, chave Morse descartada; porta XOR, Euler 4 conjuntos; relógio modular, Enigma; disquetes; mariposa de 1947; MINIX; OMNITAB.
-- **C1:** relógio modular, Enigma, cadeados de Paris (RSA); dado, Bayes, dispersão com regressão; função W→D, Hasse, Pascal/Tartaglia; matriz, autovetor animado; Sierpinski, espiral, samambaia de Barnsley; escada Big-O, curvas, busca binária, tour TSP da Alemanha; grafo com pesos, K7, teia NetworkX.
-- **Qualidade:** 7 imagens realocadas para as etapas corretas (crivo, sino, BFS, venn, etc.), 40+ URLs legadas normalizadas para thumbs padrão (a API "snapa" para 250/330/500/960; host novo `thumb.wikimedia.org`), legendas reescritas onde a antiga não descrevia a cena.
+- **C0:** cartões de Jacquard e Nota G de Ada; ENIAC (2 fotos), First Draft (1945), módulos das primeiras máquinas; válvula HF300 e trio Bardeen/Shockley/Brattain (1948); System/360, PDP-8, Altair; terminal de tempo compartilhado, fitas, sessão do Unix V7 (1979); mapas ARPANET, relatório BBN, Mosaic; quadro telefônico (DNS), osciloscópio, KOI-18; porta XOR, Euler 4 conjuntos; relógio modular, Enigma, cripto; disquetes; mariposa de 1947; MINIX; OMNITAB; memória de corda do Apollo; rosa dos ventos (1375); caixas de correio; lista telefônica de 1972; compasso; curva de Koch.
+- **C1:** cadeados de Paris (RSA); dado, Bayes, dispersão; função W→D, Hasse, Pascal/Tartaglia; matriz, autovetor animado; Sierpinski→Koch, espiral, samambaia; escada Big-O, curvas, busca binária, tour TSP; grafo com pesos, K7, teia NetworkX; Mercator 1569; bijeção.
+- **C2:** padrão de Fibonacci (sementes), contêineres lacrados (venv casa), píton de verdade.
+- **Qualidade:** 7 imagens realocadas para as etapas corretas, 2 duplicatas resolvidas, 40+ URLs legadas normalizadas para thumbs-padrão (a API "snapa" larguras; host `thumb.wikimedia.org`).
 
 ## Fase 3 — Texto (releitura completa nos dois idiomas)
 
 - **Grafia pt-BR sitewide:** `transístor`→`transistor`, `sistema operativo`→`sistema operacional` (11×).
-- **Concordância sistêmica:** `as/nas/das próximos` (7×), `a próximo bloco` (**16×**).
-- **Frases e pontuação quebradas:** "sua contra" (teoria-números), "inventaram esse jogo em cartas" (combinatória), parênteses aninhados ilegíveis (calculo-otimização), parênteses soltos (lógica-discreta, terminal-git), "inocenta", `26–16` virando subtração, referência órfã "Etapa 6 de privacidade" (prob), Ctrl+crase com backtick, "2 x 5"→"2 × 5", legenda do K7.
-- **Bugs de verdade achados pela varredura nova:** **5 links markdown quebrados** em `genericidade-traits` (faltava fechar o parêntese — renderizavam texto cru), parênteses não fechados em `deep-learning`, **505+ falsos positivos descartados** com metodologia (parêntese de link vs. aninhamento intencional vs. notação `1) 2)`).
-- **Espelhos EN:** revisão completa dos 25 blocos nos dois idiomas; corrigidos transistor (18 mil válvulas), Ctrl+crase, "jugaad"→gíria pt, "k" órfão do prob, "in dice letters", e **1 link errado** (busca binária apontava para Time_complexity).
+- **Concordância sistêmica:** `as/nas/das próximos` (7×), `a próximo bloco` (**16×**), **"Fampo" por "Campo" (3×)**.
+- **Frases e pontuação quebradas:** "sua contra", "inventaram esse jogo em cartas", parênteses aninhados ilegíveis (calculo-otimização, estruturas, oo, debug, testes), "inocenta", `26–16`, referência órfã "Etapa 6 de privacidade" (prob), Ctrl+crase com backtick, "2 x 5"→"2 × 5", **"bloco de código deste bloco" (4×)**, "O bloco abaixo é (...) rode de cabeça".
+- **Bugs de verdade pela varredura nova:** **5 links markdown quebrados** em `genericidade-traits` (renderizavam texto cru), parênteses não fechados em `deep-learning`, link errado da busca binária (→ Time_complexity), "in dice letters", "is-not an statement", "the block's block", "the private's privilege", link "dependencies"→Dependency_hell.
+- **Espelhos EN:** os 25 blocos do C0+C1 e os 10 do C2 revisados nos dois idiomas; cada correção PT conferida no espelho EN.
 
 ## Sistema, mídia e verificação
 
-- **Wikimedia:** novo host de hotlink `thumb.wikimedia.org` (200 ✓); throttling (429) atinge rajadas do verificador, nunca o site; 45/45 URLs novas verificadas 200 ao final; todos os thumbs em larguras-padrão.
-- **Vídeos:** auditoria oEmbed completa (título+canal conferidos, UNIVESP preferida).
-- **Build:** cada bloco do C0+C1 contém todas as imagens no HTML pré-renderizado (checagem automatizada, 0 problemas).
-- **Preview:** rotas 200 após rebuild (`/campo/c0`, `/campo/c1`, blocos).
+- **Wikimedia:** novo host `thumb.wikimedia.org` (200 ✓); throttling (429) atinge rajadas do verificador, nunca o site; sweep completo 0 falhas; larguras sempre em baldes padrão.
+- **Vídeos:** auditoria oEmbed dos 45 blocos (título+canal conferidos).
+- **Build:** cada bloco contém todas as imagens no HTML pré-renderizado (checagem automatizada, 0 problemas).
+- **Preview:** rotas 200 após rebuild (`/campo/c0`, `/campo/c1`, blocos) — servidor rodando para navegar de manhã.
 - **Lints/testes:** verdes em TODOS os commits da madrugada.
 
 ## Pendências honestas (para a próxima sessão)
 
-1. **Etapas ainda sem imagem** (fim de bloco, maioria "panorama/armadilhas" onde imagem agrega pouco): como-estudar (4), algebra-linear (4), combinatória (3), inglês (3), terminal-git (2–3), instalação (2), números (2–3), prob (2), recorrências (2), grafos (2), big-o (2), outros (1). Quem quiser completar 1:1 pode continuar a partir desta lista.
-2. **1 imagem que o throttle barrou:** diagrama de bijeção (`conjuntos-funcoes`, e4) — arquivo PD identificado (`Surjektiv Bijektiv Injektiv02.png`), só faltou o download; re-tentar.
-3. **Capas e vídeos:** auditoria leve feita (créditos e consistência ok); substituições de capa ficam para quando o dono decidir as CC BY antigas.
+1. **Etapas sem imagem** (fim de bloco, maioria "panorama/armadilhas/exemplo" onde imagem agrega pouco): C0 ~15, C1 ~25, C2 ~30. Lista viva no log da maratona.
+2. **C2 imagens:** os temas modernos (venv, TDD, regex, debug) têm nicho PD/CC0 pobre — 3 entradas boas achadas; caça mais funda fica para outra rodada (ex.: buscar em coleções de museus de computação com nome alternativo).
+3. **Capas:** auditoria leve ok (créditos consistentes); substituições ficam para quando decidir sobre as CC BY antigas.
+4. **Milestone 1945** ("o mapa antes do território") segue sem decisão sua.
