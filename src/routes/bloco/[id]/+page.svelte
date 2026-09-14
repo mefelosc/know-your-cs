@@ -4,6 +4,7 @@
   import { onMount, onDestroy, tick } from 'svelte';
   import { locale, tt } from '$lib/i18n';
   import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS, payloadFor } from '$lib/curriculum';
+  import { isYoutubeUrl } from '$lib/media';
   import type { TopicBundle } from '$lib/types';
   import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors } from '$lib/fields';
   import { trilhaOf } from '$lib/trilhas';
@@ -224,7 +225,11 @@
   }
   $: resources = topic
     ? [
-        ...topic.videos.map((v, i) => ({ kind: 'video' as const, title: v.title, url: v.url, meta: v.meta, desc: v.desc, thumb: v.thumb, idx: i })),
+        ...topic.videos.map((v, i) => ({
+          // Rótulo pelo HOST: página que mora na lista de vídeos aparece como website
+          // (o índice `idx` NÃO muda: as chaves de "vistos" do progresso dependem dele).
+          kind: (isYoutubeUrl(v.url ?? '') ? 'video' : 'reading') as 'video' | 'reading' | 'book',
+          title: v.title, url: v.url, meta: v.meta, desc: v.desc, thumb: v.thumb, idx: i })),
         ...topic.readings.map((r, i) => ({ kind: 'reading' as const, title: r.title, url: r.url, meta: r.meta, desc: r.desc, thumb: r.thumb, idx: topic!.videos.length + i })),
         ...topic.books.map((b, i) => ({ kind: 'book' as const, title: `${b.title} · ${b.author}`, url: b.url, meta: b.chapter, desc: b.desc, idx: topic!.videos.length + topic!.readings.length + i }))
       ]

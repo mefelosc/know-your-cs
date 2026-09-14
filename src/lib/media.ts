@@ -9,6 +9,13 @@ export function youtubeIdFromUrl(url: string): string | null {
   return m ? m[1] : null;
 }
 
+/** É vídeo do YouTube? O projeto só embute YouTube (ID provado por oEmbed);
+ *  qualquer outro link que esteja na lista de vídeos é página e vira "website"
+ *  na hora de exibir — o rótulo segue o host, não a lista em que o item mora. */
+export function isYoutubeUrl(url: string): boolean {
+  return /(?:youtube\.com|youtu\.be)\//.test(url ?? '');
+}
+
 /** Thumb hqdefault (16:9) do vídeo; null para playlists, canais e links externos. */
 export function youtubeThumb(url: string): string | null {
   const id = youtubeIdFromUrl(url);
