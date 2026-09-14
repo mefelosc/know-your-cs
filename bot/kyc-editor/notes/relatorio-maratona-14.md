@@ -54,6 +54,18 @@ O **bloco** ganhou a trilha na manchete (`Trilha Memória virtual · blocos 3/10
 ≥1 vídeo com URL válida; nenhuma URL de recurso pode repetir entre blocos; leitura não pode ser
 o livro; e o embed do artigo nunca pode repetir um vídeo da lista Aprofunde-se.
 
+### 2.1 O rótulo do card agora segue o host (correção de engenharia, `3e423e7`)
+
+Em vez de reescrever 218 itens à mão, a raiz do problema foi resolvida no código: **`isYoutubeUrl()`
+em `src/lib/media.ts`** decide, e a página do bloco **reclassifica o item no ato de renderizar**
+(uma página que mora na lista de vídeos aparece como *website*, com favicon e sem o selo ▶). O
+índice `idx` **não muda** — as chaves de "vistos" do progresso do usuário continuam válidas.
+Efeito: a coluna **Vídeos** só mostra YouTube verificado; docs, cursos e visualizadores
+(VisuAlgo, Sound of Sorting, Cloudflare, Khan, MIT OCW, nand2tetris…) aparecem em **Websites**,
+com o valor deles preservado. O FAQ passou a mostrar os números reais:
+PT **326 vídeos / 568 websites / 273 livros**; EN **306 / 584 / 273**.
+Coberto por `src/lib/media.test.ts` (5 testes).
+
 ---
 
 ## 3. Documento novo: `docs/revisao-estrutura-14.md`
@@ -79,9 +91,10 @@ Prioridades propostas: **P0** blocos de *Matemática do zero* e *Computação gr
    *Matemática do zero* (números/operações, frações e porcentagem, álgebra básica, funções e
    gráficos, notação) e *Computação gráfica* (rasterização, pipeline 3D, ray tracing,
    shaders, animação).
-2. **Continuar a troca dos 182 "vídeos"-página** nos campos restantes (c4, c4b, c5, c6, c7,
-   c8, c9, c10, c11, c12, c13, c14, c15), com `yt-dlp` (busca) + oEmbed (prova) + desc escrito
-   à mão, um campo por commit.
+2. **Trocar "vídeos"-página por vídeo real onde a página é fraca** (o rótulo já está certo desde
+   `3e423e7`: página vira *website*). Continuar por curadoria **manual** campo a campo
+   (c4, c4b, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15), com busca assistida por `yt-dlp`
+   e prova por oEmbed; um campo por commit.
 3. **Varredura de amarração de imagem** bloco a bloco (a régua do Sputnik), começando pelos
    blocos que ainda não passaram por revisão.
 4. **C14 "Aplicadas" → "Aplicações e plataformas"** quando os blocos SPD existirem.

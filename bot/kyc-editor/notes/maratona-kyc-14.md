@@ -33,3 +33,12 @@ estética estilo catálogo, relatório final, sem prazo.
   (título + autor) antes de entrar — nunca chutar ID.
 - Screenshot instantâneo do Firefox pega a animação no meio: para conferir trilhas, usar
   `--window-size` alto **ou** `user.js` com `ui.prefersReducedMotion=1` no perfil.
+- **Seleção automática de vídeo NÃO funciona**: o piloto com filtro de lista branca escolheu
+  "How to use Task Scheduler in Windows" para **escalonamento de CPU** e "Where did Bytes Come
+  From?" para **portas lógicas**. Vídeo é curadoria humana com busca assistida (`yt-dlp`) e
+  prova por oEmbed — o robô só ajuda a listar candidatos.
+- **Nunca sobrescrever teste existente**: `media.test.ts` já existia (4 testes de helpers de
+  YouTube); sobrescrevi com um arquivo novo e perdi um teste (125 → 124). Antes de escrever
+  qualquer `*.test.ts`, checar se o arquivo já existe (`git log -- <arquivo>`).
+- Reclassificar recurso em massa (mover "vídeo"-página para `readings`) quebra três invariantes
+  de uma vez; a saída certa era **rótulo pelo host na renderização**, não mexer nos dados.
