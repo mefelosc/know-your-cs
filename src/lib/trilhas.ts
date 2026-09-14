@@ -1,0 +1,201 @@
+/**
+ * TRILHAS — agrupamento didático DENTRO de cada campo (decisão do dono, 13/09/2026).
+ *
+ * O contrato do projeto continua o mesmo: `FIELDS[].blockIds` é a ordem plana que
+ * governa cadeado, progresso e a lei de pré-requisitos (tools/lint_requires.py).
+ * A trilha não muda nada disso: ela só diz COMO a ordem se lê — "você está na
+ * trilha Memória virtual, bloco 3 de 10" — para o campo parar de parecer uma
+ * fila única sem mapa.
+ *
+ * Regras (fiscalizadas em `trilhas.test.ts`):
+ * - as trilhas de um campo são faixas [from, to) de `blockIds`, em ordem;
+ * - cobrem o campo inteiro, sem buraco e sem sobreposição;
+ * - têm nome e tagline nos dois idiomas.
+ */
+import { FIELDS, type FieldMeta } from './fields';
+import { isBlockDone } from './progress';
+import type { ProgressState } from './types';
+
+export interface TrilhaRange {
+  id: string;
+  /** Início (inclusive) dentro de FIELDS[fieldId].blockIds. */
+  from: number;
+  /** Fim (exclusivo). */
+  to: number;
+  pt: { name: string; tagline: string };
+  en: { name: string; tagline: string };
+}
+
+export interface Trilha extends TrilhaRange {
+  fieldId: string;
+  blockIds: string[];
+}
+
+export const TRILHAS: Record<string, TrilhaRange[]> = {
+  c0: [
+    {
+      id: 'mapa',
+      from: 0,
+      to: 7,
+      pt: { name: 'O mapa da máquina', tagline: 'Do ábaco à internet: a história que dá o mapa mental do curso.' },
+      en: { name: 'The machine map', tagline: 'From the abacus to the internet: the history that gives the course its mental map.' }
+    },
+    {
+      id: 'oficina',
+      from: 7,
+      to: 10,
+      pt: { name: 'Método e oficina', tagline: 'Como estudar e as ferramentas do dia 1: editor, terminal e git.' },
+      en: { name: 'Method and workshop', tagline: 'How to study and the day-one tools: editor, terminal and git.' }
+    },
+    {
+      id: 'fundamentos',
+      from: 10,
+      to: 16,
+      pt: { name: 'Fundamentos de entrada', tagline: 'Rede, números, lógica e inglês: o chão antes do primeiro código.' },
+      en: { name: 'Entry foundations', tagline: 'Network, numbers, logic and English: the ground before the first line of code.' }
+    }
+  ],
+  c1: [
+    { id: 'discreta', from: 0, to: 3, pt: { name: 'Conjuntos, números e chance', tagline: 'O vocabulário da discreta e a aritmética do relógio.' }, en: { name: 'Sets, numbers and chance', tagline: 'The vocabulary of discrete math and clock arithmetic.' } },
+    { id: 'continua', from: 3, to: 5, pt: { name: 'Álgebra linear e cálculo', tagline: 'Vetores, matrizes e derivadas: a matemática que treina modelos.' }, en: { name: 'Linear algebra and calculus', tagline: 'Vectors, matrices and derivatives: the math that trains models.' } },
+    { id: 'ferramentas', from: 5, to: 9, pt: { name: 'Contagem, recorrência e custo', tagline: 'Contar, provar e medir o custo antes de escrever o algoritmo.' }, en: { name: 'Counting, recurrence and cost', tagline: 'Count, prove and measure cost before writing the algorithm.' } }
+  ],
+  c2: [
+    { id: 'primeiros', from: 0, to: 3, pt: { name: 'Primeiros passos no código', tagline: 'Pensar como máquina, escrever Python e montar o ambiente.' }, en: { name: 'First steps in code', tagline: 'Think like a machine, write Python and set up the environment.' } },
+    { id: 'estruturar', from: 3, to: 6, pt: { name: 'Estruturar dados e código', tagline: 'Coleções, objetos e o que cada tipo faz com a memória.' }, en: { name: 'Structuring data and code', tagline: 'Collections, objects and what each type does with memory.' } },
+    { id: 'oficio', from: 6, to: 10, pt: { name: 'Depurar, testar e versionar', tagline: 'O ofício diário: erro, teste, expressão regular e git.' }, en: { name: 'Debug, test and version', tagline: 'The daily craft: errors, tests, regex and git.' } }
+  ],
+  c14: [
+    { id: 'pagina', from: 0, to: 3, pt: { name: 'A página: HTML, JS e React', tagline: 'Marcar, animar e componentizar o que o usuário vê.' }, en: { name: 'The page: HTML, JS and React', tagline: 'Mark up, animate and componentize what the user sees.' } },
+    { id: 'servico', from: 3, to: 6, pt: { name: 'Do front ao serviço', tagline: 'Do bundle ao backend e ao container que põe tudo no ar.' }, en: { name: 'From front to service', tagline: 'From bundle to backend to the container that ships it all.' } },
+    { id: 'interacao', from: 6, to: 7, pt: { name: 'Interação e pessoas', tagline: 'Desenhar para quem usa: usabilidade antes de estética.' }, en: { name: 'Interaction and people', tagline: 'Design for the person using it: usability before looks.' } }
+  ],
+  c3: [
+    { id: 'padroes', from: 0, to: 3, pt: { name: 'Padrões de solução', tagline: 'Dois ponteiros, ordenação e o trato com strings.' }, en: { name: 'Solution patterns', tagline: 'Two pointers, sorting and handling strings.' } },
+    { id: 'estruturas', from: 3, to: 6, pt: { name: 'Estruturas e recursão', tagline: 'Árvores, heaps, conjuntos disjuntos e a função que chama a si mesma.' }, en: { name: 'Structures and recursion', tagline: 'Trees, heaps, disjoint sets and the function that calls itself.' } },
+    { id: 'dinamica', from: 6, to: 8, pt: { name: 'Hash e programação dinâmica', tagline: 'Tabelas que lembram: hashing e decisões com estado.' }, en: { name: 'Hashing and dynamic programming', tagline: 'Tables that remember: hashing and stateful decisions.' } },
+    { id: 'avancado', from: 8, to: 12, pt: { name: 'Grafos avançados', tagline: 'Colorir, decompor e atacar o problema com parâmetros.' }, en: { name: 'Advanced graphs', tagline: 'Color, decompose and attack the problem with parameters.' } }
+  ],
+  c4: [
+    { id: 'sinais', from: 0, to: 8, pt: { name: 'Sinais e representação', tagline: 'Do mundo analógico ao bit: números, texto, mídia e erro.' }, en: { name: 'Signals and representation', tagline: 'From the analog world to the bit: numbers, text, media and error.' } },
+    { id: 'boole', from: 8, to: 11, pt: { name: 'Lógica booleana', tagline: 'A álgebra de verdadeiro e falso que o silício obedece.' }, en: { name: 'Boolean logic', tagline: 'The algebra of true and false that silicon obeys.' } },
+    { id: 'portas', from: 11, to: 16, pt: { name: 'Portas e blocos', tagline: 'Construir com portas: soma, seleção e decisão.' }, en: { name: 'Gates and building blocks', tagline: 'Build with gates: addition, selection and decision.' } },
+    { id: 'memoria', from: 16, to: 20, pt: { name: 'Memória e estado', tagline: 'Guardar um bit e ordenar o tempo: latches, registradores e estado.' }, en: { name: 'Memory and state', tagline: 'Storing a bit and ordering time: latches, registers and state.' } },
+    { id: 'maquina', from: 20, to: 25, pt: { name: 'Montar o computador', tagline: 'Simular em HDL e fechar o ciclo com uma CPU completa.' }, en: { name: 'Building the computer', tagline: 'Simulate in HDL and close the loop with a whole CPU.' } }
+  ],
+  c4b: [
+    { id: 'isa', from: 0, to: 4, pt: { name: 'ISA e assembly', tagline: 'O contrato hardware-software e a linguagem que a CPU entende.' }, en: { name: 'ISA and assembly', tagline: 'The hardware-software contract and the language the CPU understands.' } },
+    { id: 'chamadas', from: 4, to: 8, pt: { name: 'Funções, syscalls e interrupções', tagline: 'Como a função vira pilha e a máquina reage ao mundo.' }, en: { name: 'Functions, syscalls and interrupts', tagline: 'How a function becomes a stack and the machine reacts to the world.' } },
+    { id: 'micro', from: 8, to: 11, pt: { name: 'Microarquitetura e memória', tagline: 'Como o hardware executa e onde o dado espera.' }, en: { name: 'Microarchitecture and memory', tagline: 'How hardware executes and where data waits.' } },
+    { id: 'desempenho', from: 11, to: 18, pt: { name: 'Desempenho e medição', tagline: 'Pipeline, SIMD, profiling e o limite de energia.' }, en: { name: 'Performance and measurement', tagline: 'Pipeline, SIMD, profiling and the power wall.' } }
+  ],
+  c5: [
+    { id: 'kernel', from: 0, to: 3, pt: { name: 'Kernel, processos e escalonamento', tagline: 'Quem manda na CPU e quem espera na fila.' }, en: { name: 'Kernel, processes and scheduling', tagline: 'Who owns the CPU and who waits in line.' } },
+    { id: 'memoria', from: 3, to: 13, pt: { name: 'Memória virtual', tagline: 'A ilusão de memória infinita e o preço de mantê-la.' }, en: { name: 'Virtual memory', tagline: 'The illusion of infinite memory and the price of keeping it.' } },
+    { id: 'arquivos', from: 13, to: 21, pt: { name: 'I/O, arquivos e shell', tagline: 'Do sinal ao disquete, do sistema de arquivos ao script.' }, en: { name: 'I/O, files and shell', tagline: 'From signals to disk, from file system to script.' } },
+    { id: 'concorrencia', from: 21, to: 26, pt: { name: 'Concorrência e paralelismo', tagline: 'Locks, deadlock e vários núcleos ao mesmo tempo.' }, en: { name: 'Concurrency and parallelism', tagline: 'Locks, deadlock and many cores at once.' } },
+    { id: 'containers', from: 26, to: 27, pt: { name: 'Containers e administração', tagline: 'Empacotar o sistema e operar a máquina de verdade.' }, en: { name: 'Containers and administration', tagline: 'Package the system and operate a real machine.' } }
+  ],
+  c6: [
+    { id: 'mapa', from: 0, to: 3, pt: { name: 'O mapa dos protocolos', tagline: 'Camadas, HTTP e o endereçamento que faz tudo chegar.' }, en: { name: 'The protocol map', tagline: 'Layers, HTTP and the addressing that makes it all arrive.' } },
+    { id: 'transporte', from: 3, to: 7, pt: { name: 'Da rede ao transporte', tagline: 'Roteamento, DNS, TCP/UDP e o TLS que protege o caminho.' }, en: { name: 'From network to transport', tagline: 'Routing, DNS, TCP/UDP and the TLS that guards the path.' } },
+    { id: 'borda', from: 7, to: 10, pt: { name: 'Do socket à borda', tagline: 'Programar a rede: socket, RPC, tempo real e CDN.' }, en: { name: 'From socket to edge', tagline: 'Program the network: sockets, RPC, real time and CDN.' } }
+  ],
+  c7: [
+    { id: 'consultar', from: 0, to: 2, pt: { name: 'Consultar: SQL', tagline: 'Perguntar ao banco nas duas linguagens que importam.' }, en: { name: 'Querying: SQL', tagline: 'Ask the database in the two languages that matter.' } },
+    { id: 'modelar', from: 2, to: 5, pt: { name: 'Modelar e normalizar', tagline: 'Desenhar o domínio e guardá-lo sem redundância.' }, en: { name: 'Model and normalize', tagline: 'Design the domain and store it without redundancy.' } },
+    { id: 'indices', from: 5, to: 7, pt: { name: 'Índices e otimizador', tagline: 'Fazer a consulta voar e entender por que ela voa.' }, en: { name: 'Indexes and optimizer', tagline: 'Make queries fly and understand why they fly.' } },
+    { id: 'escala', from: 7, to: 11, pt: { name: 'Transações, NoSQL e escala', tagline: 'Consistência, documentos e cópia de dados em produção.' }, en: { name: 'Transactions, NoSQL and scale', tagline: 'Consistency, documents and data copies in production.' } }
+  ],
+  c8: [
+    { id: 'sintaxe', from: 0, to: 2, pt: { name: 'Sintaxe e autômatos', tagline: 'Gramática formal: o que uma linguagem aceita.' }, en: { name: 'Syntax and automata', tagline: 'Formal grammar: what a language accepts.' } },
+    { id: 'interpretar', from: 2, to: 5, pt: { name: 'Interpretar e compilar', tagline: 'AST, bytecode e o compilador que gera código.' }, en: { name: 'Interpret and compile', tagline: 'AST, bytecode and the compiler that emits code.' } },
+    { id: 'toolchain', from: 5, to: 9, pt: { name: 'Toolchain: construir e depurar', tagline: 'Ligar, buildar, depurar e medir o binário.' }, en: { name: 'Toolchain: build and debug', tagline: 'Link, build, debug and profile the binary.' } },
+    { id: 'paradigmas', from: 9, to: 18, pt: { name: 'Tipos e paradigmas', tagline: 'Sistemas de tipos e as famílias de linguagens.' }, en: { name: 'Types and paradigms', tagline: 'Type systems and the families of languages.' } }
+  ],
+  c9: [
+    { id: 'junto', from: 0, to: 2, pt: { name: 'Trabalhar junto e escrever limpo', tagline: 'Colaboração e código que a equipe entende.' }, en: { name: 'Working together, writing clean', tagline: 'Collaboration and code the team understands.' } },
+    { id: 'servicos', from: 2, to: 6, pt: { name: 'Serviços: APIs, eventos e cache', tagline: 'Conversar entre sistemas sem perder dado nem tempo.' }, en: { name: 'Services: APIs, events and cache', tagline: 'Talk between systems without losing data or time.' } },
+    { id: 'arquitetura', from: 6, to: 10, pt: { name: 'Arquitetura e design', tagline: 'Padrões, desenho de sistema e entrega contínua.' }, en: { name: 'Architecture and design', tagline: 'Patterns, system design and continuous delivery.' } },
+    { id: 'qualidade', from: 10, to: 13, pt: { name: 'Qualidade, teste e legado', tagline: 'Mutação, legado e o código que já existe.' }, en: { name: 'Quality, testing and legacy', tagline: 'Mutation, legacy and the code that already exists.' } }
+  ],
+  c10: [
+    { id: 'maquinas', from: 0, to: 2, pt: { name: 'Máquinas e gramáticas', tagline: 'Autômatos e linguagens: o que a máquina aceita.' }, en: { name: 'Machines and grammars', tagline: 'Automata and languages: what a machine accepts.' } },
+    { id: 'limite', from: 2, to: 5, pt: { name: 'O limite do computável', tagline: 'Turing, decidibilidade e a fronteira do possível.' }, en: { name: 'The computable limit', tagline: 'Turing, decidability and the edge of the possible.' } },
+    { id: 'complexidade', from: 5, to: 8, pt: { name: 'Complexidade e aleatoriedade', tagline: 'P vs NP e o poder do acaso nos algoritmos.' }, en: { name: 'Complexity and randomness', tagline: 'P vs NP and the power of chance in algorithms.' } },
+    { id: 'informacao', from: 8, to: 10, pt: { name: 'Lógica e informação', tagline: 'Provar e medir informação: as duas moedas da teoria.' }, en: { name: 'Logic and information', tagline: 'Prove and measure information: the two coins of theory.' } }
+  ],
+  c11: [
+    { id: 'fundamentos', from: 0, to: 6, pt: { name: 'Fundamentos distribuídos', tagline: 'Sem centro: consenso, réplicas e CAP.' }, en: { name: 'Distributed fundamentals', tagline: 'No center: consensus, replicas and CAP.' } },
+    { id: 'dados', from: 6, to: 10, pt: { name: 'Dados e mensagens em escala', tagline: 'Streams, armazenamento e sagas entre serviços.' }, en: { name: 'Data and messages at scale', tagline: 'Streams, storage and sagas across services.' } },
+    { id: 'nuvem', from: 10, to: 16, pt: { name: 'Nuvem: containers, IaC e resiliência', tagline: 'Kubernetes, infraestrutura como código e caos.' }, en: { name: 'Cloud: containers, IaC and resilience', tagline: 'Kubernetes, infrastructure as code and chaos.' } },
+    { id: 'producao', from: 16, to: 19, pt: { name: 'Provedores e produção', tagline: 'Serviços de nuvem, operação e o projeto que amarra tudo.' }, en: { name: 'Providers and production', tagline: 'Cloud services, operations and the project that ties it all.' } }
+  ],
+  c12: [
+    { id: 'fundamentos', from: 0, to: 3, pt: { name: 'Fundamentos e criptografia', tagline: 'Confidencialidade, integridade e a chave simétrica.' }, en: { name: 'Fundamentals and cryptography', tagline: 'Confidentiality, integrity and the symmetric key.' } },
+    { id: 'pratica', from: 3, to: 8, pt: { name: 'Prática: aplicações e redes', tagline: 'O que realmente quebra: OWASP, login e a rede.' }, en: { name: 'Practice: applications and networks', tagline: 'What actually breaks: OWASP, login and the network.' } },
+    { id: 'resposta', from: 8, to: 11, pt: { name: 'Forense, privacidade e resposta', tagline: 'Investigar o incidente e respeitar o dado pessoal.' }, en: { name: 'Forensics, privacy and response', tagline: 'Investigate the incident and respect personal data.' } },
+    { id: 'ataque', from: 11, to: 13, pt: { name: 'Ataque e defesa', tagline: 'Pensar como atacante para defender melhor.' }, en: { name: 'Attack and defense', tagline: 'Think like an attacker to defend better.' } }
+  ],
+  c13: [
+    { id: 'mapa', from: 0, to: 3, pt: { name: 'O mapa da IA', tagline: 'O que é aprender, planejar e avaliar um modelo.' }, en: { name: 'The AI map', tagline: 'What it means to learn, plan and evaluate a model.' } },
+    { id: 'panorama', from: 3, to: 7, pt: { name: 'Panorama: ML, redes e visão', tagline: 'Do clássico ao deep learning passando por imagens.' }, en: { name: 'Overview: ML, nets and vision', tagline: 'From classic ML to deep learning through images.' } },
+    { id: 'pratica', from: 7, to: 11, pt: { name: 'LLMs na prática e MLOps', tagline: 'Usar modelos prontos e mantê-los vivos.' }, en: { name: 'LLMs in practice and MLOps', tagline: 'Use ready models and keep them alive.' } },
+    { id: 'classico', from: 11, to: 17, pt: { name: 'ML clássico a fundo', tagline: 'Regressão, árvores, probabilidade e otimização.' }, en: { name: 'Classic ML in depth', tagline: 'Regression, trees, probability and optimization.' } },
+    { id: 'gpu', from: 17, to: 26, pt: { name: 'GPU e aceleradores', tagline: 'CUDA, memória de GPU e treino em escala.' }, en: { name: 'GPU and accelerators', tagline: 'CUDA, GPU memory and training at scale.' } },
+    { id: 'nlp', from: 26, to: 35, pt: { name: 'NLP e transformadores', tagline: 'Da tokenização à atenção e ao ajuste fino.' }, en: { name: 'NLP and transformers', tagline: 'From tokenization to attention and fine-tuning.' } },
+    { id: 'producao', from: 35, to: 41, pt: { name: 'LLM em produção', tagline: 'RAG, quantização, agentes e latência.' }, en: { name: 'LLM in production', tagline: 'RAG, quantization, agents and latency.' } },
+    { id: 'capstones', from: 41, to: 45, pt: { name: 'Segurança e capstones', tagline: 'Fechar a área construindo: tabular, NLP e agente.' }, en: { name: 'Security and capstones', tagline: 'Close the area by building: tabular, NLP and agent.' } }
+  ],
+  c15: [
+    { id: 'projeto', from: 0, to: 2, pt: { name: 'O projeto final', tagline: 'Provar o curso inteiro numa entrega de verdade.' }, en: { name: 'The final project', tagline: 'Prove the whole course in one real delivery.' } },
+    { id: 'entrevistas', from: 2, to: 6, pt: { name: 'Entrevistas', tagline: 'Algoritmos, comportamento, system design e portfólio.' }, en: { name: 'Interviews', tagline: 'Algorithms, behaviour, system design and portfolio.' } },
+    { id: 'carreira', from: 6, to: 10, pt: { name: 'Carreira, ética e futuro', tagline: 'Entrar no mercado com cabeça e princípios.' }, en: { name: 'Career, ethics and future', tagline: 'Enter the market with a head and principles.' } }
+  ]
+};
+
+/** Trilhas de um campo, já com os blocos resolvidos de FIELDS. */
+export function fieldTrilhas(fieldId: string): Trilha[] {
+  const field = FIELDS.find((f) => f.id === fieldId);
+  if (!field) return [];
+  return (TRILHAS[fieldId] ?? []).map((r) => ({
+    ...r,
+    fieldId,
+    blockIds: field.blockIds.slice(r.from, r.to)
+  }));
+}
+
+/** Trilhas de um campo com progresso derivado (para os rails e a barra). */
+export function fieldTrilhasProgress(
+  p: ProgressState,
+  resourceCounts: Record<string, number>,
+  fieldId: string
+): { trilha: Trilha; done: number; total: number }[] {
+  return fieldTrilhas(fieldId).map((trilha) => ({
+    trilha,
+    ...trilhaScore(p, resourceCounts, trilha)
+  }));
+}
+
+/** Progresso de uma trilha: quantos blocos concluídos (mesma regra do campo). */
+export function trilhaScore(
+  p: ProgressState,
+  resourceCounts: Record<string, number>,
+  trilha: Trilha
+): { done: number; total: number } {
+  const done = trilha.blockIds.filter((id) => isBlockDone(p, id, resourceCounts[id] ?? 0)).length;
+  return { done, total: trilha.blockIds.length };
+}
+
+/** Onde um bloco mora: campo, trilha e posição dentro da trilha. */
+export function trilhaOf(
+  blockId: string
+): { field: FieldMeta; trilha: Trilha; index: number; total: number } | null {
+  for (const field of FIELDS) {
+    for (const trilha of fieldTrilhas(field.id)) {
+      const index = trilha.blockIds.indexOf(blockId);
+      if (index >= 0) return { field, trilha, index, total: trilha.blockIds.length };
+    }
+  }
+  return null;
+}

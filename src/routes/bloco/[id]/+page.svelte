@@ -6,6 +6,7 @@
   import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS, payloadFor } from '$lib/curriculum';
   import type { TopicBundle } from '$lib/types';
   import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors } from '$lib/fields';
+  import { trilhaOf } from '$lib/trilhas';
   import { level, visibleBlocks } from '$lib/depth';
   import { reviewUnlock } from '$lib/unlock';
   import { orderForLearning, extractTocKind } from '$lib/article';
@@ -109,6 +110,7 @@
   $: bundle = data.bundle;
   $: topic = payloadFor(bundle, $locale);
   $: fpos = blockField(id);
+  $: tpos = trilhaOf(id);
   $: block = found?.block;
   $: area = found ? getArea($locale, found.area.id) : undefined;
   $: counts = resourceCounts($locale);
@@ -347,7 +349,11 @@
       <div class="flex-1 min-w-0">
         {#if fpos}
           <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
-            {$locale === 'pt' ? 'Bloco' : 'Block'} {fpos.blockIdx + 1}/{fpos.field.blockIds.length}
+            {#if tpos}
+              {tt($locale, 'trilha_label')} {tpos.trilha[$locale].name} · {tt($locale, 'topics')} {tpos.index + 1}/{tpos.total}
+            {:else}
+              {$locale === 'pt' ? 'Bloco' : 'Block'} {fpos.blockIdx + 1}/{fpos.field.blockIds.length}
+            {/if}
           </p>
         {/if}
         <h1 class="serif font-bold leading-[1.05] mt-1 {tab === 'quiz' ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-[2.75rem]'}">{block.title}</h1>
@@ -485,6 +491,9 @@
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{fpos ? `${fpos.blockIdx + 1}/${fpos.field.blockIds.length}` : ''}</dd></div>
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
+              {#if tpos}
+                <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_track')}</dt><dd class="font-semibold text-right">{tpos.trilha[$locale].name}</dd></div>
+              {/if}
               <div class="flex justify-between gap-3 px-5 py-2.5"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{block.nq} {tt($locale, 'fact_questions')}</dd></div>
             </dl>
           </div>

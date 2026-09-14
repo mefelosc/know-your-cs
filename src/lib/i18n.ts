@@ -44,6 +44,12 @@ const dict = {
     en: 'Intro, Core and Advanced, as in OSSU: basics first, electives by interest.'
   },
   topics: { pt: 'blocos', en: 'blocks' },
+  trilhas_title: { pt: 'Trilhas do campo', en: 'Field tracks' },
+  trilha_label: { pt: 'Trilha', en: 'Track' },
+  fact_track: { pt: 'Trilha', en: 'Track' },
+  continue_cta: { pt: 'Continue', en: 'Continue' },
+  continue_here: { pt: 'sua vez', en: 'your turn' },
+  drag_explore: { pt: 'Arraste para explorar', en: 'Drag to explore' },
   questions: { pt: 'questões', en: 'questions' },
   learn_tab: { pt: 'Estudar', en: 'Study' },
   quiz_tab: { pt: 'Quiz', en: 'Quiz' },
