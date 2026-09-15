@@ -64,49 +64,49 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     {
       id: 'git',
       from: 10,
-      to: 12,
+      to: 13,
       pt: { name: 'Git', tagline: 'A história, o essencial e o dia a dia do versionamento, do zero ao avançado.' },
       en: { name: 'Git', tagline: 'The history, the essentials and the daily practice of version control.' }
     },
     {
       id: 'internet',
-      from: 12,
-      to: 13,
+      from: 13,
+      to: 14,
       pt: { name: 'Internet: o mapa', tagline: 'O caminho ponta a ponta: pacotes, nomes, servidores e a física por baixo.' },
       en: { name: 'Internet: the map', tagline: 'The end-to-end path: packets, names, servers and the physics underneath.' }
     },
     {
       id: 'numeros',
-      from: 13,
-      to: 14,
+      from: 14,
+      to: 15,
       pt: { name: 'Números e códigos', tagline: 'Como o mundo vira bit: bases, texto e as convenções que todo programa assume.' },
       en: { name: 'Numbers and codes', tagline: 'How the world becomes bits: bases, text and the conventions every program assumes.' }
     },
     {
       id: 'logica',
-      from: 14,
-      to: 15,
+      from: 15,
+      to: 16,
       pt: { name: 'Lógica', tagline: 'Proposições, conectivos e prova: a linguagem exata do resto do curso.' },
       en: { name: 'Logic', tagline: 'Propositions, connectives and proof: the exact language of the rest of the course.' }
     },
     {
       id: 'ingles',
-      from: 15,
-      to: 16,
+      from: 16,
+      to: 17,
       pt: { name: 'Inglês técnico', tagline: 'Ler a documentação no original: cognatos, rotina e vocabulário de oficina.' },
       en: { name: 'Technical English', tagline: 'Read the docs in the original: cognates, routine and workshop vocabulary.' }
     },
     {
       id: 'pesquisa',
-      from: 16,
-      to: 17,
+      from: 17,
+      to: 18,
       pt: { name: 'Pesquisa eficaz', tagline: 'Achar a resposta certo: operadores, fontes e a pergunta que destrava.' },
       en: { name: 'Effective search', tagline: 'Find the right answer: operators, sources and the question that unblocks you.' }
     },
     {
       id: 'comunidade',
-      from: 17,
-      to: 18,
+      from: 18,
+      to: 19,
       pt: { name: 'Comunidade e open source', tagline: 'Pedir ajuda, contribuir e devolver: o software como obra coletiva.' },
       en: { name: 'Community and open source', tagline: 'Ask for help, contribute and give back: software as collective work.' }
     },

@@ -51,7 +51,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c0',
     papel: 'rampa',
-    blockIds: ['historia-da-computacao', 'babbage-ada-motores', 'von-neumann-modelo', 'transistor-moore', 'era-mainframe-pc', 'unix-c-historia', 'internet-web-origens', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'historia-do-git', 'git-avancado', 'internet-como-funciona', 'numeros-codigos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
+    blockIds: ['historia-da-computacao', 'babbage-ada-motores', 'von-neumann-modelo', 'transistor-moore', 'era-mainframe-pc', 'unix-c-historia', 'internet-web-origens', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'historia-do-git', 'introducao-ao-git', 'git-avancado', 'internet-como-funciona', 'numeros-codigos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
     pt: {
       name: 'Campo 0 — Pré-requisitos',
       tagline: 'Método, terminal e lógica, e boas-vindas à máquina.',
