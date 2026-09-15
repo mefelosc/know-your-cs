@@ -61,6 +61,23 @@ por idioma** (HTTP 200 conferido, sem duplicar com nenhum outro bloco do curso),
 
 ## O que mais mudou
 
+- **`terminal-git` virou "Terminal: a linha de comando no dia a dia"**, só de terminal:
+  o conteúdo de git saiu (era mistura, exatamente o que o dono apontou como exemplo),
+  e o bloco ganhou shell/Bash, caminhos, criação e remoção de arquivos, pipe e
+  redirecionamento, processos e rituais de segurança. O quiz foi reescrito (mesmos
+  ids de questão, conteúdo novo) e as recomendações trocaram para material de terminal.
+- **O playground interativo de merge** (`git-merge`, com conflito para resolver) saiu do
+  bloco de terminal e passou para `git-no-dia-a-dia`, que é onde merge e conflito agora vivem.
+- **Figuras de pessoas** foram adicionadas a três blocos novos: `limites-da-computacao`
+  (Turing, Gödel, Hilbert), `proposicoes-e-conectivos` (Aristóteles, Boole, Frege) e
+  `notacao-matematica` (Recorde, Wallis, Euler), cada uma com o link do verbete e o
+  "o que roubar" da pessoa.
+- **Índice de categorias na página do campo**: uma fileira de chips com nome e progresso
+  de cada categoria, que rola direto para a trilha escolhida. Com 13 categorias, a página
+  ficou alta; o índice devolve a orientação em um clique.
+- **Gabarito do quiz do C0 reapertado**: nenhum bloco passa de 1,42 de razão entre a
+  resposta certa e o melhor distrator (a régua do projeto trava em 1,45), e cada bloco
+  tem as quatro letras distribuídas entre 20% e 40%.
 - **`git-avancado` saiu do Campo 2 e entrou na categoria Git do Campo 0**, e passou a exigir
   `git-no-dia-a-dia`. O Campo 2 ficou com 9 blocos e as trilhas dele foram recalculadas.
 - **Estrutura do C0 virou fonte única**: `bot/kyc-editor/tools/kyc_c0_sync.py` reescreve
