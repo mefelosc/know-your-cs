@@ -106,7 +106,7 @@ def sync_trilhas(final: list) -> None:
     tp = ROOT / 'src' / 'lib' / 'trilhas.ts'
     t = tp.read_text()
     t2 = re.sub(r"  c0: \[\n(?:.*?\n)*?  \],\n  c1: \[", '\n'.join(linhas) + '\n  c1: [', t, count=1)
-    assert t2 != t, 'trilhas.ts c0 não casou'
+    assert t2.count('  c0: [') == 1, 'trilhas.ts c0 não casou'
     tp.write_text(t2)
 
 

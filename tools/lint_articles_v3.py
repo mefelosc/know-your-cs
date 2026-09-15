@@ -26,6 +26,8 @@ LINK_RE = re.compile(r"\[([^\[\]]+)\]\((https:\/\/(?:[^()\s]|\([^()\s]*\))*)\)")
 
 # Tópicos já reescritos no modelo V3 (aumentar a cada lote; 1 tópico = 1 commit).
 V3_TOPICS = {
+    "potencias-raizes",
+    "fracoes-porcentagem",
     "numeros-e-operacoes",
     "git-no-dia-a-dia",
     "introducao-ao-git",
