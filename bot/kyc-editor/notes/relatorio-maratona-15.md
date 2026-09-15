@@ -1,6 +1,6 @@
 # Relatório — Maratona 15 (madrugada de 15/09): refatoração completa do Campo 0
 
-**Janela:** 00:20 → (em andamento; relatório escrito às 01:15 e atualizado no fim)
+**Janela:** 00:20 → 01:35 (concluído; relatório escrito às 01:15 e atualizado no fim)
 **Objetivo do dono:** refatorar o Campo 0 inteiro — ordem, aulas novas onde está devendo,
 separação em **categorias de pré-requisito por tópico** ("git é só com git, história apenas
 com história, programação apenas com programação"), cada categoria com a progressão
@@ -61,6 +61,11 @@ por idioma** (HTTP 200 conferido, sem duplicar com nenhum outro bloco do curso),
 
 ## O que mais mudou
 
+- **Imagem de referência em cada um dos 14 blocos novos**: páginas de tratados de
+  aritmética e álgebra dos séculos XVIII e XIX (Internet Archive, domínio público),
+  um console CC0, a pascalina, a máquina Enigma, a sala do IBM 7090 da NASA, um desvio
+  de trilho (metáfora do merge) e o logotipo da BitKeeper no bloco de história do git.
+  Cada uma tem legenda amarrada ao texto da etapa, crédito e link de origem.
 - **`terminal-git` virou "Terminal: a linha de comando no dia a dia"**, só de terminal:
   o conteúdo de git saiu (era mistura, exatamente o que o dono apontou como exemplo),
   e o bloco ganhou shell/Bash, caminhos, criação e remoção de arquivos, pipe e
@@ -106,15 +111,16 @@ preview :4180                       → /campo/c0 HTTP 200, /bloco/limites-da-co
 
 Screenshot da página do Campo 0 com as 13 categorias: `/tmp/c0-novo.png` (13 trilhas · 31 blocos).
 
-## Commits da madrugada (16 até agora)
+## Commits da madrugada
 
-`a934743` refactor(c0) categorias por tópico · `b2e6bac` fix trilhas do C2 ·
-`0a5fc60` historia-do-git · `314f3ef` introducao-ao-git · `33a5b8e` fix links/embeds ·
-`49c2966` git-no-dia-a-dia + ordem sincronizada · `7206f2c` numeros-e-operacoes ·
-`5efe6f4` fix glossário · `e09157a` fracoes-porcentagem · `213ec99` algebra-basica ·
-`172bcf4` proposicoes-e-conectivos · `302c653` o-que-e-computacao ·
-`89e7bdd` anatomia-do-computador · `1c7f956` o-que-e-um-programa ·
-`9b24484` limites-da-computacao · `f67dfd9` fix passos/taglines.
+Total: **27 commits verdes** entre `a934743` (a refatoração das categorias) e `402c077`
+(última imagem). Os marcos: `a934743` categorias por tópico · `b2e6bac` trilhas do C2 ·
+`0a5fc60` historia-do-git · `314f3ef` introducao-ao-git · `49c2966` git-no-dia-a-dia ·
+`7206f2c` numeros-e-operacoes · `e09157a` fracoes-porcentagem · `213ec99` algebra-basica ·
+`172bcf4` proposicoes-e-conectivos · `302c653` o-que-e-computacao · `89e7bdd`
+anatomia-do-computador · `1c7f956` o-que-e-um-programa · `9b24484` limites-da-computacao ·
+`7fea823` índice de categorias no campo · `a47931c` playground de merge ·
+`d058faf` Terminal só de terminal · `402c077` imagens de referência.
 
 ## Pendências registradas (não decididas sozinho)
 
