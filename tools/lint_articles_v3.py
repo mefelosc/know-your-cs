@@ -26,6 +26,7 @@ LINK_RE = re.compile(r"\[([^\[\]]+)\]\((https:\/\/(?:[^()\s]|\([^()\s]*\))*)\)")
 
 # Tópicos já reescritos no modelo V3 (aumentar a cada lote; 1 tópico = 1 commit).
 V3_TOPICS = {
+    "limites-da-computacao",
     "o-que-e-um-programa",
     "anatomia-do-computador",
     "o-que-e-computacao",
