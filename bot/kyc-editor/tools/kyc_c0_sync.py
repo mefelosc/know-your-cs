@@ -82,8 +82,8 @@ def sync_fields(final: list) -> None:
     fp = ROOT / 'src' / 'lib' / 'fields.ts'
     s = fp.read_text()
     novo = '    blockIds: [' + ', '.join(f"'{b}'" for b in final) + '],'
-    s2 = re.sub(r"id: 'c0',\n    papel: 'rampa',\n    blockIds: \[[^\]]*\],", f"id: 'c0',\n    papel: 'rampa',\n{novo}", s, count=1)
-    assert s2 != s, 'fields.ts c0 não casou'
+    s2 = re.sub(r"(id: 'c0',\n(?:    papel: '[a-z]+',\n)?)    blockIds: \[[^\]]*\],", lambda m: m.group(1) + novo, s, count=1)
+    assert novo in s2, 'fields.ts c0 não casou'
     fp.write_text(s2)
 
 
