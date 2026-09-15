@@ -119,7 +119,7 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
   c2: [
     { id: 'primeiros', from: 0, to: 3, pt: { name: 'Primeiros passos no código', tagline: 'Pensar como máquina, escrever Python e montar o ambiente.' }, en: { name: 'First steps in code', tagline: 'Think like a machine, write Python and set up the environment.' } },
     { id: 'estruturar', from: 3, to: 6, pt: { name: 'Estruturar dados e código', tagline: 'Coleções, objetos e o que cada tipo faz com a memória.' }, en: { name: 'Structuring data and code', tagline: 'Collections, objects and what each type does with memory.' } },
-    { id: 'oficio', from: 6, to: 10, pt: { name: 'Depurar, testar e versionar', tagline: 'O ofício diário: erro, teste, expressão regular e git.' }, en: { name: 'Debug, test and version', tagline: 'The daily craft: errors, tests, regex and git.' } }
+    { id: 'oficio', from: 6, to: 9, pt: { name: 'Depurar, testar e expressar', tagline: 'O ofício diário: erro, teste e expressão regular.' }, en: { name: 'Debug, test and express', tagline: 'The daily craft: errors, tests and regular expressions.' } }
   ],
   c14: [
     { id: 'pagina', from: 0, to: 3, pt: { name: 'A página: HTML, JS e React', tagline: 'Marcar, animar e componentizar o que o usuário vê.' }, en: { name: 'The page: HTML, JS and React', tagline: 'Mark up, animate and componentize what the user sees.' } },
