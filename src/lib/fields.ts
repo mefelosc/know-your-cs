@@ -54,12 +54,12 @@ export const FIELDS: FieldMeta[] = [
     blockIds: ['historia-da-computacao', 'babbage-ada-motores', 'von-neumann-modelo', 'transistor-moore', 'era-mainframe-pc', 'unix-c-historia', 'internet-web-origens', 'o-que-e-computacao', 'anatomia-do-computador', 'o-que-e-um-programa', 'limites-da-computacao', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'historia-do-git', 'introducao-ao-git', 'git-no-dia-a-dia', 'git-avancado', 'internet-como-funciona', 'numeros-codigos', 'numeros-e-operacoes', 'fracoes-porcentagem', 'potencias-raizes', 'algebra-basica', 'funcoes-e-graficos', 'notacao-matematica', 'proposicoes-e-conectivos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
     pt: {
       name: 'Campo 0 — Pré-requisitos',
-      tagline: 'Método, terminal e lógica, e boas-vindas à máquina.',
+      tagline: 'História, conceitos, oficina e a matemática do zero: a base antes do primeiro código.',
       milestone: '1945 · o mapa antes do território'
     },
     en: {
       name: 'Field 0 — Prerequisites',
-      tagline: 'Method, terminal and logic, plus a welcome to the machine.',
+      tagline: 'History, concepts, workshop and math from zero: the base before the first line of code.',
       milestone: '1945 · the map before the territory'
     },
     cover: {
