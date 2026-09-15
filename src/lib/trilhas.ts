@@ -34,26 +34,82 @@ export interface Trilha extends TrilhaRange {
 export const TRILHAS: Record<string, TrilhaRange[]> = {
   c0: [
     {
-      id: 'mapa',
+      id: 'hist',
       from: 0,
       to: 7,
-      pt: { name: 'O mapa da máquina', tagline: 'Do ábaco à internet: a história que dá o mapa mental do curso.' },
-      en: { name: 'The machine map', tagline: 'From the abacus to the internet: the history that gives the course its mental map.' }
+      pt: { name: 'História da computação', tagline: 'Da contagem no barro aos computadores ligados em rede: o panorama que dá mapa ao curso.' },
+      en: { name: 'History of computing', tagline: 'From clay counting to networked computers: the panorama that maps the course.' }
+    },
+    {
+      id: 'metodo',
+      from: 7,
+      to: 8,
+      pt: { name: 'Método de estudo', tagline: 'Como estudar aqui sem se perder: ritual, revisão e constância.' },
+      en: { name: 'Study method', tagline: 'How to study here without getting lost: ritual, review, consistency.' }
     },
     {
       id: 'oficina',
-      from: 7,
-      to: 10,
-      pt: { name: 'Método e oficina', tagline: 'Como estudar e as ferramentas do dia 1: editor, terminal e git.' },
-      en: { name: 'Method and workshop', tagline: 'How to study and the day-one tools: editor, terminal and git.' }
+      from: 8,
+      to: 9,
+      pt: { name: 'Oficina: ambiente', tagline: 'A bancada montada: editor, interpretador e terminal prontos no dia 1.' },
+      en: { name: 'Workshop: environment', tagline: 'The bench set up: editor, interpreter and terminal ready on day one.' }
     },
     {
-      id: 'fundamentos',
+      id: 'terminal',
+      from: 9,
+      to: 10,
+      pt: { name: 'Terminal', tagline: 'A linha de comando como ferramenta diária: navegar, criar, encadear.' },
+      en: { name: 'Terminal', tagline: 'The command line as a daily tool: navigate, create, chain.' }
+    },
+    {
+      id: 'git',
       from: 10,
+      to: 11,
+      pt: { name: 'Git', tagline: 'A história, o essencial e o dia a dia do versionamento, do zero ao avançado.' },
+      en: { name: 'Git', tagline: 'The history, the essentials and the daily practice of version control.' }
+    },
+    {
+      id: 'internet',
+      from: 11,
+      to: 12,
+      pt: { name: 'Internet: o mapa', tagline: 'O caminho ponta a ponta: pacotes, nomes, servidores e a física por baixo.' },
+      en: { name: 'Internet: the map', tagline: 'The end-to-end path: packets, names, servers and the physics underneath.' }
+    },
+    {
+      id: 'numeros',
+      from: 12,
+      to: 13,
+      pt: { name: 'Números e códigos', tagline: 'Como o mundo vira bit: bases, texto e as convenções que todo programa assume.' },
+      en: { name: 'Numbers and codes', tagline: 'How the world becomes bits: bases, text and the conventions every program assumes.' }
+    },
+    {
+      id: 'logica',
+      from: 13,
+      to: 14,
+      pt: { name: 'Lógica', tagline: 'Proposições, conectivos e prova: a linguagem exata do resto do curso.' },
+      en: { name: 'Logic', tagline: 'Propositions, connectives and proof: the exact language of the rest of the course.' }
+    },
+    {
+      id: 'ingles',
+      from: 14,
+      to: 15,
+      pt: { name: 'Inglês técnico', tagline: 'Ler a documentação no original: cognatos, rotina e vocabulário de oficina.' },
+      en: { name: 'Technical English', tagline: 'Read the docs in the original: cognates, routine and workshop vocabulary.' }
+    },
+    {
+      id: 'pesquisa',
+      from: 15,
       to: 16,
-      pt: { name: 'Fundamentos de entrada', tagline: 'Rede, números, lógica e inglês: o chão antes do primeiro código.' },
-      en: { name: 'Entry foundations', tagline: 'Network, numbers, logic and English: the ground before the first line of code.' }
-    }
+      pt: { name: 'Pesquisa eficaz', tagline: 'Achar a resposta certo: operadores, fontes e a pergunta que destrava.' },
+      en: { name: 'Effective search', tagline: 'Find the right answer: operators, sources and the question that unblocks you.' }
+    },
+    {
+      id: 'comunidade',
+      from: 16,
+      to: 17,
+      pt: { name: 'Comunidade e open source', tagline: 'Pedir ajuda, contribuir e devolver: o software como obra coletiva.' },
+      en: { name: 'Community and open source', tagline: 'Ask for help, contribute and give back: software as collective work.' }
+    },
   ],
   c1: [
     { id: 'discreta', from: 0, to: 3, pt: { name: 'Conjuntos, números e chance', tagline: 'O vocabulário da discreta e a aritmética do relógio.' }, en: { name: 'Sets, numbers and chance', tagline: 'The vocabulary of discrete math and clock arithmetic.' } },
