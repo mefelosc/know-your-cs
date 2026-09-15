@@ -113,7 +113,7 @@ Screenshot da página do Campo 0 com as 13 categorias: `/tmp/c0-novo.png` (13 tr
 
 ## Commits da madrugada
 
-Total: **29 commits verdes**, contando este relatório, entre `a934743` (a refatoração das categorias) e `402c077`
+Total: cerca de **30 commits verdes** entre `a934743` (a refatoração das categorias) e `402c077`
 (última imagem). Os marcos: `a934743` categorias por tópico · `b2e6bac` trilhas do C2 ·
 `0a5fc60` historia-do-git · `314f3ef` introducao-ao-git · `49c2966` git-no-dia-a-dia ·
 `7206f2c` numeros-e-operacoes · `e09157a` fracoes-porcentagem · `213ec99` algebra-basica ·
