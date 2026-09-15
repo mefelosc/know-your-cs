@@ -85,35 +85,35 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     {
       id: 'matematica',
       from: 16,
-      to: 19,
+      to: 22,
       pt: { name: 'Matemática do zero', tagline: 'A matemática que a faculdade assume que você já sabe, começando do começo mesmo.' },
       en: { name: 'Math from zero', tagline: 'The math college assumes you already know, starting from the very beginning.' }
     },
     {
       id: 'logica',
-      from: 19,
-      to: 20,
+      from: 22,
+      to: 23,
       pt: { name: 'Lógica', tagline: 'Proposições, conectivos e prova: a linguagem exata do resto do curso.' },
       en: { name: 'Logic', tagline: 'Propositions, connectives and proof: the exact language of the rest of the course.' }
     },
     {
       id: 'ingles',
-      from: 20,
-      to: 21,
+      from: 23,
+      to: 24,
       pt: { name: 'Inglês técnico', tagline: 'Ler a documentação no original: cognatos, rotina e vocabulário de oficina.' },
       en: { name: 'Technical English', tagline: 'Read the docs in the original: cognates, routine and workshop vocabulary.' }
     },
     {
       id: 'pesquisa',
-      from: 21,
-      to: 22,
+      from: 24,
+      to: 25,
       pt: { name: 'Pesquisa eficaz', tagline: 'Achar a resposta certo: operadores, fontes e a pergunta que destrava.' },
       en: { name: 'Effective search', tagline: 'Find the right answer: operators, sources and the question that unblocks you.' }
     },
     {
       id: 'comunidade',
-      from: 22,
-      to: 23,
+      from: 25,
+      to: 26,
       pt: { name: 'Comunidade e open source', tagline: 'Pedir ajuda, contribuir e devolver: o software como obra coletiva.' },
       en: { name: 'Community and open source', tagline: 'Ask for help, contribute and give back: software as collective work.' }
     },
