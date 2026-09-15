@@ -51,7 +51,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c0',
     papel: 'rampa',
-    blockIds: ['historia-da-computacao', 'babbage-ada-motores', 'von-neumann-modelo', 'transistor-moore', 'era-mainframe-pc', 'unix-c-historia', 'internet-web-origens', 'o-que-e-computacao', 'anatomia-do-computador', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'historia-do-git', 'introducao-ao-git', 'git-no-dia-a-dia', 'git-avancado', 'internet-como-funciona', 'numeros-codigos', 'numeros-e-operacoes', 'fracoes-porcentagem', 'potencias-raizes', 'algebra-basica', 'funcoes-e-graficos', 'notacao-matematica', 'proposicoes-e-conectivos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
+    blockIds: ['historia-da-computacao', 'babbage-ada-motores', 'von-neumann-modelo', 'transistor-moore', 'era-mainframe-pc', 'unix-c-historia', 'internet-web-origens', 'o-que-e-computacao', 'anatomia-do-computador', 'o-que-e-um-programa', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'historia-do-git', 'introducao-ao-git', 'git-no-dia-a-dia', 'git-avancado', 'internet-como-funciona', 'numeros-codigos', 'numeros-e-operacoes', 'fracoes-porcentagem', 'potencias-raizes', 'algebra-basica', 'funcoes-e-graficos', 'notacao-matematica', 'proposicoes-e-conectivos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
     pt: {
       name: 'Campo 0 — Pré-requisitos',
       tagline: 'Método, terminal e lógica, e boas-vindas à máquina.',
