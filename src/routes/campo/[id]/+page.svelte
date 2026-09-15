@@ -117,8 +117,29 @@
         </div>
       </div>
 
+      <!-- Índice do campo: um chip por categoria, para pular direto sem rolar -->
+      <div class="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1">
+        {#each trilhas as item, i (item.trilha.id)}
+          <button
+            type="button"
+            class="mono shrink-0 rounded-full border px-3 py-1 text-[11px] tabular-nums transition-colors
+                   {item.total > 0 && item.done === item.total
+                     ? 'border-emerald-500/60 text-emerald-700 dark:text-emerald-400'
+                     : item.done > 0
+                       ? 'border-stone-300 text-stone-700 dark:border-stone-700 dark:text-stone-300'
+                       : 'border-stone-200 text-stone-400 dark:border-stone-800 dark:text-stone-600'}"
+            on:click={() => document.getElementById(`trilha-${item.trilha.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          >
+            {item.trilha[$locale].name}
+            <span class="opacity-70">{item.done}/{item.total}</span>
+          </button>
+        {/each}
+      </div>
+
       {#each trilhas as item, i (item.trilha.id)}
-        <TrilhaRail trilha={item.trilha} done={item.done} total={item.total} {firstTodo} order={i} />
+        <section id={`trilha-${item.trilha.id}`} class="scroll-mt-20">
+          <TrilhaRail trilha={item.trilha} done={item.done} total={item.total} {firstTodo} order={i} />
+        </section>
       {/each}
       <p class="mono mt-2 px-1 text-[11px] text-stone-400 dark:text-stone-600 tabular-nums">{$t('drag_explore')}</p>
 
