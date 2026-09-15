@@ -41,79 +41,86 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
       en: { name: 'History of computing', tagline: 'From clay counting to networked computers: the panorama that maps the course.' }
     },
     {
-      id: 'metodo',
+      id: 'intro',
       from: 7,
       to: 8,
+      pt: { name: 'Introdução à Ciência da Computação', tagline: 'O que é computar, como a máquina é por dentro, o que é um programa e até onde dá para ir.' },
+      en: { name: 'Introduction to Computer Science', tagline: 'What computing is, how the machine looks inside, what a program is and how far it can go.' }
+    },
+    {
+      id: 'metodo',
+      from: 8,
+      to: 9,
       pt: { name: 'Método de estudo', tagline: 'Como estudar aqui sem se perder: ritual, revisão e constância.' },
       en: { name: 'Study method', tagline: 'How to study here without getting lost: ritual, review, consistency.' }
     },
     {
       id: 'oficina',
-      from: 8,
-      to: 9,
+      from: 9,
+      to: 10,
       pt: { name: 'Oficina: ambiente', tagline: 'A bancada montada: editor, interpretador e terminal prontos no dia 1.' },
       en: { name: 'Workshop: environment', tagline: 'The bench set up: editor, interpreter and terminal ready on day one.' }
     },
     {
       id: 'terminal',
-      from: 9,
-      to: 10,
+      from: 10,
+      to: 11,
       pt: { name: 'Terminal', tagline: 'A linha de comando como ferramenta diária: navegar, criar, encadear.' },
       en: { name: 'Terminal', tagline: 'The command line as a daily tool: navigate, create, chain.' }
     },
     {
       id: 'git',
-      from: 10,
-      to: 14,
+      from: 11,
+      to: 15,
       pt: { name: 'Git', tagline: 'A história, o essencial e o dia a dia do versionamento, do zero ao avançado.' },
       en: { name: 'Git', tagline: 'The history, the essentials and the daily practice of version control.' }
     },
     {
       id: 'internet',
-      from: 14,
-      to: 15,
+      from: 15,
+      to: 16,
       pt: { name: 'Internet: o mapa', tagline: 'O caminho ponta a ponta: pacotes, nomes, servidores e a física por baixo.' },
       en: { name: 'Internet: the map', tagline: 'The end-to-end path: packets, names, servers and the physics underneath.' }
     },
     {
       id: 'numeros',
-      from: 15,
-      to: 16,
+      from: 16,
+      to: 17,
       pt: { name: 'Números e códigos', tagline: 'Como o mundo vira bit: bases, texto e as convenções que todo programa assume.' },
       en: { name: 'Numbers and codes', tagline: 'How the world becomes bits: bases, text and the conventions every program assumes.' }
     },
     {
       id: 'matematica',
-      from: 16,
-      to: 22,
+      from: 17,
+      to: 23,
       pt: { name: 'Matemática do zero', tagline: 'A matemática que a faculdade assume que você já sabe, começando do começo mesmo.' },
       en: { name: 'Math from zero', tagline: 'The math college assumes you already know, starting from the very beginning.' }
     },
     {
       id: 'logica',
-      from: 22,
-      to: 24,
+      from: 23,
+      to: 25,
       pt: { name: 'Lógica', tagline: 'Proposições, conectivos e prova: a linguagem exata do resto do curso.' },
       en: { name: 'Logic', tagline: 'Propositions, connectives and proof: the exact language of the rest of the course.' }
     },
     {
       id: 'ingles',
-      from: 24,
-      to: 25,
+      from: 25,
+      to: 26,
       pt: { name: 'Inglês técnico', tagline: 'Ler a documentação no original: cognatos, rotina e vocabulário de oficina.' },
       en: { name: 'Technical English', tagline: 'Read the docs in the original: cognates, routine and workshop vocabulary.' }
     },
     {
       id: 'pesquisa',
-      from: 25,
-      to: 26,
+      from: 26,
+      to: 27,
       pt: { name: 'Pesquisa eficaz', tagline: 'Achar a resposta certo: operadores, fontes e a pergunta que destrava.' },
       en: { name: 'Effective search', tagline: 'Find the right answer: operators, sources and the question that unblocks you.' }
     },
     {
       id: 'comunidade',
-      from: 26,
-      to: 27,
+      from: 27,
+      to: 28,
       pt: { name: 'Comunidade e open source', tagline: 'Pedir ajuda, contribuir e devolver: o software como obra coletiva.' },
       en: { name: 'Community and open source', tagline: 'Ask for help, contribute and give back: software as collective work.' }
     },
