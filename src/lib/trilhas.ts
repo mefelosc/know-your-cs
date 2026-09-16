@@ -172,10 +172,12 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'maquina', from: 23, to: 25, pt: { name: 'Do hardware ao processador', tagline: 'O fechamento: o que é hardware, o que é software, e a CPU rodando.' }, en: { name: 'From hardware to processor', tagline: 'The closing: what is hardware, what is software, and the CPU running.' } },
   ],
   c4b: [
-    { id: 'isa', from: 0, to: 4, pt: { name: 'ISA e assembly', tagline: 'O contrato hardware-software e a linguagem que a CPU entende.' }, en: { name: 'ISA and assembly', tagline: 'The hardware-software contract and the language the CPU understands.' } },
-    { id: 'chamadas', from: 4, to: 8, pt: { name: 'Funções, syscalls e interrupções', tagline: 'Como a função vira pilha e a máquina reage ao mundo.' }, en: { name: 'Functions, syscalls and interrupts', tagline: 'How a function becomes a stack and the machine reacts to the world.' } },
-    { id: 'micro', from: 8, to: 11, pt: { name: 'Microarquitetura e memória', tagline: 'Como o hardware executa e onde o dado espera.' }, en: { name: 'Microarchitecture and memory', tagline: 'How hardware executes and where data waits.' } },
-    { id: 'desempenho', from: 11, to: 18, pt: { name: 'Desempenho e medição', tagline: 'Pipeline, SIMD, profiling e o limite de energia.' }, en: { name: 'Performance and measurement', tagline: 'Pipeline, SIMD, profiling and the power wall.' } }
+    { id: 'isa', from: 0, to: 4, pt: { name: 'ISA e assembly', tagline: 'A língua da máquina, do binário ao assembly.' }, en: { name: 'ISA and assembly', tagline: 'The machine language, from binary to assembly.' } },
+    { id: 'chamadas', from: 4, to: 8, pt: { name: 'Chamadas, interrupções e ABI', tagline: 'Como uma função chama a outra e como o sistema entra no meio.' }, en: { name: 'Calls, interrupts and ABI', tagline: 'How one function calls another and how the system steps in.' } },
+    { id: 'micro', from: 8, to: 11, pt: { name: 'Microarquitetura e memória', tagline: 'Por dentro da CPU e o preço de buscar dado longe.' }, en: { name: 'Microarchitecture and memory', tagline: 'Inside the CPU and the price of fetching data far away.' } },
+    { id: 'pipeline', from: 11, to: 14, pt: { name: 'Paralelismo no hardware', tagline: 'Pipeline, predição e SIMD: fazer mais de uma coisa por ciclo.' }, en: { name: 'Parallelism in hardware', tagline: 'Pipeline, prediction and SIMD: doing more than one thing per cycle.' } },
+    { id: 'medir', from: 14, to: 17, pt: { name: 'Medir e otimizar', tagline: 'Benchmark, compilador e o muro de energia.' }, en: { name: 'Measure and optimise', tagline: 'Benchmark, compiler and the power wall.' } },
+    { id: 'estilos', from: 17, to: 18, pt: { name: 'Estilos de ISA', tagline: 'RISC vs CISC: por que o ARM venceu no celular e o x86 no servidor.' }, en: { name: 'ISA styles', tagline: 'RISC vs CISC: why ARM won on phones and x86 on servers.' } },
   ],
   c5: [
     { id: 'kernel', from: 0, to: 3, pt: { name: 'Kernel, processos e escalonamento', tagline: 'Quem manda na CPU e quem espera na fila.' }, en: { name: 'Kernel, processes and scheduling', tagline: 'Who owns the CPU and who waits in line.' } },
