@@ -8,14 +8,14 @@
 | Conceitos-chave por verbete | **287 de 287** (6 termos por idioma, todos aparecendo literalmente no texto) |
 | Atores ("pessoas e empresas") | **287 de 287** (pessoas e empresas reais, links de Wikipédia conferidos) |
 | Vídeos | **576** (435 antes); auditoria de relevância nos 287 blocos, 373 adições/trocas verificadas por oEmbed; só 2 blocos ficaram com 1 vídeo (sem alternativa no idioma) |
-| Imagens de referência | **649 inline** (393 antes, +256): **todos os 287 blocos têm pelo menos uma** e 271 já têm duas ou mais |
+| Imagens de referência | **665 inline** (393 antes, +272): **todos os 287 blocos têm 2 ou mais** (232 com 2, 30 com 3, 16 com 4, 8 com 5) |
 | Quiz | **fila zerada** nos dois idiomas: 796 questões equilibradas com o gabarito preservado |
 | Humanização | 312 edições em 111 blocos + reparo de 32 frases truncadas + **180 frases empilhadas quebradas** em duas ou três (160 enumerações naturais preservadas); travessões de IA eliminados da prosa |
 | Duplicatas | 27 pares auditados, 12 reescritas com ponteiro para o bloco dono; 6 fusões aguardam seu aval |
 | Links | 513 leituras e 2.570 links de Wikipédia conferidos; 1 link morto corrigido |
 | FAQ do site | números recalculados e travados por teste (1.376 recursos, 576 vídeos) |
 | Paridade pt/en | mesma sequência de blocos, mesmos ids de quiz, mesmo gabarito nos 287 blocos |
-| Commits | **~150 verdes** nesta madrugada, um por tópico, tudo no remoto |
+| Commits | **155 verdes** nesta madrugada, um por tópico, tudo no remoto |
 
 
 ## O que o dono pediu
@@ -214,7 +214,7 @@ Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/
 - Humanização: 312 edits em 111 blocos + reparo de 32 frases truncadas; dedup: 12 reescritas com ponteiro; 1 link morto corrigido (brilliant → cp-algorithms).
 - **Capas**: 287, todas do Wikimedia (hotlink, nenhum binário no git), todas com crédito e creditUrl; amostra de 40 URLs conferida (39 × 200; a exceção era rate limit transitório). A decisão pendente sobre as capas em CC BY (manter com crédito × aceitar CC0 × redesenhar) continua com você.
 
-## Certificado do estado final (rodado no HEAD `153f00a`)
+## Certificado do estado final (rodado no HEAD `3d4e8d3`)
 
 ```
 OK — 287 blocos e 17 campos seguem a lei (P1–P8)
