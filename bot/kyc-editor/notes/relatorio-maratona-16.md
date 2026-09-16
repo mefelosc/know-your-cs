@@ -87,3 +87,23 @@ e travessão antes de gravar).
 ## Mídia: 1 imagem de referência por bloco sem figura inline (subagent em andamento)
 Candidatos do Commons (PD/CC0) com crédito, largura >= 600, sem repetir src já usado.
 
+## Vídeos: fila fechada (181 slots-página -> vídeo verificado)
+Os 181 slots que ainda tinham PÁGINA na lista de Vídeos (84 pt + 97 en, fila do item 7
+da maratona 14) viraram vídeo de YouTube real, cada um provado por oEmbed (título +
+autor), com dedup contra todos os vídeos e embeds do repo. 7 subagents fizeram a
+curadoria por campo; eu apliquei em 7 commits, um por lote, todos verdes:
+`42717a8` (V3, 38) · `46d211f` (V5, 19) · `2bfbcb2` (V2a, 29) · `eff60c6` (V1a, 17) ·
+`a9d1167` (V1b, 28) · `d730ef7` (V2b, 25) · `58b59ae` (V4, 25).
+Conferência final: **0 slots-página** em pt e en.
+Ferramenta: `kyc_video_fix.py` (valida padrão de URL, dedup por ID contra embeds,
+oEmbed e travessão antes de gravar) — ela pegou um caso em que o vídeo novo repetia
+o embed do próprio bloco (trava real do `curriculum.test.ts`).
+
+## Atores (figures): 201/287 -> 287/287 em andamento
+Cada verbete ganha o bloco "Atores: pessoas e empresas" com 3 nomes reais, anos,
+papel e uma lição prática ("roube ..."), com link de Wikipédia verificado no idioma
+certo. Fiz c0, c1, c5, c7, c8, c9, c10, c11, c12 e parte do c6 (201 blocos); os 86
+restantes (c4, c4b, c13 e caudas do c6) estão com 4 subagents. Ferramenta:
+`kyc_figures.py` (exige ≥3 itens por bloco, links no host do idioma, HTTP 200 de cada
+link, mesma contagem nos dois idiomas e inserção na mesma posição nos dois arquivos).
+
