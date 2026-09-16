@@ -243,10 +243,14 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'legado', from: 12, to: 13, pt: { name: 'Legado', tagline: 'Refatorar o que já está rodando, sem parar o negócio.' }, en: { name: 'Legacy', tagline: 'Refactoring what already runs, without stopping the business.' } },
   ],
   c10: [
-    { id: 'maquinas', from: 0, to: 2, pt: { name: 'Máquinas e gramáticas', tagline: 'Autômatos e linguagens: o que a máquina aceita.' }, en: { name: 'Machines and grammars', tagline: 'Automata and languages: what a machine accepts.' } },
-    { id: 'limite', from: 2, to: 5, pt: { name: 'O limite do computável', tagline: 'Turing, decidibilidade e a fronteira do possível.' }, en: { name: 'The computable limit', tagline: 'Turing, decidability and the edge of the possible.' } },
-    { id: 'complexidade', from: 5, to: 8, pt: { name: 'Complexidade e aleatoriedade', tagline: 'P vs NP e o poder do acaso nos algoritmos.' }, en: { name: 'Complexity and randomness', tagline: 'P vs NP and the power of chance in algorithms.' } },
-    { id: 'informacao', from: 8, to: 10, pt: { name: 'Lógica e informação', tagline: 'Provar e medir informação: as duas moedas da teoria.' }, en: { name: 'Logic and information', tagline: 'Prove and measure information: the two coins of theory.' } }
+    { id: 'regulares', from: 0, to: 1, pt: { name: 'Linguagens regulares', tagline: 'Autômato finito e lema do bombeamento: o limite do que dá para reconhecer.' }, en: { name: 'Regular languages', tagline: 'Finite automata and pumping lemma: the limit of what can be recognised.' } },
+    { id: 'livres', from: 1, to: 2, pt: { name: 'Gramáticas livres de contexto', tagline: 'Pilha, árvore sintática e o que uma gramática consegue descrever.' }, en: { name: 'Context-free grammars', tagline: 'Stack, parse tree and what a grammar can describe.' } },
+    { id: 'turing', from: 2, to: 3, pt: { name: 'Máquinas de Turing', tagline: 'A definição que virou régua do computável.' }, en: { name: 'Turing machines', tagline: 'The definition that became the ruler of the computable.' } },
+    { id: 'computabilidade', from: 3, to: 5, pt: { name: 'Computabilidade e indecidibilidade', tagline: 'O que dá para decidir e por que a parada não dá.' }, en: { name: 'Computability and undecidability', tagline: 'What can be decided and why halting cannot.' } },
+    { id: 'pnp', from: 5, to: 7, pt: { name: 'P vs NP', tagline: 'A pergunta de um milhão de dólares, na prática.' }, en: { name: 'P vs NP', tagline: 'The million-dollar question, in practice.' } },
+    { id: 'aproximacao', from: 7, to: 8, pt: { name: 'Aleatoriedade e aproximação', tagline: 'Monte Carlo e garantia: aceitar resposta boa quando a exata não vem.' }, en: { name: 'Randomness and approximation', tagline: 'Monte Carlo and guarantees: accepting a good answer when the exact one will not come.' } },
+    { id: 'logica', from: 8, to: 9, pt: { name: 'Lógica computacional', tagline: 'SAT solvers e verificação: provar com máquina.' }, en: { name: 'Computational logic', tagline: 'SAT solvers and verification: proving with a machine.' } },
+    { id: 'cripto-info', from: 9, to: 10, pt: { name: 'Criptografia e informação', tagline: 'Entropia, chave e o que significa segredo.' }, en: { name: 'Cryptography and information', tagline: 'Entropy, key and what secrecy means.' } },
   ],
   c11: [
     { id: 'fundamentos', from: 0, to: 6, pt: { name: 'Fundamentos distribuídos', tagline: 'Sem centro: consenso, réplicas e CAP.' }, en: { name: 'Distributed fundamentals', tagline: 'No center: consensus, replicas and CAP.' } },
