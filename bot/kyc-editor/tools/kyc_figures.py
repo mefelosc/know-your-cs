@@ -20,6 +20,7 @@ import json
 import pathlib
 import re
 import sys
+import urllib.parse
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
@@ -52,7 +53,7 @@ if not errs:
     links = []
     for s in spec:
         for it in s['items_pt'] + s['items_en']:
-            links += re.findall(r'\((https://[a-z.]+\.wikipedia\.org/wiki/[^\s)]+)\)', it['name'])
+            links += re.findall(r'\((https://[a-z.]+\.wikipedia\.org/wiki/[^\s)]+(?:\([^\s)]*\)[^\s)]*)*)\)', it['name'])
     vistos = set()
     for u in links:
         host = u.split('/')[2]
@@ -65,7 +66,7 @@ if not errs:
             continue
         vistos.add(key)
         try:
-            req = urllib.request.Request(u, headers={'User-Agent': UA})
+            req = urllib.request.Request(urllib.parse.quote(u, safe=':/%?&=#'), headers={'User-Agent': UA})
             code = urllib.request.urlopen(req, timeout=25).status
             if code != 200:
                 errs.append(f'{u}: HTTP {code}')
