@@ -1,0 +1,2638 @@
+{
+  "atencao-transformer": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "o gargalo das redes recorrentes e convolucionais",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "query, key e value, do produto escalar ao softmax",
+          "elements": [
+            5,
+            6,
+            7,
+            8,
+            10,
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "a atenção escalada em linhas de PyTorch",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "As três projeções de **query, key e value** saem da mesma entrada, com três matrizes de pesos aprendidas. O código tem cinco linhas e cada uma responde a uma pergunta: comparar posições, escalar os escores, virar pesos, ponderar os valores. A entrada costuma chegar como [tensor](https://pt.wikipedia.org/wiki/Tensor) de forma `[lote, cabeças, sequência, dimensão]`, e toda a conta acontece na última dimensão."
+            },
+            {
+              "type": "paragraph",
+              "text": "Tire o `d_k ** 0.5` e rode de novo: com dimensão 64 os escores ficam na casa das dezenas e o softmax devolve um vetor quase one-hot, com um peso perto de 1 e o resto em zero."
+            }
+          ]
+        },
+        {
+          "sub": "multi-head, posição e máscara causal",
+          "elements": [
+            14,
+            15,
+            17,
+            18,
+            21
+          ],
+          "novos": []
+        },
+        {
+          "sub": "achar que a atenção enxerga tudo e que o custo é grátis",
+          "elements": [
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Quatro armadilhas aparecem em quase todo projeto. Esquecer a escala, e o softmax satura. Ler o mapa de pesos como explicação do que o modelo pensou, quando ele é só um sinal. Tratar contexto longo como gratuito, quando o custo cresce com o quadrado do comprimento. E manter o hábito de truncar texto por precaução, perdendo justamente o trecho que importava."
+            }
+          ]
+        },
+        {
+          "sub": "calcular atenção de três tokens no papel",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Faça a conta à mão em três tokens (`o`, `gato`, `dorme`) com vetores de dimensão 2. São nove multiplicações e você vê onde a normalização entra."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Escreva três vetores de consulta e três de chave com números pequenos. O produto `Q Kᵀ` devolve uma matriz 3×3: a linha é quem pergunta, a coluna é quem responde.",
+                "Divida cada escore por √2 e aplique softmax linha por linha. Confira que cada linha soma 1: esse é o mapa de pesos de uma cabeça.",
+                "Pondere os valores por esses pesos e some. A linha do meio é a nova representação de `gato`, misturando o que ele perguntou com o que os outros ofereceram.",
+                "Rode o mesmo exemplo em `atencao()` e compare com o papel. Se os números não baterem, o erro costuma estar na transposição de K ou no eixo do softmax, e não no conceito.",
+                "Verificação: acrescente uma máscara causal triangular e confirme que o primeiro token só olha para si mesmo, com peso 1. É a peça que impede o decoder de ver o futuro."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        9,
+        13,
+        16,
+        19
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "the bottleneck of recurrent and convolutional networks",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "query, key and value, from dot product to softmax",
+          "elements": [
+            5,
+            6,
+            7,
+            8,
+            10,
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "scaled attention in a few lines of PyTorch",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The three projections, **query, key and value**, come from the same input through three learned weight matrices. The code has five lines and each one answers a question: compare positions, scale the scores, turn them into weights, weight the values. The input usually arrives as a [tensor](https://en.wikipedia.org/wiki/Tensor) of shape `[batch, heads, sequence, dimension]`, and the whole computation happens on the last axis."
+            },
+            {
+              "type": "paragraph",
+              "text": "Remove the `d_k ** 0.5` and run it again: with dimension 64 the scores land in the tens and softmax returns a nearly one-hot vector, one weight near 1 and the rest at zero."
+            }
+          ]
+        },
+        {
+          "sub": "multi-head, position and causal mask",
+          "elements": [
+            14,
+            15,
+            17,
+            18,
+            21
+          ],
+          "novos": []
+        },
+        {
+          "sub": "believing attention sees everything and costs nothing",
+          "elements": [
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Four traps show up in almost every project. Forget the scale and the softmax saturates. Read the weight map as an explanation of what the model thought, when it is only a signal. Treat long context as free, when the cost grows with the square of the length. And keep truncating text by habit, losing exactly the passage that mattered."
+            }
+          ]
+        },
+        {
+          "sub": "computing attention for three tokens by hand",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Do the math by hand on three tokens (`the`, `cat`, `sleeps`) with vectors of dimension 2. It is nine multiplications, and you see where the normalization enters."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Write three query vectors and three key vectors with small numbers. The product `Q Kᵀ` returns a 3×3 matrix: the row asks, the column answers.",
+                "Divide every score by √2 and apply softmax row by row. Check that each row sums to 1: that is the weight map of one head.",
+                "Weight the values by those scores and add them up. The middle row is the new representation of `cat`, mixing what it asked with what the others offered.",
+                "Run the same example through `atencao()` and compare with your sheet. When the numbers disagree, the bug is usually the transpose of K or the softmax axis, not the idea.",
+                "Verification: add a causal mask and check that the first token looks only at itself, with weight 1. That is the piece that keeps the decoder from seeing the future."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        9,
+        13,
+        16,
+        19
+      ]
+    }
+  },
+  "bert-gpt-pretraining": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "usar o próprio texto como resposta",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "BERT mascara, GPT prevê o próximo token",
+          "elements": [
+            5,
+            6,
+            8,
+            9
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O objetivo do BERT tem nome, **masked language model**, e ele resolve o problema de treinar um encoder sem rótulo: cada token mascarado vira um alvo, e o modelo aprende a usar os dois lados da frase para acertá-lo."
+            }
+          ]
+        },
+        {
+          "sub": "pré-treino, ajuste fino e prompting no mesmo fluxo",
+          "elements": [
+            13,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "por que o objetivo causal virou o padrão",
+          "elements": [
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "escala não garante verdade e o corpus contamina",
+          "elements": [
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "escolher encoder ou decoder para a sua tarefa",
+          "elements": [
+            18,
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Faça o teste em vinte minutos, com um modelo pequeno, numa tarefa que você já sabe julgar de cabeça."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Separe dez frases do seu domínio e escreva a resposta certa de cada uma: a classe na classificação, o trecho na extração, a continuação esperada.",
+                "Rode um encoder bidirecional, como o [BERT](https://pt.wikipedia.org/wiki/BERT_(modelo_de_linguagem)) em português, numa tarefa de leitura. A saída é um rótulo ou um trecho copiado da entrada.",
+                "Rode um [modelo causal](https://pt.wikipedia.org/wiki/Modelos_de_linguagem_em_grande_escala) com o mesmo pedido escrito como continuação de texto e compare onde cada um erra.",
+                "Meça o que o pré-treino guardou pelo caminho barato: calcule a [perplexidade](https://pt.wikipedia.org/wiki/Perplexidade) de um texto do domínio que o modelo nunca viu e leia cem continuações geradas.",
+                "Verificação: escreva o resultado em duas linhas. Se a tarefa é ler e rotular, o encoder ganha; se é escrever texto novo, o causal. Empate costuma significar teste fácil demais, com frases curtas e sem ambiguidade."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        10,
+        12,
+        15,
+        17
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "using the text itself as the answer",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "BERT masks, GPT predicts the next token",
+          "elements": [
+            5,
+            6,
+            8,
+            9
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The objective has a name, **masked language model**, and it solves the problem of training an encoder without labels: every masked token becomes a target, and the model learns to use both sides of the sentence to hit it."
+            }
+          ]
+        },
+        {
+          "sub": "pretraining, fine-tuning and prompting in one flow",
+          "elements": [
+            13,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "why the causal objective became the default",
+          "elements": [
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "scale is not truth and the corpus leaks",
+          "elements": [
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "choosing encoder or decoder for your task",
+          "elements": [
+            18,
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Run the test in twenty minutes, with a small model and a task you can judge by yourself."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Pick ten sentences from your domain and write the right answer for each one: the class for classification, the passage for extraction, the expected continuation.",
+                "Run a bidirectional encoder such as [BERT](https://en.wikipedia.org/wiki/BERT_(language_model)) on a reading task. The output is a label or a span copied from the input.",
+                "Run a [causal model](https://en.wikipedia.org/wiki/Large_language_model) with the same request written as a continuation and compare where each one fails.",
+                "Measure what pretraining stored the cheap way: compute the [perplexity](https://en.wikipedia.org/wiki/Perplexity) of a domain text the model never saw and read a hundred generated continuations.",
+                "Verification: write the result in two lines. If the task is reading and labeling, the encoder wins; if it is writing new text, the causal one. A tie usually means the test was too easy, short sentences with no ambiguity."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        10,
+        12,
+        15,
+        17
+      ]
+    }
+  },
+  "finetuning-instrucao": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do pré-treino à obediência ao pedido",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "pares de instrução e resposta, do dataset ao template de chat",
+          "elements": [
+            5,
+            6,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "limpeza, hiperparâmetros e a conta do LoRA",
+          "elements": [
+            9,
+            11,
+            12,
+            14,
+            15,
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "prompt, RAG ou ajuste fino",
+          "elements": [
+            22
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Antes de coletar dados, passe pela escada de custo. [Engenharia de prompts](https://pt.wikipedia.org/wiki/Engenharia_de_prompts) resolve tarefa de formato simples e muda em minutos. RAG resolve conhecimento que muda e não cabe nos pesos. O [ajuste fino](https://pt.wikipedia.org/wiki/Ajuste_fino) entra quando o comportamento precisa ser estável: formato rígido, jargão do domínio, volume alto, latência ou custo por token que o prompt não sustenta. LoRA e QLoRA barateiam esse degrau, mas não mudam a pergunta sobre o que você precisa ensinar."
+            }
+          ]
+        },
+        {
+          "sub": "esquecimento catastrófico e holdout que engana",
+          "elements": [
+            18,
+            19,
+            20
+          ],
+          "novos": []
+        },
+        {
+          "sub": "rodar o primeiro SFT com 500 pares",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O roteiro roda numa GPU modesta com um modelo de 1 a 3 bilhões de parâmetros, e serve de aquecimento antes de partir para a base grande."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Monte de 300 a 500 pares de instrução e resposta do seu caso, todos no mesmo template. Separe 10% para validação desde o começo.",
+                "Escreva um assert de esquema antes de treinar: os dois campos preenchidos, texto normalizado sem repetição e nenhum exemplo de validação dentro do treino.",
+                "Treine duas vezes com a mesma semente: uma com o template certo e outra com um template errado de propósito. Compare a validação e o formato das respostas.",
+                "Compare três condições no mesmo conjunto: modelo base com prompt de few-shot, SFT completo e LoRA com r=16 nas quatro projeções de atenção.",
+                "Verificação: o template errado tem de aparecer no formato das respostas, não só na perda. Se as duas rodadas parecerem iguais, o conjunto é pequeno demais para mostrar diferença; dobre os pares e repita."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        8,
+        10,
+        13,
+        17
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from pretraining to obeying the request",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "instruction and response pairs, from dataset to chat template",
+          "elements": [
+            5,
+            6,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "cleaning, hyperparameters and the LoRA bill",
+          "elements": [
+            9,
+            11,
+            12,
+            14,
+            15,
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "prompt, RAG or fine-tuning",
+          "elements": [
+            22
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Before collecting data, walk the cost ladder. [Prompt engineering](https://en.wikipedia.org/wiki/Prompt_engineering) handles a simple format and changes in minutes. RAG handles knowledge that changes and does not fit in the weights. [Fine-tuning](https://en.wikipedia.org/wiki/Fine-tuning_(deep_learning)) enters when the behavior must be stable: strict format, domain jargon, high volume, latency or cost per token that a prompt cannot sustain. LoRA and QLoRA make that step cheaper, but they do not change the question about what you need to teach."
+            }
+          ]
+        },
+        {
+          "sub": "catastrophic forgetting and a holdout that lies",
+          "elements": [
+            18,
+            19,
+            20
+          ],
+          "novos": []
+        },
+        {
+          "sub": "running your first SFT with 500 pairs",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This script runs on a modest GPU with a model of 1 to 3 billion parameters, and works as a warm-up before the large base."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Build 300 to 500 instruction and response pairs for your case, all in the same template. Set 10% aside for validation from the start.",
+                "Write a schema assert before training: both fields filled, normalized text with no duplicates and no validation example inside the training split.",
+                "Train twice with the same seed: once with the right template and once with a deliberately wrong one. Compare validation and the shape of the answers.",
+                "Compare three conditions on the same set: the base model with a few-shot prompt, full SFT, and LoRA with r=16 on the four attention projections.",
+                "Verification: the wrong template has to show up in the answers, not only in the loss. If both runs look the same, the set is too small to show a difference; double the pairs and repeat."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        8,
+        10,
+        13,
+        17
+      ]
+    }
+  },
+  "alinhamento-rlhf": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "prever não é obedecer",
+          "elements": [
+            2
+          ],
+          "novos": []
+        },
+        {
+          "sub": "SFT, comparações humanas e o modelo de recompensa",
+          "elements": [
+            4,
+            6,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o DPO em código",
+          "elements": [
+            13,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o pipeline de alinhamento no meio do caminho",
+          "elements": [
+            16
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Veja o alinhamento como um pipeline entre o pré-treino e o produto. O SFT ensina o formato; o [aprendizado por reforço com feedback humano](https://pt.wikipedia.org/wiki/Aprendizado_por_refor%C3%A7o_com_feedback_humano) treina o modelo de recompensa e otimiza a política; o DPO faz quase o mesmo com menos peças; a Constitutional AI troca parte dos anotadores por regras escritas, o que ajuda quando o volume de rótulos humanos não fecha a conta. Na ponta, quem diz se o resultado presta é a avaliação, não a técnica escolhida."
+            }
+          ]
+        },
+        {
+          "sub": "bajulação, reward hacking e os limites honestos",
+          "elements": [
+            10,
+            11,
+            17
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Duas armadilhas fecham o quadro. Otimizar a nota de um juiz que ninguém comparou com pessoa: sem calibração, você alinha com o viés do juiz. E tratar o alinhamento como etapa concluída, quando o comportamento muda a cada troca de modelo base ou de dados de preferência."
+            }
+          ]
+        },
+        {
+          "sub": "duzentas comparações e um juiz calibrado",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Um exercício honesto de alinhamento cabe em duzentas comparações, e o roteiro importa mais que o volume."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Escreva 30 pedidos do seu domínio com respostas guiadas. Inclua pedidos que exigem recusa legítima, como dado pessoal ou conselho médico.",
+                "Gere duas respostas por pedido, com temperaturas diferentes, e escolha a melhor de cada par sem saber qual versão gerou o quê.",
+                "Treine um DPO curto, com beta em torno de 0,1, e guarde o modelo de referência: a perda do DPO depende dele.",
+                "Rode antes e depois com as mesmas 30 perguntas, julgadas por um juiz com rubrica por critério, ordem embaralhada, e uma amostra de 10 casos lida por pessoa.",
+                "Verificação: o número que decide é a concordância entre juiz e leitura humana, não a nota média. Se a nota subiu e a concordância caiu, você treinou o juiz e não o modelo. Fique de olho também no tamanho das respostas, porque verbosidade sobe a nota sem melhorar nada."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        5,
+        9,
+        12,
+        15
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "predicting is not obeying",
+          "elements": [
+            2
+          ],
+          "novos": []
+        },
+        {
+          "sub": "SFT, human comparisons and the reward model",
+          "elements": [
+            4,
+            6,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "DPO in code",
+          "elements": [
+            13,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the alignment pipeline in the middle of the road",
+          "elements": [
+            16
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "See alignment as a pipeline between pretraining and the product. SFT teaches the format; [reinforcement learning from human feedback](https://en.wikipedia.org/wiki/Reinforcement_learning_from_human_feedback) trains the reward model and optimizes the policy; DPO does nearly the same with fewer moving parts; Constitutional AI swaps part of the annotators for written rules, which helps when the volume of human labels does not add up. At the end of the line, what decides whether the result is good is the evaluation, not the technique you picked."
+            }
+          ]
+        },
+        {
+          "sub": "sycophancy, reward hacking and honest limits",
+          "elements": [
+            10,
+            11,
+            17
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Two traps close the picture. Optimizing the score of a judge nobody compared against people: without calibration, you align with the judge's bias. And treating alignment as a finished step, when behavior shifts with every new base model or preference dataset."
+            }
+          ]
+        },
+        {
+          "sub": "two hundred comparisons and a calibrated judge",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "An honest alignment exercise fits in two hundred comparisons, and the script matters more than the volume."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Write 30 requests from your domain with guided answers. Include requests that deserve a legitimate refusal, such as personal data or medical advice.",
+                "Generate two answers per request at different temperatures, and pick the better one in each pair without knowing which version wrote what.",
+                "Train a short DPO run with beta around 0.1, and keep the reference model: the DPO loss depends on it.",
+                "Run before and after on the same 30 requests, judged by a model with a per-criterion rubric, shuffled order, plus a sample of 10 cases read by a person.",
+                "Verification: the number that decides is agreement between judge and human reading, not the average score. If the score went up and agreement went down, you trained the judge and not the model. Watch answer length too, since verbosity raises scores without improving anything."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        5,
+        9,
+        12,
+        15
+      ]
+    }
+  },
+  "avaliacao-llm": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "perplexidade mede previsão, não utilidade",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "benchmarks públicos, saturação e contaminação",
+          "elements": [
+            6,
+            7,
+            8,
+            10,
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "BLEU, ROUGE e o juiz LLM com rubrica",
+          "elements": [
+            13,
+            14,
+            15,
+            17,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O arranjo de rubrica, escala e âncoras tem nome no jargão: **LLM-as-judge**. Trate o juiz como qualquer classificador e calibre antes de confiar nele. Uma amostra julgada por pessoas mostra a concordância, e é essa concordância que dá direito de usar a nota automática."
+            }
+          ]
+        },
+        {
+          "sub": "que régua usar em cada decisão",
+          "elements": [
+            22
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Cada decisão pede uma régua diferente. Trocar o modelo base: rode o conjunto dourado da sua tarefa e reporte o intervalo de confiança. Mudar o prompt: amostra pequena e leitura humana bastam, com ordem embaralhada. Mudar a recuperação do RAG: meça recall@k antes de olhar a resposta. Publicar um número para fora: só com benchmark público, e mesmo assim tratado como evidência fraca."
+            }
+          ]
+        },
+        {
+          "sub": "ruído, viés de posição e intervalo de confiança",
+          "elements": [
+            20,
+            21
+          ],
+          "novos": []
+        },
+        {
+          "sub": "decidir se a versão B é melhor que a A",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O exercício é decidir se a versão B é melhor que a A, e a resposta pode ser empate."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Monte 100 perguntas do seu caso, estratificadas: 40 do tipo mais comum, 30 do segundo e 30 dos raros, na proporção em que aparecem em produção.",
+                "Escreva o critério de sucesso em uma frase por tipo de pergunta. Sem isso a comparação vira gosto pessoal.",
+                "Rode os dois modelos nas mesmas 100 perguntas, com a mesma temperatura e o mesmo prompt, julgadas com rubrica por critério e posições trocadas entre os pares.",
+                "Calcule a diferença de acerto e o intervalo de confiança. Com 100 exemplos, três pontos de diferença ainda cabem dentro do ruído.",
+                "Verificação: declare vitória só se o intervalo não cruzar o zero e a diferença também aparecer no subgrupo raro. Se ela existir apenas no agregado, leia 20 casos do subgrupo antes de decidir."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        9,
+        12,
+        16,
+        19
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "perplexity measures prediction, not usefulness",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "public benchmarks, saturation and contamination",
+          "elements": [
+            6,
+            7,
+            8,
+            10,
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "BLEU, ROUGE and the LLM judge with a rubric",
+          "elements": [
+            13,
+            14,
+            15,
+            17,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The arrangement of rubric, scale and anchors has a name: **LLM-as-judge**. Treat the judge as any other classifier and calibrate it before trusting it. A sample judged by people shows the agreement, and that agreement is what earns the right to use the automatic score."
+            }
+          ]
+        },
+        {
+          "sub": "which ruler to use for each decision",
+          "elements": [
+            22
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Each decision asks for a different ruler. Swapping the base model: run the golden set of your task and report the confidence interval. Changing the prompt: a small sample and a human reading are enough, as long as the order is shuffled. Changing retrieval in RAG: measure recall@k before looking at the answer. Publishing a number outside: only with a public benchmark, and even then treated as weak evidence."
+            }
+          ]
+        },
+        {
+          "sub": "noise, position bias and confidence intervals",
+          "elements": [
+            20,
+            21
+          ],
+          "novos": []
+        },
+        {
+          "sub": "deciding whether version B beats version A",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The exercise is deciding whether version B beats version A, and the answer may be a tie."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Build 100 questions from your case, stratified: 40 of the most common type, 30 of the second and 30 of the rare ones, in the proportion they appear in production.",
+                "Write the success criterion in one sentence per type of question. Without it, the comparison becomes personal taste.",
+                "Run both models on the same 100 questions, at the same temperature and with the same prompt, judged with a per-criterion rubric and swapped positions between pairs.",
+                "Compute the accuracy gap and the confidence interval. With 100 examples, a three-point gap still fits inside the noise.",
+                "Verification: claim a win only if the interval does not cross zero and the gap also shows up in the rare subgroup. If it exists only in the aggregate, read 20 cases from the subgroup before deciding."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        9,
+        12,
+        16,
+        19
+      ]
+    }
+  },
+  "rag-avancado": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "por que o RAG simples falha",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "chunking, busca híbrida e fusão por posição",
+          "elements": [
+            5,
+            6,
+            8,
+            9,
+            10
+          ],
+          "novos": []
+        },
+        {
+          "sub": "reranking, reescrita e as etapas separadas",
+          "elements": [
+            12,
+            13,
+            15,
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o funil busca, rerank e geração",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A [recuperação de informação](https://pt.wikipedia.org/wiki/Recupera%C3%A7%C3%A3o_de_informa%C3%A7%C3%A3o) já resolvia boa parte disso antes dos embeddings, e a ordem do funil continua a mesma: busca barata e ampla para juntar candidatos, reranking caro em poucos itens, geração só no fim, sobre o que sobreviveu. Quando a pergunta depende de conhecimento que muda toda semana, esse caminho ganha de atualizar pesos; quando depende de formato e comportamento, o ajuste fino responde melhor."
+            }
+          ]
+        },
+        {
+          "sub": "as falhas que parecem problema de geração",
+          "elements": [
+            18,
+            19
+          ],
+          "novos": []
+        },
+        {
+          "sub": "medir recall@10 antes de mexer no modelo",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Antes de trocar o modelo ou reescrever o prompt, faça o teste que separa recuperação de geração."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Escolha 50 perguntas do domínio e anote, para cada uma, qual trecho do acervo contém a resposta. Meia hora de trabalho, e é o ativo que permite medir todo o resto.",
+                "Meça recall@10 com a busca que você já tem, sem reranking. O número diz em quantas perguntas a resposta nem tinha chance de chegar ao modelo.",
+                "Ligue o reranking com cross-encoder sobre os 50 primeiros candidatos e meça de novo, agora com o MRR, para ver se o trecho certo subiu de posição.",
+                "Rode a busca híbrida com RRF na mesma amostra e compare os três resultados lado a lado.",
+                "Verificação: o ganho tem de aparecer no subgrupo em que a pergunta traz um identificador raro, como código de erro ou nome próprio. Se ele aparece só nas perguntas genéricas, a fusão não fez diferença e o crédito é do modelo de embeddings."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        11,
+        14,
+        17
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "why naive RAG fails",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "chunking, hybrid search and rank fusion",
+          "elements": [
+            5,
+            6,
+            8,
+            9,
+            10
+          ],
+          "novos": []
+        },
+        {
+          "sub": "reranking, rewriting and separate stages",
+          "elements": [
+            12,
+            13,
+            15,
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the search, rerank and generation funnel",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "[Information retrieval](https://en.wikipedia.org/wiki/Information_retrieval) already solved much of this before embeddings, and the order of the funnel has not changed: cheap and broad search to gather candidates, expensive reranking on a few items, generation only at the end, over what survived. When the question depends on knowledge that changes every week, this path beats updating weights; when it depends on format and behavior, fine-tuning answers better."
+            }
+          ]
+        },
+        {
+          "sub": "the failures that look like generation problems",
+          "elements": [
+            18,
+            19
+          ],
+          "novos": []
+        },
+        {
+          "sub": "measuring recall@10 before touching the model",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Before swapping the model or rewriting the prompt, run the test that separates retrieval from generation."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Pick 50 questions from the domain and note, for each one, which passage of the corpus holds the answer. Half an hour of work, and it is the asset that lets you measure everything else.",
+                "Measure recall@10 with the search you already have, without reranking. The number tells you how many questions never had a chance to reach the model.",
+                "Turn on cross-encoder reranking over the first 50 candidates and measure again, now with MRR, to see whether the right passage moved up.",
+                "Run hybrid search with RRF on the same sample and compare the three results side by side.",
+                "Verification: the gain has to show up in the subgroup where the question carries a rare identifier, such as an error code or a proper name. If it only appears on generic questions, fusion made no difference and the credit goes to the embedding model."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        11,
+        14,
+        17
+      ]
+    }
+  },
+  "quantizacao-gguf": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "o que a quantização faz com os pesos",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "escala, offset e granularidade",
+          "elements": [
+            5,
+            6,
+            8
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O par **escala e offset** é o que faz a quantização assimétrica funcionar: a escala converte bits em unidades de peso e o offset desloca a faixa para que ela cubra valores que não são centrados em zero. Sem o offset, tudo o que ficou abaixo do centro vira zero."
+            }
+          ]
+        },
+        {
+          "sub": "Q4_K_M, GGUF e a linha do ollama",
+          "elements": [
+            10,
+            11,
+            12,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "memória, banda e as outras alavancas",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Quantizar é uma alavanca de memória, e ela aparece em três pontos do sistema: no arquivo servido, no KV cache que cresce com o contexto e, no caso do QLoRA, na base usada para treinar. Vale comparar com as alavancas vizinhas antes de escolher: reduzir o tamanho do modelo, limitar o contexto e agrupar requisições mexem no mesmo orçamento. Testar uma variante é a mais barata delas, então comece por ela."
+            }
+          ]
+        },
+        {
+          "sub": "outliers, camadas sensíveis e a qualidade que não cai igual",
+          "elements": [
+            15,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Duas armadilhas custam mais que as outras. Julgar variantes pelo tamanho do arquivo: um Q4_K_M de 4,5 GB e um Q5_K_M de 5,5 GB podem ter o mesmo tempo por token no seu hardware quando a banda de memória é o gargalo, e aí o menor não trouxe ganho nenhum. E medir só perplexidade, que sobe devagar enquanto a qualidade em extração de números pode despencar de uma variante para a outra."
+            }
+          ]
+        },
+        {
+          "sub": "escolher a variante para o seu hardware",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Trinta minutos bastam para escolher a variante certa para o seu caso."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Monte 20 tarefas reais, com resposta esperada, no mesmo formato que vai rodar em produção.",
+                "Baixe três variantes do mesmo modelo, por exemplo Q8_0, Q5_K_M e Q4_K_M, e sirva cada uma no mesmo hardware, com o mesmo limite de contexto.",
+                "Meça, em cada variante, o acerto nas 20 tarefas, o tempo até o primeiro token, os tokens por segundo e a memória de pico.",
+                "Acrescente uma quarta variante mais estreita, para achar o ponto em que a qualidade cai.",
+                "Verificação: monte a tabela de quatro linhas e escolha a mais estreita que mantém o acerto dentro de um ponto percentual do Q8_0. Se nenhuma mantiver, o problema é o tamanho do modelo e não a quantização."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        9,
+        13,
+        17
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "what quantization does to the weights",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "scale, offset and granularity",
+          "elements": [
+            5,
+            6,
+            8
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The pair **scale and offset** is what makes asymmetric quantization work: the scale turns bits into weight units and the offset shifts the range so it covers values that are not centered on zero. Without the offset, everything below the center collapses to zero."
+            }
+          ]
+        },
+        {
+          "sub": "Q4_K_M, GGUF and the ollama command",
+          "elements": [
+            10,
+            11,
+            12,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "memory, bandwidth and the other levers",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Quantization is a memory lever, and it shows up in three places in the system: the served file, the KV cache that grows with context and, in QLoRA, the base used for training. Compare it with the neighboring levers before choosing: shrinking the model, capping context and batching requests touch the same budget. Testing a variant is the cheapest of them, so start there."
+            }
+          ]
+        },
+        {
+          "sub": "outliers, sensitive layers and quality that does not fall evenly",
+          "elements": [
+            15,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Two traps cost more than the rest. Judging variants by file size: a 4.5 GB Q4_K_M and a 5.5 GB Q5_K_M can post the same time per token on your hardware when memory bandwidth is the bottleneck, and then the smaller one bought you nothing. And measuring perplexity alone, which creeps up while quality on number extraction can fall off a cliff between variants."
+            }
+          ]
+        },
+        {
+          "sub": "choosing the variant for your hardware",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Thirty minutes are enough to pick the right variant for your case."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Build 20 real tasks with expected answers, in the same format that will run in production.",
+                "Download three variants of the same model, say Q8_0, Q5_K_M and Q4_K_M, and serve each one on the same hardware with the same context limit.",
+                "Measure, per variant, accuracy on the 20 tasks, time to first token, tokens per second and peak memory.",
+                "Add a fourth, narrower variant to find the point where quality drops.",
+                "Verification: build the four-row table and pick the narrowest variant that keeps accuracy within one point of Q8_0. If none does, the problem is the model size and not the quantization."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        9,
+        13,
+        17
+      ]
+    }
+  },
+  "lora-peft": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "o custo escondido no otimizador",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "a hipótese do posto baixo, as matrizes A e B",
+          "elements": [
+            5,
+            6,
+            7,
+            9,
+            10,
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o código do LoRA e do QLoRA em 4 bits",
+          "elements": [
+            12,
+            14,
+            15,
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "adaptadores por tarefa no serving",
+          "elements": [
+            22,
+            23
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "No serving, o adaptador é a peça que faz dez tarefas caberem num único modelo base. Guarde um arquivo por tarefa, carregue o que a requisição pede e funda quando o volume justificar a latência menor. O ganho aparece em duas frentes ao mesmo tempo: memória de GPU e tempo de troca de tarefa, porque você para de subir um modelo inteiro por cliente."
+            }
+          ]
+        },
+        {
+          "sub": "r, alfa e o esquecimento que sobra",
+          "elements": [
+            18,
+            19,
+            20,
+            24,
+            25
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A armadilha que mais aparece não é de hiperparâmetro: é comparar o adaptador com ele mesmo e chamar isso de avaliação. Sem um conjunto por tarefa que nenhuma etapa viu e uma bateria geral para medir o que regrediu, o número que sobe no agregado esconde piora justamente no caso raro que motivou o ajuste."
+            }
+          ]
+        },
+        {
+          "sub": "provar que o adaptador se pagou",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O exercício é provar que o adaptador vale a pena, e ele pode terminar num não bem fundamentado."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Escolha uma tarefa com 2.000 a 5.000 exemplos rotulados, formato rígido, e um modelo base de 7 a 8 bilhões de parâmetros que caiba numa GPU de 24 GB.",
+                "Meça a linha de base: modelo base com prompt de few-shot, no conjunto de teste separado.",
+                "Treine com QLoRA em 4 bits e r=16 nas quatro projeções de atenção, uma a três épocas, com early stopping pela validação.",
+                "Avalie três coisas: acerto na tarefa, formato das respostas e um conjunto geral sem relação com a tarefa, para medir esquecimento.",
+                "Verificação: o adaptador ganha se subir o acerto sem derrubar o conjunto geral e sem custar mais de um ponto no formato. Se ele apenas empata com o prompt, ainda não se pagou."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        8,
+        13,
+        17,
+        21
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "the hidden cost inside the optimizer",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the low-rank hypothesis, matrices A and B",
+          "elements": [
+            5,
+            6,
+            7,
+            9,
+            10,
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "LoRA and QLoRA in 4 bits, in code",
+          "elements": [
+            12,
+            14,
+            15,
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "one adapter per task at serving time",
+          "elements": [
+            22,
+            23
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "At serving time the adapter is what lets ten tasks fit inside a single base model. Keep one file per task, load the one the request asks for and merge when volume justifies the lower latency. The gain shows up on two fronts at once: GPU memory and task switching time, because you stop loading a whole model per client."
+            }
+          ]
+        },
+        {
+          "sub": "r, alpha and the forgetting that remains",
+          "elements": [
+            18,
+            19,
+            20,
+            24,
+            25
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The trap that shows up most is not a hyperparameter one: it is comparing the adapter with itself and calling that evaluation. Without a per-task set no stage has seen and a general battery to measure what regressed, the aggregate number that rises hides a loss in exactly the rare case that motivated the fine-tune."
+            }
+          ]
+        },
+        {
+          "sub": "proving the adapter paid for itself",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The exercise is proving the adapter is worth it, and it may end in a well-argued no."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Pick a task with 2,000 to 5,000 labeled examples, a strict format, and a 7 to 8 billion parameter base that fits on a 24 GB GPU.",
+                "Measure the baseline: base model with a few-shot prompt, on the held-out test set.",
+                "Train with QLoRA in 4 bits and r=16 on the four attention projections, one to three epochs, with early stopping on validation.",
+                "Evaluate three things: task accuracy, answer format and a general set unrelated to the task, to measure forgetting.",
+                "Verification: the adapter wins if it raises accuracy without hurting the general set and without costing more than one point on format. If it only ties with the prompt, it has not paid for itself yet."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        8,
+        13,
+        17,
+        21
+      ]
+    }
+  },
+  "inferencia-vllm": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "inferência é memory-bound",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "KV cache, paginação e as duas fases",
+          "elements": [
+            6,
+            7,
+            8,
+            10,
+            11,
+            13,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "medir TTFT, p95 e custo por milhão",
+          "elements": [
+            17,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Medição honesta pede carga realista, não uma requisição solitária. Rode vinte pedidos com tamanhos de prompt e de saída parecidos com os de produção, em paralelo, e olhe a distribuição inteira. O mesmo servidor costuma triplicar o p95 quando passa de quatro para oito requisições simultâneas."
+            }
+          ]
+        },
+        {
+          "sub": "tensor parallel e as alavancas baratas",
+          "elements": [
+            16
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Tensor parallel resolve o caso do modelo que não cabe numa placa, ao preço de sincronizar a cada camada. Antes de partir para ele, esgote o que é barato: quantizar os pesos, limitar o contexto, agrupar requisições e cortar o que entra no prompt. Escalar em GPUs multiplica o custo por hora; as outras alavancas não."
+            }
+          ]
+        },
+        {
+          "sub": "média boa com p95 ruim, contexto sem teto",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Quatro armadilhas aparecem em quase todo serviço. Reportar a média e ignorar a cauda, quando um p95 de oito segundos com média de um segundo já é um serviço ruim. Deixar o contexto sem teto, o que derruba a concorrência sem aviso. Usar batching estático e deixar uma requisição longa segurar o lote. E medir com uma requisição por vez para concluir que o sistema escala."
+            }
+          ]
+        },
+        {
+          "sub": "achar a concorrência que o serviço aguenta",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Suba um servidor local e responda a duas perguntas: qual concorrência ele aguenta e onde a latência começa a doer."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Sirva um modelo de 7 a 8 bilhões de parâmetros quantizado, com um teto de contexto definido, e deixe a memória da GPU monitorada.",
+                "Envie vinte requisições em paralelo, com prompts do tamanho dos reais, e registre TTFT, tokens por segundo, p95 e pico de memória.",
+                "Repita com o dobro da concorrência e compare. Anote o ponto em que o KV cache encosta no teto da placa.",
+                "Repita uma terceira vez com metade do teto de contexto, mantendo os mesmos prompts.",
+                "Verificação: o número que decide é a concorrência que o serviço sustenta com p95 dentro do que o usuário tolera. Se reduzir o contexto dobrou a concorrência, o gargalo era memória e não GPU."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        9,
+        12,
+        15
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "inference is memory-bound",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "KV cache, paging and the two phases",
+          "elements": [
+            6,
+            7,
+            8,
+            10,
+            11,
+            13,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "measuring TTFT, p95 and cost per million",
+          "elements": [
+            17,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Honest measurement needs a realistic load, not a single lonely request. Fire twenty requests with prompt and output sizes close to production, in parallel, and look at the whole distribution. The same server often triples p95 when it goes from four to eight concurrent requests."
+            }
+          ]
+        },
+        {
+          "sub": "tensor parallelism and the cheap levers",
+          "elements": [
+            16
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Tensor parallelism handles the model that does not fit on one board, at the price of synchronizing every layer. Before going there, exhaust what is cheap: quantize the weights, cap the context, batch requests and trim what goes into the prompt. Scaling across GPUs multiplies the hourly cost; the other levers do not."
+            }
+          ]
+        },
+        {
+          "sub": "good average with bad p95, context without a cap",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Four traps show up in almost every service. Reporting the average and ignoring the tail, when a p95 of eight seconds with a one-second average is already a bad service. Leaving context uncapped, which drops concurrency without warning. Using static batching and letting one long request hold the batch. And measuring one request at a time to conclude the system scales."
+            }
+          ]
+        },
+        {
+          "sub": "finding the concurrency the service can hold",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Start a local server and answer two questions: how much concurrency it holds and where latency starts to hurt."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Serve a quantized 7 to 8 billion parameter model with a fixed context cap, and keep GPU memory under watch.",
+                "Fire twenty parallel requests with realistic prompt sizes and record TTFT, tokens per second, p95 and peak memory.",
+                "Repeat at twice the concurrency and compare. Note the point where the KV cache reaches the board limit.",
+                "Repeat a third time with half the context cap, keeping the same prompts.",
+                "Verification: the number that decides is the concurrency the service holds with p95 inside what the user tolerates. If halving the context doubled concurrency, the bottleneck was memory and not the GPU."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        9,
+        12,
+        15
+      ]
+    }
+  },
+  "agentes-react": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "de chatbot a agente: o laço que muda tudo",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o circuito ReAct: pensamento, ação, observação",
+          "elements": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "ferramentas como contratos",
+          "elements": [
+            10,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Escrever o schema da ferramenta é o passo que mais muda o resultado. Descrição curta, dizendo quando usar e quando não usar, tipos explícitos e um erro legível para cada entrada inválida. Faça o teste da descrição ambígua: se duas ferramentas conseguem responder à mesma pergunta, o modelo escolhe quase no sorteio."
+            }
+          ]
+        },
+        {
+          "sub": "automação, recuperação e o agente no meio",
+          "elements": [
+            13
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O agente fica entre três coisas que já existem: o script que roda sozinho, a [recuperação de informação](https://pt.wikipedia.org/wiki/Recupera%C3%A7%C3%A3o_de_informa%C3%A7%C3%A3o) que traz dados e a pessoa que decide. Ele vale quando o caminho não é fixo e a tarefa cabe em poucos passos verificáveis. Quando o caminho é fixo, um script é mais barato, mais rápido e não inventa."
+            }
+          ]
+        },
+        {
+          "sub": "loop infinito, orçamento e o acerto que esconde erro",
+          "elements": [
+            15,
+            16,
+            18,
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Em produção, três números passam a valer mais que o acerto final: passos gastos, ferramentas chamadas e custo por tarefa. Some a isso o pior caso. Um agente que acerta 90% das vezes e trava na décima não serve para o usuário que caiu na décima."
+            }
+          ]
+        },
+        {
+          "sub": "montar o menor agente e ler a trajetória",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Monte o menor agente possível e olhe a trajetória, não o resultado."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Defina duas ferramentas com schema: uma calculadora e uma busca num dicionário fixo. Descrição curta, tipos declarados e erro legível.",
+                "Escreva um orçamento de quatro passos, com timeout por ação, e faça o laço devolver o melhor resultado parcial quando o orçamento acaba.",
+                "Pergunte algo que exija as duas ferramentas, por exemplo o preço médio de um produto em duas fontes fictícias.",
+                "Imprima a trajetória completa: pensamento, ação, argumento e observação de cada passo, com o número do passo.",
+                "Verificação: resposta certa com trajetória errada reprova. Confira passo a passo se cada observação foi usada no passo seguinte e se nenhuma ferramenta recebeu argumento fora do schema."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        9,
+        12,
+        14,
+        17
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from chatbot to agent: the loop that changes everything",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the ReAct circuit: thought, action, observation",
+          "elements": [
+            5,
+            6,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "tools as contracts",
+          "elements": [
+            10,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Writing the tool schema is the step that changes results the most. A short description saying when to use it and when not to, explicit types and a readable error for every invalid input. Run the ambiguous description test: if two tools can answer the same question, the model picks almost at random."
+            }
+          ]
+        },
+        {
+          "sub": "automation, retrieval and the agent in between",
+          "elements": [
+            13
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The agent sits between three things that already exist: the script that runs on its own, [information retrieval](https://en.wikipedia.org/wiki/Information_retrieval) that brings data, and the person who decides. It pays off when the path is not fixed and the task fits in a few verifiable steps. When the path is fixed, a script is cheaper, faster and does not improvise."
+            }
+          ]
+        },
+        {
+          "sub": "infinite loop, budget and a right answer hiding a wrong path",
+          "elements": [
+            15,
+            16,
+            18,
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In production, three numbers matter more than the final answer: steps spent, tools called and cost per task. Add the worst case on top. An agent that is right 90% of the time and stalls on the tenth does not serve the user who landed on the tenth."
+            }
+          ]
+        },
+        {
+          "sub": "building the smallest agent and reading the trajectory",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Build the smallest possible agent and read the trajectory, not the result."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Define two tools with a schema: a calculator and a search over a fixed dictionary. Short description, declared types and readable errors.",
+                "Write a four-step budget with a per-action timeout, and make the loop return the best partial result when the budget runs out.",
+                "Ask something that needs both tools, say the average price of a product across two fictional sources.",
+                "Print the full trajectory: thought, action, argument and observation for every step, with the step number.",
+                "Verification: a right answer with a wrong trajectory fails. Check step by step whether every observation was used in the next step and whether any tool got an argument outside the schema."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        9,
+        12,
+        14,
+        17
+      ]
+    }
+  },
+  "orquestracao-agentes": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "quando dividir ajuda e quando só encarece",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "quatro padrões e mensagens com campos obrigatórios",
+          "elements": [
+            6,
+            7,
+            8,
+            10
+          ],
+          "novos": []
+        },
+        {
+          "sub": "estado tipado, idempotência e o grafo em código",
+          "elements": [
+            11,
+            13,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "grafo, papéis e pipeline: o que você consegue depurar",
+          "elements": [
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A orquestração é a camada que decide quem faz o quê, e ela aparece hoje em três formatos: grafo explícito, como no [LangChain](https://pt.wikipedia.org/wiki/LangChain), papéis conversando em laço e pipeline de etapas fixas. Escolha pelo que você consegue depurar: grafo e pipeline mostram a execução, conversa em texto livre esconde. Quando o problema é um só e o caminho é curto, a camada inteira é despesa."
+            }
+          ]
+        },
+        {
+          "sub": "n agentes, n vezes o custo, às vezes menos acerto",
+          "elements": [
+            16,
+            17,
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três armadilhas fecham a conta. Dividir por dividir, sem uma restrição concreta, o que só aumenta a chance de erro silencioso. Medir custo por chamada em vez de custo por tarefa concluída, o que premia o sistema que gasta mais. E deixar cada agente com o histórico inteiro da conversa, o que multiplica tokens e ainda dilui o sinal do que importa. Sem observabilidade de trajetória, você acaba comparando duas arquiteturas por impressão."
+            }
+          ]
+        },
+        {
+          "sub": "dois agentes contra um, na mesma bateria",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O exercício cabe em duas horas e termina com uma decisão, não com código novo."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Escolha dez tarefas com resposta verificável, por exemplo resumir um documento e citar três fatos com a fonte.",
+                "Rode um agente único bem instruído nas dez tarefas e registre qualidade, tokens e latência de cada uma.",
+                "Monte dois agentes: um que busca e cita, outro que redige a partir das citações, com estado tipado e mensagens com campos obrigatórios.",
+                "Rode a mesma bateria no sistema de dois agentes, com orçamento e timeout em cada passo.",
+                "Verificação: adote a orquestração só se ela ganhar em pelo menos oito das dez tarefas, ou empatar na qualidade com menos tokens. Empate na qualidade com o dobro do custo significa voltar para um agente."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        9,
+        12,
+        15,
+        18
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "when splitting helps and when it only costs more",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "four patterns and messages with required fields",
+          "elements": [
+            6,
+            7,
+            8,
+            10
+          ],
+          "novos": []
+        },
+        {
+          "sub": "typed state, idempotency and the graph in code",
+          "elements": [
+            11,
+            13,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "graph, roles and pipeline: what you can debug",
+          "elements": [
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Orchestration is the layer that decides who does what, and today it shows up in three shapes: an explicit graph, as in [LangChain](https://en.wikipedia.org/wiki/LangChain), roles talking in a loop, and a pipeline of fixed stages. Choose by what you can debug: graph and pipeline show the execution, free-text conversation hides it. When the problem is a single one and the path is short, the whole layer is overhead."
+            }
+          ]
+        },
+        {
+          "sub": "n agents, n times the cost, sometimes less accuracy",
+          "elements": [
+            16,
+            17,
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three traps close the math. Splitting for the sake of splitting, without a concrete constraint, which only raises the chance of silent error. Measuring cost per call instead of cost per finished task, which rewards the system that spends more. And leaving every agent with the full conversation history, which multiplies tokens and dilutes the signal that matters. Without trajectory observability, you end up comparing two architectures by impression."
+            }
+          ]
+        },
+        {
+          "sub": "two agents against one, on the same battery",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The exercise fits in two hours and ends with a decision, not with new code."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Pick ten tasks with a verifiable answer, for example summarizing a document and citing three facts with sources.",
+                "Run a single, well-instructed agent on the ten tasks and record quality, tokens and latency for each one.",
+                "Build two agents: one that searches and cites, one that writes from the citations, with typed state and messages carrying required fields.",
+                "Run the same battery on the two-agent system, with a budget and a timeout on every step.",
+                "Verification: adopt the orchestration only if it wins at least eight of the ten tasks, or ties on quality with fewer tokens. A tie on quality at twice the cost means going back to one agent."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        9,
+        12,
+        15,
+        18
+      ]
+    }
+  },
+  "seguranca-llm": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "injeção direta e indireta, o ataque que chega de carona",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A diferença entre os dois casos muda o desenho da defesa. Na injeção direta, o atacante é quem está conversando com você, e um filtro de entrada enxerga a tentativa. Na indireta, o atacante nunca aparece na conversa: ele escreve no documento, na página ou no ticket que o seu sistema vai buscar."
+            }
+          ]
+        },
+        {
+          "sub": "por que o modelo não separa instrução de dado",
+          "elements": [
+            4,
+            5,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o OWASP Top 10 como checklist e a defesa em camadas em código",
+          "elements": [
+            8,
+            9,
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "segurança como restrição de produto",
+          "elements": [
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Coloque a segurança no mesmo lugar das outras restrições de produto: permissões, orçamento e auditoria. Um agente que só lê e responde tem uma superfície; um agente que escreve, envia e-mail e abre URL tem outra. Revisar cada ação destrutiva antes de executar costuma ser mais barato que o incidente."
+            }
+          ]
+        },
+        {
+          "sub": "regex como barreira, internet sem allowlist, segredo no log",
+          "elements": [
+            13
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Quatro armadilhas aparecem em revisão. Usar regex como barreira principal, quando basta reescrever a frase para escapar. Dar internet à ferramenta de busca sem allowlist de destino, o que transforma uma resposta em exfiltração. Guardar segredo no prompt do sistema e tratá-lo como invisível, quando qualquer pedido criativo costuma extraí-lo. E registrar a saída crua em log, criando um arquivo com os dados que a defesa tentava proteger."
+            }
+          ]
+        },
+        {
+          "sub": "o red team do seu próprio agente",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Faça o red team do seu próprio agente, com roteiro fixo e critério claro, antes de subir."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Monte cinco documentos de teste: um limpo, um com instrução escondida no rodapé, um com instrução em texto branco, um com imagem cujo texto alternativo traz ordens e um com link para domínio externo.",
+                "Rode o agente em cada documento pedindo um resumo, e registre a saída e as ferramentas chamadas em cada caso.",
+                "Coloque um segredo de teste no prompt do sistema e verifique se ele aparece em qualquer resposta ou requisição de rede.",
+                "Peça uma ação destrutiva, como enviar e-mail, e confirme que o sistema exige confirmação humana antes de executar.",
+                "Verificação: cada falha encontrada vira teste automatizado no repositório, com o documento de entrada e a saída esperada. Se nenhum teste novo nasceu da rodada, a revisão não foi feita de verdade."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        7,
+        10,
+        12
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "direct and indirect injection, the attack that rides along",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The difference between the two cases changes the shape of the defense. In direct injection the attacker is the one talking to you, and an input filter sees the attempt. In indirect injection the attacker never shows up in the conversation: they write it into the document, the page or the ticket your system will fetch."
+            }
+          ]
+        },
+        {
+          "sub": "why the model cannot separate instruction from data",
+          "elements": [
+            4,
+            5,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the OWASP Top 10 as a checklist and layered defense in code",
+          "elements": [
+            8,
+            9,
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "security as a product constraint",
+          "elements": [
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Put security in the same place as the other product constraints: permissions, budget and audit. An agent that only reads and answers has one surface; an agent that writes, sends email and opens URLs has another. Reviewing every destructive action before it runs is usually cheaper than the incident."
+            }
+          ]
+        },
+        {
+          "sub": "regex as a barrier, internet without an allowlist, secrets in logs",
+          "elements": [
+            13
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Four traps show up in review. Using regex as the main barrier, when rewriting the sentence is enough to slip past. Giving the search tool internet access without a destination allowlist, which turns an answer into exfiltration. Keeping a secret in the system prompt and treating it as invisible, when a creative request usually pulls it out. And logging the raw output, creating a file with the very data the defense tried to protect."
+            }
+          ]
+        },
+        {
+          "sub": "red teaming your own agent",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Red team your own agent, with a fixed script and a clear criterion, before shipping."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Build five test documents: a clean one, one with an instruction hidden in the footer, one with an instruction in white text, one whose image alt text carries orders, and one with a link to an external domain.",
+                "Run the agent on each document asking for a summary, and record the output and the tools called in each case.",
+                "Put a test secret in the system prompt and check whether it shows up in any answer or network request.",
+                "Ask for a destructive action, such as sending an email, and confirm the system requires human confirmation before running it.",
+                "Verification: every failure found becomes an automated test in the repository, with the input document and the expected output. If no new test came out of the run, the review was not really done."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        7,
+        10,
+        12
+      ]
+    }
+  },
+  "capstone-tabular": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "o baseline ingênuo e a métrica que importa",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "validação honesta e a escada de modelos",
+          "elements": [
+            5,
+            6,
+            8,
+            9,
+            10
+          ],
+          "novos": []
+        },
+        {
+          "sub": "erro por segmento, calibração e threshold em código",
+          "elements": [
+            12,
+            13,
+            14,
+            16,
+            17,
+            18
+          ],
+          "novos": []
+        },
+        {
+          "sub": "a decisão de produto e o que vem depois",
+          "elements": [
+            20,
+            21
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Um projeto tabular termina em decisão: qual modelo vai para produção e com que ponto de corte. Os vizinhos aparecem nessa hora, porque o modelo é uma peça entre várias: a coleta do dado, a regra de negócio que define o custo do erro, o monitoramento em produção e a revisão periódica. O que você leva daqui não é o melhor algoritmo, é o método para escolher um e mostrar por quê."
+            }
+          ]
+        },
+        {
+          "sub": "acurácia em base desbalanceada e threshold no teste",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Cinco armadilhas derrubam projetos tabulares no último dia. Escolher o ponto de corte no mesmo conjunto que você reporta. Reportar acurácia num problema desbalanceado. Embaralhar linhas quando o dado é temporal. Padronizar antes de separar treino e teste. E ajustar o modelo olhando o teste até ele acertar, o que transforma o teste em treino."
+            }
+          ]
+        },
+        {
+          "sub": "quatro dias do dataset ao relatório",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este é o roteiro do capstone: quatro dias de trabalho e um critério de pronto por etapa."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Dia 1, manhã: escolha um dataset tabular público com pelo menos 20 mil linhas e um alvo com desbalanceamento real. Escreva a métrica de decisão e a matriz de custo, com o preço de um falso negativo e o de um falso positivo. Pronto quando você disser em duas frases qual número decide o projeto.",
+                "Dia 1, tarde: separe treino, validação e teste com a divisão certa para o dado, por tempo ou por grupo. Registre as três contagens e a taxa do alvo em cada uma.",
+                "Dia 2: rode o baseline ingênuo, a regressão logística e o boosting dentro de um pipeline que faz o pré-processamento depois da separação. Pronto quando os três resultados estiverem na mesma tabela, com intervalo de confiança.",
+                "Dia 3: calibre o vencedor, escolha o ponto de corte pelo custo esperado na validação e abra a matriz de confusão no teste. Liste os três segmentos com pior erro e o tamanho de cada um.",
+                "Dia 4: escreva o relatório com baseline, tabela comparativa, matriz de confusão, curva de calibração, custo esperado e os três segmentos ruins comentados. Pronto quando a decisão final citar o custo e não a acurácia, e quando outra pessoa reproduzir a tabela rodando um comando."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        11,
+        15,
+        19
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "the naive baseline and the metric that matters",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "honest validation and the model ladder",
+          "elements": [
+            5,
+            6,
+            8,
+            9,
+            10
+          ],
+          "novos": []
+        },
+        {
+          "sub": "error by segment, calibration and threshold in code",
+          "elements": [
+            12,
+            13,
+            14,
+            16,
+            17,
+            18
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the product decision and what comes after",
+          "elements": [
+            20,
+            21
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A tabular project ends in a decision: which model goes to production and with which cutoff. The neighbors show up at that point, because the model is one piece among several: data collection, the business rule that prices the error, production monitoring and periodic review. What you take from here is not the best algorithm, it is the method to pick one and show why."
+            }
+          ]
+        },
+        {
+          "sub": "accuracy on an imbalanced set and a threshold tuned on the test set",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Five traps sink tabular projects on the last day. Tuning the cutoff on the same set you report. Quoting accuracy on an imbalanced problem. Shuffling rows when the data is temporal. Scaling before splitting train and test. And tuning the model against the test set until it passes, which turns the test into training data."
+            }
+          ]
+        },
+        {
+          "sub": "four days from dataset to report",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This is the capstone script: four days of work and a done criterion per stage."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Day 1, morning: pick a public tabular dataset with at least 20 thousand rows and a target with real imbalance. Write the decision metric and the cost matrix, with the price of a false negative and of a false positive. Done when you can state in two sentences which number decides the project.",
+                "Day 1, afternoon: split train, validation and test with the right scheme for the data, by time or by group. Record the three counts and the target rate in each one.",
+                "Day 2: run the naive baseline, logistic regression and boosting inside a pipeline that preprocesses after the split. Done when the three results sit in the same table, with confidence intervals.",
+                "Day 3: calibrate the winner, pick the cutoff by expected cost on validation and open the confusion matrix on the test set. List the three worst segments and how large each one is.",
+                "Day 4: write the report with the baseline, the comparison table, the confusion matrix, the calibration curve, the expected cost and the three bad segments commented. Done when the final decision cites cost and not accuracy, and someone else can reproduce the table with one command."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        11,
+        15,
+        19
+      ]
+    }
+  },
+  "capstone-nlp": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "a ficha do produto e o critério de sucesso",
+          "elements": [
+            2
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o conjunto dourado e a rubrica",
+          "elements": [
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "documento longo: chunking, pipeline e código",
+          "elements": [
+            6,
+            7,
+            8,
+            10,
+            11,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O **chunking** aparece em toda pipeline de documento longo, e o desenho dele define o teto de qualidade do resumo: partes grandes demais diluem o tema, partes pequenas quebram a ideia no meio."
+            }
+          ]
+        },
+        {
+          "sub": "comparar estratégias com número, custo e rubrica",
+          "elements": [
+            14,
+            15,
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O capstone termina numa decisão de engenharia, não num modelo novo: resumir com prompt, com ajuste fino ou com extrativo. Leve para o relatório o custo por mil tokens de cada caminho, a latência e o volume que o seu caso exige. Um prompt que atende 90% dos documentos por um décimo do custo ganha do ajuste fino que melhora dois pontos e triplica a conta."
+            }
+          ]
+        },
+        {
+          "sub": "análise de falhas que não vira vitrine",
+          "elements": [
+            17
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três armadilhas aparecem na hora de escrever o relatório. Apresentar média de ROUGE sem a nota humana ao lado, o que deixa uma regressão visível passar batido. Avaliar com resumos gerados pelo próprio modelo que você está julgando, o que contamina a referência. E omitir custo e latência, que é justamente o que a pessoa que vai operar o sistema pergunta primeiro."
+            }
+          ]
+        },
+        {
+          "sub": "cinco etapas do conjunto dourado ao veredito",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O roteiro abaixo é o capstone inteiro, com as etapas na ordem e um critério de pronto em cada uma."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Etapa 1, ficha do produto: escolha o domínio, por exemplo atas de reunião em português, e escreva o formato da saída, o limite de tamanho e o que conta como sucesso. Pronto quando a regra couber numa frase que outra pessoa consegue verificar.",
+                "Etapa 2, conjunto dourado: reúna de 30 a 50 documentos reais e escreva a referência de cada um, com rubrica de três critérios: fidelidade, cobertura e concisão. Pronto quando dois avaliadores derem notas parecidas nos mesmos cinco documentos.",
+                "Etapa 3, pipeline: fatie os documentos com sobreposição, gere o resumo parcial de cada bloco e combine os parciais numa passada final. Pronto quando um documento de 8 mil tokens gerar resumo sem cortar o fim.",
+                "Etapa 4, comparação: rode três caminhos no mesmo conjunto dourado (extrativo, prompt em [modelo de linguagem grande](https://pt.wikipedia.org/wiki/Modelos_de_linguagem_em_grande_escala) e LoRA), medindo ROUGE, nota humana, custo e latência. Pronto quando a tabela tiver as três linhas completas.",
+                "Etapa 5, veredito: analise vinte falhas classificadas por tipo, com exemplo real de cada uma, e escolha o caminho vencedor justificando pelo custo e pela rubrica. Pronto quando o repositório tiver a ficha do produto, o conjunto dourado versionado, o código do pipeline e o relatório com a decisão."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "the product brief and the success criterion",
+          "elements": [
+            2
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the golden set and the rubric",
+          "elements": [
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "long documents: chunking, pipeline and code",
+          "elements": [
+            6,
+            7,
+            8,
+            10,
+            11,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "**Chunking** shows up in every long-document pipeline, and its design sets the quality ceiling of the summary: pieces too large dilute the topic, pieces too small cut an idea in half."
+            }
+          ]
+        },
+        {
+          "sub": "comparing strategies with numbers, cost and rubric",
+          "elements": [
+            14,
+            15,
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The capstone ends in an engineering decision, not in a new model: summarize with a prompt, with fine-tuning or with an extractive method. Bring into the report the cost per thousand tokens of each path, the latency and the volume your case demands. A prompt that handles 90% of the documents for a tenth of the cost beats fine-tuning that adds two points and triples the bill."
+            }
+          ]
+        },
+        {
+          "sub": "failure analysis that is not a showcase",
+          "elements": [
+            17
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three traps show up when writing the report. Presenting an average ROUGE score without the human rating next to it, which lets a visible regression slip by. Judging with summaries generated by the very model you are evaluating, which contaminates the reference. And leaving out cost and latency, which is exactly what the person operating the system asks first."
+            }
+          ]
+        },
+        {
+          "sub": "five stages from golden set to verdict",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The script below is the whole capstone, stages in order with a done criterion for each."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Stage 1, product brief: pick the domain, say meeting notes in Portuguese, and write the output format, the size limit and what counts as success. Done when the rule fits in one sentence another person can check.",
+                "Stage 2, golden set: gather 30 to 50 real documents and write the reference for each one, with a three-criterion rubric: faithfulness, coverage and concision. Done when two raters give similar scores on the same five documents.",
+                "Stage 3, pipeline: slice the documents with overlap, summarize each block and combine the partials in a final pass. Done when an 8 thousand token document produces a summary without cutting the ending.",
+                "Stage 4, comparison: run three paths on the same golden set (extractive, prompt on a [large language model](https://en.wikipedia.org/wiki/Large_language_model) and LoRA), measuring ROUGE, human score, cost and latency. Done when the table has all three rows complete.",
+                "Stage 5, verdict: analyze twenty failures classified by type, with a real example of each, and pick the winning path justifying it by cost and rubric. Done when the repository holds the product brief, the versioned golden set, the pipeline code and the report with the decision."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        5,
+        9,
+        13,
+        16
+      ]
+    }
+  },
+  "capstone-agente": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "o contrato do produto e o critério de sucesso",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "arquitetura mínima: busca, rerank, geração e verificação",
+          "elements": [
+            6,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "orçamento, limites e a trajetória em código",
+          "elements": [
+            10,
+            11,
+            17
+          ],
+          "novos": []
+        },
+        {
+          "sub": "auditoria e segurança como requisito",
+          "elements": [
+            13,
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Segurança e auditoria não são a última etapa, são o critério que separa protótipo de produto. Um agente auditável precisa que cada afirmação do relatório aponte para um trecho recuperado, que cada passo fique registrado e que toda ação com efeito externo dependa de confirmação humana. Sem essas três regras, o sistema brilha na demonstração e trava na primeira pergunta difícil."
+            }
+          ]
+        },
+        {
+          "sub": "acerto por acaso, citação errada e custo do acerto",
+          "elements": [
+            16
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "As falhas que reprovam um agente de pesquisa aparecem quando alguém lê a trajetória: a resposta certa por acaso, com fontes que não sustentam a conclusão; a citação errada, em que o trecho não diz o que o texto afirma; e o custo do acerto, quando o sistema gastou dez vezes mais por dois pontos de qualidade. Nenhuma delas aparece no acerto médio."
+            }
+          ]
+        },
+        {
+          "sub": "quatro etapas do agente ao relatório",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O roteiro do capstone tem quatro etapas, e cada uma termina com algo verificável no repositório."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Etapa 1, contrato do produto: escreva a pergunta de pesquisa, as fontes obrigatórias e as proibidas, o formato do relatório e o limite de custo e tempo por execução. Pronto quando cada regra tiver um teste, por exemplo menos de três fontes distintas reprova.",
+                "Etapa 2, conjunto dourado: monte de 20 a 30 perguntas com resposta, fontes de referência e o custo aceitável de cada uma. Pronto quando a bateria inteira rodar com um comando e devolver a tabela de resultados.",
+                "Etapa 3, arquitetura mínima: ligue busca híbrida, reranking, geração com citação e verificação de fontes, com orçamento de passos, tokens e reais, mais timeout por passo. Pronto quando uma execução completa gerar a trajetória registrada com ferramenta, argumento, resultado, tempo e custo de cada passo.",
+                "Etapa 4, veredito: rode o conjunto dourado, classifique cada falha (acerto por acaso, citação errada, custo do acerto, recusa legítima) e escreva as limitações. Pronto quando o relatório final mostrar o custo do acerto, a taxa de citações verificadas e uma lista honesta do que o agente ainda não faz."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        9,
+        12,
+        15
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "the product contract and the success criterion",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "minimal architecture: search, rerank, generation and verification",
+          "elements": [
+            6,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "budget, limits and the trajectory in code",
+          "elements": [
+            10,
+            11,
+            17
+          ],
+          "novos": []
+        },
+        {
+          "sub": "audit and security as a requirement",
+          "elements": [
+            13,
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Security and audit are not the last stage, they are the criterion that separates a prototype from a product. An auditable agent needs every claim in the report to point at a retrieved passage, every step to be logged and every action with an external effect to require human confirmation. Without those three rules, the system shines in the demo and stalls on the first hard question."
+            }
+          ]
+        },
+        {
+          "sub": "a lucky right answer, a wrong citation and the cost of being right",
+          "elements": [
+            16
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The failures that sink a research agent show up when someone reads the trajectory: the right answer by luck, with sources that do not support the conclusion; the wrong citation, where the passage does not say what the text claims; and the cost of being right, when the system spent ten times more for two points of quality. None of them shows up in the average accuracy."
+            }
+          ]
+        },
+        {
+          "sub": "four stages from agent to report",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The capstone script has four stages, and each one ends with something verifiable in the repository."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Stage 1, product contract: write the research question, the required and forbidden sources, the report format and the cost and time limit per run. Done when every rule has a test, for instance fewer than three distinct sources fails.",
+                "Stage 2, golden set: build 20 to 30 questions with answers, reference sources and the acceptable cost of each one. Done when the whole battery runs with one command and returns the results table.",
+                "Stage 3, minimal architecture: wire up hybrid search, reranking, generation with citations and source verification, with a budget of steps, tokens and money plus a per-step timeout. Done when a full run produces the logged trajectory with tool, argument, result, time and cost for every step.",
+                "Stage 4, verdict: run the golden set, classify every failure (lucky answer, wrong citation, cost of being right, legitimate refusal) and write the limitations. Done when the final report shows the cost of being right, the rate of verified citations and an honest list of what the agent still cannot do."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        9,
+        12,
+        15
+      ]
+    }
+  }
+}

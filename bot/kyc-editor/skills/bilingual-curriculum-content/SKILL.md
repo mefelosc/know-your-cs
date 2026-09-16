@@ -37,6 +37,9 @@ Régua e aplicador:
   `elements` são índices de itens que já existem (reaproveitar > reescrever); `drop` só leva headings antigos.
   Receita completa para subagents: `bot/kyc-editor/notes/escada-receita.md`.
 - `python3 bot/kyc-editor/tools/kyc_escada.py <spec>.json --dry --refs` antes de aplicar de verdade.
+  O `--dry` NÃO pega keyTerm que só vivia num heading descartado: antes de entregar um spec, montar em
+  memória (`montar()`) e rodar `lint_articles_v3.check_topic` no resultado — é a checagem que reprova o
+  bloco inteiro e que só aparece na hora de aplicar.
   O aplicador compõe os títulos pela régua, recusa spec fora dela e reescreve as referências
   internas ("Etapa 3") conforme onde o conteúdo de cada etapa antiga caiu.
 
