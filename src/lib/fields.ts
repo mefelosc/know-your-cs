@@ -136,7 +136,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c3',
-    blockIds: ['two-pointers', 'ordenacao-grafos', 'algoritmos-strings', 'arvores-heaps', 'union-find', 'recursao', 'hash-dinamica', 'dp-greedy', 'grafos-avancados', 'arvores-avancadas', 'coloracao-grafos', 'treewidth-fpt'],
+    blockIds: ['two-pointers', 'ordenacao-grafos', 'algoritmos-strings', 'arvores-heaps', 'union-find', 'recursao', 'hash-dinamica', 'dp-greedy', 'grafos-avancados', 'coloracao-grafos', 'treewidth-fpt', 'arvores-avancadas'],
     pt: {
       name: 'Campo 4 — Algoritmos',
       tagline: 'Medir, estruturar, dividir: o coração das entrevistas.',
