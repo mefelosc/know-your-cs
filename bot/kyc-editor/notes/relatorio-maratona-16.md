@@ -185,7 +185,7 @@ Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/
 ## Números do fechamento (até aqui)
 - **121 commits verdes** na madrugada (1 tópico = 1 commit, tudo pushado).
 - 287 verbetes refatorados por categorias de um assunto só, em 17 campos; Conceitos-chave 287/287; Atores 287/287; vídeos: 181 slots-página substituídos por vídeos reais verificados por oEmbed.
-- **468 imagens inline** (eram 393): 52 do primeiro lote (27 domínio público + 25 CC0) + 23 de segunda imagem por etapa, todas do Commons com crédito e creditUrl; 145 blocos já têm 2 ou mais imagens.
+- **482 imagens inline** (eram 393): 52 do primeiro lote (27 domínio público + 25 CC0), 23 de segunda imagem por etapa e 14 primeiras imagens de blocos que não tinham nenhuma; 41 blocos ainda sem imagem (lotes N2/N3 em produção).
 - Quiz: 796 questões equilibradas (Q1–Q10 + E1–E3 + 17 à mão), `correctIndex` preservado em 100%; fila zerada nos dois idiomas.
 - Humanização: 312 edits em 111 blocos + reparo de 32 frases truncadas; dedup: 12 reescritas com ponteiro; 1 link morto corrigido (brilliant → cp-algorithms).
 - **Capas**: 287, todas do Wikimedia (hotlink, nenhum binário no git), todas com crédito e creditUrl; amostra de 40 URLs conferida (39 × 200; a exceção era rate limit transitório). A decisão pendente sobre as capas em CC BY (manter com crédito × aceitar CC0 × redesenhar) continua com você.
