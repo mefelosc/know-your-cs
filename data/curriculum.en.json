@@ -66277,6 +66277,339 @@
         "depth": 3
       },
       {
+        "id": "replicacao-consistencia",
+        "areaId": "c11",
+        "title": "Replication, quorum, and consistency models",
+        "why": "Explains that replicating data only has value when it comes with explicit read and write guarantees for the client.",
+        "explainPrompt": "Explain, to someone using a database, the difference between eventual, causal, read-your-writes, and linearizable consistency, and what changes when a network partition takes part of the replicas offline.",
+        "readings": [
+          {
+            "title": "Consistency model — Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Consistency_model",
+            "desc": "The hierarchy of guarantees, from eventual to linearizable, and the ordering rules each one imposes."
+          },
+          {
+            "title": "Quorum (distributed computing) — Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
+            "desc": "How read and write quorums are formed and why R + W > N forces the two sets to intersect."
+          }
+        ],
+        "books": [
+          {
+            "title": "Designing Data-Intensive Applications",
+            "author": "Martin Kleppmann",
+            "chapter": "Chapter 5: Replication",
+            "desc": "Covers leader-based replication, replication lag, and eventual consistency before moving on to consensus, with the trade-offs of each choice."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "rc17-q1",
+            "kind": "multiple",
+            "question": "In a system with N replicas, what is a quorum?",
+            "options": [
+              "The number of clients served at the same time",
+              "The total number of replicas in the cluster",
+              "The maximum time an operation may wait",
+              "The minimum number of replicas whose answers count for an operation to succeed"
+            ],
+            "correctIndex": 3,
+            "explanation": "A quorum is the minimum number of replicas that must respond for the operation to count; N is just the total number of copies."
+          },
+          {
+            "id": "rc17-q2",
+            "kind": "multiple",
+            "question": "With N = 3, W = 2, and R = 2, why does every read see the latest write?",
+            "options": [
+              "Because R + W > N guarantees that read and write sets intersect in at least one replica",
+              "Because the replicas synchronize through hardware",
+              "Because the leader forwards every read to itself",
+              "Because replicated data is immutable"
+            ],
+            "correctIndex": 0,
+            "explanation": "2 + 2 exceeds 3, so every read set intersects every write set; you just pick the newest version."
+          },
+          {
+            "id": "rc17-q3",
+            "kind": "multiple",
+            "question": "Which model requires every operation to appear to occur at a single instant, in real clock order?",
+            "options": [
+              "Eventual consistency",
+              "Linearizability",
+              "Causal consistency",
+              "Read-your-writes"
+            ],
+            "correctIndex": 1,
+            "explanation": "Linearizability gives every operation a single point on the timeline, respecting the real order in which they were called."
+          },
+          {
+            "id": "rc17-q4",
+            "kind": "multiple",
+            "question": "What does eventual consistency promise?",
+            "options": [
+              "That every read sees the latest write",
+              "That the system never becomes unavailable",
+              "That if writes stop, all replicas converge to the same value",
+              "That effects never appear before their causes"
+            ],
+            "correctIndex": 2,
+            "explanation": "Eventual consistency guarantees convergence once the flow of writes stops; along the way reads may vary."
+          },
+          {
+            "id": "rc17-q5",
+            "kind": "multiple",
+            "question": "A user changes her profile picture, reloads, and sees the old photo; she reloads again and sees the new one. What is the most likely cause?",
+            "options": [
+              "The write was rejected by the leader",
+              "The replica disk corrupted the file",
+              "The browser must clear its cache on every change",
+              "The first read after the write landed on a replica that was behind"
+            ],
+            "correctIndex": 3,
+            "explanation": "The write was accepted, but the following read was routed to a replica that had not replayed the change yet."
+          },
+          {
+            "id": "rc17-q6",
+            "kind": "multiple",
+            "question": "With N = 3, which configuration favors fast reads and accepts the risk of stale data?",
+            "options": [
+              "W = 1 and R = 1",
+              "W = 2 and R = 2",
+              "W = 3 and R = 3",
+              "W = 2 and R = 3"
+            ],
+            "correctIndex": 0,
+            "explanation": "W = 1 and R = 1 answers fast, but 1 + 1 does not exceed 3: there is no guaranteed intersection between reads and writes."
+          },
+          {
+            "id": "rc17-q7",
+            "kind": "multiple",
+            "question": "How do you guarantee read-your-writes for a specific client?",
+            "options": [
+              "Raise W to N on every write",
+              "Route the read to a replica that has already replayed that client's last write",
+              "Turn replication off while that client uses the system",
+              "Accept eventual consistency and nothing more"
+            ],
+            "correctIndex": 1,
+            "explanation": "Carry the position of the last write in the session and only read from replicas that have caught up to it."
+          },
+          {
+            "id": "rc17-q8",
+            "kind": "multiple",
+            "question": "During a network partition, what does a system on the AP side (available under partition) typically do?",
+            "options": [
+              "It refuses every write until the network returns",
+              "It converges instantly across the isolated replicas",
+              "It accepts writes on the isolated nodes and later has to reconcile divergences",
+              "It keeps linearizability at the cost of latency"
+            ],
+            "correctIndex": 2,
+            "explanation": "The AP side always answers, but concurrent writes in separate partitions diverge and require reconciliation afterwards."
+          },
+          {
+            "id": "rc17-q9",
+            "kind": "ordering",
+            "question": "Order the path of a write until it can be read with a quorum guarantee.",
+            "items": [
+              "The client sends the write to the leader, which records it with a version number.",
+              "The leader forwards the write to the other replicas and waits for W confirmations.",
+              "The write is considered accepted and the result returns to the client.",
+              "A read contacts R replicas, picks the newest version, and answers."
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Without W confirmations the write does not count, and the read only finds the new version because the R and W sets intersect."
+          },
+          {
+            "id": "rc17-q10",
+            "kind": "match",
+            "question": "Match each model to the guarantee it actually delivers.",
+            "pairs": [
+              {
+                "id": "p1",
+                "left": "Linearizability",
+                "right": "Every operation appears to occur at a single instant, in real clock order."
+              },
+              {
+                "id": "p2",
+                "left": "Causal consistency",
+                "right": "An effect is never observed before the cause that produced it."
+              },
+              {
+                "id": "p3",
+                "left": "Eventual consistency",
+                "right": "Once writes stop, all replicas converge to the same value."
+              },
+              {
+                "id": "p4",
+                "left": "Read-your-writes",
+                "right": "The client always reads its own most recent write."
+              }
+            ],
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "Each model defines a different level of visibility; mistaking read-your-writes for linearizability is the most common swap."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Distributed Systems 5.2: Quorums",
+            "url": "https://www.youtube.com/watch?v=uNxl3BFcKSA",
+            "meta": "Martin Kleppmann",
+            "desc": "Quórum explicado por quem escreveu o livro de referência."
+          },
+          {
+            "title": "Consistency Models: System Design",
+            "url": "https://www.youtube.com/watch?v=uAqIa-mtjJ4",
+            "meta": "Knowledge Center",
+            "desc": "Os modelos de consistência comparados em uma passada."
+          }
+        ],
+        "content": [
+          {
+            "type": "lede",
+            "text": "A distributed system is one whose data lives on more than one machine connected by a network. To survive a node going down, it keeps copies of the same data, replicas. That is where a problem a single-machine database never faces shows up: a write accepted on one copy has not reached the others yet, and a read that lands on one of those copies returns the old value. This entry is about [replication](https://en.wikipedia.org/wiki/Replication_%28computing%29) and the [guarantees that hold under a network partition](https://en.wikipedia.org/wiki/CAP_theorem), the rules that state precisely what a client can and cannot observe. None of those guarantees is free: each one costs latency, availability, or reconciliation work."
+          },
+          {
+            "type": "heading",
+            "text": "Step 1 — The replica that fell behind"
+          },
+          {
+            "type": "paragraph",
+            "text": "Replicating is not copying once: it means keeping copies synchronized over time. In many databases, every write goes first to an elected node, the leader (or primary), and only then is forwarded to the followers. That forwarding runs through a queue or replication stream and takes time, milliseconds on a local network, seconds over a saturated link or across regions. Until the copy arrives, the replica is behind ([replication lag](https://en.wikipedia.org/wiki/Replication_%28computing%29)), and any read that lands on it sees the previous state. That is why two clients can look at the same record at the same instant and get different values."
+          },
+          {
+            "type": "paragraph",
+            "text": "The concrete failure looks like this: a user changes her profile picture, the write is accepted, the page reloads and shows the old photo; she reloads again and the new photo appears. Nothing broke, the load balancer simply sent the second request to another replica. The delay is not a defect of the storage engine: it is the price of holding more than one copy. The useful question stops being how to eliminate the delay and becomes what guarantee the client has while the delay lasts."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — Read and write quorums"
+          },
+          {
+            "type": "paragraph",
+            "text": "A [quorum](https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29) is the minimum number of replicas whose answers count for an operation to succeed. With N replicas, you define a write quorum W (how many must confirm the write) and a read quorum R (how many must answer the query). If R + W > N, every read set intersects every write set in at least one replica, so at least one answer to the read carries the latest write. You then pick the newest version among the responses, using version numbers or timestamps. This is not magic: it is set arithmetic."
+          },
+          {
+            "type": "paragraph",
+            "text": "Example: N = 3, W = 2, R = 2; since 2 + 2 exceeds 3, the intersection is guaranteed. But the condition is necessary, not sufficient. If a replica in the write quorum was down and came back without the write, or if the write was confirmed by a temporary set of nodes (a sloppy quorum), the read can still return stale data even with R + W > N. Closing that gap requires read repair and anti-entropy, processes that compare copies and reconcile divergences after the fact. Without them, quorum intersection promises more than it delivers."
+          },
+          {
+            "type": "heading",
+            "text": "Step 3 — The consistency models and what each one costs"
+          },
+          {
+            "type": "paragraph",
+            "text": "A [consistency model](https://en.wikipedia.org/wiki/Consistency_model) is the contract between system and client: what it promises about the order and visibility of operations. From cheapest to most expensive: [eventual consistency](https://en.wikipedia.org/wiki/Eventual_consistency) only guarantees that if writes stop, all replicas converge to the same value, along the way, a read may return any intermediate state. Causal consistency guarantees an effect is never observed before its cause: whoever sees the answer also sees the question. Read-your-writes guarantees that a client sees its own writes. [Linearizability](https://en.wikipedia.org/wiki/Linearizability), the strongest of the four, guarantees that every operation appears to occur at a single instant, respecting real clock order."
+          },
+          {
+            "type": "paragraph",
+            "text": "Every step up costs coordination. Eventual consistency is cheap because each replica answers on its own without talking to the others; linearizability is expensive because it needs a round trip to a quorum before confirming, and that cost grows with the physical distance between regions. There is also a built-in side effect: the stronger the guarantee, the less the system can answer during a network failure. A consistency model is not a quality dial, it is a choice about where to put the cost."
+          },
+          {
+            "type": "heading",
+            "text": "Step 4 — CAP and PACELC without shortcuts"
+          },
+          {
+            "type": "paragraph",
+            "text": "The [CAP theorem](https://en.wikipedia.org/wiki/CAP_theorem) says that in the face of a network partition, when part of the nodes cannot talk to the rest, you cannot have linearizable consistency (C) and availability (A) at the same time: the system either answers with an error or answers with possibly stale data. The detail the pick two of three slogan hides is that C and A only conflict during the partition. In normal operation, with the whole network up, a system can offer both, and that distinction changes entirely what you should demand from a vendor."
+          },
+          {
+            "type": "paragraph",
+            "text": "[PACELC](https://en.wikipedia.org/wiki/PACELC) extends the theorem: if there is a partition (P), choose between availability (A) and consistency (C); otherwise (E, for else), choose between latency (L) and consistency (C). In other words, even with no failure at all, strong consistency costs latency, because every confirmation needs a round trip to the quorum. The real failure of that choice shows up when a link between data centers flaps: a system that promised linearizability starts returning errors (the CP side) or starts serving old data without warning (the AP side). Worse, on the AP side, if nobody resolves concurrent writes, replicas diverge for good, and converging later means discarding data someone already considered written."
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Sessions and read-your-writes"
+          },
+          {
+            "type": "paragraph",
+            "text": "Almost every useful guarantee is per session, not global. A client does not need the whole world to see its write immediately; it needs not to lose sight of what it just wrote. The practical implementation is to pin the session to the leader, or to carry a token with the position of the last write (a log sequence number, the LSN) and route reads only to replicas that have already replayed up to that point. Without that care, a round-robin load balancer hands the read to a lagging replica and the user watches her change vanish and reappear, which destroys trust in the system faster than any outage would."
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Hands on: measuring what the database promises"
+          },
+          {
+            "type": "paragraph",
+            "text": "Promising consistency in the design document is not enough; you have to configure it and measure it. In PostgreSQL, synchronous replication forces a commit to wait for a replica to confirm, and the system view pg_stat_replication shows how far behind each follower is, in bytes. If that number grows without bound, your system is technically consistent and practically unavailable, the commit sits waiting on a replica that cannot keep up with the workload."
+          },
+          {
+            "type": "list",
+            "items": [
+              "Set the guarantee per operation: not every read needs to see the latest write; route only the critical ones to the quorum.",
+              "Choose W and R by cost: a high W makes writes expensive and fragile; a high R makes reads expensive and slow.",
+              "Decide who resolves conflicts: without that, eventual consistency becomes permanent divergence.",
+              "Measure replication lag continuously and keep the history, not only the current instant.",
+              "Guarantee read-your-writes in the session before promising anything to the end user."
+            ]
+          },
+          {
+            "type": "code",
+            "language": "sql",
+            "code": "-- PostgreSQL: require one synchronous replica to confirm before accepting the write\nALTER SYSTEM SET synchronous_standby_names = 'FIRST 1 (replica_a, replica_b)';\nALTER SYSTEM SET synchronous_commit = 'on';\n\n-- How far behind each follower is, in bytes, right now\nSELECT client_addr, state, sent_lsn, replay_lsn,\n       (sent_lsn - replay_lsn) AS lag_bytes\nFROM pg_stat_replication\nORDER BY lag_bytes DESC;"
+          },
+          {
+            "type": "timeline",
+            "items": [
+              {
+                "year": "1979",
+                "title": "Weighted quorum",
+                "text": "Gifford formalizes weighted voting for replicated data: reads and writes now require a minimum number of votes, the basis of R and W."
+              },
+              {
+                "year": "2000",
+                "title": "CAP conjecture",
+                "text": "At PODC, Eric Brewer presents the idea that consistency, availability, and partition tolerance cannot all be kept at once."
+              },
+              {
+                "year": "2007",
+                "title": "Dynamo",
+                "text": "Amazon describes Dynamo, a database that trades strong consistency for availability and runs quorums in production."
+              },
+              {
+                "year": "2012",
+                "title": "PACELC",
+                "text": "Daniel Abadi extends CAP: outside a partition, the contest is between latency and consistency, and the cost shows daily."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "WfZ33lhvvx4",
+            "title": "Strong Consistency & Linearizability Explained (CodeLucky)"
+          },
+          {
+            "type": "callout",
+            "title": "What to demand from any replicated system",
+            "text": "Before accepting any consistency promise, ask for three numbers: the write quorum and the read quorum (or the consistency level per operation), the replication lag measured in production, and the conflict resolution mechanism. Without those three, consistent is just a word in the README."
+          }
+        ],
+        "requires": [
+          "distribuidos"
+        ],
+        "buildsOn": "Skeleton of Replication, quorum, and consistency models: full content coming with the real article.",
+        "depth": 3,
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Datacenter.jpg/960px-Datacenter.jpg",
+          "alt": "Server room in a data center",
+          "caption": "The same data on several machines: replicating is easy, agreeing on which copy wins is the problem.",
+          "credit": "Wilweterings, public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Datacenter.jpg"
+        }
+      },
+      {
         "id": "consistencia-cap",
         "areaId": "c11",
         "title": "Consistency and CAP without myth",
@@ -67312,6 +67645,360 @@
         "depth": 3
       },
       {
+        "id": "chaos-resiliencia",
+        "areaId": "c11",
+        "title": "Chaos engineering and resilience (SLOs, game days)",
+        "why": "Tests the resilience you designed under controlled injected failure.",
+        "explainPrompt": "Explain the difference between passing the test suite and surviving the loss of a zone, using SLOs, an error budget and a chaos experiment with hypothesis, scope and a stop button.",
+        "readings": [
+          {
+            "title": "Chaos engineering (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Chaos_engineering",
+            "desc": "The discipline of injecting failure on purpose, with method."
+          },
+          {
+            "title": "Service-level objective (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Service-level_objective",
+            "desc": "The number an error budget is built from."
+          }
+        ],
+        "books": [
+          {
+            "title": "Release It! Design and Deploy Production-Ready Software",
+            "author": "Michael T. Nygard",
+            "chapter": "Ch. 4-5: stability patterns, circuit breaker, bulkhead",
+            "desc": "The pattern catalog that keeps a small failure from taking the whole system down."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "cr17-q1",
+            "question": "What is the core difference between test coverage and resilience?",
+            "options": [
+              "Tests measure latency in production; resilience measures branch coverage.",
+              "They are synonyms once coverage passes 80%.",
+              "Tests exist only for distributed code; resilience applies to monoliths.",
+              "Tests verify code behavior with healthy dependencies; resilience verifies behavior under environment failure."
+            ],
+            "correctIndex": 3,
+            "explanation": "Coverage exercises the happy path and logic branches; it never exercises dependency failure, which is what resilience is about.",
+            "kind": "multiple"
+          },
+          {
+            "id": "cr17-q2",
+            "question": "What is an SLI?",
+            "options": [
+              "A raw measurement of the service, such as latency or error rate.",
+              "The error budget remaining in the window.",
+              "The process of injecting faults into production.",
+              "The contractual availability target agreed with the customer."
+            ],
+            "correctIndex": 0,
+            "explanation": "An SLI is the raw measurement; the SLO is the target on it and the error budget is the tolerance left over.",
+            "kind": "multiple"
+          },
+          {
+            "id": "cr17-q3",
+            "question": "What is an error budget?",
+            "options": [
+              "The monthly cost of the failover infrastructure.",
+              "The amount of unavailability the SLO permits before it counts as a violation.",
+              "The number of retries allowed per request.",
+              "The list of exceptions authorized in a postmortem."
+            ],
+            "correctIndex": 1,
+            "explanation": "The error budget translates the SLO into available time to fail; when it runs out, priority moves from features to stabilization.",
+            "kind": "multiple"
+          },
+          {
+            "id": "cr17-q4",
+            "question": "In a chaos engineering experiment, what is the 'steady state'?",
+            "options": [
+              "The test environment fully isolated from production.",
+              "The set of servers left without load during the test.",
+              "A measurable definition of normal behavior (e.g. error rate and latency) used as a baseline.",
+              "The resource configuration reserved for emergencies."
+            ],
+            "correctIndex": 2,
+            "explanation": "Steady state is the measurable baseline: without it there is no way to say whether the experiment confirmed or refuted the hypothesis.",
+            "kind": "multiple"
+          },
+          {
+            "id": "cr17-q5",
+            "question": "A service goes into a retry storm after a partial failure. Which change attacks the cause?",
+            "options": [
+              "Raise the number of attempts to 10.",
+              "Cut the server timeout to 50 ms.",
+              "Remove the circuit breaker to give the service more chances.",
+              "Add jitter to the backoff to desynchronize the clients."
+            ],
+            "correctIndex": 3,
+            "explanation": "Jitter desynchronizes the attempts; raising attempts or removing the circuit breaker only amplifies the load.",
+            "kind": "multiple"
+          },
+          {
+            "id": "cr17-q6",
+            "question": "A service's internal timeout is 60 s, but the client gives up at 10 s. What is the problem?",
+            "options": [
+              "The server keeps working on a response nobody will receive, consuming resources for 60 s.",
+              "None: different timeouts are independent and safe.",
+              "The client should have a longer timeout than the server to leave margin.",
+              "DNS will resolve the address twice and produce an error."
+            ],
+            "correctIndex": 0,
+            "explanation": "An internal timeout longer than the client's keeps work alive with no consumer, spending resources and hiding the error in the metric.",
+            "kind": "multiple"
+          },
+          {
+            "id": "cr17-q7",
+            "question": "Put the steps of a chaos experiment in the correct order.",
+            "items": [
+              "Define the steady state with metrics and a window.",
+              "Write the hypothesis and what would prove it wrong.",
+              "Choose the minimal scope and secure the stop button.",
+              "Inject the fault inside the scope and watch the metrics.",
+              "Run the blameless postmortem and record what the hypothesis got wrong."
+            ],
+            "explanation": "The experiment follows steady state, hypothesis, scope with stop button, injection, and only then the postmortem.",
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0
+          },
+          {
+            "id": "cr17-q8",
+            "question": "Match each resilience pattern with the failure it prevents.",
+            "pairs": [
+              {
+                "id": "p1",
+                "left": "Timeout",
+                "right": "Stops a thread from waiting indefinitely on a dead dependency."
+              },
+              {
+                "id": "p2",
+                "left": "Backoff with jitter",
+                "right": "Keeps clients from synchronizing into retry bursts."
+              },
+              {
+                "id": "p3",
+                "left": "Circuit breaker",
+                "right": "Turns slow failure into fast failure by refusing to call."
+              },
+              {
+                "id": "p4",
+                "left": "Bulkhead",
+                "right": "Prevents one slow dependency from draining every other connection pool."
+              }
+            ],
+            "explanation": "Each pattern answers a distinct failure mode; treating retry as a timeout is the wrong remedy for the right symptom.",
+            "kind": "match",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0
+          },
+          {
+            "id": "cr17-q9",
+            "question": "Why is retry without jitter worse than no retry on a saturated service?",
+            "options": [
+              "It raises average latency but never the error rate.",
+              "It synchronizes clients, which repeat their attempts together and rebuild the peak that took the service down.",
+              "Jitter only matters for non-idempotent operations.",
+              "Without jitter the exponential backoff grows too fast and crashes the client."
+            ],
+            "correctIndex": 1,
+            "explanation": "Without jitter every client backs off and returns at the same instant, rebuilding the peak that took the service down.",
+            "kind": "multiple"
+          },
+          {
+            "id": "cr17-q10",
+            "question": "What best characterizes 'chaos without scope', the common mistake in the practice?",
+            "options": [
+              "Running the experiment for too long.",
+              "Injecting faults in production with no steady state, hypothesis or stop criterion.",
+              "Testing only in a staging environment.",
+              "Letting the experiment's author hold the stop button."
+            ],
+            "correctIndex": 2,
+            "explanation": "A fault injected with no steady state, hypothesis or stop criterion is just an outage, not an experiment.",
+            "kind": "multiple"
+          }
+        ],
+        "videos": [
+          {
+            "title": "Benchmarking SLOs using Chaos Engineering",
+            "url": "https://www.youtube.com/watch?v=2hAbBXzdqXI",
+            "meta": "SLOconf / Nobl9",
+            "desc": "Como caos e orçamento de erro se conectam."
+          },
+          {
+            "title": "Rolling out Error Budgets Across a 1000-Person Engineering Org",
+            "url": "https://www.youtube.com/watch?v=iDiLmKxr7n4",
+            "meta": "GOTO Conferences",
+            "desc": "Orçamento de erro em escala organizacional."
+          }
+        ],
+        "content": [
+          {
+            "type": "lede",
+            "text": "A system can pass its entire test suite and still go down when a single rack loses power, because a test checks the code you wrote, not the environment it assumes. The more parts you add, the more combinations of failure exist, which is the core problem of [fault tolerance](https://en.wikipedia.org/wiki/Fault_tolerance). This entry is about turning 'we think it holds' into a measured number, with [high availability](https://en.wikipedia.org/wiki/High_availability) treated as a claim to be proven rather than a property to be assumed."
+          },
+          {
+            "type": "heading",
+            "text": "Step 1 — What a unit test does not cover"
+          },
+          {
+            "type": "paragraph",
+            "text": "A green suite measures how your code behaves while everything around it responds. It does not measure what happens when the database takes thirty seconds, when DNS returns a stale address, or when a dependency vanishes mid-call. These are different categories of verification: the test answers 'is the calculation correct?'; resilience answers 'what does the user see when the world is broken?'."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/San_Francisco_in_ruin_edit2.jpg/960px-San_Francisco_in_ruin_edit2.jpg",
+            "alt": "Panorama of San Francisco in ruins after the 1906 earthquake, by George R. Lawrence.",
+            "caption": "San Francisco in ruins, 1906: the real failure does not announce itself, and it does not come one at a time. That is a system unit test, break it on purpose to see what still stands.",
+            "credit": "George R. Lawrence (1906), public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:San_Francisco_in_ruin_edit2.jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "The consequence shows up in real incidents, which rarely start with a logic bug. They start with an assumption, that the dependency answers quickly, that retry fixes it, that the timeout covers it. Every such assumption is an untested bet, and it is exactly this kind of bet that [chaos engineering](https://en.wikipedia.org/wiki/Chaos_engineering) exists to break before a customer does."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — SLO, SLI and error budget: the number that decides when to stop"
+          },
+          {
+            "type": "paragraph",
+            "text": "An SLI is the raw measurement, latency, error rate, availability. An SLO is a target on that measurement over a window: 99.9% of requests under 300 ms in the last 30 days. The error budget is the complement: 0.1% of allowed unavailability, which over 30 days is roughly 43 minutes. It is not an aspiration; it is a budget the team spends."
+          },
+          {
+            "type": "paragraph",
+            "text": "The engineering value lies in what the number authorizes. While the budget holds, the team ships features aggressively and takes risk; when it burns, the axis shifts and effort goes to stabilization. That moves the argument away from which group thinks the system is unstable and into an auditable calculation tied directly to the real cost of the [service-level objective](https://en.wikipedia.org/wiki/Service-level_objective)."
+          },
+          {
+            "type": "heading",
+            "text": "Step 3 — A chaos experiment has a method"
+          },
+          {
+            "type": "paragraph",
+            "text": "Chaos is not shutting down a production server to see what happens. It is an experiment in the scientific sense: you declare the steady state in metrics (error rate below 0.5%, p99 latency below 400 ms), write the hypothesis ('if we take down one of the three nodes in zone B, traffic migrates and the error rate stays under 0.5% for no more than two minutes'), choose the smallest scope that still produces signal, and put the stop button in the hands of someone other than the author. The [Chaos Monkey](https://en.wikipedia.org/wiki/Chaos_Monkey) is the tool, not the method."
+          },
+          {
+            "type": "paragraph",
+            "text": "Who authorizes matters as much as what is injected. An experiment reaches a production-like environment only with a named owner, an agreed window, and an abort criterion written before it starts. The most expensive mistake in the practice is enthusiasm: starting with the whole zone, with no steady-state metric, and finding a real failure when the goal was only to test a hypothesis."
+          },
+          {
+            "type": "heading",
+            "text": "Step 4 — The patterns that survive failure"
+          },
+          {
+            "type": "paragraph",
+            "text": "A timeout is the only thing stopping a thread from waiting forever on a dependency that is already dead. Retry is safe only with exponential backoff and jitter, and only when the operation is idempotent. A [circuit breaker](https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern) turns slow failure into fast failure: after N failures it stops calling for a period instead of amplifying the problem."
+          },
+          {
+            "type": "paragraph",
+            "text": "A bulkhead isolates resource pools so one slow dependency cannot consume every connection the others need. Graceful degradation means deciding in advance what the user sees when a scarce resource runs out, empty recommendations instead of an error page. Idempotency underpins all of it: without it, repeating a call duplicates effects and retry becomes the cause of the incident it was meant to fix."
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Game day: runbook, roles and a blameless postmortem"
+          },
+          {
+            "type": "paragraph",
+            "text": "A game day is a rehearsal. Failure is injected in a controlled environment, with people and a clock, to test the human process as well: who notices, who decides, how long until rollback. Explicit roles prevent the usual confusion, a facilitator runs the script, an authorizer can abort at any moment, an observer records the timeline without trying to fix anything. This is [site reliability engineering](https://en.wikipedia.org/wiki/Site_reliability_engineering) applied as an exercise rather than as a document."
+          },
+          {
+            "type": "paragraph",
+            "text": "A blameless postmortem is not kindness; it is method. If an incident turns into a hunt for the responsible person, people withhold information on the next one and the system loses the only moment when the failure is fresh and everyone is looking at it. The target is the mechanism: which assumption broke, which alert did not fire, which document was wrong."
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — What goes wrong"
+          },
+          {
+            "type": "paragraph",
+            "text": "Retry storm: when the service is already saturated, every client that tries again multiplies the load and the system never recovers. Retry without jitter synchronizes clients, which repeat their attempts together and rebuild the peak that took everything down. A timeout longer than the client's is worse than useless, you spend resources producing an answer nobody will receive, and the metric still records success."
+          },
+          {
+            "type": "paragraph",
+            "text": "Chaos without scope, hypothesis or stop criterion produces no learning, only an incident. Paper resilience is common too: the circuit breaker configured but never tripped in a test; the failover designed, but whose credential expired months ago. Only the experiment reveals the gap between the design and what actually runs."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Steady state declared in metrics before the fault injection is armed.",
+              "A falsifiable hypothesis: what you expect to see and what would prove you wrong.",
+              "The smallest scope that still produces signal, one node, one zone, a fraction of traffic.",
+              "A stop button held by someone other than the experiment's author.",
+              "An agreed window, a named owner and an abort criterion written down.",
+              "A timeline of what was injected, with data collected before, during and after.",
+              "A blameless postmortem scheduled even when the experiment passes."
+            ]
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import random\nimport time\n\nclass TransientError(Exception):\n    pass\n\ndef call_with_retry(fn, attempts=5, base=0.2, cap=10.0):\n    # Retry is only safe for idempotent operations.\n    for attempt in range(attempts):\n        try:\n            return fn()\n        except TransientError:\n            if attempt == attempts - 1:\n                raise\n            delay = min(cap, base * (2 ** attempt))  # exponential backoff\n            delay = random.uniform(0, delay)         # full jitter\n            time.sleep(delay)"
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "2011",
+                "title": "Chaos Monkey leaves Netflix",
+                "text": "Netflix open-sources the Chaos Monkey, a tool that kills instances on purpose so the team treats failure as routine rather than as an exception."
+              },
+              {
+                "year": "2016",
+                "title": "The method gets a name and a number",
+                "text": "The community publishes the Principles of Chaos Engineering, and Google's SRE book popularizes SLO, SLI and error budget as engineering practice."
+              },
+              {
+                "year": "2019",
+                "title": "Chaos moves into containers",
+                "text": "Tools such as Chaos Mesh bring fault injection inside Kubernetes, making the experiment reproducible and versioned alongside the system."
+              },
+              {
+                "year": "2020",
+                "title": "The practice becomes a textbook",
+                "text": "Chaos Engineering consolidates hypothesis, scope and game day as a technique, separating the experiment from simply switching servers off."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "6NIh-GsO1Kg",
+            "title": "Improving business resiliency with chaos engineering (GOTO 2021)"
+          },
+          {
+            "type": "callout",
+            "title": "How to study this entry",
+            "text": "Start with Step 2 and write, for a service you know, one SLI, one SLO and the corresponding error budget in minutes. Then write a chaos hypothesis with a minimal scope and a stop button, without running it. Only then read Step 4 and check, in your own code, how many of these patterns actually exist: timeout, retry with jitter, circuit breaker, bulkhead. Resilience is measured by what is configured and tested, not by what is designed."
+          }
+        ],
+        "requires": [
+          "tolerancia-falhas"
+        ],
+        "buildsOn": "Skeleton of Chaos engineering and resilience (SLOs, game days): full content coming with the real article.",
+        "depth": 3,
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Honda_Fit_-_Impact_Still.jpg/960px-Honda_Fit_-_Impact_Still.jpg",
+          "alt": "A crash-test car after impact",
+          "caption": "Crashing the car on purpose, with dummy and instrumentation, is what makes cars safe: chaos is that applied to software.",
+          "credit": "Calspan Corporation / National Highway Traffic Safety Administration, public domain, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Honda_Fit_-_Impact_Still.jpg"
+        }
+      },
+      {
         "id": "streaming-kafka",
         "areaId": "c11",
         "title": "Streaming: Kafka, offsets and exactly-once",
@@ -67645,6 +68332,354 @@
         ],
         "buildsOn": "Mensageria-eventos at planetary, replayable scale.",
         "depth": 3
+      },
+      {
+        "id": "mensageria-streaming",
+        "areaId": "c11",
+        "title": "Messaging and streaming: Kafka and delivery semantics",
+        "why": "Decouples services with durability before orchestrating sagas.",
+        "explainPrompt": "Explain why Kafka's exactly-once guarantee stops at the cluster boundary and what a consumer must implement to close the end-to-end guarantee when it writes to an external database.",
+        "readings": [
+          {
+            "title": "Message broker (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Message_broker",
+            "desc": "The component that sits between producers and consumers."
+          },
+          {
+            "title": "Event stream processing (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Event_stream_processing",
+            "desc": "What changes when the stream, not the record, is the unit."
+          }
+        ],
+        "books": [
+          {
+            "title": "Designing Data-Intensive Applications",
+            "author": "Martin Kleppmann",
+            "chapter": "Ch. 11: stream processing",
+            "desc": "Coloca o log distribuído no lugar certo do desenho de sistemas."
+          }
+        ],
+        "quiz": [
+          {
+            "id": "ms17-q1",
+            "question": "What is the structural difference between Kafka and a classic message queue?",
+            "options": [
+              "Both delete the message the moment the consumer acknowledges delivery.",
+              "Kafka keeps messages in memory and drops them when the broker restarts.",
+              "The classic queue retains the whole history on disk, while Kafka deletes the message as soon as the consumer acknowledges it.",
+              "Kafka appends records to an ordered, immutable log and consuming only advances a cursor; the classic queue deletes a message once someone consumes it."
+            ],
+            "correctIndex": 3,
+            "explanation": "The append-only log is the core difference: Kafka does not delete a message at the consumer's request, which is what makes retention and replay possible.",
+            "kind": "multiple"
+          },
+          {
+            "id": "ms17-q2",
+            "question": "Two events for the same order were written with the same key to a topic with eight partitions. What does Kafka guarantee?",
+            "options": [
+              "Ordering only inside the partition that got both; the same key lands there",
+              "It guarantees global ordering across every partition of the topic.",
+              "It guarantees no ordering at all, not even within a single partition.",
+              "It guarantees global ordering as long as the producer uses acks=all."
+            ],
+            "correctIndex": 0,
+            "explanation": "Ordering in Kafka is per partition. Because the key hashes to the same destination, events sharing a key keep their relative order.",
+            "kind": "multiple"
+          },
+          {
+            "id": "ms17-q3",
+            "question": "A consumer processes the batch and only then commits the offset. Which delivery semantics does it implement?",
+            "options": [
+              "At-most-once, because the commit happens after processing.",
+              "At-least-once: on a crash between processing and commit the message is reprocessed and may be duplicated.",
+              "Exactly-once, because the offset never runs ahead of processing.",
+              "None, because without transactions Kafka offers no guarantee at all."
+            ],
+            "correctIndex": 1,
+            "explanation": "Processing before committing guarantees nothing is lost, at the cost of duplicating whenever the failure lands in the window between the two operations.",
+            "kind": "multiple"
+          },
+          {
+            "id": "ms17-q4",
+            "question": "A consumer group with twelve instances reads a topic with eight partitions. What happens?",
+            "options": [
+              "The twelve instances share the eight partitions and each partition is read by one and a half instances.",
+              "The group is rejected and the coordinator refuses the surplus members.",
+              "Only eight instances get one partition each; the remaining four sit idle and process no messages.",
+              "Kafka automatically creates the four missing partitions to accommodate the instances."
+            ],
+            "correctIndex": 2,
+            "explanation": "Each partition is assigned to exactly one member of the group, so read parallelism is capped by the number of partitions.",
+            "kind": "multiple"
+          },
+          {
+            "id": "ms17-q5",
+            "question": "A team claims the pipeline is end-to-end exactly-once because the broker has transactions enabled, but the consumer writes to an external Postgres. Where is the gap?",
+            "options": [
+              "It is purely configuration: switching the consumer's isolation.level to read_committed is enough.",
+              "There is none: broker transactions cover any external system reached over JDBC.",
+              "The gap is only on the producer side, which must use acks=all to close the guarantee.",
+              "The broker transaction does not cover the write to Postgres; without an idempotency key at the destination, a reprocess writes the record twice."
+            ],
+            "correctIndex": 3,
+            "explanation": "The Kafka transaction covers writes to topics and the offset commit. Crossing into an external system makes end-to-end guarantees a matter of consumer idempotency.",
+            "kind": "multiple"
+          },
+          {
+            "id": "ms17-q6",
+            "question": "A group rebalances continuously and reads stall. The consumer takes 90 seconds per batch and the session timeout is 30 seconds. What is the most direct fix?",
+            "options": [
+              "Shrink the batch processed per poll and/or raise the timeout, so the member is not evicted for blowing the session before it finishes.",
+              "Increase the topic's partition count to spread the batch across more instances.",
+              "Disable auto-commit and let the broker advance the offset by itself.",
+              "Move the consumer onto the same host as the broker to cut network latency."
+            ],
+            "correctIndex": 0,
+            "explanation": "The group rebalances because the member is declared dead mid-batch. Shorter work per poll or a longer timeout removes the cause of the loop.",
+            "kind": "multiple"
+          },
+          {
+            "id": "ms17-q7",
+            "question": "A state topic holds the current balance of every account. A new consumer must rebuild the full state without reading years of events. Which configuration meets that requirement?",
+            "options": [
+              "Time-based retention of seven days with the delete policy running hourly.",
+              "cleanup.policy=compact, which keeps the latest version of each key and discards earlier ones.",
+              "Infinite retention, letting the consumer scan the log for the last offset of each key.",
+              "Disabling retention and partitioning by account so each partition holds a single key."
+            ],
+            "correctIndex": 1,
+            "explanation": "Compaction keeps the last value per key, so a new consumer rebuilds the complete state without replaying the entire history.",
+            "kind": "multiple"
+          },
+          {
+            "id": "ms17-q8",
+            "question": "Reading the orders topic with kcat you see every record with p=0, even though the topic has thirty partitions. What is the likely cause?",
+            "options": [
+              "The consumer is using a wrong starting offset and therefore only sees the first partition.",
+              "The broker has a single active leader and the other partitions lost their replicas.",
+              "The key sent by the producer is null or constant, so the partitioner spreads nothing and concentrates everything in one partition.",
+              "The producer uses acks=0, which forces every write onto partition zero."
+            ],
+            "correctIndex": 2,
+            "explanation": "With no key or a fixed key the hash never distributes, and all traffic lands in the same partition. It is the classic symptom of a badly chosen partition key.",
+            "kind": "multiple"
+          },
+          {
+            "id": "ms17-q9",
+            "question": "Order the steps of the incident in which a customer was charged twice for the same order.",
+            "items": [
+              "The broker declares the consumer dead after the timeout and reassigns the partition to another instance.",
+              "A batch is delivered to the consumer, which starts processing before committing the offset.",
+              "The new instance re-reads from the last committed offset and runs the payment a second time.",
+              "The process dies mid-processing without sending any acknowledgement to the broker."
+            ],
+            "explanation": "Duplication is born in the window between processing and committing: a crash mid-batch makes the group reclaim the partition and reprocess a message that was already applied.",
+            "kind": "ordering",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0
+          },
+          {
+            "id": "ms17-q10",
+            "question": "Match each delivery semantic or configuration to its observable consequence.",
+            "pairs": [
+              {
+                "id": "p1",
+                "left": "At-most-once",
+                "right": "Never duplicates, but loses the message when the process dies before processing it."
+              },
+              {
+                "id": "p2",
+                "left": "At-least-once",
+                "right": "Never loses, but duplicates whenever the failure happens between processing and the commit."
+              },
+              {
+                "id": "p3",
+                "left": "Exactly-once with broker transactions",
+                "right": "Holds for operations inside Kafka and stops holding the moment you cross into an external system."
+              },
+              {
+                "id": "p4",
+                "left": "Null message key",
+                "right": "Every record lands in the same partition and the ordering can no longer be parallelised."
+              }
+            ],
+            "explanation": "Each semantic is a point on the trade-off between losing and duplicating, and the partition key decides how much throughput the consumer can pull from the topic.",
+            "kind": "match",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0
+          }
+        ],
+        "videos": [
+          {
+            "title": "Kafka Delivery Semantics: At-Least-Once, At-Most-Once, Exactly-Once",
+            "url": "https://www.youtube.com/watch?v=V0c0qAP7sWk",
+            "meta": "Irtiza Hafiz",
+            "desc": "As três semânticas, uma por uma."
+          },
+          {
+            "title": "Apache Kafka Transactions: Message Delivery and Exactly-Once Semantics",
+            "url": "https://www.youtube.com/watch?v=Ki2D2o9aVl8",
+            "meta": "Confluent",
+            "desc": "Como o exactly-once é implementado de fato."
+          }
+        ],
+        "content": [
+          {
+            "type": "lede",
+            "text": "You have two services. One writes the order, the other has to send the confirmation email. While both live in the same process a function call is enough; once the second one goes down, the first goes down with it and the order disappears halfway. A [message queue](https://en.wikipedia.org/wiki/Message_queue) cuts that temporal dependency, but it introduces a sharper question: what happens when a consumer processes the same message twice, or when the [message broker](https://en.wikipedia.org/wiki/Message_broker) restarts in the middle of a write? Kafka reframed the whole discussion by swapping the classic queue for an append-only log, and that is exactly where delivery semantics stop being an implementation detail."
+          },
+          {
+            "type": "heading",
+            "text": "Step 1 — Queue or log: why the log changes everything"
+          },
+          {
+            "type": "paragraph",
+            "text": "A traditional queue hands each message to a single consumer and deletes it right after. If the consumer acknowledges the delivery and then dies before persisting the result, the message no longer exists anywhere, and you find out when a customer complains the order vanished. [Apache Kafka](https://en.wikipedia.org/wiki/Apache_Kafka) takes the opposite route: the producer appends records to an immutable, ordered log that nobody deletes on the consumer's behalf. Consuming becomes advancing a cursor across that log rather than popping an item off a stack."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Packages_on_UPS_conveyor_belt.jpg/960px-Packages_on_UPS_conveyor_belt.jpg",
+            "alt": "Packages on a conveyor belt in a logistics warehouse.",
+            "caption": "The package conveyor: each box travels alone, in order, and consumers take from the flow at their own pace, the ready-made metaphor of queue and streaming.",
+            "credit": "USDA photo, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Packages_on_UPS_conveyor_belt.jpg"
+          },
+          {
+            "type": "paragraph",
+            "text": "The failure mode moves with it. A message is no longer lost because of the consumer, it is lost because of the retention policy, which is an explicit knob somebody has to choose. The price is operational: a log keeps growing on disk even when nobody is reading, and the broker decides when to drop data. In exchange you get something classic queues never handed out for free, replay. If a bug produced wrong data for three hours, there is no putting the messages back on the queue; they are still there, at their original offsets."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — Partitions, offsets and per-key ordering"
+          },
+          {
+            "type": "paragraph",
+            "text": "A topic is split into partitions, and each partition is an independent log with its own offset sequence. Unlike a [message queue](https://en.wikipedia.org/wiki/Message_queue), which offers a single stream, ordering here exists only inside a partition; across partitions, two records written in the same millisecond can be read in any sequence. So the useful question is not whether Kafka guarantees order, but order of what. If two events for the same order land in different partitions, the consumer can apply the cancellation before the creation and write an impossible state."
+          },
+          {
+            "type": "paragraph",
+            "text": "The message key picks the partition, through a hash. Keying by order ID keeps everything about that order in one partition and restores the ordering that actually matters. The cost is skew: a customer generating 80% of the traffic turns one partition into a bottleneck while the rest sit idle. Choosing the wrong key is the most expensive modelling mistake in this world, and it is usually discovered in production, when a topic with thirty partitions pushes everything through one."
+          },
+          {
+            "type": "heading",
+            "text": "Step 3 — Consumer groups and rebalancing"
+          },
+          {
+            "type": "paragraph",
+            "text": "Inside a consumer group, every partition is assigned to exactly one member. Adding instances raises throughput only up to the partition count: twelve instances reading eight partitions leave four running without processing anything, just burning memory. The assignment is not static. When a member joins, leaves or is declared dead, the coordinator triggers a rebalance and redistributes every partition."
+          },
+          {
+            "type": "paragraph",
+            "text": "Rebalancing is where theory meets the incident. While partitions are being moved they have no owner and reads stop. Under the old protocol, a process slow to handle a batch would be evicted for blowing the session timeout, rejoin, trigger another rebalance, and lock the group in a loop, the herd effect engineers call a rebalance storm. The fix is to cap per-batch processing time and adopt cooperative protocols, which move only the partitions that need moving instead of stopping the whole group."
+          },
+          {
+            "type": "heading",
+            "text": "Step 4 — The three delivery semantics"
+          },
+          {
+            "type": "paragraph",
+            "text": "At-most-once: the consumer advances the offset before processing. It is fast, it never duplicates, and it loses the message on every failure. At-least-once: process first, commit later. It never loses, and it duplicates whenever the process dies between processing and commit, including when the failure is only a network timeout and the work had already been done. That is the semantics you actually run on most systems, whatever the slide claims."
+          },
+          {
+            "type": "paragraph",
+            "text": "Exactly-once in Kafka covers operations internal to the broker, with transactions that bind the outgoing write and the offset commit into a single atomic step. The limit is the system boundary: the moment a consumer calls an external database, a payment API or sends an email, there is no cheap distributed transaction spanning both sides. The answer is not magic, it is design: a stable event id, a deduplication table and an idempotency key on the target system. End-to-end exactly-once is idempotency applied on every consumer that crosses the boundary."
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Retention, replay and compaction"
+          },
+          {
+            "type": "paragraph",
+            "text": "Time-based retention decides how many days of history you can reprocess, and size-based retention protects the disk when volume explodes. The most common failure is not losing data: it is setting seven days to save money and discovering during an audit that the event in question was nine days old. Retention is a business decision wearing an infrastructure parameter as a disguise, and a team that never discusses it with the business ends up deciding blind."
+          },
+          {
+            "type": "paragraph",
+            "text": "Compaction attacks a different problem. On a state topic such as current price, balance or customer record, only the latest value per key matters, not the history of changes. A compacted topic keeps the last version of each key and discards the old ones, so a consumer joining today rebuilds the whole state without reading years of events. This is the substrate behind [change data capture](https://en.wikipedia.org/wiki/Change_data_capture) and materialized views kept alive by [event stream processing](https://en.wikipedia.org/wiki/Event_stream_processing)."
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Hands on with kcat"
+          },
+          {
+            "type": "paragraph",
+            "text": "Before writing a line of code you need to see the log. kcat, formerly kafka-console-consumer, reads a topic from an arbitrary offset and prints the partition, the offset and the key of every record. That is how you confirm whether the key is really spreading the load. Running it against a production topic is uncomfortably revealing: it is common to find every message sitting in a single partition, and to realise the consumer was never the problem."
+          },
+          {
+            "type": "paragraph",
+            "text": "It is also worth describing the topic and checking the partition count before blaming the consumer for being slow. Consumer throughput has a structural ceiling, and it lives in the partition count, not in the number of replicas or the size of the cluster. The [publish–subscribe pattern](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern) gives you the fan-out, but partitions decide how much of that work can actually run at once."
+          },
+          {
+            "type": "list",
+            "items": [
+              "One partition absorbs almost all the traffic while the others stay under 5% utilisation.",
+              "Processing latency climbs in steps, always at the same hour, without any rise in volume.",
+              "Consumers sit idle while the lag of a single partition keeps climbing.",
+              "Events for the same customer show up out of order in reports, even though the topic is ordered per partition.",
+              "Changing the partition count reroutes the hash and the old state disappears from the consumer's view."
+            ]
+          },
+          {
+            "type": "code",
+            "language": "bash",
+            "code": "# inspect partitions and leaders before blaming the consumer\nkafka-topics.sh --bootstrap-server localhost:9092 --describe --topic orders\n\n# read from the earliest offset printing partition, offset and key\nkcat -b localhost:9092 -t orders -o beginning -f 'p=%p o=%o k=%k\\n'\n\n# per-partition lag for one consumer group\nkafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group email-worker"
+          },
+          {
+            "type": "timeline",
+            "items": [
+              {
+                "year": "2003",
+                "title": "JMS standardises the queue model",
+                "text": "The Java Message Service specification standardises point-to-point queues and publish/subscribe, fixing the broker vocabulary that would dominate the following decade."
+              },
+              {
+                "year": "2011",
+                "title": "LinkedIn open-sources Kafka",
+                "text": "The distributed append-only log leaves LinkedIn as open source and proposes retention and replay instead of deleting each message the moment it is consumed."
+              },
+              {
+                "year": "2017",
+                "title": "Transactions and broker-side exactly-once",
+                "text": "Kafka 0.11 ships transactions and exactly-once processing inside the broker, making explicit that the guarantee stops at the cluster boundary."
+              },
+              {
+                "year": "2022",
+                "title": "KRaft retires ZooKeeper",
+                "text": "KRaft mode makes Kafka itself responsible for cluster metadata, reducing operations to a single system to install, monitor and recover."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "nKLjz1INBMA",
+            "title": "Kafka Transactions: *Exactly* Once Processing? (Jordan has no life)"
+          },
+          {
+            "type": "callout",
+            "text": "Delivery semantics are not a broker setting, they are a consumer contract. Default to at-least-once, write idempotent consumers from the first commit onward, and treat exactly-once for what it is: an event-identity problem, not a configuration checkbox."
+          }
+        ],
+        "requires": [
+          "distribuidos"
+        ],
+        "buildsOn": "Skeleton of Messaging and streaming: Kafka and delivery semantics: full content coming with the real article.",
+        "depth": 3,
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Conveyor_system_in_a_factory.jpg/960px-Conveyor_system_in_a_factory.jpg",
+          "alt": "Conveyor belt system in a factory",
+          "caption": "The belt never stops to ask who consumed: a queue decouples the pace of producers from the pace of readers.",
+          "credit": "falco, CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Conveyor_system_in_a_factory.jpg"
+        }
       },
       {
         "id": "armazenamento-distribuido",
@@ -68642,687 +69677,6 @@
         ],
         "buildsOn": "Operates virtualizacao-containers and tolerancia-falhas in cluster.",
         "depth": 2
-      },
-      {
-        "id": "replicacao-consistencia",
-        "areaId": "c11",
-        "title": "Replication, quorum, and consistency models",
-        "why": "Explains that replicating data only has value when it comes with explicit read and write guarantees for the client.",
-        "explainPrompt": "Explain, to someone using a database, the difference between eventual, causal, read-your-writes, and linearizable consistency, and what changes when a network partition takes part of the replicas offline.",
-        "readings": [
-          {
-            "title": "Consistency model — Wikipedia",
-            "url": "https://en.wikipedia.org/wiki/Consistency_model",
-            "desc": "The hierarchy of guarantees, from eventual to linearizable, and the ordering rules each one imposes."
-          },
-          {
-            "title": "Quorum (distributed computing) — Wikipedia",
-            "url": "https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29",
-            "desc": "How read and write quorums are formed and why R + W > N forces the two sets to intersect."
-          }
-        ],
-        "books": [
-          {
-            "title": "Designing Data-Intensive Applications",
-            "author": "Martin Kleppmann",
-            "chapter": "Chapter 5: Replication",
-            "desc": "Covers leader-based replication, replication lag, and eventual consistency before moving on to consensus, with the trade-offs of each choice."
-          }
-        ],
-        "quiz": [
-          {
-            "id": "rc17-q1",
-            "kind": "multiple",
-            "question": "In a system with N replicas, what is a quorum?",
-            "options": [
-              "The number of clients served at the same time",
-              "The total number of replicas in the cluster",
-              "The maximum time an operation may wait",
-              "The minimum number of replicas whose answers count for an operation to succeed"
-            ],
-            "correctIndex": 3,
-            "explanation": "A quorum is the minimum number of replicas that must respond for the operation to count; N is just the total number of copies."
-          },
-          {
-            "id": "rc17-q2",
-            "kind": "multiple",
-            "question": "With N = 3, W = 2, and R = 2, why does every read see the latest write?",
-            "options": [
-              "Because R + W > N guarantees that read and write sets intersect in at least one replica",
-              "Because the replicas synchronize through hardware",
-              "Because the leader forwards every read to itself",
-              "Because replicated data is immutable"
-            ],
-            "correctIndex": 0,
-            "explanation": "2 + 2 exceeds 3, so every read set intersects every write set; you just pick the newest version."
-          },
-          {
-            "id": "rc17-q3",
-            "kind": "multiple",
-            "question": "Which model requires every operation to appear to occur at a single instant, in real clock order?",
-            "options": [
-              "Eventual consistency",
-              "Linearizability",
-              "Causal consistency",
-              "Read-your-writes"
-            ],
-            "correctIndex": 1,
-            "explanation": "Linearizability gives every operation a single point on the timeline, respecting the real order in which they were called."
-          },
-          {
-            "id": "rc17-q4",
-            "kind": "multiple",
-            "question": "What does eventual consistency promise?",
-            "options": [
-              "That every read sees the latest write",
-              "That the system never becomes unavailable",
-              "That if writes stop, all replicas converge to the same value",
-              "That effects never appear before their causes"
-            ],
-            "correctIndex": 2,
-            "explanation": "Eventual consistency guarantees convergence once the flow of writes stops; along the way reads may vary."
-          },
-          {
-            "id": "rc17-q5",
-            "kind": "multiple",
-            "question": "A user changes her profile picture, reloads, and sees the old photo; she reloads again and sees the new one. What is the most likely cause?",
-            "options": [
-              "The write was rejected by the leader",
-              "The replica disk corrupted the file",
-              "The browser must clear its cache on every change",
-              "The first read after the write landed on a replica that was behind"
-            ],
-            "correctIndex": 3,
-            "explanation": "The write was accepted, but the following read was routed to a replica that had not replayed the change yet."
-          },
-          {
-            "id": "rc17-q6",
-            "kind": "multiple",
-            "question": "With N = 3, which configuration favors fast reads and accepts the risk of stale data?",
-            "options": [
-              "W = 1 and R = 1",
-              "W = 2 and R = 2",
-              "W = 3 and R = 3",
-              "W = 2 and R = 3"
-            ],
-            "correctIndex": 0,
-            "explanation": "W = 1 and R = 1 answers fast, but 1 + 1 does not exceed 3: there is no guaranteed intersection between reads and writes."
-          },
-          {
-            "id": "rc17-q7",
-            "kind": "multiple",
-            "question": "How do you guarantee read-your-writes for a specific client?",
-            "options": [
-              "Raise W to N on every write",
-              "Route the read to a replica that has already replayed that client's last write",
-              "Turn replication off while that client uses the system",
-              "Accept eventual consistency and nothing more"
-            ],
-            "correctIndex": 1,
-            "explanation": "Carry the position of the last write in the session and only read from replicas that have caught up to it."
-          },
-          {
-            "id": "rc17-q8",
-            "kind": "multiple",
-            "question": "During a network partition, what does a system on the AP side (available under partition) typically do?",
-            "options": [
-              "It refuses every write until the network returns",
-              "It converges instantly across the isolated replicas",
-              "It accepts writes on the isolated nodes and later has to reconcile divergences",
-              "It keeps linearizability at the cost of latency"
-            ],
-            "correctIndex": 2,
-            "explanation": "The AP side always answers, but concurrent writes in separate partitions diverge and require reconciliation afterwards."
-          },
-          {
-            "id": "rc17-q9",
-            "kind": "ordering",
-            "question": "Order the path of a write until it can be read with a quorum guarantee.",
-            "items": [
-              "The client sends the write to the leader, which records it with a version number.",
-              "The leader forwards the write to the other replicas and waits for W confirmations.",
-              "The write is considered accepted and the result returns to the client.",
-              "A read contacts R replicas, picks the newest version, and answers."
-            ],
-            "options": [
-              "a",
-              "b",
-              "c",
-              "d"
-            ],
-            "correctIndex": 0,
-            "explanation": "Without W confirmations the write does not count, and the read only finds the new version because the R and W sets intersect."
-          },
-          {
-            "id": "rc17-q10",
-            "kind": "match",
-            "question": "Match each model to the guarantee it actually delivers.",
-            "pairs": [
-              {
-                "id": "p1",
-                "left": "Linearizability",
-                "right": "Every operation appears to occur at a single instant, in real clock order."
-              },
-              {
-                "id": "p2",
-                "left": "Causal consistency",
-                "right": "An effect is never observed before the cause that produced it."
-              },
-              {
-                "id": "p3",
-                "left": "Eventual consistency",
-                "right": "Once writes stop, all replicas converge to the same value."
-              },
-              {
-                "id": "p4",
-                "left": "Read-your-writes",
-                "right": "The client always reads its own most recent write."
-              }
-            ],
-            "options": [
-              "a",
-              "b",
-              "c",
-              "d"
-            ],
-            "correctIndex": 0,
-            "explanation": "Each model defines a different level of visibility; mistaking read-your-writes for linearizability is the most common swap."
-          }
-        ],
-        "videos": [
-          {
-            "title": "Distributed Systems 5.2: Quorums",
-            "url": "https://www.youtube.com/watch?v=uNxl3BFcKSA",
-            "meta": "Martin Kleppmann",
-            "desc": "Quórum explicado por quem escreveu o livro de referência."
-          },
-          {
-            "title": "Consistency Models: System Design",
-            "url": "https://www.youtube.com/watch?v=uAqIa-mtjJ4",
-            "meta": "Knowledge Center",
-            "desc": "Os modelos de consistência comparados em uma passada."
-          }
-        ],
-        "content": [
-          {
-            "type": "lede",
-            "text": "A distributed system is one whose data lives on more than one machine connected by a network. To survive a node going down, it keeps copies of the same data, replicas. That is where a problem a single-machine database never faces shows up: a write accepted on one copy has not reached the others yet, and a read that lands on one of those copies returns the old value. This entry is about [replication](https://en.wikipedia.org/wiki/Replication_%28computing%29) and the [guarantees that hold under a network partition](https://en.wikipedia.org/wiki/CAP_theorem), the rules that state precisely what a client can and cannot observe. None of those guarantees is free: each one costs latency, availability, or reconciliation work."
-          },
-          {
-            "type": "heading",
-            "text": "Step 1 — The replica that fell behind"
-          },
-          {
-            "type": "paragraph",
-            "text": "Replicating is not copying once: it means keeping copies synchronized over time. In many databases, every write goes first to an elected node, the leader (or primary), and only then is forwarded to the followers. That forwarding runs through a queue or replication stream and takes time, milliseconds on a local network, seconds over a saturated link or across regions. Until the copy arrives, the replica is behind ([replication lag](https://en.wikipedia.org/wiki/Replication_%28computing%29)), and any read that lands on it sees the previous state. That is why two clients can look at the same record at the same instant and get different values."
-          },
-          {
-            "type": "paragraph",
-            "text": "The concrete failure looks like this: a user changes her profile picture, the write is accepted, the page reloads and shows the old photo; she reloads again and the new photo appears. Nothing broke, the load balancer simply sent the second request to another replica. The delay is not a defect of the storage engine: it is the price of holding more than one copy. The useful question stops being how to eliminate the delay and becomes what guarantee the client has while the delay lasts."
-          },
-          {
-            "type": "heading",
-            "text": "Step 2 — Read and write quorums"
-          },
-          {
-            "type": "paragraph",
-            "text": "A [quorum](https://en.wikipedia.org/wiki/Quorum_%28distributed_computing%29) is the minimum number of replicas whose answers count for an operation to succeed. With N replicas, you define a write quorum W (how many must confirm the write) and a read quorum R (how many must answer the query). If R + W > N, every read set intersects every write set in at least one replica, so at least one answer to the read carries the latest write. You then pick the newest version among the responses, using version numbers or timestamps. This is not magic: it is set arithmetic."
-          },
-          {
-            "type": "paragraph",
-            "text": "Example: N = 3, W = 2, R = 2; since 2 + 2 exceeds 3, the intersection is guaranteed. But the condition is necessary, not sufficient. If a replica in the write quorum was down and came back without the write, or if the write was confirmed by a temporary set of nodes (a sloppy quorum), the read can still return stale data even with R + W > N. Closing that gap requires read repair and anti-entropy, processes that compare copies and reconcile divergences after the fact. Without them, quorum intersection promises more than it delivers."
-          },
-          {
-            "type": "heading",
-            "text": "Step 3 — The consistency models and what each one costs"
-          },
-          {
-            "type": "paragraph",
-            "text": "A [consistency model](https://en.wikipedia.org/wiki/Consistency_model) is the contract between system and client: what it promises about the order and visibility of operations. From cheapest to most expensive: [eventual consistency](https://en.wikipedia.org/wiki/Eventual_consistency) only guarantees that if writes stop, all replicas converge to the same value, along the way, a read may return any intermediate state. Causal consistency guarantees an effect is never observed before its cause: whoever sees the answer also sees the question. Read-your-writes guarantees that a client sees its own writes. [Linearizability](https://en.wikipedia.org/wiki/Linearizability), the strongest of the four, guarantees that every operation appears to occur at a single instant, respecting real clock order."
-          },
-          {
-            "type": "paragraph",
-            "text": "Every step up costs coordination. Eventual consistency is cheap because each replica answers on its own without talking to the others; linearizability is expensive because it needs a round trip to a quorum before confirming, and that cost grows with the physical distance between regions. There is also a built-in side effect: the stronger the guarantee, the less the system can answer during a network failure. A consistency model is not a quality dial, it is a choice about where to put the cost."
-          },
-          {
-            "type": "heading",
-            "text": "Step 4 — CAP and PACELC without shortcuts"
-          },
-          {
-            "type": "paragraph",
-            "text": "The [CAP theorem](https://en.wikipedia.org/wiki/CAP_theorem) says that in the face of a network partition, when part of the nodes cannot talk to the rest, you cannot have linearizable consistency (C) and availability (A) at the same time: the system either answers with an error or answers with possibly stale data. The detail the pick two of three slogan hides is that C and A only conflict during the partition. In normal operation, with the whole network up, a system can offer both, and that distinction changes entirely what you should demand from a vendor."
-          },
-          {
-            "type": "paragraph",
-            "text": "[PACELC](https://en.wikipedia.org/wiki/PACELC) extends the theorem: if there is a partition (P), choose between availability (A) and consistency (C); otherwise (E, for else), choose between latency (L) and consistency (C). In other words, even with no failure at all, strong consistency costs latency, because every confirmation needs a round trip to the quorum. The real failure of that choice shows up when a link between data centers flaps: a system that promised linearizability starts returning errors (the CP side) or starts serving old data without warning (the AP side). Worse, on the AP side, if nobody resolves concurrent writes, replicas diverge for good, and converging later means discarding data someone already considered written."
-          },
-          {
-            "type": "heading",
-            "text": "Step 5 — Sessions and read-your-writes"
-          },
-          {
-            "type": "paragraph",
-            "text": "Almost every useful guarantee is per session, not global. A client does not need the whole world to see its write immediately; it needs not to lose sight of what it just wrote. The practical implementation is to pin the session to the leader, or to carry a token with the position of the last write (a log sequence number, the LSN) and route reads only to replicas that have already replayed up to that point. Without that care, a round-robin load balancer hands the read to a lagging replica and the user watches her change vanish and reappear, which destroys trust in the system faster than any outage would."
-          },
-          {
-            "type": "heading",
-            "text": "Step 6 — Hands on: measuring what the database promises"
-          },
-          {
-            "type": "paragraph",
-            "text": "Promising consistency in the design document is not enough; you have to configure it and measure it. In PostgreSQL, synchronous replication forces a commit to wait for a replica to confirm, and the system view pg_stat_replication shows how far behind each follower is, in bytes. If that number grows without bound, your system is technically consistent and practically unavailable, the commit sits waiting on a replica that cannot keep up with the workload."
-          },
-          {
-            "type": "list",
-            "items": [
-              "Set the guarantee per operation: not every read needs to see the latest write; route only the critical ones to the quorum.",
-              "Choose W and R by cost: a high W makes writes expensive and fragile; a high R makes reads expensive and slow.",
-              "Decide who resolves conflicts: without that, eventual consistency becomes permanent divergence.",
-              "Measure replication lag continuously and keep the history, not only the current instant.",
-              "Guarantee read-your-writes in the session before promising anything to the end user."
-            ]
-          },
-          {
-            "type": "code",
-            "language": "sql",
-            "code": "-- PostgreSQL: require one synchronous replica to confirm before accepting the write\nALTER SYSTEM SET synchronous_standby_names = 'FIRST 1 (replica_a, replica_b)';\nALTER SYSTEM SET synchronous_commit = 'on';\n\n-- How far behind each follower is, in bytes, right now\nSELECT client_addr, state, sent_lsn, replay_lsn,\n       (sent_lsn - replay_lsn) AS lag_bytes\nFROM pg_stat_replication\nORDER BY lag_bytes DESC;"
-          },
-          {
-            "type": "timeline",
-            "items": [
-              {
-                "year": "1979",
-                "title": "Weighted quorum",
-                "text": "Gifford formalizes weighted voting for replicated data: reads and writes now require a minimum number of votes, the basis of R and W."
-              },
-              {
-                "year": "2000",
-                "title": "CAP conjecture",
-                "text": "At PODC, Eric Brewer presents the idea that consistency, availability, and partition tolerance cannot all be kept at once."
-              },
-              {
-                "year": "2007",
-                "title": "Dynamo",
-                "text": "Amazon describes Dynamo, a database that trades strong consistency for availability and runs quorums in production."
-              },
-              {
-                "year": "2012",
-                "title": "PACELC",
-                "text": "Daniel Abadi extends CAP: outside a partition, the contest is between latency and consistency, and the cost shows daily."
-              }
-            ]
-          },
-          {
-            "type": "video",
-            "youtubeId": "WfZ33lhvvx4",
-            "title": "Strong Consistency & Linearizability Explained (CodeLucky)"
-          },
-          {
-            "type": "callout",
-            "title": "What to demand from any replicated system",
-            "text": "Before accepting any consistency promise, ask for three numbers: the write quorum and the read quorum (or the consistency level per operation), the replication lag measured in production, and the conflict resolution mechanism. Without those three, consistent is just a word in the README."
-          }
-        ],
-        "requires": [
-          "distribuidos"
-        ],
-        "buildsOn": "Skeleton of Replication, quorum, and consistency models: full content coming with the real article.",
-        "depth": 3,
-        "cover": {
-          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Datacenter.jpg/960px-Datacenter.jpg",
-          "alt": "Server room in a data center",
-          "caption": "The same data on several machines: replicating is easy, agreeing on which copy wins is the problem.",
-          "credit": "Wilweterings, public domain, via Wikimedia Commons",
-          "creditUrl": "https://commons.wikimedia.org/wiki/File:Datacenter.jpg"
-        }
-      },
-      {
-        "id": "mensageria-streaming",
-        "areaId": "c11",
-        "title": "Messaging and streaming: Kafka and delivery semantics",
-        "why": "Decouples services with durability before orchestrating sagas.",
-        "explainPrompt": "Explain why Kafka's exactly-once guarantee stops at the cluster boundary and what a consumer must implement to close the end-to-end guarantee when it writes to an external database.",
-        "readings": [
-          {
-            "title": "Message broker (Wikipedia)",
-            "url": "https://en.wikipedia.org/wiki/Message_broker",
-            "desc": "The component that sits between producers and consumers."
-          },
-          {
-            "title": "Event stream processing (Wikipedia)",
-            "url": "https://en.wikipedia.org/wiki/Event_stream_processing",
-            "desc": "What changes when the stream, not the record, is the unit."
-          }
-        ],
-        "books": [
-          {
-            "title": "Designing Data-Intensive Applications",
-            "author": "Martin Kleppmann",
-            "chapter": "Ch. 11: stream processing",
-            "desc": "Coloca o log distribuído no lugar certo do desenho de sistemas."
-          }
-        ],
-        "quiz": [
-          {
-            "id": "ms17-q1",
-            "question": "What is the structural difference between Kafka and a classic message queue?",
-            "options": [
-              "Both delete the message the moment the consumer acknowledges delivery.",
-              "Kafka keeps messages in memory and drops them when the broker restarts.",
-              "The classic queue retains the whole history on disk, while Kafka deletes the message as soon as the consumer acknowledges it.",
-              "Kafka appends records to an ordered, immutable log and consuming only advances a cursor; the classic queue deletes a message once someone consumes it."
-            ],
-            "correctIndex": 3,
-            "explanation": "The append-only log is the core difference: Kafka does not delete a message at the consumer's request, which is what makes retention and replay possible.",
-            "kind": "multiple"
-          },
-          {
-            "id": "ms17-q2",
-            "question": "Two events for the same order were written with the same key to a topic with eight partitions. What does Kafka guarantee?",
-            "options": [
-              "Ordering only inside the partition that got both; the same key lands there",
-              "It guarantees global ordering across every partition of the topic.",
-              "It guarantees no ordering at all, not even within a single partition.",
-              "It guarantees global ordering as long as the producer uses acks=all."
-            ],
-            "correctIndex": 0,
-            "explanation": "Ordering in Kafka is per partition. Because the key hashes to the same destination, events sharing a key keep their relative order.",
-            "kind": "multiple"
-          },
-          {
-            "id": "ms17-q3",
-            "question": "A consumer processes the batch and only then commits the offset. Which delivery semantics does it implement?",
-            "options": [
-              "At-most-once, because the commit happens after processing.",
-              "At-least-once: on a crash between processing and commit the message is reprocessed and may be duplicated.",
-              "Exactly-once, because the offset never runs ahead of processing.",
-              "None, because without transactions Kafka offers no guarantee at all."
-            ],
-            "correctIndex": 1,
-            "explanation": "Processing before committing guarantees nothing is lost, at the cost of duplicating whenever the failure lands in the window between the two operations.",
-            "kind": "multiple"
-          },
-          {
-            "id": "ms17-q4",
-            "question": "A consumer group with twelve instances reads a topic with eight partitions. What happens?",
-            "options": [
-              "The twelve instances share the eight partitions and each partition is read by one and a half instances.",
-              "The group is rejected and the coordinator refuses the surplus members.",
-              "Only eight instances get one partition each; the remaining four sit idle and process no messages.",
-              "Kafka automatically creates the four missing partitions to accommodate the instances."
-            ],
-            "correctIndex": 2,
-            "explanation": "Each partition is assigned to exactly one member of the group, so read parallelism is capped by the number of partitions.",
-            "kind": "multiple"
-          },
-          {
-            "id": "ms17-q5",
-            "question": "A team claims the pipeline is end-to-end exactly-once because the broker has transactions enabled, but the consumer writes to an external Postgres. Where is the gap?",
-            "options": [
-              "It is purely configuration: switching the consumer's isolation.level to read_committed is enough.",
-              "There is none: broker transactions cover any external system reached over JDBC.",
-              "The gap is only on the producer side, which must use acks=all to close the guarantee.",
-              "The broker transaction does not cover the write to Postgres; without an idempotency key at the destination, a reprocess writes the record twice."
-            ],
-            "correctIndex": 3,
-            "explanation": "The Kafka transaction covers writes to topics and the offset commit. Crossing into an external system makes end-to-end guarantees a matter of consumer idempotency.",
-            "kind": "multiple"
-          },
-          {
-            "id": "ms17-q6",
-            "question": "A group rebalances continuously and reads stall. The consumer takes 90 seconds per batch and the session timeout is 30 seconds. What is the most direct fix?",
-            "options": [
-              "Shrink the batch processed per poll and/or raise the timeout, so the member is not evicted for blowing the session before it finishes.",
-              "Increase the topic's partition count to spread the batch across more instances.",
-              "Disable auto-commit and let the broker advance the offset by itself.",
-              "Move the consumer onto the same host as the broker to cut network latency."
-            ],
-            "correctIndex": 0,
-            "explanation": "The group rebalances because the member is declared dead mid-batch. Shorter work per poll or a longer timeout removes the cause of the loop.",
-            "kind": "multiple"
-          },
-          {
-            "id": "ms17-q7",
-            "question": "A state topic holds the current balance of every account. A new consumer must rebuild the full state without reading years of events. Which configuration meets that requirement?",
-            "options": [
-              "Time-based retention of seven days with the delete policy running hourly.",
-              "cleanup.policy=compact, which keeps the latest version of each key and discards earlier ones.",
-              "Infinite retention, letting the consumer scan the log for the last offset of each key.",
-              "Disabling retention and partitioning by account so each partition holds a single key."
-            ],
-            "correctIndex": 1,
-            "explanation": "Compaction keeps the last value per key, so a new consumer rebuilds the complete state without replaying the entire history.",
-            "kind": "multiple"
-          },
-          {
-            "id": "ms17-q8",
-            "question": "Reading the orders topic with kcat you see every record with p=0, even though the topic has thirty partitions. What is the likely cause?",
-            "options": [
-              "The consumer is using a wrong starting offset and therefore only sees the first partition.",
-              "The broker has a single active leader and the other partitions lost their replicas.",
-              "The key sent by the producer is null or constant, so the partitioner spreads nothing and concentrates everything in one partition.",
-              "The producer uses acks=0, which forces every write onto partition zero."
-            ],
-            "correctIndex": 2,
-            "explanation": "With no key or a fixed key the hash never distributes, and all traffic lands in the same partition. It is the classic symptom of a badly chosen partition key.",
-            "kind": "multiple"
-          },
-          {
-            "id": "ms17-q9",
-            "question": "Order the steps of the incident in which a customer was charged twice for the same order.",
-            "items": [
-              "The broker declares the consumer dead after the timeout and reassigns the partition to another instance.",
-              "A batch is delivered to the consumer, which starts processing before committing the offset.",
-              "The new instance re-reads from the last committed offset and runs the payment a second time.",
-              "The process dies mid-processing without sending any acknowledgement to the broker."
-            ],
-            "explanation": "Duplication is born in the window between processing and committing: a crash mid-batch makes the group reclaim the partition and reprocess a message that was already applied.",
-            "kind": "ordering",
-            "options": [
-              "a",
-              "b",
-              "c",
-              "d"
-            ],
-            "correctIndex": 0
-          },
-          {
-            "id": "ms17-q10",
-            "question": "Match each delivery semantic or configuration to its observable consequence.",
-            "pairs": [
-              {
-                "id": "p1",
-                "left": "At-most-once",
-                "right": "Never duplicates, but loses the message when the process dies before processing it."
-              },
-              {
-                "id": "p2",
-                "left": "At-least-once",
-                "right": "Never loses, but duplicates whenever the failure happens between processing and the commit."
-              },
-              {
-                "id": "p3",
-                "left": "Exactly-once with broker transactions",
-                "right": "Holds for operations inside Kafka and stops holding the moment you cross into an external system."
-              },
-              {
-                "id": "p4",
-                "left": "Null message key",
-                "right": "Every record lands in the same partition and the ordering can no longer be parallelised."
-              }
-            ],
-            "explanation": "Each semantic is a point on the trade-off between losing and duplicating, and the partition key decides how much throughput the consumer can pull from the topic.",
-            "kind": "match",
-            "options": [
-              "a",
-              "b",
-              "c",
-              "d"
-            ],
-            "correctIndex": 0
-          }
-        ],
-        "videos": [
-          {
-            "title": "Kafka Delivery Semantics: At-Least-Once, At-Most-Once, Exactly-Once",
-            "url": "https://www.youtube.com/watch?v=V0c0qAP7sWk",
-            "meta": "Irtiza Hafiz",
-            "desc": "As três semânticas, uma por uma."
-          },
-          {
-            "title": "Apache Kafka Transactions: Message Delivery and Exactly-Once Semantics",
-            "url": "https://www.youtube.com/watch?v=Ki2D2o9aVl8",
-            "meta": "Confluent",
-            "desc": "Como o exactly-once é implementado de fato."
-          }
-        ],
-        "content": [
-          {
-            "type": "lede",
-            "text": "You have two services. One writes the order, the other has to send the confirmation email. While both live in the same process a function call is enough; once the second one goes down, the first goes down with it and the order disappears halfway. A [message queue](https://en.wikipedia.org/wiki/Message_queue) cuts that temporal dependency, but it introduces a sharper question: what happens when a consumer processes the same message twice, or when the [message broker](https://en.wikipedia.org/wiki/Message_broker) restarts in the middle of a write? Kafka reframed the whole discussion by swapping the classic queue for an append-only log, and that is exactly where delivery semantics stop being an implementation detail."
-          },
-          {
-            "type": "heading",
-            "text": "Step 1 — Queue or log: why the log changes everything"
-          },
-          {
-            "type": "paragraph",
-            "text": "A traditional queue hands each message to a single consumer and deletes it right after. If the consumer acknowledges the delivery and then dies before persisting the result, the message no longer exists anywhere, and you find out when a customer complains the order vanished. [Apache Kafka](https://en.wikipedia.org/wiki/Apache_Kafka) takes the opposite route: the producer appends records to an immutable, ordered log that nobody deletes on the consumer's behalf. Consuming becomes advancing a cursor across that log rather than popping an item off a stack."
-          },
-          {
-            "type": "image",
-            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Packages_on_UPS_conveyor_belt.jpg/960px-Packages_on_UPS_conveyor_belt.jpg",
-            "alt": "Packages on a conveyor belt in a logistics warehouse.",
-            "caption": "The package conveyor: each box travels alone, in order, and consumers take from the flow at their own pace, the ready-made metaphor of queue and streaming.",
-            "credit": "USDA photo, public domain, via Wikimedia Commons",
-            "creditUrl": "https://commons.wikimedia.org/wiki/File:Packages_on_UPS_conveyor_belt.jpg"
-          },
-          {
-            "type": "paragraph",
-            "text": "The failure mode moves with it. A message is no longer lost because of the consumer, it is lost because of the retention policy, which is an explicit knob somebody has to choose. The price is operational: a log keeps growing on disk even when nobody is reading, and the broker decides when to drop data. In exchange you get something classic queues never handed out for free, replay. If a bug produced wrong data for three hours, there is no putting the messages back on the queue; they are still there, at their original offsets."
-          },
-          {
-            "type": "heading",
-            "text": "Step 2 — Partitions, offsets and per-key ordering"
-          },
-          {
-            "type": "paragraph",
-            "text": "A topic is split into partitions, and each partition is an independent log with its own offset sequence. Unlike a [message queue](https://en.wikipedia.org/wiki/Message_queue), which offers a single stream, ordering here exists only inside a partition; across partitions, two records written in the same millisecond can be read in any sequence. So the useful question is not whether Kafka guarantees order, but order of what. If two events for the same order land in different partitions, the consumer can apply the cancellation before the creation and write an impossible state."
-          },
-          {
-            "type": "paragraph",
-            "text": "The message key picks the partition, through a hash. Keying by order ID keeps everything about that order in one partition and restores the ordering that actually matters. The cost is skew: a customer generating 80% of the traffic turns one partition into a bottleneck while the rest sit idle. Choosing the wrong key is the most expensive modelling mistake in this world, and it is usually discovered in production, when a topic with thirty partitions pushes everything through one."
-          },
-          {
-            "type": "heading",
-            "text": "Step 3 — Consumer groups and rebalancing"
-          },
-          {
-            "type": "paragraph",
-            "text": "Inside a consumer group, every partition is assigned to exactly one member. Adding instances raises throughput only up to the partition count: twelve instances reading eight partitions leave four running without processing anything, just burning memory. The assignment is not static. When a member joins, leaves or is declared dead, the coordinator triggers a rebalance and redistributes every partition."
-          },
-          {
-            "type": "paragraph",
-            "text": "Rebalancing is where theory meets the incident. While partitions are being moved they have no owner and reads stop. Under the old protocol, a process slow to handle a batch would be evicted for blowing the session timeout, rejoin, trigger another rebalance, and lock the group in a loop, the herd effect engineers call a rebalance storm. The fix is to cap per-batch processing time and adopt cooperative protocols, which move only the partitions that need moving instead of stopping the whole group."
-          },
-          {
-            "type": "heading",
-            "text": "Step 4 — The three delivery semantics"
-          },
-          {
-            "type": "paragraph",
-            "text": "At-most-once: the consumer advances the offset before processing. It is fast, it never duplicates, and it loses the message on every failure. At-least-once: process first, commit later. It never loses, and it duplicates whenever the process dies between processing and commit, including when the failure is only a network timeout and the work had already been done. That is the semantics you actually run on most systems, whatever the slide claims."
-          },
-          {
-            "type": "paragraph",
-            "text": "Exactly-once in Kafka covers operations internal to the broker, with transactions that bind the outgoing write and the offset commit into a single atomic step. The limit is the system boundary: the moment a consumer calls an external database, a payment API or sends an email, there is no cheap distributed transaction spanning both sides. The answer is not magic, it is design: a stable event id, a deduplication table and an idempotency key on the target system. End-to-end exactly-once is idempotency applied on every consumer that crosses the boundary."
-          },
-          {
-            "type": "heading",
-            "text": "Step 5 — Retention, replay and compaction"
-          },
-          {
-            "type": "paragraph",
-            "text": "Time-based retention decides how many days of history you can reprocess, and size-based retention protects the disk when volume explodes. The most common failure is not losing data: it is setting seven days to save money and discovering during an audit that the event in question was nine days old. Retention is a business decision wearing an infrastructure parameter as a disguise, and a team that never discusses it with the business ends up deciding blind."
-          },
-          {
-            "type": "paragraph",
-            "text": "Compaction attacks a different problem. On a state topic such as current price, balance or customer record, only the latest value per key matters, not the history of changes. A compacted topic keeps the last version of each key and discards the old ones, so a consumer joining today rebuilds the whole state without reading years of events. This is the substrate behind [change data capture](https://en.wikipedia.org/wiki/Change_data_capture) and materialized views kept alive by [event stream processing](https://en.wikipedia.org/wiki/Event_stream_processing)."
-          },
-          {
-            "type": "heading",
-            "text": "Step 6 — Hands on with kcat"
-          },
-          {
-            "type": "paragraph",
-            "text": "Before writing a line of code you need to see the log. kcat, formerly kafka-console-consumer, reads a topic from an arbitrary offset and prints the partition, the offset and the key of every record. That is how you confirm whether the key is really spreading the load. Running it against a production topic is uncomfortably revealing: it is common to find every message sitting in a single partition, and to realise the consumer was never the problem."
-          },
-          {
-            "type": "paragraph",
-            "text": "It is also worth describing the topic and checking the partition count before blaming the consumer for being slow. Consumer throughput has a structural ceiling, and it lives in the partition count, not in the number of replicas or the size of the cluster. The [publish–subscribe pattern](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern) gives you the fan-out, but partitions decide how much of that work can actually run at once."
-          },
-          {
-            "type": "list",
-            "items": [
-              "One partition absorbs almost all the traffic while the others stay under 5% utilisation.",
-              "Processing latency climbs in steps, always at the same hour, without any rise in volume.",
-              "Consumers sit idle while the lag of a single partition keeps climbing.",
-              "Events for the same customer show up out of order in reports, even though the topic is ordered per partition.",
-              "Changing the partition count reroutes the hash and the old state disappears from the consumer's view."
-            ]
-          },
-          {
-            "type": "code",
-            "language": "bash",
-            "code": "# inspect partitions and leaders before blaming the consumer\nkafka-topics.sh --bootstrap-server localhost:9092 --describe --topic orders\n\n# read from the earliest offset printing partition, offset and key\nkcat -b localhost:9092 -t orders -o beginning -f 'p=%p o=%o k=%k\\n'\n\n# per-partition lag for one consumer group\nkafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group email-worker"
-          },
-          {
-            "type": "timeline",
-            "items": [
-              {
-                "year": "2003",
-                "title": "JMS standardises the queue model",
-                "text": "The Java Message Service specification standardises point-to-point queues and publish/subscribe, fixing the broker vocabulary that would dominate the following decade."
-              },
-              {
-                "year": "2011",
-                "title": "LinkedIn open-sources Kafka",
-                "text": "The distributed append-only log leaves LinkedIn as open source and proposes retention and replay instead of deleting each message the moment it is consumed."
-              },
-              {
-                "year": "2017",
-                "title": "Transactions and broker-side exactly-once",
-                "text": "Kafka 0.11 ships transactions and exactly-once processing inside the broker, making explicit that the guarantee stops at the cluster boundary."
-              },
-              {
-                "year": "2022",
-                "title": "KRaft retires ZooKeeper",
-                "text": "KRaft mode makes Kafka itself responsible for cluster metadata, reducing operations to a single system to install, monitor and recover."
-              }
-            ]
-          },
-          {
-            "type": "video",
-            "youtubeId": "nKLjz1INBMA",
-            "title": "Kafka Transactions: *Exactly* Once Processing? (Jordan has no life)"
-          },
-          {
-            "type": "callout",
-            "text": "Delivery semantics are not a broker setting, they are a consumer contract. Default to at-least-once, write idempotent consumers from the first commit onward, and treat exactly-once for what it is: an event-identity problem, not a configuration checkbox."
-          }
-        ],
-        "requires": [
-          "distribuidos"
-        ],
-        "buildsOn": "Skeleton of Messaging and streaming: Kafka and delivery semantics: full content coming with the real article.",
-        "depth": 3,
-        "cover": {
-          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Conveyor_system_in_a_factory.jpg/960px-Conveyor_system_in_a_factory.jpg",
-          "alt": "Conveyor belt system in a factory",
-          "caption": "The belt never stops to ask who consumed: a queue decouples the pace of producers from the pace of readers.",
-          "credit": "falco, CC0, via Wikimedia Commons",
-          "creditUrl": "https://commons.wikimedia.org/wiki/File:Conveyor_system_in_a_factory.jpg"
-        }
       },
       {
         "id": "service-mesh-observabilidade",
@@ -70712,360 +71066,6 @@
           "caption": "Before the cloud, the planet was already wired: multi-region means choosing where failure can happen without taking everything down.",
           "credit": "Bibliothèque nationale de France, public domain, via Wikimedia Commons",
           "creditUrl": "https://commons.wikimedia.org/wiki/File:The_telegraph_communications_of_the_world_-_afforded_by_the_submarine_cables,_the_principal_land_lines,_and_the_radio_stations_-_btv1b53158302t_(2_of_2).jpg"
-        }
-      },
-      {
-        "id": "chaos-resiliencia",
-        "areaId": "c11",
-        "title": "Chaos engineering and resilience (SLOs, game days)",
-        "why": "Tests the resilience you designed under controlled injected failure.",
-        "explainPrompt": "Explain the difference between passing the test suite and surviving the loss of a zone, using SLOs, an error budget and a chaos experiment with hypothesis, scope and a stop button.",
-        "readings": [
-          {
-            "title": "Chaos engineering (Wikipedia)",
-            "url": "https://en.wikipedia.org/wiki/Chaos_engineering",
-            "desc": "The discipline of injecting failure on purpose, with method."
-          },
-          {
-            "title": "Service-level objective (Wikipedia)",
-            "url": "https://en.wikipedia.org/wiki/Service-level_objective",
-            "desc": "The number an error budget is built from."
-          }
-        ],
-        "books": [
-          {
-            "title": "Release It! Design and Deploy Production-Ready Software",
-            "author": "Michael T. Nygard",
-            "chapter": "Ch. 4-5: stability patterns, circuit breaker, bulkhead",
-            "desc": "The pattern catalog that keeps a small failure from taking the whole system down."
-          }
-        ],
-        "quiz": [
-          {
-            "id": "cr17-q1",
-            "question": "What is the core difference between test coverage and resilience?",
-            "options": [
-              "Tests measure latency in production; resilience measures branch coverage.",
-              "They are synonyms once coverage passes 80%.",
-              "Tests exist only for distributed code; resilience applies to monoliths.",
-              "Tests verify code behavior with healthy dependencies; resilience verifies behavior under environment failure."
-            ],
-            "correctIndex": 3,
-            "explanation": "Coverage exercises the happy path and logic branches; it never exercises dependency failure, which is what resilience is about.",
-            "kind": "multiple"
-          },
-          {
-            "id": "cr17-q2",
-            "question": "What is an SLI?",
-            "options": [
-              "A raw measurement of the service, such as latency or error rate.",
-              "The error budget remaining in the window.",
-              "The process of injecting faults into production.",
-              "The contractual availability target agreed with the customer."
-            ],
-            "correctIndex": 0,
-            "explanation": "An SLI is the raw measurement; the SLO is the target on it and the error budget is the tolerance left over.",
-            "kind": "multiple"
-          },
-          {
-            "id": "cr17-q3",
-            "question": "What is an error budget?",
-            "options": [
-              "The monthly cost of the failover infrastructure.",
-              "The amount of unavailability the SLO permits before it counts as a violation.",
-              "The number of retries allowed per request.",
-              "The list of exceptions authorized in a postmortem."
-            ],
-            "correctIndex": 1,
-            "explanation": "The error budget translates the SLO into available time to fail; when it runs out, priority moves from features to stabilization.",
-            "kind": "multiple"
-          },
-          {
-            "id": "cr17-q4",
-            "question": "In a chaos engineering experiment, what is the 'steady state'?",
-            "options": [
-              "The test environment fully isolated from production.",
-              "The set of servers left without load during the test.",
-              "A measurable definition of normal behavior (e.g. error rate and latency) used as a baseline.",
-              "The resource configuration reserved for emergencies."
-            ],
-            "correctIndex": 2,
-            "explanation": "Steady state is the measurable baseline: without it there is no way to say whether the experiment confirmed or refuted the hypothesis.",
-            "kind": "multiple"
-          },
-          {
-            "id": "cr17-q5",
-            "question": "A service goes into a retry storm after a partial failure. Which change attacks the cause?",
-            "options": [
-              "Raise the number of attempts to 10.",
-              "Cut the server timeout to 50 ms.",
-              "Remove the circuit breaker to give the service more chances.",
-              "Add jitter to the backoff to desynchronize the clients."
-            ],
-            "correctIndex": 3,
-            "explanation": "Jitter desynchronizes the attempts; raising attempts or removing the circuit breaker only amplifies the load.",
-            "kind": "multiple"
-          },
-          {
-            "id": "cr17-q6",
-            "question": "A service's internal timeout is 60 s, but the client gives up at 10 s. What is the problem?",
-            "options": [
-              "The server keeps working on a response nobody will receive, consuming resources for 60 s.",
-              "None: different timeouts are independent and safe.",
-              "The client should have a longer timeout than the server to leave margin.",
-              "DNS will resolve the address twice and produce an error."
-            ],
-            "correctIndex": 0,
-            "explanation": "An internal timeout longer than the client's keeps work alive with no consumer, spending resources and hiding the error in the metric.",
-            "kind": "multiple"
-          },
-          {
-            "id": "cr17-q7",
-            "question": "Put the steps of a chaos experiment in the correct order.",
-            "items": [
-              "Define the steady state with metrics and a window.",
-              "Write the hypothesis and what would prove it wrong.",
-              "Choose the minimal scope and secure the stop button.",
-              "Inject the fault inside the scope and watch the metrics.",
-              "Run the blameless postmortem and record what the hypothesis got wrong."
-            ],
-            "explanation": "The experiment follows steady state, hypothesis, scope with stop button, injection, and only then the postmortem.",
-            "kind": "ordering",
-            "options": [
-              "a",
-              "b",
-              "c",
-              "d"
-            ],
-            "correctIndex": 0
-          },
-          {
-            "id": "cr17-q8",
-            "question": "Match each resilience pattern with the failure it prevents.",
-            "pairs": [
-              {
-                "id": "p1",
-                "left": "Timeout",
-                "right": "Stops a thread from waiting indefinitely on a dead dependency."
-              },
-              {
-                "id": "p2",
-                "left": "Backoff with jitter",
-                "right": "Keeps clients from synchronizing into retry bursts."
-              },
-              {
-                "id": "p3",
-                "left": "Circuit breaker",
-                "right": "Turns slow failure into fast failure by refusing to call."
-              },
-              {
-                "id": "p4",
-                "left": "Bulkhead",
-                "right": "Prevents one slow dependency from draining every other connection pool."
-              }
-            ],
-            "explanation": "Each pattern answers a distinct failure mode; treating retry as a timeout is the wrong remedy for the right symptom.",
-            "kind": "match",
-            "options": [
-              "a",
-              "b",
-              "c",
-              "d"
-            ],
-            "correctIndex": 0
-          },
-          {
-            "id": "cr17-q9",
-            "question": "Why is retry without jitter worse than no retry on a saturated service?",
-            "options": [
-              "It raises average latency but never the error rate.",
-              "It synchronizes clients, which repeat their attempts together and rebuild the peak that took the service down.",
-              "Jitter only matters for non-idempotent operations.",
-              "Without jitter the exponential backoff grows too fast and crashes the client."
-            ],
-            "correctIndex": 1,
-            "explanation": "Without jitter every client backs off and returns at the same instant, rebuilding the peak that took the service down.",
-            "kind": "multiple"
-          },
-          {
-            "id": "cr17-q10",
-            "question": "What best characterizes 'chaos without scope', the common mistake in the practice?",
-            "options": [
-              "Running the experiment for too long.",
-              "Injecting faults in production with no steady state, hypothesis or stop criterion.",
-              "Testing only in a staging environment.",
-              "Letting the experiment's author hold the stop button."
-            ],
-            "correctIndex": 2,
-            "explanation": "A fault injected with no steady state, hypothesis or stop criterion is just an outage, not an experiment.",
-            "kind": "multiple"
-          }
-        ],
-        "videos": [
-          {
-            "title": "Benchmarking SLOs using Chaos Engineering",
-            "url": "https://www.youtube.com/watch?v=2hAbBXzdqXI",
-            "meta": "SLOconf / Nobl9",
-            "desc": "Como caos e orçamento de erro se conectam."
-          },
-          {
-            "title": "Rolling out Error Budgets Across a 1000-Person Engineering Org",
-            "url": "https://www.youtube.com/watch?v=iDiLmKxr7n4",
-            "meta": "GOTO Conferences",
-            "desc": "Orçamento de erro em escala organizacional."
-          }
-        ],
-        "content": [
-          {
-            "type": "lede",
-            "text": "A system can pass its entire test suite and still go down when a single rack loses power, because a test checks the code you wrote, not the environment it assumes. The more parts you add, the more combinations of failure exist, which is the core problem of [fault tolerance](https://en.wikipedia.org/wiki/Fault_tolerance). This entry is about turning 'we think it holds' into a measured number, with [high availability](https://en.wikipedia.org/wiki/High_availability) treated as a claim to be proven rather than a property to be assumed."
-          },
-          {
-            "type": "heading",
-            "text": "Step 1 — What a unit test does not cover"
-          },
-          {
-            "type": "paragraph",
-            "text": "A green suite measures how your code behaves while everything around it responds. It does not measure what happens when the database takes thirty seconds, when DNS returns a stale address, or when a dependency vanishes mid-call. These are different categories of verification: the test answers 'is the calculation correct?'; resilience answers 'what does the user see when the world is broken?'."
-          },
-          {
-            "type": "image",
-            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/San_Francisco_in_ruin_edit2.jpg/960px-San_Francisco_in_ruin_edit2.jpg",
-            "alt": "Panorama of San Francisco in ruins after the 1906 earthquake, by George R. Lawrence.",
-            "caption": "San Francisco in ruins, 1906: the real failure does not announce itself, and it does not come one at a time. That is a system unit test, break it on purpose to see what still stands.",
-            "credit": "George R. Lawrence (1906), public domain, via Wikimedia Commons",
-            "creditUrl": "https://commons.wikimedia.org/wiki/File:San_Francisco_in_ruin_edit2.jpg"
-          },
-          {
-            "type": "paragraph",
-            "text": "The consequence shows up in real incidents, which rarely start with a logic bug. They start with an assumption, that the dependency answers quickly, that retry fixes it, that the timeout covers it. Every such assumption is an untested bet, and it is exactly this kind of bet that [chaos engineering](https://en.wikipedia.org/wiki/Chaos_engineering) exists to break before a customer does."
-          },
-          {
-            "type": "heading",
-            "text": "Step 2 — SLO, SLI and error budget: the number that decides when to stop"
-          },
-          {
-            "type": "paragraph",
-            "text": "An SLI is the raw measurement, latency, error rate, availability. An SLO is a target on that measurement over a window: 99.9% of requests under 300 ms in the last 30 days. The error budget is the complement: 0.1% of allowed unavailability, which over 30 days is roughly 43 minutes. It is not an aspiration; it is a budget the team spends."
-          },
-          {
-            "type": "paragraph",
-            "text": "The engineering value lies in what the number authorizes. While the budget holds, the team ships features aggressively and takes risk; when it burns, the axis shifts and effort goes to stabilization. That moves the argument away from which group thinks the system is unstable and into an auditable calculation tied directly to the real cost of the [service-level objective](https://en.wikipedia.org/wiki/Service-level_objective)."
-          },
-          {
-            "type": "heading",
-            "text": "Step 3 — A chaos experiment has a method"
-          },
-          {
-            "type": "paragraph",
-            "text": "Chaos is not shutting down a production server to see what happens. It is an experiment in the scientific sense: you declare the steady state in metrics (error rate below 0.5%, p99 latency below 400 ms), write the hypothesis ('if we take down one of the three nodes in zone B, traffic migrates and the error rate stays under 0.5% for no more than two minutes'), choose the smallest scope that still produces signal, and put the stop button in the hands of someone other than the author. The [Chaos Monkey](https://en.wikipedia.org/wiki/Chaos_Monkey) is the tool, not the method."
-          },
-          {
-            "type": "paragraph",
-            "text": "Who authorizes matters as much as what is injected. An experiment reaches a production-like environment only with a named owner, an agreed window, and an abort criterion written before it starts. The most expensive mistake in the practice is enthusiasm: starting with the whole zone, with no steady-state metric, and finding a real failure when the goal was only to test a hypothesis."
-          },
-          {
-            "type": "heading",
-            "text": "Step 4 — The patterns that survive failure"
-          },
-          {
-            "type": "paragraph",
-            "text": "A timeout is the only thing stopping a thread from waiting forever on a dependency that is already dead. Retry is safe only with exponential backoff and jitter, and only when the operation is idempotent. A [circuit breaker](https://en.wikipedia.org/wiki/Circuit_breaker_design_pattern) turns slow failure into fast failure: after N failures it stops calling for a period instead of amplifying the problem."
-          },
-          {
-            "type": "paragraph",
-            "text": "A bulkhead isolates resource pools so one slow dependency cannot consume every connection the others need. Graceful degradation means deciding in advance what the user sees when a scarce resource runs out, empty recommendations instead of an error page. Idempotency underpins all of it: without it, repeating a call duplicates effects and retry becomes the cause of the incident it was meant to fix."
-          },
-          {
-            "type": "heading",
-            "text": "Step 5 — Game day: runbook, roles and a blameless postmortem"
-          },
-          {
-            "type": "paragraph",
-            "text": "A game day is a rehearsal. Failure is injected in a controlled environment, with people and a clock, to test the human process as well: who notices, who decides, how long until rollback. Explicit roles prevent the usual confusion, a facilitator runs the script, an authorizer can abort at any moment, an observer records the timeline without trying to fix anything. This is [site reliability engineering](https://en.wikipedia.org/wiki/Site_reliability_engineering) applied as an exercise rather than as a document."
-          },
-          {
-            "type": "paragraph",
-            "text": "A blameless postmortem is not kindness; it is method. If an incident turns into a hunt for the responsible person, people withhold information on the next one and the system loses the only moment when the failure is fresh and everyone is looking at it. The target is the mechanism: which assumption broke, which alert did not fire, which document was wrong."
-          },
-          {
-            "type": "heading",
-            "text": "Step 6 — What goes wrong"
-          },
-          {
-            "type": "paragraph",
-            "text": "Retry storm: when the service is already saturated, every client that tries again multiplies the load and the system never recovers. Retry without jitter synchronizes clients, which repeat their attempts together and rebuild the peak that took everything down. A timeout longer than the client's is worse than useless, you spend resources producing an answer nobody will receive, and the metric still records success."
-          },
-          {
-            "type": "paragraph",
-            "text": "Chaos without scope, hypothesis or stop criterion produces no learning, only an incident. Paper resilience is common too: the circuit breaker configured but never tripped in a test; the failover designed, but whose credential expired months ago. Only the experiment reveals the gap between the design and what actually runs."
-          },
-          {
-            "type": "list",
-            "ordered": false,
-            "items": [
-              "Steady state declared in metrics before the fault injection is armed.",
-              "A falsifiable hypothesis: what you expect to see and what would prove you wrong.",
-              "The smallest scope that still produces signal, one node, one zone, a fraction of traffic.",
-              "A stop button held by someone other than the experiment's author.",
-              "An agreed window, a named owner and an abort criterion written down.",
-              "A timeline of what was injected, with data collected before, during and after.",
-              "A blameless postmortem scheduled even when the experiment passes."
-            ]
-          },
-          {
-            "type": "code",
-            "language": "python",
-            "code": "import random\nimport time\n\nclass TransientError(Exception):\n    pass\n\ndef call_with_retry(fn, attempts=5, base=0.2, cap=10.0):\n    # Retry is only safe for idempotent operations.\n    for attempt in range(attempts):\n        try:\n            return fn()\n        except TransientError:\n            if attempt == attempts - 1:\n                raise\n            delay = min(cap, base * (2 ** attempt))  # exponential backoff\n            delay = random.uniform(0, delay)         # full jitter\n            time.sleep(delay)"
-          },
-          {
-            "type": "timeline",
-            "title": "Timeline",
-            "items": [
-              {
-                "year": "2011",
-                "title": "Chaos Monkey leaves Netflix",
-                "text": "Netflix open-sources the Chaos Monkey, a tool that kills instances on purpose so the team treats failure as routine rather than as an exception."
-              },
-              {
-                "year": "2016",
-                "title": "The method gets a name and a number",
-                "text": "The community publishes the Principles of Chaos Engineering, and Google's SRE book popularizes SLO, SLI and error budget as engineering practice."
-              },
-              {
-                "year": "2019",
-                "title": "Chaos moves into containers",
-                "text": "Tools such as Chaos Mesh bring fault injection inside Kubernetes, making the experiment reproducible and versioned alongside the system."
-              },
-              {
-                "year": "2020",
-                "title": "The practice becomes a textbook",
-                "text": "Chaos Engineering consolidates hypothesis, scope and game day as a technique, separating the experiment from simply switching servers off."
-              }
-            ]
-          },
-          {
-            "type": "video",
-            "youtubeId": "6NIh-GsO1Kg",
-            "title": "Improving business resiliency with chaos engineering (GOTO 2021)"
-          },
-          {
-            "type": "callout",
-            "title": "How to study this entry",
-            "text": "Start with Step 2 and write, for a service you know, one SLI, one SLO and the corresponding error budget in minutes. Then write a chaos hypothesis with a minimal scope and a stop button, without running it. Only then read Step 4 and check, in your own code, how many of these patterns actually exist: timeout, retry with jitter, circuit breaker, bulkhead. Resilience is measured by what is configured and tested, not by what is designed."
-          }
-        ],
-        "requires": [
-          "tolerancia-falhas"
-        ],
-        "buildsOn": "Skeleton of Chaos engineering and resilience (SLOs, game days): full content coming with the real article.",
-        "depth": 3,
-        "cover": {
-          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Honda_Fit_-_Impact_Still.jpg/960px-Honda_Fit_-_Impact_Still.jpg",
-          "alt": "A crash-test car after impact",
-          "caption": "Crashing the car on purpose, with dummy and instrumentation, is what makes cars safe: chaos is that applied to software.",
-          "credit": "Calspan Corporation / National Highway Traffic Safety Administration, public domain, via Wikimedia Commons",
-          "creditUrl": "https://commons.wikimedia.org/wiki/File:Honda_Fit_-_Impact_Still.jpg"
         }
       },
       {

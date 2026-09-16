@@ -327,7 +327,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c11',
-    blockIds: ['distribuidos', 'consenso-raft', 'replicacao-sharding', 'consistencia-cap', 'relogios-distribuidos', 'tolerancia-falhas', 'streaming-kafka', 'armazenamento-distribuido', 'transacoes-saga', 'kubernetes-basico', 'replicacao-consistencia', 'mensageria-streaming', 'service-mesh-observabilidade', 'nuvem-multi-regiao', 'chaos-resiliencia', 'terraform-iac', 'cloud-aws', 'nuvem-devops', 'capstone-plataforma'],
+    blockIds: ['distribuidos', 'consenso-raft', 'replicacao-sharding', 'replicacao-consistencia', 'consistencia-cap', 'relogios-distribuidos', 'tolerancia-falhas', 'chaos-resiliencia', 'streaming-kafka', 'mensageria-streaming', 'armazenamento-distribuido', 'transacoes-saga', 'kubernetes-basico', 'service-mesh-observabilidade', 'terraform-iac', 'cloud-aws', 'nuvem-multi-regiao', 'nuvem-devops', 'capstone-plataforma'],
     pt: {
       name: 'Campo 13 — Distribuídos',
       tagline: 'Acordar sem centro: consistência sob partição.',

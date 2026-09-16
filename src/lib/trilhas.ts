@@ -253,10 +253,19 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'cripto-info', from: 9, to: 10, pt: { name: 'Criptografia e informação', tagline: 'Entropia, chave e o que significa segredo.' }, en: { name: 'Cryptography and information', tagline: 'Entropy, key and what secrecy means.' } },
   ],
   c11: [
-    { id: 'fundamentos', from: 0, to: 6, pt: { name: 'Fundamentos distribuídos', tagline: 'Sem centro: consenso, réplicas e CAP.' }, en: { name: 'Distributed fundamentals', tagline: 'No center: consensus, replicas and CAP.' } },
-    { id: 'dados', from: 6, to: 10, pt: { name: 'Dados e mensagens em escala', tagline: 'Streams, armazenamento e sagas entre serviços.' }, en: { name: 'Data and messages at scale', tagline: 'Streams, storage and sagas across services.' } },
-    { id: 'nuvem', from: 10, to: 16, pt: { name: 'Nuvem: containers, IaC e resiliência', tagline: 'Kubernetes, infraestrutura como código e caos.' }, en: { name: 'Cloud: containers, IaC and resilience', tagline: 'Kubernetes, infrastructure as code and chaos.' } },
-    { id: 'producao', from: 16, to: 19, pt: { name: 'Provedores e produção', tagline: 'Serviços de nuvem, operação e o projeto que amarra tudo.' }, en: { name: 'Providers and production', tagline: 'Cloud services, operations and the project that ties it all.' } }
+    { id: 'distribuidos', from: 0, to: 1, pt: { name: 'Sistemas distribuídos', tagline: 'Várias máquinas fingindo ser uma, com falha em todo lugar.' }, en: { name: 'Distributed systems', tagline: 'Several machines pretending to be one, with failure everywhere.' } },
+    { id: 'consenso', from: 1, to: 2, pt: { name: 'Consenso', tagline: 'Raft e Paxos: concordar apesar de queda e atraso.' }, en: { name: 'Consensus', tagline: 'Raft and Paxos: agreeing despite crashes and delays.' } },
+    { id: 'replicacao', from: 2, to: 4, pt: { name: 'Replicação e cópias', tagline: 'Manter o dado em vários lugares sem perder a conta.' }, en: { name: 'Replication and copies', tagline: 'Keeping data in several places without losing count.' } },
+    { id: 'cap', from: 4, to: 5, pt: { name: 'Consistência e CAP', tagline: 'O que CAP quer dizer de verdade, sem mito.' }, en: { name: 'Consistency and CAP', tagline: 'What CAP really means, without myth.' } },
+    { id: 'tempo', from: 5, to: 6, pt: { name: 'Tempo e ordem', tagline: 'Relógios lógicos: sem relógio global, quem veio antes?' }, en: { name: 'Time and order', tagline: 'Logical clocks: without a global clock, what came first?' } },
+    { id: 'falhas', from: 6, to: 8, pt: { name: 'Falhas e resiliência', tagline: 'Detectar, isolar e degradar com elegância.' }, en: { name: 'Failures and resilience', tagline: 'Detecting, isolating and degrading gracefully.' } },
+    { id: 'streaming', from: 8, to: 10, pt: { name: 'Streaming e mensageria', tagline: 'Kafka, offsets e semânticas de entrega.' }, en: { name: 'Streaming and messaging', tagline: 'Kafka, offsets and delivery semantics.' } },
+    { id: 'armazenamento', from: 10, to: 11, pt: { name: 'Armazenamento distribuído', tagline: 'GFS, Dynamo e S3: guardar byte em escala.' }, en: { name: 'Distributed storage', tagline: 'GFS, Dynamo and S3: storing bytes at scale.' } },
+    { id: 'transacoes', from: 11, to: 12, pt: { name: 'Transações distribuídas', tagline: '2PC, saga e outbox: a compra que atravessa serviços.' }, en: { name: 'Distributed transactions', tagline: '2PC, saga and outbox: the purchase crossing services.' } },
+    { id: 'kubernetes', from: 12, to: 14, pt: { name: 'Kubernetes', tagline: 'Pods, deploys, service mesh e observabilidade.' }, en: { name: 'Kubernetes', tagline: 'Pods, deploys, service mesh and observability.' } },
+    { id: 'nuvem', from: 14, to: 17, pt: { name: 'Nuvem', tagline: 'Terraform, AWS e multi-região: infraestrutura como código.' }, en: { name: 'Cloud', tagline: 'Terraform, AWS and multi-region: infrastructure as code.' } },
+    { id: 'devops', from: 17, to: 18, pt: { name: 'DevOps', tagline: 'A cultura e as práticas que juntam dev e operação.' }, en: { name: 'DevOps', tagline: 'The culture and practices that join dev and operations.' } },
+    { id: 'capstone', from: 18, to: 19, pt: { name: 'Capstone', tagline: 'Uma plataforma interna de verdade, com GitOps e tudo.' }, en: { name: 'Capstone', tagline: 'A real internal platform, with GitOps and all.' } },
   ],
   c12: [
     { id: 'fundamentos', from: 0, to: 3, pt: { name: 'Fundamentos e criptografia', tagline: 'Confidencialidade, integridade e a chave simétrica.' }, en: { name: 'Fundamentals and cryptography', tagline: 'Confidentiality, integrity and the symmetric key.' } },
