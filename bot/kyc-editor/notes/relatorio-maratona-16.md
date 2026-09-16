@@ -176,3 +176,9 @@ Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/
 ## Auditoria de links (não existia)
 - **Leituras ("aprofundar")**: 513 URLs distintas checadas — 387 responderam 200, 120 deram rate limit transitório do Wikimedia, 5 bloqueiam bot (403: Britannica, SPOJ) e **1 estava morto** (brilliant.org/wiki/dynamic-programming, 404) → trocado por `cp-algorithms.com/dynamic_programming/intro-to-dp.html` (200).
 - **Links de Wikipédia nos verbetes**: 2.570 distintos; amostra de 80 conferida depois de acertar o extrator de URL com parênteses balanceados (`Lua_(programming_language)`, `Pilha_(informática)` etc.) — nenhum link morto de verdade; os "404" iniciais eram corte do meu regex.
+
+## Integridade pt/en (checagem estrutural)
+- **287 blocos nos dois idiomas, com a MESMA sequência de blocos** (lede, headings, parágrafos, listas, timeline, keyTerms, figures, vídeo, callout): zero divergência de tipo, contagem ou ordem.
+- **Quiz**: 287 blocos, mesmos `id` na mesma ordem e mesmo `correctIndex` em pt e en, sempre.
+- Vídeos e leituras têm contagens diferentes em 13 e 2 blocos (esperado: a curadoria de vídeo é por idioma, canal brasileiro no pt, CS50/MIT no en). Mínimo por bloco: 2 vídeos e 2 leituras, garantido pelos testes.
+
