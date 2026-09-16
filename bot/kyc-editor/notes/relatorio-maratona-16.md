@@ -165,3 +165,6 @@ Todas as ondas aplicadas e verdes: K1–K5 (corrigidas por 4 subagents), c5 à m
 - `linker-loader-elf` ainda sem candidato de imagem no Commons (as buscas por ELF só devolvem logos e "Elf Aquitaine").
 - Repetição estilística de "o truque" (63×) em blocos diferentes.
 
+## Atores: 287/287 (fechado)
+Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/c11/c12/c14/c15 escritos à mão nesta sessão, e o último `cpu-hack` com Nisan, von Neumann e Wilkes). Cada bloco tem 3 a 4 atores com link de Wikipédia conferido HTTP 200 no idioma certo, sem retratos.
+
