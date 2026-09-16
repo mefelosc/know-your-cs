@@ -206,10 +206,14 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'cdn', from: 9, to: 10, pt: { name: 'CDN e borda', tagline: 'Servir de perto: latência, cache e custo.' }, en: { name: 'CDN and edge', tagline: 'Serving from nearby: latency, cache and cost.' } },
   ],
   c7: [
-    { id: 'consultar', from: 0, to: 2, pt: { name: 'Consultar: SQL', tagline: 'Perguntar ao banco nas duas linguagens que importam.' }, en: { name: 'Querying: SQL', tagline: 'Ask the database in the two languages that matter.' } },
-    { id: 'modelar', from: 2, to: 5, pt: { name: 'Modelar e normalizar', tagline: 'Desenhar o domínio e guardá-lo sem redundância.' }, en: { name: 'Model and normalize', tagline: 'Design the domain and store it without redundancy.' } },
-    { id: 'indices', from: 5, to: 7, pt: { name: 'Índices e otimizador', tagline: 'Fazer a consulta voar e entender por que ela voa.' }, en: { name: 'Indexes and optimizer', tagline: 'Make queries fly and understand why they fly.' } },
-    { id: 'escala', from: 7, to: 11, pt: { name: 'Transações, NoSQL e escala', tagline: 'Consistência, documentos e cópia de dados em produção.' }, en: { name: 'Transactions, NoSQL and scale', tagline: 'Consistency, documents and data copies in production.' } }
+    { id: 'sql', from: 0, to: 2, pt: { name: 'SQL', tagline: 'Consultar dados: do SELECT simples às janelas e CTEs.' }, en: { name: 'SQL', tagline: 'Querying data: from plain SELECT to windows and CTEs.' } },
+    { id: 'modelagem', from: 2, to: 4, pt: { name: 'Modelagem e normalização', tagline: 'Projetar o schema antes de escrever a primeira consulta.' }, en: { name: 'Modelling and normalisation', tagline: 'Designing the schema before writing the first query.' } },
+    { id: 'armazenamento', from: 4, to: 5, pt: { name: 'Armazenamento e índices', tagline: 'Como a linha vira página em disco: B+tree e LSM.' }, en: { name: 'Storage and indexes', tagline: 'How a row becomes a page on disk: B+tree and LSM.' } },
+    { id: 'otimizacao', from: 5, to: 7, pt: { name: 'Índices e otimizador', tagline: 'Fazer a consulta ler menos, e entender quem decide o plano.' }, en: { name: 'Indexes and optimiser', tagline: 'Making the query read less, and knowing who plans it.' } },
+    { id: 'transacoes', from: 7, to: 8, pt: { name: 'Transações', tagline: 'ACID na prática: o que acontece quando duas pessoas compram o último item.' }, en: { name: 'Transactions', tagline: 'ACID in practice: what happens when two people buy the last item.' } },
+    { id: 'nosql', from: 8, to: 9, pt: { name: 'NoSQL', tagline: 'Documento e chave-valor: quando abandonar a tabela.' }, en: { name: 'NoSQL', tagline: 'Document and key-value: when to drop the table.' } },
+    { id: 'replicacao', from: 9, to: 10, pt: { name: 'Replicação e backup', tagline: 'Cópia, atraso e restauração no ponto certo do tempo.' }, en: { name: 'Replication and backup', tagline: 'Copies, lag and restoring at the right point in time.' } },
+    { id: 'dados', from: 10, to: 11, pt: { name: 'Engenharia de dados', tagline: 'OLAP, ETL e warehouse: o dado saindo do operacional para a análise.' }, en: { name: 'Data engineering', tagline: 'OLAP, ETL and warehouse: data leaving operations for analysis.' } },
   ],
   c8: [
     { id: 'sintaxe', from: 0, to: 2, pt: { name: 'Sintaxe e autômatos', tagline: 'Gramática formal: o que uma linguagem aceita.' }, en: { name: 'Syntax and automata', tagline: 'Formal grammar: what a language accepts.' } },
