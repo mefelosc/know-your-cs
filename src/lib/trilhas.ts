@@ -126,9 +126,14 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     },
   ],
   c1: [
-    { id: 'discreta', from: 0, to: 3, pt: { name: 'Conjuntos, números e chance', tagline: 'O vocabulário da discreta e a aritmética do relógio.' }, en: { name: 'Sets, numbers and chance', tagline: 'The vocabulary of discrete math and clock arithmetic.' } },
-    { id: 'continua', from: 3, to: 5, pt: { name: 'Álgebra linear e cálculo', tagline: 'Vetores, matrizes e derivadas: a matemática que treina modelos.' }, en: { name: 'Linear algebra and calculus', tagline: 'Vectors, matrices and derivatives: the math that trains models.' } },
-    { id: 'ferramentas', from: 5, to: 9, pt: { name: 'Contagem, recorrência e custo', tagline: 'Contar, provar e medir o custo antes de escrever o algoritmo.' }, en: { name: 'Counting, recurrence and cost', tagline: 'Count, prove and measure cost before writing the algorithm.' } }
+    { id: 'conjuntos', from: 0, to: 1, pt: { name: 'Conjuntos e funções', tagline: 'A base de tudo: coleções, relações e o que liga um conjunto no outro.' }, en: { name: 'Sets and functions', tagline: 'The base of everything: collections, relations and what maps one set onto another.' } },
+    { id: 'numeros', from: 1, to: 2, pt: { name: 'Teoria dos números', tagline: 'Divisibilidade e aritmética modular, a matemática que virou criptografia.' }, en: { name: 'Number theory', tagline: 'Divisibility and modular arithmetic, the math that became cryptography.' } },
+    { id: 'probabilidade', from: 2, to: 3, pt: { name: 'Probabilidade e estatística', tagline: 'Media, variância e incerteza: o vocabulário para medir o que não é exato.' }, en: { name: 'Probability and statistics', tagline: 'Mean, variance and uncertainty: the vocabulary for measuring what is not exact.' } },
+    { id: 'algebra-linear', from: 3, to: 4, pt: { name: 'Álgebra linear', tagline: 'Vetores, matrizes e transformações: a linguagem dos gráficos e do machine learning.' }, en: { name: 'Linear algebra', tagline: 'Vectors, matrices and transformations: the language of graphics and machine learning.' } },
+    { id: 'calculo', from: 4, to: 5, pt: { name: 'Cálculo e otimização', tagline: 'Derivada e gradiente: como uma máquina acha o mínimo de uma função.' }, en: { name: 'Calculus and optimisation', tagline: 'Derivatives and gradients: how a machine finds the minimum of a function.' } },
+    { id: 'combinatoria', from: 5, to: 7, pt: { name: 'Contagem e recorrências', tagline: 'Contar sem listar e resolver o que se chama a si mesmo: indução do começo ao fim.' }, en: { name: 'Counting and recurrences', tagline: 'Counting without listing and solving what calls itself: induction from start to finish.' } },
+    { id: 'grafos', from: 7, to: 8, pt: { name: 'Grafos', tagline: 'Vértices, arestas e caminhos: o modelo que resolve de rotas a dependências.' }, en: { name: 'Graphs', tagline: 'Vertices, edges and paths: the model that solves everything from routes to dependencies.' } },
+    { id: 'big-o', from: 8, to: 9, pt: { name: 'Complexidade (Big-O)', tagline: 'Comparar algoritmos sem cronômetro: custo cresce com quê?' }, en: { name: 'Complexity (Big-O)', tagline: 'Comparing algorithms without a stopwatch: what does the cost grow with?' } },
   ],
   c2: [
     { id: 'primeiros', from: 0, to: 3, pt: { name: 'Primeiros passos no código', tagline: 'Pensar como máquina, escrever Python e montar o ambiente.' }, en: { name: 'First steps in code', tagline: 'Think like a machine, write Python and set up the environment.' } },
