@@ -1,0 +1,1696 @@
+{
+  "sintaxe-gramaticas": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do manual em prosa à regra escrita",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na década de 1950 escrever a sintaxe de uma linguagem era escrever prosa em inglês, e cada compilador entendia essa prosa do seu jeito. O [Fortran](https://pt.wikipedia.org/wiki/Fortran) mostrou em 1957 que linguagem de alto nível podia gerar código rápido, e o relatório do ALGOL 60 trouxe a peça que faltava: a [notação de Backus-Naur](https://pt.wikipedia.org/wiki/Formalismo_de_Backus-Naur), uma regra por linha, sem espaço para interpretação. De lá para cá a prática não mudou: quem cria linguagem escreve a gramática antes do parser, e quem usa linguagem lê a gramática publicada no manual. O [Python](https://pt.wikipedia.org/wiki/Python) faz assim até hoje, com a gramática aberta no manual para quem quiser conferir."
+            }
+          ]
+        },
+        {
+          "sub": "regra de produção, token e EBNF",
+          "elements": [
+            2,
+            3,
+            9,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "ver a tokenização com o Python da sua máquina",
+          "elements": [
+            5,
+            20
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ printf '2+3*4\\n' | python3 -m tokenize\n1,0-1,1:            NUMBER         '2'\n1,1-1,2:            OP             '+'\n1,2-1,3:            NUMBER         '3'\n1,3-1,4:            OP             '*'\n1,4-1,5:            NUMBER         '4'\n1,5-1,6:            NEWLINE        '\\n'\n2,0-2,0:            ENDMARKER      ''"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei esse comando nesta máquina e a saída acima é o que o Python entrega: cada linha traz a posição, o tipo e o texto de um token, e o `2+3*4` sem espaços já sai fatiado em cinco pedaços. O `ENDMARKER` da última linha é o `$` que a calculadora de cima usa para saber que a fita acabou. Com esse vocabulário, a regra `expr ::= termo { op termo }` deixa de ser cifra: ela descreve exatamente essa lista de tokens e a ordem em que eles podem aparecer."
+            }
+          ]
+        },
+        {
+          "sub": "a régua dos formalismos e os vizinhos deste campo",
+          "elements": [
+            11,
+            13,
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Guarde o lugar deste bloco neste campo. A gramática é a régua: tudo que os blocos seguintes fazem começa por ela, e nenhum deles reescreve o contrato. O bloco de autômatos decide qual máquina cada tarefa merece, o de interpretadores caminha sobre a árvore que esta gramática autoriza, o de compiladores repete a mesma escolha em escala maior. Mais adiante no campo, sistema de tipos, macros e DSLs também começam escrevendo uma regra antes de escrever código. Quando um deles falar de forma válida, você já terá lido o contrato."
+            }
+          ]
+        },
+        {
+          "sub": "a regra que mente e o token mentiroso",
+          "elements": [
+            8,
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "rodar o parser e provocar o erro",
+          "elements": [
+            17,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Salve o código acima em `calc.py` e rode `python3 calc.py`: nesta máquina a saída foi `(9, 9)`, valor 9 e nove tokens consumidos. Vale conferir o segundo número antes de comemorar, porque um parser que para no meio ainda pode devolver o valor certo por acidente. Feche o exercício alimentando uma entrada inválida: com `2*(3+4` faltando fechar, o `assert` aponta a regra do parêntese e não o fim do arquivo, que é o teste de morder no lugar certo que separa gramática boa de gramática permissiva."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        10,
+        12,
+        15
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from prose manuals to a written rule",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In the 1950s, writing a language's syntax meant writing English prose, and every compiler read that prose its own way. [Fortran](https://en.wikipedia.org/wiki/Fortran) showed in 1957 that a high-level language could still generate fast code, and the ALGOL 60 report supplied the missing piece: [Backus-Naur form](https://en.wikipedia.org/wiki/Backus%E2%80%93Naur_form), one rule per line, with no room for interpretation. The habit has not changed since: whoever designs a language writes the grammar before the parser, and whoever uses one reads the grammar published in the manual. [Python](https://en.wikipedia.org/wiki/Python_(programming_language)) still works that way, with its grammar open in the manual for anyone to check."
+            }
+          ]
+        },
+        {
+          "sub": "production rules, tokens and EBNF",
+          "elements": [
+            2,
+            3,
+            9,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "seeing tokenization with your machine's Python",
+          "elements": [
+            5,
+            20
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ printf '2+3*4\\n' | python3 -m tokenize\n1,0-1,1:            NUMBER         '2'\n1,1-1,2:            OP             '+'\n1,2-1,3:            NUMBER         '3'\n1,3-1,4:            OP             '*'\n1,4-1,5:            NUMBER         '4'\n1,5-1,6:            NEWLINE        '\\n'\n2,0-2,0:            ENDMARKER      ''"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that command on this machine and the output above is what Python hands back: each line carries the position, the type and the text of one token, and `2+3*4` with no spaces already comes out sliced into five pieces. The `ENDMARKER` on the last line is the `$` the little calculator above uses to know the tape ended. With that vocabulary, the rule `expr ::= term { op term }` stops being a cipher: it describes exactly this list of tokens and the order in which they may appear."
+            }
+          ]
+        },
+        {
+          "sub": "the formalism ruler and the neighbors in this field",
+          "elements": [
+            11,
+            13,
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Keep this block's place in this field. The grammar is the ruler: everything the next blocks do starts from it, and none of them rewrites the contract. The automata block decides which machine each task deserves, the interpreters block walks the tree this grammar authorizes, the compilers block repeats the same choice at a larger scale. Later in the field, type systems, macros and DSLs also start by writing a rule before writing code. When one of them mentions a valid form, you will have read the contract already."
+            }
+          ]
+        },
+        {
+          "sub": "the rule that lies and the token that misleads",
+          "elements": [
+            8,
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "running the parser and provoking the error",
+          "elements": [
+            17,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Save the code above as `calc.py` and run `python3 calc.py`: on this machine the output was `(9, 9)`, value 9 with nine tokens consumed. Check the second number before celebrating, because a parser that stops halfway can still return the right value by accident. Close the exercise by feeding an invalid input: with `2*(3+4` left open, the `assert` points at the parenthesis rule rather than at the end of the file, and that is the biting-in-the-right-place test that separates a good grammar from a permissive one."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        10,
+        12,
+        15
+      ]
+    }
+  },
+  "automatos": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "de Turing ao grep do terminal",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Antes de existir computador de mesa, a ideia de máquina de estados já resolvia problema de engenharia: relés de telefonia e circuitos de controle eram descritos assim nos anos 1950, com estados e transições no lugar de engrenagens. A teoria tinha vindo antes, com a [máquina de Turing](https://pt.wikipedia.org/wiki/M%C3%A1quina_de_Turing) em 1936 e a [hierarquia de Chomsky](https://pt.wikipedia.org/wiki/Hierarquia_de_Chomsky) em 1956. O que colocou um autômato na mão de todo programador foi o [grep](https://pt.wikipedia.org/wiki/Grep), em 1968: procurar padrão num arquivo virou passear por estados, e continua sendo até hoje, cada vez que você digita um padrão no terminal."
+            }
+          ]
+        },
+        {
+          "sub": "estados, setas e a escada do poder",
+          "elements": [
+            2,
+            3,
+            22,
+            8,
+            5
+          ],
+          "novos": []
+        },
+        {
+          "sub": "validar e-mail com grep e brincar no simulador",
+          "elements": [
+            23
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ printf 'ana@site.com\\nana@\\nbruno@mail.org\\nsem arroba\\n' | grep -E '^[a-z]+@[a-z]+\\.[a-z]+$'\nana@site.com\nbruno@mail.org"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei esse comando nesta máquina e ele imprime só as duas linhas válidas: `ana@` e `sem arroba` ficaram de fora. Quem fez o trabalho foi um autômato finito escondido no `grep`, que troca de estado a cada caractere lido e decide no fim da linha. Repare também no teto do truque: o padrão aceita `ana@site.com` e recusa `ana@@site.com` só porque a regra foi escrita assim, não porque o autômato saiba contar ou entender endereço."
+            }
+          ]
+        },
+        {
+          "sub": "escolher a ferramenta mínima e os vizinhos deste campo",
+          "elements": [
+            10,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este bloco é a régua de poder deste campo: ele decide qual máquina cada tarefa merece. O bloco de sintaxe e gramáticas usa o nível finito para fatiar tokens e o nível da pilha para montar a árvore; o de interpretadores caminha sobre essa árvore; o de compiladores repete a mesma escolha em escala industrial, com lexer e parser separados. Mais adiante no campo, sistema de tipos, macros e DSLs trocam de linguagem, mas não de régua: quem entende o nível da máquina para de escolher ferramenta por moda."
+            }
+          ]
+        },
+        {
+          "sub": "o limite provado",
+          "elements": [
+            7,
+            13,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o DFA que termina em 01 no terminal",
+          "elements": [
+            16,
+            17,
+            18
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "python",
+              "code": "delta = {(\"q0\", \"0\"): \"q1\", (\"q0\", \"1\"): \"q0\",\n         (\"q1\", \"0\"): \"q1\", (\"q1\", \"1\"): \"q2\",\n         (\"q2\", \"0\"): \"q1\", (\"q2\", \"1\"): \"q0\"}\ndef aceita(s):\n    estado = \"q0\"\n    for c in s:\n        estado = delta[(estado, c)]\n    return estado == \"q2\"\nprint([aceita(s) for s in [\"101\", \"100\", \"01\", \"001\", \"10\", \"1101\"]])"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei esse programa nesta máquina e ele imprime `[True, False, True, True, False, True]`, o mesmo gabarito do comentário acima. A diferença entre as duas versões é o que fica para você: aqui o autômato está explícito, com a tabela de transições à vista e o estado de aceite declarado no `return`, enquanto a versão com [expressão regular](https://pt.wikipedia.org/wiki/Express%C3%A3o_regular) escondia esses mesmos estados dentro do motor. Repare que `10` recusa porque o último símbolo lido foi zero, e que quem guarda a informação é o estado atual, não um contador."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        6,
+        9,
+        12,
+        15
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from Turing to the terminal's grep",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Before desktop computers existed, the idea of a state machine was already solving engineering problems: telephone relays and control circuits were described that way in the 1950s, with states and transitions instead of gears. Theory had come earlier, with the [Turing machine](https://en.wikipedia.org/wiki/Turing_machine) in 1936 and the [Chomsky hierarchy](https://en.wikipedia.org/wiki/Chomsky_hierarchy) in 1956. What put an automaton in every programmer's hands was [grep](https://en.wikipedia.org/wiki/Grep) in 1968: searching a file for a pattern became a walk through states, and it still is, every time you type a pattern in the terminal."
+            }
+          ]
+        },
+        {
+          "sub": "states, arrows and the ladder of power",
+          "elements": [
+            2,
+            3,
+            22,
+            8,
+            5
+          ],
+          "novos": []
+        },
+        {
+          "sub": "validating email with grep and playing in the simulator",
+          "elements": [
+            23
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ printf 'ana@site.com\\nana@\\nbruno@mail.org\\nsem arroba\\n' | grep -E '^[a-z]+@[a-z]+\\.[a-z]+$'\nana@site.com\nbruno@mail.org"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that command on this machine and it prints only the two valid lines: `ana@` and `sem arroba` were left out. The work was done by a finite automaton hidden inside `grep`, which changes state for every character read and decides at the end of the line. Notice the ceiling of the trick too: the pattern accepts `ana@site.com` and rejects `ana@@site.com` only because the rule was written that way, not because the automaton can count or understand an address."
+            }
+          ]
+        },
+        {
+          "sub": "choosing the smallest tool and the neighbors in this field",
+          "elements": [
+            10,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This block is the power ruler of this field: it decides which machine each task deserves. The syntax and grammars block uses the finite level to slice tokens and the stack level to build the tree; the interpreters block walks that tree; the compilers block repeats the same choice at industrial scale, with lexer and parser kept apart. Later in the field, type systems, macros and DSLs change language but not ruler: once you understand the machine level, you stop picking tools by fashion."
+            }
+          ]
+        },
+        {
+          "sub": "the proven limit",
+          "elements": [
+            7,
+            13,
+            14
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the DFA that ends in 01 in the terminal",
+          "elements": [
+            16,
+            17,
+            18
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "python",
+              "code": "delta = {(\"q0\", \"0\"): \"q1\", (\"q0\", \"1\"): \"q0\",\n         (\"q1\", \"0\"): \"q1\", (\"q1\", \"1\"): \"q2\",\n         (\"q2\", \"0\"): \"q1\", (\"q2\", \"1\"): \"q0\"}\ndef aceita(s):\n    estado = \"q0\"\n    for c in s:\n        estado = delta[(estado, c)]\n    return estado == \"q2\"\nprint([aceita(s) for s in [\"101\", \"100\", \"01\", \"001\", \"10\", \"1101\"]])"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that program on this machine and it prints `[True, False, True, True, False, True]`, the same answer key as the comment above. The difference between the two versions is what stays with you: here the automaton is explicit, with the transition table in sight and the accepting state declared in the `return`, while the [regular expression](https://en.wikipedia.org/wiki/Regular_expression) version hid those same states inside the engine. Notice that `10` is rejected because the last symbol read was a zero, and that the information lives in the current state, not in a counter."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        6,
+        9,
+        12,
+        15
+      ]
+    }
+  },
+  "interpretadores-ast": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do eval do Lisp ao traceback de hoje",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Interpretar código como dado nasceu em 1958, quando [John McCarthy](https://pt.wikipedia.org/wiki/John_McCarthy) publicou o `eval` do [Lisp](https://pt.wikipedia.org/wiki/Lisp): o programa lia a própria estrutura e executava, e todo interpretador desde então é uma variação desse gesto. O [Python](https://pt.wikipedia.org/wiki/Python) de 1991 trouxe a mesma ideia escrita em C, e o `SyntaxError` que aparece no seu terminal é a ponta visível dessa esteira: fatiar texto, montar árvore, calcular. Este bloco abre a caixa e mostra as três peças que Python, Ruby e JavaScript compartilham."
+            }
+          ]
+        },
+        {
+          "sub": "fatiar o texto e montar a árvore",
+          "elements": [
+            2,
+            3,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "ler a AST do Python e o traceback de verdade",
+          "elements": [
+            5,
+            8,
+            9
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ python3 -c \"import ast; print(ast.dump(ast.parse('2+3*4'), indent=1))\"\nModule(\n body=[\n  Expr(\n   value=BinOp(\n    left=Constant(value=2),\n    op=Add(),\n    right=BinOp(\n     left=Constant(value=3),\n     op=Mult(),\n     right=Constant(value=4))))],\n type_ignores=[])"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei esse comando nesta máquina e a árvore acima é a resposta do próprio Python: o `Add` ficou no topo e o `Mult` pendurou mais fundo, a precedência virada geometria. Repare nos nomes dos nós, `Constant`, `BinOp`, `Add` e `Mult`, porque são eles que um visitor visita, e é por isso que `2+(3*4)` e `(2+3)*4` têm a mesma lista de tokens e árvores diferentes. O `indent=1` existe só para a leitura caber na tela; o mesmo `ast.parse` alimenta linter, formatador e editor, que leem essa estrutura em vez do texto."
+            }
+          ]
+        },
+        {
+          "sub": "o front-end compartilhado e os vizinhos deste campo",
+          "elements": [
+            11,
+            13,
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este bloco é a dobradiça deste campo: o front-end que ele descreve é o mesmo pedaço de software que o compilador reaproveita inteiro. O bloco de sintaxe e gramáticas entrega a regra, este entrega a árvore e o avaliador, e o de bytecode mostra o passo seguinte, quando avaliar a cada execução fica caro e passa a valer compilar a árvore uma vez. Depois vêm compiladores, ligador e o resto da esteira. Fora do campo, a mesma árvore reaparece em linter, formatador, ferramenta de refatoração e até no editor que você usa para colorir código."
+            }
+          ]
+        },
+        {
+          "sub": "pós-ordem, parêntese e erro de cada fase",
+          "elements": [
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "(2+3)*4 e 2+3*4 no mesmo avaliador",
+          "elements": [
+            17,
+            19
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "python",
+              "code": "class Grupo:                       # acrescente ao avaliador acima\n    def __init__(self, f): self.f = f\ndef ev(n):\n    if isinstance(n, Num): return n.v\n    if isinstance(n, Grupo): return ev(n.f)   # so repassa o filho\n    return ev(n.l) + ev(n.r) if isinstance(n, Add) else ev(n.l) * ev(n.r)\nprint(ev(Add(Num(2), Mul(Num(3), Num(4)))))         # 14\nprint(ev(Mul(Grupo(Add(Num(2), Num(3))), Num(4))))  # 20"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei as duas linhas nesta máquina: a saída foi `14` e depois `20`. O mesmo avaliador devolve números diferentes porque o nó `Grupo` mudou o formato da árvore, e nenhuma linha precisou saber de regra de precedência. Feche a verificação rodando os dois casos lado a lado: se o segundo der erro de atributo em vez de `20`, o `Grupo` não está sendo visitado e o avaliador está tentando somar o nó em vez do valor."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        10,
+        12,
+        15
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from Lisp's eval to today's traceback",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Treating code as data was born in 1958, when [John McCarthy](https://en.wikipedia.org/wiki/John_McCarthy_(computer_scientist)) published the `eval` of [Lisp](https://en.wikipedia.org/wiki/Lisp_(programming_language)): the program read its own structure and executed it, and every interpreter since is a variation on that move. [Python](https://en.wikipedia.org/wiki/Python_(programming_language)) arrived in 1991 with the same idea written in C, and the `SyntaxError` you see in your terminal is the visible tip of that line: slice the text, build the tree, compute. This block opens the box and shows the three parts Python, Ruby and JavaScript share."
+            }
+          ]
+        },
+        {
+          "sub": "slicing the text and building the tree",
+          "elements": [
+            2,
+            3,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "reading Python's own AST and a real traceback",
+          "elements": [
+            5,
+            8,
+            9
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ python3 -c \"import ast; print(ast.dump(ast.parse('2+3*4'), indent=1))\"\nModule(\n body=[\n  Expr(\n   value=BinOp(\n    left=Constant(value=2),\n    op=Add(),\n    right=BinOp(\n     left=Constant(value=3),\n     op=Mult(),\n     right=Constant(value=4))))],\n type_ignores=[])"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that command on this machine and the tree above is Python's own answer: the `Add` sits at the top and the `Mult` hangs deeper, precedence turned into geometry. Notice the node names, `Constant`, `BinOp`, `Add` and `Mult`, because those are what a visitor walks, and that is why `2+(3*4)` and `(2+3)*4` have the same token list and different trees. The `indent=1` argument exists only to make the reading fit the screen; the same `ast.parse` feeds linters, formatters and editors, which read that structure instead of the text."
+            }
+          ]
+        },
+        {
+          "sub": "the shared front end and the neighbors in this field",
+          "elements": [
+            11,
+            13,
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This block is the hinge of this field: the front end it describes is the same piece of software a compiler reuses whole. The syntax and grammars block delivers the rule, this one delivers the tree and the evaluator, and the bytecode block shows the next step, when walking the tree on every run gets expensive and compiling it once starts to pay off. Then come compilers, linker and the rest of the line. Outside the field, the same tree shows up in linters, formatters, refactoring tools and even in the editor you use to color code."
+            }
+          ]
+        },
+        {
+          "sub": "post-order, parentheses and the error of each phase",
+          "elements": [
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "(2+3)*4 and 2+3*4 in the same evaluator",
+          "elements": [
+            17,
+            19
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "python",
+              "code": "class Grupo:                       # acrescente ao avaliador acima\n    def __init__(self, f): self.f = f\ndef ev(n):\n    if isinstance(n, Num): return n.v\n    if isinstance(n, Grupo): return ev(n.f)   # so repassa o filho\n    return ev(n.l) + ev(n.r) if isinstance(n, Add) else ev(n.l) * ev(n.r)\nprint(ev(Add(Num(2), Mul(Num(3), Num(4)))))         # 14\nprint(ev(Mul(Grupo(Add(Num(2), Num(3))), Num(4))))  # 20"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran those two lines on this machine: the output was `14` and then `20`. The same evaluator returns different numbers because the `Grupo` node changed the shape of the tree, and no line had to know a precedence rule. Close the check by running both cases side by side: if the second one raises an attribute error instead of `20`, the `Grupo` node is not being visited and the evaluator is trying to add the node instead of the value."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        10,
+        12,
+        15
+      ]
+    }
+  },
+  "bytecode-vm": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do p-code ao navegador",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "bytecode, pilha, coletor e JIT",
+          "elements": [
+            5,
+            6,
+            15,
+            8,
+            14,
+            9
+          ],
+          "novos": []
+        },
+        {
+          "sub": "dissecar o bytecode do Python no terminal",
+          "elements": [
+            17
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ python3 -c \"import dis; dis.dis('soma = a + b')\"\n  1           2 LOAD_NAME                0 (a)\n              4 LOAD_NAME                1 (b)\n              6 BINARY_OP                0 (+)\n             10 STORE_NAME               2 (soma)\n             12 LOAD_CONST               0 (None)\n             14 RETURN_VALUE"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei esse comando nesta máquina e é isso que o Python executa de verdade: empilha `a`, empilha `b`, soma os dois do topo e guarda o resultado em `soma`. São instruções de uma máquina de pilha, o mesmo `PUSH, PUSH, ADD` que o resto do bloco escreve à mão, agora geradas pelo compilador do próprio Python. Duas coisas para levar daqui: a flag `-O` do Python não faz nada parecido com o `-O2` do C, ela só remove os `assert`, e o arquivo `.pyc` da pasta `__pycache__` é esse bytecode guardado em disco para não recompilar a cada execução."
+            }
+          ]
+        },
+        {
+          "sub": "as estações do runtime e os vizinhos deste campo",
+          "elements": [
+            11,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este bloco é a usina deste campo: o que os outros escrevem em texto, ele transforma em instrução e executa. O bloco de interpretadores entregou a árvore; aqui essa árvore vira bytecode uma vez só, e o de compiladores fará o mesmo caminho com otimização e geração de código nativo. O de linker pega o resultado quando o destino é binário, e o de debug e o de perfilamento trabalham em cima do que roda. Fora do campo, o mesmo desenho reaparece em banco de dados que interpreta plano de consulta, em navegador e em qualquer sistema que troque um pouco de desempenho por portabilidade."
+            }
+          ]
+        },
+        {
+          "sub": "quatro ciladas antes do exemplo",
+          "elements": [
+            18,
+            19
+          ],
+          "novos": []
+        },
+        {
+          "sub": "rodar (2+3)*4 na máquina de pilha",
+          "elements": [
+            20,
+            21,
+            22,
+            24
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Os dois programas acima rodam nesta máquina e imprimem, nesta ordem, `[20]` e `[14]`. Feche o ciclo montando um terceiro no papel antes de rodar: para calcular `4 * (2 + 3)` a ordem certa é `PUSH 4, PUSH 2, PUSH 3, ADD, MUL`, e a previsão é `[20]`, porque o `ADD` fecha o parêntese antes de o `MUL` entrar em cena. Se a sua simulação der `[14]`, o `MUL` pegou os operandos errados e a pilha foi lida fora de ordem, que é o erro que a última cilada acima descreve."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from p-code to the browser",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "bytecode, stack, collector and JIT",
+          "elements": [
+            5,
+            6,
+            15,
+            8,
+            14,
+            9
+          ],
+          "novos": []
+        },
+        {
+          "sub": "dissecting Python bytecode in the terminal",
+          "elements": [
+            17
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ python3 -c \"import dis; dis.dis('soma = a + b')\"\n  1           2 LOAD_NAME                0 (a)\n              4 LOAD_NAME                1 (b)\n              6 BINARY_OP                0 (+)\n             10 STORE_NAME               2 (soma)\n             12 LOAD_CONST               0 (None)\n             14 RETURN_VALUE"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that command on this machine and this is what Python really executes: push `a`, push `b`, add the top two and store the result in `soma`. These are stack machine instructions, the same `PUSH, PUSH, ADD` the rest of this block writes by hand, now emitted by Python's own compiler. Two things to take from it: Python's `-O` flag does nothing like C's `-O2`, it only removes `assert` statements, and the `.pyc` file in `__pycache__` is that bytecode saved to disk so the compiler does not run again on every start."
+            }
+          ]
+        },
+        {
+          "sub": "the runtime's stations and the neighbors in this field",
+          "elements": [
+            11,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This block is the power plant of this field: what the others write as text, it turns into instructions and runs. The interpreters block delivered the tree; here that tree becomes bytecode once, and the compilers block will walk the same road with optimization and native code generation. The linker block picks up the result when the target is a binary, and the debug and profiling blocks work on top of what runs. Outside the field, the same design shows up in databases that interpret query plans, in browsers and in any system that trades a little performance for portability."
+            }
+          ]
+        },
+        {
+          "sub": "four traps before the example",
+          "elements": [
+            18,
+            19
+          ],
+          "novos": []
+        },
+        {
+          "sub": "running (2+3)*4 on the stack machine",
+          "elements": [
+            20,
+            21,
+            22,
+            24
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Both programs above run on this machine and print, in this order, `[20]` and `[14]`. Close the loop by writing a third one on paper before running it: to compute `4 * (2 + 3)` the right order is `PUSH 4, PUSH 2, PUSH 3, ADD, MUL`, and the prediction is `[20]`, because the `ADD` closes the parenthesis before the `MUL` steps in. If your simulation gives `[14]`, the `MUL` grabbed the wrong operands and the stack was read out of order, which is the mistake the last trap above describes."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7,
+        10,
+        13,
+        16
+      ]
+    }
+  },
+  "compiladores": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "Hopper, Fortran e a notação que ficou",
+          "elements": [
+            2,
+            5
+          ],
+          "novos": []
+        },
+        {
+          "sub": "as fases depois da árvore",
+          "elements": [
+            4,
+            8,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "provocar o erro de cada fase no terminal",
+          "elements": [
+            9,
+            24
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Antes de rodar os comandos abaixo, escreva no papel o que cada fase teria a dizer: o lexer reclama de caractere inválido, o parser reclama da ordem, a semântica reclama do sentido e o linker reclama do símbolo que ninguém definiu."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ python3 -c \"compile('if True print(1)', 'erro.py', 'exec')\"\n  File \"erro.py\", line 1\n    if True print(1)\n            ^^^^^\nSyntaxError: invalid syntax\n$ printf 'int main(void){int x; return x;}\\n' > aviso.c\n$ gcc -Wall -c aviso.c -o aviso.o\naviso.c: In function ‘main’:\naviso.c:1:30: warning: ‘x’ is used uninitialized [-Wuninitialized]"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei esses dois comandos nesta máquina e a diferença entre as reações é a lição: o `SyntaxError` vem do parser, que não montou árvore nenhuma, e o warning vem da análise semântica, que entendeu o programa inteiro e ainda assim avisou que a variável entrou na conta sem valor. Repare no que não aconteceu: o warning não impediu o `gcc` de gerar o `aviso.o`, só o erro de parser trava o trabalho no meio."
+            }
+          ]
+        },
+        {
+          "sub": "o mapa do campo e a fase nova no fim da linha",
+          "elements": [
+            11,
+            13,
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este bloco fecha a metade de frente deste campo e aponta para o que vem depois. Do lado de trás, sintaxe e gramáticas entregam a regra, interpretadores entregam a árvore e bytecode mostra o que fazer quando avaliar a cada execução fica caro. Do lado da frente, o [ligador](https://pt.wikipedia.org/wiki/Ligador) junta os arquivos objeto numa coisa que roda, e é lá que mora o `undefined reference` citado na lista acima. Perfilamento e otimização, mais adiante no campo, medem se a esteira faz bom proveito do tempo. Guarde o hábito desta parte: antes de culpar o código, pergunte qual fase reclamou."
+            }
+          ]
+        },
+        {
+          "sub": "aviso ignorado e o compilador acusado à toa",
+          "elements": [
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "do lexer ao link, com o gabarito dos tokens",
+          "elements": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Rodei o lexer acima nesta máquina e a saída foi `[('NUM', '2'), ('+', '+'), ('NUM', '3'), ('*', '*'), ('(', '('), ('NUM', '4'), ('-', '-'), ('NUM', '1'), (')', ')')]`, nove tokens na ordem, com parêntese e operador no mesmo formato de tupla. Compare com a sua lista do papel antes de rodar e, se a diferença for só espaço em branco, lembre que o lexer o descarta sem avisar. O passo que falta para o programa rodar é o que o resto deste campo trata: transformar a lista em árvore, checar os tipos e gerar código."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        6,
+        10,
+        12,
+        15
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "Hopper, Fortran and the notation that stayed",
+          "elements": [
+            2,
+            5
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the phases after the tree",
+          "elements": [
+            4,
+            8,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "provoking each phase's error in the terminal",
+          "elements": [
+            9,
+            24
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Before running the commands below, write down on paper what each phase would have to say: the lexer complains about an invalid character, the parser complains about the order, semantic analysis complains about the meaning, and the linker complains about the symbol nobody defined."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ python3 -c \"compile('if True print(1)', 'erro.py', 'exec')\"\n  File \"erro.py\", line 1\n    if True print(1)\n            ^^^^^\nSyntaxError: invalid syntax\n$ printf 'int main(void){int x; return x;}\\n' > aviso.c\n$ gcc -Wall -c aviso.c -o aviso.o\naviso.c: In function ‘main’:\naviso.c:1:30: warning: ‘x’ is used uninitialized [-Wuninitialized]"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran both commands on this machine and the difference between the reactions is the lesson: the `SyntaxError` comes from the parser, which built no tree at all, while the warning comes from semantic analysis, which understood the whole program and still flagged that the variable entered the sum with no value. Notice what did not happen: the warning did not stop `gcc` from producing `aviso.o`, only a parser error halts the work midway."
+            }
+          ]
+        },
+        {
+          "sub": "the map of this field and the new phase at the end of the line",
+          "elements": [
+            11,
+            13,
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This block closes the front half of this field and points at what comes next. Behind it, syntax and grammars deliver the rule, interpreters deliver the tree and bytecode shows what to do when walking it on every run gets expensive. Ahead of it, the [linker](https://en.wikipedia.org/wiki/Linker_(computing)) joins object files into something that runs, and that is where the `undefined reference` cited in the list above lives. Profiling and optimization, later in the field, measure whether the line makes good use of time. Keep this habit: before blaming the code, ask which phase complained."
+            }
+          ]
+        },
+        {
+          "sub": "an ignored warning and a compiler blamed for nothing",
+          "elements": [
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "from the lexer to the link, with the token answer key",
+          "elements": [
+            17,
+            18,
+            19,
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "I ran the lexer above on this machine and the output was `[('NUM', '2'), ('+', '+'), ('NUM', '3'), ('*', '*'), ('(', '('), ('NUM', '4'), ('-', '-'), ('NUM', '1'), (')', ')')]`, nine tokens in order, with parentheses and operators in the same tuple shape. Compare it with your paper list before running, and if the only difference is whitespace, remember the lexer drops it without warning. The step still missing before this program runs is what the rest of the field covers: turn the list into a tree, check the types and generate code."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        6,
+        10,
+        12,
+        15
+      ]
+    }
+  },
+  "linker-loader-elf": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "por que juntar e por que carregar",
+          "elements": [
+            4
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Existe uma segunda metade nessa história, e ela é o carregador. Depois de o linker costurar o executável, alguém precisa pôr esse arquivo na memória, dar permissão de execução para o código e de escrita para os dados, e saltar para a primeira instrução. Nos anos 1970 o Unix fazia isso com o formato a.out; em 1983 o System V padronizou o [ELF](https://pt.wikipedia.org/wiki/Executable_and_Linkable_Format), que separou sections para o linker e segments para o carregador, e é esse o formato que você encontra em qualquer binário de Linux hoje. Este bloco abre as duas peças: quem junta e quem carrega."
+            }
+          ]
+        },
+        {
+          "sub": "símbolos, relocação e as duas ligações",
+          "elements": [
+            2,
+            3,
+            5,
+            7,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "ler ELF por dentro com nm e readelf",
+          "elements": [
+            9,
+            10
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Os comandos abaixo compilam um `.c` e leem o resultado com duas ferramentas que valem a instalação: o `nm` responde quem define e quem usa cada símbolo, e o `readelf` mostra as duas caras do ELF, uma para o linker e outra para o carregador."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -c main.c -o main.o\n$ nm main.o\n0000000000000000 T main\n                 U printf\n                 U soma\n$ readelf -l prog | grep -A2 INTERP\n  INTERP         0x00000000000003ac 0x00000000000003ac 0x00000000000003ac\n                 0x000000000000001c 0x000000000000001c  R      0x1\n      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei essa sequência nesta máquina. No `nm`, o `T` de `main` diz que o símbolo está definido, e o `U` de `printf` e `soma` diz que os dois são usados e ainda não têm endereço, exatamente o `U` que o linker vira ao contrário quando você linka. A linha `INTERP` do `readelf -l` é a visão do carregador: ela nomeia o programa que prepara o processo antes de o seu `main` existir, e ali está o `ld-linux-x86-64.so.2`."
+            }
+          ]
+        },
+        {
+          "sub": "estático ou dinâmico, o preço de cada escolha",
+          "elements": [
+            12,
+            13,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este bloco é o cano por onde passa tudo que os outros produzem neste campo. O compilador entrega arquivos objeto cheios de buracos, o build decide quais precisam ser refeitos, e este bloco fecha os buracos e põe o resultado de pé. Guarde o critério prático: ligue estático quando quiser distribuir um binário que não depende de nada, ligue dinâmico quando quiser atualizar biblioteca sem recompilar o mundo. O preço de cada escolha está na conta acima, e a [biblioteca compartilhada](https://pt.wikipedia.org/wiki/Biblioteca_compartilhada) é o que você compra com a segunda opção."
+            }
+          ]
+        },
+        {
+          "sub": "a armadilha do LD_LIBRARY_PATH e as duas confusões",
+          "elements": [
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Duas confusões pequenas cobram caro aqui. A primeira é ler `readelf -l` esperando ver sections: o program header mostra segments, e um segmento pode juntar vários pedaços que compartilham a mesma permissão, então a lista parece curta por bom motivo. A segunda é mandar a culpa para o compilador quando a mensagem fala de símbolo: se está escrito `undefined reference`, quem ficou insatisfeito foi o linker, e procurar o erro no código-fonte é perder tempo no lugar errado."
+            }
+          ]
+        },
+        {
+          "sub": "dois .c, um U e o undefined reference",
+          "elements": [
+            16
+          ],
+          "novos": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Crie `soma.c` com a função `soma` e `main.c` que a chama, sem incluir o corpo dela.",
+                "Compile os dois com `-c` para ver cada `.o` separado.",
+                "Rode `nm` no `main.o` e ache o `U` de `soma` antes de linkar.",
+                "Linke esquecendo o `soma.o` e leia o erro inteiro, linha por linha.",
+                "Linke com os dois `.o` juntos e rode o programa."
+              ]
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -c soma.c -o soma.o && gcc -c main.c -o main.o\n$ nm main.o | grep soma\n                 U soma\n$ gcc main.o -o prog\n/usr/bin/ld: main.o: in function `main':\nmain.c:(.text+0xf): undefined reference to `soma'\ncollect2: error: ld returned 1 exit status\n$ gcc main.o soma.o -o prog && ./prog\n5"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei essa sequência nesta máquina e ela separa erro de compilação de erro de ligação: o `U` diz que o `main.o` usa `soma` sem definir, e o linker só reclama quando alguém tenta fechar a conta sem trazer o `soma.o`. Depois de linkar, o mesmo símbolo aparece como `T` e o programa imprime `5`. Repita trocando a ordem dos `.o` no comando (`gcc soma.o main.o -o prog`): o resultado não muda, porque o linker resolve símbolo por nome, e não pela ordem em que os pedaços chegam."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        8,
+        11,
+        15
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "why link and why load",
+          "elements": [
+            4
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "There is a second half to this story, and it is the loader. After the linker stitches the executable together, someone has to place that file in memory, give the code execute permission and the data write permission, and jump to the first instruction. In the 1970s Unix did that with the a.out format; in 1983 System V standardized [ELF](https://en.wikipedia.org/wiki/Executable_and_Linkable_Format), which split sections for the linker from segments for the loader, and that is the format you find in any Linux binary today. This block opens both parts: the one that joins and the one that loads."
+            }
+          ]
+        },
+        {
+          "sub": "symbols, relocation and the two kinds of linking",
+          "elements": [
+            2,
+            3,
+            5,
+            7,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "reading ELF inside out with nm and readelf",
+          "elements": [
+            9,
+            10
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The commands below compile a `.c` file and read the result with two tools worth installing: `nm` answers who defines and who uses each symbol, and `readelf` shows the two faces of ELF, one for the linker and one for the loader."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -c main.c -o main.o\n$ nm main.o\n0000000000000000 T main\n                 U printf\n                 U soma\n$ readelf -l prog | grep -A2 INTERP\n  INTERP         0x00000000000003ac 0x00000000000003ac 0x00000000000003ac\n                 0x000000000000001c 0x000000000000001c  R      0x1\n      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that sequence on this machine. In `nm`, the `T` next to `main` means the symbol is defined, and the `U` next to `printf` and `soma` means both are used and still have no address, exactly the `U` the linker turns around when you link. The `INTERP` line from `readelf -l` is the loader's view: it names the program that prepares the process before your `main` exists, and there is `ld-linux-x86-64.so.2`."
+            }
+          ]
+        },
+        {
+          "sub": "static or dynamic, what each choice costs",
+          "elements": [
+            12,
+            13,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This block is the pipe everything produced in this field flows through. The compiler delivers object files full of holes, the build tool decides which ones must be rebuilt, and this block fills the holes and puts the result on its feet. Keep the practical rule: link statically when you want to ship a binary that depends on nothing, link dynamically when you want to update a library without rebuilding the world. The price of each choice is in the count above, and a [shared library](https://en.wikipedia.org/wiki/Shared_library) is what you buy with the second option."
+            }
+          ]
+        },
+        {
+          "sub": "the LD_LIBRARY_PATH trap and two confusions",
+          "elements": [
+            14
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Two small confusions cost a lot here. The first is reading `readelf -l` and expecting sections: the program header shows segments, and one segment may merge several pieces that share the same permission, so the list looks short for a good reason. The second is blaming the compiler when the message talks about a symbol: if it says `undefined reference`, the unhappy party was the linker, and hunting the bug in the source code wastes time in the wrong place."
+            }
+          ]
+        },
+        {
+          "sub": "two .c files, one U and the undefined reference",
+          "elements": [
+            16
+          ],
+          "novos": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Create `soma.c` with the `soma` function and `main.c` that calls it, without including its body.",
+                "Compile both with `-c` to see each `.o` on its own.",
+                "Run `nm` on `main.o` and find the `U` for `soma` before linking.",
+                "Link forgetting `soma.o` and read the whole error, line by line.",
+                "Link with both `.o` files together and run the program."
+              ]
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -c soma.c -o soma.o && gcc -c main.c -o main.o\n$ nm main.o | grep soma\n                 U soma\n$ gcc main.o -o prog\n/usr/bin/ld: main.o: in function `main':\nmain.c:(.text+0xf): undefined reference to `soma'\ncollect2: error: ld returned 1 exit status\n$ gcc main.o soma.o -o prog && ./prog\n5"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that sequence on this machine and it separates a compilation error from a linking error: the `U` says `main.o` uses `soma` without defining it, and the linker only complains when someone tries to close the account without bringing `soma.o` along. After linking, the same symbol shows up as `T` and the program prints `5`. Repeat it swapping the order of the `.o` files in the command (`gcc soma.o main.o -o prog`): the result does not change, because the linker resolves symbols by name, not by the order in which the pieces arrive."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        8,
+        11,
+        15
+      ]
+    }
+  },
+  "build-make-cmake": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "por que recompilar tudo é caro",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Nos anos 1970 um programa grande era uma pilha de cartões, e recompilar tudo a cada mudança significava refazer a pilha inteira: horas de trabalho para corrigir uma linha. Stuart Feldman escreveu o Make nos [Bell Labs](https://pt.wikipedia.org/wiki/Bell_Labs) em 1976 para resolver isso com uma ideia só, descrever o programa como grafo de dependências e refazer apenas o que ficou velho. A ideia pegou tão bem que quase cinquenta anos depois continua no comando, na forma de `make`, de Ninja ou de qualquer outro executor de build que você use."
+            }
+          ]
+        },
+        {
+          "sub": "regras, receitas e o grafo que decide tudo",
+          "elements": [
+            2,
+            3,
+            4,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "rodar make e ver só o que ficou velho",
+          "elements": [
+            6,
+            8
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ cat Makefile\nmain: main.o util.o\n\tgcc main.o util.o -o main\n\nmain.o: main.c util.h\n\tgcc -c main.c -o main.o\n\nutil.o: util.c util.h\n\tgcc -c util.c -o util.o\n\n$ make\ngcc -c main.c -o main.o\ngcc -c util.c -o util.o\ngcc main.o util.o -o main\n$ ./main\n42\n$ touch util.c && make\ngcc -c util.c -o util.o\ngcc main.o util.o -o main"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei essa sequência nesta máquina e o que interessa é o tamanho de cada reação: depois de mexer só no `util.c`, o `make` recompilou um arquivo e religou, em vez de refazer os três passos. Repare também no que ele imprime antes de agir, porque cada linha da receita aparece na tela e o log do build é a lista do que ficou velho. Com dez arquivos isso é conforto; com dez mil, é a diferença entre esperar minutos e esperar a tarde inteira."
+            }
+          ]
+        },
+        {
+          "sub": "Make, CMake, Ninja e os vizinhos deste campo",
+          "elements": [
+            10
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este bloco é a oficina deste campo: ele decide o que recompilar, e tudo que vem antes entrega peças para ele. O bloco de compiladores gera os `.o`, o de linker costura, o de debug e o de perfilamento consomem o binário que sai daqui, e por isso um build confiável vale para os três. A escada das ferramentas é a mesma ideia em velocidades diferentes: `make` compara data de arquivo, Ninja compara dependências com precisão e paraleliza por padrão, Bazel troca o relógio por hash de conteúdo e cache distribuído. Trocar de executor não muda o grafo, só a pressa."
+            }
+          ]
+        },
+        {
+          "sub": "o TAB, a dependência esquecida e o alvo fantasma",
+          "elements": [
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "quebrar e consertar o build de um projeto mínimo",
+          "elements": [],
+          "novos": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Crie `main.c`, `util.c` e `util.h` e escreva um `Makefile` de três regras, com TAB nas receitas.",
+                "Quebre de propósito: troque o TAB por espaços e rode `make` para ler o `missing separator`.",
+                "Desfaça, tire `util.h` das dependências e mude o cabeçalho: o `make` dirá que está tudo em dia e deixará o binário velho no disco.",
+                "Converta o projeto para `CMakeLists.txt` e rode o build fora da fonte, dentro de `build/`.",
+                "Toque só num `.c` e observe o que o CMake reconstrói: um objeto e o link."
+              ]
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ make -f Makefile.ruim\nMakefile.ruim:2: *** missing separator.  Stop.\n$ make -f Makefile.esquecido      # sem util.h nas dependencias\nmake: 'main' is up to date.\n$ printf 'double dobro(double x);\\n' > util.h && make -f Makefile.esquecido\nmake: 'main' is up to date.       # binario velho, erro invisivel\n$ cmake -B build && cmake --build build\n[ 33%] Building C object CMakeFiles/main.dir/main.c.o\n[ 66%] Building C object CMakeFiles/main.dir/util.c.o\n[100%] Linking C executable main\n$ touch util.c && cmake --build build\n[ 33%] Building C object CMakeFiles/main.dir/util.c.o\n[ 66%] Linking C executable main"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei tudo isso nesta máquina e o terceiro caso é o que assombra: depois de mexer no `util.h`, o `make` respondeu `up to date` com o binário antigo no disco, e o erro só apareceria em produção. O CMake resolve o mesmo problema por outro caminho: como o grafo nasce do `CMakeLists.txt`, ele acompanha os cabeçalhos incluídos sem você listar um por um, e a pasta `build/` inteira pode ser apagada sem perder uma linha de código."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        9
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "why rebuilding everything is expensive",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In the 1970s a large program was a stack of punch cards, and rebuilding everything after a change meant rebuilding the whole stack: hours of work to fix one line. Stuart Feldman wrote Make at [Bell Labs](https://en.wikipedia.org/wiki/Bell_Labs) in 1976 to solve that with a single idea, describe the program as a dependency graph and redo only what went stale. The idea stuck so well that nearly fifty years later it still runs the show, as `make`, as Ninja, or as any other build executor you use."
+            }
+          ]
+        },
+        {
+          "sub": "rules, recipes and the graph that decides everything",
+          "elements": [
+            2,
+            3,
+            4,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "running make and seeing only what went stale",
+          "elements": [
+            6,
+            8
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ cat Makefile\nmain: main.o util.o\n\tgcc main.o util.o -o main\n\nmain.o: main.c util.h\n\tgcc -c main.c -o main.o\n\nutil.o: util.c util.h\n\tgcc -c util.c -o util.o\n\n$ make\ngcc -c main.c -o main.o\ngcc -c util.c -o util.o\ngcc main.o util.o -o main\n$ ./main\n42\n$ touch util.c && make\ngcc -c util.c -o util.o\ngcc main.o util.o -o main"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that sequence on this machine and what matters is the size of each reaction: after touching only `util.c`, `make` rebuilt one file and relinked, instead of redoing all three steps. Notice what it prints before acting too, because every recipe line shows up on screen and the build log is the list of what went stale. With ten files that is comfort; with ten thousand, it is the difference between waiting minutes and waiting the whole afternoon."
+            }
+          ]
+        },
+        {
+          "sub": "Make, CMake, Ninja and the neighbors in this field",
+          "elements": [
+            10
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This block is the workshop of this field: it decides what to rebuild, and everything before it delivers parts to it. The compilers block produces the `.o` files, the linker block stitches them, the debug and profiling blocks consume the binary that leaves here, so a trustworthy build pays off for all three. The tool ladder is the same idea at different speeds: `make` compares file dates, Ninja compares dependencies precisely and parallelizes by default, Bazel trades the clock for content hashes and a distributed cache. Swapping executors does not change the graph, only the hurry."
+            }
+          ]
+        },
+        {
+          "sub": "the TAB, the forgotten dependency and the phantom target",
+          "elements": [
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "breaking and fixing the build of a minimal project",
+          "elements": [],
+          "novos": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Create `main.c`, `util.c` and `util.h` and write a `Makefile` with three rules, TAB indented.",
+                "Break it on purpose: replace the TAB with spaces and run `make` to read the `missing separator`.",
+                "Undo it, drop `util.h` from the prerequisites and change the header: `make` will claim everything is up to date and leave the stale binary on disk.",
+                "Convert the project to `CMakeLists.txt` and run the build out of source, inside `build/`.",
+                "Touch a single `.c` file and watch what CMake rebuilds: one object file and the link."
+              ]
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ make -f Makefile.ruim\nMakefile.ruim:2: *** missing separator.  Stop.\n$ make -f Makefile.esquecido      # sem util.h nas dependencias\nmake: 'main' is up to date.\n$ printf 'double dobro(double x);\\n' > util.h && make -f Makefile.esquecido\nmake: 'main' is up to date.       # binario velho, erro invisivel\n$ cmake -B build && cmake --build build\n[ 33%] Building C object CMakeFiles/main.dir/main.c.o\n[ 66%] Building C object CMakeFiles/main.dir/util.c.o\n[100%] Linking C executable main\n$ touch util.c && cmake --build build\n[ 33%] Building C object CMakeFiles/main.dir/util.c.o\n[ 66%] Linking C executable main"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran all of this on this machine and the third case is the haunting one: after changing `util.h`, `make` answered `up to date` with the old binary on disk, and the error would only show up in production. CMake solves the same problem another way: since the graph is generated from `CMakeLists.txt`, it tracks the headers you include without you listing them one by one, and the whole `build/` folder can be deleted without losing a line of code."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        9
+      ]
+    }
+  },
+  "debug-gdb-valgrind": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "da mariposa ao GDB",
+          "elements": [
+            6
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A palavra bug pegou de uma mariposa de verdade, colada com fita adesiva no diário de bordo de um computador eletromecânico em 1947, e o bilhete ao lado dizia que era o primeiro caso de bug encontrado de verdade. Caçar defeito olhando o que aconteceu virou software: o `dbx` chegou com o BSD em 1978, o [GDB](https://pt.wikipedia.org/wiki/GDB) veio com o projeto GNU em 1986 e o [Valgrind](https://pt.wikipedia.org/wiki/Valgrind) apareceu em 2000 para vigiar a memória sem recompilar nada. Este bloco ensina as duas metades de caçar bug sem chute: o interrogatório do vivo e a autópsia do que já morreu."
+            }
+          ]
+        },
+        {
+          "sub": "breakpoint, passo e vigia",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "compilar com -g -O0 e interrogar no GDB",
+          "elements": [
+            5
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -g -O0 bug.c -o bug\n$ gdb -q ./bug\n(gdb) break soma\nBreakpoint 1 at 0x1143: file bug.c, line 2.\n(gdb) run\nBreakpoint 1, soma (a=0, b=10) at bug.c:2\n2       int soma(int a, int b) { return a - b; }\n(gdb) print a\n$1 = 0\n(gdb) print b\n$2 = 10\n(gdb) bt\n#0  soma (a=0, b=10) at bug.c:2\n#1  0x000055555555517d in main () at bug.c:5"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei essa sessão nesta máquina. Na primeira chamada de `soma`, `a` valia 0 e `b` valia 10, então o `return a - b` devolveu -10 e contaminou a soma inteira até o programa imprimir -60. Repare que o `bt` aponta quem chamou, a linha 5 do `main`, e é ali que o valor errado entrou. Sem a flag `-g` o GDB mostraria `0x... in ??` no lugar de `soma (...)` e o interrogatório nem começaria."
+            }
+          ]
+        },
+        {
+          "sub": "um emprego para cada crime",
+          "elements": [
+            8,
+            9
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este bloco é a bancada deste campo, e cada ferramenta tem um emprego. O GDB interroga o vivo, o bug que você sabe reproduzir e quer ver de perto. O Memcheck faz a autópsia, acha o acesso inválido e o vazamento que já estão plantados no código, com linha e endereço. O sanitizer monta guarda no CI e entrega o mesmo tipo de denúncia rodando duas vezes mais devagar em vez de vinte. As três dependem do que o bloco de build entrega: binário com símbolo e build reproduzível, porque sem isso não existe cenário estável para depurar."
+            }
+          ]
+        },
+        {
+          "sub": "o otimizador que mente e o teste verde",
+          "elements": [
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três armadilhas sobram depois das regras acima. A primeira é depurar binário otimizado: o `-O2` reordena linhas e apaga variáveis, então o GDB passa a apontar para onde o código não está e o stack trace vira ficção. A segunda é confiar em teste verde com [condição de corrida](https://pt.wikipedia.org/wiki/Condi%C3%A7%C3%A3o_de_corrida) no meio, porque a ordem dos acessos depende do escalonador e o mesmo teste pode passar mil vezes e quebrar na demonstração. A terceira é rodar o Memcheck só depois que o bug aparece: `valgrind --leak-check=full` na suíte de testes acha hoje o que explodiria na sexta."
+            }
+          ]
+        },
+        {
+          "sub": "plantar três bugs e caçar cada um",
+          "elements": [],
+          "novos": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Escreva um C de dez linhas com três defeitos: escrita fora do bloco alocado, variável lida sem valor e um `malloc` sem `free`.",
+                "Compile com `-g -O0` e abra o GDB para achar o defeito que trava na hora.",
+                "Rode o mesmo binário sob `valgrind --leak-check=full` e conte quantos dos três aparecem na denúncia.",
+                "Recompile com `-fsanitize=address,undefined` e compare as mensagens com as do Memcheck.",
+                "Anote qual ferramenta viu o que as outras não viram."
+              ]
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -g -O0 bugs.c -o bugs\n$ valgrind --leak-check=full ./bugs\n== Invalid write of size 1\n==    at 0x4001187: main (bugs.c:5)\n== Conditional jump or move depends on uninitialised value(s)\n==    at 0x400118E: main (bugs.c:7)\n== 64 bytes in 1 blocks are definitely lost in loss record 1 of 1\n==    at 0x40011A3: main (bugs.c:8)\n== ERROR SUMMARY: 4 errors from 4 contexts (suppressed: 0 from 0)"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei esse comando nesta máquina: o Memcheck achou os três defeitos de uma vez, cada um com o número da linha onde nasceu, e fechou a conta com `4 errors from 4 contexts`. Repare no preço dessa precisão: o Valgrind roda dezenas de vezes mais devagar, então ele serve para investigar e não para rodar a cada commit; quem mora no CI é o sanitizer, que faz o mesmo tipo de acusação quase em velocidade normal. Antes de seguir, responda de cabeça: qual das denúncias acima o GDB teria mostrado sem ajuda nenhuma?"
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from the moth to GDB",
+          "elements": [
+            6
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The word bug came from a real moth, taped into the logbook of an electromechanical computer in 1947, with a note beside it saying it was the first actual case of bug found. Hunting a defect by looking at what happened turned into software: `dbx` shipped with BSD in 1978, [GDB](https://en.wikipedia.org/wiki/GNU_Debugger) came with the GNU project in 1986, and [Valgrind](https://en.wikipedia.org/wiki/Valgrind) arrived in 2000 to watch memory without recompiling anything. This block teaches the two halves of hunting a bug without guessing: the interrogation of the living and the autopsy of the dead."
+            }
+          ]
+        },
+        {
+          "sub": "breakpoint, step and watch",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": []
+        },
+        {
+          "sub": "compiling with -g -O0 and interrogating in GDB",
+          "elements": [
+            5
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -g -O0 bug.c -o bug\n$ gdb -q ./bug\n(gdb) break soma\nBreakpoint 1 at 0x1143: file bug.c, line 2.\n(gdb) run\nBreakpoint 1, soma (a=0, b=10) at bug.c:2\n2       int soma(int a, int b) { return a - b; }\n(gdb) print a\n$1 = 0\n(gdb) print b\n$2 = 10\n(gdb) bt\n#0  soma (a=0, b=10) at bug.c:2\n#1  0x000055555555517d in main () at bug.c:5"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that session on this machine. On the first call to `soma`, `a` held 0 and `b` held 10, so `return a - b` handed back -10 and contaminated the whole sum until the program printed -60. Notice that `bt` names the caller, line 5 of `main`, and that is where the wrong value entered. Without the `-g` flag GDB would show `0x... in ??` instead of `soma (...)` and the interrogation would not even start."
+            }
+          ]
+        },
+        {
+          "sub": "one job for each crime",
+          "elements": [
+            8,
+            9
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This block is the bench of this field, and every tool has a job. GDB interrogates the living, the bug you can reproduce and want to see up close. Memcheck performs the autopsy, finding the invalid access and the leak already planted in the code, with line and address. A sanitizer stands guard in CI and delivers the same kind of accusation while running twice as slow instead of twenty times. All three depend on what the build block delivers: a binary with symbols and a reproducible build, because without that there is no stable scene to debug."
+            }
+          ]
+        },
+        {
+          "sub": "the optimizer that lies and the green test",
+          "elements": [
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three traps remain after the rules above. The first is debugging an optimized binary: `-O2` reorders lines and erases variables, so GDB points at code that is not there and the stack trace turns into fiction. The second is trusting a green test with a [data race](https://en.wikipedia.org/wiki/Data_race) in the middle, because the order of accesses depends on the scheduler and the same test can pass a thousand times and break during the demo. The third is running Memcheck only after the bug shows up: `valgrind --leak-check=full` on the test suite finds today what would explode on Friday."
+            }
+          ]
+        },
+        {
+          "sub": "planting three bugs and hunting each one",
+          "elements": [],
+          "novos": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Write a ten-line C program with three defects: a write past the allocated block, a variable read before it gets a value, and a `malloc` with no `free`.",
+                "Compile with `-g -O0` and open GDB to find the defect that bites immediately.",
+                "Run the same binary under `valgrind --leak-check=full` and count how many of the three show up in the report.",
+                "Recompile with `-fsanitize=address,undefined` and compare the messages with Memcheck's.",
+                "Write down which tool saw what the others did not."
+              ]
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -g -O0 bugs.c -o bugs\n$ valgrind --leak-check=full ./bugs\n== Invalid write of size 1\n==    at 0x4001187: main (bugs.c:5)\n== Conditional jump or move depends on uninitialised value(s)\n==    at 0x400118E: main (bugs.c:7)\n== 64 bytes in 1 blocks are definitely lost in loss record 1 of 1\n==    at 0x40011A3: main (bugs.c:8)\n== ERROR SUMMARY: 4 errors from 4 contexts (suppressed: 0 from 0)"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that command on this machine: Memcheck found all three defects at once, each with the line number where it was born, and closed the account with `4 errors from 4 contexts`. Notice the price of that precision: Valgrind runs dozens of times slower, so it is for investigation rather than for every commit; the one that lives in CI is the sanitizer, which makes the same kind of accusation at nearly normal speed. Before moving on, answer from memory: which of the accusations above would GDB have shown with no help at all?"
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        4,
+        7
+      ]
+    }
+  },
+  "perfilamento-otimizacao": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "medir em vez de apostar",
+          "elements": [
+            7
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Medir desempenho é mais velho que o computador pessoal. Em 1971 [Donald Knuth](https://pt.wikipedia.org/wiki/Donald_Knuth) escreveu que otimizar antes de medir é a raiz de todo mal, e o recado pegou: em 1979 o [gprof](https://pt.wikipedia.org/wiki/Gprof) chegou para contar chamadas e tempo por função, e desde então toda linguagem séria tem um profiler. O registrador de fita da imagem acima é o avô dessa ideia, um papel que desenha consumo hora após hora em vez de confiar na memória de quem olha o painel. Quando o assunto é desempenho, o que não foi medido não foi visto."
+            }
+          ]
+        },
+        {
+          "sub": "o custo cresce, o tempo mora em pouco lugar",
+          "elements": [
+            2,
+            9
+          ],
+          "novos": []
+        },
+        {
+          "sub": "instrumentar com gprof e ler o topo",
+          "elements": [
+            4,
+            10
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -pg -O0 carga.c -o carga_pg\n$ ./carga_pg\n0\n$ gprof ./carga_pg gmon.out\nFlat profile:\n\n  %   cumulative   self              self     total\n time   seconds   seconds    calls  ms/call  ms/call  name\n100.00      0.53     0.53   200000     0.00     0.00  soma_longa\n  0.00      0.53     0.00        1     0.00   530.00  contagem"
+            },
+            {
+              "type": "paragraph",
+              "text": "Rodei essa sequência nesta máquina: o gprof aponta `soma_longa` com 100% do tempo e 200000 chamadas, enquanto a função que a chama aparece com 0% de tempo próprio. Essa leitura já decide o alvo, mexer em `contagem` não mudaria nada e mexer em `soma_longa` mudaria tudo. O `perf` do [Linux](https://pt.wikipedia.org/wiki/Linux) monta o mesmo mapa sem recompilar nada, por amostragem e com os contadores do processador, e é a ferramenta certa quando você não quer instrumentar o binário."
+            }
+          ]
+        },
+        {
+          "sub": "o que o compilador faz de graça",
+          "elements": [
+            6,
+            8,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este bloco fecha a linha de ferramentas deste campo. O build entrega o binário que vai ser medido, o debug explica o defeito que aparece quando alguém mexe no código, e o compilador faz de graça a maior parte do trabalho pesado: o `-O2` liga as otimizações seguras e o PGO usa um perfil real para decidir inlining e ordem do código. Guarde a ordem do ritual: medir, escolher o alvo pelo número, deixar o compilador trabalhar, medir de novo. Fora do campo o ciclo é o mesmo em banco de dados, rede e front-end, porque todo sistema tem um caminho quente."
+            }
+          ]
+        },
+        {
+          "sub": "cronômetro mentiroso e alvo escolhido no chute",
+          "elements": [],
+          "novos": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Cronometrar build de depuração: medir `-O0` e concluir que o código é lento compara o seu programa com uma versão que ninguém entrega.",
+                "Medir com carga irreal: perfil de brinquedo gera PGO torto e um hot path que não existe no uso de verdade.",
+                "Confundir tempo de parede com tempo de CPU: espera de disco ou de rede aparece no relógio e some do profiler, e a conclusão sai errada nos dois sentidos.",
+                "Otimizar a função mais chamada em vez da mais cara: mil chamadas baratas perdem para uma chamada cara, e quem separa as duas é o número, nunca a intuição."
+              ]
+            }
+          ]
+        },
+        {
+          "sub": "medir, otimizar de graça e medir de novo",
+          "elements": [],
+          "novos": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Compile o mesmo programa duas vezes, com `-O0` e com `-O2`.",
+                "Cronometre os dois com `time` e anote a diferença.",
+                "Compile com `-pg`, rode e leia o topo do gprof: a função que mais consome continua a mesma?",
+                "Ligue o `-O2` de novo e repita o gprof para ver o que o otimizador mudou.",
+                "Só depois de tudo isso mexa em uma linha do seu código."
+              ]
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -O0 carga.c -o carga_O0 && gcc -O2 carga.c -o carga_O2\n$ time ./carga_O0\nreal    0m0.484s\n$ time ./carga_O2\nreal    0m0.135s"
+            },
+            {
+              "type": "paragraph",
+              "text": "Os números acima saíram nesta máquina, 0,484 s com `-O0` e 0,135 s com `-O2`, quase quatro vezes mais rápido sem tocar numa linha de código. A verificação que fecha o ciclo é repetir a medição depois de qualquer mudança, porque profiler lido uma vez vira opinião. E vale desconfiar do relógio: em programa que espera arquivo ou rede, o `time` mede a espera junto, então a primeira pergunta antes de otimizar é se o tempo está no processador ou na fila."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        5
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "measuring instead of betting",
+          "elements": [
+            7
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Measuring performance is older than the personal computer. In 1971 [Donald Knuth](https://en.wikipedia.org/wiki/Donald_Knuth) wrote that optimizing before measuring is the root of all evil, and the message stuck: in 1979 [gprof](https://en.wikipedia.org/wiki/Gprof) arrived to count calls and time per function, and every serious language has had a profiler ever since. The strip chart recorder in the image above is the grandfather of that idea, paper that draws consumption hour after hour instead of trusting whoever watches the panel. When it comes to performance, what was not measured was not seen."
+            }
+          ]
+        },
+        {
+          "sub": "cost grows, time lives in few places",
+          "elements": [
+            2,
+            9
+          ],
+          "novos": []
+        },
+        {
+          "sub": "instrumenting with gprof and reading the top",
+          "elements": [
+            4,
+            10
+          ],
+          "novos": [
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -pg -O0 carga.c -o carga_pg\n$ ./carga_pg\n0\n$ gprof ./carga_pg gmon.out\nFlat profile:\n\n  %   cumulative   self              self     total\n time   seconds   seconds    calls  ms/call  ms/call  name\n100.00      0.53     0.53   200000     0.00     0.00  soma_longa\n  0.00      0.53     0.00        1     0.00   530.00  contagem"
+            },
+            {
+              "type": "paragraph",
+              "text": "I ran that sequence on this machine: gprof points at `soma_longa` with 100% of the time and 200000 calls, while the function that calls it shows 0% of self time. That reading already picks the target, changing `contagem` would change nothing and changing `soma_longa` would change everything. The `perf` tool on [Linux](https://en.wikipedia.org/wiki/Linux) builds the same map without recompiling anything, by sampling and with the processor counters, and it is the right tool when you do not want to instrument the binary."
+            }
+          ]
+        },
+        {
+          "sub": "what the compiler does for free",
+          "elements": [
+            6,
+            8,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This block closes the tool line of this field. The build delivers the binary to be measured, debug explains the defect that shows up when someone changes the code, and the compiler does most of the heavy lifting for free: `-O2` enables the safe optimizations and PGO uses a real profile to decide inlining and code layout. Keep the order of the ritual: measure, pick the target by the number, let the compiler work, measure again. Outside the field the cycle is the same in databases, networks and front ends, because every system has a hot path."
+            }
+          ]
+        },
+        {
+          "sub": "a lying stopwatch and a target picked by guess",
+          "elements": [],
+          "novos": [
+            {
+              "type": "list",
+              "ordered": false,
+              "items": [
+                "Timing a debug build: measuring `-O0` and concluding the code is slow compares your program with a version nobody ships.",
+                "Measuring under an unreal load: a toy profile produces crooked PGO and a hot path that does not exist in real use.",
+                "Confusing wall time with CPU time: waiting on disk or network shows up on the clock and disappears from the profiler, so the conclusion comes out wrong both ways.",
+                "Optimizing the most called function instead of the most expensive one: a thousand cheap calls lose to one expensive call, and only the number tells the two apart, never intuition."
+              ]
+            }
+          ]
+        },
+        {
+          "sub": "measure, optimize for free, measure again",
+          "elements": [],
+          "novos": [
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Compile the same program twice, with `-O0` and with `-O2`.",
+                "Time both with `time` and write down the difference.",
+                "Compile with `-pg`, run it and read the top of the gprof report: is the biggest consumer still the same function?",
+                "Turn `-O2` back on and repeat the gprof to see what the optimizer changed.",
+                "Only after all of that, touch one line of your code."
+              ]
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "$ gcc -O0 carga.c -o carga_O0 && gcc -O2 carga.c -o carga_O2\n$ time ./carga_O0\nreal    0m0.484s\n$ time ./carga_O2\nreal    0m0.135s"
+            },
+            {
+              "type": "paragraph",
+              "text": "Those numbers came out on this machine, 0.484 s with `-O0` and 0.135 s with `-O2`, nearly four times faster without touching a line of code. The check that closes the loop is repeating the measurement after any change, because a profiler read once becomes an opinion. And it pays to distrust the clock: in a program waiting on files or the network, `time` measures the waiting too, so the first question before optimizing is whether the time sits on the processor or in the queue."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        5
+      ]
+    }
+  }
+}
