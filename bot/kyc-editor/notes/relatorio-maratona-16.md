@@ -107,3 +107,24 @@ restantes (c4, c4b, c13 e caudas do c6) estão com 4 subagents. Ferramenta:
 `kyc_figures.py` (exige ≥3 itens por bloco, links no host do idioma, HTTP 200 de cada
 link, mesma contagem nos dois idiomas e inserção na mesma posição nos dois arquivos).
 
+## FAQ do site tinha números velhos (corrigido, com teste novo)
+O FAQ afirmava 273 blocos, 2.730 questões e 1.167 recursos; os dados dizem 287,
+2.870 e 1.235 (435 vídeos, 513 websites, 287 livros), com ~338 mil palavras em pt
+(≈ 28 h de leitura). Atualizei os dois idiomas e escrevi `src/lib/faq.dados.test.ts`,
+que recalcula tudo a partir dos dados e falha se o texto do FAQ voltar a divergir
+(as contagens ficaram velhas porque nada as checava). Suíte: 126 -> **128 testes**.
+Commit `45f1ab6`.
+
+## Conceitos-chave (termos): 273 blocos sem o bloco, em produção
+Varredura: só 14 dos 287 verbetes tinham `keyTerms`. Escrevi
+`bot/kyc-editor/tools/kyc_keyterms.py` (3 a 8 termos, term <= 60 e text <= 220
+caracteres, mesma contagem pt/en, sem travessão, insere na posição canônica antes de
+figures/video) e disparei 5 subagents para os primeiros 107 blocos (c0, c1-c2, c3-c6,
+c4, c4b-c14); os 166 restantes (c5, c7-c13, c15) estão fatiados em 5 lotes prontos
+em `/tmp/kyc_fill/kt-K6..K10.json`.
+
+## Atores: c4 fechado (22 blocos)
+`figures-F1.json` aplicado (`9a4da88`): Bell, Shannon, Sony/Philips, Fourier, Nyquist,
+Kotelnikov, von Neumann, DEC, IBM, Intel, Zuse, Kahan, IEEE e cia. Conferi amostra
+dos itens contra a Wikipédia (datas e feitos batem).
+
