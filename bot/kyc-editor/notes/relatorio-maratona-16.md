@@ -214,6 +214,31 @@ Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/
 - Humanização: 312 edits em 111 blocos + reparo de 32 frases truncadas; dedup: 12 reescritas com ponteiro; 1 link morto corrigido (brilliant → cp-algorithms).
 - **Capas**: 287, todas do Wikimedia (hotlink, nenhum binário no git), todas com crédito e creditUrl; amostra de 40 URLs conferida (39 × 200; a exceção era rate limit transitório). A decisão pendente sobre as capas em CC BY (manter com crédito × aceitar CC0 × redesenhar) continua com você.
 
+## Cobertura por campo (fechamento)
+
+Todos os 17 campos estão em 100% nas quatro dimensões de mídia e termos:
+
+| Campo | Blocos | Conceitos-chave | Atores | 2+ imagens | 2+ vídeos |
+|---|---:|---:|---:|---:|---:|
+| c0 Pré-requisitos | 31 | 31 | 31 | 31 | 31 |
+| c1 Matemática | 9 | 9 | 9 | 9 | 9 |
+| c2 Programação | 9 | 9 | 9 | 9 | 9 |
+| c3 Algoritmos | 12 | 12 | 12 | 12 | 12 |
+| c4 Sistemas digitais | 25 | 25 | 25 | 25 | 25 |
+| c4b Arquitetura e organização | 18 | 18 | 18 | 18 | 18 |
+| c5 Sistemas Operacionais | 27 | 27 | 27 | 27 | 27 |
+| c6 Redes | 10 | 10 | 10 | 10 | 10 |
+| c7 Bancos de Dados | 11 | 11 | 11 | 11 | 11 |
+| c8 Linguagens | 18 | 18 | 18 | 18 | 18 |
+| c9 Engenharia | 13 | 13 | 13 | 13 | 13 |
+| c10 Teoria | 10 | 10 | 10 | 10 | 10 |
+| c11 Distribuídos | 19 | 19 | 19 | 19 | 19 |
+| c12 Segurança | 13 | 13 | 13 | 13 | 13 |
+| c13 IA | 45 | 45 | 45 | 45 | 45 |
+| c14 Aplicações web | 7 | 7 | 7 | 7 | 7 |
+| c15 Fluência | 10 | 10 | 10 | 10 | 10 |
+| **Total** | **287** | **287** | **287** | **287** | **287** |
+
 ## Certificado do estado final (rodado no HEAD `3d4e8d3`)
 
 ```
