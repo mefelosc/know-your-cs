@@ -140,4 +140,3 @@ A fila tinha **273 blocos sem o bloco `keyTerms`**. Até agora: **148 blocos com
 
 ## Estado final da fila de Conceitos-chave
 Todas as ondas aplicadas e verdes: K1–K5 (corrigidas por 4 subagents), c5 à mão, K6–K10. **287 de 287 verbetes** têm Conceitos-chave (4 a 6 termos, 1 frase, pt/en parelhos), com a régua do lint (`ensino prévio literal`) respeitada em 100% deles.
-

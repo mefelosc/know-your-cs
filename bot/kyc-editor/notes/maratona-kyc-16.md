@@ -13,7 +13,8 @@ Commit inicial da sessão: `5151ca8` (fim do trabalho de 15/09). Todos os commit
 
 ### 2. Quiz: a resposta certa não se destaca mais por ser a mais longa
 - Métrica: `tell = len(correta) / média(len(distratoras))`. Meta: ≤1,15 (a régua que o dono reclamou era >1,45).
-- Fila inicial: **189 questões em 67 blocos** com tell ≥1,45 (146 só no c13). Situação final: **0 questões ≥1,45**.
+- Fila inicial medida: **189 questões em 67 blocos** com tell ≥1,45 (146 só no c13), e depois **0** nesse recorte.
+- **CORREÇÃO DE MEDIÇÃO (16/09, 02h)**: a varredura acima só olhava questões com `kind: 'multiple'` explícito (688 das 5.738). As 4.200 questões de tipo padrão (`kind` ausente) nunca tinham sido medidas. Medição correta: **1.351 questões com tell ≥1,45 em 224 blocos** (680 em pt, 671 em en; piores em c4 192, c5 182, c4b 144, c8 140). Onda nova disparada com 10 subagents (lotes quizfix-Q1..Q10) para trazer tudo a ≤1,15–1,25.
 - Correções aplicadas em 6 lotes (um commit por lote), sempre com as duas línguas e o mesmo `correctIndex`, e com o gabarito global conferido (25/25/25/25 por letra).
 - QA extra: comparadas as respostas corretas antiga e nova de cada correção (similaridade) para garantir que nenhum índice foi trocado por engano.
 
