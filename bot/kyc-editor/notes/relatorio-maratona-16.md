@@ -140,3 +140,11 @@ A fila tinha **273 blocos sem o bloco `keyTerms`**. Até agora: **148 blocos com
 
 ## Estado final da fila de Conceitos-chave
 Todas as ondas aplicadas e verdes: K1–K5 (corrigidas por 4 subagents), c5 à mão, K6–K10. **287 de 287 verbetes** têm Conceitos-chave (4 a 6 termos, 1 frase, pt/en parelhos), com a régua do lint (`ensino prévio literal`) respeitada em 100% deles.
+
+### Quiz — onda de equilíbrio (2ª parte, madrugada)
+- Medição corrigida (só `kind: multiple` era medido antes): **1.351 questões com tell ≥1,45 em 224 blocos** (680 em pt + 671 em en).
+- Lotes `quizfix-Q1..Q10` (10 subagents, 68 questões cada) + 17 questões corrigidas à mão como referência: **Q1–Q6 aplicados (340 questões)** e Q7–Q10 em produção. Meta por questão: tell ≤1,15 (teto 1,25), correta e distratores com o mesmo peso técnico, mesmo `correctIndex` nos dois idiomas.
+- Residual aceito: ~24 questões **degeneradas** (todas as opções ≤30 caracteres, tipo `(NOT A) AND (NOT B)`) onde a métrica não faz sentido.
+- Também nesta volta: 4 questões de `seguranca-llm` e 2 de `capstone-agente`/`era-mainframe-pc` estavam **em português dentro do `quiz-v2.en.json`** (auditoria própria com heurística de palavras funcionais) e foram traduzidas.
+- Ferramenta: `kyc_figures.py` ganhou um parser de links com parênteses balanceados (links tipo `..._(computer_scientist)` eram cortados e davam 404 falso).
+
