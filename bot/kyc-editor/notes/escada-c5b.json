@@ -1,0 +1,1424 @@
+{
+  "protecao-isolamento": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "por que alguém inventou o carimbo",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Nos primeiros computadores de tempo compartilhado, um programa com um ponteiro errado podia escrever na memória do vizinho e derrubar a máquina inteira. Não havia fronteira: o seu código e o do outro moravam no mesmo espaço, e uma variável fora do lugar custava o trabalho de todo mundo. Em 1965, o [Multics](https://pt.wikipedia.org/wiki/Multics) propôs a resposta que todo processador moderno ainda usa, dividir o privilégio em anéis concêntricos, com o núcleo no centro e o programa do usuário na borda. A ideia ficou restrita a máquinas caras por vinte anos e chegou ao PC comum em 1985, com o 80386, quando cada página de memória ganhou dono e carimbo. A [proteção de memória](https://pt.wikipedia.org/wiki/Prote%C3%A7%C3%A3o_de_mem%C3%B3ria) nasceu assim, de uma dor bem concreta: um processo não pode estragar o trabalho do outro."
+            }
+          ]
+        },
+        {
+          "sub": "os três carimbos e os dois anéis",
+          "elements": [
+            2,
+            3,
+            4,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "ler o mapa como um contrato",
+          "elements": [
+            6,
+            8
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na prática você não vê carimbo nenhum, vê o nome dele no mapa: abra /proc/self/maps e leia as colunas. Cada linha traz o intervalo de endereços e a permissão em três letras, `r-xp` é código que se executa, `rw-p` é dado que se escreve, e o `p` do fim diz que o mapeamento é privado do processo. O `pmap -x` desenha a mesma história em tabela, com o tamanho de cada região, e costuma ser a primeira ferramenta a abrir quando o assunto é memória. Rode o mesmo programa duas vezes seguidas e compare as bases: se elas mudam, o embaralhamento do ASLR está trabalhando a seu favor, e é por isso que o endereço decorado de ontem não serve hoje."
+            }
+          ]
+        },
+        {
+          "sub": "a fechadura do mmap e os vizinhos",
+          "elements": [
+            11,
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "quando a proteção incomoda",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três tropeços clássicos. O primeiro é xingar o sistema quando o programa morre: segfault não é castigo, é o hardware recusando um acesso fora da regra, e a cura é ler o endereço do fault antes de mexer no código. O segundo é ligar W+X de qualquer jeito para um trecho de código gerado em tempo de execução: ali a página passa a aceitar escrita e execução, e qualquer erro de limite na cópia vira execução de dado malicioso. O terceiro é tratar o ASLR como muralha: ele é neblina, atrapalha o alvo decorado, mas um endereço vazado no log desmancha a vantagem em segundos. Some a esses o `mprotect` esquecido, que deixa escrita ligada numa região que devia trancar depois da carga."
+            }
+          ]
+        },
+        {
+          "sub": "caçar um segfault de propósito",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Vamos provocar a falha e ler o carimbo desrespeitado. Salve o programa abaixo em carimbo.c e compile com `gcc -no-pie -o carimbo carimbo.c`. Ele procura no próprio mapa, pela vista que o [procfs](https://pt.wikipedia.org/wiki/Procfs) dá do endereçamento do processo, a região onde mora o texto literal, imprime essa região e só então escreve no lugar errado."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n  char *s = \"riscado\";\n  unsigned long alvo = (unsigned long)s;\n  char linha[512];\n  FILE *m = fopen(\"/proc/self/maps\", \"r\");\n  while (fgets(linha, sizeof linha, m)) {\n    unsigned long a, b;\n    if (sscanf(linha, \"%lx-%lx\", &a, &b) == 2 && alvo >= a && alvo < b)\n      printf(\"regiao do literal: %s\", linha);\n  }\n  fclose(m);\n  printf(\"literal em %p\\n\", (void *)s);\n  fflush(stdout);\n  s[0] = 'X';   /* carimbo desrespeitado: a pagina e so-leitura */\n  return 0;\n}\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "O que sai no ensaio desta máquina, com o binário sem PIE: a região do literal aparece como `00402000-00403000 r--p`, o endereço impresso é `0x402004` e o shell devolve 139. O 139 tem conta: 128 mais 11, porque o sinal 11 é o SIGSEGV, e é esse o recibo de que o processador recusou a escrita. Repare nas três letras da permissão, `r--`, só leitura, e no `p` no fim, porque os literais do programa são compartilhados entre processos justamente porque ninguém escreve neles. Se você compilar com PIE, que é o padrão de hoje, os endereços mudam a cada execução e a permissão continua a mesma."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "why someone invented the stamp",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In the first time-sharing machines, a program with a bad pointer could write into a neighbour's memory and take the whole machine down. There was no boundary: your code and everyone else's lived in the same space, and one stray variable cost everybody's work. In 1965, [Multics](https://en.wikipedia.org/wiki/Multics) proposed the answer that every modern processor still uses, splitting privilege into concentric rings, with the kernel at the centre and the user's program on the edge. The idea stayed inside expensive machines for twenty years and reached the ordinary PC in 1985, with the 80386, when each page of memory got an owner and a stamp. [Memory protection](https://en.wikipedia.org/wiki/Memory_protection) was born from a very concrete pain: one process must not be able to ruin another's work."
+            }
+          ]
+        },
+        {
+          "sub": "the three stamps and the two rings",
+          "elements": [
+            2,
+            3,
+            4,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "reading the map like a contract",
+          "elements": [
+            6,
+            8
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In practice you never see the stamp itself, you see its name on the map: open /proc/self/maps and read the columns. Every line carries an address range and a permission in three letters, `r-xp` is code that runs, `rw-p` is data that gets written, and the trailing `p` says the mapping is private to the process. `pmap -x` draws the same story as a table, with the size of each region, and it is usually the first tool to open when memory is the subject. Run the same program twice and compare the bases: if they change, ASLR is doing its job, which is why yesterday's memorised address is useless today."
+            }
+          ]
+        },
+        {
+          "sub": "the lock on the mmap door and its neighbours",
+          "elements": [
+            11,
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "when protection gets in the way",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three classic stumbles. The first is cursing the system when the program dies: a segfault is not punishment, it is the hardware refusing an access that broke the rule, and the cure is reading the fault address before touching the code. The second is flipping W+X on for a chunk of code generated at runtime: there the page accepts writes and execution again, and any off-by-one in the copy turns data into instructions. The third is treating ASLR as a wall: it is fog, it spoils the memorised target, but one address leaked into a log undoes the advantage in seconds. Add the forgotten `mprotect`, which leaves writing enabled in a region that should have been locked after loading."
+            }
+          ]
+        },
+        {
+          "sub": "hunting a segfault on purpose",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Let us trigger the fault and read the stamp that was broken. Save the program below as carimbo.c and compile it with `gcc -no-pie -o carimbo carimbo.c`. It looks in its own map, through the view [procfs](https://en.wikipedia.org/wiki/Procfs) gives of the process address space, for the region holding the string literal, prints that region, and only then writes to the wrong place."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n  char *s = \"riscado\";\n  unsigned long alvo = (unsigned long)s;\n  char linha[512];\n  FILE *m = fopen(\"/proc/self/maps\", \"r\");\n  while (fgets(linha, sizeof linha, m)) {\n    unsigned long a, b;\n    if (sscanf(linha, \"%lx-%lx\", &a, &b) == 2 && alvo >= a && alvo < b)\n      printf(\"regiao do literal: %s\", linha);\n  }\n  fclose(m);\n  printf(\"literal em %p\\n\", (void *)s);\n  fflush(stdout);\n  s[0] = 'X';   /* stamp broken: the page is read-only */\n  return 0;\n}\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "Here is what came out on the machine of the test run, with the binary built without PIE: the literal's region shows up as `00402000-00403000 r--p`, the printed address is `0x402004`, and the shell returns 139. The 139 has arithmetic behind it: 128 plus 11, because signal 11 is SIGSEGV, and that is the receipt proving the processor refused the write. Notice the three permission letters, `r--`, read only, and the trailing `p`, because the program's literals are shared between processes precisely because nobody writes to them. Compile with PIE, today's default, and the addresses change on every run while the permission stays the same."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    }
+  },
+  "alocadores-malloc": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do buffer fixo ao pedido na hora",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O alocador que você acabou de ver nasceu de uma dor bem concreta. Antes dele, escolher memória era decisão de compilação: o programa declarava um vetor com tamanho máximo e rezava para o arquivo não passar daquilo. Um editor com vetor de 64 KB recusava abrir arquivo maior, não por falta de RAM, mas porque ninguém tinha reservado mais espaço, e o programa morria com a mensagem mais frustrante que existe, memória insuficiente com o computador vazio. Pedir memória em tempo de execução mudou a pergunta de “quanto eu reservo?” para “quando eu devolvo?”, e é essa segunda pergunta que gera quase todo bug de memória que você vai caçar: vazamento, liberação dupla e uso depois de liberar."
+            }
+          ]
+        },
+        {
+          "sub": "free list, split e coalescing",
+          "elements": [
+            3,
+            4,
+            8,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "medir o alocador com as mãos",
+          "elements": [
+            9,
+            13
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o inquilino do cercadinho murado",
+          "elements": [
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "double free, free torto e arena demais",
+          "elements": [
+            7
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três armadilhas moram ao lado da free list. A primeira é devolver um ponteiro que não veio do malloc: `free(p + 1)` dentro de um vetor, `free` de variável na pilha, ou o mesmo bloco devolvido duas vezes, cada um corrompe a lista em silêncio e só aparece bem longe, com o [Valgrind](https://pt.wikipedia.org/wiki/Valgrind) ou um sanitizer apontando a linha certa. A segunda é chamar `realloc` sem guardar o retorno: ele pode mudar o bloco de lugar e devolver um ponteiro novo, então `p = realloc(p, n)` direto é o jeito de perder o antigo quando a realocação falha. A terceira é acreditar que o `free` devolve RAM ao sistema: ele recicla o pedaço na lista do processo, e o [vazamento de memória](https://pt.wikipedia.org/wiki/Vazamento_de_mem%C3%B3ria) clássico é esquecer que a lista só devolve tudo quando o processo morre."
+            }
+          ]
+        },
+        {
+          "sub": "contar os bytes que o malloc cobra",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Todo pedido ao malloc sai da fábrica com um cabeçalho escondido. Salve o medidor abaixo em usavel.c, compile com `gcc -o usavel usavel.c` e rode: ele pergunta ao alocador, com `malloc_usable_size`, quanto espaço útil sobrou para o programa depois do cabeçalho."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "code": "#include <stdio.h>\n#include <malloc.h>\n\nint main(void) {\n  size_t pedidos[] = {1, 8, 16, 24, 25, 32, 40, 64, 100, 101, 128, 1024};\n  for (int i = 0; i < 12; i++) {\n    void *p = malloc(pedidos[i]);\n    printf(\"%4zu pedidos -> %4zu utilizaveis\\n\", pedidos[i], malloc_usable_size(p));\n    free(p);\n  }\n  return 0;\n}\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "A conta que saiu no ensaio desta máquina, com a [GNU C Library](https://pt.wikipedia.org/wiki/GNU_C_Library): 1 byte pedido devolve 24 utilizáveis, 25 devolvem 40, 100 devolvem 104 e 1024 devolvem 1032. A regra geral é somar 8 bytes de cabeçalho, arredondar para o próximo múltiplo de 16 e nunca descer de 32 bytes por bloco. Assim, pedir 1 byte custa 32 no total, sendo 24 que você pode usar e 8 que o alocador guarda para si. É essa aritmética que explica o desperdício invisível: mil vetores de 25 bytes carregam 15 bytes de sobra cada um, e num servidor isso vira gigabytes de folga que ninguém pediu."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        11
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from fixed buffers to on-demand requests",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The allocator you just read about was born from a very concrete pain. Before it, choosing memory was a compile-time decision: the program declared a fixed-size array and hoped the file would fit. An editor with a 64 KB array refused to open anything bigger, not for lack of RAM, but because nobody had reserved more, and the program died with the most frustrating message there is, out of memory on an empty machine. Asking for memory at runtime changed the question from “how much do I reserve?” to “when do I give it back?”, and that second question generates almost every memory bug you will ever hunt: leaks, double frees and use after free."
+            }
+          ]
+        },
+        {
+          "sub": "free list, split and coalescing",
+          "elements": [
+            3,
+            4,
+            8,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "measuring the allocator by hand",
+          "elements": [
+            9,
+            13
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the tenant of the walled yard",
+          "elements": [
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "double free, crooked free and too many arenas",
+          "elements": [
+            7
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three traps live next door to the free list. The first is handing back a pointer that never came from malloc: `free(p + 1)` inside an array, freeing a stack variable, or the same block returned twice, each one quietly corrupts the list and only shows up far away, with [Valgrind](https://en.wikipedia.org/wiki/Valgrind) or a sanitizer pointing at the right line. The second is calling `realloc` without keeping the return value: it may move the block and hand back a new pointer, so a bare `p = realloc(p, n)` is how you lose the old one when the reallocation fails. The third is believing `free` returns memory to the system: it recycles the chunk into the process list, and the classic [memory leak](https://en.wikipedia.org/wiki/Memory_leak) is forgetting that the list only returns everything when the process dies."
+            }
+          ]
+        },
+        {
+          "sub": "counting the bytes malloc charges",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Every malloc request leaves the factory with a hidden header. Save the meter below as usavel.c, compile it with `gcc -o usavel usavel.c` and run it: it asks the allocator, through `malloc_usable_size`, how much useful space the program kept after the header."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "code": "#include <stdio.h>\n#include <malloc.h>\n\nint main(void) {\n  size_t pedidos[] = {1, 8, 16, 24, 25, 32, 40, 64, 100, 101, 128, 1024};\n  for (int i = 0; i < 12; i++) {\n    void *p = malloc(pedidos[i]);\n    printf(\"%4zu pedidos -> %4zu utilizaveis\\n\", pedidos[i], malloc_usable_size(p));\n    free(p);\n  }\n  return 0;\n}\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "The arithmetic that came out on the machine of the test run, with [Glibc](https://en.wikipedia.org/wiki/Glibc): 1 byte requested returns 24 usable, 25 returns 40, 100 returns 104 and 1024 returns 1032. The general rule is adding 8 bytes of header, rounding up to the next multiple of 16, and never going below 32 bytes per block. So a 1-byte request costs 32 in total, 24 you can use plus 8 the allocator keeps for itself. That arithmetic is the invisible waste: a thousand 25-byte arrays each carry 15 bytes of slack, and on a server that turns into gigabytes of room nobody asked for."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        11
+      ]
+    }
+  },
+  "garbage-collection": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "quando o free virou problema",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O problema nasceu junto com o Lisp, no fim dos anos 1950: numa linguagem em que a lista é a estrutura central, quem escreve o programa não sabe dizer quando uma célula deixa de ser usada, porque qualquer caminho pode ainda alcançá-la. Em 1960, [John McCarthy](https://pt.wikipedia.org/wiki/John_McCarthy) propôs a resposta que virou padrão, a marcação e varredura: parta das variáveis vivas, carimbe tudo que se alcança e recicle o resto. O mesmo ano trouxe o rival, a contagem de referências de [Marvin Minsky](https://pt.wikipedia.org/wiki/Marvin_Minsky), que libera na hora e engasga no ciclo. Nas duas décadas seguintes a pergunta deixou de ser se o programa libera sozinho e passou a ser como esconder a pausa, e é essa perseguição que a indústria trava até hoje, do berçário ao coletor que trabalha em paralelo com o programa."
+            }
+          ]
+        },
+        {
+          "sub": "raízes, marcação e varredura",
+          "elements": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "medir a coleta antes de reclamar",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na prática, medir vem antes de opinar. No Python, `gc.get_count()` mostra quantos objetos estão na fila de cada geração e `gc.set_threshold()` decide a hora da faxina; no Java, `-Xlog:gc*` grava cada pausa em arquivo e `jcmd <pid> GC.heap_dump` tira a fotografia da memória para você abrir depois. Duas leituras mudam a conversa: tamanho do heap e tempo de pausa são grandezas diferentes, e vazamento com coletor automático quase nunca é memória perdida, é referência segurada sem necessidade. Tire o retrato, compare dois momentos e só então acuse o coletor."
+            }
+          ]
+        },
+        {
+          "sub": "o vazamento que o faxineiro não vê",
+          "elements": [
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "vazamento lógico e pausa longa",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três armadilhas de quem confia no coletor. A primeira é medir a memória do processo pelo RSS e concluir vazamento: o coletor devolve páginas ao runtime, não necessariamente ao [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional), então o número do `top` pode ficar alto sem que nada esteja perdido. A segunda é usar finalizador para fechar arquivo ou conexão: nada garante quando ele roda, e a liberação determinística do [Rust](https://pt.wikipedia.org/wiki/Rust_(linguagem_de_programa%C3%A7%C3%A3o)) ou do RAII em C++ resolve isso com escopo, não com fé. A terceira é resolver pausa subindo o heap: heap maior costuma alongar a faxina em vez de encurtar, e o [vazamento de memória](https://pt.wikipedia.org/wiki/Vazamento_de_mem%C3%B3ria) lógico, a referência fraca mal usada, chega mais rápido no OOM."
+            }
+          ]
+        },
+        {
+          "sub": "medir a pausa e provar o ciclo",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Vamos provar a pausa com dois números. Salve o programa abaixo em gc_demo.py e rode com `python3 gc_demo.py`: ele desliga o coletor, cria duzentos mil ciclos que ninguém mais alcança e cronometra a coleta."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "code": "import gc, time\n\ngc.disable()\n\nfor _ in range(200_000):\n    a = []\n    a.append(a)          # ciclo inalcancavel: a contagem de referencias nao libera\n\nprint(\"objetos no berçario:\", gc.get_count())\nt0 = time.perf_counter()\nn = gc.collect()\ndt = (time.perf_counter() - t0) * 1000\nprint(f\"gc.collect() recolheu {n} objetos em {dt:.1f} ms\")\nprint(\"contador depois:\", gc.get_count())\ngc.enable()\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "No ensaio desta máquina saiu o seguinte: o contador antes da coleta marcava 200172 objetos pendentes, o `gc.collect()` recolheu 199999 deles em 19,1 ms e o contador voltou a (1, 0, 0). Os dois números valem mais que a explicação. O 199999 é a prova de que só o coletor por rastreio enxerga o ciclo, porque a contagem de referências olhava um objeto apontando para si mesmo e o chamava de vivo, enquanto 19,1 ms é a pausa do mundo que o programa pagou de uma vez. Suba o laço para cinco milhões e a pausa passa de décimos de segundo para segundos, e é assim que se mede antes de escolher coletor."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "when free became the problem",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The problem was born with Lisp in the late 1950s: in a language where lists are the central structure, the programmer cannot tell when a cell stops being used, because some path may still reach it. In 1960, [John McCarthy](https://en.wikipedia.org/wiki/John_McCarthy) proposed the answer that became the standard, marking and sweeping: start from the live variables, stamp everything reachable and recycle the rest. The same year brought the rival, [Marvin Minsky](https://en.wikipedia.org/wiki/Marvin_Minsky)'s reference counting, which frees immediately and chokes on cycles. In the following two decades the question stopped being whether the program frees by itself and became how to hide the pause, and that chase is what the industry runs to this day, from the nursery to collectors working in parallel with the program."
+            }
+          ]
+        },
+        {
+          "sub": "roots, marking and sweeping",
+          "elements": [
+            2,
+            3,
+            4,
+            6,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "measuring the collection before complaining",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In practice, measure before you opine. In Python, `gc.get_count()` shows how many objects sit in each generation's queue and `gc.set_threshold()` decides when the cleaning happens; in Java, `-Xlog:gc*` writes every pause to a file and `jcmd <pid> GC.heap_dump` takes a snapshot of memory for you to open later. Two readings change the conversation: heap size and pause time are different quantities, and a leak under an automatic collector is almost never lost memory, it is a reference held longer than needed. Take the picture, compare two moments, and only then blame the collector."
+            }
+          ]
+        },
+        {
+          "sub": "the leak the janitor cannot see",
+          "elements": [
+            11
+          ],
+          "novos": []
+        },
+        {
+          "sub": "logical leaks and long pauses",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three traps for anyone who trusts the collector. The first is reading process memory from RSS and concluding leak: the collector returns pages to the runtime, not necessarily to the [operating system](https://en.wikipedia.org/wiki/Operating_system), so the number in `top` can stay high with nothing lost. The second is closing a file or connection from a finaliser: nothing guarantees when it runs, and the deterministic release in [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) or C++ RAII solves that with scope, not faith. The third is fixing pauses by raising the heap: a bigger heap usually stretches the cleaning instead of shortening it, and the logical [memory leak](https://en.wikipedia.org/wiki/Memory_leak), the weak reference used in the wrong place, reaches OOM sooner."
+            }
+          ]
+        },
+        {
+          "sub": "measuring the pause and proving the cycle",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Let us prove the pause with two numbers. Save the program below as gc_demo.py and run `python3 gc_demo.py`: it turns the collector off, creates two hundred thousand cycles nobody can reach any more, and times the collection."
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "code": "import gc, time\n\ngc.disable()\n\nfor _ in range(200_000):\n    a = []\n    a.append(a)          # unreachable cycle: reference counting will not free it\n\nprint(\"objects in the nursery:\", gc.get_count())\nt0 = time.perf_counter()\nn = gc.collect()\ndt = (time.perf_counter() - t0) * 1000\nprint(f\"gc.collect() collected {n} objects in {dt:.1f} ms\")\nprint(\"counter afterwards:\", gc.get_count())\ngc.enable()\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "The run on this machine printed this: the counter before the collection showed 200172 pending objects, `gc.collect()` collected 199999 of them in 19.1 ms, and the counter went back to (1, 0, 0). Those two numbers beat any explanation. The 199999 proves that only a tracing collector can see the cycle, because reference counting looked at an object pointing at itself and called it alive, while 19.1 ms is the stop-the-world pause the program paid in one go. Raise the loop to five million and the pause goes from tenths of a second to whole seconds, and that is how you measure before choosing a collector."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    }
+  },
+  "copy-on-write-fork": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "o fork que copiava o mundo",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Em 1969, criar um processo significava duplicar o processo inteiro, página por página, antes de o filho executar uma instrução. O padrão de uso já era o de hoje, o shell bifurcava para lançar um comando, e o filho quase sempre trocava de programa logo em seguida: a cópia nascia condenada. Nos anos 1980, os pesquisadores do Mach e do BSD mostraram que dava para compartilhar as páginas marcadas como só-leitura e copiar apenas a que alguém escrevesse, e o custo do fork deixou de acompanhar o tamanho do processo. Vale guardar a ideia em uma frase, porque ela volta em contêineres, snapshots e máquinas virtuais: compartilhe primeiro, copie sob demanda."
+            }
+          ]
+        },
+        {
+          "sub": "o page fault que paga a cópia",
+          "elements": [
+            3,
+            4,
+            5
+          ],
+          "novos": []
+        },
+        {
+          "sub": "medir a cópia com o smaps",
+          "elements": [
+            7,
+            8
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na prática a cópia é medível, e o arquivo que conta é /proc/<pid>/smaps_rollup. Nele, `Shared_Clean` é a memória que o processo divide com outros e `Private_Dirty` é a que já foi escrita e virou dele, então a segunda linha funciona como placar da [paginação](https://pt.wikipedia.org/wiki/Pagina%C3%A7%C3%A3o) sob demanda: antes de escrever, o filho quase não tem página privada; depois de percorrer um vetor grande escrevendo, o número sobe para perto do tamanho do vetor. Ler o mesmo placar num serviço em produção explica um sintoma comum, o fork que trava um banco de dados por um instante quando o filho começa a sujar páginas, e é por isso que existem `posix_spawn` e as variantes de `clone`, feitas para pular a travessia inteira."
+            }
+          ]
+        },
+        {
+          "sub": "o CoW que sustenta contêineres e snapshots",
+          "elements": [
+            10,
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "escrever no filho sai caro",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três armadilhas moram no lado caro do copy-on-write. A primeira é escrever no filho antes do `exec`: cada página suja dispara um fault com cópia, então um filho que percorre o vetor inteiro paga de volta tudo o que o fork tinha economizado. A segunda é reservar [memória virtual](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_virtual) muito além da RAM física: o sistema deixa prometer mais do que tem, e a conta chega como OOM killer matando o processo mais gordo na hora errada. A terceira é esperar que o mapeamento privado grave no arquivo: com MAP_PRIVATE a escrita fica na cópia particular e o disco segue intacto, então quem editou arquivo com mmap em modo privado perde o trabalho sem receber erro nenhum."
+            }
+          ]
+        },
+        {
+          "sub": "medir a cópia página por página",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Vamos medir o que o filho copia. Salve o programa abaixo em cow.c, compile com `gcc -o cow cow.c` e rode: ele toca 200 MB no pai, faz fork e imprime o placar do smaps três vezes, no pai, no filho antes de escrever e no filho depois de escrever."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <string.h>\n#include <sys/wait.h>\n\nstatic void linha(const char *rot) {\n  FILE *f = fopen(\"/proc/self/smaps_rollup\", \"r\");\n  char b[256];\n  while (f && fgets(b, sizeof b, f)) {\n    if (strncmp(b, \"Shared_Clean\", 12) == 0 || strncmp(b, \"Private_Dirty\", 13) == 0)\n      printf(\"%s %s\", rot, b);\n  }\n  if (f) fclose(f);\n  fflush(stdout);\n}\n\nint main(void) {\n  size_t n = 200u << 20;\n  char *p = malloc(n);\n  if (!p) return 1;\n  memset(p, 1, n);            /* o pai toca o quintal inteiro */\n  linha(\"pai:\");\n  if (fork() == 0) {\n    linha(\"filho antes de escrever:\");\n    memset(p, 2, n);          /* o filho escreve em tudo */\n    linha(\"filho depois de escrever:\");\n    _exit(0);\n  }\n  wait(NULL);\n  return 0;\n}\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "Saída do ensaio nesta máquina: o pai aparece com 204920 kB em `Private_Dirty`, o filho antes de escrever mostra 40 kB privados, e depois de percorrer o vetor inteiro escrevendo vai para 204844 kB. A conta fecha: 204800 kB são exatamente os 200 MB que o filho sujou, página por página, e o custo apareceu só onde alguém escreveu. Faça a variante que apenas lê: o `Private_Dirty` do filho fica nos mesmos 40 kB e o pagamento nunca acontece. É a promessa do copy-on-write medida em números, e é isso que o `wait` no fim espera terminar."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        6,
+        9
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "the fork that copied the world",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In 1969, creating a process meant duplicating the whole process, page by page, before the child executed a single instruction. The usage pattern was already today's, the shell forked to launch a command, and the child nearly always swapped programs right after: the copy was born condemned. In the 1980s, researchers on Mach and BSD showed that pages could be shared marked read-only and copied only when someone wrote to them, and fork's cost stopped following process size. Keep the idea in one sentence, because it returns in containers, snapshots and virtual machines: share first, copy on demand."
+            }
+          ]
+        },
+        {
+          "sub": "the page fault that pays for the copy",
+          "elements": [
+            3,
+            4,
+            5
+          ],
+          "novos": []
+        },
+        {
+          "sub": "measuring the copy with smaps",
+          "elements": [
+            7,
+            8
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In practice the copy can be measured, and the file that tells the story is /proc/<pid>/smaps_rollup. There, `Shared_Clean` is memory the process shares with others and `Private_Dirty` is memory already written and owned by it, so the second line works as a scoreboard for [demand paging](https://en.wikipedia.org/wiki/Demand_paging): before writing, the child owns almost no private page; after walking a large array writing to it, the number climbs close to the array's size. Reading the same scoreboard on a live service explains a common symptom, the fork that freezes a database for an instant when the child starts dirtying pages, and it is why `posix_spawn` and the `clone` variants exist, built to skip the whole crossing."
+            }
+          ]
+        },
+        {
+          "sub": "the CoW behind containers and snapshots",
+          "elements": [
+            10,
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "writing in the child costs money",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three traps live on the expensive side of copy-on-write. The first is writing in the child before `exec`: every dirtied page fires a fault with a copy, so a child that walks the whole array pays back everything the fork had saved. The second is reserving [virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) far beyond physical RAM: the system lets you promise more than you have, and the bill arrives as the OOM killer taking the fattest process at the wrong moment. The third is expecting a private mapping to save into the file: with MAP_PRIVATE the write stays in the private copy and the disk stays untouched, so whoever edited a file through mmap in private mode loses the work without a single error."
+            }
+          ]
+        },
+        {
+          "sub": "measuring the copy page by page",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Let us measure what the child copies. Save the program below as cow.c, compile it with `gcc -o cow cow.c` and run it: it touches 200 MB in the parent, forks, and prints the smaps scoreboard three times, in the parent, in the child before writing and in the child after writing."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <string.h>\n#include <sys/wait.h>\n\nstatic void linha(const char *rot) {\n  FILE *f = fopen(\"/proc/self/smaps_rollup\", \"r\");\n  char b[256];\n  while (f && fgets(b, sizeof b, f)) {\n    if (strncmp(b, \"Shared_Clean\", 12) == 0 || strncmp(b, \"Private_Dirty\", 13) == 0)\n      printf(\"%s %s\", rot, b);\n  }\n  if (f) fclose(f);\n  fflush(stdout);\n}\n\nint main(void) {\n  size_t n = 200u << 20;\n  char *p = malloc(n);\n  if (!p) return 1;\n  memset(p, 1, n);            /* the parent touches the whole yard */\n  linha(\"pai:\");\n  if (fork() == 0) {\n    linha(\"filho antes de escrever:\");\n    memset(p, 2, n);          /* the child writes over everything */\n    linha(\"filho depois de escrever:\");\n    _exit(0);\n  }\n  wait(NULL);\n  return 0;\n}\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "Output of the run on this machine: the parent shows 204920 kB of `Private_Dirty`, the child before writing shows 40 kB private, and after walking the whole array writing it goes to 204844 kB. The arithmetic closes: 204800 kB are exactly the 200 MB the child dirtied, page by page, and the cost appeared only where someone wrote. Try the read-only variant: the child's `Private_Dirty` stays at those same 40 kB and the payment never happens. That is the copy-on-write promise measured in numbers, and it is what the final `wait` waits for."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        6,
+        9
+      ]
+    }
+  },
+  "ipc-sinais": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "a mangueira que virou ideia",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Em 1973, o Unix ganhou o [pipe anônimo](https://pt.wikipedia.org/wiki/Pipe_an%C3%B4nimo) e a ideia era tão simples que virou frase de corredor: dois programas ligados por uma mangueira, a saída de um entrando no outro. Quem defendeu a proposta foi [Douglas McIlroy](https://pt.wikipedia.org/wiki/Douglas_McIlroy), com o argumento de que um sistema feito de peças pequenas que conversam vence um programa gigante que faz tudo. Na mesma época os sinais deram ao administrador um jeito de falar com um processo em execução, e depois vieram os sockets BSD, em 1983, os padrões de IPC do POSIX, em 1990, e o barramento D-Bus, em 2003, que faz programas rivais trocarem mensagens sem nunca se conhecer. Toda essa conversa existe por causa de uma decisão anterior: processos são isolados na memória e precisam de um canal construído à mão."
+            }
+          ]
+        },
+        {
+          "sub": "pipe, sinal e o encanamento do kernel",
+          "elements": [
+            2,
+            3,
+            4,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "velocidade, conforto e o código na mão",
+          "elements": [
+            9,
+            10,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "escolher a ferramenta certa",
+          "elements": [
+            12,
+            13,
+            15,
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "sinal perdido e handler proibido",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Quatro armadilhas que só aparecem em produção. A primeira é acreditar que sinal é fila: dois SIGTERM enviados enquanto o processo está ocupado viram um só, então quem quer contar pedidos precisa de outro canal. A segunda é chamar qualquer coisa dentro do tratador de [sinal](https://pt.wikipedia.org/wiki/Sinal_(ci%C3%AAncia_da_computa%C3%A7%C3%A3o)): ali só valem funções seguras para uso assíncrono, um `printf` no handler pode travar o programa no meio da despedida, e a regra prática é marcar uma variável e voltar rápido. A terceira é fechar o pipe na ponta errada: se o leitor morre e o escritor continua, o sinal SIGPIPE mata o escritor por padrão, e descobrir isso no meio de um pipeline de dados custa uma tarde. A quarta é usar memória compartilhada sem trava: funciona no teste com um escritor só e corrompe quando dois escrevem juntos, e o culpado nunca deixa bilhete."
+            }
+          ]
+        },
+        {
+          "sub": "conferir a conversa no terminal",
+          "elements": [
+            18,
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Feche com as mãos no teclado. Os quatro exercícios acima treinam pipe, filtro e sinal; este trecho acrescenta o cano com nome, que vive no sistema de arquivos e serve de conversa entre programas sem parentesco nenhum."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "mkfifo canal                          # cano com nome, vira arquivo na pasta\nls -l canal                           # comeca com p, de pipe: zero byte de conteudo\n(echo oi do canal > canal &)          # alguem escreve e fica esperando leitura\ncat canal                             # o outro lado le\nrm canal                              # o nome some, a conversa acabou\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "O que conferir no ensaio: o `ls -l` mostra `prw-r--r--` com tamanho 0, a letra `p` é o recibo de que aquele nome não guarda dados, só liga duas pontas, e o `cat` imprime `oi do canal`. Repare na ordem das operações: quem escreve no fifo fica bloqueado até alguém abrir do outro lado, exatamente o comportamento do pipe anônimo, agora com nome no disco. Depois rode `ss -x | head` e olhe os sockets Unix da máquina, no ensaio apareceram `/run/user/1000/bus` e `/run/dbus/system_bus_socket`, as conversas que sustentam o sistema rodando."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        8,
+        11,
+        14,
+        17
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "the hose that became an idea",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In 1973, Unix gained the [anonymous pipe](https://en.wikipedia.org/wiki/Anonymous_pipe) and the idea was so simple that it became a hallway saying: two programs joined by a hose, one's output feeding the other's input. [Doug McIlroy](https://en.wikipedia.org/wiki/Doug_McIlroy) argued for it, saying that a system built from small pieces that talk beats one giant program that does everything. Around the same time signals gave the administrator a way to talk to a running process, and later came BSD sockets, in 1983, the POSIX IPC standards, in 1990, and the D-Bus bus, in 2003, which lets rival programs exchange messages without ever meeting. All that conversation exists because of an earlier decision: processes are isolated in memory and need a channel built by hand."
+            }
+          ]
+        },
+        {
+          "sub": "pipe, signal and the kernel's plumbing",
+          "elements": [
+            2,
+            3,
+            4,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "speed, comfort and code in hand",
+          "elements": [
+            9,
+            10,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "choosing the right tool",
+          "elements": [
+            12,
+            13,
+            15,
+            16
+          ],
+          "novos": []
+        },
+        {
+          "sub": "lost signal and forbidden handler",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Four traps that only show up in production. The first is believing a signal is a queue: two SIGTERMs sent while the process is busy collapse into one, so anyone counting requests needs another channel. The second is calling anything you like inside a [signal](https://en.wikipedia.org/wiki/Signal_(IPC)) handler: only async-signal-safe functions are allowed there, a `printf` in the handler can deadlock the program in the middle of its goodbye, and the practical rule is to set a variable and return fast. The third is closing the pipe on the wrong end: if the reader dies and the writer keeps going, SIGPIPE kills the writer by default, and discovering that in the middle of a data pipeline costs you an afternoon. The fourth is shared memory without a lock: it works in the single-writer test and corrupts the moment two writers touch it, and the culprit never leaves a note."
+            }
+          ]
+        },
+        {
+          "sub": "checking the conversation in the terminal",
+          "elements": [
+            18,
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Finish with your hands on the keyboard. The four exercises above drill pipe, filter and signal; this snippet adds the [named pipe](https://en.wikipedia.org/wiki/Named_pipe), which lives in the filesystem and serves as a conversation between entirely unrelated programs."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "mkfifo canal                          # named pipe: becomes a file in the folder\nls -l canal                           # starts with p, for pipe: zero bytes of content\n(echo oi do canal > canal &)          # someone writes and waits for a reader\ncat canal                             # the other side reads\nrm canal                              # the name goes away, the conversation is over\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "What to check on your run: `ls -l` shows `prw-r--r--` with size 0, the letter `p` is the receipt that this name stores no data, it only joins two ends, and `cat` prints `oi do canal`. Notice the order of operations: whoever writes to the fifo blocks until someone opens the other side, exactly the behaviour of the anonymous pipe, now with a name on disk. Then run `ss -x | head` and look at the machine's Unix sockets, on this run they were `/run/user/1000/bus` and `/run/dbus/system_bus_socket`, the conversations that hold the system up."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        8,
+        11,
+        14,
+        17
+      ]
+    }
+  },
+  "chamadas-sistema": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "a porta que só o kernel abre",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Em 1969 o Unix caberia numa fita e ainda assim tinha uma regra: o programa não toca o hardware, ele pede. A porta dessa conversa é uma instrução especial de [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema), que troca o processador para o modo privilegiado e entrega o pedido ao kernel, com um número curto escolhendo o serviço. O manual nasceu junto: as páginas de [man](https://pt.wikipedia.org/wiki/Man_(Unix)) documentaram cada chamada desde cedo, e a padronização do [POSIX](https://pt.wikipedia.org/wiki/POSIX), em 1988, fixou os nomes e os retornos que você usa até hoje, de `open` a `fork`. São algumas centenas de chamadas no Linux atual, quase sempre as mesmas quatro ou cinco por trás de cada programa que parece mágico."
+            }
+          ]
+        },
+        {
+          "sub": "descritor, errno e o manual certo",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "fork, exec e o raio-X das syscalls",
+          "elements": [
+            6,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o que este contrato destrava",
+          "elements": [
+            11,
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "ler o retorno de tudo",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três armadilhas separam quem lê o manual de quem chuta. A primeira é ignorar o retorno: quase toda chamada devolve -1 no erro e deixa o motivo no errno, e um programa que não confere segue usando descritor inválido até o estouro aparecer longe da causa. A segunda é supor que a leitura veio inteira: `read` devolve o número de bytes que conseguiu, e em arquivo, terminal ou socket isso pode ser menos do que você pediu, então leitura completa se faz com laço. A terceira é esquecer o `close`: descritor é recurso contado, o processo tem um teto, e o erro `too many open files` chega justamente no processo que roda há mais tempo. Vale ainda saber que um sinal pode interromper a chamada e ela voltar com erro antes de terminar, o caso do EINTR, em que a resposta certa é repetir a [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema), não desistir."
+            }
+          ]
+        },
+        {
+          "sub": "seguir quatro chamadas de perto",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Quatro chamadas e uma conta simples. Salve o programa abaixo em syscall.c, compile com `gcc -o syscall syscall.c` e rode: ele abre um arquivo, lê, escreve na tela e fecha, imprimindo o retorno de cada passo."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "code": "#include <stdio.h>\n#include <fcntl.h>\n#include <unistd.h>\n#include <errno.h>\n#include <string.h>\n\nint main(int argc, char **argv) {\n  const char *caminho = argc > 1 ? argv[1] : \"/etc/hostname\";\n  char b[64];\n  int fd = open(caminho, O_RDONLY);\n  if (fd < 0) {\n    printf(\"open devolveu %d, errno = %d (%s)\\n\", fd, errno, strerror(errno));\n    return 1;\n  }\n  printf(\"open devolveu o descritor %d\\n\", fd);\n  ssize_t n = read(fd, b, sizeof b);\n  printf(\"read devolveu %zd bytes\\n\", n);\n  printf(\"write devolveu %zd bytes\\n\", write(1, b, n));\n  printf(\"close devolveu %d\\n\", close(fd));\n  return 0;\n}\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "No ensaio desta máquina, `./syscall` imprime quatro linhas: `open devolveu o descritor 3`, `read devolveu 11 bytes`, `write devolveu 11 bytes` e `close devolveu 0`. O 3 tem explicação, porque 0, 1 e 2 já são a entrada, a saída e o erro, então o primeiro descritor livre é o 3. Os 11 bytes são o conteúdo do arquivo lido de uma vez. Já `./syscall /nao/existe.txt` devolve `open devolveu -1, errno = 2 (No such file or directory)`: o erro 2 é o ENOENT, e é esse par que a seção 2 do manual documenta. Com o strace instalado, `strace -e openat,read,write,close ./syscall` mostra exatamente essas quatro chamadas, uma por linha."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "the door only the kernel opens",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In 1969 Unix would fit on a tape and still had one rule: the program does not touch the hardware, it asks. The door for that conversation is a special [system call](https://en.wikipedia.org/wiki/System_call) instruction, which switches the processor into privileged mode and hands the request to the kernel, with a short number picking the service. The manual was born with it: [man](https://en.wikipedia.org/wiki/Man_page) pages documented each call from early on, and the [POSIX](https://en.wikipedia.org/wiki/POSIX) standard, in 1988, fixed the names and return values you still use today, from `open` to `fork`. The current Linux has a few hundred calls, and nearly every magical-looking program uses the same four or five underneath."
+            }
+          ]
+        },
+        {
+          "sub": "descriptor, errno and the right manual",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "fork, exec and the syscall x-ray",
+          "elements": [
+            6,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "where this fits and what it is for",
+          "elements": [
+            11,
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "reading every return value",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three traps separate the reader of the manual from the guesser. The first is ignoring the return value: almost every call returns -1 on error and leaves the reason in errno, and a program that never checks goes on using an invalid descriptor until the explosion happens far from the cause. The second is assuming the read arrived whole: `read` returns the number of bytes it managed, and on a file, terminal or socket that can be less than you asked for, so a complete read needs a loop. The third is forgetting `close`: a descriptor is a counted resource, the process has a ceiling, and the `too many open files` error lands on the process that has been running longest. It also pays to know that a signal can interrupt a call so it returns with an error before finishing, the EINTR case, where the right answer is retrying the [system call](https://en.wikipedia.org/wiki/System_call), not giving up."
+            }
+          ]
+        },
+        {
+          "sub": "following four calls up close",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Four calls and a simple count. Save the program below as syscall.c, compile it with `gcc -o syscall syscall.c` and run it: it opens a file, reads it, writes to the screen and closes it, printing the return of each step."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "code": "#include <stdio.h>\n#include <fcntl.h>\n#include <unistd.h>\n#include <errno.h>\n#include <string.h>\n\nint main(int argc, char **argv) {\n  const char *caminho = argc > 1 ? argv[1] : \"/etc/hostname\";\n  char b[64];\n  int fd = open(caminho, O_RDONLY);\n  if (fd < 0) {\n    printf(\"open returned %d, errno = %d (%s)\\n\", fd, errno, strerror(errno));\n    return 1;\n  }\n  printf(\"open returned the descriptor %d\\n\", fd);\n  ssize_t n = read(fd, b, sizeof b);\n  printf(\"read returned %zd bytes\\n\", n);\n  printf(\"write returned %zd bytes\\n\", write(1, b, n));\n  printf(\"close returned %d\\n\", close(fd));\n  return 0;\n}\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "On the machine of the test run, `./syscall` prints four lines: `open returned the descriptor 3`, `read returned 11 bytes`, `write returned 11 bytes` and `close returned 0`. The 3 has an explanation, since 0, 1 and 2 are already input, output and error, so the first free descriptor is 3. The 11 bytes are the file's contents, read in one go. Running `./syscall /nao/existe.txt` returns `open returned -1, errno = 2 (No such file or directory)`: error 2 is ENOENT, and that pair is what section 2 of the manual documents. With strace installed, `strace -e openat,read,write,close ./syscall` shows exactly those four calls, one per line."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    }
+  },
+  "drivers-modulos": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "quando o ferro virou arquivo",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Nos primeiros sistemas, cada programa falava com a placa por conta própria, e um erro de programação travava a máquina inteira. Com o tempo compartilhado isso deixou de ser aceitável, e a tradução do ferro migrou para dentro do kernel, atrás de uma porta só: o [arquivo de dispositivo](https://pt.wikipedia.org/wiki/Arquivo_de_dispositivo). O Unix V7, de 1979, organizou os drivers numa tabela escolhida por número, e os nós de `/dev` eram criados à mão com `mknod`. Em 1995 o Linux ganhou módulos carregáveis, em 1996 o USB popularizou o plugar e usar, e a partir de 2003 o [Udev](https://pt.wikipedia.org/wiki/Udev) passou a criar os nós sozinho, sempre que o kernel anuncia um hardware novo."
+            }
+          ]
+        },
+        {
+          "sub": "caractere, bloco, major e minor",
+          "elements": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "novos": []
+        },
+        {
+          "sub": "carregar e descarregar sem reiniciar",
+          "elements": [
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o kernel falando com o ferro",
+          "elements": [
+            11,
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "módulo teimoso e device fantasma",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Quatro armadilhas do dia em que o hardware some. A primeira é descarregar um módulo em uso: o `rmmod` devolve erro de ocupado, e a saída é achar o serviço que segura o dispositivo antes de insistir. A segunda é carregar módulo compilado para outro kernel: a assinatura de versão não confere e o `insmod` recusa, então módulo de fora do pacote da distribuição pede recompilação, o terreno do DKMS. A terceira é procurar rede em `/dev`: interface de rede não vira arquivo de dispositivo, quem conta a história dela é o `ip link` e o /sys, e é por isso que um adaptador pode estar funcionando sem nó nenhum ali. A quarta é supor que driver instável derruba só o serviço: código dentro do kernel leva a máquina junto, e a pista está no log, não no código do programa. Módulos são mais fáceis de testar do que drivers embutidos, mas nenhum dos dois perdoa um ponteiro errado."
+            }
+          ]
+        },
+        {
+          "sub": "ler o endereço do ferro",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A conferência final é ler dois números e dizer quem atende. Todo nó de dispositivo carrega major e minor no lugar do tamanho, e esses arquivos podem ser lidos sem permissão de escrita."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "ls -l /dev/null /dev/zero /dev/tty\n# crw-rw-rw- 1 root root 1, 3 /dev/null   -> major 1, minor 3\n# crw-rw-rw- 1 root root 1, 5 /dev/zero   -> major 1, minor 5\n# crw-rw-rw- 1 root tty  5, 0 /dev/tty    -> major 5, minor 0\nls /sys/dev/char/1:3    # o mesmo par em sysfs, com o driver que o atende\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "A leitura que fecha o bloco: a letra `c` é de dispositivo de caractere, e o par separado por vírgula é o endereço do ferro dentro do kernel. O major 1 atende tanto o `/dev/null` quanto o `/dev/zero`, o que muda entre eles é o minor, 3 e 5, e é assim que um driver só cobre dezenas de dispositivos. O major 5 é da família dos terminais, onde mora o `/dev/tty`. Os números não são decoração: o diretório `/sys/dev/char/1:3` existe justamente para você cruzar o par escrito no arquivo com o driver que responde por ele, e é por esse caminho que o [Udev](https://pt.wikipedia.org/wiki/Udev) sabe que nome dar ao nó quando o hardware aparece."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        6,
+        10
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "when hardware became a file",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In the earliest systems every program talked to the card by itself, and one programming mistake froze the whole machine. With time-sharing that stopped being acceptable, and the translation moved inside the kernel, behind a single door: the [device file](https://en.wikipedia.org/wiki/Device_file). Unix V7, in 1979, organised drivers into a table chosen by number, and nodes under `/dev` were created by hand with `mknod`. In 1995 Linux gained loadable modules, in 1996 USB popularised plug and play, and from 2003 on [Udev](https://en.wikipedia.org/wiki/Udev) creates the nodes by itself whenever the kernel announces new hardware."
+            }
+          ]
+        },
+        {
+          "sub": "character, block, major and minor",
+          "elements": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "novos": []
+        },
+        {
+          "sub": "loading and unloading without a reboot",
+          "elements": [
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "where this fits and what it is for",
+          "elements": [
+            11,
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "stubborn modules and ghost devices",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Four traps from the day the hardware disappears. The first is unloading a module that is in use: `rmmod` returns a busy error, and the way out is finding the service holding the device before insisting. The second is loading a module built for another kernel: the version signature does not match and `insmod` refuses, so an out-of-package module needs recompiling, which is DKMS territory. The third is looking for networking under `/dev`: a network interface does not become a device file, its story lives in `ip link` and sysfs, and that is why an adapter can work with no node there at all. The fourth is assuming an unstable driver takes down only the service: code inside the kernel takes the machine with it, and the clue is in the log, not in the program's source. Loadable modules are easier to test than built-in drivers, but neither forgives a bad pointer."
+            }
+          ]
+        },
+        {
+          "sub": "reading the hardware address",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The final check is reading two numbers and naming who answers. Every device node carries major and minor in place of a size, and these files can be read without write permission."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "ls -l /dev/null /dev/zero /dev/tty\n# crw-rw-rw- 1 root root 1, 3 /dev/null   -> major 1, minor 3\n# crw-rw-rw- 1 root root 1, 5 /dev/zero   -> major 1, minor 5\n# crw-rw-rw- 1 root tty  5, 0 /dev/tty    -> major 5, minor 0\nls /sys/dev/char/1:3    # the same pair in sysfs, with the driver behind it\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "The reading that closes the block: the letter `c` means character device, and the comma-separated pair is the hardware's address inside the kernel. Major 1 answers both `/dev/null` and `/dev/zero`, and what differs between them is the minor, 3 and 5, which is how a single driver covers dozens of devices. Major 5 is the terminal family, where `/dev/tty` lives. The numbers are not decoration: the directory `/sys/dev/char/1:3` exists so you can cross the pair written in the file with the driver that answers for it, and it is along that path that [Udev](https://en.wikipedia.org/wiki/Udev) knows which name to give the node when the hardware shows up."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        6,
+        10
+      ]
+    }
+  },
+  "disco-particoes": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do guarda-roupa de 1956 ao chip",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O primeiro disco rígido chegou em 1956 e não caberia na sua mesa: o IBM 350 pesava cerca de uma tonelada, guardava menos de 5 MB e endereçava o dado em blocos numerados, exatamente como hoje. O disco só entrou no computador pessoal em 1980, com o ST-506, e foi junto dele que o [particionamento de disco](https://pt.wikipedia.org/wiki/Particionamento_de_disco) virou rotina: o MBR, de 1983, pôs código de boot e quatro entradas de partição no setor zero. O limite de 2 TB do MBR só incomodou quando o disco ficou grande, e a resposta veio com a GPT e o UEFI. Em 1991 o SSD de memória flash apareceu no mercado, e em 2011 o NVMe trocou a fila de comandos por PCIe: o mesmo endereço linear de sempre, sem braço mecânico para mover."
+            }
+          ]
+        },
+        {
+          "sub": "prato, setor, bloco e LBA",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "MBR, GPT e as ferramentas do mapa",
+          "elements": [
+            6,
+            7,
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "fatiar para organizar e proteger",
+          "elements": [
+            9,
+            10
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o /dev/sda errado e o alinhamento torto",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Quatro armadilhas que apagam dados de verdade. A primeira é escolher o disco errado: `dd` ou `mkfs` em `/dev/sda` no lugar de `/dev/sda1` apaga a tabela inteira, então o hábito de conferir com `lsblk` antes de digitar não é frescura. A segunda é nunca ter guardado o mapa: `sfdisk -d /dev/sda > mapa.txt` custa um segundo e devolve o particionamento depois do acidente. A terceira é confundir [formatação](https://pt.wikipedia.org/wiki/Formata%C3%A7%C3%A3o_de_disco) com particionamento: o `mkfs` escreve o sistema de arquivos dentro da fatia, quem cria e apaga fronteira é `fdisk`, `gdisk` ou `parted`, e achar que formatar divide o disco é o caminho mais curto para perder a partição do vizinho. A quarta é partição começando em setor torto: começo no setor 63 num disco de setor físico de 4 KiB faz cada escrita virar ler, modificar e escrever em dois setores."
+            }
+          ]
+        },
+        {
+          "sub": "conferir o alinhamento na conta",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A conferência final é aritmética de setor. O kernel expõe o começo de cada partição em setores na pasta /sys, e a conta é só multiplicar pelo tamanho do setor."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "cat /sys/class/block/nvme0n1p1/start    # 2048\ncat /sys/class/block/nvme0n1p2/start    # 2099200\nlsblk -o NAME,SIZE,TYPE,FSTYPE,START\n# a conta: 2048 setores x 512 bytes = 1048576 bytes = 1 MiB exato\npython3 -c \"print(2048*512, 2048*512 % (1024*1024))\"\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "O resultado do ensaio: a primeira partição começa no setor 2048, e 2048 vezes 512 dá 1048576 bytes, que são exatamente 1 MiB; a segunda começa em 2099200, que dá 1025 MiB, também múltiplo redondo. As duas divisões deixam resto zero, e é isso que alinhamento significa: a fronteira cai no começo de um setor físico maior, então o disco nunca precisa ler dois setores para gravar uma página. Se a sua conta der resto diferente de zero, a partição está torta e cada escrita vai pagar um pedágio silencioso."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        8
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from the 1956 cabinet to the chip",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The first hard disk arrived in 1956 and would not fit on your desk: the IBM 350 weighed about a ton, stored less than 5 MB, and addressed data in numbered blocks, exactly like today. The disk only reached the personal computer in 1980, with the ST-506, and [disk partitioning](https://en.wikipedia.org/wiki/Disk_partitioning) came with it: the MBR, from 1983, put boot code and four partition entries into sector zero. The 2 TB ceiling of MBR only started to hurt when disks got big, and the answer came with GPT and UEFI. In 1991 the flash SSD reached the market, and in 2011 NVMe swapped the command queue for PCIe: the same linear address as always, with no mechanical arm to move."
+            }
+          ]
+        },
+        {
+          "sub": "platter, sector, block and LBA",
+          "elements": [
+            2,
+            3,
+            4
+          ],
+          "novos": []
+        },
+        {
+          "sub": "MBR, GPT and the map tools",
+          "elements": [
+            6,
+            7,
+            12
+          ],
+          "novos": []
+        },
+        {
+          "sub": "slicing to organise and protect",
+          "elements": [
+            9,
+            10
+          ],
+          "novos": []
+        },
+        {
+          "sub": "the wrong /dev/sda and the crooked alignment",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Four traps that really do erase data. The first is picking the wrong disk: `dd` or `mkfs` on `/dev/sda` instead of `/dev/sda1` wipes the whole table, so checking with `lsblk` before typing is not fussiness. The second is never saving the map: `sfdisk -d /dev/sda > mapa.txt` costs one second and hands your partitions back after an accident. The third is confusing [formatting](https://en.wikipedia.org/wiki/Disk_formatting) with partitioning: `mkfs` writes the filesystem inside the slice, while `fdisk`, `gdisk` or `parted` create and delete boundaries, and thinking that formatting divides the disk is the shortest path to losing the neighbour's partition. The fourth is a partition starting on a crooked sector: a start at sector 63 on a disk with 4 KiB physical sectors turns every write into read, modify, write across two sectors."
+            }
+          ]
+        },
+        {
+          "sub": "checking alignment with arithmetic",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The final check is sector arithmetic. The kernel exposes the start of each partition in sectors under /sys, and the count is just multiplying by the sector size, which is where [Advanced Format](https://en.wikipedia.org/wiki/Advanced_Format) decides what aligned means."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "cat /sys/class/block/nvme0n1p1/start    # 2048\ncat /sys/class/block/nvme0n1p2/start    # 2099200\nlsblk -o NAME,SIZE,TYPE,FSTYPE,START\n# the count: 2048 sectors x 512 bytes = 1048576 bytes = exactly 1 MiB\npython3 -c \"print(2048*512, 2048*512 % (1024*1024))\"\n"
+            },
+            {
+              "type": "paragraph",
+              "text": "The result of the run: the first partition starts at sector 2048, and 2048 times 512 gives 1048576 bytes, which is exactly 1 MiB; the second starts at 2099200, which gives 1025 MiB, also a round multiple. Both divisions leave zero remainder, and that is what alignment means: the boundary lands on the start of a larger physical sector, so the disk never has to read two sectors to write one page. If your arithmetic leaves a different remainder, the partition is crooked and every write pays a silent toll."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        8
+      ]
+    }
+  },
+  "sistemas-arquivos": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "os três nomes e as décadas seguintes",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Esses três nomes atravessam a história inteira. A ideia nasceu em 1969, quando o Unix tratou o [diretório](https://pt.wikipedia.org/wiki/Diret%C3%B3rio_(computa%C3%A7%C3%A3o)) como um arquivo comum que guarda nomes e números, e não como uma estrutura especial do disco. Nas décadas seguintes cada sistema de arquivos respondeu a uma dor diferente: o FAT, de 1977, levou arquivos ao PC sem diário e ensinou o preço no primeiro desligamento bruto; o FFS, de 1984, espalhou os dados pelo disco para o braço do HD viajar menos; o ext2, de 1993, simplificou o desenho e o ext3 somou o diário, o [journaling](https://pt.wikipedia.org/wiki/Journaling) que evita ficha de metadados pela metade depois de uma queda. De lá para cá a pergunta mudou, e é a de hoje: como saber que o byte lido é o byte que foi gravado, mesmo anos depois?"
+            }
+          ]
+        },
+        {
+          "sub": "inode, journaling e o cache",
+          "elements": [
+            2,
+            4,
+            3,
+            5,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "permissão, mount e o df -i",
+          "elements": [
+            8
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na prática, quatro comandos respondem quase tudo. O `ls -l` mostra dono e trios de permissão, e o [chmod](https://pt.wikipedia.org/wiki/Chmod) muda o trio em um passo, enquanto o `chown` troca o dono quando o arquivo muda de casa. O `mount | column -t` lista o que está encaixado em qual ponto da árvore, e a montagem automática mora no [fstab](https://pt.wikipedia.org/wiki/Fstab), o arquivo em que cada disco declara seu ponto e suas opções; esquecer de atualizá-lo é o jeito mais comum de o servidor voltar sem aquele volume depois de um reboot. Para espaço, o par de sempre: `df -h` conta bytes e `df -i` conta fichas, os Inodes, e disco com gigabytes livres que recusa arquivo novo é quase sempre ficha esgotada."
+            }
+          ]
+        },
+        {
+          "sub": "cada sistema para quê",
+          "elements": [
+            14,
+            15,
+            16,
+            10
+          ],
+          "novos": []
+        },
+        {
+          "sub": "o rm sem lixeira e o inode em falta",
+          "elements": [
+            18,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três armadilhas novas, todas verificáveis na sua máquina. A primeira é apagar antes de medir: o `df -i` só denuncia ficha esgotada em sistema com tabela fixa, porque no [Btrfs](https://pt.wikipedia.org/wiki/Btrfs) os Inodes são criados sob demanda e o comando devolve tudo zero, como aconteceu no ensaio desta máquina. A segunda é mover dado entre partições diferentes e achar que foi instantâneo: o `mv` só renomeia dentro do mesmo sistema de arquivos, de um disco para o outro ele copia e apaga, o que derruba o Inode antigo e apaga o dado sem passar por lixeira nenhuma. A terceira é confiar em backup que nunca foi aberto: um `tar` de arquivo que outro processo mantém aberto grava um retrato torto, e a hora de descobrir isso não é no dia do incêndio."
+            }
+          ]
+        },
+        {
+          "sub": "o inode na prática",
+          "elements": [
+            19,
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Para fechar, a mesma verdade em um comando a mais. O código acima mostra que o `ln` cria outro nome para o mesmo Inode e que o `cp` cria um Inode novo; a linha extra é `stat -c 'nomes=%h inode=%i'`, que conta quantos nomes apontam para a ficha. No ensaio desta máquina, orig.txt e duro.txt saíram com `nomes=2` e Inode 23508, enquanto copia.txt mostrou `nomes=1` e Inode 23509. Repare no que o número quer dizer: apagar orig.txt não diminui nada de verdade, o dado continua alcançável por duro.txt, e só quando o contador cai para zero os blocos voltam para a lista de livres."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        7,
+        9,
+        13,
+        17
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "the three names and the decades after",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Those three names run through the whole story. The idea was born in 1969, when Unix treated a [directory](https://en.wikipedia.org/wiki/Directory_(computing)) as an ordinary file storing names and numbers, not as some special structure on the disk. In the decades that followed, each filesystem answered a different pain: FAT, in 1977, brought files to the PC without a journal and taught the price at the first hard power cut; FFS, in 1984, spread data across the disk so the drive's arm would travel less; ext2, in 1993, simplified the design and ext3 added the journal, the [journaling](https://en.wikipedia.org/wiki/Journaling) that avoids half-written metadata after a crash. Since then the question changed, and it is today's: how do you know the byte you read is the byte that was written, even years later?"
+            }
+          ]
+        },
+        {
+          "sub": "inode, journaling and the cache",
+          "elements": [
+            2,
+            4,
+            3,
+            5,
+            6
+          ],
+          "novos": []
+        },
+        {
+          "sub": "permission, mount and df -i",
+          "elements": [
+            8
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In practice, four commands answer almost everything. `ls -l` shows the owner and the permission trios, and [chmod](https://en.wikipedia.org/wiki/Chmod) changes the trio in one step, while `chown` swaps the owner when a file changes home. `mount | column -t` lists what is mounted where, and automatic mounting lives in [fstab](https://en.wikipedia.org/wiki/Fstab), the file where each disk declares its mount point and options; forgetting to update it is the most common way a server comes back without that volume after a reboot. For space, the usual pair: `df -h` counts bytes and `df -i` counts slots, the Inodes, and a disk with free gigabytes that refuses new files is almost always out of slots."
+            }
+          ]
+        },
+        {
+          "sub": "each filesystem for what",
+          "elements": [
+            14,
+            15,
+            16,
+            10
+          ],
+          "novos": []
+        },
+        {
+          "sub": "rm with no trash bin and missing inodes",
+          "elements": [
+            18,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three fresh traps, all checkable on your own machine. The first is deleting before measuring: `df -i` only reports exhausted slots on a filesystem with a fixed table, because on [Btrfs](https://en.wikipedia.org/wiki/Btrfs) Inodes are created on demand and the command returns all zeros, exactly as it did on the machine of this test run. The second is moving data between different partitions and believing it was instant: `mv` only renames inside the same filesystem, across disks it copies and deletes, which drops the old Inode and erases the data without any trash bin. The third is trusting a backup nobody ever opened: a `tar` of a file another process keeps open records a crooked picture, and the day to find that out is not the day of the fire."
+            }
+          ]
+        },
+        {
+          "sub": "the inode in practice",
+          "elements": [
+            19,
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "To close, the same truth with one extra command. The code above shows that `ln` creates another name for the same Inode while `cp` creates a fresh Inode; the extra line is `stat -c 'nomes=%h inode=%i'`, which counts how many names point at the slot. On the machine of the test run, orig.txt and duro.txt came out with `nomes=2` and Inode 23508, while copia.txt showed `nomes=1` and Inode 23509. Notice what that number means: deleting orig.txt removes nothing for real, the data stays reachable through duro.txt, and only when the counter drops to zero do the blocks go back to the free list."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        7,
+        9,
+        13,
+        17
+      ]
+    }
+  }
+}

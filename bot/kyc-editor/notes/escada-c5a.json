@@ -1,0 +1,1708 @@
+{
+  "boot-kernel": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do bootstrap ao botão de energia",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O nome boot vem de uma expressão inglesa antiga, levantar-se segurando as próprias botas, como quem se puxa para cima sem ajuda de fora. Nos anos 1950 isso era literal: o operador alimentava à mão as primeiras instruções da máquina, e só depois de algumas delas o computador conseguia ler sozinho o resto do programa em cartões ou fita. O [arranque](https://pt.wikipedia.org/wiki/Boot) é o que sobrou desse ritual, um pedaço pequeno de código que sabe achar o pedaço grande."
+            }
+          ]
+        },
+        {
+          "sub": "a fronteira do kernel e o mensageiro",
+          "elements": [
+            4,
+            5,
+            8,
+            6,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Repare no tamanho dos elos, porque ele explica a ordem: o firmware é o menor e mora na placa, o Bootloader cabe nos primeiros setores do disco, e o Kernel é o primeiro programa grande que assume a máquina. Cada elo é maior que o anterior e só existe porque o anterior o achou e o colocou na memória RAM, e é por isso que a ordem nunca se inverte."
+            }
+          ]
+        },
+        {
+          "sub": "espiar o boot pelo terminal",
+          "elements": [
+            9,
+            12,
+            14,
+            15
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Além do `dmesg` e do `strace`, dois comandos completam a bancada. O `journalctl -b` mostra o diário do boot atual inteiro, com o carimbo de cada serviço que subiu, e o `ps -p 1 -o comm=` responde em uma linha quem é o seu init. Nenhum dos dois pede root para as leituras básicas."
+            }
+          ]
+        },
+        {
+          "sub": "o primeiro bloco do Campo 5",
+          "elements": [
+            3,
+            17
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este é o primeiro bloco do Campo 5, e o mais caro de pular: processo, Syscall e [escalonamento](https://pt.wikipedia.org/wiki/Escalonamento_de_processos) só existem depois que essa cadeia termina, então tudo o que vem nos blocos seguintes pressupõe um Kernel já residente na memória. O que muda daqui para frente é o trabalho do gerente com a máquina ligada: repartir a CPU, dar um mapa de memória a cada Processo e conversar com o disco e com a rede."
+            }
+          ]
+        },
+        {
+          "sub": "menu quebrado e root no dia a dia",
+          "elements": [
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três armadilhas custam mais caro do que parecem. A primeira é editar a entrada do Bootloader sem ter uma mídia de recuperação ao lado, porque o menu some e a máquina deixa de escolher sistema. A segunda é reinstalar o mundo antes de ler o `dmesg`, já que o driver que travou aparece no diário com nome e carimbo, e a última linha antes do silêncio costuma ser a confissão. A terceira é usar `root` no dia a dia para calar mensagem de permissão negada, porque a fronteira entre modo usuário e Modo kernel existe justamente para que um erro seu não vire um estrago do sistema."
+            }
+          ]
+        },
+        {
+          "sub": "a conta do boot em quatro parcelas",
+          "elements": [
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Para fechar com número em vez de impressão, use a conta que o próprio sistema guarda do boot."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Rode `systemd-analyze` e leia a linha da soma: o tempo aparece repartido em firmware, carregador, kernel e espaço de usuário.",
+                "Some as quatro parcelas e compare com o total impresso: as duas contas têm de fechar, e é aí que você descobre qual elo está pesando.",
+                "Rode `systemd-analyze blame | head -5` para ver os cinco serviços mais lentos, cada um com o tempo em segundos ao lado.",
+                "Verificação: num notebook comum a linha sai como 4,2 s de firmware, 1,1 s de carregador, 2,3 s de kernel e 5,6 s de espaço de usuário, que somam 13,2 s. Se a sua soma não bate, você copiou parcelas erradas; se o firmware domina a conta, o problema é hardware ou configuração, não serviço."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        7,
+        10,
+        13,
+        16,
+        19
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from bootstrap to the power button",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The name boot comes from an old English expression, pulling yourself up by your own bootstraps, like someone climbing with no help from outside. In the 1950s that was literal: the operator fed the machine's first instructions by hand, and only after a few of them could the computer read the rest of the program by itself from cards or tape. [Booting](https://en.wikipedia.org/wiki/Booting) is what is left of that ritual, a small piece of code that knows how to find the big piece."
+            }
+          ]
+        },
+        {
+          "sub": "the kernel border and the messenger",
+          "elements": [
+            4,
+            5,
+            8,
+            6,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Notice the size of the links, because it explains the order: the firmware is the smallest and lives on the board, the Bootloader fits in the disk's first sectors, and the Kernel is the first big program to take over the machine. Each link is bigger than the one before and exists only because the previous one found it and put it in RAM, and that is why the order never reverses."
+            }
+          ]
+        },
+        {
+          "sub": "spying on the boot from the terminal",
+          "elements": [
+            9,
+            12,
+            14,
+            15
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Besides `dmesg` and `strace`, two commands complete the bench. `journalctl -b` shows the whole journal of the current boot, with the stamp of every service that came up, and `ps -p 1 -o comm=` answers in one line who your init is. Neither of them asks for root for the basic readings."
+            }
+          ]
+        },
+        {
+          "sub": "the first block of Field 5",
+          "elements": [
+            3,
+            17
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This is the first block of Field 5, and the most expensive one to skip: process, Syscall and [scheduling](https://en.wikipedia.org/wiki/Scheduling_(computing)) only exist after this chain finishes, so everything in the blocks that follow assumes a Kernel already resident in memory. What changes from here on is the manager's job with the machine awake: sharing out the CPU, giving each Process its own memory map, and talking to disk and network."
+            }
+          ]
+        },
+        {
+          "sub": "a broken menu and root every day",
+          "elements": [
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three traps cost more than they look. The first is editing the Bootloader entry with no rescue media beside you, because the menu vanishes and the machine stops choosing a system. The second is reinstalling the world before reading `dmesg`, since the driver that hung shows up in the journal with a name and a timestamp, and the last line before the silence is usually the confession. The third is using `root` day to day to silence a permission message, because the border between user mode and Kernel mode exists precisely so that one mistake of yours does not become damage to the system."
+            }
+          ]
+        },
+        {
+          "sub": "the boot bill in four parcels",
+          "elements": [
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "To close with a number instead of an impression, use the bill the system itself keeps of the boot."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Run `systemd-analyze` and read the sum line: the time comes split into firmware, loader, kernel and userspace.",
+                "Add the four parcels and compare with the printed total: the two sums have to match, and that is where you find out which link is heavy.",
+                "Run `systemd-analyze blame | head -5` to see the five slowest services, each with its time in seconds beside it.",
+                "Verification: on an ordinary laptop the line comes out as 4.2 s of firmware, 1.1 s of loader, 2.3 s of kernel and 5.6 s of userspace, which add up to 13.2 s. If your sum does not match, you copied the wrong parcels; if firmware dominates the bill, the problem is hardware or configuration, not a service."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        7,
+        10,
+        13,
+        16,
+        19
+      ]
+    }
+  },
+  "so-processos": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "da escassez de mainframe ao gerente",
+          "elements": [
+            3,
+            4
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O aperto que inventou o gerente foi a conta do computador: uma máquina grande e caríssima, muita gente querendo usá-la, e nenhuma disposição para esperar a vez. O [Multics](https://pt.wikipedia.org/wiki/Multics) levou essa promessa a sério e cobrou caro por ela, e o Unix respondeu com a versão pequena que cabia num computador de departamento. Guarde o trio que nasce daí: tempo compartilhado é a ideia, Processo é a unidade, e o gerente é quem faz a fila andar sem que ninguém sinta a espera."
+            }
+          ]
+        },
+        {
+          "sub": "processo, thread e os três dramas",
+          "elements": [
+            2,
+            5,
+            6,
+            9,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Um teste rápido separa as duas peças: se a tarefa precisa de memória própria e isolamento, ela pede um Processo novo; se vai passar o tempo esperando disco ou rede, cabe numa Thread do Processo que já existe. Fique com a regra de bolso, porque ela volta em todo o resto do campo: thread para esperar, Processo para mastigar CPU."
+            }
+          ]
+        },
+        {
+          "sub": "top, ps e kill na mão",
+          "elements": [
+            15,
+            16,
+            17
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na bancada, o gerente se lê em três colunas. O `ps aux | head` mostra a folha de pagamento inteira, o `top` ordena por consumo e responde de uma vez quem come CPU e quem come RAM, e o `kill` fala com um funcionário pelo número. Vale decorar um atalho que economiza caçada: `$!` guarda o PID do último Processo mandado para segundo plano."
+            }
+          ]
+        },
+        {
+          "sub": "o segundo bloco do Campo 5",
+          "elements": [
+            13
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este é o segundo bloco do Campo 5 e o que dá nome ao resto dele: os blocos seguintes de escalonamento, isolamento, sincronização e conversa entre Processos são detalhamentos de um dos três dramas que você acabou de ler. A diferença é que aqui você conheceu as peças, e adiante a pergunta passa a ser de política, quem decide a vez e por qual critério."
+            }
+          ]
+        },
+        {
+          "sub": "kill -9 de primeira e o filho zumbi",
+          "elements": [
+            12,
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três tropeços fecham o degrau, e os três são de terminal. O primeiro é esquecer o `&` e ficar com o prompt preso esperando um comando longo, o que se resolve com `Ctrl+Z` para suspender e `bg` para mandar o trabalho de volta em segundo plano. O segundo é demitir sem olhar a lista, porque um `kill` com o PID do vizinho derruba o navegador em vez do `sleep`. O terceiro é o Processo zumbi, o filho que terminou e ninguém recolheu: ele já não usa CPU nem memória, mas ocupa uma linha da tabela até o pai perguntar pela resposta."
+            }
+          ]
+        },
+        {
+          "sub": "contratar, achar o PID e conferir o PPID",
+          "elements": [
+            21,
+            22,
+            23
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A conferência é numérica e mora em duas colunas da listagem. Rode `sleep 300 &` e depois `ps -o pid,ppid,stat,comm -p $!`: a saída tem uma linha só, com o PID do funcionário novo, o PPID igual ao PID do seu shell e o estado S de quem dorme. Antes de demitir, conte a folha com `ps -e --no-headers | wc -l`, porque o número tem de cair em um depois do `kill`. Se o PPID não for o do seu shell, você está olhando o Processo errado."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        8,
+        10,
+        14,
+        18,
+        20
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from mainframe scarcity to the manager",
+          "elements": [
+            3,
+            4
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The pinch that invented the manager was the bill for the computer: a huge, very expensive machine, plenty of people wanting to use it, and no willingness to wait your turn. [Multics](https://en.wikipedia.org/wiki/Multics) took that promise seriously and charged dearly for it, and Unix answered with the small version that fit in a departmental computer. Keep the trio born there: time-sharing is the idea, Process is the unit, and the manager is whoever keeps the queue moving without anyone feeling the wait."
+            }
+          ]
+        },
+        {
+          "sub": "process, thread and the three dramas",
+          "elements": [
+            2,
+            5,
+            6,
+            9,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A quick test separates the two pieces: if the task needs its own memory and isolation, it wants a new Process; if it will spend its time waiting on disk or network, it fits in a Thread of the Process that is already there. Keep the rule of thumb, because it comes back in the rest of the field: a thread to wait, a Process to chew CPU."
+            }
+          ]
+        },
+        {
+          "sub": "top, ps and kill in your hands",
+          "elements": [
+            15,
+            16,
+            17
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "On the bench the manager is read in three columns. `ps aux | head` shows the whole payroll, `top` sorts by consumption and answers at once who eats CPU and who eats RAM, and `kill` talks to an employee by number. It pays to memorize one shortcut that saves a hunt: `$!` holds the PID of the last Process sent to the background."
+            }
+          ]
+        },
+        {
+          "sub": "the second block of Field 5",
+          "elements": [
+            13
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This is the second block of Field 5 and the one that names the rest of it: the blocks that follow on scheduling, isolation, synchronization and Processes talking to each other are details of one of the three dramas you just read. The difference is that here you met the pieces, and further on the question becomes one of policy, who gets the turn and by which criterion."
+            }
+          ]
+        },
+        {
+          "sub": "kill -9 first and the zombie child",
+          "elements": [
+            12,
+            19
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three stumbles close this step, and all three happen in the terminal. The first is forgetting the `&` and leaving the prompt stuck waiting for a long command, which you fix with `Ctrl+Z` to suspend and `bg` to send the job back to the background. The second is firing without looking at the list, because a `kill` with the neighbour's PID takes down the browser instead of the `sleep`. The third is the zombie Process, the child that finished and nobody collected: it uses no CPU and no memory, but it holds a row in the table until the parent asks for the answer."
+            }
+          ]
+        },
+        {
+          "sub": "hire, find the PID and check the PPID",
+          "elements": [
+            21,
+            22,
+            23
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The check is numeric and lives in two columns of the listing. Run `sleep 300 &` and then `ps -o pid,ppid,stat,comm -p $!`: the output has a single line, with the new employee's PID, the PPID equal to your shell's PID and the state S of someone asleep. Before firing, count the payroll with `ps -e --no-headers | wc -l`, because the number has to drop by one after the `kill`. If the PPID is not your shell's, you are looking at the wrong Process."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        8,
+        10,
+        14,
+        18,
+        20
+      ]
+    }
+  },
+  "escalonamento": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do lote ao tempo compartilhado",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O salto seguinte foi de público, não de hardware: quando a máquina passou a atender gente digitando em terminais, ninguém aceitava esperar uma compilação inteira para ver a tecla responder. Nasceu o [tempo compartilhado](https://pt.wikipedia.org/wiki/Tempo_compartilhado), e com ele a exigência que o escalonador carrega até hoje: parecer que todos rodam ao mesmo tempo, gastando o mínimo possível nas trocas entre eles."
+            }
+          ]
+        },
+        {
+          "sub": "a fila de prontos, a fatia e a troca",
+          "elements": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "nice, top e a coluna de trocas",
+          "elements": [
+            9,
+            10,
+            12,
+            13
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na prática, o escalonador se observa em três janelas. O `nice -n 19 compilar.sh` avisa que aquele trabalho pode esperar, e o `renice` muda a sua opinião sobre um Processo que já está rodando. O `top` mostra a fila viva, com a coluna NI ao lado de cada PID, e o `vmstat 1` traz a coluna `cs` com as trocas de contexto por segundo, o número que denuncia paralelismo exagerado."
+            }
+          ]
+        },
+        {
+          "sub": "escolher a política pelo medo",
+          "elements": [
+            15,
+            17,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este bloco é o terceiro do Campo 5 e fica entre as peças e as brigas: ele decide a vez do Processo que o bloco anterior apresentou, e o critério que você acabou de ler volta mais adiante, quando a pergunta muda de quanto tempo cada um roda para quem espera por quem. Em entrevista, a dúvida costuma chegar como “por que o meu servidor está lento com a CPU em 20%?”, e a resposta sai do trio fila, fatia e espera."
+            }
+          ]
+        },
+        {
+          "sub": "load alto não é falta de CPU",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Quatro tropeços se repetem neste degrau. O primeiro é ler o Load average como se fosse consumo: fila alta com CPU vazia é espera de disco, e processador novo não resolve. O segundo é dar `nice -n -20` a um jogo ou a uma compilação para acelerar, porque você rebaixa todo o resto, inclusive o terminal que está usando. O terceiro é prioridade fixa sem envelhecimento, que esfomeia os de baixo e entrega o faminto de bandeja, a temida Starvation. O quarto é a fatia minúscula, de 1 ms: o Processo gasta mais tempo trocando do que trabalhando, e o ganho de resposta some dentro do custo da Troca de contexto."
+            }
+          ]
+        },
+        {
+          "sub": "FIFO contra Round-Robin com a espera média na mão",
+          "elements": [
+            20,
+            21
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A conferência é aritmética de guardanapo. No FIFO, quem espera é cada um que ficou atrás do anterior: 0 mais 4 mais 6 dá 10, que dividido pelos 3 processos dá espera média de 3,3. No Round-Robin com fatia 2, a espera de cada um é a conclusão menos a chegada menos a duração, o que dá 5, 5 e 2, média 4,0. O rodízio piora a média e mesmo assim entrega o curto primeiro, que é a troca do bloco. Para ver o preço das trocas na máquina de verdade, rode `vmstat 1` e olhe a coluna `cs`: fatia menor no papel vira mais trocas por segundo na tela."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        8,
+        11,
+        14,
+        16,
+        19
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from batch to time-sharing",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The next leap was about people, not hardware: when the machine started serving people typing at terminals, nobody accepted waiting for a whole compilation to see a key answer. [Time-sharing](https://en.wikipedia.org/wiki/Time-sharing) was born, and with it the demand the scheduler still carries: look as if everyone runs at the same moment, spending as little as possible on the switches between them."
+            }
+          ]
+        },
+        {
+          "sub": "the ready queue, the slice and the switch",
+          "elements": [
+            4,
+            5,
+            6,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "nice, top and the switch column",
+          "elements": [
+            9,
+            10,
+            12,
+            13
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In practice the scheduler is watched in three windows. `nice -n 19 compile.sh` says that job can wait, and `renice` changes your mind about a Process that is already running. `top` shows the live queue, with the NI column beside each PID, and `vmstat 1` brings the `cs` column with context switches per second, the number that gives away exaggerated parallelism."
+            }
+          ]
+        },
+        {
+          "sub": "picking the policy by the fear",
+          "elements": [
+            15,
+            17,
+            18
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This is the third block of Field 5 and it sits between the pieces and the fights: it decides the turn of the Process the previous block introduced, and the criterion you just read comes back later, when the question changes from how long each one runs to who waits for whom. In an interview the doubt usually arrives as “why is my server slow with the CPU at 20%?”, and the answer comes out of the trio queue, slice and wait."
+            }
+          ]
+        },
+        {
+          "sub": "high load is not missing CPU",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Four stumbles repeat in this step. The first is reading Load average as if it were consumption: a long queue with an idle CPU is disk wait, and a new processor does not fix it. The second is giving `nice -n -20` to a game or a compilation to speed it up, because you push everything else down, including the terminal you are using. The third is fixed priority with no aging, which starves those below and hands the hungry one a tray, the dreaded Starvation. The fourth is the tiny slice of 1 ms: the Process spends more time switching than working, and the response gain disappears inside the cost of the Context switch."
+            }
+          ]
+        },
+        {
+          "sub": "FIFO against Round-robin with the mean wait in hand",
+          "elements": [
+            20,
+            21
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The check is napkin arithmetic. Under FIFO, everyone who stayed behind the previous one waits: 0 plus 4 plus 6 gives 10, which divided by the 3 processes gives a mean wait of 3.3. Under Round-robin with a slice of 2, each wait is the completion minus the arrival minus the duration, which gives 5, 5 and 2, a mean of 4.0. The rotation makes the mean worse and still delivers the short one first, which is the trade of this block. To see the price of switches on the real machine, run `vmstat 1` and watch the `cs` column: a smaller slice on paper becomes more switches per second on screen."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        3,
+        8,
+        11,
+        14,
+        16,
+        19
+      ]
+    }
+  },
+  "gerenciamento-memoria": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "dos anéis magnéticos ao coletor de McCarthy",
+          "elements": [
+            4,
+            3,
+            5,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Guarde a pergunta que organiza o bloco inteiro: para cada pedaço de dado, ONDE ele mora e QUEM limpa depois. As duas respostas explicam o segfault que aparece longe do crime, o consumo que só sobe e a pausa que ninguém sabe explicar, e é com elas que você lê qualquer linguagem nova."
+            }
+          ]
+        },
+        {
+          "sub": "pilha, heap e quem limpa",
+          "elements": [
+            2,
+            24,
+            6,
+            8
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Um teste rápido separa os dois bairros: variável local que desaparece quando a função sai é Pilha (stack), dado que precisa sobreviver à função é Heap. Se você não sabe dizer quem devolve aquele espaço, ele é Heap, e a conta vai chegar na forma de um Vazamento (leak) ou de um Ponteiro pendurado."
+            }
+          ]
+        },
+        {
+          "sub": "profiler, sanitizer e os dois laboratórios",
+          "elements": [
+            10,
+            11,
+            25,
+            26
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na rotina, memória se checa com ferramenta e não com intuição. O [Valgrind](https://pt.wikipedia.org/wiki/Valgrind) e os sanitizers do compilador acusam o Vazamento (leak), o Ponteiro pendurado e o `free` duplo ainda no teste, antes de o problema chegar ao plantão, e um profiler de memória mostra qual trecho do código só sobe. Os dois laboratórios interativos logo acima fazem o mesmo em escala de brinquedo: reserve, solte, pendure e veja o que acontece."
+            }
+          ]
+        },
+        {
+          "sub": "o quarto bloco do Campo 5 e a parte de memória",
+          "elements": [
+            14,
+            15
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este é o quarto bloco do Campo 5 e o que abre a parte de memória do campo. Os blocos seguintes descem a escada da tradução de endereço, do endereço virtual ao arquivo mapeado, e os detalhes de alocação que você viu de relance aqui viram assunto em blocos próprios mais adiante. Continue lendo o mapa pelo sintoma: RAM que só sobe se lê no `top`, pausa longa se lê no Coletor de lixo, cópia lenta se lê no profiler."
+            }
+          ]
+        },
+        {
+          "sub": "endereço da pilha, free duplo e um além do vetor",
+          "elements": [
+            17
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três tropeços custam mais caro do que parecem. O primeiro é devolver o endereço de uma variável local e usar esse endereço depois que a função saiu, porque o lote da Pilha (stack) já foi devolvido e quem lê encontra o entulho do próximo morador. O segundo é o `free` duplo, que corrompe a contabilidade interna do Heap e explode longe do crime. O terceiro é escrever uma posição além do fim do vetor, porque isso não gera erro na hora, gera lixo na variável vizinha, e o segfault só vem depois, quando ninguém mais lembra da linha."
+            }
+          ]
+        },
+        {
+          "sub": "o vazamento em 6 linhas e o limite da pilha",
+          "elements": [
+            19,
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Para fechar a conta com número do sistema, meça onde a Pilha (stack) quebra. O `sys.getrecursionlimit()` do Python responde 1000 por padrão, e cada chamada empilha um quadro, então a recursão sem base estoura perto desse número. A mesma corrida em C esbarra no limite em bytes, que você lê com `ulimit -s`, quase sempre 8192 KiB, oito MiB de Pilha reservados de uma vez. Faça junto a conta do vazamento: os cinco blocos de 1000 bytes do laboratório são 5000 bytes úteis, o que cabe em duas páginas de 4 KiB, e é esse combustível que faz a RAM subir quando você troca o laço por cem mil voltas."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        7,
+        9,
+        13,
+        16,
+        18
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from magnetic rings to McCarthy's collector",
+          "elements": [
+            4,
+            3,
+            5,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Keep the question that organizes the whole block: for every piece of data, WHERE it lives and WHO cleans up after it. The two answers explain the segfault that shows up far from the crime, the consumption that only climbs and the pause nobody can explain, and they are what let you read any new language."
+            }
+          ]
+        },
+        {
+          "sub": "stack, heap and who cleans up",
+          "elements": [
+            2,
+            24,
+            6,
+            8
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A quick test separates the two neighbourhoods: a local variable that disappears when the function returns is Stack, data that has to outlive the function is Heap. If you cannot say who gives that space back, it is Heap, and the bill will arrive as a Leak or a Dangling pointer."
+            }
+          ]
+        },
+        {
+          "sub": "profiler, sanitizer and the two labs",
+          "elements": [
+            10,
+            11,
+            25,
+            26
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In daily work memory is checked with tools, not intuition. [Valgrind](https://en.wikipedia.org/wiki/Valgrind) and the compiler sanitizers report the Leak, the Dangling pointer and the double `free` while you are still testing, before the problem reaches production, and a memory profiler shows which part of the code only climbs. The two interactive labs just above do the same at toy scale: reserve, release, dangle and watch what happens."
+            }
+          ]
+        },
+        {
+          "sub": "the fourth block of Field 5 and the memory part",
+          "elements": [
+            14,
+            15
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This is the fourth block of Field 5 and the one that opens its memory part. The blocks that follow walk down the ladder of address translation, from the virtual address to the mapped file, and the allocation details you glimpsed here become a subject of their own further on. Keep reading the map by symptom: RAM that only climbs is read in `top`, a long pause is read in the Garbage collector, a slow copy is read in the profiler."
+            }
+          ]
+        },
+        {
+          "sub": "stack address, double free and one past the array",
+          "elements": [
+            17
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three stumbles cost more than they look. The first is returning the address of a local variable and using that address after the function returns, because the Stack lot has already been given back and the reader finds the next tenant's rubble. The second is the double `free`, which corrupts the Heap's internal accounting and blows up far from the crime. The third is writing one position past the end of the array, because that raises no error on the spot, it drops garbage into the neighbouring variable, and the segfault only arrives later, when nobody remembers the line."
+            }
+          ]
+        },
+        {
+          "sub": "the 6-line leak and the stack limit",
+          "elements": [
+            19,
+            20
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "To close with a number from the system, measure where the Stack breaks. Python's `sys.getrecursionlimit()` answers 1000 by default, and each call pushes a frame, so recursion with no base overflows around that number. The same race in C hits the limit in bytes, which you read with `ulimit -s`, almost always 8192 KiB, eight MiB of Stack reserved in one go. Do the leak arithmetic with it: the lab's five blocks of 1000 bytes are 5000 useful bytes, which fit in two 4 KiB pages, and that is the fuel that pushes RAM up when you swap the loop for a hundred thousand rounds."
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        7,
+        9,
+        13,
+        16,
+        18
+      ]
+    }
+  },
+  "enderecos-fisicos-virtuais": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do endereço fixo à tradução por tabela",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Nos anos 1950 o endereço era o lugar: cada programa era escrito pensando nos bytes exatos da máquina, e mudar de computador era reescrever tudo. A saída veio em camadas, primeiro com registradores de base e limite que somavam um deslocamento na hora do acesso, e depois com a tradução por tabela. Foi o computador Atlas de Manchester, em 1962, que passou a traduzir endereço por hardware e a trazer do tambor magnético só a página que alguém pedia, e a partir dali o número deixou de ser um lugar e virou um pedido."
+            }
+          ]
+        },
+        {
+          "sub": "o espaço de endereços e a MMU em cada acesso",
+          "elements": [
+            4,
+            5,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "ler o mapa do processo no /proc",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na prática, o mapa da sua própria memória está aberto para leitura. O arquivo `/proc/<pid>/maps` lista cada faixa de endereços do Processo, com permissão, deslocamento e o nome do arquivo quando existe um por trás da faixa. O `pmap -x <pid>` desenha a mesma informação em colunas somadas, e o `vmmap` faz esse desenho no macOS."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "cat /proc/self/maps | head -5   # as primeiras faixas de enderecos do cat\npmap -x $$ | tail -3            # o mesmo mapa do shell, somado em KiB\nps -o vsz=,rss= -p $$           # virtual contra residente, os dois numeros"
+            }
+          ]
+        },
+        {
+          "sub": "o primeiro bloco da memória virtual",
+          "elements": [
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A ordem do campo importa aqui: este bloco entrega a ideia, e os quatro seguintes descem a escada da tradução, da fatia escolhida até o arquivo mapeado. Vale saber também de onde a ideia veio, porque sem ela não existiria [virtualização](https://pt.wikipedia.org/wiki/Virtualiza%C3%A7%C3%A3o_em_n%C3%ADvel_de_sistema_operacional) de contêiner, nem biblioteca compartilhada entre Processos, nem arquivo de 2 GB aberto numa máquina de 8 GB."
+            }
+          ]
+        },
+        {
+          "sub": "dois processos, dois valores, mesmo endereço",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três tropeços vivem neste degrau. O primeiro é comparar endereço entre execuções: com o [ASLR](https://pt.wikipedia.org/wiki/Address_space_layout_randomization) a Pilha (stack) e o Heap mudam de lugar a cada rodada, então imprimir `%p` duas vezes não prova nada sobre o layout. O segundo é concluir que o `printf` mentiu quando dois Processos mostram o mesmo endereço com valores diferentes, porque o número é virtual e cada um tem a sua tradução. O terceiro é otimizar por proximidade física, já que endereços vizinhos no programa podem morar em molduras distantes na RAM, e quem manda no desempenho é a ordem do acesso, não a vizinhança do número."
+            }
+          ]
+        },
+        {
+          "sub": "virtual grande, residente pequeno",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Faça a medida na sua máquina e feche a conta com dois números do próprio shell."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Rode `ps -o vsz=,rss= -p $$` e leia as duas colunas: VSZ é o espaço virtual pedido, em KiB, e RSS é o que está residente na RAM agora.",
+                "Compare: em máquina 64 bits o virtual costuma ser dezenas de vezes maior que o residente, porque boa parte do mapa existe e nunca foi tocada.",
+                "Meça de dentro: `cat /proc/self/maps | wc -l` conta as faixas do mapa de um Processo simples, e cada linha traz permissão, deslocamento e arquivo.",
+                "Ache uma biblioteca que aparece duas vezes, uma com permissão `r--` e outra com `r-x`: são duas entradas para o mesmo arquivo, uma para ler e outra para executar.",
+                "Verificação: a razão entre VSZ e RSS é o tamanho da mentira, e ela tem de ser maior que 1. Se o seu VSZ saiu menor que o RSS, você trocou as colunas; se o mapa tem menos de 5 linhas, você leu o mapa de outro Processo."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        6,
+        10
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from fixed addresses to table translation",
+          "elements": [
+            2,
+            3
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In the 1950s the address was the place: every program was written with the exact bytes of the machine in mind, and changing computers meant rewriting everything. The way out came in layers, first with base and limit registers that added an offset at access time, then with translation through a table. It was the Manchester Atlas computer, in 1962, that began translating addresses in hardware and fetching from the magnetic drum only the page someone asked for, and from then on the number stopped being a place and became a request."
+            }
+          ]
+        },
+        {
+          "sub": "the address space and the MMU on every access",
+          "elements": [
+            4,
+            5,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "reading the process map in /proc",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In practice the map of your own memory is open for reading. The file `/proc/<pid>/maps` lists every range of addresses of the Process, with permissions, offset and the file name when there is one behind the range. `pmap -x <pid>` draws the same information in added columns, and `vmmap` draws it on macOS."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "cat /proc/self/maps | head -5   # the first address ranges of cat\npmap -x $$ | tail -3            # the shell's own map, added up in KiB\nps -o vsz=,rss= -p $$           # virtual against resident, both numbers"
+            }
+          ]
+        },
+        {
+          "sub": "the first block of virtual memory",
+          "elements": [
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The order of the field matters here: this block hands over the idea, and the four that follow walk down the ladder of translation, from the chosen slice to the mapped file. It also pays to know where the idea came from, because without it there would be no [OS-level virtualization](https://en.wikipedia.org/wiki/OS-level_virtualization) for containers, no library shared between Processes, no 2 GB file opened on an 8 GB machine."
+            }
+          ]
+        },
+        {
+          "sub": "two processes, two values, the same address",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three stumbles live in this step. The first is comparing addresses across runs: with [ASLR](https://en.wikipedia.org/wiki/Address_space_layout_randomization) the Stack and the Heap move every round, so printing `%p` twice proves nothing about the layout. The second is concluding that `printf` lied when two Processes show the same address with different values, because the number is virtual and each one has its own translation. The third is optimizing by physical closeness, since addresses side by side in the program can live in distant frames of RAM, and what rules performance is the order of access, not the closeness of the number."
+            }
+          ]
+        },
+        {
+          "sub": "big virtual, small resident",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Take the measurement on your machine and close the bill with two numbers from the shell itself."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Run `ps -o vsz=,rss= -p $$` and read the two columns: VSZ is the virtual space requested, in KiB, and RSS is what is resident in RAM right now.",
+                "Compare: on a 64-bit machine the virtual is usually dozens of times larger than the resident, because much of the map exists and was never touched.",
+                "Measure from inside: `cat /proc/self/maps | wc -l` counts the ranges of a simple Process's map, and every line carries permissions, offset and file.",
+                "Find a library that appears twice, once with permission `r--` and once with `r-x`: two entries for the same file, one to read and one to execute.",
+                "Verification: the ratio between VSZ and RSS is the size of the lie, and it has to be greater than 1. If your VSZ came out smaller than RSS, you swapped the columns; if the map has fewer than 5 lines, you read another Process's map."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        6,
+        10
+      ]
+    }
+  },
+  "paginacao-segmentacao": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do B5000 ao Multics",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "O primeiro esquema nasceu de duas perguntas de engenharia: como deixar um programa crescer sem saber o tamanho final, e como provar que ele não vai pisar no vizinho. O [Burroughs](https://pt.wikipedia.org/wiki/Burroughs) B5000 resolveu isso no hardware nos anos 1960, dando a cada pedaço do programa base, tamanho e permissão, e o Multics combinou a ideia com páginas de tamanho fixo uns anos depois. A combinação deu tão certo que virou manual: significado para quem escreve o programa, tamanho fixo para quem gerencia a memória."
+            }
+          ]
+        },
+        {
+          "sub": "base e limite contra página e offset",
+          "elements": [
+            3,
+            4,
+            6,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "medir o tamanho de página e a sobra",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na prática, a medida está na sua máquina e a conta sai na mão. O `getconf PAGESIZE` devolve o tamanho de página em bytes, o `grep -i huge /proc/meminfo` mostra se a máquina tem páginas gigantes reservadas, e o `free -m` diz quanta memória existe para fatiar."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "getconf PAGESIZE             # o tamanho da pagina, quase sempre 4096\ngrep -i huge /proc/meminfo   # quantas paginas gigantes estao reservadas\nfree -m | head -2            # memoria total e usada, em MiB"
+            }
+          ]
+        },
+        {
+          "sub": "o sexto bloco e o vencedor da disputa",
+          "elements": [
+            8,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Fica deste degrau uma lição de projeto que vale além daqui: quando dois desperdícios são inevitáveis, escolha o que dá para calcular. O buraco externo depende dos tamanhos e da ordem de chegada, então ninguém sabe dizer na terça-feira quanto vai sobrar. A sobra interna é meia página por região e cabe numa conta de guardanapo. Os blocos seguintes deste campo são herdeiros da página, não do segmento, e é por página que eles falam de falta, de bit sujo e de moldura."
+            }
+          ]
+        },
+        {
+          "sub": "segmento que não cresce e a sobra escondida",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Dois tropeços fecham o degrau. O primeiro é esperar que o segmento cresça sozinho, porque quando a Pilha (stack) passa do limite o crescimento é uma faixa nova pedida ao sistema, e a falha de segmentação chega antes de a memória acabar. O segundo é tratar a página de 4 KiB como se fosse o tamanho do dado: um vetor de 5000 bytes ocupa duas páginas, uma cheia e outra com 904 bytes usados, e a sobra de 3192 bytes morre na segunda."
+            }
+          ]
+        },
+        {
+          "sub": "10.000 bytes em páginas e a sobra interna",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Faça a conta em três tamanhos de vetor e confira o tamanho de página da sua máquina."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Vetor de 1000 bytes: cabe numa página, com 3096 bytes de sobra interna.",
+                "Vetor de 4096 bytes: uma página exata e sobra zero, o único tamanho que não desperdiça nada.",
+                "Vetor de 5000 bytes: 5000 dividido por 4096 dá 1,22, então ele ocupa duas páginas, 8192 bytes, com 3192 bytes sobrando na última.",
+                "Mesma conta em escala de arquivo: 1 GiB dividido em páginas de 4 KiB dá 262.144 páginas, e as mesmas páginas de 2 MiB dão 512.",
+                "Verificação: o `getconf PAGESIZE` deve responder 4096 na sua máquina. Se você achou 3 páginas para o vetor de 4096 bytes, arredondou para cima um múltiplo exato; se achou 256 páginas para o 1 GiB, dividiu por 4 MiB."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from the B5000 to Multics",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The first scheme was born from two engineering questions: how to let a program grow without knowing its final size, and how to prove it will not step on its neighbour. The [Burroughs](https://en.wikipedia.org/wiki/Burroughs_Corporation) B5000 answered that in hardware in the 1960s, giving every chunk of the program a base, a size and permissions, and Multics combined the idea with fixed-size pages a few years later. The combination worked so well that it became the manual: meaning for whoever writes the program, fixed size for whoever manages the memory."
+            }
+          ]
+        },
+        {
+          "sub": "base and limit against page and offset",
+          "elements": [
+            3,
+            4,
+            6,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "measuring page size and the leftover",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In practice the measurement is on your machine and the arithmetic is done by hand. `getconf PAGESIZE` returns the page size in bytes, `grep -i huge /proc/meminfo` shows whether the machine has huge pages reserved, and `free -m` says how much memory there is to slice."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "getconf PAGESIZE             # the page size, almost always 4096\ngrep -i huge /proc/meminfo   # how many huge pages are reserved\nfree -m | head -2            # total and used memory, in MiB"
+            }
+          ]
+        },
+        {
+          "sub": "the sixth block and the winner of the dispute",
+          "elements": [
+            8,
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A design lesson stays from this step and it holds beyond here: when two wastes are unavoidable, pick the one you can compute. The external hole depends on the sizes and the arrival order, so nobody can say on Tuesday how much will be left. The internal leftover is half a page per region and fits on a napkin. The blocks that follow in this field are heirs of the page, not of the segment, and it is per page that they talk about fault, dirty bit and frame."
+            }
+          ]
+        },
+        {
+          "sub": "a segment that does not grow and the hidden leftover",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Two stumbles close this step. The first is expecting the segment to grow on its own, because when the Stack goes past its limit the growth is a new range requested from the system, and the segmentation fault arrives before memory runs out. The second is treating the 4 KiB page as if it were the size of the data: a 5000-byte array takes two pages, one full and one with 904 bytes used, and the leftover of 3192 bytes dies in the second."
+            }
+          ]
+        },
+        {
+          "sub": "10,000 bytes in pages and the internal leftover",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Do the arithmetic for three array sizes and check the page size of your machine."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Array of 1000 bytes: fits in one page, with 3096 bytes of internal leftover.",
+                "Array of 4096 bytes: one exact page and zero leftover, the only size that wastes nothing.",
+                "Array of 5000 bytes: 5000 divided by 4096 gives 1.22, so it takes two pages, 8192 bytes, with 3192 bytes left over in the last one.",
+                "The same arithmetic at file scale: 1 GiB divided into 4 KiB pages gives 262,144 pages, and the same data in 2 MiB pages gives 512.",
+                "Verification: `getconf PAGESIZE` should answer 4096 on your machine. If you got 3 pages for the 4096-byte array, you rounded up an exact multiple; if you got 256 pages for the 1 GiB, you divided by 4 MiB."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    }
+  },
+  "tlb-traducao": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do dicionário da biblioteca ao cache no chip",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A conta é antiga e o nome dela é simples: se cada acesso à memória precisasse de um acesso à tabela antes, metade do trabalho do processador seria descobrir para onde ir. No modo 64 bits a coisa piora, porque a tabela virou uma árvore de até quatro níveis e cada nível é uma ida à RAM. A resposta copiou um truque que o processador já usava para dados, guardar perto o que se usa muito, e a [TLB](https://pt.wikipedia.org/wiki/Translation_lookaside_buffer) entrou no hardware em 1978, num mainframe da IBM, sem nunca mais sair."
+            }
+          ]
+        },
+        {
+          "sub": "hit, miss, page walk e invalidação",
+          "elements": [
+            3,
+            4,
+            5,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "medir o miss com perf e conferir a página",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na prática, a tradução se mede com contador de hardware e se confere no tamanho da página. O `perf stat -e dTLB-loads,dTLB-load-misses` conta quantas traduções de leitura aconteceram e quantas erraram, e o `getconf PAGESIZE` devolve o tamanho que entra na conta da cobertura. O `grep -i huge /proc/meminfo` mostra se as páginas gigantes estão reservadas, e o `cat /sys/kernel/mm/transparent_hugepage/enabled` diz se o sistema promove páginas grandes sozinho."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "getconf PAGESIZE                       # 4096 bytes por pagina\nperf stat -e dTLB-loads,dTLB-load-misses ./programa\ngrep -i huge /proc/meminfo             # paginas gigantes reservadas\ncat /sys/kernel/mm/transparent_hugepage/enabled"
+            }
+          ]
+        },
+        {
+          "sub": "o sétimo bloco e o preço da tradução",
+          "elements": [
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Depois deste bloco, tudo o que envolve memória carrega o mesmo pressuposto: tradução é barata o bastante para acontecer em cada instrução. O bloco anterior escolheu a fatia, este colou um cache em cima da tabela, e o seguinte troca a pergunta de onde está para se está residente. Em entrevista, a dúvida costuma chegar como “o que é a TLB e por que ela importa?”, e a resposta curta basta: sem ela cada acesso seria dois, e a localidade do programa é o que permite acertar quase sempre com pouco mais de mil entradas."
+            }
+          ]
+        },
+        {
+          "sub": "entrada velha na TLB e faxina a cada troca",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três tropeços aparecem neste degrau. O primeiro é esquecer a invalidação, porque depois de desmapear uma página a entrada velha continua na TLB e o processador lê a moldura errada sem reclamar. O segundo é esvaziar a TLB inteira a cada troca de Processo quando uma etiqueta de dono resolveria o problema e devolveria o cache morno. O terceiro é olhar só para o disco quando a latência oscila, já que contador de miss alto explica trabalho sem I/O nenhum, e o gargalo estava na tradução, não na memória."
+            }
+          ]
+        },
+        {
+          "sub": "64 entradas cobrindo 256 KiB ou 128 MiB",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A conferência deste degrau é uma multiplicação de cobertura, e ela explica por que páginas gigantes existem."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Pegue o tamanho de página: o `getconf PAGESIZE` responde 4096 bytes na maioria das máquinas.",
+                "Pegue o número de entradas quentes da TLB: as de primeiro nível levam 64 entradas de dados em várias gerações de processador, e o número exato está no manual do fabricante.",
+                "Multiplique: 64 entradas vezes 4 KiB dão 262.144 bytes, ou 256 KiB de cobertura. Esse é o mundo quente que anda sem page walk.",
+                "Refaça a conta com páginas gigantes: 64 vezes 2 MiB dão 128 MiB, quinhentas vezes mais cobertura com o mesmo punhado de entradas.",
+                "Rode `perf stat -e dTLB-load-misses` num laço que varre 512 KiB e depois num que varre 512 MiB: o segundo dispara as faltas, e os dois números contam a história da multiplicação.",
+                "Verificação: 64 vezes 4096 dá 262.144, que é 256 KiB, e 64 vezes 2 MiB dá 128 MiB. Se você achou 256 MiB na primeira conta, trocou a unidade; se o laço grande não piorou as faltas, ele estava tocando só a primeira página do vetor."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        6,
+        10
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from the library dictionary to the cache on the chip",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The arithmetic is old and its name is simple: if every memory access needed a table access first, half the processor's work would go into finding out where to go. In 64-bit mode it gets worse, because the table became a tree of up to four levels and each level is a trip to RAM. The answer copied a trick the processor already used for data, keeping close what you use often, and the [TLB](https://en.wikipedia.org/wiki/Translation_lookaside_buffer) entered hardware in 1978, in an IBM mainframe, and never left."
+            }
+          ]
+        },
+        {
+          "sub": "hit, miss, page walk and invalidation",
+          "elements": [
+            3,
+            4,
+            5,
+            7,
+            8
+          ],
+          "novos": []
+        },
+        {
+          "sub": "measuring the miss with perf and checking the page",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In practice translation is measured with hardware counters and checked against the page size. `perf stat -e dTLB-loads,dTLB-load-misses` counts how many read translations happened and how many missed, and `getconf PAGESIZE` returns the size that goes into the coverage arithmetic. `grep -i huge /proc/meminfo` shows whether huge pages are reserved, and `cat /sys/kernel/mm/transparent_hugepage/enabled` says whether the system promotes large pages by itself."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "getconf PAGESIZE                       # 4096 bytes per page\nperf stat -e dTLB-loads,dTLB-load-misses ./program\ngrep -i huge /proc/meminfo             # huge pages reserved\ncat /sys/kernel/mm/transparent_hugepage/enabled"
+            }
+          ]
+        },
+        {
+          "sub": "the seventh block and the price of translation",
+          "elements": [
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "After this block, everything involving memory carries the same assumption: translation is cheap enough to happen in every instruction. The previous block chose the slice, this one glued a cache on top of the table, and the next one changes the question from where it is to whether it is resident. In an interview the doubt usually arrives as “what is the TLB and why does it matter?”, and the short answer is enough: without it every access would be two, and locality is what lets a program hit almost always with little more than a thousand entries."
+            }
+          ]
+        },
+        {
+          "sub": "a stale TLB entry and a cleanup on every switch",
+          "elements": [
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three stumbles show up in this step. The first is forgetting invalidation, because after unmapping a page the stale entry stays in the TLB and the processor reads the wrong frame without complaining. The second is emptying the whole TLB on every Process switch when an owner tag would solve the problem and hand back a warm cache. The third is looking only at the disk when latency wobbles, since a high miss counter explains work with no I/O at all, and the bottleneck was in translation, not in memory."
+            }
+          ]
+        },
+        {
+          "sub": "64 entries covering 256 KiB or 128 MiB",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The check in this step is a multiplication of coverage, and it explains why huge pages exist."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Take the page size: `getconf PAGESIZE` answers 4096 bytes on most machines.",
+                "Take the number of hot TLB entries: first-level ones carry 64 data entries across several processor generations, and the exact number is in the vendor's manual.",
+                "Multiply: 64 entries times 4 KiB give 262,144 bytes, or 256 KiB of coverage. That is the hot world that walks with no page walk.",
+                "Redo the arithmetic with huge pages: 64 times 2 MiB give 128 MiB, five hundred times more coverage with the same handful of entries.",
+                "Run `perf stat -e dTLB-load-misses` on a loop sweeping 512 KiB and then on one sweeping 512 MiB: the second fires the misses, and the two numbers tell the story of the multiplication.",
+                "Verification: 64 times 4096 gives 262,144, which is 256 KiB, and 64 times 2 MiB gives 128 MiB. If you got 256 MiB in the first sum, you swapped the unit; if the big loop did not worsen the misses, it was touching only the first page of the array."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        6,
+        10
+      ]
+    }
+  },
+  "swap-demand-paging": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do tambor do Atlas ao zram",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A ideia é mais velha do que a memória barata: em 1961 o Atlas de Manchester já trocava página entre o núcleo magnético e um tambor, e tratava a falta de página como rotina, não como erro. O Unix só aprendeu isso em 1979, com o 3BSD, e a troca de páginas em vez de programas inteiros foi o que permitiu rodar vários Processos em máquinas de poucos megabytes. Décadas depois a novidade foi arrumar a bagunça antes de descer: o [Linux](https://pt.wikipedia.org/wiki/Linux) moderno comprime a página fria e a guarda na própria RAM, num dispositivo de [zram](https://pt.wikipedia.org/wiki/Zram)."
+            }
+          ]
+        },
+        {
+          "sub": "working set, falta menor e falta maior",
+          "elements": [
+            3,
+            4,
+            6,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "free, swapon e vmstat no terminal",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na prática, a conta do swap se lê em quatro comandos. O `free -h` mostra total, usado e livre em unidades legíveis, o `swapon --show` lista cada área de troca com tamanho e uso, e o `vmstat 1` traz as colunas si e so, o que entra e o que sai da área de troca por segundo. O `/proc/meminfo` guarda os mesmos números em KiB."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "free -h                      # total, usado e livre, com a linha do swap\nswapon --show                # cada area de troca, tamanho e uso\nvmstat 1 5                   # cinco linhas, olhe as colunas si e so\ngrep -i swap /proc/meminfo   # os mesmos numeros em KiB"
+            }
+          ]
+        },
+        {
+          "sub": "o oitavo bloco e o parafuso swappiness",
+          "elements": [
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este bloco entrega o mecanismo para os seguintes: arquivo mapeado, cópia na escrita, compartilhamento de página entre Processos e memória em contêiner todos pressupõem que a página pode não estar presente. Em servidor, o parafuso fino tem nome, o `swappiness`, que decide o quanto o [kernel](https://pt.wikipedia.org/wiki/Kernel) prefere despejar página de programa a descartar cache de arquivo. Meça antes de mexer, porque o valor certo depende de quem usa a máquina."
+            }
+          ]
+        },
+        {
+          "sub": "swap como memória grátis e SSD desgastado",
+          "elements": [
+            8,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três tropeços se repetem. O primeiro é tratar swap como memória grátis, porque o disco responde em milissegundos e a RAM responde em nanossegundos, então trocar compra fôlego e não desempenho. O segundo é ajustar algoritmo de despejo com a máquina já rangendo, porque o problema é falta de espaço, não escolha de vítima. O terceiro é usar swap em [SSD](https://pt.wikipedia.org/wiki/Unidade_de_estado_s%C3%B3lido) sem olhar a escrita: máquina com pouca RAM e muito swap consome a vida útil do disco, e o conserto honesto é mais memória, não mais troca."
+            }
+          ]
+        },
+        {
+          "sub": "a conta do swap usado e o preço da falta",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Feche a conta com o que a máquina já guarda."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Rode `free -h` e anote os três números da linha do swap: total, usado e livre.",
+                "Confira a soma: total menos livre tem de dar o usado. Se não der, você misturou unidades, porque o `free` arredonda em MiB e GiB.",
+                "Rode `vmstat 1 5` e olhe as colunas si e so, que saem em KiB por segundo: dezenas sustentadas com CPU ociosa é thrashing.",
+                "Meça o preço da falta: um acesso à RAM leva cerca de 100 nanossegundos, um ao SSD fica em torno de 100 microssegundos, mil vezes mais, e um ao disco girando passa de 10 milissegundos, cem mil vezes mais.",
+                "Verificação: se o swap usado está em zero, a máquina está folgada e não há o que medir, então abra um programa grande e rode o `vmstat` de novo. Se o usado não fecha com total menos livre, releia a unidade da linha."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from the Atlas drum to zram",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The idea is older than cheap memory: in 1961 the Manchester Atlas was already swapping pages between magnetic core and a drum, and treated a page fault as routine rather than error. Unix only learned that in 1979, with 3BSD, and swapping pages instead of whole programs is what allowed several Processes to run on machines of a few megabytes. Decades later the novelty was tidying up before going down: modern [Linux](https://en.wikipedia.org/wiki/Linux) compresses the cold page and keeps it in RAM itself, in a [zram](https://en.wikipedia.org/wiki/Zram) device."
+            }
+          ]
+        },
+        {
+          "sub": "working set, minor fault and major fault",
+          "elements": [
+            3,
+            4,
+            6,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "free, swapon and vmstat in the terminal",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In practice the swap bill is read in four commands. `free -h` shows total, used and free in readable units, `swapon --show` lists every swap area with size and use, and `vmstat 1` brings the si and so columns, what enters and what leaves the swap area per second. `/proc/meminfo` keeps the same numbers in KiB."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "free -h                      # total, used and free, with the swap line\nswapon --show                # every swap area, size and usage\nvmstat 1 5                   # five lines, watch the si and so columns\ngrep -i swap /proc/meminfo   # the same numbers in KiB"
+            }
+          ]
+        },
+        {
+          "sub": "the eighth block and the swappiness knob",
+          "elements": [
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This block hands the mechanism to the ones that follow: mapped file, copy-on-write, page sharing between Processes and memory in a container all assume that the page may not be present. On a server the fine knob has a name, `swappiness`, which decides how much the [kernel](https://en.wikipedia.org/wiki/Kernel_(operating_system)) prefers dumping a program page to dropping file cache. Measure before touching it, because the right value depends on who uses the machine."
+            }
+          ]
+        },
+        {
+          "sub": "swap as free memory and a worn SSD",
+          "elements": [
+            8,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three stumbles repeat. The first is treating swap as free memory, because disk answers in milliseconds and RAM answers in nanoseconds, so swapping buys breath and not speed. The second is tuning the eviction algorithm while the machine is already grinding, because the problem is lack of space, not the choice of victim. The third is using swap on an [SSD](https://en.wikipedia.org/wiki/Solid-state_drive) without watching the writes: a machine with little RAM and a lot of swap spends the disk's useful life, and the honest fix is more memory, not more swapping."
+            }
+          ]
+        },
+        {
+          "sub": "the swap bill and the price of a miss",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Close the bill with what the machine already keeps."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Run `free -h` and note the three numbers on the swap line: total, used and free.",
+                "Check the sum: total minus free has to give used. If it does not, you mixed units, because `free` rounds in MiB and GiB.",
+                "Run `vmstat 1 5` and watch the si and so columns, which come out in KiB per second: sustained tens with an idle CPU is thrashing.",
+                "Measure the price of a miss: a RAM access takes about 100 nanoseconds, an SSD one around 100 microseconds, a thousand times more, and one on a spinning disk goes past 10 milliseconds, a hundred thousand times more.",
+                "Verification: if swap used is at zero, the machine is comfortable and there is nothing to measure, so open a heavy program and run `vmstat` again. If used does not match total minus free, read the unit on the line again."
+              ]
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    }
+  },
+  "mmap-arquivos": {
+    "pt": {
+      "steps": [
+        {
+          "sub": "do segmento-arquivo do Multics ao mmap do BSD",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "A ideia de tratar arquivo como memória vem de longe: no Multics, cada segmento podia ser lido e escrito como se fosse memória, e a página que faltava vinha do disco sem o programa pedir. O Unix levou isso para a chamada de sistema em 1983, com o `mmap` do 4.2BSD, e o [POSIX](https://pt.wikipedia.org/wiki/POSIX) padronizou o gesto uns anos depois. Guarde o que mudou de verdade: o arquivo deixou de ser gaveta e virou endereço."
+            }
+          ]
+        },
+        {
+          "sub": "cache de páginas, SHARED e PRIVATE",
+          "elements": [
+            3,
+            4,
+            6,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "strace, pmap e mincore na bancada",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Na prática, três ferramentas mostram o que aconteceu. O `strace -c` conta as chamadas de sistema e denuncia a troca de centenas de `read` por um único `mmap`, o `pmap -x <pid>` soma as faixas mapeadas do Processo com o que já está residente, e o `mincore` responde quais páginas do mapeamento estão na RAM naquele instante."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "strace -c python3 ler_grande.py   # conta as chamadas: mmap contra read\npmap -x $$ | tail -5             # faixas do processo, com RSS por faixa\ncat /proc/self/maps | head -3    # permissao e arquivo de cada faixa"
+            }
+          ]
+        },
+        {
+          "sub": "o nono bloco e o cache de páginas como balcão",
+          "elements": [
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Este é o nono bloco do Campo 5 e fecha a primeira parte dele, a que vai do endereço virtual até o arquivo mapeado. O que fica para os blocos seguintes é o cache de páginas como balcão único: leitura direta, página despejada e arquivo mapeado vêm todos do mesmo lugar, e é por isso que dois Processos lendo o mesmo arquivo não gastam o dobro de RAM. Em entrevista, a resposta curta é: mapear troca cópia por endereço, e cada página só é buscada quando alguém pisa nela."
+            }
+          ]
+        },
+        {
+          "sub": "arquivo truncado e munmap esquecido",
+          "elements": [
+            8,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Três tropeços fecham o degrau. O primeiro é mapear um arquivo que outra pessoa pode truncar, porque a página que sumiu vira SIGBUS no meio da leitura, longe de onde o arquivo foi cortado. O segundo é mapear por mapear, já que arquivo pequeno lido uma vez só paga a montagem da tabela e um fault por página sem tirar proveito nenhum. O terceiro é esquecer o `munmap` num Processo de vida longa, mapeando em laço até o espaço de endereços virar uma colcha de faixas que nunca encolhem."
+            }
+          ]
+        },
+        {
+          "sub": "um arquivo de 64 MiB e a conta das páginas",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Faça o experimento numa pasta descartável e feche a conta das páginas."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Crie o arquivo: `dd if=/dev/zero of=grande.bin bs=1M count=64` grava 64 MiB, ou 67108864 bytes.",
+                "Faça a conta antes de ler: 67108864 dividido por 4096 dá 16384 páginas de 4 KiB, que é o tamanho do mapeamento que o Processo vai pedir.",
+                "Rode o script abaixo, que mapeia o arquivo e soma só o primeiro MiB, e acompanhe com `pmap -x <pid>`: o virtual sobe 64 MiB e o residente fica perto de 1 MiB, 256 páginas.",
+                "Compare as chamadas com `strace -c`: a versão com `read` gasta centenas de chamadas para o arquivo inteiro, e a versão mapeada gasta uma para todo o mapeamento.",
+                "Verificação: 64 vezes 1024 vezes 1024 dá 67108864, e 67108864 dividido por 4096 dá 16384 páginas. Se você achou 65536, dividiu por 1024; se o residente chegou aos 64 MiB, o script tocou o arquivo inteiro."
+              ]
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "code": "import mmap\nwith open('grande.bin', 'rb') as f:\n    m = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)\n    zeros = m[:1024*1024].count(0)   # toca so o primeiro MiB, 256 paginas\n    print(zeros, len(m))             # 1048576 67108864"
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    },
+    "en": {
+      "steps": [
+        {
+          "sub": "from the Multics segment-file to the BSD mmap",
+          "elements": [
+            2
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "The idea of treating a file as memory goes back a long way: in Multics, every segment could be read and written as if it were memory, and the page that was missing came from disk without the program asking. Unix took it into the system call in 1983, with the `mmap` of 4.2BSD, and [POSIX](https://en.wikipedia.org/wiki/POSIX) standardized the gesture a few years later. Keep what really changed: the file stopped being a drawer and became an address."
+            }
+          ]
+        },
+        {
+          "sub": "page cache, SHARED and PRIVATE",
+          "elements": [
+            3,
+            4,
+            6,
+            7
+          ],
+          "novos": []
+        },
+        {
+          "sub": "strace, pmap and mincore on the bench",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "In practice three tools show what happened. `strace -c` counts the system calls and gives away the swap of hundreds of `read`s for a single `mmap`, `pmap -x <pid>` adds up the Process's mapped ranges with what is already resident, and `mincore` answers which pages of the mapping are in RAM at that instant."
+            },
+            {
+              "type": "code",
+              "language": "bash",
+              "code": "strace -c python3 read_big.py   # count the calls: mmap against read\npmap -x $$ | tail -5            # process ranges, with RSS per range\ncat /proc/self/maps | head -3   # permission and file for each range"
+            }
+          ]
+        },
+        {
+          "sub": "the ninth block and the page cache as counter",
+          "elements": [
+            11
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "This is the ninth block of Field 5 and it closes its first part, the one that runs from the virtual address to the mapped file. What stays for the blocks that follow is the page cache as a single counter: direct read, dumped page and mapped file all come from the same place, and that is why two Processes reading the same file do not spend twice the RAM. In an interview the short answer is: mapping trades a copy for an address, and each page is only fetched when someone steps on it."
+            }
+          ]
+        },
+        {
+          "sub": "a truncated file and a forgotten munmap",
+          "elements": [
+            8,
+            12
+          ],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Three stumbles close this step. The first is mapping a file someone else can truncate, because the page that vanished becomes a SIGBUS in the middle of the read, far from where the file was cut. The second is mapping for mapping's sake, since a small file read once pays for building the table and one fault per page without gaining anything. The third is forgetting `munmap` in a long-lived Process, mapping in a loop until the address space turns into a quilt of ranges that never shrink."
+            }
+          ]
+        },
+        {
+          "sub": "a 64 MiB file and the page count",
+          "elements": [],
+          "novos": [
+            {
+              "type": "paragraph",
+              "text": "Run the experiment in a throwaway folder and close the page bill."
+            },
+            {
+              "type": "list",
+              "ordered": true,
+              "items": [
+                "Create the file: `dd if=/dev/zero of=big.bin bs=1M count=64` writes 64 MiB, or 67108864 bytes.",
+                "Do the arithmetic before reading: 67108864 divided by 4096 gives 16384 pages of 4 KiB, which is the size of the mapping the Process will ask for.",
+                "Run the script below, which maps the file and touches only the first MiB, and watch it with `pmap -x <pid>`: the virtual grows by 64 MiB and the resident stays near 1 MiB, 256 pages.",
+                "Compare the calls with `strace -c`: the `read` version spends hundreds of calls for the whole file, and the mapped version spends one for the whole mapping.",
+                "Verification: 64 times 1024 times 1024 gives 67108864, and 67108864 divided by 4096 gives 16384 pages. If you got 65536, you divided by 1024; if the resident reached 64 MiB, the script touched the whole file."
+              ]
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "code": "import mmap\nwith open('big.bin', 'rb') as f:\n    m = mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)\n    zeros = m[:1024*1024].count(0)   # touches only the first MiB, 256 pages\n    print(zeros, len(m))             # 1048576 67108864"
+            }
+          ]
+        }
+      ],
+      "drop": [
+        1,
+        5,
+        10
+      ]
+    }
+  }
+}
