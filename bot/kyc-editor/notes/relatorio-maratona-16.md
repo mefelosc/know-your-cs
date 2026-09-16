@@ -8,7 +8,7 @@
 | Conceitos-chave por verbete | **287 de 287** (6 termos por idioma, todos aparecendo literalmente no texto) |
 | Atores ("pessoas e empresas") | **287 de 287** (pessoas e empresas reais, links de Wikipédia conferidos) |
 | Vídeos | **576** (435 antes); auditoria de relevância nos 287 blocos, 373 adições/trocas verificadas por oEmbed; só 2 blocos ficaram com 1 vídeo (sem alternativa no idioma) |
-| Imagens de referência | **634 inline** (393 antes, +241): **todos os 287 blocos têm pelo menos uma**; 31 seguem com uma só (lote final em produção) |
+| Imagens de referência | **649 inline** (393 antes, +256): **todos os 287 blocos têm pelo menos uma** e 271 já têm duas ou mais |
 | Quiz | **fila zerada** nos dois idiomas: 796 questões equilibradas com o gabarito preservado |
 | Humanização | 312 edições em 111 blocos + reparo de 32 frases truncadas + **180 frases empilhadas quebradas** em duas ou três (160 enumerações naturais preservadas); travessões de IA eliminados da prosa |
 | Duplicatas | 27 pares auditados, 12 reescritas com ponteiro para o bloco dono; 6 fusões aguardam seu aval |
