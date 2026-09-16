@@ -81,7 +81,10 @@ for lang, lst in por_lang.items():
     p = ROOT / 'data' / f'videos.{lang}.json'
     v = json.loads(p.read_text())
     for f in lst:
-        v[f['block']][f['slot']] = f['entry']
+        if f['slot'] == -1:
+            v[f['block']].append(f['entry'])
+        else:
+            v[f['block']][f['slot']] = f['entry']
     if not dry:
         p.write_text(json.dumps(v, ensure_ascii=False, indent=2) + '\n')
     print(f'[{lang}] {len(lst)} slots trocados{" (dry)" if dry else ""}')
