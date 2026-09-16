@@ -168,3 +168,8 @@ Todas as ondas aplicadas e verdes: K1–K5 (corrigidas por 4 subagents), c5 à m
 ## Atores: 287/287 (fechado)
 Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/c11/c12/c14/c15 escritos à mão nesta sessão, e o último `cpu-hack` com Nisan, von Neumann e Wilkes). Cada bloco tem 3 a 4 atores com link de Wikipédia conferido HTTP 200 no idioma certo, sem retratos.
 
+### Quiz: onde a fila está agora
+- **Português: 0 questões acima de 1,45** (e 0 degeneradas). Todos os lotes aplicados: Q1–Q10 (612 questões equilibradas) + 17 feitas à mão.
+- **Inglês: 167 restantes**, cobertas pelos lotes E1–E3 (o recorte original foi pelo tell do português, então as questões que só desbalanceiam em inglês ficaram para esta rodada).
+- Residual esperado no fim: 11 questões degeneradas em inglês (todas as opções curtas, onde a métrica de tamanho não se aplica).
+
