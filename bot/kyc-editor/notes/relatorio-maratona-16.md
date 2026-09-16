@@ -128,3 +128,13 @@ em `/tmp/kyc_fill/kt-K6..K10.json`.
 Kotelnikov, von Neumann, DEC, IBM, Intel, Zuse, Kahan, IEEE e cia. Conferi amostra
 dos itens contra a Wikipédia (datas e feitos batem).
 
+## Conceitos-chave (termos) nos 287 blocos
+A fila tinha **273 blocos sem o bloco `keyTerms`**. Até agora: **148 blocos com Conceitos-chave** (5 a 6 termos cada, 1 frase por termo, pt/en parelhos).
+- Onda 1 (subagents): K1 (c0, 17 blocos), K2 (c1/c2, 18), K3 (c3/c6, 22), K4 (c4, 25), K5 (c4b/c14, 25).
+- Campo c5 (27 blocos): escrita à mão nesta sessão, em 4 commits.
+- Onda 2 (em curso): K6–K10, 139 blocos (c7 a c13 e c15).
+- **Régua dura do lint** (`V3-FAIL keyTerm sem ensino prévio`): o termo tem de aparecer literalmente no corpo antes de `timeline/figures/keyTerms/video/callout`. Na primeira onda, 98 de 107 termos voltaram desalinhados (sigla expandida, hífen, ordem das palavras) e precisaram de 4 subagents de correção; daí em diante a régua vai no prompt.
+
+## Atores (figures)
+**223 de 287 blocos** com o bloco "Atores: pessoas e empresas" (3 a 4 nomes, links de Wikipédia verificados HTTP 200 no idioma certo, sem retratos). Faltam c13 (em curso), c4b e c6 (em curso).
+
