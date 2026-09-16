@@ -8,6 +8,7 @@ python3 tools/apply_curriculum.py >/dev/null
 python3 tools/split_curriculum.py >/dev/null
 python3 tools/lint_requires.py | tail -1
 python3 tools/lint_articles_v3.py 2>&1 | tail -1
+python3 tools/lint_didatica.py --strict 2>&1 | tail -1
 
 if ! npm test > /tmp/kyc-test.log 2>&1; then
   grep -E "FAIL|×|AssertionError|expected" /tmp/kyc-test.log | head -20

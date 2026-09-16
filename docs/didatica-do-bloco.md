@@ -55,6 +55,27 @@ Regras da escada:
 - Nenhum degrau novo sem mexer nesta régua: a previsibilidade é o ponto.
 - O fecho do verbete continua o de sempre e já está uniforme nos 287: linha do tempo → Conceitos-chave → Atores → vídeo → callout de estudo.
 
+## Como medir (e o que impede a escada de entortar)
+
+`tools/lint_didatica.py` audita os 287 blocos contra a escada:
+
+```
+python3 tools/lint_didatica.py            # relatório + dívida (exit 0)
+python3 tools/lint_didatica.py --todo     # lista o que falta, campo por campo
+python3 tools/lint_didatica.py --strict   # falha se um bloco já migrado sair da escada
+```
+
+O `--strict` roda nos gates (`bot/kyc-editor/tools/kyc_gates.sh`), então nenhum bloco migrado volta atrás. Os 286 restantes ficam listados como dívida, como já acontece no `lint_articles_v3`: a régua cresce a cada lote e o verde nunca é comprado com exceção silenciosa.
+
+Fotografia em 16/09, logo após o bloco de referência:
+
+| Medida | Valor |
+|---|---:|
+| Tópicos na escada completa (pt+en) | 1 |
+| Tópicos fora | 286 |
+| Etapas por bloco (o "8 ou 80") | 3 a 8 |
+| Formato dos títulos | 1.542 headings, todos `Etapa N —` |
+
 ## Por que estes nomes (e não invenção minha)
 
 Todos os seis já existem no acervo, e são justamente os mais frequentes. A régua é **consolidação**, não invenção:

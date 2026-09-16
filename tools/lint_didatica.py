@@ -1,0 +1,188 @@
+"""Validador da escada didática de 6 degraus (a mesma escada em todo bloco).
+
+Uso:  python3 tools/lint_didatica.py                 # audita tudo, lista a dívida (exit 0)
+      python3 tools/lint_didatica.py --field c0      # só um campo
+      python3 tools/lint_didatica.py --topic o-que-e-computacao
+      python3 tools/lint_didatica.py --json /tmp/escada.json
+      python3 tools/lint_didatica.py --strict        # exit 1 se algum bloco da ESCADA_TOPICS fugir
+
+Regra (decidida pelo dono, 16/09): todo bloco tem SEIS degraus, com o mesmo nome
+e na mesma ordem, nos dois idiomas. O subtítulo depois dos dois-pontos é livre.
+
+  1. A história primeiro      / History first
+  2. Por dentro               / How it works
+  3. Na prática               / In practice
+  4. Onde isto se encaixa e para que serve / Where this fits and what it is for
+  5. Armadilhas clássicas     / Classic traps
+  6. Exemplo guiado           / Guided example
+
+Blocos fora da escada entram como dívida listada (como no lint_articles_v3): a
+régua é cobrada só dos tópicos em ESCADA_TOPICS, que cresce a cada lote.
+Verde = exit 0. Vermelho (--strict) = exit 1 (não commitar).
+"""
+
+import argparse
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HEAD_RE = re.compile(r"^(?:Etapa|Step)\s+(\d+)\s+—\s+(.*)$")
+
+ESCADA_PT = [
+    "a história primeiro",
+    "por dentro",
+    "na prática",
+    "onde isto se encaixa e para que serve",
+    "armadilhas clássicas",
+    "exemplo guiado",
+]
+ESCADA_EN = [
+    "history first",
+    "how it works",
+    "in practice",
+    "where this fits and what it is for",
+    "classic traps",
+    "guided example",
+]
+NOMES_PT = ESCADA_PT
+
+# Tópicos já migrados para a escada (aumentar a cada lote; 1 campo = 1 commit).
+ESCADA_TOPICS = {
+    "o-que-e-computacao",
+}
+
+
+def degrau(heading_text):
+    """Devolve (numero, rotulo, subtitulo) de um heading, ou None se não for degrau."""
+    m = HEAD_RE.match(heading_text.strip())
+    if not m:
+        return None
+    numero, resto = int(m.group(1)), m.group(2)
+    if ":" in resto:
+        rot, sub = resto.split(":", 1)
+    else:
+        rot, sub = resto, ""
+    return numero, rot.strip().lower(), sub.strip()
+
+
+def auditar(lang, arts, campo_por_topico):
+    esperado = ESCADA_PT if lang == "pt" else ESCADA_EN
+    linhas = []
+    for topic, blocos in arts.items():
+        headings = [b["text"] for b in blocos if b.get("type") == "heading"]
+        degraus = [degrau(h) for h in headings]
+        rotulos = [d[1] for d in degraus if d]
+        faltando = [esperado[i] for i in range(6) if i >= len(rotulos) or rotulos[i] != esperado[i]]
+        strings = [x for x in blocos if isinstance(x, dict) and x.get("type") not in ("heading",)]
+        tipos = [x.get("type") for x in strings]
+        linhas.append(
+            {
+                "topic": topic,
+                "campo": campo_por_topico.get(topic, "?"),
+                "lang": lang,
+                "n_etapas": len(headings),
+                "rotulos": rotulos,
+                "faltando": faltando,
+                # head não seguem o padrão "Etapa N — ..." (heading fora da escada)
+                "headings_fora": [h for h in headings if not HEAD_RE.match(h.strip())],
+                "sem_subtitulo": [d[1] for d in degraus if d and not d[2]],
+                "tipos_fecho": tipos[-5:],
+                "ok": rotulos == esperado and all(d[2] for d in degraus if d),
+                "migrado": topic in ESCADA_TOPICS,
+            }
+        )
+    return linhas
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--field", help="filtra por campo (ex.: c0)")
+    ap.add_argument("--topic", help="filtra por tópico")
+    ap.add_argument("--json", help="grava o relatório completo em JSON")
+    ap.add_argument("--strict", action="store_true", help="falha se um tópico migrado fugir da escada")
+    ap.add_argument("--todo", action="store_true", help="lista os blocos fora da escada, por campo")
+    ap.add_argument("--rules", action="store_true", help="imprime a régua e sai")
+    args = ap.parse_args()
+
+    if args.rules:
+        print("Régua (6 degraus, mesma ordem):")
+        for i, (pt, en) in enumerate(zip(ESCADA_PT, ESCADA_EN), 1):
+            print(f"  {i}. {pt} / {en}")
+        return 0
+
+    campo_por_topico = {}
+    cur = json.loads((ROOT / "data/curriculum.pt.json").read_text())
+    for art in cur:
+        for blk in art["blocks"]:
+            campo_por_topico[blk["id"]] = art["id"]
+
+    rel = []
+    for lang in ("pt", "en"):
+        arts = json.loads((ROOT / f"data/articles.{lang}.json").read_text())
+        rel += auditar(lang, arts, campo_por_topico)
+
+    if args.field:
+        rel = [r for r in rel if r["campo"] == args.field]
+    if args.topic:
+        rel = [r for r in rel if r["topic"] == args.topic]
+
+    if args.json:
+        pathlib.Path(args.json).write_text(json.dumps(rel, ensure_ascii=False, indent=2))
+        print(f"relatório completo: {args.json}")
+
+    por_topico = {}
+    for r in rel:
+        por_topico.setdefault(r["topic"], {})[r["lang"]] = r
+
+    migrados = [t for t, v in por_topico.items() if v.get("pt", {}).get("migrado")]
+    fora = [t for t in por_topico if t not in set(migrados)]
+
+    for t in sorted(migrados):
+        v = por_topico[t]
+        quebrados = [lang for lang, r in v.items() if not r["ok"]]
+        if quebrados:
+            for lang in quebrados:
+                r = v[lang]
+                print(f"ESCADA-FALHA {t} [{lang}]: falta {', '.join(r['faltando']) or 'nada'}")
+        else:
+            print(f"ESCADA-OK {t} ({v['pt']['n_etapas']} degraus, pt+en)")
+
+    # paridade de etapas pt/en nos blocos fora da escada
+    despar = [t for t in fora if por_topico[t]["pt"]["n_etapas"] != por_topico[t]["en"]["n_etapas"]]
+
+    if args.todo:
+        faltas = {nome: 0 for nome in NOMES_PT}
+        for t in fora:
+            for f in por_topico[t]["pt"]["faltando"]:
+                faltas[NOMES_PT[ESCADA_PT.index(f)]] += 1
+        por_campo = {}
+        for t in fora:
+            por_campo.setdefault(por_topico[t]["pt"]["campo"], []).append(t)
+        for campo in sorted(por_campo):
+            ts = por_campo[campo]
+            cont = {}
+            for t in ts:
+                n = por_topico[t]["pt"]["n_etapas"]
+                cont[n] = cont.get(n, 0) + 1
+            dist = ", ".join(f"{k} etapas: {v}" for k, v in sorted(cont.items()))
+            print(f"\n{campo}: {len(ts)} tópicos fora ({dist})")
+            for t in sorted(ts):
+                r = por_topico[t]["pt"]
+                print(f"   {t:<32} {r['n_etapas']:>2} etapas | falta: {', '.join(r['faltando'])}")
+        print("\nfaltas por degrau (tópicos):")
+        for nome, n in sorted(faltas.items(), key=lambda kv: -kv[1]):
+            print(f"   {n:>3}  {nome}")
+
+    print(f"\nescada={len(migrados)} fora={len(fora)} total={len(por_topico)}"
+          + (f" | etapas pt≠en em {len(despar)} tópicos" if despar else ""))
+
+    if args.strict and any(not por_topico[t][lang]["ok"] for t in migrados for lang in ("pt", "en")):
+        print("FALHA: tópico migrado fora da escada.")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
