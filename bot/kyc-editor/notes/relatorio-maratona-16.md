@@ -153,3 +153,15 @@ Todas as ondas aplicadas e verdes: K1–K5 (corrigidas por 4 subagents), c5 à m
 - Ainda **55 blocos sem nenhuma imagem** (32 deles no c13): ondas `img3-N1..N3` em produção, uma imagem por bloco.
 - Ferramenta `kyc_inline_img.py` (aplica os candidatos; valida src único contra artigos e capas e mantém a paridade pt/en).
 
+## Decisões que dependem de você (nada foi feito sem aval)
+1. **6 fusões de blocos duplicados** (`notes/fusoes-propostas-16.md`): `memoria-cache`×`hierarquia-memoria`, `streaming-kafka`×`mensageria-streaming`, `forense-incidentes`×`resposta-incidentes`, `arvores-ensembles`×`arvores-boosting`, `consistencia-cap`×`replicacao-consistencia`, `seguranca-pratica`×`pentest-red-team`. Cada uma indica o bloco sobrevivente, o que portar e o que se perde.
+2. **Área nova "Gráficos e interação"** (5 blocos P0 da régua ACM GIT): plano e impacto de numeração em `docs/plano-graficos-17.md`. Mexe no rodapé do sumário (Campo 17 entra antes do Campo 16 de hoje).
+3. **AGENTS.md**: a regra das categorias de um assunto só está em `docs/revisao-estrutura-16.md` e na skill, mas não consegui escrever no `AGENTS.md` (arquivo protegido; a aprovação expirou duas vezes). Aprovando, é um patch de 10 linhas.
+4. **Capas CC BY (~113)**: manter com crédito, trocar por CC0 ou redesenhar (decisão antiga, segue aberta).
+
+## Fila residual (documentada, não bloqueante)
+- ~750 frases longas (280–400 chars) que podem ser divididas em duas.
+- 19 questões de quiz degeneradas (todas as opções ≤30 chars), onde a métrica de tamanho não se aplica.
+- `linker-loader-elf` ainda sem candidato de imagem no Commons (as buscas por ELF só devolvem logos e "Elf Aquitaine").
+- Repetição estilística de "o truque" (63×) em blocos diferentes.
+
