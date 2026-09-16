@@ -268,10 +268,15 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'capstone', from: 18, to: 19, pt: { name: 'Capstone', tagline: 'Uma plataforma interna de verdade, com GitOps e tudo.' }, en: { name: 'Capstone', tagline: 'A real internal platform, with GitOps and all.' } },
   ],
   c12: [
-    { id: 'fundamentos', from: 0, to: 3, pt: { name: 'Fundamentos e criptografia', tagline: 'Confidencialidade, integridade e a chave simétrica.' }, en: { name: 'Fundamentals and cryptography', tagline: 'Confidentiality, integrity and the symmetric key.' } },
-    { id: 'pratica', from: 3, to: 8, pt: { name: 'Prática: aplicações e redes', tagline: 'O que realmente quebra: OWASP, login e a rede.' }, en: { name: 'Practice: applications and networks', tagline: 'What actually breaks: OWASP, login and the network.' } },
-    { id: 'resposta', from: 8, to: 11, pt: { name: 'Forense, privacidade e resposta', tagline: 'Investigar o incidente e respeitar o dado pessoal.' }, en: { name: 'Forensics, privacy and response', tagline: 'Investigate the incident and respect personal data.' } },
-    { id: 'ataque', from: 11, to: 13, pt: { name: 'Ataque e defesa', tagline: 'Pensar como atacante para defender melhor.' }, en: { name: 'Attack and defense', tagline: 'Think like an attacker to defend better.' } }
+    { id: 'fundamentos', from: 0, to: 1, pt: { name: 'Fundamentos', tagline: 'O vocabulário da segurança: ameaça, risco e defesa em camadas.' }, en: { name: 'Foundations', tagline: 'The vocabulary of security: threat, risk and defence in layers.' } },
+    { id: 'cripto', from: 1, to: 4, pt: { name: 'Criptografia', tagline: 'Simétrica, PKI e TLS: cifrar, assinar e provar identidade.' }, en: { name: 'Cryptography', tagline: 'Symmetric, PKI and TLS: encrypting, signing and proving identity.' } },
+    { id: 'ataques', from: 4, to: 6, pt: { name: 'Ataques comuns', tagline: 'Hacking ético e OWASP: o que exploram contra o seu código.' }, en: { name: 'Common attacks', tagline: 'Ethical hacking and OWASP: what gets exploited against your code.' } },
+    { id: 'auth', from: 6, to: 7, pt: { name: 'Autenticação e autorização', tagline: 'Senha, MFA, JWT e OAuth2 do começo ao fim.' }, en: { name: 'Authentication and authorisation', tagline: 'Password, MFA, JWT and OAuth2 end to end.' } },
+    { id: 'devsecops', from: 7, to: 8, pt: { name: 'Código seguro', tagline: 'Segurança dentro do pipeline, não na véspera do lançamento.' }, en: { name: 'Secure code', tagline: 'Security inside the pipeline, not the night before launch.' } },
+    { id: 'redes', from: 8, to: 9, pt: { name: 'Segurança de redes', tagline: 'Firewall, VPN e análise de tráfego.' }, en: { name: 'Network security', tagline: 'Firewall, VPN and traffic analysis.' } },
+    { id: 'forense', from: 9, to: 11, pt: { name: 'Forense e resposta', tagline: 'Investigar depois do incidente e escrever o que aconteceu.' }, en: { name: 'Forensics and response', tagline: 'Investigating after the incident and writing down what happened.' } },
+    { id: 'privacidade', from: 11, to: 12, pt: { name: 'Privacidade e LGPD', tagline: 'Dado pessoal como decisão de produto, não rodapé jurídico.' }, en: { name: 'Privacy and LGPD', tagline: 'Personal data as a product decision, not a legal footnote.' } },
+    { id: 'pentest', from: 12, to: 13, pt: { name: 'Pentest e red team', tagline: 'Atacar por contrato, com metodologia e relatório.' }, en: { name: 'Pentest and red team', tagline: 'Attacking under contract, with method and report.' } },
   ],
   c13: [
     { id: 'mapa', from: 0, to: 3, pt: { name: 'O mapa da IA', tagline: 'O que é aprender, planejar e avaliar um modelo.' }, en: { name: 'The AI map', tagline: 'What it means to learn, plan and evaluate a model.' } },
