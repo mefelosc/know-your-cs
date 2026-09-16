@@ -71,18 +71,29 @@ Fotografia em 16/09, logo após o bloco de referência:
 
 | Medida | Valor |
 |---|---:|
-| Tópicos na escada completa (pt+en) | 159 (c0, c1, c2, c3, c4, c4b, c5, c6, c7 e c14) |
-| Tópicos fora | 128 |
+| Tópicos na escada completa (pt+en) | **287 de 287** |
+| Tópicos fora | 0 |
 | Etapas por bloco (o "8 ou 80") | 3 a 8 |
 | Formato dos títulos | 1.542 headings, todos `Etapa N —` |
 | Referências internas fora de faixa (`Etapa 9` num bloco de 6) | 0 |
 
-Situação em 16/09, depois de quatro ondas: **159 de 287** na escada, e os 128 restantes
+Situação em 16/09, ao fim da frente: **287 de 287** blocos na escada, nos dois idiomas, em 1.722 degraus.
 listados por campo e por degrau faltante (`--todo`). O c0 saiu com 6 degraus em todos
 os blocos, incluindo os nove que tinham 4 etapas e ~400 palavras.
 
-Dívidas conhecidas do fecho: `introducao-ao-git` e `git-no-dia-a-dia` são os
-únicos dois blocos dos 287 sem linha do tempo (o lint aceita, mas a régua pede uma); e as menções de número de campo na prosa, que usavam o id interno e foram alinhadas ao número exibido (96 renumeradas à mão, o resto em curadoria).
+Fechamento: as duas linhas do tempo que faltavam entraram (`introducao-ao-git` e `git-no-dia-a-dia`) e as menções de número de campo foram alinhadas ao que o aluno vê (217 renumeradas ou reescritas).
+
+## O que a frente custou, em números
+
+| Medida | Valor |
+|---|---:|
+| Blocos migrados | 287 (17 campos) |
+| Degraus na régua | 1.722 |
+| Itens de conteúdo reaproveitados por índice | 3.676 por idioma |
+| Itens novos escritos | 1.208 por idioma |
+| Proporção | ~75% reorganizar, ~25% escrever |
+| Links novos de Wikipédia conferidos (HTTP 200) | ~450 |
+
 
 ## Por que estes nomes (e não invenção minha)
 
