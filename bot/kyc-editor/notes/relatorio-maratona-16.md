@@ -182,3 +182,10 @@ Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/
 - **Quiz**: 287 blocos, mesmos `id` na mesma ordem e mesmo `correctIndex` em pt e en, sempre.
 - Vídeos e leituras têm contagens diferentes em 13 e 2 blocos (esperado: a curadoria de vídeo é por idioma, canal brasileiro no pt, CS50/MIT no en). **Correção de uma linha anterior deste relatório:** o mínimo por bloco é **1 vídeo e 1 leitura**, não 2 (166 blocos têm um vídeo só; 3 blocos têm uma leitura só). A lei do repo exige 1 de cada; subir para 2 vídeos por bloco em todos os 287 é um trabalho additivo possível, sem risco, se você quiser.
 
+## Números do fechamento (até aqui)
+- **121 commits verdes** na madrugada (1 tópico = 1 commit, tudo pushado).
+- 287 verbetes refatorados por categorias de um assunto só, em 17 campos; Conceitos-chave 287/287; Atores 287/287; vídeos: 181 slots-página substituídos por vídeos reais verificados por oEmbed.
+- 445 imagens inline (eram 393); 52 novas do Commons (27 domínio público + 25 CC0) com crédito e creditUrl.
+- Quiz: 796 questões equilibradas (Q1–Q10 + E1–E3 + 17 à mão), `correctIndex` preservado em 100%; fila zerada nos dois idiomas.
+- Humanização: 312 edits em 111 blocos + reparo de 32 frases truncadas; dedup: 12 reescritas com ponteiro; 1 link morto corrigido (brilliant → cp-algorithms).
+
