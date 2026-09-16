@@ -148,3 +148,8 @@ Todas as ondas aplicadas e verdes: K1–K5 (corrigidas por 4 subagents), c5 à m
 - Também nesta volta: 4 questões de `seguranca-llm` e 2 de `capstone-agente`/`era-mainframe-pc` estavam **em português dentro do `quiz-v2.en.json`** (auditoria própria com heurística de palavras funcionais) e foram traduzidas.
 - Ferramenta: `kyc_figures.py` ganhou um parser de links com parênteses balanceados (links tipo `..._(computer_scientist)` eram cortados e davam 404 falso).
 
+## Imagens de referência (2ª onda em diante)
+- **445 imagens inline** nos 287 verbetes (era 393 no início da madrugada). Lote `media-16`: 52 imagens PD/CC0 (27 domínio público + 25 CC0) com crédito, creditUrl e legenda pt/en.
+- Ainda **55 blocos sem nenhuma imagem** (32 deles no c13): ondas `img3-N1..N3` em produção, uma imagem por bloco.
+- Ferramenta `kyc_inline_img.py` (aplica os candidatos; valida src único contra artigos e capas e mantém a paridade pt/en).
+
