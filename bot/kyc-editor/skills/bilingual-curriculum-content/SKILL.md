@@ -20,6 +20,46 @@ Author curriculum/narrative content PT-first, then translate to EN, keeping stri
 9. **Categorias por assunto nos campos (padrão do dono).** Cada trilha de um campo tem UM assunto só ("git é só com git"); uma progressão do mesmo tema (origem → introdução → uso → avançado) cabe na mesma trilha, o que não cabe é empilhar temas sem relação. Refatorar com `bot/kyc-editor/tools/kyc_field_sync.py <spec.json>` (spec = `{campo: [{id, pt:{name,tagline}, en:{name,tagline}, blocks:[...]}]}`), que reescreve de uma vez a ordem em `data/curriculum.{pt,en}.json`, a lista `blockIds` de `src/lib/fields.ts` e a seção do campo em `src/lib/trilhas.ts`; o runner `kyc_apply_field.sh` aplica um spec, roda os gates e só então commita. **Antes de desenhar o spec**, extrair as arestas internas do campo de `data/requires.json` (pai→filho) e conferir que a ordem nova continua topológica: `lint_requires.py` acusa P4 ("X requer Y, que vem depois no mesmo campo") e o fix é reordenar, não afrouxar a lei.
 7. **Verify green before committing.** Run the test suite + typecheck + static build, then confirm the prerendered output exists (`build/<route>.html` for adapter-static, not `build/<route>/`) and contains a probe string from the new content. Commit one topic per commit with a conventional PT-BR message.
 
+## Escada didática de 6 degraus (padrão do dono, 16/09)
+
+Todo bloco tem SEIS degraus, com o mesmo nome e a mesma ordem, nos dois idiomas. O subtítulo
+depois dos dois-pontos é livre (`Etapa N — {nome}: {subtítulo}` / `Step N — {nome}: {subtítulo}`).
+
+`A história primeiro` → `Por dentro` → `Na prática` → `Onde isto se encaixa e para que serve` →
+`Armadilhas clássicas` → `Exemplo guiado` (en: `History first` → `How it works` → `In practice` →
+`Where this fits and what it is for` → `Classic traps` → `Guided example`).
+
+Régua e aplicador:
+
+- Medir: `python3 tools/lint_didatica.py [--todo|--field c5|--strict]`. O `--strict` roda nos gates
+  e cobra só os tópicos listados em `ESCADA_TOPICS` (a lista cresce a cada lote aplicado).
+- Aplicar: um **spec** por bloco, em `bot/kyc-editor/notes/`: `{topic: {pt: {steps: [{sub, elements, novos}] x6, drop}, en: {...}}}`.
+  `elements` são índices de itens que já existem (reaproveitar > reescrever); `drop` só leva headings antigos.
+  Receita completa para subagents: `bot/kyc-editor/notes/escada-receita.md`.
+- `python3 bot/kyc-editor/tools/kyc_escada.py <spec>.json --dry --refs` antes de aplicar de verdade.
+  O aplicador compõe os títulos pela régua, recusa spec fora dela e reescreve as referências
+  internas ("Etapa 3") conforme onde o conteúdo de cada etapa antiga caiu.
+
+Armadilhas pagas nesta frente:
+
+- **`keyTerms` que só existia num heading antigo**: dropping o heading mata a única ocorrência literal
+  e o `lint_articles_v3` reprova o bloco inteiro. Escrever a frase que ensina o termo no corpo do
+  degrau certo (aconteceu em 3 blocos do c0 e em vários depois; o brief dos subagents tem de dizer isso).
+- **Regex de remap do aplicador**: o grupo do intervalo tem de amarrar separador E dígitos
+  (`(\s*(?:a|–|-|to)\s*)(\d+)`), senão "da Etapa 6 até" vira "Etapa 6té". Depois de qualquer remap,
+  varrer `(?:Etapa|Step)s?\s+\d+[A-Za-z]` no acervo.
+- **Remap só em parágrafos é pouco**: referências também moram em itens de lista, no callout e no
+  timeline (dicts) — e nunca se mexe no texto NOVO, só nos itens que vieram do bloco antigo.
+- **Empate no voto do remap**: quando os itens de uma etapa antiga se dividem entre dois degraus novos,
+  a referência do fecho pode sair apontando o vizinho. Conferir o `--refs` desses blocos à mão.
+- **"Campo N, <nome de trilha>" apodrece**: nome de trilha muda (o c4 chegou a ser dividido em c4+c4b e
+  os nomes antigos sumiram do `trilhas.ts`). Em prosa, citar o campo por número ("Campo 4", "Campo 4B").
+- **Contagens do FAQ**: `src/lib/faq.dados.test.ts` trava blocos, quiz, recursos E a contagem de palavras
+  (tolerância 10%), então qualquer lote de conteúdo recalcula `src/lib/faq.ts` no MESMO commit. Medir com
+  a fórmula do teste (split+soma por campo) — juntar tudo e dividir dá outro número (440k vs 391k reais).
+- **Fan-out de subagents**: um diretório de temporários por lote (`/tmp/escada-c5a/`) — irmãos colidem em
+  `/tmp/spec*.json`; e o brief tem de exigir o `--dry` real antes da entrega.
+
 ## Pitfalls
 
 - **JSON indent varies per file in know-your-cs**: probe BOTH `indent=1` and `indent=2` with the round-trip check (`json.dumps(d, ensure_ascii=False, indent=N) + '\n' == raw`) before writing — `data/articles.*.json` round-trip on 1; `data/quiz-v2.*.json` and `data/curriculum.*.json`/`data/videos.*.json` on 2 (o `kyc_qfix.py` ainda assume 1 e aborta nesses arquivos). Never assume, or one write reformats the whole file.
