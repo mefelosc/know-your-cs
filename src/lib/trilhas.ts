@@ -161,11 +161,15 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'arvores-avancadas', from: 11, to: 12, pt: { name: 'Árvores balanceadas', tagline: 'Manter altura logarítmica enquanto insere e remove.' }, en: { name: 'Balanced trees', tagline: 'Keeping height logarithmic while inserting and deleting.' } },
   ],
   c4: [
-    { id: 'sinais', from: 0, to: 8, pt: { name: 'Sinais e representação', tagline: 'Do mundo analógico ao bit: números, texto, mídia e erro.' }, en: { name: 'Signals and representation', tagline: 'From the analog world to the bit: numbers, text, media and error.' } },
-    { id: 'boole', from: 8, to: 11, pt: { name: 'Lógica booleana', tagline: 'A álgebra de verdadeiro e falso que o silício obedece.' }, en: { name: 'Boolean logic', tagline: 'The algebra of true and false that silicon obeys.' } },
-    { id: 'portas', from: 11, to: 16, pt: { name: 'Portas e blocos', tagline: 'Construir com portas: soma, seleção e decisão.' }, en: { name: 'Gates and building blocks', tagline: 'Build with gates: addition, selection and decision.' } },
-    { id: 'memoria', from: 16, to: 20, pt: { name: 'Memória e estado', tagline: 'Guardar um bit e ordenar o tempo: latches, registradores e estado.' }, en: { name: 'Memory and state', tagline: 'Storing a bit and ordering time: latches, registers and state.' } },
-    { id: 'maquina', from: 20, to: 25, pt: { name: 'Montar o computador', tagline: 'Simular em HDL e fechar o ciclo com uma CPU completa.' }, en: { name: 'Building the computer', tagline: 'Simulate in HDL and close the loop with a whole CPU.' } }
+    { id: 'sinais', from: 0, to: 2, pt: { name: 'Sinais e amostragem', tagline: 'Do contínuo ao discreto: o mundo virando número.' }, en: { name: 'Signals and sampling', tagline: 'From continuous to discrete: the world turning into numbers.' } },
+    { id: 'representacao', from: 2, to: 6, pt: { name: 'Representação de dados', tagline: 'Bits, inteiros, reais e texto: o que todo sistema assume.' }, en: { name: 'Data representation', tagline: 'Bits, integers, reals and text: what every system assumes.' } },
+    { id: 'integridade', from: 6, to: 7, pt: { name: 'Integridade do dado', tagline: 'Detectar erro é a primeira defesa do dado.' }, en: { name: 'Data integrity', tagline: 'Detecting errors is the first defence of data.' } },
+    { id: 'midia', from: 7, to: 9, pt: { name: 'Compressão e mídia', tagline: 'Encolher imagem e som sem perder o essencial.' }, en: { name: 'Compression and media', tagline: 'Shrinking image and sound without losing the essence.' } },
+    { id: 'boole', from: 9, to: 12, pt: { name: 'Álgebra booleana', tagline: 'A lógica que virou circuito: tabela e simplificação.' }, en: { name: 'Boolean algebra', tagline: 'The logic that became circuits: tables and simplification.' } },
+    { id: 'portas', from: 12, to: 17, pt: { name: 'Portas e circuitos', tagline: 'Combinar portas até somar, escolher e decidir.' }, en: { name: 'Gates and circuits', tagline: 'Combining gates until they add, choose and decide.' } },
+    { id: 'estado', from: 17, to: 21, pt: { name: 'Memória e estado', tagline: 'Guardar um bit e lembrar dele: latch, registrador e RAM.' }, en: { name: 'Memory and state', tagline: 'Storing a bit and remembering it: latch, register and RAM.' } },
+    { id: 'sintese', from: 21, to: 23, pt: { name: 'Sintetizar e sincronizar', tagline: 'Descrever o circuito em HDL e dar o compasso do clock.' }, en: { name: 'Synthesis and synchronism', tagline: 'Describing the circuit in HDL and setting the clock pace.' } },
+    { id: 'maquina', from: 23, to: 25, pt: { name: 'Do hardware ao processador', tagline: 'O fechamento: o que é hardware, o que é software, e a CPU rodando.' }, en: { name: 'From hardware to processor', tagline: 'The closing: what is hardware, what is software, and the CPU running.' } },
   ],
   c4b: [
     { id: 'isa', from: 0, to: 4, pt: { name: 'ISA e assembly', tagline: 'O contrato hardware-software e a linguagem que a CPU entende.' }, en: { name: 'ISA and assembly', tagline: 'The hardware-software contract and the language the CPU understands.' } },
