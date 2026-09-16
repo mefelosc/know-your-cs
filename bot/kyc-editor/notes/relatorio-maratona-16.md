@@ -169,11 +169,10 @@ Todas as ondas aplicadas e verdes: K1–K5 (corrigidas por 4 subagents), c5 à m
 Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/c11/c12/c14/c15 escritos à mão nesta sessão, e o último `cpu-hack` com Nisan, von Neumann e Wilkes). Cada bloco tem 3 a 4 atores com link de Wikipédia conferido HTTP 200 no idioma certo, sem retratos.
 
 ### Quiz: onde a fila está agora
-- **Português: 0 questões acima de 1,45** (e 0 degeneradas). Todos os lotes aplicados: Q1–Q10 (612 questões equilibradas) + 17 feitas à mão.
-- **Inglês: 167 restantes**, cobertas pelos lotes E1–E3 (o recorte original foi pelo tell do português, então as questões que só desbalanceiam em inglês ficaram para esta rodada).
-- Residual esperado no fim: 11 questões degeneradas em inglês (todas as opções curtas, onde a métrica de tamanho não se aplica).
+- **Fila fechada**: português 0 e inglês 0 questões com a correta mais longa. Total equilibrado: **796 questões** (Q1–Q10 = 612; E1–E3 = 223, só inglês; 17 à mão), somadas às 195 do primeiro lote (quiz-16b/c/d) = ~990.
+- Residual: 11 questões em inglês em que **todas** as opções são curtas (métrica de tamanho não se aplica; conferidas uma a uma, sem distrator absurdo).
+- Método: `tell = len(correta)/média(len(distratoras))`, alvo ≤1,15, aplicado nos dois idiomas da mesma questão, com o `correctIndex` preservado em 100% dos casos (o teste global de 14–40% por letra não se move).
 
 ## Auditoria de links (não existia)
 - **Leituras ("aprofundar")**: 513 URLs distintas checadas — 387 responderam 200, 120 deram rate limit transitório do Wikimedia, 5 bloqueiam bot (403: Britannica, SPOJ) e **1 estava morto** (brilliant.org/wiki/dynamic-programming, 404) → trocado por `cp-algorithms.com/dynamic_programming/intro-to-dp.html` (200).
 - **Links de Wikipédia nos verbetes**: 2.570 distintos; amostra de 80 conferida depois de acertar o extrator de URL com parênteses balanceados (`Lua_(programming_language)`, `Pilha_(informática)` etc.) — nenhum link morto de verdade; os "404" iniciais eram corte do meu regex.
-
