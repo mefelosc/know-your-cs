@@ -53,3 +53,37 @@ Auditoria de duplicatas cruzando o texto real dos blocos: 6 duplicatas de fato,
 que repete e deixar ponteiro para o dono do assunto) estão em produção por 4
 subagents. As **6 fusões** (que removem bloco, com quiz, capa e vídeos) ficam
 para decisão do dono, com a lista completa no relatório final.
+
+## Quiz: fila fechada (189 → 0)
+Varredura de todas as 344 questões de múltipla escolha, antes e depois:
+- lote 1 (subagent): 100 questões em 37 blocos — `90904e1`
+- meus: service-mesh (7), alinhamento/capstone-tabular/avaliacao-llm (27),
+  capstone-agente/tensor-cores/arvores-boosting/cnns-rnns (34), cuda (1)
+- lotes B/C/D (3 subagents, blocos disjuntos): 195 questões em 30 blocos — `ff6362e`
+- **resultado: 1 questão acima de 1,45× (cuda-fundamentos), corrigida em `572d08e`;
+  a fila fecha em ZERO.**
+Ferramentas novas: `kyc_apply_quiz.py` (valida 4 opções únicas + correctIndex antes de
+gravar) e a checagem de que a correta nova continua sendo a correta (paráfrase, não troca).
+
+## Texto: 312 edições de humanização (subagent `task-1`)
+111 blocos tocados, pt+en, nas classes: frase com orações empilhadas, muleta repetida
+('por fim', 'finally', 'simplesmente', 'simply'), fecho-fórmula repetido, parênteses
+quebrados. Aplicado com `kyc_apply_edits.py` (falha sem gravar se qualquer trecho não
+casar literalmente). Commit `dfade67`.
+
+## Dedup: 12 reescritas aplicadas (190 edições, pt+en)
+`frontend-web`, `modelagem`, `compiladores`, `indices-otimizacao`, `replicacao-sharding`,
+`gerenciamento-memoria`, `alocadores-malloc`, `cripto-aplicada-tls`, `ml-classico`,
+`regressao-validacao`, `features-avaliacao`. Exemplo: `frontend-web` perdeu 228 palavras
+de reensino e virou o fecho do trio (medir + publicar), apontando o dono de cada assunto.
+As **6 fusões** continuam esperando o aval do dono (`fusoes-propostas-16.md`).
+
+## Vídeos: 181 slots-página em curadoria (7 subagents)
+Fila do item 7 da maratona 14 (84 pt + 97 en). Cada slot ganha um vídeo YouTube real,
+verificado por oEmbed (título + autor) e com dedup contra todos os vídeos e embeds do
+repo. Ferramenta de aplicação: `kyc_video_fix.py` (valida padrão de URL, dedup, oEmbed
+e travessão antes de gravar).
+
+## Mídia: 1 imagem de referência por bloco sem figura inline (subagent em andamento)
+Candidatos do Commons (PD/CC0) com crédito, largura >= 600, sem repetir src já usado.
+
