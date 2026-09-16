@@ -69,7 +69,7 @@ def sync(area_id: str, cats: list) -> list:
     linhas.append('  ],')
     tp = ROOT / 'src' / 'lib' / 'trilhas.ts'
     t = tp.read_text()
-    t2, n = re.subn(rf"  {area_id}: \[\n(?:.*?\n)*?  \],\n", '\n'.join(linhas) + '\n', t, count=1)
+    t2, n = re.subn(rf"  {area_id}: \[\n(?:.*?\n)*?  \],?\n", '\n'.join(linhas) + '\n', t, count=1)
     if n != 1:
         raise SystemExit(f"trilhas.ts: campo {area_id} não casou")
     tp.write_text(t2)

@@ -312,10 +312,12 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'capstones', from: 42, to: 45, pt: { name: 'Capstones', tagline: 'Três provas finais: tabela, sumarização e agente local.' }, en: { name: 'Capstones', tagline: 'Three final proofs: tables, summarisation and a local agent.' } },
   ],
   c15: [
-    { id: 'projeto', from: 0, to: 2, pt: { name: 'O projeto final', tagline: 'Provar o curso inteiro numa entrega de verdade.' }, en: { name: 'The final project', tagline: 'Prove the whole course in one real delivery.' } },
-    { id: 'entrevistas', from: 2, to: 6, pt: { name: 'Entrevistas', tagline: 'Algoritmos, comportamento, system design e portfólio.' }, en: { name: 'Interviews', tagline: 'Algorithms, behaviour, system design and portfolio.' } },
-    { id: 'carreira', from: 6, to: 10, pt: { name: 'Carreira, ética e futuro', tagline: 'Entrar no mercado com cabeça e princípios.' }, en: { name: 'Career, ethics and future', tagline: 'Enter the market with a head and principles.' } }
-  ]
+    { id: 'projeto', from: 0, to: 1, pt: { name: 'Projeto final', tagline: 'Escopo, MVP e demo pública: o curso virando prova.' }, en: { name: 'Final project', tagline: 'Scope, MVP and public demo: the course becoming proof.' } },
+    { id: 'entrevistas', from: 1, to: 4, pt: { name: 'Entrevistas', tagline: 'Técnica, comportamental e system design ao vivo.' }, en: { name: 'Interviews', tagline: 'Technical, behavioural and live system design.' } },
+    { id: 'portfolio', from: 4, to: 6, pt: { name: 'Portfólio e open source', tagline: 'Mostrar trabalho e contribuir com o código dos outros.' }, en: { name: 'Portfolio and open source', tagline: 'Showing work and contributing to other people code.' } },
+    { id: 'carreira', from: 6, to: 8, pt: { name: 'Carreira e comunicação', tagline: 'Vaga, freela, primeiros 90 dias e a escrita técnica.' }, en: { name: 'Career and communication', tagline: 'Job, freelance, first 90 days and technical writing.' } },
+    { id: 'etica', from: 8, to: 10, pt: { name: 'Ética e futuro', tagline: 'Avaliar tecnologia pelo fundamento, não pelo hype.' }, en: { name: 'Ethics and future', tagline: 'Judging technology by fundamentals, not hype.' } },
+  ],
 };
 
 /** Trilhas de um campo, já com os blocos resolvidos de FIELDS. */
