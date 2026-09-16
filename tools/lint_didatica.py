@@ -97,6 +97,25 @@ def degrau(heading_text):
     return numero, rot.strip().lower(), sub.strip()
 
 
+def _refs(blocos):
+    """Referências internas do tipo "Etapa 3" / "Etapas 1 a 4" / "Step 3", com faixa."""
+    achadas = []
+    for x in blocos:
+        textos = []
+        if isinstance(x.get("text"), str):
+            textos.append(x["text"])
+        if isinstance(x.get("items"), list):
+            for it in x["items"]:
+                if isinstance(it, str):
+                    textos.append(it)
+                elif isinstance(it, dict):
+                    textos += [v for v in it.values() if isinstance(v, str)]
+        for t in textos:
+            for m in re.finditer(r"(?:Etapa|Step)s?\s+(\d+)(?:\s*(?:a|–|-|to)\s*(\d+))?", t):
+                achadas.append((int(m.group(1)), int(m.group(2)) if m.group(2) else None))
+    return achadas
+
+
 def auditar(lang, arts, campo_por_topico):
     esperado = ESCADA_PT if lang == "pt" else ESCADA_EN
     linhas = []
@@ -105,6 +124,9 @@ def auditar(lang, arts, campo_por_topico):
         degraus = [degrau(h) for h in headings]
         rotulos = [d[1] for d in degraus if d]
         faltando = [esperado[i] for i in range(6) if i >= len(rotulos) or rotulos[i] != esperado[i]]
+        n = len(headings)
+        refs = _refs(blocos)
+        fora_faixa = [r for r in refs if r[0] > n or (r[1] and r[1] > n) or r[0] < 1]
         strings = [x for x in blocos if isinstance(x, dict) and x.get("type") not in ("heading",)]
         tipos = [x.get("type") for x in strings]
         linhas.append(
@@ -118,8 +140,9 @@ def auditar(lang, arts, campo_por_topico):
                 # head não seguem o padrão "Etapa N — ..." (heading fora da escada)
                 "headings_fora": [h for h in headings if not HEAD_RE.match(h.strip())],
                 "sem_subtitulo": [d[1] for d in degraus if d and not d[2]],
+                "refs_fora_faixa": fora_faixa,
                 "tipos_fecho": tipos[-5:],
-                "ok": rotulos == esperado and all(d[2] for d in degraus if d),
+                "ok": rotulos == esperado and all(d[2] for d in degraus if d) and not fora_faixa,
                 "migrado": topic in ESCADA_TOPICS,
             }
         )

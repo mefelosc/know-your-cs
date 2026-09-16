@@ -71,10 +71,18 @@ Fotografia em 16/09, logo após o bloco de referência:
 
 | Medida | Valor |
 |---|---:|
-| Tópicos na escada completa (pt+en) | 1 |
-| Tópicos fora | 286 |
+| Tópicos na escada completa (pt+en) | 31 (o campo c0 inteiro) |
+| Tópicos fora | 256 |
 | Etapas por bloco (o "8 ou 80") | 3 a 8 |
 | Formato dos títulos | 1.542 headings, todos `Etapa N —` |
+| Referências internas fora de faixa (`Etapa 9` num bloco de 6) | 0 |
+
+Situação em 16/09, depois da onda do c0: **31 de 287** na escada, e os 256 restantes
+listados por campo e por degrau faltante (`--todo`). O c0 saiu com 6 degraus em todos
+os blocos, incluindo os nove que tinham 4 etapas e ~400 palavras.
+
+Duas dívidas conhecidas do fecho: `introducao-ao-git` e `git-no-dia-a-dia` são os
+únicos dois blocos dos 287 sem linha do tempo (o lint aceita, mas a régua pede uma).
 
 ## Por que estes nomes (e não invenção minha)
 
