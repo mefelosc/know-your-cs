@@ -4357,11 +4357,11 @@
       "type": "paragraph"
     },
     {
-      "text": "Step 2 — The pipeline: lexer, parser/AST, and optimization",
+      "text": "Step 2 — After the tree: optimize, generate, link",
       "type": "heading"
     },
     {
-      "text": "The classic pipeline runs like this: the lexer slices text into tokens with regex (the finite automaton clocking in, as [lexical analysis](https://en.wikipedia.org/wiki/Lexical_analysis) mandates); the parser builds the tree with the [grammar](https://en.wikipedia.org/wiki/Formal_grammar), the parser/AST is tokens becoming a tree with the grammar standing guard; semantic analysis checks types; optimization rewrites while keeping meaning; generation spits out assembly. Keep the intuition that debugs: each phase speaks one tongue and reports its own error, lexers blame characters, parsers blame order, semantics blame types, linkers blame symbols. That is the error per phase: reading a message by asking \"which phase?\" saves hours.",
+      "text": "The front end stayed in the interpreters topic and does not change here: lexer, parser, and AST are the pipeline the compiler inherits whole. What this block adds is the second half, after the tree: semantic analysis checks types, optimization rewrites while keeping meaning, generation spits out assembly, and the linker ties the pieces into an executable. The debugging intuition holds, now with the new phase at the end of the line: the linker. That is the error per phase: reading a message by asking \"which phase?\" saves hours.",
       "type": "paragraph"
     },
     {
@@ -4391,11 +4391,11 @@
       "type": "list"
     },
     {
-      "text": "Step 4 — Reading errors as maps",
+      "text": "Step 4 — The error map and the new phase: the linker",
       "type": "heading"
     },
     {
-      "text": "Field-fluent readers treat compiler errors as maps: one glance says lexical, syntactic, type, or link, and they configure linters with judgment, take warnings seriously, and judge languages by ecosystem, not hype. It closes theory with one practical block: programming writes for two readers, machine and human, and the compiler is the translator between them.",
+      "text": "The error map per phase is already built in the interpreters topic, from the invalid character to the `SyntaxError`; the new phase only a compiler has is the link, and that is where the `undefined reference` lives: a symbol declared and never defined, hunted in build and libs, not in the code. The rest of the habit holds: configure linters with judgment, take warnings seriously, a warning is semantic analysis knowing something you ignore, and judge languages by ecosystem, not hype. It closes theory with one practical block: programming writes for two readers, machine and human, and the compiler is the translator between them.",
       "type": "paragraph"
     },
     {
@@ -4419,15 +4419,15 @@
     },
     {
       "type": "heading",
-      "text": "Step 6 — Classic traps and a hand-built AST"
+      "text": "Step 6 — Traps and practice: from lexer to linker"
     },
     {
       "type": "paragraph",
-      "text": "Four classic confusions. First: reading `2 + 3 * 4` left to right and answering 20, precedence multiplies first, and the grammar (not reading order) decides; the error-per-phase fault here is the parser's, not arithmetic's. Second: thinking the lexer understands meaning, the lexer only slices with [regular expressions](https://en.wikipedia.org/wiki/Regular_expression): `123` is NUM, `+` is `+`, and context does not exist at this phase. Third: mistaking warnings for noise, a warning is semantic analysis knowing something you ignore, and ignoring warnings is postponing bugs. Fourth: blaming the compiler for `undefined reference`, past lexer, parser, and semantics; the linker complains about a declared-never-defined symbol: check build and libs."
+      "text": "The one trap left for this block is mistaking warnings for noise: a warning is semantic analysis knowing something you ignore, and ignoring warnings is postponing bugs. The reading confusions, precedence taken for reading order and a lexer treated as if it understood meaning, when it only slices with [regular expressions](https://en.wikipedia.org/wiki/Regular_expression), were dismantled in the interpreters topic. And blaming the compiler for a symbol error points at the wrong target: the linker is the one complaining, and the case has its own section, Step 4."
     },
     {
       "type": "paragraph",
-      "text": "Trace the expression `2 + 3 * (4 - 1)` by hand through the first two phases, before running. Lexer: slice into tokens (`NUM(2)`, `+`, `NUM(3)`, `*`, `(`, `NUM(4)`, `-`, `NUM(1)`, `)`) 9 tokens, spaces skipped. Parser: build the [abstract syntax tree](https://en.wikipedia.org/wiki/Abstract_syntax_tree) honoring precedence and parentheses, `Add(2, Mul(3, Sub(4, 1)))`, never `Mul(Add(2,3)...)`. Evaluation: `4 − 1 = 3`, `3 * 3 = 9`, `2 + 9 = 11`. Answer key: 9 tokens, an Add root with a Mul right child, result 11, whoever answered 15 added in reading order and ignored the grammar. Run the toy lexer below and check token by token: a mismatch is wrong slicing on paper, never a 'Python bug'."
+      "text": "The full answer key for slicing and for the [abstract syntax tree](https://en.wikipedia.org/wiki/Abstract_syntax_tree) is in the interpreters topic; here, the exercise is running the toy lexer below and checking token by token: a mismatch is wrong slicing on paper, never a 'Python bug'."
     },
     {
       "type": "code",
@@ -4515,7 +4515,7 @@
       "youtubeId": "5ZmFlxrNaN8"
     },
     {
-      "text": "Real hands on: toy lexer running and checked token by token, the AST of `2 + 3 * (4 - 1)` drawn by hand with answer key 11, and one deliberately provoked error per phase, bad character (lexer), wrong order (parser), wrong type (semantics). Then explain aloud what each optimization hunts and where each error message is born. Compilers are learned by building a small one, and the exam demands 100%.",
+      "text": "Real hands on: toy lexer running and checked token by token, one deliberately provoked error per phase, bad character (lexer), wrong order (parser), wrong type (semantics), and a forced `undefined reference` to watch the linker complain last. Then explain aloud what each optimization hunts and where each error message is born. Compilers are learned by building a small one, and the exam demands 100%.",
       "title": "Hands on",
       "type": "callout"
     }
@@ -8920,11 +8920,11 @@
       "type": "lede"
     },
     {
-      "text": "Step 1 — Finding without reading everything: B-tree index",
+      "text": "Step 1 — Recap: the B+tree you already know",
       "type": "heading"
     },
     {
-      "text": "Remember big-O? Full scans are O(n); tree descents are O(log n), this topic is big-O billing your database. The B-tree index keeps ordered keys in pages: root points at branches, branches at leaves, leaves at rows, billions of rows in 4 or 5 hops. Hence prefixes matter: `LIKE 'silva%'` descends the tree, `LIKE '%silva'` reads everything; and functions on the column (`UPPER(email)`) blind the optimizer. Every index charges a write toll, each INSERT and UPDATE maintains every tree, so a good index is one the WHERE uses; the rest is dead weight delaying commits.",
+      "text": "Remember big-O? Full scans are O(n); tree descents are O(log n), and the B+tree itself (pages, height, chained leaves) stayed in the previous topic. From here on the subject is choosing and measuring indexes, and two details decide right away: prefixes matter (`LIKE 'silva%'` descends the tree, `LIKE '%silva'` reads everything) and functions on the column (`UPPER(email)`) blind the optimizer.",
       "type": "paragraph"
     },
     {
@@ -8940,7 +8940,7 @@
       "type": "heading"
     },
     {
-      "text": "Not every index is worth the same: the covering index carries the query's columns in the leaf and answers without visiting the table, two accesses become one. But indexes are no universal magic, and selectivity explains why: it measures the filtered fraction, and indexes shine on selective filters (the rare 0.1%) and vanish on generic ones (half the table flagged “active”). Working rule: index what WHERE filters hard and what JOIN uses to match, a foreign key with no index is a disguised cartesian product, the database multiplying before filtering.",
+      "text": "Not every index is worth the same: the covering index carries the query's columns in the leaf and answers without visiting the table, two accesses become one. But indexes are no universal magic, and selectivity explains why: it measures the filtered fraction, and indexes shine on selective filters (the rare 0.1%) and vanish on generic ones (half the table flagged “active”). Working rule: index what WHERE filters hard and what JOIN uses to match, a foreign key with no index is a disguised cartesian product, the database multiplying before filtering. Coverage and selectivity are the two knobs that set an index's worth: one saves trips to the table, the other saves rows read.",
       "type": "paragraph"
     },
     {
@@ -20379,11 +20379,11 @@
       "type": "lede"
     },
     {
-      "text": "Step 1 — Copy the notebook: the leader/follower model",
+      "text": "Step 1 — What replication solves, and what remains",
       "type": "heading"
     },
     {
-      "text": "With consensus fresh in mind, the next step is natural: the elected leader takes the writes and replicates the log by quorum, and replicating the decided log is replicating the data. In the leader/follower model, writes always hit the leader while reads spread across followers, at the price of lag: reading a stale copy returns yesterday's data. The bill that saves this lag is called read/write quorum: pick R and W so that R + W exceeds the replica count, and every read overlaps at least one up-to-date node. It is the classic [replication](https://en.wikipedia.org/wiki/Replication_(computing)) of relational databases, and the base of every stateful [distributed computing](https://en.wikipedia.org/wiki/Distributed_computing) setup.",
+      "text": "With consensus fresh in mind, the replication recap fits in three lines: the leader takes the writes and replicates the log, reads spread across followers, and a stale copy returns yesterday's data. That is classic [replication](https://en.wikipedia.org/wiki/Replication_(computing)), the base of every stateful [distributed computing](https://en.wikipedia.org/wiki/Distributed_computing) setup; the freshness bill, read and write quorum, stayed with the consistency topics ahead. What matters here is the ceiling replication does not break: however many copies you spread, every write still hits the same leader, and one machine can only take so much volume and write rate. That is the ceiling sharding breaks.",
       "type": "paragraph"
     },
     {
@@ -20430,7 +20430,7 @@
       "type": "heading"
     },
     {
-      "text": "In practice nobody pulls one lever alone: each shard is itself a replicated group with an elected leader, sharding splits the space, replication guards every slice. Spanner took the idea to one extreme with planet-scale strong consistency banked on atomic clocks; Dynamo stayed at the opposite, always-writable stores decided by quorum. Every serious storage design lives between the two. Master leader, follower, and consistent hashing here and save hours when GFS, Dynamo, and S3 show up: each is this chapter in different clothes.",
+      "text": "In practice nobody pulls one lever alone: each shard is itself a replicated group with an elected leader, sharding splits the space, replication guards every slice. Spanner took the idea to one extreme with planet-scale strong consistency banked on atomic clocks; Dynamo stayed at the opposite, always-writable stores decided by quorum. Every serious storage design lives between the two. Master the shard + replica design here and save hours when GFS, Dynamo, and S3 show up: each is this chapter in different clothes.",
       "type": "paragraph"
     },
     {
@@ -20442,7 +20442,7 @@
       "type": "paragraph"
     },
     {
-      "text": "Now drop node C and rerun: `ana` stays on B, `rafa` stays on A, but `lia` and `joao` migrate to B, only 2 of 4 keys moved, versus nearly everything under Step 3's `key % N`. That is the consistent-hashing promise measured on your screen: growing and shrinking by moving fractions, never the world. And close with the quorum bill, N=3: R=2 plus W=2 makes 4, above 3, reads and writes always overlap on an updated node; but R=1 plus W=1 makes 2, and the read may land exactly on the lagging node, [eventual consistency](https://en.wikipedia.org/wiki/Eventual_consistency) charging the price of haste. Quorums are no superstition: arithmetic deciding whether conflicts surface or not.",
+      "text": "Now drop node C and rerun: `ana` stays on B, `rafa` stays on A, but `lia` and `joao` migrate to B, only 2 of 4 keys moved, versus nearly everything under Step 3's `key % N`. That is the consistent-hashing promise measured on your screen: growing and shrinking by moving fractions, never the world. The freshness of each read, quorum and lag included, lives in the consistency topics ahead, where [eventual consistency](https://en.wikipedia.org/wiki/Eventual_consistency) charges the price of haste.",
       "type": "paragraph"
     },
     {
@@ -20498,7 +20498,7 @@
       "youtubeId": "p6wwj0ozifw"
     },
     {
-      "text": "On paper, draw a 12-hour ring with 3 nodes and place 6 keys by hash; add a fourth node and count how many keys moved, then run the code removing node C and compare. Next, answer: with N=3, R=2, W=2, do reads and writes overlap? And with R=1, W=1? Only move on once hotspots stop looking like bad luck and start looking like partitioning choices. The exam demands 100%. Graduation bonus: redo the ring with 4 nodes and 6 keys on paper, count the moves, and answer with no peeking: with N=5, which (R,W) pairs guarantee overlap? New checklist: ☐ ana→B trace redone by hand ☐ partial migration measured dropping one node ☐ 5 traps recited with no peeking.",
+      "text": "On paper, draw a 12-hour ring with 3 nodes and place 6 keys by hash; add a fourth node and count how many keys moved, then run the code removing node C and compare. The quorum math, R and W, belongs to the consistency topic ahead, which solves it on a design just like this one. Only move on once hotspots stop looking like bad luck and start looking like partitioning choices. The exam demands 100%. Graduation bonus: redo the ring with 4 nodes and 6 keys on paper, count the moves, and answer with no peeking: why does the ring beat `key % N` when the fourth node joins? New checklist: ☐ ana→B trace redone by hand ☐ partial migration measured dropping one node ☐ 5 traps recited with no peeking.",
       "title": "Hands on",
       "type": "callout"
     }

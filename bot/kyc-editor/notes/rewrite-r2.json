@@ -1,0 +1,228 @@
+{
+  "edits": [
+    {
+      "block": "indices-otimizacao",
+      "lang": "pt",
+      "old": "Etapa 1 — Achar sem ler tudo: índice B-tree",
+      "new": "Etapa 1 — Recap: a B+tree você já conhece",
+      "why": "Etapa 1 prometia ensinar a B+tree; a anatomia (páginas/altura/folhas) é de armazenamento-indices. O título passa a anunciar o recap."
+    },
+    {
+      "block": "indices-otimizacao",
+      "lang": "en",
+      "old": "Step 1 — Finding without reading everything: B-tree index",
+      "new": "Step 1 — Recap: the B+tree you already know",
+      "why": "Mesmo corte do pt: Etapa 1 vira recap apontando para armazenamento-indices."
+    },
+    {
+      "block": "indices-otimizacao",
+      "lang": "pt",
+      "old": "Lembra o big-O? Varredura total é O(n); descer uma árvore é O(log n), este tópico é o big-O faturando no seu banco. O índice B-tree guarda as chaves ordenadas em páginas: a raiz aponta para galhos, os galhos para folhas, as folhas para as linhas, bilhões de linhas em 4 ou 5 saltos. Por isso prefixo importa: `LIKE 'silva%'` desce a árvore, `LIKE '%silva'` lê tudo; e função na coluna (`UPPER(email)`) cega o otimizador. Todo índice cobra pedágio na escrita, cada INSERT e UPDATE mantém todas as árvores, então índice bom é o que o WHERE usa; o resto é peso morto que atrasa o commit.",
+      "new": "Lembra o big-O? Varredura total é O(n); descer uma árvore é O(log n), e a B+tree em si (páginas, altura, folhas encadeadas) ficou no verbete anterior. Daqui em diante o assunto é escolher e medir índice, e dois detalhes decidem desde já: prefixo importa (`LIKE 'silva%'` desce a árvore, `LIKE '%silva'` lê tudo) e função na coluna (`UPPER(email)`) cega o otimizador.",
+      "why": "Anatomia da B+tree reensinada (raiz/galhos/folhas, 4-5 saltos) sai; fica recap de 2 frases + ponteiro para armazenamento-indices e o que é só daqui: prefixo/LIKE e função na coluna. O custo de escrita segue na Etapa 6."
+    },
+    {
+      "block": "indices-otimizacao",
+      "lang": "en",
+      "old": "Remember big-O? Full scans are O(n); tree descents are O(log n), this topic is big-O billing your database. The B-tree index keeps ordered keys in pages: root points at branches, branches at leaves, leaves at rows, billions of rows in 4 or 5 hops. Hence prefixes matter: `LIKE 'silva%'` descends the tree, `LIKE '%silva'` reads everything; and functions on the column (`UPPER(email)`) blind the optimizer. Every index charges a write toll, each INSERT and UPDATE maintains every tree, so a good index is one the WHERE uses; the rest is dead weight delaying commits.",
+      "new": "Remember big-O? Full scans are O(n); tree descents are O(log n), and the B+tree itself (pages, height, chained leaves) stayed in the previous topic. From here on the subject is choosing and measuring indexes, and two details decide right away: prefixes matter (`LIKE 'silva%'` descends the tree, `LIKE '%silva'` reads everything) and functions on the column (`UPPER(email)`) blind the optimizer.",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "indices-otimizacao",
+      "lang": "pt",
+      "old": "Regra prática: indexe o que o WHERE filtra com força e o JOIN usa para casar, chave estrangeira sem índice é produto cartesiano disfarçado, o banco multiplicando antes de filtrar.",
+      "new": "Regra prática: indexe o que o WHERE filtra com força e o JOIN usa para casar, chave estrangeira sem índice é produto cartesiano disfarçado, o banco multiplicando antes de filtrar. Cobertura e seletividade são os dois botões que decidem o valor de um índice: um poupa idas à tabela, o outro poupa linhas lidas.",
+      "why": "Espaço liberado volta para o que só este bloco tem: fecha a Etapa 2 nomeando cobertura e seletividade como os dois critérios de escolha."
+    },
+    {
+      "block": "indices-otimizacao",
+      "lang": "en",
+      "old": "Working rule: index what WHERE filters hard and what JOIN uses to match, a foreign key with no index is a disguised cartesian product, the database multiplying before filtering.",
+      "new": "Working rule: index what WHERE filters hard and what JOIN uses to match, a foreign key with no index is a disguised cartesian product, the database multiplying before filtering. Coverage and selectivity are the two knobs that set an index's worth: one saves trips to the table, the other saves rows read.",
+      "why": "Same as PT."
+    },
+    {
+      "block": "compiladores",
+      "lang": "pt",
+      "old": "Etapa 2 — A esteira: lexer, parser/AST e otimização",
+      "new": "Etapa 2 — Depois da árvore: otimizar, gerar e linkar",
+      "why": "Etapa 2 reensinava a esteira lexer→AST; o título passa a anunciar só a metade que é deste bloco (otimizar/gerar/linkar)."
+    },
+    {
+      "block": "compiladores",
+      "lang": "en",
+      "old": "Step 2 — The pipeline: lexer, parser/AST, and optimization",
+      "new": "Step 2 — After the tree: optimize, generate, link",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "compiladores",
+      "lang": "pt",
+      "old": "A esteira clássica funciona assim: o lexer fatia texto em tokens com regex (o autômato finito batendo ponto, como manda a [análise léxica](https://pt.wikipedia.org/wiki/An%C3%A1lise_l%C3%A9xica)); o parser monta a árvore com a [gramática](https://pt.wikipedia.org/wiki/Gram%C3%A1tica_formal), o parser/AST é token virando árvore com a gramática de guarda; a análise semântica checa tipos; a otimização reescreve mantendo o sentido; a geração cospe assembly. Guarde a intuição que depura: cada fase fala uma língua e acusa seu erro, léxico reclama de caractere, parser de ordem, semântica de tipo, linker de símbolo.",
+      "new": "O front-end ficou no bloco de interpretadores e não muda aqui: lexer, parser e AST são a esteira que o compilador herda inteira. O que este bloco acrescenta é a segunda metade, depois da árvore: a análise semântica checa tipos, a otimização reescreve mantendo o sentido, a geração cospe assembly e o linker junta os pedaços num executável. A intuição que depura continua valendo, agora com a fase nova no fim da linha: o linker.",
+      "why": "Esteira lexer→parser→AST é do bloco de interpretadores (ponteiro de uma linha); sobra o pós-AST (semântica/otimização/geração/link), com o erro de link entrando em cena."
+    },
+    {
+      "block": "compiladores",
+      "lang": "en",
+      "old": "The classic pipeline runs like this: the lexer slices text into tokens with regex (the finite automaton clocking in, as [lexical analysis](https://en.wikipedia.org/wiki/Lexical_analysis) mandates); the parser builds the tree with the [grammar](https://en.wikipedia.org/wiki/Formal_grammar), the parser/AST is tokens becoming a tree with the grammar standing guard; semantic analysis checks types; optimization rewrites while keeping meaning; generation spits out assembly. Keep the intuition that debugs: each phase speaks one tongue and reports its own error, lexers blame characters, parsers blame order, semantics blame types, linkers blame symbols.",
+      "new": "The front end stayed in the interpreters topic and does not change here: lexer, parser, and AST are the pipeline the compiler inherits whole. What this block adds is the second half, after the tree: semantic analysis checks types, optimization rewrites while keeping meaning, generation spits out assembly, and the linker ties the pieces into an executable. The debugging intuition holds, now with the new phase at the end of the line: the linker.",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "compiladores",
+      "lang": "pt",
+      "old": "Etapa 4 — Ler erro como mapa",
+      "new": "Etapa 4 — O mapa de erros e a fase nova: o linker",
+      "why": "Etapa 4 reensinava \"ler erro por fase\"; o título passa a apontar a fase própria do compilador (link)."
+    },
+    {
+      "block": "compiladores",
+      "lang": "en",
+      "old": "Step 4 — Reading errors as maps",
+      "new": "Step 4 — The error map and the new phase: the linker",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "compiladores",
+      "lang": "pt",
+      "old": "Quem domina os campos lê mensagem de compilador como mapa: bate o olho e diz se é léxico, sintático, de tipo ou de link, e configura linter com juízo, leva warning a sério e julga linguagem por ecossistema, não por hype. É o fecho da teoria com uma lição prática: programar é escrever para dois leitores, máquina e gente, e o compilador é o tradutor entre eles.",
+      "new": "O mapa de erros por fase já está montado no bloco de interpretadores, do caractere inválido ao `SyntaxError`; a fase nova que só quem compila tem é o link, e é nela que mora o `undefined reference`: símbolo declarado e nunca definido, com a caça em build e libs, não no código. O resto do hábito continua: configurar linter com juízo, levar warning a sério, warning é a análise semântica sabendo de algo que você ignora, e julgar linguagem por ecossistema, não por hype. É o fecho da teoria com uma lição prática: programar é escrever para dois leitores, máquina e gente, e o compilador é o tradutor entre eles.",
+      "why": "O mapa léxico/sintático/tipo aponta para o dono; o espaço vai para o erro de link (undefined reference, build e libs) e para os hábitos (linter/warning/ecossistema)."
+    },
+    {
+      "block": "compiladores",
+      "lang": "en",
+      "old": "Field-fluent readers treat compiler errors as maps: one glance says lexical, syntactic, type, or link, and they configure linters with judgment, take warnings seriously, and judge languages by ecosystem, not hype. It closes theory with one practical block: programming writes for two readers, machine and human, and the compiler is the translator between them.",
+      "new": "The error map per phase is already built in the interpreters topic, from the invalid character to the `SyntaxError`; the new phase only a compiler has is the link, and that is where the `undefined reference` lives: a symbol declared and never defined, hunted in build and libs, not in the code. The rest of the habit holds: configure linters with judgment, take warnings seriously, a warning is semantic analysis knowing something you ignore, and judge languages by ecosystem, not hype. It closes theory with one practical block: programming writes for two readers, machine and human, and the compiler is the translator between them.",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "compiladores",
+      "lang": "pt",
+      "old": "Etapa 6 — Armadilhas clássicas e AST guiada à mão",
+      "new": "Etapa 6 — Armadilhas e prática: do lexer ao linker",
+      "why": "Etapa 6 tinha \"AST guiada à mão\"; o título passa a cobrir as armadilhas do bloco e a prática (lexer de brinquedo + protocolo)."
+    },
+    {
+      "block": "compiladores",
+      "lang": "en",
+      "old": "Step 6 — Classic traps and a hand-built AST",
+      "new": "Step 6 — Traps and practice: from lexer to linker",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "compiladores",
+      "lang": "pt",
+      "old": "Quatro confusões clássicas. Primeira: ler `2 + 3 * 4` da esquerda para a direita e responder 20, precedência manda multiplicar antes, e é a gramática (não a ordem de leitura) que decide; o erro por fase aqui é do parser, não da aritmética. Segunda: achar que lexer entende significado, o lexer só fatia com [expressão regular](https://pt.wikipedia.org/wiki/Express%C3%A3o_regular): `123` é NUM, `+` é `+`, e contexto não existe nesse campo. Terceira: confundir warnings com ruído, warning é a análise semântica sabendo de algo que você ignora, e ignorar warning é adiar bug. Quarta: culpar o compilador pelo `undefined reference`, passou do lexer, do parser e da semântica; quem reclama é o linker, de símbolo declarado e nunca definido: confira build e libs.",
+      "new": "A armadilha que sobra para este bloco é confundir warnings com ruído: warning é a análise semântica sabendo de algo que você ignora, e ignorar warning é adiar bug. As confusões de leitura, precedência lida como ordem de leitura e lexer tratado como quem entende significado, quando ele só fatia com [expressão regular](https://pt.wikipedia.org/wiki/Express%C3%A3o_regular), já foram desmontadas no bloco de interpretadores. E culpar o compilador pelo erro de símbolo é apontar para o alvo errado: quem reclama é o linker, e o caso tem seção própria, a Etapa 4.",
+      "why": "Das 4 confusões, as do front-end (precedência, lexer sem significado) viram ponteiro; fica a que é do compilador (warning) e o alvo certo do erro de símbolo (linker)."
+    },
+    {
+      "block": "compiladores",
+      "lang": "en",
+      "old": "Four classic confusions. First: reading `2 + 3 * 4` left to right and answering 20, precedence multiplies first, and the grammar (not reading order) decides; the error-per-phase fault here is the parser's, not arithmetic's. Second: thinking the lexer understands meaning, the lexer only slices with [regular expressions](https://en.wikipedia.org/wiki/Regular_expression): `123` is NUM, `+` is `+`, and context does not exist at this phase. Third: mistaking warnings for noise, a warning is semantic analysis knowing something you ignore, and ignoring warnings is postponing bugs. Fourth: blaming the compiler for `undefined reference`, past lexer, parser, and semantics; the linker complains about a declared-never-defined symbol: check build and libs.",
+      "new": "The one trap left for this block is mistaking warnings for noise: a warning is semantic analysis knowing something you ignore, and ignoring warnings is postponing bugs. The reading confusions, precedence taken for reading order and a lexer treated as if it understood meaning, when it only slices with [regular expressions](https://en.wikipedia.org/wiki/Regular_expression), were dismantled in the interpreters topic. And blaming the compiler for a symbol error points at the wrong target: the linker is the one complaining, and the case has its own section, Step 4.",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "compiladores",
+      "lang": "pt",
+      "old": "Trace à mão a expressão `2 + 3 * (4 - 1)` nas duas primeiras fases, antes de rodar. Lexer: fatie em tokens (`NUM(2)`, `+`, `NUM(3)`, `*`, `(`, `NUM(4)`, `-`, `NUM(1)`, `)`) 9 tokens, espaços ignorados. Parser: monte a [árvore sintática](https://pt.wikipedia.org/wiki/%C3%81rvore_sint%C3%A1tica) respeitando precedência e parênteses, `Add(2, Mul(3, Sub(4, 1)))`, nunca `Mul(Add(2,3)...)`. Avaliação: `4 − 1 = 3`, `3 * 3 = 9`, `2 + 9 = 11`. Gabarito: 9 tokens, raiz Add com filho direito Mul, resultado 11, quem respondeu 15 somou na ordem de leitura e ignorou a gramática. Rode o lexer de brinquedo abaixo e confira token a token: divergência é fatiamento errado no papel, nunca “bug do Python”.",
+      "new": "O gabarito completo do fatiamento e da [árvore sintática](https://pt.wikipedia.org/wiki/%C3%81rvore_sint%C3%A1tica) está no bloco de interpretadores; aqui, o exercício é rodar o lexer de brinquedo abaixo e conferir token a token: divergência é fatiamento errado no papel, nunca “bug do Python”.",
+      "why": "O exemplo guiado de AST à mão (9 tokens, raiz Add, gabarito 11) é do bloco de interpretadores; fica o ponteiro e a instrução do lexer de brinquedo que precede o código."
+    },
+    {
+      "block": "compiladores",
+      "lang": "en",
+      "old": "Trace the expression `2 + 3 * (4 - 1)` by hand through the first two phases, before running. Lexer: slice into tokens (`NUM(2)`, `+`, `NUM(3)`, `*`, `(`, `NUM(4)`, `-`, `NUM(1)`, `)`) 9 tokens, spaces skipped. Parser: build the [abstract syntax tree](https://en.wikipedia.org/wiki/Abstract_syntax_tree) honoring precedence and parentheses, `Add(2, Mul(3, Sub(4, 1)))`, never `Mul(Add(2,3)...)`. Evaluation: `4 − 1 = 3`, `3 * 3 = 9`, `2 + 9 = 11`. Answer key: 9 tokens, an Add root with a Mul right child, result 11, whoever answered 15 added in reading order and ignored the grammar. Run the toy lexer below and check token by token: a mismatch is wrong slicing on paper, never a 'Python bug'.",
+      "new": "The full answer key for slicing and for the [abstract syntax tree](https://en.wikipedia.org/wiki/Abstract_syntax_tree) is in the interpreters topic; here, the exercise is running the toy lexer below and checking token by token: a mismatch is wrong slicing on paper, never a 'Python bug'.",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "compiladores",
+      "lang": "pt",
+      "old": "Mão na massa de verdade: lexer de brinquedo rodando e conferido token a token, a AST de `2 + 3 * (4 - 1)` desenhada à mão com gabarito 11, e um erro provocado por fase de propósito, caractere inválido (lexer), ordem errada (parser), tipo errado (semântica). Depois explique em voz alta o que cada otimização caça e onde nasce cada mensagem de erro. Compilador se aprende construindo um pequeno, e a prova exige 100%.",
+      "new": "Mão na massa de verdade: lexer de brinquedo rodando e conferido token a token, um erro provocado por fase de propósito, caractere inválido (lexer), ordem errada (parser), tipo errado (semântica), e um `undefined reference` forçado para ver o linker reclamar por último. Depois explique em voz alta o que cada otimização caça e onde nasce cada mensagem de erro. Compilador se aprende construindo um pequeno, e a prova exige 100%.",
+      "why": "Callout citava o gabarito 11 da AST à mão (que saiu); no lugar entra o erro de link, que o bloco agora investe."
+    },
+    {
+      "block": "compiladores",
+      "lang": "en",
+      "old": "Real hands on: toy lexer running and checked token by token, the AST of `2 + 3 * (4 - 1)` drawn by hand with answer key 11, and one deliberately provoked error per phase, bad character (lexer), wrong order (parser), wrong type (semantics). Then explain aloud what each optimization hunts and where each error message is born. Compilers are learned by building a small one, and the exam demands 100%.",
+      "new": "Real hands on: toy lexer running and checked token by token, one deliberately provoked error per phase, bad character (lexer), wrong order (parser), wrong type (semantics), and a forced `undefined reference` to watch the linker complain last. Then explain aloud what each optimization hunts and where each error message is born. Compilers are learned by building a small one, and the exam demands 100%.",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "replicacao-sharding",
+      "lang": "pt",
+      "old": "Etapa 1 — Copiar o caderno: o modelo líder/seguidor",
+      "new": "Etapa 1 — O que a réplica resolve e o que fica faltando",
+      "why": "Etapa 1 reensinava líder/seguidor e quórum; o título passa a anunciar o recap e o pivô para o sharding."
+    },
+    {
+      "block": "replicacao-sharding",
+      "lang": "en",
+      "old": "Step 1 — Copy the notebook: the leader/follower model",
+      "new": "Step 1 — What replication solves, and what remains",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "replicacao-sharding",
+      "lang": "pt",
+      "old": "Com o consenso fresco na cabeça, o passo é natural: o líder eleito recebe as escritas e replica o log por quórum, e replicar o log decidido é replicar o dado. No modelo líder/seguidor, a escrita bate sempre no líder e as leituras se espalham pelos seguidores, ao preço do atraso: ler a cópia atrasada devolve o dado de ontem. A conta que salva esse atraso chama-se quórum de leitura e escrita: escolha R e W tais que R + W seja maior que o número de réplicas, e toda leitura cruza com pelo menos um nó atualizado. É a [replicação de dados](https://pt.wikipedia.org/wiki/Replica%C3%A7%C3%A3o_de_dados) clássica dos bancos relacionais, e a base de todo [sistema de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribu%C3%ADdo) que armazena estado.",
+      "new": "Com o consenso fresco na cabeça, o recap da réplica cabe em três linhas: o líder recebe as escritas e replica o log, as leituras se espalham pelos seguidores, e a cópia atrasada devolve o dado de ontem. É a [replicação de dados](https://pt.wikipedia.org/wiki/Replica%C3%A7%C3%A3o_de_dados) clássica, base de todo [sistema de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribu%C3%ADdo) que armazena estado; a conta do frescor, quórum de leitura e escrita, ficou com os verbetes de consistência logo adiante. Aqui interessa o teto que a réplica não quebra: por mais cópias espalhadas, toda escrita continua batendo no mesmo líder, e uma máquina só aguenta tanto volume e tanta taxa de escrita. É esse teto que o sharding quebra.",
+      "why": "A lição de líder/seguidor e a fórmula R+W>N saem (donos: consistência/replicação adiante); ficam o recap de 3 linhas, o ponteiro e o pivô (teto de escrita)."
+    },
+    {
+      "block": "replicacao-sharding",
+      "lang": "en",
+      "old": "With consensus fresh in mind, the next step is natural: the elected leader takes the writes and replicates the log by quorum, and replicating the decided log is replicating the data. In the leader/follower model, writes always hit the leader while reads spread across followers, at the price of lag: reading a stale copy returns yesterday's data. The bill that saves this lag is called read/write quorum: pick R and W so that R + W exceeds the replica count, and every read overlaps at least one up-to-date node. It is the classic [replication](https://en.wikipedia.org/wiki/Replication_(computing)) of relational databases, and the base of every stateful [distributed computing](https://en.wikipedia.org/wiki/Distributed_computing) setup.",
+      "new": "With consensus fresh in mind, the replication recap fits in three lines: the leader takes the writes and replicates the log, reads spread across followers, and a stale copy returns yesterday's data. That is classic [replication](https://en.wikipedia.org/wiki/Replication_(computing)), the base of every stateful [distributed computing](https://en.wikipedia.org/wiki/Distributed_computing) setup; the freshness bill, read and write quorum, stayed with the consistency topics ahead. What matters here is the ceiling replication does not break: however many copies you spread, every write still hits the same leader, and one machine can only take so much volume and write rate. That is the ceiling sharding breaks.",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "replicacao-sharding",
+      "lang": "pt",
+      "old": "Aprenda líder, seguidor e hash consistente aqui e economize horas quando GFS, Dynamo e S3 aparecerem: cada um é este capítulo com outra roupa.",
+      "new": "Domine o desenho shard + réplica aqui e economize horas quando GFS, Dynamo e S3 aparecerem: cada um é este capítulo com outra roupa.",
+      "why": "Etapa 4 é o \"desenho shard+réplica\": a frase de fecho pedia dominar líder/seguidor (teoria que saiu); passa a pedir o desenho que é deste bloco."
+    },
+    {
+      "block": "replicacao-sharding",
+      "lang": "en",
+      "old": "Master leader, follower, and consistent hashing here and save hours when GFS, Dynamo, and S3 show up: each is this chapter in different clothes.",
+      "new": "Master the shard + replica design here and save hours when GFS, Dynamo, and S3 show up: each is this chapter in different clothes.",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "replicacao-sharding",
+      "lang": "pt",
+      "old": "Agora derrube o nó C e rode de novo: `ana` continua em B, `rafa` continua em A, mas `lia` e `joao` migram para B, só 2 das 4 chaves se mudaram, contra quase tudo no `chave % N` da Etapa 3. Essa é a promessa do hash consistente medida na sua tela: crescer e encolher movendo frações, nunca o mundo. E feche com a conta do quórum, N=3: R=2 e W=2 somam 4, maior que 3, leitura e escrita sempre se cruzam num nó atualizado; já R=1 e W=1 somam 2, e a leitura pode cair justo no nó atrasado, a [consistência eventual](https://pt.wikipedia.org/wiki/Consist%C3%AAncia_eventual) cobrando o preço da pressa. Quórum não é superstição: é aritmética que decide se o conflito aparece ou não.",
+      "new": "Agora derrube o nó C e rode de novo: `ana` continua em B, `rafa` continua em A, mas `lia` e `joao` migram para B, só 2 das 4 chaves se mudaram, contra quase tudo no `chave % N` da Etapa 3. Essa é a promessa do hash consistente medida na sua tela: crescer e encolher movendo frações, nunca o mundo. O frescor de cada leitura, quórum e atraso incluídos, mora nos verbetes de consistência adiante, onde a [consistência eventual](https://pt.wikipedia.org/wiki/Consist%C3%AAncia_eventual) cobra o preço da pressa.",
+      "why": "A conta guiada de quórum (N=3, R=2, W=2) sai da Etapa 5 e vira ponteiro; o exemplo do anel (drop do nó C) fica intacto."
+    },
+    {
+      "block": "replicacao-sharding",
+      "lang": "en",
+      "old": "Now drop node C and rerun: `ana` stays on B, `rafa` stays on A, but `lia` and `joao` migrate to B, only 2 of 4 keys moved, versus nearly everything under Step 3's `key % N`. That is the consistent-hashing promise measured on your screen: growing and shrinking by moving fractions, never the world. And close with the quorum bill, N=3: R=2 plus W=2 makes 4, above 3, reads and writes always overlap on an updated node; but R=1 plus W=1 makes 2, and the read may land exactly on the lagging node, [eventual consistency](https://en.wikipedia.org/wiki/Eventual_consistency) charging the price of haste. Quorums are no superstition: arithmetic deciding whether conflicts surface or not.",
+      "new": "Now drop node C and rerun: `ana` stays on B, `rafa` stays on A, but `lia` and `joao` migrate to B, only 2 of 4 keys moved, versus nearly everything under Step 3's `key % N`. That is the consistent-hashing promise measured on your screen: growing and shrinking by moving fractions, never the world. The freshness of each read, quorum and lag included, lives in the consistency topics ahead, where [eventual consistency](https://en.wikipedia.org/wiki/Eventual_consistency) charges the price of haste.",
+      "why": "Same cut as PT."
+    },
+    {
+      "block": "replicacao-sharding",
+      "lang": "pt",
+      "old": "No papel, desenhe um anel de 12 horas com 3 nós e posicione 6 chaves pelo hash; adicione um quarto nó e conte quantas chaves se mudaram, depois rode o código removendo o nó C e confira. Em seguida, responda: com N=3, R=2 e W=2, leitura e escrita se cruzam? E com R=1, W=1? Só avance quando o hotspot deixar de ser azar e virar escolha de particionamento. A prova exige 100%. Bônus de formatura: refaça o anel com 4 nós e 6 chaves no papel, conte as mudanças, e responda sem olhar: com N=5, que pares (R,W) garantem cruzamento? Checklist novo: ☐ trace ana→B refeito à mão ☐ migração parcial medida removendo um nó ☐ 5 armadilhas recitadas sem olhar.",
+      "new": "No papel, desenhe um anel de 12 horas com 3 nós e posicione 6 chaves pelo hash; adicione um quarto nó e conte quantas chaves se mudaram, depois rode o código removendo o nó C e confira. A conta do quórum, com R e W, é do verbete de consistência adiante, que a resolve sobre um desenho igual a este. Só avance quando o hotspot deixar de ser azar e virar escolha de particionamento. A prova exige 100%. Bônus de formatura: refaça o anel com 4 nós e 6 chaves no papel, conte as mudanças, e responda sem olhar: por que o anel se sai melhor que o `chave % N` quando o quarto nó entra? Checklist novo: ☐ trace ana→B refeito à mão ☐ migração parcial medida removendo um nó ☐ 5 armadilhas recitadas sem olhar.",
+      "why": "Callout pedia exercício de quórum (R/W) que o bloco não ensina mais; vira ponteiro e a pergunta de bônus passa a ser do anel."
+    },
+    {
+      "block": "replicacao-sharding",
+      "lang": "en",
+      "old": "On paper, draw a 12-hour ring with 3 nodes and place 6 keys by hash; add a fourth node and count how many keys moved, then run the code removing node C and compare. Next, answer: with N=3, R=2, W=2, do reads and writes overlap? And with R=1, W=1? Only move on once hotspots stop looking like bad luck and start looking like partitioning choices. The exam demands 100%. Graduation bonus: redo the ring with 4 nodes and 6 keys on paper, count the moves, and answer with no peeking: with N=5, which (R,W) pairs guarantee overlap? New checklist: ☐ ana→B trace redone by hand ☐ partial migration measured dropping one node ☐ 5 traps recited with no peeking.",
+      "new": "On paper, draw a 12-hour ring with 3 nodes and place 6 keys by hash; add a fourth node and count how many keys moved, then run the code removing node C and compare. The quorum math, R and W, belongs to the consistency topic ahead, which solves it on a design just like this one. Only move on once hotspots stop looking like bad luck and start looking like partitioning choices. The exam demands 100%. Graduation bonus: redo the ring with 4 nodes and 6 keys on paper, count the moves, and answer with no peeking: why does the ring beat `key % N` when the fourth node joins? New checklist: ☐ ana→B trace redone by hand ☐ partial migration measured dropping one node ☐ 5 traps recited with no peeking.",
+      "why": "Same cut as PT."
+    }
+  ]
+}

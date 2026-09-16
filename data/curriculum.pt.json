@@ -49630,11 +49630,11 @@
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — Achar sem ler tudo: índice B-tree",
+            "text": "Etapa 1 — Recap: a B+tree você já conhece",
             "type": "heading"
           },
           {
-            "text": "Lembra o big-O? Varredura total é O(n); descer uma árvore é O(log n), este tópico é o big-O faturando no seu banco. O índice B-tree guarda as chaves ordenadas em páginas: a raiz aponta para galhos, os galhos para folhas, as folhas para as linhas, bilhões de linhas em 4 ou 5 saltos. Por isso prefixo importa: `LIKE 'silva%'` desce a árvore, `LIKE '%silva'` lê tudo; e função na coluna (`UPPER(email)`) cega o otimizador. Todo índice cobra pedágio na escrita, cada INSERT e UPDATE mantém todas as árvores, então índice bom é o que o WHERE usa; o resto é peso morto que atrasa o commit.",
+            "text": "Lembra o big-O? Varredura total é O(n); descer uma árvore é O(log n), e a B+tree em si (páginas, altura, folhas encadeadas) ficou no verbete anterior. Daqui em diante o assunto é escolher e medir índice, e dois detalhes decidem desde já: prefixo importa (`LIKE 'silva%'` desce a árvore, `LIKE '%silva'` lê tudo) e função na coluna (`UPPER(email)`) cega o otimizador.",
             "type": "paragraph"
           },
           {
@@ -49650,7 +49650,7 @@
             "type": "heading"
           },
           {
-            "text": "Nem todo índice vale o mesmo: o covering index carrega na folha as colunas da consulta e responde sem visitar a tabela, dois acessos viram um. Mas índice não é mágica universal, e a seletividade explica por quê: ela mede a fração filtrada, e índice brilha no seletivo (os 0,1% de Silvas raros) e some no genérico (metade da tabela marcada \"ativo\"). Regra prática: indexe o que o WHERE filtra com força e o JOIN usa para casar, chave estrangeira sem índice é produto cartesiano disfarçado, o banco multiplicando antes de filtrar.",
+            "text": "Nem todo índice vale o mesmo: o covering index carrega na folha as colunas da consulta e responde sem visitar a tabela, dois acessos viram um. Mas índice não é mágica universal, e a seletividade explica por quê: ela mede a fração filtrada, e índice brilha no seletivo (os 0,1% de Silvas raros) e some no genérico (metade da tabela marcada \"ativo\"). Regra prática: indexe o que o WHERE filtra com força e o JOIN usa para casar, chave estrangeira sem índice é produto cartesiano disfarçado, o banco multiplicando antes de filtrar. Cobertura e seletividade são os dois botões que decidem o valor de um índice: um poupa idas à tabela, o outro poupa linhas lidas.",
             "type": "paragraph"
           },
           {
@@ -53053,11 +53053,11 @@
             "type": "paragraph"
           },
           {
-            "text": "Etapa 2 — A esteira: lexer, parser/AST e otimização",
+            "text": "Etapa 2 — Depois da árvore: otimizar, gerar e linkar",
             "type": "heading"
           },
           {
-            "text": "A esteira clássica funciona assim: o lexer fatia texto em tokens com regex (o autômato finito batendo ponto, como manda a [análise léxica](https://pt.wikipedia.org/wiki/An%C3%A1lise_l%C3%A9xica)); o parser monta a árvore com a [gramática](https://pt.wikipedia.org/wiki/Gram%C3%A1tica_formal), o parser/AST é token virando árvore com a gramática de guarda; a análise semântica checa tipos; a otimização reescreve mantendo o sentido; a geração cospe assembly. Guarde a intuição que depura: cada fase fala uma língua e acusa seu erro, léxico reclama de caractere, parser de ordem, semântica de tipo, linker de símbolo. É o erro por fase: ler a mensagem perguntando \"qual campo?\" economiza horas.",
+            "text": "O front-end ficou no bloco de interpretadores e não muda aqui: lexer, parser e AST são a esteira que o compilador herda inteira. O que este bloco acrescenta é a segunda metade, depois da árvore: a análise semântica checa tipos, a otimização reescreve mantendo o sentido, a geração cospe assembly e o linker junta os pedaços num executável. A intuição que depura continua valendo, agora com a fase nova no fim da linha: o linker. É o erro por fase: ler a mensagem perguntando \"qual campo?\" economiza horas.",
             "type": "paragraph"
           },
           {
@@ -53087,11 +53087,11 @@
             "type": "list"
           },
           {
-            "text": "Etapa 4 — Ler erro como mapa",
+            "text": "Etapa 4 — O mapa de erros e a fase nova: o linker",
             "type": "heading"
           },
           {
-            "text": "Quem domina os campos lê mensagem de compilador como mapa: bate o olho e diz se é léxico, sintático, de tipo ou de link, e configura linter com juízo, leva warning a sério e julga linguagem por ecossistema, não por hype. É o fecho da teoria com uma lição prática: programar é escrever para dois leitores, máquina e gente, e o compilador é o tradutor entre eles.",
+            "text": "O mapa de erros por fase já está montado no bloco de interpretadores, do caractere inválido ao `SyntaxError`; a fase nova que só quem compila tem é o link, e é nela que mora o `undefined reference`: símbolo declarado e nunca definido, com a caça em build e libs, não no código. O resto do hábito continua: configurar linter com juízo, levar warning a sério, warning é a análise semântica sabendo de algo que você ignora, e julgar linguagem por ecossistema, não por hype. É o fecho da teoria com uma lição prática: programar é escrever para dois leitores, máquina e gente, e o compilador é o tradutor entre eles.",
             "type": "paragraph"
           },
           {
@@ -53115,15 +53115,15 @@
           },
           {
             "type": "heading",
-            "text": "Etapa 6 — Armadilhas clássicas e AST guiada à mão"
+            "text": "Etapa 6 — Armadilhas e prática: do lexer ao linker"
           },
           {
             "type": "paragraph",
-            "text": "Quatro confusões clássicas. Primeira: ler `2 + 3 * 4` da esquerda para a direita e responder 20, precedência manda multiplicar antes, e é a gramática (não a ordem de leitura) que decide; o erro por fase aqui é do parser, não da aritmética. Segunda: achar que lexer entende significado, o lexer só fatia com [expressão regular](https://pt.wikipedia.org/wiki/Express%C3%A3o_regular): `123` é NUM, `+` é `+`, e contexto não existe nesse campo. Terceira: confundir warnings com ruído, warning é a análise semântica sabendo de algo que você ignora, e ignorar warning é adiar bug. Quarta: culpar o compilador pelo `undefined reference`, passou do lexer, do parser e da semântica; quem reclama é o linker, de símbolo declarado e nunca definido: confira build e libs."
+            "text": "A armadilha que sobra para este bloco é confundir warnings com ruído: warning é a análise semântica sabendo de algo que você ignora, e ignorar warning é adiar bug. As confusões de leitura, precedência lida como ordem de leitura e lexer tratado como quem entende significado, quando ele só fatia com [expressão regular](https://pt.wikipedia.org/wiki/Express%C3%A3o_regular), já foram desmontadas no bloco de interpretadores. E culpar o compilador pelo erro de símbolo é apontar para o alvo errado: quem reclama é o linker, e o caso tem seção própria, a Etapa 4."
           },
           {
             "type": "paragraph",
-            "text": "Trace à mão a expressão `2 + 3 * (4 - 1)` nas duas primeiras fases, antes de rodar. Lexer: fatie em tokens (`NUM(2)`, `+`, `NUM(3)`, `*`, `(`, `NUM(4)`, `-`, `NUM(1)`, `)`) 9 tokens, espaços ignorados. Parser: monte a [árvore sintática](https://pt.wikipedia.org/wiki/%C3%81rvore_sint%C3%A1tica) respeitando precedência e parênteses, `Add(2, Mul(3, Sub(4, 1)))`, nunca `Mul(Add(2,3)...)`. Avaliação: `4 − 1 = 3`, `3 * 3 = 9`, `2 + 9 = 11`. Gabarito: 9 tokens, raiz Add com filho direito Mul, resultado 11, quem respondeu 15 somou na ordem de leitura e ignorou a gramática. Rode o lexer de brinquedo abaixo e confira token a token: divergência é fatiamento errado no papel, nunca “bug do Python”."
+            "text": "O gabarito completo do fatiamento e da [árvore sintática](https://pt.wikipedia.org/wiki/%C3%81rvore_sint%C3%A1tica) está no bloco de interpretadores; aqui, o exercício é rodar o lexer de brinquedo abaixo e conferir token a token: divergência é fatiamento errado no papel, nunca “bug do Python”."
           },
           {
             "type": "code",
@@ -53211,7 +53211,7 @@
             "youtubeId": "uj00_gvCSKk"
           },
           {
-            "text": "Mão na massa de verdade: lexer de brinquedo rodando e conferido token a token, a AST de `2 + 3 * (4 - 1)` desenhada à mão com gabarito 11, e um erro provocado por fase de propósito, caractere inválido (lexer), ordem errada (parser), tipo errado (semântica). Depois explique em voz alta o que cada otimização caça e onde nasce cada mensagem de erro. Compilador se aprende construindo um pequeno, e a prova exige 100%.",
+            "text": "Mão na massa de verdade: lexer de brinquedo rodando e conferido token a token, um erro provocado por fase de propósito, caractere inválido (lexer), ordem errada (parser), tipo errado (semântica), e um `undefined reference` forçado para ver o linker reclamar por último. Depois explique em voz alta o que cada otimização caça e onde nasce cada mensagem de erro. Compilador se aprende construindo um pequeno, e a prova exige 100%.",
             "title": "Mão na massa",
             "type": "callout"
           }
@@ -66138,11 +66138,11 @@
             "type": "lede"
           },
           {
-            "text": "Etapa 1 — Copiar o caderno: o modelo líder/seguidor",
+            "text": "Etapa 1 — O que a réplica resolve e o que fica faltando",
             "type": "heading"
           },
           {
-            "text": "Com o consenso fresco na cabeça, o passo é natural: o líder eleito recebe as escritas e replica o log por quórum, e replicar o log decidido é replicar o dado. No modelo líder/seguidor, a escrita bate sempre no líder e as leituras se espalham pelos seguidores, ao preço do atraso: ler a cópia atrasada devolve o dado de ontem. A conta que salva esse atraso chama-se quórum de leitura e escrita: escolha R e W tais que R + W seja maior que o número de réplicas, e toda leitura cruza com pelo menos um nó atualizado. É a [replicação de dados](https://pt.wikipedia.org/wiki/Replica%C3%A7%C3%A3o_de_dados) clássica dos bancos relacionais, e a base de todo [sistema de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribu%C3%ADdo) que armazena estado.",
+            "text": "Com o consenso fresco na cabeça, o recap da réplica cabe em três linhas: o líder recebe as escritas e replica o log, as leituras se espalham pelos seguidores, e a cópia atrasada devolve o dado de ontem. É a [replicação de dados](https://pt.wikipedia.org/wiki/Replica%C3%A7%C3%A3o_de_dados) clássica, base de todo [sistema de processamento distribuído](https://pt.wikipedia.org/wiki/Sistema_de_processamento_distribu%C3%ADdo) que armazena estado; a conta do frescor, quórum de leitura e escrita, ficou com os verbetes de consistência logo adiante. Aqui interessa o teto que a réplica não quebra: por mais cópias espalhadas, toda escrita continua batendo no mesmo líder, e uma máquina só aguenta tanto volume e tanta taxa de escrita. É esse teto que o sharding quebra.",
             "type": "paragraph"
           },
           {
@@ -66189,7 +66189,7 @@
             "type": "heading"
           },
           {
-            "text": "Na prática ninguém escolhe uma alavanca só: cada fatia (shard) é ela mesma um grupo replicado com líder eleito, sharding divide o espaço, replicação protege cada pedaço. O Spanner levou a ideia ao extremo com consistência global forte bancada por relógios atômicos; o Dynamo ficou no extremo oposto, escrita sempre disponível decidida por quórum. Entre os dois mora todo projeto sério de armazenamento. Aprenda líder, seguidor e hash consistente aqui e economize horas quando GFS, Dynamo e S3 aparecerem: cada um é este capítulo com outra roupa.",
+            "text": "Na prática ninguém escolhe uma alavanca só: cada fatia (shard) é ela mesma um grupo replicado com líder eleito, sharding divide o espaço, replicação protege cada pedaço. O Spanner levou a ideia ao extremo com consistência global forte bancada por relógios atômicos; o Dynamo ficou no extremo oposto, escrita sempre disponível decidida por quórum. Entre os dois mora todo projeto sério de armazenamento. Domine o desenho shard + réplica aqui e economize horas quando GFS, Dynamo e S3 aparecerem: cada um é este capítulo com outra roupa.",
             "type": "paragraph"
           },
           {
@@ -66201,7 +66201,7 @@
             "type": "paragraph"
           },
           {
-            "text": "Agora derrube o nó C e rode de novo: `ana` continua em B, `rafa` continua em A, mas `lia` e `joao` migram para B, só 2 das 4 chaves se mudaram, contra quase tudo no `chave % N` da Etapa 3. Essa é a promessa do hash consistente medida na sua tela: crescer e encolher movendo frações, nunca o mundo. E feche com a conta do quórum, N=3: R=2 e W=2 somam 4, maior que 3, leitura e escrita sempre se cruzam num nó atualizado; já R=1 e W=1 somam 2, e a leitura pode cair justo no nó atrasado, a [consistência eventual](https://pt.wikipedia.org/wiki/Consist%C3%AAncia_eventual) cobrando o preço da pressa. Quórum não é superstição: é aritmética que decide se o conflito aparece ou não.",
+            "text": "Agora derrube o nó C e rode de novo: `ana` continua em B, `rafa` continua em A, mas `lia` e `joao` migram para B, só 2 das 4 chaves se mudaram, contra quase tudo no `chave % N` da Etapa 3. Essa é a promessa do hash consistente medida na sua tela: crescer e encolher movendo frações, nunca o mundo. O frescor de cada leitura, quórum e atraso incluídos, mora nos verbetes de consistência adiante, onde a [consistência eventual](https://pt.wikipedia.org/wiki/Consist%C3%AAncia_eventual) cobra o preço da pressa.",
             "type": "paragraph"
           },
           {
@@ -66257,7 +66257,7 @@
             "youtubeId": "YuXcsNNO8CU"
           },
           {
-            "text": "No papel, desenhe um anel de 12 horas com 3 nós e posicione 6 chaves pelo hash; adicione um quarto nó e conte quantas chaves se mudaram, depois rode o código removendo o nó C e confira. Em seguida, responda: com N=3, R=2 e W=2, leitura e escrita se cruzam? E com R=1, W=1? Só avance quando o hotspot deixar de ser azar e virar escolha de particionamento. A prova exige 100%. Bônus de formatura: refaça o anel com 4 nós e 6 chaves no papel, conte as mudanças, e responda sem olhar: com N=5, que pares (R,W) garantem cruzamento? Checklist novo: ☐ trace ana→B refeito à mão ☐ migração parcial medida removendo um nó ☐ 5 armadilhas recitadas sem olhar.",
+            "text": "No papel, desenhe um anel de 12 horas com 3 nós e posicione 6 chaves pelo hash; adicione um quarto nó e conte quantas chaves se mudaram, depois rode o código removendo o nó C e confira. A conta do quórum, com R e W, é do verbete de consistência adiante, que a resolve sobre um desenho igual a este. Só avance quando o hotspot deixar de ser azar e virar escolha de particionamento. A prova exige 100%. Bônus de formatura: refaça o anel com 4 nós e 6 chaves no papel, conte as mudanças, e responda sem olhar: por que o anel se sai melhor que o `chave % N` quando o quarto nó entra? Checklist novo: ☐ trace ana→B refeito à mão ☐ migração parcial medida removendo um nó ☐ 5 armadilhas recitadas sem olhar.",
             "title": "Mão na massa",
             "type": "callout"
           }
