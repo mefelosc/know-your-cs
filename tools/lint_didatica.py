@@ -50,7 +50,37 @@ NOMES_PT = ESCADA_PT
 
 # Tópicos já migrados para a escada (aumentar a cada lote; 1 campo = 1 commit).
 ESCADA_TOPICS = {
+    "algebra-basica",
+    "anatomia-do-computador",
+    "babbage-ada-motores",
+    "como-estudar",
+    "comunidade-oss",
+    "era-mainframe-pc",
+    "fracoes-porcentagem",
+    "funcoes-e-graficos",
+    "git-avancado",
+    "git-no-dia-a-dia",
+    "historia-da-computacao",
+    "historia-do-git",
+    "ingles-tecnico",
+    "instalacao-ambiente",
+    "internet-como-funciona",
+    "internet-web-origens",
+    "introducao-ao-git",
+    "limites-da-computacao",
+    "logica-discreta",
+    "notacao-matematica",
+    "numeros-codigos",
+    "numeros-e-operacoes",
     "o-que-e-computacao",
+    "o-que-e-um-programa",
+    "pesquisa-eficaz",
+    "potencias-raizes",
+    "proposicoes-e-conectivos",
+    "terminal-git",
+    "transistor-moore",
+    "unix-c-historia",
+    "von-neumann-modelo",
 }
 
 
