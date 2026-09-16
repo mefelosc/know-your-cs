@@ -10,7 +10,7 @@
 | Vídeos | **576** (435 antes); auditoria de relevância nos 287 blocos, 373 adições/trocas verificadas por oEmbed; só 2 blocos ficaram com 1 vídeo (sem alternativa no idioma) |
 | Imagens de referência | **527 inline** (393 antes); 106 blocos com uma só e 16 sem nenhuma (o Commons limita por IP e não há material PD/CC0 para todos) |
 | Quiz | **fila zerada** nos dois idiomas: 796 questões equilibradas com o gabarito preservado |
-| Humanização | 312 edições em 111 blocos + reparo de 32 frases truncadas; travessões de IA eliminados da prosa |
+| Humanização | 312 edições em 111 blocos + reparo de 32 frases truncadas + **180 frases empilhadas quebradas** em duas ou três (160 enumerações naturais preservadas); travessões de IA eliminados da prosa |
 | Duplicatas | 27 pares auditados, 12 reescritas com ponteiro para o bloco dono; 6 fusões aguardam seu aval |
 | Links | 513 leituras e 2.570 links de Wikipédia conferidos; 1 link morto corrigido |
 | FAQ do site | números recalculados e travados por teste (1.376 recursos, 576 vídeos) |
