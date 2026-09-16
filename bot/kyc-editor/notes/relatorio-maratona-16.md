@@ -173,3 +173,7 @@ Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/
 - **Inglês: 167 restantes**, cobertas pelos lotes E1–E3 (o recorte original foi pelo tell do português, então as questões que só desbalanceiam em inglês ficaram para esta rodada).
 - Residual esperado no fim: 11 questões degeneradas em inglês (todas as opções curtas, onde a métrica de tamanho não se aplica).
 
+## Auditoria de links (não existia)
+- **Leituras ("aprofundar")**: 513 URLs distintas checadas — 387 responderam 200, 120 deram rate limit transitório do Wikimedia, 5 bloqueiam bot (403: Britannica, SPOJ) e **1 estava morto** (brilliant.org/wiki/dynamic-programming, 404) → trocado por `cp-algorithms.com/dynamic_programming/intro-to-dp.html` (200).
+- **Links de Wikipédia nos verbetes**: 2.570 distintos; amostra de 80 conferida depois de acertar o extrator de URL com parênteses balanceados (`Lua_(programming_language)`, `Pilha_(informática)` etc.) — nenhum link morto de verdade; os "404" iniciais eram corte do meu regex.
+
