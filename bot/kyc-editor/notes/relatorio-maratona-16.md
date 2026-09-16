@@ -1,5 +1,23 @@
 # Maratona 16 — categorias por assunto em TODOS os campos
 
+## Resumo final (leia só isto, se quiser)
+
+| Item | Estado |
+|---|---|
+| Campos com categorias de um assunto só | **17 de 17** (287 blocos refatorados por origem → introdução → uso hoje → avançado) |
+| Conceitos-chave por verbete | **287 de 287** (6 termos por idioma, todos aparecendo literalmente no texto) |
+| Atores ("pessoas e empresas") | **287 de 287** (pessoas e empresas reais, links de Wikipédia conferidos) |
+| Vídeos | **576** (435 antes); auditoria de relevância nos 287 blocos, 373 adições/trocas verificadas por oEmbed; só 2 blocos ficaram com 1 vídeo (sem alternativa no idioma) |
+| Imagens de referência | **507 inline** (393 antes); 16 blocos ainda sem imagem por não existir material PD/CC0 adequado |
+| Quiz | **fila zerada** nos dois idiomas: 796 questões equilibradas com o gabarito preservado |
+| Humanização | 312 edições em 111 blocos + reparo de 32 frases truncadas; travessões de IA eliminados da prosa |
+| Duplicatas | 27 pares auditados, 12 reescritas com ponteiro para o bloco dono; 6 fusões aguardam seu aval |
+| Links | 513 leituras e 2.570 links de Wikipédia conferidos; 1 link morto corrigido |
+| FAQ do site | números recalculados e travados por teste (1.376 recursos, 576 vídeos) |
+| Paridade pt/en | mesma sequência de blocos, mesmos ids de quiz, mesmo gabarito nos 287 blocos |
+| Commits | **~150 verdes** nesta madrugada, um por tópico, tudo no remoto |
+
+
 ## O que o dono pediu
 Trocar as trilhas mistas por **categorias de um assunto só** em todos os campos
 (não só no Campo 0, que já tinha sido feito): "git é só com git, história apenas
