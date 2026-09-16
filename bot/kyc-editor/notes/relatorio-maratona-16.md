@@ -188,4 +188,5 @@ Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/
 - 445 imagens inline (eram 393); 52 novas do Commons (27 domínio público + 25 CC0) com crédito e creditUrl.
 - Quiz: 796 questões equilibradas (Q1–Q10 + E1–E3 + 17 à mão), `correctIndex` preservado em 100%; fila zerada nos dois idiomas.
 - Humanização: 312 edits em 111 blocos + reparo de 32 frases truncadas; dedup: 12 reescritas com ponteiro; 1 link morto corrigido (brilliant → cp-algorithms).
+- **Capas**: 287, todas do Wikimedia (hotlink, nenhum binário no git), todas com crédito e creditUrl; amostra de 40 URLs conferida (39 × 200; a exceção era rate limit transitório). A decisão pendente sobre as capas em CC BY (manter com crédito × aceitar CC0 × redesenhar) continua com você.
 
