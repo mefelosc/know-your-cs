@@ -216,10 +216,19 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'dados', from: 10, to: 11, pt: { name: 'Engenharia de dados', tagline: 'OLAP, ETL e warehouse: o dado saindo do operacional para a análise.' }, en: { name: 'Data engineering', tagline: 'OLAP, ETL and warehouse: data leaving operations for analysis.' } },
   ],
   c8: [
-    { id: 'sintaxe', from: 0, to: 2, pt: { name: 'Sintaxe e autômatos', tagline: 'Gramática formal: o que uma linguagem aceita.' }, en: { name: 'Syntax and automata', tagline: 'Formal grammar: what a language accepts.' } },
-    { id: 'interpretar', from: 2, to: 5, pt: { name: 'Interpretar e compilar', tagline: 'AST, bytecode e o compilador que gera código.' }, en: { name: 'Interpret and compile', tagline: 'AST, bytecode and the compiler that emits code.' } },
-    { id: 'toolchain', from: 5, to: 9, pt: { name: 'Toolchain: construir e depurar', tagline: 'Ligar, buildar, depurar e medir o binário.' }, en: { name: 'Toolchain: build and debug', tagline: 'Link, build, debug and profile the binary.' } },
-    { id: 'paradigmas', from: 9, to: 18, pt: { name: 'Tipos e paradigmas', tagline: 'Sistemas de tipos e as famílias de linguagens.' }, en: { name: 'Types and paradigms', tagline: 'Type systems and the families of languages.' } }
+    { id: 'sintaxe', from: 0, to: 2, pt: { name: 'Sintaxe e autômatos', tagline: 'Da gramática ao parser: como a linguagem é lida.' }, en: { name: 'Syntax and automata', tagline: 'From grammar to parser: how a language is read.' } },
+    { id: 'interpretadores', from: 2, to: 4, pt: { name: 'Interpretadores e VMs', tagline: 'Tokens, AST, bytecode e coletor de lixo por dentro.' }, en: { name: 'Interpreters and VMs', tagline: 'Tokens, AST, bytecode and garbage collection inside.' } },
+    { id: 'compiladores', from: 4, to: 5, pt: { name: 'Compiladores', tagline: 'Traduzir de verdade: do código-fonte ao código de máquina.' }, en: { name: 'Compilers', tagline: 'Translating for real: from source to machine code.' } },
+    { id: 'toolchain', from: 5, to: 9, pt: { name: 'Toolchain', tagline: 'Linker, build, debug e profiling: as ferramentas do ofício.' }, en: { name: 'Toolchain', tagline: 'Linker, build, debug and profiling: the tools of the trade.' } },
+    { id: 'tipos', from: 9, to: 10, pt: { name: 'Sistemas de tipos', tagline: 'Estático, dinâmico e inferência: o que o compilador garante.' }, en: { name: 'Type systems', tagline: 'Static, dynamic and inference: what the compiler guarantees.' } },
+    { id: 'paradigmas', from: 10, to: 11, pt: { name: 'Paradigmas', tagline: 'Feito à mão, orientado a objeto, funcional, lógico: escolhas de estilo.' }, en: { name: 'Paradigms', tagline: 'Hand-made, object-oriented, functional, logic: choices of style.' } },
+    { id: 'logica', from: 11, to: 12, pt: { name: 'Programação lógica', tagline: 'Prolog: descrever o problema e deixar a máquina procurar.' }, en: { name: 'Logic programming', tagline: 'Prolog: describe the problem and let the machine search.' } },
+    { id: 'genericos', from: 12, to: 13, pt: { name: 'Genericidade', tagline: 'Traits e generics: escrever uma vez, usar com qualquer tipo.' }, en: { name: 'Genericity', tagline: 'Traits and generics: write once, use with any type.' } },
+    { id: 'erros', from: 13, to: 14, pt: { name: 'Tratamento de erros', tagline: 'Falhar explícito: exceção, resultado e propagação.' }, en: { name: 'Error handling', tagline: 'Failing explicitly: exceptions, results and propagation.' } },
+    { id: 'meta', from: 14, to: 15, pt: { name: 'Metaprogramação', tagline: 'Macros e reflexão: código que escreve código.' }, en: { name: 'Metaprogramming', tagline: 'Macros and reflection: code that writes code.' } },
+    { id: 'funcional', from: 15, to: 16, pt: { name: 'Funcional avançado', tagline: 'Closures, imutabilidade e composição sem efeito colateral.' }, en: { name: 'Advanced functional', tagline: 'Closures, immutability and side-effect-free composition.' } },
+    { id: 'concorrencia-lang', from: 16, to: 17, pt: { name: 'Concorrência na linguagem', tagline: 'Async, atores e CSP: cada linguagem com a sua resposta.' }, en: { name: 'Concurrency in the language', tagline: 'Async, actors and CSP: each language with its own answer.' } },
+    { id: 'ferramentas', from: 17, to: 18, pt: { name: 'Ferramentas e DSLs', tagline: 'Linters, LSP e linguagens de domínio: apertar o cinto do código.' }, en: { name: 'Tools and DSLs', tagline: 'Linters, LSP and domain languages: tightening the code.' } },
   ],
   c9: [
     { id: 'junto', from: 0, to: 2, pt: { name: 'Trabalhar junto e escrever limpo', tagline: 'Colaboração e código que a equipe entende.' }, en: { name: 'Working together, writing clean', tagline: 'Collaboration and code the team understands.' } },
