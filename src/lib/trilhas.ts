@@ -144,9 +144,10 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'regex', from: 8, to: 9, pt: { name: 'Regex e ferramentas de texto', tagline: 'Buscar, recortar e transformar texto em série.' }, en: { name: 'Regex and text tools', tagline: 'Searching, slicing and transforming text in bulk.' } },
   ],
   c14: [
-    { id: 'pagina', from: 0, to: 3, pt: { name: 'A página: HTML, JS e React', tagline: 'Marcar, animar e componentizar o que o usuário vê.' }, en: { name: 'The page: HTML, JS and React', tagline: 'Mark up, animate and componentize what the user sees.' } },
-    { id: 'servico', from: 3, to: 6, pt: { name: 'Do front ao serviço', tagline: 'Do bundle ao backend e ao container que põe tudo no ar.' }, en: { name: 'From front to service', tagline: 'From bundle to backend to the container that ships it all.' } },
-    { id: 'interacao', from: 6, to: 7, pt: { name: 'Interação e pessoas', tagline: 'Desenhar para quem usa: usabilidade antes de estética.' }, en: { name: 'Interaction and people', tagline: 'Design for the person using it: usability before looks.' } }
+    { id: 'frontend', from: 0, to: 3, pt: { name: 'Frontend: HTML, CSS, JS e React', tagline: 'A página parada, a página viva e a página em componentes.' }, en: { name: 'Frontend: HTML, CSS, JS and React', tagline: 'The static page, the living page and the component page.' } },
+    { id: 'fullstack', from: 3, to: 5, pt: { name: 'Do front ao back', tagline: 'O caminho completo: navegador, servidor, banco e auth.' }, en: { name: 'From front to back', tagline: 'The full path: browser, server, database and auth.' } },
+    { id: 'docker', from: 5, to: 6, pt: { name: 'Docker e Compose', tagline: 'Da imagem ao multi-container: rodar igual em qualquer lugar.' }, en: { name: 'Docker and Compose', tagline: 'From image to multi-container: running the same anywhere.' } },
+    { id: 'ux', from: 6, to: 7, pt: { name: 'HCI e UX', tagline: 'Acessibilidade e usabilidade que sobrevivem ao lançamento.' }, en: { name: 'HCI and UX', tagline: 'Accessibility and usability that survive the release.' } },
   ],
   c3: [
     { id: 'two-pointers', from: 0, to: 1, pt: { name: 'Padrões de varredura', tagline: 'Duas pontas e janela deslizante: varrer uma vez o que parece exigir duas.' }, en: { name: 'Scanning patterns', tagline: 'Two pointers and sliding windows: one pass where it looks like you need two.' } },
