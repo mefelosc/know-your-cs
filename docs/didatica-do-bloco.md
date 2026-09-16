@@ -49,8 +49,9 @@ Seis degraus, sempre com o mesmo nome e na mesma ordem. O subtítulo depois dos 
 
 Regras da escada:
 
-- **1 a 4 são obrigatórias** em todo bloco, nessa ordem.
-- **5 e 6 aparecem quando o assunto render**, e podem se fundir num degrau só (`Armadilhas clássicas e exemplo guiado: ...`), como 26 blocos já fazem.
+- **Os seis são padrão** (decisão do dono, 16/09): todo bloco tem os seis degraus, nesta ordem.
+- Se o assunto realmente não render um degrau, ele é curto, mas existe. Fundir dois degraus deixa a escada torta para o aluno.
+- Decisão de sequência: a migração começa pelo **c0**.
 - Nenhum degrau novo sem mexer nesta régua: a previsibilidade é o ponto.
 - O fecho do verbete continua o de sempre e já está uniforme nos 287: linha do tempo → Conceitos-chave → Atores → vídeo → callout de estudo.
 
