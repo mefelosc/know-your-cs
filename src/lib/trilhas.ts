@@ -195,9 +195,15 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'admin', from: 26, to: 27, pt: { name: 'Linux na mão', tagline: 'Administrar, observar e diagnosticar o sistema rodando.' }, en: { name: 'Linux hands-on', tagline: 'Administering, observing and diagnosing the running system.' } },
   ],
   c6: [
-    { id: 'mapa', from: 0, to: 3, pt: { name: 'O mapa dos protocolos', tagline: 'Camadas, HTTP e o endereçamento que faz tudo chegar.' }, en: { name: 'The protocol map', tagline: 'Layers, HTTP and the addressing that makes it all arrive.' } },
-    { id: 'transporte', from: 3, to: 7, pt: { name: 'Da rede ao transporte', tagline: 'Roteamento, DNS, TCP/UDP e o TLS que protege o caminho.' }, en: { name: 'From network to transport', tagline: 'Routing, DNS, TCP/UDP and the TLS that guards the path.' } },
-    { id: 'borda', from: 7, to: 10, pt: { name: 'Do socket à borda', tagline: 'Programar a rede: socket, RPC, tempo real e CDN.' }, en: { name: 'From socket to edge', tagline: 'Program the network: sockets, RPC, real time and CDN.' } }
+    { id: 'osi', from: 0, to: 1, pt: { name: 'O mapa das camadas', tagline: 'Antes de mergulhar em protocolo, entender onde cada um mora.' }, en: { name: 'The layer map', tagline: 'Before diving into a protocol, know where each one lives.' } },
+    { id: 'http', from: 1, to: 2, pt: { name: 'Web e HTTP', tagline: 'O protocolo que sustenta tudo o que você abre no navegador.' }, en: { name: 'Web and HTTP', tagline: 'The protocol behind everything you open in a browser.' } },
+    { id: 'ip', from: 2, to: 3, pt: { name: 'Endereçamento IP', tagline: 'Blocos, máscaras, DHCP e NAT: quem é quem na rede.' }, en: { name: 'IP addressing', tagline: 'Blocks, masks, DHCP and NAT: who is who on the network.' } },
+    { id: 'roteamento', from: 3, to: 4, pt: { name: 'Roteamento', tagline: 'Como o pacote acha o caminho entre milhares de redes.' }, en: { name: 'Routing', tagline: 'How a packet finds its way across thousands of networks.' } },
+    { id: 'dns', from: 4, to: 5, pt: { name: 'Nomes e resolução', tagline: 'Traduzir nome em endereço, e o que viaja junto com o pacote.' }, en: { name: 'Names and resolution', tagline: 'Turning names into addresses, and what travels with the packet.' } },
+    { id: 'transporte', from: 5, to: 6, pt: { name: 'Transporte', tagline: 'TCP, UDP e QUIC: confiabilidade, velocidade e escolha.' }, en: { name: 'Transport', tagline: 'TCP, UDP and QUIC: reliability, speed and choice.' } },
+    { id: 'tls', from: 6, to: 7, pt: { name: 'TLS e certificados', tagline: 'O cadeado de verdade: identidade, chave e confiança.' }, en: { name: 'TLS and certificates', tagline: 'The real padlock: identity, key and trust.' } },
+    { id: 'sockets', from: 7, to: 9, pt: { name: 'Sockets na prática', tagline: 'Programar a rede você mesmo, do eco ao chat.' }, en: { name: 'Sockets hands-on', tagline: 'Programming the network yourself, from echo to chat.' } },
+    { id: 'cdn', from: 9, to: 10, pt: { name: 'CDN e borda', tagline: 'Servir de perto: latência, cache e custo.' }, en: { name: 'CDN and edge', tagline: 'Serving from nearby: latency, cache and cost.' } },
   ],
   c7: [
     { id: 'consultar', from: 0, to: 2, pt: { name: 'Consultar: SQL', tagline: 'Perguntar ao banco nas duas linguagens que importam.' }, en: { name: 'Querying: SQL', tagline: 'Ask the database in the two languages that matter.' } },
