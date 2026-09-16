@@ -180,5 +180,5 @@ Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/
 ## Integridade pt/en (checagem estrutural)
 - **287 blocos nos dois idiomas, com a MESMA sequência de blocos** (lede, headings, parágrafos, listas, timeline, keyTerms, figures, vídeo, callout): zero divergência de tipo, contagem ou ordem.
 - **Quiz**: 287 blocos, mesmos `id` na mesma ordem e mesmo `correctIndex` em pt e en, sempre.
-- Vídeos e leituras têm contagens diferentes em 13 e 2 blocos (esperado: a curadoria de vídeo é por idioma, canal brasileiro no pt, CS50/MIT no en). Mínimo por bloco: 2 vídeos e 2 leituras, garantido pelos testes.
+- Vídeos e leituras têm contagens diferentes em 13 e 2 blocos (esperado: a curadoria de vídeo é por idioma, canal brasileiro no pt, CS50/MIT no en). **Correção de uma linha anterior deste relatório:** o mínimo por bloco é **1 vídeo e 1 leitura**, não 2 (166 blocos têm um vídeo só; 3 blocos têm uma leitura só). A lei do repo exige 1 de cada; subir para 2 vídeos por bloco em todos os 287 é um trabalho additivo possível, sem risco, se você quiser.
 
