@@ -52,8 +52,8 @@ ESCADA_PT, ESCADA_EN, ESCADA_TOPICS = _lint.ESCADA_PT, _lint.ESCADA_EN, _lint.ES
 
 FECHO_TIPOS = ("timeline", "keyTerms", "figures", "video", "callout")
 TIPOS_VALIDOS = {"lede", "heading", "paragraph", "list", "image", "video", "callout",
-                 "code", "timeline", "keyTerms", "figures"}
-REF_RE = re.compile(r"(Etapas?\s+|Steps?\s+)(\d+)(\s*(?:a|–|-|to)\s*)?(\d+)?")
+                 "code", "timeline", "keyTerms", "figures", "svg", "interactive"}
+REF_RE = re.compile(r"(Etapas?\s+|Steps?\s+)(\d+)(?:(\s*(?:a|–|-|to)\s*)(\d+))?")
 
 
 def falha(msg):
@@ -131,6 +131,17 @@ def _etapa_antiga(blocos):
     return etapa
 
 
+def _troca_texto(texto, remap):
+    """Reescreve "Etapa 3" / "Etapas 1 a 4" / "Step 3" segundo o remap."""
+    def repl(m):
+        ini, a, sep, b_ = m.group(1), int(m.group(2)), m.group(3), m.group(4)
+        if b_ is None:
+            return f"{ini}{remap.get(a, a)}"
+        b2 = int(b_)
+        return f"{ini}{remap.get(a, a)}{sep or ' a '}{remap.get(b2, b2)}"
+    return REF_RE.sub(repl, texto)
+
+
 def _remap(blocos, spec_lang):
     """(remap, refs): etapa antiga → nova, e os textos com referência numérica."""
     antigas = _etapa_antiga(blocos)
@@ -145,19 +156,10 @@ def _remap(blocos, spec_lang):
             votos[k][novo[i]] = votos[k].get(novo[i], 0) + 1
     remap = {k: max(v, key=v.get) for k, v in votos.items() if v}
 
-    def troca(texto):
-        def repl(m):
-            ini, sep, a, b_ = m.group(1), m.group(3), int(m.group(2)), m.group(4)
-            if b_ is None:
-                return f"{ini}{remap.get(a, a)}"
-            b2 = int(b_)
-            return f"{ini}{remap.get(a, a)}{sep}{remap.get(b2, b2)}"
-        return REF_RE.sub(repl, texto)
-
     refs = []
     for i, x in enumerate(blocos):
         if x.get("type") in ("paragraph", "lede", "callout") and isinstance(x.get("text"), str):
-            depois = troca(x["text"])
+            depois = _troca_texto(x["text"], remap)
             if depois != x["text"]:
                 refs.append((i, x["text"], depois))
     return remap, refs
@@ -213,10 +215,24 @@ def aplicar(spec_path, dry=False, force=False, mostrar_refs=False):
                     a = REF_RE.search(antes)
                     d2 = REF_RE.search(depois)
                     print(f"      {a.group(0) if a else '?'} → {d2.group(0) if d2 else '?'}")
-            for _, antes, depois in refs:
+            if remap:
+                velhos = {id(x) for x in blocos[lang]}
                 for x in saida[lang]:
-                    if isinstance(x, dict) and x.get("text") == antes:
-                        x["text"] = depois
+                    if not isinstance(x, dict) or id(x) not in velhos:
+                        continue  # texto novo não se mexe
+                    if isinstance(x.get("text"), str):
+                        x["text"] = _troca_texto(x["text"], remap)
+                    if isinstance(x.get("items"), list):
+                        itens = []
+                        for it in x["items"]:
+                            if isinstance(it, str):
+                                itens.append(_troca_texto(it, remap))
+                            elif isinstance(it, dict):
+                                itens.append({k: (_troca_texto(v, remap) if isinstance(v, str) else v)
+                                              for k, v in it.items()})
+                            else:
+                                itens.append(it)
+                        x["items"] = itens
 
         if dry:
             print(f"== {topic} (dry) — {len(saida['pt'])} itens pt/en")
