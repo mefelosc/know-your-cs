@@ -32689,11 +32689,11 @@
       "question": "Why does a set of N services tend to multiply its integration points instead of adding them up?",
       "options": [
         "Because Kubernetes requires a dedicated load balancer per pair of applications.",
+        "Because every pair of services needs its own policy and the pair count grows as N².",
         "Because every service needs a dedicated instance in each availability zone.",
-        "Because the sidecar proxy opens a fixed connection to the control plane for every request.",
-        "Because every pair of services needs some policy of its own (retry, timeout, identity), and the number of pairs grows on the order of N²."
+        "Because the sidecar proxy opens a fixed control-plane connection for each request."
       ],
-      "correctIndex": 3,
+      "correctIndex": 1,
       "explanation": "Pairs, not services, carry policy; ten services yield ninety possible pairs, which is what makes hand-written configuration stop scaling.",
       "kind": "multiple"
     },
@@ -32714,9 +32714,9 @@
       "id": "smo17-q3",
       "question": "What is the difference between the data plane and the control plane in a service mesh?",
       "options": [
-        "The data plane stores traces and the control plane stores logs.",
-        "The data plane is the set of proxies that move traffic and collect telemetry; the control plane distributes configuration to those proxies.",
-        "The control plane runs inside the pod and the data plane runs in the cluster.",
+        "The data plane stores traces and the control plane stores cluster logs.",
+        "The data plane moves traffic through the proxies; the control plane hands configuration.",
+        "The control plane runs inside the pod and the data plane runs on the cluster node.",
         "The data plane exists only in the cloud and the control plane only on local machines."
       ],
       "correctIndex": 1,
@@ -32727,9 +32727,9 @@
       "id": "smo17-q4",
       "question": "Why does distributed tracing answer a question that aggregated metrics cannot?",
       "options": [
-        "Because traces are retained longer than metrics.",
+        "Because traces are kept for longer than aggregated metrics are.",
         "Because a trace measures only the entry service, which is what the user perceives.",
-        "Because an average latency does not locate the slow segment; a trace rebuilds the request tree and shows which call, attempt or queue consumed the time.",
+        "Because an average latency hides the slow segment; a trace shows the guilty call.",
         "Because a trace replaces logs and metrics and removes the need for correlation."
       ],
       "correctIndex": 2,
@@ -32740,10 +32740,10 @@
       "id": "smo17-q5",
       "question": "A service answers in 20 ms according to its own logs, but the client measures 800 ms. With the mesh in place, which investigative step makes the most sense?",
       "options": [
-        "Restart the control plane to redistribute the proxies.",
-        "Raise the client timeout to five seconds, making the gap disappear.",
-        "Turn off mTLS to cut the cryptography overhead.",
-        "Read the request trace to separate queue time in the proxy, network time and time spent in the first attempt that expired."
+        "Restart the control plane so it redistributes the proxies.",
+        "Raise the client timeout to five seconds so the gap disappears.",
+        "Turn off the service mTLS to cut the cryptography overhead.",
+        "Read the trace to split queue, network and the first expired attempt."
       ],
       "correctIndex": 3,
       "explanation": "Both numbers can be correct: the process answered fast while the client spent time in queue, network or retry. Only a broken-down trace separates those shares.",
@@ -32753,10 +32753,10 @@
       "id": "smo17-q6",
       "question": "You need to define the SLI of an endpoint before promising an SLO. Which definition is the most defensible?",
       "options": [
-        "The share of successful requests under 300 ms, measured at the edge where the user enters.",
-        "The average latency of all requests, measured inside the internal process.",
-        "The process uptime, measured by the orchestrator.",
-        "The absolute number of 500 errors recorded per hour."
+        "The share of successful requests under 300 ms, measured at the edge.",
+        "The average latency of every request, measured inside the process.",
+        "The uptime of the process, measured by the cluster orchestrator.",
+        "The absolute number of 500 errors each instance logs per hour."
       ],
       "correctIndex": 0,
       "explanation": "An SLI needs an explicit numerator and denominator and must be measured where failure is felt; averages and process uptime hide the real experience.",
@@ -32766,10 +32766,10 @@
       "id": "smo17-q7",
       "question": "What practical consequence does a monthly 99.9% error budget (roughly 43 minutes) have for engineering decisions?",
       "options": [
-        "It forces the team to keep perfect availability every month of the year.",
-        "It allows decisions based on a negotiated number: once the budget is spent, releases slow down; while budget remains, a deploy is an acceptable risk.",
+        "It forces the team to keep perfect availability in every month of the year.",
+        "It gives a negotiated number to bet with: budget spent, releases slow down.",
         "It blocks any deploy during business hours, regardless of the service.",
-        "It only serves financial reporting, with no effect on technical choices."
+        "It serves financial reporting only, with no effect on technical choices."
       ],
       "correctIndex": 1,
       "explanation": "The budget turns availability into a finite, debatable quantity, deciding when to take risk and when to slow down instead of arguing over impressions.",
@@ -32779,10 +32779,10 @@
       "id": "smo17-q8",
       "question": "When configuring a latency metric in the mesh, which label should stay out because of cardinality blow-up?",
       "options": [
-        "The API route name.",
-        "The HTTP response code.",
+        "The API route, with method and full path.",
+        "The HTTP response code returned to the client.",
         "The identifier of the user who made the request.",
-        "The destination service."
+        "The destination service, by name and namespace."
       ],
       "correctIndex": 2,
       "explanation": "An unbounded label creates one series per user and makes the index grow faster than the number of series; that level of detail belongs in a trace or a log.",

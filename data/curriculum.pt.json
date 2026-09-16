@@ -69744,12 +69744,12 @@
             "id": "smo17-q1",
             "question": "Por que um conjunto de N serviços tende a multiplicar os pontos de integração em vez de somá-los?",
             "options": [
-              "Porque o Kubernetes exige um balanceador dedicado por par de aplicações.",
+              "Porque o Kubernetes exige um balanceador dedicado para cada par de serviços.",
+              "Porque cada par de serviços precisa de política própria e o número de pares cresce em N².",
               "Porque cada serviço precisa de uma instância dedicada em cada zona de disponibilidade.",
-              "Porque o proxy sidecar abre uma conexão fixa com o plano de controle para cada requisição.",
-              "Porque cada par de serviços precisa de alguma política própria (retry, timeout, identidade), e o número de pares cresce na ordem de N²."
+              "Porque o sidecar abre uma conexão fixa com o plano de controle a cada requisição."
             ],
-            "correctIndex": 3,
+            "correctIndex": 1,
             "explanation": "São os pares, não os serviços, que carregam política; dez serviços geram noventa pares possíveis, e é isso que torna a configuração manual inviável.",
             "kind": "multiple"
           },
@@ -69770,10 +69770,10 @@
             "id": "smo17-q3",
             "question": "Qual é a diferença entre plano de dados e plano de controle em uma malha de serviços?",
             "options": [
-              "O plano de dados guarda os traces e o plano de controle guarda os logs.",
-              "O plano de dados é o conjunto de proxies que movem tráfego e coletam telemetria; o plano de controle distribui a configuração para esses proxies.",
-              "O plano de controle roda dentro do pod e o plano de dados roda no cluster.",
-              "O plano de dados só existe em nuvem e o plano de controle só existe em máquinas locais."
+              "O plano de dados guarda os traces e o plano de controle guarda os logs do cluster.",
+              "O plano de dados move o tráfego pelos proxies; o de controle distribui a configuração.",
+              "O plano de controle roda dentro do pod e o plano de dados roda no nó do cluster.",
+              "O plano de dados só existe em nuvem e o de controle só em máquinas locais."
             ],
             "correctIndex": 1,
             "explanation": "A separação permite mudar política sem recompilar aplicações e explica por que uma queda do plano de controle deixa os proxies operando com a última configuração válida.",
@@ -69783,10 +69783,10 @@
             "id": "smo17-q4",
             "question": "Por que o trace distribuído responde a uma pergunta que as métricas agregadas não respondem?",
             "options": [
-              "Porque o trace tem retenção maior que a das métricas.",
+              "Porque o trace guarda os dados por mais tempo do que as métricas agregadas.",
               "Porque o trace mede apenas o serviço de entrada, que é o que o usuário percebe.",
-              "Porque uma média de latência não localiza o trecho lento; o trace reconstrói a árvore da requisição e mostra qual chamada, tentativa ou fila consumiu o tempo.",
-              "Porque o trace substitui logs e métricas e dispensa correlação."
+              "Porque a média de latência não aponta o trecho lento; o trace mostra a chamada culpada.",
+              "Porque o trace substitui os logs e as métricas e dispensa qualquer correlação."
             ],
             "correctIndex": 2,
             "explanation": "A média esconde a cauda e o ponto de espera; o trace correlaciona operações pelo mesmo identificador e mostra onde o tempo foi gasto, inclusive em tentativas repetidas.",
@@ -69798,8 +69798,8 @@
             "options": [
               "Reiniciar o plano de controle para redistribuir os proxies.",
               "Aumentar o timeout do cliente para cinco segundos, eliminando a diferença.",
-              "Desligar o mTLS para reduzir a sobrecarga de criptografia.",
-              "Ler o trace da requisição para separar tempo de fila no proxy, tempo de rede e tempo gasto na primeira tentativa que expirou."
+              "Desligar o mTLS do serviço para reduzir a sobrecarga de criptografia.",
+              "Ler o trace e separar fila no proxy, rede e a primeira tentativa que expirou."
             ],
             "correctIndex": 3,
             "explanation": "Os dois números podem estar corretos: o processo respondeu rápido, mas o cliente gastou o tempo em fila, rede ou retry. Só o trace discriminado separa essas parcelas.",
@@ -69809,10 +69809,10 @@
             "id": "smo17-q6",
             "question": "Você precisa definir o SLI de um endpoint antes de prometer um SLO. Qual definição é a mais defensável?",
             "options": [
-              "A proporção de requisições bem-sucedidas em menos de 300 ms, medida na borda por onde o usuário entra.",
+              "A proporção de requisições bem-sucedidas abaixo de 300 ms, medida na borda.",
               "A média de latência de todas as requisições, medida no processo interno.",
-              "O tempo de atividade do processo, medido pelo orquestrador.",
-              "O número absoluto de erros 500 registrados por hora."
+              "O tempo de atividade do processo, medido pelo orquestrador do cluster.",
+              "O número absoluto de erros 500 que cada instância registra por hora."
             ],
             "correctIndex": 0,
             "explanation": "Um SLI precisa de numerador e denominador explícitos e deve ser medido onde a falha é percebida; média e uptime de processo escondem a experiência real.",
@@ -69823,7 +69823,7 @@
             "question": "Que consequência prática um orçamento de erro de 99,9% mensal (cerca de 43 minutos) traz para as decisões de engenharia?",
             "options": [
               "Obriga a equipe a manter disponibilidade perfeita em todos os meses do ano.",
-              "Permite decidir com base em um número negociado: gasto o orçamento, os lançamentos desaceleram; restando orçamento, o risco de um deploy é aceitável.",
+              "Dá um número negociado para arriscar: gasto o orçamento, o lançamento desacelera.",
               "Impede qualquer deploy em horário comercial, independentemente do serviço.",
               "Serve apenas para relatórios financeiros, sem efeito nas escolhas técnicas."
             ],
@@ -69835,10 +69835,10 @@
             "id": "smo17-q8",
             "question": "Ao configurar uma métrica de latência na malha, qual rótulo deve ficar de fora por risco de explosão de cardinalidade?",
             "options": [
-              "O nome da rota da API.",
-              "O código de resposta HTTP.",
+              "A rota da API, com método e caminho completo.",
+              "O código de resposta HTTP devolvido ao cliente.",
               "O identificador do usuário que fez a requisição.",
-              "O serviço de destino."
+              "O serviço de destino, por nome e namespace."
             ],
             "correctIndex": 2,
             "explanation": "Rótulo com valor ilimitado cria uma série por usuário e faz o índice crescer mais rápido que o número de séries; esse nível de detalhe pertence ao trace ou ao log.",
