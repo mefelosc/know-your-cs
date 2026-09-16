@@ -231,10 +231,16 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'ferramentas', from: 17, to: 18, pt: { name: 'Ferramentas e DSLs', tagline: 'Linters, LSP e linguagens de domínio: apertar o cinto do código.' }, en: { name: 'Tools and DSLs', tagline: 'Linters, LSP and domain languages: tightening the code.' } },
   ],
   c9: [
-    { id: 'junto', from: 0, to: 2, pt: { name: 'Trabalhar junto e escrever limpo', tagline: 'Colaboração e código que a equipe entende.' }, en: { name: 'Working together, writing clean', tagline: 'Collaboration and code the team understands.' } },
-    { id: 'servicos', from: 2, to: 6, pt: { name: 'Serviços: APIs, eventos e cache', tagline: 'Conversar entre sistemas sem perder dado nem tempo.' }, en: { name: 'Services: APIs, events and cache', tagline: 'Talk between systems without losing data or time.' } },
-    { id: 'arquitetura', from: 6, to: 10, pt: { name: 'Arquitetura e design', tagline: 'Padrões, desenho de sistema e entrega contínua.' }, en: { name: 'Architecture and design', tagline: 'Patterns, system design and continuous delivery.' } },
-    { id: 'qualidade', from: 10, to: 13, pt: { name: 'Qualidade, teste e legado', tagline: 'Mutação, legado e o código que já existe.' }, en: { name: 'Quality, testing and legacy', tagline: 'Mutation, legacy and the code that already exists.' } }
+    { id: 'colaboracao', from: 0, to: 1, pt: { name: 'Colaboração', tagline: 'Trabalhar junto sem pisar no pé de ninguém.' }, en: { name: 'Collaboration', tagline: 'Working together without stepping on each other.' } },
+    { id: 'clean-code', from: 1, to: 2, pt: { name: 'Código limpo', tagline: 'Nomear, dividir e refatorar sem medo.' }, en: { name: 'Clean code', tagline: 'Naming, splitting and refactoring without fear.' } },
+    { id: 'testes', from: 2, to: 3, pt: { name: 'Testes além do unitário', tagline: 'Contrato, mutação e caos: testar o que dói em produção.' }, en: { name: 'Beyond unit tests', tagline: 'Contract, mutation and chaos: testing what hurts in production.' } },
+    { id: 'apis', from: 3, to: 4, pt: { name: 'APIs e web', tagline: 'Desenhar a fronteira que outros programas vão consumir.' }, en: { name: 'APIs and web', tagline: 'Designing the border other programs will consume.' } },
+    { id: 'eventos', from: 4, to: 5, pt: { name: 'Mensageria e eventos', tagline: 'Filas, Kafka e idempotência: conversar sem se esperar.' }, en: { name: 'Messaging and events', tagline: 'Queues, Kafka and idempotency: talking without waiting.' } },
+    { id: 'cache', from: 5, to: 6, pt: { name: 'Cache', tagline: 'Guardar o caro de novo: camadas e o momento certo de invalidar.' }, en: { name: 'Caching', tagline: 'Storing the expensive part again: layers and when to invalidate.' } },
+    { id: 'arquitetura', from: 6, to: 8, pt: { name: 'Arquitetura e escala', tagline: 'Decidir o desenho antes que o desenho decida por você.' }, en: { name: 'Architecture and scale', tagline: 'Deciding the design before the design decides for you.' } },
+    { id: 'padroes', from: 8, to: 10, pt: { name: 'Padrões de projeto', tagline: 'Receitas conhecidas, do GoF ao DDD e microsserviços.' }, en: { name: 'Design patterns', tagline: 'Known recipes, from GoF to DDD and microservices.' } },
+    { id: 'deploy', from: 10, to: 12, pt: { name: 'Entrega e operação', tagline: 'CI/CD, logs, métricas e SLO: colocar e manter no ar.' }, en: { name: 'Delivery and operations', tagline: 'CI/CD, logs, metrics and SLOs: shipping and keeping it up.' } },
+    { id: 'legado', from: 12, to: 13, pt: { name: 'Legado', tagline: 'Refatorar o que já está rodando, sem parar o negócio.' }, en: { name: 'Legacy', tagline: 'Refactoring what already runs, without stopping the business.' } },
   ],
   c10: [
     { id: 'maquinas', from: 0, to: 2, pt: { name: 'Máquinas e gramáticas', tagline: 'Autômatos e linguagens: o que a máquina aceita.' }, en: { name: 'Machines and grammars', tagline: 'Automata and languages: what a machine accepts.' } },
