@@ -34,3 +34,22 @@ parar, usando subagents quando ajudarem.
   imagens de referência para blocos que ainda não têm figura inline.
 - Aplicação dos artefatos deles (humanização, quiz, mídia, dedup) em lotes com
   gate a cada lote.
+
+## Quiz: a correta não pode se destacar (em andamento)
+Varredura objetiva de todas as 344 questões de múltipla escolha: **189 tinham a
+correta desproporcionalmente longa** (tell ≥ 1,45×), concentradas no c13 (146),
+c11 (33), c9 (7) e c12 (3). Distribuição dos consertos:
+- **Lote 1 aplicado** (subagent + gate): 100 questões em 37 blocos, pt+en parelhos,
+  50 pares com o mesmo correctIndex nos dois idiomas. Commit `90904e1`.
+- **Lotes 2–4 em produção** por 3 subagents, em blocos disjuntos, cobrindo os 30
+  blocos mais desbalanceados (tells de até 2,54×): finetuning, lora, triton,
+  serving, quantização, agentes, mensageria, chaos, cripto aplicada, etc.
+- Ferramenta nova: `bot/kyc-editor/tools/kyc_apply_quiz.py` (valida 4 opções
+  únicas + correctIndex antes de gravar; nada é escrito se algo não casar).
+
+## Dedup: 27 pares auditados (12 reescritas já em produção)
+Auditoria de duplicatas cruzando o texto real dos blocos: 6 duplicatas de fato,
+13 sobreposições parciais e 8 vizinhos legítimos. As **12 reescritas** (tirar o
+que repete e deixar ponteiro para o dono do assunto) estão em produção por 4
+subagents. As **6 fusões** (que removem bloco, com quiz, capa e vídeos) ficam
+para decisão do dono, com a lista completa no relatório final.
