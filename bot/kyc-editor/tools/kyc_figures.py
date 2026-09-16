@@ -53,7 +53,18 @@ if not errs:
     links = []
     for s in spec:
         for it in s['items_pt'] + s['items_en']:
-            links += re.findall(r'\((https://[a-z.]+\.wikipedia\.org/wiki/[^\s)]+(?:\([^\s)]*\)[^\s)]*)*)\)', it['name'])
+                    txt = it.get('name', '')
+        i = 0
+        while True:
+            j = txt.find('](', i)
+            if j < 0: break
+            k = j + 2; depth = 1
+            while k < len(txt) and depth > 0:
+                if txt[k] == '(': depth += 1
+                elif txt[k] == ')': depth -= 1
+                k += 1
+            if depth == 0: links.append(txt[j+2:k-1])
+            i = k
     vistos = set()
     for u in links:
         host = u.split('/')[2]
