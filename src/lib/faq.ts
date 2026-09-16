@@ -155,7 +155,7 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto tempo leva para terminar?', en: 'How long does it take to finish?' },
     a: {
       pt: [
-        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **287 blocos**, cerca de **338 mil palavras** em português (≈ 28 horas só de leitura), **2.870 questões** de quiz e **1.235 recursos** recomendados (435 vídeos, 513 websites, 287 livros).',
+        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **287 blocos**, cerca de **338 mil palavras** em português (≈ 28 horas só de leitura), **2.870 questões** de quiz e **1.258 recursos** recomendados (458 vídeos, 513 websites, 287 livros).',
         'Traduzindo: no ritmo de um bloco por dia, dá uns nove meses. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
       ],
       en: [
