@@ -24,7 +24,7 @@ Commit inicial da sessão: `5151ca8` (fim do trabalho de 15/09). Todos os commit
 - 312 edições literais em 111 blocos (validadas uma a uma, sem reformatar o JSON) + 32 reparos de frases truncadas da expansão de 2026-09.
 - Varredura própria: 0 travessão de prosa, 0 "de verdade" fora de termo técnico.
 - Tics brandos que sobraram e **ficaram de propósito** (não são tell de IA): "o truque" (88), "é aí que entra" (9), "a mágica" (casos legítimos, ex.: a caixinha do instalador).
-- Fila residual declarada: ~750 frases de 280–400 caracteres que poderiam ser partidas em duas; não foi feito por risco de descaracterizar a prosa.
+- **Frente nova na mesma janela**: 340 frases de 340+ caracteres separadas em 6 lotes (`notes/split-1..6.json`) para quebrar só as que empilham orações independentes; enumerações naturais ficam intactas e toda edição é literal e validada pelo aplicador.
 - Achado de paridade: o EN dizia "The LGPD came from nowhere" (o PT dizia o oposto) → corrigido nos dois arquivos; `in-q3` citava um distrator removido → explicação reescrita.
 
 ### 4. Duplicatas entre blocos (auditoria + reescrita)
