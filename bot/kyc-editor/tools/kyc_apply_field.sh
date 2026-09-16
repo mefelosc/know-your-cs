@@ -12,6 +12,6 @@ python3 tools/lint_articles_v3.py 2>&1 | tail -1
 npm test 2>&1 | grep -E "Tests " | tail -1
 npx svelte-check 2>&1 | tail -1
 npm run build >/dev/null 2>&1 && echo build-ok
-git add -A
+git add data/curriculum.pt.json data/curriculum.en.json src/lib/fields.ts src/lib/trilhas.ts src/lib/dados src/lib/curriculum.test.ts bot/kyc-editor/tools/
 git commit -q -m "$msg"
 git push 2>&1 | tail -1
