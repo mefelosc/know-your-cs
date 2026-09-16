@@ -212,3 +212,15 @@ Todas as ondas aplicadas (F1 c4, F2 c4b/c6, F3 e F4 c13, mais c0/c1/c5/c6/c7/c8/
 - Humanização: 312 edits em 111 blocos + reparo de 32 frases truncadas; dedup: 12 reescritas com ponteiro; 1 link morto corrigido (brilliant → cp-algorithms).
 - **Capas**: 287, todas do Wikimedia (hotlink, nenhum binário no git), todas com crédito e creditUrl; amostra de 40 URLs conferida (39 × 200; a exceção era rate limit transitório). A decisão pendente sobre as capas em CC BY (manter com crédito × aceitar CC0 × redesenhar) continua com você.
 
+## Certificado do estado final (rodado no HEAD `153f00a`)
+
+```
+OK — 287 blocos e 17 campos seguem a lei (P1–P8)
+v3=287 dívida=0 falhas=0
+Tests  128 passed (128)
+svelte-check found 0 errors and 0 warnings
+build-ok
+```
+
+Árvore limpa (zero arquivos pendentes), tudo no remoto `origin/master`. Dev server de pé em `http://127.0.0.1:5173/`.
+
