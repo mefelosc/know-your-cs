@@ -32,6 +32,9 @@ for lang in ('pt', 'en'):
     for bid, art in json.loads((ROOT / 'data' / f'articles.{lang}.json').read_text()).items():
         for b in art:
             if isinstance(b, dict) and b.get('type') == 'video':
+                yid = b.get('youtubeId')
+                if yid:
+                    usados[f'https://www.youtube.com/watch?v={yid}'] = f'embed.{lang}:{bid}'
                 u = b.get('url') or b.get('src')
                 if u:
                     usados[u] = f'embed.{lang}:{bid}'
