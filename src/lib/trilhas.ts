@@ -136,9 +136,12 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'big-o', from: 8, to: 9, pt: { name: 'Complexidade (Big-O)', tagline: 'Comparar algoritmos sem cronômetro: custo cresce com quê?' }, en: { name: 'Complexity (Big-O)', tagline: 'Comparing algorithms without a stopwatch: what does the cost grow with?' } },
   ],
   c2: [
-    { id: 'primeiros', from: 0, to: 3, pt: { name: 'Primeiros passos no código', tagline: 'Pensar como máquina, escrever Python e montar o ambiente.' }, en: { name: 'First steps in code', tagline: 'Think like a machine, write Python and set up the environment.' } },
-    { id: 'estruturar', from: 3, to: 6, pt: { name: 'Estruturar dados e código', tagline: 'Coleções, objetos e o que cada tipo faz com a memória.' }, en: { name: 'Structuring data and code', tagline: 'Collections, objects and what each type does with memory.' } },
-    { id: 'oficio', from: 6, to: 9, pt: { name: 'Depurar, testar e expressar', tagline: 'O ofício diário: erro, teste e expressão regular.' }, en: { name: 'Debug, test and express', tagline: 'The daily craft: errors, tests and regular expressions.' } }
+    { id: 'pensamento', from: 0, to: 1, pt: { name: 'Pensar como programador', tagline: 'Decompor o problema antes de digitar a primeira linha.' }, en: { name: 'Thinking like a programmer', tagline: 'Breaking the problem down before typing the first line.' } },
+    { id: 'python', from: 1, to: 3, pt: { name: 'Python: da primeira linha aos pacotes', tagline: 'A linguagem, depois o ambiente: pip, venv e pyproject.' }, en: { name: 'Python: from first line to packages', tagline: 'The language, then the environment: pip, venv and pyproject.' } },
+    { id: 'estruturas', from: 3, to: 4, pt: { name: 'Estruturas do dia a dia', tagline: 'Listas, dicionários e conjuntos: escolher a certa muda o custo do programa.' }, en: { name: 'Everyday data structures', tagline: 'Lists, dicts and sets: picking the right one changes the cost of the program.' } },
+    { id: 'objetos', from: 4, to: 6, pt: { name: 'Objetos e memória', tagline: 'Classe, objeto e onde isso vive: stack, heap e coletor de lixo.' }, en: { name: 'Objects and memory', tagline: 'Class, object and where it lives: stack, heap and the garbage collector.' } },
+    { id: 'erros', from: 6, to: 8, pt: { name: 'Erros, debug e testes', tagline: 'Ler o rastro, isolar a causa e travar a correção num teste.' }, en: { name: 'Errors, debugging and tests', tagline: 'Reading the trace, isolating the cause and locking the fix in a test.' } },
+    { id: 'regex', from: 8, to: 9, pt: { name: 'Regex e ferramentas de texto', tagline: 'Buscar, recortar e transformar texto em série.' }, en: { name: 'Regex and text tools', tagline: 'Searching, slicing and transforming text in bulk.' } },
   ],
   c14: [
     { id: 'pagina', from: 0, to: 3, pt: { name: 'A página: HTML, JS e React', tagline: 'Marcar, animar e componentizar o que o usuário vê.' }, en: { name: 'The page: HTML, JS and React', tagline: 'Mark up, animate and componentize what the user sees.' } },
