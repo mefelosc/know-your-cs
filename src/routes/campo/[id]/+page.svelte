@@ -70,11 +70,11 @@
         <p class="mt-4 flex justify-center"><ReviewUnlock /></p>
       </div>
     {:else}
-      <a href="/campos" class="inline-block mt-4 text-[13px] text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
+      <a href="/campos" class="inline-block mt-1 text-[13px] text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
 
       <!-- BRIEFING DO CAMPO: capa como fundo do título (billboard, como na home) -->
       <header class="mt-2">
-        <div class="relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[270px] flex">
+        <div class="relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[140px] flex">
           <img
             src={field.cover.src}
             alt={field.cover.alt[$locale]}
@@ -84,20 +84,17 @@
           <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
           <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
 
-          <div class="relative mt-auto w-full p-6 sm:p-8">
+          <div class="relative mt-auto w-full p-4 sm:p-5">
             <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
               {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {sc.done}/{sc.total} · {pct}%
             </p>
-            <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-60 mt-4">
+            <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-60 mt-1.5">
               {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
             </p>
-            <h1 class="serif text-4xl sm:text-5xl mt-1 font-bold tracking-tight">{lbl.title}</h1>
-            <p class="text-[15px] opacity-80 mt-2 max-w-2xl leading-relaxed">{field[$locale].tagline}</p>
-            <p class="mono text-[11px] opacity-60 mt-2 tabular-nums">{field[$locale].milestone}</p>
-            <div class="mt-4 max-w-md"><ProgressBar value={pct} /></div>
-            <p class="mono mt-3 text-[11px] opacity-70">
-              {$t('suggested_load')}: {sc.total} {$t('topics')} · {$t('exp_ritual')}
-            </p>
+            <h1 class="serif text-2xl sm:text-3xl mt-1 font-bold tracking-tight">{lbl.title}</h1>
+            <p class="hidden sm:block text-sm opacity-80 mt-1 max-w-2xl leading-relaxed line-clamp-2">{field[$locale].tagline}</p>
+            <p class="hidden sm:block mono text-[11px] opacity-60 mt-1 tabular-nums">{field[$locale].milestone}</p>
+            <div class="mt-2 max-w-md"><ProgressBar value={pct} /></div>
           </div>
 
           <a
@@ -112,7 +109,7 @@
       </header>
 
       <!-- TRILHAS estilo catálogo: uma fileira por trilha, com progresso e "sua vez" -->
-      <div class="mt-8 flex items-end justify-between gap-3 px-1">
+      <div class="mt-2 flex items-end justify-between gap-3 px-1">
         <div>
           <h2 class="font-bold text-lg sm:text-xl">{$t('trilhas_title')}</h2>
           <p class="mono text-[11px] text-stone-500 tabular-nums">
@@ -122,7 +119,7 @@
       </div>
 
       <!-- Índice do campo: um chip por categoria, para pular direto sem rolar -->
-      <div class="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1">
+      <div class="-mx-1 mt-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {#each trilhas as item, i (item.trilha.id)}
           <button
             type="button"
@@ -148,7 +145,7 @@
         </div>
       {/if}
 
-      <nav class="border-t border-stone-200 dark:border-stone-800 mt-4 pt-3 pb-1 flex items-center justify-between gap-3 text-sm">
+      <nav class="border-t border-stone-200 dark:border-stone-800 mt-1 pt-2 pb-1 flex items-center justify-between gap-3 text-sm">
         <span>{#if prev}<a href="/campo/{prev.id}" class="font-semibold hover:underline underline-offset-4">← {prev[$locale].name}</a>{:else}<a href="/campos" class="hover:underline underline-offset-4">{$t('back_chapters')}</a>{/if}</span>
         <span class="mono text-xs text-stone-500 tabular-nums">{sc.done}/{sc.total}</span>
         <span>

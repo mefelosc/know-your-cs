@@ -164,7 +164,6 @@ const dict = {
   next_block: { pt: 'Próximo bloco', en: 'Next block' },
   prev_block: { pt: 'Bloco anterior', en: 'Previous block' },
   review_done: { pt: 'Revisão concluída ✓', en: 'Review done ✓' },
-  suggested_load: { pt: 'Ritmo sugerido', en: 'Suggested pace' },
   start_circuit: { pt: 'Iniciar jornada →', en: 'Start the journey →' },
   start_modal_title: { pt: 'Começar a jornada?', en: 'Start the journey?' },
   start_modal_body: {
@@ -195,7 +194,6 @@ const dict = {
     en: 'One field at a time. 100% to move on.'
   },
   exp_next: { pt: 'Continuar', en: 'Continue' },
-  exp_ritual: { pt: 'Ler → ver → marcar vistos → quiz 100%', en: 'Read → watch → mark seen → 100% quiz' },
   briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },
   how_read_t: { pt: 'Como ler este bloco', en: 'How to read this block' },
   how_read_d: {

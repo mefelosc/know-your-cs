@@ -61,14 +61,14 @@
 
   onMount(() => {
     sync();
-    // Nasce posicionada em "sua vez" (só onde há scroll horizontal).
-    if (firstTodo && window.matchMedia('(min-width: 640px)').matches) scrollToBid(firstTodo);
+    // Nasce posicionada em "sua vez".
+    if (firstTodo) scrollToBid(firstTodo);
   });
 </script>
 
 {#if stations.length > 0}
   <!-- ESPINHA DE POSIÇÃO: progresso do campo + matéria atual (sinalização de onde está) -->
-  <div class="mt-6 rounded-2xl border border-stone-200 dark:border-stone-800 px-4 py-3">
+  <div class="mt-2 rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2">
     <div class="flex items-baseline justify-between gap-3">
       <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
         {$t('chain_current')}: <strong class="text-stone-900 dark:text-stone-100">{activeName}</strong>
@@ -90,14 +90,14 @@
     on:keydown={onRailKeys}
     on:scroll={sync}
     use:dragscroll
-    class="mt-4 flex flex-col gap-8 sm:flex-row sm:items-stretch sm:gap-4 sm:overflow-x-auto sm:pb-2 sm:px-1 sm:cursor-grab sm:active:cursor-grabbing sm:select-none"
+    class="rail rail-fade mt-1 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none sm:gap-4"
   >
     {#each stations as seg, si (seg.trilha.id)}
       <!-- ESPAÇO CHAVE: cartão-estação que abre a matéria -->
       <div
         id={`chain-${seg.trilha.id}`}
         data-station={seg.trilha.id}
-        class="scroll-mt-20 flex flex-col justify-between gap-3 overflow-hidden rounded-2xl bg-stone-900 p-5 text-stone-50 dark:bg-stone-100 dark:text-stone-900 sm:w-60 sm:shrink-0"
+        class="scroll-mt-20 flex w-52 shrink-0 flex-col justify-between gap-3 overflow-hidden rounded-2xl bg-stone-900 p-4 text-stone-50 dark:bg-stone-100 dark:text-stone-900 sm:w-60"
       >
         <div>
           <p class="mono text-[11px] uppercase tracking-[0.2em] opacity-60 tabular-nums">
@@ -113,7 +113,7 @@
       </div>
 
       {#each seg.trilha.blockIds as bid, i (bid)}
-        <BlockCard {bid} index={i} total={seg.total} {firstTodo} klass="sm:w-72 sm:shrink-0" />
+        <BlockCard {bid} index={i} total={seg.total} {firstTodo} klass="w-64 shrink-0 sm:w-72" />
       {/each}
     {/each}
   </div>
