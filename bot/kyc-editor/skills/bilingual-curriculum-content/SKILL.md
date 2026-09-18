@@ -62,6 +62,14 @@ Armadilhas pagas nesta frente:
   a fórmula do teste (split+soma por campo) — juntar tudo e dividir dá outro número (440k vs 391k reais).
 - **Fan-out de subagents**: um diretório de temporários por lote (`/tmp/escada-c5a/`) — irmãos colidem em
   `/tmp/spec*.json`; e o brief tem de exigir o `--dry` real antes da entrega.
+- **Medir CSS gerado sem cair no escaping**: seletor com classe escapada (`.sm\:w-[27rem]`)
+  perde a barra em CADA camada (JSON do tool-call → shell → regex/python) e o "0 resultados"
+  vira falso-negativo. Regras: (1) nunca escolher o CSS com `ls -t | head -1` (pega o chunk
+  fragmento de 319 bytes; escolher o MAIOR `.css`); (2) conferir com substring simples e
+  distintiva via `str.count` em Python (`'27rem'`, `'170px'`) em vez do seletor escapado;
+  (3) se precisar do seletor exato, montar com `chr(92)` programaticamente, nunca com
+  barra literal no código. Um "bug do Tailwind que não gera classe" quase sempre é
+  medida errada — o build de produção é o árbitro (ele tem tudo que o fonte pede).
 
 ## Pitfalls
 
