@@ -94,7 +94,7 @@ export function payloadFor(bundle: TopicBundle | null, locale: Locale): TopicPay
   return bundle[locale] ?? null;
 }
 
-/** Níveis do currículo no espírito OSSU: Intro (experimente) → Core (obrigatório) → Avançado (eletivas). */
+/** Níveis do atlas: Intro (o alicerce) → Core (obrigatório) → Avançado (eletivas). Ordem bottom-up, sem atalho. */
 export type LevelId = 'intro' | 'core' | 'avancado';
 
 export interface LevelMeta {
@@ -109,13 +109,13 @@ export const LEVELS: LevelMeta[] = [
     id: 'intro',
     fieldIds: ['c0', 'c1', 'c2'],
     pt: {
-      name: 'Intro: experimente',
-      tagline: 'Para descobrir se CS é para você: pré-requisitos, matemática e os primeiros programas.',
+      name: 'Intro: o alicerce',
+      tagline: 'A base antes do resto: pré-requisitos, matemática e os primeiros programas, na ordem que sustenta tudo o que vem depois.',
       prereq: 'Sem pré-requisito. Comece pelo Campo 0 e siga em ordem.'
     },
     en: {
-      name: 'Intro: try it out',
-      tagline: 'To find out if CS is for you: prerequisites, math and first programs.',
+      name: 'Intro: bedrock',
+      tagline: 'The base before the rest: prerequisites, math and first programs, in the order that holds up everything after.',
       prereq: 'No prerequisites. Start at Field 0 and follow in order.'
     }
   },

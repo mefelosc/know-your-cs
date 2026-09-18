@@ -58,11 +58,11 @@ export const FAQ: FaqItem[] = [
     a: {
       pt: [
         'A dor é velha e conhecida: material bom e gratuito existe aos montes, mas está espalhado em mil lugares, e quase ninguém diz a **ordem**. O resultado é previsível: a pessoa começa por um framework, trava em algo que não entende, e conclui que "não leva jeito para isso".',
-        'O objetivo é tirar quem estuda da dúvida sobre a própria capacidade. Na prática, "eu não consigo" quase sempre quer dizer "eu comecei no lugar errado", e isso tem conserto: basta a ordem certa.'
+        'O objetivo é dar o mapa inteiro na ordem certa: do alicerce à fluência, bottom-up e sem atalho. Autonomia vem de conhecer a área inteira, não de adivinhar o próximo passo. Na prática, "eu não consigo" quase sempre quer dizer "eu comecei no lugar errado" — e lugar errado tem conserto.'
       ],
       en: [
         'The pain is old and well known: good free material exists in abundance, scattered across a thousand places, and hardly anyone tells you the **order**. The outcome is predictable: you start with a framework, get stuck on something you never learned, and conclude you are "not cut out for this".',
-        'The goal is to pull learners out of doubt about their own capacity. In practice, "I cannot do this" almost always means "I started in the wrong place", and that is fixable: you just need the right order.'
+        'The goal is to hand over the whole map in the right order: from bedrock to fluency, bottom-up, no shortcuts. Autonomy comes from knowing the entire field, not from guessing the next step. In practice, "I cannot do this" almost always means "I started in the wrong place" — and the wrong place is fixable.'
       ]
     }
   },
