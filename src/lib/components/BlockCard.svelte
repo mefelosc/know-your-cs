@@ -39,7 +39,7 @@
           ? 'border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass hover:border-stone-400 dark:hover:border-stone-600 hover:-translate-y-1 hover:shadow-xl'
           : 'border-stone-200 dark:border-stone-800 opacity-80 hover:opacity-100'}"
   >
-    <div class="relative h-24 overflow-hidden bg-stone-200 dark:bg-stone-800">
+    <div class="relative h-28 overflow-hidden bg-stone-200 dark:bg-stone-800">
       {#if block.cover?.src}
         <img
           src={block.cover.src}
@@ -71,8 +71,8 @@
         {$locale === 'pt' ? 'Bloco' : 'Block'} {index + 1}/{total}{isNow ? ` · ${$t('continue_here')}` : ''}
       </span>
     </div>
-    <div class="p-3">
-      <p class="font-bold text-sm leading-snug line-clamp-2 {blockDone ? 'opacity-70' : ''}">{block.title}</p>
+    <div class="p-4">
+      <p class="font-bold text-[15px] leading-snug line-clamp-2 {blockDone ? 'opacity-70' : ''}">{block.title}</p>
       <p class="mt-0.5 text-xs text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2">{block.why}</p>
       <p class="mono mt-2 flex items-center gap-3 text-[11px] text-stone-500 tabular-nums">
         <span>{counts[bid] ?? 0} {$locale === 'pt' ? 'recursos' : 'resources'}</span>
