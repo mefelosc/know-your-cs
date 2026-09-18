@@ -70,10 +70,11 @@
   <title>Jornada · Know Your CS</title>
 </svelte:head>
 
-<div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
-  <!-- VITRINE: o campo atual em cartaz, como capa de série -->
-  <header class="pt-2">
-    <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[160px] sm:min-h-[220px] flex">
+<div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 flex flex-col min-h-[calc(100dvh-100px)]">
+  <!-- VITRINE: o campo atual em cartaz, como capa de série. flex-1 = o pulmão:
+       absorve a sobra em tela alta, encosta no min-h em tela baixa. -->
+  <header class="pt-2 flex-1 flex flex-col min-h-[160px] sm:min-h-[220px]">
+    <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 flex-1 flex">
       {#if heroCover}
         <img
           src={heroCover}
