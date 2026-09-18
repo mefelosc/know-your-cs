@@ -70,7 +70,7 @@
 
       <!-- BRIEFING DO CAMPO: capa como fundo do título (billboard, como na home) -->
       <header class="mt-2">
-        <div class="relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[140px] flex">
+        <div class="relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[140px] sm:min-h-[260px] flex">
           <img
             src={field.cover.src}
             alt={field.cover.alt[$locale]}
@@ -80,14 +80,14 @@
           <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
           <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
 
-          <div class="relative mt-auto w-full p-4 sm:p-5">
+          <div class="relative mt-auto w-full p-4 sm:p-6">
             <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
               {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {sc.done}/{sc.total} · {pct}%
             </p>
             <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-60 mt-1.5">
               {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
             </p>
-            <h1 class="serif text-2xl sm:text-3xl mt-1 font-bold tracking-tight">{lbl.title}</h1>
+            <h1 class="serif text-2xl sm:text-4xl mt-1 font-bold tracking-tight">{lbl.title}</h1>
             <p class="hidden sm:block text-sm opacity-80 mt-1 max-w-2xl leading-relaxed line-clamp-2">{field[$locale].tagline}</p>
             <p class="hidden sm:block mono text-[11px] opacity-60 mt-1 tabular-nums">{field[$locale].milestone}</p>
             <div class="mt-2 max-w-md"><ProgressBar value={pct} /></div>
