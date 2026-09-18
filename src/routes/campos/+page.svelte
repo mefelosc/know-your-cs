@@ -165,7 +165,7 @@
           href={open ? `/campo/${s.id}` : undefined}
           class="group relative shrink-0 overflow-hidden rounded-2xl border {done
             ? 'border-stone-900 dark:border-stone-100'
-            : 'border-stone-200 dark:border-stone-800'} {isNext ? 'w-72 sm:w-80' : 'w-56 sm:w-64'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
+            : 'border-stone-200 dark:border-stone-800'} {isNext ? 'w-72 sm:w-80' : 'w-64 sm:w-72'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
             ? 'hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl'
             : 'opacity-75'}"
         >
@@ -199,9 +199,9 @@
               {done ? ($locale === 'pt' ? 'Fechado' : 'Closed') : `${sc.done}/${sc.total} · ${pct}%`}
             </span>
           </div>
-          <div class="p-3">
-            <p class="font-bold text-sm leading-snug line-clamp-1">{meta.name}</p>
-            <p class="mt-1 text-xs text-stone-500 line-clamp-1">{meta.tagline}</p>
+          <div class="p-4">
+            <p class="font-bold text-[15px] leading-snug line-clamp-1">{meta.name}</p>
+            <p class="mt-1 text-xs text-stone-500 line-clamp-2">{meta.tagline}</p>
             <div class="mt-2 h-1 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
               <div class="h-full rounded-full bg-stone-900 dark:bg-stone-100 transition-all" style="width: {pct}%"></div>
             </div>
