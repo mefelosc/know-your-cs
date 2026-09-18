@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { activeSegment, chainBlockCount, chainGlobalIndex } from './chain';
+import type { ChainSegment } from './chain';
+import { FIELDS } from './fields';
+import { fieldTrilhas } from './trilhas';
 import type { Trilha } from './trilhas';
 
 function seg(id: string, bids: string[]) {
@@ -27,5 +30,24 @@ describe('chain', () => {
     expect(activeSegment(offsets, 880)).toBe(1);
     expect(activeSegment(offsets, 2000)).toBe(2);
     expect(activeSegment([], 500)).toBe(-1);
+  });
+
+  it('a cadeia de cada campo costura todos os blocos em estações não vazias', () => {
+    for (const field of FIELDS) {
+      const items: ChainSegment[] = fieldTrilhas(field.id).map((trilha) => ({
+        trilha,
+        done: 0,
+        total: trilha.blockIds.length
+      }));
+      expect(items.length, `${field.id}: sem estações`).toBeGreaterThan(0);
+      for (const s of items) {
+        expect(s.trilha.blockIds.length, `${field.id}/${s.trilha.id}: estação vazia`).toBeGreaterThan(0);
+      }
+      expect(chainBlockCount(items), `${field.id}: blocos fora da cadeia`).toBe(field.blockIds.length);
+      expect(chainGlobalIndex(items, field.blockIds[0]), `${field.id}: primeiro bloco`).toBe(1);
+      expect(chainGlobalIndex(items, field.blockIds[field.blockIds.length - 1]), `${field.id}: último bloco`).toBe(
+        field.blockIds.length
+      );
+    }
   });
 });

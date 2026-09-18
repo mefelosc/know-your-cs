@@ -8,7 +8,6 @@
   import { reviewUnlock } from '$lib/unlock';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
-  import TrilhaRail from '$lib/components/TrilhaRail.svelte';
   import FieldChain from '$lib/components/FieldChain.svelte';
   import { fieldTrilhasProgress } from '$lib/trilhas';
 
@@ -24,18 +23,11 @@
   $: nextOpen = field ? next && isFieldDone($progress, counts, field.id) : false;
   $: firstTodo = field?.blockIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
 
-  // Trilhas do campo: cada trilha vira uma fileira (componente TrilhaRail)
-  // — ou um segmento da cadeia única (FieldChain, piloto no c0).
+  // Trilhas do campo costuradas na cadeia horizontal única (FieldChain).
   $: trilhas = field ? fieldTrilhasProgress($progress, counts, field.id) : [];
 
-  // Piloto da cadeia horizontal única: só o c0 usa FieldChain; os demais
-  // campos seguem no TrilhaRail até o dono aprovar o piloto.
-  const CHAIN_PILOT = new Set(['c0']);
-  $: useChain = field ? CHAIN_PILOT.has(field.id) : false;
-
   function jumpToTrilha(id: string) {
-    const el = useChain ? document.getElementById(`chain-${id}`) : document.getElementById(`trilha-${id}`);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: useChain ? 'center' : 'nearest' });
+    document.getElementById(`chain-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'center' });
   }
 
   $: docTitle = field ? `${field[$locale].name} · Know Your CS` : 'Jornada · Know Your CS';
@@ -148,16 +140,7 @@
         {/each}
       </div>
 
-      {#if useChain}
-        <FieldChain items={trilhas} {firstTodo} fieldDone={sc.done} fieldTotal={sc.total} />
-      {:else}
-        {#each trilhas as item, i (item.trilha.id)}
-          <section id={`trilha-${item.trilha.id}`} class="scroll-mt-20">
-            <TrilhaRail trilha={item.trilha} done={item.done} total={item.total} {firstTodo} order={i} />
-          </section>
-        {/each}
-        <p class="mono mt-2 px-1 text-[11px] text-stone-400 dark:text-stone-600 tabular-nums">{$t('drag_explore')}</p>
-      {/if}
+      <FieldChain items={trilhas} {firstTodo} fieldDone={sc.done} fieldTotal={sc.total} />
 
       {#if sc.done === sc.total && sc.total > 0}
         <div class="mt-4 rounded-2xl border-2 border-stone-900 dark:border-stone-100 p-5 text-center">

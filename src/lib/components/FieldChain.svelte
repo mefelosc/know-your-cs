@@ -3,18 +3,14 @@
    * Cadeia única do campo: TODAS as matérias costuradas num scroll
    * horizontal só, com um cartão-estação ("espaço chave") abrindo cada
    * matéria e uma espinha de posição (matéria atual + progresso do campo).
-   * Piloto no c0; os demais campos seguem no TrilhaRail até o dono aprovar.
    * No celular (<sm) a cadeia vira pilha vertical por matéria.
    */
   import { onMount } from 'svelte';
   import { locale, t } from '$lib/i18n';
-  import { progress, isBlockDone } from '$lib/progress';
-  import { getBlock, resourceCounts } from '$lib/curriculum';
-  import { isBlockOpen } from '$lib/fields';
-  import { reviewUnlock } from '$lib/unlock';
   import { dragscroll } from '$lib/dragscroll';
   import { activeSegment, chainBlockCount } from '$lib/chain';
   import ProgressBar from './ProgressBar.svelte';
+  import BlockCard from './BlockCard.svelte';
   import type { ChainSegment } from '$lib/chain';
 
   export let items: ChainSegment[] = [];
@@ -22,7 +18,6 @@
   export let fieldDone = 0;
   export let fieldTotal = 0;
 
-  $: counts = resourceCounts($locale);
   $: total = chainBlockCount(items);
   $: fieldPct = fieldTotal ? Math.round((fieldDone / fieldTotal) * 100) : 0;
 
@@ -117,68 +112,8 @@
         </div>
       </div>
 
-      {#each seg.trilha.blockIds as bid, i}
-        {@const block = getBlock($locale, bid)?.block}
-        {@const blockDone = isBlockDone($progress, bid, counts[bid] ?? 0)}
-        {@const isOpen = $reviewUnlock || blockDone || isBlockOpen($progress, counts, bid)}
-        {@const isNow = isOpen && !blockDone && bid === firstTodo}
-        {#if block}
-          <svelte:element
-            this={isOpen ? 'a' : 'div'}
-            href={isOpen ? `/bloco/${bid}` : undefined}
-            title={isOpen ? block.title : $t('unlock_hint')}
-            data-bid={bid}
-            class="group relative overflow-hidden rounded-2xl border-2 transition-all duration-200 sm:w-72 sm:shrink-0 {blockDone
-              ? 'border-stone-200 dark:border-stone-800 bg-stone-100/50 dark:bg-white/[0.02]'
-              : isNow
-                ? 'border-stone-900 dark:border-stone-100 bg-[#faf6ee] dark:bg-stone-900/40 glass shadow-lg'
-                : isOpen
-                  ? 'border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass hover:border-stone-400 dark:hover:border-stone-600 hover:-translate-y-1 hover:shadow-xl'
-                  : 'border-stone-200 dark:border-stone-800 opacity-80 hover:opacity-100'}"
-          >
-            <div class="relative aspect-video overflow-hidden bg-stone-200 dark:bg-stone-800">
-              {#if block.cover?.src}
-                <img
-                  src={block.cover.src}
-                  alt=""
-                  draggable="false"
-                  loading="lazy"
-                  class="h-full w-full object-cover pointer-events-none transition-all duration-300 {isOpen ? 'group-hover:scale-105' : 'grayscale group-hover:grayscale-0 group-hover:scale-105'} {isNow ? 'animate-soft-pulse' : ''}"
-                />
-              {/if}
-              <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent pointer-events-none"></div>
-              <span class="absolute left-3 top-3 min-w-9 h-9 px-2 rounded-xl grid place-items-center font-bold text-sm {blockDone
-                ? 'bg-stone-50 text-stone-950'
-                : isNow
-                  ? 'bg-stone-50 text-stone-950'
-                  : 'bg-stone-950/70 text-stone-50 border border-stone-50/30'}">
-                {blockDone ? '✓' : isNow ? '▶' : isOpen ? String(i + 1).padStart(2, '0') : '🔒'}
-              </span>
-              {#if isNow}
-                <span class="mono absolute right-3 top-3 rounded-full bg-stone-50/95 text-stone-950 text-[10px] font-bold uppercase tracking-[0.14em] px-2.5 py-1">
-                  {$t('continue_cta')}
-                </span>
-              {/if}
-              {#if isOpen && !blockDone}
-                <span class="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                  <span class="w-12 h-12 rounded-full bg-stone-50 text-stone-950 grid place-items-center font-bold text-lg">▶</span>
-                </span>
-              {/if}
-              <span class="mono absolute left-3 bottom-2.5 text-[10px] uppercase tracking-[0.15em] text-stone-100 tabular-nums">
-                {$locale === 'pt' ? 'Bloco' : 'Block'} {i + 1}/{seg.total}{isNow ? ` · ${$t('continue_here')}` : ''}
-              </span>
-            </div>
-            <div class="p-4">
-              <p class="font-bold text-[15px] leading-snug line-clamp-2 {blockDone ? 'opacity-70' : ''}">{block.title}</p>
-              <p class="mt-1 text-[13px] text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-2">{block.why}</p>
-              <p class="mono mt-2.5 flex items-center gap-3 text-[11px] text-stone-500 tabular-nums">
-                <span>{counts[bid] ?? 0} {$locale === 'pt' ? 'recursos' : 'resources'}</span>
-                <span>{block.nq} quiz</span>
-                <span class="ml-auto font-bold text-sm">{blockDone ? '✓' : isNow ? '▶' : isOpen ? '→' : '🔒'}</span>
-              </p>
-            </div>
-          </svelte:element>
-        {/if}
+      {#each seg.trilha.blockIds as bid, i (bid)}
+        <BlockCard {bid} index={i} total={seg.total} {firstTodo} klass="sm:w-72 sm:shrink-0" />
       {/each}
     {/each}
   </div>
