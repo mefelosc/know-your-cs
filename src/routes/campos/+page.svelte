@@ -13,6 +13,7 @@
   import { reviewUnlock } from '$lib/unlock';
   import { dragscroll } from '$lib/dragscroll';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
+  import { onDestroy } from 'svelte';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
@@ -57,6 +58,12 @@
 
   let railFields: HTMLElement | null = null;
   let railDone: HTMLElement | null = null;
+
+  // Vitrine cabe na viewport como o campo: marca o html para o rodapé compacto.
+  $: if (typeof document !== 'undefined') document.documentElement.classList.add('kyc-campos');
+  onDestroy(() => {
+    if (typeof document !== 'undefined') document.documentElement.classList.remove('kyc-campos');
+  });
 </script>
 
 <svelte:head>
@@ -65,8 +72,8 @@
 
 <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
   <!-- VITRINE: o campo atual em cartaz, como capa de série -->
-  <header class="pt-6 sm:pt-10">
-    <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[380px] sm:min-h-[440px] flex">
+  <header class="pt-2">
+    <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 min-h-[160px] sm:min-h-[220px] flex">
       {#if heroCover}
         <img
           src={heroCover}
@@ -78,23 +85,23 @@
       <div class="absolute inset-0 bg-gradient-to-t from-stone-950 via-stone-950/42 to-stone-950/5"></div>
       <div class="absolute inset-0 bg-gradient-to-r from-stone-950/62 via-transparent to-transparent"></div>
 
-      <div class="relative mt-auto w-full p-6 sm:p-10">
+      <div class="relative mt-auto w-full p-4 sm:p-5">
         <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
           {$locale === 'pt' ? 'Jornada' : 'Journey'} · {$locale === 'pt' ? 'Campo' : 'Field'}
           {heroIdx + 1}/{FIELDS.length} · {doneFields}/{FIELDS.length}
           {$locale === 'pt' ? 'campos' : 'fields'} · {doneAll}/{allIds.length} {$t('topics')}
         </p>
-        <h1 class="serif text-4xl sm:text-6xl leading-[1.02] mt-2 font-bold max-w-3xl">
+        <h1 class="serif text-2xl sm:text-3xl leading-[1.02] mt-2 font-bold max-w-3xl">
           {heroMeta.name}
         </h1>
-        <p class="mt-3 text-sm sm:text-base opacity-80 leading-relaxed max-w-2xl line-clamp-2">
+        <p class="hidden sm:block mt-1 text-sm opacity-80 leading-relaxed max-w-2xl line-clamp-2">
           {heroMeta.tagline}
         </p>
-        <div class="mt-5 flex flex-wrap items-center gap-3">
+        <div class="mt-3 flex flex-wrap items-center gap-3">
           {#if nextId && heroBlock}
             <a
               href="/bloco/{nextId}"
-              class="rounded-xl bg-stone-50 text-stone-950 font-bold text-sm px-6 py-3 hover:opacity-90 transition-opacity"
+              class="rounded-xl bg-stone-50 text-stone-950 font-bold text-sm px-4 py-2 hover:opacity-90 transition-opacity"
             >
               ▶ {doneAll > 0 ? ($locale === 'pt' ? 'Continuar' : 'Continue') : ($locale === 'pt' ? 'Começar' : 'Start')}
               · {heroBlock.title}
@@ -102,7 +109,7 @@
           {/if}
           <a
             href="/campo/{heroField.id}"
-            class="rounded-xl border border-stone-50/40 font-bold text-sm px-6 py-3 hover:bg-stone-50/10 transition-colors"
+            class="rounded-xl border border-stone-50/40 font-bold text-sm px-4 py-2 hover:bg-stone-50/10 transition-colors"
           >
             {heroScore.done === heroScore.total && heroScore.total > 0
               ? ($locale === 'pt' ? 'Revisar campo →' : 'Review field →')
@@ -112,7 +119,7 @@
             {heroScore.done}/{heroScore.total} · {heroPct}%
           </span>
         </div>
-        <div class="mt-5 flex items-center gap-1.5" aria-hidden="true">
+        <div class="mt-3 flex items-center gap-1.5" aria-hidden="true">
           {#each FIELDS as s}
             {@const done = isFieldDone($progress, counts, s.id)}
             {@const isNext = nextField?.id === s.id}
@@ -130,10 +137,10 @@
     </div>
   </header>
 
-  <div class="mt-4 mb-2"><ReviewUnlock /></div>
+  <div class="mt-2 mb-1"><ReviewUnlock /></div>
 
   <!-- FILEIRA: campos -->
-  <section class="mt-8" aria-label={$locale === 'pt' ? 'Campos' : 'Fields'}>
+  <section class="mt-2" aria-label={$locale === 'pt' ? 'Campos' : 'Fields'}>
     <div class="flex items-center justify-between gap-2 px-1">
       <h2 class="font-bold text-lg sm:text-xl">{$locale === 'pt' ? 'Campos' : 'Fields'}</h2>
       <div class="hidden sm:flex items-center gap-2">
@@ -151,7 +158,7 @@
         >›</button>
       </div>
     </div>
-    <div bind:this={railFields} use:dragscroll class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
+    <div bind:this={railFields} use:dragscroll class="rail mt-2 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
       {#each FIELDS as s, i}
         {@const open = $reviewUnlock || isFieldOpen($progress, counts, s.id)}
         {@const done = isFieldDone($progress, counts, s.id)}
@@ -169,7 +176,7 @@
             ? 'hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl'
             : 'opacity-75'}"
         >
-          <div class="relative aspect-video overflow-hidden bg-stone-200 dark:bg-stone-800">
+          <div class="relative h-28 overflow-hidden bg-stone-200 dark:bg-stone-800">
             {#if cover}
               <img
                 src={cover}
@@ -213,7 +220,7 @@
 
   <!-- FILEIRA: rever (só depois do primeiro bloco feito) -->
   {#if doneRow.length > 0}
-    <section class="mt-8 mb-10" aria-label={$locale === 'pt' ? 'Rever blocos' : 'Watch again'}>
+    <section class="mt-3 mb-2" aria-label={$locale === 'pt' ? 'Rever blocos' : 'Watch again'}>
       <div class="flex items-center justify-between gap-2 px-1">
         <h2 class="font-bold text-lg sm:text-xl">{$locale === 'pt' ? 'Rever blocos' : 'Watch again'}</h2>
         <div class="hidden sm:flex items-center gap-2">
@@ -231,7 +238,7 @@
           >›</button>
         </div>
       </div>
-      <div bind:this={railDone} use:dragscroll class="rail mt-3 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
+      <div bind:this={railDone} use:dragscroll class="rail mt-2 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
         {#each doneRow as bid}
           {@const b = getBlock($locale, bid)?.block}
           {@const pos = fieldPos(bid)}
@@ -241,7 +248,7 @@
               href="/bloco/{bid}"
               class="group relative w-52 sm:w-60 shrink-0 overflow-hidden rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl"
             >
-              <div class="relative aspect-video overflow-hidden bg-stone-200 dark:bg-stone-800">
+              <div class="relative h-16 overflow-hidden bg-stone-200 dark:bg-stone-800">
                 {#if b.cover?.src}
                   <img
                     src={b.cover.src}
@@ -265,6 +272,6 @@
       </div>
     </section>
   {:else}
-    <div class="mb-10"></div>
+    <div class="mb-2"></div>
   {/if}
 </div>
