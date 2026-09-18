@@ -173,11 +173,11 @@
           href={open ? `/campo/${s.id}` : undefined}
           class="group relative shrink-0 overflow-hidden rounded-2xl border {done
             ? 'border-stone-900 dark:border-stone-100'
-            : 'border-stone-200 dark:border-stone-800'} {isNext ? 'w-72 sm:w-80' : 'w-64 sm:w-72'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
+            : 'border-stone-200 dark:border-stone-800'} {isNext ? 'w-80 sm:w-96' : 'w-72 sm:w-80'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
             ? 'hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl'
             : 'opacity-75'}"
         >
-          <div class="relative h-28 overflow-hidden bg-stone-200 dark:bg-stone-800">
+          <div class="relative h-24 overflow-hidden bg-stone-200 dark:bg-stone-800">
             {#if cover}
               <img
                 src={cover}
