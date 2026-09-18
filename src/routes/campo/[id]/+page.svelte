@@ -26,10 +26,6 @@
   // Trilhas do campo costuradas na cadeia horizontal única (FieldChain).
   $: trilhas = field ? fieldTrilhasProgress($progress, counts, field.id) : [];
 
-  function jumpToTrilha(id: string) {
-    document.getElementById(`chain-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'center' });
-  }
-
   $: docTitle = field ? `${field[$locale].name} · Know Your CS` : 'Jornada · Know Your CS';
   $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
 
@@ -107,35 +103,6 @@
           </a>
         </div>
       </header>
-
-      <!-- TRILHAS estilo catálogo: uma fileira por trilha, com progresso e "sua vez" -->
-      <div class="mt-2 flex items-end justify-between gap-3 px-1">
-        <div>
-          <h2 class="font-bold text-lg sm:text-xl">{$t('trilhas_title')}</h2>
-          <p class="mono text-[11px] text-stone-500 tabular-nums">
-            {trilhas.length} {$t('trilha_label').toLowerCase()}s · {sc.total} {$t('topics')}
-          </p>
-        </div>
-      </div>
-
-      <!-- Índice do campo: um chip por categoria, para pular direto sem rolar -->
-      <div class="-mx-1 mt-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        {#each trilhas as item, i (item.trilha.id)}
-          <button
-            type="button"
-            class="mono shrink-0 rounded-full border px-3 py-1 text-[11px] tabular-nums transition-colors
-                   {item.total > 0 && item.done === item.total
-                     ? 'border-emerald-500/60 text-emerald-700 dark:text-emerald-400'
-                     : item.done > 0
-                       ? 'border-stone-300 text-stone-700 dark:border-stone-700 dark:text-stone-300'
-                       : 'border-stone-200 text-stone-400 dark:border-stone-800 dark:text-stone-600'}"
-            on:click={() => jumpToTrilha(item.trilha.id)}
-          >
-            {item.trilha[$locale].name}
-            <span class="opacity-70">{item.done}/{item.total}</span>
-          </button>
-        {/each}
-      </div>
 
       <FieldChain items={trilhas} {firstTodo} fieldDone={sc.done} fieldTotal={sc.total} />
 
