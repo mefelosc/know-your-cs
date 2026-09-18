@@ -73,7 +73,7 @@
 <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 flex flex-col min-h-[calc(100dvh-100px)]">
   <!-- VITRINE: o campo atual em cartaz, como capa de série. flex-1 = o pulmão:
        absorve a sobra em tela alta, encosta no min-h em tela baixa. -->
-  <header class="pt-2 flex-1 flex flex-col min-h-[160px] sm:min-h-[220px]">
+  <header class="pt-2 flex-1 flex flex-col min-h-[150px] sm:min-h-[170px]">
     <div class="billboard-in relative overflow-hidden rounded-3xl bg-stone-950 text-stone-50 flex-1 flex">
       {#if heroCover}
         <img
@@ -92,7 +92,7 @@
           {heroIdx + 1}/{FIELDS.length} · {doneFields}/{FIELDS.length}
           {$locale === 'pt' ? 'campos' : 'fields'} · {doneAll}/{allIds.length} {$t('topics')}
         </p>
-        <h1 class="serif text-2xl sm:text-3xl leading-[1.02] mt-2 font-bold max-w-3xl">
+        <h1 class="serif text-2xl leading-[1.02] mt-2 font-bold max-w-3xl">
           {heroMeta.name}
         </h1>
         <p class="hidden sm:block mt-1 text-sm opacity-80 leading-relaxed max-w-2xl line-clamp-2">
@@ -173,7 +173,7 @@
           href={open ? `/campo/${s.id}` : undefined}
           class="group relative shrink-0 overflow-hidden rounded-2xl border {done
             ? 'border-stone-900 dark:border-stone-100'
-            : 'border-stone-200 dark:border-stone-800'} {isNext ? 'w-80 sm:w-96' : 'w-72 sm:w-80'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
+            : 'border-stone-200 dark:border-stone-800'} {isNext ? 'w-96 sm:w-[27rem]' : 'w-80 sm:w-96'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
             ? 'hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl'
             : 'opacity-75'}"
         >
