@@ -46,7 +46,7 @@
           alt=""
           draggable="false"
           loading="lazy"
-          class="h-full w-full object-cover pointer-events-none transition-all duration-300 {isOpen ? 'group-hover:scale-105' : 'grayscale group-hover:grayscale-0 group-hover:scale-105'} {isNow ? 'animate-soft-pulse' : ''}"
+          class="h-full w-full object-cover pointer-events-none transition-all duration-300 {isOpen ? 'group-hover:scale-105' : 'grayscale group-hover:grayscale-0 group-hover:scale-105'}"
         />
       {/if}
       <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent pointer-events-none"></div>
