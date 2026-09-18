@@ -90,7 +90,7 @@
     on:keydown={onRailKeys}
     on:scroll={sync}
     use:dragscroll
-    class="rail rail-fade mt-1 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none sm:gap-4"
+    class="rail mt-1 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none sm:gap-4"
   >
     {#each stations as seg, si (seg.trilha.id)}
       <!-- ESPAÇO CHAVE: cartão-estação que abre a matéria -->
