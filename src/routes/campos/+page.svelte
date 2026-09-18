@@ -13,7 +13,10 @@
   import { reviewUnlock } from '$lib/unlock';
   import { dragscroll } from '$lib/dragscroll';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
-  import { onDestroy } from 'svelte';
+  import ProgressBar from '$lib/components/ProgressBar.svelte';
+  import { activeSegment } from '$lib/chain';
+  import { LEVELS } from '$lib/curriculum';
+  import { onDestroy, onMount } from 'svelte';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
@@ -58,6 +61,56 @@
 
   let railFields: HTMLElement | null = null;
   let railDone: HTMLElement | null = null;
+
+  // Cadeia da vitrine: níveis costurados numa fileira só (o mesmo desenho da
+  // cadeia de blocos do campo: estação + espinha + snap).
+  $: levelSegs = LEVELS.map((level) => ({
+    level,
+    fields: level.fieldIds.flatMap((id) => {
+      const f = FIELDS.find((s) => s.id === id);
+      return f ? [f] : [];
+    })
+  })).filter((s) => s.fields.length > 0);
+  $: levelDone = levelSegs.map(
+    (s) => s.fields.filter((f) => isFieldDone($progress, counts, f.id)).length
+  );
+
+  let chainScroll = 0;
+  let stationEls: HTMLElement[] = [];
+  $: stationOffsets = stationEls.map((el) => el?.offsetLeft ?? 0);
+  $: activeLevel = activeSegment(stationOffsets, chainScroll);
+  $: activeSeg = activeLevel >= 0 ? levelSegs[Math.min(activeLevel, levelSegs.length - 1)] : levelSegs[0];
+
+  function syncChain() {
+    if (!railFields) return;
+    chainScroll = Math.round(railFields.scrollLeft);
+    stationEls = Array.from(railFields.querySelectorAll<HTMLElement>('[data-station]'));
+  }
+
+  function onChainKeys(e: KeyboardEvent) {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      nudge(railFields, -1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      nudge(railFields, 1);
+    }
+  }
+
+  onMount(() => {
+    syncChain();
+    // Nasce posicionada no campo atual ("sua vez").
+    if (nextField && railFields) {
+      const card = railFields.querySelector<HTMLElement>(`[data-fid="${nextField.id}"]`);
+      if (card) {
+        railFields.scrollTo({
+          left: card.offsetLeft - railFields.clientWidth / 2 + card.clientWidth / 2,
+          behavior: 'auto'
+        });
+        syncChain();
+      }
+    }
+  });
 
   // Vitrine cabe na viewport como o campo: marca o html para o rodapé compacto.
   $: if (typeof document !== 'undefined') document.documentElement.classList.add('kyc-campos');
@@ -140,6 +193,17 @@
 
   <div class="mt-2 mb-1"><ReviewUnlock /></div>
 
+  <!-- ESPINHA DA JORNADA: progresso total + nível atual -->
+  <div class="mt-2 rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2">
+    <div class="flex items-baseline justify-between gap-3">
+      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
+        {$t('level_current')}: <strong class="text-stone-900 dark:text-stone-100">{activeSeg ? activeSeg.level[$locale].name : ''}</strong>
+      </p>
+      <p class="mono shrink-0 text-[11px] text-stone-500 tabular-nums">{doneAll}/{allIds.length} · {pctAll}%</p>
+    </div>
+    <div class="mt-2"><ProgressBar value={pctAll} /></div>
+  </div>
+
   <!-- FILEIRA: campos -->
   <section class="mt-2" aria-label={$locale === 'pt' ? 'Campos' : 'Fields'}>
     <div class="flex items-center justify-between gap-2 px-1">
@@ -159,8 +223,42 @@
         >›</button>
       </div>
     </div>
-    <div bind:this={railFields} use:dragscroll class="rail mt-2 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none">
-      {#each FIELDS as s, i}
+    <div
+      bind:this={railFields}
+      use:dragscroll
+      role="slider"
+      aria-label={$locale === 'pt' ? 'Campos' : 'Fields'}
+      aria-orientation="horizontal"
+      aria-valuemin={0}
+      aria-valuemax={FIELDS.length}
+      aria-valuenow={doneFields}
+      tabindex="0"
+      on:keydown={onChainKeys}
+      on:scroll={syncChain}
+      class="rail mt-2 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none"
+    >
+      {#each levelSegs as seg, si (seg.level.id)}
+        <!-- ESPAÇO CHAVE: cartão-estação que abre o nível -->
+        <div
+          data-station={seg.level.id}
+          class="flex w-52 shrink-0 flex-col justify-between gap-3 overflow-hidden rounded-2xl bg-stone-900 p-4 text-stone-50 dark:bg-stone-100 dark:text-stone-900 sm:w-60"
+        >
+          <div>
+            <p class="mono text-[11px] uppercase tracking-[0.2em] opacity-60 tabular-nums">
+              {$locale === 'pt' ? 'Nível' : 'Level'} {si + 1}/{levelSegs.length}
+            </p>
+            <p class="serif mt-1 text-xl font-bold leading-tight">{seg.level[$locale].name}</p>
+            <p class="mt-1 text-[13px] leading-snug opacity-70">{seg.level[$locale].tagline}</p>
+          </div>
+          <div>
+            <p class="mono text-[11px] opacity-70 tabular-nums">{levelDone[si]}/{seg.fields.length} · {Math.round((levelDone[si] / seg.fields.length) * 100)}%</p>
+            <div class="mt-1.5 h-1 rounded-full bg-stone-50/20 overflow-hidden">
+              <div class="h-full rounded-full bg-stone-50 dark:bg-stone-900 transition-all" style="width: {Math.round((levelDone[si] / seg.fields.length) * 100)}%"></div>
+            </div>
+          </div>
+        </div>
+      {#each seg.fields as s (s.id)}
+        {@const gi = FIELDS.indexOf(s)}
         {@const open = $reviewUnlock || isFieldOpen($progress, counts, s.id)}
         {@const done = isFieldDone($progress, counts, s.id)}
         {@const isNext = !done && nextField?.id === s.id}
@@ -171,6 +269,7 @@
         <svelte:element
           this={open ? 'a' : 'div'}
           href={open ? `/campo/${s.id}` : undefined}
+          data-fid={s.id}
           class="group relative shrink-0 overflow-hidden rounded-2xl border {done
             ? 'border-stone-900 dark:border-stone-100'
             : 'border-stone-200 dark:border-stone-800'} {isNext ? 'w-96 sm:w-[27rem]' : 'w-80 sm:w-96'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
@@ -194,7 +293,7 @@
               : open
                 ? 'bg-stone-950/70 text-stone-50 border border-stone-50/30'
                 : 'bg-stone-950/70 text-stone-50 border border-stone-50/30'}">
-              {done ? '✓' : open ? `C${i}` : '🔒'}
+              {done ? '✓' : open ? `C${gi}` : '🔒'}
             </span>
             {#if open && !done}
               <span class="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -215,6 +314,7 @@
             </div>
           </div>
         </svelte:element>
+      {/each}
       {/each}
     </div>
   </section>

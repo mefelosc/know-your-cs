@@ -47,6 +47,7 @@ const dict = {
   trilhas_title: { pt: 'Trilhas do campo', en: 'Field tracks' },
   trilha_label: { pt: 'Trilha', en: 'Track' },
   chain_current: { pt: 'Trilha atual', en: 'Current track' },
+  level_current: { pt: 'Nível atual', en: 'Current level' },
   fact_track: { pt: 'Trilha', en: 'Track' },
   continue_cta: { pt: 'Continue', en: 'Continue' },
   continue_here: { pt: 'sua vez', en: 'your turn' },

@@ -3,6 +3,7 @@ import { activeSegment, chainBlockCount, chainGlobalIndex } from './chain';
 import type { ChainSegment } from './chain';
 import { FIELDS } from './fields';
 import { fieldTrilhas } from './trilhas';
+import { LEVELS } from './curriculum';
 import type { Trilha } from './trilhas';
 
 function seg(id: string, bids: string[]) {
@@ -48,6 +49,19 @@ describe('chain', () => {
       expect(chainGlobalIndex(items, field.blockIds[field.blockIds.length - 1]), `${field.id}: último bloco`).toBe(
         field.blockIds.length
       );
+    }
+  });
+
+  it('os níveis costuram os 17 campos sem buraco nem repetição', () => {
+    const ids = LEVELS.flatMap((l) => l.fieldIds);
+    expect(ids.length).toBe(FIELDS.length);
+    expect(new Set(ids).size).toBe(FIELDS.length);
+    for (const f of FIELDS) {
+      expect(ids, `campo ${f.id} fora de nível`).toContain(f.id);
+    }
+    for (const l of LEVELS) {
+      expect(l.pt.name.trim().length, `nível ${l.id} sem nome pt`).toBeGreaterThan(0);
+      expect(l.en.name.trim().length, `nível ${l.id} sem nome en`).toBeGreaterThan(0);
     }
   });
 });

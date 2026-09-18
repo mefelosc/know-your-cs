@@ -121,7 +121,7 @@ export const LEVELS: LevelMeta[] = [
   },
   {
     id: 'core',
-    fieldIds: ['c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'],
+    fieldIds: ['c3', 'c4', 'c4b', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'],
     pt: {
       name: 'Core: obrigatório',
       tagline: 'O núcleo que todo graduando cursa: algoritmos, arquitetura, SO, redes, dados, linguagens, engenharia, teoria, distribuídos e segurança.',
