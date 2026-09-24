@@ -17,10 +17,8 @@ const empty: ProgressState = {
   viewed: {}
 };
 
-// Tentativas de quiz por bloco (porta de desbloqueio parcial). Viajam DENTRO da
-// mesma chave kyc-progress-v2 como prop extra `tries` (runtime), sem mudar a
-// interface ProgressState: após o handoff da outra sessão, formalizar o campo
-// em src/lib/types.ts. Leitura sempre tolerante (ausente = {}).
+// Tentativas de quiz por bloco (porta de desbloqueio parcial). Viajam na
+// mesma chave kyc-progress-v2; a leitura tolera payloads antigos sem `tries`.
 type Tries = Record<string, number>;
 
 export function triesOf(p: ProgressState): Tries {

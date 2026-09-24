@@ -63,6 +63,17 @@ describe('article helpers', () => {
     ]);
   });
 
+  it('mantém glossário e links no lugar canônico', () => {
+    const blocks: ContentBlock[] = [
+      { type: 'callout', text: 'x' },
+      { type: 'keyTerms', items: [{ term: 'T', text: 'def' }] },
+      { type: 'links', items: [{ title: 'L', url: 'https://example.com' }] },
+      { type: 'paragraph', text: 'p' },
+      { type: 'lede', text: 'l' }
+    ];
+    expect(orderForLearning(blocks).map((b) => b.type)).toEqual(['lede', 'links', 'paragraph', 'keyTerms', 'callout']);
+  });
+
   it('stepNumbersOrdered numbers headings as Etapas in canonical order', () => {
     const ordered: ContentBlock[] = [
       { type: 'lede', text: 'x' },

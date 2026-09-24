@@ -94,8 +94,8 @@ const dict = {
   },
   tips_3_t: { pt: 'Recordação ativa', en: 'Active recall' },
   tips_3_d: {
-    pt: 'Quiz 100% + explique em voz alta: o esforço de lembrar é o que fixa. Reler e grifar quase não funcionam.',
-    en: '100% quizzes + explain out loud: retrieval effort is what sticks. Rereading and highlighting barely work.'
+    pt: 'Quiz 100% para domínio pleno; após três tentativas, 80% marca uma conclusão parcial. Explique em voz alta: o esforço de lembrar é o que fixa.',
+    en: 'A 100% quiz means full mastery; after three attempts, 80% marks partial completion. Explain out loud: retrieval effort is what sticks.'
   },
   tips_4_t: { pt: 'Constância vence intensidade', en: 'Consistency beats intensity' },
   tips_4_d: {
@@ -111,11 +111,11 @@ const dict = {
   fact_exam: { pt: 'Quiz', en: 'Quiz' },
   fact_questions: { pt: 'questões', en: 'questions' },
   exam_title: { pt: 'Quiz do bloco', en: 'Block quiz' },
-  exam_sub: { pt: 'Só passa com 100%, como numa certificação.', en: 'Only 100% passes, like a certification exam.' },
-  start_exam: { pt: 'Fazer o quiz (100% para passar) →', en: 'Take the quiz (100% to pass) →' },
+  exam_sub: { pt: '100% é domínio pleno; 80% após três tentativas libera a sequência como parcial.', en: '100% is full mastery; 80% after three attempts unlocks the sequence as partial.' },
+  start_exam: { pt: 'Fazer o quiz (100% para domínio) →', en: 'Take the quiz (100% for mastery) →' },
   footer_note: {
-    pt: 'Funciona assim: cada bloco fecha com quiz 100% + recursos vistos · feche o campo para abrir o próximo.',
-    en: 'How it works: each block closes out with a 100% quiz + seen resources · finish the field to open the next.'
+    pt: 'Cada bloco pede recursos vistos + 100% para domínio pleno; após três tentativas, 80% libera como parcial.',
+    en: 'Each block asks for seen resources + 100% for full mastery; after three attempts, 80% unlocks it as partial.'
   },
   circuit_kicker: { pt: 'Jornada · do alicerce à fluência', en: 'Journey · from bedrock to fluency' },
   brief_kicker: { pt: 'uma breve história', en: 'a brief history' },
@@ -138,13 +138,13 @@ const dict = {
     en: 'From the abacus to the learning machine: each block opens the next, and you only move on when you truly master it. Made for everyone who wants to know, for real.'
   },
   chapters_sub: {
-    pt: 'Complete 100% para desbloquear o próximo. Sem pressa: a ordem sugere, a constância conclui.',
-    en: 'Complete 100% to unlock the next. No rush: order suggests, consistency completes.'
+    pt: 'Conclua cada bloco para desbloquear o próximo. 100% é domínio pleno; 80% após três tentativas é avanço parcial.',
+    en: 'Complete each block to unlock the next. 100% is full mastery; 80% after three attempts is partial progress.'
   },
   locked: { pt: 'bloqueado', en: 'locked' },
   unlock_hint: {
-    pt: 'Feche 100% dos campos anteriores para desbloquear',
-    en: 'Finish 100% of previous fields to unlock'
+    pt: 'Conclua os campos anteriores para desbloquear',
+    en: 'Complete the previous fields to unlock'
   },
   gate_locked: { pt: 'bloqueado', en: 'locked' },
   gate_body_a: {
@@ -152,13 +152,13 @@ const dict = {
     en: 'Complete 100% of'
   },
   gate_body_b: {
-    pt: 'para abrir este campo. Cada bloco pede quiz 100% + recursos vistos.',
-    en: 'to unlock this field. Every block asks for a 100% quiz + seen resources.'
+    pt: 'para abrir este campo. Cada bloco pede recursos vistos + domínio pleno ou parcial.',
+    en: 'to unlock this field. Each block asks for seen resources + full or partial mastery.'
   },
   back_chapters: { pt: '← Todos os campos', en: '← All fields' },
   lesson_gate_b: {
-    pt: 'para abrir este bloco. Cada bloco pede quiz 100% + recursos vistos.',
-    en: 'to unlock this block. Every block asks for a 100% quiz + seen resources.'
+    pt: 'para abrir este bloco. Cada bloco pede recursos vistos + domínio pleno ou parcial.',
+    en: 'to unlock this block. Each block asks for seen resources + full or partial mastery.'
   },
   block_not_found: { pt: 'Bloco inexistente', en: 'Block not found' },
   block_locked: { pt: 'Bloco trancado', en: 'Block locked' },
@@ -168,15 +168,15 @@ const dict = {
   start_circuit: { pt: 'Iniciar jornada →', en: 'Start the journey →' },
   start_modal_title: { pt: 'Começar a jornada?', en: 'Start the journey?' },
   start_modal_body: {
-    pt: 'Ao continuar, a jornada começa: os campos abrem em sequência, um por vez, com 100% para avançar. Seu progresso fica salvo neste navegador.',
-    en: 'Continuing starts the journey: fields open in sequence, one at a time, 100% to move on. Your progress stays saved in this browser.'
+    pt: 'Ao continuar, a jornada começa: os campos abrem em sequência, um por vez. Você avança com domínio pleno ou parcial; seu progresso fica salvo neste navegador.',
+    en: 'Continuing starts the journey: fields open in sequence, one at a time. You move on with full or partial mastery; your progress stays saved in this browser.'
   },
   start_modal_go: { pt: 'Começar →', en: 'Start →' },
   start_modal_back: { pt: 'Agora não', en: 'Not now' },
   phase_done_t: { pt: 'Fim do campo!', en: 'Field complete!' },
   phase_done_d: {
-    pt: 'Contato fechado: todos os blocos com quiz 100%. Respire, e energize o próximo.',
-    en: 'Closed contact: every block at a 100% quiz. Breathe, then power up the next one.'
+    pt: 'Contato fechado: todos os blocos concluídos, com domínio pleno ou parcial. Respire e energize o próximo.',
+    en: 'Closed contact: every block is complete, with full or partial mastery. Breathe, then power up the next one.'
   },
   phase_done_next: { pt: 'Ver próximo campo →', en: 'See next field →' },
   phase_done_all_t: { pt: 'Jornada fechada!', en: 'Journey closed!' },
@@ -191,8 +191,8 @@ const dict = {
   exp_title_a: { pt: 'Do alicerce', en: 'From bedrock' },
   exp_title_b: { pt: 'à fluência.', en: 'to fluency.' },
   exp_lede: {
-    pt: 'Um campo por vez. 100% para avançar.',
-    en: 'One field at a time. 100% to move on.'
+    pt: 'Um campo por vez. Domínio pleno ou parcial para avançar.',
+    en: 'One field at a time. Full or partial mastery to move on.'
   },
   exp_next: { pt: 'Continuar', en: 'Continue' },
   briefing_kicker: { pt: 'Briefing da missão', en: 'Mission briefing' },

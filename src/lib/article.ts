@@ -82,8 +82,8 @@ export function extractTocKind(
 /**
  * Ordem canônica de leitura (§wiki-v2): o verbete é uma construção em etapas.
  * Fonte pode vir em qualquer ordem; a UI sempre apresenta:
- * lede → overview → passos (heading/paragraph/list/code/svg/interactive/image)
- * → timeline → figures → video → callout.
+ * lede → overview → passos (heading/paragraph/list/code/links/svg/interactive/image)
+ * → timeline → keyTerms → figures → video → callout.
  * Estável (preserva a ordem relativa dentro de cada grupo).
  */
 export function orderForLearning(blocks: ContentBlock[]): ContentBlock[] {
@@ -97,18 +97,21 @@ export function orderForLearning(blocks: ContentBlock[]): ContentBlock[] {
       case 'paragraph':
       case 'list':
       case 'code':
+      case 'links':
       case 'svg':
       case 'interactive':
       case 'image':
         return 2;
       case 'timeline':
         return 3;
-      case 'figures':
+      case 'keyTerms':
         return 4;
-      case 'video':
+      case 'figures':
         return 5;
-      case 'callout':
+      case 'video':
         return 6;
+      case 'callout':
+        return 7;
       default:
         return 2;
     }

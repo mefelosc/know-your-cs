@@ -33,7 +33,7 @@ export interface FieldMeta {
 /**
  * Trilho de CAMPOS (§4, decisão 2026-09-06): os blocos agrupados em
  * 17 campos (C0 Pré-requisitos → C15 Fluência) exibidos como identidade
- * principal da jornada — sem numeração global "19/273" como rótulo.
+ * principal da jornada — sem numeração global "19/287" como rótulo.
  * Campo N abre com 100% do anterior concluído (cadeado entre campos;
  * dentro do campo e nos blocos, ordem segue sugestão, bloco com cadeado
  * no anterior). Matemática (C1) pode correr em paralelo desde o início.
@@ -51,16 +51,16 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c0',
     papel: 'rampa',
-    blockIds: ['historia-da-computacao', 'babbage-ada-motores', 'von-neumann-modelo', 'transistor-moore', 'era-mainframe-pc', 'unix-c-historia', 'internet-web-origens', 'o-que-e-computacao', 'anatomia-do-computador', 'o-que-e-um-programa', 'limites-da-computacao', 'como-estudar', 'instalacao-ambiente', 'terminal-git', 'historia-do-git', 'introducao-ao-git', 'git-no-dia-a-dia', 'git-avancado', 'internet-como-funciona', 'numeros-codigos', 'numeros-e-operacoes', 'fracoes-porcentagem', 'potencias-raizes', 'algebra-basica', 'funcoes-e-graficos', 'notacao-matematica', 'proposicoes-e-conectivos', 'logica-discreta', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
+    blockIds: ['historia-da-computacao', 'como-estudar', 'o-que-e-computacao', 'numeros-e-operacoes', 'numeros-codigos', 'anatomia-do-computador', 'o-que-e-um-programa', 'instalacao-ambiente', 'terminal-git', 'proposicoes-e-conectivos', 'pensamento-computacional', 'historia-do-git', 'introducao-ao-git', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
     pt: {
       name: 'Campo 0 — Pré-requisitos',
-      tagline: 'História, conceitos, oficina e a matemática do zero: a base antes do primeiro código.',
-      milestone: '1945 · o mapa antes do território'
+      tagline: 'Mapa, representação, aritmética, máquina e método: a rampa antes do primeiro código.',
+      milestone: 'Hoje · chegar ao pseudocódigo verificável'
     },
     en: {
       name: 'Field 0 — Prerequisites',
-      tagline: 'History, concepts, workshop and math from zero: the base before the first line of code.',
-      milestone: '1945 · the map before the territory'
+      tagline: 'Map, representation, arithmetic, machine and method: the ramp before the first code.',
+      milestone: 'Today · reach verifiable pseudocode'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/TI-Silent-700-745-Keyboard-View.JPG/960px-TI-Silent-700-745-Keyboard-View.JPG',
@@ -72,7 +72,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c1',
-    blockIds: ['conjuntos-funcoes', 'teoria-numeros', 'prob-estatistica', 'algebra-linear', 'calculo-otimizacao', 'combinatoria-inducao', 'recorrencias-series', 'grafos-intro', 'big-o'],
+    blockIds: ['fracoes-porcentagem', 'potencias-raizes', 'algebra-basica', 'funcoes-e-graficos', 'notacao-matematica', 'logica-discreta', 'conjuntos-funcoes', 'teoria-numeros', 'prob-estatistica', 'algebra-linear', 'calculo-otimizacao', 'combinatoria-inducao', 'recorrencias-series', 'grafos-intro', 'big-o'],
     pt: {
       name: 'Campo 1 — Matemática',
       tagline: 'A matemática que o código cobra. Pode correr em paralelo desde o início.',
@@ -93,15 +93,15 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c2',
-    blockIds: ['pensamento-computacional', 'python-basico', 'pacotes-ambientes', 'estruturas-essenciais', 'orientacao-objetos', 'tipos-memoria', 'debug-erros', 'testes-design', 'regex-ferramentas'],
+    blockIds: ['python-basico', 'pacotes-ambientes', 'estruturas-essenciais', 'orientacao-objetos', 'tipos-memoria', 'debug-erros', 'testes-design', 'regex-ferramentas'],
     pt: {
       name: 'Campo 2 — Programação',
-      tagline: 'Programar, organizar e testar: o ofício diário.',
+      tagline: 'Do primeiro programa às estruturas, objetos, memória e ferramentas.',
       milestone: '1991 · Python: legível como pseudocódigo'
     },
     en: {
       name: 'Field 2 — Programming',
-      tagline: 'Program, organize and test: the daily craft.',
+      tagline: 'From the first program to structures, objects, memory and tools.',
       milestone: '1991 · Python: readable as pseudocode'
     },
     cover: {
@@ -157,7 +157,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c4',
-    blockIds: ['sinais-analogico-digital', 'amostragem-quantizacao', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'algebra-booleana', 'tabelas-verdade', 'simplificacao-karnaugh', 'portas-logica', 'portas-logicas-familias', 'somadores-subtratores', 'ula-circuitos', 'multiplexadores-decodificadores', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'simuladores-hdl', 'relogio-clock-sincronismo', 'hardware-software', 'cpu-hack'],
+    blockIds: ['transistor-moore', 'sinais-analogico-digital', 'amostragem-quantizacao', 'relogio-clock-sincronismo', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'algebra-booleana', 'tabelas-verdade', 'simplificacao-karnaugh', 'portas-logica', 'portas-logicas-familias', 'somadores-subtratores', 'ula-circuitos', 'multiplexadores-decodificadores', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'simuladores-hdl', 'hardware-software', 'cpu-hack'],
     pt: {
       name: 'Campo 5 — Sistemas digitais',
       tagline: 'Do transistor à máquina: representação, portas, memória e o que roda embaixo.',
@@ -178,7 +178,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c4b',
-    blockIds: ['arquitetura', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes', 'syscall-abi', 'microarquitetura-intro', 'memoria-cache', 'hierarquia-memoria', 'pipeline-paralelismo', 'predicao-desvios', 'paralelismo-simd', 'benchmark-profiling', 'otimizacao-compilador', 'energy-power-wall', 'risc-cisc-arm'],
+    blockIds: ['von-neumann-modelo', 'era-mainframe-pc', 'unix-c-historia', 'arquitetura', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes', 'syscall-abi', 'microarquitetura-intro', 'memoria-cache', 'hierarquia-memoria', 'pipeline-paralelismo', 'predicao-desvios', 'paralelismo-simd', 'benchmark-profiling', 'otimizacao-compilador', 'energy-power-wall', 'risc-cisc-arm'],
     pt: {
       name: 'Campo 6 — Arquitetura e organização',
       tagline: 'ISA, pipeline e cache: onde o software encontra o silício.',
@@ -220,7 +220,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c6',
-    blockIds: ['modelos-osi', 'redes-http', 'ip-subredes', 'roteamento-bgp', 'redes-tcp-dns', 'tcp-udp', 'tls-certificados', 'websocket-grpc', 'sockets-pratica', 'cdn-edge'],
+    blockIds: ['internet-como-funciona', 'internet-web-origens', 'modelos-osi', 'redes-http', 'ip-subredes', 'roteamento-bgp', 'redes-tcp-dns', 'tcp-udp', 'tls-certificados', 'websocket-grpc', 'sockets-pratica', 'cdn-edge'],
     pt: {
       name: 'Campo 8 — Redes',
       tagline: 'Do HTTP ao TCP: pacotes que atravessam o planeta.',
@@ -263,7 +263,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c8',
-    blockIds: ['sintaxe-gramaticas', 'automatos', 'interpretadores-ast', 'bytecode-vm', 'compiladores', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'perfilamento-otimizacao', 'sistemas-tipos', 'paradigmas', 'programacao-logica', 'genericidade-traits', 'tratamento-erros', 'metaprogramacao-macros', 'funcional-avancado', 'concorrencia-linguagens', 'ferramentas-dsl'],
+    blockIds: ['babbage-ada-motores', 'sintaxe-gramaticas', 'automatos', 'interpretadores-ast', 'bytecode-vm', 'compiladores', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'perfilamento-otimizacao', 'sistemas-tipos', 'paradigmas', 'programacao-logica', 'genericidade-traits', 'tratamento-erros', 'metaprogramacao-macros', 'funcional-avancado', 'concorrencia-linguagens', 'ferramentas-dsl'],
     pt: {
       name: 'Campo 10 — Linguagens',
       tagline: 'Reconhecer, traduzir, escolher: autômatos, compiladores e paradigmas.',
@@ -284,7 +284,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c9',
-    blockIds: ['colaboracao', 'clean-code', 'testes-mutuacao', 'apis-web', 'mensageria-eventos', 'caching-estrategias', 'arquitetura-software', 'system-design', 'design-patterns', 'design-patterns-avancado', 'cicd-deploy', 'observabilidade-sre', 'refatoracao-legado'],
+    blockIds: ['git-no-dia-a-dia', 'git-avancado', 'colaboracao', 'clean-code', 'testes-mutuacao', 'apis-web', 'mensageria-eventos', 'caching-estrategias', 'arquitetura-software', 'system-design', 'design-patterns', 'design-patterns-avancado', 'cicd-deploy', 'observabilidade-sre', 'refatoracao-legado'],
     pt: {
       name: 'Campo 11 — Engenharia',
       tagline: 'Construir junto e publicar sempre: do monolito ao deploy.',
@@ -306,7 +306,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c10',
-    blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade', 'indecidibilidade', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'criptografia-informacao'],
+    blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'limites-da-computacao', 'computabilidade', 'indecidibilidade', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'criptografia-informacao'],
     pt: {
       name: 'Campo 12 — Teoria',
       tagline: 'O limite do computável: decidir, reduzir, criptografar.',
@@ -370,7 +370,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c13',
-    blockIds: ['ia-ml', 'busca-planejamento', 'regressao-validacao', 'ml-classico', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'embeddings-rag', 'llms-pratica', 'agentes-mlops', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu', 'nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-tabular', 'capstone-nlp', 'capstone-agente'],
+    blockIds: ['ia-ml', 'busca-planejamento', 'ml-classico', 'nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'regressao-validacao', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'llms-pratica', 'agentes-mlops', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'embeddings-rag', 'arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-tabular', 'capstone-nlp', 'capstone-agente'],
     pt: {
       name: 'Campo 15 — IA',
       tagline: 'Do clássico ao agente: aprender, treinar e pôr em produção.',
@@ -435,7 +435,7 @@ export function fieldLabel(meta: FieldMeta, locale: 'pt' | 'en'): { num: string;
   return { num: String(FIELDS.indexOf(meta)), title: nome };
 }
 
-/** Ordem do trilho: C0 → C21 (lista plana de blocos na ordem sugerida). */
+/** Ordem do trilho: C0 → C15 (17 campos estáveis; lista plana na ordem sugerida). */
 export function fieldOrder(): string[] {
   return FIELDS.flatMap((s) => s.blockIds);
 }

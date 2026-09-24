@@ -613,7 +613,7 @@
     <div class="flex items-start gap-2">
       <div class="min-w-0">
         <p class="font-bold text-sm leading-snug">{$locale === 'pt' ? 'Tudo visto. Pronto para a prova?' : 'All seen. Ready for the quiz?'}</p>
-        <p class="mono mt-1 text-[11px] text-stone-500 tabular-nums">{$locale === 'pt' ? '100% para passar' : '100% to pass'}</p>
+        <p class="mono mt-1 text-[11px] text-stone-500 tabular-nums">{$locale === 'pt' ? '100% para domínio pleno' : '100% for full mastery'}</p>
       </div>
       <button
         type="button"

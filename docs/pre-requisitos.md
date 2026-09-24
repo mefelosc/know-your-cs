@@ -62,7 +62,40 @@ Campos com papel especial ficam registrados em `src/lib/fields.ts`:
 
 ---
 
-## 3. Como colocar conteúdo novo (o procedimento)
+## 3. A rampa do Campo 0
+
+O Campo 0 é **pré-código**, não um curso universitário comprimido. A ordem
+canônica é:
+
+```text
+história → método → computação → aritmética → representação → máquina →
+programa → bancada/terminal → lógica → pensamento computacional →
+Git básico → inglês/pesquisa → comunidade
+```
+
+Ele estabelece o mapa, a representação, o vocabulário de máquina, a bancada
+mínima e o método de recuperação. Python, depuração e testes são o primeiro
+código real e ficam no Campo 2. A régua é `requires` para a próxima tarefa
+concreta; `buildsOn` registra a continuação conceitual e não cria um gate.
+
+Ao editar a rampa, atualize nesta ordem:
+
+```bash
+python3 tools/apply_curriculum.py
+python3 tools/split_curriculum.py
+python3 tools/lint_requires.py --ladder
+npm test
+npm run check
+npm run build
+```
+
+`data/curriculum.*.json`, `src/lib/dados/index.*.json` e os payloads em
+`static/dados/t/` são derivados. O texto-fonte fica em
+`data/articles.*.json`, `data/quiz-v2.*.json`, `data/videos.*.json` e
+`data/covers.json`; `src/lib/fields.ts` e `src/lib/trilhas.ts` são a ordem de
+runtime e devem refletir a mesma sequência.
+
+
 
 1. Escreva o bloco e escolha **1 a 3 pais** — os blocos cujo conteúdo o novo usa.
    Sem pai declarado, ele não tem lugar e a fiscalização reprova.
@@ -89,5 +122,4 @@ python3 tools/lint_requires.py --ladder    # mostra a escada de faixas dos campo
 ## 5. Ao mudar campos
 
 Mover blocos entre campos exige rodar a fiscalização depois: P4 (pai em campo
-anterior) e P7 (escada de faixas) são as que mais quebram. A prova de
-integridade obrigatória é: **273 blocos, mesmos ids, paridade pt/en idêntica**.
+anterior) e P7 (escada de faixas) são as que mais quebram. A prova de integridade obrigatória é: **287 blocos, mesmos ids, paridade pt/en idêntica**.

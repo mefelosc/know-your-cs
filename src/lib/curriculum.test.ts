@@ -3,12 +3,60 @@ import pt from '../../data/curriculum.pt.json';
 import en from '../../data/curriculum.en.json';
 import artsPt from '../../data/articles.pt.json';
 import artsEn from '../../data/articles.en.json';
+import indexPt from './dados/index.pt.json';
+import indexEn from './dados/index.en.json';
 import { FIELDS } from '$lib/fields';
 import type { Area, ContentBlock } from '$lib/types';
 
 const langs = { pt: pt as unknown as Area[], en: en as unknown as Area[] };
 
 describe('curriculum integrity', () => {
+  it('generated index and runtime fields preserve the canonical area order', () => {
+    const generated = [indexPt, indexEn] as unknown as Area[][];
+    for (const [lang, areas] of Object.entries(langs)) {
+      const index = generated[lang === 'pt' ? 0 : 1];
+      expect(areas.map((a) => a.id)).toEqual(index.map((a) => a.id));
+      for (let i = 0; i < areas.length; i++) {
+        expect(index[i].blocks.map((b) => b.id), `${lang}/${areas[i].id}`).toEqual(areas[i].blocks.map((b) => b.id));
+        expect(index[i].blocks.map((b) => b.areaId), `${lang}/${areas[i].id}`).toEqual(areas[i].blocks.map((b) => b.areaId));
+      }
+      for (const field of FIELDS) {
+        const area = areas.find((a) => a.id === field.id)!;
+        expect(area.blocks.map((b) => b.id), `${lang}/${field.id}`).toEqual(field.blockIds);
+      }
+    }
+  });
+
+  it('C0 is the 16-block pre-code ramp and C2 starts real programming', () => {
+    const c0 = langs.pt.find((a) => a.id === 'c0')!;
+    const c2 = langs.pt.find((a) => a.id === 'c2')!;
+    expect(c0.blocks.map((b) => b.id)).toEqual([
+      'historia-da-computacao', 'como-estudar', 'o-que-e-computacao',
+      'numeros-e-operacoes', 'numeros-codigos', 'anatomia-do-computador',
+      'o-que-e-um-programa', 'instalacao-ambiente', 'terminal-git',
+      'proposicoes-e-conectivos', 'pensamento-computacional', 'historia-do-git',
+      'introducao-ao-git', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'
+    ]);
+    expect(c2.blocks.map((b) => b.id)).toEqual([
+      'python-basico', 'pacotes-ambientes', 'estruturas-essenciais',
+      'orientacao-objetos', 'tipos-memoria', 'debug-erros', 'testes-design', 'regex-ferramentas'
+    ]);
+  });
+
+  it('keyTerms blocks have the documented schema and are not empty', () => {
+    for (const areas of Object.values(langs)) {
+      for (const t of areas.flatMap((a) => a.blocks)) {
+        for (const b of t.content ?? []) {
+          if (b.type !== 'keyTerms') continue;
+          expect(b.items.length, t.id).toBeGreaterThanOrEqual(3);
+          for (const item of b.items) {
+            expect(item.term.length, t.id).toBeGreaterThan(1);
+            expect(item.text.length, t.id).toBeGreaterThan(5);
+          }
+        }
+      }
+    }
+  });
   it('toda prova tem 10 questões', () => {
     for (const areas of Object.values(langs)) {
       for (const t of areas.flatMap((a) => a.blocks)) {

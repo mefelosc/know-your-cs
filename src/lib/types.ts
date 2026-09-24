@@ -37,6 +37,8 @@ export type ContentBlock =
   | ({ type: 'code'; language?: string; code: string } & BlockDepth)
   | ({ type: 'timeline'; title?: string; items: { year: string; title: string; text: string }[] } & BlockDepth)
   | ({ type: 'figures'; title?: string; items: FigureItem[] } & BlockDepth)
+  | ({ type: 'keyTerms'; title?: string; items: { term: string; text: string }[] } & BlockDepth)
+  | ({ type: 'links'; title?: string; items: { title: string; url: string }[] } & BlockDepth)
   /** Diagrama inline (código do app, tema-aware) — exceção à regra Commons. */
   | ({ type: 'svg'; id: string; alt: string; caption?: string } & BlockDepth)
   /** Simulação interativa (registry de playgrounds). */
@@ -163,4 +165,6 @@ export interface ProgressState {
   quizBest: Record<string, number>; // blockId -> best score 0..100
   selfCheck: Record<string, SelfCheck>;
   viewed: Record<string, true>; // `${blockId}#${resourceIndex}` -> visto
+  /** Tentativas de quiz por bloco; ausência em dados antigos = 0. */
+  tries?: Record<string, number>;
 }

@@ -2,9 +2,7 @@
 
 Currículo sequencial de Ciência da Computação — **comece do zero, termine sem dúvida**.
 
-Cadeia única de tópicos, estilo faculdade/OSSU: da história da computação aos sistemas distribuídos. Cada etapa desbloqueia a próxima **só com quiz 100% + todo o conteúdo marcado como visto**. Rank global único:
-
-`Calouro → Graduando → Bacharel → Especialista → Mestre → Turing`
+Cadeia única de campos e blocos, no espírito de Bottom Up CS, Teach Yourself CS e OSSU. A jornada tem **17 campos e 287 blocos**; o Campo 0 é uma rampa pré-código e o Campo 2 começa o código real. A ordem é sugestão forte: entre blocos, a próxima tarefa concreta depende do que foi dominado antes.
 
 > Local e privado. Dados só no seu navegador (`localStorage`). Sem backend.
 
@@ -16,7 +14,7 @@ Inspirado em [OSSU](https://github.com/ossu/computer-science), [TeachYourselfCS]
 - **Tailwind CSS v4** — visual minimalista, **claro + escuro** (toggle no header, `src/lib/theme.ts`, sem flash via script em `src/app.html`)
 - **Conteúdo como dados**: `data/curriculum.pt.json` + `data/curriculum.en.json` — **a ordem do JSON é a ordem do curso** (pré-requisito)
 - **i18n PT-BR/EN** com switch no header (`src/lib/i18n.ts`)
-- **Progresso local**: `src/lib/progress.ts` (`kyc-progress-v1`)
+- **Progresso local**: `src/lib/progress.ts` (`kyc-progress-v2`)
 - **Hero interativo**: `src/lib/components/HeroPlayground.svelte` (byte de 8 bits tocável: dec/bin/char) + lógica pura em `src/lib/bits.ts` (testada). Mantém o minimalismo monocromático.
 - **Testes**: Vitest · **Check**: svelte-check
 - **Docker**: só dev (`Dockerfile.dev` + `docker-compose.yml`)
@@ -27,7 +25,7 @@ Inspirado em [OSSU](https://github.com/ossu/computer-science), [TeachYourselfCS]
 cd know-your-cs
 npm install
 npm run dev      # http://localhost:5173
-npm test         # 7 testes (ranks + progressão linear)
+npm test         # suíte Vitest (paridade, campos, pré-requisitos e UI)
 npm run check    # 0 erros
 npm run build && npm run preview
 ```
@@ -36,17 +34,17 @@ npm run build && npm run preview
 
 Definidas em `src/lib/progress.ts` (puras e testadas):
 
-- `PASS_SCORE = 100` — quiz exige 100%, sem exceção
-- `isTopicDone` = quiz 100% **e** todos os recursos (vídeos + leituras + livros) marcados como vistos
-- `isTopicUnlocked` = sequencial: o tópico 0 é livre; o tópico N exige o N−1 concluído
-- `globalScore` = % de tópicos concluídos → rank global (`src/lib/ranks.ts`). **Sem rank por área.**
-- `nextTopicId` = primeiro tópico desbloqueado e não concluído (botão Continuar)
+- `PASS_SCORE = 100` — conclusão plena exige quiz 100% e todos os recursos vistos
+- `isBlockDone` = 100% + checklist de recursos; após 3 tentativas, 80% pode marcar conclusão **parcial** e liberar a sequência
+- `isBlockOpen` = sequência do campo; `isFieldOpen` exige 100% do campo anterior
+- `globalScore` = % de blocos concluídos; sem rank por área
+- `nextBlockId` = próximo bloco que combina portas, pré-requisitos e progresso
 
-Na página do tópico (`src/routes/topic/[id]/+page.svelte`):
+Na página do bloco (`src/routes/bloco/[id]/+page.svelte`):
 
-1. Aba **Estudar**: cada recurso tem checkbox de visto; quiz bloqueado até `vistos == total`
-2. Aba **Quiz**: múltipla escolha uma por vez, explicação imediata; 100% conclui e desbloqueia a próxima etapa
-3. Tópico bloqueado mostra de qual etapa anterior depende, com link direto
+1. Aba **Estudar**: cada recurso tem checkbox de visto; o quiz fica disponível depois do ritual de leitura
+2. Aba **Quiz**: 10 questões em três partes, explicação e revisão; 100% conclui plenamente
+3. A conclusão parcial (80% após três tentativas) destrava a sequência com honestidade
 
 ## Adicionar conteúdo (a cadeia cresce aqui)
 
@@ -71,12 +69,12 @@ Contratos: `options` sempre com 4 itens únicos; `correctIndex` 0–3 **distribu
 
 ## Lições, quizzes e vídeos: fluxo de conteúdo
 
-- **Lições estilo verbete wiki** (modelo: `historia-da-computacao`, 18 blocos + capa): `lede → História → timeline → Contexto → Uso → empresas/atores (`figures`) → keyTerms → video → callout`. Fontes `data/articles.{pt,en}.json` + `data/covers.json` → `topic.content`/`topic.cover` via `python3 tools/apply_curriculum.py`. Blocos: `lede, heading, paragraph, list, image, video (youtubeId), callout, code` + `timeline {year,title,text}[]` + `keyTerms {term,definition}[]` + `figures {name,role,text,src…}[]`. Render: `ArticleBody.svelte` (âncoras + timeline vertical + cards de atores + glossário); capa 21:9 + índice lateral e ficha via `extractToc` (`src/lib/article.ts`); “Aprofunde-se” em cards grandes (`ResourceCards.svelte`). Imagens: só URL verificada (Wikimedia, domínio público) + crédito. **Embeds seguem o idioma**.
-- **Vídeos por idioma**: `data/videos.pt.json` (conteúdo brasileiro bem produzido) e `data/videos.en.json` (só exceções; o padrão EN já é CS50/MIT/3B1B/freeCodeCamp). Por tópico: explicador moderno + filmagem de época quando existir (ex: história tem Manual do Mundo/CrashCourse + ENIAC 1946 do Hagley). **Todo ID do YouTube é verificado via oEmbed antes de entrar**.
-- **Quizzes v2** (`data/quiz-v2.*.json`, mesmos IDs, mesmo `correctIndex` pt/en): distratores plausíveis da mesma categoria + gabarito distribuído. Modelo `historia-da-computacao` tem 6 questões em 3 partes (Conceitos → Aplicação → Pegadinhas); a prova mostra cronômetro e revisão questão por questão.
-- **Quizzes restantes**: embaralhamento determinístico por `qid` (mesma permutação em pt/en) feito pelo script — sem mais “sempre letra A”. O padrão para refinar uma área: adicionar o tópico em `quiz-v2` e rodar o script.
+- **Lições estilo verbete wiki** (modelo: `historia-da-computacao`): `lede → seis etapas → timeline → keyTerms → figures → vídeo → callout`, com duas imagens verificadas. Fontes `data/articles.{pt,en}.json` + `data/covers.json` → `block.content`/`block.cover` via `python3 tools/apply_curriculum.py`. Blocos: `lede, heading, paragraph, list, image, video, callout, code, timeline, keyTerms, figures, links, svg, interactive, overview`. `ArticleBody.svelte` renderiza o glossário em grade; `orderForLearning` fixa a ordem canônica. Capa 16:9, imagens apenas Commons com crédito. **Embeds seguem o idioma**.
+- **Verbo por idioma**: `data/videos.pt.json` usa conteúdo brasileiro com produtores de qualidade; `data/videos.en.json` usa inglês. Por bloco: explicador moderno e, quando existe, filmagem de época. **Todo ID do YouTube é verificado via oEmbed antes de entrar**.
+- **Quizzes v2** (`data/quiz-v2.*.json`, mesmos IDs, mesmo `correctIndex` pt/en): 10 questões, distratores plausíveis, gabarito distribuído e explicações em ambos os idiomas. A prova mostra três partes, cronômetro e revisão questão por questão.
+- **Campos e trilhas**: `src/lib/fields.ts` é a ordem canônica de runtime; `src/lib/trilhas.ts` agrupa a leitura sem alterar gates. `data/curriculum.*.json`, `src/lib/dados/index.*.json` e `static/dados/t/` são gerados; não edite os derivados à mão.
 
-Cadeia atual (28 tópicos): `comeco` (história → hardware/software → bits/bytes → como estudar) → fundamentos → matemática → DSA → sistemas → banco de dados → engenharia → teoria → eletivas.
+Cadeia atual (17 campos, 287 blocos): `C0 Pré-requisitos → C1 Matemática → C2 Programação → C3 Algoritmos → C4 Sistemas digitais → C4b Arquitetura → C5 Sistemas operacionais → C6 Redes → C7 Bancos → C8 Linguagens → C9 Engenharia → C10 Teoria → C11 Distribuídos → C12 Segurança → C13 IA → C14 Aplicadas → C15 Fluência`.
 
 ## Estrutura
 
@@ -84,11 +82,12 @@ Cadeia atual (28 tópicos): `comeco` (história → hardware/software → bits/b
 know-your-cs/
   data/curriculum.pt.json / curriculum.en.json
   src/
-    routes/+page.svelte              # jornada linear (timeline) + rank global
-    routes/area/[id]/+page.svelte    # área com estados 🔒/atual/concluído
-    routes/topic/[id]/+page.svelte   # estudar (checklist) + quiz 100%
-    lib/progress.ts lib/curriculum.ts lib/ranks.ts lib/i18n.ts lib/theme.ts
-    lib/components/QuizPlayer.svelte, RankBadge.svelte, ProgressBar.svelte
+    routes/+page.svelte              # vitrine da Jornada
+    routes/campos/+page.svelte       # mapa dos campos e cadeia
+    routes/campo/[id]/+page.svelte   # campo, trilhas e progresso
+    routes/bloco/[id]/+page.svelte   # estudar (verbete + checklist) + quiz
+    lib/progress.ts lib/curriculum.ts lib/fields.ts lib/trilhas.ts
+    lib/components/QuizPlayer.svelte, ArticleBody.svelte, ResourceCards.svelte
 ```
 
 ## Roadmap

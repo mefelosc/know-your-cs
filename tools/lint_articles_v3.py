@@ -98,7 +98,12 @@ def check_topic(tid: str, blocks: list, lang: str) -> list[str]:
     taught = steps_text(blocks)
     for b in blocks:
         if b["type"] == "keyTerms":
-            for item in b["items"]:
+            if not isinstance(b.get("items"), list) or not 3 <= len(b["items"]) <= 8:
+                errs.append("keyTerms deve ter entre 3 e 8 itens")
+            for item in b.get("items", []):
+                if not isinstance(item.get("term"), str) or not isinstance(item.get("text"), str):
+                    errs.append("keyTerm com schema inválido")
+                    continue
                 if item["term"].lower() not in taught:
                     errs.append(f"keyTerm sem ensino prévio: {item['term']!r}")
     links = [m.group(2) for b in blocks for m in LINK_RE.finditer(json.dumps(b, ensure_ascii=False))]

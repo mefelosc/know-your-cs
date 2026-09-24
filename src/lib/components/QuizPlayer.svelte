@@ -133,7 +133,7 @@
         <div class="h-full rounded-full bg-stone-900 dark:bg-stone-100 transition-all" style="width: {progressPct}%"></div>
       </div>
       <span class="mono text-xs text-stone-500 tabular-nums">{idx + 1}/{questions.length}</span>
-      <span class="mono text-[10px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 ring-1 ring-stone-300 dark:ring-stone-700 rounded-full px-2 py-0.5 whitespace-nowrap">{$locale === 'pt' ? '100% para passar' : '100% to pass'}</span>
+      <span class="mono text-[10px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 ring-1 ring-stone-300 dark:ring-stone-700 rounded-full px-2 py-0.5 whitespace-nowrap">{$locale === 'pt' ? '100% para domínio pleno' : '100% for full mastery'}</span>
     </div>
     <p class="mono text-[11px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400 mb-3">{section}</p>
 

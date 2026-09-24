@@ -110,13 +110,13 @@ export const LEVELS: LevelMeta[] = [
     fieldIds: ['c0', 'c1', 'c2'],
     pt: {
       name: 'Intro: o alicerce',
-      tagline: 'A base antes do resto: pré-requisitos, matemática e os primeiros programas, na ordem que sustenta tudo o que vem depois.',
-      prereq: 'Sem pré-requisito. Comece pelo Campo 0 e siga em ordem.'
+      tagline: 'A base antes do resto: pré-requisitos, matemática e programação, na ordem que sustenta tudo o que vem depois.',
+      prereq: 'Sem pré-requisito. Comece pelo Campo 0; a matemática pode correr em paralelo e o Campo 2 espera a rampa.'
     },
     en: {
       name: 'Intro: bedrock',
-      tagline: 'The base before the rest: prerequisites, math and first programs, in the order that holds up everything after.',
-      prereq: 'No prerequisites. Start at Field 0 and follow in order.'
+      tagline: 'The base before the rest: prerequisites, mathematics and programming, in the order that holds up everything after.',
+      prereq: 'No prerequisites. Start at Field 0; mathematics can run in parallel and Field 2 waits for the ramp.'
     }
   },
   {

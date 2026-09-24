@@ -106,7 +106,7 @@ describe('field layer (fields C0-C21)', () => {
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
     expect(blockNeighbors('historia-da-computacao')).toMatchObject({
       prevId: null,
-      nextId: 'babbage-ada-motores',
+      nextId: 'como-estudar',
       index: 0,
       total: flat.length
     });

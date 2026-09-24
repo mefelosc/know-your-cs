@@ -181,6 +181,28 @@
           {/each}
         </div>
       </section>
+    {:else if b.type === 'keyTerms'}
+      <section class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
+        <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts'))}</h2>
+        <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'Vocabulário para recuperar sem voltar ao texto.' : 'Vocabulary to retrieve without returning to the text.'}</p>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {#each b.items as item}
+            <div class="rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-white/[0.02] px-4 py-3">
+              <p class="mono text-xs font-bold uppercase tracking-[0.12em] text-stone-600 dark:text-stone-300">{@html rt(item.term)}</p>
+              <p class="mt-1 text-[14px] leading-relaxed text-stone-600 dark:text-stone-400">{@html rt(item.text)}</p>
+            </div>
+          {/each}
+        </div>
+      </section>
+    {:else if b.type === 'links'}
+      <section class="mt-6 clear-both rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
+        <h2 class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-2">{@html rt(b.title ?? (locale === 'pt' ? 'Referências' : 'References'))}</h2>
+        <ul class="space-y-1.5 text-[14px] text-stone-700 dark:text-stone-300">
+          {#each b.items as item}
+            <li><a class="underline underline-offset-2 hover:text-stone-950 dark:hover:text-white" href={item.url} target="_blank" rel="noreferrer">{@html rt(item.title)}</a></li>
+          {/each}
+        </ul>
+      </section>
     {:else if b.type === 'svg'}
       <div class="mt-4 clear-both"><InlineSvg id={b.id} alt={b.alt} caption={b.caption} /></div>
     {:else if b.type === 'interactive'}

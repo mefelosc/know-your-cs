@@ -85,12 +85,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Preciso saber programar (ou matemática) antes de começar?', en: 'Do I need to know programming or math before starting?' },
     a: {
       pt: [
-        'Não. A jornada começa na história da computação e no método (terminal, arquivos e lógica) antes de pedir código. O primeiro bloco é justamente para situar o mapa inteiro: [História da computação](/bloco/historia-da-computacao).',
-        'A matemática entra cedo e continua correndo em paralelo, mas não é porteira de tudo: ela sustenta algoritmos e teoria, não o primeiro `for`.'
+        'Não. A jornada começa numa rampa pré-código: mapa, representação, aritmética, máquina, programa como conceito, terminal, lógica, Git básico e pesquisa. O primeiro bloco é [História da computação](/bloco/historia-da-computacao); Python, depuração e testes entram no [Campo 2](/campo/c2), depois da rampa.',
+        'A matemática do Campo 1 pode correr em paralelo desde o início. Ela sustenta algoritmos e teoria, mas não é porteira para entender um primeiro programa.'
       ],
       en: [
-        'No. The journey starts with the history of computing and with method (terminal, files and logic) before asking for code. The very first block is meant to place the whole map: [History of computing](/bloco/historia-da-computacao).',
-        'Math shows up early and keeps running in parallel, but it is not the gate for everything: it underpins algorithms and theory, not your first `for`.'
+        'No. The journey starts with a pre-code ramp: map, representation, arithmetic, machine, program as a concept, terminal, logic, basic Git and research. The first block is [History of computing](/bloco/historia-da-computacao); Python, debugging and tests enter [Field 2](/campo/c2) after the ramp.',
+        'Field 1 mathematics may run in parallel from the start. It underpins algorithms and theory, but it is not the gate for understanding a first program.'
       ]
     }
   },

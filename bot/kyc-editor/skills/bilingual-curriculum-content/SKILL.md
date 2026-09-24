@@ -19,6 +19,7 @@ Author curriculum/narrative content PT-first, then translate to EN, keeping stri
 8. **Wire behavior to the exact control the user named.** A steer or annotated screenshot naming one button while you change another reads as 'nothing changed' — when two controls could plausibly own the behavior, confirm placement first. Make consequential UX unmissable: explicit confirmation (modal) beats subtle microcopy the user will never notice.
 9. **Categorias por assunto nos campos (padrão do dono).** Cada trilha de um campo tem UM assunto só ("git é só com git"); uma progressão do mesmo tema (origem → introdução → uso → avançado) cabe na mesma trilha, o que não cabe é empilhar temas sem relação. Refatorar com `bot/kyc-editor/tools/kyc_field_sync.py <spec.json>` (spec = `{campo: [{id, pt:{name,tagline}, en:{name,tagline}, blocks:[...]}]}`), que reescreve de uma vez a ordem em `data/curriculum.{pt,en}.json`, a lista `blockIds` de `src/lib/fields.ts` e a seção do campo em `src/lib/trilhas.ts`; o runner `kyc_apply_field.sh` aplica um spec, roda os gates e só então commita. **Antes de desenhar o spec**, extrair as arestas internas do campo de `data/requires.json` (pai→filho) e conferir que a ordem nova continua topológica: `lint_requires.py` acusa P4 ("X requer Y, que vem depois no mesmo campo") e o fix é reordenar, não afrouxar a lei.
 7. **Verify green before committing.** Run the test suite + typecheck + static build, then confirm the prerendered output exists (`build/<route>.html` for adapter-static, not `build/<route>/`) and contains a probe string from the new content. Commit one topic per commit with a conventional PT-BR message.
+10. **Raciocínio visível em toda resposta.** O dono não enxerga cadeia de pensamento: cada resposta abre com o que foi visto, o que foi decidido e por quê, antes do resultado. Mecânica pura ganha uma linha de porquê; trade-off ganha o quadro completo; incerteza honesta ganha os caminhos considerados.
 
 ## Escada didática de 6 degraus (padrão do dono, 16/09)
 
@@ -61,7 +62,9 @@ Armadilhas pagas nesta frente:
   (tolerância 10%), então qualquer lote de conteúdo recalcula `src/lib/faq.ts` no MESMO commit. Medir com
   a fórmula do teste (split+soma por campo) — juntar tudo e dividir dá outro número (440k vs 391k reais).
 - **Fan-out de subagents**: um diretório de temporários por lote (`/tmp/escada-c5a/`) — irmãos colidem em
-  `/tmp/spec*.json`; e o brief tem de exigir o `--dry` real antes da entrega.
+  `/tmp/spec*.json`; e o brief tem de exigir o `--dry` real antes da entrega. E confira o artefato com `ls`
+  antes de aplicar: status 'completed' com resumo vago e sem arquivo no disco significa re-disparar com
+  trava explícita de existência do arquivo, nunca aplicar.
 - **Medir CSS gerado sem cair no escaping**: seletor com classe escapada (`.sm\:w-[27rem]`)
   perde a barra em CADA camada (JSON do tool-call → shell → regex/python) e o "0 resultados"
   vira falso-negativo. Regras: (1) nunca escolher o CSS com `ls -t | head -1` (pega o chunk
@@ -100,4 +103,7 @@ Armadilhas pagas nesta frente:
 - After a whole-file rewrite, check the file boundaries (stray closing tags, duplicated headers) — the rewrite path that produced the bulk content is exactly where a leftover lands.
 - Treat Commons `HTTP 429` as transient rate-limit, not a dead source: wait, shrink the batch, sleep between calls, retry — the recheck returns 200.
 - Read attached screenshots before acting — handwritten annotations on them are the requirement and override any guess about which control or page is meant.
-- When the user reports no visible change and source plus bundle check out, debug the serving path before the code: which dev/preview process and port they are actually viewing, whether the build is stale, browser cache (hard refresh). Rebuilding identical code changes nothing they can see.
+- When the user reports no visible change and source plus bundle check out, debug the serving path before the code: which dev/preview process and port they are actually viewing, whether the build is stale, browser cache (hard refresh). Rebuilding identical code changes nothing they can see. Com visão indisponível, medir o screenshot com PIL (largura de faixas por cor, perfil de luminância por linha) decide entre 'código velho servido' e 'cache do navegador'.
+- **Campo novo ou desmembrado entra em `LEVELS.fieldIds` (`src/lib/curriculum.ts`).** Os níveis Intro/Core/Avançado alimentam a vitrine por níveis e os badges por nível na página do bloco: um campo fora da lista some dos dois sem quebrar nenhum gate — só um teste de cobertura total (17 campos, sem buraco nem repetição) pega. Atualizar no mesmo commit.
+- **Posicionamento atlas (decisão do dono).** Caminho certo na ordem certa, bottom-up sem atalho, autonomia por conhecer a área inteira — nunca 'experimente / veja se é para você' nem 'dúvida sobre a própria capacidade'. Vale para nomes/taglines de nível, FAQ e qualquer copy nova (`LEVELS` usa 'alicerce/bedrock').
+- **Sinalização estática, nunca ambiente.** Estado se marca com borda, selo e barra — não com pulsar de opacidade nem fade nas bordas do trilho: no cartão em destaque o pulsar lê como defeito, e o fade come a borda do cartão-estação parado. Regra do dono.

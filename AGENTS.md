@@ -42,10 +42,11 @@ sugestão, não prisão.
 
 ## Conteúdo bilíngue (contratos rígidos)
 
-- `data/curriculum.{pt,en}.json` é GERADO — nunca edite à mão (IDs de campo com
-  prefixo "C": C0–C21). Fontes + script:
+- `data/curriculum.{pt,en}.json` é GERADO — nunca edite à mão (17 campos
+  estáveis: c0, c1, c2, c14, c3, c4, c4b, c5, c6, c7, c8, c9, c10, c11,
+  c12, c13, c15). Fontes + script:
   `data/articles.*.json`, `data/quiz-v2.*.json`, `data/videos.*.json`,
-  `data/covers.json` (capas 21:9, mesmos `src` pt/en, `alt/caption` por idioma),
+  `data/covers.json` (capas 16:9, mesmos `src` pt/en, `alt/caption` por idioma),
   `tools/apply_curriculum.py` (idempotente; re-execução não muda nada).
 - **Links wiki nos verbetes**: sintaxe `[Rótulo](https://…)` nos textos (`richtext.ts`, com
   escape anti-XSS e parênteses balanceados); pt → `pt.wikipedia.org`, en → `en.wikipedia.org`,
@@ -65,23 +66,15 @@ sugestão, não prisão.
   `800px` passou a dar HTTP 400 em arquivos antigos (só larguras da tabela valem).
   Precedentes: um “ID famoso” de sorting estava deletado e foi trocado pelo hub
   Sound of Sorting; ENIAC + Hollerith `800px` quebraram e viraram `960px` via API.
-- **Blocos são verbetes wiki** (modelo: `historia-da-computacao`): ordem didática fixa
-  **O Problema → A Resposta → O Conceito → Termos-chave → Prática → Aprofundar**
-  (+ Auto-checagem 🪞 antes do quiz). Mapeamento no `ContentBlock`: Problema = `lede`
-  (dor, 3–5 frases) + 1º `heading`; Resposta = prosa com ≥1 conflito/fracasso;
-  Conceito = explicação própria (2+ parágrafos + subseções); Termos-chave = `overview`
- /`list` em grid 2 col (3–8 termos, 1 frase cada — reintroduzidos pelo template
-  2026-09-10, reversão autorizada pelo dono); Prática = `code`/`interactive`/`explain`
-  (concreto); Aprofundar = `videos`/`readings`/`books` com `desc` = why (1 frase,
-  obrigatória). `timeline` (4 itens) e `figures` (só nome + links + texto, ZERO
-  retratos) seguem após o Conceito; `video` + `callout` de estudo fecham.
-  Blocos (`ContentBlock` em `src/lib/types.ts`): `lede, heading, paragraph, list,
-  image, video, callout, code` + `timeline {items: {year,title,text}[]}` +
-  `figures {items: {name,years?,role,text,src?,alt?,credit?,creditUrl?}[]}` (atores:
-  pessoas + empresas, retratos verificados no Commons). Página do tópico tem capa
-  (`topic.cover`, 21:9, só Commons verificado) + ficha lateral +
-  índice “Nesta página” (`src/lib/article.ts`: `slugify`, `extractToc`) e seção
-  “Aprofunde-se” em cards grandes por tipo (`ResourceCards.svelte`).
+- **Blocos são verbetes wiki** (modelo: `historia-da-computacao`): a escada didática fixa é **História primeiro → Por dentro → Na prática → Onde isto se encaixa → Armadilhas clássicas → Exemplo guiado**.
+  **O texto de cada bloco tem seis etapas; `keyTerms` é o glossário em grade depois delas.**
+  (+ Auto-checagem 🪞 antes do quiz). O verbete é uma construção em seis etapas; o glossário vem depois.
+  A prática é concreta (`code`, `interactive` ou `explain`); o aprofundamento usa
+  `videos`, `readings` e `books` com `desc` explicando por que o recurso vale o
+  tempo. `timeline` tem quatro itens e `figures` traz só nome, links e texto —
+  ZERO retratos. Página do bloco tem capa 16:9, ficha lateral, índice “Nesta
+  página” (`src/lib/article.ts`) e cards “Aprofunde-se” (`ResourceCards.svelte`).
+  `ContentBlock` inclui `keyTerms`, `links`, `svg`, `interactive` e `overview`.
 - **Vídeos por tópico**: explicador moderno por idioma (PT BR / EN) + filmagem de
   época quando existir (mesmo ID pt/en, ex: ENIAC 1946 via Hagley). PT evita canais
   amadores: prefira Manual do Mundo, Ciência Todo Dia, UNIVESP, Curso em Vídeo, Bóson.
