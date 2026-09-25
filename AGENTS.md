@@ -5,12 +5,12 @@
 
 ## Visão
 
-Currículo de Ciência da Computação no espírito OSSU
-([cs.ossu.dev](https://cs.ossu.dev/)): o usuário sai da dúvida sobre a própria
-capacidade e “compila” conhecimento do básico (história, hardware, bits) aos
-sistemas distribuídos, em 3 níveis — **Intro** (experimente), **Core**
-(obrigatório) e **Avançado** (eletivas por interesse). Sem cadeado: ordem é
-sugestão, não prisão.
+Atlas da computação no espírito OSSU
+([cs.ossu.dev](https://cs.ossu.dev/)): o usuário conhece a área inteira na
+ordem certa — do alicerce (história, hardware, bits) aos sistemas
+distribuídos — em 3 níveis — **Intro** (o alicerce), **Core**
+(obrigatório) e **Avançado** (eletivas por interesse). Ordem bottom-up, sem
+atalho: a sequência é sugestão forte, não prisão.
 
 ## Stack e arquitetura
 
