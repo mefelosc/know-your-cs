@@ -51,7 +51,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c0',
     papel: 'rampa',
-    blockIds: ['historia-da-computacao', 'como-estudar', 'o-que-e-computacao', 'numeros-e-operacoes', 'numeros-codigos', 'anatomia-do-computador', 'o-que-e-um-programa', 'instalacao-ambiente', 'terminal-git', 'proposicoes-e-conectivos', 'pensamento-computacional', 'historia-do-git', 'introducao-ao-git', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'],
+    blockIds: ['por-que-computar', 'historia-da-computacao', 'como-estudar', 'o-que-e-computacao', 'numeros-e-operacoes', 'numeros-codigos', 'anatomia-do-computador', 'o-que-e-um-programa', 'proposicoes-e-conectivos', 'pensamento-computacional', 'instalacao-ambiente', 'terminal-e-shell', 'git-essencial', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss', 'primeiro-repositorio'],
     pt: {
       name: 'Campo 0 — Pré-requisitos',
       tagline: 'Mapa, representação, aritmética, máquina e método: a rampa antes do primeiro código.',

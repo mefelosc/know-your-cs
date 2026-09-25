@@ -27,15 +27,16 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('C0 is the 16-block pre-code ramp and C2 starts real programming', () => {
+  it('C0 is the 17-block pre-code ramp and C2 starts real programming', () => {
     const c0 = langs.pt.find((a) => a.id === 'c0')!;
     const c2 = langs.pt.find((a) => a.id === 'c2')!;
     expect(c0.blocks.map((b) => b.id)).toEqual([
-      'historia-da-computacao', 'como-estudar', 'o-que-e-computacao',
-      'numeros-e-operacoes', 'numeros-codigos', 'anatomia-do-computador',
-      'o-que-e-um-programa', 'instalacao-ambiente', 'terminal-git',
-      'proposicoes-e-conectivos', 'pensamento-computacional', 'historia-do-git',
-      'introducao-ao-git', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss'
+      'por-que-computar', 'historia-da-computacao', 'como-estudar',
+      'o-que-e-computacao', 'numeros-e-operacoes', 'numeros-codigos',
+      'anatomia-do-computador', 'o-que-e-um-programa', 'proposicoes-e-conectivos',
+      'pensamento-computacional', 'instalacao-ambiente', 'terminal-e-shell',
+      'git-essencial', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss',
+      'primeiro-repositorio'
     ]);
     expect(c2.blocks.map((b) => b.id)).toEqual([
       'python-basico', 'pacotes-ambientes', 'estruturas-essenciais',

@@ -21,6 +21,10 @@ Author curriculum/narrative content PT-first, then translate to EN, keeping stri
 7. **Verify green before committing.** Run the test suite + typecheck + static build, then confirm the prerendered output exists (`build/<route>.html` for adapter-static, not `build/<route>/`) and contains a probe string from the new content. Commit one topic per commit with a conventional PT-BR message.
 10. **Raciocínio visível em toda resposta.** O dono não enxerga cadeia de pensamento: cada resposta abre com o que foi visto, o que foi decidido e por quê, antes do resultado. Mecânica pura ganha uma linha de porquê; trade-off ganha o quadro completo; incerteza honesta ganha os caminhos considerados.
 
+## Premissa antes do rascunho (redesenho encomendado)
+
+Quando o dono pede para refazer conteúdo, travar a premissa em rodadas de clarify (≤5 perguntas por rodada, opção recomendada primeiro) ANTES de escrever ou encomendar qualquer rascunho; gravar cada resposta no contrato (`memory.md` ou equivalente) e só então disparar pesquisa e rascunhos. Inspiração de tom vinda do dono ('como X fez por Y') é direção INTERNA: mora no contrato, nunca vira referência citada no conteúdo.
+
 ## Escada didática de 6 degraus (padrão do dono, 16/09)
 
 Todo bloco tem SEIS degraus, com o mesmo nome e a mesma ordem, nos dois idiomas. O subtítulo
@@ -43,6 +47,11 @@ Régua e aplicador:
   bloco inteiro e que só aparece na hora de aplicar.
   O aplicador compõe os títulos pela régua, recusa spec fora dela e reescreve as referências
   internas ("Etapa 3") conforme onde o conteúdo de cada etapa antiga caiu.
+- Bloco novo ou reescrita integral: `python3 bot/kyc-editor/tools/kyc_bloco_apply.py <id> [--dry]`
+  valida o pacote do rascunho (`article/quiz/meta` em `bot/kyc-editor/notes/`: `check_topic` nos dois
+  idiomas, tell ≤1.15, dedup de vídeos contra todo o atlas, capa única, scan de travessão,
+  round-trip de indent por arquivo) e grava nas 5 fontes sem commitar; estrutura (ordem,
+  `fields.ts`, `trilhas.ts`) continua manual + `apply_curriculum.py`.
 
 Armadilhas pagas nesta frente:
 
@@ -61,10 +70,24 @@ Armadilhas pagas nesta frente:
 - **Contagens do FAQ**: `src/lib/faq.dados.test.ts` trava blocos, quiz, recursos E a contagem de palavras
   (tolerância 10%), então qualquer lote de conteúdo recalcula `src/lib/faq.ts` no MESMO commit. Medir com
   a fórmula do teste (split+soma por campo) — juntar tudo e dividir dá outro número (440k vs 391k reais).
+- **Vídeo playlist/canal carrega `thumb`**: o teste de integridade exige `thumb` explícito em toda
+  entrada de `data/videos.*.json` sem `watch?v=` (playlists, canais), e a exceção é por título exato
+  (`${t.id}: ${v.title}`). Rascunho que reescreve vídeos PRECISA copiar o `thumb` VERBATIM da entrada
+  atual — auditar com diff contra o HEAD (`thumb no HEAD?`) antes de aplicar, e o aplicador reprova
+  playlist/canal sem `thumb`.
+- **Bloco novo entra em `ESCADA_TOPICS`**: `lint_didatica --todo` lista como "fora" todo tópico fora do
+  conjunto (mesmo com os 6 degraus certos); bloco removido sai do conjunto no mesmo commit.
+- **Ordem de requires decide a profundidade do atlas**: `lint_requires` computa profundidade pelo
+  caminho mais longo, então cadeia linear longa no C0 (+3 níveis) propaga +3 para centenas de blocos
+  rio abaixo (P6/P7 acusam em c2/c13). Manter requires do C0 em arbusto (profundidade ≈ HEAD) e conferir
+  com diff de profundidades velho×novo antes de commitar.
 - **Fan-out de subagents**: um diretório de temporários por lote (`/tmp/escada-c5a/`) — irmãos colidem em
   `/tmp/spec*.json`; e o brief tem de exigir o `--dry` real antes da entrega. E confira o artefato com `ls`
   antes de aplicar: status 'completed' com resumo vago e sem arquivo no disco significa re-disparar com
-  trava explícita de existência do arquivo, nunca aplicar.
+  trava explícita de existência do arquivo, nunca aplicar. Para frentes de vários blocos, manter UM brief
+  versionado (`bot/kyc-editor/notes/<frente>-brief-rascunho.md`) como contrato de qualidade de todos os
+  rascunhos, com conjunto de entrega uniforme e autochecagem (lint, tell, dedup, `ls`) que o subagent roda
+  antes de responder.
 - **Medir CSS gerado sem cair no escaping**: seletor com classe escapada (`.sm\:w-[27rem]`)
   perde a barra em CADA camada (JSON do tool-call → shell → regex/python) e o "0 resultados"
   vira falso-negativo. Regras: (1) nunca escolher o CSS com `ls -t | head -1` (pega o chunk
@@ -79,7 +102,7 @@ Armadilhas pagas nesta frente:
 - **JSON indent varies per file in know-your-cs**: probe BOTH `indent=1` and `indent=2` with the round-trip check (`json.dumps(d, ensure_ascii=False, indent=N) + '\n' == raw`) before writing — `data/articles.*.json` round-trip on 1; `data/quiz-v2.*.json` and `data/curriculum.*.json`/`data/videos.*.json` on 2 (o `kyc_qfix.py` ainda assume 1 e aborta nesses arquivos). Never assume, or one write reformats the whole file.
 - **Reescrita de seção em `trilhas.ts`**: a ÚLTIMA seção do objeto `TRILHAS` fecha com `  ]` sem vírgula (`  ],?\n` no regex) — padrão com vírgula obrigatória falha só no último campo e o erro aparece como 'campo c15 não casou'.
 - **Runner automatizado: `git add` escopado, nunca `-A`.** Com subagents/teammates trabalhando no mesmo repo, `git add -A` varre os artefatos em progresso deles para dentro do seu commit; listar os caminhos que o seu passo realmente toca (`data/curriculum.*.json`, `src/lib/fields.ts`, `src/lib/trilhas.ts`, `src/lib/dados/`). **Incluir `static/dados`**: `apply_curriculum.py` regenera `static/dados/t/<bloco>.json` a cada edição de conteúdo, e esquecer esse caminho deixa os dados pré-renderizados do site velhos e a árvore suja depois do commit.
-- **`npm test | grep` mascara o vermelho.** `grep` acha a linha "Tests N passed" no log *mesmo quando o vitest sai com código 1*, e o `&&` seguinte commita em cima de teste quebrado. Rodar os gates com `bash bot/kyc-editor/tools/kyc_gates.sh` (redireciona o log, checa o exit code do `npm test` e aborta) — foi assim que um commit saiu com 1 teste vermelho (mínimo de 3 itens em `figures`) e precisou de um `fix(figures)` depois.
+- **`npm test | grep` mascara o vermelho.** `grep` acha a linha "Tests N passed" no log *mesmo quando o vitest sai com código 1*, e o `&&` seguinte commita em cima de teste quebrado. Rodar os gates com `bash bot/kyc-editor/tools/kyc_gates.sh` (redireciona o log, checa o exit code do `npm test` e aborta; vale para qualquer pipe — `cmd | tail` mostra o exit do `tail`, não do comando) — foi assim que um commit saiu com 1 teste vermelho (mínimo de 3 itens em `figures`) e precisou de um `fix(figures)` depois.
 - **Trava real de `figures`: mínimo de 3 itens por bloco** (`curriculum.test.ts`), além de nome com link wiki, `years`, `role` e `text`. Ao montar o lote, confirmar que cada `name` tem página no idioma certo (pt → pt.wikipedia, en → en.wikipedia) e ≥3 atores por bloco, senão o teste acusa `expected 2 to be greater than or equal to 3`.
 - **`keyTerms` exige ensino prévio LITERAL** (`tools/lint_articles_v3.py`): cada `term` tem de aparecer como substring (case-insensitive) no texto do verbete que vem ANTES de `timeline/figures/keyTerms/video/callout` — a régua é `steps_text()` = `json.dumps` de cada bloco até o primeiro desses cortes, tudo em minúsculas. Termo com parêntese, sigla expandida ou grafia alternativa (`Flip-flop JK` vs `JK flip-flop`, `Memory hierarchy` vs `hierarchy of memory`, `ISA (conjunto de instruções)` vs `ISA`) FALHA: ou renomear o termo para a grafia do corpo, ou nomear a ideia numa frase existente do corpo (nos dois idiomas). Ao encomendar lotes de keyTerms a subagents, mandar rodar essa checagem ANTES de entregar — 98 de 107 termos voltaram desalinhados na primeira onda.
 - **URLs de wiki com parêntese ou acento** (`..._(mathematician)`, `Paul_Erdős`): o regex de extração corta no `)` interno e o `urllib` recusa não-ASCII. Percent-encodar o parêntese no próprio spec (`Neil_Robertson_%28mathematician%29`) e usar `urllib.parse.quote(url, safe=':/%?#&=()')` antes do `urlopen`. Commons/Wikipédia devolvem `429` em rajada: dormir 4s e repetir (é transitório).
@@ -107,3 +130,4 @@ Armadilhas pagas nesta frente:
 - **Campo novo ou desmembrado entra em `LEVELS.fieldIds` (`src/lib/curriculum.ts`).** Os níveis Intro/Core/Avançado alimentam a vitrine por níveis e os badges por nível na página do bloco: um campo fora da lista some dos dois sem quebrar nenhum gate — só um teste de cobertura total (17 campos, sem buraco nem repetição) pega. Atualizar no mesmo commit.
 - **Posicionamento atlas (decisão do dono).** Caminho certo na ordem certa, bottom-up sem atalho, autonomia por conhecer a área inteira — nunca 'experimente / veja se é para você' nem 'dúvida sobre a própria capacidade'. Vale para nomes/taglines de nível, FAQ e qualquer copy nova (`LEVELS` usa 'alicerce/bedrock').
 - **Sinalização estática, nunca ambiente.** Estado se marca com borda, selo e barra — não com pulsar de opacidade nem fade nas bordas do trilho: no cartão em destaque o pulsar lê como defeito, e o fade come a borda do cartão-estação parado. Regra do dono.
+- **Smoke-test de CLI nova com argumento inválido.** Depois de escrever um script com `main()`, rodar uma vez com um argumento inexistente: o esperado é falhar com erro legível (arquivo não encontrado, uso), nunca sair 0 em silêncio — saída vazia com exit 0 quase sempre é `main()` nunca chamada (falta o `if __name__ == "__main__"`).

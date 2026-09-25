@@ -104,10 +104,16 @@ describe('field layer (fields C0-C21)', () => {
   it('fieldOrder cobre tudo e neighbors navegam o trilho', () => {
     const flat = fieldOrder();
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
-    expect(blockNeighbors('historia-da-computacao')).toMatchObject({
+    expect(blockNeighbors('por-que-computar')).toMatchObject({
       prevId: null,
-      nextId: 'como-estudar',
+      nextId: 'historia-da-computacao',
       index: 0,
+      total: flat.length
+    });
+    expect(blockNeighbors('historia-da-computacao')).toMatchObject({
+      prevId: 'por-que-computar',
+      nextId: 'como-estudar',
+      index: 1,
       total: flat.length
     });
     expect([null, 'futuro-tendencias']).toContain(blockNeighbors('etica-tecnologia').nextId);
