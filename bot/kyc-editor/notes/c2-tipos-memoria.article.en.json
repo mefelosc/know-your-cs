@@ -1,0 +1,247 @@
+[
+ {
+  "text": "You write `b = a`, change one item through `b`, and the new item shows up in `a`; you copy the list with `c = a[:]`, edit a nested item, and the change leaks again. It is neither a bug nor magic: a name in Python is a reference, copying has two levels, and every object carries a count of who points at it. This block opens up the interpreter memory: identity, equality, copying and the collector that cleans what nobody uses anymore.",
+  "type": "lede"
+ },
+ {
+  "text": "Step 1 — History first: the counter that has cleaned up from the start",
+  "type": "heading"
+ },
+ {
+  "text": "Keeping a value alive beyond the line that created it is an old idea: the [Williams tube](https://en.wikipedia.org/wiki/Williams_tube), from 1947, was the first memory that survived with the machine on, and ever since every system answers the same pair of questions: where the value lives, and until when. In [CPython](https://en.wikipedia.org/wiki/CPython), the answer has always had a counter in the middle: every object knows how many references point at it, and reference counting is the primary cleanup mechanism, as the language's own documentation states. When the last name lets go of the object, the count reaches zero and the memory comes back right away, with no periodic sweep in between.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Williams tube, one of the first memory devices",
+  "caption": "The Williams tube, 1947: the first memory that survived with the machine on, the starting point of the question that opens this block.",
+  "credit": "Photo by Sk2k52, CC BY-SA 4.0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Williams-tube.jpg",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Williams-tube.jpg/960px-Williams-tube.jpg",
+  "type": "image"
+ },
+ {
+  "text": "Cleaning up on its own, by the way, was not born in Python: the idea of [garbage collection](https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)) appeared in [Lisp](https://en.wikipedia.org/wiki/Lisp_(programming_language)), in 1959, with the promise that the machine gives back what the program forgot. Reference counting is the deterministic version of that promise, the one where the object dies at the exact instant it loses its last name. The price is built in: the counter is a field present in every object, every copied reference costs an addition, and whoever measures Python memory cost runs into this detail everywhere.",
+  "type": "paragraph"
+ },
+ {
+  "text": "But counting had a hole, and it showed up early: two objects pointing at each other form a cycle, their counters never reach zero and the pair becomes garbage nobody releases. In October 2000, Python 2.0 closed the door with a cycle collector, the `gc` module, which every so often looks for groups of unreachable objects and gives them all back at once. Ever since, CPython combines the two mechanisms, counting for the common case and the cycle collector for the leftovers, and that design came back to the centre of the language when the free-threaded mode (Python 3.13 and 3.14) reopened the problem of counting references while more than one line touches the same objects.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 2 — How it works: object, identity and equality",
+  "type": "heading"
+ },
+ {
+  "text": "In Python, every value is an [object](https://en.wikipedia.org/wiki/Object_(computer_science)): a block of memory with three things inside. The type, which decides which operations exist; the value being held; and the identity, the address where it lives, returned by `id()` and stable for as long as the object exists. From that split come the two questions beginners mix up: `==` compares values and answers 'do they mean the same?'; `is` compares identities and answers 'are they the same object?'. Two dictionaries with the same contents answer `True` to `==` and `False` to `is`.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "1 GiB SDRAM memory module",
+  "caption": "A 1 GiB module up close: Python objects live in memory like this, byte by byte under the interpreter's care.",
+  "credit": "Photo by Sassospicco, CC BY-SA 2.5, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:RAM_module_SDRAM_1GiB.jpg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/RAM_module_SDRAM_1GiB.jpg/960px-RAM_module_SDRAM_1GiB.jpg",
+  "type": "image"
+ },
+ {
+  "text": "The interpreter reuses objects in two cases that everyone discovers the hard way, by breaking something. Small integers, from −5 to 256, are kept from startup and are always the same object; from 257 upwards, every computation builds a new object. Strings follow a similar rule, string interning: literals the compiler recognises as equal may be a single object, while a string built at runtime is always new. None of this is a promise of the language, it is a CPython implementation detail, and that is exactly the detail that makes `is` work in the small example and fail in the large program.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Mutable and immutable decide what sharing means. Number, string and tuple are [immutable](https://en.wikipedia.org/wiki/Immutable_object): no operation changes the object, all of them return a new object, and `x = x + 1` only rebinds the name to the result. List, dictionary and set are mutable: `append` and `update` change the same object, and every name pointing at it sees the change. Copying follows the same line: the shallow copy (`copy.copy`, or the slice `my_list[:]`) creates a new wrapper holding the same references inside; the deep copy (`copy.deepcopy`) goes down and rebuilds each level. And a function argument is always the reference, never the contents: a function that calls `append` on the list it receives changes the caller's list, and only rebinding the parameter (`xs = []`) protects the outside.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Underneath it all runs the count. Every object carries how many references point at it, and `sys.getrefcount` shows the number, with an adjustment: the call itself holds an extra reference, so the reading always shows up one higher. A new name adds one, a `del` subtracts one, and the object that reaches zero leaves right away; if it sits in a cycle, the counter never reaches zero and the cleanup is left to the collector, which Step 3 shows running. And how much does what you stored weigh? `sys.getsizeof` returns the size of the object itself, the wrapper, not of what it points at: that is why a list of integers is not a vector of integers. The list stores one reference per slot, and each integer is a separate object with its own header; measuring only the wrapper underestimates the real cost, and measuring both starts to be honest.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 3 — In practice: two experiment files in the terminal",
+  "type": "heading"
+ },
+ {
+  "text": "The evidence in this block comes from the interpreter, not from the reader's memory, so the practice is to run small experiments and read the output calmly. The first file shows identity, equality and integer reuse:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# memoria.py :: identity, equality and reuse\nimport sys\n\na = [1, 2, 3]\nb = a                              # b is another name for the SAME list\nprint(a is b, a == b)              # True True: same identity and same value\nb.append(4)\nprint(a)                           # [1, 2, 3, 4]: it changed under both names\nprint(sys.getrefcount(a))          # 3: a, b and the call's own argument\n\np = int(\"256\")\nq = int(\"256\")\nprint(p is q)                      # True: a small integer is reused\nr = int(\"257\")\ns = int(\"257\")\nprint(r is s)                      # False: out of range, new object per call\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Reading the output is the content. `a is b` and `a == b` print `True` because there is a single object, and the `append` on the next line confirms it: the change showed up in `a`. `getrefcount` returns 3, one above the two names, because the call's argument counts as a reference; whoever hunts a memory leak with that number has to discount the adjustment. And the pair of integers shows the border: `int(\"256\")` returns the stored object, `int(\"257\")` builds a new one on each call, so `is` answers `True` on one line and `False` on the other.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The second file goes down to counting in a hard case, the cycle that escapes it, and ends with the weight of what was stored:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# track.py :: cycle, collector and weight\nimport gc\nimport sys\n\nitems = []\nitems.append(items)                # a cycle: the list points at itself\nprint(sys.getrefcount(items))      # 3: name, self-reference and argument\ndel items                          # the name is gone, the count is not zero\nprint(gc.collect())                # a number above zero: the collector cleaned\nprint(sys.getsizeof([1, 2, 3]))    # 88 on this machine: wrapper only\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Two stories in the output. The counter of the list in a cycle shows 3, and even after the `del` it never reaches zero, because the object keeps pointing at itself; it is `gc.collect()` that finds the unreachable group and gives it all back, printing at least 1. The last line answers 'how much does it weigh' with the distinction the rest of the course uses: the number measures the list wrapper, the slots of references, not the integers it points at, which are separate objects (the exact value varies with version and platform; run it on yours and compare). Run the file twice: the reference count does not change, the collector number may vary, and the difference between the two is already the lesson.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 4 — Where this fits and what it is for: the basement of the field and the three hooks",
+  "type": "heading"
+ },
+ {
+  "text": "This block is the basement of the field. Essential Python taught you to store a value, Lists, dictionaries and sets taught you to collect, Objects and classes taught you to create, and here is what was underneath all along: references, counters and copies. The internal neighbours charge for each piece. The next block, Iterators and generators, walks collections item by item and assumes that walking does not copy; the Functions block had already planted the argument by reference, which gets its name here; and the Objects and classes block gains the identity and the life cycle the instance only sketched.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Outside the field, the model becomes a declared prerequisite in three places. Field 4, Algorithms, charges the cost of copying and sharing when writing recursion and data structures; Field 7, Operating Systems, picks up the thread exactly here, with processes and memory management assuming you already know what a reference is; and Field 10, Languages, returns to reference counting when it opens up a language implementation inside out. All of them treat what this block delivers as vocabulary: without it, the reading stalls on the first line where memory shows up.",
+  "type": "paragraph"
+ },
+ {
+  "text": "And three hooks stay tied, each with a name and an address. Field 5, Digital Systems, answers how a value becomes a [bit](https://en.wikipedia.org/wiki/Bit), the representation this block treated as a closed box. Field 6, Architecture and Organization, answers where those bits really live, in the [memory hierarchy](https://en.wikipedia.org/wiki/Memory_hierarchy) that runs from register to disk and explains why the place matters. And Field 7, Operating Systems, answers who hands out and who takes back the bytes, with [memory management](https://en.wikipedia.org/wiki/Memory_management) on one side and the collector on the other. The reference counter is the surface; the machine underneath it is the subject of Fields 5, 6 and 7.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 5 — Classic traps: the is that fools and the copy that does not copy",
+  "type": "heading"
+ },
+ {
+  "text": "The first trap is using `is` where `==` is right. Comparing strings with `is` usually works in examples because literals are reused, and fails on a string that comes from `input` or from a join; comparing numbers with `is` works up to 256 and breaks at 257. The golden rule is short: `is` asks 'is this exactly that object?' and, in practice, is only valid with the three sentinels `None`, `True` and `False`. Where the intention is to compare contents, the operator is `==`, always.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The second is trusting the shallow copy without looking at what is inside. `copy_of = original[:]` or `copy.copy(original)` isolate the first level, and only it: if the items are lists, the items remain shared, and an edit from the inside shows on both sides. The warning sign is 'structure inside structure' whenever the copy has to be real. The reverse also holds: `deepcopy` on a large, deeply nested structure costs dearly, and an object that refuses to be copied turns the line into a project.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The third is measuring wrong and concluding wrong. The container's `getsizeof` does not count what it points at, so the list looks cheap while the contents are the heavy part; and the counter inflated by the argument deceives whoever hunts a leak with a single line. The classic [memory leak](https://en.wikipedia.org/wiki/Memory_leak) in Python is not a forgotten allocation, it is a reference kept by accident: a cache that only grows, a record that never leaves the list, a cycle nobody breaks. The collector finds the cycle; the growing cache only you find.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 6 — Guided example: the copy checked level by level",
+  "type": "heading"
+ },
+ {
+  "text": "The block's exercise is the one from Hands on, and it fits in a short file: create the `original` list, take a shallow and a deep copy, change the first item of the shallow one and print the three lists. Try before looking down, because the commented answer comes now.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# inventory.py :: the exercise's commented answer\nimport copy\n\noriginal = [[\"pen\", 2], [\"notebook\", 1]]\nshallow = copy.copy(original)          # copies the outer list, shares the inner ones\ndeep = copy.deepcopy(original)         # rebuilds every level, truly isolated\n\nshallow[0][1] = 99                     # edits the inner item the shallow copy shared\nprint(original)                        # [['pen', 99], ['notebook', 1]]\nprint(shallow)                         # [['pen', 99], ['notebook', 1]]\nprint(deep)                            # [['pen', 2], ['notebook', 1]]\n\nprint(original[0] is shallow[0])       # True: the inner item is the same object\nprint(original[0] is deep[0])          # False: the deep copy has its own\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "The output, checked by running the file:",
+  "type": "paragraph"
+ },
+ {
+  "code": "[['pen', 99], ['notebook', 1]]\n[['pen', 99], ['notebook', 1]]\n[['pen', 2], ['notebook', 1]]\nTrue\nFalse\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "The output explains the whole mechanism. The shallow copy created a new list, but the two items inside are exactly the same objects as the original's: when `shallow[0][1] = 99` ran, the path followed the reference down to the shared inner list, and the change showed up under both names. The deep copy held its own structures at every level and felt nothing. The final proof is not the printed text, it is the two identity questions: the inner item of `original` is the same object as `shallow`'s and a different object from `deep`'s.",
+  "type": "paragraph"
+ },
+ {
+  "text": "To decide day to day, use the contents as the criterion: immutable items (number, string, tuple) can be shared without fear, and the shallow copy is enough; mutable items (lists, dictionaries) call for `deepcopy` when each side needs to edit on its own. Before moving on, close the loop with a test: swap `copy.copy` for the slice `original[:]` and confirm the output stays the same, because the slice is a shallow copy too. Keep these concepts for review: identity, reference, shallow copy, deep copy and reference counting.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "CPython's first public release already counts references: every object counts the names pointing at it, and zero frees.",
+    "title": "Refcount from the start",
+    "year": "1991"
+   },
+   {
+    "text": "Python 2.0 closes the refcount hole: the gc module enters the language to find the groups pointing at one another.",
+    "title": "The cycle collector",
+    "year": "2000"
+   },
+   {
+    "text": "The free-threaded build of Python 3.13 (PEP 703) reopens the problem of counting references under several lines at once.",
+    "title": "Free-threading experimental",
+    "year": "2024"
+   },
+   {
+    "text": "Python 3.14 declares free-threading supported (PEP 779), with reference counting still at the centre of the memory cost.",
+    "title": "Free-threading official",
+    "year": "2025"
+   }
+  ],
+  "title": "Timeline",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "object",
+    "text": "Every Python value on the inside: a block with type, identity and value, created in memory and pointed at by the names that use it."
+   },
+   {
+    "term": "reference",
+    "text": "What a name really holds: the path to the object, not the contents; assigning copies the reference, and that is why a change shows on both sides."
+   },
+   {
+    "term": "identity",
+    "text": "The number `id()` returns and `is` compares: it does not change while the object lives, and two objects with equal contents have different identities."
+   },
+   {
+    "term": "shallow copy",
+    "text": "The copy made by `copy.copy` and by slices: a new wrapper holding the same references inside, so an inner edit shows on both sides."
+   },
+   {
+    "term": "reference counting",
+    "text": "The counter every object carries, visible (inflated by 1) in `sys.getrefcount`: at zero the object leaves at once; in a cycle it never reaches zero and `gc` steps in."
+   }
+  ],
+  "title": "Key concepts",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "Frederic Calland Williams",
+    "role": "Memory · Williams tube",
+    "text": "Designed, with Tom Kilburn, the tube that became the first RAM; steal his habit of measuring memory by the right question: where the value lives, and until when.",
+    "years": "1911–1977"
+   },
+   {
+    "name": "Williams tube",
+    "role": "Memory · 1947",
+    "text": "The first memory that survived with the machine on; steal from it the question that opens this block: where the value lives, and how long it stays.",
+    "years": "1946–1947"
+   },
+   {
+    "name": "Lisp",
+    "role": "Garbage collection · 1959",
+    "text": "The language where automatic cleanup was born, decades before Python built its mix of counting and collector; steal the idea of giving back what nobody uses.",
+    "years": "1958–"
+   },
+   {
+    "name": "CPython",
+    "role": "Implementation · reference",
+    "text": "The implementation where reference counting is the primary mechanism from the start and stays at the centre of free-threading; steal the habit of looking at the mechanism, not the magic.",
+    "years": "1989–"
+   }
+  ],
+  "title": "People and ideas",
+  "type": "figures"
+ },
+ {
+  "title": "Python Quick Tip: The Difference Between \"==\" and \"is\" (Equality vs Identity)",
+  "type": "video",
+  "youtubeId": "mO_dS3rXDIs"
+ },
+ {
+  "text": "In a file called `inventory.py`, write a program that creates `original = [[\"pen\", 2], [\"notebook\", 1]]`, takes a shallow copy with `copy.copy` and a deep one with `copy.deepcopy`, changes the quantity of the shallow copy's first item to 99 and prints the three lists. Check three outputs before the answer in Step 6: the shallow copy shows `[[\"pen\", 99], [\"notebook\", 1]]`; the original shows the same 99 in the first item, proof that the shallow copy shared the inner item; and the deep copy still shows `[[\"pen\", 2], [\"notebook\", 1]]`. Hint: the `copy` module is documented in [copy: shallow and deep copy](https://docs.python.org/3/library/copy.html), and identity, type and value are defined in the [Data model](https://docs.python.org/3/reference/datamodel.html).",
+  "title": "Hands on",
+  "type": "callout"
+ },
+ {
+  "text": "A name is a reference, a shallow copy shares what is inside and `is` only answers about identity: keep the three sentences, and the rest of the block becomes a consequence. Before the quiz, write from memory one example of `==` and one of `is` with the same pair of lists, because the test demands 100%.",
+  "title": "Takeaway",
+  "type": "callout"
+ }
+]

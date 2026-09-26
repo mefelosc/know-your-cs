@@ -1,0 +1,251 @@
+[
+ {
+  "text": "You have a log file with a thousand lines and you need the ones that start with a date in the right shape; searching `\"2026-09-26\" in linha` only finds what you already know, and the text you are after changes with every question. A regular expression describes the shape instead of the text, and Python's `re` module separates what matches from what does not. In this block you build the pattern out of need, meet the gestures of `re` and learn when to trade the regex for another tool.",
+  "type": "lede"
+ },
+ {
+  "text": "Step 1 — History first: from Kleene's algebra to the re module",
+  "type": "heading"
+ },
+ {
+  "text": "The idea was born as algebra, decades before there was a computer to use it. In 1951, [Stephen Kleene](https://en.wikipedia.org/wiki/Stephen_Kleene) described regular events and the star operator, the `*` that means zero or more repetitions, in a pure mathematics paper about neural nets and finite automata; the goal was to understand a theoretical model, not to search for text in a file. First came the formal notion of a pattern, and only later the machine that matches it.",
+  "type": "paragraph"
+ },
+ {
+  "text": "In 1968, [Ken Thompson](https://en.wikipedia.org/wiki/Ken_Thompson) compiled regular expressions into automata and stuffed the machine inside Unix's `ed` editor; the command that printed the matching lines became a program of its own, [grep](https://en.wikipedia.org/wiki/Grep), and searching stopped being a word-by-word comparison. From there the notation travelled: in the 1970s it became an everyday editing tool, and in 1987 the [Perl](https://en.wikipedia.org/wiki/Perl) language spread the syntax people write regex with to this day.",
+  "type": "paragraph"
+ },
+ {
+  "text": "In Python, the `re` module arrived in 1998, in version 1.5, with the syntax the official documentation still describes as operations similar to those found in Perl. In 2000 the engine was rewritten by Fredrik Lundh, gained Unicode support and became what you use: the syntax settled, and it is that settled line this block teaches you to handle.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 2 — How it works: the pattern, the match and the machine underneath",
+  "type": "heading"
+ },
+ {
+  "text": "A [regular expression](https://en.wikipedia.org/wiki/Regular_expression) does not store the text you are looking for; it describes the shape of every text it accepts, and that is why the craft name here is pattern. The right way to learn is not to memorise the table of symbols but to build the pattern out of need, one floor at a time: start with the literal you recognise (`2026`), replace what varies with a character class (`\\d{4}`), quantify the repetitions, pin the ends with anchors (`^` at the start, `$` at the end) and group with parentheses whatever you want to read later. In the end, `^\\d{5}-\\d{3}$` reads out loud: start, five digits, hyphen, three digits, end. It is a postal code, and you just wrote regex without memorising anything.",
+  "type": "paragraph"
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/NFA_regexp_sum.svg/960px-NFA_regexp_sum.svg.png",
+  "alt": "Automaton for the sum of two regular expressions",
+  "caption": "The sum becomes a fork: Thompson showed that every pattern has an equivalent machine behind it, and that machine is what matches the text line by line.",
+  "credit": "Via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:NFA_regexp_sum.svg"
+ },
+ {
+  "text": "Under the pattern lives a state machine, and matching means walking through the text, consuming one character per step and switching states when the symbol fits. Python's default engine walks that path with backtracking: when a choice goes wrong, it comes back and tries the next alternative. That is where the behaviour that confuses beginners comes from, greed: `*` and `+` take as much as they can and give back only what is needed; with an extra question mark (`*?`, `+?`) they turn lazy and take the minimum. Same machine, two appetites, and you choose the appetite that serves you.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Four classes save typing and pay off from day one: `\\d` is a digit, `\\w` is a letter, a number or an underscore, `\\s` is whitespace and `.` is any character except the line break. Inside brackets, `[0-9]` lists what counts and `[^abc]` negates the set. And every character with a special job loses that job when you escape it with a backslash: in `\\d{2}\\.\\d{2}`, the `\\.` is a real dot, not the wildcard. A pattern is not guesswork: it is a small vocabulary, combined with care.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 3 — In practice: the gestures of the re module",
+  "type": "heading"
+ },
+ {
+  "text": "The `re` module has seven gestures that cover almost everything. `search` looks for the first match anywhere in the text; `match` only looks at the start; `fullmatch` demands that the whole text match; `findall` returns the list of all matches; `finditer` returns an iterator of match objects; `sub` replaces what matches; and `split` cuts the text where the pattern shows up. The object returned by `search`, `match` and `fullmatch` holds the whole match and the groups; `findall` returns only the texts. Run the seven on the same snippet and the difference becomes clear:",
+  "type": "paragraph"
+ },
+ {
+  "type": "image",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Grep.png",
+  "alt": "grep manual page with its list of options",
+  "caption": "grep, the terminal cousin that took the pattern into daily life; its full kit (grep, sed, awk) lives in Field 7 (Operating Systems).",
+  "credit": "C. Benito",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Grep.png"
+ },
+ {
+  "code": "# re_gestos.py :: the re module in a handful of gestures\nimport re\n\nlinha = \"INFO conexao de ana@exemplo.com.br em 26/09\"\n\nprint(re.search(r\"\\w+@\\w+\", linha).group())        # ana@exemplo: search looks anywhere\nprint(re.match(r\"\\w+@\\w+\", linha))                 # None: match only looks at the start\nprint(re.fullmatch(r\"\\d{4}-\\d{2}-\\d{2}\", \"2026-09-26\") is not None)  # True: the whole text\nprint(re.findall(r\"\\w+@\\w+\", linha))               # ['ana@exemplo']: a list of texts\nprint([m.group() for m in re.finditer(r\"\\w+@\\w+\", linha)])  # same, one match at a time\nprint(re.sub(r\"\\d{2}/\\d{2}\", \"DD/MM\", linha))      # replaces what matches, keeps the rest\nprint(re.split(r\"\\s+\", linha)[:2])                 # ['INFO', 'conexao']: cuts on the pattern\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Notice three details in the program. `search` found the e-mail in the middle of the line, while `match` returned `None` because the line starts with `INFO`; the difference between the two is the position, and it trips up whoever uses `match` expecting the behaviour of `search`. `fullmatch` is the gesture of validation: it answers whether the whole text has the shape, not whether the shape appears somewhere. And `findall` returns plain texts, but when the pattern has a group it returns one tuple per match, which changes how you read the result. Before calling `.group()`, check the return: `None` has no group, and an `if m:` avoids the `AttributeError`.",
+  "type": "paragraph"
+ },
+ {
+  "text": "When the same pattern comes back, compile once and reuse: `re.compile` returns a pattern object with the same gestures, and the module keeps recent patterns in an internal cache instead of recompiling on every call. Together with the compiled pattern comes the last floor of the mould, the named group: instead of counting parentheses in order, you give each piece a name and read the piece by name.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# re_compilado.py :: compile once, reuse always\nimport re\n\ncep = re.compile(r\"\\d{5}-\\d{3}\")                  # compiled once, reused as often as you like\nprint(cep.fullmatch(\"50030-230\") is not None)     # True: the whole text is a postal code\nprint(cep.fullmatch(\"50030230\") is not None)      # False: the hyphen is missing\n\nlog = re.compile(r\"(?P<data>\\d{4}-\\d{2}-\\d{2}) (?P<nivel>INFO|ERRO)\")\nm = log.search(\"2026-09-26 ERRO conexao caiu\")\nprint(m.group(\"data\"), m.group(\"nivel\"))          # 2026-09-26 ERRO\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Read the second program out loud. `cep` holds the compiled pattern and answers the validation without recompiling anything; in the log pattern, `(?P<data>...)` and `(?P<nivel>...)` name the groups, and `m.group(\"data\")` fetches the right piece without depending on order. With a named group, the code that reads the match stays readable even when the pattern grows, because the name travels along with the value.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 4 — Where this fits and what it is for: validate, extract and know when to stop",
+  "type": "heading"
+ },
+ {
+  "text": "Regex serves two everyday tasks for whoever programs. The first is validating the shape of input: a postal code `^\\d{5}-\\d{3}$`, a date `^\\d{4}-\\d{2}-\\d{2}$` and an e-mail `^\\w+@\\w+\\.\\w+$`, which checks the shape only; whether the address exists is another story, told further down this step. The second is extracting fields from text that already has a shape, such as the date, the level and the user in each log line. In both cases the same rule holds: the pattern validates the form, never the truth of the data; and whoever lives in the terminal has a whole kit for pattern search at hand, whose study lives in Field 7 (Operating Systems).",
+  "type": "paragraph"
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Postal_workers_sorting_mail%2C_U.S._Post_Office%2C_Washington%2C_D.C.%29_-_National_Photo_Co.%2C_Washington%2C_D.C_LCCN90709851.jpg/500px-Postal_workers_sorting_mail%2C_U.S._Post_Office%2C_Washington%2C_D.C.%29_-_National_Photo_Co.%2C_Washington%2C_D.C_LCCN90709851.jpg",
+  "alt": "Postal workers sorting mail at the Washington post office",
+  "caption": "Mail sorting (1920s): splitting by pattern, one pile per destination, the gesture an extraction program makes with the lines of a log.",
+  "credit": "Domínio público / Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Postal_workers_sorting_mail,_U.S._Post_Office,_Washington,_D.C.)_-_National_Photo_Co.,_Washington,_D.C_LCCN90709851.jpg"
+ },
+ {
+  "text": "Inside the field, the neighbours are direct. Behind, Strings and text delivered the index, the slice and the methods that do half of the work by themselves, and Files and I/O delivered line-by-line reading together with the `csv` and `json` formats. Ahead, the field project reads a dirty file, cleans and validates it with regex and writes the result, which is the end-to-end proof of what you train here. And the theory of the subject, the automaton, the [regular language](https://en.wikipedia.org/wiki/Regular_language) and Kleene's theorem, stays with Field 12 (Theory), which formalises what here is a tool.",
+  "type": "paragraph"
+ },
+ {
+  "text": "And there is the other side, the most valuable one of all: knowing when NOT to use regex. [HTML](https://en.wikipedia.org/wiki/HTML) and XML are nested, and a pattern does not count depth; switch to a parser, such as the standard library `html.parser`. [JSON](https://en.wikipedia.org/wiki/JSON) has its own rules for quotes and escapes, and the `json` module reads and writes it directly, with no pattern. CSV with quoted fields, commas included inside a value, asks for the `csv` module. And a real e-mail address is not proven by a pattern: the shape `algo@dominio` is only the start of the conversation, and the existence of the address is confirmed by the server, by sending a confirmation message. Trading tools at the right moment is part of mastering regex, not a defeat.",
+  "type": "paragraph"
+ },
+ {
+  "type": "list",
+  "ordered": false,
+  "items": [
+   "HTML and XML, nested: a parser, because a pattern does not stack depth.",
+   "Data in JSON: the `json` module, which already understands quotes and escapes.",
+   "CSV with quotes: the `csv` module, which respects the rules of the format.",
+   "A real e-mail: shape with regex and confirmation on the server."
+  ]
+ },
+ {
+  "text": "Step 5 — Classic traps: greed, the anchor and the wildcard",
+  "type": "heading"
+ },
+ {
+  "text": "The first trap is greed, and the classic example is the one with tags: against `<b>oi</b> <i>tchau</i>`, the pattern `<.*>` matches everything at once, from the first `<` to the last `>`, because `.*` eats the maximum; the lazy `<.*?>` matches one tag at a time. When the result comes out bigger than it should, the answer is almost always to change the quantifier's appetite, or to stop using a pattern for nested data.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The second trap is the loose pattern. Without an anchor, validation lies: `\\d{5}-\\d{3}` finds a postal code inside any larger text, and a form that wanted only the whole field starts accepting junk around it; that is why both ends are pinned with `^` and `$` when the whole text has to match. The third trap is the disguised wildcard: in a file or version name, `.` matches any character, so `relatorio.2026` even matches `relatorioX2026`; for a real dot, escape it as `\\.`. And the fourth is confusing `match` with `search`: the first only looks at the start of the text, the second looks anywhere, and the wrong choice returns `None` where you swore there was a match.",
+  "type": "paragraph"
+ },
+ {
+  "text": "There is also the trap of cost. Engines with backtracking can blow up: a pattern such as `(a+)+$` against a long line of `a`s makes the engine try too many combinations and the program freezes, which is called catastrophic backtracking. The defence is not to nest a quantifier over the same stretch, to anchor what you can and to test against large inputs. The professional habit closes the block: every pattern is born with three cases kept next to it, one valid, one invalid and one treacherous, because a pattern without tests rots; and the treacherous case is exactly the one that shows the backtracking, the forgotten anchor or the misplaced wildcard.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 6 — Guided example: from the log line to the summary",
+  "type": "heading"
+ },
+ {
+  "text": "The exercise of the block fits in a small file and works as a rehearsal for the field project: in `resumo.py`, read the file `acessos.log` line by line, extract date, level and user with a named group and show, at the end, how many lines matched and how many stayed outside the pattern. The test file has four lines, three in the shape `2026-09-26 08:14:22 ERRO usuario=ana` and one crooked on purpose. Try it before looking down, because the commented answer key comes now.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# resumo.py :: extracts and counts the lines of a log\nimport re\nfrom pathlib import Path\n\npadrao = re.compile(\n    r\"^(?P<data>\\d{4}-\\d{2}-\\d{2}) (?P<hora>\\d{2}:\\d{2}:\\d{2}) \"\n    r\"(?P<nivel>INFO|ERRO) usuario=(?P<usuario>\\w+)$\"\n)\n\ncasaram = 0\nfora = 0\nwith Path(\"acessos.log\").open(encoding=\"utf-8\") as arquivo:\n    for linha in arquivo:\n        m = padrao.search(linha.rstrip(\"\\n\"))\n        if m:\n            casaram += 1\n            print(f\"{m.group('data')} {m.group('nivel')}: {m.group('usuario')}\")\n        else:\n            fora += 1\nprint(f\"casaram: {casaram} fora: {fora}\")\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Running it with the four test lines, the output on screen looks like this:",
+  "type": "paragraph"
+ },
+ {
+  "code": "2026-09-26 ERRO: ana\n2026-09-26 ERRO: bia\n2026-09-26 INFO: caio\ncasaram: 3 fora: 1\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Notice every choice in the answer key. The pattern has one named group per field, and `^` with `$` pin the whole line, so a crooked line does not half-match. The level is the alternative `(INFO|ERRO)`, which grows by one line when `AVISO` shows up. The user comes from `\\w+`, which stops at the first character that is not a letter, a number or an underscore. Because the reading comes from a file, the last line may arrive without a trailing break, and `rstrip(\"\\n\")` cleans it before `search`. A line that does not match does not crash the program: it only enters the outside count, which is the first step of every dirty-data job. And break it on purpose: delete the `^` and `$` from the pattern and run it again with a line that starts with junk, such as `xxx 2026-09-26 08:14:22 ERRO usuario=ana`; without the anchor, `search` finds the pattern in the middle and the count lies. Then put the anchors back, run it again and check. Keep the five concepts of the glossary for retrieval: regular expression, character class, quantifier, anchor and named group.",
+  "type": "paragraph"
+ },
+ {
+  "type": "timeline",
+  "title": "Timeline",
+  "items": [
+   {
+    "year": "1951",
+    "title": "Kleene stars",
+    "text": "Stephen Kleene describes regular events and the star operator `*`, zero or more repetitions, in pure mathematics."
+   },
+   {
+    "year": "1968",
+    "title": "Thompson compiles",
+    "text": "Ken Thompson compiles regular expressions into automata and takes them to the ed editor, where the grep command is born."
+   },
+   {
+    "year": "1987",
+    "title": "Perl",
+    "text": "Larry Wall spreads the syntax of regular expressions through Perl, and the other languages copy the notation."
+   },
+   {
+    "year": "1998",
+    "title": "The re module",
+    "text": "Python 1.5 gains the `re` module, with the Perl-style syntax that is still the one used every day today."
+   }
+  ]
+ },
+ {
+  "type": "keyTerms",
+  "title": "Key concepts",
+  "items": [
+   {
+    "term": "Regular expression",
+    "text": "The pattern that describes the shape of every accepted text: classes, quantifiers, anchors and groups, combined out of need."
+   },
+   {
+    "term": "Character class",
+    "text": "The part of the pattern that says which characters count, such as `\\d` for a digit; inside brackets, `[^abc]` negates the set."
+   },
+   {
+    "term": "Quantifier",
+    "text": "The part that says how many times: `*` zero or more, `+` one or more, `?` optional, `{2,4}` from two to four."
+   },
+   {
+    "term": "Anchor",
+    "text": "What pins the pattern to the ends of the text: `^` at the start and `$` at the end; without them the search accepts the pattern anywhere."
+   },
+   {
+    "term": "Named group",
+    "text": "Parentheses with a name, `(?P<nivel>INFO|ERRO)`, that capture the piece for you to read later with `m.group(\"nivel\")`."
+   }
+  ]
+ },
+ {
+  "type": "figures",
+  "title": "People and companies",
+  "items": [
+   {
+    "name": "Stephen Kleene",
+    "years": "1909–1994",
+    "role": "Star · 1951",
+    "text": "Described regular events and created the star operator in 1951; steal from him the habit of formalising the pattern before writing the machine."
+   },
+   {
+    "name": "Ken Thompson",
+    "years": "1943–",
+    "role": "Regex · ed/grep",
+    "text": "Stuffed regular expressions into ed and grep: steal from him the habit of composing small tools, because search became a language once it fit in one line."
+   },
+   {
+    "name": "Alfred Aho",
+    "years": "1941–",
+    "role": "egrep · compilers",
+    "text": "Co-created egrep and wrote the classic compilers book; steal from him the habit of measuring the engine, because fast regex in production is an automaton, not backtracking."
+   }
+  ]
+ },
+ {
+  "type": "video",
+  "title": "Capture Groups - CS50P Shorts",
+  "youtubeId": "LsW1lL6-ELU"
+ },
+ {
+  "type": "callout",
+  "title": "Hands on",
+  "text": "In a file called `resumo.py`, read the file `acessos.log` line by line, extract date, level and user with a named group and show at the end how many lines matched and how many stayed outside the pattern. Test three files before checking the commented answer key in Step 6: a single line `2026-09-26 08:14:22 ERRO usuario=ana` shows `casaram: 1 fora: 0`; two valid lines, one `ERRO` and one `INFO`, show `casaram: 2 fora: 0`; and those two plus a crooked line show `casaram: 2 fora: 1`. Tip: the `re` module is documented under [regular expression operations](https://docs.python.org/3/library/re.html), and the `json`, `csv` and `html.parser` modules have their own pages in the standard library."
+ },
+ {
+  "type": "callout",
+  "title": "Takeaway",
+  "text": "Before moving on, write from memory a pattern that validates the date `2026-09-26` and test the three usual cases: one valid, one invalid and one treacherous, such as `2026-9-6`. Only move to the next block when you can build, read and test the pattern without consulting the table of symbols, because the quiz demands 100%."
+ }
+]

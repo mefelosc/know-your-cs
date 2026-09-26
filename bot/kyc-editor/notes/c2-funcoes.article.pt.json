@@ -1,0 +1,246 @@
+[
+ {
+  "text": "Um desconto escrito direto no corpo do programa funciona uma vez; quando a regra muda, são cinco correções espalhadas pelo arquivo. Com `def`, o mesmo pedaço vira um nome: `aplicar_desconto(200)` devolve `180.0`, `aplicar_desconto(200, pct=25)` devolve `150.0`, e a regra passa a morar em um lugar só. Neste bloco a função deixa de ser mágica e vira contrato: nome, entrada, saída e efeito.",
+  "type": "lede"
+ },
+ {
+  "text": "Etapa 1 — A história primeiro: a conta que virou pedaço com nome",
+  "type": "heading"
+ },
+ {
+  "text": "A [função](https://pt.wikipedia.org/wiki/Fun%C3%A7%C3%A3o_(matem%C3%A1tica)) da matemática faz uma promessa curta: entra um valor, sai outro, e a mesma entrada devolve sempre a mesma saída. Em 1843, [Ada Lovelace](https://pt.wikipedia.org/wiki/Ada_Lovelace) escreveu, nas notas que acompanham o estudo sobre a máquina analítica de Babbage, um procedimento de passos nomeados para calcular os números de Bernoulli, e ele é apresentado hoje como o primeiro programa publicado. Nomear os passos é a ideia inteira: a partir daí dá para chamar o procedimento sem reescrever o que ele faz.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Faltava o mecanismo de chamar e voltar. Em 1951, [Maurice Wilkes](https://pt.wikipedia.org/wiki/Maurice_Wilkes), David Wheeler e Stanley Gill publicaram o manual que documentou a subrotina fechada: um pedaço de código guardado com um nome, chamado por quem precisa, e que termina devolvendo o controle para a linha seguinte. Guardar e chamar viraram biblioteca, e o mesmo pedaço passou a servir a vários programas sem ser copiado de um para o outro.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Em 1958, o FORTRAN II da IBM levou a ideia para dentro da linguagem, com as palavras `SUBROUTINE`, `FUNCTION`, `CALL` e `RETURN`, e é o ancestral direto do que você vai digitar. Depois, a [programação estruturada](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_estruturada) transformou em hábito fatiar o programa em pedaços com função definida, em vez de deixar o fluxo correr solto. O [Fortran](https://pt.wikipedia.org/wiki/Fortran) abre a fila das linguagens em que a função é palavra de uso diário, e o Python entrega a receita inteira em duas palavras: `def` e `return`.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 2 — Por dentro: o contrato e a pilha de chamadas",
+  "type": "heading"
+ },
+ {
+  "text": "Escrever `def` é assinar um contrato com quatro campos. O nome diz o que a função faz, e ele deve ser verbo: `aplicar_desconto`, `calcular_frete`, `montar_resumo`. A entrada é o que ela recebe, declarada entre parênteses; a saída é o que ela devolve, entregue por `return`; e o efeito é o que ela muda fora dela, como colocar texto na tela ou gravar um arquivo. Quem chama precisa da assinatura, não do corpo, e é por isso que o contrato vale mais que o comentário mais eloquente do arquivo.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Máquina de função: entra x, a máquina aplica f e sai f(x)",
+  "caption": "Entra x, a máquina aplica f, sai f(x): a figura inteira do contrato, com a entrada de um lado e a saída do outro.",
+  "credit": "Via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Function_machine2.svg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Function_machine2.svg/960px-Function_machine2.svg.png",
+  "type": "image"
+ },
+ {
+  "text": "No Python o cabeçalho é `def nome(parametro):` e o corpo entra recuado na linha seguinte. O nome escrito na definição é o parâmetro; o valor entregue na chamada é o argumento, e os dois convivem na mesma frase: em `aplicar_desconto(200, pct=25)`, `pct` é parâmetro e `25` é argumento. A palavra `return` entrega o valor para quem chamou e encerra a chamada ali mesmo. Sem `return`, a função termina no fim do corpo e devolve `None`, o valor que o Python usa para 'nada', e ninguém acusa: o programa segue como se nada tivesse acontecido.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# olha_só.py :: definir, chamar e ver o retorno\ndef aplicar_desconto(preco, pct):        # preco e pct são parâmetros\n    return preco * (1 - pct / 100)       # devolve o valor para quem chamou\n\ndef montar_resumo(preco):                # uma função chamando a outra\n    valor = aplicar_desconto(preco, 10)\n    return f\"total R$ {valor:.2f}\"\n\ndef anotar(texto):                       # corpo sem return\n    print(texto)\n\nprint(montar_resumo(200))                # total R$ 180.00\nprint(aplicar_desconto(200, 10))         # 180.0\nprint(anotar(\"feito\"))                   # None: terminou sem devolver nada\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Tudo o que a função cria morre com ela. As variáveis que ela atribui vivem no escopo local: existem enquanto a chamada roda e somem quando ela termina, então quem chamou não lê `valor` depois de `montar_resumo(200)` acabar e leva `NameError` na linha seguinte. O caminho de dentro para fora é outro: a função enxerga os nomes que já existiam quando ela foi chamada, desde que não os atribua, e o nome que ela atribui é só dela, sem exceção e sem aviso.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Cada chamada abre um quadro na [pilha de chamadas](https://pt.wikipedia.org/wiki/Pilha_de_chamadas): o espaço onde ficam os parâmetros, as variáveis locais e o endereço para onde voltar quando o corpo terminar. Quando uma função chama outra, um quadro entra por cima do outro; quando cada uma devolve, o seu quadro sai e o controle volta para quem chamou. Com a pilha vazia, o programa acabou. No caso da compra, `montar_resumo(200)` pede o desconto a `aplicar_desconto(200)`, e enquanto a resposta não volta existem três quadros:",
+  "type": "paragraph"
+ },
+ {
+  "code": "a pilha enquanto roda montar_resumo(200)\n\ntopo  +------------------------------------------+\n      | quadro de aplicar_desconto(200, 10)     |  devolve 180.00\n      +------------------------------------------+\n      | quadro de montar_resumo(200)            |  devolve \"total R$ 180.00\"\n      +------------------------------------------+\nbase  | quadro do arquivo principal             |  onde o programa começou\n      +------------------------------------------+\n\ncada return retira o quadro de cima e devolve o controle\npara quem chamou; com a pilha vazia, o programa termina.\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Etapa 3 — Na prática: a chamada, a documentação e a intenção",
+  "type": "heading"
+ },
+ {
+  "text": "A chamada tem três formas e elas se diferenciam pela pontuação. Num arquivo `compras.py`, reescreva a função do desconto com anotação de tipo, docstring e valor padrão, e teste as quatro maneiras de chamar:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# compras.py :: posição, palavra-chave e valor padrão\ndef aplicar_desconto(preco: float, pct: float = 10.0) -> float:\n    \"\"\"Devolve o preço com pct por cento de desconto.\"\"\"\n    return preco * (1 - pct / 100)\n\nprint(aplicar_desconto(200))                 # 180.0  posicional: pct cai no padrão\nprint(aplicar_desconto(200, 25))             # 150.0  dois posicionais, na ordem\nprint(aplicar_desconto(200, pct=25))         # 150.0  argumento nomeado\nprint(aplicar_desconto(pct=25, preco=200))   # 150.0  ordem livre, todos nomeados\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Argumento posicional é o valor na posição dele, e a ordem do cabeçalho manda. Argumento nomeado é `nome=valor`, não depende da ordem e é a saída para assinaturas com muitos parâmetros. O valor padrão entra em cena quando o argumento falta: em `aplicar_desconto(200)`, o `pct` recebe `10.0` e a chamada não reclama. A regra é uma só: depois de argumento nomeado só pode vir outro nomeado, e `aplicar_desconto(pct=25, 200)` nem chega a rodar, porque o Python recusa o arquivo inteiro com `SyntaxError: positional argument follows keyword argument`.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Comentário e docstring parecem a mesma coisa e têm destinos diferentes. O comentário com `#` explica o código para quem abre o arquivo e some junto com a linha; a docstring é a string que abre o corpo da função, fica nela e aparece no `help(...)` e em qualquer ferramenta que gere [documentação de software](https://pt.wikipedia.org/wiki/Documenta%C3%A7%C3%A3o_de_software). Docstring escrita fora da primeira linha vira comentário comum e some do `help` também, sem erro nenhum para avisar.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Os dois-pontos da assinatura são anotação de tipo, e o que eles entregam é contrato de intenção: `def total(lista: list[float]) -> float` diz 'recebo uma lista de números com parte decimal e devolvo um número'. O Python não confere nada quando a função roda, então passar texto ali não quebra o programa na hora; a anotação serve para quem lê e para ferramentas de verificação estática, que leem a assinatura sem executar. É o papel do [sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos) declarado em duas pontas, intenção e não magia.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 4 — Onde isto se encaixa e para que serve: o campo inteiro fatiado",
+  "type": "heading"
+ },
+ {
+  "text": "Os blocos anteriores deram a língua, a decisão e o texto; este dá a forma de guardar um pedaço inteiro com um nome. Os vizinhos diretos do campo já dependem disso: Listas, dicionários e conjuntos recebe funções para percorrer e transformar coleções, Módulos e ambientes leva essas funções para dentro de arquivos e `import`, Objetos e classes vira o mesmo contrato em método, e Testes e design cobra o que este bloco promete, porque teste sem contrato não existe.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Duas máquinas de função em série, a saída de uma alimentando a outra",
+  "caption": "Duas máquinas em série: a saída de uma vira entrada da outra, funções montando uma na outra até o programa caber.",
+  "credit": "Via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Function_machine5.svg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Function_machine5.svg/960px-Function_machine5.svg.png",
+  "type": "image"
+ },
+ {
+  "text": "Fora do campo, dois lugares pedem esta mesma disciplina. O Campo 4 (Algoritmos) pede que cada algoritmo caiba numa função com entrada e saída declaradas, senão não dá nem para medir o custo do que ele faz; o Campo 11 (Engenharia) pede teste, e teste nenhum passa sem saber o que a função promete antes de rodar. Quem chega lá sem contrato perde tempo lendo corpo de função alheio em vez de confiar na assinatura.",
+  "type": "paragraph"
+ },
+ {
+  "text": "O padrão que este bloco entrega é simples e é o que separa programa de dez linhas de programa de duzentas: fatie a tarefa em funzinhas testáveis. Cada função faz uma coisa, tem nome de verbo, devolve o resultado em vez de só mostrar, e pode ser conferida sozinha com uma entrada e uma saída. Quem só imprime é difícil de conferir, porque a tela não vira valor; quem devolve, você chama três vezes com entradas diferentes e compara.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 5 — Armadilhas clássicas: o retorno que não veio e a variável que sumiu",
+  "type": "heading"
+ },
+ {
+  "text": "A primeira armadilha é esquecer o `return` e não perceber. Um corpo que só calcula termina devolvendo `None`, a variável que chamou recebe `None`, e a conta seguinte quebra longe do culpado, com uma mensagem como `TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'`. Junto dela mora a confusão entre mostrar e devolver: `print` coloca texto na tela e devolve `None` na hora, então `resultado = mostrar(200)` guarda `None` e não os 180.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A segunda armadilha é a variável que morre no retorno. Tentar ler `total` depois de uma função que o criou rende `NameError: name 'total' is not defined`, porque o escopo local apagou o nome quando a chamada terminou; a cura é devolver o valor com `return`, não guardar para depois. O erro parecido do outro lado é acreditar que a função muda o argumento de quem chamou: com `x = 10`, a chamada `engrandecer(x)` devolve `100`, mas `x` continua `10`, porque o parâmetro é uma etiqueta nova colada no valor.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Os erros de escrita têm três formas e todas passam batido. Argumento nomeado antes do posicional o Python nem compila, e o arquivo inteiro falha com `SyntaxError: positional argument follows keyword argument`. Anotação mentirosa não para nada, porque o corpo roda sem conferir o tipo; e docstring que não ficou na primeira linha some do `help` sem avisar. Uma nota sobre valor padrão: aqui os padrões são valores prontos, texto e número; o padrão que muda entre chamadas tem uma armadilha própria ligada a listas, e ela fica para o bloco Listas, dicionários e conjuntos.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 6 — Exemplo guiado: do enunciado ao gabarito comentado",
+  "type": "heading"
+ },
+ {
+  "text": "Agora o programa inteiro, de ponta a ponta. O enunciado é o do 'Mão na massa': três funções que se chamam, uma docstring em cada, anotação de tipo na primeira e valor padrão no peso, com o resumo impresso no fim. Faça uma tentativa no editor antes de descer os olhos, porque o gabarito comentado vem logo em seguida.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# compras.py :: gabarito comentado do exercício\ndef aplicar_desconto(preco: float, pct: float = 10.0) -> float:\n    \"\"\"Devolve o preço com pct por cento de desconto.\"\"\"\n    return preco * (1 - pct / 100)              # puro: só lê e devolve\n\ndef calcular_frete(peso: float) -> float:\n    \"\"\"Devolve 0 até 2 kg e 19,90 acima disso.\"\"\"\n    if peso > 2:                                 # a regra de frete\n        return 19.90\n    return 0.0                                   # os dois caminhos devolvem\n\ndef montar_resumo(preco: float, peso: float = 1.0) -> str:\n    \"\"\"Devolve a linha do resumo da compra.\"\"\"\n    total = aplicar_desconto(preco) + calcular_frete(peso)\n    return f\"total R$ {total:.2f}\"               # devolve texto, não imprime\n\nprint(montar_resumo(200))                        # total R$ 180.00\nprint(montar_resumo(100, peso=3))                # total R$ 109.90\nprint(montar_resumo(50, peso=0.5))               # total R$ 45.00\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Rodando o arquivo, a tela fica assim:",
+  "type": "paragraph"
+ },
+ {
+  "code": "total R$ 180.00\ntotal R$ 109.90\ntotal R$ 45.00\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Repare em cada escolha. `peso: float = 1.0` é o valor padrão, e por isso `montar_resumo(200)` não precisa declarar frete; `peso=3` é argumento nomeado, que deixa a chamada legível mesmo com a ordem trocada. `calcular_frete` tem dois `return`, um dentro do `if` e outro no fim, e nenhum caminho sai da função sem devolver. E `montar_resumo` só devolve: o `print` ficou no corpo do arquivo, fora de toda função, porque a função não precisa saber onde o texto vai aparecer.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Feche o ciclo quebrando o gabarito de propósito: apague as duas linhas com `return` de `calcular_frete` e rode de novo com o segundo caso. A tela vira `TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'`, e a leitura de baixo para cima entrega o diagnóstico: o frete devolveu `None`, não número. Corrija, rode os três casos e confira um a um. Guarde para a recuperação estes conceitos: contrato, parâmetro, retorno, escopo e docstring.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "Ada Lovelace escreve passos nomeados para os números de Bernoulli, o primeiro programa publicado da história.",
+    "title": "O procedimento nomeado",
+    "year": "1843"
+   },
+   {
+    "text": "Wilkes, Wheeler e Gill publicam o manual da subrotina fechada: código guardado com nome, chamado e com retorno.",
+    "title": "A subrotina fechada",
+    "year": "1951"
+   },
+   {
+    "text": "O FORTRAN II acrescenta SUBROUTINE, FUNCTION, CALL e RETURN: a função do programador vira palavra da linguagem.",
+    "title": "Função vira palavra",
+    "year": "1958"
+   },
+   {
+    "text": "O Python 3.5 entrega a PEP 484: a assinatura com tipos documenta a intenção de quem escreve e de quem vai chamar.",
+    "title": "A anotação de tipo",
+    "year": "2015"
+   }
+  ],
+  "title": "Linha do tempo",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "contrato",
+    "text": "Os quatro campos da função: o nome que diz o que ela faz, a entrada que ela recebe, a saída que devolve e o efeito que causa no programa."
+   },
+   {
+    "term": "parâmetro",
+    "text": "O nome entre parênteses na definição; o valor que ocupa essa vaga na chamada é o argumento, e os dois convivem na mesma frase."
+   },
+   {
+    "term": "retorno",
+    "text": "O valor entregue por `return` para quem chamou; sem `return`, a função devolve `None` sem avisar, e a conta seguinte quebra."
+   },
+   {
+    "term": "escopo",
+    "text": "A área onde o nome existe: o que a função atribui é local e morre quando a chamada termina, por isso o valor volta com `return`."
+   },
+   {
+    "term": "docstring",
+    "text": "A string que abre o corpo da função e documenta o uso para quem chama, visível no `help(...)` e em toda ferramenta de documentação."
+   }
+  ],
+  "title": "Conceitos-chave",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "Ada Lovelace",
+    "role": "Notas sobre a máquina analítica · 1843",
+    "text": "Escreveu o procedimento de passos nomeados apresentado hoje como o primeiro programa publicado; roube dela o hábito de nomear a sequência antes de codar.",
+    "years": "1815–1852"
+   },
+   {
+    "name": "Maurice Wilkes",
+    "role": "EDSAC e a subrotina · 1951",
+    "text": "Formalizou com Wheeler e Gill a subrotina fechada, o chamar e o voltar; roube dele a ideia de guardar pedaço pronto em biblioteca.",
+    "years": "1913–2010"
+   },
+   {
+    "name": "John Backus",
+    "role": "FORTRAN II · IBM · 1958",
+    "text": "Liderou a linguagem que fez de SUBROUTINE e FUNCTION palavra de uso diário; roube dele a letra do contrato escrita no cabeçalho.",
+    "years": "1924–2007"
+   }
+  ],
+  "title": "Atores: pessoas e empresas",
+  "type": "figures"
+ },
+ {
+  "title": "26 - Curso de Python - Funções - Escopos das Variáveis",
+  "type": "video",
+  "youtubeId": "9JF7FxG1JJY"
+ },
+ {
+  "text": "Em `compras.py`, escreva `aplicar_desconto`, `calcular_frete` e `montar_resumo`, com uma docstring em cada, anotação de tipo na primeira e valor padrão no peso; confira três casos antes de olhar o gabarito da Etapa 6: `montar_resumo(200)` → `total R$ 180.00`; `montar_resumo(100, peso=3)` → `total R$ 109.90`; `montar_resumo(50, peso=0.5)` → `total R$ 45.00`. Dica: a forma de `def` com valor padrão e argumento nomeado está em [Definindo funções](https://docs.python.org/pt-br/3/tutorial/controlflow.html#defining-functions), e a assinatura inteira, com anotações, em [Instruções compostas](https://docs.python.org/pt-br/3/reference/compound_stmts.html).",
+  "title": "Mão na massa",
+  "type": "callout"
+ },
+ {
+  "text": "Antes de seguir, escreva de memória uma função que receba dois números e devolva a média, com docstring, anotação de tipo e nome de verbo; confira a saída com duas entradas diferentes. Só avance quando o contrato, nome, entrada, saída e efeito, sair sem consulta, porque a prova exige 100%.",
+  "title": "Para levar",
+  "type": "callout"
+ }
+]

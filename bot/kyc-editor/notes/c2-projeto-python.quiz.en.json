@@ -1,0 +1,152 @@
+[
+  {
+    "id": "prj-q1",
+    "question": "A test does `from sales_summary import validate` and, halfway through the suite, the whole report lands on screen. What is missing from the module?",
+    "options": [
+      "the `if __name__ == '__main__'` guard around the `main()` call, which runs only on direct execution",
+      "a `try/except` around the `import`, so pytest does not abort when the file fails to open",
+      "the `encoding='utf-8'` in `open`, which is what triggers the output in the middle of the test",
+      "a `return` at the end of `main`, otherwise the import returns `None` and the test complains"
+    ],
+    "correctIndex": 0,
+    "explanation": "The guard compares the name the module was loaded under: imported by the test, the body below never fires; run with `python sales_summary.py`, it does. The other three stop nothing from running on import."
+  },
+  {
+    "id": "prj-q2",
+    "question": "With `parser.add_argument('--top', type=int, default=3)`, what happens when someone runs `python sales_summary.py --top 5`?",
+    "options": [
+      "`args.top` holds the text `5`, and the comparison against the number fails later",
+      "`args.top` becomes the integer 5, because `type` converts before the program reads it",
+      "a `ValueError` on read, because `--top` only accepts values smaller than the default",
+      "the program keeps 3, since `default` has priority over what came from the command line"
+    ],
+    "correctIndex": 1,
+    "explanation": "`type` is the conversion applied by `parse_args` itself, before `args` exists; the default only kicks in when the option was not passed, and a wrongly typed value becomes an argparse error, not your code's."
+  },
+  {
+    "id": "prj-q3",
+    "question": "The file `data/sales.csv` does not exist. Which behavior is honest to whoever ran the command?",
+    "options": [
+      "the full `FileNotFoundError` traceback, with the whole call stack printed on screen",
+      "exit silently with code 0, so that nobody who called the command gets frightened",
+      "message `file not found: data/sales.csv` written out and process exit code 1",
+      "an `except OSError` swallowing everything and continuing with an empty record list"
+    ],
+    "correctIndex": 2,
+    "explanation": "Bad input is a usage error, not an internal defect: the message says what happened and exit code 1 lets the caller, or the test, notice the failure. The traceback is for you to debug, and the empty list would turn an error into a lying report."
+  },
+  {
+    "id": "prj-q4",
+    "question": "With `PATTERN = re.compile(r'^\\d{2}:\\d{2} ')`, what does `split_lines(['09:15 203.0.113.42 200', 'garbage'])` return, knowing that `split_lines` keeps what matches and counts the rest?",
+    "options": [
+      "(['09:15 203.0.113.42 200', 'garbage'], 0), not a single line was rejected",
+      "([], 2), the pattern did not match either of the two lines in the file",
+      "([], 0), both lines passed straight through with no rejection at all",
+      "(['09:15 203.0.113.42 200'], 1), the second line does not have that shape"
+    ],
+    "correctIndex": 3,
+    "explanation": "`fullmatch` demands the whole shape: `09:15 203.0.113.42 200` starts with hour and space, `garbage` starts with no digits, so one valid line is left and one is counted as invalid."
+  },
+  {
+    "id": "prj-q5",
+    "question": "You have `units = Counter({'COF-01': 7, 'TEA-07': 1, 'BRD-12': 4})` and need the (product, count) pair of the winner. Which snippet gives it?",
+    "options": [
+      "`sorted(units)[0]`, which returns the first name in alphabetical order",
+      "`units.most_common(1)[0]`, which returns the pair with the highest count",
+      "`units[0]`, which looks up key zero and fails because the keys are text",
+      "`max(units.keys())`, which returns the biggest name in alphabetical order"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Counter` orders by count, and `most_common(1)` returns a list holding one `(key, count)` pair; taking `[0]` is exactly the product that sold the most. The other three order or look up by name, not by quantity."
+  },
+  {
+    "id": "prj-q6",
+    "question": "`open('data/sales.csv')` works in your folder and breaks when the command runs from another directory. Which fix actually solves it?",
+    "options": [
+      "swap `open` for `Path.read_text`, which finds the file by itself in any folder",
+      "call `os.chdir('data')` at the start of `main`, so the path becomes just the name",
+      "paste your machine's absolute path into the code, since that is where the file is",
+      "read the path from `argparse` and resolve the default against `Path(__file__).parent`"
+    ],
+    "correctIndex": 3,
+    "explanation": "A relative path resolves against the current directory, which changes with every command. Taking the path from the input and anchoring the default to the script's own folder makes the program find the file on any machine and from any directory."
+  },
+  {
+    "id": "prj-q7",
+    "question": "Which test is the one that proves the combination in the capstone?",
+    "options": [
+      "`test_bad_date`: calls `validate` with `2026-13-40` and expects `(False, reason)`",
+      "`test_import`: confirms that importing the module raises no exception at all",
+      "`test_output`: runs the program and expects the output to contain the word total",
+      "`test_true`: an `assert True` at the end of `main` to mark that it got there"
+    ],
+    "correctIndex": 0,
+    "explanation": "The contract the capstone charges is validation: the limit input has to come back invalid with a reason. Importing cleanly, containing a word in stdout and `assert True` pass with any implementation, the broken one included."
+  },
+  {
+    "id": "prj-q8",
+    "question": "To split the columns of `date,product,quantity,price`, which choice is the right one?",
+    "options": [
+      "`re.split(r',', line)` on every line, which handles the CSV even with quotes inside",
+      "`re.findall(r'[^,]+', line)`, which returns the columns in order and never fails",
+      "`csv.DictReader`, because quotes and commas inside a field have their own rule",
+      "`line.split(',')` always, because CSV never carries a comma inside a value"
+    ],
+    "correctIndex": 2,
+    "explanation": "CSV is not text split by commas: the `csv` module implements quoting, escaped commas and the header. A pattern and `split` break on the first value containing a comma, which is exactly the case the format exists to allow."
+  },
+  {
+    "id": "prj-q9",
+    "question": "Order the capstone steps, from an empty repository to the commit:",
+    "options": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "correctIndex": 0,
+    "kind": "ordering",
+    "items": [
+      "Pin the environment: `venv`, `pyproject.toml` and `.gitignore`",
+      "Write every function contract before opening the editor",
+      "Build the skeleton with `argparse` and the `__main__` guard",
+      "Write the test that fails, make it pass, and only then commit"
+    ],
+    "explanation": "Environment first, contract before code, skeleton with the input already resolved and proof last: only after the test failed and then passed does the change deserve a commit."
+  },
+  {
+    "id": "prj-q10",
+    "question": "Match each piece of 'done' with what it answers:",
+    "options": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "correctIndex": 0,
+    "kind": "match",
+    "pairs": [
+      {
+        "id": "p1",
+        "left": "`README`",
+        "right": "what the program does and how to run it, for someone who never saw the folder"
+      },
+      {
+        "id": "p2",
+        "left": "`pytest`",
+        "right": "broken behavior shows up in seconds, before the person ever sees it"
+      },
+      {
+        "id": "p3",
+        "left": "`--help` from `argparse`",
+        "right": "which options the command accepts, without having to open the code"
+      },
+      {
+        "id": "p4",
+        "left": "commit message",
+        "right": "why the change exists, for whoever reads the history months from now"
+      }
+    ],
+    "explanation": "These are the four answers the project gives with you away from the desk: documentation, proof, command help and history."
+  }
+]

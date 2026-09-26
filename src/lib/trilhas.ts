@@ -61,11 +61,9 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'custo', from: 15, to: 17, pt: { name: 'Custo do algoritmo', tagline: 'Big-O e recorrências: precificar antes de programar.' }, en: { name: 'Algorithm cost', tagline: 'Big-O and recurrences: pricing before programming.' } },
   ],
   c2: [
-    { id: 'python', from: 0, to: 2, pt: { name: 'Python e ambientes', tagline: 'A primeira linha, dependências e um projeto que sai da máquina.' }, en: { name: 'Python and environments', tagline: 'The first line, dependencies and a project that leaves the machine.' } },
-    { id: 'estruturas', from: 2, to: 3, pt: { name: 'Estruturas de dados', tagline: 'Escolher a representação certa e medir o custo da escolha.' }, en: { name: 'Data structures', tagline: 'Choose the right representation and measure its cost.' } },
-    { id: 'objetos', from: 3, to: 5, pt: { name: 'Objetos e memória', tagline: 'Estado, identidade, stack, heap e coleta.' }, en: { name: 'Objects and memory', tagline: 'State, identity, stack, heap and collection.' } },
-    { id: 'qualidade', from: 5, to: 7, pt: { name: 'Evidência de qualidade', tagline: 'Depurar com método e testar para transformar uma correção em proteção.' }, en: { name: 'Evidence of quality', tagline: 'Debug with method and test to turn a fix into protection.' } },
-    { id: 'texto', from: 7, to: 8, pt: { name: 'Ferramentas de texto', tagline: 'Expressões regulares e scripts para transformar dados.' }, en: { name: 'Text tools', tagline: 'Regular expressions and scripts to transform data.' } },
+    { id: 'lingua', from: 0, to: 4, pt: { name: 'A língua', tagline: 'Do pseudocódigo ao Python de verdade: guardar, decidir, repetir e decompor.' }, en: { name: 'The language', tagline: 'From pseudocode to real Python: store, decide, repeat and decompose.' } },
+    { id: 'dados', from: 4, to: 9, pt: { name: 'Os dados e o que pode dar errado', tagline: 'Coleções, arquivos, erro tratado, ambiente e prova: o programa vira ferramenta.' }, en: { name: 'Data and what can go wrong', tagline: 'Collections, files, handled errors, environment and proof: the program becomes a tool.' } },
+    { id: 'modelo', from: 9, to: 14, pt: { name: 'O modelo e as ferramentas', tagline: 'Classe, memória, iteração, regex e o projeto que fecha o campo.' }, en: { name: 'The model and the tools', tagline: 'Class, memory, iteration, regex and the project that closes the field.' } },
   ],
   c14: [
     { id: 'frontend', from: 0, to: 3, pt: { name: 'Frontend: HTML, CSS, JS e React', tagline: 'A página parada, a página viva e a página em componentes.' }, en: { name: 'Frontend: HTML, CSS, JS and React', tagline: 'The static page, the living page and the component page.' } },

@@ -1,0 +1,255 @@
+[
+ {
+  "text": "You fix a bug, run the program and it works; two weeks later the same failure is back on the worst possible day, because nothing stopped it from returning. A test is the automatic proof that the deal still holds, and this block teaches you to write the first one: an `assert`, a file with `pytest`, and the edge cases that hurry forgets.",
+  "type": "lede"
+ },
+ {
+  "text": "Step 1 — History first: from the moth in the relay to pytest",
+  "type": "heading"
+ },
+ {
+  "text": "In 1947, at the Harvard Mark II computer, a moth stuck in a relay was removed and taped into the log book with a note recording the first actual case of a bug being found. The story, which [Grace Hopper](https://en.wikipedia.org/wiki/Grace_Hopper) helped spread, marks the day a defect got a record, and the systematic hunt for defects began to turn into a discipline. Years later, [Edsger W. Dijkstra](https://en.wikipedia.org/wiki/Edsger_W._Dijkstra) left the honest limit the field repeats to this day: [software testing](https://en.wikipedia.org/wiki/Software_testing) shows the presence of bugs, never their absence.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Bar chart with the relative cost of fixing a defect at each project phase",
+  "caption": "The relative cost of fixing a defect per phase: one found late costs far more than one caught early, and that bill is what pays for testing early.",
+  "credit": "Bounties4, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Corre%C3%A7%C3%A3o_de_bugs_na_detec%C3%A7%C3%A3o.webp",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/8/88/Corre%C3%A7%C3%A3o_de_bugs_na_detec%C3%A7%C3%A3o.webp",
+  "type": "image"
+ },
+ {
+  "text": "The practical answer came as a cycle, in the late 1990s, inside [extreme programming](https://en.wikipedia.org/wiki/Extreme_programming): [Kent Beck](https://en.wikipedia.org/wiki/Kent_Beck) formalized [test-driven development](https://en.wikipedia.org/wiki/Test-driven_development), TDD for short, with three gestures in sequence. First, write the test that fails; then write the least code that makes the test pass; finally clean up what looks crooked with the test on, working as a net. The cycle took its name from the colors of the lights: red, green and clean.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The tool was still missing, and it was born inside [PyPy](https://en.wikipedia.org/wiki/PyPy), an interpreter project for Python. In 2003, developer Holger Krekel started refactoring PyPy's own testing system; the next year the tool took the name `py.test` and left the nest while still small. In 2009, version 1.0 brought fixtures and plugins; in 2010, pytest 2.0 became a package of its own; and in 2016 the command dropped the dot and became plain `pytest`, the line you will type in this block's terminal.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 2 — How it works: assert as specification, the test as contract",
+  "type": "heading"
+ },
+ {
+  "text": "A test is a program that checks another program, and its smallest piece is `assert`, which you met in the Errors and debugging block as a one-line check. Inside a test it turns into a promise with a contract: `assert average([10, 8]) == 9.0` states that the function returns `9.0` for that input and brings the run down with `AssertionError` when the promise breaks. Notice what the line does not say: it does not order an addition or a division, it does not describe steps. It describes the expected result, and that is why a test is a [specification](https://en.wikipedia.org/wiki/Specification_(technical_standard)) the machine checks on its own at every change, instead of prose nobody runs.",
+  "type": "paragraph"
+ },
+ {
+  "text": "pytest is the runner the previous block installed. It looks for files named in the shape `test_*.py` or `*_test.py`, collects the functions whose names start with `test_`, and runs each one as an independent case: the [unit test](https://en.wikipedia.org/wiki/Unit_testing) in the classic sense, one isolated unit under proof. A function whose `assert` passes becomes a dot in the report; one that fails becomes a block with the expected value and the obtained value, half of the diagnosis the traceback in the previous block already taught you to read. No class, no ceremony: the style pytest made popular is a function plus a bare `assert`, and that is what keeps a test as short as the promise.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The common case hardly needs a test, because it is the path everyone types first; defects live at the edges, the museum of inputs the example never covers. For a function that takes a list of grades, every edge case asks for a test of its own: the empty list, which has no average; the single item, where the average is the item itself; the long list, where the sum accumulates; the negative number and the text where a number is expected, like the `int(\"dez\")` of the previous block. One test per edge, with a name that describes the behavior, is what separates a suite that protects from a decorative one.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A test also judges the design of the code, and this is where cohesion and coupling leave the vocabulary and become a decision. A function that needs a database, a network or a clock to be tested is coupled to the whole world, and the test calls it out; a function that does two things at once has low cohesion, and the test needs two names for it. That is why saying the test is hard to write is usually a message about the code, not about the test. And what a suite pins down has a name: contract. In the next block, Objects and classes, the class is born knowing its public methods have a test demanding behavior, and that promise is charged once more by Field 11 (Engineering), with the suite already running on every push.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 3 — In practice: the first test with pytest",
+  "type": "heading"
+ },
+ {
+  "text": "In practice, the cycle has three gestures and one command. Write the test that fails; run `python -m pytest -q` in the terminal; write the least code that makes the test pass; run again and see the green; and only then clean up, doing [refactoring](https://en.wikipedia.org/wiki/Refactoring) with the net on. Every run costs seconds, and what it buys is early warning: the defect shows up at home, cheap, before anyone else sees it.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Stoplight at night with the green light shining above the red one",
+  "caption": "Red, green and clean: the testing cycle in street lights, the test that fails first and the least code that clears the red.",
+  "credit": "Via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Green-over-red_stoplight_at_night_(2013).jpg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Green-over-red_stoplight_at_night_%282013%29.jpg/960px-Green-over-red_stoplight_at_night_%282013%29.jpg",
+  "type": "image"
+ },
+ {
+  "text": "The first target of the block is a small function, `double(n)`, good on purpose for the whole ritual. Write the test before it, in a file named `test_double.py`:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# test_double.py :: the first test of the block\nfrom double import double      # imports the function the test will charge\n\ndef test_double_of_two():\n    assert double(2) == 4      # the simplest case that proves the rule\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "With `double.py` still missing, the first run does not turn green: the summary shows `ERROR test_double.py` and the diagnosis `ModuleNotFoundError: No module named 'double'`, read the same way as any error from the previous block. pytest said what is missing, and the specification guides the implementation; the least code that clears the red is a two-line function:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# double.py :: the least code that clears the red\ndef double(n):\n    return n * 2\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Run it again and read `1 passed in 0.00s`: green, one full turn of the cycle, and from here on any break of the doubling rule lights the red up in seconds, which keeps the third gesture, cleaning, cheap. pytest is not the only door, and the two alternatives that already ship with Python are worth knowing. In `unittest`, each case becomes a method of a class that extends `TestCase` and the comparison becomes `self.assertEqual(expected, obtained)`; in `doctest`, an example `>>> double(4)` followed by `8` inside the docstring is already a test case, runnable with `python -m doctest double.py -v`. Both get the job done when nothing can be installed, and the second is the lightest way to prove the documentation example works; pytest stays as the field default because it keeps the test shorter than the promise.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# test_double_unittest.py :: the standard library alternative\nimport unittest\nfrom double import double\n\nclass TestDouble(unittest.TestCase):\n    def test_double_of_two(self):\n        self.assertEqual(double(2), 4)   # compares expected and obtained\n\nif __name__ == \"__main__\":\n    unittest.main()                      # python test_double_unittest.py runs the class\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Step 4 — Where this fits and what it is for: the contract the field inherits",
+  "type": "heading"
+ },
+ {
+  "text": "Inside the field, this block closes the line of what can go wrong. Errors and debugging delivered the traceback, the `raise` and the first `assert`; Modules and environments delivered the `venv` and the `pip` that installed pytest; here the two become automatic proof. What comes next inherits the idea: in the next block, Objects and classes, the class is born with the contract of its public methods already tested, and the exercise result keeps evolving until the Field project, where the delivery only closes with a green suite.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Outside the field, engineering is the first to charge for it. In Field 11 (Engineering), the blocks `arquitetura-software`, `clean-code` and `testes-mutuacao` assume you already know how to write a test, and `cicd-deploy` turns the suite into a routine that runs on every push; in Field 14 (Security), `seguranca-software` makes the same demand of proving behavior. None of them teaches how to write a test again: all of them assume a suite that exists, runs in seconds and deserves trust.",
+  "type": "paragraph"
+ },
+ {
+  "text": "What it is for, day to day: the suite is documentation that does not lie. It records what the program promises, runs in seconds and answers yes or no with no argument, which changes the price of touching the code. With the net on, refactoring becomes maintenance; without it, it is a bet. Dijkstra's honest limit still stands, green does not prove the absence of defects, it only proves those behaviors hold; even so, it is the difference between knowing and hoping.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 5 — Classic traps: the tests that prove nothing",
+  "type": "heading"
+ },
+ {
+  "text": "Trap number one is the test that checks nothing. A `def test_average(): average([10, 8])` with no `assert` at all always passes, including when the function returns garbage; the same goes for an `assert` hidden inside a `try` that swallows everything. A test must fail when the promise breaks, and the only way to know it fails is to see the red at least once before.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Then come the forgotten edge and the decorative test. Whoever tests only the common case thinks the program is covered, but the empty list, the single item, the negative number and the text where a number is expected are still due; and a test that repeats the literal from the implementation passes on both sides and proves no behavior. Names belong to the same list: `test_1` breaks and nobody knows what broke or why.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The third family is the test that only passes here. If it depends on the network, a clock, a local file, randomness or execution order, it is fragile: green one time and red the next, with nobody touching the code. The cure is to isolate the piece and fake the dependency, which the Modules and environments block prepared and the Objects and classes block will formalize; meanwhile, the symptom works as a diagnosis, because a test that needs the whole world reports coupling.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The last trap is about accounting, not code: chasing 100% coverage as if it were a grade. Coverage measures executed lines, not checked behavior, and what is not worth the cost stays out with no guilt: trivial accessors, third-party libraries, one-off code. The field's criterion is another one: every behavior that hurts to break deserves a [regression test](https://en.wikipedia.org/wiki/Regression_testing) that lights up red when it breaks, and a bug fixed with no test first is a bug that comes back.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 6 — Guided example: from red to green in the average",
+  "type": "heading"
+ },
+ {
+  "text": "The exercise of the block is the function `average(grades)`, which returns the average of a list of grades and raises `ValueError` when the list arrives empty. The three cases to check: `average([10, 8])` returns `9.0`; `average([7])` returns `7.0`; and `average([])` raises `ValueError`. Try it before looking down, because the commented answer key comes now.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The answer key starts with the test, and the test starts with the edge: the four cases in a `test_average.py` file. With `average` still a draft that divides by zero, the run turns red at the edge:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# test_average.py :: the full suite for the exercise\nimport pytest                     # pytest.raises comes from here\nfrom average import average       # the function under test\n\ndef test_average_of_two_grades():\n    assert average([10, 8]) == 9.0          # the common case lands exact\n\ndef test_average_of_a_single_grade():\n    assert average([7]) == 7.0              # edge: a single item\n\ndef test_average_of_many_grades():\n    assert average([6, 7, 8, 9]) == 7.5     # many items, fractional result\n\ndef test_average_of_an_empty_list():\n    with pytest.raises(ValueError):         # the expected exception is contract\n        average([])\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "code": "__________________________________ test_average_of_an_empty_list ___________________________________\n\n    def test_average_of_an_empty_list():\n        with pytest.raises(ValueError):         # the expected exception is contract\n>           average([])\n\ntest_average.py:16: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ngrades = []\n\n    def average(grades):\n>       return sum(grades) / len(grades)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       ZeroDivisionError: division by zero\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "The report shows the test that failed, the exact line and the type of the error, and the summary closes with `1 failed, 3 passed in 0.01s`; the least code that passes is the guard that was missing, two extra lines at the top of the function:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# average.py :: the least code that passes, with the guard the edge demanded\ndef average(grades):\n    if not grades:                        # an empty list has no average\n        raise ValueError(\"empty grade list\")\n    return sum(grades) / len(grades)\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Run it again and the output is a single line: `4 passed in 0.00s`, the green that closes the cycle. Read the choices of the answer key: the common case checks the exact math; the single grade proves the division by one; the many grades cover the fractional average; and the empty list turns the exception into a contract, the regression test that shouts if someone removes the guard. Close by cleaning, with the green on: improve the variable name, write the docstring citing the `ValueError` and run one more time. Keep these five glossary concepts for retrieval: assert, specification, edge case, regression test and cohesion and coupling.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "Inside PyPy, the std project becomes py and std.utest takes the name py.test: the tool leaves the nest to test any code.",
+    "title": "py.test is born",
+    "year": "2004"
+   },
+   {
+    "text": "Version 1.0 brings fixtures and the plugin architecture, and setting up a scenario stops being a hack in every case.",
+    "title": "Fixtures and plugins",
+    "year": "2009"
+   },
+   {
+    "text": "pytest 2.0 becomes a package separate from py, still called py.test, and the project lets go of its original home.",
+    "title": "A package of its own",
+    "year": "2010"
+   },
+   {
+    "text": "Version 3.0 adopts pytest, without the dot, as the recommended command, the line you type in a terminal today.",
+    "title": "The pytest command",
+    "year": "2016"
+   }
+  ],
+  "title": "Timeline",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "assert",
+    "text": "The line that states what must be true; when the promise fails, Python raises AssertionError and the test turns red."
+   },
+   {
+    "term": "specification",
+    "text": "What the program must do, written so the machine checks it on its own at every change, instead of prose nobody runs."
+   },
+   {
+    "term": "edge case",
+    "text": "The input at the limit of what the code accepts: empty list, a single item, a negative number or text where a number is expected."
+   },
+   {
+    "term": "regression test",
+    "text": "The test that reproduces a defect already fixed and then keeps it from coming back: born red, kept as a net."
+   },
+   {
+    "term": "cohesion and coupling",
+    "text": "Cohesion is a piece with a single reason to change; coupling is how much it depends on the others. The test feels both."
+   }
+  ],
+  "title": "Key concepts",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "Grace Hopper",
+    "role": "Bug · 1947",
+    "text": "The Harvard Mark II moth became famous with her; what to steal is hunting defects early, because what escapes unrecorded costs more later.",
+    "years": "1906–1992"
+   },
+   {
+    "name": "Edsger Dijkstra",
+    "role": "The limit of testing",
+    "text": "Stated the honest limit of the field: testing shows the presence of bugs, never their absence; what to steal is not selling certainty the tool does not have.",
+    "years": "1930–2002"
+   },
+   {
+    "name": "Kent Beck",
+    "role": "TDD and extreme programming",
+    "text": "Designed the red, green and clean cycle and taught it as a practice; what to steal is writing the expectation before the code, with the test as the first design decision.",
+    "years": "1961–"
+   }
+  ],
+  "title": "People and companies",
+  "type": "figures"
+ },
+ {
+  "title": "pytest - CS50P Shorts",
+  "type": "video",
+  "youtubeId": "6cnpRCUWhMY"
+ },
+ {
+  "text": "In a file named `test_average.py`, write the tests for a function `average(grades)` that returns the average of a list of grades and raises `ValueError` when the list arrives empty. How to test: with `[10, 8]` the average is `9.0`; with `[7]`, it is `7.0`; and with `[]`, the test demands `ValueError`. Tip: the first test, the rewritten `assert` and `pytest.raises` are in [pytest: Getting Started](https://docs.pytest.org/en/stable/getting-started.html), and [unittest](https://docs.python.org/3/library/unittest.html) shows the standard library alternative.",
+  "title": "Mão na massa",
+  "type": "callout"
+ },
+ {
+  "text": "A test is a specification that runs: once you have seen the red before the green, the code gains a net that calls out any break in seconds. Only move on to the next block when you can write a test that fails before the fix without consulting anything, because the exam demands 100%.",
+  "title": "Takeaway",
+  "type": "callout"
+ }
+]

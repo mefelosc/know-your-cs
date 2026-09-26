@@ -82,7 +82,7 @@ Armadilhas pagas nesta frente:
   rio abaixo (P6/P7 acusam em c2/c13). Manter requires do C0 em arbusto (profundidade ≈ HEAD) e conferir
   com diff de profundidades velho×novo antes de commitar.
 - **Fan-out de subagents**: um diretório de temporários por lote (`/tmp/escada-c5a/`) — irmãos colidem em
-  `/tmp/spec*.json`; e o brief tem de exigir o `--dry` real antes da entrega. E confira o artefato com `ls`
+  `/tmp/spec*.json`; o scratch compartilhado do profile (`cache/scratch/`) colide entre delegações simultâneas — o brief manda cada subagent criar o SEU subdiretório antes de gravar qualquer helper; e o brief tem de exigir o `--dry` real antes da entrega. E confira o artefato com `ls`
   antes de aplicar: status 'completed' com resumo vago e sem arquivo no disco significa re-disparar com
   trava explícita de existência do arquivo, nunca aplicar. Para frentes de vários blocos, manter UM brief
   versionado (`bot/kyc-editor/notes/<frente>-brief-rascunho.md`) como contrato de qualidade de todos os
@@ -120,6 +120,7 @@ Armadilhas pagas nesta frente:
 - **Lote de vídeos (`slot -1` = acrescenta)**: valide o arquivo com o próprio `bot/kyc-editor/tools/kyc_video_fix.py <lote>.json --dry` antes de fechar, nunca com checagem ad hoc. O dedup real compara a URL EXATA contra `data/videos.{pt,en}.json` **e** os blocos `video` dos artigos (campo `youtubeId`), então um candidato pode já ser embed de outro bloco e derrubar o lote inteiro (apply all-or-nothing; `slot -1` já aplicado nunca reaplica). Um fix do seu arquivo pode ser removido pelo revisor com o resto aplicado: reconfira o estado em `data/` antes de reportar e registre o pendente em `mismatches`.
 - **Varreduras sistêmicas que rendem**: reler bloco a bloco vale, mas o ouro está nos grep globais — `transístor`, `sistema operativo`, `as/nas/das próximos`, `a próximo bloco`, `da próximo`, `(…(…` (parêntese aninhado), `inocent a`-style queues, `2 x 5` (usar `×`), referências a etapas inexistentes ("Etapa 6 de privacidade") e duplicatas de pergunta no mesmo quiz (dois 'autovetor' → trocar um pelo conceito irmão, mantendo `correctIndex` na posição da correta).
 - Search file names with a filename/file-glob search, not a content grep — content search for a route name returns nothing and wastes a round-trip.
+- `execute_code` roda no cwd do kernel (scratch do profile), não no do terminal: scripts de verificação usam caminhos absolutos em todo `open()`/`load()` — relativo devolve `FileNotFoundError` e parece artefato sumido na entrega de um subagent.
 - Keep structural fields identical across locales; checklist/progress logic often indexes by position, so a reordered or dropped item breaks the other language silently.
 - Confirm prerender path shape before asserting output is missing — adapter-static emits `route.html` files, and a wrong `ls` looks like a failed render.
 - Proofread long prose for cross-language contamination before committing — PT drafts leak English words and EN drafts leak PT word order; re-read each locale in full (or grep for the other language's function words) because typecheck and tests never catch it.
@@ -143,3 +144,31 @@ Armadilhas pagas nesta frente:
 - **Retarget de questão**: escolher o alvo novo relendo o bloco INTEIRO antes (anagrama com repetição já existia → usar permutação circular; unicidade já existia → usar prova por casos) e re-balancear os comprimentos depois (o retarget costuma deixar a correta mais longa; recalcular a razão ≤1.15 pela média de TODAS as questões tocadas).
 - **Descs de recurso têm idioma próprio**: `videos.en.json` pode ainda guardar descs em PT (83 na auditoria de 26/09) — detectar com marcador PT, traduzir via subagent com paridade `(block, url)`, aplicar item a item com assert e reconferir resíduo zero.
 - **Revisão do zero = 4 frentes** (artigo PT, artigo EN, quizzes do campo, campo anterior inteiro), cada uma entregando relatório JSON em `notes/` no formato `{bloco, onde, problema, severidade, sugestao}`; triar em lotes (R1…Rn) com dry-run 1×, gates e 1 commit de conserto citando os lotes. Atualizar relatório e log da maratona no mesmo dia — ficam stale rápido.
+
+## Lições da rodada 18 (reformulação do C2, 8 → 14 blocos)
+
+- **`data/*.json` fora do formato da casa aborta o applier no meio**: a mensagem
+  `indent desconhecido em data/videos.en.json (round-trip 1 e 2 falharam)` aparece
+  DEPOIS de articles/quiz/videos.pt já gravados — covers e requires NUNCA são
+  escritos. Correção: normalizar o arquivo (roundtrip `json.dumps(indent=2)+"\n"`)
+  e re-rodar TODOS os applies; sempre conferir covers/requires ao final (o apply é
+  parcial até o crash). `detect_indent` do applier só aceita indent 1 ou 2 COM `\n`.
+- **Varredura de rename de id varre TUDO**: além de data/, os alvos são
+  `ESCADA_TOPICS`, `V3_TOPICS` e as listas de ids de `curriculum.test.ts`
+  (os índices em `src/lib/dados/` regeneram sozinhos). `lint_requires` lê o
+  currículo e só fica 100% depois do `apply_curriculum`. Renomeio ainda deixa
+  arquivos órfãos em `static/dados/t/` — apagar (ids não existem mais).
+- **O EXPECTED do precheck é a fonte da verdade quando o goal de onda divergir**:
+  no C2 o brief mandava `strings-e-texto requires [python-basico]` e o EXPECTED
+  `[controle-de-fluxo]` (correto, pré-requisito real) — o subagent seguiu o
+  EXPECTED e reportou a divergência; mesmo caso em `projeto-python depth 2`.
+  Mudar o brief/meta, nunca "consertar" o EXPECTED para caber no rascunho.
+- **Replicar o algoritmo de `faq.dados.test.ts` antes de editar `faq.ts`**:
+  sites = URLs ÚNICAS de readings (não soma), `items` que são string contam 0
+  palavras, palavras = text+title+items de articles.pt. Números novos do C2:
+  296 blocos · 2.960 questões · 1.459 recursos (596/549/314 PT) · ~459 mil palavras.
+- **Pool de imagens + ondas sem Commons**: colher todo o Commons ANTES das ondas
+  (curl 200 por entrada, pausas ≥6s, backoff 429 progressivo) deixou os escritores
+  com banca pronta e zerou o risco de rate limit nas ondas (3+5+6 subagents).
+  3 ondas = bom ritmo; autochecagem obrigatória colada na resposta pegou tell,
+  travessão e dedup antes do precheck.

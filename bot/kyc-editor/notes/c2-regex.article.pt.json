@@ -1,0 +1,251 @@
+[
+ {
+  "text": "Você tem um arquivo de log com mil linhas e precisa das que começam com uma data no formato certo; procurar `\"2026-09-26\" in linha` só acha o que você já sabe, e o texto procurado muda a cada consulta. Uma expressão regular descreve o formato em vez do texto, e o módulo `re` do Python separa o que casa do que não casa. Neste bloco você constrói o molde por necessidade, conhece os gestos do `re` e aprende a hora de trocar a regex por outra ferramenta.",
+  "type": "lede"
+ },
+ {
+  "text": "Etapa 1 — A história primeiro: da álgebra de Kleene ao módulo re",
+  "type": "heading"
+ },
+ {
+  "text": "A ideia nasceu como álgebra, décadas antes de existir computador para usá-la. Em 1951, [Stephen Kleene](https://pt.wikipedia.org/wiki/Stephen_Kleene) descreveu os eventos regulares e o operador estrela, o `*` que significa zero ou mais repetições, num artigo de matemática pura sobre redes neurais e autômatos finitos; o objetivo era entender um modelo teórico, não procurar texto em arquivo. Primeiro formalizou-se o que era um padrão, e só depois veio a máquina de casá-lo.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Em 1968, [Ken Thompson](https://pt.wikipedia.org/wiki/Ken_Thompson) compilou expressões regulares para autômatos e enfiou a máquina dentro do editor `ed`, do Unix; o comando que imprimia as linhas casadas virou programa próprio, o [grep](https://pt.wikipedia.org/wiki/Grep), e procurar deixou de ser comparar palavra por palavra. Dali em diante a notação viajou: nos anos 1970 virou ferramenta de edição do dia a dia, e em 1987 a linguagem [Perl](https://pt.wikipedia.org/wiki/Perl) espalhou a sintaxe com que se escreve regex até hoje.",
+  "type": "paragraph"
+ },
+ {
+  "text": "No Python, o módulo `re` chegou em 1998, na versão 1.5, com a sintaxe que a documentação oficial descreve até hoje como operações parecidas com as do Perl. Em 2000 o motor foi reescrito por Fredrik Lundh, ganhou suporte a Unicode e virou o que você usa: a sintaxe estabilizou, e é essa linha estável que este bloco ensina a manejar.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 2 — Por dentro: o molde, o casamento e a máquina por baixo",
+  "type": "heading"
+ },
+ {
+  "text": "Uma [expressão regular](https://pt.wikipedia.org/wiki/Express%C3%A3o_regular) não guarda o texto que você procura; ela descreve o formato de todos os textos aceitos, e é por isso que o nome do ofício é molde. O jeito certo de aprender não é decorar a tabela dos símbolos, mas construir o molde por necessidade, um andar de cada vez: comece pelo literal que você reconhece (`2026`), troque o que varia por uma classe de caracteres (`\\d{4}`), quantifique as repetições, prenda as pontas com âncoras (`^` no começo, `$` no fim) e agrupe o que quer ler depois com parênteses. No fim, `^\\d{5}-\\d{3}$` se lê em voz alta: começo, cinco dígitos, traço, três dígitos, fim. É um CEP, e você escreveu regex sem decorar nada.",
+  "type": "paragraph"
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/NFA_regexp_sum.svg/960px-NFA_regexp_sum.svg.png",
+  "alt": "Autômato da soma de duas expressões regulares",
+  "caption": "A soma vira uma bifurcação: Thompson mostrou que todo molde tem uma máquina equivalente por trás, e é ela que casa o texto linha a linha.",
+  "credit": "Via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:NFA_regexp_sum.svg"
+ },
+ {
+  "text": "Por baixo do molde mora uma máquina de estados, e casar é caminhar pelo texto consumindo um caractere por passo, trocando de estado quando o símbolo confere. O motor padrão do Python faz esse caminho com retrocesso: quando uma escolha dá errado, ele volta e tenta a alternativa seguinte. É daí que vem o comportamento que confunde no começo, a ganância: `*` e `+` pegam o máximo que conseguem e só devolvem o necessário; com uma interrogação extra (`*?`, `+?`) viram preguiçosos e pegam o mínimo. É a mesma máquina com dois apetites, e você escolhe o apetite que serve.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Quatro classes economizam digitação e valem desde o primeiro dia: `\\d` é dígito, `\\w` é letra, número ou sublinhado, `\\s` é espaço em branco e `.` é qualquer caractere, menos a quebra de linha. Dentro de colchetes, `[0-9]` lista o que vale e `[^abc]` nega o conjunto. E todo caractere com função especial perde a função quando você escapa com barra invertida: em `\\d{2}\\.\\d{2}`, o `\\.` é um ponto de verdade, não o curinga. Molde não é adivinhação: é vocabulário pequeno, combinado com cuidado.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 3 — Na prática: os gestos do módulo re",
+  "type": "heading"
+ },
+ {
+  "text": "O módulo `re` tem sete gestos que cobrem quase tudo. `search` procura o primeiro casamento em qualquer posição do texto; `match` só olha o começo; `fullmatch` exige que o texto inteiro case; `findall` devolve a lista de todos os casamentos; `finditer` devolve um iterador de objetos de casamento; `sub` troca o que casa; e `split` corta o texto onde o molde aparecer. O objeto devolvido por `search`, `match` e `fullmatch` guarda o casamento inteiro e os grupos; o `findall` devolve só os textos. Rode os sete no mesmo trecho e a diferença fica clara:",
+  "type": "paragraph"
+ },
+ {
+  "type": "image",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Grep.png",
+  "alt": "Página de manual do grep com a lista de opções",
+  "caption": "O grep, primo de terminal que levou o molde para o dia a dia; o kit completo dele (grep, sed, awk) vive no Campo 7 (Sistemas Operacionais).",
+  "credit": "C. Benito",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Grep.png"
+ },
+ {
+  "code": "# re_gestos.py :: a família do módulo re em um punhado de gestos\nimport re\n\nlinha = \"INFO conexao de ana@exemplo.com.br em 26/09\"\n\nprint(re.search(r\"\\w+@\\w+\", linha).group())        # ana@exemplo: procura em qualquer posição\nprint(re.match(r\"\\w+@\\w+\", linha))                 # None: match só olha o começo\nprint(re.fullmatch(r\"\\d{4}-\\d{2}-\\d{2}\", \"2026-09-26\") is not None)  # True: o texto inteiro\nprint(re.findall(r\"\\w+@\\w+\", linha))               # ['ana@exemplo']: lista de textos\nprint([m.group() for m in re.finditer(r\"\\w+@\\w+\", linha)])  # o mesmo, um casamento por vez\nprint(re.sub(r\"\\d{2}/\\d{2}\", \"DD/MM\", linha))      # troca só o que casa, preserva o resto\nprint(re.split(r\"\\s+\", linha)[:2])                 # ['INFO', 'conexao']: corta onde o molde casa\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Repare em três detalhes do programa. O `search` achou o e-mail no meio da linha, enquanto o `match` devolveu `None` porque a linha começa com `INFO`; a diferença entre os dois é a posição, e ela derruba quem usa `match` esperando o comportamento do `search`. O `fullmatch` é o gesto da validação: ele responde se o texto inteiro tem o formato, não se o formato aparece em algum lugar. E o `findall` devolve textos simples, mas, quando o molde tem grupo, devolve uma tupla por casamento, o que muda o jeito de ler o resultado. Antes de chamar `.group()`, confira o retorno: `None` não tem grupo, e um `if m:` evita o `AttributeError`.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Quando o mesmo molde volta, compile uma vez e reuse: `re.compile` devolve um objeto de padrão com os mesmos gestos, e o módulo guarda os padrões recentes numa cache interna, sem recompilar a cada chamada. Junto do compilado vem o último andar do molde, o grupo nomeado: em vez de contar parênteses pela ordem, você dá nome a cada pedaço e lê o pedaço pelo nome.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# re_compilado.py :: compilar uma vez, reusar sempre\nimport re\n\ncep = re.compile(r\"\\d{5}-\\d{3}\")                  # compilado uma vez, reusado quantas vezes quiser\nprint(cep.fullmatch(\"50030-230\") is not None)     # True: o texto inteiro é um CEP\nprint(cep.fullmatch(\"50030230\") is not None)      # False: falta o traço\n\nlog = re.compile(r\"(?P<data>\\d{4}-\\d{2}-\\d{2}) (?P<nivel>INFO|ERRO)\")\nm = log.search(\"2026-09-26 ERRO conexao caiu\")\nprint(m.group(\"data\"), m.group(\"nivel\"))          # 2026-09-26 ERRO\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Leia o segundo programa em voz alta. O `cep` guarda o molde compilado e responde à validação sem recompilar nada; no padrão do log, `(?P<data>...)` e `(?P<nivel>...)` dão nome aos grupos, e `m.group(\"data\")` busca o pedaço certo sem depender da ordem. Com grupo nomeado, o código que lê o casamento continua legível mesmo quando o molde cresce, porque o nome viaja junto do valor.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 4 — Onde isto se encaixa e para que serve: validar, extrair e saber parar",
+  "type": "heading"
+ },
+ {
+  "text": "A regex serve a duas tarefas do dia a dia de quem programa. A primeira é validar formato de entrada: um CEP `^\\d{5}-\\d{3}$`, uma data `^\\d{4}-\\d{2}-\\d{2}$` e um e-mail `^\\w+@\\w+\\.\\w+$`, que confere só a forma; a existência do endereço é outra história, contada mais abaixo neste passo. A segunda é extrair campos de um texto que já tem formato, como a data, o nível e o usuário de cada linha de log. Nos dois casos vale a mesma regra: o molde valida a forma, nunca a verdade do dado; e quem vive no terminal tem à mão um kit inteiro de busca por molde, cujo estudo fica no Campo 7 (Sistemas Operacionais).",
+  "type": "paragraph"
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Postal_workers_sorting_mail%2C_U.S._Post_Office%2C_Washington%2C_D.C.%29_-_National_Photo_Co.%2C_Washington%2C_D.C_LCCN90709851.jpg/500px-Postal_workers_sorting_mail%2C_U.S._Post_Office%2C_Washington%2C_D.C.%29_-_National_Photo_Co.%2C_Washington%2C_D.C_LCCN90709851.jpg",
+  "alt": "Funcionários triando correspondência no correio de Washington",
+  "caption": "Triagem no correio (anos 1920): separar por molde, uma pilha para cada destino, o gesto que um programa de extração faz com linhas de log.",
+  "credit": "Domínio público / Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Postal_workers_sorting_mail,_U.S._Post_Office,_Washington,_D.C.)_-_National_Photo_Co.,_Washington,_D.C_LCCN90709851.jpg"
+ },
+ {
+  "text": "Dentro do campo, os vizinhos são diretos. Atrás, Strings e texto entregou índice, fatia e os métodos que fazem metade do trabalho sozinhos, e Arquivos e E/S entregou a leitura linha a linha junto com os formatos `csv` e `json`. Adiante, o projeto do campo lê um arquivo sujo, limpa e valida com regex e escreve o resultado, que é a prova de ponta a ponta do que você treina aqui. E a teoria do assunto, o autômato, a [linguagem regular](https://pt.wikipedia.org/wiki/Linguagem_regular) e o teorema de Kleene, fica para o Campo 12 (Teoria), que formaliza o que aqui é ferramenta.",
+  "type": "paragraph"
+ },
+ {
+  "text": "E existe o outro lado, o mais valioso de todos: saber quando NÃO usar regex. [HTML](https://pt.wikipedia.org/wiki/HTML) e XML são aninhados, e molde não conta profundidade; troque por um parser, como o `html.parser` da biblioteca padrão. [JSON](https://pt.wikipedia.org/wiki/JSON) tem regras próprias de aspas e escapes, e o módulo `json` lê e escreve direto, sem molde. CSV com campos entre aspas, inclusive com vírgula dentro do valor, pede o módulo `csv`. E e-mail de verdade não se prova com molde: o formato `algo@dominio` é só o começo da conversa, e a existência do endereço quem confirma é o servidor, com o envio de uma mensagem de confirmação. Trocar de ferramenta na hora certa faz parte de dominar regex, não é derrota.",
+  "type": "paragraph"
+ },
+ {
+  "type": "list",
+  "ordered": false,
+  "items": [
+   "HTML e XML aninhados: parser, porque molde não empilha profundidade.",
+   "Dado em JSON: o módulo `json`, que já entende aspas e escapes.",
+   "CSV com aspas: o módulo `csv`, que respeita as regras do formato.",
+   "E-mail de verdade: formato com regex e confirmação no servidor."
+  ]
+ },
+ {
+  "text": "Etapa 5 — Armadilhas clássicas: a ganância, a âncora e o curinga",
+  "type": "heading"
+ },
+ {
+  "text": "A primeira armadilha é a ganância, e o exemplo clássico é o das tags: contra `<b>oi</b> <i>tchau</i>`, o molde `<.*>` casa tudo de uma vez, do primeiro `<` ao último `>`, porque o `.*` come o máximo; o `<.*?>` preguiçoso casa uma tag por vez. Quando o resultado vem maior do que devia, quase sempre a resposta é trocar o apetite do quantificador, ou parar de usar molde para dado aninhado.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A segunda armadilha é o molde solto. Sem âncora, a validação se engana: `\\d{5}-\\d{3}` encontra um CEP dentro de qualquer texto maior, e um formulário que só queria o campo inteiro passa a aceitar lixo em volta; por isso as duas pontas se prendem com `^` e `$` quando o texto todo precisa casar. A terceira é o curinga disfarçado: em nome de arquivo ou de versão, o `.` casa qualquer caractere, então `relatorio.2026` casa até `relatorioX2026`; para o ponto de verdade, escape com `\\.`. E a quarta é confundir `match` com `search`: o primeiro só olha o começo do texto, o segundo procura em qualquer posição, e a escolha errada devolve `None` onde você jurava que havia casamento.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Há ainda a armadilha de custo. Motores com retrocesso podem explodir: um molde como `(a+)+$` contra uma linha longa de `a`s faz o motor tentar combinações demais e o programa congela, o que se chama retrocesso catastrófico. A defesa é não aninhar quantificador sobre o mesmo trecho, ancorar o que puder e testar contra entradas grandes. O hábito profissional fecha o bloco: todo molde nasce com três casos guardados junto, um válido, um inválido e um traiçoeiro, porque molde sem teste apodrece; e o caso traiçoeiro é justamente o que mostra o retrocesso, a âncora esquecida ou o curinga fora de lugar.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 6 — Exemplo guiado: da linha de log ao resumo",
+  "type": "heading"
+ },
+ {
+  "text": "O exercício do bloco cabe num arquivo pequeno e vale como ensaio do projeto do campo: em `resumo.py`, leia o arquivo `acessos.log` linha a linha, extraia data, nível e usuário com um grupo nomeado e mostre, no fim, quantas linhas casaram e quantas ficaram fora do molde. O arquivo de teste tem quatro linhas, três no formato `2026-09-26 08:14:22 ERRO usuario=ana` e uma torta de propósito. Tente antes de descer os olhos, porque o gabarito comentado vem agora.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# resumo.py :: extrai e conta as linhas de um log\nimport re\nfrom pathlib import Path\n\npadrao = re.compile(\n    r\"^(?P<data>\\d{4}-\\d{2}-\\d{2}) (?P<hora>\\d{2}:\\d{2}:\\d{2}) \"\n    r\"(?P<nivel>INFO|ERRO) usuario=(?P<usuario>\\w+)$\"\n)\n\ncasaram = 0\nfora = 0\nwith Path(\"acessos.log\").open(encoding=\"utf-8\") as arquivo:\n    for linha in arquivo:\n        m = padrao.search(linha.rstrip(\"\\n\"))\n        if m:\n            casaram += 1\n            print(f\"{m.group('data')} {m.group('nivel')}: {m.group('usuario')}\")\n        else:\n            fora += 1\nprint(f\"casaram: {casaram} fora: {fora}\")\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Rodando com as quatro linhas de teste, a saída na tela fica assim:",
+  "type": "paragraph"
+ },
+ {
+  "code": "2026-09-26 ERRO: ana\n2026-09-26 ERRO: bia\n2026-09-26 INFO: caio\ncasaram: 3 fora: 1\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Repare em cada escolha do gabarito. O padrão tem um grupo nomeado por campo, e `^` com `$` prendem a linha inteira, então uma linha torta não casa pela metade. O nível é uma alternativa `(INFO|ERRO)`, que cresce numa linha quando aparecer `AVISO`. O usuário sai do `\\w+`, que para no primeiro caractere que não é letra, número ou sublinhado. Como a leitura é de arquivo, a última linha pode vir sem quebra no fim, e o `rstrip(\"\\n\")` limpa antes do `search`. A linha que não casa não derruba o programa: ela só entra na contagem de fora, que é o primeiro passo de todo tratamento de dado sujo. E quebre de propósito: apague os `^` e `$` do padrão e rode de novo com uma linha que comece com lixo, como `xxx 2026-09-26 08:14:22 ERRO usuario=ana`; sem âncora, o `search` acha o molde no meio e a contagem mente. Depois devolva as âncoras, rode de novo e confira. Guarde para a recuperação os cinco conceitos do glossário: expressão regular, classe de caracteres, quantificador, âncora e grupo nomeado.",
+  "type": "paragraph"
+ },
+ {
+  "type": "timeline",
+  "title": "Linha do tempo",
+  "items": [
+   {
+    "year": "1951",
+    "title": "Kleene estrela",
+    "text": "Stephen Kleene descreve os eventos regulares e o operador estrela `*`, zero ou mais repetições, na matemática pura."
+   },
+   {
+    "year": "1968",
+    "title": "Thompson compila",
+    "text": "Ken Thompson compila expressões regulares para autômatos e as leva ao editor ed, de onde nasce o comando grep."
+   },
+   {
+    "year": "1987",
+    "title": "Perl",
+    "text": "Larry Wall espalha a sintaxe das expressões regulares pela linguagem Perl, e as outras copiam a notação."
+   },
+   {
+    "year": "1998",
+    "title": "O módulo re",
+    "text": "O Python 1.5 ganha o módulo `re`, com a sintaxe estilo Perl que é a mesma usada no dia a dia até hoje."
+   }
+  ]
+ },
+ {
+  "type": "keyTerms",
+  "title": "Conceitos-chave",
+  "items": [
+   {
+    "term": "Expressão regular",
+    "text": "O molde que descreve o formato de todos os textos aceitos: classes, quantificadores, âncoras e grupos, combinados por necessidade."
+   },
+   {
+    "term": "Classe de caracteres",
+    "text": "A parte do molde que diz quais caracteres valem, como `\\d` para dígito; dentro de colchetes, `[^abc]` nega o conjunto."
+   },
+   {
+    "term": "Quantificador",
+    "text": "A parte que diz quantas vezes: `*` zero ou mais, `+` um ou mais, `?` opcional, `{2,4}` de dois a quatro."
+   },
+   {
+    "term": "Âncora",
+    "text": "O que prende o molde às pontas do texto: `^` no começo e `$` no fim; sem elas, a busca aceita o molde em qualquer posição."
+   },
+   {
+    "term": "Grupo nomeado",
+    "text": "Parênteses com nome, `(?P<nivel>INFO|ERRO)`, que capturam o trecho para ler depois com `m.group(\"nivel\")`."
+   }
+  ]
+ },
+ {
+  "type": "figures",
+  "title": "Atores: pessoas e empresas",
+  "items": [
+   {
+    "name": "Stephen Kleene",
+    "years": "1909–1994",
+    "role": "Estrela · 1951",
+    "text": "Descreveu os eventos regulares e criou o operador estrela em 1951; o que roubar dele é formalizar o padrão antes de escrever a máquina."
+   },
+   {
+    "name": "Ken Thompson",
+    "years": "1943–",
+    "role": "Regex · ed/grep",
+    "text": "Enfiou expressões regulares no ed e no grep: o que roubar dele é compor ferramenta pequena, porque buscar virou linguagem quando coube numa linha."
+   },
+   {
+    "name": "Alfred Aho",
+    "years": "1941–",
+    "role": "egrep · compiladores",
+    "text": "Co-criou o egrep e escreveu o livro clássico dos compiladores; o que roubar dele é medir o motor, porque regex rápida em produção é autômato, não retrocesso."
+   }
+  ]
+ },
+ {
+  "type": "video",
+  "title": "Expressões regulares em Python - Parte 1",
+  "youtubeId": "wBI0yv2FG6U"
+ },
+ {
+  "type": "callout",
+  "title": "Mão na massa",
+  "text": "Em um arquivo chamado `resumo.py`, leia o arquivo `acessos.log` linha a linha, extraia data, nível e usuário com um grupo nomeado e mostre no fim quantas linhas casaram e quantas ficaram fora do molde. Teste três arquivos antes de conferir o gabarito comentado da Etapa 6: só uma linha `2026-09-26 08:14:22 ERRO usuario=ana` mostra `casaram: 1 fora: 0`; duas linhas válidas, uma `ERRO` e uma `INFO`, mostram `casaram: 2 fora: 0`; e as duas mais uma linha torta mostram `casaram: 2 fora: 1`. Dica: o módulo `re` está documentado em [operações com expressões regulares](https://docs.python.org/pt-br/3/library/re.html), e os módulos `json`, `csv` e `html.parser` têm página na biblioteca padrão."
+ },
+ {
+  "type": "callout",
+  "title": "Para levar",
+  "text": "Antes de seguir, escreva de memória um molde que valide a data `2026-09-26` e teste os três casos de sempre: um válido, um inválido e um traiçoeiro, como `2026-9-6`. Só avance para o próximo bloco quando conseguir construir, ler e testar o molde sem consultar a tabela de símbolos, porque a prova exige 100%."
+ }
+]

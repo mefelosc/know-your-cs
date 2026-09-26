@@ -1,0 +1,247 @@
+[
+ {
+  "text": "Você escreve `b = a`, muda um item em `b` e o item novo aparece em `a`; copia a lista com `c = a[:]`, mexe num item aninhado e a mudança vaza de novo. Não é bug nem mágica: nome em Python é referência, cópia tem dois níveis, e cada objeto carrega um contador de quem aponta para ele. Este bloco abre a memória do interpretador: identidade, igualdade, cópia e o coletor que limpa o que ninguém mais usa.",
+  "type": "lede"
+ },
+ {
+  "text": "Etapa 1 — A história primeiro: o contador que limpa desde o começo",
+  "type": "heading"
+ },
+ {
+  "text": "Guardar um valor além da linha que o criou é ideia antiga: o [tubo de Williams](https://pt.wikipedia.org/wiki/Tubo_de_Williams), de 1947, foi a primeira memória que sobrevivia com a máquina ligada, e desde então todo sistema responde à mesma dupla de perguntas: onde o valor mora, e até quando. No [CPython](https://pt.wikipedia.org/wiki/CPython), a resposta sempre teve um contador no meio: cada objeto sabe quantas referências apontam para ele, e a contagem de referências é o mecanismo primário de limpeza, como diz a própria documentação da linguagem. Quando o último nome solta o objeto, o contador chega a zero e a memória volta na hora, sem esperar faxina periódica nenhuma.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Tubo de Williams, um dos primeiros dispositivos de memória",
+  "caption": "Tubo de Williams, de 1947: a primeira memória que sobrevivia com a máquina ligada, ponto de partida da pergunta que abre este bloco.",
+  "credit": "Photo by Sk2k52, CC BY-SA 4.0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Williams-tube.jpg",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Williams-tube.jpg/960px-Williams-tube.jpg",
+  "type": "image"
+ },
+ {
+  "text": "Limpar sozinho, aliás, não nasceu no Python: a ideia de [coleta de lixo](https://pt.wikipedia.org/wiki/Coleta_de_lixo) apareceu no [Lisp](https://pt.wikipedia.org/wiki/Lisp), em 1959, com a promessa de que a máquina devolve o que o programa esqueceu. A contagem de referências é a versão determinística dessa promessa, na qual o objeto morre no exato instante em que perde o último nome. O preço vem embutido: o contador é um campo presente em todo objeto, cada cópia de referência custa uma soma, e quem mede o custo de memória do Python encontra esse detalhe em toda parte.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Mas a contagem tinha um buraco, e ele apareceu cedo: dois objetos que apontam um para o outro formam um ciclo, o contador dos dois nunca chega a zero e a dupla vira lixo que ninguém solta. Em outubro de 2000, o Python 2.0 fechou a porta com um coletor de ciclos, o módulo `gc`, que volta e meia procura grupos de objetos inalcançáveis e devolve todos de uma vez. Desde então o CPython combina os dois mecanismos, contagem para o caso comum e coletor de ciclos para as sobras, e esse desenho voltou ao centro da linguagem quando o modo free-threaded (Python 3.13 e 3.14) reabriu o problema de contar referências com mais de uma linha mexendo nos mesmos objetos.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 2 — Por dentro: objeto, identidade e igualdade",
+  "type": "heading"
+ },
+ {
+  "text": "No Python, todo valor é um [objeto](https://pt.wikipedia.org/wiki/Objeto_(programa%C3%A7%C3%A3o)): um bloco de memória com três coisas dentro. O tipo, que decide quais operações existem; o valor guardado; e a identidade, o endereço em que ele mora, devolvido pelo `id()` e estável enquanto o objeto viver. Dessa separação nascem as duas perguntas que o iniciante confunde: `==` compara valores e responde 'valem o mesmo?'; `is` compara identidades e responde 'são o mesmo objeto?'. Dois dicionários com o mesmo conteúdo respondem `True` ao `==` e `False` ao `is`.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Módulo de memória SDRAM de 1 GiB",
+  "caption": "Um módulo de 1 GiB de perto: é em memória assim que os objetos do Python moram, byte a byte sob a guarda do interpretador.",
+  "credit": "Photo by Sassospicco, CC BY-SA 2.5, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:RAM_module_SDRAM_1GiB.jpg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/RAM_module_SDRAM_1GiB.jpg/960px-RAM_module_SDRAM_1GiB.jpg",
+  "type": "image"
+ },
+ {
+  "text": "O interpretador reaproveita objetos em dois casos que todo mundo descobre do jeito difícil, quebrando alguma coisa. Inteiros pequenos, de −5 a 256, ficam guardados desde o arranque e são sempre o mesmo objeto; de 257 para cima, cada conta fabrica um objeto novo. Textos seguem regra parecida, o internamento de strings: literais que o compilador reconhece iguais podem ser um objeto só, enquanto um texto montado em tempo de execução é sempre novo. Nada disso é promessa da linguagem, é detalhe de implementação do CPython, e é exatamente esse detalhe que faz `is` funcionar no exemplo pequeno e falhar no programa grande.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Mutável e imutável decide o que compartilhar significa. Número, texto e tupla são [imutáveis](https://pt.wikipedia.org/wiki/Objeto_imut%C3%A1vel): nenhuma operação altera o objeto, todas devolvem um objeto novo, e `x = x + 1` só reaponta o nome para o resultado. Lista, dicionário e conjunto são mutáveis: `append` e `update` mexem no mesmo objeto, e todo nome que aponta para ele vê a mudança. Copiar segue a mesma linha: a cópia rasa (`copy.copy`, ou a fatia `lista[:]`) cria um invólucro novo com as mesmas referências dentro; a cópia profunda (`copy.deepcopy`) desce e reconstrói cada nível. E o argumento de função é sempre a referência, nunca o conteúdo: a função que dá `append` na lista recebida muda a lista de quem chamou, e só quem reassina o parâmetro (`xs = []`) protege o lado de fora.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Por baixo de tudo roda a contagem. Todo objeto carrega quantas referências apontam para ele, e o `sys.getrefcount` mostra o número, com um ajuste: a própria chamada segura uma referência extra, então a leitura aparece sempre um acima. Um nome novo soma um, um `del` subtrai, e o objeto que chega a zero sai na hora; se ele estiver num ciclo, o contador nunca zera e a limpeza fica para o coletor, que a Etapa 3 mostra rodando. E quanto pesa o que ficou guardado? O `sys.getsizeof` devolve o tamanho do objeto em si, o invólucro, e não o que ele aponta: por isso uma lista de inteiros não é um vetor de inteiros. A lista guarda uma referência por posição, e cada inteiro é um objeto separado, com o próprio cabeçalho; medir só o invólucro subestima o custo real, e medir os dois começa a ficar honesto.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 3 — Na prática: dois arquivos de experimento no terminal",
+  "type": "heading"
+ },
+ {
+  "text": "A evidência deste bloco vem do interpretador, não da memória de quem lê, então a prática é rodar experimentos pequenos e ler a saída com calma. O primeiro arquivo mostra identidade, igualdade e o reaproveitamento de inteiros:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# memoria.py :: identidade, igualdade e reaproveitamento\nimport sys\n\na = [1, 2, 3]\nb = a                              # b é outro nome para a MESMA lista\nprint(a is b, a == b)              # True True: mesma identidade e mesmo valor\nb.append(4)\nprint(a)                           # [1, 2, 3, 4]: mudou pelos dois nomes\nprint(sys.getrefcount(a))          # 3: a, b e o argumento da própria chamada\n\np = int(\"256\")\nq = int(\"256\")\nprint(p is q)                      # True: inteiro pequeno é reaproveitado\nr = int(\"257\")\ns = int(\"257\")\nprint(r is s)                      # False: fora da faixa, objeto novo a cada conta\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "A leitura das saídas é o conteúdo. `a is b` e `a == b` dão `True` porque existe um objeto só, e o `append` da linha seguinte confirma: a mudança apareceu em `a`. O `getrefcount` devolve 3, um acima dos dois nomes, porque o argumento da chamada conta como referência; quem caça vazamento de memória com esse número precisa descontar o ajuste. E o par de inteiros mostra a fronteira: `int(\"256\")` devolve o objeto guardado, `int(\"257\")` monta um novo a cada chamada, então o `is` responde `True` numa linha e `False` na outra.",
+  "type": "paragraph"
+ },
+ {
+  "text": "O segundo arquivo desce para a contagem num caso difícil, o ciclo que escapa dela, e termina com o peso do que foi guardado:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# rastro.py :: ciclo, coletor e peso\nimport gc\nimport sys\n\nlista = []\nlista.append(lista)                # ciclo: a lista aponta para si mesma\nprint(sys.getrefcount(lista))      # 3: nome, autorreferência e argumento\ndel lista                          # o nome sai, mas o contador não zera\nprint(gc.collect())                # um número maior que zero: o coletor limpou\nprint(sys.getsizeof([1, 2, 3]))    # 88 nesta máquina: só o invólucro da lista\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Duas histórias na saída. O contador da lista em ciclo aparece como 3, e mesmo depois do `del` ele não zera, porque o objeto continua apontando para si mesmo; é o `gc.collect()` que acha o grupo inalcançável e devolve tudo, imprimindo pelo menos 1. A última linha responde 'quanto pesa' com a distinção que o resto do curso usa: o número mede o invólucro da lista, as posições de referência, e não os inteiros apontados, que são objetos à parte (o valor exato varia com a versão e a plataforma; rode na sua e compare). Rode o arquivo duas vezes: a contagem de referências não muda, o número do coletor pode variar, e a diferença entre os dois já é a lição.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 4 — Onde isto se encaixa e para que serve: o porão do campo e os três ganchos",
+  "type": "heading"
+ },
+ {
+  "text": "Este bloco é o porão do campo. O Python essencial ensinou a guardar um valor, Listas, dicionários e conjuntos ensinou a colecionar, Objetos e classes ensinou a criar, e aqui aparece o que estava embaixo o tempo todo: referências, contadores e cópias. Os vizinhos internos cobram cada peça. O próximo bloco, Iteradores e geradores, percorre coleções item a item e supõe que percorrer não copia; o bloco de Funções já tinha plantado o argumento por referência, que aqui ganha nome; e o de Objetos e classes ganha a identidade e o ciclo de vida que a instância só esboçava.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Fora do campo, o modelo vira pré-requisito declarado em três lugares. O Campo 4 de Algoritmos cobra o custo de copiar e de compartilhar ao escrever recursão e estruturas de dados; o Campo 7 de Sistemas Operacionais pega o fio exatamente aqui, com processo e gerenciamento de memória assumindo que você já sabe o que é referência; e o Campo 10 de Linguagens volta à contagem de referências quando abre a implementação de uma linguagem por dentro. Todos tratam o que este bloco entrega como vocabulário: sem ele, a leitura trava na primeira linha em que a memória aparece.",
+  "type": "paragraph"
+ },
+ {
+  "text": "E ficam três ganchos amarrados, cada um com nome e endereço. O Campo 5 de Sistemas digitais responde como um valor vira [bit](https://pt.wikipedia.org/wiki/Bit), a representação que este bloco tratou como caixa fechada. O Campo 6 de Arquitetura e organização responde onde esses bits moram de verdade, na [hierarquia de memória](https://pt.wikipedia.org/wiki/Hierarquia_de_mem%C3%B3ria) que vai do registrador ao disco e explica por que o lugar importa. E o Campo 7 de Sistemas Operacionais responde quem dá e quem toma os bytes, com a [alocação de memória](https://pt.wikipedia.org/wiki/Aloca%C3%A7%C3%A3o_de_mem%C3%B3ria) de um lado e o coletor do outro. O contador de referências é a superfície; a máquina embaixo dele é assunto dos Campos 5, 6 e 7.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 5 — Armadilhas clássicas: o is que engana e a cópia que não copia",
+  "type": "heading"
+ },
+ {
+  "text": "A primeira armadilha é usar `is` onde o certo é `==`. Comparar texto com `is` costuma funcionar nos exemplos porque literais são reaproveitados, e falha no texto que vem de `input` ou de uma junção; comparar número com `is` funciona até 256 e quebra no 257. A regra de ouro é curta: `is` serve para perguntar 'é exatamente este objeto?' e, na prática, só vale com os três sentinelas `None`, `True` e `False`. Onde a intenção é comparar conteúdo, o operador é `==`, sempre.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A segunda é confiar na cópia rasa sem olhar o que tem dentro. `copia = original[:]` ou `copy.copy(original)` isolam o primeiro nível, e só ele: se os itens são listas, os itens continuam compartilhados, e uma edição de dentro aparece dos dois lados. O sinal de alerta é 'estrutura dentro de estrutura' quando a cópia precisa ser de verdade. O inverso também vale: `deepcopy` em estrutura grande e profundamente aninhada custa caro, e objeto que não se deixa copiar transforma a linha em projeto.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A terceira é medir errado e concluir errado. O `getsizeof` do contêiner não conta o que ele aponta, então a lista parece barata enquanto o conteúdo é que pesa; e o contador inflado pelo argumento engana quem caça vazamento com uma linha só. O [vazamento de memória](https://pt.wikipedia.org/wiki/Vazamento_de_mem%C3%B3ria) clássico em Python não é alocação esquecida, é referência guardada sem querer: um cache que só cresce, um registro que nunca sai da lista, um ciclo que ninguém desfaz. O coletor acha o ciclo; o cache que cresce só você acha.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 6 — Exemplo guiado: a cópia conferida, nível por nível",
+  "type": "heading"
+ },
+ {
+  "text": "O exercício do bloco é o do Mão na massa, e cabe num arquivo curto: crie a lista `original`, tire uma cópia rasa e uma profunda, mexa no primeiro item da rasa e imprima as três listas. Tente antes de descer os olhos, porque o gabarito comentado vem agora.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# estoque.py :: o gabarito comentado do exercício\nimport copy\n\noriginal = [[\"caneta\", 2], [\"caderno\", 1]]\nrasa = copy.copy(original)          # duplica a lista de fora, compartilha as de dentro\nprofunda = copy.deepcopy(original)  # reconstrói cada nível, isola de verdade\n\nrasa[0][1] = 99                     # edita o item interno que a cópia rasa dividiu\nprint(original)                     # [['caneta', 99], ['caderno', 1]]\nprint(rasa)                         # [['caneta', 99], ['caderno', 1]]\nprint(profunda)                     # [['caneta', 2], ['caderno', 1]]\n\nprint(original[0] is rasa[0])       # True: o item interno é o mesmo objeto\nprint(original[0] is profunda[0])   # False: a profunda tem o próprio\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "A saída, conferida rodando o arquivo:",
+  "type": "paragraph"
+ },
+ {
+  "code": "[['caneta', 99], ['caderno', 1]]\n[['caneta', 99], ['caderno', 1]]\n[['caneta', 2], ['caderno', 1]]\nTrue\nFalse\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "A saída explica o mecanismo inteiro. A cópia rasa criou uma lista nova, mas os dois itens de dentro são exatamente os mesmos objetos da original: quando `rasa[0][1] = 99` rodou, o caminho foi a referência até a lista interna compartilhada, e a alteração apareceu nos dois nomes. A cópia profunda segurou estruturas próprias em cada nível e não sentiu nada. A prova final não é o texto impresso, são as duas perguntas de identidade: o item interno de `original` é o mesmo objeto que o de `rasa` e um objeto diferente do de `profunda`.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Para decidir no dia a dia, use o conteúdo como critério: itens imutáveis (número, texto, tupla) podem ser compartilhados sem medo, e a cópia rasa basta; itens mutáveis (listas, dicionários) pedem `deepcopy` quando cada lado precisa editar por conta própria. Antes de seguir, feche o ciclo com um teste: troque `copy.copy` pela fatia `original[:]` e confirme que a saída é a mesma, porque a fatia também é cópia rasa. Guarde para a recuperação estes conceitos: identidade, referência, cópia rasa, cópia profunda e contagem de referências.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "O primeiro release público do CPython já conta referências: cada objeto conta os nomes que o apontam, e o zero libera.",
+    "title": "Refcount desde o início",
+    "year": "1991"
+   },
+   {
+    "text": "O Python 2.0 fecha o buraco: entra o módulo gc, que acha os grupos de objetos que apontam uns para os outros.",
+    "title": "O coletor de ciclos",
+    "year": "2000"
+   },
+   {
+    "text": "O build free-threaded do Python 3.13 (PEP 703) reabre o problema de contar referências com várias linhas ao mesmo tempo.",
+    "title": "Free-threading experimental",
+    "year": "2024"
+   },
+   {
+    "text": "O Python 3.14 declara o free-threading suportado (PEP 779), com a contagem de referências ainda no centro do custo.",
+    "title": "Free-threading oficial",
+    "year": "2025"
+   }
+  ],
+  "title": "Linha do tempo",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "objeto",
+    "text": "Todo valor do Python por dentro: um bloco com tipo, identidade e valor, criado na memória e apontado pelos nomes que o usam."
+   },
+   {
+    "term": "referência",
+    "text": "O que um nome guarda de verdade: o caminho até o objeto, não o conteúdo; atribuir copia a referência, e por isso a mudança aparece nos dois lados."
+   },
+   {
+    "term": "identidade",
+    "text": "O número que o `id()` devolve e o `is` compara: não muda enquanto o objeto vive, e dois objetos de conteúdo igual têm identidades diferentes."
+   },
+   {
+    "term": "cópia rasa",
+    "text": "A cópia de `copy.copy` e das fatias: invólucro novo com as mesmas referências dentro, e a edição de um item interno aparece nos dois lados."
+   },
+   {
+    "term": "contagem de referências",
+    "text": "O contador que todo objeto carrega, visível (inflado em 1) no `sys.getrefcount`: zerou, o objeto sai na hora; ciclo, ele nunca zera e entra o `gc`."
+   }
+  ],
+  "title": "Conceitos-chave",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "Frederic Calland Williams",
+    "role": "Memória · tubo de Williams",
+    "text": "Projetou, com Tom Kilburn, o tubo que virou a primeira RAM; o que roubar dele é medir a memória pela pergunta certa: onde o valor mora, e até quando.",
+    "years": "1911–1977"
+   },
+   {
+    "name": "Tubo de Williams",
+    "role": "Memória · 1947",
+    "text": "A primeira memória que sobrevivia com a máquina ligada; o que roubar dele é a pergunta que abre o bloco: onde o valor mora, e até quando ele fica.",
+    "years": "1946–1947"
+   },
+   {
+    "name": "Lisp",
+    "role": "Coletor de lixo · 1959",
+    "text": "A linguagem onde a limpeza automática nasceu, décadas antes de o Python montar a sua mistura de contagem e coletor; roube a ideia de devolver o que ninguém usa.",
+    "years": "1958–"
+   },
+   {
+    "name": "CPython",
+    "role": "Implementação · referência",
+    "text": "A implementação onde a contagem de referências é mecanismo primário desde o começo e segue no centro do free-threading; roube o hábito de olhar o mecanismo, não a mágica.",
+    "years": "1989–"
+   }
+  ],
+  "title": "Atores: pessoas e ideias",
+  "type": "figures"
+ },
+ {
+  "title": "Algoritmos e Programação de Computadores II - Tipos Mutáveis e Não Mutáveis em Python",
+  "type": "video",
+  "youtubeId": "FnfSClp_Uno"
+ },
+ {
+  "text": "Em um arquivo chamado `estoque.py`, escreva um programa que crie `original = [[\"caneta\", 2], [\"caderno\", 1]]`, tire uma cópia rasa com `copy.copy` e uma profunda com `copy.deepcopy`, mude a quantidade do primeiro item da cópia rasa para 99 e imprima as três listas. Confira três saídas antes do gabarito da Etapa 6: a cópia rasa mostra `[[\"caneta\", 99], [\"caderno\", 1]]`; a original mostra o mesmo 99 no primeiro item, prova de que a cópia rasa compartilhou o item de dentro; e a profunda continua `[[\"caneta\", 2], [\"caderno\", 1]]`. Dica: o módulo `copy` está documentado em [copy: cópia rasa e cópia profunda](https://docs.python.org/pt-br/3/library/copy.html), e identidade, tipo e valor estão definidos no [Modelo de dados](https://docs.python.org/pt-br/3/reference/datamodel.html).",
+  "title": "Mão na massa",
+  "type": "callout"
+ },
+ {
+  "text": "Nome é referência, cópia rasa compartilha o que está dentro e `is` só responde sobre identidade: guarde as três frases, e o resto do bloco vira consequência. Antes do quiz, escreva de memória um exemplo de `==` e um de `is` com a mesma dupla de listas, porque a prova exige 100%.",
+  "title": "Para levar",
+  "type": "callout"
+ }
+]

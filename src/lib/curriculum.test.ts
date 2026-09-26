@@ -27,7 +27,7 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('C0 is the 17-block pre-code ramp and C2 starts real programming', () => {
+  it('C0 is the 17-block pre-code ramp and C2 is the 14-block Python field (reformed 2026-09-26)', () => {
     const c0 = langs.pt.find((a) => a.id === 'c0')!;
     const c2 = langs.pt.find((a) => a.id === 'c2')!;
     expect(c0.blocks.map((b) => b.id)).toEqual([
@@ -39,8 +39,10 @@ describe('curriculum integrity', () => {
       'primeiro-repositorio'
     ]);
     expect(c2.blocks.map((b) => b.id)).toEqual([
-      'python-basico', 'pacotes-ambientes', 'estruturas-essenciais',
-      'orientacao-objetos', 'tipos-memoria', 'debug-erros', 'testes-design', 'regex-ferramentas'
+      'python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes',
+      'estruturas-essenciais', 'arquivos-e-io', 'debug-erros', 'pacotes-ambientes',
+      'testes-design', 'orientacao-objetos', 'tipos-memoria', 'iteradores-e-geradores',
+      'regex', 'projeto-python'
     ]);
   });
 

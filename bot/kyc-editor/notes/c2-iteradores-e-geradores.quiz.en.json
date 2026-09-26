@@ -1,0 +1,152 @@
+[
+  {
+    "id": "itg-q1",
+    "question": "What does `for` do underneath when it walks a list?",
+    "options": [
+      "Counts from zero to `len(list) - 1` and reaches each position by index, calling no method at all",
+      "Copies the list into a `while` loop so the original is never touched during the walk",
+      "Calls `iter()` once at the start and then `next()` until the `StopIteration` exception ends the loop",
+      "Converts the list into a tuple on the first step and walks the tuple, which is faster to walk"
+    ],
+    "correctIndex": 2,
+    "explanation": "The loop is sugar over `iter()` and `next()`: one iterator at the start, one `next()` per round, and the `StopIteration` only it knows how to raise to finish."
+  },
+  {
+    "id": "itg-q2",
+    "question": "What does this program print? `it = iter('abc')` / `print(next(it), next(it))` / `print(list(it))` / `print(list(it))`",
+    "options": [
+      "`a b` then `['c']` then `[]`",
+      "`a b` then `['c']` then `['c']`",
+      "`a b c` then `[]` then `[]`",
+      "`a` then `b` then `c`"
+    ],
+    "correctIndex": 0,
+    "explanation": "The iterator remembers where it stopped: two `next()` leave `c` for the first `list()`, and the second `list()` finds the same iterator already exhausted."
+  },
+  {
+    "id": "itg-q3",
+    "question": "About `range(4)` and `iter()`, which sentence is right?",
+    "options": [
+      "`range(4)` is a single-use iterator, and `iter(range(4))` returns a list with the numbers",
+      "`range(4)` holds four integers in memory, and `iter(range(4))` only copies that interval",
+      "`range(4)` only works inside `for`, and `iter(range(4))` returns a generator written with `yield`",
+      "`range(4)` is an iterable that generates numbers on demand, and `iter(range(4))` returns its iterator"
+    ],
+    "correctIndex": 3,
+    "explanation": "The iterable is the one that knows how to create an iterator and can be walked again; `range` produces one number at a time and only the object `iter()` returns runs out."
+  },
+  {
+    "id": "itg-q4",
+    "question": "What does this program print? `def g():` / `    yield 1` / `    yield 2` / `it = g()` / `print(next(it))` / `print(list(it))` / `print(list(it))`",
+    "options": [
+      "`1` then `[2]` then `[2]`",
+      "`1` then `[2]` then `[]`",
+      "`1 2` then `[]` then `[]`",
+      "`1` then `[2]` then `StopIteration`"
+    ],
+    "correctIndex": 1,
+    "explanation": "The first `next()` stops at the first `yield`, the `list()` takes the rest, and the last `list()` finds the generator exhausted, with no error raised."
+  },
+  {
+    "id": "itg-q5",
+    "question": "Which snippet computes the sum of the squares without creating the list of squares?",
+    "options": [
+      "`total = sum(n * n for n in nums)`, the generator expression hands out one square at a time",
+      "`total = sum([n * n for n in nums])`, the bracket comprehension builds the list before the sum",
+      "`total = [n * n for n in nums].sum()`, the built list is summed by its own method",
+      "`total = map(lambda n: n * n, nums)`, `map` returns the sum straight to the caller"
+    ],
+    "correctIndex": 0,
+    "explanation": "In parentheses the comprehension becomes a generator expression and nothing runs until `sum()` asks; in brackets the whole list exists before the first add."
+  },
+  {
+    "id": "itg-q6",
+    "question": "I want only the first 3 lines of a huge file, without reading the rest. Which expression does that?",
+    "options": [
+      "`itertools.chain(file, 3)`, adds three more lines to the end of the file",
+      "`list(file)[:3]`, reads everything and slices the first three afterwards",
+      "`itertools.islice(file, 3)`, stops after three lines without consuming the rest",
+      "`zip(file, range(3))`, pairs each line with a number until the shorter one ends"
+    ],
+    "correctIndex": 2,
+    "explanation": "`islice` is the lazy slice: it stops asking for items at the third line and leaves the rest of the file untouched, the opposite of `list(file)[:3]`."
+  },
+  {
+    "id": "itg-q7",
+    "question": "What happens in `with open('data.txt') as f:` when the reading loop is interrupted by an error halfway?",
+    "options": [
+      "The file stays open until the program ends, because `with` only closes on a normal finish",
+      "Python raises `AttributeError`, because `with` does not know how to handle an exception in a file",
+      "The `with` block runs again from the start, reopening the file and restarting the reading",
+      "`__exit__()` runs anyway and closes the file, which is the contract of the context manager"
+    ],
+    "correctIndex": 3,
+    "explanation": "That is the hook `with` promises: `__enter__()` hands over the resource and `__exit__()` closes it, even when an exception cuts through the block."
+  },
+  {
+    "id": "itg-q8",
+    "question": "What happens when you run `grades = {'ana': 8, 'bia': 7}` / `for name in grades:` / `    if name == 'ana':` / `        del grades[name]`?",
+    "options": [
+      "Finishes with no error at all and prints only `{'bia': 7}`, because the loop sees the structure without the key",
+      "Raises `RuntimeError: dictionary changed size during iteration` in the middle of the loop",
+      "Prints `{'ana': 8, 'bia': 7}` again, because the loop keeps a copy of the structure",
+      "Raises `KeyError: 'ana'`, because the key no longer exists in the dictionary the loop is walking"
+    ],
+    "correctIndex": 1,
+    "explanation": "The dictionary iterator checks the size at every step: when it changes under the cursor, Python refuses out loud instead of silently skipping an item."
+  },
+  {
+    "id": "itg-q9",
+    "question": "Put the life cycle of a generator in order, from the first step to the last:",
+    "items": [
+      "Define the function with `yield` in its body: calling it runs nothing yet",
+      "Call `g = evens()`: the generator is born and the body stays paused",
+      "`next(g)`: the body runs to the `yield`, hands out the item and pauses there",
+      "The last `next(g)` with no new item: the body finishes and raises `StopIteration`"
+    ],
+    "kind": "ordering",
+    "options": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "correctIndex": 0,
+    "explanation": "Calling a generator function only creates the object; the body runs in pieces, one `next()` per `yield`, and the end has a name, `StopIteration`."
+  },
+  {
+    "id": "itg-q10",
+    "question": "Match each symptom to what caused it:",
+    "kind": "match",
+    "pairs": [
+      {
+        "id": "p1",
+        "left": "`list(g)` returns `[]` on the second call",
+        "right": "The generator was single-use and had already been exhausted"
+      },
+      {
+        "id": "p2",
+        "left": "`RuntimeError: dictionary changed size during iteration`",
+        "right": "The dictionary changed size while the `for` was walking it"
+      },
+      {
+        "id": "p3",
+        "left": "`MemoryError` while processing the 2 GB log",
+        "right": "The bracket comprehension materialised the whole list"
+      },
+      {
+        "id": "p4",
+        "left": "`len(g)` raises `TypeError`",
+        "right": "The generator is an iterator, and an iterator has no size and no index"
+      }
+    ],
+    "options": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "correctIndex": 0,
+    "explanation": "The four symptoms are the four errors of the block: single-use, collection mutated mid-loop, materialisation and size asked of an iterator."
+  }
+]

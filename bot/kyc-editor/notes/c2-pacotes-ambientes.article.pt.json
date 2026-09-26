@@ -1,0 +1,288 @@
+[
+ {
+  "text": "Você manda o projeto para o colega, ele clona, roda, e o programa morre logo na primeira linha com `ModuleNotFoundError: No module named 'requests'`. Na sua máquina ele funciona há semanas, então a diferença não está no código, está no ambiente em volta dele. Este bloco ensina as peças que fazem o código viajar: o `import`, o ambiente isolado e a lista de versões presas.",
+  "type": "lede"
+ },
+ {
+  "text": "Etapa 1 — A história primeiro: da instalação à mão ao ambiente empacotado",
+  "type": "heading"
+ },
+ {
+  "text": "Até meados dos anos 2000, instalar uma biblioteca em [Python](https://pt.wikipedia.org/wiki/Python) era trabalho manual: baixar o arquivo, descompactar, rodar o script de instalação e torcer para as dependências aparecerem. Pior, todo projeto dividia o mesmo Python do sistema, então atualizar uma biblioteca para um projeto quebrava o outro. O primeiro alívio veio em 2004, quando o [setuptools](https://pt.wikipedia.org/wiki/Setuptools) aprendeu a declarar e a instalar dependências sozinho; em 2007, Ian Bicking publicou o `virtualenv`, que dá a cada projeto um Python próprio; e em 2008 o [pip](https://pt.wikipedia.org/wiki/Pip_(gerenciador_de_pacotes)) trocou a instalação por um comando só, com o [PyPI](https://pt.wikipedia.org/wiki/Python_Package_Index) servindo de estante pública.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Contêineres marítimos empilhados, cada um com o seu conteúdo",
+  "caption": "Contêineres padronizados, cada um lacrado com tudo o que precisa dentro: a mesma ideia de um ambiente que viaja junto com o projeto.",
+  "credit": "CC0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Shipping_container_pattern_(Unsplash).jpg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Shipping_container_pattern_%28Unsplash%29.jpg/500px-Shipping_container_pattern_%28Unsplash%29.jpg",
+  "type": "image"
+ },
+ {
+  "text": "O resto da história é burocracia que virou padrão. Em fevereiro de 2011, um grupo de mantenedores assumiu o pip e o virtualenv das mãos de Ian Bicking e formou a PyPA, a autoridade de empacotamento; em junho do mesmo ano, a PEP 405 desenhou o módulo `venv`, que entrou na biblioteca padrão com o Python 3.3, em setembro de 2012. Desde o Python 3.4, de março de 2014, o ambiente já é criado com o pip instalado, e isolar virou duas linhas de terminal.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A moral para quem chega hoje: cada peça que você vai usar nasceu de um aperto datado, e o ambiente próprio é invenção recente. A dor que ele resolve, porém, continua a mesma de sempre, o projeto que funciona numa máquina só.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 2 — Por dentro: o que o `import` faz e o fantasma do arquivo homônimo",
+  "type": "heading"
+ },
+ {
+  "text": "Um [módulo](https://pt.wikipedia.org/wiki/M%C3%B3dulo_(programa%C3%A7%C3%A3o)) é um arquivo `.py` com nome. Quando você escreve `import conversor`, o Python procura o arquivo, executa o conteúdo dele uma única vez e deixa os nomes que ele define disponíveis em quem o importou. Executa uma vez só porque o módulo fica guardado numa tabela interna: o segundo `import` reaproveita o objeto que já está lá, em vez de rodar tudo de novo. É por isso que o `math` importado é o mesmo para todo mundo, enquanto o seu `conversor.py` só existe no seu projeto.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Logo do Python, duas serpentes entrelaçadas",
+  "caption": "Cada ambiente carrega uma cópia própria deste interpretador e das bibliotecas dele: o que se instala num projeto não aparece no outro.",
+  "credit": "Logo da Python Software Foundation (www.python.org), GPL, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Python-logo-notext.svg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/960px-Python-logo-notext.svg.png",
+  "type": "image"
+ },
+ {
+  "text": "As formas do `import` fazem coisas diferentes. `import math` traz o módulo inteiro e você escreve `math.sqrt`; `from math import sqrt` traz um nome só e você escreve `sqrt`; `import statistics as st` encurta o nome comprido; e `from math import *` despeja todos os nomes dentro do seu [espaço de nomes](https://pt.wikipedia.org/wiki/Espa%C3%A7o_de_nomes), a prateleira de nomes visível no arquivo, e ainda esconde de onde cada um veio. Na dúvida, prefira a forma mais explícita que resolve o seu caso.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# nomes.py: o que cada forma de import traz para dentro do arquivo\nimport math                      # o módulo inteiro: math.pi, math.sqrt\nfrom math import sqrt            # só o nome escolhido: sqrt(25)\nimport statistics as st          # apelido curto para statistics\nfrom pathlib import Path\n\nprint(sqrt(25))                  # 5.0\nprint(st.mean([1, 2, 3]))        # 2\nprint(Path(\"dados.csv\").suffix)  # .csv",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "O guarda `if __name__ == '__main__'` separa as duas vidas de um arquivo. Quando você roda `python conversor.py`, o Python batiza aquele arquivo de `'__main__'`; quando outro arquivo faz `import conversor`, o mesmo arquivo recebe o nome `'conversor'`. O bloco guardado roda só na primeira situação, e é ele que impede que alguém que só quer importar a função dispare o programa inteiro sem querer.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Falta a peça que quase ninguém explica: onde o Python procura o que você importou. A busca segue a lista [sys.path](https://docs.python.org/pt-br/3/library/sys.html#sys.path), na ordem, e a primeira parada é a pasta do script que você mandou rodar. É aí que mora o fantasma do arquivo homônimo: com um `random.py` seu na pasta do projeto, `import random` encontra o seu arquivo antes da biblioteca padrão, e o erro aparece longe da causa.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 3 — Na prática: isolar, instalar e prender a versão",
+  "type": "heading"
+ },
+ {
+  "text": "O ritual tem quatro gestos e cabe no terminal. Criar é `python3 -m venv .venv`, que monta uma pasta com interpretador e bibliotecas próprios na raiz do projeto; ativar é `source .venv/bin/activate`, e o prompt ganha o prefixo `(.venv)` avisando onde você está; instalar é `pip install`, sempre com o ambiente ativo; e congelar é `pip freeze > requirements.txt`, que tira uma foto das versões instaladas. Noutra máquina, o clone mais `pip install -r requirements.txt` reconstrói tudo igual.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Câmera Polaroid de filme instantâneo",
+  "caption": "Uma Polaroid: o instantâneo do estado atual, exatamente o que o `pip freeze` tira do ambiente.",
+  "credit": "CC0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Analog_polaroid,_instant_camera_(41718437570).jpg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Analog_polaroid%2C_instant_camera_%2841718437570%29.jpg/500px-Analog_polaroid%2C_instant_camera_%2841718437570%29.jpg",
+  "type": "image"
+ },
+ {
+  "code": "# terminal: o ritual do projeto que viaja\npython3 -m venv .venv             # cria o ambiente na pasta do projeto\nsource .venv/bin/activate         # ativa (no Windows: .venv\\Scripts\\activate)\npip install requests              # instala só dentro deste ambiente\npip freeze > requirements.txt     # fotografa as versões exatas instaladas\npip install -r requirements.txt   # reconstrói tudo igual em outra máquina",
+  "language": "bash",
+  "type": "code"
+ },
+ {
+  "text": "A parte que salva o time é a versão presa. A linha `requests` no arquivo aceita qualquer versão futura; a linha `requests==2.31.0` aceita exatamente uma. O motivo tem nome no dia a dia: o projeto que “quebrou sozinho”. Ninguém encostou no código, mas uma dependência publicou uma versão nova e a faixa larga permitiu que ela entrasse na próxima instalação. Versão presa é a diferença entre funcionar hoje e funcionar igual amanhã.",
+  "type": "paragraph"
+ },
+ {
+  "text": "O `requirements.txt` atende quem vai rodar o projeto; o `pyproject.toml` atende quem vai publicar. É o arquivo único que declara nome, versão, dependências e sistema de build, no padrão que o pip e as ferramentas novas leem direto; a PEP 518, de 2016, foi quem inaugurou o nome. Enquanto o projeto só roda na sua máquina, o requirements basta; quando a ideia é virar pacote instalável, o pyproject assume, e a receita oficial de cada etapa está no [capítulo de ambientes virtuais do tutorial](https://docs.python.org/pt-br/3/tutorial/venv.html).",
+  "type": "paragraph"
+ },
+ {
+  "code": "# espiao.py: prova onde o interpretador está procurando\nimport sys\n\nprint(sys.prefix)                     # a pasta do interpretador em uso\nprint(sys.prefix != sys.base_prefix)  # True dentro do venv, False fora\nprint(sys.path[0])                    # a pasta do script: a primeira parada do import",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Etapa 4 — Onde isto se encaixa e para que serve: o mapa da biblioteca padrão",
+  "type": "heading"
+ },
+ {
+  "text": "Dentro do campo, este bloco é o que faz o código sair de um arquivo só. O bloco de funções entregou o `def` e o contrato da função; aqui o arquivo ganha nome e passa a ser importado. O bloco de estruturas já usou `from collections import Counter` sem se demorar na origem do nome, e agora você sabe o que aquela linha fez. O bloco seguinte, Testes e design, instala o `pytest`, a primeira dependência de verdade do campo, em cima do ambiente que você montou aqui: sem o `venv`, o `pip install pytest` cairia no Python do sistema e o teste não se repetiria na máquina do colega.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Fora do campo, a ideia viaja em três direções. O Campo 11 de Engenharia reaproveita o arquivo de dependências no pipeline de entrega e o pyproject na publicação. O Campo 13 de Distribuídos presume que o serviço se instala com um comando, em qualquer máquina. E o Campo 15 de IA é o retrato da dependência pesada: instalar uma biblioteca de aprendizado puxa dezenas de pacotes, e a versão presa é o que faz o experimento de hoje rodar igual no mês que vem.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Antes de instalar qualquer coisa, o mapa. A [biblioteca padrão](https://pt.wikipedia.org/wiki/Biblioteca_(computa%C3%A7%C3%A3o)) vem junto com o interpretador e resolve a maior parte dos pedidos do dia a dia, com `math`, `random`, `statistics`, `datetime`, `json`, `csv`, `pathlib`, `collections`, `itertools` e `re`. Ela é navegável por três gestos: `dir(algum_modulo)` lista o que o módulo expõe, `help(algum_modulo.funcao)` abre o manual da função, e `help('modules')` lista todos os módulos disponíveis. A referência completa está na [documentação da biblioteca padrão](https://docs.python.org/pt-br/3/library/index.html), e o `dir` com o `help` funcionam no meio da sessão, o que faz deles o mapa de bolso do programador.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Com o mapa na mão, o critério para [instalar um pacote](https://pt.wikipedia.org/wiki/Gestor_de_pacotes) vira uma fila de perguntas:",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   "A biblioteca padrão já resolve? Se `json`, `csv` ou `statistics` dão conta, a resposta é não instalar.",
+   "O que falta é grande e específico? Teste automatizado (`pytest`), HTTP com sessão (`requests`) e planilha (`pandas`) são pedidos legítimos.",
+   "Quem mantém, e desde quando? Dependência é código de estranho que entra no seu projeto, com licença, histórico e correção de segurança.",
+   "Se instalou, declare: `pip install`, requirements atualizado e versão presa; dependência invisível é a que quebra sem aviso."
+  ],
+  "ordered": false,
+  "type": "list"
+ },
+ {
+  "text": "Etapa 5 — Armadilhas clássicas: o arquivo homônimo, o pip fora do venv e a versão solta",
+  "type": "heading"
+ },
+ {
+  "text": "A armadilha favorita de quem está começando é o nome do arquivo. Chamar um arquivo seu de `random.py`, `json.py`, `csv.py` ou `math.py` faz o `import random` encontrar o seu arquivo no lugar da biblioteca padrão, e o erro aparece longe da causa, com cara de biblioteca quebrada. O diagnóstico é uma linha que mostra qual arquivo respondeu pelo nome:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# rodando numa pasta que tem random.py dentro\nimport random\nprint(random.__file__)   # a sua pasta, não a biblioteca padrão",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "A segunda é instalar com o ambiente desativado. Você cria o `venv`, esquece de ativar (ou abre outro terminal) e roda `pip install`: o pacote vai para o Python do sistema, que talvez nem seja o que a sua IDE usa. Com `sudo` é pior, porque o alvo passa a ser o Python do sistema operacional e desfazer depois vira arqueologia. O hábito que evita tudo isso é chamar o pip na forma explícita, `python -m pip install pacote`, que age sobre o Python ativo; se o `(.venv)` não está no prompt, pare e ative antes.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A terceira é a versão solta. Instalar sem prender, esquecer o `pip freeze` depois de uma instalação nova ou tirar o requirements do repositório: em qualquer um dos três casos, o projeto que “quebrou sozinho” estava apenas pegando carona na atualização de outra pessoa. A regra dupla fecha a porta: toda linha com `==`, e congele de novo depois de cada mudança.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   "`.venv` no [Git](https://pt.wikipedia.org/wiki/Git): o ambiente é grande e cheio de caminhos da sua máquina; commite o `requirements.txt`, nunca a pasta do ambiente.",
+   "`from math import *`: despeja dezenas de nomes no seu arquivo e esconde de onde cada um veio; o custo aparece quando dois módulos trazem o mesmo nome.",
+   "Código pesado solto no topo do módulo: roda também para quem só queria importar uma função; o que é programa vai atrás do `if __name__ == '__main__'`.",
+   "Conflito de dependência: dois projetos exigindo versões diferentes da mesma biblioteca é sinal de que faltou um ambiente por projeto."
+  ],
+  "ordered": false,
+  "type": "list"
+ },
+ {
+  "text": "A defesa é sempre a mesma: nome de arquivo que não briga com a biblioteca padrão, pip chamado com o ambiente ativo, `==` em toda linha e `pip freeze` depois de cada mudança. Nada disso é sobre memória, é sobre hábito, e o hábito custa cinco segundos por projeto.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 6 — Exemplo guiado: o mesmo programa em dois arquivos",
+  "type": "heading"
+ },
+ {
+  "text": "O programa do Mão na massa é este: separar um script em dois arquivos, um módulo com a função e um programa que a usa, ligados por um `import`. Comece pelo módulo, `conversor.py`:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# conversor.py: o módulo, escrito para ser importado\nFATOR = 0.621371                  # 1 km em milhas\n\ndef km_para_milhas(km):\n    return km * FATOR\n\nif __name__ == \"__main__\":        # só roda quando este arquivo é o programa\n    print(km_para_milhas(1))      # teste rápido: 0.621371\n    print(__name__)               # __main__",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Agora o programa, `relatorio.py`, no mesmo diretório:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# relatorio.py: o programa que usa o módulo\nfrom conversor import km_para_milhas\n\ndef main():\n    for km in (1, 5, 42):\n        print(f\"{km} km = {km_para_milhas(km):.2f} mi\")\n\nif __name__ == \"__main__\":\n    main()",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Rode `python relatorio.py` e a saída sai exatamente assim:",
+  "type": "paragraph"
+ },
+ {
+  "code": "1 km = 0.62 mi\n5 km = 3.11 mi\n42 km = 26.10 mi",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Depois vêm as duas provas, e as duas são sobre o `__name__`. Rode `python conversor.py` e o teste rápido do módulo aparece, porque naquele momento o arquivo É o programa. Rode `python -c \"import conversor\"` e nada é impresso: o guarda segurou o teste, e foi isso que permitiu ao `relatorio.py` importar a função sem disparar o programa inteiro. Guarde para a recuperação estes conceitos: módulo, `if __name__ == '__main__'`, sys.path, venv e versão presa.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "A estante pública de pacotes entra no ar: qualquer projeto publica num lugar só, e qualquer pessoa instala dali.",
+    "title": "O PyPI entra no ar",
+    "year": "2003"
+   },
+   {
+    "text": "Ian Bicking apresenta o virtualenv e dá a cada projeto um Python próprio, em vez de dividir o interpretador do sistema.",
+    "title": "virtualenv isola o projeto",
+    "year": "2007"
+   },
+   {
+    "text": "O pip surge como alternativa ao easy_install do setuptools e vira o instalador padrão: instalar é um comando só.",
+    "title": "pip e dependências resolvidas",
+    "year": "2008"
+   },
+   {
+    "text": "A PyPA assume o pip e o virtualenv, e a PEP 405 desenha o venv, que entra na biblioteca padrão no Python 3.3.",
+    "title": "O venv entra na linguagem",
+    "year": "2011"
+   }
+  ],
+  "title": "Linha do tempo",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "módulo",
+    "text": "Um arquivo `.py` com nome, que o `import` executa uma única vez e reaproveita nas próximas importações."
+   },
+   {
+    "term": "sys.path",
+    "text": "A lista de pastas onde o `import` procura, na ordem; a pasta do script vem primeiro, e é a origem do fantasma do arquivo homônimo."
+   },
+   {
+    "term": "if __name__ == '__main__'",
+    "text": "O guarda que separa o programa do módulo: o bloco só roda quando o arquivo é executado, nunca quando é importado."
+   },
+   {
+    "term": "venv",
+    "text": "A pasta com interpretador e bibliotecas próprios do projeto, criada por `python3 -m venv .venv` e descartável sem dó."
+   },
+   {
+    "term": "versão presa",
+    "text": "A linha com `==` que fixa exatamente a versão instalada, para o projeto que “quebrou sozinho” não voltar a acontecer."
+   }
+  ],
+  "title": "Conceitos-chave",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "pip",
+    "role": "Instalador de pacotes",
+    "text": "Trocou baixar e rezar por um comando só, que resolve as dependências e instala no ambiente ativo; roube o hábito de declarar o que o projeto precisa.",
+    "years": "2008–"
+   },
+   {
+    "name": "PyPI",
+    "role": "Índice público de pacotes",
+    "text": "A estante coletiva onde pacote se publica e se instala com um comando; roube a distribuição sem atrito do que você escreveu.",
+    "years": "2003–"
+   },
+   {
+    "name": "CPython",
+    "role": "Interpretador de referência",
+    "text": "É a implementação que cada ambiente copia para si; roube a ideia do ambiente descartável: o projeto se reconstrói, o interpretador fica.",
+    "years": "1991–"
+   }
+  ],
+  "title": "Atores: pessoas e empresas",
+  "type": "figures"
+ },
+ {
+  "title": "Ambientes virtuais e instalação de bibliotecas - Live de Python #191 (Eduardo Mendes)",
+  "type": "video",
+  "youtubeId": "naGF7EIUFp0"
+ },
+ {
+  "text": "Em uma pasta nova, escreva dois arquivos, `conversor.py` (o módulo com a função `km_para_milhas` e o guarda `if __name__ == '__main__'`) e `relatorio.py` (o programa que importa a função e imprime as três conversões), e confira os três casos: `python relatorio.py` imprime `1 km = 0.62 mi`, `5 km = 3.11 mi` e `42 km = 26.10 mi`; `python conversor.py` imprime `0.621371` e depois `__main__`; e `python -c \"import conversor\"` não imprime nada, porque o guarda segurou o teste. Dica: o [capítulo de módulos do tutorial oficial](https://docs.python.org/pt-br/3/tutorial/modules.html) cobre a busca do `import` e o `__main__`, a [doc das funções embutidas](https://docs.python.org/pt-br/3/library/functions.html) cobre o `dir` e o `help`, e a semana 4 do [CS50P](https://cs50.harvard.edu/python/weeks/4/) mostra o `pip install` em ação.",
+  "title": "Mão na massa",
+  "type": "callout"
+ },
+ {
+  "text": "Isolar, declarar, reconstruir: o `venv` dá um interpretador por projeto, o `requirements.txt` declara as versões presas e o `pip install -r` reconstrói em qualquer máquina. Antes de instalar, consulte o mapa da biblioteca padrão com `dir` e `help`; depois de instalar, congele a foto de novo.",
+  "title": "Para levar",
+  "type": "callout"
+ }
+]

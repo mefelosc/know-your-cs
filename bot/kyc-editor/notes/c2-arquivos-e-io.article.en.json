@@ -1,0 +1,247 @@
+[
+ {
+  "type": "lede",
+  "text": "A script that opens `sales.csv`, adds up what each seller sold and writes `summary.txt` ends the run with this on screen: `3 sellers written to summary.txt` and three lines of result inside the file. Getting there takes the three gestures this block teaches: open the file the right way, read it line by line and write without destroying what was already there. A file is where the program keeps what it learned, and I/O is the door it uses to talk to the world."
+ },
+ {
+  "type": "heading",
+  "text": "Step 1 — History first: from the steel cabinet to the file that never forgets"
+ },
+ {
+  "type": "paragraph",
+  "text": "Before there were programs, there was storage. In 1890 the United States census had to add up millions of answers, and the machine of [Herman Hollerith](https://en.wikipedia.org/wiki/Herman_Hollerith) turned every answer into a hole in a [punched card](https://en.wikipedia.org/wiki/Punched_card): the data became a physical mark on paper and the machine read the holes to count. Information started outliving whoever wrote it, which is the first promise any file makes."
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Korsakov_punch_card.JPG/500px-Korsakov_punch_card.JPG",
+  "alt": "Korsakov punched card photographed from the side",
+  "caption": "Korsakov's punched card (1832): every hole is a datum the machine reads without understanding a word of the language.",
+  "credit": "Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Korsakov_punch_card.JPG"
+ },
+ {
+  "type": "paragraph",
+  "text": "The word we use came from the cabinet: a steel drawer, sheets standing on edge, an index at the top of every folder and the office that could find what it stored. The digital [file system](https://en.wikipedia.org/wiki/File_system) inherited the habit and not the furniture: a list of names pointing at bytes, inside a system that knows where every piece sits on disk."
+ },
+ {
+  "type": "paragraph",
+  "text": "The leap happened when the program's memory stopped being enough: it exists only while the process runs and vanishes when it ends. The file is still there afterwards, which is why every program in this field repeats the same outline, read file A, process it and write file B. What today's run learned only counts if it is still there tomorrow to be read."
+ },
+ {
+  "type": "heading",
+  "text": "Step 2 — How it works: lines, cursor and the door someone has to close"
+ },
+ {
+  "type": "paragraph",
+  "text": "`open('data.txt', encoding='utf-8')` does not hand back the file's contents: it hands back an object with a cursor parked at the start, ready to deliver text in order. The first argument is the [path (computing)](https://en.wikipedia.org/wiki/Path_(computing)), relative when it starts from the working directory, the folder the program starts in and `Path.cwd()` shows, and absolute when it starts at the root of the disk. Every open file consumes a system descriptor, and a descriptor is a finite resource: whoever opens, closes."
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Uniservo_I.png/960px-Uniservo_I.png",
+  "alt": "Uniservo magnetic tape unit from the UNIVAC",
+  "caption": "The UNIVAC Uniservo: reading and writing meant moving the tape, and the file cursor inherited the habit of stopping, reading and going back.",
+  "credit": "CC0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Uniservo_I.png"
+ },
+ {
+  "type": "paragraph",
+  "text": "That is why almost nobody writes `f.close()` by hand: you use `with`, which closes the file by itself at the end of the block, even when an error interrupts the middle of the path. In English the pattern is called a context manager, and the protocol behind it belongs to block 12 of this field; here the habit is enough, with no exceptions: every `open` lives inside a `with`."
+ },
+ {
+  "type": "paragraph",
+  "text": "The open mode decides what this block may do: `r` reads and fails if the file does not exist, `w` erases everything that was already there before the first new line and `a` appends at the end without touching the rest. `encoding` is not a configuration detail: without it Python decides by platform and the same `ã` changes shape when it crosses machines. With `encoding='utf-8'` text becomes predictable bytes, and [UTF-8](https://en.wikipedia.org/wiki/UTF-8) is the encoding [Unicode](https://en.wikipedia.org/wiki/Unicode) defines for the whole world."
+ },
+ {
+  "type": "paragraph",
+  "text": "Reading is choosing an appetite: `for line in f:` hands back one line at a time, so memory tracks the size of a single line even in a 2 GB file, while `f.readlines()` piles everything into a list with the same problem as `f.read()`. The practical rule of this block is line by line by default, with `read()` only when you are sure the file fits in memory."
+ },
+ {
+  "type": "heading",
+  "text": "Step 3 — In practice: create, list, read and write with pathlib, csv and json"
+ },
+ {
+  "type": "paragraph",
+  "text": "The bench starts with a question almost nobody asks: where am I? The working directory is the base of every relative path and `Path.cwd()` answers for it; from there `pathlib` builds a path piece by piece instead of you gluing strings with a slash. Below are the whole block's gestures in one file: write with mode `w`, list the folder, read line by line and check what stayed on disk."
+ },
+ {
+  "type": "code",
+  "language": "python",
+  "code": "from pathlib import Path\n\n# where am I: a relative path always starts from the working directory\nprint(Path.cwd())\n\n# write: mode w erases what was there, so the backup comes first (Step 5)\nwith open(\"sales.csv\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"seller;amount\\n\")         # header with the separator ;\n    f.write(\"Ana;10\\n\")                # plain fields\n    f.write(\"Ana ;2\\n\")                # stray space, as in real CSVs\n    f.write(\"Bruno;7\\n\")\n    f.write('\"Ana; Lima\";3\\n')         # quotes protect the ; inside the field\n\n# list without string glue: pathlib hands back one path per file\nfor entry in sorted(Path(\".\").glob(\"*.csv\")):\n    print(entry.name, entry.stat().st_size, \"bytes\")\n\n# read line by line: memory only holds one line at a time\nwith open(\"sales.csv\", encoding=\"utf-8\") as f:\n    header = f.readline()              # first line\n    for line in f:\n        print(line.strip())            # without the trailing \\n"
+ },
+ {
+  "type": "paragraph",
+  "text": "The comments are part of the code: each line explains the why, not the what. The cursor is single and never goes back: after `f.readline()`, the `for` continues where the reading stopped, which is why the header is not read twice. `stat().st_size` returns the size in bytes, the same count the disk makes, not the character count."
+ },
+ {
+  "type": "code",
+  "language": "python",
+  "code": "import csv\nimport json\n\n# csv: separator and quotes belong to the file, not to your memory\nwith open(\"sales.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    rows = list(csv.DictReader(f, delimiter=\";\"))\n# the quotes held the ; inside the name: 4 rows, 2 fields each\nprint(len(rows), rows[-1][\"seller\"])\n\n# json: a structure becomes text and comes back, no hand-built strings\nsummary = {\"total\": sum(int(r[\"amount\"]) for r in rows),\n           \"sellers\": len({r[\"seller\"].strip() for r in rows})}\nwith open(\"summary.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(summary, f, ensure_ascii=False, indent=2)\n\nwith open(\"summary.json\", encoding=\"utf-8\") as f:\n    back = json.load(f)                # text becomes a dictionary again\nprint(back[\"total\"], back[\"sellers\"])"
+ },
+ {
+  "type": "paragraph",
+  "text": "`csv` exists because splitting text by hand is naive: `DictReader` understands the `delimiter`, respects quotes and hands back a ready dictionary, so `\"Ana; Lima\"` stays one name even with a semicolon inside. The `newline=\"\"` on open is what leaves the module in control of line breaks."
+ },
+ {
+  "type": "paragraph",
+  "text": "`json` runs the opposite way from your dictionary: `json.dump` writes the structure as text any other program can read, and `json.load` hands the structure back without you rebuilding anything by hand. Together they close this block's circuit, the input file becomes a structure in memory and the structure becomes an output file, with [CSV](https://en.wikipedia.org/wiki/Comma-separated_values) at the entrance and [JSON](https://en.wikipedia.org/wiki/JSON) at the exit."
+ },
+ {
+  "type": "heading",
+  "text": "Step 4 — Where this fits and what it is for: from file A to file B"
+ },
+ {
+  "type": "paragraph",
+  "text": "Every program in this field worth keeping has the same outline: it opens file A in mode `r`, processes it into a structure in the middle, opens file B in mode `w` and lets `with` close both ends. Block 5 of this field, Lists, dictionaries and sets, delivers the middle structure; this block delivers the ends; and block 7, Errors and debugging, teaches you to read the error when one of the ends fails."
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/File_cabinets_improved_by_use_of_v-shaped_block_to_hold_file_divider_in_place._Block_suggested_by_Z._Brinkenhoff_and_made_by_J_%288ae1247df4884b7c93ecd89fd2ffc6de%29.jpg/960px-thumbnail.jpg",
+  "alt": "Open file drawer with folders standing on edge",
+  "caption": "A file drawer with dividers: the furniture that gave the computer file its name and the index the digital directory inherited.",
+  "credit": "Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:File_cabinets_improved_by_use_of_v-shaped_block_to_hold_file_divider_in_place._Block_suggested_by_Z._Brinkenhoff_and_made_by_J_(8ae1247df4884b7c93ecd89fd2ffc6de).jpg"
+ },
+ {
+  "type": "paragraph",
+  "text": "The other two pieces sit upstream and downstream: block 13, Regular expressions, cleans the text that came out of here, and block 14, Field project, closes the field by joining reading, cleaning and writing into a single program. Outside, Field 9 (Databases) demands reading a file and writing a result in `engenharia-dados`, and Field 11 (Engineering) demands the same in `observabilidade-sre`: logs, exports and reports arrive as files before they become data."
+ },
+ {
+  "type": "paragraph",
+  "text": "`print` and `input` were already I/O: standard output and standard input are the same gesture, only here the system opens the files for you. The command-line argument, `python summary.py sales.csv`, completes the circuit by telling the program which file to read without rewriting it, and block 14 turns it into `argparse`."
+ },
+ {
+  "type": "heading",
+  "text": "Step 5 — Classic traps: the w that erases, the encoding that vanishes and the path that does not exist"
+ },
+ {
+  "type": "paragraph",
+  "text": "The first trap is mode `w`, and it is silent: it does not write over the old content, it erases the whole file on the first line written and starts from zero. The defence is a backup before opening: keep the original with `Path('data.txt').replace('data.bak')`, which moves the whole file in one step, then write the new one. A program that edits its own input file asks for a backup before it asks for forgiveness."
+ },
+ {
+  "type": "paragraph",
+  "text": "The second is an implicit encoding: the program runs on your laptop and breaks on a colleague's machine because the `ã` turned into something else on the way. Fix `encoding='utf-8'` on both sides, reading and writing, and the file crosses any system. The third is appetite, `read()` on a large file trades a working program for a `MemoryError` in the middle of the night, so read line by line."
+ },
+ {
+  "type": "paragraph",
+  "text": "The fourth is born here and is the bridge to block 7 of this field: FileNotFoundError. It appears when the path points at no file at all, almost always because the relative path was resolved from the working directory and not from the folder where the script lives. The message is honest, file, line, type and message, and it is the first exception in this field you learn to read out loud; at the end of the queue sits a CSV opened with `split(',')`, which breaks on the first quote and the first wrong separator."
+ },
+ {
+  "type": "heading",
+  "text": "Step 6 — Guided example: from a dirty sales.csv to a clean summary.txt"
+ },
+ {
+  "type": "paragraph",
+  "text": "The block's whole program, end to end, reads the `sales.csv` from Step 3 with a repeated seller, a stray space and a name with a semicolon inside, and writes an ordered `summary.txt`. The comments mark the answer key: run it and check line by line before changing anything."
+ },
+ {
+  "type": "code",
+  "language": "python",
+  "code": "# summary.py: reads sales.csv, processes it and writes summary.txt (A -> B)\nimport csv\nfrom pathlib import Path\n\nsource = Path(\"sales.csv\")\nif not source.exists():                # check before opening in r\n    raise SystemExit(f\"did not find {source.resolve()}\")\n\ncounts = {}                            # seller -> total (block 5)\nwith source.open(encoding=\"utf-8\", newline=\"\") as f:\n    for row in csv.DictReader(f, delimiter=\";\"):\n        name = row[\"seller\"].strip()   # drops the space that came in the CSV\n        counts[name] = counts.get(name, 0) + int(row[\"amount\"])\n\nwith open(\"summary.txt\", \"w\", encoding=\"utf-8\") as f:\n    for name in sorted(counts):        # sorted so the output is stable\n        f.write(f\"{name} {counts[name]}\\n\")\n\nprint(f\"{len(counts)} sellers written to summary.txt\")"
+ },
+ {
+  "type": "paragraph",
+  "text": "The output in hand is `3 sellers written to summary.txt` and, inside the file, `Ana 12`, `Ana; Lima 3` and `Bruno 7`, one line per seller. The `strip()` is what merges `Ana ` and `Ana`; without it the dictionary would count four sellers and the output would carry four lines. Commented answer key: 12 = 10 + 2, and the quoted name became a single field, so the semicolon inside it opened no extra column."
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "Create the `sales.csv` of Step 3 in the same folder as the script, with the five lines the code writes.",
+   "Run `python summary.py` and check both outputs: the message in the terminal and the three lines inside `summary.txt`.",
+   "Change `Ana ;2` to `Ana ;5` and run again: the total becomes 15 without touching the code.",
+   "Point `source` at another name and see the honest message instead of a giant traceback.",
+   "If the three checks matched, you used `open`, `with`, `csv`, `pathlib` and `encoding` in one program."
+  ]
+ },
+ {
+  "type": "timeline",
+  "title": "Timeline",
+  "items": [
+   {
+    "year": "1890",
+    "title": "The census becomes holes",
+    "text": "The US census is tabulated with punched cards: data starts outliving whoever wrote it, and the machine counts holes."
+   },
+   {
+    "year": "1956",
+    "title": "The disk reaches IBM",
+    "text": "IBM announces the IBM 305 RAMAC, the first computer with a magnetic disk: a file becomes an address on a platter."
+   },
+   {
+    "year": "1971",
+    "title": "The floppy disk",
+    "text": "IBM ships the 8-inch floppy: the file gains media that fits in a hand and travels from one computer to another."
+   },
+   {
+    "year": "2008",
+    "title": "Python 3 splits text from bytes",
+    "text": "Python 3.0 arrives in December with the new I/O library: text and bytes separate and encoding becomes explicit."
+   }
+  ]
+ },
+ {
+  "type": "keyTerms",
+  "title": "Key concepts",
+  "items": [
+   {
+    "term": "working directory",
+    "text": "The folder the program starts from: every relative path is resolved from it, not from the folder where the script lives."
+   },
+   {
+    "term": "open mode",
+    "text": "The argument that decides what `open` may do: `r` reads, `w` erases and rewrites, `a` appends at the end without touching the rest."
+   },
+   {
+    "term": "encoding",
+    "text": "The rule that turns characters into bytes and back; fix utf-8 on both sides and text crosses machines without changing shape."
+   },
+   {
+    "term": "context manager",
+    "text": "The object that knows how to open and close by itself: with it the `with` hands back a file guaranteed to close, even when an error interrupts the path."
+   },
+   {
+    "term": "FileNotFoundError",
+    "text": "The error born when the path points at no file at all, almost always because of the wrong working directory."
+   }
+  ]
+ },
+ {
+  "type": "figures",
+  "title": "People and companies",
+  "items": [
+   {
+    "name": "Herman Hollerith",
+    "years": "1860–1929",
+    "role": "Punched cards · 1890",
+    "text": "Tabulated the United States census with punched cards; steal from him the idea that stored data beats merely calculated data."
+   },
+   {
+    "name": "Dennis Ritchie",
+    "years": "1941–2011",
+    "role": "Unix and C · 1973",
+    "text": "Created C and helped create Unix, where `open`, `read`, `write` and `close` were born; steal from him the habit of closing what you opened."
+   },
+   {
+    "name": "Floppy disk",
+    "years": "1971–2010",
+    "role": "Removable media · IBM",
+    "text": "The object that became the save icon; steal from him the right question, will this file still be readable tomorrow?"
+   }
+  ]
+ },
+ {
+  "type": "video",
+  "title": "Reading and Writing Files - CS50P Shorts",
+  "youtubeId": "0bCWJjW7SgA"
+ },
+ {
+  "type": "callout",
+  "title": "Hands on",
+  "text": "Write `summary.py`, a script that reads a CSV of sales and writes the summary as text. Test cases: (1) input with `Ana;10` and `Ana ;2` → `summary.txt` with the line `Ana 12`; (2) input with `\"Ana; Lima\";3` → one line only, `Ana; Lima 3`, never two columns; (3) missing input → no `summary.txt` and the honest message `did not find /full/path/sales.csv`. Hint: `delimiter` and quoting live on the `csv` page (docs.python.org/3/library/csv.html) and the tutorial's I/O chapter (docs.python.org/3/tutorial/inputoutput.html) explains `with` and `encoding`."
+ },
+ {
+  "type": "callout",
+  "title": "Takeaway",
+  "text": "Always open with `with` and `encoding='utf-8'`, read line by line and treat mode `w` as a decision that erases. Once that is a habit, every program of yours becomes the same outline, file A in and file B out."
+ }
+]

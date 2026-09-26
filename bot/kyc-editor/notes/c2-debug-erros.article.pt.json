@@ -1,0 +1,252 @@
+[
+ {
+  "text": "Rode o programa do bloco anterior com o nome do arquivo errado e o Python devolve um recado em três partes: o arquivo e a linha de onde a leitura partiu, o trecho de código que falhou e `FileNotFoundError: [Errno 2] No such file or directory: 'notas.csv'`. O recado tem arquivo, tipo e mensagem, e a última linha é a que diz o que aconteceu. Este bloco ensina a ler esse recado de baixo para cima, a tratar o que pode dar errado e a caçar o defeito com método.",
+  "type": "lede"
+ },
+ {
+  "text": "Etapa 1 — A história primeiro: a mariposa, o EDSAC e o vocabulário do bug",
+  "type": "heading"
+ },
+ {
+  "text": "Em 1947, no Harvard Mark II, uma mariposa presa num relê travou uma conta, e a equipe que a removeu colou o inseto no diário de bordo com a nota “primeiro caso real de bug encontrado”. A palavra já era gíria de engenharia desde os anos 1870, mas foi [Grace Hopper](https://pt.wikipedia.org/wiki/Grace_Hopper) contando essa história que fez o [bug](https://pt.wikipedia.org/wiki/Bug) virar vocabulário de computação, e a página do diário virou a primeira prova de um defeito guardada em arquivo. O que o episódio deixa de herança é o gesto: antes de qualquer teoria, guarde a evidência da falha.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Em 1949, [Maurice Wilkes](https://pt.wikipedia.org/wiki/Maurice_Wilkes) depurava o EDSAC, em Cambridge, subindo e descendo escadas entre a sala da máquina e a sala dos cartões perfurados; foi nesse vaivém que ele entendeu que boa parte do resto da vida seria gasta achando erros nos próprios programas. [Brian Kernighan](https://pt.wikipedia.org/wiki/Brian_Kernighan) escreveu o aviso que virou bússola: depurar é duas vezes mais difícil que escrever, então escreva o mais simples que puder. Dele ficou também a receita de bolso, mais velha que o Python e ainda válida: a ferramenta de depuração mais eficaz continua sendo o pensamento cuidadoso somado a alguns `print` bem colocados.",
+  "type": "paragraph"
+ },
+ {
+  "text": "O Python herda dessa linhagem o formato do recado e o modelo de exceções, que veio do [Modula-3](https://pt.wikipedia.org/wiki/Modula-3), como o criador da linguagem conta na FAQ oficial: erro com nome, mensagem e caminho, tratável por quem sabe o que fazer com ele. É por isso que este bloco começa pelo recado e só depois ensina o tratamento: quem entende o que a máquina está dizendo erra menos na hora de escolher o que fazer.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 2 — Por dentro: a anatomia do traceback e a família das exceções",
+  "type": "heading"
+ },
+ {
+  "text": "Quando um programa quebra, o Python imprime um rastreamento (traceback, em inglês) com formato fixo: a linha `Traceback (most recent call last):`, um bloco por chamada de função no caminho, cada um com arquivo, número da linha, nome da função e o trecho de código, e, na ponta de baixo, o tipo da exceção com a mensagem. A leitura começa por baixo: a última linha diz o quê (`ZeroDivisionError: division by zero`), a linha logo acima diz onde, com arquivo e número, e as de cima mostram quem chamou quem até chegar ali. Erro de sintaxe escapa do formato, porque o programa nem chegou a rodar: o `SyntaxError` mostra a linha ofensora e aponta o ponto exato com um cursor `^`.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Osciloscópio de bancada mostrando uma onda na tela",
+  "caption": "Um osciloscópio de bancada: ver o sinal enquanto ele acontece é a ideia que a leitura do traceback e o ponto de parada levaram para o código.",
+  "credit": "Domínio público / Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Tektronix_2467_analog_oscilloscope_(350_MHz).jpg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Tektronix_2467_analog_oscilloscope_%28350_MHz%29.jpg/960px-Tektronix_2467_analog_oscilloscope_%28350_MHz%29.jpg",
+  "type": "image"
+ },
+ {
+  "text": "Cada família de exceção tem o seu caso clássico, e reconhecer o nome pelo formato poupa meia hora de investigação:",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   "`FileNotFoundError`: abrir um arquivo que não está ali, o erro que o bloco anterior planta no primeiro `open` com o caminho errado.",
+   "`ValueError`: `int('oitenta')`, em que o tipo está certo mas o valor não serve.",
+   "`KeyError`: pedir num dicionário uma chave que ninguém colocou lá.",
+   "`IndexError`: pedir a posição 10 de uma lista com 3 itens.",
+   "`TypeError`: somar texto com número, como em `'2' + 2`.",
+   "`AttributeError`: chamar um método que o objeto não tem, como em `None.lower()`.",
+   "`ZeroDivisionError`: dividir por zero, inclusive `sum(xs) / len(xs)` com a lista vazia."
+  ],
+  "ordered": false,
+  "type": "list"
+ },
+ {
+  "text": "Todas essas exceções descendem de `Exception`, e um `except` que cita uma classe atende também as classes derivadas dela; `KeyboardInterrupt` e `SystemExit` ficam de fora dessa árvore, penduradas em `BaseException`, justamente para não serem engolidas por quem trata `Exception` no atacado. O que chega até você, em qualquer caso, é um objeto com dois recados: o tipo, que diz o que aconteceu, e a mensagem, que diz com que valor. Ler os dois, nessa ordem, é o começo do diagnóstico.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Antes de tocar no código, responda três perguntas, e responda por escrito: (1) o que aconteceu, com o nome da exceção e a mensagem da última linha; (2) onde, com arquivo, número da linha e o caminho das chamadas; (3) com que valor, ou seja, qual dado entrou errado naquela linha. Só depois de responder as três a edição vale a pena; editar antes de responder é chute com sotaque de pressa.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 3 — Na prática: try, except, else, finally, raise, assert e o ponto de parada",
+  "type": "heading"
+ },
+ {
+  "text": "Tratar o que pode dar errado tem uma forma só, e a ordem das partes importa: `try` abre o trecho arriscado, `except` nomeia a exceção que você sabe tratar, `else` roda só quando nada falhou e `finally` roda sempre, com falha ou sem, sendo o lugar certo para fechar o que foi aberto. Trate o específico: `except FileNotFoundError` diz o que você previu e o que pretende fazer; `except Exception: pass` diz apenas que você desistiu de entender. A leitura de baixo para cima do traceback entrega o nome que vai no `except`, e o nome vem sempre do recado, nunca do palpite.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Depurador parado num ponto de parada, com as variáveis na tela",
+  "caption": "Um depurador parado num ponto de parada: o estado do programa à vista, um passo de cada vez, o gesto que substituiu as lâmpadas de painel do EDSAC.",
+  "credit": "Jan-Hendrik Peters, CC0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Xxgdb_Screenshot.png",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/9/93/Xxgdb_Screenshot.png",
+  "type": "image"
+ },
+ {
+  "code": "# media.py: lê notas de um arquivo (o arquivo do bloco 6) e calcula a média\nfrom pathlib import Path\n\ndef media(caminho):\n    linhas = Path(caminho).read_text(encoding=\"utf-8\").splitlines()\n    valores = []\n    for linha in linhas:\n        if not linha.strip():                # linha em branco não conta\n            continue\n        try:\n            valores.append(float(linha))     # ValueError se não for número\n        except ValueError:\n            raise ValueError(f\"linha inválida: {linha!r}\")\n    if not valores:                          # a guarda que o bloco 6 deixou\n        raise ValueError(\"arquivo sem nenhum número\")\n    return sum(valores) / len(valores)\n\ntry:\n    print(f\"média: {media('notas.csv'):.1f}\")\nexcept FileNotFoundError:\n    print(\"notas.csv não encontrado: confira o caminho\")   # o erro do bloco 6\nexcept ValueError as erro:\n    print(f\"dado ruim: {erro}\")\nelse:\n    print(\"leitura concluída\")               # só roda quando nada falhou\nfinally:\n    print(\"fim do programa\")                 # roda sempre, com erro ou sem",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Para o erro que é seu, e não do mundo, quem levanta a exceção é você: `raise ValueError('notas.csv sem nenhum número')` interrompe a função com um recado que quem chamou consegue ler, e dá para dar nome próprio ao erro do seu domínio em uma linha, `class NotaInvalida(ValueError): pass`, que o bloco 10 (Objetos e classes) explica por inteiro. `assert` é a versão curta de conferência: `assert valores, 'lista vazia'` verifica em uma linha o que deveria ser verdade dentro do seu próprio código, e desaparece quando o programa roda com `python -O`, então nunca use `assert` para validar o que veio de fora.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Para ver o que está acontecendo sem quebrar o programa, o `print` marcado resolve a pergunta barata: `print('>>> depois do parse:', valores)` mostra a lista, e o marcador `>>>` diz de qual `print` veio o recado quando há vários no caminho. Quando o estado muda a cada passo, o ponto de parada compensa: `breakpoint()` (Python 3.7 em diante) congela a execução na linha marcada e abre o pdb, o depurador de terminal, com `p` para imprimir uma variável, `n` para seguir para a linha seguinte, `s` para entrar na função chamada, `c` para continuar e `q` para sair. Andaime sai do commit: print esquecido e ponto de parada são coisas para apagar antes de entregar.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 4 — Onde isto se encaixa e para que serve: do arquivo do bloco 6 ao resto do mapa",
+  "type": "heading"
+ },
+ {
+  "text": "O erro que este bloco ensina a ler nasce no bloco anterior: o `open` de Arquivos e E/S (bloco 6) com o caminho errado devolve o `FileNotFoundError` da primeira etapa, e o `try/except` que você acabou de escrever é a versão madura do cuidado que aquele bloco começou. Daqui saem três fios dentro do campo: o `assert` de uma linha vira o primeiro teste com `pytest` no bloco 9 (Testes e design), onde o teste de regressão prende o conserto; o bloco 8 (Módulos e ambientes) explica o “quebrou sozinho” que o seu diagnóstico vai acusar; e o bloco 14 (Projeto do campo) junta leitura de arquivo, tratamento de erro e teste num programa de linha de comando que aguenta entrada torta.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Fora do campo, esta é a habilidade que todo mundo cobra: o Campo 4 (Algoritmos) pede depurar o laço que não termina, o Campo 7 (Sistemas Operacionais) mostra o erro do sistema que chega à sua tela como `OSError`, e o Campo 11 (Engenharia) roda o teste que falha na esteira de integração e devolve exatamente este traceback para você consertar. O formato muda de roupa em cada linguagem, um stack trace de JavaScript ou de C conta a mesma história, mas o método é o mesmo em todas: reproduzir, isolar, inspecionar, corrigir, conferir.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Vale dizer o óbvio: errar não é sinal de pouco estudo, é o estado normal do código antes de funcionar, e o que separa quem trava de quem anda é o tempo entre o erro e o diagnóstico. Um traceback lido com método vira uma frase de causa, e uma frase de causa vira um conserto de duas linhas.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 5 — Armadilhas clássicas: engolir o erro, ler só a primeira linha e consertar o sintoma",
+  "type": "heading"
+ },
+ {
+  "text": "A armadilha mais cara é o `except` largo: `except: pass` engole qualquer coisa, inclusive o `Ctrl+C`, e apaga o único material de investigação que você tinha. Trate o nome que o traceback mostrou, e trate só o trecho que pode falhar: um `try` que envolve vinte linhas deixa você sem saber qual delas levantou a exceção.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A segunda família de escorregões é de leitura: começar pela primeira linha do traceback, que só diz onde o Python começou a contar, em vez de começar pela última, que diz o que aconteceu; ler só a mensagem e pular o número da linha, que é onde o editor deve abrir. A terceira é de conserto: mexer no sintoma, mudar três coisas de uma vez e não registrar qual delas curou, apagar o `print` de depuração levando junto a informação que ele carregava, ou culpar a linguagem antes de reler o próprio trecho.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Sobram duas pegadinhas específicas do Python. `assert` que valida entrada de gente: com `python -O` o `assert` some e a validação evapora junto. E `except Exception: raise ValueError('deu erro')`, que troca um erro informativo por um vago: quando você relança, preserve o recado original, ou leve a exceção adiante com um `raise` sozinho. O resumo de bolso fica assim:",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   "Erro novo? Leia o traceback de baixo para cima antes de abrir o editor.",
+   "Vai tratar? Use o nome que apareceu ali, nunca um `except` largo.",
+   "Testando hipótese? `print` com marcador para a pergunta barata, `breakpoint()` para o estado que muda a cada passo.",
+   "Vai validar dado de fora? `raise` com mensagem clara, porque `assert` desaparece com `-O`.",
+   "Corrigiu? Prenda a regressão com um teste que falhava antes do conserto."
+  ],
+  "ordered": false,
+  "type": "list"
+ },
+ {
+  "text": "Etapa 6 — Exemplo guiado: o arquivo ausente, do recado ao conserto",
+  "type": "heading"
+ },
+ {
+  "text": "O programa da Etapa 3 chega ao mundo com um arquivo que não está lá: `notas.csv` não existe no diretório de trabalho. A primeira rodada não deve ser consertada no chute, deve ser lida. Rode `python media.py` e o Python responde com o recado inteiro:",
+  "type": "paragraph"
+ },
+ {
+  "code": "Traceback (most recent call last):\n  File \"media.py\", line 20, in <module>\n    print(f\"média: {media('notas.csv'):.1f}\")\n  File \"media.py\", line 5, in media\n    linhas = Path(caminho).read_text(encoding=\"utf-8\").splitlines()\nFileNotFoundError: [Errno 2] No such file or directory: 'notas.csv'",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "De baixo para cima: `FileNotFoundError` é o tipo, `[Errno 2] No such file or directory: 'notas.csv'` é a mensagem com o valor culpado, `line 5, in media` é o ponto exato onde a leitura partiu, e `line 20, in <module>` é quem chamou. Diagnóstico em uma frase: o caminho `notas.csv` não existe no diretório de trabalho. Antes de mexer no código, as duas hipóteses úteis são um arquivo com outro nome e o diretório errado; no terminal, um `ls` responde qual das duas é verdadeira, e a correção mínima é criar o arquivo com uma nota por linha.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# notas.csv: 4, 5, 6 (uma nota por linha) | media.py: a versão que fica\nfrom pathlib import Path\n\ndef media(caminho):\n    linhas = Path(caminho).read_text(encoding=\"utf-8\").splitlines()\n    valores = [float(l) for l in linhas if l.strip()]   # ValueError na linha suja\n    if not valores:\n        raise ValueError(\"arquivo sem nenhum número\")\n    return sum(valores) / len(valores)\n\nprint(f\"média: {media('notas.csv'):.2f}\")   # gabarito: média: 5.00",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "A conferência fecha o ciclo com duas linhas: `assert media('notas.csv') == 5.0` prova que o conserto vale para este arquivo, e `assert media('notas.csv') > 0` documenta a promessa da função. Guarde também o teste que impede a volta do erro: um arquivo sem número nenhum, passado pelo mesmo programa, precisa terminar em `arquivo sem nenhum número`, e não em `ZeroDivisionError`. Tenha em mãos estes conceitos para a recuperação: traceback, exceção, try/except, ponto de parada, assert.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "Uma mariposa presa num relé do Harvard Mark II é colada no diário de bordo como “primeiro caso real de bug”: nasce o vocabulário da área e a primeira prova de defeito guardada em arquivo.",
+    "title": "A mariposa",
+    "year": "1947"
+   },
+   {
+    "text": "Maurice Wilkes depura o EDSAC entre a sala da máquina e a dos cartões perfurados e entende que boa parte da vida seria gasta achando erros nos próprios programas.",
+    "title": "Wilkes e o EDSAC",
+    "year": "1949"
+   },
+   {
+    "text": "Kernighan e Plauger publicam o aviso que vira bússola: depurar é duas vezes mais difícil que escrever, então escreva o programa mais simples que puder.",
+    "title": "Kernighan avisa",
+    "year": "1978"
+   },
+   {
+    "text": "O Python 3.7 traz a função embutida `breakpoint()` (PEP 553): o ponto de parada deixa de precisar de um `import` e o depurador fica a uma linha de distância.",
+    "title": "breakpoint() no Python",
+    "year": "2018"
+   }
+  ],
+  "title": "Linha do tempo",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "traceback",
+    "text": "O rastreamento que o Python imprime quando o programa quebra: a última linha traz o tipo e a mensagem, as de cima mostram o caminho das chamadas."
+   },
+   {
+    "term": "exceção",
+    "text": "O objeto que o Python levanta quando algo dá errado, com tipo e mensagem; tratar é dizer por nome o que você sabe fazer com ele."
+   },
+   {
+    "term": "try/except",
+    "text": "A forma de proteger um trecho: `try` abre o risco, `except` nomeia o erro previsto, `else` roda no sucesso e `finally` roda sempre."
+   },
+   {
+    "term": "ponto de parada",
+    "text": "O `breakpoint()` que congela o programa na linha marcada para inspecionar variáveis com `p`, `n` e `c`, sem reiniciar tudo a cada tentativa."
+   },
+   {
+    "term": "assert",
+    "text": "A conferência de uma linha sobre o que deveria ser verdade no seu código; desaparece com `python -O`, então nunca valida dado de fora."
+   }
+  ],
+  "title": "Conceitos-chave",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "Grace Hopper",
+    "role": "Bug · 1947",
+    "text": "Popularizou a história da mariposa: roube dela o hábito de guardar a evidência da falha, porque defeito sem registro vira lenda e, com registro, vira meia solução.",
+    "years": "1906–1992"
+   },
+   {
+    "name": "Maurice Wilkes",
+    "role": "EDSAC · 1949",
+    "text": "Depurou o EDSAC com chaves, lâmpadas e paciência: roube a lição das escadas, o ofício inclui achar os próprios erros, então faça o favor de escrever simples.",
+    "years": "1913–2010"
+   },
+   {
+    "name": "Brian Kernighan",
+    "role": "Aforismo · 1978",
+    "text": "Escreveu que depurar é duas vezes mais difícil que escrever: roube a conclusão prática, código modesto se depura, código vaidoso se chuta.",
+    "years": "1942–"
+   }
+  ],
+  "title": "Atores: pessoas e empresas",
+  "type": "figures"
+ },
+ {
+  "title": "Como debugar código Python? - Live de Python #197 (Live de Python)",
+  "type": "video",
+  "youtubeId": "yffiyHEiUvo"
+ },
+ {
+  "text": "Em um arquivo `termometro.py`, leia um arquivo de temperaturas (uma por linha) e imprima a amplitude, a maior menos a menor, com recado claro quando o arquivo não existe ou traz lixo. Casos de teste: `t.txt` com 10, 12 e 15 → `amplitude: 5`; arquivo inexistente → `t.txt não encontrado: confira o caminho`; linha `abc` na segunda posição → `dado ruim na linha 2: 'abc'`. Dica: `pathlib.Path.read_text`, `float()` e o capítulo de erros e exceções do tutorial (docs.python.org/pt-br/3/tutorial/errors.html).",
+  "title": "Mão na massa",
+  "type": "callout"
+ },
+ {
+  "text": "Leia o recado de baixo para cima, trate por nome só o que você sabe tratar e confira o conserto com um teste: o que fica de cada erro não é a vergonha, é o método.",
+  "title": "Para levar",
+  "type": "callout"
+ }
+]

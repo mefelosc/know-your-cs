@@ -93,7 +93,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c2',
-    blockIds: ['python-basico', 'pacotes-ambientes', 'estruturas-essenciais', 'orientacao-objetos', 'tipos-memoria', 'debug-erros', 'testes-design', 'regex-ferramentas'],
+    blockIds: ['python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes', 'estruturas-essenciais', 'arquivos-e-io', 'debug-erros', 'pacotes-ambientes', 'testes-design', 'orientacao-objetos', 'tipos-memoria', 'iteradores-e-geradores', 'regex', 'projeto-python'],
     pt: {
       name: 'Campo 2 — Programação',
       tagline: 'Do primeiro programa às estruturas, objetos, memória e ferramentas.',

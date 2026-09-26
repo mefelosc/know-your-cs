@@ -1,0 +1,152 @@
+[
+  {
+    "id": "prj-q1",
+    "question": "Um teste faz `from resumo_vendas import validar` e, no meio da suíte, o relatório inteiro cai na tela. O que está faltando no módulo?",
+    "options": [
+      "a guarda `if __name__ == '__main__'` em volta de `main()`, que só roda na execução direta",
+      "o `try/except` em torno do `import`, para o pytest não abortar quando o arquivo não abre",
+      "o `encoding='utf-8'` no `open`, que é o único que dispara a saída no meio do teste",
+      "um `return` no fim de `main`, sem o qual o import devolve `None` e o teste reclama"
+    ],
+    "correctIndex": 0,
+    "explanation": "A guarda compara o nome sob o qual o módulo foi carregado: importado pelo teste, o corpo de baixo não dispara; executado com `python resumo_vendas.py`, ele roda. Os outros três não impedem nada de rodar na importação."
+  },
+  {
+    "id": "prj-q2",
+    "question": "Com `parser.add_argument('--top', type=int, default=3)`, o que acontece quando alguém roda `python resumo_vendas.py --top 5`?",
+    "options": [
+      "`args.top` fica com o texto `5`, e a comparação com o número falha depois",
+      "`args.top` vira o inteiro 5, porque `type` converte antes do programa ler a opção",
+      "`ValueError` na leitura, porque `--top` só aceita valores menores que o padrão",
+      "o programa mantém 3, já que `default` tem prioridade sobre a linha de comando"
+    ],
+    "correctIndex": 1,
+    "explanation": "`type` é a conversão aplicada pelo próprio `parse_args`, antes de `args` existir; o padrão só entra quando a opção não foi passada, e valor fora do tipo vira erro do argparse, não do seu código."
+  },
+  {
+    "id": "prj-q3",
+    "question": "O arquivo `dados/vendas.csv` não existe. Qual comportamento é o honesto para quem rodou o comando?",
+    "options": [
+      "o traceback completo do `FileNotFoundError`, com a pilha de chamadas na tela",
+      "terminar em silêncio com código 0, para não assustar quem chamou o comando",
+      "mensagem `arquivo não encontrado: dados/vendas.csv` escrita e código de saída 1",
+      "`except OSError` engolindo tudo e seguindo com a lista de registros vazia"
+    ],
+    "correctIndex": 2,
+    "explanation": "Entrada inválida é erro de uso, não defeito interno: a mensagem diz o que houve e o código 1 permite que o chamador (ou o teste) perceba a falha. Traceback é para você depurar; lista vazia seguinte transformaria erro em relatório mentiroso."
+  },
+  {
+    "id": "prj-q4",
+    "question": "Com `PADRAO = re.compile(r'^\\d{2}:\\d{2} ')`, o que `separar(['09:15 203.0.113.42 200', 'lixo'])` devolve sabendo que `separar` guarda o que casa e conta o resto?",
+    "options": [
+      "(['09:15 203.0.113.42 200', 'lixo'], 0), nenhuma linha caiu fora",
+      "([], 2), o padrão não casou nenhuma das duas linhas do arquivo",
+      "([], 0), as duas linhas passaram direto sem reprovação nenhuma",
+      "(['09:15 203.0.113.42 200'], 1), a segunda linha não tem o formato"
+    ],
+    "correctIndex": 3,
+    "explanation": "`fullmatch` exige o formato inteiro: `09:15 203.0.113.42 200` começa com hora e espaço, `lixo` não começa com dígitos, então sobra uma válida e uma contada como inválida."
+  },
+  {
+    "id": "prj-q5",
+    "question": "Você tem `unidades = Counter({'CAF-01': 7, 'CHA-07': 1, 'TOR-12': 4})` e precisa do par (produto, quantidade) do campeão. Qual trecho entrega isso?",
+    "options": [
+      "`sorted(unidades)[0]`, que devolve o primeiro nome em ordem alfabética",
+      "`unidades.most_common(1)[0]`, que devolve o par com a maior contagem",
+      "`unidades[0]`, que busca a chave zero e falha porque a chave é texto",
+      "`max(unidades.keys())`, que devolve o maior nome em ordem alfabética"
+    ],
+    "correctIndex": 1,
+    "explanation": "`Counter` ordena por contagem, e `most_common(1)` devolve uma lista com um par `(chave, contagem)`; pegar `[0]` é justamente o produto que mais vendeu. As outras três ordenam ou buscam pelo nome, não pela quantidade."
+  },
+  {
+    "id": "prj-q6",
+    "question": "`open('dados/vendas.csv')` funciona na sua pasta e quebra quando o comando roda de outro diretório. Qual conserto resolve de verdade?",
+    "options": [
+      "trocar `open` por `Path.read_text`, que procura o arquivo sozinho em qualquer pasta",
+      "fazer `os.chdir('dados')` no começo do `main`, para o caminho virar o nome só",
+      "colar no código o caminho absoluto da sua máquina, que é onde o arquivo está",
+      "ler o caminho pelo `argparse` e resolver o padrão contra `Path(__file__).parent`"
+    ],
+    "correctIndex": 3,
+    "explanation": "Caminho relativo é resolvido contra o diretório corrente, que muda a cada comando. Receber o caminho da entrada e ancora-lo na pasta do próprio script faz o programa achar o arquivo em qualquer máquina e em qualquer diretório."
+  },
+  {
+    "id": "prj-q7",
+    "question": "Qual teste é o que prova o combinado no capstone?",
+    "options": [
+      "`test_data_ruim`: chama `validar` com `2026-13-40` e espera `(False, motivo)`",
+      "`test_import`: confirma que importar o módulo não levanta exceção nenhuma",
+      "`test_saida`: roda o programa e espera que a saída tenha a palavra total",
+      "`test_true`: um `assert True` no fim de `main` para marcar que chegou lá"
+    ],
+    "correctIndex": 0,
+    "explanation": "O contrato que o capstone cobra é a validação: a entrada no limite tem de devolver inválida com motivo. Importar sem erro, conter uma palavra no stdout e `assert True` passam com qualquer implementação, inclusive a quebrada."
+  },
+  {
+    "id": "prj-q8",
+    "question": "Para separar as colunas de `data,produto,quantidade,valor`, qual escolha é a certa?",
+    "options": [
+      "`re.split(r',', linha)` em cada linha, que resolve o CSV inclusive com aspas dentro",
+      "`re.findall(r'[^,]+', linha)`, que devolve as colunas na ordem sem erro nunca",
+      "`csv.DictReader`, porque aspas e vírgulas dentro do campo têm regra própria",
+      "`linha.split(',')` sempre, porque CSV nunca traz vírgula dentro do valor"
+    ],
+    "correctIndex": 2,
+    "explanation": "CSV não é texto separado por vírgula: o módulo `csv` implementa aspas, vírgula escapada e cabeçalho. Molde e `split` quebram no primeiro valor com vírgula dentro, que é exatamente o caso que o formato existe para permitir."
+  },
+  {
+    "id": "prj-q9",
+    "question": "Ordene os passos do capstone, do repositório vazio ao commit:",
+    "options": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "correctIndex": 0,
+    "kind": "ordering",
+    "items": [
+      "Fixar o ambiente: `venv`, `pyproject.toml` e `.gitignore`",
+      "Escrever o contrato de cada função antes de abrir o editor",
+      "Montar o esqueleto com `argparse` e a guarda `__main__`",
+      "Escrever o teste que falha, fazer passar e só então commitar"
+    ],
+    "explanation": "Ambiente primeiro, contrato antes do código, esqueleto com a entrada já resolvida e a prova por último: só depois que o teste falhou e passou é que a mudança merece commit."
+  },
+  {
+    "id": "prj-q10",
+    "question": "Associe cada peça do 'pronto' ao que ela responde:",
+    "options": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "correctIndex": 0,
+    "kind": "match",
+    "pairs": [
+      {
+        "id": "p1",
+        "left": "`README`",
+        "right": "o que o programa faz e como roda, para quem nunca viu a pasta"
+      },
+      {
+        "id": "p2",
+        "left": "`pytest`",
+        "right": "o comportamento quebrado aparece em segundos, antes da pessoa ver"
+      },
+      {
+        "id": "p3",
+        "left": "`--help` do `argparse`",
+        "right": "quais opções o comando aceita, sem precisar abrir o código"
+      },
+      {
+        "id": "p4",
+        "left": "mensagem de commit",
+        "right": "por que a mudança existe, para quem ler o histórico daqui a meses"
+      }
+    ],
+    "explanation": "São as quatro respostas que o projeto dá sem você por perto: documentação, prova, ajuda do comando e história."
+  }
+]

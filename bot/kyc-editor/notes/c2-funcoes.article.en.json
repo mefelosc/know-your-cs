@@ -1,0 +1,246 @@
+[
+ {
+  "text": "A discount written straight into the body of a program works once; when the rule changes, there are five fixes scattered across the file. With `def`, the same piece becomes a name: `apply_discount(200)` returns `180.0`, `apply_discount(200, pct=25)` returns `150.0`, and the rule lives in a single place. In this block the function stops being magic and turns into a contract: name, input, output and effect.",
+  "type": "lede"
+ },
+ {
+  "text": "Step 1 — History first: the account that became a named piece",
+  "type": "heading"
+ },
+ {
+  "text": "The [function](https://en.wikipedia.org/wiki/Function_(mathematics)) of mathematics makes a short promise: a value goes in, another comes out, and the same input always produces the same output. In 1843, [Ada Lovelace](https://en.wikipedia.org/wiki/Ada_Lovelace) wrote, in the notes that accompany her study of Babbage's analytical engine, a procedure of named steps for computing Bernoulli numbers, and it is presented today as the first published program. Naming the steps is the whole idea: from then on the procedure can be called without rewriting what it does.",
+  "type": "paragraph"
+ },
+ {
+  "text": "What was missing was the mechanism for calling and coming back. In 1951, [Maurice Wilkes](https://en.wikipedia.org/wiki/Maurice_Wilkes), David Wheeler and Stanley Gill published the manual that documented the closed subroutine: a piece of code stored under a name, called by whoever needs it, and finishing by handing control back to the next line. Storing and calling turned into library practice, and the same piece began to serve several programs without being copied from one to the other.",
+  "type": "paragraph"
+ },
+ {
+  "text": "In 1958, IBM's FORTRAN II carried the idea into the language itself, with the words `SUBROUTINE`, `FUNCTION`, `CALL` and `RETURN`, and it is the direct ancestor of what you are about to type. Later, [structured programming](https://en.wikipedia.org/wiki/Structured_programming) turned slicing a program into defined functions into a habit, instead of letting control run loose. [Fortran](https://en.wikipedia.org/wiki/Fortran) leads the queue of languages where the function is an everyday word, and Python hands over the whole recipe in two words: `def` and `return`.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 2 — How it works: the contract and the call stack",
+  "type": "heading"
+ },
+ {
+  "text": "Writing `def` means signing a contract with four fields. The name says what the function does, and it should be a verb: `apply_discount`, `calc_shipping`, `build_receipt`. The input is what it receives, declared in parentheses; the output is what it gives back, handed over by `return`; and the effect is what it changes outside itself, such as putting text on the screen or writing a file. Whoever calls only needs the signature, not the body, and that is why the contract is worth more than the most eloquent comment in the file.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "A function machine: x goes in, the machine applies f, and f(x) comes out",
+  "caption": "x goes in, the machine applies f, f(x) comes out: the whole picture of the contract, input on one side and output on the other.",
+  "credit": "Via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Function_machine2.svg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Function_machine2.svg/960px-Function_machine2.svg.png",
+  "type": "image"
+ },
+ {
+  "text": "In Python the header is `def name(parameter):` and the body starts indented on the next line. The name written in the definition is the parameter; the value handed over at the call is the argument, and the two live in the same sentence: in `apply_discount(200, pct=25)`, `pct` is the parameter and `25` is the argument. The word `return` hands the value to the caller and ends the call right there. Without `return`, the function stops at the end of the body and gives back `None`, the value Python uses for 'nothing', and nobody complains: the program carries on as if nothing had happened.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# look.py :: define, call and see the return\ndef apply_discount(price, pct):        # price and pct are parameters\n    return price * (1 - pct / 100)       # gives the value back to the caller\n\ndef build_receipt(price):                # one function calling another\n    value = apply_discount(price, 10)\n    return f\"total R$ {value:.2f}\"\n\ndef jot(text):                       # body with no return\n    print(text)\n\nprint(build_receipt(200))                # total R$ 180.00\nprint(apply_discount(200, 10))         # 180.0\nprint(jot(\"feito\"))                   # None: finished without giving anything back\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Everything a function creates dies with it. The variables it assigns live in the local scope: they exist while the call runs and disappear when it finishes, so the caller cannot read `value` after `build_receipt(200)` has ended and gets `NameError` on the next line. The road from inside to outside runs the other way: the function sees the names that already existed when it was called, as long as it does not assign them, and the name it does assign belongs to it alone, with no exception and no warning.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Every call opens a frame in the [call stack](https://en.wikipedia.org/wiki/Call_stack): the space holding the parameters, the local variables and the address to return to when the body finishes. When one function calls another, a frame goes on top of another; when each one gives back, its frame leaves and control returns to whoever called. With an empty stack, the program is over. In the shopping case, `build_receipt(200)` asks `apply_discount(200)` for the discount, and until the answer comes back there are three frames:",
+  "type": "paragraph"
+ },
+ {
+  "code": "the stack while build_receipt(200) runs\n\ntop   +------------------------------------------+\n      | frame of apply_discount(200, 10)      |  gives back 180.00\n      +------------------------------------------+\n      | frame of build_receipt(200)             |  gives back \"total R$ 180.00\"\n      +------------------------------------------+\nbase  | frame of the main file                  |  where the program started\n      +------------------------------------------+\n\nevery return takes the top frame off the stack and hands control\nback to the caller; with an empty stack, the program ends.\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Step 3 — In practice: the call, the documentation and the intent",
+  "type": "heading"
+ },
+ {
+  "text": "The call has three forms, and they differ by punctuation. In a file named `receipt.py`, rewrite the discount function with a type annotation, a docstring and a default value, and try all four ways of calling it:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# receipt.py :: position, keyword and default\ndef apply_discount(price: float, pct: float = 10.0) -> float:\n    \"\"\"Returns the price with pct percent discount.\"\"\"\n    return price * (1 - pct / 100)\n\nprint(apply_discount(200))                 # 180.0  positional: pct takes the default\nprint(apply_discount(200, 25))             # 150.0  two positionals, in order\nprint(apply_discount(200, pct=25))         # 150.0  keyword argument\nprint(apply_discount(pct=25, price=200))   # 150.0  any order, all keyword\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "A positional argument sits in its position, and the order of the header rules. A keyword argument is `name=value`, does not depend on order, and is the escape hatch for signatures with many parameters. The default value steps in when the argument is missing: in `apply_discount(200)`, `pct` gets `10.0` and the call does not complain. The one rule that brings programs down is this: after a keyword argument only another keyword argument may follow, and `apply_discount(pct=25, 200)` never runs at all, because Python rejects the whole file with `SyntaxError: positional argument follows keyword argument`.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Comment and docstring look like the same thing and end up in different places. The `#` comment explains the code to whoever opens the file and vanishes with the line; the docstring is the string that opens the function body, stays with the function, and shows up in `help(...)` and in any tool that generates [software documentation](https://en.wikipedia.org/wiki/Software_documentation). A docstring written anywhere but the first line becomes an ordinary comment and drops out of `help` as well, with no error to warn you.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The colons of the signature carry a type annotation, and what they deliver is a contract of intent: `def total(values: list[float]) -> float` says 'I take a list of numbers with a decimal part and I give back a number'. Python checks nothing when the function runs, so passing text there does not break the program on the spot; the annotation serves whoever reads and static analysis tools, which read the signature without executing it. It is the job of the [type system](https://en.wikipedia.org/wiki/Type_system) declared at both ends, intent rather than magic.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 4 — Where this fits and what it is for: the whole field sliced up",
+  "type": "heading"
+ },
+ {
+  "text": "The previous blocks gave you the language, the decisions and the text; this one gives you the shape for storing a whole piece under a name. The neighbouring blocks of the field already depend on it: Lists, dictionaries and sets receives functions that walk and transform collections, Modules and environments carries those functions into files and `import`, Objects and classes turns the same contract into a method, and Tests and design charges what this block promises, because there is no such thing as a test without a contract.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Two function machines in a row, the output of the first feeding the other",
+  "caption": "Two machines in a row: the output of one becomes the input of the other, functions fitting into each other until the program fits.",
+  "credit": "Via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Function_machine5.svg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Function_machine5.svg/960px-Function_machine5.svg.png",
+  "type": "image"
+ },
+ {
+  "text": "Outside the field, two places ask for the same discipline. Field 4 (Algorithms) wants every algorithm to fit inside a function with declared input and output, otherwise there is no way to measure what it costs; Field 11 (Engineering) wants tests, and no test passes without knowing what the function promised beforehand. Whoever arrives there without a contract spends time reading other people's function bodies instead of trusting the signature.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The pattern this block hands over is simple, and it is what separates a ten-line program from a two-hundred-line one: slice the task into small testable functions. Each function does one thing, carries a verb name, returns the result instead of only showing it, and can be checked on its own with one input and one output. A function that only prints is hard to check, because the screen never becomes a value; a function that returns, you can call three times with different inputs and compare.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 5 — Classic traps: the return that never came and the variable that vanished",
+  "type": "heading"
+ },
+ {
+  "text": "The first trap is forgetting `return` and never noticing. A body that only calculates ends up giving back `None`, the variable that called receives `None`, and the next calculation fails far from the culprit, with a message such as `TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'`. Living beside it is the confusion between showing and returning: `print` puts text on the screen and hands back `None` at once, so `result = show(200)` stores `None` and not the 180.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The second trap is the variable that dies on return. Trying to read `total` after a function that created it yields `NameError: name 'total' is not defined`, because the local scope erased the name when the call finished; the cure is to give the value back with `return`, not to keep it for later. The mirrored mistake on the other side is believing that a function changes the caller's argument: with `x = 10`, the call `increase(x)` gives back `100`, yet `x` is still `10`, because the parameter is a brand new label stuck onto the value.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The writing errors come in three shapes and all of them go unnoticed. A keyword argument before a positional one is not even compiled, and the whole file fails with `SyntaxError: positional argument follows keyword argument`. A lying annotation stops nothing at all, because the body runs without checking the type; and a docstring that did not stay on the first line disappears from `help` without warning. One note on default values: here the defaults are ready-made values, text and numbers; the default that changes between calls has a trap of its own tied to lists, and that one belongs to the block Lists, dictionaries and sets.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 6 — Guided example: from the statement to the commented answer key",
+  "type": "heading"
+ },
+ {
+  "text": "Now the whole program, end to end. The statement is the one in 'Hands on': three functions that call each other, a docstring in each, a type annotation on the first one and a default value for the weight, with the receipt printed at the end. Give it a try in the editor before looking down, because the commented answer key comes right after.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# receipt.py :: commented answer key for the exercise\ndef apply_discount(price: float, pct: float = 10.0) -> float:\n    \"\"\"Returns the price with pct percent discount.\"\"\"\n    return price * (1 - pct / 100)              # pure: only reads and gives back\n\ndef calc_shipping(weight: float) -> float:\n    \"\"\"Returns 0 up to 2 kg and 19.90 above that.\"\"\"\n    if weight > 2:                                 # the shipping rule\n        return 19.90\n    return 0.0                                   # both paths give something back\n\ndef build_receipt(price: float, weight: float = 1.0) -> str:\n    \"\"\"Returns the receipt line for this purchase.\"\"\"\n    total = apply_discount(price) + calc_shipping(weight)\n    return f\"total R$ {total:.2f}\"               # returns text, does not print\n\nprint(build_receipt(200))                        # total R$ 180.00\nprint(build_receipt(100, weight=3))                # total R$ 109.90\nprint(build_receipt(50, weight=0.5))               # total R$ 45.00\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Running the file leaves this on the screen:",
+  "type": "paragraph"
+ },
+ {
+  "code": "total R$ 180.00\ntotal R$ 109.90\ntotal R$ 45.00\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Look at each choice. `weight: float = 1.0` is the default value, which is why `build_receipt(200)` does not have to mention shipping; `weight=3` is a keyword argument, and it keeps the call readable even when the order changes. `calc_shipping` has two `return` statements, one inside the `if` and one at the end, and no path leaves the function without giving something back. And `build_receipt` only returns: the `print` stayed in the body of the file, outside every function, because the function does not need to know where the text will show up.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Close the loop by breaking the answer key on purpose: delete the two `return` lines of `calc_shipping` and run the second case again. The screen turns into `TypeError: unsupported operand type(s) for +: 'float' and 'NoneType'`, and reading from the bottom up hands you the diagnosis: the shipping gave back `None`, not a number. Fix it, run the three cases and check them one by one. Keep for retrieval these concepts: contract, parameter, return, scope and docstring.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "Ada Lovelace writes named steps for Bernoulli numbers, held today to be the first program ever published.",
+    "title": "The named procedure",
+    "year": "1843"
+   },
+   {
+    "text": "Wilkes, Wheeler and Gill publish the manual of the closed subroutine: code stored under a name, called and returning.",
+    "title": "The closed subroutine",
+    "year": "1951"
+   },
+   {
+    "text": "FORTRAN II adds SUBROUTINE, FUNCTION, CALL and RETURN: the programmer's function becomes a word of the language.",
+    "title": "Function becomes a word",
+    "year": "1958"
+   },
+   {
+    "text": "Python 3.5 ships PEP 484: the annotated signature documents the intent of the writer and of the caller.",
+    "title": "The type annotation",
+    "year": "2015"
+   }
+  ],
+  "title": "Timeline",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "contract",
+    "text": "The four fields of a function: the name saying what it does, the input it takes, the output it gives back and the effect it has."
+   },
+   {
+    "term": "parameter",
+    "text": "The name inside the parentheses of the definition; the value that fills that slot at the call is the argument, and both live in one sentence."
+   },
+   {
+    "term": "return",
+    "text": "The value handed to the caller by `return`; without `return`, the function gives back `None` with no warning and the next calculation fails."
+   },
+   {
+    "term": "scope",
+    "text": "The area where a name exists: what the function assigns is local and dies when the call ends, which is why the value comes back with `return`."
+   },
+   {
+    "term": "docstring",
+    "text": "The string opening the function body that documents its use for the caller, visible in `help(...)` and in every documentation tool."
+   }
+  ],
+  "title": "Key concepts",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "Ada Lovelace",
+    "role": "Notes on the analytical engine · 1843",
+    "text": "Wrote the procedure of named steps presented today as the first published program; steal from her the habit of naming the sequence before coding it.",
+    "years": "1815–1852"
+   },
+   {
+    "name": "Maurice Wilkes",
+    "role": "EDSAC and the subroutine · 1951",
+    "text": "Formalized with Wheeler and Gill the closed subroutine, the call and the return; steal from him the idea of storing finished pieces in a library.",
+    "years": "1913–2010"
+   },
+   {
+    "name": "John Backus",
+    "role": "FORTRAN II · IBM · 1958",
+    "text": "Led the language that made SUBROUTINE and FUNCTION words of daily use; steal from him the contract letter written into the header.",
+    "years": "1924–2007"
+   }
+  ],
+  "title": "People and companies",
+  "type": "figures"
+ },
+ {
+  "title": "Functions - CS50P Shorts",
+  "type": "video",
+  "youtubeId": "lGS6O47debI"
+ },
+ {
+  "text": "In `receipt.py`, write `apply_discount`, `calc_shipping` and `build_receipt`, one docstring each, a type annotation on the first and a default value for the weight; check three cases before looking at the answer key in Step 6: `build_receipt(200)` → `total R$ 180.00`; `build_receipt(100, weight=3)` → `total R$ 109.90`; `build_receipt(50, weight=0.5)` → `total R$ 45.00`. Hint: the shape of `def` with a default value and a keyword argument lives in [Defining functions](https://docs.python.org/3/tutorial/controlflow.html#defining-functions), and the whole signature, annotations included, in [Compound statements](https://docs.python.org/3/reference/compound_stmts.html).",
+  "title": "Hands on",
+  "type": "callout"
+ },
+ {
+  "text": "Before moving on, write from memory a function that takes two numbers and returns the average, with a docstring, a type annotation and a verb name; check the output with two different inputs. Only move on when the contract, name, input, output and effect, comes out without any consultation, because the quiz demands 100%.",
+  "title": "Takeaway",
+  "type": "callout"
+ }
+]

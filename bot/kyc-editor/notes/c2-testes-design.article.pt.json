@@ -1,0 +1,255 @@
+[
+ {
+  "text": "Você corrige um bug, roda o programa e ele funciona; duas semanas depois, a mesma falha volta no pior dia possível, porque nada impediu que ela voltasse. Um teste é a prova automática de que o combinado continua valendo, e este bloco ensina a escrever a primeira: um `assert`, um arquivo com `pytest` e os casos de borda que a pressa esquece.",
+  "type": "lede"
+ },
+ {
+  "text": "Etapa 1 — A história primeiro: do inseto no relé ao pytest",
+  "type": "heading"
+ },
+ {
+  "text": "Em 1947, no computador Harvard Mark II, uma mariposa presa num relé foi removida e colada no diário de bordo com uma nota que registrava o primeiro caso real de bug encontrado. A história, que [Grace Hopper](https://pt.wikipedia.org/wiki/Grace_Hopper) ajudou a espalhar, marca o dia em que o defeito ganhou registro, e a caçada sistemática a defeitos começou a virar disciplina. Anos depois, [Edsger Dijkstra](https://pt.wikipedia.org/wiki/Edsger_Dijkstra) deixou o limite honesto que a área repete até hoje: o [teste de software](https://pt.wikipedia.org/wiki/Teste_de_software) mostra a presença de defeitos, nunca a ausência.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Gráfico de barras com o custo relativo de corrigir um defeito em cada fase do projeto",
+  "caption": "O custo relativo de correção por fase: o defeito encontrado tarde sai muito mais caro que o pego no começo, e é essa conta que paga o preço de testar cedo.",
+  "credit": "Bounties4, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Corre%C3%A7%C3%A3o_de_bugs_na_detec%C3%A7%C3%A3o.webp",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/8/88/Corre%C3%A7%C3%A3o_de_bugs_na_detec%C3%A7%C3%A3o.webp",
+  "type": "image"
+ },
+ {
+  "text": "A resposta prática veio em forma de ciclo, no fim dos anos 1990, dentro da [programação extrema](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_extrema): [Kent Beck](https://pt.wikipedia.org/wiki/Kent_Beck) formalizou o [desenvolvimento guiado por testes](https://pt.wikipedia.org/wiki/Test-driven_development), conhecido pela sigla TDD, com três gestos em sequência. Primeiro, escreva o teste que falha; depois, escreva o mínimo de código que faz o teste passar; por fim, limpe o que ficou torto com o teste ligado, funcionando como rede. O ciclo ganhou nome pelas cores das luzes: vermelho, verde e limpar.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Faltava a ferramenta, e ela nasceu dentro do [PyPy](https://pt.wikipedia.org/wiki/PyPy), um projeto de interpretador de Python. Em 2003, o desenvolvedor Holger Krekel começou a refatorar o sistema de testes do próprio PyPy; no ano seguinte, a ferramenta ganhou o nome `py.test` e saiu do ninho, ainda pequena. Em 2009, a versão 1.0 trouxe as fixtures e os plugins; em 2010, o pytest 2.0 virou um pacote independente; e em 2016 o comando perdeu o ponto e ficou só `pytest`, o que você vai digitar no terminal deste bloco.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 2 — Por dentro: o assert como especificação e o teste como contrato",
+  "type": "heading"
+ },
+ {
+  "text": "Um teste é um programa que confere outro programa, e a peça mínima dele é o `assert`, que você viu no bloco de Erros e depuração como linha de conferência. Dentro de um teste, ele vira promessa com contrato: `assert media([10, 8]) == 9.0` afirma que a função devolve `9.0` para essa entrada e derruba a execução com `AssertionError` quando a promessa não se cumpre. Repare no que a linha não diz: ela não manda somar nem dividir, não descreve passos. Ela descreve o resultado esperado, e é por isso que um teste é uma especificação que a máquina confere sozinha a cada mudança, em vez de uma promessa em prosa que ninguém roda.",
+  "type": "paragraph"
+ },
+ {
+  "text": "O pytest é o executor que o bloco passado instalou. Ele procura arquivos com nome no molde `test_*.py` ou `*_test.py`, recolhe as funções que começam com `test_` e roda cada uma como um caso independente: é o [teste unitário](https://pt.wikipedia.org/wiki/Teste_unit%C3%A1rio) no sentido clássico, uma unidade isolada sob prova. A função cujo `assert` passa vira um ponto no relatório; a que falha vira um bloco com o valor esperado e o valor obtido, metade do diagnóstico que o traceback do bloco anterior já ensinou a ler. Sem classe e sem cerimônia: o estilo que o pytest popularizou é função mais `assert` puro, e é ele que deixa o teste tão curto quanto a promessa.",
+  "type": "paragraph"
+ },
+ {
+  "text": "O caso comum quase não precisa de teste, porque é o caminho que todo mundo digita primeiro; os defeitos moram nas bordas, o museu de entradas que o exemplo não cobre. Para uma função que recebe uma lista de notas, cada caso de borda pede um teste próprio: a lista vazia, que não tem média; o item único, em que a média é o próprio item; a lista longa, em que a soma acumula; o número negativo e o texto onde se espera número, como o `int(\"dez\")` do bloco anterior. Um teste por borda, com nome que descreve o comportamento, é o que separa uma suíte que protege de uma suíte decorativa.",
+  "type": "paragraph"
+ },
+ {
+  "text": "O teste também julga o desenho do código, e é aqui que coesão e acoplamento saem do vocabulário e viram decisão. Uma função que precisa de banco, de rede ou de relógio para ser testada está acoplada ao mundo inteiro, e o teste acusa; uma função que faz duas coisas ao mesmo tempo tem coesão baixa, e o teste precisa de dois nomes para ela. É por isso que dizer que o teste está difícil de escrever costuma ser um recado sobre o código, não sobre o teste. E isso tem nome: contrato. No próximo bloco, Objetos e classes, a classe nasce sabendo que os métodos públicos têm teste exigindo comportamento, e é essa promessa que o Campo 11 (Engenharia) cobra outra vez, já com a suíte rodando a cada push.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 3 — Na prática: o primeiro teste com pytest",
+  "type": "heading"
+ },
+ {
+  "text": "Na prática, o ciclo tem três gestos e um comando. Escreva o teste que falha; rode `python -m pytest -q` no terminal; escreva o mínimo que faz o teste passar; rode de novo e veja o verde; e só então limpe, fazendo [refatoração](https://pt.wikipedia.org/wiki/Refatora%C3%A7%C3%A3o) com a rede ligada. Cada rodada custa segundos, e o que ela compra é aviso antecipado: o defeito aparece em casa, barato, antes de qualquer outra pessoa ver.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Semáforo à noite com a luz verde acesa acima da luz vermelha",
+  "caption": "Vermelho, verde e limpar: o ciclo do teste em luz de rua, o teste que falha primeiro e o código mínimo que apaga o vermelho.",
+  "credit": "Via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Green-over-red_stoplight_at_night_(2013).jpg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Green-over-red_stoplight_at_night_%282013%29.jpg/960px-Green-over-red_stoplight_at_night_%282013%29.jpg",
+  "type": "image"
+ },
+ {
+  "text": "O primeiro alvo do bloco é uma função pequena, `dobro(n)`, boa de propósito para o ritual inteiro. Escreva o teste antes dela, num arquivo chamado `test_dobro.py`:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# test_dobro.py :: o primeiro teste do bloco\nfrom dobro import dobro        # importa a função que o teste vai cobrar\n\ndef test_dobro_de_dois():\n    assert dobro(2) == 4       # o caso mais simples que prova a regra\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Com `dobro.py` ainda inexistente, a primeira rodada não fica verde: o resumo traz `ERROR test_dobro.py` e o diagnóstico `ModuleNotFoundError: No module named 'dobro'`, que se lê como qualquer erro do bloco anterior. O pytest disse o que falta, e a especificação guia a implementação; o mínimo que apaga o vermelho é uma função de duas linhas:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# dobro.py :: o mínimo que apaga o vermelho\ndef dobro(n):\n    return n * 2\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Rode de novo e leia `1 passed in 0.00s`: verde, uma volta do ciclo fechada, e daqui em diante qualquer quebra da regra do dobro acende o vermelho em segundos, o que deixa o terceiro gesto, limpar, barato. O pytest não é a única porta, e vale conhecer as duas alternativas que já vêm junto com o Python. No `unittest`, cada caso vira um método de uma classe que estende `TestCase` e a comparação vira `self.assertEqual(esperado, obtido)`; no `doctest`, um exemplo `>>> dobro(4)` seguido de `8` dentro da docstring já é caso de teste, executável com `python -m doctest dobro.py -v`. As duas quebram o galho quando não dá para instalar nada, e a segunda é o jeito mais leve de provar que o exemplo da documentação funciona; o pytest fica como padrão do campo porque deixa o teste mais curto que a promessa.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# test_dobro_unittest.py :: a alternativa da biblioteca padrão\nimport unittest\nfrom dobro import dobro\n\nclass TestDobro(unittest.TestCase):\n    def test_dobro_de_dois(self):\n        self.assertEqual(dobro(2), 4)   # compara o esperado com o obtido\n\nif __name__ == \"__main__\":\n    unittest.main()                     # python test_dobro_unittest.py roda a classe\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Etapa 4 — Onde isto se encaixa e para que serve: o contrato que o campo herda",
+  "type": "heading"
+ },
+ {
+  "text": "Dentro do campo, este bloco fecha a linha do que pode dar errado. Erros e depuração entregou o traceback, o `raise` e o primeiro `assert`; Módulos e ambientes entregou o `venv` e o `pip` que instalaram o pytest; aqui os dois viram prova automática. O que vem depois herda a ideia: no próximo bloco, Objetos e classes, a classe nasce com o contrato dos métodos públicos já testado, e o resultado do exercício segue evoluindo até o Projeto do campo, onde a entrega só fecha com a suíte verde.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Fora do campo, quem cobra primeiro é a engenharia. No Campo 11 (Engenharia), os blocos `arquitetura-software`, `clean-code` e `testes-mutuacao` supõem que você já sabe escrever teste, e `cicd-deploy` transforma a suíte em rotina que roda a cada push; no Campo 14 (Segurança), `seguranca-software` faz a mesma exigência de provar comportamento. Nenhum deles ensina a escrever teste de novo: todos supõem uma suíte que existe, roda em segundos e merece confiança.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Para que serve, no dia a dia: a suíte é a documentação que não mente. Ela registra o que o programa promete, roda em segundos e responde sim ou não sem discussão, o que muda o preço de mexer no código. Com a rede ligada, refatorar vira manutenção; sem ela, é aposta. O limite honesto de Dijkstra continua valendo, verde não prova ausência de defeito, só prova que aqueles comportamentos conferem; mesmo assim, é a diferença entre saber e torcer.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 5 — Armadilhas clássicas: os testes que não provam nada",
+  "type": "heading"
+ },
+ {
+  "text": "A armadilha número um é o teste que não confere nada. Um `def test_media(): media([10, 8])` sem `assert` nenhum passa sempre, inclusive quando a função devolve lixo; o mesmo vale para `assert` escondido dentro de um `try` que engole tudo. Teste precisa falhar quando a promessa é quebrada, e você só sabe que ele falha vendo o vermelho pelo menos uma vez antes.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Depois vêm a borda esquecida e o teste decorativo. Quem só testa o caso comum acha que garantiu o programa, mas lista vazia, item único, número negativo e texto onde se espera número continuam por cobrar; e um teste que repete o literal da implementação passa dos dois lados e não prova comportamento. O nome entra na mesma lista: `test_1` quebra e ninguém sabe o que quebrou nem por quê.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A terceira família é o teste que só passa aqui. Se ele depende de rede, de relógio, de arquivo local, de sorteio ou da ordem de execução, ele é frágil: uma vez verde e outra vermelho, sem ninguém tocar no código. A cura é isolar a peça e fingir a dependência, o que o bloco de Módulos e ambientes preparou e o de Objetos e classes vai formalizar; enquanto isso, o sintoma serve de diagnóstico, porque teste que precisa do mundo inteiro denuncia acoplamento.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A última armadilha é de conta, não de código: mirar 100% de cobertura como se fosse nota. Cobertura mede linha executada, não comportamento conferido, e o que não vale o custo fica de fora sem culpa: acesso trivial, biblioteca de terceiros, código de uma vez só. O critério do campo é outro: cada comportamento que dói quebrar merece um [teste de regressão](https://pt.wikipedia.org/wiki/Teste_de_regress%C3%A3o) que acende vermelho quando quebra, e bug corrigido sem teste antes é bug que volta.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 6 — Exemplo guiado: do vermelho ao verde na média",
+  "type": "heading"
+ },
+ {
+  "text": "O exercício do bloco é a função `media(notas)`, que devolve a média de uma lista de notas e levanta `ValueError` quando a lista chega vazia. Os três casos para conferir: `media([10, 8])` devolve `9.0`; `media([7])` devolve `7.0`; e `media([])` levanta `ValueError`. Tente antes de descer os olhos, porque o gabarito comentado vem agora.",
+  "type": "paragraph"
+ },
+ {
+  "text": "O gabarito começa pelo teste, e o teste começa pela borda: os quatro casos num arquivo `test_media.py`. Com `media` ainda no rascunho que divide por zero, a rodada fica vermelha no ponto da borda:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# test_media.py :: a suíte completa do exercício\nimport pytest                   # pytest.raises vem daqui\nfrom media import media         # a função sob teste\n\ndef test_media_de_duas_notas():\n    assert media([10, 8]) == 9.0        # o caso comum cai exato\n\ndef test_media_de_uma_nota():\n    assert media([7]) == 7.0            # borda: um item só\n\ndef test_media_de_muitas_notas():\n    assert media([6, 7, 8, 9]) == 7.5   # muitos itens, média fracionária\n\ndef test_media_de_lista_vazia():\n    with pytest.raises(ValueError):     # a exceção esperada é contrato\n        media([])\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "code": "____________________________________ test_media_de_lista_vazia _____________________________________\n\n    def test_media_de_lista_vazia():\n        with pytest.raises(ValueError):     # a exceção esperada é contrato\n>           media([])\n\ntest_media.py:16: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nnotas = []\n\n    def media(notas):\n>       return sum(notas) / len(notas)\n               ^^^^^^^^^^^^^^^^^^^^^^^\nE       ZeroDivisionError: division by zero\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "O relatório mostra o teste que falhou, a linha exata e o tipo do erro, e o resumo fecha em `1 failed, 3 passed in 0.01s`; o mínimo que passa é a guarda que faltava, duas linhas a mais no começo da função:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# media.py :: o mínimo que passa, com a guarda que a borda cobrou\ndef media(notas):\n    if not notas:                       # lista vazia não tem média\n        raise ValueError(\"lista de notas vazia\")\n    return sum(notas) / len(notas)\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Rode de novo e a saída é uma linha só: `4 passed in 0.00s`, o verde que fecha o ciclo. Leia as escolhas do gabarito: o caso comum confere a conta exata; o de um item prova a divisão por um; o de muitos itens cobre a média fracionária; e o da lista vazia transforma a exceção em contrato, o teste de regressão que grita se alguém tirar a guarda. Feche limpando, com o verde ligado: melhore o nome da variável, escreva a docstring citando o `ValueError` e rode mais uma vez. Guarde para a recuperação os cinco conceitos do glossário: assert, especificação, caso de borda, teste de regressão e coesão e acoplamento.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "O projeto std vira py e std.utest ganha o nome py.test: a ferramenta sai do PyPy e passa a testar qualquer código.",
+    "title": "Nasce o py.test",
+    "year": "2004"
+   },
+   {
+    "text": "A versão 1.0 traz fixtures e a arquitetura de plugins, e preparar o cenário de um teste deixa de ser gambiarra repetida.",
+    "title": "Fixtures e plugins",
+    "year": "2009"
+   },
+   {
+    "text": "O pytest 2.0 vira um pacote separado do py, ainda chamado py.test, e descola de vez do interpretador que o viu nascer.",
+    "title": "Pacote independente",
+    "year": "2010"
+   },
+   {
+    "text": "A versão 3.0 adota pytest, sem o ponto, como comando recomendado, e é essa a forma que você digita no terminal hoje.",
+    "title": "O comando pytest",
+    "year": "2016"
+   }
+  ],
+  "title": "Linha do tempo",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "assert",
+    "text": "A linha que afirma o que deve ser verdade; se a promessa falha, o Python levanta AssertionError e o teste fica vermelho."
+   },
+   {
+    "term": "especificação",
+    "text": "O que o programa deve fazer, escrito de um jeito que a máquina confere sozinha a cada mudança, em vez de prosa que ninguém roda."
+   },
+   {
+    "term": "caso de borda",
+    "text": "A entrada no limite do que o código aceita: lista vazia, um item só, número negativo ou texto onde se espera número."
+   },
+   {
+    "term": "teste de regressão",
+    "text": "O teste que reproduz um defeito já corrigido e passa a prender a volta dele: nasce vermelho e fica como rede."
+   },
+   {
+    "term": "coesão e acoplamento",
+    "text": "Coesão é uma peça com um motivo só para mudar; acoplamento é o quanto ela depende das outras. O teste sente os dois."
+   }
+  ],
+  "title": "Conceitos-chave",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "Grace Hopper",
+    "role": "Bug · 1947",
+    "text": "A mariposa do Harvard Mark II ficou famosa com ela; o que roubar é caçar defeito cedo, porque o que escapa sem registro custa caro depois.",
+    "years": "1906–1992"
+   },
+   {
+    "name": "Edsger Dijkstra",
+    "role": "Limite do teste",
+    "text": "Enunciou o limite honesto da área: o teste mostra a presença de defeitos, nunca a ausência; o que roubar é não vender certeza que a ferramenta não tem.",
+    "years": "1930–2002"
+   },
+   {
+    "name": "Kent Beck",
+    "role": "TDD e programação extrema",
+    "text": "Desenhou o ciclo vermelho, verde e limpar e o ensinou como prática; o que roubar é escrever a expectativa antes do código, com o teste como primeira decisão de desenho.",
+    "years": "1961–"
+   }
+  ],
+  "title": "Atores: pessoas e empresas",
+  "type": "figures"
+ },
+ {
+  "title": "Python métodos mágicos: implementando operações matemáticas com TDD (métodos especiais)",
+  "type": "video",
+  "youtubeId": "9EeBGvZjuFU"
+ },
+ {
+  "text": "Em um arquivo chamado `test_media.py`, escreva os testes de uma função `media(notas)` que devolve a média de uma lista de notas e levanta `ValueError` quando a lista chega vazia. Como testar: com `[10, 8]` a média é `9.0`; com `[7]`, é `7.0`; e com `[]`, o teste exige `ValueError`. Dica: o primeiro teste, o `assert` reescrito e o `pytest.raises` estão em [Primeiros passos na documentação do pytest](https://docs.pytest.org/en/stable/getting-started.html), e [unittest](https://docs.python.org/pt-br/3/library/unittest.html) mostra a alternativa da biblioteca padrão.",
+  "title": "Mão na massa",
+  "type": "callout"
+ },
+ {
+  "text": "Teste é especificação que roda: depois de ver o vermelho antes do verde, o código ganha uma rede que acusa qualquer quebra em segundos. Só avance para o próximo bloco quando escrever um teste que falha antes da correção sair sem consulta, porque a prova exige 100%.",
+  "title": "Para levar",
+  "type": "callout"
+ }
+]

@@ -1,0 +1,247 @@
+[
+ {
+  "type": "lede",
+  "text": "Um script que abre `vendas.csv`, soma o que cada vendedor vendeu e grava `resumo.txt` termina a execução com isto na tela: `gravado resumo.txt com 3 vendedores` e três linhas de resultado dentro do arquivo. Para chegar lá faltam três gestos que este bloco ensina: abrir o arquivo do jeito certo, ler linha a linha e gravar sem destruir o que já estava lá. Arquivo é onde o programa guarda o que aprendeu, e E/S é a porta por onde ele conversa com o mundo."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 1 — A história primeiro: da gaveta de aço ao arquivo que não esquece"
+ },
+ {
+  "type": "paragraph",
+  "text": "Antes de existir programa, existia guarda. Em 1890, o censo dos Estados Unidos precisava somar milhões de respostas e a máquina de [Herman Hollerith](https://pt.wikipedia.org/wiki/Herman_Hollerith) transformou cada resposta em um furo no [cartão perfurado](https://pt.wikipedia.org/wiki/Cart%C3%A3o_perfurado): o dado virou marca física em papel e a máquina lia os furos para contar. A informação passou a sobreviver a quem a escreveu, que é a primeira promessa de qualquer arquivo."
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Korsakov_punch_card.JPG/500px-Korsakov_punch_card.JPG",
+  "alt": "Ficha perfurada de Korsakov fotografada de lado",
+  "caption": "A ficha perfurada de Korsakov (1832): cada furo é um dado que a máquina lê sem entender nada de português.",
+  "credit": "Domínio público / Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Korsakov_punch_card.JPG"
+ },
+ {
+  "type": "paragraph",
+  "text": "O nome que usamos veio da gaveta: gabinete de arquivos, papéis em pé, índice no topo de cada pasta e o escritório que encontrava o que guardou. O [diretório](https://pt.wikipedia.org/wiki/Diret%C3%B3rio) digital herdou o hábito e não o móvel: é uma lista de nomes que aponta para os bytes, dentro de um [sistema de arquivos](https://pt.wikipedia.org/wiki/Sistema_de_arquivos) que sabe onde cada pedaço está no disco."
+ },
+ {
+  "type": "paragraph",
+  "text": "O salto aconteceu quando a memória do programa deixou de bastar: ela existe só enquanto o processo roda e some quando ele termina. O arquivo continua ali depois, e por isso todo programa deste campo repete o mesmo desenho, ler o arquivo A, processar e gravar o arquivo B. O que a execução de hoje aprendeu só vale alguma coisa se amanhã ainda estiver lá para ser lido."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 2 — Por dentro: linhas, cursor e a porta que alguém precisa fechar"
+ },
+ {
+  "type": "paragraph",
+  "text": "`open(\"dados.txt\", encoding=\"utf-8\")` não devolve o conteúdo do arquivo: devolve um objeto com um cursor parado no começo, pronto para entregar texto na ordem. O primeiro argumento é o [caminho (computação)](https://pt.wikipedia.org/wiki/Caminho_(computa%C3%A7%C3%A3o)), relativo quando começa no diretório de trabalho, a pasta de partida do programa que `Path.cwd()` mostra, e absoluto quando começa na raiz do disco. Cada arquivo aberto consome um descritor do sistema, e descritor é recurso finito: quem abre, fecha."
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Uniservo_I.png/960px-Uniservo_I.png",
+  "alt": "Unidade de fita magnética Uniservo do UNIVAC",
+  "caption": "Uniservo do UNIVAC: ler e escrever era deslocar a fita, e o cursor do arquivo herdou esse hábito de parar, ler e voltar.",
+  "credit": "CC0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Uniservo_I.png"
+ },
+ {
+  "type": "paragraph",
+  "text": "Por isso quase ninguém escreve `f.close()` à mão: usa-se o `with`, que fecha o arquivo sozinho no fim do bloco, inclusive quando um erro interrompe o meio do caminho. Em inglês o padrão se chama context manager, e o protocolo por trás dele é assunto do bloco 12 deste campo; aqui vale o hábito, sem exceção: todo `open` vive dentro de um `with`."
+ },
+ {
+  "type": "paragraph",
+  "text": "O modo de abertura decide o que esse bloco pode fazer: `r` lê e falha se o arquivo não existir, `w` apaga tudo o que já estava lá antes da primeira linha nova e `a` acrescenta no fim sem mexer no resto. O `encoding` não é detalhe de configuração: sem ele o Python decide pela plataforma e o mesmo `ã` muda de forma na troca entre máquinas. Com `encoding=\"utf-8\"` o texto vira bytes previsíveis, e a [UTF-8](https://pt.wikipedia.org/wiki/UTF-8) é a codificação que o [Unicode](https://pt.wikipedia.org/wiki/Unicode) define para o mundo inteiro."
+ },
+ {
+  "type": "paragraph",
+  "text": "Ler é escolher o apetite: `for linha in f:` entrega uma linha por vez, então a memória acompanha o tamanho de uma linha mesmo com o arquivo de 2 GB, e `f.readlines()` junta tudo numa lista, que tem o mesmo problema do `f.read()`. A regra prática deste bloco é linha a linha por padrão, com `read()` só quando você tem certeza de que o arquivo cabe na memória."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 3 — Na prática: criar, listar, ler e gravar com `pathlib`, `csv` e `json`"
+ },
+ {
+  "type": "paragraph",
+  "text": "A bancada começa por uma pergunta que quase ninguém faz: onde estou? O diretório de trabalho é a base de todos os caminhos relativos e `Path.cwd()` responde por ele; a partir daí o `pathlib` monta caminho por pedaço, em vez de você emendar string com barra. Abaixo estão os gestos do bloco inteiro num arquivo só: gravar com modo `w`, listar a pasta, ler linha a linha e conferir o que ficou no disco."
+ },
+ {
+  "type": "code",
+  "language": "python",
+  "code": "from pathlib import Path\n\n# onde estou: o caminho relativo é sempre a partir do diretório de trabalho\nprint(Path.cwd())\n\n# gravar: o modo w apaga o que existia, por isso o backup vem antes (Etapa 5)\nwith open(\"vendas.csv\", \"w\", encoding=\"utf-8\") as f:\n    f.write(\"vendedor;valor\\n\")          # cabeçalho com separador ;\n    f.write(\"Ana;10\\n\")                  # campos simples\n    f.write(\"Ana ;2\\n\")                  # espaço sobrando, como no CSV real\n    f.write(\"Bruno;7\\n\")\n    f.write('\"Ana; Lima\";3\\n')           # aspas protegem o ; dentro do campo\n\n# listar sem emendar string: pathlib devolve um caminho por arquivo\nfor entrada in sorted(Path(\".\").glob(\"*.csv\")):\n    print(entrada.name, entrada.stat().st_size, \"bytes\")\n\n# ler linha a linha: a memória só carrega uma linha por vez\nwith open(\"vendas.csv\", encoding=\"utf-8\") as f:\n    cabecalho = f.readline()              # primeira linha\n    for linha in f:\n        print(linha.strip())              # sem o \\n do fim"
+ },
+ {
+  "type": "paragraph",
+  "text": "Os comentários fazem parte do código: cada linha explica o porquê, não o quê. O cursor é único e não volta: depois do `f.readline()`, o `for` continua de onde a leitura parou, e é por isso que o cabeçalho não é lido duas vezes. O `stat().st_size` devolve o tamanho em bytes, a mesma contagem que o disco faz, e não a de caracteres."
+ },
+ {
+  "type": "code",
+  "language": "python",
+  "code": "import csv\nimport json\n\n# csv: separador e aspas são propriedade do arquivo, não da sua memória\nwith open(\"vendas.csv\", encoding=\"utf-8\", newline=\"\") as f:\n    registros = list(csv.DictReader(f, delimiter=\";\"))\n# as aspas seguraram o ; dentro do nome: 4 registros, 2 campos cada\nprint(len(registros), registros[-1][\"vendedor\"])\n\n# json: a estrutura vira texto e volta, sem montar string na mão\nresumo = {\"total\": sum(int(r[\"valor\"]) for r in registros),\n          \"vendedores\": len({r[\"vendedor\"].strip() for r in registros})}\nwith open(\"resumo.json\", \"w\", encoding=\"utf-8\") as f:\n    json.dump(resumo, f, ensure_ascii=False, indent=2)\n\nwith open(\"resumo.json\", encoding=\"utf-8\") as f:\n    volta = json.load(f)                  # texto vira dicionário de novo\nprint(volta[\"total\"], volta[\"vendedores\"])"
+ },
+ {
+  "type": "paragraph",
+  "text": "O `csv` existe porque separar texto na mão é ingênuo: o `DictReader` entende o `delimiter`, respeita aspas e devolve dicionário pronto, então `\"Ana; Lima\"` continua sendo um nome mesmo com ponto e vírgula dentro. O `newline=\"\"` na abertura é o que deixa o módulo no controle das quebras de linha."
+ },
+ {
+  "type": "paragraph",
+  "text": "O `json` faz o caminho contrário do seu dicionário: `json.dump` grava a estrutura como texto que qualquer outro programa lê, e `json.load` devolve a estrutura de volta sem você reconstruir nada à mão. Juntos eles fecham o circuito deste bloco, arquivo de entrada vira estrutura em memória e estrutura vira arquivo de saída, com o [CSV](https://pt.wikipedia.org/wiki/CSV) na entrada e o [JSON](https://pt.wikipedia.org/wiki/JSON) na saída."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 4 — Onde isto se encaixa e para que serve: do arquivo A ao arquivo B"
+ },
+ {
+  "type": "paragraph",
+  "text": "Todo programa deste campo que vale a pena tem o mesmo contorno: abre o arquivo A em modo `r`, processa em uma estrutura do meio, abre o arquivo B em modo `w` e deixa o `with` fechar as duas pontas. O bloco 5 deste campo, Listas, dicionários e conjuntos, entrega o formato do meio; este bloco entrega as pontas; e o bloco 7, Erros e depuração, ensina a ler o erro quando uma das pontas falha."
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/File_cabinets_improved_by_use_of_v-shaped_block_to_hold_file_divider_in_place._Block_suggested_by_Z._Brinkenhoff_and_made_by_J_%288ae1247df4884b7c93ecd89fd2ffc6de%29.jpg/960px-thumbnail.jpg",
+  "alt": "Gaveta de arquivo aberta com pastas em pé",
+  "caption": "Gaveta de arquivo com divisórias: o móvel que deu nome ao arquivo de computador e ao índice que o diretório digital herdou.",
+  "credit": "Domínio público / Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:File_cabinets_improved_by_use_of_v-shaped_block_to_hold_file_divider_in_place._Block_suggested_by_Z._Brinkenhoff_and_made_by_J_(8ae1247df4884b7c93ecd89fd2ffc6de).jpg"
+ },
+ {
+  "type": "paragraph",
+  "text": "As outras duas peças do campo ficam a montante e a jusante: o bloco 13, Expressões regulares, limpa o texto que saiu daqui, e o bloco 14, Projeto do campo, fecha o campo juntando leitura, limpeza e escrita num programa só. Lá fora, o Campo 9 (Bancos de Dados) cobra ler arquivo e gravar resultado em `engenharia-dados`, e o Campo 11 (Engenharia) cobra o mesmo em `observabilidade-sre`: log, exportação e relatório chegam como arquivo antes de virar dado."
+ },
+ {
+  "type": "paragraph",
+  "text": "`print` e `input` já eram E/S: a saída padrão e a entrada padrão são o mesmo gesto, só que aqui o sistema abre os arquivos por você. O argumento de linha de comando, `python resumo.py vendas.csv`, completa o circuito ao dizer qual arquivo ler sem reescrever o programa, e é ele que o bloco 14 transforma em `argparse`."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 5 — Armadilhas clássicas: o `w` que apaga, o encoding que some e o caminho que não existe"
+ },
+ {
+  "type": "paragraph",
+  "text": "A primeira armadilha é o modo `w`, e ela é silenciosa: ele não sobrescreve por cima, apaga o arquivo inteiro já na primeira linha gravada e recomeça do zero. A defesa é o backup antes de abrir, guarde o original com `Path(\"dados.txt\").replace(\"dados.bak\")`, que move o arquivo inteiro num passo só, e grave o novo em seguida. Programa que mexe no próprio arquivo de entrada pede backup antes de pedir desculpa."
+ },
+ {
+  "type": "paragraph",
+  "text": "A segunda é o encoding implícito: o programa roda no seu notebook e quebra na máquina do colega porque o `ã` virou outra coisa no caminho. Fixe `encoding=\"utf-8\"` dos dois lados, leitura e escrita, e o arquivo atravessa qualquer sistema. A terceira é o apetite, `read()` num arquivo grande troca um programa que funciona por um `MemoryError` no meio da noite, então leia por linha."
+ },
+ {
+  "type": "paragraph",
+  "text": "A quarta nasce aqui e é a ponte para o bloco 7 deste campo: o FileNotFoundError. Ele aparece quando o caminho não aponta para arquivo nenhum, quase sempre porque o caminho relativo foi resolvido a partir do diretório de trabalho e não da pasta onde o script está guardado. A mensagem é honesta, arquivo, linha, tipo e mensagem, e é a primeira exceção deste campo que você aprende a ler em voz alta; no fim da fila entra o CSV aberto com `split(\",\")`, que quebra na primeira aspa e no primeiro separador errado."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 6 — Exemplo guiado: do `vendas.csv` sujo ao `resumo.txt`"
+ },
+ {
+  "type": "paragraph",
+  "text": "O programa do bloco inteiro, de ponta a ponta, lê o mesmo `vendas.csv` da Etapa 3 com repetição, espaço sobrando e um nome de ponto e vírgula dentro, e grava um `resumo.txt` ordenado. Os comentários marcam o gabarito: rode e confira linha a linha antes de mudar qualquer coisa."
+ },
+ {
+  "type": "code",
+  "language": "python",
+  "code": "# resumo.py: lê vendas.csv, processa e grava resumo.txt (o padrão A -> B do campo)\nimport csv\nfrom pathlib import Path\n\norigem = Path(\"vendas.csv\")\nif not origem.exists():                   # confere antes de abrir em r\n    raise SystemExit(f\"não achei {origem.resolve()}\")\n\ncontagem = {}                             # vendedor -> total (bloco 5)\nwith origem.open(encoding=\"utf-8\", newline=\"\") as f:\n    for linha in csv.DictReader(f, delimiter=\";\"):\n        nome = linha[\"vendedor\"].strip()   # tira o espaço que veio no CSV\n        contagem[nome] = contagem.get(nome, 0) + int(linha[\"valor\"])\n\nwith open(\"resumo.txt\", \"w\", encoding=\"utf-8\") as f:\n    for nome in sorted(contagem):          # ordena para a saída ser estável\n        f.write(f\"{nome} {contagem[nome]}\\n\")\n\nprint(f\"gravado resumo.txt com {len(contagem)} vendedores\")"
+ },
+ {
+  "type": "paragraph",
+  "text": "A saída na mão é esta, `gravado resumo.txt com 3 vendedores` e, dentro do arquivo, `Ana 12`, `Ana; Lima 3` e `Bruno 7`, uma linha por vendedor. O `strip()` é o que junta `Ana ` e `Ana`; sem ele o dicionário contaria quatro vendedores e a saída teria quatro linhas. Gabarito comentado: 12 = 10 + 2, e o nome entre aspas virou um campo só, então o ponto e vírgula dentro dele não abriu uma coluna extra."
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "Crie o `vendas.csv` da Etapa 3 na mesma pasta do script, com as cinco linhas que o código grava.",
+   "Rode `python resumo.py` e confira as duas saídas: a mensagem no terminal e as três linhas dentro do `resumo.txt`.",
+   "Troque `Ana ;2` por `Ana ;5` e rode de novo: o total vira 15 sem tocar no código.",
+   "Aponte `origem` para outro nome e veja a mensagem honesta no lugar de um traceback gigante.",
+   "Se as três conferências bateram, você usou `open`, `with`, `csv`, `pathlib` e `encoding` no mesmo programa."
+  ]
+ },
+ {
+  "type": "timeline",
+  "title": "Linha do tempo",
+  "items": [
+   {
+    "year": "1890",
+    "title": "O censo vira furos",
+    "text": "O censo americano é tabulado em fichas perfuradas: o dado passa a sobreviver a quem o escreveu e a máquina conta furos."
+   },
+   {
+    "year": "1956",
+    "title": "O disco chega à IBM",
+    "text": "A IBM apresenta o IBM 305 RAMAC, primeiro computador com disco magnético: o arquivo vira endereço num prato que gira."
+   },
+   {
+    "year": "1971",
+    "title": "O disquete",
+    "text": "A IBM lança o disquete de 8 polegadas: o arquivo ganha mídia que cabe na mão e viaja de um computador para outro."
+   },
+   {
+    "year": "2008",
+    "title": "Python 3 separa texto e bytes",
+    "text": "O Python 3.0 chega em dezembro com a nova biblioteca de E/S: texto e bytes se separam e o encoding vira explícito."
+   }
+  ]
+ },
+ {
+  "type": "keyTerms",
+  "title": "Conceitos-chave",
+  "items": [
+   {
+    "term": "diretório de trabalho",
+    "text": "A pasta de partida do programa: todo caminho relativo é resolvido a partir dela, não a partir da pasta onde o script está guardado."
+   },
+   {
+    "term": "modo de abertura",
+    "text": "O argumento que decide o que o `open` pode fazer: `r` lê, `w` apaga e reescreve, `a` acrescenta no fim sem mexer no resto."
+   },
+   {
+    "term": "encoding",
+    "text": "A regra que transforma caractere em byte e de volta; fixe utf-8 dos dois lados e o texto atravessa máquinas sem mudar de forma."
+   },
+   {
+    "term": "context manager",
+    "text": "O objeto que sabe abrir e fechar sozinho: com ele o `with` entrega o arquivo já garantido de fechar, mesmo quando um erro interrompe o caminho."
+   },
+   {
+    "term": "FileNotFoundError",
+    "text": "O erro que nasce quando o caminho não aponta para arquivo nenhum, quase sempre por causa do diretório de trabalho errado."
+   }
+  ]
+ },
+ {
+  "type": "figures",
+  "title": "Atores: pessoas e empresas",
+  "items": [
+   {
+    "name": "Herman Hollerith",
+    "years": "1860–1929",
+    "role": "Fichas perfuradas · 1890",
+    "text": "Tabulou o censo dos Estados Unidos com cartões furados; roube dele a ideia de que dado guardado vale mais que dado só calculado."
+   },
+   {
+    "name": "Dennis Ritchie",
+    "years": "1941–2011",
+    "role": "Unix e C · 1973",
+    "text": "Criou o C e ajudou a criar o Unix, onde nasceram `open`, `read`, `write` e `close`; roube dele o hábito de fechar o que você abriu."
+   },
+   {
+    "name": "Disquete",
+    "years": "1971–2010",
+    "role": "Mídia removível · IBM",
+    "text": "O objeto que virou ícone de salvar; roube dele a pergunta certa, este arquivo continua legível amanhã?"
+   }
+  ]
+ },
+ {
+  "type": "video",
+  "title": "Manipulando caminhos, pastas e arquivos no Python com pathlib",
+  "youtubeId": "T17BTNKBeJY"
+ },
+ {
+  "type": "callout",
+  "title": "Mão na massa",
+  "text": "Escreva `resumo.py`, que lê um CSV de vendas e grava o resumo em texto. Casos de teste: (1) entrada com `Ana;10` e `Ana ;2` → `resumo.txt` com a linha `Ana 12`; (2) entrada com `\"Ana; Lima\";3` → uma linha só, `Ana; Lima 3`, sem virar duas colunas; (3) entrada inexistente → nenhum `resumo.txt` e o recado `não achei /caminho/completo/vendas.csv`. Dica: `delimiter` e aspas estão na página do `csv` (docs.python.org/3/library/csv.html) e o capítulo de E/S do tutorial (docs.python.org/3/tutorial/inputoutput.html) explica `with` e `encoding`."
+ },
+ {
+  "type": "callout",
+  "title": "Para levar",
+  "text": "Abra sempre com `with` e `encoding=\"utf-8\"`, leia por linha e trate o modo `w` como uma decisão que apaga. Enquanto isso virar hábito, todo programa seu vira o mesmo desenho, arquivo A dentro e arquivo B fora."
+ }
+]

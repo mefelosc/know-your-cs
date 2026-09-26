@@ -1,0 +1,288 @@
+[
+ {
+  "text": "You send the project to a colleague, they clone it, run it, and the program dies on the first line with `ModuleNotFoundError: No module named 'requests'`. On your machine it has worked for weeks, so the difference is not in the code, it is in the environment around it. This block teaches the pieces that make code travel: the `import`, the isolated environment and the list of pinned versions.",
+  "type": "lede"
+ },
+ {
+  "text": "Step 1 — History first: from install by hand to the packaged environment",
+  "type": "heading"
+ },
+ {
+  "text": "Until the mid-2000s, installing a library in [Python](https://en.wikipedia.org/wiki/Python_(programming_language)) was manual work: download the archive, unpack it, run the install script and hope the dependencies showed up. Worse, every project shared the same system Python, so updating a library for one project broke the other. The first relief came in 2004, when setuptools learned to declare and install dependencies by itself; in 2007, Ian Bicking released `virtualenv`, which gives every project a Python of its own; and in 2008 [pip](https://en.wikipedia.org/wiki/Pip_(package_manager)) turned installing into a single command, with [PyPI](https://en.wikipedia.org/wiki/Python_Package_Index) as the public shelf.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Stacked shipping containers, each one sealed",
+  "caption": "Standard containers, each one sealed with everything it needs inside: the same idea of an environment that travels with the project.",
+  "credit": "CC0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Shipping_container_pattern_(Unsplash).jpg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Shipping_container_pattern_%28Unsplash%29.jpg/500px-Shipping_container_pattern_%28Unsplash%29.jpg",
+  "type": "image"
+ },
+ {
+  "text": "The rest of the story is bureaucracy that became standard. In February 2011, a group of maintainers took over pip and virtualenv from Ian Bicking and formed the PyPA, the packaging authority; in June of the same year, PEP 405 designed the `venv` module, which entered the standard library with Python 3.3, in September 2012. Since Python 3.4, in March 2014, the environment is created with pip already installed, and isolating became two terminal lines.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The lesson for whoever arrives today: every piece you are about to use was born from a dated squeeze, and the project environment is a recent invention. The pain it solves, however, is the same as ever, the project that works on one machine only.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 2 — How it works: what `import` does and the ghost of the namesake file",
+  "type": "heading"
+ },
+ {
+  "text": "A [module](https://en.wikipedia.org/wiki/Modular_programming) is a `.py` file with a name. When you write `import conversor`, Python finds the file, runs its content exactly once and leaves the names it defines available to whoever imported it. Once only, because the module is kept in an internal table: the second `import` reuses the object already there instead of running everything again. That is why the `math` you import is the same for everyone, while your `conversor.py` exists only in your project.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Python logo, two intertwined snakes",
+  "caption": "Every environment carries its own copy of this interpreter and its libraries: what you install in one project does not show up in the other.",
+  "credit": "Logo da Python Software Foundation (www.python.org), GPL, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Python-logo-notext.svg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/960px-Python-logo-notext.svg.png",
+  "type": "image"
+ },
+ {
+  "text": "The forms of `import` do different things. `import math` brings the whole module and you write `math.sqrt`; `from math import sqrt` brings a single name and you write `sqrt`; `import statistics as st` shortens a long name; and `from math import *` dumps every name into your [namespace](https://en.wikipedia.org/wiki/Namespace), the shelf of names visible in the file, and also hides where each one came from. When in doubt, prefer the most explicit form that solves your case.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# names.py: what each form of import brings into the file\nimport math                      # the whole module: math.pi, math.sqrt\nfrom math import sqrt            # only the chosen name: sqrt(25)\nimport statistics as st          # short alias for statistics\nfrom pathlib import Path\n\nprint(sqrt(25))                  # 5.0\nprint(st.mean([1, 2, 3]))        # 2\nprint(Path(\"data.csv\").suffix)   # .csv",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "The guard `if __name__ == '__main__'` separates the two lives of a file. When you run `python conversor.py`, Python names that file `'__main__'`; when another file does `import conversor`, the same file gets the name `'conversor'`. The guarded block runs only in the first situation, and it is what keeps someone who just wants to import the function from firing the whole program by accident.",
+  "type": "paragraph"
+ },
+ {
+  "text": "One piece is missing, the one almost nobody explains: where Python looks for what you imported. The search follows the list [sys.path](https://docs.python.org/3/library/sys.html#sys.path), in order, and the first stop is the folder of the script you told it to run. That is where the ghost of the namesake file lives: with a `random.py` of yours in the project folder, `import random` finds your file before the standard library, and the error shows up far from the cause.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 3 — In practice: isolate, install and pin",
+  "type": "heading"
+ },
+ {
+  "text": "The ritual has four gestures and fits in the terminal. Creating is `python3 -m venv .venv`, which builds a folder with its own interpreter and libraries at the project root; activating is `source .venv/bin/activate`, and the prompt gains the `(.venv)` prefix telling you where you are; installing is `pip install`, always with the environment active; and freezing is `pip freeze > requirements.txt`, which takes a snapshot of the installed versions. On another machine, the clone plus `pip install -r requirements.txt` rebuilds it all the same.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Analog instant film Polaroid camera",
+  "caption": "A Polaroid: the snapshot of the current state, exactly what `pip freeze` takes of the environment.",
+  "credit": "CC0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Analog_polaroid,_instant_camera_(41718437570).jpg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Analog_polaroid%2C_instant_camera_%2841718437570%29.jpg/500px-Analog_polaroid%2C_instant_camera_%2841718437570%29.jpg",
+  "type": "image"
+ },
+ {
+  "code": "# terminal: the ritual of the project that travels\npython3 -m venv .venv             # create the environment in the project folder\nsource .venv/bin/activate         # activate (on Windows: .venv\\Scripts\\activate)\npip install requests              # installs only inside this environment\npip freeze > requirements.txt     # snapshots the exact installed versions\npip install -r requirements.txt   # rebuilds it all the same elsewhere",
+  "language": "bash",
+  "type": "code"
+ },
+ {
+  "text": "The part that saves the team is the pinned version. The line `requests` in the file accepts any future version; the line `requests==2.31.0` accepts exactly one. The reason has a name in daily life: the project that “broke on its own”. Nobody touched the code, but a dependency published a new release and the loose range let it in on the next install. A pinned version is the difference between working today and working the same tomorrow.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The `requirements.txt` serves whoever will run the project; the `pyproject.toml` serves whoever will publish it. It is the single file that declares name, version, dependencies and build system, in the standard that pip and the new tools read directly; PEP 518, from 2016, introduced the name. While the project only runs on your machine, the requirements file is enough; when the idea is to become an installable package, the pyproject takes over, and the official recipe for each step is in the [virtual environments chapter of the tutorial](https://docs.python.org/3/tutorial/venv.html).",
+  "type": "paragraph"
+ },
+ {
+  "code": "# spy.py: proof of where the interpreter is looking\nimport sys\n\nprint(sys.prefix)                     # the folder of the interpreter in use\nprint(sys.prefix != sys.base_prefix)  # True inside the venv, False outside\nprint(sys.path[0])                    # the script folder: the import's first stop",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Step 4 — Where this fits and what it is for: the map of the standard library",
+  "type": "heading"
+ },
+ {
+  "text": "Inside the field, this block is what takes code out of a single file. The functions block delivered `def` and the contract of a function; here the file gets a name and becomes importable. The structures block already used `from collections import Counter` without dwelling on where the name came from, and now you know what that line did. The next block, Testing and design, installs `pytest`, the first real dependency of the field, on top of the environment you built here: without the `venv`, `pip install pytest` would land on the system Python and the test would not repeat on your colleague's machine.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Outside the field, the idea travels in three directions. Field 11 (Engineering) reuses the dependency file in the delivery pipeline and the pyproject in publishing. Field 13 (Distributed systems) assumes the service installs with one command, on any machine. And Field 15 (AI) is the portrait of the heavy dependency: installing a learning library pulls dozens of packages, and the pinned version is what makes today's experiment run the same next month.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Before installing anything, the map. The [standard library](https://en.wikipedia.org/wiki/Standard_library) ships with the interpreter and answers most of the daily requests, with `math`, `random`, `statistics`, `datetime`, `json`, `csv`, `pathlib`, `collections`, `itertools` and `re`. It is navigable in three gestures: `dir(some_module)` lists what the module exposes, `help(some_module.function)` opens the manual of the function, and `help('modules')` lists every available module. The full reference is in the [standard library documentation](https://docs.python.org/3/library/index.html), and `dir` and `help` work mid-session, which makes them the pocket map of any programmer.",
+  "type": "paragraph"
+ },
+ {
+  "text": "With the map in hand, the criterion for [installing a package](https://en.wikipedia.org/wiki/Package_manager) becomes a queue of questions:",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   "Does the standard library already solve it? If `json`, `csv` or `statistics` do the job, the answer is not to install.",
+   "Is what is missing big and specific? Automated tests (`pytest`), HTTP with sessions (`requests`) and spreadsheets (`pandas`) are legitimate requests.",
+   "Who maintains it, and since when? A dependency is someone else's code entering your project, with a licence, a history and security fixes.",
+   "If you installed it, declare it: `pip install`, requirements updated and pinned version; an invisible dependency is the one that breaks without warning."
+  ],
+  "ordered": false,
+  "type": "list"
+ },
+ {
+  "text": "Step 5 — Classic traps: the namesake file, pip outside the venv and the loose version",
+  "type": "heading"
+ },
+ {
+  "text": "The favourite trap of beginners is the file name. Calling one of your files `random.py`, `json.py`, `csv.py` or `math.py` makes `import random` find your file in place of the standard library, and the error shows up far from the cause, looking like a broken library. The diagnosis is one line that shows which file answered to the name:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# running in a folder that has random.py inside\nimport random\nprint(random.__file__)   # your folder, not the standard library",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "The second is installing with the environment off. You create the `venv`, forget to activate it (or open another terminal) and run `pip install`: the package goes to the system Python, which may not even be the one your editor uses. With `sudo` it is worse, because the target becomes the operating system Python and undoing it later turns into archaeology. The habit that prevents all of it is calling pip in the explicit form, `python -m pip install package`, which acts on the active Python; if `(.venv)` is not in the prompt, stop and activate it first.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The third is the loose version. Installing without pinning, forgetting `pip freeze` after a new install or dropping the requirements file from the repository: in any of the three cases, the project that “broke on its own” was just riding someone else's update, the mildest form of [dependency hell](https://en.wikipedia.org/wiki/Dependency_hell). The double rule closes the door: every line with `==`, and freeze again after each change.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   "`.venv` in [Git](https://en.wikipedia.org/wiki/Git): the environment is large and full of paths from your machine; commit `requirements.txt`, never the environment folder.",
+   "`from math import *`: dumps dozens of names into your file and hides where each came from; the cost shows up when two modules carry the same name.",
+   "Heavy code loose at the top of a module: it also runs for whoever only wanted to import a function; what is program goes behind `if __name__ == '__main__'`.",
+   "Dependency conflict: two projects demanding different versions of the same library is a sign that a project environment was missing."
+  ],
+  "ordered": false,
+  "type": "list"
+ },
+ {
+  "text": "The defense is always the same: file names that do not fight the standard library, pip called with the environment active, `==` on every line and `pip freeze` after each change. None of it is about memory, it is about habit, and the habit costs five seconds per project.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 6 — Guided example: the same program in two files",
+  "type": "heading"
+ },
+ {
+  "text": "The program of the Hands on is this: split a script into two files, a module with the function and a program that uses it, joined by an `import`. Start with the module, `converter.py`:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# converter.py: the module, written to be imported\nFACTOR = 0.621371                 # 1 km in miles\n\ndef km_to_miles(km):\n    return km * FACTOR\n\nif __name__ == \"__main__\":        # only runs when this file is the program\n    print(km_to_miles(1))         # quick test: 0.621371\n    print(__name__)               # __main__",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Now the program, `report.py`, in the same directory:",
+  "type": "paragraph"
+ },
+ {
+  "code": "# report.py: the program that uses the module\nfrom converter import km_to_miles\n\ndef main():\n    for km in (1, 5, 42):\n        print(f\"{km} km = {km_to_miles(km):.2f} mi\")\n\nif __name__ == \"__main__\":\n    main()",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Run `python report.py` and the output comes out exactly like this:",
+  "type": "paragraph"
+ },
+ {
+  "code": "1 km = 0.62 mi\n5 km = 3.11 mi\n42 km = 26.10 mi",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Then come the two proofs, and both are about `__name__`. Run `python converter.py` and the module's quick test shows up, because at that moment the file IS the program. Run `python -c \"import converter\"` and nothing is printed: the guard held the test back, and that is what allowed `report.py` to import the function without firing the whole program. Keep these concepts for retrieval: module, `if __name__ == '__main__'`, sys.path, venv and pinned version.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "The public shelf of packages goes online: any project publishes in one place, and anyone installs from there.",
+    "title": "PyPI goes live",
+    "year": "2003"
+   },
+   {
+    "text": "Ian Bicking releases virtualenv and gives each project a Python of its own, instead of sharing the system one.",
+    "title": "virtualenv isolates the project",
+    "year": "2007"
+   },
+   {
+    "text": "pip appears as an alternative to setuptools' easy_install and becomes the standard installer: installing is one command.",
+    "title": "pip and resolved dependencies",
+    "year": "2008"
+   },
+   {
+    "text": "The PyPA takes over pip and virtualenv, and PEP 405 designs venv, which joins the standard library in Python 3.3.",
+    "title": "venv joins the language",
+    "year": "2011"
+   }
+  ],
+  "title": "Timeline",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "module",
+    "text": "A `.py` file with a name, which `import` runs exactly once and reuses on the next imports."
+   },
+   {
+    "term": "sys.path",
+    "text": "The list of folders where `import` searches, in order; the script folder comes first, the origin of the namesake-file ghost."
+   },
+   {
+    "term": "if __name__ == '__main__'",
+    "text": "The guard that separates program from module: the block runs only when the file is executed, never when it is imported."
+   },
+   {
+    "term": "venv",
+    "text": "The folder with the project's own interpreter and libraries, created by `python3 -m venv .venv` and disposable without regret."
+   },
+   {
+    "term": "pinned version",
+    "text": "The line with `==` that fixes the exact installed version, so the project that “broke on its own” does not happen again."
+   }
+  ],
+  "title": "Key concepts",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "pip",
+    "role": "Package installer",
+    "text": "Turned downloading and hoping into a single command that resolves dependencies and installs into the active environment; steal the habit of declaring what the project needs.",
+    "years": "2008–"
+   },
+   {
+    "name": "PyPI",
+    "role": "Public package index",
+    "text": "The collective shelf where a package is published and installed with one command; steal the frictionless distribution of what you wrote.",
+    "years": "2003–"
+   },
+   {
+    "name": "CPython",
+    "role": "Reference interpreter",
+    "text": "The implementation every environment copies for itself; steal the idea of the disposable environment: the project is rebuilt, the interpreter stays.",
+    "years": "1991–"
+   }
+  ],
+  "title": "People and companies",
+  "type": "figures"
+ },
+ {
+  "title": "CS50P - Lecture 4 - Libraries (CS50)",
+  "type": "video",
+  "youtubeId": "MztLZWibctI"
+ },
+ {
+  "text": "In a new folder, write two files, `converter.py` (the module with the `km_to_miles` function and the `if __name__ == '__main__'` guard) and `report.py` (the program that imports the function and prints the three conversions), and check the three cases: `python report.py` prints `1 km = 0.62 mi`, `5 km = 3.11 mi` and `42 km = 26.10 mi`; `python converter.py` prints `0.621371` and then `__main__`; and `python -c \"import converter\"` prints nothing, because the guard held the test back. Hint: the [modules chapter of the official tutorial](https://docs.python.org/3/tutorial/modules.html) covers the import search and `__main__`, the [built-in functions doc](https://docs.python.org/3/library/functions.html) covers `dir` and `help`, and week 4 of [CS50P](https://cs50.harvard.edu/python/weeks/4/) shows `pip install` in action.",
+  "title": "Hands on",
+  "type": "callout"
+ },
+ {
+  "text": "Isolate, declare, rebuild: `venv` gives each project its own interpreter, `requirements.txt` declares the pinned versions and `pip install -r` rebuilds on any machine. Before installing, consult the standard library map with `dir` and `help`; after installing, take the snapshot again.",
+  "title": "Takeaway",
+  "type": "callout"
+ }
+]

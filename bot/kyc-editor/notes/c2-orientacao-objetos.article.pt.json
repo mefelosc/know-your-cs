@@ -1,0 +1,286 @@
+[
+ {
+  "text": "Um caixa eletrônico não deixa ninguém escrever no saldo por fora: existem `sacar()` e `depositar()`, e cada operação confere antes de mexer no número. Essa mistura de estado com operações que respeitam uma regra é o que a [classe](https://pt.wikipedia.org/wiki/Classe_(programa%C3%A7%C3%A3o_de_computadores)) entrega, e é ela que separa um programa que envelhece bem de um monte de dicionários soltos pelo código.",
+  "type": "lede"
+ },
+ {
+  "text": "Etapa 1 — A história primeiro: a crise do software e a resposta que virou objeto",
+  "type": "heading"
+ },
+ {
+  "text": "Nos anos 1960, o hardware ficou mais poderoso mais rápido do que a capacidade de escrever software para ele: os projetos entregavam tarde, custavam mais do que o previsto e deixavam programas que ninguém conseguia alterar sem quebrar outra parte. O aperto ganhou o nome de [crise do software](https://pt.wikipedia.org/wiki/Crise_do_software) numa conferência da NATO em 1968, em Garmisch, e uma das referências mais conhecidas ao termo é a conferência de [Edsger Dijkstra](https://pt.wikipedia.org/wiki/Edsger_Dijkstra) no Prêmio Turing de 1972, \"The Humble Programmer\": as máquinas tinham ficado ordens de grandeza mais poderosas, e o jeito de programar continuava artesanal.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Planta técnica antiga desenhada em papel azul",
+  "caption": "Uma planta técnica de arquivo: desenhar a estrutura antes de construir a peça é a resposta que a crise do software pediu à engenharia.",
+  "credit": "Domínio público / Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Blueprint_-_Hallwylska_museet_-_101011.tif",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Blueprint_-_Hallwylska_museet_-_101011.tif/lossy-page1-500px-Blueprint_-_Hallwylska_museet_-_101011.tif.jpg",
+  "type": "image"
+ },
+ {
+  "text": "A resposta que sobreviveu veio da Noruega e nasceu de uma necessidade concreta: simular navios e o movimento de carga num porto. [Kristen Nygaard](https://pt.wikipedia.org/wiki/Kristen_Nygaard) e [Ole-Johan Dahl](https://pt.wikipedia.org/wiki/Ole-Johan_Dahl) desenvolveram o [Simula](https://pt.wikipedia.org/wiki/Simula) entre 1961 e 1967 e, em maio de 1967, apresentaram em Oslo o artigo sobre classes e subclasses que virou a definição do Simula 67. A ideia era juntar num mesmo bloco o estado, que são os dados, e o comportamento, que são as operações, e deixar que um bloco especializasse outro em vez de copiá-lo.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Nos anos 1970, no Xerox PARC, [Alan Kay](https://pt.wikipedia.org/wiki/Alan_Kay) e a equipe do [Smalltalk](https://pt.wikipedia.org/wiki/Smalltalk) levaram a ideia ao centro da linguagem e batizaram o paradigma de [programação orientada a objetos](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_orientada_a_objetos); o C++ e o Java a levaram para a indústria.",
+  "type": "paragraph"
+ },
+ {
+  "text": "O Python chegou depois e por partes: o [tutorial de 1996](https://docs.python.org/release/1.4/tut/tut.html) já trazia o capítulo de classes, e o modelo só ficou redondo em 2001, quando o Python 2.2 unificou tipos e classes, pelas PEP 252 e PEP 253. Em 2018 veio o `dataclass`, o atalho para classe de dado puro, e é essa linha inteira que este bloco percorre em Python de verdade.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 2 — Por dentro: molde, contrato e o que a classe promete manter",
+  "type": "heading"
+ },
+ {
+  "text": "A classe é duas coisas ao mesmo tempo, e o bloco só anda quando as duas ficam claras. Ela é o molde: define quais atributos, que são o estado, e quais [métodos](https://pt.wikipedia.org/wiki/M%C3%A9todo_(programa%C3%A7%C3%A3o)), que é o comportamento, cada objeto criado a partir dela vai ter. E ela é o contrato: cada método promete um nome, uma entrada, uma saída e um efeito, e nada mexe no estado por fora do que os métodos permitem.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Diagrama UML de uma classe com modificadores de acesso",
+  "caption": "Modificadores no UML: + para o que é público, - para o que fica por dentro. O desenho da porta vem antes do código que a tranca.",
+  "credit": "Via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:UML_class_diagram_with_access_modifiers.svg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/UML_class_diagram_with_access_modifiers.svg/960px-UML_class_diagram_with_access_modifiers.svg.png",
+  "type": "image"
+ },
+ {
+  "text": "O objeto é o que nasce do molde e tem vida própria: `Conta(\"ana\")` e `Conta(\"bia\")` são objetos diferentes, cada um com o seu saldo, e o estado aparece atributo por atributo quando você inspeciona o objeto. O `self` é o primeiro parâmetro de todo método, e o Python o preenche sozinho com o objeto que chamou: `ana.depositar(50)` é o mesmo que `Conta.depositar(ana, 50)`. Atributo escrito no corpo da classe, fora dos métodos, pertence à classe inteira e é compartilhado; o que nasce de `self.algo = ...` pertence ao objeto.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# molde.py: a classe é o molde, o objeto é o que nasce dela\nclass Conta:\n    banco = \"KYC\"                 # atributo de CLASSE: um só, para todas as contas\n\n    def __init__(self, titular, saldo=0):\n        self.titular = titular    # atributo de INSTÂNCIA: um por objeto\n        self.saldo = saldo\n\n    def depositar(self, valor):   # o self é o objeto que chamou o método\n        self.saldo += valor\n\nana = Conta(\"ana\")\nbia = Conta(\"bia\", 100)\nana.depositar(50)                 # equivale a Conta.depositar(ana, 50)\nprint(ana.saldo, bia.saldo)       # 50 100\nprint(ana.__dict__)               # {'titular': 'ana', 'saldo': 50}\nprint(type(ana))                  # <class '__main__.Conta'>\nprint(Conta.banco, ana.banco)     # KYC KYC",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Todo objeto carrega um invariante, mesmo quando ninguém escreve o nome: a frase que precisa continuar verdadeira depois de cada operação pública. Na conta é o saldo nunca ficar negativo; num vetor ordenado é a ordem dos elementos se manter; num carrinho de compras é o total bater com a soma dos itens. O invariante nasce no `__init__` e cada método público tem o dever de deixá-lo de pé, conferindo antes de mexer no estado, como faz o `if valor > self._saldo: raise ValueError(\"saldo insuficiente\")` do saque.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Os métodos especiais são os ganchos que a linguagem usa para conversar com o objeto, e cinco deles cobrem o essencial. O `__init__` roda na criação e deixa o objeto no estado inicial; o `__str__` monta o texto que o `print` mostra; o `__repr__` monta a forma de inspeção, a que aparece no depurador e no REPL; o `__eq__` decide o que o `==` compara; e o `__len__` responde ao `len()`. Sem eles, `print(conta)` devolve `<__main__.Conta object at 0x7f3a...>`, que é o endereço na memória e mais nada. O [encapsulamento](https://pt.wikipedia.org/wiki/Encapsulamento), em Python, é convenção e disciplina em vez de cadeado: o `_` no nome avisa que aquele atributo não é para uso externo, e a `property` é a porta oficial de leitura, que ainda pode ganhar validação depois sem que o chamador mude uma linha.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 3 — Na prática: a classe rodando, do `__init__` à property",
+  "type": "heading"
+ },
+ {
+  "text": "O arquivo da lição é uma conta de banco com invariante, porta de leitura e os métodos especiais no lugar. Antes de rodar, escreva no papel o que cada `print` deve mostrar; só então execute e compare, porque é a conferência que transforma leitura em prática.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# contas.py: a conta com invariante, porta de leitura e métodos especiais\nclass Conta:\n    def __init__(self, titular, saldo=0):\n        self.titular = titular\n        self._saldo = saldo             # o _ avisa: \"não mexa por fora\"\n\n    @property\n    def saldo(self):                    # conta.saldo lê sem parênteses, e sem setter\n        return self._saldo\n\n    def depositar(self, valor):\n        if valor <= 0:\n            raise ValueError(\"o depósito precisa ser positivo\")   # invariante na entrada\n        self._saldo += valor\n\n    def sacar(self, valor):\n        if valor > self._saldo:\n            raise ValueError(\"saldo insuficiente\")                # o invariante saldo >= 0\n        self._saldo -= valor\n\n    def __str__(self):\n        return f\"Conta de {self.titular}: R$ {self._saldo}\"\n\n    def __repr__(self):\n        return f\"Conta({self.titular!r}, {self._saldo!r})\"\n\n    def __eq__(self, outra):\n        if not isinstance(outra, Conta):    # outra classe? o Python tenta do outro lado\n            return NotImplemented\n        return (self.titular, self._saldo) == (outra.titular, outra._saldo)\n\n\nana = Conta(\"ana\", 50)\nana.depositar(20)\nprint(ana)                          # Conta de ana: R$ 70\nprint(repr(ana))                    # Conta('ana', 70)\nprint(ana == Conta(\"ana\", 70))      # True: o __eq__ compara o conteúdo\nprint(len([ana, Conta(\"bia\")]))     # 2: o len() da lista, não da conta\nana.saldo = 500                     # AttributeError: a property não tem setter",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Releia a saída com atenção. As duas primeiras linhas mostram o mesmo objeto por dois ângulos, porque o `print` usa o `__str__` e a inspeção usa o `__repr__`. O `True` só aparece porque o `__eq__` existe; sem ele, `Conta(\"ana\", 70) == Conta(\"ana\", 70)` seria `False`, já que o padrão da linguagem compara identidade. O `2` é o `len()` da lista de contas, não da conta. E o programa para na última linha com `AttributeError: property 'saldo' of 'Conta' object has no setter`, que é o comportamento desejado: a leitura é pública, e a escrita passa só pelos métodos que conferem. Detalhe que explica o `_`: ao inspecionar o objeto aparece `_saldo`, porque em Python a privacidade é convenção mais disciplina.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Quando a classe não tem comportamento nem regra, só campos, escrever tudo à mão é cerimônia desperdiçada. O `dataclass` gera o `__init__`, o `__repr__` e o `__eq__` a partir das anotações de tipo dos campos, e o `frozen=True` congela o objeto, o que também o deixa servir de chave em conjunto e dicionário.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# transacao.py: o atalho do dado sem comportamento\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Transacao:            # só campos: __init__, __repr__ e __eq__ vêm de graça\n    data: str\n    valor: float\n\n\n@dataclass(frozen=True)\nclass Ponto:                # congelado: não muda e serve de chave\n    x: int\n    y: int\n\n\nt = Transacao(\"2026-09-26\", 50.0)\nprint(t)                                    # Transacao(data='2026-09-26', valor=50.0)\nprint(t == Transacao(\"2026-09-26\", 50.0))   # True: o __eq__ foi gerado\nprint({Ponto(1, 2)})                        # {Ponto(x=1, y=2)}: frozen entra em conjunto",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "A regra geral fica assim: dado sem regra é `dataclass`, dado com regra é classe escrita à mão, e comportamento sem estado é função, que continua no bloco de funções. A armadilha é a `dataclass` que vai ganhando métodos que mexem nos campos sem conferir nada, até o invariante existir só na cabeça de quem escreveu.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 4 — Onde isto se encaixa e para que serve: composição, herança e quando não usar classe",
+  "type": "heading"
+ },
+ {
+  "text": "Antes de herdar, componha. A pergunta de projeto não é \"que classe eu estendo?\", é \"é-um ou tem-um?\": uma `Carteira` não é uma conta, ela tem contas, e a diferença aparece no código, porque [composição](https://pt.wikipedia.org/wiki/Composi%C3%A7%C3%A3o_de_objetos) significa guardar objetos e delegar a cada um o que é de cada um. A [herança](https://pt.wikipedia.org/wiki/Heran%C3%A7a_(programa%C3%A7%C3%A3o)) fica para quando a relação é de especialização de verdade, quando a filha aceita tudo o que a mãe aceita e ainda acrescenta: `Poupanca(Conta)` chama `super().__init__(...)`, herda o depósito e sobrescreve só o que muda.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Diagrama UML das classes que modelam páginas e títulos no MediaWiki",
+  "caption": "Classes de verdade, em código que roda em produção: caixas com herança e interfaces, desenhadas antes de escritas.",
+  "credit": "Daniel Kinzler",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:UML_diagram_of_classes_that_model_pages_and_titles_in_MediaWiki.svg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/UML_diagram_of_classes_that_model_pages_and_titles_in_MediaWiki.svg/960px-UML_diagram_of_classes_that_model_pages_and_titles_in_MediaWiki.svg.png",
+  "type": "image"
+ },
+ {
+  "text": "O ganho da herança bem usada tem nome, [polimorfismo](https://pt.wikipedia.org/wiki/Polimorfismo_(ci%C3%AAncia_da_computa%C3%A7%C3%A3o)): o laço `for conta in carteira.contas: print(conta)` não sabe nem precisa saber qual é a subclasse de cada objeto, porque cada um responde com o seu `__str__`. A conta a pagar também tem nome: o princípio de substituição de [Barbara Liskov](https://pt.wikipedia.org/wiki/Barbara_Liskov) manda a filha aceitar tudo o que a mãe aceita; quando ela aperta uma regra, como uma poupança que recusa saque enquanto a mãe aceita, o código escrito para a mãe quebra com a filha no lugar.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Também existe a hora de não usar classe nenhuma. Um punhado de funções sobre listas e dicionários costuma ser mais simples do que uma classe com um método só, e dado sem regra é `dataclass`. O objeto paga o custo quando existe estado compartilhado por várias operações e um invariante que precisa continuar de pé, e é essa pergunta que decide. Três sintomas avisam que a classe saiu do lugar: dez responsabilidades no mesmo objeto, herança de três andares e a classe que é só um dicionário com passos extras.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Este bloco cobra o contrato que veio do bloco de funções, com nome, entrada, saída e efeito, e o teste do bloco de testes ganha aqui um instrumento de leitura: com `__eq__` e `__repr__`, uma linha de `assert` do pytest aponta o que falhou em vez de mostrar dois endereços. O bloco de referências e memória volta a este modelo para separar identidade (`is`) de igualdade (`==`) e contar referências; o de iteradores abre o `__iter__` e o `__next__` como primos do `__len__`. Fora do campo, o Campo 10 de Linguagens usa este paradigma como um dos lados da comparação entre linguagens e o Campo 11 de Engenharia desenha classes, composição e padrões em cima desta base.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Etapa 5 — Armadilhas clássicas: o self esquecido, o é-um falso e o __hash__ que some",
+  "type": "heading"
+ },
+ {
+  "text": "A primeira armadilha é de digitação e de conceito ao mesmo tempo: esquecer o `self` na assinatura do método. O Python só reclama na chamada, e a mensagem entrega o diagnóstico, `TypeError: Conta.depositar() takes 1 positional argument but 2 were given`, porque o objeto entrou como primeiro argumento e a função não tinha onde recebê-lo.",
+  "type": "paragraph"
+ },
+ {
+  "text": "A segunda mora no corpo da classe: atributo mutável escrito fora dos métodos pertence à classe inteira, e todas as instâncias escrevem na mesma lista, no mesmo dicionário, no mesmo conjunto.",
+  "type": "paragraph"
+ },
+ {
+  "code": "class Turma:\n    alunos = []                   # atributo de CLASSE: uma lista só, compartilhada\n\n    def matricular(self, nome):\n        self.alunos.append(nome)  # cada instância escreve na MESMA lista\n\n\nprimeira = Turma()\nsegunda = Turma()\nprimeira.matricular(\"ana\")\nprint(segunda.alunos)             # ['ana']: a lista é das duas",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "A terceira é silenciosa e só aparece quando o objeto vai para um conjunto ou vira chave de dicionário: definir o `__eq__` zera o `__hash__` herdado, e o objeto passa a ser recusado como chave. O `dataclass` de campos comuns carrega a mesma armadilha, porque ele gera o `__eq__` para você; o `frozen=True` resolve.",
+  "type": "paragraph"
+ },
+ {
+  "code": "class Conta:\n    def __init__(self, titular, saldo=0):\n        self.titular = titular\n        self.saldo = saldo\n\n    def __eq__(self, outra):          # definir __eq__ zera o __hash__ herdado\n        return (self.titular, self.saldo) == (outra.titular, outra.saldo)\n\n\nprint(Conta(\"ana\") == Conta(\"ana\"))   # True: o __eq__ compara o conteúdo\nprint({Conta(\"ana\")})                 # TypeError: unhashable type: 'Conta'",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "A quarta família é de projeto. O é-um falso: o quadrado que herda de retângulo e trava a mudança de largura quebra o código escrito para o retângulo, e é a violação de substituição em estado puro. A classe Deus, que sabe de tudo e faz tudo, e a torre de herança de três andares são dois fins do mesmo erro, hierarquia onde faltava composição. E o encapsulamento de fachada, aquele em que o `_saldo` é escrito de fora por qualquer linha do programa, deixa a regra de pé apenas na cabeça de quem escreveu, o que é o mesmo que não deixar.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   "`self` esquecido na assinatura: o erro só aparece na chamada, com `TypeError` dizendo que a função recebeu um argumento a mais do que esperava.",
+   "Atributo de classe mutável, como `alunos = []`: uma lista só para todas as instâncias, e uma turma vê os alunos da outra.",
+   "`__eq__` sem `__hash__`: o objeto deixa de entrar em conjunto e de servir de chave, e o `dataclass` comum sofre do mesmo mal.",
+   "É-um falso: a subclasse que aperta a regra da mãe quebra todo código escrito para a mãe, e hierarquia profunda onde faltava composição."
+  ],
+  "ordered": false,
+  "type": "list"
+ },
+ {
+  "text": "Etapa 6 — Exemplo guiado: a carteira com invariante e composição",
+  "type": "heading"
+ },
+ {
+  "text": "O programa do bloco é o do Mão na massa: uma classe `Conta` com invariante e uma `Carteira` que tem contas. Escreva a sua versão antes de descer os olhos, porque as decisões estão todas no caminho: o estado nasce no `__init__`, o saque recusa o que estouraria o saldo, a leitura vem pela `property` e a carteira delega a cada conta o que é de cada conta.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# carteira.py: uma conta com invariante e uma carteira que TEM contas\nclass Conta:\n    def __init__(self, titular, saldo=0):\n        self.titular = titular\n        self._saldo = saldo                     # o estado mora aqui dentro\n\n    @property\n    def saldo(self):                            # leitura sem expor o atributo\n        return self._saldo\n\n    def depositar(self, valor):\n        if valor <= 0:\n            raise ValueError(\"o depósito precisa ser positivo\")\n        self._saldo += valor                    # o invariante segue de pé\n\n    def sacar(self, valor):\n        if valor > self._saldo:\n            raise ValueError(f\"saldo insuficiente em {self.titular}\")\n        self._saldo -= valor\n\n    def __repr__(self):\n        return f\"Conta({self.titular!r}, {self._saldo!r})\"\n\n    def __str__(self):\n        return f\"Conta de {self.titular}: R$ {self._saldo}\"\n\n\nclass Carteira:                                 # tem-um: a carteira tem contas\n    def __init__(self, contas=()):\n        self.contas = list(contas)\n\n    def adicionar(self, conta):\n        self.contas.append(conta)\n\n    def __len__(self):\n        return len(self.contas)\n\n    def __str__(self):\n        return f\"Carteira com {len(self)} contas\"\n\n\nana = Conta(\"ana\")\nana.depositar(50)                               # o estado nasce e cresce pelos métodos\nbia = Conta(\"bia\", 100)\ncarteira = Carteira([ana, bia])\ncarteira.adicionar(Conta(\"caio\", 20))\n\nfor conta in carteira.contas:\n    print(repr(conta))                          # cada conta se descreve por inteiro\nprint(carteira)                                 # __str__ da carteira\nprint(len(carteira))                            # __len__ da carteira\nprint(ana.saldo)                                # a property entrega o saldo na leitura",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "Rode e confira contra a sua previsão, linha a linha:",
+  "type": "paragraph"
+ },
+ {
+  "code": "Conta('ana', 50)\nConta('bia', 100)\nConta('caio', 20)\nCarteira com 3 contas\n3\n50",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Cada linha da saída tem um responsável. As três primeiras são o `__repr__` de cada conta, o formato que serve para inspeção; `Carteira com 3 contas` é o `__str__` da carteira chamando o `__len__` por dentro; o `3` é o `len()` respondendo; e o `50` do fim é a `property` entregando o saldo sem que ninguém tenha tocado no `_saldo`. Para ver o invariante trabalhar, acrescente `ana.sacar(80)` na última linha: o programa para com `ValueError: saldo insuficiente em ana`, e o saldo continua 50. Troque por `ana.sacar(30)` e a última linha passa a ser `Conta de ana: R$ 20`.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Fechando o bloco: guarde para a recuperação estes conceitos: classe, self, invariante, composição e polimorfismo. O próximo bloco leva este mesmo objeto ao laboratório da memória, para separar o nome do valor e a igualdade da identidade.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "Dahl e Nygaard apresentam em Oslo o artigo sobre classes e subclasses que vira a definição do Simula 67.",
+    "title": "O molde nasce da simulação",
+    "year": "1967"
+   },
+   {
+    "text": "Na conferência da NATO em Garmisch, o termo crise do software nomeia projetos atrasados e código impossível de manter.",
+    "title": "A crise ganha nome",
+    "year": "1968"
+   },
+   {
+    "text": "No Xerox PARC, Alan Kay e a equipe lançam o Smalltalk e batizam o paradigma em que tudo é objeto.",
+    "title": "Smalltalk e o objeto no centro",
+    "year": "1972"
+   },
+   {
+    "text": "A PEP 557 traz o dataclass: declarar os campos passa a bastar, e o __init__, o __repr__ e o __eq__ vêm gerados.",
+    "title": "A dataclass no Python 3.7",
+    "year": "2018"
+   }
+  ],
+  "title": "Linha do tempo",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "classe",
+    "text": "O molde que define atributos e métodos de cada objeto, e o contrato que cada operação promete cumprir, inclusive o invariante."
+   },
+   {
+    "term": "self",
+    "text": "O primeiro parâmetro de todo método, preenchido pelo Python com o objeto que chamou: `ana.depositar(50)` é `Conta.depositar(ana, 50)`."
+   },
+   {
+    "term": "invariante",
+    "text": "A frase que precisa continuar verdadeira depois de cada operação pública, como o saldo nunca ficar negativo; nasce no `__init__` e os métodos a mantêm."
+   },
+   {
+    "term": "composição",
+    "text": "Guardar objetos de outra classe e delegar a cada um o que é de cada um: a carteira tem contas. Vem antes da herança, e o teste é o é-um ou tem-um."
+   },
+   {
+    "term": "polimorfismo",
+    "text": "A mesma chamada com respostas diferentes: o laço chama `print` em cada conta e cada objeto responde com o seu `__str__`, sem o chamador saber a subclasse."
+   }
+  ],
+  "title": "Conceitos-chave",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "Kristen Nygaard",
+    "role": "Simula · 1967",
+    "text": "Projetou o Simula com Ole-Johan Dahl para simular navios e portos e deixou o molde e o objeto como herança; roube a ideia de modelar o mundo antes de codificar.",
+    "years": "1926–2002"
+   },
+   {
+    "name": "Alan Kay",
+    "role": "Smalltalk · Xerox PARC",
+    "text": "Levou o objeto ao centro da linguagem com o Smalltalk e batizou a programação orientada a objetos; roube a insistência em nomear as ideias antes de escrever código.",
+    "years": "1940–"
+   },
+   {
+    "name": "Barbara Liskov",
+    "role": "Substituição · 1987",
+    "text": "Formulou o princípio que leva o nome dela: a subclasse precisa aceitar tudo o que a classe base promete, senão o polimorfismo vira surpresa; roube o hábito de escrever a promessa antes da hierarquia.",
+    "years": "1939–"
+   }
+  ],
+  "title": "Atores: pessoas e empresas",
+  "type": "figures"
+ },
+ {
+  "title": "Curso POO Teoria #01a - O que é Programação Orientada a Objetos (Curso em Vídeo)",
+  "type": "video",
+  "youtubeId": "KlIL63MeyMY"
+ },
+ {
+  "text": "Em um arquivo chamado `carteira.py`, escreva a classe `Conta` (depósito, saque que recusa saldo insuficiente com `ValueError` e `saldo` só de leitura) e a classe `Carteira`, que guarda contas, responde ao `len()` e se descreve no `print`. Como testar: rodando o programa com as contas do gabarito, a saída tem `Conta('ana', 50)`, `Conta('bia', 100)`, `Conta('caio', 20)`, depois `Carteira com 3 contas`, `3` e `50`; acrescentando `ana.sacar(80)` na última linha, o programa para com `ValueError: saldo insuficiente em ana` e o saldo de ana continua 50; trocando por `ana.sacar(30)`, a última linha vira `Conta de ana: R$ 20`. Dica: `property`, `dataclass` e os métodos especiais estão no [capítulo de classes do tutorial](https://docs.python.org/pt-br/3/tutorial/classes.html) e na [referência do modelo de dados](https://docs.python.org/3/reference/datamodel.html).",
+  "title": "Mão na massa",
+  "type": "callout"
+ },
+ {
+  "text": "Antes de seguir, responda de memória: a classe que você escreveu tem invariante? Qual operação o mantém de pé, e o que acontece quando alguém tenta quebrá-lo por fora? Só avance quando a resposta sair sem consulta, porque a prova exige 100%.",
+  "title": "Para levar",
+  "type": "callout"
+ }
+]

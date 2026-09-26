@@ -1,0 +1,266 @@
+[
+ {
+  "text": "You type `\" ana \"` in a field, the program compares it with `\"ana\"` and answers that it does not know you: the text is right and the failure is a space nobody asked for. Text is the data that arrives most often in a program, from the keyboard to a file, and in this block the string becomes what it is, a numbered sequence of characters, so you can slice it, clean it, build the right sentence and convert it only when the text has to become a number.",
+  "type": "lede"
+ },
+ {
+  "text": "Step 1 — History first: from metal type to numbers in a table",
+  "type": "heading"
+ },
+ {
+  "text": "Before the computer, text was already a physical object: in the press, every letter was a piece of metal set by hand, and the catalogues of [typography](https://en.wikipedia.org/wiki/Typography) listed the shapes one by one. When text had to travel over a wire, teletypes and printers had to agree on which number to send for which letter, and the first edition of the [ASCII](https://en.wikipedia.org/wiki/ASCII) standard came out in 1963 with 128 positions, each one with its own number.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Dot matrix print sample with letters made of dots",
+  "caption": "Every letter is a grid of dots: what you read is, underneath, a numeric pattern the machine repeats character by character.",
+  "credit": "Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Dot_printer_ASCII0x7C%2B.png",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Dot_printer_ASCII0x7C%2B.png/500px-Dot_printer_ASCII0x7C%2B.png",
+  "type": "image"
+ },
+ {
+  "text": "ASCII became a half-century habit and solved technical English; what it lacked was room for an accented letter, for kana or for an ideogram. On 3 January 1991 the Unicode Consortium was founded and, that October, the first volume of the [Unicode](https://en.wikipedia.org/wiki/Unicode) standard came out, a single table where `é`, `あ` and `你` each have their own number. [Python](https://en.wikipedia.org/wiki/Python_(programming_language)) 3 was born inside that promise: text is Unicode from the first line you write.",
+  "type": "paragraph"
+ },
+ {
+  "text": "What comes next, bytes, UTF-8 and the choice of `encoding` when saving, this block does not open, and not out of laziness: it belongs to Field 5 (Digital systems), in the ASCII and Unicode block, where the row of numbers meets the disk. Here two ideas are enough and both run through the rest of the block: a character is a number, and `'\\n'` is a character like any other, with the number 10.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 2 — How it works: the sequence, the half-open slice and immutability",
+  "type": "heading"
+ },
+ {
+  "text": "A text value is a [string](https://en.wikipedia.org/wiki/String_(computer_science)): a sequence in which every character occupies a position numbered from 0, and `len(s)` says how many there are. In `s = \"Python\"`, `s[0]` is `\"P\"` and `s[-1]` is `\"n\"`, because a negative index counts from the right end; `ord(\"A\")` returns 65, the number the table stores for that letter. The map in the image is the same idea at scale: the table is divided into blocks, each character has its own number, and the program, underneath, sees a row of numbers.",
+  "type": "paragraph"
+ },
+ {
+  "alt": "Map of the Unicode planes divided into character blocks",
+  "caption": "The Unicode table in blocks: each piece holds an alphabet, and every character inside it has its own number, from accents to emoji.",
+  "credit": "Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Roadmap_to_Unicode_BMP_multilingual.svg",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Roadmap_to_Unicode_BMP_multilingual.svg/960px-Roadmap_to_Unicode_BMP_multilingual.svg.png",
+  "type": "image"
+ },
+ {
+  "text": "Slicing returns a slice, a brand new string taken out of the original, with a half-open interval: it starts at `i` and stops before `j`, so `s[1:4]` has exactly 3 characters, those at positions 1, 2 and 3. Three shapes solve almost everything: `s[:3]` cuts from the start, `s[-3:]` cuts from the end, `s[::2]` steps by 2 and `s[::-1]` reverses the whole string. Notice how generous the slice is where the single index is cruel: `s[99]` crashes the program with `IndexError`, while `s[99:]` returns an empty string, because a slice only cuts what exists.",
+  "type": "paragraph"
+ },
+ {
+  "code": ">>> s = \"Python\"\n>>> s[1:4]     # half-open: starts at 1 and stops before 4\n'yth'\n>>> s[::2]     # step 2: one character yes, the next no\n'Pto'\n>>> s[::-1]    # step -1: right to left\n'nohtyP'\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "The other half of the model is immutability: a string does not change in place. Writing `s[0] = \"X\"` is not Python being stubborn, it is the only coherent answer, because if a string could change under the feet of whoever took a slice earlier, the slice would be lying. The error comes straight back (`TypeError: 'str' object does not support item assignment`) and the two ways to change a string are building a new one (`s = \"X\" + s[1:]`) or accepting what the method returns (`s = s.replace(\"P\", \"B\")`), in both cases leaving the variable pointing at another text, without the old one ever being touched.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Step 3 — In practice: the toolkit and the sharp output",
+  "type": "heading"
+ },
+ {
+  "text": "Daily work fits in eight gestures, and they all follow one rule: the method returns a new value and leaves the original string untouched. `strip` removes spaces, tabs and newlines from the ends; `lower` and `upper` change the case; `split` breaks the text into a [list](https://en.wikipedia.org/wiki/List_(abstract_data_type)) of pieces; `join` walks back, pasting a list with a separator; `replace` swaps every occurrence; `find` returns the position or `-1`, which is a notice and not an error; `in` asks whether one text sits inside another; and `len` counts characters.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# the block's toolkit: everything returns a new value, the original stays intact\nline = \"  Ana Silva, 42  \"\n\nprint(line.strip())                   # \"Ana Silva, 42\"       ends cleaned\nprint(line.strip().lower())           # \"ana silva, 42\"       lower case, chained\nprint(line.strip().split(\",\"))        # [\"Ana Silva\", \" 42\"]  broken at the separator\nprint(\" | \".join([\"Ana\", \"Silva\"]))   # \"Ana | Silva\"         pasted back with a separator\nprint(line.replace(\"Silva\", \"Souza\")) # \"  Ana Souza, 42  \"   every occurrence replaced\nprint(line.find(\"Silva\"))             # 6  not found returns -1, never an error\nprint(\"Silva\" in line)                # True  \"in\" returns a boolean\nprint(len(line.strip()))              # 13  counts characters, ends apart\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "text": "For output, the f-string does what elsewhere would be concatenation and formatting. What sits inside the braces is calculated first and only then formatted, so `f\"{score * 10:.1f}\"` computes and shows in one line; what follows the colon is the specifier, `:>12` right-aligns in a column of 12 characters, `:.2f` fixes two decimals, and in `print` the parameters `sep` and `end` replace the space between arguments and the newline at the end.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# the output: aligned column, fixed decimals and a chosen separator\nname, score = \"ana\", 8.5\n\nprint(f\"{name:>12} | {score:.2f}\")  # :>12 right-aligns in 12, :.2f fixes 2 decimals\nprint(f\"{name:<12} | {score:.2f}\")  # :< left-aligns, the opposite of :>\nprint(\"Ana\", \"Silva\", sep=\", \")      # sep replaces the space print puts between arguments\nprint(\"no break\", end=\" | \")         # end replaces the newline at the end\nprint(\"on the same line\")            # so the two come out side by side\nprint(\"total\", score * 2, sep=\" = \") # the math happens before entering the text\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "code": "         ana | 8.50\nana          | 8.50\nAna, Silva\nno break | on the same line\ntotal = 17.0\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Two similar functions deserve to be told apart. `str(...)` returns the text for whoever reads, what the person should see on screen; `repr(...)` returns the text for whoever debugs, with quotes and with the invisible part escaped. For the same value, `print(str(text))` shows two lines and `print(repr(text))` shows one, and that difference is what makes `repr` the magnifying glass for the leftover space, the hidden `\\t` and the `\\n` nobody asked for.",
+  "type": "paragraph"
+ },
+ {
+  "code": ">>> text = \"a\\nb\"\n>>> print(str(text))     # what the person should see\na\nb\n>>> print(repr(text))    # what is stored, escaped\n'a\\nb'\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Step 4 — Where this fits and what it is for: the data that crosses the field",
+  "type": "heading"
+ },
+ {
+  "text": "Inside the field, the neighbours are direct. Behind, Decisions and loops hands you the loop you use to walk text character by character; ahead, Functions becomes a [subroutine](https://en.wikipedia.org/wiki/Subroutine) with a contract and turns these gestures into something called by name and input; Lists, dictionaries and sets is where `split` stops being a pending item and becomes structure, with the cost inherited from Field 1; Files and I/O reads the same text line by line; and Regular expressions comes later, when `split` and `find` give up on the pattern.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Outside the field, three blocks inherit this legacy. In Field 3 (Applied), `frontend-web` shows the same text, accents and emoji, on the browser screen; in Field 4 (Algorithms), `algoritmos-strings` attacks text search, with KMP and Rabin-Karp, assuming that slicing is trivial; and in Field 15 (AI), `nlp-classico` breaks text into tokens, which is this `split` taken seriously. Whoever wants the formal side of comparison finds the [regular expression](https://en.wikipedia.org/wiki/Regular_expression) in the Regular expressions block, inside this field, and its theory in Field 12 (Theory).",
+  "type": "paragraph"
+ },
+ {
+  "text": "On a daily basis the block becomes four gestures you already made without noticing: normalizing the input (`entry.strip().lower()`), separating fields (`line.split(\";\")`), building the message (`\", \".join(names)`) and checking that a number is a number before converting. Comparing also belongs here: `==` compares character by character, so `\"Ana\" == \"ana\"` is false, and sorting text means sorting by the row of numbers each letter has, the same rule that decides who comes first in a list of names.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   "Normalize before comparing: `strip` and `lower` on both sides of `==`.",
+   "Split fields with the format's separator: `line.split(\";\")`.",
+   "Build the output with a fixed column and decimals: `f\"{name:>12} | {score:.2f}\"`.",
+   "Validate and only then convert: `isdigit` before `int` or `float`."
+  ],
+  "type": "list"
+ },
+ {
+  "text": "Step 5 — Classic traps: the invisible space, the separator and the number that does not add up",
+  "type": "heading"
+ },
+ {
+  "text": "The first production failure is a comparison without normalizing: `\"ana\" == \"Ana \"` is `False`, and on screen there is no difference at all. The space comes from somewhere, a form field, a spreadsheet column, the `\\n` at the end of a line that came from a file, and the upper case comes from someone typing in caps. The defence is one line on both sides, `entry.strip().lower() == \"ana\"`, and before fixing it is worth looking at what is stored with `repr(...)`, which reveals the space the `print` hid.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The second is `split` without a separator. `\"a  b\".split()` returns `['a', 'b']`: it breaks on any run of spaces, tabs and newlines and swallows the empties. But `\"a  b\".split(\" \")` returns `['a', '', 'b']`, with an empty field in the middle that later becomes a `ValueError` on conversion. The practical rule is simple: no argument when what separates is formatting dirt, an explicit separator when the format has a real delimiter, like `split(\";\")`.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The third is treating numeric text as a number: `\"1\" + \"2\"` gives `\"12\"`, `\"10\" - 1` crashes with `TypeError` and `int(\"12a\")` stops with `ValueError: invalid literal for int() with base 10: '12a'`, the same traceback reading as the first block of the field. The detail that saves you is that `int(\" 12 \")` works, because conversion ignores padding spaces, while `int(\"1 2\")` does not. Since `try` has not arrived yet, this block validates first, for example with `body.isdigit()`, and converts afterwards.",
+  "type": "paragraph"
+ },
+ {
+  "text": "The fourth is silent: `line.strip()` without storing the return value changes nothing. The new value was created and thrown away, and the variable still points at the dirty text, like the mistake of calling `name.upper()` at print time and seeing lower case again. A method that returns something needs an assignment.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   "Comparing without normalizing: `\"Ana \" == \"ana\"` never gives `True`.",
+   "`split()` swallows spaces and newlines; `split(\" \")` leaves an empty field in the middle.",
+   "Numeric text does not add up: `\"1\" + \"2\"` is `\"12\"` and `int(\"12a\")` raises `ValueError`.",
+   "Discarded return: `s.strip()` without assignment cleans nothing."
+  ],
+  "type": "list"
+ },
+ {
+  "text": "Step 6 — Guided example: from what the person typed to the report line",
+  "type": "heading"
+ },
+ {
+  "text": "The exercise fits in twelve lines: a program `report.py` reads `name; score`, cleans what came from outside, validates before converting and prints one aligned report line. The contract uses `;` as the separator precisely because the score may arrive with a Brazilian decimal comma (`8,5`), and the validation exists because `float(\"eight\")` would stop with `ValueError`. The three cases: `  ana smith ; 8.5  ` returns `   ana smith | 8.50 | 85.0`; `kim; eight` returns `Invalid score: eight`; and `sam`, with no semicolon, returns `Invalid format: use 'name; score'`. Write it before looking down, the commented answer key comes now.",
+  "type": "paragraph"
+ },
+ {
+  "code": "# report.py :: commented answer key for the guided example\nraw = input(\"Name and score (e.g. name; score): \")\nparts = raw.split(\";\")\n\nif len(parts) != 2:                                 # validation 1: the format of what arrived\n    print(\"Invalid format: use 'name; score'\")\nelse:\n    name = parts[0].strip().lower()                 # clean the ends and fix the case\n    score_txt = parts[1].strip().replace(\",\", \".\")  # Brazilian comma becomes a dot\n    body = score_txt.replace(\".\", \"\", 1)            # at most one dot is left\n    if not body.isdigit():                          # validation 2: only digits left\n        print(f\"Invalid score: {score_txt}\")        # here float() would raise ValueError\n    else:\n        score = float(score_txt)                    # text becomes a number only now\n        print(f\"{name:>12} | {score:.2f} | {score * 10:.1f}\")\n",
+  "language": "python",
+  "type": "code"
+ },
+ {
+  "code": "Name and score (e.g. name; score): ana smith ; 8.5\n   ana smith | 8.50 | 85.0\nName and score (e.g. name; score): kim; eight\nInvalid score: eight\nName and score (e.g. name; score): sam\nInvalid format: use 'name; score'\n",
+  "language": "text",
+  "type": "code"
+ },
+ {
+  "text": "Read every choice in the answer key. The `strip().lower()` on the name stops the same person from showing up twice in the report; the `replace(\",\", \".\")` on the score translates the Brazilian format before validation, and `replace(\".\", \"\", 1)` guarantees at most one dot, so `8..5` does not slip through; `float` only runs inside the `else`, after both validations; and the f-string builds the three columns, with `:>12` aligning the name, `.2f` fixing the decimals and the `* 10` calculation happening inside the braces.",
+  "type": "paragraph"
+ },
+ {
+  "text": "Close by testing the program against yourself: `lee;` returns `Invalid score: ` with an empty score, `aja; -8` is refused because the sign is not a digit, and `rio; 7,5` confirms the comma becoming a dot. Keep for retrieval these concepts: sequence, slicing, immutability, f-string, ValueError.",
+  "type": "paragraph"
+ },
+ {
+  "items": [
+   {
+    "text": "The first edition of the standard comes out on paper: 128 positions where each letter becomes a number any terminal understands.",
+    "title": "ASCII becomes a standard",
+    "year": "1963"
+   },
+   {
+    "text": "In January the Unicode Consortium is born and, in October, the first volume of the table that gathers every alphabet is published.",
+    "title": "The Unicode standard",
+    "year": "1991"
+   },
+   {
+    "text": "On 16 October Python 2.0 arrives with Unicode: text gets its own type and stops being just a row of bytes.",
+    "title": "Python gains Unicode",
+    "year": "2000"
+   },
+   {
+    "text": "On 3 December Python 3.0 separates text from data: all text becomes `str`, Unicode by default from the very first line.",
+    "title": "Text becomes text",
+    "year": "2008"
+   }
+  ],
+  "title": "Timeline",
+  "type": "timeline"
+ },
+ {
+  "items": [
+   {
+    "term": "sequence",
+    "text": "A text is a numbered row of characters: every position has an index, `len` counts the elements and the order never changes."
+   },
+   {
+    "term": "slicing",
+    "text": "The half-open interval `s[i:j]`, which starts at `i` and stops before `j`, with a step and a negative index for reading backwards."
+   },
+   {
+    "term": "immutability",
+    "text": "The string does not change in place: changing returns a new value and the old text stays intact, which is why `s[0] = 'X'` fails."
+   },
+   {
+    "term": "f-string",
+    "text": "The text with `f` before the quotes and values inside braces, with specifiers such as `:>12` and `:.2f` to align and round."
+   },
+   {
+    "term": "ValueError",
+    "text": "The error conversion raises when the text is not a number, and which this block avoids by validating before converting."
+   }
+  ],
+  "title": "Key concepts",
+  "type": "keyTerms"
+ },
+ {
+  "items": [
+   {
+    "name": "Bob Bemer",
+    "role": "ASCII · IBM · 1961",
+    "text": "Pushed ASCII through the standards committee at IBM and created the escape code; what to steal from him is treating the character table as the contract of a whole ecosystem.",
+    "years": "1920–2004"
+   },
+   {
+    "name": "Mark Davis",
+    "role": "Unicode Consortium · since 1991",
+    "text": "Co-founded the consortium that published the universal table and still signs the specification; what to steal from him is standardizing through a consortium, because text is only universal if everyone agrees.",
+    "years": "1952–"
+   },
+   {
+    "name": "William Caslon",
+    "role": "Typography · specimen of 1734",
+    "text": "Sold letter shapes that survived centuries and became digital fonts; what to steal from him is the idea of text as a fixed repertoire of symbols with a name and a measure.",
+    "years": "1692–1766"
+   }
+  ],
+  "title": "Actors: people and companies",
+  "type": "figures"
+ },
+ {
+  "title": "Python Quick Tip: F-Strings - How to Use Them and Advanced String Formatting",
+  "type": "video",
+  "youtubeId": "nghuHvKLhJA"
+ },
+ {
+  "text": "Write `report.py` and run the three cases before comparing with the commented answer key of Step 6: `  ana smith ; 8.5  ` → `   ana smith | 8.50 | 85.0`; `jo; 9.25` → `          jo | 9.25 | 92.5`; and `max; text` → `Invalid score: text`. Tip: the text methods live in [Built-in types, operations on text sequences](https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str) and f-string alignment in [Formatted string literals](https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals).",
+  "title": "Hands on",
+  "type": "callout"
+ },
+ {
+  "text": "Before moving on, clean a line you typed yourself, with `strip`, `split`, digit validation and an aligned f-string column, without consulting the method table. Only move forward once sequence, slicing, immutability, f-string and ValueError come out of memory, because the test demands 100%.",
+  "title": "Takeaway",
+  "type": "callout"
+ }
+]

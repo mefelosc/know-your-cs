@@ -266,3 +266,29 @@ C2/C3 como estão. O campo ganha entradas paralelas (arbusto), de propósito.
   `9548cb3`** (este também traduz 83 descs PT em videos.en.json).
 - Próximo passo: **C2 (Python)** na mesma premissa (recon → pesquisa → brief →
   rascunhos → precheck → gates).
+
+
+## Campo 2 — Programação em Python (reformulação 26/09, 8 → 14 blocos)
+
+- Mesma premissa do C0/C1 ("cada bloco é um pré-requisito bem explicado"). Pesquisa
+  6 frentes (`c2-pesquisa-*.md`), desenho em `c2-plano.md`, contrato das ondas em
+  `c2-brief-rascunho.md` (com a TABELA de numeração exibida por Campo — fonte de
+  verdade quando o goal de onda divergir do brief).
+- **Ordem canônica (3 movimentos):** 1 `python-basico` → 2 `controle-de-fluxo` →
+  3 `strings-e-texto` → 4 `funcoes` → 5 `estruturas-essenciais` → 6 `arquivos-e-io`
+  → 7 `debug-erros` → 8 `pacotes-ambientes` → 9 `testes-design` → 10 `orientacao-objetos`
+  → 11 `tipos-memoria` → 12 `iteradores-e-geradores` → 13 `regex` (renomeado de
+  `regex-ferramentas`) → 14 `projeto-python` (capstone). `strings-e-texto` requer
+  `controle-de-fluxo` (EXPECTED do precheck manda); `projeto-python` depth 2.
+- Toolchain: `c2-recon/plano/brief-rascunho/curriculum-fields.json`,
+  `kyc_c2_precheck.py` (EXPECTED = fonte da verdade), `kyc_c2_estrutura.py`
+  (pop do id antigo + rename + leituras/livros + fields/trilhas), applier com
+  `--fora=regex-ferramentas`.
+- Ativos: `c2-videos.json` (14 blocos, lacuna EN dos iteradores fechada depois por
+  rodada de complemento), `c2-leituras.json` (86 URLs únicas), `c2-pool-imagens.json`
+  (42 inline + 18 capas PD/CC0; 6 itens já no atlas = só inline, nunca capa).
+- Pós-commit: **AGENTS.md ainda cita 290 blocos (3 trechos) — pendência**
+  (arquivo protegido, aprovação expirou); qid `st-q*` colide com
+  `algoritmos-strings` (C4) por design herdado (qid não é único global).
+- Números novos do FAQ: 296 blocos · 2.960 questões · 1.459 recursos
+  (596 vídeos/549 sites/314 livros PT; 593/551/315 EN) · ~459 mil palavras PT.

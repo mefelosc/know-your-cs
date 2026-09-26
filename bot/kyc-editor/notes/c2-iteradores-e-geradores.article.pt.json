@@ -1,0 +1,300 @@
+[
+  {
+    "type": "lede",
+    "text": "Um log de 2 GB lido linha a linha nunca cabe todo na memória, e o programa que faz isso não é mais esperto que o que lê tudo de uma vez: ele só não monta a lista. O que separa os dois casos está dentro do `for`, que pede um item de cada vez ao objeto que percorre. Aqui está esse mecanismo, o protocolo `__iter__` e `__next__`, o `yield` que faz a função parar no meio e voltar de onde parou, e o hábito de tratar dado como fluxo em vez de pilha."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 1 — A história primeiro: percorrer sem montar a pilha"
+  },
+  {
+    "type": "paragraph",
+    "text": "Nas primeiras versões do [Python](https://pt.wikipedia.org/wiki/Python_(linguagem_de_programa%C3%A7%C3%A3o)) o laço ainda confiava no protocolo antigo de sequência: para fazer `for item in obj` funcionar bastava definir `__getitem__()`, e o Python pedia `obj[0]`, `obj[1]`, `obj[2]` até o índice faltar. Serve para lista e para texto, e é uma mentira elegante para tudo que não tem índice, como um arquivo aberto ou um dicionário na ordem em que os dados chegaram. A nota do [Python 2.2](https://docs.python.org/3/whatsnew/2.2.html) descreve a virada: em 2.2 a iteração passou a ser implementada à parte, cada objeto diz como será percorrido, e o laço deixou de se importar com o que a coleção é."
+  },
+  {
+    "type": "image",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Conveyor_system_in_a_factory.jpg/960px-Conveyor_system_in_a_factory.jpg",
+    "alt": "Esteira transportadora numa fábrica, com caixas avançando uma de cada vez",
+    "caption": "A esteira não monta o monte: cada caixa sai quando a próxima é pedida, e é esse o truque do `for`.",
+    "credit": "CC0, via Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Conveyor_system_in_a_factory.jpg"
+  },
+  {
+    "type": "paragraph",
+    "text": "O aperto não era sintaxe, era memória. A lista por compreensão, que entrou no [Python 2.0](https://docs.python.org/3/whatsnew/2.0.html) em outubro de 2000, deixou o laço de transformação mais legível que nunca e cobrou um preço invisível: `[x for x in dados]` constrói a lista inteira antes de devolver o primeiro item. Enquanto o dado cabe no computador ninguém percebe; quando a entrada vira o arquivo de 2 GB do bloco 6 deste campo, o programa que monta a lista morre de `MemoryError` antes da primeira resposta."
+  },
+  {
+    "type": "paragraph",
+    "text": "A saída chegou em 21 de dezembro de 2001, no mesmo release que unificou tipos e classes: o Python 2.2 trouxe o protocolo de iteração (PEP 234) e o `yield` (PEP 255) como parte da linguagem. A promessa era curta e já virava o programa de cabeça para baixo: o laço passaria a pedir um item de cada vez, e quem produz os itens decidiria quando produzi-los. O resto deste bloco é a leitura dessa promessa, do protocolo que a sustenta até o `yield` que a torna trivial de escrever."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 2 — Por dentro: o que o `for` faz, e o `with` é primo dele"
+  },
+  {
+    "type": "paragraph",
+    "text": "A separação que sustenta o assunto é de dois papéis. O [iterador](https://pt.wikipedia.org/wiki/Iterador) é quem entrega os itens, um por vez, guardando onde parou; quem sabe criar um iterador é o iterável, que responde a `__iter__()` e pode ser percorrido outra vez, porque cada laço chama `iter()` de novo. Lista, texto, `range`, dicionário, conjunto e arquivo aberto são iteráveis; o que sai de `iter(nomes)` é iterador, e iterador não tem índice nem tamanho, só o próximo item."
+  },
+  {
+    "type": "paragraph",
+    "text": "O `for` é açúcar sobre esse par de chamadas, e a única parte que parece magia é o tratamento do fim. Veja o laço escrito à mão:"
+  },
+  {
+    "type": "code",
+    "language": "python",
+    "code": "# o que o `for` faz por baixo: iter(), next() e StopIteration\nnomes = [\"ana\", \"bia\", \"caio\"]\nit = iter(nomes)                    # chama nomes.__iter__() e guarda o iterador\nwhile True:\n    try:\n        print(next(it))             # chama it.__next__(): devolve e lembra onde parou\n    except StopIteration:           # sem item novo: quem para o laço é a exceção\n        break                       # saída: ana, bia, caio"
+  },
+  {
+    "type": "paragraph",
+    "text": "Três coisas valem reparo. O `while True` não tem condição de parada escrita: quem encerra o laço é a exceção `StopIteration`, levantada pelo próprio iterador quando não sobra item, e é o `for` que a captura por você, sem poluir o corpo. O `next(it)` lembra onde parou, então rodar o laço duas vezes sobre o mesmo iterador não repete nada, a segunda passada encontra o fim. E `iter()` é chamado uma só vez no começo, o que significa que coleção mexida durante o percorrido muda as regras em pleno laço, assunto do degrau 5."
+  },
+  {
+    "type": "paragraph",
+    "text": "O `range` é o exemplo mais econômico de todos: no Python 3 ele não é uma lista com quatro números, é um objeto que sabe gerar esses números quando alguém pedir, e por isso `range(10 ** 9)` não pesa nada. Ele é iterável, não iterador: dele você tira um iterador com `iter()`, e esse sim acaba."
+  },
+  {
+    "type": "code",
+    "language": "python",
+    "code": "# range é iterável; iter() tira dele o iterador de uso único\nfaixa = range(4)\nprint(type(faixa).__name__)         # range: não é lista e não ocupa quatro inteiros\nit = iter(faixa)\nprint(next(it), next(it))           # 0 1\nprint(list(it))                     # [2, 3]: o iterador lembra onde parou\nprint(list(it))                     # []: esgotado, não repete nada\nprint([x * 2 for x in faixa])       # [0, 2, 4, 6]: o range cria um iterador novo"
+  },
+  {
+    "type": "paragraph",
+    "text": "O `with` é primo deste protocolo, não cliente dele. No bloco 6 deste campo você já escreveu `with open(...) as f:` e o arquivo fecha sozinho até quando o laço é interrompido no meio; o que existe por baixo é o mesmo desenho de método especial, com `__enter__()` devolvendo o recurso e `__exit__()` fechando sempre, inclusive quando uma exceção corta o meio do bloco. É a leitura que o bloco 10 (Objetos e classes) deixou em aberto: método especial é o gancho que a linguagem chama no seu objeto, e a [programação orientada a objetos](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_orientada_a_objetos) em Python é feita desses ganchos. O documento que desenhou o `with` é a [PEP 343](https://peps.python.org/pep-0343/), e a [seção de tipos de iterador](https://docs.python.org/pt-br/3/library/stdtypes.html) é a referência do protocolo que o `for` usa."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 3 — Na prática: `yield`, expressão geradora e o kit mínimo"
+  },
+  {
+    "type": "paragraph",
+    "text": "Escrever um iterador à mão funciona, mas é cerimônia: uma classe, um atributo de estado, `__iter__` e `__next__`. A [função geradora](https://pt.wikipedia.org/wiki/Fun%C3%A7%C3%A3o_geradora) entrega o mesmo resultado em três linhas: onde você escreveria `return`, escreva `yield`."
+  },
+  {
+    "type": "image",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/DynamoElectricMachinesEndViewPartlySection_USP284110.png/500px-DynamoElectricMachinesEndViewPartlySection_USP284110.png",
+    "alt": "Desenho de patente de fim de século XIX mostrando o corte de uma máquina elétrica",
+    "caption": "O gerador da patente: produz energia quando há carga e não estoca tudo antes de atender.",
+    "credit": "Domínio público / Public domain, via Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:DynamoElectricMachinesEndViewPartlySection_USP284110.png"
+  },
+  {
+    "type": "paragraph",
+    "text": "A leitura do `yield` é esta: um `return` que continua de onde parou. A função devolve o item e dorme na linha exata em que estava; quando alguém chama `next()` de novo, ela acorda ali e segue até o próximo `yield`. Antes disso, um detalhe que derruba muita gente: chamar a função não executa uma linha do corpo, devolve o gerador, e o corpo roda só quando alguém pede item."
+  },
+  {
+    "type": "code",
+    "language": "python",
+    "code": "# contagem.py: yield devolve e pausa; a função retoma exatamente de onde parou\ndef contagem(ate):\n    print(\"comecou\")                # nada disso roda na chamada da função\n    for i in range(ate):\n        yield i                     # entrega i e dorme nesta linha\n    print(\"acabou\")                 # só roda quando o laço de consumo termina\n\n\ng = contagem(3)                     # nenhum print aconteceu ainda\nprint(next(g))                      # acorda, imprime comecou e devolve 0\nprint(list(g))                      # continua de onde parou: 1, 2, acabou\nprint(list(g))                      # []: o gerador acabou e não volta atrás"
+  },
+  {
+    "type": "paragraph",
+    "text": "Leia a saída na ordem em que ela nasceu. `comecou` aparece antes do `0` porque o corpo começou só na primeira chamada de `next()`; `acabou` vem impressa antes de `[1, 2]` porque o `list()` continuou o laço até o fim e o gerador escreveu a frase antes de o laço terminar; e o `[]` final é o mesmo objeto esgotado, que não tem rebobina. Chamar `contagem(3)` de novo resolveria, porque isso cria um gerador novo."
+  },
+  {
+    "type": "paragraph",
+    "text": "A mesma preguiça tem sintaxe curta. Entre parênteses, a compreensão que você já conhece vira uma expressão geradora: nada roda até alguém consumir, e o consumo acontece item a item, com a memória de um item por vez."
+  },
+  {
+    "type": "code",
+    "language": "python",
+    "code": "import itertools\n\nnums = [1, 2, 3, 4]\nquadrados_lista = [n * n for n in nums]     # lista pronta: existe na memória agora\nquadrados_gerador = (n * n for n in nums)   # expressão geradora: nada roda ainda\n\nprint(type(quadrados_lista).__name__)       # list\nprint(type(quadrados_gerador).__name__)     # generator\nprint(sum(quadrados_gerador))               # 30, calculado item a item\nprint(list(quadrados_gerador))              # []: a soma esgotou o gerador\n\nprint(list(itertools.islice(nums, 2)))      # [1, 2]: 2 primeiros, sem varrer o resto\nprint(list(itertools.chain(\"ab\", \"cd\")))    # ['a', 'b', 'c', 'd']: um fluxo só\nprint(list(zip(nums, \"wxyz\")))              # [(1, 'w'), (2, 'x'), (3, 'y'), (4, 'z')]"
+  },
+  {
+    "type": "paragraph",
+    "text": "Sobre o kit: o `itertools` é um [módulo](https://pt.wikipedia.org/wiki/M%C3%B3dulo_(programa%C3%A7%C3%A3o)) da biblioteca padrão feito só de funções que devolvem iterador, e três peças resolvem quase tudo no dia a dia. O `islice` pega um recorte sem varrer o resto, o `chain` encadeia vários fluxos em um só, e o `zip`, que é da linguagem e não do itertools, casa duas sequências par a par até a mais curta acabar. A [documentação do itertools](https://docs.python.org/pt-br/3/library/itertools.html) é curta e vale abrir ao lado do código."
+  },
+  {
+    "type": "paragraph",
+    "text": "Um último detalhe de leitura, o mesmo `@` que aparece na ferramenta de teste que você usa no campo: um [decorador](https://peps.python.org/pep-0318/) é uma função que devolve função. Aqui só interessa reconhecê-lo, porque o `@property` do bloco 10 é um decorador e os `@` que o pytest põe em cima de um teste são o mesmo desenho; escrever decorador próprio é assunto para depois do campo."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 4 — Onde isto se encaixa e para que serve: preguiça, esteira e pontes"
+  },
+  {
+    "type": "paragraph",
+    "text": "Produzir sob demanda tem nome na [avaliação preguiçosa](https://pt.wikipedia.org/wiki/Avalia%C3%A7%C3%A3o_pregui%C3%A7osa): o cálculo acontece quando alguém precisa do resultado, não quando o programa começa. Em Python isso vira hábito de projeto, porque o preço de materializar é sempre o da memória e o da espera, e os dois crescem junto com a entrada. O bloco 11 (Referências e memória) mede esse preço com `sys.getsizeof` e com a contagem de referências; este bloco entrega o antídoto."
+  },
+  {
+    "type": "image",
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/WMF_Airflow_ML_Training_Pipeline_Architecture_Diagram.jpg/960px-WMF_Airflow_ML_Training_Pipeline_Architecture_Diagram.jpg",
+    "alt": "Diagrama de um pipeline de dados com etapas encadeadas",
+    "caption": "Cada estágio entrega um item ao próximo: filtrar, converter e cortar sem montar lista intermediária.",
+    "credit": "CC0, via Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:WMF_Airflow_ML_Training_Pipeline_Architecture_Diagram.jpg"
+  },
+  {
+    "type": "paragraph",
+    "text": "A segunda metade do ganho é a composição. Como cada gerador entrega um item de cada vez, encadear transformações não cria lista intermediária nenhuma: filtrar, converter e cortar viram três estações da mesma esteira, e o valor anda uma única vez. Esse desenho é o coração da [programação funcional](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_funcional), que este bloco usa sem pedir teoria nenhuma, e é o mesmo desenho de qualquer canal que entrega dados aos poucos."
+  },
+  {
+    "type": "paragraph",
+    "text": "As pontes dentro do campo são diretas. O bloco 6 (Arquivos e E/S) já leu o arquivo de 2 GB linha a linha, e este bloco explica por que aquilo funciona, com as ferramentas para estender o hábito a qualquer fonte. O bloco 10 (Objetos e classes) fornece os métodos especiais que o protocolo chama. Adiante, o bloco 13 (Expressões regulares) devolve um iterador em `re.finditer`, e o bloco 14 (Projeto do campo) fecha o campo com um programa que atravessa arquivo, filtro e saída sem montar lista nenhuma."
+  },
+  {
+    "type": "paragraph",
+    "text": "Fora do campo, a mesma ideia sustenta o Campo 13 (Distribuídos), onde mensageria e streaming só funcionam porque ninguém espera o pacote inteiro chegar, e o Campo 15 (IA), cujos pipelines de dados processam amostra por amostra. A pergunta que passa a valer sempre é esta: isto precisa existir todo na memória ao mesmo tempo? Se a resposta for não, é fluxo."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 5 — Armadilhas clássicas: mexer enquanto percorre e o gerador de uso único"
+  },
+  {
+    "type": "paragraph",
+    "text": "A primeira é a mais antiga: mexer na coleção enquanto o `for` percorre. O iterador tem um cursor interno e a coleção muda por baixo dele; com dicionário o Python recusa em voz alta, e com lista ele apenas pula um item sem avisar."
+  },
+  {
+    "type": "code",
+    "language": "python",
+    "code": "# armadilha 1: mexer na coleção enquanto o `for` a percorre\ncontatos = {\"ana\": 1, \"bia\": 2, \"caio\": 3}\ntry:\n    for nome in contatos:\n        if nome == \"bia\":\n            del contatos[nome]             # a estrutura encolhe por baixo do cursor\nexcept RuntimeError as erro:\n    print(erro)                            # dictionary changed size during iteration\n\nnumeros = [1, 2, 2, 3]\nfor n in numeros:\n    if n == 2:\n        numeros.remove(n)                  # aqui não há erro: só um item some calado\nprint(numeros)                             # [1, 2, 3]: um dos 2 escapou do laço"
+  },
+  {
+    "type": "paragraph",
+    "text": "A segunda é nova neste bloco e derruba todo mundo pelo menos uma vez: o gerador é de uso único. Ele guarda o lugar onde parou e não tem botão de rebobinar; esgotado, devolve nada para sempre. O sintoma é uma `list(g)` cheia seguida de um `[]` que não explica nada."
+  },
+  {
+    "type": "code",
+    "language": "python",
+    "code": "# armadilha 2: o gerador é de uso único\ndef pares(ate):\n    for i in range(0, ate, 2):\n        yield i\n\n\ng = pares(6)\nprint(list(g))          # [0, 2, 4]\nprint(list(g))          # []: esgotado, não existe rebobina\nprint(list(pares(6)))   # [0, 2, 4]: chamar a função de novo cria outro gerador\nprint(len(g))           # TypeError: object of type 'generator' has no len()"
+  },
+  {
+    "type": "paragraph",
+    "text": "A terceira é de expectativa: chamar a função geradora não roda nada, então nenhum efeito colateral acontece na chamada. O `print`, o `open()` e o contador dentro do corpo só acontecem quando alguém consome, e na ordem em que alguém consome; quem esperar ver a impressão logo na chamada vai procurar um bug que não existe."
+  },
+  {
+    "type": "paragraph",
+    "text": "A quarta é a preguiça por hábito: `[linha for linha in arquivo]` num log gigante tem a mesma memória do `readlines()`, só que escrita de outro jeito. E iterador não aceita `len()` nem índice: se o programa precisa voltar atrás, refaça a chamada que cria o iterador e guarde o objeto novo, nunca o esgotado."
+  },
+  {
+    "type": "list",
+    "ordered": false,
+    "items": [
+      "`for` sobre dicionário com `del` no meio: `RuntimeError: dictionary changed size during iteration`, e o laço nem chega ao fim.",
+      "Remover de uma lista enquanto o `for` a percorre: sem erro nenhum, mas o índice anda e um item sempre escapa.",
+      "`list(g)` duas vezes no mesmo gerador: a segunda devolve `[]`, porque o gerador é de uso único.",
+      "Materializar com `[x for x in ...]` um arquivo que não cabe: o `MemoryError` vem da sintaxe, não do disco."
+    ]
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 6 — Exemplo guiado: o log vira resumo sem virar lista"
+  },
+  {
+    "type": "paragraph",
+    "text": "O programa do bloco é o do Mão na massa: um log pequeno, duas geradoras uma chamando a outra e um resumo que nunca vira lista. Escreva o seu antes de descer os olhos, porque as decisões estão todas no caminho: `linhas` entrega o registro cru, `erros` filtra e recorta em cima do outro gerador, e o consumo acontece pedaço por pedaço."
+  },
+  {
+    "type": "code",
+    "language": "python",
+    "code": "# painel.py: o log inteiro vira resumo, e em nenhum momento vira lista\nimport itertools\n\nLOG = [\n    \"10:00:01 INFO  login ok\",\n    \"10:00:02 ERROR banco indisponivel\",\n    \"10:00:03 INFO  cache aquecido\",\n    \"10:00:05 ERROR banco indisponivel\",\n    \"10:00:08 INFO  retry ok\",\n    \"10:00:13 ERROR timeout no banco\",\n]\n\n\ndef linhas(fonte):                       # gerador: entrega um registro de cada vez\n    for l in fonte:\n        yield l\n\n\ndef erros(fonte):                        # gerador que CHAMA outro gerador: compõe\n    for l in linhas(fonte):\n        if \"ERROR\" in l:\n            yield l.split(\"ERROR \", 1)[1]  # só a mensagem, sem o cabeçalho\n\n\ng = erros(LOG)                           # nada rodou até aqui\nprint(next(g))                           # acorda na primeira linha com ERROR\nprint(list(g))                           # os dois erros que sobraram\nprint(list(g))                           # []: acabou\nprint(list(itertools.islice(erros(LOG), 2)))                 # 2 primeiros, sem varrer tudo\nprint(list(itertools.chain(erros(LOG), [\"fim\"])))            # encadeia, sem lista no meio"
+  },
+  {
+    "type": "paragraph",
+    "text": "Rode e confira contra a sua previsão, linha a linha:"
+  },
+  {
+    "type": "code",
+    "language": "text",
+    "code": "banco indisponivel\n['banco indisponivel', 'timeout no banco']\n[]\n['banco indisponivel', 'banco indisponivel']\n['banco indisponivel', 'banco indisponivel', 'timeout no banco', 'fim']"
+  },
+  {
+    "type": "paragraph",
+    "text": "Cada linha tem um responsável. `banco indisponivel` é o `next()` acordando a primeira `yield` depois de percorrer um registro; a lista seguinte são os dois erros que sobraram, devolvida por um `list()` só porque você pediu tudo de uma vez; o `[]` é o mesmo gerador esgotado, sem erro e sem aviso. A quarta linha é o `islice` pegando dois erros e deixando o resto do laço por consumir, e a quinta é o `chain` somando o gerador a mais um item, ainda sem lista intermediária. Se a sua saída bateu linha a linha, o protocolo entrou na mão."
+  },
+  {
+    "type": "paragraph",
+    "text": "Fechando o bloco: guarde para a recuperação estes conceitos: iterador, iterável, gerador, `yield` e `StopIteration`. O próximo bloco pega esse fluxo de texto e ensina a extrair o campo certo com um molde, e o bloco 14 deste campo fecha tudo num programa só."
+  },
+  {
+    "type": "timeline",
+    "title": "Linha do tempo",
+    "items": [
+      {
+        "year": "2000",
+        "title": "A lista por compreensão",
+        "text": "O Python 2.0 nasce em 16 de outubro de 2000 com as list comprehensions: percorrer e transformar em uma linha, e a lista inteira montada antes da primeira resposta."
+      },
+      {
+        "year": "2001",
+        "title": "Iteradores e geradores entram na linguagem",
+        "text": "Em 21 de dezembro, o Python 2.2 unifica tipos e classes e traz o protocolo de iteração (PEP 234) e o `yield` (PEP 255): o laço passa a pedir um item de cada vez."
+      },
+      {
+        "year": "2003",
+        "title": "O canivete do itertools",
+        "text": "O Python 2.3, liberado em 29 de julho, estreia o módulo itertools, contribuído por Raymond Hettinger: funções prontas que devolvem iterador em vez de lista."
+      },
+      {
+        "year": "2004",
+        "title": "A expressão geradora",
+        "text": "O Python 2.4, de 30 de novembro, traz as expressões geradoras (PEP 289): a compreensão entre parênteses produz um item por vez e a preguiça vira sintaxe."
+      }
+    ]
+  },
+  {
+    "type": "keyTerms",
+    "title": "Conceitos-chave",
+    "items": [
+      {
+        "term": "iterador",
+        "text": "Objeto que devolve um item de cada vez e lembra onde parou: responde a `__next__`, não tem índice nem tamanho e termina levantando `StopIteration`."
+      },
+      {
+        "term": "iterável",
+        "text": "Objeto que sabe criar um iterador: responde a `__iter__`, pode ser percorrido mais de uma vez e é o que o `for` recebe na chamada."
+      },
+      {
+        "term": "gerador",
+        "text": "Função que usa `yield` no corpo: chamar não executa nada, e cada `next()` roda até o próximo `yield` e pausa."
+      },
+      {
+        "term": "yield",
+        "text": "A instrução que devolve o item e pausa a função na mesma linha; voltar com `next()` continua exatamente de onde parou."
+      },
+      {
+        "term": "StopIteration",
+        "text": "A exceção que o iterador levanta quando não sobra item; o `for` captura e termina o laço em silêncio."
+      }
+    ]
+  },
+  {
+    "type": "figures",
+    "title": "Atores: pessoas e obras",
+    "items": [
+      {
+        "name": "Guido van Rossum",
+        "years": "1956–",
+        "role": "Python · PEP 234 e PEP 255",
+        "text": "Criador do Python e um dos autores das propostas que trouxeram o protocolo de iteração e o `yield` para a linguagem; roube dele a preferência por um laço que pergunta ao objeto, não por um índice."
+      },
+      {
+        "name": "Python",
+        "years": "1991–",
+        "role": "Linguagem · CWI",
+        "text": "A linguagem que transformou o laço em consulta a um objeto e fez do método especial o ponto de extensão: sem isso, percorrer seria índice e memória seria sempre lista."
+      },
+      {
+        "name": "Gerador elétrico",
+        "years": "séc. XIX",
+        "role": "Máquina · sob demanda",
+        "text": "Produz energia quando há carga, sem estocar tudo antes de atender: daí veio o nome do gerador de Python, o oposto de montar a lista inteira."
+      }
+    ]
+  },
+  {
+    "type": "video",
+    "title": "Iterators em Python - Objetos Iteradores",
+    "type_": null,
+    "youtubeId": "ax3kaDGa1YE"
+  },
+  {
+    "type": "callout",
+    "title": "Mão na massa",
+    "text": "Escreva o `painel.py` da etapa 6, com as geradoras `linhas(fonte)` e `erros(fonte)` uma chamando a outra, e produza as cinco linhas de saída sem montar lista intermediária. Como testar: `next(erros(LOG))` produz `banco indisponivel`; `list(itertools.islice(erros(LOG), 2))` produz `['banco indisponivel', 'banco indisponivel']`; com `g = erros(LOG)`, o primeiro `list(g)` produz `['banco indisponivel', 'banco indisponivel', 'timeout no banco']` e o segundo produz `[]`. Dica: a [documentação do itertools](https://docs.python.org/pt-br/3/library/itertools.html) e a [seção de tipos de iterador](https://docs.python.org/pt-br/3/library/stdtypes.html) dizem o que cada peça promete."
+  },
+  {
+    "type": "callout",
+    "title": "Para levar",
+    "text": "Antes de seguir, responda de memória: onde o seu programa materializa algo que podia fluir, e o que acontece se você rodar o mesmo gerador duas vezes? Só avance quando a resposta sair sem consulta, porque a prova exige 100%."
+  }
+]
