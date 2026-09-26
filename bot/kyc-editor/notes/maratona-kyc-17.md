@@ -5,20 +5,20 @@ Commits da rodada, ambos **verdes e no remoto** (github.com/mefelosc/know-your-c
 
 - `62f6c14` — **feat(campo-0): reformula rampa pré-código em 17 blocos** (25/09 01:29).
 - `b00e4b2` — **feat(campo-1): reformula escada de matemática em 17 blocos** (26/09 05:38).
+- `1f1492a` — **fix(revisao): conserta achados da revisão do zero (C0 e C1)** (26/09 ~07:10).
+- `9548cb3` — **fix(videos): traduz 83 descs PT do videos.en.json** (26/09 ~07:35).
 
-Estado do repo em `b00e4b2`: árvore limpa, master sincronizado com origin, preview de teste
-em `localhost:4174` (processo `proc_2afe46963bbd`).
+Estado do repo em `9548cb3`: árvore limpa (só `notes/c0-rev/` untracked), master
+sincronizado com origin.
 
 ## Retomar daqui
 
-1. **Revisão em andamento**: wave `deleg_09d49fa1` (4 frentes: C1-PT, C1-EN, C1-quizzes, C0-pt/en).
-   Saídas esperadas em `bot/kyc-editor/notes/`: `c1-revisao-pt.json`, `c1-revisao-en.json`,
-   `c1-revisao-quiz.json`, `c0-revisao-final.json`. Aplicar achados altos/médios com o
-   aplicador de edits (casamento exato 1×), rodar `kyc_gates.sh` e commitar
-   `fix(campo-1): consertos da revisão de leitura` (ou por lote).
-2. **Commit de docs pendente**: `relatorio-maratona-17.md` + este log + ajuste no `memory.md`.
-3. **Próximo campo: C2 (Python)** sob a mesma premissa do C0/C1 (recon → pesquisa → brief →
-   rascunhos → precheck → dry → estrutura → gates). C2 é onde o código real começa.
+1. **C2 (Python) sob a mesma premissa** — próximo campo da rampa, onde o código
+   real começa: recon → pesquisa (5 frentes) → brief → rascunhos → precheck →
+   dry/estrutura → gates → commit.
+2. **Revisão do zero: CONCLUÍDA.** 180 achados (4 frentes) triados e aplicados
+   nos commits `1f1492a` + `9548cb3`; relatórios em `notes/*-revisao-*.json`
+   + lotes em `notes/revisao-edits-{1,2,3,4}.json`.
 
 ## Campo 1 — estado aplicado (para não redescobrir)
 

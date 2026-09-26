@@ -256,5 +256,13 @@ C2/C3 como estão. O campo ganha entradas paralelas (arbusto), de propósito.
   escada=290, 137 testes, svelte-check 0/0, build 290. **Commit `b00e4b2` + push.**
 - 26/09 (05:45): revisão de leitura disparada em 4 frentes (deleg_09d49fa1:
   C1-pt, C1-en, C1-quizzes, C0-final); achados entram como commit de conserto.
-- Pendências: aplicar achados da revisão; atualizar relatorio/maratona-17 com o
-  resultado; próximo campo é o **C2 (Python)** na mesma premissa.
+- 26/09 (revisão do zero concluída): 180 achados (C1-pt 33, C1-en 56, quizzes 57,
+  C0 34) triados em lotes de conserto — R1 82 edits + R2 129 + R3 (embeds/artigos)
+  + R4/R4b (171 + 18, quizzes via applier estendido `file=quiz`). Classes: numeração
+  de Campo pela posição exibida (não o id!), gabaritos em opção errada (crf-q8,
+  pr-q8), opções logicamente equivalentes (lq-q2/q4), retargets de colisão
+  intra-bloco (frg-q2, lq-q8, pce-q7, crf-q8, inr-q6, cbn-q8, tn-q4, bo-q5,
+  rdc-q1), tells de comprimento ≤1.15, reais no EN. **Commits `1f1492a` +
+  `9548cb3`** (este também traduz 83 descs PT em videos.en.json).
+- Próximo passo: **C2 (Python)** na mesma premissa (recon → pesquisa → brief →
+  rascunhos → precheck → gates).

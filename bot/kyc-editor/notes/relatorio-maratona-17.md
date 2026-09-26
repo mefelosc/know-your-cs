@@ -11,7 +11,7 @@
 | Conteúdo do C1 | 34 vídeos (17 pt + 17 en) + 17 embeds, 170 questões, 56 imagens inline, 22 livros, 29 leituras por idioma, 27.370 palavras (pt) |
 | Atlas agora | **290 blocos**, 17 campos, 440 mil palavras, 2.900 questões, 1.399 recursos (584 vídeos, 520 sites, 295 livros) |
 | Gates | `lint_requires` P1–P8 ok · v3=289 falhas=0 · escada=290 fora=0 · **137 testes** · svelte-check 0/0 · build com 290 páginas pré-renderizadas |
-| Revisão | leitura fina em 4 frentes (pt, en, quizzes, C0) disparada em 26/09 ~05:45; achados viram commit de conserto |
+| Revisão | **concluída**: 180 achados (C1-pt 33, C1-en 56, quizzes 57, C0 34) triados; R1–R4 = 400 edits aplicados com dry-run 1× + gates verdes — commits `1f1492a` e `9548cb3` |
 
 ## O que o dono pediu
 
@@ -60,7 +60,18 @@ fracoes-razoes-porcentagem → potencias-raizes-logaritmos → algebra-basica �
 - **Preview serve IPv6**: `vite preview` sobe em `[::1]`; curl em 127.0.0.1 dá 000. Usar `localhost`.
 - Herança de mídia entre lotes paralelos exige mapa doador→destino por steer + `--fora` (o check de capa honra).
 
+## Revisão do zero — resultado (26/09)
+
+- 4 frentes em paralelo (deleg_09d49fa1, 46min): C1-pt 33 achados, C1-en 56, quizzes 57, C0 34 = **180**.
+- Lotes aplicados com o applier de edits (casamento exato 1×, sem regex): R1 82 + R2 129
+  (artigos e mídia) + R3 (embeds EN, induction block, reais) + R4/R4b 189 (quizzes, applier
+  estendido com `file=quiz`). Checks pós-aplicação: paridade pt/en, opções únicas, razão de
+  comprimento ≤1.15, zero resíduos das frases antigas.
+- Classe mais grave: **gabarito na opção errada** (crf-q8, pr-q8) + opções equivalentes
+  (lq-q4: contrapositiva marcada como errada). Retargets de colisão intra-bloco: 9 questões.
+- Extra: 83 descrições EN de vídeos ainda em português → traduzidas e aplicadas (par block+url).
+- Gates verdes nos dois commits: P1–P8 · v3=289 falhas=0 · escada=290 · 137 testes · svelte-check 0/0 · build 290.
+
 ## Próximo
 
-- Aplicar os achados das 4 frentes de revisão (conser citando bloco + trecho) e commitar verde.
 - **C2 (Python) sob a mesma premissa** — é o próximo campo da rampa: é onde o código de verdade começa.
