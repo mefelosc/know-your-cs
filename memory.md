@@ -244,3 +244,17 @@ C2/C3 como estão. O campo ganha entradas paralelas (arbusto), de propósito.
   decisões de notação (Unicode), qids (prefixos novos p/ renomeados e novos),
   escopo do fora (trigonometria/teoria da informação/diagonalização ficam de
   fora de propósito; registrado na §8.6 da pesquisa).
+
+- 26/09 (madrugada): rascunhos completos em 2 ondas de subagents (deleg_ff0ca002,
+  10 blocos, 52min; deleg_788c11d9, 7 blocos, 1h21min) — 85 arquivos em notes/.
+  Precheck 17/17 + dry-run individual 17/17 verdes. O ensaio `--dry` do script
+  estrutural pegou 2 bugs antes do real (scrub corrompia prefixo — `potencias-raizes`
+  contido em `potencias-raizes-logaritmos` — e narrowing) e o scrub ganhou fronteira
+  de id. Aplicado: estrutura + apply_curriculum (290 blocos) + split; ESCADA_TOPICS
+  290 / V3_TOPICS 289 (edição via AST); FAQ recalculado (440 mil palavras, 2.900
+  questões, 1.399 recursos pt); teste novo do C1. Gates: P1–P8 ok, v3=289 falhas=0,
+  escada=290, 137 testes, svelte-check 0/0, build 290. **Commit `b00e4b2` + push.**
+- 26/09 (05:45): revisão de leitura disparada em 4 frentes (deleg_09d49fa1:
+  C1-pt, C1-en, C1-quizzes, C0-final); achados entram como commit de conserto.
+- Pendências: aplicar achados da revisão; atualizar relatorio/maratona-17 com o
+  resultado; próximo campo é o **C2 (Python)** na mesma premissa.
