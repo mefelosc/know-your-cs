@@ -72,7 +72,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c1',
-    blockIds: ['fracoes-porcentagem', 'potencias-raizes', 'algebra-basica', 'funcoes-e-graficos', 'notacao-matematica', 'logica-discreta', 'conjuntos-funcoes', 'teoria-numeros', 'prob-estatistica', 'algebra-linear', 'calculo-otimizacao', 'combinatoria-inducao', 'recorrencias-series', 'grafos-intro', 'big-o'],
+    blockIds: ['fracoes-razoes-porcentagem', 'potencias-raizes-logaritmos', 'algebra-basica', 'funcoes-e-graficos', 'somas-e-series', 'logica-e-quantificadores', 'provas-e-contraexemplos', 'conjuntos-relacoes-funcoes', 'inducao-e-recursao', 'contagem-e-combinatoria', 'teoria-numeros', 'grafos-intro', 'prob-estatistica', 'algebra-linear', 'calculo-otimizacao', 'big-o', 'recorrencias-divide-conquer'],
     pt: {
       name: 'Campo 1 — Matemática',
       tagline: 'A matemática que o código cobra. Pode correr em paralelo desde o início.',

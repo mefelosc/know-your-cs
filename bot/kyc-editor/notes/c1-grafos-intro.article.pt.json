@@ -1,0 +1,212 @@
+[
+ {
+  "type": "lede",
+  "text": "Mapa de metrô, rede de amigos, ordem de instalação de pacotes: pontos ligados por linhas estão em todo lugar, e têm matemática própria. Vértice é o ponto, aresta é a ligação, e atravessar sem se perder é algoritmo. Este bloco desenha o grafo, apresenta as regras do desenho e mostra como caminhar dentro dele."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 1 — A história primeiro: o passeio impossível de Königsberg"
+ },
+ {
+  "type": "paragraph",
+  "text": "Em 1736, a cidade de Königsberg tinha sete pontes ligando duas margens e duas ilhas, e o passatempo da vez era atravessar todas sem repetir nenhuma. [Leonhard Euler](https://pt.wikipedia.org/wiki/Leonhard_Euler) provou que o passeio não existe sem tentar nenhum caminho: olhou para os graus. Se toda chegada tem uma saída, quem sobra são os pontos de grau ímpar, e havia quatro deles. É o [problema das sete pontes](https://pt.wikipedia.org/wiki/Sete_pontes_de_K%C3%B6nigsberg), o primeiro artigo de [teoria dos grafos](https://pt.wikipedia.org/wiki/Teoria_dos_grafos)."
+ },
+ {
+  "type": "paragraph",
+  "text": "O resto da história é uma fila de problemas teimosos. Em 1852, Francis Guthrie conjectura que quatro cores bastam para pintar qualquer mapa, e a prova só sai em 1976, com Appel e Haken e muita máquina: é o [teorema das quatro cores](https://pt.wikipedia.org/wiki/Teorema_das_quatro_cores). Em 1959, Edsger Dijkstra publica o [algoritmo do caminho mais curto](https://pt.wikipedia.org/wiki/Algoritmo_de_Dijkstra), que hoje roda dentro de GPS e de roteadores sem ninguém notar."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 2 — Por dentro: vértice, aresta e o aperto de mão"
+ },
+ {
+  "type": "paragraph",
+  "text": "Um [grafo](https://pt.wikipedia.org/wiki/Grafo) é um conjunto de pontos com linhas ligando pares deles: cidade e estrada, pessoa e amizade, tarefa e dependência. O ponto se chama vértice, a linha se chama aresta, e o [grau](https://pt.wikipedia.org/wiki/Grau_(teoria_dos_grafos)) conta quantas arestas encostam no vértice, com o laço valendo 2. A conta mais rápida do assunto é o lema do aperto de mão: a soma dos graus é sempre o dobro do número de arestas, porque cada aresta segura em duas pontas."
+ },
+ {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/UndirectedDegrees.svg/960px-UndirectedDegrees.svg.png",
+  "credit": "Melchoir, CC BY-SA 4.0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:UndirectedDegrees.svg",
+  "type": "image",
+  "alt": "Grafo não orientado com o grau anotado em cada vértice",
+  "caption": "Cada vértice carimba seu grau: some todos e dá o dobro das arestas, o aperto de mão em desenho."
+ },
+ {
+  "type": "paragraph",
+  "text": "Dois conceitos organizam o resto: um [caminho](https://pt.wikipedia.org/wiki/Caminho_(teoria_dos_grafos)) é uma sequência de vértices ligados por arestas, e um [ciclo](https://pt.wikipedia.org/wiki/Ciclo_(teoria_dos_grafos)) é um caminho que volta ao ponto de partida. O [passeio de Euler](https://pt.wikipedia.org/wiki/Caminho_euleriano) generaliza a pergunta de Königsberg: percorrer cada aresta exatamente uma vez é possível quando nenhum vértice tem grau ímpar, ou quando exatamente dois têm, e aí o trajeto sai de um deles e termina no outro."
+ },
+ {
+  "type": "paragraph",
+  "text": "A [conectividade](https://pt.wikipedia.org/wiki/Conectividade_(teoria_dos_grafos)) mede se o grafo é um bloco só: num grafo não-dirigido ela vale quando existe caminho entre qualquer par de vértices, e num [grafo orientado](https://pt.wikipedia.org/wiki/Grafo_orientado) o mesmo cuidado exige caminho nos dois sentidos. Duas famílias merecem nome: a [árvore](https://pt.wikipedia.org/wiki/%C3%81rvore_(teoria_dos_grafos)), conexa e sem ciclos, com exatamente n − 1 arestas entre n vértices; e o grafo acíclico dirigido, o DAG, que aceita uma [ordenação topológica](https://pt.wikipedia.org/wiki/Ordena%C3%A7%C3%A3o_topol%C3%B3gica), a fila de tarefas em que toda dependência vem antes de quem depende dela."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 3 — Na prática: representar, caminhar e colorir"
+ },
+ {
+  "type": "paragraph",
+  "text": "Na bancada, tudo começa pela representação: a [lista de adjacência](https://pt.wikipedia.org/wiki/Lista_de_adjac%C3%AAncia) guarda, para cada vértice, a lista dos vizinhos, e é a escolha barata quando o grafo é esparso; a [matriz de adjacência](https://pt.wikipedia.org/wiki/Matriz_de_adjac%C3%AAncia) guarda o quadro de ligações dois a dois, e compensa quando o grafo é denso. Uma responde 'quem é vizinho de quem' com pouca memória; a outra responde 'existe ligação entre estes dois' numa leitura só."
+ },
+ {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Breadth-first-tree.svg/960px-Breadth-first-tree.svg.png",
+  "credit": "Alexander Drichel, CC BY 3.0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Breadth-first-tree.svg",
+  "type": "image",
+  "alt": "Árvore de busca em largura expandindo por camadas",
+  "caption": "A busca em largura expande por ondas: cada camada, os vizinhos dos vizinhos, e a árvore mostra a ordem exata da visita."
+ },
+ {
+  "type": "paragraph",
+  "text": "A travessia mais didática é a [busca em largura](https://pt.wikipedia.org/wiki/Busca_em_largura): visita a origem, depois os vizinhos, depois os vizinhos dos vizinhos, com uma fila impondo a ordem das ondas. É ela que descobre componentes, mede distâncias em número de saltos e alimenta a ordenação topológica; a busca em profundidade é a irmã que troca a fila por uma pilha."
+ },
+ {
+  "type": "paragraph",
+  "text": "A [coloração de grafos](https://pt.wikipedia.org/wiki/Colora%C3%A7%C3%A3o_de_grafos) é o outro primeiro problema: dar cores aos vértices com vizinhos sempre de cores diferentes, usando o mínimo delas. Duas cores já resolvem muito: um grafo é [bipartido](https://pt.wikipedia.org/wiki/Grafo_bipartido) quando se divide em dois times sem aresta dentro do time, e isso serve de imediato para escalas, conflitos e pareamento."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 4 — Onde isto se encaixa e para que serve: o grafo em todo o resto do curso"
+ },
+ {
+  "type": "paragraph",
+  "text": "Grafo é o modelo padrão de relação, e o curso repete o desenho em lugares diferentes: o histórico do Git é um grafo acíclico dirigido, e instalar pacotes é ordenar dependências; planos de consulta, no Campo 7, e topologia de rede, no Campo 11, são o mesmo desenho com outro nome. Os algoritmos do Campo 3, como o caminho mínimo e a ordenação, são o passo seguinte direto."
+ },
+ {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Undirected_NetworkX_Graph.png/500px-Undirected_NetworkX_Graph.png",
+  "credit": "CC0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Undirected_NetworkX_Graph.png",
+  "type": "image",
+  "alt": "Grafo não dirigido de exemplo",
+  "caption": "Uma teia de nós e ligações: grafos estão em rotas, redes sociais e dependências por todo o curso."
+ },
+ {
+  "type": "paragraph",
+  "text": "Por baixo de cada aplicação mora uma pergunta de otimização: qual é a rota mais barata, quantas cores bastam, em que ordem instalar. A resposta vem de uma travessia sobre a estrutura, e é por isso que representar bem o grafo decide o custo do resto."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 5 — Armadilhas clássicas: a lista negra do desenho"
+ },
+ {
+  "type": "paragraph",
+  "text": "As armadilhas começam no desenho: o laço conta 2 no grau e arestas paralelas contam uma cada; num grafo orientado, ir não implica voltar, e 'conexo' vira outro conceito, a conexidade forte; e uma árvore precisa ser conexa, porque um grafo sem ciclos com dois pedaços soltos é floresta, não árvore. O peso também não se confunde com o número de saltos: a rota com menos arestas pode custar mais caro que a rota com mais arestas baratas."
+ },
+ {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Shortest_path_example_graph.png/960px-Shortest_path_example_graph.png",
+  "credit": "CC0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Shortest_path_example_graph.png",
+  "type": "image",
+  "alt": "Grafo pequeno com pesos nas arestas",
+  "caption": "Um grafo com pesos nas arestas: procurar a rota mais barata é contar custo, e o custo não acompanha o número de saltos."
+ },
+ {
+  "type": "paragraph",
+  "text": "A defesa é conferir o desenho antes de calcular: some os graus e confira o dobro das arestas; confira a paridade antes de prometer passeio de Euler; e pergunte que pergunta o modelo responde, se é rota mais curta, ordem de tarefas ou partição em cores. Desenho errado, conta errada."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 6 — Exemplo guiado: o bairro, o grafo e a ordem"
+ },
+ {
+  "type": "paragraph",
+  "text": "Pegue o bairro: escola ligada à praça e ao mercado; a praça ligada ao parque; o mercado ligado ao parque. São 4 vértices e 4 arestas, e a soma dos graus é 2 + 2 + 2 + 2 = 8, exatamente o dobro de 4; como todos os graus são pares, existe passeio de Euler. A busca em largura a partir da escola visita na ordem escola, praça, mercado, parque, sem repetir ninguém. Compare com o teto de ligações: sete pontos todos ligados entre si somam C(7, 2) = 21 arestas."
+ },
+ {
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Complete_graph_K7.svg/960px-Complete_graph_K7.svg.png",
+  "credit": "Domínio público / Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Complete_graph_K7.svg",
+  "type": "image",
+  "alt": "Grafo completo K7",
+  "caption": "O grafo completo K7: todo mundo ligado a todo mundo, 21 arestas num grafo de 7 vértices."
+ },
+ {
+  "type": "paragraph",
+  "text": "Confira o aperto de mão (8 = 2 × 4), a ordem da visita e o grafo completo como teto. Leve para a revisão estes conceitos: grafo, grau, caminho, árvore e ordenação topológica; o aprofundamento de busca, cores e rota fica no Campo 3."
+ },
+ {
+  "type": "timeline",
+  "title": "Linha do tempo",
+  "items": [
+   {
+    "year": "1736",
+    "title": "Euler e as pontes de Königsberg",
+    "text": "Euler prova que atravessar as sete pontes sem repetir é impossível, contando graus: a teoria dos grafos nasce de uma negativa."
+   },
+   {
+    "year": "1852–1976",
+    "title": "O teorema das quatro cores",
+    "text": "Guthrie aposta que quatro cores pintam qualquer mapa; Appel e Haken provam em 1976 com auxílio maciço de computador."
+   },
+   {
+    "year": "1959",
+    "title": "Dijkstra e o caminho mínimo",
+    "text": "Dijkstra publica o algoritmo do caminho mais curto: expandir o mais barato primeiro, a ideia que os mapas usam até hoje."
+   },
+   {
+    "year": "Hoje",
+    "title": "Grafos em produção",
+    "text": "Busca, mapas, redes e pacotes rodam sobre grafos: travessia e caminho mínimo executam bilhões de vezes por dia sem ninguém notar."
+   }
+  ]
+ },
+ {
+  "type": "keyTerms",
+  "title": "Conceitos-chave",
+  "items": [
+   {
+    "term": "Grafo",
+    "text": "Pontos com linhas ligando pares deles: o modelo de cidade e estrada, pessoa e amizade, tarefa e dependência."
+   },
+   {
+    "term": "Grau",
+    "text": "Quantas arestas encostam no vértice, com o laço valendo 2; a soma dos graus é sempre o dobro das arestas."
+   },
+   {
+    "term": "Caminho",
+    "text": "Sequência de vértices ligados por arestas; o mais curto entre dois pontos é a pergunta clássica da área."
+   },
+   {
+    "term": "Árvore",
+    "text": "Grafo conexo e sem ciclos, com exatamente n − 1 arestas entre n vértices; qualquer aresta a mais cria um ciclo."
+   },
+   {
+    "term": "Ordenação topológica",
+    "text": "A fila de tarefas de um grafo acíclico dirigido em que toda dependência vem antes de quem depende dela."
+   }
+  ]
+ },
+ {
+  "type": "figures",
+  "title": "Atores: quem desenhou o mapa",
+  "items": [
+   {
+    "name": "[Leonhard Euler](https://pt.wikipedia.org/wiki/Leonhard_Euler)",
+    "years": "1707–1783",
+    "role": "Grafos · 1736",
+    "text": "Resolveu as pontes de Königsberg mostrando o que não importa no desenho: roube o corte de detalhe."
+   },
+   {
+    "name": "[Paul Erdős](https://pt.wikipedia.org/wiki/Paul_Erd%C5%91s)",
+    "years": "1913–1996",
+    "role": "Grafos · 1959",
+    "text": "Provou resultados em grafos escrevendo com centenas de gente: roube a colaboração como método."
+   },
+   {
+    "name": "[Edsger Dijkstra](https://pt.wikipedia.org/wiki/Edsger_Dijkstra)",
+    "years": "1930–2002",
+    "role": "Caminhos · 1959",
+    "text": "Desenhou o caminho mais curto sem computador à mão: roube a preguiça produtiva de projetar antes de programar."
+   }
+  ]
+ },
+ {
+  "type": "video",
+  "title": "Fundamentos Matemáticos para Computação - Grafos e suas representações (UNIVESP)",
+  "youtubeId": "YiTF-Z2YE_U"
+ },
+ {
+  "type": "callout",
+  "title": "Para levar",
+  "text": "Desenhe um grafo do seu caminho diário e confira o aperto de mão à mão; depois escreva a ordem de dependências de uma instalação em voz alta. Antes de calcular, pergunte que pergunta o desenho responde."
+ }
+]

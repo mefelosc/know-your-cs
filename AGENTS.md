@@ -93,16 +93,16 @@ atalho: a sequência é sugestão forte, não prisão.
 - Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
 - Rotas: `/` (home + chamada da Jornada — o card “breve história” leva ao bloco 1,
-  `/bloco/historia-da-computacao`), `/campos` (holofote dos 22 campos com cadeado),
+  `/bloco/historia-da-computacao`), `/campos` (holofote dos 17 campos com cadeado),
   `/campo/[id]`, `/bloco/[id]` (pré-renderizadas; `prerender = true` no layout).
   Rotas antigas viram redirects estáticos (meta refresh + `location.replace` + link,
   `adapter-static` não faz 301 de servidor): `/capitulos` → `/campos`,
   `/semestre/:id` → `/campo/:id`, `/topic/:id` → `/bloco/:id` (este último pós-handoff).
   Rotas mortas removidas em 2026-09-09 (opção B do dono: só Jornada): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
-- Camada de campos: `src/lib/fields.ts` (22 campos C0–C21, 273 blocos; funções puras
+- Camada de campos: `src/lib/fields.ts` (17 campos C0–C15+C4b, 290 blocos; funções puras
   cobertas por `fields.test.ts`, trilho via `fieldOrder`/`blockNeighbors`); palavra rotativa em
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
-- Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X", C0–C21);
+- Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X", C0–C15+C4b);
   unidade = **Bloco** (Block, não Aula/Etapa/Tópico); Quiz (não Prova); quiz 3 partes =
   Fundamentos → Aplicação → Armadilhas. "Roadmap"/"fase" não aparecem na UI. PT-BR e EN via `src/lib/i18n.ts` (paridade rígida).
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), remote privado
@@ -114,7 +114,13 @@ atalho: a sequência é sugestão forte, não prisão.
 
 ## Fila de entregas (ordem sugerida)
 
-1. **Expansão dos campos (62 → 160 → 273 blocos, 22 campos C0–C21, 2026-09-06/09)** — pedido do dono
+1. **Reformulação didática dos Campos 0 e 1 (2026-09-25/26)** — premissa do dono:
+   rampa bottom-up sem atalho, cada bloco um pré-requisito bem explicado, zero código
+   real no início. C0 = 17 blocos pré-código (`62f6c14`); C1 = 17 blocos de matemática
+   (mesma premissa). Artefatos: `bot/kyc-editor/notes/c0-*`/`c1-*` (pesquisas, briefs,
+   runbook, rascunhos) e toolchain `kyc_c0_*`/`kyc_c1_*`. FAQ e testes com 290 blocos.
+   Próximo da fila: C2 (Python) sob a mesma premissa.
+2. **Expansão dos campos (62 → 160 → 273 blocos, 16 campos C0–C15, 2026-09-06/09)** — pedido do dono
    ("campos vazios"): +98 blocos em 16 commits (1 commit por campo, sempre verde),
    ordem de aprendizado redesenhada por campo (setup cedo, top-down em redes,
    Nand2Tetris I no C4, DDIA/6.824 no C11, OSSU/roadmap.sh como guia).
@@ -131,7 +137,7 @@ atalho: a sequência é sugestão forte, não prisão.
    datas, termos, gabaritos, opções, código e URLs congelados, validador em
    `/tmp/opencode/humanify/validate_h.py`) + 3 gabaritos corrigidos (`so-q6`,
    `dm-q6`, `gadv-q6`).
-2. **Expansão do currículo (28 → 62 tópicos, 2026-09-05/06)** — cobertura além do plano
+3. **Expansão do currículo (28 → 62 tópicos, 2026-09-05/06)** — cobertura além do plano
    original; cada novo com pacote completo ×2 idiomas (capa, verbete ~18 blocos,
    embed + 1 vídeo em lista, leitura, livro, prova de 7 com ordering —
    padrão desde 2026-09-06 é 10q). Estado por área em 2026-09-06 (fila P0 do
@@ -148,9 +154,9 @@ atalho: a sequência é sugestão forte, não prisão.
    `hci-ux`, `consenso-raft`, `sockets-pratica` (antes: seções-degrau).
    Referência pronta: `historia-da-computacao` (18 blocos, capa, `figures`, 2 vídeos,
    6 questões pt/en (10 desde 2026-09-06).
-3. Perfis locais com código simples (multiusuário no mesmo navegador, sem backend).
-4. Backend (Supabase) com contas anônimas por código — SÓ quando abrir ao público.
-5. Abertura do repo (templates, CoC, CI).
+4. Perfis locais com código simples (multiusuário no mesmo navegador, sem backend).
+5. Backend (Supabase) com contas anônimas por código — SÓ quando abrir ao público.
+6. Abertura do repo (templates, CoC, CI).
 
 ## Perfil do bot (kyc-editor)
 
@@ -206,7 +212,7 @@ atalho: a sequência é sugestão forte, não prisão.
 
 ## Template Jornada›Campo›Bloco (2026-09-10, autorizado pelo dono)
 
-- Hierarquia: Jornada (produto/landing) › Campo (22, C0–C21) › Bloco (273 unidades).
+- Hierarquia: Jornada (produto/landing) › Campo (17, C0–C15+C4b) › Bloco (290 unidades).
 - Página do bloco (`/bloco/[id]`): barra 3px fixa + breadcrumb `know-your-cs / {campo} /
   bloco N/M` + capa 16:9 + H1 + `why` 1.25rem âmbar + chips (✓ concluída · quiz % ·
   vistos N/M · ✦/◐) + abas [Estudar | Quiz] + coluna ~75ch (tipografia 1.05rem/1.7)

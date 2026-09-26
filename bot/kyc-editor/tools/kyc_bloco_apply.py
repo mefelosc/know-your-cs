@@ -55,19 +55,24 @@ def main() -> None:
     dry = "--dry" in sys.argv
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) != 1:
-        raise SystemExit("uso: kyc_bloco_apply.py <block-id> [--dry] [--fora=X,Y]")
+        raise SystemExit(
+            "uso: kyc_bloco_apply.py <block-id> [--dry] [--fora=X,Y] [--prefix=c0|c1]"
+        )
     bid = args[0]
     fora = set()
+    pref = "c0"
     for a in sys.argv[1:]:
         if a.startswith("--fora="):
             fora = set(a.split("=", 1)[1].split(","))
+        elif a.startswith("--prefix="):
+            pref = a.split("=", 1)[1]
     errs: list[str] = []
 
-    art_pt = load(NOTES / f"c0-{bid}.article.pt.json")
-    art_en = load(NOTES / f"c0-{bid}.article.en.json")
-    quiz_pt = load(NOTES / f"c0-{bid}.quiz.pt.json")
-    quiz_en = load(NOTES / f"c0-{bid}.quiz.en.json")
-    meta = load(NOTES / f"c0-{bid}.meta.json")
+    art_pt = load(NOTES / f"{pref}-{bid}.article.pt.json")
+    art_en = load(NOTES / f"{pref}-{bid}.article.en.json")
+    quiz_pt = load(NOTES / f"{pref}-{bid}.quiz.pt.json")
+    quiz_en = load(NOTES / f"{pref}-{bid}.quiz.en.json")
+    meta = load(NOTES / f"{pref}-{bid}.meta.json")
 
     # 1. Lint de artigo nos dois idiomas.
     for lang, art in (("pt", art_pt), ("en", art_en)):

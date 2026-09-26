@@ -44,6 +44,18 @@ describe('curriculum integrity', () => {
     ]);
   });
 
+  it('C1 is the 17-block math ramp (reformed 2026-09-26)', () => {
+    const c1 = langs.pt.find((a) => a.id === 'c1')!;
+    expect(c1.blocks.map((b) => b.id)).toEqual([
+      'fracoes-razoes-porcentagem', 'potencias-raizes-logaritmos', 'algebra-basica',
+      'funcoes-e-graficos', 'somas-e-series', 'logica-e-quantificadores',
+      'provas-e-contraexemplos', 'conjuntos-relacoes-funcoes', 'inducao-e-recursao',
+      'contagem-e-combinatoria', 'teoria-numeros', 'grafos-intro',
+      'prob-estatistica', 'algebra-linear', 'calculo-otimizacao', 'big-o',
+      'recorrencias-divide-conquer'
+    ]);
+  });
+
   it('keyTerms blocks have the documented schema and are not empty', () => {
     for (const areas of Object.values(langs)) {
       for (const t of areas.flatMap((a) => a.blocks)) {

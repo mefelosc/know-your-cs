@@ -1,9 +1,9 @@
-# memory.md — know-your-cs (contrato do Campo 0)
+# memory.md — know-your-cs (contratos dos Campos 0 e 1)
 
-> Fonte da premissa do C0. Criado em 25/09/2026 por decisão do dono.
-> O `AGENTS.md` continua sendo a memória geral do projeto; este arquivo
-> guarda TUDO sobre a reformulação do Campo 0: premissa, régua, ordem,
-> pesquisa e log de decisões.
+> Fonte das premissas de reformulação (C0 em 25/09, C1 em 26/09). O
+> `AGENTS.md` continua sendo a memória geral do projeto; este arquivo
+> guarda TUDO sobre as reformulações: premissa, régua, ordem, pesquisa e
+> log de decisões de cada campo.
 
 ## Premissa (decisão do dono, 25/09)
 
@@ -162,3 +162,85 @@ hardware → programa → lógica → bancada → ferramentas → capstone.
   (segunda passada completa de leitor iniciante nos 17 blocos) antes de
   considerar pronto; usar todo o tempo disponível, sem pressa.
 - 24/09: ver `docs/campo-0-reformulacao.md` (auditoria e checklist de prontidão).
+
+## Campo 1 — Matemática (reformulação 26/09, mesma premissa do C0)
+
+Premissa replicada do C0: refazer o campo inteiro sob a régua "cada bloco é um
+pré-requisito bem explicado do resto", liberdade total para criar/fundir/remover,
+zero código real (Python começa no C2) e **matemática em notação Unicode**
+(o site não renderiza LaTeX; zero katex/mathjax no código).
+
+### Pesquisa (5 frentes, `c1-pesquisa-*.md`, tudo verificado)
+- **Ordem**: 9 fontes (6.042/MCS, Book of Proof, Velleman, Concrete Mathematics,
+  Rosen, MML, TYSCS, OSSU, Khan) → 3 movimentos (linguagem das grandezas →
+  rigor discreto → ferramentas do código). Proposta de 17 blocos com lint
+  simulado (0 violações, 290 blocos, escada de faixas idêntica).
+- **Livros**: 22 fichas + canon BR (FME, Guidorizzi, Boldrini, Elon, SBM);
+  vereditos: `notacao-matematica` morre; provas viram bloco próprio; indução
+  separa de combinatória; estatística descritiva entra em prob-estatistica;
+  trigonometria e teoria da informação não entram (ficam nas rotas citadas).
+- **Trilhas/método**: "rota se cita, bancada se ensina" vale no C1; bancada =
+  prova curta, contraexemplo, concreto antes do abstrato, psets com gabarito,
+  caderno de provas/erros, revisão espaçada de derivações; software só citado.
+  Capacidades de saída (5): prova curta; indução e recorrência; contar e
+  modelar incerteza; ler notação e traduzir para pseudocódigo; precificar
+  algoritmo (O/Ω/Θ).
+- **Mídia**: banco PT (108 candidatos; UNIVESP/Ferretto/Equaciona à frente) e
+  EN (105; 3B1B/Khan/MIT); 60/60 vídeos atuais vivos; 4 diagramas Commons
+  PD/CC0 verificados; substitutos para vídeos fracos anotados nos bancos.
+
+### Ordem canônica nova (17 blocos)
+1. `fracoes-razoes-porcentagem` (R; era fracoes-porcentagem)
+2. `potencias-raizes-logaritmos` (R; era potencias-raizes)
+3. `algebra-basica` (M)
+4. `funcoes-e-graficos` (M)
+5. `somas-e-series` (N; absorve somatório de notacao-matematica + séries de recorrencias-series)
+6. `logica-e-quantificadores` (R; era logica-discreta)
+7. `provas-e-contraexemplos` (N)
+8. `conjuntos-relacoes-funcoes` (R; era conjuntos-funcoes)
+9. `inducao-e-recursao` (N; absorve indução de combinatoria-inducao)
+10. `contagem-e-combinatoria` (N; absorve contagem de combinatoria-inducao)
+11. `teoria-numeros` (M)
+12. `grafos-intro` (M)
+13. `prob-estatistica` (M; absorve estatística descritiva)
+14. `algebra-linear` (M)
+15. `calculo-otimizacao` (M)
+16. `big-o` (M)
+17. `recorrencias-divide-conquer` (N; absorve T(n) de recorrencias-series)
+
+Removidos: `notacao-matematica`, `combinatoria-inducao`, `recorrencias-series`.
+(R = renomeado, M = mantido, N = novo; herança de capa/mídia no brief.)
+
+### Arestas de requires (≤3; detalhe na §8.3 da pesquisa)
+1:[] 2:[1] 3:[2] 4:[3] 5:[3,4] 6:[proposicoes-e-conectivos] 7:[6] 8:[6,4]
+9:[7,8] 10:[8] 11:[9,10] 12:[8,9] 13:[10,5] 14:[3,4] 15:[14,4]
+16:[5,6,4] 17:[9,16]. Profundidades 0–7; C1 segue faixa 2; big-o em 5 mantém
+C2/C3 como estão. O campo ganha entradas paralelas (arbusto), de propósito.
+
+### Ajustes fora do C1 (mesmo commit)
+- 4 arestas remapeadas: recursao (C3) ← inducao-e-recursao; algebra-booleana
+  (C4), automatos (C8), computabilidade (C10) ← logica-e-quantificadores.
+- Conserto do C13: nlp-classico ganha estruturas-essenciais (C2) de pai
+  (P6 violaria após prob-estatistica ir a profundidade 7).
+- Opcionais NÃO aplicados (anotados): cripto-simetrica ← teoria-numeros;
+  busca-planejamento ← grafos-intro.
+
+### Migração técnica (padrão C0)
+- `kyc_bloco_apply.py --prefix=c1` por bloco, com `--fora` = id antigo
+  (renomeados) ou doadores (novos: somas←notacao+rs; inducao/contagem←ci; rdc←rs).
+- `kyc_c1_estrutura.py`: aplica os 17, remove 7 IDs das fontes, cria 9 conchas
+  (5 novos + 4 renomeados, estes herdam books/readings por COPY), reordena,
+  remapeia arestas externas, sincroniza fields/trilhas e roda o scrub.
+- qids: 8 mantidos preservam os 10 qids; renomeados/novos com prefixo novo
+  (frp, prl, lq, crf, ses, pce, inr, cbn, rdc).
+- Selo `depth`: 1 no trio base (1–3), 2 no resto do campo.
+- Livros/leituras: precedente C0 — mantidos ficam como estão; novos ganham
+  curadoria da pesquisa; renomeados herdam (COPY).
+- Scrub: 181 menções aos 7 IDs antigos em data/ + src/lib (122 renomeados,
+  59 dissolvidos); mecânico para renomeados, com relatório para os dissolvidos.
+
+### Log C1
+- 26/09: recon; pesquisa em 5 frentes (deleg_6f56df7d, 39min); síntese;
+  decisões de notação (Unicode), qids (prefixos novos p/ renomeados e novos),
+  escopo do fora (trigonometria/teoria da informação/diagonalização ficam de
+  fora de propósito; registrado na §8.6 da pesquisa).
