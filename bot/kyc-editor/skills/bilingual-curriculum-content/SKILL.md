@@ -125,6 +125,20 @@ comentário dizia `# HALTS in 2 steps`, a saída real era `PARA em 2 passos`).
   tem de ficar idêntica pt/en; o dado de exemplo pode diferir legitimamente (formato de
   log brasileiro contra inglês).
 
+## Auditoria em modo orçamento: onde o dinheiro vaza
+
+O dono paga limite mensal medido no provider. Pipeline cheio (6 pesquisas + 3×5
+escritores + 4 revisores por campo) queimou ~20% do mês numa madrugada. Regra permanente:
+**sem maratonas e sem ondas de subagents por padrão**; subagent só 1–2 pontuais e A
+PEDIDO EXPLÍCITO. Na prática isso significa: triage automático por script em vez de
+onda de leitores, e leitura cheia só dos achados que o triage marcou como risco. As
+frentes caras viram versão econômica (pesquisa em 2–4 fontes lidas direto, curadoria
+inline com as mesmas réguas).
+
+- **Relatório e `maratona-*.md` ficam stale no mesmo dia.** Fechou uma frente? Atualiza
+  a tabela de estado no topo. Relatório de rodada anterior que ninguém reescreve é pior
+  que nenhum: leva a próxima sessão a repetir trabalho já feito.
+
 ## Pitfalls
 
 - **`kyc_apply_edits.py` compara contra o arquivo, então `old` sobrepostos falham.** Duas
