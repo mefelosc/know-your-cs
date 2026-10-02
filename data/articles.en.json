@@ -5312,7 +5312,7 @@
     {
       "type": "code",
       "language": "python",
-      "code": "def verifica(programa, entrada, limite=1000):\n    passos = 0\n    gen = programa(entrada)\n    try:\n        while passos < limite:\n            next(gen)\n            passos += 1\n        return \"PASSOU-DO-LIMITE\"\n    except StopIteration:\n        return f\"PARA em {passos + 1} passos\"\n\ndef termina(x):\n    yield 1\n\ndef gira(x):\n    while True:\n        yield 0\n\nprint(verifica(termina, None))  # HALTS in 2 steps\nprint(verifica(gira, None))     # OVER-LIMIT (and no limit changes that)"
+      "code": "def verifica(program, input_, limit=1000):\n    steps = 0\n    gen = program(input_)\n    try:\n        while steps < limit:\n            next(gen)\n            steps += 1\n        return \"OVER-LIMIT\"\n    except StopIteration:\n        return f\"HALTED in {steps + 1} steps\"\n\ndef termina(x):\n    yield 1\n\ndef gira(x):\n    while True:\n        yield 0\n\nprint(verifica(termina, None))  # HALTS in 2 steps\nprint(verifica(gira, None))     # OVER-LIMIT (and no limit changes that)"
     },
     {
       "type": "list",
@@ -23914,7 +23914,7 @@
     {
       "type": "code",
       "language": "python",
-      "code": "def total_itens(pedido):\n    return sum(i[\"qtd\"] * i[\"preco\"] for i in pedido[\"itens\"])\n\ndef eh_vip(cliente):\n    return cliente.get(\"nivel\") == \"VIP\"\n\ndef fechar_pedido(pedido, cliente):\n    total = total_itens(pedido)\n    return total * 0.9 if eh_vip(cliente) else total"
+      "code": "def total_itens(pedido):\n    return sum(i[\"qtd\"] * i[\"preco\"] for i in pedido[\"itens\"])\n\ndef eh_vip(cliente):\n    return cliente.get(\"level\") == \"VIP\"\n\ndef fechar_pedido(pedido, cliente):\n    total = total_itens(pedido)\n    return total * 0.9 if eh_vip(cliente) else total"
     },
     {
       "type": "timeline",
@@ -28356,7 +28356,7 @@
     {
       "type": "code",
       "language": "python",
-      "code": "import hmac, hashlib\nchave = 'segredo-combinado-antes'.encode()\nmsg = 'pagar R$ 100, conta 42'.encode()\nselo = hmac.new(chave, msg, hashlib.sha256).hexdigest()\nprint('selo:', selo)  # answer: cb6ce543...\nprint('adulterado:', hmac.new(chave, msg.replace(b'100', b'900'), hashlib.sha256).hexdigest())  # answer: aae0c931...\nprint('iguais?', hmac.compare_digest(selo, hmac.new(chave, msg, hashlib.sha256).hexdigest()))  # answer: True"
+      "code": "import hmac, hashlib\nkey = 'segredo-combinado-antes'.encode()\nmsg = 'pagar R$ 100, conta 42'.encode()\ntag = hmac.new(key, msg, hashlib.sha256).hexdigest()\nprint('tag:', tag)  # answer: cb6ce543...\nprint('tampered:', hmac.new(key, msg.replace(b'100', b'900'), hashlib.sha256).hexdigest())  # answer: aae0c931...\nprint('equal?', hmac.compare_digest(tag, hmac.new(key, msg, hashlib.sha256).hexdigest()))  # answer: True"
     },
     {
       "type": "paragraph",
@@ -28915,7 +28915,7 @@
     {
       "type": "code",
       "language": "python",
-      "code": "import hashlib, hmac, os, time\nsegredo = os.urandom(32)\nsessao = hmac.new(segredo, b\"usuario:ana\", hashlib.sha256).hexdigest()\nprint(\"sessao:\", sessao[:32] + \"...\")\ncont = int(time.time()) // 30\ntotp = hmac.new(b\"segredo-mfa\", str(cont).encode(), hashlib.sha1).hexdigest()[-6:]\nprint(\"totp agora:\", totp)\nok = hmac.compare_digest(sessao, hmac.new(segredo, b\"usuario:ana\", hashlib.sha256).hexdigest())\nprint(\"sessao valida:\", ok)"
+      "code": "import hashlib, hmac, os, time\nsecret = os.urandom(32)\nsession = hmac.new(secret, b\"user:ana\", hashlib.sha256).hexdigest()\nprint(\"session:\", session[:32] + \"...\")\ncont = int(time.time()) // 30\ntotp = hmac.new(b\"mfa-secret\", str(cont).encode(), hashlib.sha1).hexdigest()[-6:]\nprint(\"totp now:\", totp)\nok = hmac.compare_digest(session, hmac.new(secret, b\"user:ana\", hashlib.sha256).hexdigest())\nprint(\"session valid:\", ok)"
     },
     {
       "text": "Nobody should create the user's hundredth login, and [OAuth 2.0](https://en.wikipedia.org/wiki/OAuth) solves it elegantly: it separates who keeps the identity from who uses the service. In the authorization-code flow, your app sends the user to the provider (“sign in with your account”), the provider asks for consent, and returns a code your server swaps for an access token. Your app never sees the password; it receives a scoped token, minimum permission with a deadline (“read email”, never “everything forever”). The diagram below shows the full dance between user, client, provider and resource. And [JWT](https://en.wikipedia.org/wiki/JSON_Web_Token), the compact signed token, carries permissions inside itself: receivers verify the signature and trust, no database lookup per request, but trickier revocation. Choose wisely: centralized convenience charges the price of dependence.",
@@ -44396,7 +44396,7 @@
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n  char *s = \"riscado\";\n  unsigned long alvo = (unsigned long)s;\n  char linha[512];\n  FILE *m = fopen(\"/proc/self/maps\", \"r\");\n  while (fgets(linha, sizeof linha, m)) {\n    unsigned long a, b;\n    if (sscanf(linha, \"%lx-%lx\", &a, &b) == 2 && alvo >= a && alvo < b)\n      printf(\"regiao do literal: %s\", linha);\n  }\n  fclose(m);\n  printf(\"literal em %p\\n\", (void *)s);\n  fflush(stdout);\n  s[0] = 'X';   /* stamp broken: the page is read-only */\n  return 0;\n}\n"
+      "code": "#include <stdio.h>\n#include <string.h>\n\nint main(void) {\n  char *s = \"scratched\";\n  unsigned long alvo = (unsigned long)s;\n  char line[512];\n  FILE *m = fopen(\"/proc/self/maps\", \"r\");\n  while (fgets(line, sizeof line, m)) {\n    unsigned long a, b;\n    if (sscanf(line, \"%lx-%lx\", &a, &b) == 2 && alvo >= a && alvo < b)\n      printf(\"the literal range: %s\", line);\n  }\n  fclose(m);\n  printf(\"literal at %p\\n\", (void *)s);\n  fflush(stdout);\n  s[0] = 'X';   /* stamp broken: the page is read-only */\n  return 0;\n}\n"
     },
     {
       "type": "paragraph",
@@ -44957,7 +44957,7 @@
     {
       "type": "code",
       "language": "c",
-      "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <string.h>\n#include <sys/wait.h>\n\nstatic void linha(const char *rot) {\n  FILE *f = fopen(\"/proc/self/smaps_rollup\", \"r\");\n  char b[256];\n  while (f && fgets(b, sizeof b, f)) {\n    if (strncmp(b, \"Shared_Clean\", 12) == 0 || strncmp(b, \"Private_Dirty\", 13) == 0)\n      printf(\"%s %s\", rot, b);\n  }\n  if (f) fclose(f);\n  fflush(stdout);\n}\n\nint main(void) {\n  size_t n = 200u << 20;\n  char *p = malloc(n);\n  if (!p) return 1;\n  memset(p, 1, n);            /* the parent touches the whole yard */\n  linha(\"pai:\");\n  if (fork() == 0) {\n    linha(\"filho antes de escrever:\");\n    memset(p, 2, n);          /* the child writes over everything */\n    linha(\"filho depois de escrever:\");\n    _exit(0);\n  }\n  wait(NULL);\n  return 0;\n}\n"
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <string.h>\n#include <sys/wait.h>\n\nstatic void print_line(const char *rot) {\n  FILE *f = fopen(\"/proc/self/smaps_rollup\", \"r\");\n  char b[256];\n  while (f && fgets(b, sizeof b, f)) {\n    if (strncmp(b, \"Shared_Clean\", 12) == 0 || strncmp(b, \"Private_Dirty\", 13) == 0)\n      printf(\"%s %s\", rot, b);\n  }\n  if (f) fclose(f);\n  fflush(stdout);\n}\n\nint main(void) {\n  size_t n = 200u << 20;\n  char *p = malloc(n);\n  if (!p) return 1;\n  memset(p, 1, n);            /* the parent touches the whole yard */\n  print_line(\"parent:\");\n  if (fork() == 0) {\n    print_line(\"child before writing:\");\n    memset(p, 2, n);          /* the child writes over everything */\n    print_line(\"child after writing:\");\n    _exit(0);\n  }\n  wait(NULL);\n  return 0;\n}\n"
     },
     {
       "type": "paragraph",
