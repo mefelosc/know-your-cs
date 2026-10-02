@@ -97,7 +97,50 @@ Armadilhas pagas nesta frente:
   barra literal no código. Um "bug do Tailwind que não gera classe" quase sempre é
   medida errada — o build de produção é o árbitro (ele tem tudo que o fonte pede).
 
+## Português dentro do código EN: uma classe inteira que passa por traduzida
+
+O defeito mais sutil de um verbete bilíngue: a prosa está traduzida, os comentários
+do código estão traduzidos, e o **código em si** ainda tem identificador, string de
+exemplo e rótulo de saída em português. A varredura achou 21 blocos assim no atlas, e
+o pior **rodava e imprimia português contra o próprio comentário em inglês** (o
+comentário dizia `# HALTS in 2 steps`, a saída real era `PARA em 2 passos`).
+
+- **Varra com regex, mas confirme cada achado lendo o bloco.** Âncoras que não
+  aparecem em código inglês: `casaram`, `padrao`, `segredo`, `sessao`, `nivel`,
+  `usuario`, `passos`, `riscado`, `conexao`. Falso-positivo conhecido: `@media`
+  (at-rule de CSS), `#lista` (id no DOM), `linha` como variável plausível em C.
+- **A auditoria não vale nada sem EXECUTAR os exemplos.** Renomear identificador num
+  lugar e não no outro passa no diff e morre em execução (`NameError: name 'sessao' is
+  not defined`). Compilar/executar dentro do gerador é o que pega: Python via
+  subprocess, C via gcc, e comparar a saída impressa com o comentário que se diz gabarito.
+- **Traduza identificadores e rótulos de saída; NÃO traduza o dado de exemplo.** Quando
+  o comentário crava um hash (`# answer: cb6ce543…`), mudar a string hasheada invalida o
+  gabarito e o verbete passa a mentir — defeito pior que português não traduzido.
+  Identificadores e rótulos de `print` não entram no hash, então mudam de graça.
+- **O nome do arquivo é parte do exemplo.** Ele é traduzido por idioma (`media.py` PT →
+  `averages.py` EN, `memoria.py` → `identity.py`); 37 dos 39 cabeçalhos `.py` já eram
+  inglês, então traduzir é o precedente da casa. Mude no código, na prosa que nomeia o
+  arquivo e no callout de estudo, ou o bloco se contradiz.
+- **Paridade é de estrutura, não de cópia letra a letra.** A contagem de blocos por tipo
+  tem de ficar idêntica pt/en; o dado de exemplo pode diferir legitimamente (formato de
+  log brasileiro contra inglês).
+
 ## Pitfalls
+
+- **`kyc_apply_edits.py` compara contra o arquivo, então `old` sobrepostos falham.** Duas
+  edições com `old` dentro do mesmo array de artigo fazem a segunda errar o alvo: a
+  primeira já reescreveu o texto (erro `0 ocorrência(s)` e nada gravado). Emita **uma
+  edição por artigo** (`old` = o array serializado verbatim, `new` = o mesmo array com
+  os blocos corrigidos); sobreposição dentro de uma edição é normal.
+- **Nunca reserialize `data/articles.*.json` para montar a edição.** O arquivo faz
+  round-trip em `indent=2`, mas os *arrays de artigo* dentro dele usam `indent=4`, então
+  um `json.dumps(doc, indent=2)` global reflowa 759 linhas e tira o arquivo do formato
+  da casa — o que depois aborta o `kyc_bloco_apply` com `indent desconhecido`. Troque o
+  valor serializado do único campo dentro do texto do array e reconfirme o round-trip do
+  arquivo inteiro.
+- **Gerador que só escreve diff passa exemplo quebrado em silêncio.** Ponha o
+  compile/run dentro do gerador e aborte ali; cada troca de string declarada com
+  exatamente 1 ocorrência, e reconfira no arquivo em disco depois de aplicar.
 
 - **JSON indent varies per file in know-your-cs**: probe BOTH `indent=1` and `indent=2` with the round-trip check (`json.dumps(d, ensure_ascii=False, indent=N) + '\n' == raw`) before writing — `data/articles.*.json` round-trip on 1; `data/quiz-v2.*.json` and `data/curriculum.*.json`/`data/videos.*.json` on 2 (o `kyc_qfix.py` ainda assume 1 e aborta nesses arquivos). Never assume, or one write reformats the whole file.
 - **Reescrita de seção em `trilhas.ts`**: a ÚLTIMA seção do objeto `TRILHAS` fecha com `  ]` sem vírgula (`  ],?\n` no regex) — padrão com vírgula obrigatória falha só no último campo e o erro aparece como 'campo c15 não casou'.
