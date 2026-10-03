@@ -37,10 +37,12 @@ o campo do texto (`text` para prosa, `code` para código). Tipos em uso: `lede`,
 Regras de estrutura que os gates cobrem:
 
 - 6 headings de escada, na ordem, com subtítulo.
-- `timeline`: **4 itens**, ordem cronológica, `text` com média ≥ 60 chars.
-- `keyTerms`: **5 termos**, e cada `term` precisa aparecer **literal** no texto
-  antes do glossário (`lint_articles_v3`). Termo com parêntese ou sigla
-  expandida falha: escreva a frase que ensina o termo no degrau certo.
+- `timeline`: **4 itens** é o padrão da casa (o lint exige ordem cronológica e
+  média de `text` ≥ 60 chars; 5 itens também passa, como no `html-css` atual).
+- `keyTerms`: o lint exige **entre 3 e 8 itens**; o padrão da casa é 5. E cada
+  `term` precisa aparecer **literal** no texto antes do glossário
+  (`lint_articles_v3`). Termo com parêntese ou sigla expandida falha: escreva a
+  frase que ensina o termo no degrau certo.
 - `figures`: **mínimo 3 itens**, cada `name` com link wiki no idioma certo.
 - **Zero retratos.** Só objeto, diagrama, documento.
 - PT com **≥4 links wiki** (`pt.wikipedia.org`); EN com `en.wikipedia.org`.
@@ -109,3 +111,25 @@ python3 tools/lint_didatica.py <id>
 
 O `--dry` pega forma errada na origem. Se qualquer um reprovar, conserta e roda
 de novo — não entrega reprovado.
+
+Além dos lints, roda estas duas varreduras no seu bloco (elas pegam coisas que
+o lint não pega):
+
+```bash
+# mojibake: caractere de substituição (U+FFFD) e mojibake de utf-8 lido como latin-1
+grep -n $'\ufffd\|\xc3\x83\|\xe2\x80\x9c' <arquivo>
+
+# travessão de IA em prosa, preservando Etapa N — / Campo N — / intervalos
+python3 - <<'EOF'
+import json, re, sys
+art = json.load(open('data/articles.pt.json'))['<id>']
+CANON = re.compile(r'(Etapa\s+\d+\s+—|Campo\s+\d+[AB]?\s+—|\d\s*[–—-]\s*\d)')
+n = 0
+for b in art:
+    if b.get('type') in ('paragraph', 'list', 'callout', 'lede'):
+        t = CANON.sub('C', re.sub(r'`[^`]*`', 'CODE', b.get('text') or ''))
+        for m in re.finditer('—', t):
+            print('  TRAVESSÃO:', t[max(0,m.start()-50):m.start()+50]); n += 1
+print(f'  {n} ocorrência(s)')
+EOF
+```
