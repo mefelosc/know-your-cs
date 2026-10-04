@@ -1,0 +1,255 @@
+[
+ {
+  "type": "lede",
+  "text": "You type an address, the browser asks for a page, and the text that arrives carries tags saying what each thing is. In this block you write that first real page: a structure that makes sense without the styling, boxes that flow into one screen, and a layout that does not break when someone opens it on a phone."
+ },
+ {
+  "type": "heading",
+  "text": "Step 1 — History first: the page that split away from the program"
+ },
+ {
+  "type": "paragraph",
+  "text": "In 1991, [Tim Berners-Lee](https://en.wikipedia.org/wiki/Tim_Berners-Lee) put the first page of the [World Wide Web](https://en.wikipedia.org/wiki/World_Wide_Web) online at CERN. His actual idea was more internal than it sounds: documents that link to each other by an address, and a program that follows those links. The text of the page was [HTML](https://en.wikipedia.org/wiki/HTML), a generic markup, and the browser drew each tag with a visual style it invented at the time."
+ },
+ {
+  "type": "paragraph",
+  "text": "The detail that changes everything sits in that one sentence: a tag says what the thing is, not how it appears. A list is a list because it carries the list tag, not because somebody drew a list. That separation is what lets a text browser, a search engine and a person using a screen reader all understand the same page you see on the monitor."
+ },
+ {
+  "type": "paragraph",
+  "text": "Shortly after, presentation split away from content. In 1994 Håkon Wium Lie proposed cascading style sheets, [CSS](https://en.wikipedia.org/wiki/CSS): the document still says what each thing is, and a separate sheet says how it looks. The cascade is the rule that names the game: when two rules collide, the more specific one wins, and on a tie the last one does. Separating what from how is what let the same page work in 1994 and work on your phone today. That race was not academic: [Netscape](https://en.wikipedia.org/wiki/Netscape_Navigator), which dominated the market through the 1990s, and Microsoft's Internet Explorer were fighting over who got to decide the standard. When Explorer shipped bundled with Windows, the browser wars became a standards war too, and that pressure is what turned CSS into a W3C Recommendation in December 1996."
+ },
+ {
+  "type": "paragraph",
+  "text": "The second turn was [HTTP](https://en.wikipedia.org/wiki/HTTP), the protocol that lets a browser and a server talk. Every `link` you click is a request; every page that arrives is a response carrying a number that says whether it worked. You will not need to speak that protocol yet, but you need to know it exists: it is the reason `link`, `form` and, three blocks later, `fetch` make any sense."
+ },
+ {
+  "type": "heading",
+  "text": "Step 2 — How it works: the tag with meaning and the four-layer box"
+ },
+ {
+  "type": "paragraph",
+  "text": "Two ideas hold up this whole block. The first is semantics: picking the tag by the meaning of the thing, not by the shape you want. `<main>` is the main content, `<nav>` is the navigation, `<article>` is a self-contained piece of content. Swapping `nav` for `div` leaves the page with the same pixels and strips from anyone who cannot see the screen the information about where they were supposed to navigate."
+ },
+ {
+  "type": "paragraph",
+  "text": "The second is the box model. Every HTML element is a box of four layers, and CSS positions those boxes. The order is fixed, and that order matters more than it looks:"
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "`Content`: the text or the image inside the box, at whatever height the content asks for.",
+   "`Padding`: the breathing room between the content and the border, inside the box. It paints a background, so it counts toward the final size.",
+   "`Border`: the line that closes the box, between the padding and the margin.",
+   "`Margin`: the breathing room between this box and its neighbours, outside the box. It is transparent, so it does not count toward the final size."
+  ]
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Boxmodell-detail.svg/960px-Boxmodell-detail.svg.png",
+  "alt": "Diagram of the four box layers: content, padding, border and margin, with the width and height arrows inside",
+  "caption": "The four layers, from the inside out, and the two arrows that apply to the content: `width` across and `height` up. Everything else in the box grows out of those plus the padding and the border.",
+  "credit": "Günther M. Apsel and Valtlai, CC0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Boxmodell-detail.svg"
+ },
+ {
+  "type": "paragraph",
+  "text": "Two inherited properties explain almost every layout surprise. The first is `box-sizing`: by default `width` is the width of the `content` alone, so padding and border add up on the outside and the final box comes out larger than what you asked for. Writing `box-sizing: border-box` once at the root makes `width` mean the whole box. The second is margin collapsing: two neighbouring vertical margins do not add up, they merge and the larger one wins, which is what usually explains a space that vanishes out of nowhere between blocks."
+ },
+ {
+  "type": "heading",
+  "text": "Step 3 — In practice: flexbox, grid and the media query"
+ },
+ {
+  "type": "paragraph",
+  "text": "Positioning boxes was a hack. `float` served for years to shove them aside and force text to flow around them, and you can still read that inheritance on any old site: a menu floating left and a footer that needs a `clear: both` so it does not climb up. Today there are two honest tools, and the choice between them is the same one it always was: one dimension is flexbox, two dimensions is grid."
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/CSS_grid_x_Flexbox_layout.png/960px-CSS_grid_x_Flexbox_layout.png",
+  "alt": "The same page in three versions: the block skeleton, that same skeleton built with flexbox, and it built with grid",
+  "caption": "The same page three times: the block arrangement on the left, built with flexbox in the middle and with grid on the right. The skeleton does not change; what changes is how many dimensions each tool declares at once.",
+  "credit": "Allyhere, CC BY-SA 4.0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:CSS_grid_x_Flexbox_layout.png"
+ },
+ {
+  "type": "paragraph",
+  "text": "Flexbox arranges items along one axis, which suits a menu, a bar of buttons or any row that needs to centre and share out space. Grid arranges in rows and columns at once, which suits a content page with a sidebar or a gallery. And the media query is the if of CSS: it applies a rule only when a condition holds, such as the width of the screen."
+ },
+ {
+  "type": "code",
+  "language": "html",
+  "code": "<main>\n  <h1>City guide</h1>\n  <div class=\"grid\">\n    <article>Route</article>\n    <article>Map</article>\n  </div>\n</main>\n\n<style>\n* { box-sizing: border-box; }\n\n.grid {\n  display: grid;                        /* two dimensions: rows and columns */\n  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n  gap: 1rem;                            /* spacing between the cells */\n}\n\n@media (min-width: 48rem) {             /* mobile first: it only grows from here */\n  .grid { grid-template-columns: 2fr 1fr; }\n}\n</style>"
+ },
+ {
+  "type": "paragraph",
+  "text": "Notice that not a single measurement is fixed in pixels. Grid says each column is at least `14rem` wide and adjusts to whatever fits; the media query lets the page drop to a single column as the screen narrows. That is what responsive layout means, and it is the reason the same page serves a wide monitor and a phone."
+ },
+ {
+  "type": "paragraph",
+  "text": "The order of the work matters more than the tool: you almost always write the semantic skeleton first, with no style rule at all, and only then the styling. That way the page is readable before it is pretty, which is the order in which a defect appears and the order in which it goes away."
+ },
+ {
+  "type": "heading",
+  "text": "Step 4 — Where this fits and what it is for: what each pair is for"
+ },
+ {
+  "type": "list",
+  "ordered": false,
+  "items": [
+   "Semantics (`main`, `article`, `nav`): say what each thing is, for the screen reader, the search engine and the colleague six months from now to understand the page without seeing the visuals.",
+   "The box model (`box-sizing`, margin, collapsing): predict an element's real size before looking at the screen, and know why a space disappeared.",
+   "`Flexbox`: align and share space along one dimension: menu, bar, a button that grows.",
+   "`Grid`: align and share space across two dimensions: content with a sidebar, a gallery, a data table.",
+   "`Media query`: adapt the page to the screen without duplicating the page, the way the page answers on a phone."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "The next block uses that semantic structure as its target: JavaScript finds elements by name and by role, not by visual position. That is why this block comes before that one, and not the other way round."
+ },
+ {
+  "type": "heading",
+  "text": "Step 5 — Classic traps: the four ways to get it wrong and not see it"
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "Tagging by looks: a `div` with a `title` class instead of an `h1`. Identical pixels, dead semantics, a screen reader with no hierarchy and a search engine with no title.",
+   "Forgetting the `box-sizing`: `width` is the content alone, so the final box is bigger than the drawing predicted and the layout overflows at the edge.",
+   "A margin that merges: put the margin only on the first item of a list and the gap between items looks too big while the space after the last one disappears.",
+   "A media query written backwards: use `min-width` and write the phone rule after the desktop one, when CSS wants the phone first and the desktop as the exception."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "The fourth is the sneakiest, because the page looks like it works on your monitor. The recommended pattern is mobile first: write the rule for the small screen, then use `min-width` to add whatever appears as the screen grows. Each rule then adds to the one before, and correctness no longer depends on the order of the file."
+ },
+ {
+  "type": "heading",
+  "text": "Step 6 — Guided example: the page that survives the phone"
+ },
+ {
+  "type": "paragraph",
+  "text": "Guided example: build the page of a city guide in four moves, checking each one before the next. The commented walkthrough comes at the end of the block; try it before your eyes drift down."
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "Create `index.html` with only the semantic skeleton: a `<header>` with the city name, a `<nav>` with three links, a `<main>` with an `<h1>` and two `<article>` elements (route and map). Open it in the browser: the page looks ugly and already works.",
+   "Add the stylesheet with `box-sizing: border-box` at the root and a `max-width` on the `main`, so the text does not stretch edge to edge on a wide monitor.",
+   "Put the two `article` elements into a `grid` with `repeat(auto-fit, minmax(14rem, 1fr))` and a `gap`. Resize the window: the columns reorganise themselves.",
+   "Close with the `min-width` media query that swaps the column for a row as the screen grows, and test with the keyboard: walk the links with Tab and watch the focus show up."
+  ]
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/CSS_grid_layout_media_query_large_screen_%E2%80%94_English.svg/960px-CSS_grid_layout_media_query_large_screen_%E2%80%94_English.svg.png",
+  "alt": "Wireframe of a page on a large screen, with the content in a wide column and a narrow sidebar on the right",
+  "caption": "The last step of the page: on a large screen the same HTML becomes wide content with a sidebar. No HTML was duplicated for that to happen; the media query decides it.",
+  "credit": "Hunsvotti, CC BY-SA 4.0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:CSS_grid_layout_media_query_large_screen_%E2%80%94_English.svg"
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/CSS_grid_layout_media_query_small_screen_%E2%80%94_English.svg/960px-CSS_grid_layout_media_query_small_screen_%E2%80%94_English.svg.png",
+  "alt": "The same wireframe on a small screen, with everything stacked into a single column",
+  "caption": "And the same wireframe on a phone, where the three areas become one column. Comparing the two is the quickest proof that your media query is written the right way round.",
+  "credit": "Hunsvotti, CC BY-SA 4.0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:CSS_grid_layout_media_query_small_screen_%E2%80%94_English.svg"
+ },
+ {
+  "type": "code",
+  "language": "html",
+  "code": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>City guide</title>\n  <style>\n    :root { box-sizing: border-box; }          /* width covers the whole box */\n    *    { box-sizing: inherit; }\n\n    body  { font-family: system-ui, sans-serif; margin: 0; line-height: 1.6; }\n    main  { max-width: 60rem; margin: 0 auto; padding: 1rem; }\n\n    .grid {\n      display: grid;\n      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));\n      gap: 1rem;\n    }\n\n    @media (min-width: 48rem) {                /* mobile first: it grows from here */\n      .grid { grid-template-columns: 2fr 1fr; }\n    }\n  </style>\n</head>\n<body>\n  <header><h1>City guide</h1></header>\n  <nav aria-label=\"Guide sections\">\n    <a href=\"#route\">Route</a> · <a href=\"#map\">Map</a>\n  </nav>\n  <main>\n    <article id=\"route\"><h2>Route</h2><p>A two-hour walk.</p></article>\n    <article id=\"map\"><h2>Map</h2><p>Meeting point in the main square.</p></article>\n  </main>\n</body>\n</html>"
+ },
+ {
+  "type": "timeline",
+  "title": "How the page arrived at this shape",
+  "items": [
+   {
+    "year": "1991",
+    "title": "The first page",
+    "text": "Tim Berners-Lee publishes the first page at CERN: the markup says what each element is, and the browser decides how to draw it."
+   },
+   {
+    "year": "1994",
+    "title": "The CSS proposal",
+    "text": "Håkon Wium Lie proposes cascading style sheets: the document separates what a thing is from how it looks, and the author suggests instead of imposing."
+   },
+   {
+    "year": "2016",
+    "title": "Grid arrives in force",
+    "text": "Two-dimensional layout as a first-class feature, with automatic column repetition, takes work that used to be a table hack out of CSS."
+   },
+   {
+    "year": "2023",
+    "title": "CSS that knows its container",
+    "text": "Container queries and the `:has()` selector let a component react to the space it occupies rather than only to the window, closing the loop on responsive layout."
+   }
+  ]
+ },
+ {
+  "type": "keyTerms",
+  "title": "Five concepts to keep",
+  "items": [
+   {
+    "term": "Semantics",
+    "text": "Picking the tag by the meaning of the thing (main, article, nav) rather than by the look it produces."
+   },
+   {
+    "term": "Box model",
+    "text": "Every element is a box of four layers: content, padding, border and margin, in that order."
+   },
+   {
+    "term": "Cascade",
+    "text": "When two CSS rules collide on the same property, the more specific one wins; on a tie, the last one."
+   },
+   {
+    "term": "Flexbox",
+    "text": "Layout in a single dimension: aligning and sharing space along a row or a column."
+   },
+   {
+    "term": "Media query",
+    "text": "A style rule that only holds while a condition is true, such as the width of the screen."
+   }
+  ]
+ },
+ {
+  "type": "figures",
+  "title": "Who built this layer",
+  "items": [
+   {
+    "name": "[Tim Berners-Lee](https://en.wikipedia.org/wiki/Tim_Berners-Lee)",
+    "years": "1955–",
+    "role": "World Wide Web · 1989-1991",
+    "text": "Built the web of documents linked by address and the markup that describes the meaning of text. The central idea: describe what a thing is rather than drawing how it looks."
+   },
+   {
+    "name": "[Håkon Wium Lie](https://en.wikipedia.org/wiki/H%C3%A5kon_Wium_Lie)",
+    "years": "1965–",
+    "role": "CSS · 1994",
+    "text": "Born in Halden in 1965, he proposed the idea of cascading style sheets at CERN in 1994 and became the first W3C staff member. The cascade that gives CSS its name is his."
+   },
+   {
+    "name": "[Netscape Navigator](https://en.wikipedia.org/wiki/Netscape_Navigator)",
+    "years": "1994–",
+    "role": "Browser · the CSS standards war",
+    "text": "The browser that dominated the market through the 1990s. The war between browsers is what pushed CSS into being a standard: without one, every company wrote its own stylesheet and the web did not move."
+   }
+  ]
+ },
+ {
+  "type": "video",
+  "youtubeId": "a_iQb1lnAEQ",
+  "title": "Learn HTML & CSS – Full Course for Beginners (freeCodeCamp)"
+ },
+ {
+  "type": "callout",
+  "title": "Hands on",
+  "text": "In an `index.html` file, build the page of a city guide: a `<header>` with the name, a `<nav>` with three links, a `<main>` with an `<h1>` and two `<article>` elements. Then add the stylesheet with `box-sizing: border-box`, put the articles into a grid with a `gap` and close with a `min-width` media query that drops to one column on a phone. Four proofs before you call it done: (1) with the CSS deleted, the page still reads in order; (2) narrowing the window to 360 px, no word gets cut; (3) Tab walks the links and the focus shows on all of them; (4) each `nav` link reaches the right section through the `id` attribute. Tip: [HTML (WHATWG)](https://html.spec.whatwg.org/multipage/) is the living specification and the official answer when a tag seems not to exist; [MDN, Learning web development](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core) shows the order this whole field follows."
+ }
+]
