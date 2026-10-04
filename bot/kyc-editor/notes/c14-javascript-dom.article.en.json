@@ -1,0 +1,243 @@
+[
+ {
+  "type": "lede",
+  "text": "The page from the previous block was a document: text that does not change, tags that do not react. This block adds the one thing that was missing. You write `document.querySelector('button')`, the browser hands you the object behind that tag, and a click starts having a cause and an effect. This is where a page stops being a drawing and becomes behavior."
+ },
+ {
+  "type": "heading",
+  "text": "Step 1 — History first: the page that stopped waiting"
+ },
+ {
+  "type": "paragraph",
+  "text": "In 1995 Netscape shipped JavaScript with a modest promise and a name that caught on: it was born as LiveScript and turned into JavaScript, which is almost [JavaScript](https://en.wikipedia.org/wiki/JavaScript) spelled as [Java](https://en.wikipedia.org/wiki/Java). The joke of the name is that, despite the resemblance, the language has nothing to do with Java: it was a positioning choice, and it is exactly the kind of detail that makes a name the wrong name and still stick."
+ },
+ {
+  "type": "paragraph",
+  "text": "Two years later, in 1997, ECMA International standardized the language as ECMAScript, which is the official name to this day. JavaScript is the name the market uses; the standard is ECMAScript. That matters when you read documentation and notice half the examples talk about one thing while the specification talks about another."
+ },
+ {
+  "type": "paragraph",
+  "text": "The turn that matters for this block happened in 1998, when Microsoft opened the way to a standardized answer to the question this block exists to answer: how does JavaScript find a tag on the page? The answer was the DOM, the Document Object Model, and it is the reason the language exists in the browser at all. It is not a JavaScript feature: it is an interface of the browser, and any language that runs there can use it."
+ },
+ {
+  "type": "paragraph",
+  "text": "The thing that really changes, worth holding on to before any code: JavaScript **does not edit the HTML file**. It edits a tree of objects the browser built while reading that file. That distinction is the difference between reloading the page and changing the screen without reloading, and it is what separates this block from the last one."
+ },
+ {
+  "type": "heading",
+  "text": "Step 2 — How it works: the tree of nodes and finding one"
+ },
+ {
+  "type": "paragraph",
+  "text": "The DOM is a tree. The root is `document`, `html` comes below it, and from there it splits into `head` and `body`. Every element has a parent and may have children, and that tree shape is what answers the two questions JavaScript keeps asking: who is my parent, and who are my children."
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/DOM-model.svg/960px-DOM-model.svg.png",
+  "alt": "Diagram of the DOM tree: document at the root, html below it splitting into head and body, with title and h1 as child text nodes",
+  "caption": "What the browser built while reading the file. Every element is a node with a parent and children, and the text inside it is a node too. The HTML file is only the recipe; this tree is what JavaScript sees.",
+  "credit": "Birger Eriksson, CC BY-SA 3.0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:DOM-model.svg"
+ },
+ {
+  "type": "paragraph",
+  "text": "There are five ways to reach a node, and the house picks two. The first three are 1997 leftovers, useful but limited: `getElementById`, `getElementsByTagName` and `getElementsByClassName`. The two you will always use are `querySelector` and `querySelectorAll`, and the reason is plain: they take **CSS selectors**, the same language as the previous block. If you can write `.grid` in CSS you already know how to find the thing in JavaScript."
+ },
+ {
+  "type": "paragraph",
+  "text": "The difference between the two causes the most bugs: `querySelector` returns **the first** match, a single node; `querySelectorAll` returns **all** of them, in a list. Reach for `querySelector` expecting a list and what comes back is one loose object, and the rest goes missing without any error at all."
+ },
+ {
+  "type": "paragraph",
+  "text": "And the DOM is not just a tree, it is **mutable**: you can swap a node's text, change a class, create an element, remove a child. That mutability is what makes a page answer. And you can change the document in memory without touching the file on disk, which is the difference between reloading and not reloading."
+ },
+ {
+  "type": "heading",
+  "text": "Step 3 — In practice: events, node changes and fetch"
+ },
+ {
+  "type": "paragraph",
+  "text": "Three pieces, and they chain into each other: an **event** is something that happened, a **listener** is the code that answers it, and a **node change** is what the listener does. The path is always the same: find the node, listen for the event, and inside the callback change something. That trio is the pattern behind almost every piece of interface JavaScript in existence."
+ },
+ {
+  "type": "image",
+  "src": "https://upload.wikimedia.org/wikipedia/commons/8/87/Event_bubbling.jpg",
+  "alt": "Event bubbling diagram: three nested rectangles, div on the outside, span in the middle, button inside, with an arrow climbing from the button out past the div",
+  "caption": "The click does not stay on the button. It climbs: the `span` and the `div` are notified before the event reaches the document. That upward path is what makes event delegation possible, and it is the trick that solves half of all listener problems in lists.",
+  "credit": "Rushi Bhatt, CC BY-SA 4.0, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Event_bubbling.jpg"
+ },
+ {
+  "type": "paragraph",
+  "text": "That climbing is called **event bubbling**, and it explains a behavior everyone finds strange at least once: you attach a listener to the button, yet the click also fires the parent's listener. That is not a bug, it is the design. And it is useful: instead of one listener per item in a list, you put **one** listener on the container and look at where the click came from. That trick is called event delegation, and it is why `event.target` exists."
+ },
+ {
+  "type": "code",
+  "language": "javascript",
+  "code": "// delegation: ONE listener for the whole list, and the target says which item it was\nconst list = document.querySelector('.shopping');\n\nlist.addEventListener('click', (event) => {\n  const item = event.target.closest('li');\n  if (!item) return;              // a click between items is not what we want\n  item.classList.toggle('done');  // toggle the class on the item, not the list\n});"
+ },
+ {
+  "type": "paragraph",
+  "text": "`fetch` comes in as the third step. It asks for an outside resource and hands back a promise, which is a value that has not arrived yet. That changes how you write: the line after the `fetch` does not run straight away, it runs when the response lands. That is why every `fetch` carries a `.then` or an `async` with an `await` that handles the response, and why the classic beginner bug is forgetting that second half."
+ },
+ {
+  "type": "code",
+  "language": "javascript",
+  "code": "async function loadPrices() {\n  try {\n    const response = await fetch('/api/prices');\n    if (!response.ok) throw new Error(`HTTP ${response.status}`);\n    const data = await response.json();   // the body becomes an object\n    render(data);\n  } catch (error) {\n    console.error('it failed:', error);   // and the page stays whole\n  }\n}"
+ },
+ {
+  "type": "paragraph",
+  "text": "Notice the `if (!response.ok)`. `fetch` **does not reject** when the server answers 404 or 500: it resolves successfully and the status lives in the response. Checking it is your job. Forgetting that line is the most common mistake when you start with `fetch`, and it is silent: the code carries on, and you find out when the screen is empty with no message."
+ },
+ {
+  "type": "paragraph",
+  "text": "The order of the work matters more than the tool: first the page works without JavaScript, then JavaScript improves what is already there. That way every defect shows up at the step that introduced it, which is the order it goes away in."
+ },
+ {
+  "type": "heading",
+  "text": "Step 4 — Where this fits and what it is for: what each piece is for"
+ },
+ {
+  "type": "list",
+  "ordered": false,
+  "items": [
+   "`querySelector` / `querySelectorAll`: find one node or all of them by CSS selector, reusing what the stylesheet already taught you.",
+   "`addEventListener`: turn a browser event, like `click` or `submit`, into code that runs.",
+   "`event.target` and `closest`: learn where the event came from, which is what allows delegation instead of a listener per item.",
+   "Node mutation (`textContent`, `classList`, `append`, `remove`): change the screen without reloading, which is what defines a dynamic page.",
+   "`fetch` with `await`: bring in outside data without reloading anything, and handle the error before it becomes an empty screen."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "The next block reorganizes all of this: the same DOM, now rebuilt from state instead of hunted down element by element. That is why this one comes first, because React assumes you already know how to find a node and listen for an event."
+ },
+ {
+  "type": "heading",
+  "text": "Step 5 — Classic traps: the five ways to get it wrong and not see it"
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "Using `querySelector` expecting a list: you get the first match, and the rest vanish without an error.",
+   "Putting the `<script>` in the `<head>` without `defer`: the code runs before the body exists and `querySelector` returns `null`.",
+   "Forgetting `if (!response.ok)`: `fetch` resolves on 404 and 500, and the bug shows up as an empty screen instead of an error.",
+   "Attaching a listener to every item in a list that grows: new items have no listener, and the fix is delegation, not another `for`.",
+   "Iterating and removing in the same loop: the indices shift as you go and one item slips through, the classic cause of a missing row."
+  ]
+ },
+ {
+  "type": "paragraph",
+  "text": "The second is the sneakiest because it only shows up on the first real load. Opening the HTML straight from disk usually works, and the moment you put it on a server the problem appears out of nowhere, because the server delivers the script faster than the body. `defer` fixes it, and it is what you reach for almost always."
+ },
+ {
+  "type": "heading",
+  "text": "Step 6 — Guided example: the shopping list that answers"
+ },
+ {
+  "type": "paragraph",
+  "text": "Guided example: turn the static page from the last block into a shopping list that answers, in four moves, checking each one before the next. The commented walkthrough comes at the end of the block; try it before your eyes drift down."
+ },
+ {
+  "type": "list",
+  "ordered": true,
+  "items": [
+   "Run the page without JavaScript: the items show up, the click does nothing. That is the baseline, and it is what guarantees you are fixing something.",
+   "In the console, run `document.querySelectorAll('.shopping li')` and see how many items exist. Then `document.querySelector('.shopping')` and see that you get the container, not the list.",
+   "Add a `<script src=\"app.js\" defer>` at the end of the `<body>` or with the `defer` attribute, and confirm in the console that `document.querySelector('.shopping')` is not `null`.",
+   "Add the listener with delegation, mark the clicked item as done, and check that the `done` class lands only on the clicked `li`. Then reload and watch the state disappear, because you still store nothing."
+  ]
+ },
+ {
+  "type": "code",
+  "language": "html",
+  "code": "<ul class=\"shopping\">\n  <li>coffee</li>\n  <li>bread</li>\n  <li>milk</li>\n</ul>\n\n<script src=\"app.js\" defer></script>\n\n<!-- app.js -->\nconst list = document.querySelector('.shopping');\n\nlist.addEventListener('click', (event) => {\n  const item = event.target.closest('li');\n  if (!item) return;\n  item.classList.toggle('done');\n});"
+ },
+ {
+  "type": "timeline",
+  "title": "How the page turned into behavior",
+  "items": [
+   {
+    "year": "1995",
+    "title": "The first script on a page",
+    "text": "Netscape ships LiveScript, which becomes JavaScript: a language that runs in the browser and answers a click without asking the server for anything."
+   },
+   {
+    "year": "1997",
+    "title": "The ECMAScript standard",
+    "text": "ECMA International standardizes the language. The official name becomes ECMAScript, which is why the documentation talks about one thing while the market talks about another."
+   },
+   {
+    "year": "1998",
+    "title": "The DOM gets standardized",
+    "text": "Microsoft opens the way and ECMAScript gains a standard interface for finding and changing the page. That interface is what lets JavaScript become the language of the browser."
+   },
+   {
+    "year": "2009",
+    "title": "The request goes asynchronous",
+    "text": "The `fetch` API standardizes the asynchronous request and replaces the old XMLHttpRequest, dropping the callback nested in parentheses."
+   }
+  ]
+ },
+ {
+  "type": "keyTerms",
+  "title": "Five concepts to keep",
+  "items": [
+   {
+    "term": "DOM",
+    "text": "The tree of objects the browser built while reading the HTML, and what JavaScript edits instead of the file."
+   },
+   {
+    "term": "querySelector",
+    "text": "Find the first node matching a CSS selector; the plural returns all of them, in a list."
+   },
+   {
+    "term": "Event",
+    "text": "Something the browser already did, like a click, which becomes code once somebody listens."
+   },
+   {
+    "term": "Event bubbling",
+    "text": "The event climbs from the target to its ancestors, and that is what lets you listen on the container instead of every item."
+   },
+   {
+    "term": "fetch",
+    "text": "A request for an outside resource that returns a promise, whose status error you have to check by hand."
+   }
+  ]
+ },
+ {
+  "type": "figures",
+  "title": "Who built this layer",
+  "items": [
+   {
+    "name": "[Brendan Eich](https://en.wikipedia.org/wiki/Brendan_Eich)",
+    "years": "1961–",
+    "role": "JavaScript · 1995",
+    "text": "Created the language at Netscape in 1995 and called it LiveScript, starting from Scheme. The current name came from how it was positioned in the market: the language was already an engine for making a page answer."
+   },
+   {
+    "name": "[ECMA International](https://en.wikipedia.org/wiki/ECMA_International)",
+    "years": "1960–",
+    "role": "ECMAScript · 1997",
+    "text": "Standardized the language after two implementations started fighting. Having a standard is what allowed JavaScript to run on any browser."
+   },
+   {
+    "name": "[W3C](https://en.wikipedia.org/wiki/W3C)",
+    "years": "1994–",
+    "role": "DOM · 1998",
+    "text": "Standardized the DOM, the interface the language uses to talk to the page. Without it every browser had its own way of finding a tag."
+   }
+  ]
+ },
+ {
+  "type": "video",
+  "youtubeId": "hdI2bqOjy3c",
+  "title": "JavaScript Crash Course For Beginners (Traversy Media)"
+ },
+ {
+  "type": "callout",
+  "title": "Hands on",
+  "text": "In an `index.html`, build a shopping list with four `<li>` inside a `<ul class=\"shopping\">`, plus a `<script src=\"app.js\" defer>`. In `app.js`, do three things in order: (1) find the container with `querySelector` and log what it returns; (2) listen for `click` and mark the clicked `<li>` with the class `done`; (3) iterate the items and log how many there are, before and after. Four proofs before you call it done: (1) with the JavaScript deleted, the list still shows up; (2) clicking an item marks **only** that one; (3) clicking the space between items marks nothing and throws no error; (4) reloading the page returns to the initial state, because you still store nothing. Tip: [DOM (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction) is the official reference for the interface, and [MDN, Learning web development](https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/What_is_JavaScript) shows the order this whole field follows."
+ }
+]
