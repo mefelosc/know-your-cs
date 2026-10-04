@@ -285,6 +285,76 @@ progresso semeado:
 `bot/kyc-editor/tools/kyc_curric_fields.py <bloco> <prefixo>` fecha a lacuna,
 lê o sidecar `<prefixo>-curriculum-fields.json` + o `meta.json` e é idempotente.
 
+## A corrupção de texto é sistemática: rode o dicionário ANTES de aplicar
+
+Dois rascunhos seguidos (`html-css`, `javascript-dom`) vieram com a mesma classe
+de defeito, e **nenhum lint pegou**: `A息英文理` (CJK no meio de frase),
+`úteis masLimited`, `herdadasexplainam`, `mudaná de nó`, `é forgetar`,
+`relics de 1997`, `(3) iterate os itens`, vírgula colada (`No \`app.js\`,faça`),
+`padrãoVolumes`, `especação`.
+
+O que pega tudo numa passada, e é barato: **token do rascunho subtraído do
+corpus de `data/articles.{pt,en}.json`**, filtrando comprimento ≥6 e só
+minúsculas. O que sobra é candidato a defeito (confirmar com o olho: o corpus
+é rico e dá falso-positivo em palavra bouncing). Rodar em PT **e** EN, e
+incluir `caption`/`alt`/`role`/`term`, não só `text`.
+
+- **`\ufffd`, CJK e mojibake de latin-1**: vale um scan de caractere por
+  intervalo (`[\u4e00-\u9fff\u3040-\u30ff\ufffd]`) em todo arquivo de rascunho.
+  **Atenção ao falso-positivo óbvio**: se a nota de estado *cita* o defeito
+  (`A息英文理` como exemplo), o scan acusa. Conferir o contexto antes de "consertar".
+- **Consertar por `replace` de fragmento quebra o JSON.** A substituição cruza o
+  fim da linha e come a aspa de fechamento
+  (`JSONDecodeError: Invalid control character`), e o conserto é **reescrever a
+  frase inteira** e reparsear, não trocar pedaços. E o `\n` procurado é um
+  caractere real no arquivo: `replace('x.\\n },', ...)` não casa,
+  `replace('x.\n }, ...)` casa.
+- **`**` voltou a ser legítimo** depois do `fix(richtext)`. Não converta mais
+  `**` em crase por hábito: o `html-css` foi escrito na época em que o renderer
+  não sabia renderizar. Para conferir sem subir browser, rodar o mesmo trecho
+  do renderer em Node e ver `<strong class="font-semibold">` na saída.
+
+## Fato sem fonte é lixo de tutorial, mesmo que todo mundo repita
+
+Brendan Eich ter criado o JavaScript "em dez dias" aparece em curso, blog e
+wikipédia derivada, e **não está na Wikipédia PT nem na EN**. A regra da casa é
+não afirmar o que não se verificou: a `figures` diz o que a fonte diz (criou no
+Netscape em 1995, a partir do Scheme, nome por posicionamento de mercado).
+
+Conferir o que a fonte **realmente** diz com browser + `js()` sobre o
+`innerText` da Wikipédia, não de memória: `grab(/padrão wanted/)` com
+`document.body.innerText.match(...)` responde em uma ida. "Não achei" também é
+resposta — generalize no nível verificável.
+
+## Mídia: mais duas que pagaram
+
+- **Busca por nome de tecnologia devolve o homônimo.** "javascript engine" no
+  Commons devolve **rinocerontes**, porque Nashorn é um engine JavaScript
+  (`Nashorn in Kubinka.jpg`). Filtrar por título antes de olhar a imagem.
+- **A capa do `javascript-dom` tinha lixo de rastreamento**:
+  `...jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail`.
+  A regra é tirar o `?utm_...` do `src` gravado (o `curl` com 200 prova que a
+  URL limpa serve).
+- **Reuso vence troca.** O `javascript-dom` já tinha dois vídeos PT do Curso em
+  Vídeo e dois EN do freeCodeCamp **sobre o assunto exato**; trocar por uma
+  "introdução ao JavaScript" genérica seria pior. Conferir o inventário do
+  bloco antes de escolher vídeo novo, e usar o embed para o ID que sobra.
+- **Ids chutados dão 404 e não devem entrar.** Procurando a aula de DOM do
+  Curso em Vídeo, quatro ids candidatos deram 404 (`Pd_L0ti_7g`,
+  `BS1guCsDpc`, `G5CWiVD0vV4`, `_Xq9nzp5lBM`). É a regra de sempre: sem oEmbed
+  200 com título e autor conferidos, não entra.
+- **Diagrama pequeno não é diagrama ruim.** O `Event bubbling.jpg` tem 371×232
+  e entra em largura natural: é conceito, não consulta, e a seta é a ideia
+  inteira. O filtro de descarte (`escuro < 15%` ou contraste < 3:1) é o que
+  separa "pequeno" de "ilegível" — ele passou com 20,7:1.
+
+## Quiz: o tell falha só num idioma
+
+`jd-q8` EN saiu em **1,190** na primeira versão (a correta era a mais longa) e o
+PT passou em 1,088. A razão difere por idioma porque a tradução estica uns
+comprimentos e encolhe outros: **medir os dois e equilibrar os quatro
+comprimentos**, como a régua do brief já manda (1,036 depois do ajuste).
+
 ## Lições da rodada 18 (reformulação do C2, 8 → 14 blocos)
 
 - **`data/*.json` fora do formato da casa aborta o applier no meio**: a mensagem
