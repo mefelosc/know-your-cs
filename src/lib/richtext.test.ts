@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { escapeHtml, renderInline } from '$lib/richtext';
 
-describe('richtext (links wiki nos verbetes)', () => {
+describe('richtext (links wiki, crase e enfase nos verbetes)', () => {
   it('escapa HTML', () => {
     expect(escapeHtml('<b>&"')).toBe('&lt;b&gt;&amp;&quot;');
   });
@@ -40,5 +40,70 @@ describe('richtext (links wiki nos verbetes)', () => {
     expect(renderInline('[Enigma](https://pt.wikipedia.org/wiki/Enigma_(máquina))')).toBe(
       '<a href="https://pt.wikipedia.org/wiki/Enigma_(máquina)" target="_blank" rel="noreferrer" class="underline underline-offset-2">Enigma</a>'
     );
+  });
+
+  // --- crase: a convenção do atlas inteiro (4.700+ trechos) que nao renderizava ---
+
+  it('crase vira <code> e some do texto', () => {
+    const out = renderInline('roda `print("Olá!")` e imprime');
+    expect(out).toContain('<code');
+    expect(out).toContain('print(&quot;Olá!&quot;)');
+    expect(out).not.toContain('`');
+    expect(out).toContain(' e imprime');
+  });
+
+  it('crase com HTML dentro é escapado', () => {
+    expect(renderInline('`<script>alert(1)</script>`')).toContain('&lt;script&gt;');
+  });
+
+  it('crase ímpar fica literal (não inventa tag)', () => {
+    expect(renderInline('abre `crase e fecha')).toBe('abre `crase e fecha');
+  });
+
+  it('código com ** dentro NÃO vira negrito', () => {
+    // `d_k ** 0.5` é potencia em Python: os asteriscos fazem parte do código.
+    const out = renderInline('tire o `d_k ** 0.5` e rode');
+    expect(out).toContain('<code');
+    expect(out).toContain('d_k ** 0.5');
+    expect(out).not.toContain('<strong');
+  });
+
+  it('** vira negrito fora da crase', () => {
+    const out = renderInline('a **semântica** importa');
+    expect(out).toContain('<strong');
+    expect(out).toContain('semântica');
+    expect(out).not.toContain('**');
+  });
+
+  it('ênfase com HTML dentro é escapada', () => {
+    expect(renderInline('**<b>**')).toContain('&lt;b&gt;');
+  });
+
+  it('crase e negrito convivem na mesma frase', () => {
+    const out = renderInline('**Primeiro**: rode `npm test` e leia o **erro**.');
+    expect(out).toContain('<strong');
+    expect(out).toContain('<code');
+    expect(out).toContain('npm test');
+    expect(out).not.toContain('**');
+    expect(out).not.toContain('`');
+  });
+
+  it('link com crase e negrito no rótulo', () => {
+    const out = renderInline('[**Ada**](https://a.local) e `code`');
+    // o rótulo do link é escapado inteiro: o ** dentro dele é só texto
+    expect(out).toContain('href="https://a.local"');
+    expect(out).toContain('<code');
+  });
+
+  it('markdown de código (```) não vira tag', () => {
+    // blocos code do atlas vão no campo `code`, não no texto; crase dupla fica literal
+    expect(renderInline('```py')).not.toContain('<code');
+  });
+
+  it('escapeHtml continua sendo a base (ordem correta)', () => {
+    // se alguém inverter a ordem, o <script> escapa DENTRO do code
+    const out = renderInline('`<img src=x onerror=alert(1)>`');
+    expect(out).not.toContain('<img');
+    expect(out).toContain('&lt;img');
   });
 });
