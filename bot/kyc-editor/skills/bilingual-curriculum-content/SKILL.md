@@ -202,6 +202,89 @@ inline com as mesmas réguas).
 - **Descs de recurso têm idioma próprio**: `videos.en.json` pode ainda guardar descs em PT (83 na auditoria de 26/09) — detectar com marcador PT, traduzir via subagent com paridade `(block, url)`, aplicar item a item com assert e reconferir resíduo zero.
 - **Revisão do zero = 4 frentes** (artigo PT, artigo EN, quizzes do campo, campo anterior inteiro), cada uma entregando relatório JSON em `notes/` no formato `{bloco, onde, problema, severidade, sugestao}`; triar em lotes (R1…Rn) com dry-run 1×, gates e 1 commit de conserto citando os lotes. Atualizar relatório e log da maratona no mesmo dia — ficam stale rápido.
 
+## O verbete pode estar verde nos lints e ainda assim errado na tela
+
+Cinco defeitos do `html-css` (rodada 21) passaram por `lint_articles_v3`,
+`lint_didatica`, `kyc_bloco_apply --dry`, `npm test` e `svelte-check`, e só
+apareceram na conferência visual ou no segundo apply. Vale checar sempre:
+
+- **`**negrito**` NÃO renderiza.** `richtext.ts` (`renderInline`) só escapa HTML
+  e linkifica `[rótulo](https://…)`: não existe regra de negrito, e o `**` vira
+  asterisco LITERAL na página. No acervo, 24 blocos de 295 usam `**` e **nenhum
+  em `list`** (tipo onde mais se usa), então a dívida é latente e passa em tudo.
+  **Regra prática: `**` é proibido em conteúdo novo.** Use crase para
+  identificador (`Content`, `box-sizing`) e texto sem marcação para ênfase. Se o
+  dono decidir dar negrito ao renderer, isto se revê — mas converter é o
+  conserto que funciona hoje.
+- **Conferir o texto com dicionário, não com o olho.** Varredura que paga: extrair
+  os tokens do rascunho e subtractar o corpus de `data/articles.pt.json`; o que
+  sobra é candidato a defeito. Achou `herdadasexplainam`, `padrãoVolumes`,
+  `especação`, `foi_width`. Compara o mesmo corpus para o EN invertendo a lista
+  de marcadores. Cuidado: o corpus tem vocabulário rico, então filtrar por
+  comprimento ≥6 e só minúsculas, senão sai falso-positivo em `Banana` etc.
+- **O gabarito pode marcar a opção ERRADA e o teste não vê.** `hc-q8` tinha
+  `correctIndex` apontando para uma opção que a própria `explanation` contradizia
+  (explicação dizia 864 px, opção marcada dizia 800 px), mais um distrator com
+  conta errada (800+32+32=864, e o padding conta das duas vezes). conferido:
+  para cada `multiple`, imprimir `options[correctIndex]` e ler contra a
+  `explanation`. Nenhum gate faz isso.
+- **Exemplo de código que contradiz a lição da própria Etapa 5.** O bloco
+  usava `@media (max-width)` enquanto a armadilha listada era justamente o
+  `max-width` ao contrário. Conferir cada `code` contra a Etapa 5 e a 6.
+- **`apply_curriculum` proíbe remover qid** (`assert not removed`) e o primeiro
+  apply do `html-css` derrubou o bloco com `qid removido: {hc-q1..hc-q10}` porque
+  o rascunho propôs `html-q1…q10`. **Ao reescrever o quiz de um bloco que já
+  existe, reutilizar os qids atuais** (`zip` por posição), preservando também o
+  `correctIndex` — assim a distribuição global de gabarito fica idêntica e o
+  teste de 14–40% não sente nada.
+
+### Verificação visual: o que ela pega e como fazer
+
+O build e os testes não veem tipografia nem imagem. Conferir no preview com
+progresso semeado:
+
+- **Perfil novo de browser mostra a tela de bloqueio** (só o 1º campo abre) —
+  não é bug. Semear `kyc-progress-v2` com **`resourceCounts = nv + nr + nb`**
+  (LIVROS contam! `src/lib/curriculum.ts:58`). Sem os livros o campo não abre e
+  a página fica com 434 chars de "bloqueado" mesmo com 48 blocos marcados.
+- `npm run preview` fica **stale** depois de rebuild: reiniciar o servidor (porta
+  nova) antes de concluir, senão você confere o bundle antigo.
+- **`loading="lazy"`** no componente `image` faz `naturalWidth: 0` numa página
+  que nunca foi rolada. Forçar `loading='eager'` e reatribuir `src` antes de
+  julgar "imagem quebrada", e confirmar a URL à parte com `fetch` (status +
+  bytes).
+- **`window.scrollTo` perde para scroll suave**: passar
+  `{top, behavior: 'instant'}` e conferir `getBoundingClientRect().top` depois.
+
+### Mídia: duas filtros que pagaram no mesmo lote
+
+- **Caminho de documentação muda e o 404 vem calado.** O MDN PT
+  `.../Learn_web_development/Core` é **404**; o vivo é `/Learn_web_development`.
+- **Licença boa ≠ imagem legível.** `CSS Grid Holy Grail Layout.png` era
+  domínio público e 639×255, e foi descartado na medição: 95% de branco puro e
+  contraste de texto 1,2:1. Medir com PIL antes de escolher (percentil 5 vs 95
+  em luminância relativa dá o contraste; histograma deClaro/escuro mostra
+  diagramas "sparse" que não servem). Filtro rápido: `escuro < 15%` ou
+  `contraste < 3:1` → descarta.
+- **Diagrama com rótulo de tag HTML serve nos dois idiomas.** O painel do
+  `CSS grid x Flexbox` rotula `HEADER`/`MAIN`/`ARTICLE`, que é o mesmo texto
+  em PT e EN: assim uma imagem serve o verbete bilíngue sem duas versões.
+- **Par de diagramas do mesmo autor vale mais que um diagrama bom.** O trio de
+  media query do Hunsvotti mostra a mesma página na tela pequena e na grande: é a
+  prova visual do que o texto só descreve.
+- **`search` do Commons com `filetype:` / aspas no `gsrsearch` volta 0
+  resultado.** Buscar termo simples e filtrar por título + licença no cliente;
+  e `gsrsearch` acha PDF do Exército quando a palavra é "model"/"layout".
+
+### Ferramenta que faltava: campos do currículo
+
+`kyc_bloco_apply` grava `content`/`quiz`/`videos`/`cover`/`requires`, mas
+`title`, `why`, `explainPrompt`, `readings` e `books` vivem **só** no
+`curriculum.*.json` e nenhuma ferramenta os escrevia a partir do rascunho
+(`tools/fill_block.py` faz, mas é a versão legada com outro schema).
+`bot/kyc-editor/tools/kyc_curric_fields.py <bloco> <prefixo>` fecha a lacuna,
+lê o sidecar `<prefixo>-curriculum-fields.json` + o `meta.json` e é idempotente.
+
 ## Lições da rodada 18 (reformulação do C2, 8 → 14 blocos)
 
 - **`data/*.json` fora do formato da casa aborta o applier no meio**: a mensagem
