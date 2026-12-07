@@ -46,6 +46,9 @@ import UserKernelTrap from './svg/UserKernelTrap.svelte';
 import ProcessStates from './svg/ProcessStates.svelte';
 import PageTableTlb from './svg/PageTableTlb.svelte';
 import DeadlockWaitGraph from './svg/DeadlockWaitGraph.svelte';
+import PacketEncapsulation from './svg/PacketEncapsulation.svelte';
+import CidrSubnetNat from './svg/CidrSubnetNat.svelte';
+import TlsHandshakeFlow from './svg/TlsHandshakeFlow.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -86,5 +89,8 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'user-kernel-trap': UserKernelTrap,
   'process-states': ProcessStates,
   'page-table-tlb': PageTableTlb,
-  'deadlock-wait-graph': DeadlockWaitGraph
+  'deadlock-wait-graph': DeadlockWaitGraph,
+  'packet-encapsulation': PacketEncapsulation,
+  'cidr-subnet-nat': CidrSubnetNat,
+  'tls-handshake-flow': TlsHandshakeFlow
 };

@@ -106,12 +106,11 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'sistema', from: 16, to: 18, pt: { name: 'Containers e operação', tagline: 'Namespaces, cgroups e o plantão: empacotar, observar e diagnosticar.' }, en: { name: 'Containers and operations', tagline: 'Namespaces, cgroups and the on-call shift: package, observe, diagnose.' } },
   ],
   c6: [
-    { id: 'origem', from: 0, to: 2, pt: { name: 'Origem da rede', tagline: 'Pacotes, ARPANET, TCP/IP e a Web como camadas distintas.' }, en: { name: 'Network origins', tagline: 'Packets, ARPANET, TCP/IP and the Web as distinct layers.' } },
-    { id: 'camadas', from: 2, to: 4, pt: { name: 'Camadas e HTTP', tagline: 'O mapa que separa cabo, protocolo e aplicação.' }, en: { name: 'Layers and HTTP', tagline: 'The map separating cable, protocol and application.' } },
-    { id: 'enderecamento', from: 4, to: 6, pt: { name: 'Endereçamento', tagline: 'IPs, sub-redes e como um pacote encontra o caminho.' }, en: { name: 'Addressing', tagline: 'IPs, subnets and how a packet finds its way.' } },
-    { id: 'transporte', from: 6, to: 9, pt: { name: 'Transporte e sockets', tagline: 'DNS, TCP, UDP e o programa que fala a rede.' }, en: { name: 'Transport and sockets', tagline: 'DNS, TCP, UDP and the program that talks to the network.' } },
-    { id: 'seguranca', from: 9, to: 10, pt: { name: 'Segurança de transporte', tagline: 'Certificados, chaves e o cadeado que a rede abre.' }, en: { name: 'Transport security', tagline: 'Certificates, keys and the lock the network opens.' } },
-    { id: 'aplicacao', from: 10, to: 12, pt: { name: 'Aplicações de rede', tagline: 'WebSocket, gRPC e CDN depois do protocolo.' }, en: { name: 'Network applications', tagline: 'WebSocket, gRPC and CDN after the protocol.' } },
+    { id: 'mapa', from: 0, to: 2, pt: { name: 'O mapa e o fio', tagline: 'Camadas, sinais, frames e o começo do caminho.' }, en: { name: 'The map and the wire', tagline: 'Layers, signals, frames and the start of the path.' } },
+    { id: 'endereco', from: 2, to: 4, pt: { name: 'Endereçamento e rotas', tagline: 'IP, sub-redes, NAT e como o pacote acha a saída.' }, en: { name: 'Addressing and routes', tagline: 'IP, subnets, NAT and how a packet finds the exit.' } },
+    { id: 'transporte', from: 4, to: 6, pt: { name: 'Transporte e sockets', tagline: 'TCP, UDP, QUIC e o programa que fala a rede.' }, en: { name: 'Transport and sockets', tagline: 'TCP, UDP, QUIC and the program that talks to the network.' } },
+    { id: 'nomes', from: 6, to: 9, pt: { name: 'Nomes, Web e cadeado', tagline: 'DNS, HTTP/1.1–3 e TLS: o que o navegador faz.' }, en: { name: 'Names, Web and padlock', tagline: 'DNS, HTTP/1.1–3 and TLS: what the browser does.' } },
+    { id: 'borda', from: 9, to: 12, pt: { name: 'Tempo real, borda e diagnóstico', tagline: 'WebSocket, gRPC, CDN e os comandos do plantão.' }, en: { name: 'Realtime, edge and diagnosis', tagline: 'WebSocket, gRPC, CDN and the on-call commands.' } },
   ],
   c7: [
     { id: 'sql', from: 0, to: 2, pt: { name: 'SQL', tagline: 'Consultar dados: do SELECT simples às janelas e CTEs.' }, en: { name: 'SQL', tagline: 'Querying data: from plain SELECT to windows and CTEs.' } },

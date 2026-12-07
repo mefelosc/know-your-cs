@@ -218,15 +218,15 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c6',
     unlockAfter: ['c5'],
-    blockIds: ['internet-como-funciona', 'internet-web-origens', 'modelos-osi', 'redes-http', 'ip-subredes', 'roteamento-bgp', 'redes-tcp-dns', 'tcp-udp', 'sockets-pratica', 'tls-certificados', 'websocket-grpc', 'cdn-edge'],
+    blockIds: ['modelos-osi', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'],
     pt: {
       name: 'Campo 7 — Redes',
-      tagline: 'Do HTTP ao TCP: pacotes que atravessam o planeta.',
+      tagline: 'Da camada física ao diagnóstico: o caminho do bit ao HTTP.',
       milestone: '1983 · TCP/IP: a internet liga'
     },
     en: {
       name: 'Field 7 — Networks',
-      tagline: 'From HTTP to TCP: packets crossing the planet.',
+      tagline: 'From the physical layer to diagnosis: the path from bit to HTTP.',
       milestone: '1983 · TCP/IP: the internet switches on'
     },
     cover: {

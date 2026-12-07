@@ -31,6 +31,7 @@ import LogicGateBench from './LogicGateBench.svelte';
 import FloatIeee754 from './FloatIeee754.svelte';
 import CacheSimulator from './CacheSimulator.svelte';
 import CpuSchedulerViz from './CpuSchedulerViz.svelte';
+import CidrCalculatorViz from './CidrCalculatorViz.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -55,5 +56,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'logic-gate-bench': LogicGateBench,
   'float-ieee754': FloatIeee754,
   'cache-simulator': CacheSimulator,
-  'cpu-scheduler-viz': CpuSchedulerViz
+  'cpu-scheduler-viz': CpuSchedulerViz,
+  'cidr-calculator-viz': CidrCalculatorViz
 };
