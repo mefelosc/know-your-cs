@@ -26,6 +26,10 @@ import ArrayVsLinkedList from './svg/ArrayVsLinkedList.svelte';
 import StackQueueOps from './svg/StackQueueOps.svelte';
 import HashTableChaining from './svg/HashTableChaining.svelte';
 import BfsVsDfsGraph from './svg/BfsVsDfsGraph.svelte';
+import TwoPointersWindow from './svg/TwoPointersWindow.svelte';
+import AvlRotations from './svg/AvlRotations.svelte';
+import HeapArrayTree from './svg/HeapArrayTree.svelte';
+import UnionFindDsu from './svg/UnionFindDsu.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -46,5 +50,9 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'array-vs-linked-list': ArrayVsLinkedList,
   'stack-queue-ops': StackQueueOps,
   'hash-table-chaining': HashTableChaining,
-  'bfs-vs-dfs-graph': BfsVsDfsGraph
+  'bfs-vs-dfs-graph': BfsVsDfsGraph,
+  'two-pointers-window': TwoPointersWindow,
+  'avl-rotations': AvlRotations,
+  'heap-array-tree': HeapArrayTree,
+  'union-find-dsu': UnionFindDsu
 };
