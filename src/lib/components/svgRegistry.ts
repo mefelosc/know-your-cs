@@ -42,6 +42,10 @@ import CacheAssociativity from './svg/CacheAssociativity.svelte';
 import PipelineHazards from './svg/PipelineHazards.svelte';
 import SimdVectorLanes from './svg/SimdVectorLanes.svelte';
 import CallFrameRiscv from './svg/CallFrameRiscv.svelte';
+import UserKernelTrap from './svg/UserKernelTrap.svelte';
+import ProcessStates from './svg/ProcessStates.svelte';
+import PageTableTlb from './svg/PageTableTlb.svelte';
+import DeadlockWaitGraph from './svg/DeadlockWaitGraph.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -78,5 +82,9 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'cache-associativity': CacheAssociativity,
   'pipeline-hazards': PipelineHazards,
   'simd-vector-lanes': SimdVectorLanes,
-  'call-frame-riscv': CallFrameRiscv
+  'call-frame-riscv': CallFrameRiscv,
+  'user-kernel-trap': UserKernelTrap,
+  'process-states': ProcessStates,
+  'page-table-tlb': PageTableTlb,
+  'deadlock-wait-graph': DeadlockWaitGraph
 };

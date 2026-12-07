@@ -196,15 +196,15 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c5',
     unlockAfter: ['c4b'],
-    blockIds: ['boot-kernel', 'so-processos', 'escalonamento', 'gerenciamento-memoria', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'swap-demand-paging', 'mmap-arquivos', 'protecao-isolamento', 'alocadores-malloc', 'copy-on-write-fork', 'ipc-sinais', 'chamadas-sistema', 'drivers-modulos', 'disco-particoes', 'sistemas-arquivos', 'journaling-recuperacao', 'permissoes-acesso', 'shell-scripting', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'paralelismo-smp', 'virtualizacao-containers', 'linux-admin'],
+    blockIds: ['boot-kernel', 'chamadas-sistema', 'so-processos', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'drivers-modulos', 'sistemas-arquivos', 'virtualizacao-containers', 'linux-admin'],
     pt: {
       name: 'Campo 6 — Sistemas Operacionais',
-      tagline: 'Processos, memória e containers: o SO como gerente.',
+      tagline: 'Boot, processos, memória e arquivos: o SO como gerente.',
       milestone: '1969 · Unix: quase tudo é arquivo'
     },
     en: {
       name: 'Field 6 — Operating Systems',
-      tagline: 'Processes, memory and containers: the OS as manager.',
+      tagline: 'Boot, processes, memory and files: the OS as manager.',
       milestone: '1969 · Unix: almost everything is a file'
     },
     cover: {

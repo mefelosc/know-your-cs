@@ -94,6 +94,7 @@
       "pt": "Usa isolamento de processos e portas publicadas para empacotar, matar e recriar."
     },
     "requires": [
+      "sistemas-arquivos",
       "so-processos"
     ],
     "depth": 2
@@ -340,8 +341,8 @@
       "pt": "Usa o mapa da CPU e o layout de memória para gerenciar processos."
     },
     "requires": [
-      "arquitetura",
-      "tipos-memoria"
+      "chamadas-sistema",
+      "arquitetura"
     ],
     "depth": 2
   },
@@ -365,24 +366,14 @@
     ],
     "depth": 2
   },
-  "gerenciamento-memoria": {
-    "buildsOn": {
-      "en": "Uses stack/heap and processes to page virtual memory.",
-      "pt": "Usa stack/heap e processos para paginar memória virtual."
-    },
-    "requires": [
-      "tipos-memoria",
-      "so-processos"
-    ],
-    "depth": 3
-  },
   "sistemas-arquivos": {
     "buildsOn": {
       "en": "Uses processes to persist bytes into files.",
       "pt": "Usa processos para persistir bytes em arquivos."
     },
     "requires": [
-      "so-processos"
+      "drivers-modulos",
+      "alocadores-malloc"
     ],
     "depth": 2
   },
@@ -826,7 +817,8 @@
   },
   "ipc-sinais": {
     "requires": [
-      "gerenciamento-memoria"
+      "so-processos",
+      "chamadas-sistema"
     ],
     "buildsOn": {
       "pt": "Processos do escalonamento agora cooperam (ou morrem educados).",
@@ -834,19 +826,11 @@
     },
     "depth": 3
   },
-  "shell-scripting": {
-    "requires": [
-      "sistemas-arquivos"
-    ],
-    "buildsOn": {
-      "pt": "O terminal-e-shell e sistemas-arquivos virando programa.",
-      "en": "Terminal-git and sistemas-arquivos becoming programs."
-    },
-    "depth": 2
-  },
   "linux-admin": {
     "requires": [
-      "virtualizacao-containers"
+      "virtualizacao-containers",
+      "sistemas-arquivos",
+      "terminal-e-shell"
     ],
     "buildsOn": {
       "pt": "Coroa a C5: boot-kernel + escalonamento operados na prática.",
@@ -1800,6 +1784,7 @@
     },
     "depth": 2,
     "requires": [
+      "boot-kernel",
       "interrupcoes-excecoes"
     ]
   },
@@ -1820,7 +1805,8 @@
     },
     "depth": 2,
     "requires": [
-      "gerenciamento-memoria"
+      "so-processos",
+      "c-ponteiros-memoria"
     ]
   },
   "paginacao-segmentacao": {
@@ -1843,16 +1829,6 @@
       "paginacao-segmentacao"
     ]
   },
-  "swap-demand-paging": {
-    "buildsOn": {
-      "en": "Takes fast translation for granted and asks the next question: not every translated page needs to be resident — absence is normal, the page fault keeps the illusion standing.",
-      "pt": "Assume a tradução barata e faz a pergunta seguinte: nem toda página traduzível precisa estar residente — ausência é normal, e a falta de página sustenta a ilusão."
-    },
-    "depth": 2,
-    "requires": [
-      "tlb-traducao"
-    ]
-  },
   "mmap-arquivos": {
     "buildsOn": {
       "en": "In swap-demand-paging absence became normal — pages fault in from disk only when touched, backed by the page cache. Here that same machinery turns around: instead of anonymous pages spilling to swap, file pages are mapped straight into address space — mmap treats a file as memory.",
@@ -1860,17 +1836,8 @@
     },
     "depth": 2,
     "requires": [
-      "swap-demand-paging"
-    ]
-  },
-  "protecao-isolamento": {
-    "buildsOn": {
-      "en": "mmap-arquivos showed the same file earning mappings with distinct permissions in each process — shared read-only code, private copy-on-write data. Protection is what keeps everyone inside their square: the R/W/X stamp is the wall that lets shared code be safe to split and private data safe to dirty.",
-      "pt": "mmap-arquivos mostrou o mesmo arquivo ganhando mapeamentos com permissões distintas em cada processo — código SHARED só-leitura, dados PRIVATE por cópia-na-escrita. A proteção é o que mantém cada um no seu quadrado: o carimbo R/W/X é a parede que deixa o código compartilhado seguro de dividir e o dado privado seguro de sujar."
-    },
-    "depth": 2,
-    "requires": [
-      "mmap-arquivos"
+      "tlb-traducao",
+      "chamadas-sistema"
     ]
   },
   "alocadores-malloc": {
@@ -1880,7 +1847,8 @@
     },
     "depth": 2,
     "requires": [
-      "protecao-isolamento"
+      "mmap-arquivos",
+      "enderecos-fisicos-virtuais"
     ]
   },
   "garbage-collection": {
@@ -1901,7 +1869,7 @@
     "depth": 2,
     "requires": [
       "so-processos",
-      "enderecos-fisicos-virtuais"
+      "chamadas-sistema"
     ]
   },
   "sincronizacao-locks": {
@@ -1922,16 +1890,6 @@
     "depth": 2,
     "requires": [
       "sincronizacao-locks"
-    ]
-  },
-  "paralelismo-smp": {
-    "buildsOn": {
-      "en": "Takes the locks from deadlock-livelock and charges their next price: with N cores the program finally runs together — and each lock, each shared cache line, and each serial fraction decides how much of the speedup survives.",
-      "pt": "Pega as travas de deadlock-livelock e cobra o próximo preço delas: com N núcleos o programa finalmente anda junto — e cada trava, cada linha de cache compartilhada e cada fração serial decide quanto do speedup sobrevive."
-    },
-    "depth": 2,
-    "requires": [
-      "deadlock-livelock"
     ]
   },
   "linker-loader-elf": {
@@ -2003,36 +1961,6 @@
     "depth": 3,
     "requires": [
       "paradigmas"
-    ]
-  },
-  "disco-particoes": {
-    "buildsOn": {
-      "en": "Takes the numbered block device from drivers-modulos and slices it: partitions carve the LBA range into ranges where each file system lives.",
-      "pt": "Pega o dispositivo de bloco numerado de drivers-modulos e o fatia: partições recortam o LBA em intervalos onde mora cada sistema de arquivos."
-    },
-    "depth": 3,
-    "requires": [
-      "drivers-modulos"
-    ]
-  },
-  "journaling-recuperacao": {
-    "buildsOn": {
-      "en": "Uses inodes, blocks and the file-system journal to return to consistency after a crash.",
-      "pt": "Usa inodes, blocos e o diário do sistema de arquivos para voltar à consistência depois da queda."
-    },
-    "depth": 3,
-    "requires": [
-      "sistemas-arquivos"
-    ]
-  },
-  "permissoes-acesso": {
-    "buildsOn": {
-      "en": "Uses persistent files and directories to decide who may read, write and execute each one.",
-      "pt": "Usa arquivos e diretórios persistentes para decidir quem pode ler, escrever e executar cada um."
-    },
-    "depth": 3,
-    "requires": [
-      "sistemas-arquivos"
     ]
   },
   "otimizador-consultas": {
