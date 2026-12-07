@@ -147,6 +147,7 @@ const dict = {
     en: 'Complete the previous fields to unlock'
   },
   gate_locked: { pt: 'bloqueado', en: 'locked' },
+  gate_unlock_after: { pt: 'Desbloqueia com', en: 'Unlocks with' },
   gate_body_a: {
     pt: 'Conclua 100% de',
     en: 'Complete 100% of'

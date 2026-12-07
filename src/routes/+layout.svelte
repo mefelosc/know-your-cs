@@ -1,4 +1,5 @@
 <script lang="ts">
+  import 'katex/dist/katex.min.css';
   import '../app.css';
   import { locale, toggleLocale, t } from '$lib/i18n';
   import { theme, toggleTheme } from '$lib/theme';

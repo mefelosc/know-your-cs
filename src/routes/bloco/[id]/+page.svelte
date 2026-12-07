@@ -6,7 +6,8 @@
   import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS, payloadFor } from '$lib/curriculum';
   import { isYoutubeUrl } from '$lib/media';
   import type { TopicBundle } from '$lib/types';
-  import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors } from '$lib/fields';
+  import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors, unlockDependencies } from '$lib/fields';
+  import type { FieldMeta } from '$lib/fields';
   import { trilhaOf } from '$lib/trilhas';
   import { level, visibleBlocks } from '$lib/depth';
   import { reviewUnlock } from '$lib/unlock';
@@ -157,6 +158,16 @@
   // Fase da aula atual + próxima fase (resumo do popup de conclusão)
   $: fieldPos = block ? blockField(block.id) : null;
   $: nextField = fieldPos && fieldPos.fieldIdx < FIELDS.length - 1 ? FIELDS[fieldPos.fieldIdx + 1] : null;
+  // Dependências reais do campo (unlockAfter) para a tela de bloqueio: quando o
+  // bloco é o primeiro do campo, o cadeado não é o campo vizinho linear.
+  $: gateDeps = ((): FieldMeta[] => {
+    if (!block) return [];
+    const pos = blockField(block.id);
+    if (!pos || pos.blockIdx > 0) return [];
+    const deps = unlockDependencies(pos.field.id);
+    const missing = deps.filter((d) => !isFieldDone($progress, counts, d.id));
+    return missing.length ? missing : deps;
+  })();
   $: gatePrev = ((): { href: string; title: string } | null => {
     if (!block) return null;
     const pos = blockField(block.id);
@@ -165,10 +176,8 @@
       const pid = pos.field.blockIds[pos.blockIdx - 1];
       return { href: `/bloco/${pid}`, title: getBlock($locale, pid)?.block.title ?? pid };
     }
-    if (pos.fieldIdx > 0) {
-      const ps = FIELDS[pos.fieldIdx - 1];
-      return { href: `/campo/${ps.id}`, title: ps[$locale].name };
-    }
+    const dep = gateDeps[0];
+    if (dep) return { href: `/campo/${dep.id}`, title: dep[$locale].name };
     return { href: '/campos', title: 'campos' };
   })();
 
@@ -323,6 +332,21 @@
         {#if gatePrev}<strong>{gatePrev.title}</strong>{/if}
         {tt($locale, 'lesson_gate_b')}
       </p>
+      {#if gateDeps.length}
+        <div class="mt-4">
+          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{tt($locale, 'gate_unlock_after')}</p>
+          <p class="mt-2 flex flex-wrap gap-2 justify-center">
+            {#each gateDeps as dep}
+              <a
+                href="/campo/{dep.id}"
+                class="rounded-full border border-stone-300 dark:border-stone-700 text-xs font-semibold px-3 py-1.5 hover:border-stone-500 transition-colors"
+              >
+                ← {dep[$locale].name}
+              </a>
+            {/each}
+          </p>
+        </div>
+      {/if}
       <p class="mt-6 flex flex-wrap gap-3 justify-center">
         {#if gatePrev}
           <a href={gatePrev.href} class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-3 hover:opacity-90 transition-opacity">

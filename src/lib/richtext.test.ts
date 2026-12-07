@@ -106,4 +106,59 @@ describe('richtext (links wiki, crase e enfase nos verbetes)', () => {
     expect(out).not.toContain('<img');
     expect(out).toContain('&lt;img');
   });
+
+  // --- KaTeX: matemática leve nos verbetes (display, inline e anti-moeda) ---
+
+  it('inline math $…$ vira KaTeX', () => {
+    const out = renderInline('a soma $x^2 + y^2$ aparece');
+    expect(out).toContain('class="katex"');
+    expect(out).not.toContain('$x^2');
+    expect(out).toContain(' aparece');
+  });
+
+  it('display math $$…$$ vira KaTeX em bloco', () => {
+    const out = renderInline('antes $$\\sum_{i=1}^{n} i$$ depois');
+    expect(out).toContain('katex-display');
+    expect(out).not.toContain('$$');
+    expect(out).toContain('antes ');
+    expect(out).toContain(' depois');
+  });
+
+  it('crase protege $HOME, $1 e $(cmd) da matemática', () => {
+    const out = renderInline('rode `$HOME` e `$1` com `$(cmd)`');
+    expect(out).not.toContain('class="katex"');
+    expect(out).toContain('$HOME');
+    expect(out).toContain('$1');
+    expect(out).toContain('$(cmd)');
+  });
+
+  it('moeda não vira fórmula: R$, US$ e $50 e $60', () => {
+    for (const raw of ['custa R$ 10 no total', 'US$ 20 por ação', '$50 e $60 separados', 'R$10 e R$20']) {
+      const out = renderInline(raw);
+      expect(out, raw).not.toContain('class="katex"');
+      expect(out, raw).toContain('$');
+    }
+  });
+
+  it('$ solto (PATH, variável) não abre fórmula', () => {
+    const out = renderInline('o $PATH tem $HOME dentro');
+    expect(out).not.toContain('class="katex"');
+    expect(out).toContain('$PATH');
+    expect(out).toContain('$HOME');
+  });
+
+  it('links, negrito e matemática convivem', () => {
+    const out = renderInline('**veja** [Ada](https://a.local) sobre $e^{i\\pi}+1=0$');
+    expect(out).toContain('<strong');
+    expect(out).toContain('href="https://a.local"');
+    expect(out).toContain('class="katex"');
+    expect(out).not.toContain('$e^');
+  });
+
+  it('XSS segue bloqueado com matemática no meio', () => {
+    const out = renderInline('<img src=x onerror=alert(1)> $<script>alert(1)</script>$');
+    expect(out).not.toContain('<img');
+    expect(out).not.toContain('<script>');
+    expect(out).toContain('&lt;img');
+  });
 });

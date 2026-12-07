@@ -23,6 +23,10 @@ export interface FieldMeta {
   /** Papel na lei de pré-requisitos (docs/pre-requisitos.md): rampa = entrada,
    * final = fechamento. Campos sem papel participam da escada de faixas (P7). */
   papel?: 'rampa' | 'final';
+  /** Campos que precisam estar 100% concluídos para abrir este campo.
+   * `[]` = abre desde o início (Matemática corre em paralelo com a rampa).
+   * Ausente = fallback linear (campo anterior da lista). */
+  unlockAfter?: string[];
   blockIds: string[];
   pt: FieldText;
   en: FieldText;
@@ -34,9 +38,10 @@ export interface FieldMeta {
  * Trilho de CAMPOS (§4, decisão 2026-09-06): os blocos agrupados em
  * 17 campos (C0 Pré-requisitos → C15 Fluência) exibidos como identidade
  * principal da jornada — sem numeração global "19/287" como rótulo.
- * Campo N abre com 100% do anterior concluído (cadeado entre campos;
- * dentro do campo e nos blocos, ordem segue sugestão, bloco com cadeado
- * no anterior). Matemática (C1) pode correr em paralelo desde o início.
+ * Campo abre com as dependências de `unlockAfter` 100% concluídas (cadeado
+ * entre campos; dentro do campo e nos blocos, ordem segue sugestão, bloco com
+ * cadeado no anterior). Matemática (C1) corre em paralelo desde o início:
+ * Programação (C2) depende de C0, não de C1.
  * 2026-09-10: campos que não eram áreas viraram blocos das suas áreas (c16→c9/c12,
  * c17→c11/c14); blocos de lógica/sistemas que estavam em C1/C2 foram para C4, que
  * se dividiu em "Sistemas digitais" (C4) e "Arquitetura e organização" (C4b).
@@ -50,6 +55,7 @@ export interface FieldMeta {
 export const FIELDS: FieldMeta[] = [
   {
     id: 'c0',
+    unlockAfter: [],
     papel: 'rampa',
     blockIds: ['por-que-computar', 'historia-da-computacao', 'como-estudar', 'o-que-e-computacao', 'numeros-e-operacoes', 'numeros-codigos', 'anatomia-do-computador', 'o-que-e-um-programa', 'proposicoes-e-conectivos', 'pensamento-computacional', 'instalacao-ambiente', 'terminal-e-shell', 'git-essencial', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss', 'primeiro-repositorio'],
     pt: {
@@ -72,6 +78,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c1',
+    unlockAfter: [],
     blockIds: ['fracoes-razoes-porcentagem', 'potencias-raizes-logaritmos', 'algebra-basica', 'funcoes-e-graficos', 'somas-e-series', 'logica-e-quantificadores', 'provas-e-contraexemplos', 'conjuntos-relacoes-funcoes', 'inducao-e-recursao', 'contagem-e-combinatoria', 'teoria-numeros', 'grafos-intro', 'prob-estatistica', 'algebra-linear', 'calculo-otimizacao', 'big-o', 'recorrencias-divide-conquer'],
     pt: {
       name: 'Campo 1 — Matemática',
@@ -93,6 +100,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c2',
+    unlockAfter: ['c0'],
     blockIds: ['python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes', 'estruturas-essenciais', 'arquivos-e-io', 'debug-erros', 'pacotes-ambientes', 'testes-design', 'orientacao-objetos', 'tipos-memoria', 'iteradores-e-geradores', 'regex', 'projeto-python'],
     pt: {
       name: 'Campo 2 — Programação',
@@ -115,6 +123,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c14',
+    unlockAfter: ['c2'],
     blockIds: ['html-css', 'javascript-dom', 'react-spa', 'frontend-web', 'backend-rest', 'docker-compose', 'hci-ux'],
     pt: {
       name: 'Campo 3 — Aplicadas',
@@ -136,6 +145,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c3',
+    unlockAfter: ['c2'],
     blockIds: ['two-pointers', 'ordenacao-grafos', 'algoritmos-strings', 'arvores-heaps', 'union-find', 'recursao', 'hash-dinamica', 'dp-greedy', 'grafos-avancados', 'coloracao-grafos', 'treewidth-fpt', 'arvores-avancadas'],
     pt: {
       name: 'Campo 4 — Algoritmos',
@@ -157,6 +167,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c4',
+    unlockAfter: ['c3'],
     blockIds: ['transistor-moore', 'sinais-analogico-digital', 'amostragem-quantizacao', 'relogio-clock-sincronismo', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'algebra-booleana', 'tabelas-verdade', 'simplificacao-karnaugh', 'portas-logica', 'portas-logicas-familias', 'somadores-subtratores', 'ula-circuitos', 'multiplexadores-decodificadores', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'simuladores-hdl', 'hardware-software', 'cpu-hack'],
     pt: {
       name: 'Campo 5 — Sistemas digitais',
@@ -178,6 +189,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c4b',
+    unlockAfter: ['c4'],
     blockIds: ['von-neumann-modelo', 'era-mainframe-pc', 'unix-c-historia', 'arquitetura', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes', 'syscall-abi', 'microarquitetura-intro', 'memoria-cache', 'hierarquia-memoria', 'pipeline-paralelismo', 'predicao-desvios', 'paralelismo-simd', 'benchmark-profiling', 'otimizacao-compilador', 'energy-power-wall', 'risc-cisc-arm'],
     pt: {
       name: 'Campo 6 — Arquitetura e organização',
@@ -199,6 +211,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c5',
+    unlockAfter: ['c4b'],
     blockIds: ['boot-kernel', 'so-processos', 'escalonamento', 'gerenciamento-memoria', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'swap-demand-paging', 'mmap-arquivos', 'protecao-isolamento', 'alocadores-malloc', 'garbage-collection', 'copy-on-write-fork', 'ipc-sinais', 'chamadas-sistema', 'drivers-modulos', 'disco-particoes', 'sistemas-arquivos', 'journaling-recuperacao', 'permissoes-acesso', 'shell-scripting', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'paralelismo-smp', 'virtualizacao-containers', 'linux-admin'],
     pt: {
       name: 'Campo 7 — Sistemas Operacionais',
@@ -220,6 +233,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c6',
+    unlockAfter: ['c5'],
     blockIds: ['internet-como-funciona', 'internet-web-origens', 'modelos-osi', 'redes-http', 'ip-subredes', 'roteamento-bgp', 'redes-tcp-dns', 'tcp-udp', 'tls-certificados', 'websocket-grpc', 'sockets-pratica', 'cdn-edge'],
     pt: {
       name: 'Campo 8 — Redes',
@@ -242,6 +256,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c7',
+    unlockAfter: ['c6'],
     blockIds: ['sql-basico', 'sql-avancado', 'modelagem', 'normalizacao', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-nosql', 'nosql-documento', 'replicacao-backup', 'engenharia-dados'],
     pt: {
       name: 'Campo 9 — Bancos de Dados',
@@ -263,6 +278,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c8',
+    unlockAfter: ['c7'],
     blockIds: ['babbage-ada-motores', 'sintaxe-gramaticas', 'automatos', 'interpretadores-ast', 'bytecode-vm', 'compiladores', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'perfilamento-otimizacao', 'sistemas-tipos', 'paradigmas', 'programacao-logica', 'genericidade-traits', 'tratamento-erros', 'metaprogramacao-macros', 'funcional-avancado', 'concorrencia-linguagens', 'ferramentas-dsl'],
     pt: {
       name: 'Campo 10 — Linguagens',
@@ -284,6 +300,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c9',
+    unlockAfter: ['c8'],
     blockIds: ['git-no-dia-a-dia', 'git-avancado', 'colaboracao', 'clean-code', 'testes-mutuacao', 'apis-web', 'mensageria-eventos', 'caching-estrategias', 'arquitetura-software', 'system-design', 'design-patterns', 'design-patterns-avancado', 'cicd-deploy', 'observabilidade-sre', 'refatoracao-legado'],
     pt: {
       name: 'Campo 11 — Engenharia',
@@ -306,6 +323,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c10',
+    unlockAfter: ['c9'],
     blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'limites-da-computacao', 'computabilidade', 'indecidibilidade', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'criptografia-informacao'],
     pt: {
       name: 'Campo 12 — Teoria',
@@ -327,6 +345,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c11',
+    unlockAfter: ['c10'],
     blockIds: ['distribuidos', 'consenso-raft', 'replicacao-sharding', 'replicacao-consistencia', 'consistencia-cap', 'relogios-distribuidos', 'tolerancia-falhas', 'chaos-resiliencia', 'streaming-kafka', 'mensageria-streaming', 'armazenamento-distribuido', 'transacoes-saga', 'kubernetes-basico', 'service-mesh-observabilidade', 'terraform-iac', 'cloud-aws', 'nuvem-multi-regiao', 'nuvem-devops', 'capstone-plataforma'],
     pt: {
       name: 'Campo 13 — Distribuídos',
@@ -348,6 +367,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c12',
+    unlockAfter: ['c11'],
     blockIds: ['seguranca', 'cripto-simetrica', 'pki-tls', 'cripto-aplicada-tls', 'seguranca-pratica', 'owasp-top10', 'auth-oauth', 'seguranca-software', 'seguranca-redes', 'forense-incidentes', 'resposta-incidentes', 'privacidade-lgpd', 'pentest-red-team'],
     pt: {
       name: 'Campo 14 — Segurança',
@@ -370,6 +390,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c13',
+    unlockAfter: ['c12'],
     blockIds: ['ia-ml', 'busca-planejamento', 'ml-classico', 'nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'regressao-validacao', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'llms-pratica', 'agentes-mlops', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'embeddings-rag', 'arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-tabular', 'capstone-nlp', 'capstone-agente'],
     pt: {
       name: 'Campo 15 — IA',
@@ -392,6 +413,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c15',
+    unlockAfter: ['c12'],
     papel: 'final',
     blockIds: ['projeto-final', 'entrevistas-tecnicas', 'entrevista-comportamental', 'system-design-entrevista', 'portfolio-github', 'contribuicao-oss', 'carreira-junior', 'comunicacao-tecnica', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
@@ -420,6 +442,18 @@ export function allFieldIds(): string[] {
 
 export function getField(id: string): FieldMeta | undefined {
   return FIELDS.find((s) => s.id === id);
+}
+
+/**
+ * Campos que desbloqueiam `fieldId`: a lista explícita de `unlockAfter` ou,
+ * no fallback linear, o campo imediatamente anterior. Ids órfãos são ignorados.
+ */
+export function unlockDependencies(fieldId: string): FieldMeta[] {
+  const field = getField(fieldId);
+  if (!field) return [];
+  const idx = FIELDS.indexOf(field);
+  const ids = field.unlockAfter ?? (idx > 0 ? [FIELDS[idx - 1].id] : []);
+  return ids.map((id) => getField(id)).filter((f): f is FieldMeta => f !== undefined);
 }
 
 /**
@@ -509,7 +543,12 @@ export function isBlockOpen(
   return isBlockDone(p, prev, resourceCounts[prev] ?? 0);
 }
 
-/** Fase aberta = primeira, ou anterior 100% concluída (cadeado entre fases). */
+/**
+ * Fase aberta = todas as dependências de `unlockAfter` 100% concluídas.
+ * `[]` abre desde o início (Matemática corre em paralelo com a rampa).
+ * Campo sem `unlockAfter` mantém o fallback linear (primeiro da lista ou
+ * anterior 100% concluído).
+ */
 export function isFieldOpen(
   p: ProgressState,
   resourceCounts: Record<string, number>,
@@ -517,6 +556,9 @@ export function isFieldOpen(
 ): boolean {
   const idx = FIELDS.findIndex((s) => s.id === fieldId);
   if (idx < 0) return false;
-  if (idx === 0) return true;
-  return isFieldDone(p, resourceCounts, FIELDS[idx - 1].id);
+  const field = FIELDS[idx];
+  if (field.unlockAfter !== undefined) {
+    return field.unlockAfter.every((depId) => isFieldDone(p, resourceCounts, depId));
+  }
+  return idx === 0 || isFieldDone(p, resourceCounts, FIELDS[idx - 1].id);
 }

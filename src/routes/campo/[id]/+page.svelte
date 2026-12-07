@@ -4,7 +4,7 @@
   import { locale, t } from '$lib/i18n';
   import { progress, isBlockDone } from '$lib/progress';
   import { getBlock, resourceCounts } from '$lib/curriculum';
-  import { FIELDS, getField, fieldScore, fieldLabel, isFieldOpen, isFieldDone, isBlockOpen } from '$lib/fields';
+  import { FIELDS, getField, fieldScore, fieldLabel, isFieldOpen, isFieldDone, isBlockOpen, unlockDependencies } from '$lib/fields';
   import { reviewUnlock } from '$lib/unlock';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
@@ -20,7 +20,13 @@
   $: pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0;
   $: prev = idx > 0 ? FIELDS[idx - 1] : null;
   $: next = idx >= 0 && idx < FIELDS.length - 1 ? FIELDS[idx + 1] : null;
-  $: nextOpen = field ? next && isFieldDone($progress, counts, field.id) : false;
+  // Dependências reais do cadeado (unlockAfter). Mostra as que ainda faltam;
+  // se todas já estão prontas, mostra a lista configurada mesmo assim.
+  $: gateDeps = field ? unlockDependencies(field.id) : [];
+  $: blockingDeps = gateDeps.filter((d) => !isFieldDone($progress, counts, d.id));
+  $: shownDeps = blockingDeps.length ? blockingDeps : gateDeps;
+  $: mainDep = shownDeps[0] ?? prev;
+  $: nextOpen = next ? ($reviewUnlock || isFieldOpen($progress, counts, next.id)) : false;
   $: firstTodo = field?.blockIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
 
   // Trilhas do campo costuradas na cadeia horizontal única (FieldChain).
@@ -43,22 +49,43 @@
 {#if field}
 
   <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
-    {#if !open && prev}
+    {#if !open}
       <div class="mt-10 rounded-2xl border-2 border-dashed border-stone-300 dark:border-stone-700 p-8 sm:p-12 text-center">
         <p class="text-4xl">🔒</p>
         <h1 class="serif text-3xl sm:text-4xl mt-3">{field[$locale].name} {$t('gate_locked')}</h1>
         <p class="text-stone-600 dark:text-stone-400 mt-3 max-w-xl mx-auto">
           {$t('gate_body_a')}
-          <strong>{prev[$locale].name}</strong>
+          {#if shownDeps.length}
+            {#each shownDeps as dep, i}<strong>{dep[$locale].name}</strong>{#if i < shownDeps.length - 1} · {/if}{/each}
+          {:else if prev}
+            <strong>{prev[$locale].name}</strong>
+          {/if}
           {$t('gate_body_b')}
         </p>
+        {#if gateDeps.length}
+          <div class="mt-5">
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$t('gate_unlock_after')}</p>
+            <p class="mt-2 flex flex-wrap gap-2 justify-center">
+              {#each gateDeps as dep}
+                <a
+                  href="/campo/{dep.id}"
+                  class="rounded-full border border-stone-300 dark:border-stone-700 text-xs font-semibold px-3 py-1.5 hover:border-stone-500 transition-colors"
+                >
+                  ← {dep[$locale].name}
+                </a>
+              {/each}
+            </p>
+          </div>
+        {/if}
         <p class="mt-6 flex flex-wrap gap-3 justify-center">
-          <a
-            href="/campo/{prev.id}"
-            class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-3 hover:opacity-90 transition-opacity"
-          >
-            ← {prev[$locale].name}
-          </a>
+          {#if mainDep}
+            <a
+              href="/campo/{mainDep.id}"
+              class="rounded-lg bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold text-sm px-5 py-3 hover:opacity-90 transition-opacity"
+            >
+              ← {mainDep[$locale].name}
+            </a>
+          {/if}
           <a href="/campos" class="rounded-lg border border-stone-300 dark:border-stone-700 font-semibold text-sm px-5 py-3 hover:opacity-80">
             {$t('back_chapters')}
           </a>

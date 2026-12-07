@@ -29,9 +29,11 @@ atalho: a sequência é sugestão forte, não prisão.
   concluído marcado como **parcial** (◐; `isBlockPartial`, `passed_partial`);
   destrava o próximo, sem o carimbo de "dominado". Tentativas viajam em
   `kyc-progress-v2` como prop `tries` (runtime; formalizar em `types.ts` pós-handoff).
-- **Cadeado em sequência (decisão 2026-09-06)**: campo N abre com 100% do anterior
-  (`isFieldOpen`) e bloco abre com 100% do anterior do campo (`isBlockOpen`, tudo em
-  `src/lib/fields.ts` com tela de bloqueio e volta). Dentro do bloco, ritual sem bloqueio
+- **Cadeado em dependências (Fase 0B, 2026-12-07)**: campo abre com 100% dos campos
+  listados em `unlockAfter` (`isFieldOpen`; C1 corre em paralelo desde o início, C2
+  depende de C0, C3 e C14 dependem de C2, C13/C15 abrem juntas ao fechar C12) e bloco
+  abre com 100% do anterior do campo (`isBlockOpen`, tudo em `src/lib/fields.ts` com
+  tela de bloqueio e volta). Dentro do bloco, ritual sem bloqueio
   (quiz libera após marcar vistos; parcial conta como concluído para a porta).
 - Ordem sugerida (nunca bloqueio): Intro → Core → Avançado; matemática pode
   correr em paralelo. Níveis em `LEVELS` (`src/lib/curriculum.ts`).
@@ -181,10 +183,10 @@ atalho: a sequência é sugestão forte, não prisão.
 
 ## Anti-metas (não fazer)
 
-- Sem backend/auth por email agora; sem ranks; sem diagnóstico; cadeado SÓ em sequência
-  (campo e bloco, regra 2026-09-06; parcial destrava); cor só didática (âmbar no `why`,
-  caixa O Problema e selo ◐ Parcial) + feedback de quiz; sem URL não verificada;
-  sem editar `curriculum.*.json` à mão; sem 301 de servidor (static: meta refresh).
+- Sem backend/auth por email agora; sem ranks; sem diagnóstico; cadeado SÓ em
+  dependências explícitas (`unlockAfter` + bloco anterior, regra 2026-12-07; parcial destrava);
+  cor só didática (âmbar no `why`, caixa O Problema e selo ◐ Parcial) + feedback de quiz;
+  sem URL não verificada; sem editar `curriculum.*.json` à mão; sem 301 de servidor (static: meta refresh).
 
 ## Auditoria de mídia (2026-09-05, script `/tmp/opencode/media_audit.py`)
 

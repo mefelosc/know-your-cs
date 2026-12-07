@@ -8,6 +8,7 @@ import {
   isFieldDone,
   isFieldOpen,
   isBlockOpen,
+  unlockDependencies,
   fieldOrder,
   fieldLabel,
   blockNeighbors
@@ -74,14 +75,51 @@ describe('field layer (fields C0-C21)', () => {
     expect(isFieldDone(one, counts, 'c0')).toBe(false);
   });
 
-  it('locks fields: c1 opens only with c0 at 100%', () => {
+  it('paralelismo real: c0 e c1 abrem com progresso vazio', () => {
     expect(isFieldOpen(blank, counts, 'c0')).toBe(true);
-    expect(isFieldOpen(blank, counts, 'c1')).toBe(false);
-    const f0 = getField('c0')!;
-    const full = doneState(f0.blockIds);
-    expect(isFieldDone(full, counts, 'c0')).toBe(true);
-    expect(isFieldOpen(full, counts, 'c1')).toBe(true);
-    expect(isFieldOpen(full, counts, 'c2')).toBe(false);
+    expect(isFieldOpen(blank, counts, 'c1')).toBe(true);
+    expect(isFieldOpen(blank, counts, 'c2')).toBe(false);
+  });
+
+  it('c2 abre só com c0 concluído (não espera Matemática)', () => {
+    const c0 = doneState(getField('c0')!.blockIds);
+    expect(isFieldOpen(c0, counts, 'c2')).toBe(true);
+    // Matemática 100% não abre Programação: a dependência é c0, não o vizinho linear.
+    expect(isFieldOpen(doneState(getField('c1')!.blockIds), counts, 'c2')).toBe(false);
+  });
+
+  it('c3 abre só com c2 concluído (Algoritmos não espera Web)', () => {
+    const c2 = doneState(getField('c2')!.blockIds);
+    expect(isFieldOpen(c2, counts, 'c3')).toBe(true);
+    expect(isFieldOpen(doneState(getField('c0')!.blockIds), counts, 'c3')).toBe(false);
+    // Aplicadas (c14) abre no mesmo passo que Algoritmos: as duas dependem de c2.
+    expect(isFieldOpen(c2, counts, 'c14')).toBe(true);
+    expect(isFieldOpen(blank, counts, 'c14')).toBe(false);
+  });
+
+  it('c13 e c15 abrem em paralelo ao fechar c12', () => {
+    expect(isFieldOpen(blank, counts, 'c13')).toBe(false);
+    expect(isFieldOpen(blank, counts, 'c15')).toBe(false);
+    const c12 = doneState(getField('c12')!.blockIds);
+    expect(isFieldOpen(c12, counts, 'c13')).toBe(true);
+    expect(isFieldOpen(c12, counts, 'c15')).toBe(true);
+    // c11 sozinho não basta para IA/Fluência.
+    expect(isFieldOpen(doneState(getField('c11')!.blockIds), counts, 'c13')).toBe(false);
+    // Paralelas não se destravam por vizinhança linear.
+    expect(isFieldOpen(c12, counts, 'c4')).toBe(false);
+  });
+
+  it('unlockDependencies devolve os campos que abrem cada campo', () => {
+    expect(unlockDependencies('c0')).toEqual([]);
+    expect(unlockDependencies('c1')).toEqual([]);
+    expect(unlockDependencies('c2').map((f) => f.id)).toEqual(['c0']);
+    expect(unlockDependencies('c14').map((f) => f.id)).toEqual(['c2']);
+    expect(unlockDependencies('c13').map((f) => f.id)).toEqual(['c12']);
+    expect(unlockDependencies('nope')).toEqual([]);
+    for (const f of FIELDS) {
+      expect(f.unlockAfter, f.id).toBeDefined();
+      for (const dep of f.unlockAfter ?? []) expect(getField(dep), `${f.id} -> ${dep}`).toBeDefined();
+    }
   });
 
   it('cadeado entre aulas: aula abre com 100% da anterior', () => {
@@ -92,7 +130,7 @@ describe('field layer (fields C0-C21)', () => {
     const one = doneState([first]);
     expect(isBlockOpen(one, counts, second)).toBe(true);
     // aula da fase trancada segue trancada mesmo com anterior feita
-    expect(isBlockOpen(one, counts, getField('c1')!.blockIds[0])).toBe(false);
+    expect(isBlockOpen(one, counts, getField('c2')!.blockIds[0])).toBe(false);
     expect(isBlockOpen(blank, counts, 'nope')).toBe(false);
   });
 
