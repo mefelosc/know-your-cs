@@ -1,4 +1,8 @@
-<svg viewBox="0 0 600 240" class="w-full h-auto" role="presentation">
+<script lang="ts">
+  export let locale: 'pt' | 'en' = 'pt';
+</script>
+
+<svg viewBox="0 0 600 240" class="w-full h-auto" role="presentation" data-locale={locale}>
   <title>Diagrama pilha e heap</title>
   <!-- pilha cresce para baixo -->
   <text x="140" y="24" text-anchor="middle" font-size="16" fill="currentColor" font-family="monospace">pilha ↓</text>

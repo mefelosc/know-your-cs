@@ -204,7 +204,7 @@
         </ul>
       </section>
     {:else if b.type === 'svg'}
-      <div class="mt-4 clear-both"><InlineSvg id={b.id} alt={b.alt} caption={b.caption} /></div>
+      <div class="mt-4 clear-both"><InlineSvg id={b.id} alt={b.alt} caption={b.caption} {locale} /></div>
     {:else if b.type === 'interactive'}
       <div class="mt-4 clear-both"><PlaygroundHost id={b.id} title={b.title} caption={b.caption} /></div>
     {/if}

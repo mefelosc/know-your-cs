@@ -1,4 +1,8 @@
-<svg viewBox="0 0 600 260" class="w-full h-auto" role="presentation">
+<script lang="ts">
+  export let locale: 'pt' | 'en' = 'pt';
+</script>
+
+<svg viewBox="0 0 600 260" class="w-full h-auto" role="presentation" data-locale={locale}>
   <title>Diagrama de Venn de INNER JOIN</title>
   <circle cx="220" cy="130" r="95" fill="currentColor" opacity="0.12" stroke="currentColor" stroke-width="2" />
   <circle cx="380" cy="130" r="95" fill="currentColor" opacity="0.12" stroke="currentColor" stroke-width="2" />

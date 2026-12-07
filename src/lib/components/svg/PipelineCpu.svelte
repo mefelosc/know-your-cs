@@ -1,4 +1,8 @@
-<svg viewBox="0 0 600 220" class="w-full h-auto" role="presentation">
+<script lang="ts">
+  export let locale: 'pt' | 'en' = 'pt';
+</script>
+
+<svg viewBox="0 0 600 220" class="w-full h-auto" role="presentation" data-locale={locale}>
   <title>Pipeline de CPU com 5 estágios</title>
   <defs>
     <marker id="pl-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">

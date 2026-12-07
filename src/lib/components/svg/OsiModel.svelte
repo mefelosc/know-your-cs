@@ -1,4 +1,8 @@
-<svg viewBox="0 0 600 340" class="w-full h-auto" role="presentation">
+<script lang="ts">
+  export let locale: 'pt' | 'en' = 'pt';
+</script>
+
+<svg viewBox="0 0 600 340" class="w-full h-auto" role="presentation" data-locale={locale}>
   <title>Modelo OSI com 7 camadas</title>
   {#each [['7 · Aplicação', 'HTTP, dados'], ['6 · Apresentação', 'TLS, formato'], ['5 · Sessão', 'conexão'], ['4 · Transporte', 'TCP/UDP'], ['3 · Rede', 'IP, rotas'], ['2 · Enlace', 'MAC, switch'], ['1 · Física', 'cabos, bits']] as layer, i}
     {@const y = 10 + i * 44}

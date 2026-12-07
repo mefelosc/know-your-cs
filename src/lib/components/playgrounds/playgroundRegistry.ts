@@ -24,6 +24,8 @@ import TcpHandshake from './TcpHandshake.svelte';
 import StackHeap from './StackHeap.svelte';
 import MemoryLeak from './MemoryLeak.svelte';
 import DpKnapsack from './DpKnapsack.svelte';
+import GrowthExplorer from './GrowthExplorer.svelte';
+import PythonRefsViz from './PythonRefsViz.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -41,5 +43,7 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'tcp-handshake': TcpHandshake,
   'stack-heap': StackHeap,
   'memory-leak': MemoryLeak,
-  'dp-knapsack': DpKnapsack
+  'dp-knapsack': DpKnapsack,
+  'growth-explorer': GrowthExplorer,
+  'python-refs-viz': PythonRefsViz
 };

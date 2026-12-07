@@ -1,4 +1,8 @@
-<svg viewBox="0 0 600 220" class="w-full h-auto" role="presentation">
+<script lang="ts">
+  export let locale: 'pt' | 'en' = 'pt';
+</script>
+
+<svg viewBox="0 0 600 220" class="w-full h-auto" role="presentation" data-locale={locale}>
   <title>Busca binária destacando o intervalo [lo, hi]</title>
   {#each [2, 5, 9, 14, 21, 33, 55, 89] as v, i}
     {@const x = 30 + i * 68}

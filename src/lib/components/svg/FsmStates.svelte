@@ -1,4 +1,8 @@
-<svg viewBox="0 0 600 240" class="w-full h-auto" role="presentation">
+<script lang="ts">
+  export let locale: 'pt' | 'en' = 'pt';
+</script>
+
+<svg viewBox="0 0 600 240" class="w-full h-auto" role="presentation" data-locale={locale}>
   <title>Máquina de estados finitos com 3 estados</title>
   <defs>
     <marker id="fsm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">

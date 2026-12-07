@@ -4,6 +4,8 @@
   export let id: string = '';
   export let alt: string = '';
   export let caption: string | undefined = undefined;
+  /** Repassado ao diagrama: os SVGs novos têm rótulos internos pt/en. */
+  export let locale: 'pt' | 'en' = 'pt';
 
   $: component = SVG_REGISTRY[id] ?? null;
 </script>
@@ -11,7 +13,7 @@
 <figure class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[620px] mx-auto">
   {#if component}
     <div class="px-4 py-3 text-stone-700 dark:text-stone-300" role="img" aria-label={alt}>
-      <svelte:component this={component} />
+      <svelte:component this={component} {locale} />
     </div>
   {:else}
     <div class="px-4 py-6 text-center">

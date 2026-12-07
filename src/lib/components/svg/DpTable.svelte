@@ -1,4 +1,8 @@
-<svg viewBox="0 0 600 200" class="w-full h-auto" role="presentation">
+<script lang="ts">
+  export let locale: 'pt' | 'en' = 'pt';
+</script>
+
+<svg viewBox="0 0 600 200" class="w-full h-auto" role="presentation" data-locale={locale}>
   <title>Tabela de programação dinâmica da mochila</title>
   {#each [0, 1, 2, 3] as r}
     {#each [0, 1, 2, 3, 4, 5] as c}

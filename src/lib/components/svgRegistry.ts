@@ -14,6 +14,14 @@ import BinarySearchRange from './svg/BinarySearchRange.svelte';
 import OsiModel from './svg/OsiModel.svelte';
 import StackHeapDiagram from './svg/StackHeapDiagram.svelte';
 import DpTable from './svg/DpTable.svelte';
+import CpuRamIoFlow from './svg/CpuRamIoFlow.svelte';
+import BinaryHexUtf8 from './svg/BinaryHexUtf8.svelte';
+import GitThreeAreas from './svg/GitThreeAreas.svelte';
+import BigOCurves from './svg/BigOCurves.svelte';
+import RecursionTree from './svg/RecursionTree.svelte';
+import LinearTransform2d from './svg/LinearTransform2d.svelte';
+import PythonRefsMemory from './svg/PythonRefsMemory.svelte';
+import CallStackFrames from './svg/CallStackFrames.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -22,5 +30,13 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'binary-search-range': BinarySearchRange,
   'osi-model': OsiModel,
   'stack-heap-diagram': StackHeapDiagram,
-  'dp-table': DpTable
+  'dp-table': DpTable,
+  'cpu-ram-io-flow': CpuRamIoFlow,
+  'binary-hex-utf8': BinaryHexUtf8,
+  'git-three-areas': GitThreeAreas,
+  'big-o-curves': BigOCurves,
+  'recursion-tree': RecursionTree,
+  'linear-transform-2d': LinearTransform2d,
+  'python-refs-memory': PythonRefsMemory,
+  'call-stack-frames': CallStackFrames
 };
