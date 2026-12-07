@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { slugify, extractToc, extractTocKind, orderForLearning, stepNumbersOrdered, quizSection } from '$lib/article';
+import {
+  slugify,
+  extractToc,
+  extractTocKind,
+  orderForLearning,
+  stepNumbersOrdered,
+  quizSection,
+  articleWordCount,
+  readingMinutes
+} from '$lib/article';
 import type { ContentBlock } from '$lib/types';
 
 describe('article helpers', () => {
@@ -91,5 +100,25 @@ describe('article helpers', () => {
     ];
     expect(extractToc(blocks).map((t) => t.text)).toEqual(['Passo', 'Linha do tempo']);
     expect(extractTocKind(blocks).map((t) => t.kind)).toEqual(['heading', 'timeline']);
+  });
+
+  it('conta palavras de prosa e ignora código', () => {
+    const blocks: ContentBlock[] = [
+      { type: 'lede', text: 'uma duas três' },
+      { type: 'paragraph', text: 'quatro cinco' },
+      { type: 'list', items: ['seis sete', 'oito'] },
+      { type: 'timeline', items: [{ year: '2000', title: 'nove', text: 'dez onze' }] },
+      { type: 'code', code: 'def nao_conta(): return 1' }
+    ];
+    expect(articleWordCount(blocks)).toBe(11);
+    expect(readingMinutes(blocks)).toBe(1);
+  });
+
+  it('tempo de leitura usa 200 wpm, arredonda e nunca promete menos de 1 min', () => {
+    const words = (n: number): ContentBlock => ({ type: 'paragraph', text: Array(n).fill('palavra').join(' ') });
+    expect(readingMinutes([])).toBe(0);
+    expect(readingMinutes([words(1)])).toBe(1);
+    expect(readingMinutes([words(400)])).toBe(2);
+    expect(readingMinutes([words(500)])).toBe(3);
   });
 });

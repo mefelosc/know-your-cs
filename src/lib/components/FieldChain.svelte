@@ -8,7 +8,7 @@
   import { onMount } from 'svelte';
   import { locale, t } from '$lib/i18n';
   import { dragscroll } from '$lib/dragscroll';
-  import { activeSegment, chainBlockCount } from '$lib/chain';
+  import { activeSegment } from '$lib/chain';
   import ProgressBar from './ProgressBar.svelte';
   import BlockCard from './BlockCard.svelte';
   import type { ChainSegment } from '$lib/chain';
@@ -17,8 +17,9 @@
   export let firstTodo: string | undefined = undefined;
   export let fieldDone = 0;
   export let fieldTotal = 0;
+  /** Blocos concluídos pela regra parcial (80% após 3 tentativas). */
+  export let fieldPartial = 0;
 
-  $: total = chainBlockCount(items);
   $: fieldPct = fieldTotal ? Math.round((fieldDone / fieldTotal) * 100) : 0;
 
   let railEl: HTMLElement | null = null;
@@ -42,21 +43,21 @@
     railEl?.scrollBy({ left: dir * railEl.clientWidth * 0.8, behavior: 'smooth' });
   }
 
-  function onRailKeys(e: KeyboardEvent) {
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      nudge(-1);
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      nudge(1);
-    }
-  }
-
   function scrollToBid(bid: string) {
     if (!railEl) return;
     const card = railEl.querySelector<HTMLElement>(`[data-bid="${bid}"]`);
     if (!card) return;
-    railEl.scrollTo({ left: card.offsetLeft - railEl.clientWidth / 2 + card.clientWidth / 2, behavior: 'auto' });
+    // Rect relativo ao rail (offsetLeft da página não desconta o padding/scroll
+    // do trilho e passava do ponto no mobile).
+    const railRect = railEl.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    let target = railEl.scrollLeft + cardRect.left - railRect.left - 4;
+    // Desktop: centraliza o cartão atual. Mobile: alinha à esquerda, senão o
+    // cartão anterior entra cortado e parece defeito de renderização.
+    if (railEl.clientWidth >= 640 && cardRect.width < railEl.clientWidth) {
+      target -= (railEl.clientWidth - cardRect.width) / 2;
+    }
+    railEl.scrollTo({ left: Math.max(0, target), behavior: 'auto' });
   }
 
   onMount(() => {
@@ -70,24 +71,25 @@
   <!-- ESPINHA DE POSIÇÃO: progresso do campo + matéria atual (sinalização de onde está) -->
   <div class="mt-2 rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2">
     <div class="flex items-baseline justify-between gap-3">
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
+      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 tabular-nums">
         {$t('chain_current')}: <strong class="text-stone-900 dark:text-stone-100">{activeName}</strong>
       </p>
-      <p class="mono shrink-0 text-[11px] text-stone-500 tabular-nums">{fieldDone}/{fieldTotal} · {fieldPct}%</p>
+      <p class="mono shrink-0 text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">
+        {fieldDone}/{fieldTotal} · {fieldPct}%{#if fieldPartial > 0}{' · '}◐ {fieldPartial}{/if}
+      </p>
     </div>
     <div class="mt-2"><ProgressBar value={fieldPct} /></div>
+    {#if fieldPartial > 0}
+      <p class="mono mt-1 text-[10px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-200">
+        ◐ {fieldPartial} {$t('partial_label')}
+      </p>
+    {/if}
   </div>
 
   <div
     bind:this={railEl}
-    role="slider"
+    role="region"
     aria-label={$t('trilhas_title')}
-    aria-orientation="horizontal"
-    aria-valuemin={0}
-    aria-valuemax={total}
-    aria-valuenow={fieldDone}
-    tabindex="0"
-    on:keydown={onRailKeys}
     on:scroll={sync}
     use:dragscroll
     class="rail mt-1 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none sm:gap-4"
@@ -118,19 +120,19 @@
     {/each}
   </div>
 
-  <div class="mt-2 hidden items-center gap-2 px-1 sm:flex">
+  <div class="mt-2 flex items-center gap-2 px-1">
     <button
       type="button"
       on:click={() => nudge(-1)}
-      aria-label="‹"
-      class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
+      aria-label={$t('scroll_left')}
+      class="w-11 h-11 sm:w-9 sm:h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
     >‹</button>
     <button
       type="button"
       on:click={() => nudge(1)}
-      aria-label="›"
-      class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
+      aria-label={$t('scroll_right')}
+      class="w-11 h-11 sm:w-9 sm:h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
     >›</button>
-    <p class="mono ml-1 text-[11px] text-stone-400 dark:text-stone-600 tabular-nums">{$t('drag_explore')}</p>
+    <p class="mono ml-1 text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{$t('drag_explore')}</p>
   </div>
 {/if}

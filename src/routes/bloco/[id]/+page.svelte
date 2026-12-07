@@ -11,9 +11,9 @@
   import { trilhaOf } from '$lib/trilhas';
   import { level, visibleBlocks } from '$lib/depth';
   import { reviewUnlock } from '$lib/unlock';
-  import { orderForLearning, extractTocKind } from '$lib/article';
+  import { orderForLearning, extractTocKind, readingMinutes } from '$lib/article';
   import { renderInline as rt } from '$lib/richtext';
-  import { progress, recordBlockScore, recordQuizTry, recordSelfCheck, toggleViewed, viewedCount, isBlockDone, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
+  import { progress, recordBlockScore, recordQuizTry, recordSelfCheck, toggleViewed, viewedCount, isBlockDone, isBlockFull, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
   import {
     gamification,
     applyActivity,
@@ -52,6 +52,7 @@
   let tab: 'learn' | 'quiz' = 'learn';
   let quizKey = 0;
   let showFieldDone = false;
+  let mobileTocOpen = false;
 
   // Cutucada da prova: canto de tela quando tudo é visto (complemento do
   // botão lá de baixo). Some sozinha, some no ✕, e nunca aparece com 100%.
@@ -97,6 +98,7 @@
     tab = 'learn';
     quizKey += 1;
     showFieldDone = false;
+    mobileTocOpen = false;
     hideNudge();
     nudgedFor = '';
   }
@@ -121,12 +123,14 @@
   $: allSeen = resCount > 0 && seen >= resCount;
   $: quizOpen = allSeen;
   $: done = block ? isBlockDone($progress, block.id, resCount) : false;
+  $: full = block ? isBlockFull($progress, block.id, resCount) : false;
   $: best = block ? ($progress.quizBest[block.id] ?? 0) : 0;
   $: self = block ? $progress.selfCheck[block.id] : undefined;
   $: tries = block ? quizTries($progress, block.id) : 0;
   $: partial = block ? isBlockPartial($progress, block.id, resCount) : false;
   // Wiki-v2: ordem canônica de leitura (etapas → história → atores → termos → vídeo → prática).
   $: orderedBlocks = topic ? orderForLearning(visibleBlocks(topic.content ?? [], $level)) : [];
+  $: readMin = topic ? readingMinutes(orderedBlocks) : 0;
   $: lede = orderedBlocks.find((b) => b.type === 'lede');
   $: tocRaw = block ? extractTocKind(orderedBlocks, $locale) : [];
   // Numera headings como Etapas no índice (timeline/atores/termos seguem sem número).
@@ -307,6 +311,28 @@
   function retry() {
     quizKey += 1;
   }
+
+  async function setTab(next: 'learn' | 'quiz') {
+    tab = next;
+    await tick();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function onTabKey(e: KeyboardEvent) {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const next =
+      e.key === 'ArrowLeft' || e.key === 'Home'
+        ? 'learn'
+        : 'quiz';
+    await setTab(next);
+    document.getElementById(`tab-${next}`)?.focus();
+  }
+
+  async function goLearn() {
+    await setTab('learn');
+    document.getElementById('bloco-title')?.focus();
+  }
 </script>
 
 <svelte:head>
@@ -319,7 +345,7 @@
 
 {#if !block || !area || !found}
   <div class="max-w-3xl mx-auto px-4 py-16 text-center">
-    <p class="text-stone-500">Block not found.</p>
+    <p class="text-stone-600 dark:text-stone-400">Block not found.</p>
     <a href="/" class="text-sm font-semibold underline underline-offset-4">← home</a>
   </div>
 {:else}
@@ -334,7 +360,7 @@
       </p>
       {#if gateDeps.length}
         <div class="mt-4">
-          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{tt($locale, 'gate_unlock_after')}</p>
+          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{tt($locale, 'gate_unlock_after')}</p>
           <p class="mt-2 flex flex-wrap gap-2 justify-center">
             {#each gateDeps as dep}
               <a
@@ -367,17 +393,66 @@
       <div class="fixed top-0 left-0 h-[3px] z-30 bg-stone-900 dark:bg-stone-100 transition-[width] duration-100" style="width: {scrollPct}%"></div>
     {/if}
     <!-- Retranca estilo enciclopédia (sem contador global: 9/273 desmotiva) -->
-    <div class="mono flex items-center gap-2 text-xs text-stone-500">
+    <div class="mono flex items-center gap-2 text-xs text-stone-600 dark:text-stone-400">
       <a href="/" class="hover:underline underline-offset-4">KYCS</a>
       <span>/</span>
       <span>{area.title}</span>
     </div>
 
+    <!-- Abas de estudo: roving tabindex + setas (WAI-ARIA tabs) -->
+    <div role="tablist" aria-label={tt($locale, 'block_mode')} class="mt-3 flex items-center gap-1 border-b border-stone-200 dark:border-stone-800">
+      <button
+        id="tab-learn"
+        type="button"
+        role="tab"
+        aria-selected={tab === 'learn'}
+        aria-controls="panel-learn"
+        tabindex={tab === 'learn' ? 0 : -1}
+        on:click={() => setTab('learn')}
+        on:keydown={onTabKey}
+        class="rounded-t-lg px-4 py-2 text-sm font-semibold transition-colors {tab === 'learn' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-white/5'}"
+      >{tt($locale, 'learn_tab')}</button>
+      <button
+        id="tab-quiz"
+        type="button"
+        role="tab"
+        aria-selected={tab === 'quiz'}
+        aria-controls="panel-quiz"
+        tabindex={tab === 'quiz' ? 0 : -1}
+        on:click={() => setTab('quiz')}
+        on:keydown={onTabKey}
+        class="rounded-t-lg px-4 py-2 text-sm font-semibold transition-colors {tab === 'quiz' ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900' : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200/60 dark:hover:bg-white/5'}"
+      >{tt($locale, 'quiz_tab')}</button>
+    </div>
+
+    {#if tab === 'learn' && toc.length}
+      <details bind:open={mobileTocOpen} class="lg:hidden mt-3 rounded-2xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 px-4 py-3">
+        <summary class="mono cursor-pointer text-[11px] uppercase tracking-[0.18em] text-stone-700 dark:text-stone-300">
+          {tt($locale, 'toc_title')} · {toc.length} {tt($locale, 'toc_sections')}
+        </summary>
+        <ol class="mt-2 space-y-1 text-sm">
+          {#each toc as entry}
+            <li>
+              <a
+                href="#{entry.id}"
+                on:click={() => (mobileTocOpen = false)}
+                aria-current={entry.id === activeId ? 'location' : undefined}
+                class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 transition-colors {entry.id === activeId ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold' : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/5'}"
+              >
+                <span class="mono text-[11px] tabular-nums opacity-70">{entry.etapa !== null && entry.etapa !== undefined ? `E${entry.etapa}` : '·'}</span>
+                <span class="leading-snug">{entry.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '')}</span>
+              </a>
+            </li>
+          {/each}
+        </ol>
+      </details>
+    {/if}
+
     <!-- Manchete: título à esquerda, capa à direita, lado a lado -->
     <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-xl px-6 mt-4 flex flex-col sm:flex-row gap-6 {tab === 'quiz' ? 'py-4 sm:py-5' : 'py-6 sm:py-7'}">
       <div class="flex-1 min-w-0">
         {#if fpos}
-          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
+          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 tabular-nums">
             {#if tpos}
               {tt($locale, 'trilha_label')} {tpos.trilha[$locale].name} · {tt($locale, 'topics')} {tpos.index + 1}/{tpos.total}
             {:else}
@@ -385,7 +460,7 @@
             {/if}
           </p>
         {/if}
-        <h1 class="serif font-bold leading-[1.05] mt-1 {tab === 'quiz' ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-[2.75rem]'}">{block.title}</h1>
+        <h1 id="bloco-title" tabindex="-1" class="serif font-bold leading-[1.05] mt-1 outline-none {tab === 'quiz' ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-[2.75rem]'}">{block.title}</h1>
         {#if tab === 'learn'}
           <p class="text-xl text-amber-700 dark:text-amber-200/90 leading-relaxed mt-3 max-w-3xl">{block.why}</p>
           {#if lede && 'text' in lede}
@@ -398,13 +473,17 @@
         {/if}
         <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
           {#if tab === 'learn'}
-            {#if done}<span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">✓ {tt($locale, 'done_label')}</span>{/if}
-            {#if partial}<span class="px-2.5 py-1 rounded-full ring-1 ring-amber-500/60 tabular-nums text-amber-700 dark:text-amber-200 text-[11px] font-bold">◐ {tt($locale, 'partial_label')}</span>{/if}
+            {#if full}
+              <span class="px-2.5 py-1 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold">✓ {tt($locale, 'mastered_label')}</span>
+            {:else if partial}
+              <span class="px-2.5 py-1 rounded-full ring-1 ring-amber-500/60 tabular-nums text-amber-700 dark:text-amber-200 text-[11px] font-bold">◐ {tt($locale, 'partial_label')}</span>
+            {/if}
             {#if best > 0}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">quiz {best}%</span>{/if}
           {/if}
           <span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">{seen}/{resCount} {tt($locale, 'seen_of')}</span>
+          {#if readMin > 0}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 tabular-nums text-stone-600 dark:text-stone-400">≈ {readMin} {tt($locale, 'reading_time')}</span>{/if}
           {#if self === 'yes'}<span class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400">✦ {tt($locale, 'can_explain')}</span>{/if}
-          {#if neighbors.index !== 0}<span title={tt($locale, 'how_read_d')} class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-500 cursor-help">?</span>{/if}
+          {#if neighbors.index !== 0}<span title={tt($locale, 'how_read_d')} class="px-2.5 py-1 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400 cursor-help">?</span>{/if}
         </div>
       </div>
       {#if tab === 'learn' && block.cover}
@@ -421,7 +500,7 @@
             </button>
           </figure>
           {#if block.cover.caption}
-            <p class="mt-2 text-[12px] leading-relaxed text-stone-500">
+            <p class="mt-2 text-[12px] leading-relaxed text-stone-600 dark:text-stone-400">
               {block.cover.caption}
               {#if block.cover.credit}
                 <span class="opacity-80">
@@ -437,7 +516,7 @@
     <!-- Guia de sequência (§4): pré-reqs explícitos + frase-ponte -->
     {#if (block.requires?.length ?? 0) > 0}
       <div class="mt-4 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5">
-        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">🧭 {tt($locale, 'uses_from')} · {$locale === 'pt' ? 'traga na mochila' : 'pack it in'}</p>
+        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">🧭 {tt($locale, 'uses_from')} · {$locale === 'pt' ? 'traga na mochila' : 'pack it in'}</p>
         {#if block.buildsOn}<p class="text-sm text-stone-600 dark:text-stone-400 mt-1.5">{block.buildsOn}</p>{/if}
         <p class="flex flex-wrap gap-2 mt-2.5">
           {#each block.requires ?? [] as rid}
@@ -449,7 +528,7 @@
     {/if}
 
     {#if tab === 'learn'}
-      <div class="mt-6 grid gap-8 lg:grid-cols-[1fr_300px] lg:items-start">
+      <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" class="mt-6 grid gap-8 lg:grid-cols-[1fr_300px] lg:items-start">
         <!-- Coluna principal: verbete em etapas (ocupa a trilha inteira; a
              ficha do bloco fica colada no texto, sem vão).
              [&>*]:min-w-0 contém o "grid blowout": sem ele, o <pre> do snippet
@@ -467,7 +546,7 @@
               <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede />
             {/key}
           {:else if topicErr || !bundle}
-            <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-500">
+            <p class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 px-4 py-6 text-sm text-stone-600 dark:text-stone-400">
               {topicErr}
             </p>
           {:else}
@@ -478,26 +557,26 @@
             </div>
           {/if}
 
-          <div id="go-deeper" class="scroll-mt-24 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
+          <div id="go-deeper" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
             <div class="flex items-baseline gap-2 mb-4">
               <p class="font-bold text-base">📚 {tt($locale, 'go_deeper')}</p>
-              <span class="mono text-[11px] text-stone-500 tabular-nums">{seen}/{resCount}</span>
+              <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{seen}/{resCount}</span>
             </div>
             <ResourceCards {resources} blockId={block.id} viewed={$progress.viewed} locale={$locale} onToggle={toggleSeen} />
             {#if !allSeen}
-              <p class="mono text-[11px] text-stone-500 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
+              <p class="mono text-[11px] text-stone-600 dark:text-stone-400 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
             {/if}
           </div>
 
-          <div id="explain-check" class="scroll-mt-24 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
+          <div id="explain-check" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
             <p class="font-semibold text-[15px]">🪞 {tt($locale, 'explain_check')}</p>
-            <p class="text-[13px] text-stone-500 mt-1">{block.explainPrompt}</p>
+            <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1">{block.explainPrompt}</p>
             {#if quizOpen}
               <button on:click={() => { tab = 'quiz'; window.scrollTo({ top: 0, behavior: 'smooth' }); }} class="mt-4 w-full rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 shadow-lg hover:opacity-90 transition-opacity">
                 {tt($locale, 'start_exam')} ({block.nq} {tt($locale, 'fact_questions')})
               </button>
             {:else}
-              <p class="mono text-[11px] text-stone-500 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
+              <p class="mono text-[11px] text-stone-600 dark:text-stone-400 mt-4 tabular-nums">{seen}/{resCount} {tt($locale, 'seen_of')} — {tt($locale, 'quiz_locked_hint')}</p>
             {/if}
             <div class="flex gap-2 mt-3">
               <button on:click={() => doSelfCheck('yes')} class="flex-1 rounded-full text-sm font-semibold py-2.5 ring-1 transition-colors {self === 'yes' ? 'bg-stone-900 text-white ring-stone-900 dark:bg-stone-100 dark:text-stone-900 dark:ring-stone-100' : 'ring-stone-300 dark:ring-stone-700 hover:ring-stone-500'}">{tt($locale, 'can_explain')}</button>
@@ -515,23 +594,26 @@
         <aside class="flex flex-col gap-4 lg:self-stretch">
           <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm overflow-hidden">
             <p class="serif font-bold text-base px-5 pt-4">{block.title}</p>
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 px-5 mt-0.5 mb-3">{tt($locale, 'fact_sheet')}</p>
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 px-5 mt-0.5 mb-3">{tt($locale, 'fact_sheet')}</p>
             <dl class="text-sm border-t border-stone-100 dark:border-white/5">
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{fpos ? `${fpos.blockIdx + 1}/${fpos.field.blockIds.length}` : ''}</dd></div>
-              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{fpos ? `${fpos.blockIdx + 1}/${fpos.field.blockIds.length}` : ''}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
               {#if tpos}
-                <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-500">{tt($locale, 'fact_track')}</dt><dd class="font-semibold text-right">{tpos.trilha[$locale].name}</dd></div>
+                <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_track')}</dt><dd class="font-semibold text-right">{tpos.trilha[$locale].name}</dd></div>
               {/if}
-              <div class="flex justify-between gap-3 px-5 py-2.5"><dt class="text-stone-500">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{block.nq} {tt($locale, 'fact_questions')}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 {readMin > 0 ? 'border-b border-stone-100 dark:border-white/5' : ''}"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_exam')}</dt><dd class="mono font-semibold tabular-nums">{block.nq} {tt($locale, 'fact_questions')}</dd></div>
+              {#if readMin > 0}
+                <div class="flex justify-between gap-3 px-5 py-2.5"><dt class="text-stone-600 dark:text-stone-400">≈ {tt($locale, 'reading_time')}</dt><dd class="mono font-semibold tabular-nums">{readMin} min</dd></div>
+              {/if}
             </dl>
           </div>
           {#if toc.length}
             <nav aria-label={tt($locale, 'toc_title')} class="lg:sticky lg:top-20 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5">
-              <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-3">{tt($locale, 'toc_title')}</p>
+              <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-3">{tt($locale, 'toc_title')}</p>
               <ol class="space-y-1 text-sm">
                 {#each toc as entry}
-                  <li><a href="#{entry.id}" class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 transition-colors {entry.id === activeId ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold' : 'text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-white/5'}"><span class="mono text-[11px] tabular-nums opacity-70">{entry.etapa !== null && entry.etapa !== undefined ? `E${entry.etapa}` : '·'}</span><span class="leading-snug">{entry.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '')}</span></a></li>
+                  <li><a href="#{entry.id}" aria-current={entry.id === activeId ? 'location' : undefined} class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 transition-colors {entry.id === activeId ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold' : 'text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-white/5'}"><span class="mono text-[11px] tabular-nums opacity-70">{entry.etapa !== null && entry.etapa !== undefined ? `E${entry.etapa}` : '·'}</span><span class="leading-snug">{entry.text.replace(/^\s*(Etapa|Step)\s*\d+\s*[—–-]\s*/i, '')}</span></a></li>
                 {/each}
               </ol>
             </nav>
@@ -543,26 +625,26 @@
       <nav class="mt-10 grid gap-3 sm:grid-cols-2">
         {#if prevEntry}
           <a href="/bloco/{prevEntry.block.id}" class="group rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 hover:shadow-md transition-shadow">
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">← {$locale === 'pt' ? 'Anterior' : 'Previous'}</p>
-            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4"><span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums mr-2">{String(neighbors.index).padStart(2, '0')}</span>{prevEntry.block.title}</p>
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">← {$locale === 'pt' ? 'Anterior' : 'Previous'}</p>
+            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4"><span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums mr-2">{String(neighbors.index).padStart(2, '0')}</span>{prevEntry.block.title}</p>
           </a>
         {:else}<span></span>{/if}
         {#if nextEntry}
           {#if nextOpen}
           <a href="/bloco/{nextEntry.block.id}" class="group rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 text-right hover:shadow-md transition-shadow">
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{tt($locale, 'next_block')} →</p>
-            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.block.title} <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums ml-2">{String(neighbors.index + 2).padStart(2, '0')}</span></p>
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{tt($locale, 'next_block')} →</p>
+            <p class="font-semibold text-[15px] mt-1 group-hover:underline underline-offset-4">{nextEntry.block.title} <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums ml-2">{String(neighbors.index + 2).padStart(2, '0')}</span></p>
           </a>
           {:else}
           <span class="rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 p-5 text-right opacity-60" title={tt($locale, 'unlock_hint')}>
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">🔒 {tt($locale, 'locked')}</p>
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">🔒 {tt($locale, 'locked')}</p>
             <p class="font-semibold text-[15px] mt-1">{nextEntry.block.title}</p>
           </span>
           {/if}
         {/if}
       </nav>
     {:else}
-      <div class="mt-4 max-w-3xl">
+      <div id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="mt-4 max-w-3xl">
         <!-- Sem manchete de prova: a regra vive no cabeçalho do jogador e o
              enquadramento de certificação acontece no resultado. Aqui só o
              aviso do parcial, que passa a valer a partir da 3ª tentativa. -->
@@ -573,17 +655,20 @@
           {#key quizKey}
             <QuizPlayer
               questions={topic?.quiz ?? []}
+              attempts={tries}
+              bestScore={best}
+              alreadyFull={full}
+              allSeen={allSeen}
               reviewLabel={$locale === 'pt' ? 'Revisar o conteúdo deste bloco' : 'Review this block’s content'}
               on:finish={onFinish}
-              on:review={() => (tab = 'learn')}
+              on:review={goLearn}
             >
-              <div slot="actions" class="mt-5 flex gap-2 justify-center">
+              <div slot="actions" class="mt-3 flex flex-wrap gap-2 justify-center">
                 <button on:click={retry} class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'retry')}</button>
                 {#if neighbors.nextId && nextOpen}
                   <a href="/bloco/{neighbors.nextId}" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">{tt($locale, 'up_next')}: {nextEntry?.block.title} →</a>
-                {:else}
-                  <a href="/" class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 text-sm font-semibold px-5 py-2.5">KYCS ✓</a>
                 {/if}
+                <a href="/campos" class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-5 py-2.5">{tt($locale, 'back_chapters')}</a>
               </div>
             </QuizPlayer>
           {/key}
@@ -601,7 +686,7 @@
   <div class="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={tt($locale, 'phase_done_t')}>
     <button type="button" aria-label={tt($locale, 'phase_done_close')} class="absolute inset-0 bg-black/50 cursor-default" on:click={() => (showFieldDone = false)}></button>
     <div class="relative rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-xl p-6 sm:p-7 max-w-sm text-center">
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">{fieldPos.field[$locale].name} · {fieldPos.field.blockIds.length} {tt($locale, 'topics')} · 100%</p>
+      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 tabular-nums">{fieldPos.field[$locale].name} · {fieldPos.field.blockIds.length} {tt($locale, 'topics')} · 100%</p>
       <h2 class="serif text-2xl font-bold mt-1.5">{nextField ? tt($locale, 'phase_done_t') : tt($locale, 'phase_done_all_t')}</h2>
       <p class="text-sm text-stone-600 dark:text-stone-300 mt-2 leading-relaxed">{nextField ? tt($locale, 'phase_done_d') : tt($locale, 'phase_done_all_d')}</p>
       <div class="mt-5 grid gap-2">
@@ -622,7 +707,7 @@
         <button
           type="button"
           on:click={() => (showFieldDone = false)}
-          class="text-sm text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
+          class="text-sm text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
         >
           {tt($locale, 'phase_done_close')}
         </button>
@@ -637,13 +722,13 @@
     <div class="flex items-start gap-2">
       <div class="min-w-0">
         <p class="font-bold text-sm leading-snug">{$locale === 'pt' ? 'Tudo visto. Pronto para a prova?' : 'All seen. Ready for the quiz?'}</p>
-        <p class="mono mt-1 text-[11px] text-stone-500 tabular-nums">{$locale === 'pt' ? '100% para domínio pleno' : '100% for full mastery'}</p>
+        <p class="mono mt-1 text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{$locale === 'pt' ? '100% para domínio pleno' : '100% for full mastery'}</p>
       </div>
       <button
         type="button"
         on:click={hideNudge}
         aria-label="✕"
-        class="mono ml-auto w-7 h-7 shrink-0 rounded-md text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-900/5 dark:hover:bg-stone-100/10 transition-colors"
+        class="mono ml-auto w-8 h-8 shrink-0 rounded-md text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-900/5 dark:hover:bg-stone-100/10 transition-colors"
       >✕</button>
     </div>
     <div class="mt-2.5 flex gap-2">

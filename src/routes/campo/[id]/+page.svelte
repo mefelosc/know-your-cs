@@ -1,8 +1,8 @@
 <script lang="ts">
   import { page } from '$app/stores';
   import { onDestroy } from 'svelte';
-  import { locale, t } from '$lib/i18n';
-  import { progress, isBlockDone } from '$lib/progress';
+  import { locale, t, tt } from '$lib/i18n';
+  import { progress, isBlockDone, fieldBreakdown } from '$lib/progress';
   import { getBlock, resourceCounts } from '$lib/curriculum';
   import { FIELDS, getField, fieldScore, fieldLabel, isFieldOpen, isFieldDone, isBlockOpen, unlockDependencies } from '$lib/fields';
   import { reviewUnlock } from '$lib/unlock';
@@ -17,6 +17,7 @@
   $: counts = resourceCounts($locale);
   $: open = field ? ($reviewUnlock || isFieldOpen($progress, counts, field.id)) : false;
   $: sc = field ? fieldScore($progress, counts, field.id) : { done: 0, total: 0 };
+  $: bd = field ? fieldBreakdown($progress, counts, field.blockIds) : { full: 0, partial: 0, done: 0, total: 0 };
   $: pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0;
   $: prev = idx > 0 ? FIELDS[idx - 1] : null;
   $: next = idx >= 0 && idx < FIELDS.length - 1 ? FIELDS[idx + 1] : null;
@@ -64,7 +65,7 @@
         </p>
         {#if gateDeps.length}
           <div class="mt-5">
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500">{$t('gate_unlock_after')}</p>
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{$t('gate_unlock_after')}</p>
             <p class="mt-2 flex flex-wrap gap-2 justify-center">
               {#each gateDeps as dep}
                 <a
@@ -93,7 +94,7 @@
         <p class="mt-4 flex justify-center"><ReviewUnlock /></p>
       </div>
     {:else}
-      <a href="/campos" class="inline-block mt-1 text-[13px] text-stone-500 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
+      <a href="/campos" class="inline-block mt-1 text-[13px] text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">{$t('back_chapters')}</a>
 
       <!-- BRIEFING DO CAMPO: capa como fundo do título (billboard, como na home) -->
       <header class="mt-2">
@@ -109,7 +110,7 @@
 
           <div class="relative mt-auto w-full p-4 sm:p-6">
             <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-70 tabular-nums">
-              {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {sc.done}/{sc.total} · {pct}%
+              {$t('briefing_kicker')} · {idx + 1}/{FIELDS.length} · {bd.done}/{bd.total} · {pct}%{#if bd.partial > 0}{' · '}◐ {bd.partial}{/if}{#if bd.total > 0 && bd.full === bd.total}{' · '}✓ {tt($locale, 'mastered_label')}{/if}
             </p>
             <p class="mono text-[11px] uppercase tracking-[0.25em] opacity-60 mt-1.5">
               {$locale === 'pt' ? 'Campo' : 'Field'} {lbl.num}
@@ -120,37 +121,44 @@
             <div class="mt-2 max-w-md"><ProgressBar value={pct} /></div>
           </div>
 
-          <a
-            href={field.cover.creditUrl}
-            target="_blank"
-            rel="noreferrer"
-            class="mono absolute bottom-2 right-3 max-w-[55%] text-right text-[9px] leading-tight text-white/55 underline underline-offset-2 hover:text-white/90"
-          >
-            {field.cover.credit}
-          </a>
         </div>
       </header>
 
-      <FieldChain items={trilhas} {firstTodo} fieldDone={sc.done} fieldTotal={sc.total} />
+      <!-- Crédito da capa fora do hero: em 390px ele cobria título e progresso. -->
+      <p class="mt-1.5 px-1 text-[11px] leading-snug text-stone-600 dark:text-stone-300">
+        {#if field.cover.creditUrl}
+          <a href={field.cover.creditUrl} target="_blank" rel="noreferrer" class="underline underline-offset-2 hover:text-stone-900 dark:hover:text-white">{field.cover.credit}</a>
+        {:else}
+          {field.cover.credit}
+        {/if}
+      </p>
 
-      {#if sc.done === sc.total && sc.total > 0}
-        <div class="mt-4 rounded-2xl border-2 border-stone-900 dark:border-stone-100 p-5 text-center">
-          <p class="font-bold">✓ {$t('review_done')} · {field[$locale].name}</p>
+      <FieldChain items={trilhas} {firstTodo} fieldDone={bd.done} fieldTotal={bd.total} fieldPartial={bd.partial} />
+
+      {#if bd.done === bd.total && bd.total > 0}
+        <div class="mt-4 rounded-2xl border-2 {bd.partial > 0 ? 'border-amber-500/60' : 'border-stone-900 dark:border-stone-100'} p-5 text-center">
+          {#if bd.partial > 0}
+            <p class="font-bold text-amber-700 dark:text-amber-200">◐ {$t('field_complete_partial')} {bd.partial} {$t('partial_blocks')}</p>
+            <p class="mt-1 text-xs text-stone-600 dark:text-stone-400">{field[$locale].name} · {bd.done}/{bd.total} · 100%</p>
+          {:else}
+            <p class="font-bold">✓ {$t('mastered_label')} · {field[$locale].name}</p>
+            <p class="mt-1 text-xs text-stone-600 dark:text-stone-400">{bd.total}/{bd.total} · 100%</p>
+          {/if}
         </div>
       {/if}
 
       <nav class="border-t border-stone-200 dark:border-stone-800 mt-1 pt-2 pb-1 flex items-center justify-between gap-3 text-sm">
         <span>{#if prev}<a href="/campo/{prev.id}" class="font-semibold hover:underline underline-offset-4">← {prev[$locale].name}</a>{:else}<a href="/campos" class="hover:underline underline-offset-4">{$t('back_chapters')}</a>{/if}</span>
-        <span class="mono text-xs text-stone-500 tabular-nums">{sc.done}/{sc.total}</span>
+        <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums">{sc.done}/{sc.total}</span>
         <span>
           {#if next}
             {#if nextOpen}
               <a href="/campo/{next.id}" class="font-semibold hover:underline underline-offset-4">{next[$locale].name} →</a>
             {:else}
-              <span class="text-stone-400" title={$t('unlock_hint')}>🔒 {next[$locale].name}</span>
+              <span class="text-stone-600 dark:text-stone-400" title={$t('unlock_hint')}>🔒 {next[$locale].name}</span>
             {/if}
           {:else}
-            <span class="text-stone-500">{$t('level_final')}</span>
+            <span class="text-stone-600 dark:text-stone-400">{$t('level_final')}</span>
           {/if}
         </span>
       </nav>

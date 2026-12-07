@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { QuizQuestion } from '$lib/types';
   import { locale, tt } from '$lib/i18n';
-  import { PASS_SCORE } from '$lib/progress';
+  import { PASS_SCORE, PARTIAL_SCORE, PARTIAL_ATTEMPTS } from '$lib/progress';
   import { quizSection } from '$lib/article';
   import {
     initialOrder,
@@ -10,10 +10,19 @@
     canCheckAnswer,
     type AnswerRecord
   } from '$lib/quiz';
-  import { createEventDispatcher } from 'svelte';
+  import { createEventDispatcher, onMount, onDestroy } from 'svelte';
+  import CodeBlock from './CodeBlock.svelte';
 
   export let questions: QuizQuestion[];
   export let reviewLabel = 'Revisar o conteúdo';
+  /** Tentativas anteriores a esta rodada (o pai conta no finish). */
+  export let attempts = 0;
+  /** Melhor nota já registrada para o bloco (retentativas não apagam o domínio). */
+  export let bestScore = 0;
+  /** O bloco já estava dominado (100%) antes desta rodada. */
+  export let alreadyFull = false;
+  /** A prova só abre com tudo visto; o parcial exige esse ritual cumprido. */
+  export let allSeen = true;
 
   const dispatch = createEventDispatcher<{
     finish: { score: number; correct: number; total: number; errors: number; results: boolean[] };
@@ -33,6 +42,23 @@
   let answers: (AnswerRecord | null)[] = questions.map(() => null);
   let startedAt = Date.now();
   let finishedAt: number | null = null;
+  // Cronômetro ao vivo: `now` é o estado reativo que o template lê (Date.now()
+  // direto no template não re-renderiza — bug clássico).
+  let now = Date.now();
+  let ticker: ReturnType<typeof setInterval> | null = null;
+
+  function startTicker() {
+    if (ticker) return;
+    ticker = setInterval(() => {
+      if (!finished) now = Date.now();
+    }, 1000);
+  }
+
+  onMount(startTicker);
+  onDestroy(() => {
+    if (ticker) clearInterval(ticker);
+    ticker = null;
+  });
 
   // reinicia se o tópico trocar (key muda fora, mas garante estado limpo)
   $: if (questions) {
@@ -45,9 +71,11 @@
   // $: com referências DIRETAS (nunca chamada de função no template:
   // o Svelte 5 não reavalia `disabled={!canCheck()}` — bug 2026-09-05)
   $: canCheckVal = canCheckAnswer(kind, order.length, matchIds, matchSel, selected);
-  $: progressPct = questions.length ? Math.round((idx / questions.length) * 100) : 0;
+  $: progressPct = questions.length ? Math.round(((idx + 1) / questions.length) * 100) : 0;
   $: section = quizSection(idx, questions.length, $locale);
   $: rights = q && kind === 'match' ? shuffledRights(q) : [];
+  $: elapsedSec = Math.max(0, Math.round(((finishedAt ?? now) - startedAt) / 1000));
+  $: elapsedLabel = `${String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:${String(elapsedSec % 60).padStart(2, '0')}`;
 
   function resetQuestion(nq: QuizQuestion | undefined) {
     selected = null;
@@ -92,6 +120,11 @@
     if (idx + 1 >= questions.length) {
       finished = true;
       finishedAt = Date.now();
+      now = finishedAt;
+      if (ticker) {
+        clearInterval(ticker);
+        ticker = null;
+      }
       const score = Math.round((correctCount / questions.length) * 100);
       dispatch('finish', {
         score,
@@ -112,30 +145,41 @@
     finished = false;
     answers = questions.map(() => null);
     startedAt = Date.now();
+    now = startedAt;
     finishedAt = null;
     resetQuestion(questions[0]);
+    startTicker();
   }
 
   // {#key} externo remonta por tópico; next/restart reconfiguram por questão
 
   $: finalScore = questions.length ? Math.round((correctCount / questions.length) * 100) : 0;
   $: passed = finalScore >= PASS_SCORE;
-  $: elapsedSec = Math.max(0, Math.round(((finishedAt ?? Date.now()) - startedAt) / 1000));
-  $: elapsedLabel = `${String(Math.floor(elapsedSec / 60)).padStart(2, '0')}:${String(elapsedSec % 60).padStart(2, '0')}`;
+  // Parcial: 80%+ na 3ª tentativa (ou depois), com todos os recursos vistos.
+  // O pai grava a tentativa no `finish`; o prop `attempts` já chega atualizado
+  // quando o resultado renderiza (por isso `>=`, sem somar de novo).
+  // `bestScore`/`alreadyFull` evitam a contradição em retentativas: uma nota
+  // pior não apaga um bloco já parcial ou já dominado.
+  $: partialPass =
+    !passed &&
+    allSeen &&
+    attempts >= PARTIAL_ATTEMPTS &&
+    (finalScore >= PARTIAL_SCORE || bestScore >= PARTIAL_SCORE);
 </script>
 
 {#if questions.length === 0}
-  <p class="text-sm text-stone-500">—</p>
+  <p class="text-sm text-stone-600 dark:text-stone-400">—</p>
 {:else if !finished}
   <div>
     <div class="flex items-center gap-3 mb-2">
       <div class="h-1.5 flex-1 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
         <div class="h-full rounded-full bg-stone-900 dark:bg-stone-100 transition-all" style="width: {progressPct}%"></div>
       </div>
-      <span class="mono text-xs text-stone-500 tabular-nums">{idx + 1}/{questions.length}</span>
-      <span class="mono text-[10px] uppercase tracking-[0.14em] text-stone-500 dark:text-stone-400 ring-1 ring-stone-300 dark:ring-stone-700 rounded-full px-2 py-0.5 whitespace-nowrap">{$locale === 'pt' ? '100% para domínio pleno' : '100% for full mastery'}</span>
+      <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums">{idx + 1}/{questions.length}</span>
+      <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums" aria-label={tt($locale, 'elapsed_time')}>⏱ {elapsedLabel}</span>
+      <span class="mono hidden sm:inline text-[10px] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400 ring-1 ring-stone-300 dark:ring-stone-700 rounded-full px-2 py-0.5 whitespace-nowrap">{$locale === 'pt' ? '100% para domínio pleno' : '100% for full mastery'}</span>
     </div>
-    <p class="mono text-[11px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400 mb-3">{section}</p>
+    <p class="mono text-[11px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400 mb-3">{section}</p>
 
     <h3 class="text-xl font-semibold leading-snug mb-4">{q.question}</h3>
 
@@ -143,7 +187,7 @@
       <figure class="rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 max-w-[560px] mb-4">
         <img src={q.image.src} alt={q.image.alt} loading="lazy" class="w-full max-h-[320px] object-cover object-top" />
         {#if q.image.credit}
-          <figcaption class="px-4 py-2 text-[11px] text-stone-500 dark:text-stone-400">
+          <figcaption class="px-4 py-2 text-[11px] text-stone-600 dark:text-stone-400">
             {@html q.image.creditUrl ? `<a href="${q.image.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${q.image.credit}</a>` : q.image.credit}
           </figcaption>
         {/if}
@@ -151,38 +195,40 @@
     {/if}
 
     {#if kind === 'editing' && q.code}
-      <pre class="mono rounded-2xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-5 py-4 text-[13px] leading-relaxed overflow-x-auto tabular-nums mb-4">{q.code}</pre>
+      <div class="mb-4">
+        <CodeBlock code={q.code} language={q.language} locale={$locale} />
+      </div>
     {/if}
 
     {#if kind === 'ordering'}
       <ol class="grid gap-2">
         {#each order as item, i}
           <li class="flex items-center gap-2 rounded-xl border px-3 py-2.5 text-[15px] {checked ? 'border-stone-200 dark:border-stone-800 opacity-80' : 'border-stone-200 dark:border-stone-800 bg-transparent'}">
-            <span class="mono text-xs text-stone-500 dark:text-stone-400 tabular-nums w-6">{i + 1}.</span>
-            <span class="flex-1">{item}</span>
+            <span class="mono text-xs text-stone-600 dark:text-stone-400 tabular-nums w-6">{i + 1}.</span>
+            <span class="flex-1 min-w-0">{item}</span>
             {#if !checked}
-              <span class="flex gap-1">
-                <button on:click={() => moveItem(i, -1)} disabled={i === 0} aria-label="↑" class="mono w-8 h-8 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 disabled:opacity-30 transition-colors">↑</button>
-                <button on:click={() => moveItem(i, 1)} disabled={i === order.length - 1} aria-label="↓" class="mono w-8 h-8 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 disabled:opacity-30 transition-colors">↓</button>
+              <span class="flex gap-1 shrink-0">
+                <button on:click={() => moveItem(i, -1)} disabled={i === 0} aria-label={tt($locale, 'move_up')} class="mono w-11 h-11 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 disabled:opacity-30 transition-colors">↑</button>
+                <button on:click={() => moveItem(i, 1)} disabled={i === order.length - 1} aria-label={tt($locale, 'move_down')} class="mono w-11 h-11 rounded-lg border border-stone-300 dark:border-stone-700 hover:border-stone-500 disabled:opacity-30 transition-colors">↓</button>
               </span>
             {/if}
           </li>
         {/each}
       </ol>
       {#if !checked}
-        <p class="mono text-[11px] text-stone-500 dark:text-stone-400 mt-2">{$locale === 'pt' ? 'Ordene com ↑ ↓' : 'Order with ↑ ↓'}</p>
+        <p class="mono text-[11px] text-stone-600 dark:text-stone-400 mt-2">{$locale === 'pt' ? 'Ordene com ↑ ↓' : 'Order with ↑ ↓'}</p>
       {/if}
     {:else if kind === 'match'}
       <div class="grid gap-2">
         {#each q.pairs ?? [] as p}
-          <label class="flex items-center gap-3 rounded-xl border border-stone-200 dark:border-stone-800 px-4 py-3 text-[15px] {checked ? 'opacity-80' : ''}">
-            <span class="flex-1 font-medium">{p.left}</span>
-            <span class="text-stone-400">=</span>
+          <label class="flex min-w-0 flex-col gap-2 rounded-xl border border-stone-200 dark:border-stone-800 px-4 py-3 text-[15px] sm:flex-row sm:items-center sm:gap-3 {checked ? 'opacity-80' : ''}">
+            <span class="min-w-0 flex-1 font-medium">{p.left}</span>
+            <span class="hidden sm:inline text-stone-600 dark:text-stone-400">=</span>
             <select
               bind:value={matchSel[p.id]}
               disabled={checked}
               aria-label={p.left}
-              class="flex-1 min-w-0 rounded-lg border border-stone-300 dark:border-stone-700 bg-transparent px-2 py-2 text-sm"
+              class="w-full min-w-0 max-w-full rounded-lg border border-stone-300 dark:border-stone-700 bg-transparent px-2 py-2 text-sm sm:w-auto sm:flex-1"
             >
               <option value="">···</option>
               {#each rights as r}
@@ -219,11 +265,11 @@
     {/if}
 
     {#if checked && record}
-      <div class="animate-pop-in mt-4 rounded-xl border px-4 py-3 text-sm {record.ok ? 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/40' : 'border-red-600/50 bg-red-50 dark:bg-red-950/40'}">
+      <div class="animate-pop-in mt-4 rounded-xl border px-4 py-3 text-sm {record.ok ? 'border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/40' : 'border-red-600/50 bg-red-50 dark:bg-red-950/40'}" role="status" aria-live="polite" aria-atomic="true">
         <p class="font-semibold mb-1 {record.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
           {record.ok ? ($locale === 'pt' ? '✓ Certo.' : '✓ Correct.') : ($locale === 'pt' ? '✗ Quase. Por quê:' : '✗ Almost. Why:')}
         </p>
-        <p class="leading-relaxed text-stone-600 dark:text-stone-400">{q.explanation}</p>
+        <p class="leading-relaxed text-stone-700 dark:text-stone-300">{q.explanation}</p>
         {#if !record.ok}
           <button on:click={() => dispatch('review')} class="mt-2.5 rounded-lg border border-red-600/40 dark:border-red-500/40 text-red-800 dark:text-red-200 text-[13px] font-semibold px-3.5 py-2 hover:bg-red-600/10 transition-colors">
             📖 {reviewLabel}
@@ -260,12 +306,21 @@
         {/each}
       </div>
     {/if}
-    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Quiz do bloco' : 'Block quiz'}</p>
-    <p class="mono text-5xl font-bold tabular-nums mt-2">{finalScore}%</p>
-    <p class="text-sm text-stone-500 mt-1 tabular-nums">{correctCount}/{questions.length} {$locale === 'pt' ? 'corretas' : 'correct'} · ⏱ {elapsedLabel}</p>
-    <p class="text-sm mt-3 font-medium {passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}">
-      {passed ? tt($locale, 'passed') : tt($locale, 'failed')}
+    <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Quiz do bloco' : 'Block quiz'}</p>
+    <p class="mono text-5xl font-bold tabular-nums mt-2" role="status" aria-live="polite">{finalScore}%</p>
+    <p class="text-sm text-stone-600 dark:text-stone-400 mt-1 tabular-nums">{correctCount}/{questions.length} {$locale === 'pt' ? 'corretas' : 'correct'} · ⏱ {elapsedLabel}</p>
+    <p class="text-sm mt-3 font-medium {passed || alreadyFull ? 'text-emerald-700 dark:text-emerald-300' : partialPass ? 'text-amber-700 dark:text-amber-200' : 'text-red-700 dark:text-red-300'}">
+      {passed ? tt($locale, 'passed') : alreadyFull ? tt($locale, 'already_mastered') : partialPass ? `◐ ${tt($locale, 'passed_partial')}` : tt($locale, 'failed')}
     </p>
+    <div class="mt-4 flex flex-wrap gap-2 justify-center">
+      <button
+        type="button"
+        on:click={() => dispatch('review')}
+        class="rounded-xl border border-stone-300 dark:border-stone-700 text-sm font-semibold px-4 py-2.5 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+      >
+        {tt($locale, 'back_to_content')}
+      </button>
+    </div>
     <slot name="actions" />
   </div>
   <div class="mt-4 border-t border-stone-200 dark:border-stone-800 pt-4">
@@ -278,9 +333,9 @@
             <span class="mr-1.5">{rec?.ok === false ? '✗' : '✓'}</span>{ri + 1}. {rq.question}
           </summary>
           <div class="mt-2 text-[13px] space-y-1">
-            <p class="text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Sua resposta:' : 'Your answer:'} <strong class={rec?.ok === false ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}>{rec?.userText ?? '—'}</strong></p>
+            <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Sua resposta:' : 'Your answer:'} <strong class={rec?.ok === false ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}>{rec?.userText ?? '—'}</strong></p>
             {#if rec && !rec.ok}
-              <p class="text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'Correta:' : 'Correct:'} <strong class="text-emerald-700 dark:text-emerald-300">{rec.correctText}</strong></p>
+              <p class="text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'Correta:' : 'Correct:'} <strong class="text-emerald-700 dark:text-emerald-300">{rec.correctText}</strong></p>
             {/if}
             <p class="text-stone-600 dark:text-stone-400 leading-relaxed">{rq.explanation}</p>
           </div>

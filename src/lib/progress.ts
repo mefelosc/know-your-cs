@@ -2,6 +2,8 @@ import { writable } from 'svelte/store';
 import { browser } from '$app/environment';
 import { resetGamification } from './gamification';
 import { resetReview } from './review';
+import { resetCelebratedFields } from './celebration';
+import { resetReviewUnlock } from './unlock';
 import type { ProgressState } from './types';
 
 const KEY = 'kyc-progress-v2'; // v2: chaves por índice; mudou quando o embed saiu da lista de vídeos (v1 virou legado)
@@ -99,6 +101,10 @@ export function resetProgress() {
   progress.set(empty);
   resetGamification();
   resetReview();
+  // Reset de verdade: celebrações de fim de campo e o destrave temporário
+  // também somem, senão o "recomeçar do zero" mentiria.
+  resetCelebratedFields();
+  resetReviewUnlock();
   if (browser) localStorage.removeItem(KEY);
 }
 
@@ -134,6 +140,36 @@ export function isBlockFull(p: ProgressState, blockId: string, resourceCount: nu
  */
 export function isBlockDone(p: ProgressState, blockId: string, resourceCount: number): boolean {
   return isBlockFull(p, blockId, resourceCount) || isBlockPartial(p, blockId, resourceCount);
+}
+
+export interface FieldBreakdown {
+  /** Blocos com 100% + todos os recursos vistos. */
+  full: number;
+  /** Blocos concluídos pela regra parcial (80% após 3 tentativas). */
+  partial: number;
+  /** full + partial (a porta usa este número). */
+  done: number;
+  total: number;
+}
+
+/**
+ * Separa domínio pleno de conclusão parcial num recorte de blocos.
+ * A porta (`isBlockDone`) continua contando os dois; a UI usa `full` para o
+ * carimbo de dominado e `partial` para o selo ◐.
+ */
+export function fieldBreakdown(
+  p: ProgressState,
+  resourceCounts: Record<string, number>,
+  blockIds: string[]
+): FieldBreakdown {
+  let full = 0;
+  let partial = 0;
+  for (const id of blockIds) {
+    const n = resourceCounts[id] ?? 0;
+    if (isBlockFull(p, id, n)) full += 1;
+    else if (isBlockPartial(p, id, n)) partial += 1;
+  }
+  return { full, partial, done: full + partial, total: blockIds.length };
 }
 
 export function viewedCount(p: ProgressState, blockId: string, resourceCount: number): number {

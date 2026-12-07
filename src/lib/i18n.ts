@@ -28,20 +28,20 @@ export function toggleLocale() {
 const dict = {
   nav_path: { pt: 'Jornada', en: 'Journey' },
   nav_faq: { pt: 'FAQ', en: 'FAQ' },
-  how_1_t: { pt: '1. Ordem sugerida', en: '1. Suggested order' },
+  how_1_t: { pt: '1. A base abre em paralelo', en: '1. The base opens in parallel' },
   how_1_d: {
-    pt: 'Siga de cima para baixo e pule o que já domina. Matemática pode correr em paralelo desde o início.',
-    en: 'Go top to bottom, skipping what you already own. Math can run in parallel from the start.'
+    pt: 'Campo 0 e Campo 1 abrem juntos; o Campo 2 espera a rampa fechar. As eletivas abrem todas ao concluir o Core.',
+    en: 'Fields 0 and 1 open together; Field 2 waits for the ramp to close. Electives all open once the Core is done.'
   },
-  how_2_t: { pt: '2. Quiz 100%', en: '2. 100% quizzes' },
+  how_2_t: { pt: '2. Recursos vistos, depois quiz', en: '2. Seen resources, then the quiz' },
   how_2_d: {
-    pt: 'A prova cobra de verdade: marque tudo como visto e crave 100%. Sem cadeado, e sem desculpa.',
-    en: 'The test means business: mark everything seen and nail 100%. No locks, and no excuses.'
+    pt: 'Marque os recursos como vistos para liberar o quiz. É o ritual de estudo, não um cadeado escondido.',
+    en: 'Mark the resources as seen to unlock the quiz. It is a study ritual, not a hidden lock.'
   },
-  how_3_t: { pt: '3. Três níveis', en: '3. Three levels' },
+  how_3_t: { pt: '3. 100% ou parcial', en: '3. 100% or partial' },
   how_3_d: {
-    pt: 'Intro, Core e Avançado, como no OSSU: básico primeiro, eletivas por interesse.',
-    en: 'Intro, Core and Advanced, as in OSSU: basics first, electives by interest.'
+    pt: '100% nos dois é domínio pleno. Após 3 tentativas, 80% conclui como parcial e também destrava o próximo.',
+    en: '100% on both is full mastery. After 3 tries, 80% closes the block as partial and unlocks the next one too.'
   },
   topics: { pt: 'blocos', en: 'blocks' },
   trilhas_title: { pt: 'Trilhas do campo', en: 'Field tracks' },
@@ -55,6 +55,9 @@ const dict = {
   questions: { pt: 'questões', en: 'questions' },
   learn_tab: { pt: 'Estudar', en: 'Study' },
   quiz_tab: { pt: 'Quiz', en: 'Quiz' },
+  block_mode: { pt: 'Modo do bloco', en: 'Block mode' },
+  scroll_left: { pt: 'Rolar para a esquerda', en: 'Scroll left' },
+  scroll_right: { pt: 'Rolar para a direita', en: 'Scroll right' },
   video: { pt: 'Vídeos', en: 'Videos' },
   reading: { pt: 'Websites', en: 'Websites' },
   book: { pt: 'Livros', en: 'Books' },
@@ -68,6 +71,7 @@ const dict = {
   finish: { pt: 'Ver resultado', en: 'See result' },
   retry: { pt: 'Refazer o quiz', en: 'Retake the quiz' },
   passed: { pt: '100%, bloco dominado.', en: '100%, block mastered.' },
+  already_mastered: { pt: 'Bloco já dominado com 100% numa tentativa anterior; esta rodada não apaga o carimbo.', en: 'Block already mastered at 100% on a previous try; this round does not erase the mark.' },
   passed_partial: { pt: '80%+ após 3 tentativas, bloco parcial, pode avançar.', en: '80%+ after 3 tries, partial block, you may move on.' },
   failed: { pt: 'Precisa de 100%. Revise e tente de novo.', en: 'You need 100%. Review and retry.' },
   failed_partial_hint: { pt: 'Após 3 tentativas, 80% libera o próximo como parcial.', en: 'After 3 tries, 80% unlocks the next as partial.' },
@@ -166,14 +170,44 @@ const dict = {
   next_block: { pt: 'Próximo bloco', en: 'Next block' },
   prev_block: { pt: 'Bloco anterior', en: 'Previous block' },
   review_done: { pt: 'Revisão concluída ✓', en: 'Review done ✓' },
+  mastered_label: { pt: 'Dominado', en: 'Mastered' },
   start_circuit: { pt: 'Iniciar jornada →', en: 'Start the journey →' },
-  start_modal_title: { pt: 'Começar a jornada?', en: 'Start the journey?' },
+  start_modal_title: { pt: 'Como a jornada funciona', en: 'How the journey works' },
   start_modal_body: {
-    pt: 'Ao continuar, a jornada começa: os campos abrem em sequência, um por vez. Você avança com domínio pleno ou parcial; seu progresso fica salvo neste navegador.',
-    en: 'Continuing starts the journey: fields open in sequence, one at a time. You move on with full or partial mastery; your progress stays saved in this browser.'
+    pt: 'Três regras, sem beco sem saída: a base abre em paralelo, o quiz libera depois dos vistos e o parcial destrava o próximo.',
+    en: 'Three rules, no dead ends: the base opens in parallel, the quiz unlocks after seen resources, and partial progress unlocks the next block.'
   },
-  start_modal_go: { pt: 'Começar →', en: 'Start →' },
-  start_modal_back: { pt: 'Agora não', en: 'Not now' },
+  start_modal_go: { pt: 'Ver meu próximo passo →', en: 'See my next step →' },
+  start_modal_back: { pt: 'Fechar', en: 'Close' },
+  how_it_works_short: { pt: 'Como funciona', en: 'How it works' },
+  parallel_note: {
+    pt: 'Campo 0 e Campo 1 abrem juntos; as eletivas abrem em paralelo quando o Core fecha.',
+    en: 'Fields 0 and 1 open together; electives open in parallel once the Core closes.'
+  },
+  next_step: { pt: 'Próximo passo recomendado', en: 'Recommended next step' },
+  continue_where: { pt: 'Continuar de onde parou', en: 'Pick up where you left off' },
+  see_plan: { pt: 'Ver plano', en: 'See plan' },
+  journey_complete: { pt: 'Jornada concluída', en: 'Journey complete' },
+  first_lesson: { pt: 'Começar pela primeira lição →', en: 'Start with the first lesson →' },
+  unlock_with: { pt: 'Abre com', en: 'Unlocks after' },
+  reading_time: { pt: 'min de leitura', en: 'min read' },
+  elapsed_time: { pt: 'Tempo decorrido', en: 'Elapsed time' },
+  toc_sections: { pt: 'seções', en: 'sections' },
+  field_complete_partial: { pt: 'Campo concluído com', en: 'Field complete with' },
+  partial_blocks: { pt: 'blocos parciais', en: 'partial blocks' },
+  search_open: { pt: 'Buscar', en: 'Search' },
+  search_placeholder: { pt: 'Buscar bloco, termo ou campo…', en: 'Search blocks, terms or fields…' },
+  search_empty: { pt: 'Nada encontrado. Tente outro termo.', en: 'Nothing found. Try another term.' },
+  search_start: { pt: 'Busque por título, tema ou campo.', en: 'Search by title, topic or field.' },
+  search_hint: { pt: 'Ctrl K', en: 'Ctrl K' },
+  copy_code: { pt: 'Copiar', en: 'Copy' },
+  copied_code: { pt: 'Copiado!', en: 'Copied!' },
+  code_label: { pt: 'Código', en: 'Code' },
+  pseudocode_label: { pt: 'Pseudocódigo', en: 'Pseudocode' },
+  back_to_content: { pt: '← Voltar ao conteúdo', en: '← Back to content' },
+  move_up: { pt: 'Mover para cima', en: 'Move up' },
+  move_down: { pt: 'Mover para baixo', en: 'Move down' },
+  skip_to_content: { pt: 'Pular para o conteúdo', en: 'Skip to content' },
   phase_done_t: { pt: 'Fim do campo!', en: 'Field complete!' },
   phase_done_d: {
     pt: 'Contato fechado: todos os blocos concluídos, com domínio pleno ou parcial. Respire e energize o próximo.',

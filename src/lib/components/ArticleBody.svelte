@@ -5,6 +5,7 @@
   import { orderForLearning, stepNumbersOrdered, anchorIds } from '$lib/article';
   import InlineSvg from './InlineSvg.svelte';
   import PlaygroundHost from './PlaygroundHost.svelte';
+  import CodeBlock from './CodeBlock.svelte';
 
   export let blocks: ContentBlock[] = [];
   export let locale: 'pt' | 'en' = 'pt';
@@ -48,21 +49,21 @@
         <p class="text-xl leading-relaxed text-stone-800 dark:text-stone-200 font-medium">{@html rt(b.text)}</p>
       {/if}
       {#if totalSteps > 0}
-        <p class="mono mt-3 text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
+        <p class="mono mt-3 text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 tabular-nums">
           {etapaWord}s · {totalSteps} {locale === 'pt' ? 'passos' : 'steps'} · {locale === 'pt' ? 'leia em ordem' : 'read in order'}
         </p>
       {/if}
     {:else if b.type === 'overview'}
       <section class="mt-6 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{b.title ?? (locale === 'pt' ? 'Mapa do bloco' : 'Block map')}</h2>
-        <p class="text-[13px] text-stone-500 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes de começar.' : 'The essentials before you start.'}</p>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'O essencial antes de começar.' : 'The essentials before you start.'}</p>
         <div class="grid gap-2 sm:grid-cols-2">
           {#each b.items as item}
             <div class="rounded-xl bg-stone-100/70 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800 px-4 py-3 flex items-center gap-3">
               {#if item.kind === 'image' && item.src}
                 <img src={item.src} alt={item.alt ?? item.label} loading="lazy" class="w-10 h-10 rounded-lg object-cover shrink-0" />
               {:else}
-                <span class="mono text-[11px] font-bold text-stone-500 dark:text-stone-400 tabular-nums shrink-0">{item.value ?? '•'}</span>
+                <span class="mono text-[11px] font-bold text-stone-600 dark:text-stone-400 tabular-nums shrink-0">{item.value ?? '•'}</span>
               {/if}
               <span class="text-sm">{item.label}</span>
             </div>
@@ -70,12 +71,12 @@
         </div>
       </section>
     {:else if b.type === 'heading'}
-      <h2 id={ids[i]} class="scroll-mt-24 mt-8 flex items-start gap-3">
+      <h2 id={ids[i]} class="scroll-mt-28 mt-8 flex items-start gap-3">
         <span class="mono mt-1 shrink-0 w-9 h-9 rounded-full bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 grid place-items-center text-sm font-bold tabular-nums" aria-hidden="true">{etapa}</span>
         <span class="min-w-0">
-          <span class="mono block text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">{etapaWord} {etapa}</span>
+          <span class="mono block text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 tabular-nums">{etapaWord} {etapa}</span>
           <span class="serif block text-2xl font-bold mt-0.5">{@html rt(semPrefixo(b.text))}
-            <a href="#{ids[i]}" aria-label={locale === 'pt' ? 'Link para esta seção' : 'Link to this section'} class="ml-2 text-xs font-normal text-stone-500 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
+            <a href="#{ids[i]}" aria-label={locale === 'pt' ? 'Link para esta seção' : 'Link to this section'} class="ml-2 text-xs font-normal text-stone-600 dark:text-stone-400 hover:text-stone-600 dark:hover:text-stone-300 no-underline">#</a>
           </span>
         </span>
       </h2>
@@ -102,7 +103,7 @@
         >
           <img src={b.src} alt={b.alt} loading="lazy" class="w-full max-h-[380px] object-contain" />
         </button>
-        <figcaption class="px-5 py-3 text-[13px] leading-relaxed text-stone-500 border-t border-stone-100 dark:border-white/5">
+        <figcaption class="px-5 py-3 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400 border-t border-stone-100 dark:border-white/5">
           {@html rt(b.caption)}
           {#if b.credit}
             <span class="opacity-80">
@@ -112,8 +113,8 @@
         </figcaption>
       </figure>
     {:else if b.type === 'video'}
-      <figure id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
-        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-1">{locale === 'pt' ? 'Assista para fixar' : 'Watch to lock it in'}</p>
+      <figure id={ids[i]} class="mt-8 clear-both scroll-mt-28 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
+        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-1">{locale === 'pt' ? 'Assista para fixar' : 'Watch to lock it in'}</p>
         <div class="rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 aspect-video bg-stone-900">
           <iframe
             class="w-full h-full"
@@ -124,26 +125,26 @@
             allowfullscreen
           ></iframe>
         </div>
-        <figcaption class="pt-1.5 text-[13px] text-stone-500">
+        <figcaption class="pt-1.5 text-[13px] text-stone-600 dark:text-stone-400">
           🎬 <a class="underline underline-offset-2" href="https://www.youtube.com/watch?v={b.youtubeId}" target="_blank" rel="noreferrer">{b.title}</a>
         </figcaption>
       </figure>
     {:else if b.type === 'callout'}
-      <aside id={ids[i]} class="mt-6 clear-both scroll-mt-24 rounded-2xl border border-stone-300 dark:border-stone-700 bg-stone-100/70 dark:bg-white/[0.03] px-5 py-4">
-        {#if b.title}<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-1">{b.title}</p>{/if}
+      <aside id={ids[i]} class="mt-6 clear-both scroll-mt-28 rounded-2xl border border-stone-300 dark:border-stone-700 bg-stone-100/70 dark:bg-white/[0.03] px-5 py-4">
+        {#if b.title}<p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-1">{b.title}</p>{/if}
         <p class="text-[15px] text-stone-700 dark:text-stone-300">{@html rt(b.text)}</p>
       </aside>
     {:else if b.type === 'code'}
-      <pre class="mono mt-4 rounded-2xl bg-stone-900 text-stone-100 dark:bg-black dark:border dark:border-stone-800 px-5 py-4 text-[13px] leading-relaxed overflow-x-auto tabular-nums clear-both">{b.code}</pre>
+      <div class="mt-4 clear-both"><CodeBlock code={b.code} language={b.language} {locale} /></div>
     {:else if b.type === 'timeline'}
-      <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
+      <section id={ids[i]} class="mt-8 clear-both scroll-mt-28 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold">{@html rt(b.title ?? (locale === 'pt' ? 'Linha do tempo' : 'Timeline'))}</h2>
-        <p class="text-[13px] text-stone-500 mt-1 mb-4">{locale === 'pt' ? 'Por que esta história importa: cada data explica uma decisão que você vai repetir no teclado.' : 'Why this history matters: each date explains a decision you will repeat at the keyboard.'}</p>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 mb-4">{locale === 'pt' ? 'Por que esta história importa: cada data explica uma decisão que você vai repetir no teclado.' : 'Why this history matters: each date explains a decision you will repeat at the keyboard.'}</p>
         <ol class="relative ml-2 border-l border-stone-300 dark:border-stone-700 space-y-5">
           {#each b.items as item}
             <li class="pl-5 relative">
               <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-stone-900 dark:bg-stone-100"></span>
-              <p class="mono text-[11px] uppercase tracking-[0.15em] text-stone-500">{item.year}</p>
+              <p class="mono text-[11px] uppercase tracking-[0.15em] text-stone-600 dark:text-stone-400">{item.year}</p>
               <p class="font-semibold text-[15px] mt-0.5">{@html rt(item.title)}</p>
               <p class="text-sm text-stone-600 dark:text-stone-400 mt-0.5">{@html rt(item.text)}</p>
             </li>
@@ -151,9 +152,9 @@
         </ol>
       </section>
     {:else if b.type === 'figures'}
-      <section id={ids[i]} class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
+      <section id={ids[i]} class="mt-8 clear-both scroll-mt-28 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Atores' : 'People'))}</h2>
-        <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'Quem abriu caminho, e o que roubar de cada um para o seu código.' : 'Who blazed the trail, and what to steal from each for your code.'}</p>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'Quem abriu caminho, e o que roubar de cada um para o seu código.' : 'Who blazed the trail, and what to steal from each for your code.'}</p>
         <div class="grid gap-3 sm:grid-cols-2">
           {#each b.items as item}
             <div class="rounded-xl border border-stone-200 dark:border-stone-800 overflow-hidden">
@@ -168,11 +169,11 @@
                 </button>
               {/if}
               <div class="px-4 py-3">
-                <p class="font-bold text-sm">{@html rt(item.name)}{#if item.years} <span class="mono font-normal text-[11px] text-stone-500 tabular-nums">· {item.years}</span>{/if}</p>
-                <p class="mono text-[11px] uppercase tracking-[0.15em] text-stone-500 mt-0.5">{@html rt(item.role)}</p>
+                <p class="font-bold text-sm">{@html rt(item.name)}{#if item.years} <span class="mono font-normal text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">· {item.years}</span>{/if}</p>
+                <p class="mono text-[11px] uppercase tracking-[0.15em] text-stone-600 dark:text-stone-400 mt-0.5">{@html rt(item.role)}</p>
                 <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1.5 leading-relaxed">{@html rt(item.text)}</p>
                 {#if item.credit}
-                  <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1.5">
+                  <p class="text-[11px] text-stone-600 dark:text-stone-400 mt-1.5">
                     {@html item.creditUrl ? `<a href="${item.creditUrl}" target="_blank" rel="noreferrer" class="underline underline-offset-2">${item.credit}</a>` : item.credit}
                   </p>
                 {/if}
@@ -184,7 +185,7 @@
     {:else if b.type === 'keyTerms'}
       <section class="mt-8 clear-both scroll-mt-24 rounded-3xl ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
         <h2 class="serif text-xl font-bold mb-1">{@html rt(b.title ?? (locale === 'pt' ? 'Conceitos-chave' : 'Key concepts'))}</h2>
-        <p class="text-[13px] text-stone-500 mb-4">{locale === 'pt' ? 'Vocabulário para recuperar sem voltar ao texto.' : 'Vocabulary to retrieve without returning to the text.'}</p>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400 mb-4">{locale === 'pt' ? 'Vocabulário para recuperar sem voltar ao texto.' : 'Vocabulary to retrieve without returning to the text.'}</p>
         <div class="grid gap-3 sm:grid-cols-2">
           {#each b.items as item}
             <div class="rounded-xl border border-stone-200 dark:border-stone-800 bg-stone-50/60 dark:bg-white/[0.02] px-4 py-3">
@@ -196,7 +197,7 @@
       </section>
     {:else if b.type === 'links'}
       <section class="mt-6 clear-both rounded-2xl border border-stone-200 dark:border-stone-800 p-4 sm:p-5">
-        <h2 class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 mb-2">{@html rt(b.title ?? (locale === 'pt' ? 'Referências' : 'References'))}</h2>
+        <h2 class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-2">{@html rt(b.title ?? (locale === 'pt' ? 'Referências' : 'References'))}</h2>
         <ul class="space-y-1.5 text-[14px] text-stone-700 dark:text-stone-300">
           {#each b.items as item}
             <li><a class="underline underline-offset-2 hover:text-stone-950 dark:hover:text-white" href={item.url} target="_blank" rel="noreferrer">{@html rt(item.title)}</a></li>

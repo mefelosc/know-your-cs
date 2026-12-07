@@ -11,6 +11,7 @@
   import { onDestroy } from 'svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import Lightbox from '$lib/components/Lightbox.svelte';
+  import SearchPalette from '$lib/components/SearchPalette.svelte';
 
   $: counts = resourceCounts($locale);
   $: allIds = orderedBlockIds($locale);
@@ -36,6 +37,10 @@
 </script>
 
 <div class="min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100 flex flex-col transition-colors">
+  <a
+    href="#conteudo"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-stone-900 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white dark:focus:bg-stone-100 dark:focus:text-stone-900"
+  >{$t('skip_to_content')}</a>
   <header class="border-b border-stone-200 dark:border-stone-800 sticky top-0 z-20 bg-stone-50/90 dark:bg-stone-950/90 backdrop-blur">
     <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 py-3 flex items-center gap-2 flex-wrap">
       <a href="/" class="flex items-center gap-2" title="Know Your CS — Atlas da Computação">
@@ -46,7 +51,7 @@
         </svg>
         <span class="font-bold tracking-tight text-[15px]">KYCS</span>
       </a>
-      <span class="mono hidden md:inline text-[11px] text-stone-500 dark:text-stone-400">{$locale === 'pt' ? 'jornada' : 'journey'}</span>
+      <span class="mono hidden md:inline text-[11px] text-stone-600 dark:text-stone-400">{$locale === 'pt' ? 'jornada' : 'journey'}</span>
       {#if $gamification.streak > 0}
         <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px] inline-flex items-center gap-1.5" title={$t('streak_title')}><span aria-hidden="true">🔥</span><span>{$gamification.streak}</span></span>
       {/if}
@@ -54,8 +59,9 @@
       <span class="flex-1 min-w-[100px]"><ProgressBar value={gScore} /></span>
       <span class="rounded-full border border-stone-200 dark:border-stone-700 bg-white/70 dark:bg-stone-900 px-3 py-1 font-bold tabular-nums text-[13px]">{gScore}%</span>
       <nav class="ml-auto flex items-center gap-1 text-sm">
-        <a href="/campos" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
-        <a href="/faq" class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
+        <SearchPalette />
+        <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
+        <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
         <button
           on:click={toggleTheme}
           class="mono ml-1 w-9 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
@@ -72,13 +78,13 @@
           on:click={() => { if (confirm($locale === 'pt' ? 'Apagar tudo e recomeçar do zero?' : 'Wipe everything and start over?')) { resetProgress(); goto('/'); } }}
           title={$t('reset')}
           aria-label={$t('reset')}
-          class="mono w-9 h-9 rounded-md text-stone-500 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
+          class="mono w-9 h-9 rounded-md text-stone-600 dark:text-stone-400 hover:text-red-600 dark:hover:text-red-300 text-sm"
         >↺</button>
       </nav>
     </div>
   </header>
 
-  <main class="flex-1">
+  <main id="conteudo" class="flex-1">
     <slot />
   </main>
 
@@ -93,7 +99,7 @@
             on:click={dismissToast}
             class="toast-in text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-[#faf6ee] dark:bg-stone-900 glass px-4 py-3 shadow-lg"
           >
-            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 dark:text-stone-400">
+            <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">
               {$locale === 'pt' ? '🏆 Conquista desbloqueada' : '🏆 Achievement unlocked'}
             </p>
             <p class="font-semibold text-sm mt-0.5">{b.emoji} {$locale === 'pt' ? b.pt : b.en}</p>
@@ -105,7 +111,7 @@
 
   {#if $page.url.pathname !== '/'}
   <footer class="border-t border-stone-200 dark:border-stone-800 mt-16">
-    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-500">
+    <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4 py-6 flex flex-col sm:flex-row gap-2 items-start sm:items-center justify-between text-xs text-stone-600 dark:text-stone-400">
       <p>{$t('footer_note')}</p>
       <p class="mono tabular-nums">Know Your CS · v0.2.0 · MIT (local)</p>
     </div>

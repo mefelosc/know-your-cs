@@ -1,37 +1,43 @@
 <script lang="ts">
   import { locale, t } from '$lib/i18n';
-  import { progress, isBlockDone } from '$lib/progress';
+  import { progress, isBlockDone, isBlockFull, isBlockPartial, fieldBreakdown } from '$lib/progress';
   import { getBlock, resourceCounts } from '$lib/curriculum';
   import {
     FIELDS,
-    fieldScore,
     isFieldOpen,
     isFieldDone,
+    isBlockOpen,
     fieldOrder,
-    blockField
+    blockField,
+    unlockDependencies
   } from '$lib/fields';
   import { reviewUnlock } from '$lib/unlock';
+  import { browser } from '$app/environment';
   import { dragscroll } from '$lib/dragscroll';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import { activeSegment } from '$lib/chain';
   import { LEVELS } from '$lib/curriculum';
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, tick } from 'svelte';
 
   $: counts = resourceCounts($locale);
   $: allIds = fieldOrder();
   $: doneAll = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: pctAll = allIds.length ? Math.round((doneAll / allIds.length) * 100) : 0;
   $: nextId = allIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
+  $: nextOpen = nextId ? isBlockOpen($progress, counts, nextId) : false;
   $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
   $: doneFields = FIELDS.filter((s) => isFieldDone($progress, counts, s.id)).length;
+  $: breakdowns = new Map(
+    FIELDS.map((s) => [s.id, fieldBreakdown($progress, counts, s.blockIds)] as const)
+  );
 
   // Vitrine: campo em destaque = campo atual (ou o último, com tudo feito).
   $: heroField = nextField ?? FIELDS[FIELDS.length - 1];
   $: heroIdx = FIELDS.indexOf(heroField);
   $: heroMeta = heroField[$locale];
-  $: heroScore = fieldScore($progress, counts, heroField.id);
-  $: heroPct = heroScore.total ? Math.round((heroScore.done / heroScore.total) * 100) : 0;
+  $: heroBd = breakdowns.get(heroField.id) ?? { full: 0, partial: 0, done: 0, total: 0 };
+  $: heroPct = heroBd.total ? Math.round((heroBd.done / heroBd.total) * 100) : 0;
   $: heroBid = nextId ?? heroField.blockIds[heroField.blockIds.length - 1];
   $: heroBlock = getBlock($locale, heroBid)?.block;
   $: heroCover = heroBlock?.cover?.src ?? getBlock($locale, heroField.blockIds[0])?.block.cover?.src;
@@ -87,30 +93,36 @@
     stationEls = Array.from(railFields.querySelectorAll<HTMLElement>('[data-station]'));
   }
 
-  function onChainKeys(e: KeyboardEvent) {
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      nudge(railFields, -1);
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      nudge(railFields, 1);
+  function centerCurrent() {
+    if (!nextField || !railFields) return;
+    const card = railFields.querySelector<HTMLElement>(`[data-fid="${nextField.id}"]`);
+    if (!card) return;
+    // Rect relativo ao rail: offsetLeft da página não desconta o padding e
+    // deixava o cartão atual 26px cortado à esquerda no mobile.
+    const railRect = railFields.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    let target = railFields.scrollLeft + cardRect.left - railRect.left;
+    if (cardRect.width < railFields.clientWidth) {
+      target -= (railFields.clientWidth - cardRect.width) / 2;
     }
+    railFields.scrollTo({ left: Math.max(0, target), behavior: 'auto' });
+    syncChain();
   }
 
   onMount(() => {
     syncChain();
-    // Nasce posicionada no campo atual ("sua vez").
-    if (nextField && railFields) {
-      const card = railFields.querySelector<HTMLElement>(`[data-fid="${nextField.id}"]`);
-      if (card) {
-        railFields.scrollTo({
-          left: card.offsetLeft - railFields.clientWidth / 2 + card.clientWidth / 2,
-          behavior: 'auto'
-        });
-        syncChain();
-      }
-    }
+    // Nasce posicionada no campo atual ("sua vez"); recalcula no resize e
+    // quando a fonte/capa muda a largura do cartão.
+    const raf = requestAnimationFrame(centerCurrent);
+    const onResize = () => centerCurrent();
+    window.addEventListener('resize', onResize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+    };
   });
+
+  $: if (browser && railFields && $locale) tick().then(centerCurrent);
 
   // Vitrine cabe na viewport como o campo: marca o html para o rodapé compacto.
   $: if (typeof document !== 'undefined') document.documentElement.classList.add('kyc-campos');
@@ -151,8 +163,11 @@
         <p class="hidden sm:block mt-1 text-sm opacity-80 leading-relaxed max-w-2xl line-clamp-2">
           {heroMeta.tagline}
         </p>
-        <div class="mt-3 flex flex-wrap items-center gap-3">
-          {#if nextId && heroBlock}
+        <p class="mono mt-2 text-[10px] uppercase tracking-[0.18em] opacity-70">
+          {doneAll > 0 ? $t('continue_where') : $t('next_step')}
+        </p>
+        <div class="mt-1.5 flex flex-wrap items-center gap-3">
+          {#if nextId && heroBlock && nextOpen}
             <a
               href="/bloco/{nextId}"
               class="rounded-xl bg-stone-50 text-stone-950 font-bold text-sm px-4 py-2 hover:opacity-90 transition-opacity"
@@ -165,22 +180,24 @@
             href="/campo/{heroField.id}"
             class="rounded-xl border border-stone-50/40 font-bold text-sm px-4 py-2 hover:bg-stone-50/10 transition-colors"
           >
-            {heroScore.done === heroScore.total && heroScore.total > 0
+            {heroBd.done === heroBd.total && heroBd.total > 0
               ? ($locale === 'pt' ? 'Revisar campo →' : 'Review field →')
               : ($locale === 'pt' ? 'Ver campo →' : 'Open field →')}
           </a>
           <span class="mono text-[11px] uppercase tracking-[0.15em] opacity-70 tabular-nums">
-            {heroScore.done}/{heroScore.total} · {heroPct}%
+            {heroBd.done}/{heroBd.total} · {heroPct}%{#if heroBd.partial > 0}{' · '}◐ {heroBd.partial}{:else if heroBd.total > 0 && heroBd.full === heroBd.total}{' · '}✓ {$t('mastered_label')}{/if}
           </span>
         </div>
         <div class="mt-3 flex items-center gap-1.5" aria-hidden="true">
           {#each FIELDS as s}
-            {@const done = isFieldDone($progress, counts, s.id)}
+            {@const bd = breakdowns.get(s.id) ?? { full: 0, partial: 0, done: 0, total: 0 }}
             {@const isNext = nextField?.id === s.id}
             <span
               title={s[$locale].name}
-              class="h-1.5 flex-1 rounded-full {done
-                ? 'bg-stone-50'
+              class="h-1.5 flex-1 rounded-full {bd.done === bd.total && bd.total > 0
+                ? bd.partial > 0
+                  ? 'bg-amber-300'
+                  : 'bg-stone-50'
                 : isNext
                   ? 'bg-stone-50/50 animate-soft-pulse'
                   : 'bg-stone-50/20'}"
@@ -196,12 +213,13 @@
   <!-- ESPINHA DA JORNADA: progresso total + nível atual -->
   <div class="mt-2 rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2">
     <div class="flex items-baseline justify-between gap-3">
-      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-500 tabular-nums">
+      <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 tabular-nums">
         {$t('level_current')}: <strong class="text-stone-900 dark:text-stone-100">{activeSeg ? activeSeg.level[$locale].name : ''}</strong>
       </p>
-      <p class="mono shrink-0 text-[11px] text-stone-500 tabular-nums">{doneAll}/{allIds.length} · {pctAll}%</p>
+      <p class="mono shrink-0 text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{doneAll}/{allIds.length} · {pctAll}%</p>
     </div>
     <div class="mt-2"><ProgressBar value={pctAll} /></div>
+    <p class="mt-1.5 text-[11px] leading-relaxed text-stone-600 dark:text-stone-400">{$t('parallel_note')}</p>
   </div>
 
   <!-- FILEIRA: campos -->
@@ -212,13 +230,13 @@
         <button
           type="button"
           on:click={() => nudge(railFields, -1)}
-          aria-label="‹"
+          aria-label={$t('scroll_left')}
           class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
         >‹</button>
         <button
           type="button"
           on:click={() => nudge(railFields, 1)}
-          aria-label="›"
+          aria-label={$t('scroll_right')}
           class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
         >›</button>
       </div>
@@ -226,14 +244,8 @@
     <div
       bind:this={railFields}
       use:dragscroll
-      role="slider"
+      role="region"
       aria-label={$locale === 'pt' ? 'Campos' : 'Fields'}
-      aria-orientation="horizontal"
-      aria-valuemin={0}
-      aria-valuemax={FIELDS.length}
-      aria-valuenow={doneFields}
-      tabindex="0"
-      on:keydown={onChainKeys}
       on:scroll={syncChain}
       class="rail mt-2 flex gap-3 overflow-x-auto pb-2 px-1 cursor-grab active:cursor-grabbing select-none"
     >
@@ -260,19 +272,30 @@
       {#each seg.fields as s (s.id)}
         {@const gi = FIELDS.indexOf(s)}
         {@const open = $reviewUnlock || isFieldOpen($progress, counts, s.id)}
-        {@const done = isFieldDone($progress, counts, s.id)}
+        {@const bd = breakdowns.get(s.id) ?? { full: 0, partial: 0, done: 0, total: 0 }}
+        {@const done = bd.total > 0 && bd.done === bd.total}
+        {@const full = bd.total > 0 && bd.full === bd.total}
+        {@const partial = bd.partial > 0}
         {@const isNext = !done && nextField?.id === s.id}
-        {@const sc = fieldScore($progress, counts, s.id)}
-        {@const pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0}
+        {@const pct = bd.total ? Math.round((bd.done / bd.total) * 100) : 0}
         {@const cover = fieldCover(s.id)}
         {@const meta = s[$locale]}
-        <svelte:element
-          this={open ? 'a' : 'div'}
-          href={open ? `/campo/${s.id}` : undefined}
+        {@const deps = unlockDependencies(s.id)}
+        {@const depName = deps.length
+          ? deps.map((d) => d[$locale].name).join(' · ')
+          : gi > 0
+            ? FIELDS[gi - 1][$locale].name
+            : ''}
+        <a
+          href={`/campo/${s.id}`}
           data-fid={s.id}
-          class="group relative shrink-0 overflow-hidden rounded-2xl border {done
+          title={open ? meta.name : `${$t('locked')} · ${$t('unlock_with')} ${depName}`}
+          aria-label={open ? undefined : `${meta.name} — ${$t('locked')}. ${$t('unlock_with')} ${depName}`}
+          class="group relative shrink-0 overflow-hidden rounded-2xl border {full
             ? 'border-stone-900 dark:border-stone-100'
-            : 'border-stone-200 dark:border-stone-800'} {isNext ? 'w-96 sm:w-[27rem]' : 'w-80 sm:w-96'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
+            : partial || done
+              ? 'border-amber-500/60'
+              : 'border-stone-200 dark:border-stone-800'} {isNext ? 'w-[min(24rem,calc(100vw-2.5rem))] sm:w-[27rem]' : 'w-[min(20rem,calc(100vw-2.5rem))] sm:w-96'} bg-[#faf6ee] dark:bg-stone-900/40 glass transition-transform duration-200 {open
             ? 'hover:-translate-y-1 hover:scale-[1.02] hover:shadow-xl'
             : 'opacity-75'}"
         >
@@ -288,12 +311,12 @@
               />
             {/if}
             <div class="absolute inset-0 bg-gradient-to-t from-stone-950/80 via-stone-950/20 to-transparent"></div>
-            <span class="absolute left-2.5 top-2 w-9 h-9 rounded-xl grid place-items-center font-bold text-sm {done
+            <span class="absolute left-2.5 top-2 w-9 h-9 rounded-xl grid place-items-center font-bold text-sm {full || partial
               ? 'bg-stone-50 text-stone-950'
               : open
                 ? 'bg-stone-950/70 text-stone-50 border border-stone-50/30'
                 : 'bg-stone-950/70 text-stone-50 border border-stone-50/30'}">
-              {done ? '✓' : open ? `C${gi}` : '🔒'}
+              {full ? '✓' : partial ? '◐' : open ? `C${gi}` : '🔒'}
             </span>
             {#if open && !done}
               <span class="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity">
@@ -303,17 +326,28 @@
               </span>
             {/if}
             <span class="mono absolute left-2.5 bottom-2 text-[10px] uppercase tracking-[0.15em] text-stone-100 tabular-nums">
-              {done ? ($locale === 'pt' ? 'Fechado' : 'Closed') : `${sc.done}/${sc.total} · ${pct}%`}
+              {full
+                ? $t('mastered_label')
+                : partial
+                  ? `${$t('partial_label')} · ${bd.done}/${bd.total}`
+                  : `${bd.done}/${bd.total} · ${pct}%`}
             </span>
           </div>
           <div class="p-4">
             <p class="font-bold text-[15px] leading-snug line-clamp-1">{meta.name}</p>
-            <p class="mt-1 text-xs text-stone-500 line-clamp-2">{meta.tagline}</p>
+            {#if !open}
+              <p class="mono mt-1 text-[11px] leading-relaxed text-stone-600 dark:text-stone-300">🔒 {$t('unlock_with')} {depName}</p>
+            {:else}
+              <p class="mt-1 text-xs text-stone-600 dark:text-stone-400 line-clamp-2">{meta.tagline}</p>
+            {/if}
             <div class="mt-2 h-1 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
-              <div class="h-full rounded-full bg-stone-900 dark:bg-stone-100 transition-all" style="width: {pct}%"></div>
+              <div class="h-full rounded-full {partial ? 'bg-amber-500' : 'bg-stone-900 dark:bg-stone-100'} transition-all" style="width: {pct}%"></div>
             </div>
+            {#if partial}
+              <p class="mono mt-1 text-[10px] uppercase tracking-[0.14em] text-amber-700 dark:text-amber-200">{bd.partial} {$t('partial_blocks')}</p>
+            {/if}
           </div>
-        </svelte:element>
+        </a>
       {/each}
       {/each}
     </div>
@@ -328,13 +362,13 @@
           <button
             type="button"
             on:click={() => nudge(railDone, -1)}
-            aria-label="‹"
+            aria-label={$t('scroll_left')}
             class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
           >‹</button>
           <button
             type="button"
             on:click={() => nudge(railDone, 1)}
-            aria-label="›"
+            aria-label={$t('scroll_right')}
             class="w-9 h-9 rounded-full border-2 border-stone-300 dark:border-stone-700 grid place-items-center font-bold hover:border-stone-900 dark:hover:border-stone-100 transition-colors"
           >›</button>
         </div>
@@ -344,6 +378,8 @@
           {@const b = getBlock($locale, bid)?.block}
           {@const pos = fieldPos(bid)}
           {@const f = FIELDS[pos]}
+          {@const bFull = isBlockFull($progress, bid, counts[bid] ?? 0)}
+          {@const bPartial = isBlockPartial($progress, bid, counts[bid] ?? 0)}
           {#if b && f}
             <a
               href="/bloco/{bid}"
@@ -359,7 +395,9 @@
                   />
                 {/if}
                 <div class="absolute inset-0 bg-gradient-to-t from-stone-950/70 via-transparent to-transparent"></div>
-                <span class="absolute left-2 top-2 w-7 h-7 rounded-lg grid place-items-center text-xs font-bold bg-stone-50 text-stone-950">✓</span>
+                <span class="absolute left-2 top-2 w-7 h-7 rounded-lg grid place-items-center text-xs font-bold {bPartial
+                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-100'
+                  : 'bg-stone-50 text-stone-950'}">{bFull ? '✓' : bPartial ? '◐' : '·'}</span>
                 <span class="mono absolute left-2.5 bottom-2 text-[10px] uppercase tracking-[0.15em] text-stone-100 tabular-nums">
                   C{pos} · {f[$locale].name}
                 </span>

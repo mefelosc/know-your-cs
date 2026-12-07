@@ -131,17 +131,17 @@
           <div class="flex-1 rounded bg-stone-700 dark:bg-stone-300" style="height: {(v / 9) * 100}%"></div>
         {/each}
       </div>
-      <p class="mono text-[11px] text-stone-500 dark:text-stone-400 tabular-nums mt-1.5">
+      <p class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums mt-1.5">
         {st.comps} {T.comp} · {st.swaps} {T.swaps}
       </p>
     </div>
   {/each}
 </div>
-<div class="mono flex items-center gap-2 mt-4 text-xs">
+<div class="mono flex flex-wrap items-center gap-2 mt-4 text-xs">
   <button on:click={() => step < maxSteps && (step += 1)} disabled={step >= maxSteps} class="rounded-lg border border-stone-300 dark:border-stone-700 font-bold px-4 py-2 hover:border-stone-500 disabled:opacity-30 transition-colors">{T.step}</button>
   {#if !reduceMotion}
     <button on:click={playPause} class="rounded-lg border border-stone-300 dark:border-stone-700 font-bold px-4 py-2 hover:border-stone-500 transition-colors">{playing ? T.pause : T.play}</button>
-    <label class="flex items-center gap-1.5 text-stone-500 dark:text-stone-400">
+    <label class="flex items-center gap-1.5 text-stone-600 dark:text-stone-400">
       {T.speed}
       <select bind:value={speed} class="rounded-lg border border-stone-300 dark:border-stone-700 bg-transparent px-2 py-2">
         <option value={1}>1×</option>
@@ -151,5 +151,5 @@
     </label>
   {/if}
   <button on:click={reset} class="rounded-lg border border-stone-300 dark:border-stone-700 font-bold px-4 py-2 hover:border-stone-500 transition-colors">{T.reset}</button>
-  <span class="ml-auto tabular-nums text-stone-500 dark:text-stone-400">{step}/{maxSteps}</span>
+  <span class="tabular-nums text-stone-600 dark:text-stone-400 sm:ml-auto">{step}/{maxSteps}</span>
 </div>

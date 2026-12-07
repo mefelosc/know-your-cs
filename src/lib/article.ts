@@ -132,6 +132,87 @@ export function stepNumbersOrdered(ordered: ContentBlock[]): (number | null)[] {
   });
 }
 
+/**
+ * Tempo estimado de leitura: palavras de prosa do verbete a 200 palavras/min.
+ * Código, URLs e créditos ficam fora da conta (não são leitura corrida).
+ * Retorna 0 para artigo vazio, para a UI não prometer tempo que não existe.
+ */
+export function articleWordCount(blocks: ContentBlock[]): number {
+  let words = 0;
+  const add = (s: string | undefined) => {
+    if (!s) return;
+    const clean = s
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/[*_`#>|]/g, ' ');
+    const found = clean.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu);
+    if (found) words += found.length;
+  };
+  for (const b of blocks) {
+    switch (b.type) {
+      case 'lede':
+      case 'heading':
+      case 'paragraph':
+      case 'callout':
+        add(b.text);
+        break;
+      case 'list':
+        b.items.forEach(add);
+        break;
+      case 'timeline':
+        add(b.title);
+        b.items.forEach((item) => {
+          add(item.title);
+          add(item.text);
+        });
+        break;
+      case 'figures':
+        add(b.title);
+        b.items.forEach((item) => {
+          add(item.name);
+          add(item.role);
+          add(item.text);
+        });
+        break;
+      case 'keyTerms':
+        add(b.title);
+        b.items.forEach((item) => {
+          add(item.term);
+          add(item.text);
+        });
+        break;
+      case 'links':
+        add(b.title);
+        b.items.forEach((item) => add(item.title));
+        break;
+      case 'overview':
+        add(b.title);
+        b.items.forEach((item) => add(item.label));
+        break;
+      case 'video':
+        add(b.title);
+        break;
+      case 'image':
+        add(b.caption);
+        break;
+      case 'svg':
+      case 'interactive':
+        add(b.caption);
+        break;
+      case 'code':
+        break;
+    }
+  }
+  return words;
+}
+
+/** Minutos de leitura arredondados (0 = sem conteúdo). */
+export function readingMinutes(blocks: ContentBlock[], wordsPerMinute = 200): number {
+  const words = articleWordCount(blocks);
+  if (words === 0 || wordsPerMinute <= 0) return 0;
+  return Math.max(1, Math.round(words / wordsPerMinute));
+}
+
 /** Rótulo de parte da prova estilo freeCodeCamp, por posição (sem migração de dados). */
 export function quizSection(index: number, total: number, locale: 'pt' | 'en'): string {
   if (total < 6) return locale === 'pt' ? 'Prova' : 'Exam';

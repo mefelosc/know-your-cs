@@ -41,3 +41,15 @@ if (browser) {
     }
   });
 }
+
+/** Reset completo: o popup de fim de campo volta a valer em todas as fases. */
+export function resetCelebratedFields() {
+  celebratedFields.set([]);
+  if (browser) {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      // ignora
+    }
+  }
+}

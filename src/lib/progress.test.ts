@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { get } from 'svelte/store';
 import {
   PASS_SCORE,
   PARTIAL_SCORE,
@@ -8,8 +9,13 @@ import {
   isBlockPartial,
   quizTries,
   globalScore,
-  viewedCount
+  viewedCount,
+  fieldBreakdown,
+  resetProgress,
+  progress
 } from '$lib/progress';
+import { celebratedFields } from '$lib/celebration';
+import { reviewUnlock } from '$lib/unlock';
 import type { ProgressState } from '$lib/types';
 
 const blank: ProgressState = { quizBest: {}, selfCheck: {}, viewed: {} };
@@ -71,5 +77,31 @@ describe('block completion (no locks: order is suggestion)', () => {
 
   it('viewedCount counts seen items', () => {
     expect(viewedCount({ ...blank, viewed: { 'a#0': true } }, 'a', 3)).toBe(1);
+  });
+
+  it('fieldBreakdown separa pleno de parcial', () => {
+    const seen = (id: string) => ({ [`${id}#0`]: true as const, [`${id}#1`]: true as const });
+    const state = {
+      quizBest: { a: 100, b: 80 },
+      selfCheck: {},
+      viewed: { ...seen('a'), ...seen('b') },
+      tries: { b: 3 }
+    } as unknown as ProgressState;
+    const counts = { a: 2, b: 2, c: 2 };
+    const bd = fieldBreakdown(state, counts, ['a', 'b', 'c']);
+    expect(bd).toEqual({ full: 1, partial: 1, done: 2, total: 3 });
+    // parcial conta na porta mas nunca vira full
+    expect(isBlockDone(state, 'b', 2)).toBe(true);
+    expect(isBlockFull(state, 'b', 2)).toBe(false);
+  });
+
+  it('resetProgress limpa progresso, celebrações e destrave de revisão', () => {
+    progress.set(stateWith('a', 2));
+    celebratedFields.set(['c0']);
+    reviewUnlock.set(true);
+    resetProgress();
+    expect(get(progress)).toEqual({ quizBest: {}, selfCheck: {}, viewed: {} });
+    expect(get(celebratedFields)).toEqual([]);
+    expect(get(reviewUnlock)).toBe(false);
   });
 });

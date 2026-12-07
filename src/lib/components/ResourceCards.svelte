@@ -42,10 +42,6 @@
   // favicons que falham voltam para as iniciais
   let favErr: Record<string, boolean> = {};
 
-  // Rótulo do toggle: expressão DIRETA no template (nunca via função:
-  // o Svelte 5 não reavalia chamadas que escondem estado — mesmo bug do quiz)
-  // pt: Desmarcar / Marcar como visto · en: Unmark / Mark as seen
-
   // Só os tipos que têm item viram coluna (bloco sem livro = 2 colunas, sem buraco).
   $: groups = (['video', 'reading', 'book'] as ResourceKind[])
     .map((kind) => ({ kind, items: resources.filter((r) => r.kind === kind) }))
@@ -55,11 +51,28 @@
   $: linhas = groups.reduce((m, g) => Math.max(m, g.items.length), 0);
 </script>
 
+{#snippet midia(r: CardResource, id: string, isSeen: boolean, visual: string | null)}
+  {#if visual}
+    <img src={visual} alt="" loading="lazy" class="w-full h-full object-cover {isSeen ? 'opacity-60' : ''}" />
+  {:else if r.url && faviconFor(r.url) && !favErr[id]}
+    <img
+      src={faviconFor(r.url)}
+      alt=""
+      loading="lazy"
+      class="absolute inset-0 m-auto w-11 h-11 rounded-lg {isSeen ? 'opacity-60' : ''}"
+      on:error={() => (favErr[id] = true)}
+    />
+  {:else}
+    <span class="absolute inset-0 grid place-items-center mono text-[26px] font-bold tracking-tight {isSeen ? 'opacity-30' : 'opacity-50'}">
+      {iniciais(r.title)}
+    </span>
+  {/if}
+{/snippet}
+
 {#snippet card(r: CardResource)}
   {@const id = rid(r.idx)}
   {@const isSeen = !!viewed[id]}
   {@const visual = r.thumb ?? (r.url ? youtubeThumb(r.url) : null)}
-  {@const favicon = !visual && r.url ? faviconFor(r.url) : null}
   {@const label =
     isSeen ? (locale === 'pt' ? 'Desmarcar' : 'Unmark') : (locale === 'pt' ? 'Marcar como visto' : 'Mark as seen')}
   <article
@@ -68,20 +81,18 @@
       : 'ring-stone-900/10 dark:ring-white/10 bg-[#faf6ee] dark:bg-transparent glass shadow-sm'}"
   >
     <div class="relative aspect-video overflow-hidden {visual ? 'bg-stone-900' : 'capa-tip'}">
-      {#if visual}
-        <img src={visual} alt="" loading="lazy" class="w-full h-full object-cover {isSeen ? 'opacity-60' : ''}" />
-      {:else if favicon && !favErr[id]}
-        <img
-          src={favicon}
-          alt=""
-          loading="lazy"
-          class="absolute inset-0 m-auto w-11 h-11 rounded-lg {isSeen ? 'opacity-60' : ''}"
-          on:error={() => (favErr[id] = true)}
-        />
+      {#if r.url}
+        <a
+          href={r.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={r.title}
+          class="absolute inset-0 block"
+        >
+          {@render midia(r, id, isSeen, visual)}
+        </a>
       {:else}
-        <span class="absolute inset-0 grid place-items-center mono text-[26px] font-bold tracking-tight {isSeen ? 'opacity-30' : 'opacity-50'}">
-          {iniciais(r.title)}
-        </span>
+        {@render midia(r, id, isSeen, visual)}
       {/if}
       {#if r.kind === 'video'}
         <span class="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -93,9 +104,9 @@
         aria-pressed={isSeen}
         title={label}
         aria-label={label}
-        class="mono absolute top-2 right-2 w-7 h-7 rounded-lg border flex items-center justify-center text-sm transition-colors {isSeen
-          ? 'bg-stone-100 text-stone-900 border-stone-100'
-          : 'bg-black/50 text-transparent border-white/65 hover:border-white'}"
+        class="mono absolute top-1.5 right-1.5 w-11 h-11 sm:w-8 sm:h-8 rounded-lg border flex items-center justify-center text-sm transition-colors {isSeen
+          ? 'bg-stone-50 text-stone-950 border-stone-50'
+          : 'bg-black/65 text-white/95 border-white/75 hover:border-white hover:bg-black/80'}"
       >✓</button>
     </div>
     <div class="p-3 flex-1 flex flex-col">
@@ -105,35 +116,53 @@
           target="_blank"
           rel="noreferrer"
           title={r.desc}
-          class="text-[13.5px] font-semibold leading-snug line-clamp-2 hover:underline underline-offset-4 {isSeen ? 'text-stone-500' : ''}"
+          class="text-[13.5px] font-semibold leading-snug line-clamp-2 hover:underline underline-offset-4 {isSeen ? 'text-stone-600 dark:text-stone-400' : ''}"
         >{r.title} <span class="text-stone-500 dark:text-stone-400 font-normal">↗</span></a>
       {:else}
-        <p title={r.desc} class="text-[13.5px] font-semibold leading-snug line-clamp-2 {isSeen ? 'text-stone-500' : ''}">{r.title}</p>
+        <p title={r.desc} class="text-[13.5px] font-semibold leading-snug line-clamp-2 {isSeen ? 'text-stone-600 dark:text-stone-400' : ''}">{r.title}</p>
       {/if}
       {#if r.desc}
-        <p class="text-[11.5px] text-stone-500 dark:text-stone-400 mt-1.5 leading-snug line-clamp-1">{r.desc}</p>
+        <p class="text-[11.5px] text-stone-600 dark:text-stone-400 mt-1.5 leading-snug line-clamp-2">{r.desc}</p>
       {/if}
       {#if r.meta}
-        <p class="mono text-[10px] uppercase tracking-[0.12em] text-stone-500 dark:text-stone-400 mt-auto pt-2">{r.meta}</p>
+        <p class="mono text-[10px] uppercase tracking-[0.12em] text-stone-600 dark:text-stone-400 mt-auto pt-2 leading-snug">{r.meta}</p>
       {/if}
     </div>
   </article>
 {/snippet}
 
-<!-- Matriz: cada tipo é uma COLUNA e cada item é uma LINHA. Cabeçalhos na
-     primeira linha e, abaixo, o item 1 de todos os tipos na mesma linha — os
-     cards ficam alinhados na horizontal, não só na vertical. -->
+<!-- Mobile/tablet: uma coluna no celular, duas seções a partir de 640px.
+     Cada tipo ganha sua própria seção para o agrupamento não virar três colunas
+     de 92px (o bug do 390). -->
 {#if groups.length}
-  <div class="grid gap-x-5 gap-y-3" style="grid-template-columns: repeat({groups.length}, minmax(0, 1fr))">
+  <div class="grid gap-5 lg:hidden">
     {#each groups as g}
       {@const meta = KIND_META[g.kind]}
       {@const seenCount = g.items.filter((r) => viewed[rid(r.idx)]).length}
       <section class="min-w-0">
         <div class="flex items-baseline gap-2 mb-1">
           <h3 class="font-bold text-[15px]"><span class="mr-1.5">{meta.icon}</span>{locale === 'pt' ? meta.pt : meta.en}</h3>
-          <span class="mono text-[11px] text-stone-500 tabular-nums">{seenCount}/{g.items.length}</span>
+          <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{seenCount}/{g.items.length}</span>
         </div>
-        <p class="text-[13px] text-stone-500">{locale === 'pt' ? meta.hintPt : meta.hintEn}</p>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400">{locale === 'pt' ? meta.hintPt : meta.hintEn}</p>
+        <div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {#each g.items as r}{@render card(r)}{/each}
+        </div>
+      </section>
+    {/each}
+  </div>
+
+  <!-- Desktop: matriz de colunas por tipo, itens alinhados linha a linha. -->
+  <div class="hidden lg:grid gap-x-5 gap-y-3" style="grid-template-columns: repeat({groups.length}, minmax(0, 1fr))">
+    {#each groups as g}
+      {@const meta = KIND_META[g.kind]}
+      {@const seenCount = g.items.filter((r) => viewed[rid(r.idx)]).length}
+      <section class="min-w-0">
+        <div class="flex items-baseline gap-2 mb-1">
+          <h3 class="font-bold text-[15px]"><span class="mr-1.5">{meta.icon}</span>{locale === 'pt' ? meta.pt : meta.en}</h3>
+          <span class="mono text-[11px] text-stone-600 dark:text-stone-400 tabular-nums">{seenCount}/{g.items.length}</span>
+        </div>
+        <p class="text-[13px] text-stone-600 dark:text-stone-400">{locale === 'pt' ? meta.hintPt : meta.hintEn}</p>
       </section>
     {/each}
     {#each Array.from({ length: linhas }) as _, i}
