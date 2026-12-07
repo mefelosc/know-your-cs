@@ -35,9 +35,9 @@ export interface FieldMeta {
 }
 
 /**
- * Trilho de CAMPOS (§4, decisão 2026-09-06): os blocos agrupados em
- * 17 campos (C0 Pré-requisitos → C15 Fluência) exibidos como identidade
- * principal da jornada — sem numeração global "19/287" como rótulo.
+ * Trilho de CAMPOS: os blocos agrupados em 19 campos (C0 Pré-requisitos →
+ * C15 Fluência) exibidos como identidade principal da jornada — sem numeração
+ * global "19/296" como rótulo.
  * Campo abre com as dependências de `unlockAfter` 100% concluídas (cadeado
  * entre campos; dentro do campo e nos blocos, ordem segue sugestão, bloco com
  * cadeado no anterior). Matemática (C1) corre em paralelo desde o início:
@@ -51,6 +51,12 @@ export interface FieldMeta {
  * 2026-09-10 (3): "Aplicações web" sobe para depois de Programação (era o penúltimo
  * campo ensinando HTML/CSS/JS); nuvem/infra vai para Distribuídos, que já era o campo
  * de nuvem distribuída.
+ * 2026-12-07 (bottom-up macro): Teoria sobe para antes de Engenharia (autômatos vêm
+ * de Linguagens); Web volta a ser eletiva (depois de Segurança); nuvem/infra sai de
+ * Distribuídos para o campo próprio C16 "Cloud e Infraestrutura"; GPU/CUDA saem de IA
+ * para o campo próprio C18 "Computação Paralela e GPUs"; toolchain/ELF vai de
+ * Linguagens para Arquitetura, e coleta de lixo de SO para Linguagens. As eletivas
+ * (C14, C16, C13, C18, C15) abrem todas ao fechar Segurança (C12).
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -122,38 +128,16 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c14',
-    unlockAfter: ['c2'],
-    blockIds: ['html-css', 'javascript-dom', 'react-spa', 'frontend-web', 'backend-rest', 'docker-compose', 'hci-ux'],
-    pt: {
-      name: 'Campo 3 — Aplicadas',
-      tagline: 'Construir e publicar: da página ao serviço no ar.',
-      milestone: '1991 · Web + Linux: publicar virou poder'
-    },
-    en: {
-      name: 'Field 3 — Applied',
-      tagline: 'Build and ship: from page to service in production.',
-      milestone: '1991 · Web + Linux: shipping became power'
-    },
-    cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Defense.gov_News_Photo_110426-N-0569K-005_-_Seaman_Nathalie_G._Sanchez_operates_an_advanced_combat_direction_system_console_in_the_commanding_officer_s_tactical_plot_room_aboard_the_aircraft.jpg/960px-thumbnail.jpg',
-      alt: { pt: 'Operadora em console de sistema com telas iluminadas', en: 'Operator at a system console with glowing screens' },
-      caption: { pt: 'Console em operação (Marinha dos EUA): software em uso, no calor do momento.', en: 'A console in operation (U.S. Navy): software in use, in the heat of the moment.' },
-      credit: 'Foto: Seaman Jared M. King, Marinha dos EUA, domínio público / U.S. Navy photo by Seaman Jared M. King, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Defense.gov_News_Photo_110426-N-0569K-005_-_Seaman_Nathalie_G._Sanchez_operates_an_advanced_combat_direction_system_console_in_the_commanding_officer_s_tactical_plot_room_aboard_the_aircraft.jpg'
-    }
-  },
-  {
     id: 'c3',
     unlockAfter: ['c2'],
     blockIds: ['two-pointers', 'ordenacao-grafos', 'algoritmos-strings', 'arvores-heaps', 'union-find', 'recursao', 'hash-dinamica', 'dp-greedy', 'grafos-avancados', 'coloracao-grafos', 'treewidth-fpt', 'arvores-avancadas'],
     pt: {
-      name: 'Campo 4 — Algoritmos',
+      name: 'Campo 3 — Algoritmos',
       tagline: 'Medir, estruturar, dividir: o coração das entrevistas.',
       milestone: '1968 · Dijkstra: caminhos mais curtos'
     },
     en: {
-      name: 'Field 4 — Algorithms',
+      name: 'Field 3 — Algorithms',
       tagline: 'Measure, structure, divide: the heart of interviews.',
       milestone: '1968 · Dijkstra: shorter paths'
     },
@@ -170,12 +154,12 @@ export const FIELDS: FieldMeta[] = [
     unlockAfter: ['c3'],
     blockIds: ['transistor-moore', 'sinais-analogico-digital', 'amostragem-quantizacao', 'relogio-clock-sincronismo', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'algebra-booleana', 'tabelas-verdade', 'simplificacao-karnaugh', 'portas-logica', 'portas-logicas-familias', 'somadores-subtratores', 'ula-circuitos', 'multiplexadores-decodificadores', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'simuladores-hdl', 'hardware-software', 'cpu-hack'],
     pt: {
-      name: 'Campo 5 — Sistemas digitais',
+      name: 'Campo 4 — Sistemas digitais',
       tagline: 'Do transistor à máquina: representação, portas, memória e o que roda embaixo.',
       milestone: '1947 · Bardeen, Brattain e Shockley: o transistor'
     },
     en: {
-      name: 'Field 5 — Digital Systems',
+      name: 'Field 4 — Digital Systems',
       tagline: 'From transistor to machine: representation, gates, memory and what runs underneath.',
       milestone: '1947 · Bardeen, Brattain and Shockley: the transistor'
     },
@@ -190,15 +174,15 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c4b',
     unlockAfter: ['c4'],
-    blockIds: ['von-neumann-modelo', 'era-mainframe-pc', 'unix-c-historia', 'arquitetura', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes', 'syscall-abi', 'microarquitetura-intro', 'memoria-cache', 'hierarquia-memoria', 'pipeline-paralelismo', 'predicao-desvios', 'paralelismo-simd', 'benchmark-profiling', 'otimizacao-compilador', 'energy-power-wall', 'risc-cisc-arm'],
+    blockIds: ['von-neumann-modelo', 'era-mainframe-pc', 'unix-c-historia', 'arquitetura', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes', 'syscall-abi', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'perfilamento-otimizacao', 'microarquitetura-intro', 'memoria-cache', 'hierarquia-memoria', 'pipeline-paralelismo', 'predicao-desvios', 'paralelismo-simd', 'benchmark-profiling', 'otimizacao-compilador', 'energy-power-wall', 'risc-cisc-arm'],
     pt: {
-      name: 'Campo 6 — Arquitetura e organização',
-      tagline: 'ISA, pipeline e cache: onde o software encontra o silício.',
+      name: 'Campo 5 — Arquitetura e organização',
+      tagline: 'ISA, pipeline, toolchain e cache: onde o software encontra o silício.',
       milestone: '1964 · IBM System/360: a ISA que separou software de hardware'
     },
     en: {
-      name: 'Field 6 — Architecture and Organization',
-      tagline: 'ISA, pipeline and cache: where software meets silicon.',
+      name: 'Field 5 — Architecture and Organization',
+      tagline: 'ISA, pipeline, toolchain and cache: where software meets silicon.',
       milestone: '1964 · IBM System/360: the ISA that split software from hardware'
     },
     cover: {
@@ -212,14 +196,14 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c5',
     unlockAfter: ['c4b'],
-    blockIds: ['boot-kernel', 'so-processos', 'escalonamento', 'gerenciamento-memoria', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'swap-demand-paging', 'mmap-arquivos', 'protecao-isolamento', 'alocadores-malloc', 'garbage-collection', 'copy-on-write-fork', 'ipc-sinais', 'chamadas-sistema', 'drivers-modulos', 'disco-particoes', 'sistemas-arquivos', 'journaling-recuperacao', 'permissoes-acesso', 'shell-scripting', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'paralelismo-smp', 'virtualizacao-containers', 'linux-admin'],
+    blockIds: ['boot-kernel', 'so-processos', 'escalonamento', 'gerenciamento-memoria', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'swap-demand-paging', 'mmap-arquivos', 'protecao-isolamento', 'alocadores-malloc', 'copy-on-write-fork', 'ipc-sinais', 'chamadas-sistema', 'drivers-modulos', 'disco-particoes', 'sistemas-arquivos', 'journaling-recuperacao', 'permissoes-acesso', 'shell-scripting', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'paralelismo-smp', 'virtualizacao-containers', 'linux-admin'],
     pt: {
-      name: 'Campo 7 — Sistemas Operacionais',
+      name: 'Campo 6 — Sistemas Operacionais',
       tagline: 'Processos, memória e containers: o SO como gerente.',
       milestone: '1969 · Unix: quase tudo é arquivo'
     },
     en: {
-      name: 'Field 7 — Operating Systems',
+      name: 'Field 6 — Operating Systems',
       tagline: 'Processes, memory and containers: the OS as manager.',
       milestone: '1969 · Unix: almost everything is a file'
     },
@@ -234,14 +218,14 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c6',
     unlockAfter: ['c5'],
-    blockIds: ['internet-como-funciona', 'internet-web-origens', 'modelos-osi', 'redes-http', 'ip-subredes', 'roteamento-bgp', 'redes-tcp-dns', 'tcp-udp', 'tls-certificados', 'websocket-grpc', 'sockets-pratica', 'cdn-edge'],
+    blockIds: ['internet-como-funciona', 'internet-web-origens', 'modelos-osi', 'redes-http', 'ip-subredes', 'roteamento-bgp', 'redes-tcp-dns', 'tcp-udp', 'sockets-pratica', 'tls-certificados', 'websocket-grpc', 'cdn-edge'],
     pt: {
-      name: 'Campo 8 — Redes',
+      name: 'Campo 7 — Redes',
       tagline: 'Do HTTP ao TCP: pacotes que atravessam o planeta.',
       milestone: '1983 · TCP/IP: a internet liga'
     },
     en: {
-      name: 'Field 8 — Networks',
+      name: 'Field 7 — Networks',
       tagline: 'From HTTP to TCP: packets crossing the planet.',
       milestone: '1983 · TCP/IP: the internet switches on'
     },
@@ -259,12 +243,12 @@ export const FIELDS: FieldMeta[] = [
     unlockAfter: ['c6'],
     blockIds: ['sql-basico', 'sql-avancado', 'modelagem', 'normalizacao', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-nosql', 'nosql-documento', 'replicacao-backup', 'engenharia-dados'],
     pt: {
-      name: 'Campo 9 — Bancos de Dados',
+      name: 'Campo 8 — Bancos de Dados',
       tagline: 'Guardar bem e perguntar rápido: do SQL ao índice.',
       milestone: '1970 · Codd: o modelo relacional'
     },
     en: {
-      name: 'Field 9 — Databases',
+      name: 'Field 8 — Databases',
       tagline: 'Store well, ask fast: from SQL to indexes.',
       milestone: '1970 · Codd: the relational model'
     },
@@ -279,15 +263,15 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c8',
     unlockAfter: ['c7'],
-    blockIds: ['babbage-ada-motores', 'sintaxe-gramaticas', 'automatos', 'interpretadores-ast', 'bytecode-vm', 'compiladores', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'perfilamento-otimizacao', 'sistemas-tipos', 'paradigmas', 'programacao-logica', 'genericidade-traits', 'tratamento-erros', 'metaprogramacao-macros', 'funcional-avancado', 'concorrencia-linguagens', 'ferramentas-dsl'],
+    blockIds: ['babbage-ada-motores', 'sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'sistemas-tipos', 'paradigmas', 'programacao-logica', 'genericidade-traits', 'tratamento-erros', 'metaprogramacao-macros', 'funcional-avancado', 'concorrencia-linguagens', 'ferramentas-dsl'],
     pt: {
-      name: 'Campo 10 — Linguagens',
-      tagline: 'Reconhecer, traduzir, escolher: autômatos, compiladores e paradigmas.',
+      name: 'Campo 9 — Linguagens',
+      tagline: 'Reconhecer, traduzir, escolher: compiladores, memória e paradigmas.',
       milestone: '1958 · Lisp: código é dado'
     },
     en: {
-      name: 'Field 10 — Languages',
-      tagline: 'Recognize, translate, choose: automata, compilers, paradigms.',
+      name: 'Field 9 — Languages',
+      tagline: 'Recognize, translate, choose: compilers, memory and paradigms.',
       milestone: '1958 · Lisp: code is data'
     },
     cover: {
@@ -299,8 +283,30 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c9',
+    id: 'c10',
     unlockAfter: ['c8'],
+    blockIds: ['linguagens-regulares', 'automatos', 'gramaticas-livres', 'maquinas-turing', 'limites-da-computacao', 'computabilidade', 'indecidibilidade', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'criptografia-informacao'],
+    pt: {
+      name: 'Campo 10 — Teoria',
+      tagline: 'O limite do computável: reconhecer, decidir, reduzir, criptografar.',
+      milestone: '1936 · Turing: o que dá para decidir'
+    },
+    en: {
+      name: 'Field 10 — Theory',
+      tagline: 'The limits of computing: recognise, decide, reduce, encrypt.',
+      milestone: '1936 · Turing: what can be decided'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/ARL_EDVAC_01.png/960px-ARL_EDVAC_01.png',
+      alt: { pt: 'Corredor de gabinetes da sala de máquinas do EDVAC', en: 'Cabinet corridor of the EDVAC machine room' },
+      caption: { pt: 'EDVAC (1949): o programa armazenado na memória, a ideia que tornou a computação universal.', en: 'EDVAC (1949): the program stored in memory, the idea that made computing universal.' },
+      credit: 'Foto do Exército dos EUA, domínio público / U.S. Army photo, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:ARL_EDVAC_01.png'
+    }
+  },
+  {
+    id: 'c9',
+    unlockAfter: ['c10'],
     blockIds: ['git-no-dia-a-dia', 'git-avancado', 'colaboracao', 'clean-code', 'testes-mutuacao', 'apis-web', 'mensageria-eventos', 'caching-estrategias', 'arquitetura-software', 'system-design', 'design-patterns', 'design-patterns-avancado', 'cicd-deploy', 'observabilidade-sre', 'refatoracao-legado'],
     pt: {
       name: 'Campo 11 — Engenharia',
@@ -322,38 +328,16 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c10',
-    unlockAfter: ['c9'],
-    blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'limites-da-computacao', 'computabilidade', 'indecidibilidade', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'criptografia-informacao'],
-    pt: {
-      name: 'Campo 12 — Teoria',
-      tagline: 'O limite do computável: decidir, reduzir, criptografar.',
-      milestone: '1936 · Turing: o que dá para decidir'
-    },
-    en: {
-      name: 'Field 12 — Theory',
-      tagline: 'The limits of computing: decide, reduce, encrypt.',
-      milestone: '1936 · Turing: what can be decided'
-    },
-    cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/ARL_EDVAC_01.png/960px-ARL_EDVAC_01.png',
-      alt: { pt: 'Corredor de gabinetes da sala de máquinas do EDVAC', en: 'Cabinet corridor of the EDVAC machine room' },
-      caption: { pt: 'EDVAC (1949): o programa armazenado na memória, a ideia que tornou a computação universal.', en: 'EDVAC (1949): the program stored in memory, the idea that made computing universal.' },
-      credit: 'Foto do Exército dos EUA, domínio público / U.S. Army photo, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:ARL_EDVAC_01.png'
-    }
-  },
-  {
     id: 'c11',
-    unlockAfter: ['c10'],
-    blockIds: ['distribuidos', 'consenso-raft', 'replicacao-sharding', 'replicacao-consistencia', 'consistencia-cap', 'relogios-distribuidos', 'tolerancia-falhas', 'chaos-resiliencia', 'streaming-kafka', 'mensageria-streaming', 'armazenamento-distribuido', 'transacoes-saga', 'kubernetes-basico', 'service-mesh-observabilidade', 'terraform-iac', 'cloud-aws', 'nuvem-multi-regiao', 'nuvem-devops', 'capstone-plataforma'],
+    unlockAfter: ['c9'],
+    blockIds: ['distribuidos', 'consenso-raft', 'replicacao-sharding', 'replicacao-consistencia', 'consistencia-cap', 'relogios-distribuidos', 'tolerancia-falhas', 'chaos-resiliencia', 'streaming-kafka', 'mensageria-streaming', 'armazenamento-distribuido', 'transacoes-saga'],
     pt: {
-      name: 'Campo 13 — Distribuídos',
+      name: 'Campo 12 — Distribuídos',
       tagline: 'Acordar sem centro: consistência sob partição.',
       milestone: '2007 · Dynamo: disponibilidade extrema'
     },
     en: {
-      name: 'Field 13 — Distributed',
+      name: 'Field 12 — Distributed',
       tagline: 'Agree with no center: consistency under partition.',
       milestone: '2007 · Dynamo: extreme availability'
     },
@@ -370,12 +354,12 @@ export const FIELDS: FieldMeta[] = [
     unlockAfter: ['c11'],
     blockIds: ['seguranca', 'cripto-simetrica', 'pki-tls', 'cripto-aplicada-tls', 'seguranca-pratica', 'owasp-top10', 'auth-oauth', 'seguranca-software', 'seguranca-redes', 'forense-incidentes', 'resposta-incidentes', 'privacidade-lgpd', 'pentest-red-team'],
     pt: {
-      name: 'Campo 14 — Segurança',
+      name: 'Campo 13 — Segurança',
       tagline: 'Atacar para defender: do hash ao pentest.',
       milestone: '1976 · Diffie-Hellman: segredo em público'
     },
     en: {
-      name: 'Field 14 — Security',
+      name: 'Field 13 — Security',
       tagline: 'Attack to defend: from hashes to pentests.',
       milestone: '1976 · Diffie-Hellman: secrets in public'
     },
@@ -389,16 +373,60 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
+    id: 'c14',
+    unlockAfter: ['c12'],
+    blockIds: ['html-css', 'javascript-dom', 'react-spa', 'frontend-web', 'backend-rest', 'docker-compose', 'hci-ux'],
+    pt: {
+      name: 'Campo 14 — Aplicações web',
+      tagline: 'Construir e publicar: da página ao serviço no ar.',
+      milestone: '1991 · Web + Linux: publicar virou poder'
+    },
+    en: {
+      name: 'Field 14 — Web Applications',
+      tagline: 'Build and ship: from page to service in production.',
+      milestone: '1991 · Web + Linux: shipping became power'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Defense.gov_News_Photo_110426-N-0569K-005_-_Seaman_Nathalie_G._Sanchez_operates_an_advanced_combat_direction_system_console_in_the_commanding_officer_s_tactical_plot_room_aboard_the_aircraft.jpg/960px-thumbnail.jpg',
+      alt: { pt: 'Operadora em console de sistema com telas iluminadas', en: 'Operator at a system console with glowing screens' },
+      caption: { pt: 'Console em operação (Marinha dos EUA): software em uso, no calor do momento.', en: 'A console in operation (U.S. Navy): software in use, in the heat of the moment.' },
+      credit: 'Foto: Seaman Jared M. King, Marinha dos EUA, domínio público / U.S. Navy photo by Seaman Jared M. King, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Defense.gov_News_Photo_110426-N-0569K-005_-_Seaman_Nathalie_G._Sanchez_operates_an_advanced_combat_direction_system_console_in_the_commanding_officer_s_tactical_plot_room_aboard_the_aircraft.jpg'
+    }
+  },
+  {
+    id: 'c16',
+    unlockAfter: ['c12'],
+    blockIds: ['nuvem-devops', 'kubernetes-basico', 'terraform-iac', 'cloud-aws', 'nuvem-multi-regiao', 'service-mesh-observabilidade', 'capstone-plataforma'],
+    pt: {
+      name: 'Campo 15 — Cloud e Infraestrutura',
+      tagline: 'Operar o que foi empacotado: cluster, infraestrutura como código e a nuvem de verdade.',
+      milestone: '2006 · AWS EC2: a máquina virou aluguel'
+    },
+    en: {
+      name: 'Field 15 — Cloud and Infrastructure',
+      tagline: 'Operate what was packed: cluster, infrastructure as code and the real cloud.',
+      milestone: '2006 · AWS EC2: the machine became rent'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/SunRackMountServers.jpg/960px-SunRackMountServers.jpg',
+      alt: { pt: 'Sala de servidores com dois racks Sun microsystems atrás de uma divisória de vidro', en: 'Server room with two Sun microsystems racks behind a glass partition' },
+      caption: { pt: 'A nuvem tem endereço: racks, cabos e refrigeração antes de qualquer "instância".', en: 'The cloud has an address: racks, cables and cooling before any "instance".' },
+      credit: 'Foto: Raysonho, domínio público / Photo: Raysonho, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:SunRackMountServers.jpg'
+    }
+  },
+  {
     id: 'c13',
     unlockAfter: ['c12'],
-    blockIds: ['ia-ml', 'busca-planejamento', 'ml-classico', 'nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'regressao-validacao', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'llms-pratica', 'agentes-mlops', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'embeddings-rag', 'arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-tabular', 'capstone-nlp', 'capstone-agente'],
+    blockIds: ['ia-ml', 'busca-planejamento', 'ml-classico', 'nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'regressao-validacao', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'llms-pratica', 'agentes-mlops', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'embeddings-rag', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-tabular', 'capstone-nlp', 'capstone-agente'],
     pt: {
-      name: 'Campo 15 — IA',
+      name: 'Campo 16 — IA',
       tagline: 'Do clássico ao agente: aprender, treinar e pôr em produção.',
       milestone: '2012 · AlexNet: o verão profundo'
     },
     en: {
-      name: 'Field 15 — AI',
+      name: 'Field 16 — AI',
       tagline: 'From classic to agent: learn, train and ship.',
       milestone: '2012 · AlexNet: the deep summer'
     },
@@ -412,17 +440,39 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
+    id: 'c18',
+    unlockAfter: ['c12'],
+    blockIds: ['arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu'],
+    pt: {
+      name: 'Campo 17 — Computação Paralela e GPUs',
+      tagline: 'Milhares de núcleos por kernel: GPUs, CUDA e treino em escala.',
+      milestone: '2006 · CUDA: a GPU deixa de ser só vídeo'
+    },
+    en: {
+      name: 'Field 17 — Parallel Computing and GPUs',
+      tagline: 'Thousands of cores per kernel: GPUs, CUDA and training at scale.',
+      milestone: '2006 · CUDA: the GPU stops being just video'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Asus_C501PS_Nvidia_Geforce_7600_graphics_card_1.JPG/960px-Asus_C501PS_Nvidia_Geforce_7600_graphics_card_1.JPG',
+      alt: { pt: 'Placa de vídeo ASUS GeForce 7600 com dissipador prateado e conector PCI Express', en: 'ASUS GeForce 7600 graphics card with a silver heatsink and PCI Express connector' },
+      caption: { pt: 'Uma placa de vídeo: milhares de núcleos simples feitos para fazer a mesma conta em paralelo.', en: 'A graphics card: thousands of simple cores built to run the same arithmetic in parallel.' },
+      credit: 'Foto: MKFI, domínio público / Photo: MKFI, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Asus_C501PS_Nvidia_Geforce_7600_graphics_card_1.JPG'
+    }
+  },
+  {
     id: 'c15',
     unlockAfter: ['c12'],
     papel: 'final',
     blockIds: ['projeto-final', 'entrevistas-tecnicas', 'entrevista-comportamental', 'system-design-entrevista', 'portfolio-github', 'contribuicao-oss', 'carreira-junior', 'comunicacao-tecnica', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
-      name: 'Campo 16 — Fluência',
+      name: 'Campo 18 — Fluência',
       tagline: 'Provar e refletir: entrevista e ética.',
       milestone: '2015 · Blind 75: padrões, não pânico'
     },
     en: {
-      name: 'Field 16 — Fluency',
+      name: 'Field 18 — Fluency',
       tagline: 'Prove and reflect: interviews and ethics.',
       milestone: '2015 · Blind 75: patterns, not panic'
     },
@@ -469,7 +519,7 @@ export function fieldLabel(meta: FieldMeta, locale: 'pt' | 'en'): { num: string;
   return { num: String(FIELDS.indexOf(meta)), title: nome };
 }
 
-/** Ordem do trilho: C0 → C15 (17 campos estáveis; lista plana na ordem sugerida). */
+/** Ordem do trilho: C0 → C15 (19 campos estáveis; lista plana na ordem sugerida). */
 export function fieldOrder(): string[] {
   return FIELDS.flatMap((s) => s.blockIds);
 }

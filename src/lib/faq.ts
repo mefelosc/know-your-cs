@@ -29,11 +29,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'O que é o Know Your CS?', en: 'What is Know Your CS?' },
     a: {
       pt: [
-        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **17 campos** e **296 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança e inteligência artificial.',
+        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **19 campos** e **296 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud e GPUs.',
         'Cada bloco é um verbete de estudo (com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar) fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
       ],
       en: [
-        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **17 fields** and **296 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security and artificial intelligence.',
+        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **19 fields** and **296 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud and GPUs.',
         'Each block is a study article (history, explanation, key terms, practice, one video and sources to go deeper) closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
       ]
     }
@@ -99,11 +99,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Como o conteúdo está organizado?', en: 'How is the content organised?' },
     a: {
       pt: [
-        'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Matemática, Programação, Sistemas digitais, Arquitetura, Sistemas operacionais, Redes, Banco de dados, Linguagens e compiladores, Engenharia de software, Teoria da computação, Distribuídos, Segurança, IA, Web e outras). O bloco é a unidade de estudo.',
+        'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Matemática, Programação, Sistemas digitais, Arquitetura, Sistemas operacionais, Redes, Banco de dados, Linguagens e compiladores, Teoria da computação, Engenharia de software, Distribuídos, Segurança, Web, Cloud e infraestrutura, IA, GPUs e outras). O bloco é a unidade de estudo.',
         'Dentro de um bloco a ordem é sempre a mesma: o problema, a resposta, o conceito, os termos-chave, a prática e o aprofundamento, mais a auto-checagem e o quiz.'
       ],
       en: [
-        'In three levels: **Journey › field › block**. A field is an area of knowledge (Math, Programming, Digital systems, Architecture, Operating systems, Networking, Databases, Languages and compilers, Software engineering, Theory of computation, Distributed systems, Security, AI, Web and others). A block is the unit of study.',
+        'In three levels: **Journey › field › block**. A field is an area of knowledge (Math, Programming, Digital systems, Architecture, Operating systems, Networking, Databases, Languages and compilers, Theory of computation, Software engineering, Distributed systems, Security, Web, Cloud and infrastructure, AI, GPUs and others). A block is the unit of study.',
         'Inside a block the order never changes: the problem, the answer, the concept, the key terms, practice and going deeper, plus a self-check and the quiz.'
       ]
     }

@@ -48,7 +48,6 @@ describe('field layer (fields C0-C21)', () => {
       'c0',
       'c1',
       'c2',
-      'c14',
       'c3',
       'c4',
       'c4b',
@@ -56,11 +55,14 @@ describe('field layer (fields C0-C21)', () => {
       'c6',
       'c7',
       'c8',
-      'c9',
       'c10',
+      'c9',
       'c11',
       'c12',
+      'c14',
+      'c16',
       'c13',
+      'c18',
       'c15'
     ]);
     expect(getField('c0')?.blockIds).toContain('historia-da-computacao');
@@ -92,19 +94,25 @@ describe('field layer (fields C0-C21)', () => {
     const c2 = doneState(getField('c2')!.blockIds);
     expect(isFieldOpen(c2, counts, 'c3')).toBe(true);
     expect(isFieldOpen(doneState(getField('c0')!.blockIds), counts, 'c3')).toBe(false);
-    // Aplicadas (c14) abre no mesmo passo que Algoritmos: as duas dependem de c2.
-    expect(isFieldOpen(c2, counts, 'c14')).toBe(true);
+    // Aplicações web é eletiva: só abre ao fechar o núcleo (c12), não em c2.
+    expect(isFieldOpen(c2, counts, 'c14')).toBe(false);
     expect(isFieldOpen(blank, counts, 'c14')).toBe(false);
   });
 
-  it('c13 e c15 abrem em paralelo ao fechar c12', () => {
+  it('c14, c16, c13, c18 e c15 abrem em paralelo ao fechar c12', () => {
     expect(isFieldOpen(blank, counts, 'c13')).toBe(false);
     expect(isFieldOpen(blank, counts, 'c15')).toBe(false);
+    expect(isFieldOpen(blank, counts, 'c16')).toBe(false);
+    expect(isFieldOpen(blank, counts, 'c18')).toBe(false);
     const c12 = doneState(getField('c12')!.blockIds);
-    expect(isFieldOpen(c12, counts, 'c13')).toBe(true);
-    expect(isFieldOpen(c12, counts, 'c15')).toBe(true);
-    // c11 sozinho não basta para IA/Fluência.
-    expect(isFieldOpen(doneState(getField('c11')!.blockIds), counts, 'c13')).toBe(false);
+    for (const id of ['c14', 'c16', 'c13', 'c18', 'c15']) {
+      expect(isFieldOpen(c12, counts, id), id).toBe(true);
+    }
+    // c11 sozinho não basta para as eletivas.
+    const c11 = doneState(getField('c11')!.blockIds);
+    for (const id of ['c14', 'c16', 'c13', 'c18', 'c15']) {
+      expect(isFieldOpen(c11, counts, id), id).toBe(false);
+    }
     // Paralelas não se destravam por vizinhança linear.
     expect(isFieldOpen(c12, counts, 'c4')).toBe(false);
   });
@@ -113,8 +121,12 @@ describe('field layer (fields C0-C21)', () => {
     expect(unlockDependencies('c0')).toEqual([]);
     expect(unlockDependencies('c1')).toEqual([]);
     expect(unlockDependencies('c2').map((f) => f.id)).toEqual(['c0']);
-    expect(unlockDependencies('c14').map((f) => f.id)).toEqual(['c2']);
+    expect(unlockDependencies('c14').map((f) => f.id)).toEqual(['c12']);
+    expect(unlockDependencies('c16').map((f) => f.id)).toEqual(['c12']);
     expect(unlockDependencies('c13').map((f) => f.id)).toEqual(['c12']);
+    expect(unlockDependencies('c18').map((f) => f.id)).toEqual(['c12']);
+    expect(unlockDependencies('c10').map((f) => f.id)).toEqual(['c8']);
+    expect(unlockDependencies('c9').map((f) => f.id)).toEqual(['c10']);
     expect(unlockDependencies('nope')).toEqual([]);
     for (const f of FIELDS) {
       expect(f.unlockAfter, f.id).toBeDefined();
@@ -135,7 +147,9 @@ describe('field layer (fields C0-C21)', () => {
   });
 
   it('blockField localiza a aula', () => {
-    expect(blockField('bits-bytes')).toMatchObject({ fieldIdx: 5, blockIdx: getField('c4')!.blockIds.indexOf('bits-bytes') });
+    expect(blockField('bits-bytes')).toMatchObject({ fieldIdx: 4, blockIdx: getField('c4')!.blockIds.indexOf('bits-bytes') });
+    expect(blockField('sockets-pratica')).toMatchObject({ fieldIdx: 7, blockIdx: getField('c6')!.blockIds.indexOf('sockets-pratica') });
+    expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 17, blockIdx: 1 });
     expect(blockField('nope')).toBeNull();
   });
 
@@ -166,9 +180,12 @@ describe('field layer (fields C0-C21)', () => {
   });
 
   it('fieldLabel separa número e nome nos dois idiomas (número vem do nome, não do id)', () => {
-    const c14 = getField('c14')!; // id fora de ordem: é o "Campo 3"
-    expect(fieldLabel(c14, 'pt')).toEqual({ num: '3', title: 'Aplicadas' });
-    expect(fieldLabel(c14, 'en').num).toBe('3');
+    const c14 = getField('c14')!; // id fora da ordem numérica: agora é o "Campo 14"
+    expect(fieldLabel(c14, 'pt')).toEqual({ num: '14', title: 'Aplicações web' });
+    expect(fieldLabel(c14, 'en')).toEqual({ num: '14', title: 'Web Applications' });
+    const c18 = getField('c18')!; // Campo 17, entre IA (16) e Fluência (18)
+    expect(fieldLabel(c18, 'pt')).toEqual({ num: '17', title: 'Computação Paralela e GPUs' });
+    expect(fieldLabel(c18, 'en').num).toBe('17');
 
     for (const f of FIELDS) {
       for (const l of ['pt', 'en'] as const) {

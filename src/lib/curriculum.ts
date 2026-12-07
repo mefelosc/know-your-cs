@@ -121,30 +121,30 @@ export const LEVELS: LevelMeta[] = [
   },
   {
     id: 'core',
-    fieldIds: ['c3', 'c4', 'c4b', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12'],
+    fieldIds: ['c3', 'c4', 'c4b', 'c5', 'c6', 'c7', 'c8', 'c10', 'c9', 'c11', 'c12'],
     pt: {
       name: 'Core: obrigatório',
-      tagline: 'O núcleo que todo graduando cursa: algoritmos, arquitetura, SO, redes, dados, linguagens, engenharia, teoria, distribuídos e segurança.',
+      tagline: 'O núcleo que todo graduando cursa: algoritmos, arquitetura, SO, redes, dados, linguagens, teoria, engenharia, distribuídos e segurança.',
       prereq: 'Intro concluído (ou equivalente).'
     },
     en: {
       name: 'Core: required',
-      tagline: 'The nucleus every major takes: algorithms, architecture, OS, networks, data, languages, engineering, theory, distributed and security.',
+      tagline: 'The nucleus every major takes: algorithms, architecture, OS, networks, data, languages, theory, engineering, distributed and security.',
       prereq: 'Intro done (or equivalent).'
     }
   },
   {
     id: 'avancado',
-    fieldIds: ['c13', 'c14', 'c15'],
+    fieldIds: ['c14', 'c16', 'c13', 'c18', 'c15'],
     pt: {
       name: 'Avançado: eletivas',
-      tagline: 'Aprofunde por interesse: escolha a frente que quer dominar.',
-      prereq: 'Core em andamento ou concluído. Escolha pela curiosidade, ou pela vaga.'
+      tagline: 'Aprofunde por interesse: aplicações web, cloud, IA e GPUs abrem juntas ao fechar o núcleo.',
+      prereq: 'Core concluído (Segurança fecha o núcleo). Escolha pela curiosidade, ou pela vaga.'
     },
     en: {
       name: 'Advanced: electives',
-      tagline: 'Go deep by interest: pick the front you want to master.',
-      prereq: 'Core underway or done. Pick by curiosity, or by the job post.'
+      tagline: 'Go deep by interest: web applications, cloud, AI and GPUs open together once the core closes.',
+      prereq: 'Core done (Security closes the nucleus). Pick by curiosity, or by the job post.'
     }
   }
 ];
