@@ -6,16 +6,30 @@
   import { resetProgress, progress, globalScore } from '$lib/progress';
   import { orderedBlockIds, resourceCounts } from '$lib/curriculum';
   import { gamification, badgeToast, dismissToast, BADGES } from '$lib/gamification';
+  import { browser } from '$app/environment';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { onDestroy } from 'svelte';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import Lightbox from '$lib/components/Lightbox.svelte';
   import SearchPalette from '$lib/components/SearchPalette.svelte';
+  import TourGuide from '$lib/components/TourGuide.svelte';
+  import { applyDevParam } from '$lib/unlock';
+  import { openTour } from '$lib/tour';
 
   $: counts = resourceCounts($locale);
   $: allIds = orderedBlockIds($locale);
   $: gScore = globalScore($progress, allIds, counts);
+
+  // `?dev=1` / `?dev=0` em qualquer página liga/desliga o controle do dono.
+  // (O estado inicial já vem do localStorage; aqui só sincronizamos a URL.)
+  let lastDevParam: string | null = null;
+  // searchParams não existe durante o prerender: só leia no browser.
+  $: devParam = browser ? $page.url.searchParams.get('dev') : null;
+  $: if (browser && devParam !== lastDevParam) {
+    lastDevParam = devParam;
+    applyDevParam(devParam);
+  }
 
   // Toast de conquista some sozinho: 5s após a última chegada.
   // (subscribe explícito de propósito: um `$:` leria toastTimer e
@@ -63,6 +77,17 @@
         <a href="/campos" aria-current={$page.url.pathname.startsWith('/campo') ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_path')}</a>
         <a href="/faq" aria-current={$page.url.pathname === '/faq' ? 'page' : undefined} class="px-3 py-2 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors">{$t('nav_faq')}</a>
         <button
+          type="button"
+          on:click={openTour}
+          data-tour-trigger
+          class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-md text-stone-600 hover:text-stone-950 hover:bg-stone-200/60 dark:text-stone-400 dark:hover:text-white dark:hover:bg-white/5 transition-colors"
+          title={$t('tour_open')}
+          aria-label={$t('tour_open')}
+        >
+          <span class="mono grid place-items-center w-5 h-5 rounded-full border border-stone-300 dark:border-stone-700 text-[11px] font-bold" aria-hidden="true">?</span>
+          <span class="hidden sm:inline text-sm">{$t('tour_button')}</span>
+        </button>
+        <button
           on:click={toggleTheme}
           class="mono ml-1 w-9 h-9 rounded-md border border-stone-300 dark:border-stone-700 text-sm hover:bg-stone-200/60 dark:hover:bg-white/5 transition-colors"
           title={$t('theme')}
@@ -88,6 +113,7 @@
     <slot />
   </main>
 
+  <TourGuide />
   <Lightbox />
 
   {#if $badgeToast.length}

@@ -11,7 +11,7 @@
     blockField,
     unlockDependencies
   } from '$lib/fields';
-  import { reviewUnlock } from '$lib/unlock';
+  import { unlockAll } from '$lib/unlock';
   import { browser } from '$app/environment';
   import { dragscroll } from '$lib/dragscroll';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
@@ -25,7 +25,7 @@
   $: doneAll = allIds.filter((id) => isBlockDone($progress, id, counts[id] ?? 0)).length;
   $: pctAll = allIds.length ? Math.round((doneAll / allIds.length) * 100) : 0;
   $: nextId = allIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
-  $: nextOpen = nextId ? isBlockOpen($progress, counts, nextId) : false;
+  $: nextOpen = nextId ? ($unlockAll || isBlockOpen($progress, counts, nextId)) : false;
   $: nextField = FIELDS.find((s) => s.blockIds.includes(nextId ?? ''));
   $: doneFields = FIELDS.filter((s) => isFieldDone($progress, counts, s.id)).length;
   $: breakdowns = new Map(
@@ -271,7 +271,7 @@
         </div>
       {#each seg.fields as s (s.id)}
         {@const gi = FIELDS.indexOf(s)}
-        {@const open = $reviewUnlock || isFieldOpen($progress, counts, s.id)}
+        {@const open = $unlockAll || isFieldOpen($progress, counts, s.id)}
         {@const bd = breakdowns.get(s.id) ?? { full: 0, partial: 0, done: 0, total: 0 }}
         {@const done = bd.total > 0 && bd.done === bd.total}
         {@const full = bd.total > 0 && bd.full === bd.total}

@@ -5,7 +5,7 @@
   import { progress, isBlockDone, fieldBreakdown } from '$lib/progress';
   import { getBlock, resourceCounts } from '$lib/curriculum';
   import { FIELDS, getField, fieldScore, fieldLabel, isFieldOpen, isFieldDone, isBlockOpen, unlockDependencies } from '$lib/fields';
-  import { reviewUnlock } from '$lib/unlock';
+  import { unlockAll } from '$lib/unlock';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
   import FieldChain from '$lib/components/FieldChain.svelte';
@@ -15,7 +15,7 @@
   $: field = getField(fieldId);
   $: idx = FIELDS.findIndex((s) => s.id === fieldId);
   $: counts = resourceCounts($locale);
-  $: open = field ? ($reviewUnlock || isFieldOpen($progress, counts, field.id)) : false;
+  $: open = field ? ($unlockAll || isFieldOpen($progress, counts, field.id)) : false;
   $: sc = field ? fieldScore($progress, counts, field.id) : { done: 0, total: 0 };
   $: bd = field ? fieldBreakdown($progress, counts, field.blockIds) : { full: 0, partial: 0, done: 0, total: 0 };
   $: pct = sc.total ? Math.round((sc.done / sc.total) * 100) : 0;
@@ -27,7 +27,7 @@
   $: blockingDeps = gateDeps.filter((d) => !isFieldDone($progress, counts, d.id));
   $: shownDeps = blockingDeps.length ? blockingDeps : gateDeps;
   $: mainDep = shownDeps[0] ?? prev;
-  $: nextOpen = next ? ($reviewUnlock || isFieldOpen($progress, counts, next.id)) : false;
+  $: nextOpen = next ? ($unlockAll || isFieldOpen($progress, counts, next.id)) : false;
   $: firstTodo = field?.blockIds.find((id) => !isBlockDone($progress, id, counts[id] ?? 0));
 
   // Trilhas do campo costuradas na cadeia horizontal única (FieldChain).

@@ -9,7 +9,7 @@
   import { progress, isBlockFull, isBlockPartial } from '$lib/progress';
   import { getBlock, resourceCounts } from '$lib/curriculum';
   import { blockField, isBlockOpen, unlockDependencies } from '$lib/fields';
-  import { reviewUnlock } from '$lib/unlock';
+  import { unlockAll } from '$lib/unlock';
 
   export let bid: string;
   /** Posição 0-based dentro da matéria. */
@@ -25,7 +25,7 @@
   $: blockFull = isBlockFull($progress, bid, counts[bid] ?? 0);
   $: blockPartial = isBlockPartial($progress, bid, counts[bid] ?? 0);
   $: blockDone = blockFull || blockPartial;
-  $: isOpen = $reviewUnlock || blockDone || isBlockOpen($progress, counts, bid);
+  $: isOpen = $unlockAll || blockDone || isBlockOpen($progress, counts, bid);
   $: isNow = isOpen && !blockDone && bid === firstTodo;
   $: pos = blockField(bid);
   $: prevId = pos && pos.blockIdx > 0 ? pos.field.blockIds[pos.blockIdx - 1] : null;

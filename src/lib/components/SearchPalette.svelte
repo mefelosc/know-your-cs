@@ -1,12 +1,15 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
+  import { get } from 'svelte/store';
   import { goto } from '$app/navigation';
   import { browser } from '$app/environment';
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockFull, isBlockPartial } from '$lib/progress';
   import { resourceCounts } from '$lib/curriculum';
   import { isBlockOpen } from '$lib/fields';
-  import { buildSearchIndex, searchIndex } from '$lib/search';
+  import { unlockAll } from '$lib/unlock';
+  import { buildSearchIndex, searchIndex, searchPaletteOpen } from '$lib/search';
+  import { tourOpen } from '$lib/tour';
 
   type Status = 'done' | 'partial' | 'open' | 'locked';
 
@@ -32,7 +35,7 @@
       ? 'done'
       : isBlockPartial($progress, item.id, n)
         ? 'partial'
-        : isBlockOpen($progress, counts, item.id)
+        : $unlockAll || isBlockOpen($progress, counts, item.id)
           ? 'open'
           : 'locked';
     const statusText =
@@ -51,12 +54,14 @@
 
   async function openPalette() {
     open = true;
+    searchPaletteOpen.set(true);
     await tick();
     inputEl?.focus();
   }
 
   async function closePalette() {
     open = false;
+    searchPaletteOpen.set(false);
     await tick();
     triggerEl?.focus();
   }
@@ -69,10 +74,13 @@
   function go(id: string) {
     open = false;
     query = '';
+    searchPaletteOpen.set(false);
     goto(`/bloco/${id}`);
   }
 
   function onGlobalKey(e: KeyboardEvent) {
+    // O tour tem prioridade enquanto está aberto (Esc/setas são dele).
+    if (get(tourOpen)) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       togglePalette();
@@ -120,7 +128,10 @@
 
   $: if (browser) document.body.style.overflow = open ? 'hidden' : '';
   onDestroy(() => {
-    if (browser) document.body.style.overflow = '';
+    if (browser) {
+      document.body.style.overflow = '';
+      searchPaletteOpen.set(false);
+    }
   });
 </script>
 

@@ -10,7 +10,7 @@
   import type { FieldMeta } from '$lib/fields';
   import { trilhaOf } from '$lib/trilhas';
   import { level, visibleBlocks } from '$lib/depth';
-  import { reviewUnlock } from '$lib/unlock';
+  import { unlockAll } from '$lib/unlock';
   import { orderForLearning, extractTocKind, readingMinutes } from '$lib/article';
   import { renderInline as rt } from '$lib/richtext';
   import { progress, recordBlockScore, recordQuizTry, recordSelfCheck, toggleViewed, viewedCount, isBlockDone, isBlockFull, isBlockPartial, quizTries, PARTIAL_ATTEMPTS, PARTIAL_SCORE } from '$lib/progress';
@@ -157,8 +157,8 @@
   $: prevEntry = neighbors.prevId ? getBlock($locale, neighbors.prevId) : undefined;
   $: nextEntry = neighbors.nextId ? getBlock($locale, neighbors.nextId) : undefined;
   // Cadeado entre aulas: aula abre com 100% da anterior (capítulo aberto + anterior feita)
-  $: lessonOpen = block ? ($reviewUnlock || isBlockOpen($progress, counts, block.id)) : false;
-  $: nextOpen = nextEntry ? ($reviewUnlock || isBlockOpen($progress, counts, nextEntry.block.id)) : false;
+  $: lessonOpen = block ? ($unlockAll || isBlockOpen($progress, counts, block.id)) : false;
+  $: nextOpen = nextEntry ? ($unlockAll || isBlockOpen($progress, counts, nextEntry.block.id)) : false;
   // Fase da aula atual + próxima fase (resumo do popup de conclusão)
   $: fieldPos = block ? blockField(block.id) : null;
   $: nextField = fieldPos && fieldPos.fieldIdx < FIELDS.length - 1 ? FIELDS[fieldPos.fieldIdx + 1] : null;
@@ -281,7 +281,7 @@
         return state;
       });
       // fim de fase: última aula + fase 100% + ainda não celebrada → popup 1×
-      if (!$reviewUnlock) {
+      if (!$unlockAll) {
         const pos = blockField(block.id);
         if (pos && pos.blockIdx === pos.field.blockIds.length - 1 && isFieldDone(get(progress), counts, pos.field.id)) {
           const { list, fresh } = celebrateOnce(get(celebratedFields), pos.field.id);

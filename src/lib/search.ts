@@ -1,6 +1,10 @@
+import { writable } from 'svelte/store';
 import { getOrderedBlocks } from './curriculum';
 import { FIELDS } from './fields';
 import type { Locale } from './i18n';
+
+/** Estado da paleta para desempatar modais (o tour nunca abre por cima da busca). */
+export const searchPaletteOpen = writable(false);
 
 /**
  * Índice leve da busca global: só o que já está em memória (título do bloco,
