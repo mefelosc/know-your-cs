@@ -36,6 +36,12 @@ import FullAdderCircuit from './svg/FullAdderCircuit.svelte';
 import DFlipFlopClock from './svg/DFlipFlopClock.svelte';
 import SramVsDramCell from './svg/SramVsDramCell.svelte';
 import HackCpuDatapath from './svg/HackCpuDatapath.svelte';
+import CMemoryLayout from './svg/CMemoryLayout.svelte';
+import ElfLinkLoad from './svg/ElfLinkLoad.svelte';
+import CacheAssociativity from './svg/CacheAssociativity.svelte';
+import PipelineHazards from './svg/PipelineHazards.svelte';
+import SimdVectorLanes from './svg/SimdVectorLanes.svelte';
+import CallFrameRiscv from './svg/CallFrameRiscv.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -66,5 +72,11 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'full-adder-circuit': FullAdderCircuit,
   'd-flip-flop-clock': DFlipFlopClock,
   'sram-vs-dram-cell': SramVsDramCell,
-  'hack-cpu-datapath': HackCpuDatapath
+  'hack-cpu-datapath': HackCpuDatapath,
+  'c-memory-layout': CMemoryLayout,
+  'elf-link-load': ElfLinkLoad,
+  'cache-associativity': CacheAssociativity,
+  'pipeline-hazards': PipelineHazards,
+  'simd-vector-lanes': SimdVectorLanes,
+  'call-frame-riscv': CallFrameRiscv
 };

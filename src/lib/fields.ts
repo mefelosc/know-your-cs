@@ -174,15 +174,15 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c4b',
     unlockAfter: ['c4'],
-    blockIds: ['von-neumann-modelo', 'era-mainframe-pc', 'unix-c-historia', 'arquitetura', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes', 'syscall-abi', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'perfilamento-otimizacao', 'microarquitetura-intro', 'memoria-cache', 'hierarquia-memoria', 'pipeline-paralelismo', 'predicao-desvios', 'paralelismo-simd', 'benchmark-profiling', 'otimizacao-compilador', 'energy-power-wall', 'risc-cisc-arm'],
+    blockIds: ['arquitetura', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes', 'c-ponteiros-memoria', 'c-structs-alocacao', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'microarquitetura-intro', 'pipeline-paralelismo', 'predicao-desvios', 'memoria-cache', 'paralelismo-simd', 'risc-cisc-arm'],
     pt: {
-      name: 'Campo 5 — Arquitetura e organização',
-      tagline: 'ISA, pipeline, toolchain e cache: onde o software encontra o silício.',
+      name: 'Campo 5 — Arquitetura, Assembly e C',
+      tagline: 'ISA, assembly, a ponte em C e a máquina que executa: do bit ao cache.',
       milestone: '1964 · IBM System/360: a ISA que separou software de hardware'
     },
     en: {
-      name: 'Field 5 — Architecture and Organization',
-      tagline: 'ISA, pipeline, toolchain and cache: where software meets silicon.',
+      name: 'Field 5 — Architecture, Assembly and C',
+      tagline: 'ISA, assembly, the C bridge and the machine that runs it: from bit to cache.',
       milestone: '1964 · IBM System/360: the ISA that split software from hardware'
     },
     cover: {

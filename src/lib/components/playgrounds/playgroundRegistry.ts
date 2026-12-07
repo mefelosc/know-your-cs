@@ -29,6 +29,7 @@ import PythonRefsViz from './PythonRefsViz.svelte';
 import HashTableViz from './HashTableViz.svelte';
 import LogicGateBench from './LogicGateBench.svelte';
 import FloatIeee754 from './FloatIeee754.svelte';
+import CacheSimulator from './CacheSimulator.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -51,5 +52,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'python-refs-viz': PythonRefsViz,
   'hash-table-viz': HashTableViz,
   'logic-gate-bench': LogicGateBench,
-  'float-ieee754': FloatIeee754
+  'float-ieee754': FloatIeee754,
+  'cache-simulator': CacheSimulator
 };
