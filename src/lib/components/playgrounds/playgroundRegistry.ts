@@ -26,6 +26,7 @@ import MemoryLeak from './MemoryLeak.svelte';
 import DpKnapsack from './DpKnapsack.svelte';
 import GrowthExplorer from './GrowthExplorer.svelte';
 import PythonRefsViz from './PythonRefsViz.svelte';
+import HashTableViz from './HashTableViz.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -45,5 +46,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'memory-leak': MemoryLeak,
   'dp-knapsack': DpKnapsack,
   'growth-explorer': GrowthExplorer,
-  'python-refs-viz': PythonRefsViz
+  'python-refs-viz': PythonRefsViz,
+  'hash-table-viz': HashTableViz
 };

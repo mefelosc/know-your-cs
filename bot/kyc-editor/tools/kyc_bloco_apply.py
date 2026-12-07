@@ -87,7 +87,7 @@ def main() -> None:
             errs.append(f"qid diverge pt/en: {qp.get('id')} x {qe.get('id')}")
         if qp.keys() != qe.keys():
             errs.append(f"chaves divergem em {qp.get('id')}")
-        if qp.get("kind", "multiple") == "multiple":
+        if qp.get("kind", "multiple") in ("multiple", "editing"):
             if qe.get("correctIndex") != qp.get("correctIndex"):
                 errs.append(f"correctIndex diverge em {qp.get('id')}")
             for lang, q in (("pt", qp), ("en", qe)):
@@ -96,9 +96,11 @@ def main() -> None:
                     errs.append(f"tell {t:.2f} em {q['id']} ({lang})")
                 if not q.get("explanation", "").strip():
                     errs.append(f"sem explanation em {q['id']} ({lang})")
-    ci = [q.get("correctIndex", -1) for q in quiz_pt if q.get("kind", "multiple") == "multiple"]
-    if len(ci) != 8:
-        errs.append(f"esperava 8 multiples, achei {len(ci)}")
+    # 8 multiple no padrão antigo; 7 desde o lote c3 (6 multiple + 1 editing).
+    ci = [q.get("correctIndex", -1) for q in quiz_pt
+          if q.get("kind", "multiple") in ("multiple", "editing")]
+    if len(ci) not in (7, 8):
+        errs.append(f"esperava 7 ou 8 questões com correctIndex, achei {len(ci)}")
 
     # 3. Paridade de tipos artigo pt/en.
     tp = [i.get("type") for i in art_pt]

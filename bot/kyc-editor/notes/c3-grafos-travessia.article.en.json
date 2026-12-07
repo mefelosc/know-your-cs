@@ -1,0 +1,235 @@
+[
+ {
+  "type": "lede",
+  "text": "A social network, a road map and a project with dependencies are the same object: points joined by connections. To answer “who is near?”, “is there a cycle?” or “in what order should this compile?”, you must traverse the graph. Two orders suffice, breadth with a queue and depth with a stack, and the choice changes the answer."
+ },
+ {
+  "type": "overview",
+  "items": [
+   {
+    "kind": "term",
+    "label": "Graph: vertices and edges",
+    "value": "01"
+   },
+   {
+    "kind": "term",
+    "label": "Breadth: queue and waves",
+    "value": "02"
+   },
+   {
+    "kind": "term",
+    "label": "Depth: stack and dive",
+    "value": "03"
+   },
+   {
+    "kind": "term",
+    "label": "Topological order: dependency",
+    "value": "04"
+   }
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Step 1 — History first: from Königsberg to Tarjan’s linear search"
+ },
+ {
+  "type": "paragraph",
+  "text": "In 1736, [Leonhard Euler](https://en.wikipedia.org/wiki/Leonhard_Euler) proved that crossing the seven bridges of Königsberg exactly once was impossible, looking only at connections and ignoring distances. The problem founded [graph theory](https://en.wikipedia.org/wiki/Graph_theory), but systematic traversal took longer: Tremaux’s maze method of 1882 already marked paths to avoid repeats, and breadth-first search gained computational form with [Edward F. Moore](https://en.wikipedia.org/wiki/Edward_F._Moore) in 1959, in the shortest path problem."
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/The_Seven_Bridges_of_K%C3%B6nigsberg%2C_Fig._1.png/960px-The_Seven_Bridges_of_K%C3%B6nigsberg%2C_Fig._1.png",
+  "alt": "Classic map of the seven bridges of Königsberg",
+  "caption": "The seven bridges of Königsberg in the classic figure: the impossible walk that became the first graph problem, in 1736.",
+  "credit": "Domínio público / Public domain, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:The_Seven_Bridges_of_K%C3%B6nigsberg,_Fig._1.png"
+ },
+ {
+  "type": "paragraph",
+  "text": "Depth-first search gained the form we use today with [Robert Tarjan](https://en.wikipedia.org/wiki/Robert_Tarjan) in 1972: mark visited, go to the end and come back, all in time linear in the size of the graph. The idea is the same as Tremaux’s maze, but with explicit memory and a cost promise. Today traversal is the first operation of any graph library, and the two orders, breadth and depth, solve different problems with the same drawing."
+ },
+ {
+  "type": "heading",
+  "text": "Step 2 — How it works: adjacency list, queue and stack"
+ },
+ {
+  "type": "paragraph",
+  "text": "There are two honest ways to store a graph: the [adjacency list](https://en.wikipedia.org/wiki/Adjacency_list), where each vertex keeps the list of its neighbours, and the adjacency matrix, a table marking who connects to whom. The list saves memory on a sparse graph and costs O(degree) to enumerate neighbours; the matrix answers “are they neighbours?” in O(1) and spends O(V²). In Python, a dictionary of lists gives a readable adjacency list, and it is the shape the block code uses."
+ },
+ {
+  "type": "paragraph",
+  "text": "[Breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search) uses a queue: visit the start, enqueue its neighbours, and process the queue in arrival order. The result is a wave visit, first distance 1, then 2, and so on, which guarantees the shortest path in number of edges on an unweighted graph. [Depth-first search](https://en.wikipedia.org/wiki/Depth-first_search) uses a stack, explicit or the call stack of recursion: dive into the first unvisited neighbour, then its neighbour, until no exit remains, then come back."
+ },
+ {
+  "type": "svg",
+  "id": "bfs-vs-dfs-graph",
+  "caption": "Same graph, two orders: breadth visits in waves with a queue; depth dives with a stack. Amber marks the active vertex.",
+  "alt": "The same graph traversed breadth-first and depth-first, with queue and stack"
+ },
+ {
+  "type": "paragraph",
+  "text": "The detail that makes traversal work is the visited set. Without it, a cycle sends the algorithm back to the same vertex forever; with it, every vertex enters once and every edge is examined once, so traversal is $O(V + E)$. The set also allows storing the parent of each discovered vertex, and with the parents you rebuild the path and detect cycles. [Big-O notation](https://en.wikipedia.org/wiki/Big_O_notation) measures the cost in vertices and edges, not in the number of possible pairs."
+ },
+ {
+  "type": "heading",
+  "text": "Step 3 — In practice: the two traversals on the same graph"
+ },
+ {
+  "type": "paragraph",
+  "text": "The code below builds a small graph and prints the visit order of both searches. Run it and compare: breadth visits 1, 2, 3, 4; depth visits 1, 2, 4, 3. Both start at the same vertex and see the same set, but the order tells the story of the auxiliary structure: queue for breadth, stack for depth. Then open the block playground and repeat the experiment changing the start vertex."
+ },
+ {
+  "type": "code",
+  "language": "python",
+  "code": "from collections import deque\n\ngraph = {1: [2, 3], 2: [4], 3: [], 4: []}\n\ndef breadth(start):\n    queue = deque([start])\n    seen = {start}\n    order = []\n    while queue:\n        u = queue.popleft()\n        order.append(u)\n        for v in graph[u]:\n            if v not in seen:\n                seen.add(v)\n                queue.append(v)\n    return order\n\ndef depth(start, seen=None):\n    seen = seen or set()\n    seen.add(start)\n    order = [start]\n    for v in graph[start]:\n        if v not in seen:\n            order += depth(v, seen)\n    return order\n\nprint(breadth(1))\nprint(depth(1))"
+ },
+ {
+  "type": "paragraph",
+  "text": "The output is `[1, 2, 3, 4]` and `[1, 2, 4, 3]`. Breadth went one level at a time: 1, then neighbours 2 and 3, then 2’s neighbour 4. Depth dived into 2, went down to 4 and only then came back to visit 3. Both visited every vertex, but breadth guarantees the smallest edge distance from the start; depth delivers the exploration order and the return structure."
+ },
+ {
+  "type": "interactive",
+  "id": "graph-bfs-dfs",
+  "title": "BFS × DFS on the graph",
+  "caption": "Click a vertex as the start, step forward and watch queue against stack. Add vertices and edges and compare the orders."
+ },
+ {
+  "type": "heading",
+  "text": "Step 4 — Where this fits and what it is for: distance, cycle and order"
+ },
+ {
+  "type": "paragraph",
+  "text": "Each question asks for a traversal. “What is the shortest path in edges?” asks for breadth with a queue, because the first time a vertex is discovered is the smallest distance. “Is there a cycle?” asks for depth, because an edge to a vertex still on the recursion stack closes a cycle. “In what order should this compile?” asks for topological sorting, which is a depth that pushes the vertex after visiting its dependencies, or a breadth that counts incoming degrees."
+ },
+ {
+  "type": "list",
+  "ordered": false,
+  "items": [
+   "Distance in edges: BFS with a queue, level by level.",
+   "Cycle and components: DFS with a stack, marking what is open.",
+   "Dependencies: topological order of a DAG, with Kahn or DFS.",
+   "Shortest path with weights: plain breadth is not enough, Dijkstra enters in the next block."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Step 5 — Classic traps: the traversal that goes back forever"
+ },
+ {
+  "type": "paragraph",
+  "text": "The first trap is forgetting the visited set: in a cycle, the algorithm returns to the same vertex indefinitely. The second is swapping the auxiliaries, using a stack for breadth or a queue for depth, and blaming the algorithm when only the order changed. The third is recursion too deep: a path of a thousand vertices may overflow the call stack. The fourth is using an adjacency matrix on a sparse graph and paying O(V²) memory for a graph with O(V) edges."
+ },
+ {
+  "type": "list",
+  "ordered": false,
+  "items": [
+   "Without visited, a cycle becomes an infinite loop: mark before enqueuing.",
+   "Queue for breadth, stack for depth: swapping changes order, not the set.",
+   "Recursive DFS overflows on a long path: iterate with an explicit stack.",
+   "A matrix on a sparse graph wastes O(V²): prefer an adjacency list."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Step 6 — Guided example: distances and the build order"
+ },
+ {
+  "type": "paragraph",
+  "text": "The guided example solves two problems with the same traversal. The first computes edge distances from vertex 1 with BFS. The second orders a project’s dependencies with Kahn: count incoming degrees, queue the vertices without dependencies and remove edges as you process. If the final order has fewer vertices than the graph, a cycle exists. Run it and check both answers."
+ },
+ {
+  "type": "code",
+  "language": "python",
+  "code": "from collections import deque\n\ngraph = {1: [2, 3], 2: [4], 3: [4], 4: []}\n\ndef distances(start):\n    dist = {start: 0}\n    queue = deque([start])\n    while queue:\n        u = queue.popleft()\n        for v in graph[u]:\n            if v not in dist:\n                dist[v] = dist[u] + 1\n                queue.append(v)\n    return dist\n\ndef topo(graph):\n    degree = {u: 0 for u in graph}\n    for u in graph:\n        for v in graph[u]:\n            degree[v] += 1\n    queue = deque([u for u in graph if degree[u] == 0])\n    order = []\n    while queue:\n        u = queue.popleft()\n        order.append(u)\n        for v in graph[u]:\n            degree[v] -= 1\n            if degree[v] == 0:\n                queue.append(v)\n    return order if len(order) == len(graph) else []\n\nprint(distances(1))\nprint(topo(graph))"
+ },
+ {
+  "type": "paragraph",
+  "text": "The answer is `{1: 0, 2: 1, 3: 1, 4: 2}` and `[1, 2, 3, 4]`. The distances show the wave: 2 and 3 at one edge, 4 at two. The topological order shows that 1 must come before 2 and 3, and both before 4; `4` may appear in different orders depending on the queue, and any of them is valid. Keep the difference: breadth answers “how far?”, topological answers “in what order?”."
+ },
+ {
+  "type": "timeline",
+  "title": "Timeline",
+  "items": [
+   {
+    "year": "1736",
+    "title": "The bridges",
+    "text": "Euler proves the impossibility of the Königsberg walk by looking only at connections: graph theory is born, with vertices, edges and neighbourhood."
+   },
+   {
+    "year": "1882",
+    "title": "The maze",
+    "text": "Tremaux describes a method of marking paths to avoid repeats in a maze: the first documented depth-first search, centuries before the computer."
+   },
+   {
+    "year": "1959",
+    "title": "Breadth",
+    "text": "Edward F. Moore gives computational form to breadth-first search in the shortest path problem: queue, waves and edge distance."
+   },
+   {
+    "year": "1972",
+    "title": "Linear depth",
+    "text": "Robert Tarjan shows depth-first search in linear time and connects it to cycles, components and topological order."
+   }
+  ]
+ },
+ {
+  "type": "keyTerms",
+  "title": "Key terms",
+  "items": [
+   {
+    "term": "Graph",
+    "text": "Vertices joined by edges; the same object models a social network, a map, a dependency and a flow."
+   },
+   {
+    "term": "Adjacency list",
+    "text": "Each vertex keeps the list of its neighbours; it saves memory on a sparse graph and lists neighbours in O(degree)."
+   },
+   {
+    "term": "Breadth-first search",
+    "text": "A wave traversal with a queue; the first discovery gives the smallest edge distance."
+   },
+   {
+    "term": "Depth-first search",
+    "text": "A traversal that dives to the end with a stack or recursion; it detects cycles and orders dependencies."
+   },
+   {
+    "term": "Topological order",
+    "text": "A linear order of a DAG where every edge points forward; the recipe for builds and prerequisites."
+   }
+  ]
+ },
+ {
+  "type": "figures",
+  "title": "Figures: people and ideas",
+  "items": [
+   {
+    "name": "Leonhard Euler",
+    "years": "1707–1783",
+    "role": "Graphs · 1736",
+    "text": "Solved Königsberg with degree parity and showed that connection is a question independent of distance."
+   },
+   {
+    "name": "Edward F. Moore",
+    "years": "1925–2003",
+    "role": "BFS · 1959",
+    "text": "Gave breadth-first search the shape of a shortest path algorithm and linked queues to edge distances."
+   },
+   {
+    "name": "Robert Tarjan",
+    "years": "1948–",
+    "role": "Linear DFS · 1972",
+    "text": "Proved that depth-first search is linear and turned traversal into the base of cycles, components and ordering."
+   }
+  ]
+ },
+ {
+  "type": "video",
+  "title": "Breadth First Search Algorithm (WilliamFiset)",
+  "youtubeId": "oDqjPvD54Ss"
+ },
+ {
+  "type": "callout",
+  "title": "Hands on",
+  "text": "Draw a six-vertex graph with a cycle and run BFS and DFS from the same start. Write down both orders and explain why they differ. Then remove an edge and redo the topological order: if the graph becomes cyclic, the algorithm must return an empty list. Close by saying which traversal you would use to find the shortest unweighted path."
+ }
+]

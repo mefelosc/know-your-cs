@@ -22,6 +22,10 @@ import RecursionTree from './svg/RecursionTree.svelte';
 import LinearTransform2d from './svg/LinearTransform2d.svelte';
 import PythonRefsMemory from './svg/PythonRefsMemory.svelte';
 import CallStackFrames from './svg/CallStackFrames.svelte';
+import ArrayVsLinkedList from './svg/ArrayVsLinkedList.svelte';
+import StackQueueOps from './svg/StackQueueOps.svelte';
+import HashTableChaining from './svg/HashTableChaining.svelte';
+import BfsVsDfsGraph from './svg/BfsVsDfsGraph.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -38,5 +42,9 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'recursion-tree': RecursionTree,
   'linear-transform-2d': LinearTransform2d,
   'python-refs-memory': PythonRefsMemory,
-  'call-stack-frames': CallStackFrames
+  'call-stack-frames': CallStackFrames,
+  'array-vs-linked-list': ArrayVsLinkedList,
+  'stack-queue-ops': StackQueueOps,
+  'hash-table-chaining': HashTableChaining,
+  'bfs-vs-dfs-graph': BfsVsDfsGraph
 };

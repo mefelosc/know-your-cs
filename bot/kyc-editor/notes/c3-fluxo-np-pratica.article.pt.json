@@ -1,0 +1,227 @@
+[
+ {
+  "type": "lede",
+  "text": "Uma rede de tubos tem capacidade, um time de funcionários tem vagas e um mapa tem regiões que não podem repetir cor. Os dois primeiros problemas são de fluxo e se resolvem em tempo polinomial; o terceiro é NP-difícil e, na prática, se ataca com heurística, programação inteira ou aproximação. Este bloco separa os dois mundos e mostra onde a teoria encontra a engenharia."
+ },
+ {
+  "type": "overview",
+  "items": [
+   {
+    "kind": "term",
+    "label": "Fluxo: capacidade e conservação",
+    "value": "01"
+   },
+   {
+    "kind": "term",
+    "label": "Corte mínimo: o limite que prova o máximo",
+    "value": "02"
+   },
+   {
+    "kind": "term",
+    "label": "Emparelhamento: vagas e candidatos",
+    "value": "03"
+   },
+   {
+    "kind": "term",
+    "label": "NP-difícil: o que fazer na prática",
+    "value": "04"
+   }
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 1 — A história primeiro: Ford-Fulkerson, Cook e os limites"
+ },
+ {
+  "type": "paragraph",
+  "text": "Em 1956, [Lester Ford](https://pt.wikipedia.org/wiki/L._R._Ford_Jr.) e [Delbert Fulkerson](https://pt.wikipedia.org/wiki/Delbert_Ray_Fulkerson) publicaram o algoritmo do fluxo máximo, nascido de problemas de transporte e de redes militares: empurrar o máximo por uma rede respeitando capacidades. Em 1971, [Stephen Cook](https://pt.wikipedia.org/wiki/Stephen_Cook) mostrou que o problema SAT é NP-completo, e a pergunta “existe solução em tempo polinomial?” virou a fronteira mais famosa da computação. Entre os dois, Edmonds e Karp deram ao fluxo uma versão polinomial explícita em 1972."
+ },
+ {
+  "type": "paragraph",
+  "text": "A divisão importa para o engenheiro. Fluxo máximo, emparelhamento bipartido e corte mínimo têm algoritmos polinomiais e bibliotecas prontas; coloração, caixeiro viajante e mochila são NP-difíceis e não têm atalho garantido. A pergunta prática deixa de ser “qual é o algoritmo ótimo?” e vira “que garantia eu preciso: solução exata para o tamanho real, aproximação com fator, ou heurística rápida?”. O bloco ensina a primeira família e dá o mapa da segunda."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 2 — Por dentro: rede residual, caminho aumentante e corte"
+ },
+ {
+  "type": "paragraph",
+  "text": "Uma [rede de fluxo](https://pt.wikipedia.org/wiki/Fluxo_m%C3%A1ximo) é um grafo dirigido com uma fonte, um sumidouro e uma capacidade em cada aresta. Um fluxo válido respeita duas regras: não passa da capacidade e conserva o que entra e sai em todo vértice que não seja fonte ou sumidouro. O algoritmo de Ford-Fulkerson procura um caminho da fonte ao sumidouro com capacidade livre, um caminho aumentante, empurra o gargalo e repete. A rede residual guarda a capacidade que sobra e a capacidade que pode voltar, e é ela que permite desfazer uma escolha ruim."
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Max-flow_min-cut_example.svg/960px-Max-flow_min-cut_example.svg.png",
+  "alt": "Exemplo de rede de fluxo com corte mínimo destacado",
+  "caption": "Fluxo máximo e corte mínimo: o valor que sai da fonte é igual à soma das capacidades que atravessam o corte, o teorema que fecha o assunto.",
+  "credit": "Chin Ho Lee, domínio público, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Max-flow_min-cut_example.svg"
+ },
+ {
+  "type": "image",
+  "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Four_color_theorem_illustration_looking_at_provinces_of_France.png/500px-Four_color_theorem_illustration_looking_at_provinces_of_France.png",
+  "alt": "Mapa das províncias da França colorido com quatro cores",
+  "caption": "Colorir mapa é o problema NP-difícil clássico: regiões vizinhas nunca compartilham cor, e quatro cores bastam para qualquer mapa plano.",
+  "credit": "Ilustração de domínio público, via Wikimedia Commons",
+  "creditUrl": "https://commons.wikimedia.org/wiki/File:Four_color_theorem_illustration_looking_at_provinces_of_France.png"
+ },
+ {
+  "type": "paragraph",
+  "text": "O [teorema do fluxo máximo e corte mínimo](https://pt.wikipedia.org/wiki/Teorema_do_fluxo_m%C3%A1ximo_e_corte_m%C3%ADnimo) diz que o maior fluxo possível é exatamente a menor capacidade total de um corte que separa fonte e sumidouro. O corte é a resposta de “o que limita?”: um gargalo de arestas cuja soma de capacidades nenhum fluxo consegue ultrapassar. Edmonds-Karp escolhe o caminho aumentante mais curto com BFS e garante $O(VE^2)$, independente das capacidades, o que evita o caso patológico do Ford-Fulkerson puro."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 3 — Na prática: Edmonds-Karp numa rede pequena"
+ },
+ {
+  "type": "paragraph",
+  "text": "O código abaixo implementa Edmonds-Karp com matriz de capacidade e BFS para achar o caminho aumentante. A rede tem quatro vértices, a fonte 0 e o sumidouro 3; as capacidades estão na matriz. Rode e confira o valor 5, que é o fluxo máximo e também o corte mínimo. Repare que a matriz é atualizada nos dois sentidos, porque a aresta reversa é o que permite corrigir um caminho anterior."
+ },
+ {
+  "type": "code",
+  "language": "python",
+  "code": "from collections import deque\n\ndef fluxo_max(capacidade, fonte, sumidouro):\n    n = len(capacidade)\n    fluxo = 0\n    while True:\n        pai = [-1] * n\n        pai[fonte] = fonte\n        fila = deque([fonte])\n        while fila and pai[sumidouro] == -1:\n            u = fila.popleft()\n            for v in range(n):\n                if pai[v] == -1 and capacidade[u][v] > 0:\n                    pai[v] = u\n                    fila.append(v)\n        if pai[sumidouro] == -1:\n            break\n        gargalo = float(\"inf\")\n        v = sumidouro\n        while v != fonte:\n            u = pai[v]\n            gargalo = min(gargalo, capacidade[u][v])\n            v = u\n        v = sumidouro\n        while v != fonte:\n            u = pai[v]\n            capacidade[u][v] -= gargalo\n            capacidade[v][u] += gargalo\n            v = u\n        fluxo += gargalo\n    return fluxo\n\ncap = [[0, 3, 2, 0], [0, 0, 5, 2], [0, 0, 0, 3], [0, 0, 0, 0]]\nprint(fluxo_max(cap, 0, 3))"
+ },
+ {
+  "type": "paragraph",
+  "text": "A saída é `5`. A fonte 0 tem saída total 5 e o sumidouro 3 tem entrada total 5, então nenhum fluxo maior é possível; o corte mínimo também vale 5, e o teorema confirma o empate. A complexidade de Edmonds-Karp é $O(VE^2)$, suficiente para redes de milhares de arestas. Para grafos grandes, bibliotecas usam variantes como Dinic ou push-relabel, com garantias melhores, mas a ideia de caminho aumentante continua a mesma."
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 4 — Onde isto se encaixa e para que serve: do fluxo à decisão difícil"
+ },
+ {
+  "type": "paragraph",
+  "text": "O fluxo resolve atribuição, transporte e corte: alocar tarefas a máquinas, distribuir carga por rotas, separar imagem em primeiro plano e fundo. O [emparelhamento bipartido](https://pt.wikipedia.org/wiki/Emparelhamento_(teoria_dos_grafos)) é um caso especial: uma fonte liga candidatos, arestas ligam candidatos a vagas, e o fluxo máximo diz quantas vagas podem ser preenchidas. Quando o problema é NP-difícil, a conversa muda: coloração de mapas, caixeiro viajante e mochila não têm algoritmo polinomial conhecido, e a prática usa modelagem em programação inteira, solvers SAT/CP-SAT, heurísticas e aproximação com garantia."
+ },
+ {
+  "type": "list",
+  "ordered": false,
+  "items": [
+   "Fluxo: capacidade de rede, transporte, imagem e alocação de tarefas.",
+   "Emparelhamento: candidatos e vagas, médicos e residências, anúncios e espaços.",
+   "Corte mínimo: o gargalo que limita o sistema, a resposta de “o que travou?”.",
+   "NP-difícil: coloração, caixeiro e mochila pedem solver, heurística ou aproximação."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 5 — Armadilhas clássicas: o caminho que não volta"
+ },
+ {
+  "type": "paragraph",
+  "text": "A primeira armadilha é esquecer a aresta reversa na rede residual: sem ela, um caminho aumentante escolhido cedo demais bloqueia a solução ótima e o algoritmo devolve menos que o máximo. A segunda é confundir fluxo máximo com custo mínimo: são problemas diferentes, e o caminho mais barato não é necessariamente o de maior vazão. A terceira é tratar um problema NP-difícil como se fosse fácil e prometer ótimo em tempo polinomial. A quarta é ignorar a integralidade: o fluxo de Edmonds-Karp é inteiro quando as capacidades são inteiras, mas relaxar para números reais pode devolver frações sem sentido para vagas e pessoas."
+ },
+ {
+  "type": "list",
+  "ordered": false,
+  "items": [
+   "Sem aresta reversa não há correção: a rede residual precisa das duas direções.",
+   "Fluxo máximo não é custo mínimo: o objetivo muda o algoritmo.",
+   "NP-difícil não ganha ótimo polinomial: prometa aproximação ou heurística.",
+   "Capacidade inteira gera fluxo inteiro; real pode devolver fração inviável."
+  ]
+ },
+ {
+  "type": "heading",
+  "text": "Etapa 6 — Exemplo guiado: emparelhamento e coloração gulosa"
+ },
+ {
+  "type": "paragraph",
+  "text": "Dois exemplos fecham o bloco. O primeiro resolve um emparelhamento bipartido com busca em profundidade: cada candidato tenta uma vaga, e se a vaga já está ocupada, o ocupante tenta se realocar. O segundo pinta um grafo com a heurística gulosa, escolhendo sempre a menor cor livre; o resultado não é necessariamente o número cromático, mas é uma coloração válida em tempo polinomial, o típico compromisso do mundo NP-difícil."
+ },
+ {
+  "type": "code",
+  "language": "python",
+  "code": "def emparelha(adj, n_esq):\n    par = [-1] * len(adj)\n    def tenta(u, visto):\n        for v in adj[u]:\n            if v in visto:\n                continue\n            visto.add(v)\n            if par[v] == -1 or tenta(par[v], visto):\n                par[v] = u\n                return True\n        return False\n    total = 0\n    for u in range(n_esq):\n        if tenta(u, set()):\n            total += 1\n    return total\n\ndef coloracao(adj):\n    cor = [-1] * len(adj)\n    for u in range(len(adj)):\n        usadas = {cor[v] for v in adj[u] if cor[v] != -1}\n        c = 0\n        while c in usadas:\n            c += 1\n        cor[u] = c\n    return cor\n\nprint(emparelha([[0, 1], [1], [2]], 3))\nprint(coloracao([[1, 2], [0, 2], [0, 1]]))"
+ },
+ {
+  "type": "paragraph",
+  "text": "O gabarito é `3` e `[0, 1, 2]`. O emparelhamento preencheu as três vagas, porque cada candidato teve um caminho de realocação. A coloração deu uma cor diferente para cada vértice do triângulo, que é o número cromático 3, e o algoritmo guloso chegou lá sem procurar todas as combinações. Em um grafo maior, o guloso pode usar mais cores que o ótimo, e é aí que entram os solvers exatos ou as garantias de aproximação."
+ },
+ {
+  "type": "timeline",
+  "title": "Linha do tempo",
+  "items": [
+   {
+    "year": "1956",
+    "title": "Fluxo máximo",
+    "text": "Ford e Fulkerson publicam o algoritmo do fluxo máximo: caminho aumentante, rede residual e o corte que prova o limite."
+   },
+   {
+    "year": "1971",
+    "title": "NP-completude",
+    "text": "Stephen Cook mostra que SAT é NP-completo: a fronteira entre o que se resolve em tempo polinomial e o que não se sabe resolver."
+   },
+   {
+    "year": "1972",
+    "title": "Edmonds-Karp",
+    "text": "Edmonds e Karp escolhem o caminho mais curto com BFS e dão ao fluxo uma garantia polinomial explícita, O(VE²)."
+   },
+   {
+    "year": "1973",
+    "title": "Emparelhamento",
+    "text": "Hopcroft e Karp publicam o algoritmo de emparelhamento bipartido em O(E√V), o caso especial que virou ferramenta de atribuição."
+   }
+  ]
+ },
+ {
+  "type": "keyTerms",
+  "title": "Conceitos-chave",
+  "items": [
+   {
+    "term": "Rede de fluxo",
+    "text": "Grafo dirigido com fonte, sumidouro e capacidade em cada aresta; o fluxo conserva o que entra e sai."
+   },
+   {
+    "term": "Caminho aumentante",
+    "text": "Caminho da fonte ao sumidouro com capacidade livre; empurrar o gargalo aumenta o fluxo total."
+   },
+   {
+    "term": "Corte mínimo",
+    "text": "Conjunto de arestas que separa fonte e sumidouro com a menor capacidade total; iguala o fluxo máximo."
+   },
+   {
+    "term": "Emparelhamento",
+    "text": "Escolha de arestas sem vértices repetidos; no caso bipartido, o fluxo máximo conta as vagas preenchidas."
+   },
+   {
+    "term": "NP-difícil",
+    "text": "Classe de problemas sem algoritmo polinomial conhecido; na prática, solver exato, heurística ou aproximação."
+   }
+  ]
+ },
+ {
+  "type": "figures",
+  "title": "Atores: pessoas e ideias",
+  "items": [
+   {
+    "name": "Richard Karp",
+    "years": "1935–",
+    "role": "Edmonds-Karp · 1972",
+    "text": "Deu ao fluxo máximo a escolha do caminho mais curto e a garantia polinomial que separa a rede do caso patológico."
+   },
+   {
+    "name": "Edsger Dijkstra",
+    "years": "1930–2002",
+    "role": "Caminhos mínimos · 1956",
+    "text": "Mostrou como escolher o próximo vértice por prioridade, a mesma ideia de fila que organiza o fluxo e a busca."
+   },
+   {
+    "name": "Stephen Cook",
+    "years": "1939–",
+    "role": "NP-completude · 1971",
+    "text": "Provou que SAT é NP-completo e desenhou a fronteira que separa fluxo de coloração na prática da engenharia."
+   }
+  ]
+ },
+ {
+  "type": "video",
+  "title": "Problema de Fluxo Máximo - Parte 3 - Ford-Fulkerson (João Sarubbi)",
+  "youtubeId": "XjacgrrGZNQ"
+ },
+ {
+  "type": "callout",
+  "title": "Mão na massa",
+  "text": "Desenhe uma rede de quatro vértices com duas fontes de capacidade e um sumidouro, e ache o fluxo máximo à mão antes de rodar o código. Depois reduza um emparelhamento de três candidatos a três vagas e confira o valor. Por fim, pinte um ciclo de cinco vértices com o guloso e explique por que ele usa três cores quando o ótimo é três, mas poderia usar mais num grafo maior."
+ }
+]
