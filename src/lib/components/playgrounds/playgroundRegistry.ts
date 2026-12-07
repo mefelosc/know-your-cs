@@ -27,6 +27,8 @@ import DpKnapsack from './DpKnapsack.svelte';
 import GrowthExplorer from './GrowthExplorer.svelte';
 import PythonRefsViz from './PythonRefsViz.svelte';
 import HashTableViz from './HashTableViz.svelte';
+import LogicGateBench from './LogicGateBench.svelte';
+import FloatIeee754 from './FloatIeee754.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -47,5 +49,7 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'dp-knapsack': DpKnapsack,
   'growth-explorer': GrowthExplorer,
   'python-refs-viz': PythonRefsViz,
-  'hash-table-viz': HashTableViz
+  'hash-table-viz': HashTableViz,
+  'logic-gate-bench': LogicGateBench,
+  'float-ieee754': FloatIeee754
 };

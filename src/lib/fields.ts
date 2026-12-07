@@ -152,7 +152,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c4',
     unlockAfter: ['c3'],
-    blockIds: ['transistor-moore', 'sinais-analogico-digital', 'amostragem-quantizacao', 'relogio-clock-sincronismo', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'ascii-unicode', 'paridade-checksums', 'compressao-intro', 'imagens-audio-digital', 'algebra-booleana', 'tabelas-verdade', 'simplificacao-karnaugh', 'portas-logica', 'portas-logicas-familias', 'somadores-subtratores', 'ula-circuitos', 'multiplexadores-decodificadores', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'simuladores-hdl', 'hardware-software', 'cpu-hack'],
+    blockIds: ['transistor-moore', 'sinais-analogico-digital', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'paridade-checksums', 'compressao-intro', 'algebra-booleana', 'portas-logica', 'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos', 'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'cpu-hack'],
     pt: {
       name: 'Campo 4 — Sistemas digitais',
       tagline: 'Do transistor à máquina: representação, portas, memória e o que roda embaixo.',

@@ -30,6 +30,12 @@ import TwoPointersWindow from './svg/TwoPointersWindow.svelte';
 import AvlRotations from './svg/AvlRotations.svelte';
 import HeapArrayTree from './svg/HeapArrayTree.svelte';
 import UnionFindDsu from './svg/UnionFindDsu.svelte';
+import MosfetSwitch from './svg/MosfetSwitch.svelte';
+import LogicGatesTable from './svg/LogicGatesTable.svelte';
+import FullAdderCircuit from './svg/FullAdderCircuit.svelte';
+import DFlipFlopClock from './svg/DFlipFlopClock.svelte';
+import SramVsDramCell from './svg/SramVsDramCell.svelte';
+import HackCpuDatapath from './svg/HackCpuDatapath.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -54,5 +60,11 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'two-pointers-window': TwoPointersWindow,
   'avl-rotations': AvlRotations,
   'heap-array-tree': HeapArrayTree,
-  'union-find-dsu': UnionFindDsu
+  'union-find-dsu': UnionFindDsu,
+  'mosfet-switch': MosfetSwitch,
+  'logic-gates-table': LogicGatesTable,
+  'full-adder-circuit': FullAdderCircuit,
+  'd-flip-flop-clock': DFlipFlopClock,
+  'sram-vs-dram-cell': SramVsDramCell,
+  'hack-cpu-datapath': HackCpuDatapath
 };

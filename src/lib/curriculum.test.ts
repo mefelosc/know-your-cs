@@ -362,7 +362,7 @@ describe('curriculum integrity', () => {
 
   it('intro blocks have covers', () => {
     for (const areas of Object.values(langs)) {
-      for (const bid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {
+      for (const bid of ['historia-da-computacao', 'cpu-hack', 'bits-bytes', 'como-estudar']) {
         const block = areas.flatMap((a) => a.blocks).find((t) => t.id === bid);
         expect(block?.cover?.src).toMatch(/^https:\/\//);
       }
@@ -385,7 +385,7 @@ describe('curriculum integrity', () => {
 
   it('intro blocks have wiki-style articles with media', () => {
     for (const areas of Object.values(langs)) {
-      for (const bid of ['historia-da-computacao', 'hardware-software', 'bits-bytes', 'como-estudar']) {
+      for (const bid of ['historia-da-computacao', 'cpu-hack', 'bits-bytes', 'como-estudar']) {
         const block = areas.flatMap((a) => a.blocks).find((t) => t.id === bid);
         const blocks = block?.content ?? [];
         expect(blocks.length).toBeGreaterThan(4);
