@@ -122,4 +122,4 @@ python3 tools/lint_requires.py --ladder    # mostra a escada de faixas dos campo
 ## 5. Ao mudar campos
 
 Mover blocos entre campos exige rodar a fiscalização depois: P4 (pai em campo
-anterior) e P7 (escada de faixas) são as que mais quebram. A prova de integridade obrigatória é: **251 blocos, mesmos ids, paridade pt/en idêntica**.
+anterior) e P7 (escada de faixas) são as que mais quebram. A prova de integridade obrigatória é: **250 blocos, mesmos ids, paridade pt/en idêntica**.

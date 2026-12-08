@@ -71,6 +71,7 @@ import OAuth2AuthCodeFlow from './svg/OAuth2AuthCodeFlow.svelte';
 import DomEventLoop from './svg/DomEventLoop.svelte';
 import RestHttpCycle from './svg/RestHttpCycle.svelte';
 import DockerComposeLayers from './svg/DockerComposeLayers.svelte';
+import KubernetesClusterArch from './svg/KubernetesClusterArch.svelte';
 import BiasVarianceCurves from './svg/BiasVarianceCurves.svelte';
 import TransformerAttention from './svg/TransformerAttention.svelte';
 import RagPipelineFlow from './svg/RagPipelineFlow.svelte';
@@ -146,6 +147,7 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'dom-event-loop': DomEventLoop,
   'rest-http-cycle': RestHttpCycle,
   'docker-compose-layers': DockerComposeLayers,
+  'kubernetes-cluster-arch': KubernetesClusterArch,
   'bias-variance-curves': BiasVarianceCurves,
   'transformer-attention': TransformerAttention,
   'rag-pipeline-flow': RagPipelineFlow,

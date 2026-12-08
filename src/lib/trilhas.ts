@@ -170,9 +170,9 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'producao', from: 13, to: 14, pt: { name: 'Produção', tagline: 'Agentes, segurança e MLOps: a promessa que sobrevive ao lançamento.' }, en: { name: 'Production', tagline: 'Agents, security and MLOps: the promise that survives launch.' } },
   ],
   c16: [
-    { id: 'devops', from: 0, to: 2, pt: { name: 'DevOps e Kubernetes', tagline: 'Cultura, pipeline e cluster: operar o que foi empacotado.' }, en: { name: 'DevOps and Kubernetes', tagline: 'Culture, pipeline and cluster: operating what was packed.' } },
+    { id: 'devops', from: 0, to: 2, pt: { name: 'Containers e Kubernetes', tagline: 'Imagem enxuta, runtime e o cluster que agenda o que o CI empacotou.' }, en: { name: 'Containers and Kubernetes', tagline: 'Lean image, runtime and the cluster that schedules what CI packed.' } },
     { id: 'nuvem', from: 2, to: 5, pt: { name: 'Nuvem como código', tagline: 'Terraform, AWS e multi-região: infraestrutura declarada.' }, en: { name: 'Cloud as code', tagline: 'Terraform, AWS and multi-region: declared infrastructure.' } },
-    { id: 'producao', from: 5, to: 7, pt: { name: 'Produção de verdade', tagline: 'Service mesh, observabilidade e a plataforma interna que fecha o campo.' }, en: { name: 'Real production', tagline: 'Service mesh, observability and the internal platform that closes the field.' } },
+    { id: 'producao', from: 5, to: 6, pt: { name: 'Plataforma de produção', tagline: 'GitOps, malha de serviço e orçamento de erro: a plataforma que fecha o campo.' }, en: { name: 'Production platform', tagline: 'GitOps, service mesh and error budget: the platform that closes the field.' } },
   ],
   c18: [
     { id: 'arquitetura', from: 0, to: 1, pt: { name: 'Arquitetura da GPU', tagline: 'SMs, warps e a hierarquia de memória antes de qualquer kernel.' }, en: { name: 'GPU architecture', tagline: 'SMs, warps and the memory hierarchy before any kernel.' } },

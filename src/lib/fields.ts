@@ -37,7 +37,7 @@ export interface FieldMeta {
 /**
  * Trilho de CAMPOS: os blocos agrupados em 20 campos (C0 Pré-requisitos →
  * C15 Fluência) exibidos como identidade principal da jornada — sem numeração
- * global "20/251" como rótulo.
+ * global "20/250" como rótulo.
  * Campo abre com as dependências de `unlockAfter` 100% concluídas (cadeado
  * entre campos; dentro do campo e nos blocos, ordem segue sugestão, bloco com
  * cadeado no anterior). Matemática (C1) corre em paralelo desde o início:
@@ -399,7 +399,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c16',
     unlockAfter: ['c12'],
-    blockIds: ['nuvem-devops', 'kubernetes-basico', 'terraform-iac', 'cloud-aws', 'nuvem-multi-regiao', 'service-mesh-observabilidade', 'capstone-plataforma'],
+    blockIds: ['containers-producao', 'kubernetes-basico', 'terraform-iac', 'cloud-aws', 'nuvem-multi-regiao', 'capstone-plataforma'],
     pt: {
       name: 'Campo 15 — Cloud e Infraestrutura',
       tagline: 'Operar o que foi empacotado: cluster, infraestrutura como código e a nuvem de verdade.',
