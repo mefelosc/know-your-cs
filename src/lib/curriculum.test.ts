@@ -135,6 +135,18 @@ describe('curriculum integrity', () => {
     expect(langs.en.find((a) => a.id === 'c17')!.blocks.map((b) => b.id)).toEqual(ids);
   });
 
+  it('C15 is the 8-block fluency field (reformed 2026-12-08)', () => {
+    const c15 = langs.pt.find((a) => a.id === 'c15')!;
+    expect(c15.blocks.map((b) => b.id)).toEqual([
+      'projeto-final', 'entrevistas-tecnicas', 'system-design-entrevista',
+      'comunicacao-tecnica', 'portfolio-github', 'carreira-junior',
+      'etica-tecnologia', 'futuro-tendencias'
+    ]);
+    for (const gone of ['entrevista-comportamental', 'contribuicao-oss']) {
+      expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === gone), gone).toBe(false);
+    }
+  });
+
   it('C1 is the 17-block math ramp (reformed 2026-09-26)', () => {
     const c1 = langs.pt.find((a) => a.id === 'c1')!;
     expect(c1.blocks.map((b) => b.id)).toEqual([

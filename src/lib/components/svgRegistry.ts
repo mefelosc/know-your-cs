@@ -79,6 +79,7 @@ import GpuMemoryHierarchy from './svg/GpuMemoryHierarchy.svelte';
 import GraphicsPipeline3d from './svg/GraphicsPipeline3d.svelte';
 import RayTracingBvh from './svg/RayTracingBvh.svelte';
 import BezierEasingCurves from './svg/BezierEasingCurves.svelte';
+import SystemDesignScaling from './svg/SystemDesignScaling.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -152,5 +153,6 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'gpu-memory-hierarchy': GpuMemoryHierarchy,
   'graphics-pipeline-3d': GraphicsPipeline3d,
   'ray-tracing-bvh': RayTracingBvh,
-  'bezier-easing-curves': BezierEasingCurves
+  'bezier-easing-curves': BezierEasingCurves,
+  'system-design-scaling': SystemDesignScaling
 };

@@ -193,8 +193,8 @@ describe('field layer (fields C0-C21)', () => {
     expect(fieldLabel(c17, 'pt')).toEqual({ num: '18', title: 'Gráficos e interação' });
     expect(fieldLabel(c17, 'en')).toEqual({ num: '18', title: 'Graphics and Interaction' });
     const c15 = getField('c15')!; // antigo Campo 18, agora Campo 19
-    expect(fieldLabel(c15, 'pt')).toEqual({ num: '19', title: 'Fluência' });
-    expect(fieldLabel(c15, 'en')).toEqual({ num: '19', title: 'Fluency' });
+    expect(fieldLabel(c15, 'pt')).toEqual({ num: '19', title: 'Fluência, carreira e ética' });
+    expect(fieldLabel(c15, 'en')).toEqual({ num: '19', title: 'Fluency, career and ethics' });
 
     for (const f of FIELDS) {
       for (const l of ['pt', 'en'] as const) {

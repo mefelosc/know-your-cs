@@ -112,7 +112,7 @@ atalho: a sequência é sugestão forte, não prisão.
   `adapter-static` não faz 301 de servidor): `/capitulos` → `/campos`,
   `/semestre/:id` → `/campo/:id`, `/topic/:id` → `/bloco/:id` (este último pós-handoff).
   Rotas mortas removidas em 2026-09-09 (opção B do dono: só Jornada): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
-- Camada de campos: `src/lib/fields.ts` (20 campos C0–C18 + C4b, 253 blocos; funções puras
+- Camada de campos: `src/lib/fields.ts` (20 campos C0–C18 + C4b, 251 blocos; funções puras
   cobertas por `fields.test.ts`, trilho via `fieldOrder`/`blockNeighbors`); palavra rotativa em
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
 - Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X", C0–C18 + C4b);
@@ -225,7 +225,7 @@ atalho: a sequência é sugestão forte, não prisão.
 
 ## Template Jornada›Campo›Bloco (2026-09-10, autorizado pelo dono)
 
-- Hierarquia: Jornada (produto/landing) › Campo (20, C0–C18 + C4b) › Bloco (253 unidades).
+- Hierarquia: Jornada (produto/landing) › Campo (20, C0–C18 + C4b) › Bloco (251 unidades).
 - Página do bloco (`/bloco/[id]`): barra 3px fixa + breadcrumb `know-your-cs / {campo} /
   bloco N/M` + capa 16:9 + H1 + `why` 1.25rem âmbar + chips (✓ concluída · quiz % ·
   vistos N/M · ✦/◐) + abas [Estudar | Quiz] + coluna ~75ch (tipografia 1.05rem/1.7)

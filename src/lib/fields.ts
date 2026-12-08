@@ -37,7 +37,7 @@ export interface FieldMeta {
 /**
  * Trilho de CAMPOS: os blocos agrupados em 20 campos (C0 Pré-requisitos →
  * C15 Fluência) exibidos como identidade principal da jornada — sem numeração
- * global "20/253" como rótulo.
+ * global "20/251" como rótulo.
  * Campo abre com as dependências de `unlockAfter` 100% concluídas (cadeado
  * entre campos; dentro do campo e nos blocos, ordem segue sugestão, bloco com
  * cadeado no anterior). Matemática (C1) corre em paralelo desde o início:
@@ -489,15 +489,15 @@ export const FIELDS: FieldMeta[] = [
     id: 'c15',
     unlockAfter: ['c12'],
     papel: 'final',
-    blockIds: ['projeto-final', 'entrevistas-tecnicas', 'entrevista-comportamental', 'system-design-entrevista', 'portfolio-github', 'contribuicao-oss', 'carreira-junior', 'comunicacao-tecnica', 'etica-tecnologia', 'futuro-tendencias'],
+    blockIds: ['projeto-final', 'entrevistas-tecnicas', 'system-design-entrevista', 'comunicacao-tecnica', 'portfolio-github', 'carreira-junior', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
-      name: 'Campo 19 — Fluência',
-      tagline: 'Provar e refletir: entrevista e ética.',
+      name: 'Campo 19 — Fluência, carreira e ética',
+      tagline: 'Provar, comunicar e responder: da demo pública ao primeiro emprego.',
       milestone: '2015 · Blind 75: padrões, não pânico'
     },
     en: {
-      name: 'Field 19 — Fluency',
-      tagline: 'Prove and reflect: interviews and ethics.',
+      name: 'Field 19 — Fluency, career and ethics',
+      tagline: 'Prove, communicate and answer: from public demo to first job.',
       milestone: '2015 · Blind 75: patterns, not panic'
     },
     cover: {

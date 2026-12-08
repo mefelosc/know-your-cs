@@ -186,11 +186,10 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'movimento', from: 4, to: 6, pt: { name: 'Shader e movimento', tagline: 'A GPU programável e a animação que interpola entre quadros.' }, en: { name: 'Shader and motion', tagline: 'The programmable GPU and the animation that interpolates between frames.' } },
   ],
   c15: [
-    { id: 'projeto', from: 0, to: 1, pt: { name: 'Projeto final', tagline: 'Escopo, MVP e demo pública: o curso virando prova.' }, en: { name: 'Final project', tagline: 'Scope, MVP and public demo: the course becoming proof.' } },
-    { id: 'entrevistas', from: 1, to: 4, pt: { name: 'Entrevistas', tagline: 'Técnica, comportamental e system design ao vivo.' }, en: { name: 'Interviews', tagline: 'Technical, behavioural and live system design.' } },
-    { id: 'portfolio', from: 4, to: 6, pt: { name: 'Portfólio e open source', tagline: 'Mostrar trabalho e contribuir com o código dos outros.' }, en: { name: 'Portfolio and open source', tagline: 'Showing work and contributing to other people code.' } },
-    { id: 'carreira', from: 6, to: 8, pt: { name: 'Carreira e comunicação', tagline: 'Vaga, freela, primeiros 90 dias e a escrita técnica.' }, en: { name: 'Career and communication', tagline: 'Job, freelance, first 90 days and technical writing.' } },
-    { id: 'etica', from: 8, to: 10, pt: { name: 'Ética e futuro', tagline: 'Avaliar tecnologia pelo fundamento, não pelo hype.' }, en: { name: 'Ethics and future', tagline: 'Judging technology by fundamentals, not hype.' } },
+    { id: 'projeto', from: 0, to: 1, pt: { name: 'Projeto final', tagline: 'Escopo, arquitetura, MVP e demo pública: o curso virando prova.' }, en: { name: 'Final project', tagline: 'Scope, architecture, MVP and public demo: the course becoming proof.' } },
+    { id: 'entrevistas', from: 1, to: 4, pt: { name: 'Entrevistas e comunicação', tagline: 'Coding sob tempo, trade-offs ao vivo, RFC/ADR, review e STAR.' }, en: { name: 'Interviews and communication', tagline: 'Timed coding, live trade-offs, RFC/ADR, review and STAR.' } },
+    { id: 'carreira', from: 4, to: 6, pt: { name: 'Vitrine e carreira', tagline: 'Portfólio que prova engenharia e os primeiros 90 dias no time.' }, en: { name: 'Showcase and career', tagline: 'A portfolio that proves engineering and the first 90 days on a team.' } },
+    { id: 'etica', from: 6, to: 8, pt: { name: 'Ética e futuro', tagline: 'Privacidade, viés e a bússola para separar fundamento de hype.' }, en: { name: 'Ethics and future', tagline: 'Privacy, bias and the compass that separates fundamentals from hype.' } },
   ],
 };
 
