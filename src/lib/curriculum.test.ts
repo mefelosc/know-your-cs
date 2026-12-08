@@ -32,11 +32,11 @@ describe('curriculum integrity', () => {
     const c2 = langs.pt.find((a) => a.id === 'c2')!;
     expect(c0.blocks.map((b) => b.id)).toEqual([
       'por-que-computar', 'historia-da-computacao', 'como-estudar',
-      'o-que-e-computacao', 'numeros-e-operacoes', 'numeros-codigos',
-      'anatomia-do-computador', 'o-que-e-um-programa', 'proposicoes-e-conectivos',
-      'pensamento-computacional', 'instalacao-ambiente', 'terminal-e-shell',
-      'git-essencial', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss',
-      'primeiro-repositorio'
+      'ingles-tecnico', 'o-que-e-computacao', 'numeros-e-operacoes',
+      'numeros-codigos', 'anatomia-do-computador', 'o-que-e-um-programa',
+      'proposicoes-e-conectivos', 'pensamento-computacional',
+      'instalacao-ambiente', 'terminal-e-shell', 'git-essencial',
+      'pesquisa-eficaz', 'comunidade-oss', 'primeiro-repositorio'
     ]);
     expect(c2.blocks.map((b) => b.id)).toEqual([
       'python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes',
@@ -138,8 +138,8 @@ describe('curriculum integrity', () => {
   it('C15 is the 8-block fluency field (reformed 2026-12-08)', () => {
     const c15 = langs.pt.find((a) => a.id === 'c15')!;
     expect(c15.blocks.map((b) => b.id)).toEqual([
-      'projeto-final', 'entrevistas-tecnicas', 'system-design-entrevista',
-      'comunicacao-tecnica', 'portfolio-github', 'carreira-junior',
+      'projeto-final', 'portfolio-github', 'comunicacao-tecnica',
+      'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior',
       'etica-tecnologia', 'futuro-tendencias'
     ]);
     for (const gone of ['entrevista-comportamental', 'contribuicao-oss']) {
@@ -161,16 +161,42 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('C1 is the 17-block math ramp (reformed 2026-09-26)', () => {
+  it('C1 is the 17-block math ramp (reformed 2026-09-26, cost before tools in 7A)', () => {
     const c1 = langs.pt.find((a) => a.id === 'c1')!;
     expect(c1.blocks.map((b) => b.id)).toEqual([
       'fracoes-razoes-porcentagem', 'potencias-raizes-logaritmos', 'algebra-basica',
       'funcoes-e-graficos', 'somas-e-series', 'logica-e-quantificadores',
       'provas-e-contraexemplos', 'conjuntos-relacoes-funcoes', 'inducao-e-recursao',
       'contagem-e-combinatoria', 'teoria-numeros', 'grafos-intro',
-      'prob-estatistica', 'algebra-linear', 'calculo-otimizacao', 'big-o',
-      'recorrencias-divide-conquer'
+      'prob-estatistica', 'big-o', 'recorrencias-divide-conquer',
+      'algebra-linear', 'calculo-otimizacao'
     ]);
+  });
+
+  it('C4 is the 18-block digital systems field, gates before arithmetic (7A)', () => {
+    const c4 = langs.pt.find((a) => a.id === 'c4')!;
+    const ids = [
+      'transistor-moore', 'sinais-analogico-digital', 'algebra-booleana',
+      'portas-logica', 'bits-bytes', 'inteiros-complemento2',
+      'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos',
+      'ponto-flutuante-ieee', 'paridade-checksums', 'compressao-intro',
+      'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores',
+      'memorias-sram-dram', 'maquinas-estado', 'cpu-hack'
+    ];
+    expect(c4.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c4')!.blocks.map((b) => b.id)).toEqual(ids);
+  });
+
+  it('C7 is the 12-block database field, model before SQL (7A)', () => {
+    const c7 = langs.pt.find((a) => a.id === 'c7')!;
+    const ids = [
+      'modelagem', 'normalizacao', 'sql-basico', 'sql-avancado',
+      'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas',
+      'transacoes-acid', 'wal-recuperacao', 'nosql-modelos',
+      'replicacao-backup', 'engenharia-dados'
+    ];
+    expect(c7.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c7')!.blocks.map((b) => b.id)).toEqual(ids);
   });
 
   it('keyTerms blocks have the documented schema and are not empty', () => {

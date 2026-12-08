@@ -59,13 +59,19 @@ export interface FieldMeta {
  * (C14, C16, C13, C18, C17, C15) abrem todas ao fechar Segurança (C12).
  * 2026-12-08 (fase 5C): C17 "Gráficos e interação" entra entre GPU (C18) e
  * Fluência (C15); o antigo "Campo 18 — Fluência" passa a Campo 19.
+ * 2026-12-08 (fase 7A, escada estrita bottom-up): Hardware antes de Algoritmos
+ * (C4 = Campo 3, C4b = Campo 4, C3 = Campo 5); Teoria antes de Linguagens
+ * (C10 = Campo 7, C8 = Campo 8); Redes e Bancos depois de Teoria (C6 = Campo 9,
+ * C7 = Campo 10); Engenharia em Campo 11. A escada real de `unlockAfter`:
+ * c4←c2, c4b←c4, c3←c2+c4b, c5←c4b+c3, c10←c3, c8←c5+c10, c6←c5,
+ * c7←c3+c5+c6, c9←c7+c8, c11←c6+c7+c9, c12←c6+c11.
  */
 export const FIELDS: FieldMeta[] = [
   {
     id: 'c0',
     unlockAfter: [],
     papel: 'rampa',
-    blockIds: ['por-que-computar', 'historia-da-computacao', 'como-estudar', 'o-que-e-computacao', 'numeros-e-operacoes', 'numeros-codigos', 'anatomia-do-computador', 'o-que-e-um-programa', 'proposicoes-e-conectivos', 'pensamento-computacional', 'instalacao-ambiente', 'terminal-e-shell', 'git-essencial', 'ingles-tecnico', 'pesquisa-eficaz', 'comunidade-oss', 'primeiro-repositorio'],
+    blockIds: ['por-que-computar', 'historia-da-computacao', 'como-estudar', 'ingles-tecnico', 'o-que-e-computacao', 'numeros-e-operacoes', 'numeros-codigos', 'anatomia-do-computador', 'o-que-e-um-programa', 'proposicoes-e-conectivos', 'pensamento-computacional', 'instalacao-ambiente', 'terminal-e-shell', 'git-essencial', 'pesquisa-eficaz', 'comunidade-oss', 'primeiro-repositorio'],
     pt: {
       name: 'Campo 0 — Pré-requisitos',
       tagline: 'Mapa, representação, aritmética, máquina e método: a rampa antes do primeiro código.',
@@ -87,7 +93,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c1',
     unlockAfter: [],
-    blockIds: ['fracoes-razoes-porcentagem', 'potencias-raizes-logaritmos', 'algebra-basica', 'funcoes-e-graficos', 'somas-e-series', 'logica-e-quantificadores', 'provas-e-contraexemplos', 'conjuntos-relacoes-funcoes', 'inducao-e-recursao', 'contagem-e-combinatoria', 'teoria-numeros', 'grafos-intro', 'prob-estatistica', 'algebra-linear', 'calculo-otimizacao', 'big-o', 'recorrencias-divide-conquer'],
+    blockIds: ['fracoes-razoes-porcentagem', 'potencias-raizes-logaritmos', 'algebra-basica', 'funcoes-e-graficos', 'somas-e-series', 'logica-e-quantificadores', 'provas-e-contraexemplos', 'conjuntos-relacoes-funcoes', 'inducao-e-recursao', 'contagem-e-combinatoria', 'teoria-numeros', 'grafos-intro', 'prob-estatistica', 'big-o', 'recorrencias-divide-conquer', 'algebra-linear', 'calculo-otimizacao'],
     pt: {
       name: 'Campo 1 — Matemática',
       tagline: 'A matemática que o código cobra. Pode correr em paralelo desde o início.',
@@ -130,38 +136,16 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c3',
-    unlockAfter: ['c2'],
-    blockIds: ['estruturas-lineares', 'pilhas-filas-deques', 'recursao', 'busca-binaria-divisao', 'two-pointers', 'hash-dinamica', 'ordenacao-algoritmos', 'arvores-binarias-bst', 'heaps-prioridade', 'arvores-avancadas', 'algoritmos-strings', 'grafos-travessia', 'union-find', 'grafos-avancados', 'dp-greedy', 'fluxo-np-pratica'],
-    pt: {
-      name: 'Campo 3 — Algoritmos',
-      tagline: 'Medir, estruturar, dividir: o coração das entrevistas.',
-      milestone: '1968 · Dijkstra: caminhos mais curtos'
-    },
-    en: {
-      name: 'Field 3 — Algorithms',
-      tagline: 'Measure, structure, divide: the heart of interviews.',
-      milestone: '1968 · Dijkstra: shorter paths'
-    },
-    cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg/960px-Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg',
-      alt: { pt: 'Vista aérea de um entroncamento rodoviário', en: 'Aerial view of a highway interchange' },
-      caption: { pt: 'Visto do céu, um entroncamento é um grafo: nós, arestas e a arte de achar o melhor caminho.', en: 'Seen from above, an interchange is a graph: nodes, edges and the art of finding the best path.' },
-      credit: 'David E. Lucas (DPLA), domínio público / David E. Lucas (DPLA), public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg'
-    }
-  },
-  {
     id: 'c4',
-    unlockAfter: ['c3'],
-    blockIds: ['transistor-moore', 'sinais-analogico-digital', 'bits-bytes', 'inteiros-complemento2', 'ponto-flutuante-ieee', 'paridade-checksums', 'compressao-intro', 'algebra-booleana', 'portas-logica', 'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos', 'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'cpu-hack'],
+    unlockAfter: ['c2'],
+    blockIds: ['transistor-moore', 'sinais-analogico-digital', 'algebra-booleana', 'portas-logica', 'bits-bytes', 'inteiros-complemento2', 'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos', 'ponto-flutuante-ieee', 'paridade-checksums', 'compressao-intro', 'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'cpu-hack'],
     pt: {
-      name: 'Campo 4 — Sistemas digitais',
+      name: 'Campo 3 — Sistemas digitais',
       tagline: 'Do transistor à máquina: representação, portas, memória e o que roda embaixo.',
       milestone: '1947 · Bardeen, Brattain e Shockley: o transistor'
     },
     en: {
-      name: 'Field 4 — Digital Systems',
+      name: 'Field 3 — Digital Systems',
       tagline: 'From transistor to machine: representation, gates, memory and what runs underneath.',
       milestone: '1947 · Bardeen, Brattain and Shockley: the transistor'
     },
@@ -178,12 +162,12 @@ export const FIELDS: FieldMeta[] = [
     unlockAfter: ['c4'],
     blockIds: ['arquitetura', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes', 'c-ponteiros-memoria', 'c-structs-alocacao', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'microarquitetura-intro', 'pipeline-paralelismo', 'predicao-desvios', 'memoria-cache', 'paralelismo-simd', 'risc-cisc-arm'],
     pt: {
-      name: 'Campo 5 — Arquitetura, Assembly e C',
+      name: 'Campo 4 — Arquitetura, Assembly e C',
       tagline: 'ISA, assembly, a ponte em C e a máquina que executa: do bit ao cache.',
       milestone: '1964 · IBM System/360: a ISA que separou software de hardware'
     },
     en: {
-      name: 'Field 5 — Architecture, Assembly and C',
+      name: 'Field 4 — Architecture, Assembly and C',
       tagline: 'ISA, assembly, the C bridge and the machine that runs it: from bit to cache.',
       milestone: '1964 · IBM System/360: the ISA that split software from hardware'
     },
@@ -196,8 +180,30 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
+    id: 'c3',
+    unlockAfter: ['c2', 'c4b'],
+    blockIds: ['estruturas-lineares', 'pilhas-filas-deques', 'recursao', 'busca-binaria-divisao', 'two-pointers', 'hash-dinamica', 'ordenacao-algoritmos', 'arvores-binarias-bst', 'heaps-prioridade', 'arvores-avancadas', 'algoritmos-strings', 'grafos-travessia', 'union-find', 'grafos-avancados', 'dp-greedy', 'fluxo-np-pratica'],
+    pt: {
+      name: 'Campo 5 — Algoritmos',
+      tagline: 'Medir, estruturar, dividir: o coração das entrevistas.',
+      milestone: '1968 · Dijkstra: caminhos mais curtos'
+    },
+    en: {
+      name: 'Field 5 — Algorithms',
+      tagline: 'Measure, structure, divide: the heart of interviews.',
+      milestone: '1968 · Dijkstra: shorter paths'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg/960px-Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg',
+      alt: { pt: 'Vista aérea de um entroncamento rodoviário', en: 'Aerial view of a highway interchange' },
+      caption: { pt: 'Visto do céu, um entroncamento é um grafo: nós, arestas e a arte de achar o melhor caminho.', en: 'Seen from above, an interchange is a graph: nodes, edges and the art of finding the best path.' },
+      credit: 'David E. Lucas (DPLA), domínio público / David E. Lucas (DPLA), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg'
+    }
+  },
+  {
     id: 'c5',
-    unlockAfter: ['c4b'],
+    unlockAfter: ['c4b', 'c3'],
     blockIds: ['boot-kernel', 'chamadas-sistema', 'so-processos', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'drivers-modulos', 'sistemas-arquivos', 'virtualizacao-containers', 'linux-admin'],
     pt: {
       name: 'Campo 6 — Sistemas Operacionais',
@@ -218,16 +224,60 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
+    id: 'c10',
+    unlockAfter: ['c3'],
+    blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade', 'reducoes-chomsky', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'teoria-da-informacao'],
+    pt: {
+      name: 'Campo 7 — Teoria',
+      tagline: 'O limite do computável: reconhecer, decidir, reduzir, comprovar.',
+      milestone: '1936 · Turing: o que dá para decidir'
+    },
+    en: {
+      name: 'Field 7 — Theory',
+      tagline: 'The limits of computing: recognise, decide, reduce, prove.',
+      milestone: '1936 · Turing: what can be decided'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/ARL_EDVAC_01.png/960px-ARL_EDVAC_01.png',
+      alt: { pt: 'Corredor de gabinetes da sala de máquinas do EDVAC', en: 'Cabinet corridor of the EDVAC machine room' },
+      caption: { pt: 'EDVAC (1949): o programa armazenado na memória, a ideia que tornou a computação universal.', en: 'EDVAC (1949): the program stored in memory, the idea that made computing universal.' },
+      credit: 'Foto do Exército dos EUA, domínio público / U.S. Army photo, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:ARL_EDVAC_01.png'
+    }
+  },
+  {
+    id: 'c8',
+    unlockAfter: ['c5', 'c10'],
+    blockIds: ['sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'sistemas-tipos', 'genericidade-traits', 'paradigmas', 'funcional-avancado', 'programacao-logica', 'tratamento-erros', 'concorrencia-linguagens', 'metaprogramacao-macros', 'ferramentas-dsl'],
+    pt: {
+      name: 'Campo 8 — Linguagens',
+      tagline: 'Reconhecer, traduzir, escolher: compiladores, memória e paradigmas.',
+      milestone: '1958 · Lisp: código é dado'
+    },
+    en: {
+      name: 'Field 8 — Languages',
+      tagline: 'Recognize, translate, choose: compilers, memory and paradigms.',
+      milestone: '1958 · Lisp: code is data'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/PaperTapes-5and8Hole.jpg/960px-PaperTapes-5and8Hole.jpg',
+      alt: { pt: 'Rolos de fita de papel perfurada', en: 'Rolls of punched paper tape' },
+      caption: { pt: 'Fita de papel perfurada: o programa em papel, antes do disquete e da tela.', en: 'Punched paper tape: the program on paper, before floppies and screens.' },
+      credit: 'Foto: TedColes, domínio público / Photo: TedColes, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:PaperTapes-5and8Hole.jpg'
+    }
+  },
+  {
     id: 'c6',
     unlockAfter: ['c5'],
     blockIds: ['modelos-osi', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'],
     pt: {
-      name: 'Campo 7 — Redes',
+      name: 'Campo 9 — Redes',
       tagline: 'Da camada física ao diagnóstico: o caminho do bit ao HTTP.',
       milestone: '1983 · TCP/IP: a internet liga'
     },
     en: {
-      name: 'Field 7 — Networks',
+      name: 'Field 9 — Networks',
       tagline: 'From the physical layer to diagnosis: the path from bit to HTTP.',
       milestone: '1983 · TCP/IP: the internet switches on'
     },
@@ -242,15 +292,15 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c7',
-    unlockAfter: ['c6'],
-    blockIds: ['sql-basico', 'sql-avancado', 'modelagem', 'normalizacao', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'engenharia-dados'],
+    unlockAfter: ['c3', 'c5', 'c6'],
+    blockIds: ['modelagem', 'normalizacao', 'sql-basico', 'sql-avancado', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'engenharia-dados'],
     pt: {
-      name: 'Campo 8 — Bancos de Dados',
+      name: 'Campo 10 — Bancos de Dados',
       tagline: 'Guardar bem e perguntar rápido: do SQL ao índice.',
       milestone: '1970 · Codd: o modelo relacional'
     },
     en: {
-      name: 'Field 8 — Databases',
+      name: 'Field 10 — Databases',
       tagline: 'Store well, ask fast: from SQL to indexes.',
       milestone: '1970 · Codd: the relational model'
     },
@@ -263,52 +313,8 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c8',
-    unlockAfter: ['c7'],
-    blockIds: ['sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'sistemas-tipos', 'genericidade-traits', 'paradigmas', 'funcional-avancado', 'programacao-logica', 'tratamento-erros', 'concorrencia-linguagens', 'metaprogramacao-macros', 'ferramentas-dsl'],
-    pt: {
-      name: 'Campo 9 — Linguagens',
-      tagline: 'Reconhecer, traduzir, escolher: compiladores, memória e paradigmas.',
-      milestone: '1958 · Lisp: código é dado'
-    },
-    en: {
-      name: 'Field 9 — Languages',
-      tagline: 'Recognize, translate, choose: compilers, memory and paradigms.',
-      milestone: '1958 · Lisp: code is data'
-    },
-    cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/PaperTapes-5and8Hole.jpg/960px-PaperTapes-5and8Hole.jpg',
-      alt: { pt: 'Rolos de fita de papel perfurada', en: 'Rolls of punched paper tape' },
-      caption: { pt: 'Fita de papel perfurada: o programa em papel, antes do disquete e da tela.', en: 'Punched paper tape: the program on paper, before floppies and screens.' },
-      credit: 'Foto: TedColes, domínio público / Photo: TedColes, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:PaperTapes-5and8Hole.jpg'
-    }
-  },
-  {
-    id: 'c10',
-    unlockAfter: ['c8'],
-    blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade', 'reducoes-chomsky', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'teoria-da-informacao'],
-    pt: {
-      name: 'Campo 10 — Teoria',
-      tagline: 'O limite do computável: reconhecer, decidir, reduzir, comprovar.',
-      milestone: '1936 · Turing: o que dá para decidir'
-    },
-    en: {
-      name: 'Field 10 — Theory',
-      tagline: 'The limits of computing: recognise, decide, reduce, prove.',
-      milestone: '1936 · Turing: what can be decided'
-    },
-    cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/ARL_EDVAC_01.png/960px-ARL_EDVAC_01.png',
-      alt: { pt: 'Corredor de gabinetes da sala de máquinas do EDVAC', en: 'Cabinet corridor of the EDVAC machine room' },
-      caption: { pt: 'EDVAC (1949): o programa armazenado na memória, a ideia que tornou a computação universal.', en: 'EDVAC (1949): the program stored in memory, the idea that made computing universal.' },
-      credit: 'Foto do Exército dos EUA, domínio público / U.S. Army photo, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:ARL_EDVAC_01.png'
-    }
-  },
-  {
     id: 'c9',
-    unlockAfter: ['c10'],
+    unlockAfter: ['c7', 'c8'],
     blockIds: ['git-em-equipe', 'clean-code', 'refatoracao-legado', 'design-patterns', 'testes-avancados', 'arquitetura-software', 'apis-web', 'caching-estrategias', 'mensageria-eventos', 'system-design', 'cicd-deploy', 'observabilidade-sre'],
     pt: {
       name: 'Campo 11 — Engenharia',
@@ -331,7 +337,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c11',
-    unlockAfter: ['c9'],
+    unlockAfter: ['c6', 'c7', 'c9'],
     blockIds: ['distribuidos', 'relogios-distribuidos', 'replicacao-consistencia', 'sharding-particionamento', 'consistencia-cap', 'consenso-raft', 'transacoes-saga', 'armazenamento-distribuido', 'streaming-kafka', 'tolerancia-falhas', 'chaos-resiliencia', 'capstone-distribuido'],
     pt: {
       name: 'Campo 12 — Distribuídos',
@@ -353,7 +359,7 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c12',
-    unlockAfter: ['c11'],
+    unlockAfter: ['c6', 'c11'],
     blockIds: ['seguranca', 'cripto-simetrica', 'pki-tls', 'auth-oauth', 'owasp-top10', 'seguranca-software', 'seguranca-redes', 'resposta-incidentes', 'pentest-red-team', 'privacidade-lgpd'],
     pt: {
       name: 'Campo 13 — Segurança',
@@ -489,7 +495,7 @@ export const FIELDS: FieldMeta[] = [
     id: 'c15',
     unlockAfter: ['c12'],
     papel: 'final',
-    blockIds: ['projeto-final', 'entrevistas-tecnicas', 'system-design-entrevista', 'comunicacao-tecnica', 'portfolio-github', 'carreira-junior', 'etica-tecnologia', 'futuro-tendencias'],
+    blockIds: ['projeto-final', 'portfolio-github', 'comunicacao-tecnica', 'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
       name: 'Campo 19 — Fluência, carreira e ética',
       tagline: 'Provar, comunicar e responder: da demo pública ao primeiro emprego.',

@@ -68,10 +68,14 @@ O Campo 0 é **pré-código**, não um curso universitário comprimido. A ordem
 canônica é:
 
 ```text
-história → método → computação → aritmética → representação → máquina →
-programa → bancada/terminal → lógica → pensamento computacional →
-Git básico → inglês/pesquisa → comunidade
+história → método → inglês técnico → computação → aritmética →
+representação → máquina → programa → lógica → pensamento computacional →
+bancada/terminal → Git básico → pesquisa eficaz → comunidade
 ```
+
+O inglês técnico sobe para logo depois do método (é com ele que o aluno lê o
+manual enquanto monta a bancada) e a pesquisa eficaz fica depois do Git, quando
+já existe repositório para registrar o que a dúvida encontrou.
 
 Ele estabelece o mapa, a representação, o vocabulário de máquina, a bancada
 mínima e o método de recuperação. Python, depuração e testes são o primeiro

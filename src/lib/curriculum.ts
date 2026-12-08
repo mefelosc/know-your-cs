@@ -121,15 +121,15 @@ export const LEVELS: LevelMeta[] = [
   },
   {
     id: 'core',
-    fieldIds: ['c3', 'c4', 'c4b', 'c5', 'c6', 'c7', 'c8', 'c10', 'c9', 'c11', 'c12'],
+    fieldIds: ['c4', 'c4b', 'c3', 'c5', 'c10', 'c8', 'c6', 'c7', 'c9', 'c11', 'c12'],
     pt: {
       name: 'Core: obrigatório',
-      tagline: 'O núcleo que todo graduando cursa: algoritmos, arquitetura, SO, redes, dados, linguagens, teoria, engenharia, distribuídos e segurança.',
+      tagline: 'O núcleo que todo graduando cursa: sistemas digitais, arquitetura e C, algoritmos, SO, teoria, linguagens, redes, dados, engenharia, distribuídos e segurança.',
       prereq: 'Intro concluído (ou equivalente).'
     },
     en: {
       name: 'Core: required',
-      tagline: 'The nucleus every major takes: algorithms, architecture, OS, networks, data, languages, theory, engineering, distributed and security.',
+      tagline: 'The nucleus every major takes: digital systems, architecture and C, algorithms, OS, theory, languages, networks, data, engineering, distributed and security.',
       prereq: 'Intro done (or equivalent).'
     }
   },
