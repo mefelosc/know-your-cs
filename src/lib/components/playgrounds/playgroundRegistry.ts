@@ -41,6 +41,8 @@ import DiffieHellmanViz from './DiffieHellmanViz.svelte';
 import OverfittingCurveViz from './OverfittingCurveViz.svelte';
 import AttentionWeightsViz from './AttentionWeightsViz.svelte';
 import TriangleRasterizer3D from './TriangleRasterizer3D.svelte';
+import CPointersViz from './CPointersViz.svelte';
+import VirtualPagingViz from './VirtualPagingViz.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -75,5 +77,7 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'diffie-hellman-viz': DiffieHellmanViz,
   'overfitting-curve-viz': OverfittingCurveViz,
   'attention-weights-viz': AttentionWeightsViz,
-  'triangle-rasterizer-3d': TriangleRasterizer3D
+  'triangle-rasterizer-3d': TriangleRasterizer3D,
+  'c-pointers-viz': CPointersViz,
+  'virtual-paging-viz': VirtualPagingViz
 };
