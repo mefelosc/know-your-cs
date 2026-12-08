@@ -263,7 +263,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c8',
     unlockAfter: ['c7'],
-    blockIds: ['babbage-ada-motores', 'sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'sistemas-tipos', 'paradigmas', 'programacao-logica', 'genericidade-traits', 'tratamento-erros', 'metaprogramacao-macros', 'funcional-avancado', 'concorrencia-linguagens', 'ferramentas-dsl'],
+    blockIds: ['sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'sistemas-tipos', 'genericidade-traits', 'paradigmas', 'funcional-avancado', 'programacao-logica', 'tratamento-erros', 'concorrencia-linguagens', 'metaprogramacao-macros', 'ferramentas-dsl'],
     pt: {
       name: 'Campo 9 — Linguagens',
       tagline: 'Reconhecer, traduzir, escolher: compiladores, memória e paradigmas.',

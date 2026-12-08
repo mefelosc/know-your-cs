@@ -123,10 +123,11 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'dados', from: 11, to: 12, pt: { name: 'Engenharia de dados', tagline: 'OLAP, Parquet, ETL/ELT e warehouse: o dado saindo do operacional para a análise.' }, en: { name: 'Data engineering', tagline: 'OLAP, Parquet, ETL/ELT and warehouse: data leaving operations for analysis.' } },
   ],
   c8: [
-    { id: 'origem', from: 0, to: 1, pt: { name: 'Origem do programa', tagline: 'Ada, Babbage e a ideia de instrução guardada.' }, en: { name: 'Origins of programs', tagline: 'Ada, Babbage and the idea of stored instructions.' } },
-    { id: 'traducao', from: 1, to: 4, pt: { name: 'Sintaxe, árvore e bytecode', tagline: 'Reconhecer, interpretar e executar símbolos.' }, en: { name: 'Syntax, tree and bytecode', tagline: 'Recognise, interpret and execute symbols.' } },
-    { id: 'tipos', from: 4, to: 7, pt: { name: 'Memória, compilação e tipos', tagline: 'Coleta de lixo, compilador e o que o tipo garante antes de executar.' }, en: { name: 'Memory, compilation and types', tagline: 'Garbage collection, compiler and what the type guarantees before execution.' } },
-    { id: 'paradigmas', from: 7, to: 15, pt: { name: 'Paradigmas', tagline: 'Funcional, lógico, concorrente e metaprogramação.' }, en: { name: 'Paradigms', tagline: 'Functional, logical, concurrent and metaprogramming.' } },
+    { id: 'traducao', from: 0, to: 3, pt: { name: 'Sintaxe, árvore e bytecode', tagline: 'Reconhecer, interpretar e executar símbolos.' }, en: { name: 'Syntax, tree and bytecode', tagline: 'Recognise, interpret and execute symbols.' } },
+    { id: 'runtime', from: 3, to: 5, pt: { name: 'Memória e compilação', tagline: 'Coletor de lixo e a esteira que traduz o programa inteiro.' }, en: { name: 'Memory and compilation', tagline: 'Garbage collector and the pipeline that translates the whole program.' } },
+    { id: 'tipos', from: 5, to: 7, pt: { name: 'Tipos e genericidade', tagline: 'O contrato que antecede a execução e o reuso sem herança.' }, en: { name: 'Types and genericity', tagline: 'The contract before execution and reuse without inheritance.' } },
+    { id: 'paradigmas', from: 7, to: 11, pt: { name: 'Paradigmas', tagline: 'Funcional, lógico e o erro como parte do desenho.' }, en: { name: 'Paradigms', tagline: 'Functional, logic and errors as part of the design.' } },
+    { id: 'ferramentas', from: 11, to: 14, pt: { name: 'Concorrência e ferramentas', tagline: 'Async, macros e o campo virando linter, LSP e DSL.' }, en: { name: 'Concurrency and tools', tagline: 'Async, macros and the field becoming a linter, LSP and DSL.' } },
   ],
   c9: [
     { id: 'git', from: 0, to: 2, pt: { name: 'Git', tagline: 'Origem, ciclo diário, branches e recuperação.' }, en: { name: 'Git', tagline: 'Origins, daily cycle, branches and recovery.' } },

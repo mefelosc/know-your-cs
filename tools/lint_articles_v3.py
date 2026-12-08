@@ -52,7 +52,6 @@ V3_TOPICS = {
     "auth-oauth",
     "automatos",
     "avaliacao-llm",
-    "babbage-ada-motores",
     "backend-rest",
     "bert-gpt-pretraining",
     "bibliotecas-aceleradas",

@@ -53,6 +53,8 @@ import BtreeVsLsm from './svg/BtreeVsLsm.svelte';
 import MvccSnapshots from './svg/MvccSnapshots.svelte';
 import QueryPlanJoins from './svg/QueryPlanJoins.svelte';
 import WalCrashRecovery from './svg/WalCrashRecovery.svelte';
+import CompilerPipeline from './svg/CompilerPipeline.svelte';
+import GcMarkSweep from './svg/GcMarkSweep.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -100,5 +102,7 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'btree-vs-lsm': BtreeVsLsm,
   'mvcc-snapshots': MvccSnapshots,
   'query-plan-joins': QueryPlanJoins,
-  'wal-crash-recovery': WalCrashRecovery
+  'wal-crash-recovery': WalCrashRecovery,
+  'compiler-pipeline': CompilerPipeline,
+  'gc-mark-sweep': GcMarkSweep
 };

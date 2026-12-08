@@ -46,7 +46,7 @@
       "type": "image"
     },
     {
-      "text": "O primeiro marco é o programa fora da máquina. [Charles Babbage](https://pt.wikipedia.org/wiki/Charles_Babbage) desenhou motores mecânicos para calcular tabelas sem erro de cópia, e [Ada Lovelace](https://pt.wikipedia.org/wiki/Ada_Lovelace) escreveu um algoritmo para a máquina analítica antes de existir qualquer computador eletrônico. A receita se separou do cozinheiro: a ordem passou a viver no papel, não na mão de quem calculava. O mergulho completo está no bloco babbage-ada-motores.",
+      "text": "O primeiro marco é o programa fora da máquina. [Charles Babbage](https://pt.wikipedia.org/wiki/Charles_Babbage) desenhou motores mecânicos para calcular tabelas sem erro de cópia, e [Ada Lovelace](https://pt.wikipedia.org/wiki/Ada_Lovelace) escreveu um algoritmo para a máquina analítica antes de existir qualquer computador eletrônico. A receita se separou do cozinheiro: a ordem passou a viver no papel, não na mão de quem calculava. A ideia volta no Campo 9, quando sintaxe e compiladores formalizam o que é um programa.",
       "type": "paragraph"
     },
     {
@@ -102,7 +102,7 @@
       "type": "paragraph"
     },
     {
-      "text": "O mapa de aprofundamento, marco a marco: Babbage e Ada em babbage-ada-motores, Turing em maquinas-turing, von Neumann em arquitetura, transistor em transistor-moore, ENIAC e PC no panorama deste bloco, Unix com C em c-ponteiros-memoria, internet em modelos-osi. Quando um nome deste panorama aparecer num bloco futuro, volte aqui e localize em qual marco ele nasceu.",
+      "text": "O mapa de aprofundamento, marco a marco: Babbage e Ada no Campo 9, Turing em maquinas-turing, von Neumann em arquitetura, transistor em transistor-moore, ENIAC e PC no panorama deste bloco, Unix com C em c-ponteiros-memoria, internet em modelos-osi. Quando um nome deste panorama aparecer num bloco futuro, volte aqui e localize em qual marco ele nasceu.",
       "type": "paragraph"
     },
     {
@@ -4973,6 +4973,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Front-end: lexer, parser e AST"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "IR/SSA: cada valor definido uma única vez"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Otimização reescreve preservando o sentido"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Codegen e linker fecham a esteira"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: Hopper, Fortran e a notação que ficou"
     },
@@ -4981,16 +5006,22 @@
       "type": "paragraph"
     },
     {
-      "alt": "Listagem de computador encadernada",
-      "caption": "Listagem encadernada: programa lido no papel antes de rodar, depuração raiz.",
-      "credit": "Via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Bound_computer_printout.agr.jpg",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Bound_computer_printout.agr.jpg/960px-Bound_computer_printout.agr.jpg",
-      "type": "image"
-    },
-    {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: as fases depois da árvore"
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja onde morre `if True print(1)`: no lexer, no parser, na semântica ou no linker? O lexer fatia sem entender, o parser monta a árvore e reclama da ordem, a semântica checa nomes e tipos, e o linker só cobra símbolo no fim. A resposta é o parser, e o erro aparece antes de qualquer código nascer. O otimizador trabalha depois, com regras que preservam o sentido, como $x + 0 \\rightarrow x$ e $x \\times 1 \\rightarrow x$."
+    },
+    {
+      "type": "svg",
+      "id": "compiler-pipeline",
+      "alt": "Pipeline do compilador: código-fonte, lexer, parser, semântica, IR/SSA e código de máquina",
+      "caption": "A mesma expressão em seis formas: o lexer não sabe o que é variável, o parser não sabe o que é tipo, e cada etapa confia só na anterior."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja onde morre `if True print(1)`: no lexer, no parser, na semântica ou no linker? O lexer fatia sem entender, o parser monta a árvore e reclama da ordem, a semântica checa nomes e tipos, e o linker só cobra símbolo no fim. A resposta é o parser, e o erro aparece antes de qualquer código nascer. O otimizador trabalha depois, com regras que preservam o sentido, como $x + 0 \\rightarrow x$ e $x \\times 1 \\rightarrow x$."
     },
     {
       "text": "O front-end ficou no bloco de interpretadores e não muda aqui: lexer, parser e AST são a esteira que o compilador herda inteira. O que este bloco acrescenta é a segunda metade, depois da árvore: a análise semântica checa tipos, a otimização reescreve mantendo o sentido, a geração cospe assembly e o linker junta os pedaços num executável. A intuição que depura continua valendo, agora com a fase nova no fim da linha: o linker. É o erro por fase: ler a mensagem perguntando \"qual campo?\" economiza horas.",
@@ -5013,6 +5044,10 @@
       "text": "Etapa 3 — Na prática: provocar o erro de cada fase no terminal"
     },
     {
+      "type": "paragraph",
+      "text": "Bancada: provoque o erro de cada fase no terminal, um por vez. Critério observável: `compile('if True print(1)')` devolve `SyntaxError` do parser, um `gcc -Wall` devolve warning da semântica sem impedir o objeto, e um símbolo declarado e não definido só aparece no link. Se todas as mensagens parecerem iguais, você ainda não separou as fases."
+    },
+    {
       "items": [
         "`SyntaxError` apontando a linha? Parser: a ordem dos tokens quebrou a gramática.",
         "Aviso de tipo? A semântica sabe de algo que você ignora, ouça o erro por fase.",
@@ -5021,12 +5056,6 @@
       ],
       "ordered": false,
       "type": "list"
-    },
-    {
-      "caption": "Digite uma expressão: o lexer fatia, o parser empilha a AST.",
-      "id": "parsing-tokens",
-      "title": "Do texto à árvore",
-      "type": "interactive"
     },
     {
       "type": "paragraph",
@@ -5067,6 +5096,10 @@
     {
       "type": "paragraph",
       "text": "Este bloco fecha a metade de frente deste campo e aponta para o que vem depois. Do lado de trás, sintaxe e gramáticas entregam a regra, interpretadores entregam a árvore e bytecode mostra o que fazer quando avaliar a cada execução fica caro. Do lado da frente, o [ligador](https://pt.wikipedia.org/wiki/Ligador) junta os arquivos objeto numa coisa que roda, e é lá que mora o `undefined reference` citado na lista acima. Perfilamento e otimização, mais adiante no campo, medem se a esteira faz bom proveito do tempo. Guarde o hábito desta parte: antes de culpar o código, pergunte qual fase reclamou."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, o codegen obedece à ABI e ao formato ELF que o Campo 5 mostrou, com registradores, pilha e arquivos objeto; o linker junta o que o assembly deixou separado. Uma camada acima, o otimizador alimenta o build e o CI da Engenharia, e a Teoria fornece o modelo de linguagem que o parser implementa. A esteira só fecha quando as três camadas concordam sobre o mesmo contrato."
     },
     {
       "type": "heading",
@@ -5171,19 +5204,19 @@
     {
       "items": [
         {
-          "name": "Grace Hopper",
+          "name": "[Grace Hopper](https://pt.wikipedia.org/wiki/Grace_Hopper)",
           "role": "Compiladores · 1952",
           "text": "Criou o primeiro compilador e liderou o COBOL: máquina devia entender gente, não o contrário.",
           "years": "1906–1992"
         },
         {
-          "name": "John Backus",
+          "name": "[John Backus](https://pt.wikipedia.org/wiki/John_Backus)",
           "role": "Fortran · BNF",
           "text": "Fortran provou que alto nível podia ser rápido; BNF virou a gramática das gramáticas.",
           "years": "1924–2007"
         },
         {
-          "name": "Niklaus Wirth",
+          "name": "[Niklaus Wirth](https://pt.wikipedia.org/wiki/Niklaus_Wirth)",
           "role": "Pascal · compiladores",
           "text": "Escreveu linguagens e seus compiladores didáticos: recursão + gramática clara ensinam compilação.",
           "years": "1934–2024"
@@ -11456,6 +11489,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Imperativo manda passo a passo"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "OO agrupa estado e mensagem"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Funcional compõe funções puras"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Lógico declara fatos e prova"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: setenta anos em cinco linguagens"
     },
@@ -11485,6 +11543,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: três respostas, um problema"
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja o resultado antes de rodar: somar os quadrados dos pares de 1 a 6 dá 56 nas três lentes, mas o caminho muda. No imperativo, o acumulador passa por 0, 4, 20 e 56; no funcional, a expressão é $sum(map(\\lambda n.\\, n^2, filter(even, [1..6])))$; no lógico, a resposta sai de fatos e uma regra. Se uma versão imprimir 54, ela pulou um par, e o erro de índice aparece antes de qualquer discussão de estilo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja o resultado antes de rodar: somar os quadrados dos pares de 1 a 6 dá 56 nas três lentes, mas o caminho muda. No imperativo, o acumulador passa por 0, 4, 20 e 56; no funcional, a expressão é $sum(map(\\lambda n.\\, n^2, filter(even, [1..6])))$; no lógico, a resposta sai de fatos e uma regra. Se uma versão imprimir 54, ela pulou um par, e o erro de índice aparece antes de qualquer discussão de estilo."
     },
     {
       "text": "Lembra a Conta de orientacao-objetos? Era orientação a objetos: estado com mensagem. Lembra o fib de recursao? Funcional disfarçado: mesma entrada, mesma saída. E o EXPLAIN de indices-otimizacao? SQL é declarativo: você diz O QUÊ, o otimizador resolve o COMO. Aqui os nomes: o imperativo manda passo a passo com estado mutável (\"faça isto, depois aquilo\"); o funcional transforma dados com funções puras, sem estado compartilhado; o lógico declara fatos e regras e deixa a máquina provar. Três lentes, um problema, e você já programa multiparadigma sem saber o nome.",
@@ -11527,6 +11593,10 @@
       "text": "Etapa 3 — Na prática: o preço de cada escolha"
     },
     {
+      "type": "paragraph",
+      "text": "Bancada: rode as três versões do 56 e compare a saída. Critério observável: imperativo e funcional imprimem `56`, e o Prolog responde `56` à consulta; se uma delas imprimir `54`, falta um par na lista. Conte também as linhas de cada versão: o número não decide o vencedor, mas mostra o preço de cada lente."
+    },
+    {
       "text": "Na prática, cada escolha cobra: estado compartilhado com concorrência vira corrida (funcional puro dorme tranquilo); prova lógica resolve parentesco em 5 linhas e engasga com IO; orientação a objetos organiza time grande e incha hierarquia. Por isso o mercado é multi: Python mistura tudo, JavaScript é funcional com `this`, Rust é imperativo com empréstimos funcionais, Elixir é funcional com processos. Paradigma é lente, não time, e nomear o paradigma do legado evita reescrever Smalltalk-em-Java dentro de Python.",
       "type": "paragraph"
     },
@@ -11557,6 +11627,10 @@
     {
       "text": "Compiladores mostrou tradução, orientação a objetos mostrou objetos, recursao mostrou função pura ao vivo: paradigmas é a moldura que diz o que cada linguagem esconde e o que ela prova. Pipeline de dados pede funcional; regra de negócio com herança pede orientação a objetos com LSP ligado; busca com restrição pede lógico. E prepara entrevistas-tecnicas (\"resolva funcional e imperativo\") e a vida real: ler código alheio é trocar de lente sem aviso.",
       "type": "paragraph"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, todo paradigma acaba virando estado de máquina, e o Campo 5 mostrou registradores e pilha enquanto o Campo 6 mostrou o processo que executa. Uma camada acima, a Engenharia escolhe o paradigma pelo custo de manutenção e a entrevista técnica cobra a mesma comparação. A lente não muda o hardware; muda o que você consegue provar sobre o programa."
     },
     {
       "type": "heading",
@@ -11647,19 +11721,19 @@
     {
       "items": [
         {
-          "name": "Niklaus Wirth",
+          "name": "[Niklaus Wirth](https://pt.wikipedia.org/wiki/Niklaus_Wirth)",
           "role": "Pascal · Turing 1984",
           "text": "'Programas = algoritmos + estruturas': imperativo disciplinado, clareza antes de truque.",
           "years": "1934–2024"
         },
         {
-          "name": "Kenneth Iverson",
+          "name": "[Kenneth Iverson](https://pt.wikipedia.org/wiki/Kenneth_Iverson)",
           "role": "APL · Turing 1979",
           "text": "Operar o vetor inteiro de uma vez: array como paradigma, loop virou símbolo.",
           "years": "1920–2004"
         },
         {
-          "name": "Philip Wadler",
+          "name": "[Philip Wadler](https://www.google.com/search?q=Philip+Wadler)",
           "role": "Haskell · mônadas",
           "text": "Trouxe a pureza para o mainstream: efeitos explícitos, tipos honestos, funcional sem sermão.",
           "years": "1956–"
@@ -23105,6 +23179,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Léxico: o texto vira tokens com tipo, valor e linha"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "BNF/EBNF: a regra escrita do que vale como programa"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Parsing: descida recursiva transforma regra em função"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Ambiguidade: uma cadeia, duas árvores; a gramática decide"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: do manual em prosa à regra escrita"
     },
@@ -23115,6 +23214,10 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: regra de produção, token e EBNF"
+    },
+    {
+      "type": "paragraph",
+      "text": "Antes de abrir a resposta, preveja: em `if a then if b then x else y`, o `else` pertence ao primeiro ou ao segundo `if`? As duas leituras são possíveis, e é justamente por isso que a gramática precisa de uma regra que desempate. A forma compacta dessa regra é a BNF: $E \\rightarrow T\\ \\{\\,(\\,'+'\\mid'-'\\,)\\ T\\,\\}$ diz que uma expressão é um termo seguido de zero ou mais pares operador-termo, com recursão só do lado direito. Quem lê a seta como produz consegue prever a árvore antes de rodar o parser."
     },
     {
       "text": "Você já rodou `python hello.py` no terminal e viu o Python reclamar de dois-pontos faltando: quem apitou foi a gramática. Uma [gramática](https://pt.wikipedia.org/wiki/Gram%C3%A1tica_formal) é um conjunto de regras de produção, cada regra diz como um símbolo se desdobra em símbolos menores, até chegar ao texto. E o texto não chega inteiro: o analisador léxico fatia tudo em tokens, cada pedacinho com sentido (número, `+`, nome) carimbado com tipo e linha, como ensina a [análise léxica](https://pt.wikipedia.org/wiki/An%C3%A1lise_l%C3%A9xica). A notação compacta dessas regras se chama EBNF: `::=` separa nome de expansão, `|` abre alternativa, colchetes marcam o opcional e chaves a repetição. Pense como na lógica: proposição tem forma válida; aqui, programa tem forma válida, e a EBNF desenha a forma.",
@@ -23152,6 +23255,10 @@
       "text": "Etapa 3 — Na prática: ver a tokenização com o Python da sua máquina"
     },
     {
+      "type": "paragraph",
+      "text": "Bancada: rode `python3 -m tokenize` sobre `2+3*4` e conte os tokens antes de olhar a saída. O critério observável é simples: cinco tokens de conteúdo mais `NEWLINE` e `ENDMARKER`, cada um com posição, tipo e texto. Se o seu parser desenhar o `*` acima do `+`, a precedência está invertida, e a árvore dirá isso antes de qualquer teste."
+    },
+    {
       "text": "Regra no papel não roda; função roda. O parsing recursivo traduz cada regra de produção numa função: a função de `expr` chama a de `termo`, que chama a de número, até consumir os tokens, recursão que você já praticou, agora lendo linguagem. Quando a entrada casa com as regras, o parser devolve uma árvore sintática: o desenho de como o programa nasceu da gramática, sem vírgulas nem parênteses sobrando. Repare na precedência virando formato: `2+3*4` pendura o `*` mais fundo que o `+`, e por isso dá 14 sem nenhum caso especial no código. Quem escreve [compilador](https://pt.wikipedia.org/wiki/Compilador) tira o parser dali: gerador automático ou descida recursiva feita à mão, o coração da [análise sintática](https://pt.wikipedia.org/wiki/An%C3%A1lise_sint%C3%A1tica_(computa%C3%A7%C3%A3o)).",
       "type": "paragraph"
     },
@@ -23168,6 +23275,12 @@
     {
       "type": "paragraph",
       "text": "Rodei esse comando nesta máquina e a saída acima é o que o Python entrega: cada linha traz a posição, o tipo e o texto de um token, e o `2+3*4` sem espaços já sai fatiado em cinco pedaços. O `ENDMARKER` da última linha é o `$` que a calculadora de cima usa para saber que a fita acabou. Com esse vocabulário, a regra `expr ::= termo { op termo }` deixa de ser cifra: ela descreve exatamente essa lista de tokens e a ordem em que eles podem aparecer."
+    },
+    {
+      "caption": "Digite uma expressão: o lexer fatia, o parser empilha a AST.",
+      "id": "parsing-tokens",
+      "title": "Do texto à árvore",
+      "type": "interactive"
     },
     {
       "type": "heading",
@@ -23195,6 +23308,10 @@
     {
       "type": "paragraph",
       "text": "Guarde o lugar deste bloco neste campo. A gramática é a régua: tudo que os blocos seguintes fazem começa por ela, e nenhum deles reescreve o contrato. O bloco de autômatos decide qual máquina cada tarefa merece, o de interpretadores caminha sobre a árvore que esta gramática autoriza, o de compiladores repete a mesma escolha em escala maior. Mais adiante no campo, sistema de tipos, macros e DSLs também começam escrevendo uma regra antes de escrever código. Quando um deles falar de forma válida, você já terá lido o contrato."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, o token que este bloco produz é um registro de memória com tipo e posição, e o parser recursivo consome a pilha de chamadas que o Campo 5 mostrou em assembly e que o Campo 6 mostrou em processo. Uma camada acima, a gramática livre de contexto é o objeto que o Campo 10 estuda como linguagem formal, e o parser é a peça que a Engenharia usa em linter, formatador e compilador. Sem a regra escrita, as duas camadas ficam soltas: a de baixo não sabe o que empilhar e a de cima não sabe o que provar."
     },
     {
       "type": "heading",
@@ -23327,6 +23444,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Tokens viram AST: só a forma, sem pontuação"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Escopo léxico decide onde cada nome mora"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "eval percorre a árvore em pós-ordem"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Visitor separa a operação da estrutura"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: do eval do Lisp ao traceback de hoje"
     },
@@ -23337,6 +23479,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: fatiar o texto e montar a árvore"
+    },
+    {
+      "type": "paragraph",
+      "text": "Previsão antes da resposta: no código `x = 1; def f(): print(x); x = 2; f()`, o que sai, `1` ou `2`? Em escopo léxico a resposta é `2`, porque `f` enxerga a variável do módulo no momento da chamada; em escopo dinâmico dependeria de quem chamou. O avaliador tree-walk guarda essa diferença num ambiente encadeado: $eval(\\text{Add}(e_1,e_2)) = eval(e_1) + eval(e_2)$ resolve os filhos antes do nó, e o ambiente é a tabela que liga nome a valor."
+    },
+    {
+      "type": "paragraph",
+      "text": "Previsão antes da resposta: no código `x = 1; def f(): print(x); x = 2; f()`, o que sai, `1` ou `2`? Em escopo léxico a resposta é `2`, porque `f` enxerga a variável do módulo no momento da chamada; em escopo dinâmico dependeria de quem chamou. O avaliador tree-walk guarda essa diferença num ambiente encadeado: $eval(\\text{Add}(e_1,e_2)) = eval(e_1) + eval(e_2)$ resolve os filhos antes do nó, e o ambiente é a tabela que liga nome a valor."
     },
     {
       "text": "Lembra o token do tópico de sintaxe? Aqui ele trabalha: o scanner (analisador léxico, primo do autômato finito) fatia `2+3*4` em tokens (cada um com tipo, texto e linha) como ensina a [análise léxica](https://pt.wikipedia.org/wiki/An%C3%A1lise_l%C3%A9xica). O parser consome os tokens com parsing recursivo e monta a AST, a árvore sintática abstrata: só a forma, sem vírgula nem parêntese, como define a [árvore sintática abstrata](https://pt.wikipedia.org/wiki/%C3%81rvore_sint%C3%A1tica_abstrata). E a precedência vira formato da árvore: o `*` pendura mais fundo que o `+`, então multiplicar antes de somar não é regra decorada, é geometria. Quem já leu traceback no terminal conhece o sintoma: erro de sintaxe é o parser dizendo que os tokens não formam árvore válida.",
@@ -23364,6 +23514,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: ler a AST do Python e o traceback de verdade"
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada: rode `python3 -c \"import ast; print(ast.dump(ast.parse('2+3*4'), indent=1))\"`. Critério observável: o nó `Add` fica no topo e o `Mult` pendura mais fundo. Se você previu o contrário, a leitura da árvore está sendo feita da esquerda para a direita, não por precedência."
     },
     {
       "text": "Árvore pronta, entra o eval: a função que percorre a árvore e calcula o valor de cada expressão, visitando os filhos antes do operador (pós-ordem), `3*4` resolve antes de somar o `2`. O truque de organização se chama visitor: em vez de espalhar `if` por tipo de nó, cada operação (avaliar, imprimir, checar) vira um visitante separado que passeia pela mesma estrutura. É o padrão que separa a operação da estrutura percorrida, e você vai revê-lo em compiladores profissionais, linters e formatadores. Decore também a taxonomia dos erros: caractere inválido é léxico, ordem errada é sintático, divisão por zero é de execução, cada fase com sua mensagem.",
@@ -23417,6 +23571,10 @@
     {
       "type": "paragraph",
       "text": "Este bloco é a dobradiça deste campo: o front-end que ele descreve é o mesmo pedaço de software que o compilador reaproveita inteiro. O bloco de sintaxe e gramáticas entrega a regra, este entrega a árvore e o avaliador, e o de bytecode mostra o passo seguinte, quando avaliar a cada execução fica caro e passa a valer compilar a árvore uma vez. Depois vêm compiladores, ligador e o resto da esteira. Fora do campo, a mesma árvore reaparece em linter, formatador, ferramenta de refatoração e até no editor que você usa para colorir código."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, cada ambiente e cada quadro de chamada é uma moldura de pilha como as que o Campo 5 mostrou em assembly e o Campo 6 mostrou no processo; a AST só consegue avaliar porque esses quadros guardam os nomes vivos. Uma camada acima, o compilador reaproveita a mesma árvore e o sistema de tipos a percorre antes de qualquer execução, enquanto a Engenharia usa a mesma travessia em linter e depurador. Quem separa árvore, ambiente e avaliação ganha as três camadas de uma vez."
     },
     {
       "type": "heading",
@@ -23557,6 +23715,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Bytecode: uma fita portátil entre fonte e máquina"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Máquina de pilha: operandos vêm do topo"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "JIT recompila o trecho quente para nativo"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Runtime: coletor, verificação e portabilidade"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: do p-code ao navegador"
     },
@@ -23571,6 +23754,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: bytecode, pilha, coletor e JIT"
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja a pilha antes de rodar: para `(2 + 3) * 4`, a sequência é $PUSH\\ 2,\\ PUSH\\ 3,\\ ADD,\\ PUSH\\ 4,\\ MUL$, e o topo depois do `ADD` vale 5. Quem acha que a máquina lê da esquerda para a direita erra a ordem; ela só empilha e desempilha. O bytecode é a mesma árvore do bloco anterior achatada numa fita de instruções, e a pilha é o caderno onde cada instrução anota seu resultado."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja a pilha antes de rodar: para `(2 + 3) * 4`, a sequência é $PUSH\\ 2,\\ PUSH\\ 3,\\ ADD,\\ PUSH\\ 4,\\ MUL$, e o topo depois do `ADD` vale 5. Quem acha que a máquina lê da esquerda para a direita erra a ordem; ela só empilha e desempilha. O bytecode é a mesma árvore do bloco anterior achatada numa fita de instruções, e a pilha é o caderno onde cada instrução anota seu resultado."
     },
     {
       "text": "Lembra o eval caminhando na AST? Aqui o [compilador](https://pt.wikipedia.org/wiki/Compilador) passeia uma única vez e emite bytecode: um programinha linear de instruções compactas que a máquina de pilha executa em sequência. Máquina de pilha significa operandos sempre no topo (`PUSH 2, PUSH 3, MUL` em vez de registradores nomeados) e o laço buscar-decodificar-executar reaproveita o ciclo da arquitetura, agora em software. O prêmio é portabilidade: o mesmo bytecode roda em qualquer plataforma com a [máquina virtual](https://pt.wikipedia.org/wiki/M%C3%A1quina_virtual) instalada, do desktop à nuvem.",
@@ -23616,6 +23807,10 @@
       "text": "Etapa 3 — Na prática: dissecar o bytecode do Python no terminal"
     },
     {
+      "type": "paragraph",
+      "text": "Bancada: rode `python3 -c \"import dis; dis.dis('soma = a + b')\"`. Critério observável: dois `LOAD_NAME` empilham `a` e `b`, `BINARY_OP` consome os dois do topo e `STORE_NAME` guarda o resultado. Se a sua previsão tinha um registrador nomeado no lugar do topo da pilha, o modelo mental ainda é de máquina de registradores."
+    },
+    {
       "text": "Com o trio na cabeça, o runtime vira instrumento: `.pyc` inspecionado conta o que o Python realmente executa, flag da JVM ajusta pausa do coletor, flame graph separa quadro interpretado de compilado. E antes de otimizar, separe vazamento lógico de pressão de alocação, medir pausa do coletor sob carga mostra o preço real do conforto automático. Explica até o paradoxo do dia a dia: Python lento no loop puro e veloz na biblioteca (o miolo quente mora em C).",
       "type": "paragraph"
     },
@@ -23650,6 +23845,10 @@
     {
       "type": "paragraph",
       "text": "Este bloco é a usina deste campo: o que os outros escrevem em texto, ele transforma em instrução e executa. O bloco de interpretadores entregou a árvore; aqui essa árvore vira bytecode uma vez só, e o de compiladores fará o mesmo caminho com otimização e geração de código nativo. O de linker pega o resultado quando o destino é binário, e o de debug e o de perfilamento trabalham em cima do que roda. Fora do campo, o mesmo desenho reaparece em banco de dados que interpreta plano de consulta, em navegador e em qualquer sistema que troque um pouco de desempenho por portabilidade."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, o laço buscar-decodificar-executar é o mesmo que o Campo 5 mostrou no caminho de dados da CPU, e o heap que o coletor administra é o mesmo que o Campo 6 mostrou no processo. Uma camada acima, o compilador gera o bytecode e o JIT decide quando trocar a fita por código nativo, enquanto a Engenharia empacota esse runtime em containers e serviços. Sem a camada de baixo, a instrução não roda; sem a de cima, ninguém escolhe o que vale compilar."
     },
     {
       "type": "heading",
@@ -23797,6 +23996,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Estático checa antes; dinâmico etiqueta em execução"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Inferência preenche o que você omite"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Hindley-Milner unifica equações de tipo"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Soundness é a promessa de que o tipo não mente"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: contrato cedo ou contrato tarde"
     },
@@ -23817,6 +24041,14 @@
       "text": "Etapa 2 — Por dentro: o checador deduz, o genérico multiplica"
     },
     {
+      "type": "paragraph",
+      "text": "Preveja o tipo antes de rodar: qual é o tipo de `λx. x`? Sem anotação, o checador inventa uma variável de tipo e resolve a equação. A regra de aplicação é a ponte: $\\dfrac{\\Gamma \\vdash e_1 : \\tau_1 \\to \\tau_2 \\quad \\Gamma \\vdash e_2 : \\tau_1}{\\Gamma \\vdash e_1\\ e_2 : \\tau_2}$. Se o seu palpite foi depende, a resposta é para todo tipo, e é isso que o genérico do próximo bloco vai escrever."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja o tipo antes de rodar: qual é o tipo de `λx. x`? Sem anotação, o checador inventa uma variável de tipo e resolve a equação. A regra de aplicação é a ponte: $\\dfrac{\\Gamma \\vdash e_1 : \\tau_1 \\to \\tau_2 \\quad \\Gamma \\vdash e_2 : \\tau_1}{\\Gamma \\vdash e_1\\ e_2 : \\tau_2}$. Se o seu palpite foi depende, a resposta é para todo tipo, e é isso que o genérico do próximo bloco vai escrever."
+    },
+    {
       "text": "Tipo estático não precisa significar digitar tipo em tudo: a inferência preenche o óbvio unificando equações de tipo, você omite, o checador deduz, a segurança fica. E quando a mesma função serve para três tipos, o genérico evita a triplicação: uma definição com parâmetro de tipo, instanciada por uso concreto sem duplicar fonte. É o [compilador](https://pt.wikipedia.org/wiki/Compilador) trabalhando na passada semântica: entra árvore, saem garantias que viram layout e instrução. Cada geração trocou um pouco de flexibilidade por erro pego mais cedo.",
       "type": "paragraph"
     },
@@ -23834,6 +24066,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: a válvula do `any` e o modo estrito"
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada: crie `tipos.py` com `def dobro(x: int) -> int: return x * 2` e chame `dobro(\"a\")`; rode `mypy --strict tipos.py`. Critério observável: o mypy aponta a chamada com string antes de o programa rodar, e o Python sozinho só quebra em execução. Se o checador não reclamar, a anotação não está sendo lida."
     },
     {
       "text": "Toda tipagem gradual tem um alçapão: o `any` aceita qualquer valor e desliga a checagem local. O [TypeScript](https://pt.wikipedia.org/wiki/TypeScript) provou que tipos opcionais escalam sobre JavaScript dinâmico, e provou também o preço: cada `any` sem dono vira regra, e os juros chegam como erro de execução. A disciplina é simples: cada `any` merece comentário justificando a exceção, e o modo estrito ligado transforma uma tarde de correções mecânicas em suposições escondidas reveladas. Tipos não matam teste de lógica; matam a categoria inteira de erro de forma.",
@@ -23877,6 +24113,10 @@
         "Gradual + `any`, migração: contrato arquivo a arquivo, andaime com data para sair.",
         "Ownership, sem margem: memória e concorrência provadas antes de rodar."
       ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, cada tipo precisa de uma representação em memória, e o Campo 5 mostrou como inteiro, ponteiro e struct ocupam bytes com alinhamento e etiqueta. Uma camada acima, o compilador usa o tipo para gerar código e o Campo 10 estuda a lógica que sustenta a regra de inferência. Tipo é o contrato entre as duas: sem representação ele não roda, sem regra ele não prova."
     },
     {
       "type": "heading",
@@ -24006,6 +24246,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Função pura: mesma entrada, mesma saída"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Closure captura o ambiente onde nasceu"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Imutabilidade elimina a corrida"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Composição: pipeline no lugar de acumulador"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: por que abrir mão da atribuição"
     },
@@ -24024,6 +24289,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: map, filter, fold e closure"
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja a saída: `fs = [lambda: i for i in range(3)]; print([f() for f in fs])` imprime `[0, 1, 2]` ou `[2, 2, 2]`? A closure captura a variável, não o valor, então as três funções veem o mesmo `i` depois do laço, e a resposta é `[2, 2, 2]`. O cálculo lambda mostra por que: $(\\lambda x.\\, x + 1)\\ 2 \\rightarrow_\\beta 3$ substitui o argumento no corpo, e a substituição acontece no ambiente capturado, não no texto."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja a saída: `fs = [lambda: i for i in range(3)]; print([f() for f in fs])` imprime `[0, 1, 2]` ou `[2, 2, 2]`? A closure captura a variável, não o valor, então as três funções veem o mesmo `i` depois do laço, e a resposta é `[2, 2, 2]`. O cálculo lambda mostra por que: $(\\lambda x.\\, x + 1)\\ 2 \\rightarrow_\\beta 3$ substitui o argumento no corpo, e a substituição acontece no ambiente capturado, não no texto."
     },
     {
       "text": "Aqui função é valor de verdade: passa, retorna e combina como qualquer dado. O trio map/filter/fold resume o vocabulário (transformar, selecionar e resumir coleções sem loop manual) e lê como frase quando os nomes contam a história dos dados. A closure fecha o quadro capturando o ambiente do nascimento: contador e configurador sem classe, estado isolado em vez de global. É o mesmo mecanismo que o vídeo de closures do Código Fonte disseca: função mais ambiente capturado: pacote completo.",
@@ -24053,6 +24326,10 @@
       "text": "Etapa 3 — Na prática: preguiça estratégica e o teste de bolso"
     },
     {
+      "type": "paragraph",
+      "text": "Bancada: rode o laço acima e depois troque a lambda por `lambda i=i: i`. Critério observável: a primeira versão imprime `[2, 2, 2]` e a segunda imprime `[0, 1, 2]`; o argumento padrão congela o valor no momento da criação. Se a segunda ainda imprimir `[2, 2, 2]`, o default não foi aplicado à variável certa."
+    },
+    {
       "text": "A avaliação preguiçosa adia o cálculo até o valor ser necessário, e com isso expressa estruturas infinitas que linguagem estrita nem pronuncia, como a lista de todos os naturais filtrada sob demanda. O [Haskell](https://pt.wikipedia.org/wiki/Haskell_(linguagem_de_programa%C3%A7%C3%A3o)) radicalizou com pureza e preguiça por padrão em 1990. O mainstream importou o vocabulário aos poucos, map e filter viraram rotina, e linguagens como [Erlang](https://pt.wikipedia.org/wiki/Erlang_(linguagem_de_programa%C3%A7%C3%A3o)) provaram que imutabilidade escala em telecom. Saiba quando cada lado vence: nem objeto deus, nem pipeline de vinte estágios ilegível na mesma base.",
       "type": "paragraph"
     },
@@ -24078,6 +24355,10 @@
         "map/filter/fold: para que coleção vire frase, transformar, selecionar e resumir com nomes que contam a história.",
         "Avaliação preguiçosa: para que o infinito caiba, só calcula no uso, filtra os naturais sob demanda."
       ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, uma closure é um quadro de pilha que sobrevive ao retorno, exatamente o ambiente que o Campo 5 mostrou em assembly e o Campo 6 mostrou na pilha do processo. Uma camada acima, a imutabilidade do funcional é a armadura que a concorrência do próximo bloco usa para dispensar trava. Quem entende o quadro entende a closure; quem entende a closure entende por que o ator não compartilha estado."
     },
     {
       "type": "heading",
@@ -24211,6 +24492,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Thread: paralelismo com trava"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Async: espera cooperativa numa thread"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Ator: estado isolado por mensagem"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Canal: comunicação no lugar de memória"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: quatro armas, quatro datas"
     },
@@ -24237,6 +24543,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: event loop, ator e canal por dentro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja o tempo: cinco esperas de 0,1 s em sequência somam 0,5 s; as mesmas cinco com `gather` ficam perto de 0,1 s. O ganho não vem de mais CPU, vem de não ficar parado. O event loop agenda a continuação quando o I/O apronta, e a thread única só troca de tarefa nos pontos de `await`; se você enfiar uma conta pesada no meio, as cinco esperas viram fila e a previsão muda."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja o tempo: cinco esperas de 0,1 s em sequência somam 0,5 s; as mesmas cinco com `gather` ficam perto de 0,1 s. O ganho não vem de mais CPU, vem de não ficar parado. O event loop agenda a continuação quando o I/O apronta, e a thread única só troca de tarefa nos pontos de `await`; se você enfiar uma conta pesada no meio, as cinco esperas viram fila e a previsão muda."
     },
     {
       "text": "Quando o gargalo é espera de rede com pouca CPU, async/await é a arma: milhares de esperas cooperativas escritas como código sequencial legível, numa thread só. Por baixo mora o event loop, o laço que agenda a continuação conforme o I/O apronta, sem nada bloquear. O código do bloco prova o ganho: sequencial contra gather nas mesmas esperas, cronômetro na mão. Mas grave o limite: async em conta pesada de CPU só reordena a fila, paralelismo de verdade pede thread, processo ou máquina.",
@@ -24278,6 +24592,10 @@
       "text": "Etapa 3 — Na prática: medir antes de pregar"
     },
     {
+      "type": "paragraph",
+      "text": "Bancada: rode o `asyncio` do bloco e compare `sequencial` com `gather`. Critério observável: a saída é `0.50s vs 0.10s`; se a razão for perto de 1, o `gather` não foi aguardado ou as esperas estão bloqueando a thread. Depois troque `range(5)` por `range(2)` e preveja a nova razão antes de rodar."
+    },
+    {
       "text": "Na prática, pegue async quando o gargalo é espera, e prove cronometrando sequencial contra gather na mesma lista. Guarde [thread](https://pt.wikipedia.org/wiki/Thread_(computa%C3%A7%C3%A3o)) com trava para o miolo numérico que paraleliza conta de verdade. E quando a concorrência virar linguagem (goroutines, atores, async), o sistema operacional agradece: você parou de reinventar trava e passou a compor garantias.",
       "type": "paragraph"
     },
@@ -24308,6 +24626,10 @@
         "Canal (channel) com Goroutine: pipeline com etapas marcadas, pague definindo dono, ordem e fim.",
         "Híbrido de produção: async na borda, atores na sessão, canais no pipeline, cada gargalo com sua arma."
       ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, threads e event loop são escalonados pelo sistema operacional que o Campo 6 mostrou, com pilha, registradores e troca de contexto. Uma camada acima, atores e canais viram a base dos sistemas distribuídos que o Campo 12 estuda, e a Engenharia escolhe o modelo pelo gargalo do serviço. Async não cria CPU; ele só organiza a espera em cima do que o sistema já oferece."
     },
     {
       "type": "heading",
@@ -24453,6 +24775,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Linter analisa sem executar"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Formatter reescreve o estilo"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "LSP responde ao editor"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "DSL restringe a sintaxe ao domínio"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: o linter percorrendo a árvore"
     },
@@ -24478,6 +24825,14 @@
       "text": "Etapa 2 — Por dentro: a árvore respondendo no editor"
     },
     {
+      "type": "paragraph",
+      "text": "Preveja a decisão: com as regras `allow admin`, `allow revisor`, `deny tudo`, o papel `admin` recebe ALLOW ou DENY? A primeira regra que casa vence, então ALLOW; para `visita`, a busca atravessa as duas primeiras e para no DENY. Mover o `deny tudo` para o topo inverte as duas respostas, e é a prova de que ordem é semântica, não decoração. O avaliador percorre a lista como o visitor percorre a árvore."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja a decisão: com as regras `allow admin`, `allow revisor`, `deny tudo`, o papel `admin` recebe ALLOW ou DENY? A primeira regra que casa vence, então ALLOW; para `visita`, a busca atravessa as duas primeiras e para no DENY. Mover o `deny tudo` para o topo inverte as duas respostas, e é a prova de que ordem é semântica, não decoração. O avaliador percorre a lista como o visitor percorre a árvore."
+    },
+    {
       "text": "O LSP empacota linter e formatter como resposta a pedido do editor: completar, definir, renomear, o editor pergunta, o servidor responde, um protocolo único atende todos os editores. Por baixo é a mesma árvore de sempre, agora respondendo sob demanda em vez de cuspir binário. Ferramenta mora entre compilador e programador: come a mesma árvore do backend, mas responde pergunta. Regra própria, tipo vetar `input` sem validação, vira acordo de equipe em verificação automática, com mensagem que ensina em vez de punir.",
       "type": "paragraph"
     },
@@ -24495,6 +24850,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: uma língua por domínio"
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada: rode o avaliador de permissões do bloco e confira `ALLOW DENY`. Critério observável: `admin` cai na primeira regra e `visita` na última; mover o `deny tudo` para o topo produz `DENY DENY`. Se a ordem não mudou a resposta, o avaliador está pegando a última regra em vez da primeira."
     },
     {
       "text": "A [linguagem de domínio específico](https://pt.wikipedia.org/wiki/Linguagem_de_dom%C3%ADnio_espec%C3%ADfico) treina desenhar sintaxe mínima que resolve um domínio sem virar linguagem geral: [SQL](https://pt.wikipedia.org/wiki/SQL) para relacional, [expressão regular](https://pt.wikipedia.org/wiki/Express%C3%A3o_regular) para padrão, HTML para página. DSL externa vive em parser próprio; interna pega carona na sintaxe hospedeira com bloco e macro. E macro higiênica respeita escopo: expande sem capturar variável alheia, evitando o vazamento que assombra colagem ingênua de texto. Comece pequeno: uma regra, um teste, um time convencido, DSL mínima com gramática, avaliador e mensagem clara vale mais que página de documento que ninguém lê.",
@@ -24515,6 +24874,10 @@
     {
       "text": "No fim, a DSL séria ganha um interpretador embutido que roda a regra onde ela mora, sobre a árvore, com avaliador próprio. É o campo inteiro num objeto só: gramática lendo, tipos entendendo, eval executando, linter opinando. Quem atravessou autômato, gramática, AST, bytecode, tipos, paradigmas, funcional e concorrência reconhece cada peça, e nunca mais confunde ferramenta com mágica.",
       "type": "paragraph"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, o linter percorre a mesma AST que o parser do começo do campo construiu e que o Campo 5 mostrou virando instrução. Uma camada acima, o LSP responde ao editor e a Engenharia embute o resultado no CI e no code review. Ferramenta é o campo inteiro em modo de serviço: a árvore de baixo, o diagnóstico no meio e o produto em cima."
     },
     {
       "type": "heading",
@@ -35460,215 +35823,6 @@
       "text": "Pegue um hype atual e preencha numa página: trecho do Ciclo do hype, Fundamento usado, aposta escondida e veredito (fundo ou raso). Rode o placar da Etapa 3 em 3 novidades e anote os totais; execute uma Aposta barata na melhor pontuada neste fim de semana e registre o que doeu. Desenhe seu Mapa pessoal do ano com a tecnologia escolhida e o critério de abandono (nota mínima para continuar em dezembro). Checklist: ☐ 3 placares preenchidos ☐ 1 aposta barata rodada ☐ mapa do ano com critério de saída. Só avance com a página pronta, a prova exige 100%."
     }
   ],
-  "babbage-ada-motores": [
-    {
-      "type": "lede",
-      "text": "Antes de existir computador, dois projetos de latão e papel já tinham inventado a ideia dele, e por isso este bloco vem tão cedo no curso. Quase tudo o que você vai estudar depois descende destas duas máquinas: a instrução guardada fora do hardware, o [algoritmo](https://pt.wikipedia.org/wiki/Algoritmo) como receita exata e a dupla memória–processador. A história aqui é a de [Charles Babbage](https://pt.wikipedia.org/wiki/Charles_Babbage), que quis acabar com os erros das tabelas matemáticas, desenhou uma máquina que obedecia a [cartões perfurados](https://pt.wikipedia.org/wiki/Cart%C3%A3o_perfurado) e viu [Ada Lovelace](https://pt.wikipedia.org/wiki/Ada_Lovelace) escrever para ela o primeiro programa da história, software antes do computador."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 1 — A história primeiro: tabelas erradas e uma calculadora de engrenagens"
-    },
-    {
-      "type": "paragraph",
-      "text": "Imagine navegar com uma tabela de logaritmos errada: no século XIX, tabelas de navegação e astronomia eram calculadas à mão, e um erro de cópia virava naufrágio. [Babbage](https://pt.wikipedia.org/wiki/Charles_Babbage) (1791–1871), matemático inglês, propôs em 1822 a Máquina Diferencial nº 1: uma calculadora automática que computava polinômios pelo método das diferenças finitas, um truque que reduz multiplicações complicadas a somas sucessivas, perfeito para engrenagens. A construção avançou de 1822 a 1832 com dinheiro do governo britânico, mas a máquina nunca foi concluída: cara demais para a mecânica da época. Guarde o limite dela: a Diferencial sabia fazer UMA tarefa muito bem, era calculadora dedicada, não computador."
-    },
-    {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Drawing_for_a_Calculating_Machine_-_NARA_-_595511_%28page_6%29.jpg/500px-Drawing_for_a_Calculating_Machine_-_NARA_-_595511_%28page_6%29.jpg",
-      "alt": "Desenho da patente da máquina de calcular de Burroughs (1888)",
-      "caption": "A patente da somadora de Burroughs (1888): o sonho de tirar a conta da cabeça, décadas depois de Babbage.",
-      "credit": "Domínio público / Public domain, via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Drawing_for_a_Calculating_Machine_-_NARA_-_595511_(page_6).jpg"
-    },
-    {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Babbage_Difference_Engine_No._1_demonstration_piece_at_CHM.jpg/960px-Babbage_Difference_Engine_No._1_demonstration_piece_at_CHM.jpg",
-      "alt": "Peça de demonstração da Máquina Diferencial nº 1 de Babbage, no Computer History Museum",
-      "caption": "A Máquina Diferencial de Babbage ficou pela metade em vida dele: a peça montada décadas depois mostrou que o projeto funcionava, faltou quem financiasse a construção inteira.",
-      "credit": "Tomwsulcer — CC0 (Wikimedia Commons)",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Babbage_Difference_Engine_No._1_demonstration_piece_at_CHM.jpg"
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 2 — Por dentro: a Analítica e a divisão entre armazém e moinho"
-    },
-    {
-      "type": "paragraph",
-      "text": "Em 1837, Babbage concebeu algo muito maior: a [máquina analítica](https://pt.wikipedia.org/wiki/M%C3%A1quina_anal%C3%ADtica). Ela separava o “armazém” (guardar números) do “moinho” (operar sobre eles), a mesma divisão entre memória e processador que todo computador repete até hoje. E lia [cartões perfurados](https://pt.wikipedia.org/wiki/Cart%C3%A3o_perfurado) herdados do [tear de Jacquard](https://pt.wikipedia.org/wiki/Joseph-Marie_Jacquard): furo passa a ordem, sem furo não passa, com direito a repetir trechos (laços) e a desviar conforme o resultado (decisão condicional). Era o primeiro projeto de computador programável de uso geral: a mesma máquina, vários programas, bastando trocar os cartões. Como a Diferencial, nunca foi construída na época."
-    },
-    {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Jacquard_loom_cards.jpg/960px-Jacquard_loom_cards.jpg",
-      "alt": "Cartões perfurados do tear de Jacquard",
-      "caption": "Os cartões do tear de Jacquard (1804): o padrão do tecido virava furos no papel, programação antes do computador.",
-      "credit": "CC0, via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Jacquard_loom_cards.jpg"
-    },
-    {
-      "type": "paragraph",
-      "text": "A ambição era de outra escala: o armazém da Analítica previa guardar cerca de mil números de quarenta dígitos, e o moinho executava as quatro operações e comparações encadeadas por cartões. Trocar o maço de cartões trocava o problema resolvido, sem tocar no ferro, exatamente o que um computador moderno faz ao carregar outro executável. A armadilha é chamar a Analítica de “calculadora gigante”: a diferença decisiva não é o tamanho, é a separação entre instrução e dado. Como medir isso na prática? Localize, em qualquer sistema, onde ficam os dados e onde ficam as ordens; se estão misturados e imutáveis, ainda é Diferencial, não Analítica."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 3 — Na prática: escrever o programa para uma máquina que não existe"
-    },
-    {
-      "type": "paragraph",
-      "text": "[Ada Lovelace](https://pt.wikipedia.org/wiki/Ada_Lovelace) (1815–1852), matemática inglesa, traduziu em 1843 um artigo do italiano Menabrea sobre a Analítica, e as Notas que ela acrescentou ficaram maiores que o artigo. A Nota G traz, passo a passo, o cálculo dos números de Bernoulli para a máquina: o primeiro [algoritmo](https://pt.wikipedia.org/wiki/Algoritmo) da história, um programa completo escrito para um computador que só existia no papel. Ada enxergou além da conta: se a máquina manipula símbolos, ela poderia compor música ou desenhar, não apenas calcular. Software imaginado antes de existir hardware para rodá-lo."
-    },
-    {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Diagram_for_the_computation_of_Bernoulli_numbers.jpg/960px-Diagram_for_the_computation_of_Bernoulli_numbers.jpg",
-      "alt": "Diagrama da Nota G de Ada Lovelace",
-      "caption": "A Nota G de Ada (1843): o diagrama para calcular os números de Bernoulli na Máquina Analítica, o primeiro algoritmo publicado.",
-      "credit": "Domínio público / Public domain, via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Diagram_for_the_computation_of_Bernoulli_numbers.jpg"
-    },
-    {
-      "type": "paragraph",
-      "text": "Na prática, a ferramenta era o papel: um furo, uma ordem, e o maço de cartões na ordem certa era o programa inteiro. Você treina o mesmo formato sem perfurar nada, escrevendo uma tarefa de contas repetidas em três colunas: os valores que mudam, o passo que se repete e a condição de parada. Se a terceira coluna ficar vazia, você escreveu uma conta, não um programa."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o elo com a história da computação e com Turing"
-    },
-    {
-      "type": "paragraph",
-      "text": "Este tópico aprofunda a Etapa 3 da história da computação e prepara o próximo passo, as [máquinas de Turing](https://pt.wikipedia.org/wiki/M%C3%A1quina_de_Turing): antes de formalizar o que é computável, você vê o que é programar, instrução guardada, algoritmo exato, máquina que decide. Serve para responder com segurança “o que é um programa?” e para reconhecer, em qualquer computador moderno, a dupla que nasceu aqui: onde se guarda (armazém, hoje memória) e onde se opera (moinho, hoje processador)."
-    },
-    {
-      "type": "paragraph",
-      "text": "Para medir o que ficou, aplique o teste das três perguntas: onde mora a instrução em cada máquina? qual a diferença entre uma calculadora dedicada e uma máquina programável? e por que armazém e moinho reaparecem como memória e CPU? Se as três respostas saem sem consulta, você tem a base conceitual de arquitetura antes de estudar arquitetura. Se travar em duas, releia a etapa da máquina correspondente, datas sozinhas não respondem nenhuma prova deste currículo."
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "Diferencial × Analítica: calculadora de uma tarefa contra máquina programável, a diferença entre função fixa e programa.",
-        "Cartão perfurado: a instrução mora fora da máquina, ancestral direto do arquivo de programa.",
-        "Nota G: passos exatos para uma classe inteira de casos (Bernoulli), o molde de todo algoritmo que você vai escrever.",
-        "Armazém e moinho: guardar contra operar, memorize a dupla, ela reaparece como memória e CPU em arquitetura."
-      ]
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 5 — Armadilhas clássicas: nem calculadora gigante, nem heroína de romance"
-    },
-    {
-      "type": "paragraph",
-      "text": "Os números dão a medida do fracasso: o projeto previa números de vinte dígitos, chegou a cerca de 25 mil peças e consumiu mais de 17 mil libras do governo entre 1822 e 1832, e ainda assim nunca ficou pronta, porque a mecânica de então não sustentava a precisão exigida. A armadilha aqui é julgar o projeto pelo resultado pronto: a Diferencial não era um computador, era uma calculadora dedicada. Para medir se você entendeu o conceito, faça a pergunta de controle: ela aceitava um programa diferente? Se a resposta é não, você está diante de função fixa, não de máquina programável."
-    },
-    {
-      "type": "paragraph",
-      "text": "O programa da Nota G não calcula um número isolado: calcula uma sequência inteira, com repetição de trechos e desvios condicionais, o que hoje chamaríamos de laço e ramificação sobre uma tabela de resultados intermediários. Ada percebeu o salto conceitual antes de a máquina existir: símbolos, não só quantidades. A armadilha é romântica e custosa: celebrar Ada como “a primeira programadora” e perder o argumento. O que ela deixou foi um método, especificar a classe inteira de casos e os passos exatos antes de codar. Meça seu domínio traduzindo este passo: descreva, sem código, os passos que somam os números de 1 a 100. Se a receita funciona para qualquer N, você escreveu um algoritmo, não um exemplo."
-    },
-    {
-      "type": "paragraph",
-      "text": "Uma terceira armadilha é ler 1843 com o vocabulário de hoje. Ada escreveu sobre símbolos e música, mas não falou em memória que guarda o programa nem em velocidade eletrônica, ideias de cem anos depois. Inflar o que ela previu é o erro espelhado de apagá-la da história."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 6 — Exemplo guiado: montar a tabela dos quadrados só somando"
-    },
-    {
-      "type": "list",
-      "ordered": true,
-      "items": [
-        "Escreva no papel as cinco primeiras respostas: 1, 4, 9, 16 e 25, os quadrados de 1 a 5.",
-        "Calcule as diferenças entre vizinhos: 4 menos 1 dá 3, 9 menos 4 dá 5, 16 menos 9 dá 7, 25 menos 16 dá 9.",
-        "Repare que as diferenças sobem de 2 em 2. Some 2 à última diferença e some esse resultado ao último quadrado.",
-        "Faça a linha seguinte à mão: 9 mais 2 dá 11, e 25 mais 11 dá 36, então 6 ao quadrado é 36.",
-        "Verificação: confira a linha de baixo multiplicando 7 por 7. Se a diferença nova deu 13 e o último valor deu 49, o método está certo. A Máquina Diferencial nº 1 fazia essa mesma conta com engrenagens no lugar do lápis."
-      ]
-    },
-    {
-      "type": "timeline",
-      "title": "Linha do tempo",
-      "items": [
-        {
-          "year": "1822",
-          "title": "Máquina Diferencial nº 1",
-          "text": "Babbage propõe a calculadora automática de tabelas pelo método das diferenças; a obra anda até 1832 e para, calculadora dedicada, não programável, com cerca de 25 mil peças."
-        },
-        {
-          "year": "1837",
-          "title": "Máquina Analítica",
-          "text": "Babbage concebe a máquina programável: armazém e moinho, cartões perfurados, laços e decisão condicional, o desenho do computador de uso geral que nunca chegou a ser construído."
-        },
-        {
-          "year": "1843",
-          "title": "Nota G de Ada",
-          "text": "Ada publica a tradução com as Notas; a Nota G traz o algoritmo dos números de Bernoulli, o primeiro programa, escrito para uma máquina de papel que só existia no projeto."
-        },
-        {
-          "year": "1871",
-          "title": "Legado",
-          "text": "Babbage morre sem ver as máquinas prontas; no século seguinte, programa, algoritmo e a dupla memória-processador viram a base de toda a computação moderna."
-        }
-      ]
-    },
-    {
-      "type": "keyTerms",
-      "title": "Conceitos-chave",
-      "items": [
-        {
-          "term": "Máquina Diferencial",
-          "text": "A calculadora dedicada de 1822, que somava por diferenças finitas e sabia fazer uma tarefa só."
-        },
-        {
-          "term": "Máquina Analítica",
-          "text": "O projeto de 1837 com armazém, moinho e cartões: a mesma máquina rodando vários programas."
-        },
-        {
-          "term": "Cartão perfurado",
-          "text": "A instrução guardada fora da máquina, furo passa e sem furo não passa, herdada do tear de Jacquard."
-        },
-        {
-          "term": "Nota G",
-          "text": "O primeiro algoritmo publicado (1843): os passos exatos de Ada para calcular os números de Bernoulli."
-        },
-        {
-          "term": "Armazém e moinho",
-          "text": "A dupla de Babbage que reaparece em todo computador como memória e processador."
-        }
-      ]
-    },
-    {
-      "type": "figures",
-      "title": "Atores: a máquina que existiu no papel",
-      "items": [
-        {
-          "name": "[Charles Babbage](https://pt.wikipedia.org/wiki/Charles_Babbage)",
-          "years": "1791–1871",
-          "role": "Analítica · 1837",
-          "text": "Desenhou o computador mecânico completo que nunca financiaram: roube a separação entre a ideia e a máquina."
-        },
-        {
-          "name": "[Ada Lovelace](https://pt.wikipedia.org/wiki/Ada_Lovelace)",
-          "years": "1815–1852",
-          "role": "Primeiro algoritmo · 1843",
-          "text": "Percebeu que a máquina podia manipular símbolo, não só número: roube a pergunta sobre o que a máquina faz além da conta."
-        },
-        {
-          "name": "[Gottfried Leibniz](https://pt.wikipedia.org/wiki/Gottfried_Leibniz)",
-          "years": "1646–1716",
-          "role": "Cálculo e binário · 1679",
-          "text": "Sonhou com uma máquina que calculasse raciocínios e formalizou o binário: roube o sonho grande com a notação certa."
-        }
-      ]
-    },
-    {
-      "type": "video",
-      "youtubeId": "35MwtZ5MKjM",
-      "title": "O Primeiro Computador do Mundo - Charles Babbage & Ada Lovelace - Documentário"
-    },
-    {
-      "type": "callout",
-      "title": "Como estudar este verbete",
-      "text": "Reconte em voz alta a cadeia 1822 → 1837 → 1843 → 1871, explicando o que cada data inventou (tabela automática, máquina programável, primeiro programa, legado). Depois defina os cinco conceitos-chave sem olhar e responda: onde mora a instrução em cada máquina? A armadilha que mais custa pontos é decorar as datas sem causa, volte à seção da máquina sempre que travar, porque a prova exige 100%."
-    }
-  ],
   "transistor-moore": [
     {
       "type": "lede",
@@ -42782,6 +42936,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Raízes: pilha, globais e registradores"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Refcount libera na hora, mas não vê ciclo"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Mark-sweep pinta o alcançável e varre o resto"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Geracional aposta que a maioria morre jovem"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: quando o free virou problema"
     },
@@ -42794,16 +42973,22 @@
       "text": "Etapa 2 — Por dentro: raízes, marcação e varredura"
     },
     {
+      "type": "paragraph",
+      "text": "Preveja antes de rodar: dois objetos que apontam um para o outro, sem nenhuma variável externa apontando para eles, têm contador de referências 1 cada. O refcount os considera vivos para sempre; o mark-sweep, partindo das raízes, não os alcança. A conta é $rc(A)=1$ e $rc(B)=1$, mas o conjunto alcançável é vazio, e é essa diferença entre ter referência e ser alcançável que separa os dois algoritmos."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja antes de rodar: dois objetos que apontam um para o outro, sem nenhuma variável externa apontando para eles, têm contador de referências 1 cada. O refcount os considera vivos para sempre; o mark-sweep, partindo das raízes, não os alcança. A conta é $rc(A)=1$ e $rc(B)=1$, mas o conjunto alcançável é vazio, e é essa diferença entre ter referência e ser alcançável que separa os dois algoritmos."
+    },
+    {
       "text": "O coletor por rastreio começa com uma pergunta humilde: por onde eu começo a procurar? A resposta são as raízes (roots): as variáveis locais na pilha, as globais e o conteúdo dos registradores, tudo que o programa alcança sem passar pelo [heap](https://pt.wikipedia.org/wiki/Heap). O campo de marcação (mark) caminha a partir delas, seguindo referência por referência e carimbando cada objeto alcançável como vivo; o que termina sem carimbo, por definição, ninguém mais alcança. O campo de varredura (sweep) percorre então o heap liberando tudo que ficou sem carimbo. É o algoritmo que [John McCarthy](https://pt.wikipedia.org/wiki/John_McCarthy) inventou para o [Lisp](https://pt.wikipedia.org/wiki/Lisp): simples de explicar, e dono da definição mais honesta de lixo que existe, lixo é o inalcançável.",
       "type": "paragraph"
     },
     {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Besom_broom.jpg/500px-Besom_broom.jpg",
-      "alt": "Uma vassoura de ramos apoiada, sem ninguém.",
-      "caption": "A vassoura da coleta: achar o que está vivo é o trabalho difícil, e o que sobra é varrido de uma vez, exatamente o ciclo marca e varre do coletor de lixo.",
-      "credit": "Foto de Esc861, domínio público, via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Besom_broom.jpg"
+      "type": "svg",
+      "id": "gc-mark-sweep",
+      "alt": "Diagrama do mark-sweep: raízes alcançam objetos vivos e uma ilha cíclica inalcançável é varrida",
+      "caption": "Mark-sweep em duas fases: o que a raiz alcança fica marcado; a ilha X↔Y, com ref=1 nos dois, não é alcançável e cai na varredura."
     },
     {
       "text": "O problema é que ninguém pode mexer nos móveis durante a faxina: o coletor clássico paralisa todas as threads do programa, o famoso stop-the-world, para o grafo não mudar no meio da marcação. Em programa pequeno a pausa é um piscar de olhos; num servidor com gigabytes de heap, é uma tossida que o usuário sente. Daí o dilema clássico da área, que vale decorar: vazão (throughput) contra latência, varrer tudo de uma vez recicla muito por segundo, mas trava o programa; varrer aos poucos, com coletores incrementais e concorrentes, encurta cada pausa, mas cobra manutenção constante. E há o entulho: a varredura solta buracos espalhados, então muitos coletores compactam depois, arrastam os sobreviventes para um canto, eliminando a [fragmentação](https://pt.wikipedia.org/wiki/Fragmenta%C3%A7%C3%A3o) externa que o verbete do malloc apresentou.",
@@ -42830,6 +43015,10 @@
       "text": "Etapa 3 — Na prática: medir a coleta antes de reclamar"
     },
     {
+      "type": "paragraph",
+      "text": "Bancada: rode o `gc_demo.py` do fim do bloco e leia dois números. Critério observável: `gc.collect()` devolve dois objetos recolhidos e o contador volta a `(0, 0, 0)`; se voltar zero, os objetos ainda estão alcançáveis e o teste montou o ciclo errado. A pausa medida em milissegundos é o preço que o programa paga pela faxina."
+    },
+    {
       "ordered": false,
       "type": "list",
       "items": [
@@ -42850,6 +43039,10 @@
     {
       "text": "Este verbete é a continuação direta do anterior: lá, o [malloc](https://pt.wikipedia.org/wiki/Malloc) manual cobrava disciplina e punia o deslize com vazamento, liberação dupla e uso-após-liberar; aqui, o coletor aposenta duas dessas três categorias de bug, sem free manual, não há double free nem use-after-free clássico. Mas guarde a frase que separa júnior de pleno: GC automatiza a liberação, não o esquecimento. Toda referência que você mantém sem querer (listener registrado e nunca removido, cache sem expiração, coleção estática que só cresce) segura o objeto como vivo, e o coletor, obediente, jamais o toca: é o vazamento lógico, invisível ao GC. E há o outro lado do balcão: o [C++](https://pt.wikipedia.org/wiki/C%2B%2B) com RAII e o Rust com ownership liberam no fim do escopo, de forma determinística e sem pausas, disciplina manual em troca de latência previsível. Por isso jogo, áudio e trading de alta frequência fogem do GC, enquanto aplicação web o abraça: a escolha é entre previsibilidade e conforto, e um bom engenheiro sabe o preço dos dois.",
       "type": "paragraph"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, o coletor trabalha sobre o heap e a pilha que o Campo 5 mostrou no layout de memória do C e o Campo 6 mostrou no espaço de endereçamento do processo; raiz é exatamente um ponteiro vivo nesses quadros. Uma camada acima, o runtime da linguagem negocia pausa e vazão com o serviço, e a Engenharia transforma esse orçamento de latência em SLO. Quem entende a camada de baixo prevê a pausa; quem entende a de cima decide se ela cabe no contrato."
     },
     {
       "type": "heading",
@@ -44471,6 +44664,31 @@
       "text": "E se programar fosse descrever o mundo em vez de mandar na máquina? Na [programação lógica](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_l%C3%B3gica), você declara fatos e regras (quem é pai de quem, o que implica o quê) e faz perguntas: o resto é com o motor de prova, que casa padrões por unificação e explora alternativas com [retrocesso](https://pt.wikipedia.org/wiki/Retrocesso). Este bloco apresenta o terceiro canto do mapa dos paradigmas: o [Prolog](https://pt.wikipedia.org/wiki/Prolog) de 1972, o corte que poda a busca, e os herdeiros disciplinados, o [Datalog](https://pt.wikipedia.org/wiki/Datalog) e o [SQL](https://pt.wikipedia.org/wiki/SQL) recursivo."
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Fato: cláusula verdadeira por declaração"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Regra: cabeça se corpo"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Unificação liga variáveis por padrão"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Backtracking e corte controlam a busca"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: de Robinson ao Prolog de Marseille"
     },
@@ -44485,6 +44703,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: fatos, regras, consultas e unificação"
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja se termina: `avo(X, Z) :- avo(X, Y), progenitor(Y, Z).` coloca o objetivo recursivo antes do fato. O motor tenta provar `avo` de novo, e a busca desce sem nunca encolher a pergunta, então não termina. A ordem dos objetivos é semântica: trocar para `progenitor(X, Y), avo(Y, Z)` faz o caso base aparecer. Unificar é casar padrões, e a substituição $\\{X \\mapsto maria,\\ Y \\mapsto jose\\}$ é o que liga a consulta ao fato."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja se termina: `avo(X, Z) :- avo(X, Y), progenitor(Y, Z).` coloca o objetivo recursivo antes do fato. O motor tenta provar `avo` de novo, e a busca desce sem nunca encolher a pergunta, então não termina. A ordem dos objetivos é semântica: trocar para `progenitor(X, Y), avo(Y, Z)` faz o caso base aparecer. Unificar é casar padrões, e a substituição $\\{X \\mapsto maria,\\ Y \\mapsto jose\\}$ é o que liga a consulta ao fato."
     },
     {
       "type": "paragraph",
@@ -44505,6 +44731,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: o trace, o corte verde e o corte vermelho"
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada: rode `familia.pl` e consulte `avo(maria, ana).`, `avo(ana, maria).` e `avo(maria, X).`. Critério observável: as respostas são `true`, `false` e `X = maria`, nesta ordem. Depois mova o objetivo recursivo para antes do fato e veja a busca não terminar, que é a prova de que a ordem importa."
     },
     {
       "type": "paragraph",
@@ -44539,6 +44769,10 @@
         "Backtracking e corte ([retrocesso](https://pt.wikipedia.org/wiki/Retrocesso)): a máquina tenta, falha e volta sozinha; o ! poda pontos de escolha, verde otimiza, vermelho muda o sentido.",
         "Herança disciplinada ([Datalog](https://pt.wikipedia.org/wiki/Datalog), [SQL](https://pt.wikipedia.org/wiki/SQL)): sem corte e sempre terminando no Datalog; WITH RECURSIVE como regra da avó dentro do banco."
       ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, a busca em profundidade do Prolog é a mesma recursão que o Campo 3 mostrou em algoritmos e a mesma pilha que o Campo 5 mostrou em assembly. Uma camada acima, o Datalog corta o poder para garantir término e vira base de banco dedutivo, enquanto a Teoria do Campo 10 estuda a resolução que sustenta a prova. O motor lógico é a ponte entre a recursão que você já sabe e a prova que a teoria formaliza."
     },
     {
       "type": "heading",
@@ -44658,6 +44892,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Genérico: uma definição, muitos tipos"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Bound: o que T precisa saber fazer"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Monomorfização copia; apagamento compartilha"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Despacho estático ou por tabela"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: herança ou capacidade"
     },
@@ -44680,6 +44939,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: monomorfização contra apagamento de tipos"
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja o erro: `fn maior<T>(xs: &[T]) -> T` sem bound compila? Não, porque o corpo precisa comparar elementos e o compilador não sabe se `T` sabe comparar. O contrato se escreve $\\text{Ord}\\ \\alpha \\Rightarrow \\alpha \\to \\alpha \\to \\text{Bool}$, e o bound é a parte esquerda da seta. Sem ele, o genérico é uma promessa que o corpo não consegue cumprir."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja o erro: `fn maior<T>(xs: &[T]) -> T` sem bound compila? Não, porque o corpo precisa comparar elementos e o compilador não sabe se `T` sabe comparar. O contrato se escreve $\\text{Ord}\\ \\alpha \\Rightarrow \\alpha \\to \\alpha \\to \\text{Bool}$, e o bound é a parte esquerda da seta. Sem ele, o genérico é uma promessa que o corpo não consegue cumprir."
     },
     {
       "type": "paragraph",
@@ -44706,6 +44973,10 @@
       "text": "Etapa 3 — Na prática: bounds na porta, genérico no miolo"
     },
     {
+      "type": "paragraph",
+      "text": "Bancada: compile `fn maior<T: Ord>(xs: &[T]) -> &T` e depois remova o `: Ord`. Critério observável: o `rustc` devolve `E0277` apontando que `T` não implementa `Ord`, e a mensagem nomeia o bound que falta. Se o erro não citar `Ord`, o corpo não chegou a comparar nada."
+    },
+    {
       "text": "Genérico sem limite aceita tudo, inclusive o que não deveria. Por isso existem os bounds: restrições que dizem \"T pode ser qualquer tipo, desde que... saiba ordenar, somar, clonar\". Em Rust, isso se escreve com traits (fn maior<T: Ord>), que são conjuntos de métodos que um tipo promete implementar, com tipos associados para saídas ligadas ao implementador, como Iterator::Item, que diz qual elemento cada iterador produz. Mas genérico demais também adoece o projeto: mensagens de erro de template em [C++](https://pt.wikipedia.org/wiki/C%2B%2B) ficaram lendárias pelo tamanho, binários inchados estouram cache e deploy, e abstrair antes do segundo caso real congela decisões no escuro, prefira o tipo concreto legível ao quebra-cabeça que só o autor decifra. Este verbete vem após programacao-logica, no campo de Linguagens: ali você declarou relações sem dar passos, aqui você escreve algoritmos que servem a muitos tipos sem abrir mão da checagem do [sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos).",
       "type": "paragraph"
     },
@@ -44730,6 +45001,10 @@
       ],
       "ordered": false,
       "type": "list"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, monomorfização e `dyn Trait` são decisões de layout e despacho, com cópia de código ou tabela de ponteiros que o Campo 5 mostrou em memória e o Campo 6 mostrou em processo. Uma camada acima, o sistema de tipos do bloco anterior fornece o contrato, e a Engenharia escolhe entre binário maior e chamada mais lenta. Genérico é a ponte entre a prova de tipo e o custo de execução."
     },
     {
       "type": "heading",
@@ -44849,6 +45124,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Exceção separa o caminho feliz"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Código de erro obriga a checar"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Result/Option tornam a falha valor"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Propagação e retry seguem o contrato"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: do ON-unit do PL/I ao try/catch"
     },
@@ -44873,6 +45173,14 @@
       "text": "Etapa 2 — Por dentro: erro como valor: `Result` e `Option`"
     },
     {
+      "type": "paragraph",
+      "text": "Preveja o desfecho: uma exceção lançada sem `catch` sobe a pilha e aborta o programa com rastreamento, ou é ignorada? Ela sobe até o topo e derruba o processo, e é por isso que o `catch` vazio é pior que o crash: esconde o sintoma sem tratar a causa. A conta do risco justifica o cuidado: com falha de 1% por chamada e 100 chamadas, a chance de pelo menos uma falhar é $1 - 0{,}99^{100} \\approx 0{,}63$, ou 63%."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja o desfecho: uma exceção lançada sem `catch` sobe a pilha e aborta o programa com rastreamento, ou é ignorada? Ela sobe até o topo e derruba o processo, e é por isso que o `catch` vazio é pior que o crash: esconde o sintoma sem tratar a causa. A conta do risco justifica o cuidado: com falha de 1% por chamada e 100 chamadas, a chance de pelo menos uma falhar é $1 - 0{,}99^{100} \\approx 0{,}63$, ou 63%."
+    },
+    {
       "text": "A resposta oposta trata o erro como valor comum, não como evento extraordinário: a função devolve um envelope que diz sucesso-ou-fracasso, e o chamador é obrigado a abrir o envelope. É o Result com Ok ou Err, e o primo Option, que representa ausência sem o null ambíguo. A raiz vem da [programação funcional](https://pt.wikipedia.org/wiki/Programa%C3%A7%C3%A3o_funcional), onde tipos soma como Either e Maybe carregam o fracasso no próprio tipo, e o compilador barra quem esquece de olhar dentro do envelope.",
       "type": "paragraph"
     },
@@ -44883,6 +45191,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: a arma conforme o contrato"
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada: rode o exemplo do retry e conte as linhas de saída. Critério observável: duas linhas `capturado` e uma `resultado: dados`; se a terceira tentativa ainda falhar, o `raise` final aparece e o retry não cobriu o caso. Troque o limite para duas tentativas e preveja o desfecho antes de rodar."
     },
     {
       "type": "image",
@@ -44913,6 +45225,10 @@
       ],
       "ordered": false,
       "type": "list"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, a exceção é um salto que desenrola a pilha que o Campo 5 mostrou em assembly, pulando os quadros até o `catch`; a limpeza precisa acontecer antes desse salto. Uma camada acima, a API e o sistema distribuído transformam o mesmo erro em código de status, retry e idempotência. Quem entende o desenrolar da pilha entende por que o `finally` existe; quem entende o contrato escolhe entre exceção e valor."
     },
     {
       "type": "heading",
@@ -45036,6 +45352,31 @@
       "text": "Todo programador repete um padrão pela terceira vez e pensa em automatizar a repetição. A [metaprogramação](https://pt.wikipedia.org/wiki/Metaprograma%C3%A7%C3%A3o) é esse passo além: em vez de escrever o código, você escreve o programa que escreve o código, uma macro, um gerador ou um trecho executado pelo próprio [compilador](https://pt.wikipedia.org/wiki/Compilador) antes de o programa rodar. A motivação é sempre a mesma: transformar uma regra que hoje vive na sua cabeça (ou num arquivo de convenções) em algo que a máquina aplica sozinha, sem cópia manual e sem esquecimento, e é por isso que vale a pena entender onde essa automação ajuda e onde ela morde."
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Macro textual copia e cola"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Macro higiênica respeita o escopo"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Reflexão lê a estrutura em execução"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Derive e comptime geram código checado"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: do `#define` à macro higiênica"
     },
@@ -45074,6 +45415,14 @@
     },
     {
       "type": "paragraph",
+      "text": "Preveja a saída: com `#define MIN(a,b) ((a)<(b)?(a):(b))`, `int x=3, y=5; int m=MIN(x++, y);` imprime o quê? A macro expande o texto, então `x++` aparece duas vezes e `x` salta de 3 para 5, com `m` valendo 4. A armadilha é a diferença entre texto e semântica: a macro não sabe o que é incremento, e a expansão $MIN(x,y) \\rightarrow ((x)<(y)?(x):(y))$ mostra o copia-e-cola antes de qualquer compilador."
+    },
+    {
+      "type": "paragraph",
+      "text": "Preveja a saída: com `#define MIN(a,b) ((a)<(b)?(a):(b))`, `int x=3, y=5; int m=MIN(x++, y);` imprime o quê? A macro expande o texto, então `x++` aparece duas vezes e `x` salta de 3 para 5, com `m` valendo 4. A armadilha é a diferença entre texto e semântica: a macro não sabe o que é incremento, e a expansão $MIN(x,y) \\rightarrow ((x)<(y)?(x):(y))$ mostra o copia-e-cola antes de qualquer compilador."
+    },
+    {
+      "type": "paragraph",
       "text": "Nem toda metaprogramação acontece em compilação. A [reflexão](https://pt.wikipedia.org/wiki/Reflex%C3%A3o) deixa o programa examinar a própria estrutura em tempo de execução: listar métodos, ler anotações, instanciar classe pelo nome. Introspecção só lê; intercessão vai além e modifica, troca comportamento, injeta dependência, monta objeto a partir de configuração lida na hora. O ganho é flexibilidade (o plugin que aparece em runtime), o preço é o compilador perder a mão: ele não enxerga o alvo da chamada e desliga otimizações como inlining e devirtualização."
     },
     {
@@ -45087,6 +45436,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: comptime e a expansão às claras"
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada: rode `gcc -E min.c | grep 'int m'` e depois o binário. Critério observável: a expansão mostra `x++` duas vezes e o programa imprime `4 5`; se imprimir `3 4`, a macro foi reescrita como função e a armadilha desapareceu. Leia a expansão antes de rodar e preveja os dois números."
     },
     {
       "type": "paragraph",
@@ -45110,6 +45463,10 @@
         "Meça a expansão antes de confiar: `cargo expand`, `gcc -E` e comparação de binário revelam se a macro gerou código real ou só ruído.",
         "Macro injustificada é dívida: se uma função resolve, não crie macro, código gerado esconde lógica, piora a mensagem de erro e cobra juros de quem for ler depois."
       ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma camada abaixo, a macro textual roda antes do lexer e do parser que o Campo 5 mostrou na esteira de compilação, e a higiênica trabalha sobre a AST. Uma camada acima, a derivação gera código que o sistema de tipos checa, e a Engenharia proíbe macro por preguiça porque o erro aponta para código que ninguém escreveu. A fronteira entre expandir texto e gerar árvore é a mesma que separa o pré-processador do compilador."
     },
     {
       "type": "heading",
