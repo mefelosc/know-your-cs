@@ -375,7 +375,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c14',
     unlockAfter: ['c12'],
-    blockIds: ['html-css', 'javascript-dom', 'react-spa', 'frontend-web', 'backend-rest', 'docker-compose', 'hci-ux'],
+    blockIds: ['html-css', 'javascript-dom', 'react-spa', 'api-rest', 'autenticacao-web', 'acessibilidade-web', 'docker-compose', 'publicar-web'],
     pt: {
       name: 'Campo 14 — Aplicações web',
       tagline: 'Construir e publicar: da página ao serviço no ar.',

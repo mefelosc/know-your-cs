@@ -68,6 +68,9 @@ import RaftElectionLog from './svg/RaftElectionLog.svelte';
 import DefenseInDepthLayers from './svg/DefenseInDepthLayers.svelte';
 import PkiCertChain from './svg/PkiCertChain.svelte';
 import OAuth2AuthCodeFlow from './svg/OAuth2AuthCodeFlow.svelte';
+import DomEventLoop from './svg/DomEventLoop.svelte';
+import RestHttpCycle from './svg/RestHttpCycle.svelte';
+import DockerComposeLayers from './svg/DockerComposeLayers.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -130,5 +133,8 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'raft-election-log': RaftElectionLog,
   'defense-in-depth-layers': DefenseInDepthLayers,
   'pki-cert-chain': PkiCertChain,
-  'oauth2-auth-code-flow': OAuth2AuthCodeFlow
+  'oauth2-auth-code-flow': OAuth2AuthCodeFlow,
+  'dom-event-loop': DomEventLoop,
+  'rest-http-cycle': RestHttpCycle,
+  'docker-compose-layers': DockerComposeLayers
 };

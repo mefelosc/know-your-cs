@@ -1,0 +1,256 @@
+[
+  {
+    "type": "lede",
+    "text": "O bloco anterior terminou com uma tela que chama `fetch`. Este bloco constrói o outro lado: o contrato que diz qual endereço representa o quê, qual verbo muda o quê e qual código de status conta a história quando algo dá errado. Você vai subir uma API REST de verdade, com validação, SQL e erro legível, e testá-la com `curl` na sua máquina."
+  },
+  {
+    "type": "overview",
+    "title": "Quebra, modelo, ponte e bancada",
+    "items": [
+      {
+        "kind": "term",
+        "label": "Quebra: 200 para tudo esconde o erro",
+        "value": "01"
+      },
+      {
+        "kind": "term",
+        "label": "Modelo: recurso, verbo e status",
+        "value": "02"
+      },
+      {
+        "kind": "term",
+        "label": "Ponte: o contrato que o React consome",
+        "value": "03"
+      },
+      {
+        "kind": "term",
+        "label": "Bancada: API local com curl",
+        "value": "04"
+      }
+    ]
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 1 — A história primeiro: a web que virou contrato"
+  },
+  {
+    "type": "paragraph",
+    "text": "A web nasceu como documentos ligados por endereço, mas aplicativos precisaram de outra coisa: trocar dados, não páginas. O [HTTP](https://pt.wikipedia.org/wiki/HTTP) já tinha o essencial desde os anos 1990, um pedido com método e caminho, uma resposta com status e corpo. O que faltava era um vocabulário para usar esse protocolo sem inventar um dialeto por empresa. Em 2000, [Roy Fielding](https://pt.wikipedia.org/wiki/Roy_Fielding) descreveu na tese de doutorado o estilo arquitetural que chamou de [REST](https://pt.wikipedia.org/wiki/REST): recursos endereçáveis, interface uniforme e comunicação sem estado."
+  },
+  {
+    "type": "paragraph",
+    "text": "REST não é uma biblioteca nem um formato. É um conjunto de restrições que, quando respeitado, produz um sistema previsível: cada pedido carrega tudo o que o servidor precisa para responder, cada recurso tem um endereço estável e cada resposta usa os códigos que o protocolo já define. A parte que pegou foi a mais simples: usar os verbos do HTTP com o significado que eles já tinham. `GET` lê, `POST` cria, `PUT` substitui, `PATCH` altera em parte e `DELETE` remove."
+  },
+  {
+    "type": "paragraph",
+    "text": "A tensão que este bloco resolve aparece em todo time que cresce. A primeira versão da API responde `200 OK` para tudo, inclusive erro, e coloca `{\"erro\": \"...\"}` no corpo. O cliente precisa ler o corpo para saber se deu certo, o cache não funciona, o monitoramento não distingue falha de sucesso e o aplicativo mostra uma tela vazia sem explicar por quê. O contrato REST não é preciosismo: é o que permite que o navegador, o celular e o script de teste entendam a mesma resposta sem combinarmos nada por fora."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 2 — Por dentro: recurso, verbo, status e representação"
+  },
+  {
+    "type": "paragraph",
+    "text": "Um recurso é uma coisa que pode ser endereçada: um pedido, um item, uma pessoa. O caminho diz qual coisa (`/itens/42`), o verbo HTTP diz o que fazer com ela, e o status diz o que aconteceu. A representação é o formato do corpo, quase sempre [JSON](https://pt.wikipedia.org/wiki/JSON), e o cabeçalho `Content-Type` avisa qual é. O servidor não guarda a conversa entre um pedido e outro: se a autenticação importa, ela viaja em cada pedido, e é por isso que o estado do cliente não mora na memória do servidor."
+  },
+  {
+    "type": "image",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Http_request_telnet_ubuntu.png",
+    "alt": "Sessão de telnet na porta 80 com uma requisição GET escrita à mão e os cabeçalhos da resposta HTTP",
+    "caption": "Uma requisição HTTP escrita à mão no telnet: método, caminho, cabeçalhos e resposta. Todo framework esconde essa conversa, mas é ela que o contrato negocia.",
+    "credit": "TheJosh, domínio público, via Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Http_request_telnet_ubuntu.png"
+  },
+  {
+    "type": "svg",
+    "id": "rest-http-cycle",
+    "alt": "Diagrama do ciclo REST: o cliente envia POST /orders com autenticação, o servidor valida, grava no banco em uma transação e responde 201 com Location.",
+    "caption": "O ciclo completo de um POST: autenticação, validação, handler, transação no banco e 201 com Location. Se qualquer etapa falhar, o status muda e o corpo explica o motivo."
+  },
+  {
+    "type": "code",
+    "language": "http",
+    "code": "POST /itens HTTP/1.1\nHost: 127.0.0.1:8080\nContent-Type: application/json\nContent-Length: 28\n\n{\"nome\": \"cafe\", \"preco\": 5}\n\nHTTP/1.1 201 Created\nLocation: /itens/1\nContent-Type: application/json\n\n{\"id\": 1, \"nome\": \"cafe\", \"preco\": 5}"
+  },
+  {
+    "type": "paragraph",
+    "text": "Leia a resposta de baixo para cima: o status `201` diz que algo foi criado, o `Location` diz onde o recurso nasceu e o corpo devolve a representação criada. Um `201` sem `Location` obriga o cliente a adivinhar o endereço; um `200` no lugar do `201` esconde a criação. Os status têm famílias: `2xx` sucesso, `3xx` redirecionamento, `4xx` erro do cliente e `5xx` erro do servidor. Saber a família já elimina metade da dúvida na hora do incidente."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 3 — Na prática: uma API com validação, SQL e status honesto"
+  },
+  {
+    "type": "paragraph",
+    "text": "A API abaixo usa só a biblioteca padrão do Python e um banco SQLite em memória. Ela tem duas rotas de leitura, uma de criação e quatro respostas de erro diferentes, e roda em qualquer máquina sem instalar framework. Antes de rodar, preveja: o que acontece se o corpo chegar com `preco` negativo? O código responde `422` e explica o campo; se você previu `500`, a validação está no lugar errado."
+  },
+  {
+    "type": "code",
+    "language": "python",
+    "code": "import json, sqlite3\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\nDB = sqlite3.connect(':memory:', check_same_thread=False)\nDB.execute('CREATE TABLE itens (id INTEGER PRIMARY KEY, nome TEXT NOT NULL, preco REAL NOT NULL)')\n\nclass API(BaseHTTPRequestHandler):\n    def responder(self, status, corpo=None, headers=None):\n        dados = b'' if corpo is None else json.dumps(corpo).encode()\n        self.send_response(status)\n        self.send_header('Content-Type', 'application/json; charset=utf-8')\n        for chave, valor in (headers or {}).items():\n            self.send_header(chave, valor)\n        self.send_header('Content-Length', str(len(dados)))\n        self.end_headers()\n        self.wfile.write(dados)\n\n    def do_GET(self):\n        if self.path == '/itens':\n            linhas = DB.execute('SELECT id, nome, preco FROM itens ORDER BY id').fetchall()\n            self.responder(200, [{'id': i, 'nome': n, 'preco': p} for i, n, p in linhas])\n        elif self.path.startswith('/itens/'):\n            item = DB.execute('SELECT id, nome, preco FROM itens WHERE id = ?', (self.path.split('/')[-1],)).fetchone()\n            if item:\n                self.responder(200, {'id': item[0], 'nome': item[1], 'preco': item[2]})\n            else:\n                self.responder(404, {'erro': 'item nao encontrado'})\n        else:\n            self.responder(404, {'erro': 'rota nao encontrada'})\n\n    def do_POST(self):\n        if self.path != '/itens':\n            return self.responder(404, {'erro': 'rota nao encontrada'})\n        tamanho = int(self.headers.get('Content-Length', 0))\n        try:\n            dados = json.loads(self.rfile.read(tamanho) or b'{}')\n        except json.JSONDecodeError:\n            return self.responder(400, {'erro': 'JSON invalido'})\n        nome = str(dados.get('nome', '')).strip()\n        preco = dados.get('preco')\n        if not nome or not isinstance(preco, (int, float)) or preco <= 0:\n            return self.responder(422, {'erro': 'nome obrigatorio e preco positivo'})\n        cursor = DB.execute('INSERT INTO itens (nome, preco) VALUES (?, ?)', (nome, preco))\n        DB.commit()\n        self.responder(201, {'id': cursor.lastrowid, 'nome': nome, 'preco': preco},\n                       {'Location': f'/itens/{cursor.lastrowid}'})\n\nif __name__ == '__main__':\n    HTTPServer(('127.0.0.1', 8080), API).serve_forever()"
+  },
+  {
+    "type": "paragraph",
+    "text": "O ponto pedagógico está nas três linhas que separam sucesso de erro. `json.loads` pode falhar e vira `400`, porque o corpo nem é JSON. A validação de campo vira `422`, porque o JSON é válido mas a entidade não. O `INSERT` usa `?` no lugar de concatenar strings, e é isso que impede SQL injection: o driver manda o valor como dado, nunca como comando. O `Location` só aparece depois do `commit`, porque um `201` não deve apontar para um recurso que ainda não existe."
+  },
+  {
+    "type": "paragraph",
+    "text": "Rode a API em um terminal com `python3 api.py` e, em outro, exercite o contrato com `curl`. A ordem dos testes é a ordem do contrato: primeiro a leitura vazia, depois a criação, depois a leitura do que foi criado, e só então os erros. Se o `curl` de criação devolver `201` e o `GET` do `Location` devolver `200`, o caminho feliz está fechado."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 4 — Onde isto se encaixa e para que serve: as cinco decisões do contrato"
+  },
+  {
+    "type": "paragraph",
+    "text": "Uma API REST é feita de decisões pequenas e repetíveis. O recurso diz o substantivo, o verbo diz a ação, o status diz o resultado, a validação diz o que entra e o SQL diz o que fica. Quando uma dessas decisões fica implícita, o cliente inventa a regra e o bug nasce nos dois lados ao mesmo tempo. O bloco de autenticação, no próximo passo, vai acrescentar uma pergunta a esse contrato: quem está chamando?"
+  },
+  {
+    "type": "list",
+    "ordered": false,
+    "items": [
+      "Recurso no caminho: substantivo no plural (`/itens`, `/pedidos`), e o id quando a operação é sobre um só.",
+      "Verbo com significado: `GET` não muda nada, `POST` cria, `PUT` substitui, `PATCH` altera em parte e `DELETE` remove.",
+      "Status honesto: `201` com `Location` na criação, `204` sem corpo no delete, `400` para corpo inválido, `404` para ausente e `422` para regra de negócio.",
+      "Validação na borda: formato, obrigatoriedade e faixa antes de tocar no banco; o banco ainda tem constraints como última linha.",
+      "Persistência parametrizada: `INSERT` com `?` ou placeholder do driver, transação para operações compostas e índice para a consulta que a lista usa."
+    ]
+  },
+  {
+    "type": "paragraph",
+    "text": "A ligação com o bloco anterior é direta: o `fetch` do React espera um status e um corpo. Se a API devolve `200` com erro dentro, o componente precisa de um `if` que ninguém escreveu. Se devolve `422` com a lista de campos, o formulário consegue pintar o erro no campo certo. O contrato é o que permite os dois lados evoluírem sem surpresa."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 5 — Armadilhas clássicas: as cinco formas de mentir no status"
+  },
+  {
+    "type": "list",
+    "ordered": true,
+    "items": [
+      "Responder `200` para tudo: erro de validação vira corpo e o cliente não distingue sucesso de falha; use `4xx` e `5xx` com significado.",
+      "Concatenar entrada no SQL: `\"SELECT ... WHERE nome = '\" + nome` abre SQL injection; use parâmetros do driver.",
+      "Paginar por offset em lista que cresce: inserções deslocam as páginas e o cliente pula ou repete item; prefira cursor por chave ordenada.",
+      "Fazer uma consulta por item: o N+1 transforma uma lista de 50 em 51 idas ao banco; resolva com join ou carregamento em lote.",
+      "Deixar o retry duplicar: `POST` repetido depois de timeout cria dois pedidos; aceite uma chave de idempotência única e devolva o mesmo recurso."
+    ]
+  },
+  {
+    "type": "paragraph",
+    "text": "A quinta armadilha é a que mais aparece em produção porque o timeout é normal. O cliente não sabe se o pedido chegou, tenta de novo e o servidor obedece. A solução não é pedir para o cliente não tentar: é o servidor reconhecer a repetição. Uma coluna `chave_idempotencia TEXT UNIQUE` e um `SELECT` antes do `INSERT` resolvem o caso comum, e a segunda chamada devolve `200` com o recurso que a primeira criou."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 6 — Exemplo guiado: do contrato ao curl verde"
+  },
+  {
+    "type": "paragraph",
+    "text": "Exemplo guiado: acrescente um recurso `pedidos` à API, com `POST /pedidos` e `GET /pedidos/{id}`. O primeiro passo não é código, é a tabela do contrato: método, caminho, corpo, status de sucesso e status de erro. Preveja antes de rodar: qual status deve voltar quando o corpo tem `itens: []`? Se você respondeu `422`, a regra de negócio está na borda certa."
+  },
+  {
+    "type": "list",
+    "ordered": true,
+    "items": [
+      "Escreva o contrato: `POST /pedidos` recebe `{cliente, itens}` e devolve `201` com `Location`; lista vazia devolve `422`.",
+      "Valide na borda: tipo do cliente, lista com pelo menos um item, quantidade positiva e total calculado no servidor.",
+      "Grave em transação: insira o pedido, insira os itens e confirme com `commit`; se qualquer insert falhar, desfaça.",
+      "Teste o caminho feliz: `curl` de criação, leitura do `Location`, conferência do total e do status `201`.",
+      "Teste os erros: corpo inválido, lista vazia, id inexistente e repetição com a mesma chave de idempotência."
+    ]
+  },
+  {
+    "type": "code",
+    "language": "bash",
+    "code": "# sobe a API em um terminal\npython3 api.py\n\n# em outro terminal, exercita o contrato\ncurl -i http://127.0.0.1:8080/itens\ncurl -i -X POST http://127.0.0.1:8080/itens \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"nome\": \"cafe\", \"preco\": 5}'\ncurl -i http://127.0.0.1:8080/itens/1\ncurl -i -X POST http://127.0.0.1:8080/itens \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"nome\": \"\", \"preco\": -1}'"
+  },
+  {
+    "type": "paragraph",
+    "text": "O gabarito esperado: a primeira chamada devolve `200` com `[]`; a criação devolve `201` com `Location: /itens/1`; a leitura devolve `200` com o item; o corpo inválido devolve `422` com a mensagem do campo. Se o seu `201` vier sem `Location` ou o `422` vier como `500`, o contrato está mentindo e o cliente vai descobrir do jeito caro. Rode o ciclo inteiro depois de cada mudança, porque status é a parte da API que o teste de unidade do banco não vê."
+  },
+  {
+    "type": "timeline",
+    "title": "Quatro marcos do contrato HTTP",
+    "items": [
+      {
+        "year": "1996",
+        "title": "HTTP/1.0 é publicado",
+        "text": "A RFC 1945 consolida o pedido e a resposta que a web já usava, com métodos, cabeçalhos e códigos de status no formato que os frameworks repetem até hoje."
+      },
+      {
+        "year": "1999",
+        "title": "HTTP/1.1 vira norma",
+        "text": "A RFC 2616 padroniza conexões persistentes, cache e o conjunto de métodos que a API REST usa, incluindo PUT, DELETE e o cabeçalho Location."
+      },
+      {
+        "year": "2000",
+        "title": "Fielding descreve REST",
+        "text": "A tese de Roy Fielding nomeia o estilo arquitetural da web: recursos endereçáveis, interface uniforme e comunicação sem estado entre cliente e servidor."
+      },
+      {
+        "year": "2015",
+        "title": "HTTP/2 é padronizado",
+        "text": "A RFC 7540 multiplexa pedidos sobre uma conexão e mantém a semântica de métodos e status, provando que o contrato sobrevive à troca do transporte."
+      }
+    ]
+  },
+  {
+    "type": "keyTerms",
+    "title": "Cinco conceitos para reter",
+    "items": [
+      {
+        "term": "Recurso",
+        "text": "Coisa endereçável da API, representada por um caminho estável como /itens/42 e manipulada pelos verbos HTTP."
+      },
+      {
+        "term": "Verbo HTTP",
+        "text": "Método que diz o que fazer com o recurso: GET lê, POST cria, PUT substitui, PATCH altera em parte e DELETE remove."
+      },
+      {
+        "term": "Código de status",
+        "text": "Número de três dígitos que resume o resultado: 2xx sucesso, 3xx redirecionamento, 4xx erro do cliente e 5xx erro do servidor."
+      },
+      {
+        "term": "Validação",
+        "text": "Conferência de formato, obrigatoriedade e regra de negócio na borda da API, antes de tocar no banco de dados."
+      },
+      {
+        "term": "Idempotência",
+        "text": "Propriedade de uma operação que pode ser repetida sem mudar o resultado além da primeira aplicação, essencial para retry seguro."
+      }
+    ]
+  },
+  {
+    "type": "figures",
+    "title": "Três nomes do contrato",
+    "items": [
+      {
+        "name": "[Roy Fielding](https://pt.wikipedia.org/wiki/Roy_Fielding)",
+        "years": "1965–",
+        "role": "REST · 2000",
+        "text": "Cientista da computação e coautor da especificação HTTP, descreveu em 2000 o estilo REST na tese de doutorado que virou a referência de APIs da web."
+      },
+      {
+        "name": "[REST](https://pt.wikipedia.org/wiki/REST)",
+        "years": "2000",
+        "role": "Estilo arquitetural",
+        "text": "Conjunto de restrições para sistemas distribuídos, com recursos endereçáveis, interface uniforme e servidor sem estado, que o HTTP realiza de forma natural."
+      },
+      {
+        "name": "[HTTP](https://pt.wikipedia.org/wiki/HTTP)",
+        "years": "1991",
+        "role": "O protocolo",
+        "text": "O protocolo de pedido e resposta da web, com métodos, cabeçalhos e códigos de status, é o transporte sobre o qual quase toda API REST é construída."
+      }
+    ]
+  },
+  {
+    "type": "video",
+    "youtubeId": "9SbUPqKEWcY",
+    "title": "O que é uma API REST? Entenda tudo sobre API, HTTP e RESTful (Matheus Battisti)"
+  },
+  {
+    "type": "callout",
+    "title": "Mão na massa",
+    "text": "Suba a API da Etapa 3 e acrescente o recurso `pedidos` com `POST /pedidos` e `GET /pedidos/{id}`. O contrato precisa de `201` com `Location` na criação, `422` para lista vazia e `404` para id inexistente. Quatro provas antes de dizer que acabou: (1) `curl -i` mostra o status e o `Location` corretos; (2) o total do pedido é calculado no servidor e confere com a soma dos itens; (3) o mesmo `POST` repetido com a mesma chave de idempotência não cria dois pedidos; (4) um nome com aspas e ponto e vírgula não altera o SQL. Dica: [Métodos HTTP na MDN](https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Methods) é a referência curta para conferir o significado de cada verbo antes de inventar o seu."
+  }
+]

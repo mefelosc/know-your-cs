@@ -1,0 +1,258 @@
+[
+  {
+    "type": "lede",
+    "text": "A API do bloco anterior responde a qualquer um. Este bloco acrescenta a pergunta que falta: quem está chamando? Você vai entender o que um cookie de sessão carrega, por que `HttpOnly` e `SameSite` importam, o que CSRF e CORS realmente bloqueiam e quando um JWT resolve o problema em vez de criar outro."
+  },
+  {
+    "type": "overview",
+    "title": "Quebra, modelo, ponte e bancada",
+    "items": [
+      {
+        "kind": "term",
+        "label": "Quebra: o token no localStorage",
+        "value": "01"
+      },
+      {
+        "kind": "term",
+        "label": "Modelo: sessão, cookie e JWT",
+        "value": "02"
+      },
+      {
+        "kind": "term",
+        "label": "Ponte: o HTTPS que o deploy vai pedir",
+        "value": "03"
+      },
+      {
+        "kind": "term",
+        "label": "Bancada: login e logout no curl",
+        "value": "04"
+      }
+    ]
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 1 — A história primeiro: o estado que a web não queria ter"
+  },
+  {
+    "type": "paragraph",
+    "text": "O HTTP nasceu sem memória. Cada pedido era independente, e isso era uma virtude: um servidor podia atender milhões de clientes sem guardar quem era quem. O comércio na web, porém, precisava de carrinho, login e preferência. Em 1994, Lou Montulli, engenheiro da Netscape, propôs um pedaço de estado que o navegador guardaria e devolveria ao servidor: o cookie. A ideia resolvia o carrinho e, sem querer, criava a base da sessão moderna."
+  },
+  {
+    "type": "paragraph",
+    "text": "Em 1995 a Netscape lançou o SSL, que mais tarde virou [TLS](https://pt.wikipedia.org/wiki/Transport_Layer_Security), para cifrar o canal e impedir que o cookie de sessão fosse lido no caminho. Em 2015, o [JWT](https://pt.wikipedia.org/wiki/JSON_Web_Token) virou RFC 7519, oferecendo um token assinado que o servidor não precisa armazenar. Em 2016, o atributo `SameSite` entrou nos navegadores para reduzir CSRF, e em 2020 o Chrome passou a tratar `SameSite=Lax` como padrão."
+  },
+  {
+    "type": "paragraph",
+    "text": "A tensão que este bloco resolve é uma escolha mal feita que virou hábito. Muitos tutoriais mandam guardar o token no `localStorage` e anexar `Authorization: Bearer` em cada `fetch`. Funciona, até o dia em que um script injetado na página lê o token e o envia para outro domínio. O problema não é o JWT, é o lugar onde ele mora. Entender o que cada mecanismo protege é o que separa uma sessão de um vazamento."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 2 — Por dentro: sessão, cookie e as três bandeiras"
+  },
+  {
+    "type": "paragraph",
+    "text": "Autenticação responde quem é você; autorização responde o que você pode fazer. Na sessão clássica, o servidor guarda os dados do usuário e entrega ao navegador um identificador opaco. O navegador devolve esse identificador em cada pedido, dentro de um cookie. O servidor olha o identificador, encontra a sessão e sabe quem está chamando. O cookie não carrega o usuário: carrega a chave do armário."
+  },
+  {
+    "type": "image",
+    "src": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Cookie-sniffing.svg",
+    "alt": "Diagrama de roubo de cookie por escuta na rede: o atacante observa a conexão e copia o cookie",
+    "caption": "Um cookie sem `Secure` viaja em texto claro e pode ser copiado por quem escuta a rede. A bandeira `Secure` obriga o navegador a só enviá-lo por HTTPS.",
+    "credit": "Tizio, domínio público, via Wikimedia Commons",
+    "creditUrl": "https://commons.wikimedia.org/wiki/File:Cookie-sniffing.svg"
+  },
+  {
+    "type": "paragraph",
+    "text": "Três bandeiras fazem o cookie valer alguma coisa. `HttpOnly` impede que o JavaScript leia o cookie, o que tira o token do alcance de um XSS. `Secure` impede o envio por HTTP puro. `SameSite` controla se o cookie acompanha pedidos vindos de outro site: `Lax` manda em navegação de topo e bloqueia POST cross-site, `Strict` bloqueia tudo e `None` libera, mas exige `Secure`. Sem as três, o identificador de sessão fica fácil de roubar."
+  },
+  {
+    "type": "paragraph",
+    "text": "O JWT resolve outro recorte. Ele é um token assinado que carrega declarações (`sub`, `exp`, `role`) e pode ser verificado sem consultar o banco. Assinado não significa criptografado: o payload é Base64URL e qualquer um que tenha o token consegue ler o conteúdo. A assinatura garante que ninguém alterou as declarações; a confidencialidade depende de HTTPS e de não colocar segredo no payload. Um JWT também não é revogável por natureza: se ele vale uma hora, o logout só apaga o cookie do cliente, não invalida o token que já saiu."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 3 — Na prática: CSRF, CORS e o token que não se lê"
+  },
+  {
+    "type": "paragraph",
+    "text": "CSRF explora o cookie automático. O navegador anexa o cookie de sessão a um pedido feito por outro site, então um formulário escondido em `malicioso.example` pode disparar `POST /transferir` com o cookie da vítima. A defesa tem duas camadas: `SameSite` reduz o envio cruzado e um token anti-CSRF, gerado pelo servidor e conferido no corpo ou no cabeçalho, prova que a página certa iniciou a ação. CSRF não é roubo de cookie, é uso do cookie sem ler o valor."
+  },
+  {
+    "type": "paragraph",
+    "text": "CORS é outra coisa, e a confusão é comum. O navegador aplica a política de mesma origem e, por padrão, bloqueia que um site leia a resposta de outro. CORS é o mecanismo pelo qual o servidor declara quem pode ler. Ele não impede o pedido de sair: um `POST` simples chega ao servidor, e o navegador esconde a resposta se a origem não estiver liberada. Por isso CORS não é autenticação nem CSRF; é uma permissão de leitura dada pelo servidor ao navegador."
+  },
+  {
+    "type": "code",
+    "language": "http",
+    "code": "HTTP/1.1 200 OK\nSet-Cookie: session=abc123; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600\nContent-Type: application/json\n\n{\"usuario\": 42}\n\n// Preflight de outro dominio\nOPTIONS /api/pedidos HTTP/1.1\nOrigin: https://app.example\nAccess-Control-Request-Method: POST\n\nHTTP/1.1 204 No Content\nAccess-Control-Allow-Origin: https://app.example\nAccess-Control-Allow-Credentials: true\nAccess-Control-Allow-Methods: GET, POST"
+  },
+  {
+    "type": "paragraph",
+    "text": "O código abaixo assina e verifica um token de sessão com HMAC, do mesmo jeito que uma biblioteca de JWT faz por dentro, mas sem dependência. Ele roda com `python3` e imprime `2`, `42` e `None`. Preveja antes de rodar: se você trocar um caractere da assinatura, o `compare_digest` devolve falso e a verificação para. É essa conferência que impede alguém de mudar `usuario` no payload e continuar entrando."
+  },
+  {
+    "type": "code",
+    "language": "python",
+    "code": "import base64, hashlib, hmac, json, time\n\nSEGREDO = b'chave-de-estudo-nao-use-em-producao'\nVALIDADE = 3600  # segundos\n\ndef b64(dados: bytes) -> str:\n    return base64.urlsafe_b64encode(dados).decode().rstrip('=')\n\ndef assinar(sessao: dict) -> str:\n    corpo = b64(json.dumps(sessao, separators=(',', ':')).encode())\n    assinatura = b64(hmac.new(SEGREDO, corpo.encode(), hashlib.sha256).digest())\n    return f'{corpo}.{assinatura}'\n\ndef verificar(token: str) -> dict | None:\n    try:\n        corpo, assinatura = token.split('.')\n        esperada = b64(hmac.new(SEGREDO, corpo.encode(), hashlib.sha256).digest())\n        if not hmac.compare_digest(assinatura, esperada):\n            return None\n        dados = json.loads(base64.urlsafe_b64decode(corpo + '=='))\n        if dados.get('expira', 0) < time.time():\n            return None\n        return dados\n    except (ValueError, json.JSONDecodeError):\n        return None\n\ntoken = assinar({'usuario': 42, 'expira': time.time() + VALIDADE})\nprint(token.count('.') + 1)          # 2 partes\nprint(verificar(token)['usuario'])   # 42\nprint(verificar(token[:-1] + 'x'))   # None, assinatura errada"
+  },
+  {
+    "type": "paragraph",
+    "text": "O exemplo mostra a parte que o JWT esconde: assinar é calcular um HMAC sobre o corpo, e verificar é recalcular e comparar em tempo constante. `compare_digest` evita que o tempo de resposta revele quantos bytes da assinatura estavam certos. O `expira` dentro do payload é o que limita a janela de uso; sem ele, um token vazado vale para sempre. A chave secreta nunca vai para o repositório: vive em variável de ambiente, como o bloco de publicação vai mostrar."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 4 — Onde isto se encaixa e para que serve: cada defesa no seu lugar"
+  },
+  {
+    "type": "paragraph",
+    "text": "Cada mecanismo responde a uma pergunta diferente. A sessão diz quem está chamando. O cookie diz como o navegador devolve a chave. `HttpOnly` tira o cookie do JavaScript. `SameSite` e o token anti-CSRF impedem que outro site use a sessão. CORS decide quem pode ler a resposta. HTTPS protege o canal. O JWT troca armazenamento no servidor por verificação de assinatura, com o custo de revogação. Nenhum deles substitui os outros."
+  },
+  {
+    "type": "list",
+    "ordered": false,
+    "items": [
+      "Autenticação, quem é: confira a credencial no login e devolva uma sessão ou um token com validade curta.",
+      "Cookie, como volta: `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/` e `Max-Age` coerente com a sessão.",
+      "Sessão, o que fica: no servidor, um registro com id aleatório, usuário, expiração e data de criação; rotacione no login.",
+      "CSRF, o que prova: token por sessão conferido no corpo ou em cabeçalho, mais `SameSite` como segunda camada.",
+      "CORS, quem lê: origem explícita, credenciais só quando necessário e `Vary: Origin` para não envenenar o cache."
+    ]
+  },
+  {
+    "type": "paragraph",
+    "text": "A escolha entre sessão no servidor e JWT não é religiosa. Sessão ganha quando você precisa revogar acesso na hora, como num painel administrativo. JWT ganha quando muitos serviços precisam verificar a credencial sem consultar um banco central, aceitando a janela de validade curta. Os dois cabem no mesmo sistema: a sessão do navegador guarda um JWT de acesso curto e um refresh token opaco, e o logout revoga o refresh."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 5 — Armadilhas clássicas: as cinco formas de entregar a sessão"
+  },
+  {
+    "type": "list",
+    "ordered": true,
+    "items": [
+      "Guardar JWT no localStorage: qualquer XSS lê o token e o envia para fora; prefira cookie `HttpOnly` ou memória com refresh controlado.",
+      "Esquecer `HttpOnly` e `Secure`: o cookie fica legível por script e viaja em HTTP puro; as duas bandeiras são o mínimo.",
+      "Liberar CORS com `*` e credenciais: o navegador recusa a combinação e, quando alguém contorna, qualquer origem lê a resposta; libere a origem exata.",
+      "Aceitar CSRF token em GET ou em URL: o token vaza em histórico, log e Referer; use POST, corpo ou cabeçalho e compare com o da sessão.",
+      "Emitir JWT sem `exp` ou sem `aud`: o token vale para sempre e para qualquer serviço; valide emissor, audiência e expiração."
+    ]
+  },
+  {
+    "type": "paragraph",
+    "text": "A terceira armadilha é a que mais aparece em código copiado. `Access-Control-Allow-Origin: *` com `Access-Control-Allow-Credentials: true` é inválido por especificação, mas o dev testa sem credenciais, funciona e ele conclui que está certo. Em produção, o cookie não vai e o login parece quebrado. A correção é ecoar a origem exata que você confia e variar a resposta por `Origin`, nunca abrir para todas."
+  },
+  {
+    "type": "heading",
+    "text": "Etapa 6 — Exemplo guiado: login, cookie e logout no curl"
+  },
+  {
+    "type": "paragraph",
+    "text": "Exemplo guiado: acrescente login e sessão à API de itens. O contrato tem três rotas: `POST /login` confere usuário e senha e responde com `Set-Cookie`; `GET /me` lê o cookie e devolve o usuário; `POST /logout` apaga o cookie e invalida a sessão no servidor. Preveja antes de rodar: o que `GET /me` devolve sem cookie? A resposta certa é `401`, não `200` com usuário nulo."
+  },
+  {
+    "type": "list",
+    "ordered": true,
+    "items": [
+      "Crie a sessão no login: id aleatório com `secrets.token_urlsafe`, guardado no servidor com usuário e expiração.",
+      "Responda com `Set-Cookie`: `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600`, e nunca coloque o id no corpo.",
+      "Proteja as rotas: `GET /me` sem sessão devolve `401`; com sessão válida devolve `200` e o usuário.",
+      "Defenda o CSRF: no login, gere um token por sessão e exija o cabeçalho `X-CSRF-Token` nas rotas que mudam estado.",
+      "Faça o logout de verdade: apague a sessão no servidor e envie `Set-Cookie` com `Max-Age=0` para o navegador esquecer."
+    ]
+  },
+  {
+    "type": "code",
+    "language": "bash",
+    "code": "# guarda o cookie no arquivo e reusa nas chamadas seguintes\ncurl -i -c cookies.txt -X POST http://127.0.0.1:8080/login \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"usuario\": \"ana\", \"senha\": \"segredo\"}'\n\ncurl -i -b cookies.txt http://127.0.0.1:8080/me\n\ncurl -i -b cookies.txt -X POST http://127.0.0.1:8080/logout\n\ncurl -i -b cookies.txt http://127.0.0.1:8080/me   # 401 depois do logout"
+  },
+  {
+    "type": "paragraph",
+    "text": "O gabarito: o login devolve `200` com `Set-Cookie` e o cookie traz `HttpOnly`, `Secure` e `SameSite`; o `/me` com o arquivo de cookies devolve `200`; o logout devolve `204` ou `200`; o `/me` seguinte devolve `401`. Se o cookie aparecer no corpo da resposta, o JavaScript da página conseguiria ler; se o `/me` continuar `200` depois do logout, a sessão não foi invalidada no servidor. Testar com `curl` separa o que é cookie do que é cache do navegador."
+  },
+  {
+    "type": "timeline",
+    "title": "Quatro marcos da sessão web",
+    "items": [
+      {
+        "year": "1994",
+        "title": "O cookie nasce na Netscape",
+        "text": "Lou Montulli propõe um pequeno estado que o navegador guarda e devolve ao servidor, resolvendo o carrinho de compras e criando a base da sessão web."
+      },
+      {
+        "year": "1995",
+        "title": "SSL 2.0 protege o canal",
+        "text": "A Netscape lança o SSL para cifrar a conversa entre navegador e servidor, condição para o cookie de sessão não viajar legível pela rede."
+      },
+      {
+        "year": "2015",
+        "title": "JWT vira RFC 7519",
+        "text": "O token assinado com declarações JSON é padronizado e passa a ser usado para verificar identidade sem consultar o armazenamento de sessão a cada pedido."
+      },
+      {
+        "year": "2016",
+        "title": "SameSite entra nos navegadores",
+        "text": "O atributo que controla o envio do cookie em pedidos de outra origem chega ao Chrome e reduz a superfície de CSRF sem exigir mudança no servidor."
+      }
+    ]
+  },
+  {
+    "type": "keyTerms",
+    "title": "Cinco conceitos para reter",
+    "items": [
+      {
+        "term": "Cookie",
+        "text": "Pequeno par nome e valor que o servidor manda no Set-Cookie e o navegador devolve em cada pedido ao mesmo domínio."
+      },
+      {
+        "term": "Sessão",
+        "text": "Registro no servidor que associa um identificador opaco ao usuário, com expiração e dados de autorização."
+      },
+      {
+        "term": "CSRF",
+        "text": "Ataque em que outro site usa o cookie automático da vítima para disparar uma ação sem que ela perceba."
+      },
+      {
+        "term": "CORS",
+        "text": "Mecanismo em que o servidor declara quais origens o navegador pode deixar ler a resposta de uma requisição."
+      },
+      {
+        "term": "Token",
+        "text": "Credencial assinada, como o JWT, que carrega declarações e pode ser verificada sem consultar a sessão no servidor."
+      }
+    ]
+  },
+  {
+    "type": "figures",
+    "title": "Três nomes da autenticação web",
+    "items": [
+      {
+        "name": "[Cookie (informática)](https://pt.wikipedia.org/wiki/Cookie_(inform%C3%A1tica))",
+        "years": "1994",
+        "role": "Estado no navegador",
+        "text": "Mecanismo criado na Netscape para o navegador guardar e devolver um pequeno estado, base do carrinho e da sessão que este bloco protege."
+      },
+      {
+        "name": "[JSON Web Token](https://pt.wikipedia.org/wiki/JSON_Web_Token)",
+        "years": "2015",
+        "role": "Token assinado",
+        "text": "Padrão da Internet para declarações assinadas em JSON, usado para verificar identidade sem guardar sessão, com a ressalva de que assinatura não é criptografia."
+      },
+      {
+        "name": "[Cross-origin resource sharing](https://pt.wikipedia.org/wiki/Cross-origin_resource_sharing)",
+        "years": "2014",
+        "role": "Permissão de leitura",
+        "text": "Mecanismo do navegador que permite a uma origem ler a resposta de outra, desde que o servidor declare explicitamente quem está autorizado."
+      }
+    ]
+  },
+  {
+    "type": "video",
+    "youtubeId": "QOGnkj3T_q0",
+    "title": "Autenticação Segura com JWT no Node.js e React (Access Token + Expiration) (Hashtag Dev)"
+  },
+  {
+    "type": "callout",
+    "title": "Mão na massa",
+    "text": "Acrescente login e sessão à API da Etapa 3 com `HttpOnly`, `Secure` e `SameSite=Lax`. Teste com `curl -c` e `-b`: o login grava o cookie, o `/me` lê, o logout invalida e o `/me` seguinte devolve `401`. Quatro provas antes de dizer que acabou: (1) o cookie não aparece no corpo nem no `localStorage`; (2) um `POST` de outra origem não carrega o cookie com `SameSite=Lax`; (3) o token de sessão é aleatório e muda a cada login; (4) a chave HMAC vem de variável de ambiente e não do código. Dica: [Cookies na MDN](https://developer.mozilla.org/pt-BR/docs/Web/HTTP/Cookies) tem a tabela de atributos e o comportamento de cada `SameSite`."
+  }
+]

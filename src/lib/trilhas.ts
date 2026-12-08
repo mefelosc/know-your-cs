@@ -67,9 +67,10 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
   ],
   c14: [
     { id: 'frontend', from: 0, to: 3, pt: { name: 'Frontend: HTML, CSS, JS e React', tagline: 'A página parada, a página viva e a página em componentes.' }, en: { name: 'Frontend: HTML, CSS, JS and React', tagline: 'The static page, the living page and the component page.' } },
-    { id: 'fullstack', from: 3, to: 5, pt: { name: 'Do front ao back', tagline: 'O caminho completo: navegador, servidor, banco e auth.' }, en: { name: 'From front to back', tagline: 'The full path: browser, server, database and auth.' } },
-    { id: 'docker', from: 5, to: 6, pt: { name: 'Docker e Compose', tagline: 'Da imagem ao multi-container: rodar igual em qualquer lugar.' }, en: { name: 'Docker and Compose', tagline: 'From image to multi-container: running the same anywhere.' } },
-    { id: 'ux', from: 6, to: 7, pt: { name: 'HCI e UX', tagline: 'Acessibilidade e usabilidade que sobrevivem ao lançamento.' }, en: { name: 'HCI and UX', tagline: 'Accessibility and usability that survive the release.' } },
+    { id: 'servidor', from: 3, to: 5, pt: { name: 'Servidor: contrato e identidade', tagline: 'A API que responde e a sessão que diz quem chamou.' }, en: { name: 'Server: contract and identity', tagline: 'The API that answers and the session that says who called.' } },
+    { id: 'acessibilidade', from: 5, to: 6, pt: { name: 'Acessibilidade', tagline: 'Teclado, contraste e leitor de tela: a interface que todo corpo usa.' }, en: { name: 'Accessibility', tagline: 'Keyboard, contrast and screen reader: an interface every body can use.' } },
+    { id: 'containers', from: 6, to: 7, pt: { name: 'Docker e Compose', tagline: 'Da imagem ao multi-container: rodar igual em qualquer lugar.' }, en: { name: 'Docker and Compose', tagline: 'From image to multi-container: running the same anywhere.' } },
+    { id: 'publicar', from: 7, to: 8, pt: { name: 'Publicar', tagline: 'Do repositório ao domínio: o que só quebra em produção.' }, en: { name: 'Publishing', tagline: 'From repository to domain: what only breaks in production.' } },
   ],
   c3: [
     { id: 'lineares', from: 0, to: 2, pt: { name: 'Estruturas lineares', tagline: 'Array, lista ligada, pilha e fila: o formato que decide o preço de cada gesto.' }, en: { name: 'Linear structures', tagline: 'Array, linked list, stack and queue: the shape that decides the price of every gesture.' } },

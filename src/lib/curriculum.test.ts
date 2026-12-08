@@ -103,6 +103,17 @@ describe('curriculum integrity', () => {
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'seguranca-pratica')).toBe(false);
   });
 
+  it('C14 is the 8-block web field (reformed 2026-12-08)', () => {
+    const c14 = langs.pt.find((a) => a.id === 'c14')!;
+    expect(c14.blocks.map((b) => b.id)).toEqual([
+      'html-css', 'javascript-dom', 'react-spa', 'api-rest',
+      'autenticacao-web', 'acessibilidade-web', 'docker-compose', 'publicar-web'
+    ]);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'frontend-web')).toBe(false);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'backend-rest')).toBe(false);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'hci-ux')).toBe(false);
+  });
+
   it('C1 is the 17-block math ramp (reformed 2026-09-26)', () => {
     const c1 = langs.pt.find((a) => a.id === 'c1')!;
     expect(c1.blocks.map((b) => b.id)).toEqual([
