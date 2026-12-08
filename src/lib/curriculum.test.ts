@@ -46,6 +46,27 @@ describe('curriculum integrity', () => {
     ]);
   });
 
+  it('C9 is the 12-block engineering field (reformed 2026-12-07)', () => {
+    const c9 = langs.pt.find((a) => a.id === 'c9')!;
+    expect(c9.blocks.map((b) => b.id)).toEqual([
+      'git-em-equipe',
+      'clean-code',
+      'refatoracao-legado',
+      'design-patterns',
+      'testes-avancados',
+      'arquitetura-software',
+      'apis-web',
+      'caching-estrategias',
+      'mensageria-eventos',
+      'system-design',
+      'cicd-deploy',
+      'observabilidade-sre'
+    ]);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'git-no-dia-a-dia')).toBe(false);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'testes-mutuacao')).toBe(false);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'design-patterns-avancado')).toBe(false);
+  });
+
   it('C10 is the 10-block theory field (reformed 2026-12-07)', () => {
     const c10 = langs.pt.find((a) => a.id === 'c10')!;
     expect(c10.blocks.map((b) => b.id)).toEqual([

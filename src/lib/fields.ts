@@ -307,7 +307,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c9',
     unlockAfter: ['c10'],
-    blockIds: ['git-no-dia-a-dia', 'git-avancado', 'colaboracao', 'clean-code', 'testes-mutuacao', 'apis-web', 'mensageria-eventos', 'caching-estrategias', 'arquitetura-software', 'system-design', 'design-patterns', 'design-patterns-avancado', 'cicd-deploy', 'observabilidade-sre', 'refatoracao-legado'],
+    blockIds: ['git-em-equipe', 'clean-code', 'refatoracao-legado', 'design-patterns', 'testes-avancados', 'arquitetura-software', 'apis-web', 'caching-estrategias', 'mensageria-eventos', 'system-design', 'cicd-deploy', 'observabilidade-sre'],
     pt: {
       name: 'Campo 11 — Engenharia',
       tagline: 'Construir junto e publicar sempre: do monolito ao deploy.',

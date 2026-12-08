@@ -79,7 +79,6 @@ V3_TOPICS = {
     "cloud-aws",
     "cnns-rnns",
     "codigo-maquina-encoding",
-    "colaboracao",
     "como-estudar",
     "compiladores",
     "complexidade-pnp",
@@ -106,7 +105,6 @@ V3_TOPICS = {
     "debug-gdb-valgrind",
     "deep-learning",
     "design-patterns",
-    "design-patterns-avancado",
     "diagnostico-rede",
     "distribuidos",
     "dns-resolucao",
@@ -136,8 +134,7 @@ V3_TOPICS = {
     "futuro-tendencias",
     "garbage-collection",
     "genericidade-traits",
-    "git-avancado",
-    "git-no-dia-a-dia",
+    "git-em-equipe",
     "grafos-avancados",
     "grafos-intro",
     "grafos-travessia",
@@ -278,8 +275,8 @@ V3_TOPICS = {
     "teoria-numeros",
     "terminal-git",
     "terraform-iac",
+    "testes-avancados",
     "testes-design",
-    "testes-mutuacao",
     "tipos-memoria",
     "tlb-traducao",
     "tls-certificados",
@@ -300,7 +297,7 @@ V3_TOPICS = {
     "visao-cnn",
     "wal-recuperacao",
     "websocket-grpc",
-}
+            }
 
 GENERIC_PT = {
     "história",

@@ -103,7 +103,6 @@ ESCADA_TOPICS = {
     "cloud-aws",
     "cnns-rnns",
     "codigo-maquina-encoding",
-    "colaboracao",
     "como-estudar",
     "compiladores",
     "complexidade-pnp",
@@ -130,7 +129,6 @@ ESCADA_TOPICS = {
     "debug-gdb-valgrind",
     "deep-learning",
     "design-patterns",
-    "design-patterns-avancado",
     "diagnostico-rede",
     "distribuidos",
     "dns-resolucao",
@@ -160,9 +158,8 @@ ESCADA_TOPICS = {
     "futuro-tendencias",
     "garbage-collection",
     "genericidade-traits",
-    "git-avancado",
+    "git-em-equipe",
     "git-essencial",
-    "git-no-dia-a-dia",
     "grafos-avancados",
     "grafos-intro",
     "grafos-travessia",
@@ -303,8 +300,8 @@ ESCADA_TOPICS = {
     "teoria-numeros",
     "terminal-e-shell",
     "terraform-iac",
+    "testes-avancados",
     "testes-design",
-    "testes-mutuacao",
     "tipos-memoria",
     "tlb-traducao",
     "tls-certificados",
@@ -325,7 +322,7 @@ ESCADA_TOPICS = {
     "visao-cnn",
     "wal-recuperacao",
     "websocket-grpc",
-}
+                }
 
 
 def degrau(heading_text):

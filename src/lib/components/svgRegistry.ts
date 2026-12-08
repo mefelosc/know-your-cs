@@ -58,6 +58,9 @@ import GcMarkSweep from './svg/GcMarkSweep.svelte';
 import ChomskyHierarchy from './svg/ChomskyHierarchy.svelte';
 import TuringTapeHead from './svg/TuringTapeHead.svelte';
 import PnpReductionMap from './svg/PnpReductionMap.svelte';
+import HexagonalArch from './svg/HexagonalArch.svelte';
+import CacheAsideFlow from './svg/CacheAsideFlow.svelte';
+import CiCdCanaryPipeline from './svg/CiCdCanaryPipeline.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -110,5 +113,8 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'gc-mark-sweep': GcMarkSweep,
   'chomsky-hierarchy': ChomskyHierarchy,
   'turing-tape-head': TuringTapeHead,
-  'pnp-reduction-map': PnpReductionMap
+  'pnp-reduction-map': PnpReductionMap,
+  'hexagonal-arch': HexagonalArch,
+  'cache-aside-flow': CacheAsideFlow,
+  'ci-cd-canary-pipeline': CiCdCanaryPipeline
 };

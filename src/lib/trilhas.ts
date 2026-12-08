@@ -130,13 +130,10 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'ferramentas', from: 11, to: 14, pt: { name: 'Concorrência e ferramentas', tagline: 'Async, macros e o campo virando linter, LSP e DSL.' }, en: { name: 'Concurrency and tools', tagline: 'Async, macros and the field becoming a linter, LSP and DSL.' } },
   ],
   c9: [
-    { id: 'git', from: 0, to: 2, pt: { name: 'Git', tagline: 'Origem, ciclo diário, branches e recuperação.' }, en: { name: 'Git', tagline: 'Origins, daily cycle, branches and recovery.' } },
-    { id: 'colaboracao', from: 2, to: 3, pt: { name: 'Colaboração', tagline: 'Revisão, leitura e trabalho em time sem cruzar limites.' }, en: { name: 'Collaboration', tagline: 'Review, reading and teamwork without stepping on boundaries.' } },
-    { id: 'qualidade', from: 3, to: 5, pt: { name: 'Qualidade', tagline: 'Contrato, código legível e sinais de mutation testing.' }, en: { name: 'Quality', tagline: 'Contracts, readable code and mutation-testing signals.' } },
-    { id: 'apis', from: 5, to: 8, pt: { name: 'APIs e mensageria', tagline: 'Fronteiras, filas, idempotência e cache.' }, en: { name: 'APIs and messaging', tagline: 'Boundaries, queues, idempotency and caching.' } },
-    { id: 'arquitetura', from: 8, to: 12, pt: { name: 'Arquitetura e escala', tagline: 'Do desenho de sistema aos padrões que precisam de contexto.' }, en: { name: 'Architecture and scale', tagline: 'From system design to patterns that need context.' } },
-    { id: 'entrega', from: 12, to: 14, pt: { name: 'Entrega e operação', tagline: 'CI/CD, observabilidade e o serviço em produção.' }, en: { name: 'Delivery and operations', tagline: 'CI/CD, observability and the service in production.' } },
-    { id: 'legado', from: 14, to: 15, pt: { name: 'Legado', tagline: 'Refatorar sem parar o negócio.' }, en: { name: 'Legacy', tagline: 'Refactor without stopping the business.' } },
+    { id: 'git', from: 0, to: 1, pt: { name: 'Git', tagline: 'O histórico como ferramenta de time: ramificar, reescrever com regra e achar a regressão.' }, en: { name: 'Git', tagline: 'History as a team tool: branch, rewrite by the rule and locate the regression.' } },
+    { id: 'qualidade', from: 1, to: 5, pt: { name: 'Qualidade', tagline: 'Código legível, refatoração segura, padrões com contexto e testes que pegam defeito.' }, en: { name: 'Quality', tagline: 'Readable code, safe refactoring, patterns with context and tests that catch defects.' } },
+    { id: 'arquitetura', from: 5, to: 10, pt: { name: 'Arquitetura e integração', tagline: 'Fronteiras, contratos de API, cache, eventos e desenho de sistema sob escala.' }, en: { name: 'Architecture and integration', tagline: 'Boundaries, API contracts, cache, events and system design under scale.' } },
+    { id: 'entrega', from: 10, to: 12, pt: { name: 'Entrega e operação', tagline: 'Pipeline, canário, flags e a operação que mede o que o usuário sente.' }, en: { name: 'Delivery and operations', tagline: 'Pipeline, canary, flags and the operation that measures what the user feels.' } },
   ],
   c10: [
     { id: 'linguagens', from: 0, to: 3, pt: { name: 'Linguagens formais', tagline: 'Do estado finito à fita: o que cada máquina reconhece.' }, en: { name: 'Formal languages', tagline: 'From finite state to tape: what each machine recognises.' } },
