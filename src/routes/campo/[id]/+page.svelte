@@ -10,6 +10,7 @@
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
   import FieldChain from '$lib/components/FieldChain.svelte';
   import { fieldTrilhasProgress } from '$lib/trilhas';
+  import { fieldGraphLinks } from '$lib/ladder';
 
   $: fieldId = $page.params.id ?? '';
   $: field = getField(fieldId);
@@ -32,6 +33,25 @@
 
   // Trilhas do campo costuradas na cadeia horizontal única (FieldChain).
   $: trilhas = field ? fieldTrilhasProgress($progress, counts, field.id) : [];
+
+  // Escada do campo: vem depois de / trilhas em ordem / destrava a seguir.
+  // `fieldStates` reage a progresso e idioma; os chips só consomem o mapa.
+  $: fieldStates = new Map(
+    FIELDS.map((f) => {
+      const bdF = fieldBreakdown($progress, counts, f.blockIds);
+      return [
+        f.id,
+        {
+          done: bdF.total > 0 && bdF.done === bdF.total,
+          partial: bdF.partial > 0,
+          open: $unlockAll || isFieldOpen($progress, counts, f.id)
+        }
+      ] as const;
+    })
+  );
+  $: graph = field ? fieldGraphLinks(field.id) : { prereqFields: [], unlocksFields: [], parallelFromStart: false };
+  $: gateChips = graph.prereqFields.map((f) => ({ f, state: fieldStates.get(f.id) }));
+  $: unlockChips = graph.unlocksFields.map((f) => ({ f, state: fieldStates.get(f.id) }));
 
   $: docTitle = field ? `${field[$locale].name} · Know Your CS` : 'Jornada · Know Your CS';
   $: lbl = field ? fieldLabel(field, $locale) : { num: '', title: '' };
@@ -132,6 +152,72 @@
           {field.cover.credit}
         {/if}
       </p>
+
+      <!-- ESCADA DESTE CAMPO: a ordem antes dos cartões. Vem depois de →
+           trilhas em ordem → destrava a seguir. Tudo derivado de FIELDS. -->
+      <section class="mt-3 rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2.5" aria-label={$t('ladder_field_title')}>
+        <div class="flex items-baseline justify-between gap-2">
+          <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{$t('ladder_field_title')}</p>
+          <a href="/campos" class="mono shrink-0 text-[11px] text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100">{$t('ladder_all_fields')} →</a>
+        </div>
+        <div class="mt-2 grid gap-3 lg:grid-cols-3">
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold text-stone-700 dark:text-stone-300">{$t('ladder_before')}</p>
+            {#if gateChips.length}
+              <div class="mt-1 flex flex-wrap gap-1.5">
+                {#each gateChips as chip (chip.f.id)}
+                  <a
+                    href={`/campo/${chip.f.id}`}
+                    title={chip.f[$locale].name}
+                    class="max-w-full rounded-full border border-stone-300 px-2.5 py-1 text-[11px] font-semibold leading-snug break-words hover:border-stone-500 dark:border-stone-700"
+                  >
+                    <span aria-hidden="true">{chip.state?.done ? '✓' : chip.state?.partial ? '◐' : chip.state?.open ? '○' : '🔒'}</span>
+                    {chip.f[$locale].name}
+                  </a>
+                {/each}
+              </div>
+            {:else}
+              <p class="mt-1 text-[12px] leading-snug text-stone-600 dark:text-stone-400">{field.papel === 'rampa' ? $t('ladder_starts_here') : $t('chain_parallel')}</p>
+            {/if}
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold text-stone-700 dark:text-stone-300">{$t('ladder_tracks')}</p>
+            {#if trilhas.length}
+              <ol class="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-[12px] leading-snug">
+                {#each trilhas as track, ti (track.trilha.id)}
+                  <li>
+                    <a href={`/bloco/${track.trilha.blockIds[0]}`} class="hover:underline underline-offset-2">
+                      <span class="mono mr-1 text-[10px] text-stone-500 dark:text-stone-400 tabular-nums">{ti + 1}.</span>{track.trilha[$locale].name}
+                    </a>
+                    {#if ti < trilhas.length - 1}<span class="ml-1 text-stone-400 dark:text-stone-500" aria-hidden="true">→</span>{/if}
+                  </li>
+                {/each}
+              </ol>
+            {:else}
+              <p class="mt-1 text-[12px] text-stone-600 dark:text-stone-400">—</p>
+            {/if}
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold text-stone-700 dark:text-stone-300">{$t('ladder_after')}</p>
+            {#if unlockChips.length}
+              <div class="mt-1 flex flex-wrap gap-1.5">
+                {#each unlockChips as chip (chip.f.id)}
+                  <a
+                    href={`/campo/${chip.f.id}`}
+                    title={chip.f[$locale].name}
+                    class="max-w-full rounded-full border border-stone-300 px-2.5 py-1 text-[11px] font-semibold leading-snug break-words hover:border-stone-500 dark:border-stone-700"
+                  >
+                    <span aria-hidden="true">{chip.state?.done ? '✓' : chip.state?.partial ? '◐' : chip.state?.open ? '○' : '🔒'}</span>
+                    {chip.f[$locale].name}
+                  </a>
+                {/each}
+              </div>
+            {:else}
+              <p class="mt-1 text-[12px] leading-snug text-stone-600 dark:text-stone-400">{field.papel === 'final' ? $t('ladder_final_step') : $t('ladder_no_unlocks')}</p>
+            {/if}
+          </div>
+        </div>
+      </section>
 
       <FieldChain items={trilhas} {firstTodo} fieldDone={bd.done} fieldTotal={bd.total} fieldPartial={bd.partial} />
 

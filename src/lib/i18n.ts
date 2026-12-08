@@ -184,6 +184,43 @@ const dict = {
     pt: 'Campo 0 e Campo 1 abrem juntos; as eletivas abrem em paralelo quando o Core fecha.',
     en: 'Fields 0 and 1 open together; electives open in parallel once the Core closes.'
   },
+  ladder_title: { pt: 'A escada, em três degraus', en: 'The ladder, in three steps' },
+  ladder_note_intro: {
+    pt: 'Campo 0 e Campo 1 abrem juntos; a matemática corre em paralelo desde o dia 1.',
+    en: 'Fields 0 and 1 open together; mathematics runs in parallel from day one.'
+  },
+  ladder_note_core: {
+    pt: 'Cada campo só abre com o anterior 100% concluído: um degrau sustenta o próximo.',
+    en: 'Each field opens only at 100% of the previous one: one step holds up the next.'
+  },
+  ladder_note_avancado: {
+    pt: 'Ao fechar Segurança, todas as eletivas abrem juntas: escolha pela curiosidade.',
+    en: 'Once Security closes, every elective opens together: pick by curiosity.'
+  },
+  ladder_field_title: { pt: 'Escada deste campo', en: 'This field’s ladder' },
+  ladder_before: { pt: 'Vem depois de', en: 'Comes after' },
+  ladder_tracks: { pt: 'Trilhas deste campo, em ordem', en: 'Tracks in this field, in order' },
+  ladder_after: { pt: 'Destrava a seguir', en: 'Unlocks next' },
+  ladder_starts_here: { pt: 'Começa aqui, sem pré-requisito', en: 'Starts here, no prerequisites' },
+  ladder_final_step: { pt: 'Último degrau da jornada', en: 'Final step of the journey' },
+  ladder_no_unlocks: {
+    pt: 'Nenhum campo depende diretamente deste.',
+    en: 'No field depends directly on this one.'
+  },
+  ladder_all_fields: { pt: 'Ver todos', en: 'See all' },
+  chain_after: { pt: 'Após', en: 'After' },
+  chain_opens: { pt: 'Abre', en: 'Opens' },
+  chain_parallel: { pt: 'Paralelo desde o início', en: 'Parallel from day one' },
+  filter_label: { pt: 'Filtrar campos', en: 'Filter fields' },
+  filter_all: { pt: 'Todos', en: 'All' },
+  filter_open: { pt: 'Disponíveis agora', en: 'Open now' },
+  filter_done: { pt: 'Concluídos', en: 'Done' },
+  filter_empty: { pt: 'Nenhum campo neste filtro ainda.', en: 'No field in this filter yet.' },
+  filter_clear: { pt: 'Ver todos os campos', en: 'Show all fields' },
+  base_needed: { pt: 'Base necessária', en: 'Required base' },
+  prepares_for: { pt: 'Prepara você para', en: 'Prepares you for' },
+  base_none: { pt: 'Ponto de partida: nenhuma base anterior.', en: 'Starting point: no prior base.' },
+  next_field: { pt: 'Próximo campo', en: 'Next field' },
   next_step: { pt: 'Próximo passo recomendado', en: 'Recommended next step' },
   continue_where: { pt: 'Continuar de onde parou', en: 'Pick up where you left off' },
   see_plan: { pt: 'Ver plano', en: 'See plan' },

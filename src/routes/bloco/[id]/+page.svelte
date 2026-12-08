@@ -9,6 +9,7 @@
   import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors, unlockDependencies } from '$lib/fields';
   import type { FieldMeta } from '$lib/fields';
   import { trilhaOf } from '$lib/trilhas';
+  import { blockChainLinks } from '$lib/ladder';
   import { level, visibleBlocks } from '$lib/depth';
   import { unlockAll } from '$lib/unlock';
   import { orderForLearning, extractTocKind, readingMinutes } from '$lib/article';
@@ -152,6 +153,37 @@
     ];
   })();
   $: orderedAll = getOrderedBlocks($locale);
+  // Cadeia viva do bloco: "Base necessária" (requires do índice leve; sem
+  // requires, o degrau anterior do campo) e "Prepara você para" (filhos do
+  // grafo; sem filhos, o próximo degrau do campo). Tudo dinâmico sobre FIELDS.
+  $: allSlim = orderedAll.map((entry) => entry.block);
+  $: chain = block
+    ? blockChainLinks(block.id, allSlim)
+    : { parents: [], children: [], prev: null, next: null };
+  $: baseLinks = chain.parents.length ? chain.parents : chain.prev ? [chain.prev] : [];
+  $: nextLinks = chain.children.length ? chain.children : chain.next ? [chain.next] : [];
+  $: baseEntries = baseLinks.map((b) => {
+    const n = counts[b.id] ?? 0;
+    const mark = isBlockFull($progress, b.id, n)
+      ? '✓'
+      : isBlockPartial($progress, b.id, n)
+        ? '◐'
+        : $unlockAll || isBlockOpen($progress, counts, b.id)
+          ? '○'
+          : '🔒';
+    return { id: b.id, title: b.title ?? b.id, mark };
+  });
+  $: nextEntries = nextLinks.map((b) => {
+    const n = counts[b.id] ?? 0;
+    const mark = isBlockFull($progress, b.id, n)
+      ? '✓'
+      : isBlockPartial($progress, b.id, n)
+        ? '◐'
+        : $unlockAll || isBlockOpen($progress, counts, b.id)
+          ? '○'
+          : '🔒';
+    return { id: b.id, title: b.title ?? b.id, mark };
+  });
   // Navegação pelo trilho de fases (F0→F15), não pela ordem do JSON
   $: neighbors = block ? blockNeighbors(block.id) : { prevId: null, nextId: null, index: -1, total: 0 };
   $: prevEntry = neighbors.prevId ? getBlock($locale, neighbors.prevId) : undefined;
@@ -172,6 +204,10 @@
     const missing = deps.filter((d) => !isFieldDone($progress, counts, d.id));
     return missing.length ? missing : deps;
   })();
+  $: gateChips = gateDeps.map((dep) => ({
+    dep,
+    done: isFieldDone($progress, counts, dep.id)
+  }));
   $: gatePrev = ((): { href: string; title: string } | null => {
     if (!block) return null;
     const pos = blockField(block.id);
@@ -513,20 +549,6 @@
       {/if}
     </div>
 
-    <!-- Guia de sequência (§4): pré-reqs explícitos + frase-ponte -->
-    {#if (block.requires?.length ?? 0) > 0}
-      <div class="mt-4 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5">
-        <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">🧭 {tt($locale, 'uses_from')} · {$locale === 'pt' ? 'traga na mochila' : 'pack it in'}</p>
-        {#if block.buildsOn}<p class="text-sm text-stone-600 dark:text-stone-400 mt-1.5">{block.buildsOn}</p>{/if}
-        <p class="flex flex-wrap gap-2 mt-2.5">
-          {#each block.requires ?? [] as rid}
-            {@const req = getBlock($locale, rid)}
-            {#if req}<a href="/bloco/{rid}" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors">{req.block.title}</a>{/if}
-          {/each}
-        </p>
-      </div>
-    {/if}
-
     {#if tab === 'learn'}
       <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" class="mt-6 grid gap-8 lg:grid-cols-[1fr_300px] lg:items-start">
         <!-- Coluna principal: verbete em etapas (ocupa a trilha inteira; a
@@ -541,6 +563,73 @@
               <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1 leading-relaxed">{tt($locale, 'how_read_d')}</p>
             </div>
           {/if}
+
+          <!-- CADEIA DO BLOCO: onde pisa e o que destrava, com 1 clique. -->
+          {#if baseEntries.length || nextEntries.length || (fpos && fpos.blockIdx === 0 && gateDeps.length) || nextField || block.buildsOn}
+            <div class="rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5">
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div class="min-w-0">
+                  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">← {tt($locale, 'base_needed')}</p>
+                  {#if block.buildsOn}<p class="mt-1 text-[13px] leading-snug text-stone-600 dark:text-stone-400">{block.buildsOn}</p>{/if}
+                  {#if baseEntries.length}
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                      {#each baseEntries as entry (entry.id)}
+                        <a
+                          href={`/bloco/${entry.id}`}
+                          title={entry.title}
+                          class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
+                        >
+                          <span aria-hidden="true">{entry.mark}</span> {entry.title}
+                        </a>
+                      {/each}
+                    </div>
+                  {:else if fpos && fpos.blockIdx === 0 && gateDeps.length}
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                      {#each gateChips as chip (chip.dep.id)}
+                        <a
+                          href={`/campo/${chip.dep.id}`}
+                          title={chip.dep[$locale].name}
+                          class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
+                        >
+                          {chip.done ? '✓' : '🔒'} {chip.dep[$locale].name}
+                        </a>
+                      {/each}
+                    </div>
+                  {:else}
+                    <p class="mt-2 text-[13px] leading-snug text-stone-600 dark:text-stone-400">{tt($locale, 'base_none')}</p>
+                  {/if}
+                </div>
+                <div class="min-w-0">
+                  <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{tt($locale, 'prepares_for')} →</p>
+                  {#if nextEntries.length}
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                      {#each nextEntries as entry (entry.id)}
+                        <a
+                          href={`/bloco/${entry.id}`}
+                          title={entry.title}
+                          class="max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
+                        >
+                          <span aria-hidden="true">{entry.mark}</span> {entry.title}
+                        </a>
+                      {/each}
+                    </div>
+                  {:else if nextField}
+                    <p class="mt-2">
+                      <a
+                        href={`/campo/${nextField.id}`}
+                        class="inline-block max-w-full rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-3 py-1.5 text-xs font-semibold leading-snug break-words hover:ring-stone-500 transition-shadow"
+                      >
+                        {tt($locale, 'next_field')}: {nextField[$locale].name} →
+                      </a>
+                    </p>
+                  {:else}
+                    <p class="mt-2 text-[13px] leading-snug text-stone-600 dark:text-stone-400">{tt($locale, 'ladder_final_step')}</p>
+                  {/if}
+                </div>
+              </div>
+            </div>
+          {/if}
+
           {#if topic?.content?.length}
             {#key bodyKey}
               <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede />
@@ -598,6 +687,36 @@
             <dl class="text-sm border-t border-stone-100 dark:border-white/5">
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_area')}</dt><dd class="font-semibold text-right">{area.title}</dd></div>
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_step')}</dt><dd class="mono font-semibold tabular-nums">{fpos ? `${fpos.blockIdx + 1}/${fpos.field.blockIds.length}` : ''}</dd></div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5">
+                <dt class="shrink-0 text-stone-600 dark:text-stone-400">{tt($locale, 'base_needed')}</dt>
+                <dd class="flex min-w-0 items-baseline justify-end gap-1 text-right font-semibold">
+                  {#if baseEntries.length}
+                    <a href={`/bloco/${baseEntries[0].id}`} title={baseEntries[0].title} class="min-w-0 truncate hover:underline underline-offset-2">
+                      <span aria-hidden="true">{baseEntries[0].mark}</span> {baseEntries[0].title}
+                    </a>
+                    {#if baseEntries.length > 1}<span class="mono shrink-0 text-[10px] text-stone-500 dark:text-stone-400">+{baseEntries.length - 1}</span>{/if}
+                  {:else if fpos && fpos.blockIdx === 0 && gateChips.length}
+                    <a href={`/campo/${gateChips[0].dep.id}`} title={gateChips[0].dep[$locale].name} class="min-w-0 truncate hover:underline underline-offset-2">{gateChips[0].done ? '✓' : '🔒'} {gateChips[0].dep[$locale].name}</a>
+                  {:else}
+                    <span class="text-stone-500 dark:text-stone-400">—</span>
+                  {/if}
+                </dd>
+              </div>
+              <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5">
+                <dt class="shrink-0 text-stone-600 dark:text-stone-400">{tt($locale, 'prepares_for')}</dt>
+                <dd class="flex min-w-0 items-baseline justify-end gap-1 text-right font-semibold">
+                  {#if nextEntries.length}
+                    <a href={`/bloco/${nextEntries[0].id}`} title={nextEntries[0].title} class="min-w-0 truncate hover:underline underline-offset-2">
+                      <span aria-hidden="true">{nextEntries[0].mark}</span> {nextEntries[0].title}
+                    </a>
+                    {#if nextEntries.length > 1}<span class="mono shrink-0 text-[10px] text-stone-500 dark:text-stone-400">+{nextEntries.length - 1}</span>{/if}
+                  {:else if nextField}
+                    <a href={`/campo/${nextField.id}`} title={nextField[$locale].name} class="min-w-0 truncate hover:underline underline-offset-2">{nextField[$locale].name}</a>
+                  {:else}
+                    <span class="text-stone-500 dark:text-stone-400">—</span>
+                  {/if}
+                </dd>
+              </div>
               <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_resources')}</dt><dd class="mono font-semibold tabular-nums">{seen}/{resCount}</dd></div>
               {#if tpos}
                 <div class="flex justify-between gap-3 px-5 py-2.5 border-b border-stone-100 dark:border-white/5"><dt class="text-stone-600 dark:text-stone-400">{tt($locale, 'fact_track')}</dt><dd class="font-semibold text-right">{tpos.trilha[$locale].name}</dd></div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale, t } from '$lib/i18n';
+  import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockDone, isBlockFull, isBlockPartial, fieldBreakdown } from '$lib/progress';
   import { getBlock, resourceCounts } from '$lib/curriculum';
   import {
@@ -8,9 +8,12 @@
     isFieldDone,
     isBlockOpen,
     fieldOrder,
+    fieldLabel,
     blockField,
-    unlockDependencies
+    unlockDependencies,
+    type FieldMeta
   } from '$lib/fields';
+  import { fieldGraphLinks, filterFieldsByStatus, type FieldFilter } from '$lib/ladder';
   import { unlockAll } from '$lib/unlock';
   import { browser } from '$app/environment';
   import { dragscroll } from '$lib/dragscroll';
@@ -31,6 +34,55 @@
   $: breakdowns = new Map(
     FIELDS.map((s) => [s.id, fieldBreakdown($progress, counts, s.blockIds)] as const)
   );
+
+  // Filtro de foco: quem chega vê 20 campos e não sabe por onde começar.
+  // "Disponíveis agora" = abertos e ainda não concluídos; "Concluídos" = porta fechada.
+  let filter: FieldFilter = 'all';
+  $: filteredIds = new Set(
+    filterFieldsByStatus(FIELDS, filter, $progress, counts, $unlockAll).map((s) => s.id)
+  );
+  $: filterCounts = {
+    all: FIELDS.length,
+    open: filterFieldsByStatus(FIELDS, 'open', $progress, counts, $unlockAll).length,
+    done: filterFieldsByStatus(FIELDS, 'done', $progress, counts, $unlockAll).length
+  };
+  $: filters = [
+    { id: 'all' as const, label: $t('filter_all'), n: filterCounts.all },
+    { id: 'open' as const, label: $t('filter_open'), n: filterCounts.open },
+    { id: 'done' as const, label: $t('filter_done'), n: filterCounts.done }
+  ];
+
+  // Explicador dos três degraus: nomes vêm de LEVELS; a regra de cada degrau
+  // é texto curto (o meio não é "corezão", é a escada que sustenta o próximo).
+  $: ladderNotes = {
+    intro: tt($locale, 'ladder_note_intro'),
+    core: tt($locale, 'ladder_note_core'),
+    avancado: tt($locale, 'ladder_note_avancado')
+  };
+
+  // Micro-indicador da cadeia por campo: "Após: Campo 3" / "Abre: Campo 5".
+  // Calculado de uma vez por idioma (o template não chama função que lê store).
+  $: chainInfo = new Map(
+    FIELDS.map((s) => {
+      const g = fieldGraphLinks(s.id);
+      const after = g.prereqFields.length
+        ? `${tt($locale, 'chain_after')}: ${shortFields(g.prereqFields, $locale)}`
+        : s.papel === 'rampa'
+          ? tt($locale, 'ladder_starts_here')
+          : tt($locale, 'chain_parallel');
+      const opens = g.unlocksFields.length
+        ? `${tt($locale, 'chain_opens')}: ${shortFields(g.unlocksFields, $locale)}`
+        : '';
+      return [s.id, { after, opens }] as const;
+    })
+  );
+
+  function shortFields(list: FieldMeta[], loc: 'pt' | 'en'): string {
+    const labels = list.map((f) => fieldLabel(f, loc));
+    const shown = labels.slice(0, 2).map((l) => `${loc === 'pt' ? 'Campo' : 'Field'} ${l.num}`);
+    if (labels.length > 2) shown.push(`+${labels.length - 2}`);
+    return shown.join(' · ');
+  }
 
   // Vitrine: campo em destaque = campo atual (ou o último, com tudo feito).
   $: heroField = nextField ?? FIELDS[FIELDS.length - 1];
@@ -74,7 +126,7 @@
     level,
     fields: level.fieldIds.flatMap((id) => {
       const f = FIELDS.find((s) => s.id === id);
-      return f ? [f] : [];
+      return f && filteredIds.has(f.id) ? [f] : [];
     })
   })).filter((s) => s.fields.length > 0);
   $: levelDone = levelSegs.map(
@@ -94,9 +146,16 @@
   }
 
   function centerCurrent() {
-    if (!nextField || !railFields) return;
-    const card = railFields.querySelector<HTMLElement>(`[data-fid="${nextField.id}"]`);
-    if (!card) return;
+    if (!railFields) return;
+    const card = nextField
+      ? railFields.querySelector<HTMLElement>(`[data-fid="${nextField.id}"]`)
+      : null;
+    if (!card) {
+      // Filtro escondeu o campo atual: volta ao começo do trilho visível.
+      railFields.scrollTo({ left: 0, behavior: 'auto' });
+      syncChain();
+      return;
+    }
     // Rect relativo ao rail: offsetLeft da página não desconta o padding e
     // deixava o cartão atual 26px cortado à esquerda no mobile.
     const railRect = railFields.getBoundingClientRect();
@@ -122,7 +181,7 @@
     };
   });
 
-  $: if (browser && railFields && $locale) tick().then(centerCurrent);
+  $: if (browser && railFields && $locale && filter) tick().then(centerCurrent);
 
   // Vitrine cabe na viewport como o campo: marca o html para o rodapé compacto.
   $: if (typeof document !== 'undefined') document.documentElement.classList.add('kyc-campos');
@@ -210,6 +269,26 @@
 
   <div class="mt-2 mb-1"><ReviewUnlock /></div>
 
+  <!-- A ESCADA, EM TRÊS DEGRAUS: o mapa antes do catálogo. Nomes de LEVELS
+       (dinâmicos se a ordem dos campos mudar), regra curta em cada degrau. -->
+  <section class="mt-2 rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2.5" aria-label={$t('ladder_title')}>
+    <div class="flex items-baseline justify-between gap-2">
+      <h2 class="font-bold text-sm sm:text-base">{$t('ladder_title')}</h2>
+      <span class="mono shrink-0 text-[10px] uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400 tabular-nums" aria-hidden="true">1 → 2 → 3</span>
+    </div>
+    <ol class="mt-2 grid gap-1.5 sm:grid-cols-3">
+      {#each LEVELS as level, li (level.id)}
+        <li class="flex gap-2 rounded-xl bg-stone-100/70 dark:bg-white/[0.04] px-2.5 py-2">
+          <span class="mono grid h-5 w-5 shrink-0 place-items-center rounded-full bg-stone-900 text-[11px] font-bold text-stone-50 tabular-nums dark:bg-stone-100 dark:text-stone-900">{li + 1}</span>
+          <span class="min-w-0">
+            <span class="block text-[13px] font-semibold leading-snug">{level[$locale].name}</span>
+            <span class="mt-0.5 block text-[11px] leading-snug text-stone-600 dark:text-stone-400">{ladderNotes[level.id]}</span>
+          </span>
+        </li>
+      {/each}
+    </ol>
+  </section>
+
   <!-- ESPINHA DA JORNADA: progresso total + nível atual -->
   <div class="mt-2 rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2">
     <div class="flex items-baseline justify-between gap-3">
@@ -241,6 +320,32 @@
         >›</button>
       </div>
     </div>
+    <div class="mt-1.5 flex flex-wrap items-center gap-1.5 px-1" role="group" aria-label={$t('filter_label')}>
+      {#each filters as f (f.id)}
+        <button
+          type="button"
+          aria-pressed={filter === f.id}
+          on:click={() => (filter = f.id)}
+          class="mono rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors {filter === f.id
+            ? 'border-stone-900 bg-stone-900 text-stone-50 dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+            : 'border-stone-300 text-stone-700 hover:border-stone-500 dark:border-stone-700 dark:text-stone-300'}"
+        >
+          {f.label} <span class="tabular-nums opacity-70">{f.n}</span>
+        </button>
+      {/each}
+    </div>
+    {#if levelSegs.length === 0}
+      <div class="mt-2 rounded-2xl border border-dashed border-stone-300 px-4 py-5 text-center dark:border-stone-700">
+        <p class="text-sm text-stone-600 dark:text-stone-400">{$t('filter_empty')}</p>
+        <button
+          type="button"
+          on:click={() => (filter = 'all')}
+          class="mt-2 rounded-full border border-stone-300 px-4 py-1.5 text-xs font-semibold hover:border-stone-500 dark:border-stone-700"
+        >
+          {$t('filter_clear')}
+        </button>
+      </div>
+    {:else}
     <div
       bind:this={railFields}
       use:dragscroll
@@ -280,6 +385,7 @@
         {@const pct = bd.total ? Math.round((bd.done / bd.total) * 100) : 0}
         {@const cover = fieldCover(s.id)}
         {@const meta = s[$locale]}
+        {@const chain = chainInfo.get(s.id)}
         {@const deps = unlockDependencies(s.id)}
         {@const depName = deps.length
           ? deps.map((d) => d[$locale].name).join(' · ')
@@ -335,12 +441,19 @@
           </div>
           <div class="p-4">
             <p class="font-bold text-[15px] leading-snug line-clamp-1">{meta.name}</p>
+            {#if chain}
+              <p class="mono mt-1 text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">{chain.after}</p>
+              {#if chain.opens}
+                <p class="mono text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">{chain.opens}</p>
+              {/if}
+            {/if}
             {#if !open}
-              <p class="mono mt-1 text-[11px] leading-relaxed text-stone-600 dark:text-stone-300">🔒 {$t('unlock_with')} {depName}</p>
+              <p class="mono mt-1 text-[11px] leading-relaxed text-stone-600 dark:text-stone-300">🔒 {$t('locked')}</p>
             {:else}
               <p class="mt-1 text-xs text-stone-600 dark:text-stone-400 line-clamp-2">{meta.tagline}</p>
             {/if}
-            <div class="mt-2 h-1 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
+            <p class="mono mt-1.5 text-[11px] text-stone-700 dark:text-stone-300 tabular-nums">{bd.done}/{bd.total} {$t('topics')}</p>
+            <div class="mt-1.5 h-1 rounded-full bg-stone-200 dark:bg-stone-800 overflow-hidden">
               <div class="h-full rounded-full {partial ? 'bg-amber-500' : 'bg-stone-900 dark:bg-stone-100'} transition-all" style="width: {pct}%"></div>
             </div>
             {#if partial}
@@ -351,6 +464,7 @@
       {/each}
       {/each}
     </div>
+    {/if}
   </section>
 
   <!-- FILEIRA: rever (só depois do primeiro bloco feito) -->
