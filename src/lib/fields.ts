@@ -352,7 +352,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c12',
     unlockAfter: ['c11'],
-    blockIds: ['seguranca', 'cripto-simetrica', 'pki-tls', 'cripto-aplicada-tls', 'seguranca-pratica', 'owasp-top10', 'auth-oauth', 'seguranca-software', 'seguranca-redes', 'forense-incidentes', 'resposta-incidentes', 'privacidade-lgpd', 'pentest-red-team'],
+    blockIds: ['seguranca', 'cripto-simetrica', 'pki-tls', 'auth-oauth', 'owasp-top10', 'seguranca-software', 'seguranca-redes', 'resposta-incidentes', 'pentest-red-team', 'privacidade-lgpd'],
     pt: {
       name: 'Campo 13 — Segurança',
       tagline: 'Atacar para defender: do hash ao pentest.',

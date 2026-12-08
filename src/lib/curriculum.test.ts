@@ -91,6 +91,18 @@ describe('curriculum integrity', () => {
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'replicacao-sharding')).toBe(false);
   });
 
+  it('C12 is the 10-block security field (reformed 2026-12-08)', () => {
+    const c12 = langs.pt.find((a) => a.id === 'c12')!;
+    expect(c12.blocks.map((b) => b.id)).toEqual([
+      'seguranca', 'cripto-simetrica', 'pki-tls', 'auth-oauth', 'owasp-top10',
+      'seguranca-software', 'seguranca-redes', 'resposta-incidentes',
+      'pentest-red-team', 'privacidade-lgpd'
+    ]);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'cripto-aplicada-tls')).toBe(false);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'forense-incidentes')).toBe(false);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'seguranca-pratica')).toBe(false);
+  });
+
   it('C1 is the 17-block math ramp (reformed 2026-09-26)', () => {
     const c1 = langs.pt.find((a) => a.id === 'c1')!;
     expect(c1.blocks.map((b) => b.id)).toEqual([

@@ -65,6 +65,9 @@ import LamportVectorClocks from './svg/LamportVectorClocks.svelte';
 import ConsistentHashingRing from './svg/ConsistentHashingRing.svelte';
 import CapPacelcMatrix from './svg/CapPacelcMatrix.svelte';
 import RaftElectionLog from './svg/RaftElectionLog.svelte';
+import DefenseInDepthLayers from './svg/DefenseInDepthLayers.svelte';
+import PkiCertChain from './svg/PkiCertChain.svelte';
+import OAuth2AuthCodeFlow from './svg/OAuth2AuthCodeFlow.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -124,5 +127,8 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'lamport-vector-clocks': LamportVectorClocks,
   'consistent-hashing-ring': ConsistentHashingRing,
   'cap-pacelc-matrix': CapPacelcMatrix,
-  'raft-election-log': RaftElectionLog
+  'raft-election-log': RaftElectionLog,
+  'defense-in-depth-layers': DefenseInDepthLayers,
+  'pki-cert-chain': PkiCertChain,
+  'oauth2-auth-code-flow': OAuth2AuthCodeFlow
 };

@@ -132,7 +132,7 @@ describe('earnedBadges', () => {
       localesDone: { a: ['pt', 'en'] }
     };
     const got = earnedBadges(g, {
-      completed: ['a', 'debug-erros', 'seguranca-pratica'],
+      completed: ['a', 'debug-erros', 'pentest-red-team'],
       totalBlocks: 3,
       levelBlocks: { intro: ['a'], core: [], avancado: [] }
     });

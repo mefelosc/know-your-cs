@@ -285,7 +285,7 @@ export function earnedBadges(g: GamificationState, ctx: BadgeContext): string[] 
   if (ctx.completed.length >= 25) out.add('maratonista');
   if (ctx.totalBlocks > 0 && ctx.completed.length >= ctx.totalBlocks) out.add('completista');
   if (has(ctx.completed, 'debug-erros')) out.add('debugger');
-  if (has(ctx.completed, 'seguranca-pratica')) out.add('hacker');
+  if (has(ctx.completed, 'pentest-red-team')) out.add('hacker');
   if (ctx.levelBlocks.intro.length > 0 && perLevel('intro') >= ctx.levelBlocks.intro.length) out.add('intro-done');
   if (ctx.levelBlocks.core.length > 0 && perLevel('core') >= ctx.levelBlocks.core.length) out.add('core-done');
   if (ctx.levelBlocks.avancado.length > 0 && perLevel('avancado') >= ctx.levelBlocks.avancado.length) out.add('avancado-done');
