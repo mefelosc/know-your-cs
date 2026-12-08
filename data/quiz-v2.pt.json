@@ -25737,10 +25737,10 @@
       "kind": "multiple",
       "prompt": "Qual expressão calcula o índice global de uma thread em um vetor unidimensional?",
       "options": [
-        "threadIdx.x + gridDim.x",
-        "blockIdx.x * blockDim.x + threadIdx.x",
-        "blockIdx.x + threadIdx.x",
-        "blockDim.x * gridDim.x + threadIdx.x"
+        "threadIdx.x + gridDim.x, que soma o índice do bloco ao da thread",
+        "blockIdx.x * blockDim.x + threadIdx.x, base do bloco mais offset",
+        "blockIdx.x + threadIdx.x, que ignora o tamanho do bloco",
+        "blockDim.x * gridDim.x + threadIdx.x, que usa a grade no lugar do bloco"
       ],
       "correctIndex": 1,
       "explanation": "O bloco define a base (blockIdx.x * blockDim.x) e threadIdx.x dá o deslocamento dentro dela."
@@ -25763,10 +25763,10 @@
       "kind": "multiple",
       "prompt": "Para um vetor de n = 1000 elementos com blocos de 256 threads, quantos blocos você deve lançar?",
       "options": [
-        "256",
-        "3",
-        "1000",
-        "4"
+        "3 blocos, porque a divisão inteira descarta o resto",
+        "8 blocos, porque arredonda para a potência de dois seguinte",
+        "256 blocos, porque usa uma thread por bloco",
+        "4 blocos, porque o teto de 1000/256 cobre a cauda"
       ],
       "correctIndex": 3,
       "explanation": "(1000 + 256 - 1) / 256 = 4; o arredondamento para cima garante que os 1000 elementos sejam cobertos."
@@ -25789,10 +25789,10 @@
       "kind": "multiple",
       "prompt": "Depois de um lançamento assíncrono, o que faz o host esperar o kernel terminar antes de ler o resultado?",
       "options": [
-        "Nada: o host sempre espera o kernel",
-        "Uma cópia de volta ou cudaDeviceSynchronize()",
-        "Basta recompilar o kernel com o nvcc",
-        "Chamar cudaGetLastError() após o lançamento"
+        "Nada: o host sempre espera o kernel terminar antes de seguir",
+        "Uma cópia de volta ou uma chamada a cudaDeviceSynchronize()",
+        "Recompilar o kernel com o nvcc e lançar de novo",
+        "Chamar cudaGetLastError() logo depois do lançamento"
       ],
       "correctIndex": 1,
       "explanation": "A cópia device-to-host e cudaDeviceSynchronize() bloqueiam o host; cudaGetLastError() não espera nada."
@@ -25900,10 +25900,10 @@
       "category": "Fundamentos",
       "prompt": "Em que sentido a memória shared se comporta como um cache gerenciado por você?",
       "options": [
-        "O hardware a gerencia automaticamente, como faz com a L2",
-        "Você declara o buffer por bloco e decide o que carregar e reutilizar nele",
+        "O hardware a gerencia sozinho, com política de substituição automática",
+        "Você declara o buffer por bloco e decide o que carregar e reutilizar",
         "Ela é alocada no host e copiada a cada lançamento de kernel",
-        "Ela é privada de cada thread e invisível para as vizinhas"
+        "Ela é privada de cada thread e invisível para as threads vizinhas"
       ],
       "correctIndex": 1,
       "explanation": "A shared não tem política de substituição automática: o programador declara o buffer __shared__, decide o que copiar da memória global e quando reutilizar. O hardware só oferece o espaço, a política de cache é sua."
@@ -25942,10 +25942,10 @@
       "category": "Aplicação",
       "prompt": "Numa transposição sem padding, o kernel declara __shared__ float tile[32][32] e cada thread lê tile[threadIdx.x][threadIdx.y]. Por que esse padrão serializa o warp?",
       "options": [
-        "Porque o passo de 32 elementos faz todas as threads caírem no mesmo banco",
-        "Porque a leitura acontece depois de __syncthreads()",
+        "Porque o passo de 32 elementos joga todas as threads no mesmo banco",
+        "Porque a leitura acontece depois da barreira __syncthreads()",
         "Porque 32 é maior que o número de threads disponíveis no bloco",
-        "Porque a memória shared é pequena demais para uma matriz 32 por 32"
+        "Porque a shared é pequena demais para uma matriz 32 por 32"
       ],
       "correctIndex": 0,
       "explanation": "Com 32 colunas, o deslocamento entre linhas é múltiplo de 32 e o índice do banco passa a depender só de threadIdx.y: todas as threads do warp batem no mesmo banco e o acesso custa 32 ciclos em vez de 1."
@@ -26206,166 +26206,6 @@
       "correctIndex": 0
     }
   ],
-  "bibliotecas-aceleradas": [
-    {
-      "id": "ba18-q1",
-      "question": "O que a rotina GEMM calcula?",
-      "options": [
-        "A transformada de Fourier de um sinal, calculada na GPU.",
-        "Apenas produtos internos entre pares de vetores de floats.",
-        "A decomposição em valores singulares de uma matriz esparsa.",
-        "Uma multiplicação de matrizes genérica, na forma C = αAB + βC."
-      ],
-      "correctIndex": 3,
-      "explanation": "GEMM é a rotina de multiplicação de matrizes em forma geral; as outras três operações existem, mas pertencem ao nível 1/2 do BLAS, ao cuSOLVER e ao cuFFT.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ba18-q2",
-      "question": "Por que uma GEMM escrita à mão raramente bate o cuBLAS?",
-      "options": [
-        "Porque o cuBLAS já combina tiling, vetorização e layouts afinados por GPU há anos.",
-        "Porque o cuBLAS é escrito em assembly de CPU e roda direto no driver da placa.",
-        "Porque a GPU só aceita multiplicações de matrizes quadradas com tamanho fixo.",
-        "Porque o compilador da NVIDIA não otimiza os kernels que os usuários escrevem."
-      ],
-      "correctIndex": 0,
-      "explanation": "O ganho não está em escrever o laço, e sim no ajuste fino de memória e de layout por arquitetura, trabalho que se refaz a cada geração de hardware.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ba18-q3",
-      "question": "O que o cuDNN cobre que o cuBLAS não cobre?",
-      "options": [
-        "Multiplicação de matrizes densas nas precisões simples e dupla.",
-        "Convolução, pooling, normalização por lote e funções de ativação.",
-        "Transformadas rápidas de Fourier e operações de álgebra esparsa.",
-        "Ordenação e redução de vetores com iteradores genéricos no estilo STL."
-      ],
-      "correctIndex": 1,
-      "explanation": "O cuDNN opera no nível das camadas de rede neural; Fourier e álgebra esparsa ficam no cuFFT e no cuSPARSE, e as primitivas genéricas no Thrust.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ba18-q4",
-      "question": "O que o Thrust oferece em comparação com escrever kernels CUDA?",
-      "options": [
-        "Compilação de código Python direto para SASS, sem passo intermediário.",
-        "Um substituto do cuBLAS para multiplicações de matrizes muito grandes.",
-        "Algoritmos genéricos de sort, reduce e scan com iteradores, no estilo da STL.",
-        "Um runtime de comunicação entre GPUs de máquinas diferentes do cluster."
-      ],
-      "correctIndex": 2,
-      "explanation": "O Thrust é a camada genérica sobre CUDA: resolve primitivas comuns sem kernel próprio, mas não substitui as bibliotecas de domínio.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ba18-q5",
-      "question": "Um modelo denso treina a 30% do pico de FLOPs da GPU. A suspeita mais provável é:",
-      "options": [
-        "A taxa de aprendizado alta impede o uso pleno dos Tensor Cores.",
-        "O número de épocas é pequeno demais para aquecer a GPU antes.",
-        "O conjunto de dados está em CSV, em vez do formato binário ideal.",
-        "A versão instalada do cuBLAS/cuDNN é antiga e não usa os Tensor Cores."
-      ],
-      "correctIndex": 3,
-      "explanation": "Os Tensor Cores dependem de caminhos específicos da biblioteca; atualizar cuBLAS/cuDNN costuma destravar vazão sem tocar no modelo.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ba18-q6",
-      "question": "Convolução com tensor grande de forma regular. Qual caminho tende a ser melhor?",
-      "options": [
-        "Deixar o cuDNN escolher entre algoritmo direto, im2col e Winograd.",
-        "Converter a camada em laço de multiplicações 1x1 chamando cublasSgemm.",
-        "Escrever um kernel de convolução do zero com um thread por saída.",
-        "Enviar a entrada para a CPU e usar uma biblioteca de álgebra linear."
-      ],
-      "correctIndex": 0,
-      "explanation": "O cuDNN seleciona o algoritmo por formato e tamanho; a reescrita manual perde a heurística e o tratamento de precisão mista.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ba18-q7",
-      "question": "Matriz com 99% de zeros e padrão de acesso aleatório. Qual é a decisão correta?",
-      "options": [
-        "Usar sempre o cuBLAS, porque esparsidade não muda nada na GPU.",
-        "Testar o cuSPARSE, mas medir: esparsidade irregular pode perder do denso.",
-        "Converter a matriz para denso e deixar o cuDNN cuidar do resto.",
-        "Passar a matriz para o cuFFT e recuperá-la no domínio da frequência."
-      ],
-      "correctIndex": 1,
-      "explanation": "O cuSPARSE economiza memória e FLOPs, mas o acesso irregular custa banda; só a medição decide entre esparso e denso.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ba18-q8",
-      "question": "Um laço chama cublasSgemm centenas de vezes com matrizes 16x16. Qual é o problema?",
-      "options": [
-        "O cuBLAS não aceita matrizes menores do que 1024 por 1024 elementos.",
-        "Matrizes 16x16 exigem precisão dupla de forma obrigatória na API.",
-        "O custo de lançamento do kernel domina; é preciso agrupar as contas em lote.",
-        "O cuBLAS recusa qualquer chamada feita dentro de um laço de repetição."
-      ],
-      "correctIndex": 2,
-      "explanation": "Com matrizes minúsculas o trabalho útil é menor que a latência de disparar o kernel; agrupar em lote ou fundir as operações resolve.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ba18-q9",
-      "question": "Ordene os passos de uma investigação de baixa vazão em um treino na GPU, do primeiro ao último.",
-      "items": [
-        "Medir quantas operações por segundo o modelo realmente executa e comparar com o pico da GPU",
-        "Identificar, no perfil, se o tempo está em GEMM, convolução, memória ou em kernel próprio",
-        "Confirmar a versão de cuBLAS/cuDNN instalada e o suporte a Tensor Cores da GPU",
-        "Remover o kernel próprio desnecessário ou trocá-lo por uma primitiva da biblioteca"
-      ],
-      "explanation": "Medir antes de olhar; o perfil separa o domínio do problema, e só então a versão da biblioteca e o código caseiro entram como suspeitos.",
-      "kind": "ordering",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "correctIndex": 0
-    },
-    {
-      "id": "ba18-q10",
-      "question": "Associe cada operação à biblioteca que a cobre.",
-      "pairs": [
-        {
-          "id": "p1",
-          "left": "Convolução 2D sobre um lote de imagens",
-          "right": "cuDNN"
-        },
-        {
-          "id": "p2",
-          "left": "Multiplicação de matrizes densas de grande porte",
-          "right": "cuBLAS"
-        },
-        {
-          "id": "p3",
-          "left": "Redução e ordenação de um vetor de 200 milhões de elementos",
-          "right": "Thrust"
-        },
-        {
-          "id": "p4",
-          "left": "Transformada rápida de Fourier em GPU",
-          "right": "cuFFT"
-        }
-      ],
-      "explanation": "Cada biblioteca cobre um domínio; trocar cuDNN por cuBLAS na convolução, ou o contrário no GEMM, custa desempenho sem aviso.",
-      "kind": "match",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "correctIndex": 0
-    }
-  ],
   "tensor-cores-precisao": [
     {
       "id": "tcp18-q1",
@@ -26373,10 +26213,10 @@
       "topic": "Fundamentos",
       "question": "O que um Tensor Core executa de diferente de um CUDA Core?",
       "options": [
-        "Executa apenas operações de inteiros de 8 bits",
-        "Aumenta a frequência de clock para reduzir o consumo de energia",
-        "Move dados entre a memória da GPU e a CPU sem cópia",
-        "Uma multiplicação-acumulação de matrizes por ciclo, com acúmulo em FP32"
+        "Executa só operações de inteiros de 8 bits, sem ponto flutuante",
+        "Aumenta o clock da placa para reduzir o consumo de energia",
+        "Move dados entre a GPU e a CPU sem passar pela memória",
+        "Faz uma multiplicação-acumulação de matrizes por ciclo, em FP32"
       ],
       "correctIndex": 3,
       "explanation": "O Tensor Core empacota uma multiplicação de matrizes pequena por instrução e soma os produtos em FP32; o CUDA Core faz uma única multiplicação-acumulação por ciclo."
@@ -26401,10 +26241,10 @@
       "topic": "Fundamentos",
       "question": "Por que o BF16 se tornou padrão no treino enquanto o FP16 ainda aparece na inferência?",
       "options": [
-        "O FP16 é mais rápido no treino, mas não tem suporte em inferência",
-        "BF16 mantém a faixa do FP32 e evita estouros; FP16 tem faixa estreita e mantissa maior",
+        "O FP16 é mais rápido no treino, mas não tem suporte à inferência",
+        "BF16 mantém a faixa do FP32 e evita estouro; FP16 tem faixa estreita",
         "O BF16 tem mantissa maior e por isso é mais preciso que o FP32",
-        "Os dois têm exatamente os mesmos bits; só o nome muda entre fabricantes"
+        "Os dois têm os mesmos bits; só o nome muda entre fabricantes"
       ],
       "correctIndex": 1,
       "explanation": "BF16 privilegia a faixa (8 bits de expoente, como o FP32), o que evita overflow no gradiente. FP16 privilegia a mantissa (10 bits), o que ajuda na inferência, onde a faixa de ativação é previsível."
@@ -26415,10 +26255,10 @@
       "topic": "Fundamentos",
       "question": "O que significa computar em baixa precisão e acumular em alta precisão?",
       "options": [
-        "Converter o resultado final para FP32 só na última época",
-        "Usar FP64 no forward e FP32 no backward do treino",
-        "Multiplicar no formato reduzido e somar/atualizar os pesos em FP32",
-        "Armazenar os pesos em FP16 e as ativações em FP32 no treino"
+        "Converter o resultado para FP32 só na última época do treino",
+        "Usar FP64 no forward e FP32 no backward para economizar",
+        "Multiplicar no formato reduzido e somar os pesos em FP32",
+        "Guardar pesos em FP16 e ativações em FP32 no mesmo passo"
       ],
       "correctIndex": 2,
       "explanation": "As entradas e os produtos ficam em formato reduzido, mas o acumulador e a atualização dos pesos permanecem em FP32, evitando que o erro se acumule ao longo de milhares de somas."
@@ -26441,15 +26281,15 @@
       "id": "tcp18-q6",
       "kind": "multiple",
       "topic": "Aplicação",
-      "question": "Em um passo de treino com torch.cuda.amp, onde a atualização dos pesos deve ocorrer?",
+      "question": "Você chama `torch.matmul` em duas matrizes grandes na GPU. Qual biblioteca executa a GEMM por baixo?",
       "options": [
-        "Fora do autocast, depois de scaler.step() e scaler.update()",
-        "Dentro do bloco autocast, junto com o forward",
-        "Antes do backward, para reduzir a memória",
-        "Em FP16 sempre que o otimizador suportar"
+        "cuBLAS, que escolhe o kernel e aciona os Tensor Cores",
+        "cuDNN, que só cobre convolução e pooling",
+        "cuSPARSE, que espera matrizes majoritariamente nulas",
+        "Thrust, que oferece sort, reduce e scan genéricos"
       ],
       "correctIndex": 0,
-      "explanation": "O forward roda dentro de autocast(); o backward é escalado; scaler.step() desescala e atualiza os pesos em FP32, e scaler.update() ajusta o fator. A atualização nunca fica dentro do autocast."
+      "explanation": "O cuBLAS é a implementação de BLAS da NVIDIA: recebe a chamada do PyTorch, seleciona entre dezenas de kernels e aciona os Tensor Cores quando os tipos permitem. O cuDNN cobre convolução, o cuSPARSE matrizes esparsas e o Thrust algoritmos genéricos."
     },
     {
       "id": "tcp18-q7",
@@ -26472,9 +26312,9 @@
       "question": "Qual é o principal custo adicional de adotar FP8 em comparação com BF16?",
       "options": [
         "Não existe suporte de hardware para FP8 nas GPUs atuais",
-        "O FP8 só funciona em inferência, nunca em treino",
-        "Cada tensor precisa de escala calibrada e recalibração frequente",
-        "O FP8 exige converter o modelo inteiro para inteiros de 8 bits"
+        "O FP8 funciona só em inferência, nunca no treino",
+        "Cada tensor pede escala calibrada e recalibração frequente",
+        "O FP8 exige converter o modelo inteiro para inteiros"
       ],
       "correctIndex": 2,
       "explanation": "FP8 tem menos bits e requer escala por tensor. Uma escala mal calibrada satura ou apaga o tensor, e a recalibração é necessária quando a distribuição das ativações muda entre lotes."
@@ -26866,326 +26706,6 @@
         }
       ],
       "explanation": "Sincronização e ordem importam: o coletivo é uma barreira que exige a mesma sequência em todos os processos e o ritmo do participante mais lento.",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "correctIndex": 0
-    }
-  ],
-  "tpu-xla": [
-    {
-      "id": "tx18-q1",
-      "kind": "multiple",
-      "question": "O que caracteriza uma matriz sistólica em uma TPU?",
-      "options": [
-        "Os pesos da rede são recomputados a cada inferência para reduzir o uso de memória.",
-        "Cada unidade busca seus operandos na memória principal a cada ciclo, e o cache absorve a diferença.",
-        "As multiplicações são executadas por uma CPU vetorial compartilhada entre todos os núcleos do chip.",
-        "Os dados fluem entre unidades vizinhas e são reusados no caminho, sem reler a memória a cada operação."
-      ],
-      "correctIndex": 3,
-      "explanation": "Na matriz sistólica os operandos entram pela borda e caminham pelas unidades vizinhas, sendo reusados dezenas de vezes. É esse fluxo que sustenta a vazão e reduz o tráfego de memória."
-    },
-    {
-      "id": "tx18-q2",
-      "kind": "multiple",
-      "question": "Por que a matriz sistólica reduz tanto o tráfego até a memória externa?",
-      "options": [
-        "Porque cada operando é reusado por várias multiplicações no arranjo.",
-        "Porque guarda o modelo inteiro no cache L1 do próprio chip de TPU.",
-        "Porque comprime os pesos para 1 bit sem nenhuma perda de precisão.",
-        "Porque usa a mesma memória da CPU do host, sem concorrência entre os dois."
-      ],
-      "correctIndex": 0,
-      "explanation": "A reutilização é o ponto central: um valor carregado alimenta a linha ou a coluna inteira do arranjo. Com menos leituras por multiplicação, a largura de banda contínua passa a importar mais que a latência de cache."
-    },
-    {
-      "id": "tx18-q3",
-      "kind": "multiple",
-      "question": "Qual é a principal troca que a TPU faz em relação a uma GPU?",
-      "options": [
-        "Sacrifica a precisão numérica do chip para ganhar frequência de clock.",
-        "Troca flexibilidade por vazão: ganha em lotes grandes, perde no irregular.",
-        "Abandona boa parte do paralelismo para reduzir o consumo elétrico do chip.",
-        "Remove a memória do pacote para baratear a fabricação inteira do chip."
-      ],
-      "correctIndex": 1,
-      "explanation": "O desenho maximiza operações por segundo em multiplicação de matrizes densas. Trabalho pequeno ou irregular deixa unidades ociosas, e aí a flexibilidade da GPU volta a vencer."
-    },
-    {
-      "id": "tx18-q4",
-      "kind": "multiple",
-      "question": "O que o XLA faz com o grafo de operações de um modelo?",
-      "options": [
-        "Interpreta cada operação durante a execução, como um laço de Python.",
-        "Traduz o grafo de forma direta para instruções do acelerador, sem otimização.",
-        "Funde operações em kernels únicos e emite código otimizado antes da execução.",
-        "Substitui o modelo por uma rede menor treinada para imitá-lo."
-      ],
-      "correctIndex": 2,
-      "explanation": "O XLA trabalha em tempo de compilação: fusão de kernels, layout de memória e tiling compatível com o arranjo. Isso elimina a interpretação de cada operação no caminho quente."
-    },
-    {
-      "id": "tx18-q5",
-      "kind": "multiple",
-      "question": "Um time treina em TPU e a forma do lote muda no último passo do epoch, que fica com menos exemplos. O que tende a acontecer?",
-      "options": [
-        "A TPU ignora a diferença de forma e usa o mesmo binário sem nenhum custo.",
-        "Todos os pesos são reinicializados para manter a forma anterior do lote.",
-        "O passo é silenciosamente descartado pelo runtime para preservar o binário.",
-        "O XLA recompila para a nova forma, e a recompilação degrada o desempenho."
-      ],
-      "correctIndex": 3,
-      "explanation": "O binário compilado está amarrado a uma forma exata. Forma nova implica novo binário; com lotes de tamanho variável, esse custo aparece como lentidão recorrente."
-    },
-    {
-      "id": "tx18-q6",
-      "kind": "multiple",
-      "question": "Qual marcação de código Python delega ao XLA a compilação de uma função no ecossistema JAX?",
-      "options": [
-        "@jax.jit: traça e compila a função com o XLA",
-        "@jit.xla_off: desliga o XLA nessa função",
-        "#pragma compile: compila a função na hora",
-        "@torch.compile(xla=True): compila via XLA no PyTorch"
-      ],
-      "correctIndex": 0,
-      "explanation": "@jax.jit marca a função para ser traçada e compilada pelo XLA na primeira chamada com uma dada forma; chamadas seguintes com a mesma forma reaproveitam o binário em cache."
-    },
-    {
-      "id": "tx18-q7",
-      "kind": "multiple",
-      "question": "Um time serve um modelo pequeno de visão computacional, com muitas condicionais por exemplo e lote unitário. Qual plataforma tende a ser a escolha mais razoável?",
-      "options": [
-        "TPU, porque qualquer multiplicação de matriz é mais rápida em uma matriz sistólica.",
-        "GPU, porque o trabalho é pequeno e irregular e não satura o arranjo projetado.",
-        "TPU, porque lotes pequenos melhoram a reutilização dentro do próprio arranjo.",
-        "TPU, porque o XLA elimina automaticamente toda a irregularidade do grafo."
-      ],
-      "correctIndex": 1,
-      "explanation": "As três condições que favorecem a TPU falham aqui: o arranjo fica ocioso, as condicionais quebram a fusão e a irregularidade força recompilações. É o cenário clássico em que a GPU entrega mais por segundo."
-    },
-    {
-      "id": "tx18-q8",
-      "kind": "ordering",
-      "question": "Ordene as etapas do caminho entre o código em JAX e a execução na TPU.",
-      "items": [
-        "O modelo é escrito como operações de array e é traçado para gerar um grafo.",
-        "O XLA recebe o grafo, funde kernels e escolhe o layout de memória.",
-        "Um binário específico da TPU é emitido e cacheado para aquela forma de tensor.",
-        "Os pesos são enviados para a memória unificada e o arranjo executa o lote."
-      ],
-      "explanation": "O caminho é sempre o mesmo: traçado gera o grafo, o XLA o transforma e emite o binário, e só então o acelerador executa. Cada etapa altera a próxima, e por isso mudar a forma reinicia o ciclo.",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "correctIndex": 0
-    },
-    {
-      "id": "tx18-q9",
-      "kind": "match",
-      "question": "Associe cada característica da carga ao motivo pelo qual ela pesa contra a TPU.",
-      "pairs": [
-        {
-          "id": "p1",
-          "left": "Modelo pequeno com lote unitário",
-          "right": "O arranjo fica subutilizado e não há paralelismo de lote para amortizar o enchimento."
-        },
-        {
-          "id": "p2",
-          "left": "Muita irregularidade no grafo",
-          "right": "Condicionais e formas variáveis quebram a fusão de kernels e forçam recompilações."
-        },
-        {
-          "id": "p3",
-          "left": "Pesquisa que muda a arquitetura a cada passo",
-          "right": "Cada mudança de forma invalida o binário compilado e reintroduz o custo de compilação."
-        },
-        {
-          "id": "p4",
-          "left": "Operadores exóticos e precisões fora do padrão",
-          "right": "O conjunto de instruções do acelerador cobre um repertório limitado de formatos, e o resto precisa ser emulado."
-        }
-      ],
-      "explanation": "Todos os motivos apontam para a mesma causa: o arranjo e o binário compilado recompensam regularidade e volume. Fora desse regime, a especialização vira limitação.",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "correctIndex": 0
-    },
-    {
-      "id": "tx18-q10",
-      "kind": "multiple",
-      "question": "Qual afirmação sobre compilar tudo com XLA é correta?",
-      "options": [
-        "Depois de compilado, o binário serve para qualquer forma de tensor, sem novo custo.",
-        "A fusão de kernels sempre reduz o uso de memória, mesmo em grafos com dependências que não se alinham.",
-        "A especialização em formas fixas entrega vazão alta, mas cobra recompilação a cada forma nova.",
-        "O XLA evita qualquer recompilação ao executar o modelo em modo interpretado."
-      ],
-      "correctIndex": 2,
-      "explanation": "É a armadilha central do modelo: a eficiência vem do binário especializado, e a especialização é exatamente o que cobra caro quando as formas deixam de ser estáveis."
-    }
-  ],
-  "serving-gpu": [
-    {
-      "id": "sg18-q1",
-      "kind": "multiple",
-      "question": "Em um servidor de inferência, o que a vazão (throughput) mede?",
-      "options": [
-        "Quantos gigabytes de peso o modelo ocupa",
-        "Quanto tempo uma requisição espera até o primeiro token",
-        "Quantas GPUs a instância reserva por hora",
-        "Quantos tokens o serviço entrega por segundo"
-      ],
-      "correctIndex": 3,
-      "explanation": "Vazão é taxa de trabalho concluído por unidade de tempo (tokens/s no serviço); tempo até o primeiro token e latência medem demora, não volume."
-    },
-    {
-      "id": "sg18-q2",
-      "kind": "multiple",
-      "question": "O que acontece com a latência e a vazão quando o tamanho do lote aumenta?",
-      "options": [
-        "A vazão sobe e a latência sobe, porque tudo espera pelo lote",
-        "As duas caem, porque a GPU passa a ser melhor reaproveitada",
-        "A vazão sobe e a latência cai, sem nenhum conflito entre elas",
-        "As duas ficam iguais, porque a GPU é totalmente determinística"
-      ],
-      "correctIndex": 0,
-      "explanation": "Lotes maiores amortizam a leitura dos pesos e elevam tokens/s, mas cada requisição passa a esperar pelas vizinhas mais lentas; os dois objetivos se opõem."
-    },
-    {
-      "id": "sg18-q3",
-      "kind": "multiple",
-      "question": "Qual é a diferença central entre batching estático e batching contínuo?",
-      "options": [
-        "O estático roda na GPU e o contínuo roda inteiramente na CPU",
-        "O contínuo remonta o lote a cada passo, liberando quem terminou",
-        "O contínuo só consegue trabalhar com um único usuário por vez",
-        "O estático não aproveita o KV cache durante a geração de texto"
-      ],
-      "correctIndex": 1,
-      "explanation": "No contínuo a GPU não fica presa a uma sequência já concluída: o lote é recalculado passo a passo, o que reduz o tempo ocioso."
-    },
-    {
-      "id": "sg18-q4",
-      "kind": "multiple",
-      "question": "Para que serve o MIG em uma GPU de datacenter?",
-      "options": [
-        "Aumentar a precisão numérica dos cálculos de ponto flutuante",
-        "Treinar modelos que não cabem na memória de uma GPU",
-        "Particionar a GPU em fatias isoladas, com recursos próprios",
-        "Substituir o KV cache por memória do próprio host"
-      ],
-      "correctIndex": 2,
-      "explanation": "MIG divide o hardware para que cargas pequenas não disputem a mesma GPU sem isolamento; cada fatia tem recursos dedicados."
-    },
-    {
-      "id": "sg18-q5",
-      "kind": "multiple",
-      "question": "Uma GPU custa US$ 3,60 por hora e entrega 1.000 tokens/s. Qual é o custo por 1k tokens?",
-      "options": [
-        "US$ 1,00",
-        "US$ 0,01",
-        "US$ 0,36",
-        "US$ 0,001"
-      ],
-      "correctIndex": 3,
-      "explanation": "US$ 3,60 por hora é US$ 0,001 por segundo; a 1.000 tokens/s, mil tokens levam um segundo e custam US$ 0,001."
-    },
-    {
-      "id": "sg18-q6",
-      "kind": "multiple",
-      "question": "A mesma GPU passa a entregar 500 tokens/s. O que acontece com o custo por 1k tokens?",
-      "options": [
-        "Dobra, porque a mesma hora rende metade dos tokens",
-        "Fica igual, porque o preço da hora não mudou",
-        "Cai pela metade, porque a GPU é menos exigida",
-        "Zera, porque a GPU entra em modo econômico"
-      ],
-      "correctIndex": 0,
-      "explanation": "O custo por token é o preço por hora dividido pela vazão efetiva; metade dos tokens na mesma hora significa o dobro do custo unitário."
-    },
-    {
-      "id": "sg18-q7",
-      "kind": "multiple",
-      "question": "O que limita o número de requisições simultâneas em um servidor de geração de texto?",
-      "options": [
-        "A frequência de clock máxima que a GPU consegue atingir",
-        "O KV cache, que cresce com o contexto e a concorrência",
-        "A contagem de núcleos CUDA que a placa tem disponível",
-        "A largura de banda da rede de entrada do datacenter"
-      ],
-      "correctIndex": 1,
-      "explanation": "O estado de atenção de cada sequência vive na VRAM e disputa espaço com os pesos; quando o cache não cabe, a concorrência precisa cair."
-    },
-    {
-      "id": "sg18-q8",
-      "kind": "multiple",
-      "question": "O p95 está dentro do contrato, mas o p99 estourou. Qual ação ataca a causa mais provável?",
-      "options": [
-        "Aumentar o lote máximo para amortizar melhor cada passada",
-        "Ignorar, porque 1% das requisições não importa tanto",
-        "Limitar a concorrência e reduzir a janela de batching",
-        "Trocar o modelo por uma versão maior e mais precisa"
-      ],
-      "correctIndex": 2,
-      "explanation": "Cauda longa vem de fila e de lotes presos a sequências lentas; cortar concorrência e janela reduz o tempo máximo de espera sem sacrificar a vazão média."
-    },
-    {
-      "id": "sg18-q9",
-      "kind": "ordering",
-      "question": "Ordene as etapas de um ajuste de serving feito com evidência, do primeiro ao último passo.",
-      "items": [
-        "Medir vazão e latência p50/p95/p99 com a carga real de concorrência",
-        "Calcular o custo por 1k tokens com o preço de hora da GPU",
-        "Mudar um único parâmetro, como batch máximo ou concorrência admitida",
-        "Remedir e comparar vazão, p99 e custo antes de manter a mudança"
-      ],
-      "explanation": "Sem linha de base medida não há como atribuir efeito a nenhuma mudança; alterar dois parâmetros de uma vez torna o resultado ininterpretável.",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "correctIndex": 0
-    },
-    {
-      "id": "sg18-q10",
-      "kind": "match",
-      "question": "Relacione cada conceito de serving à sua definição correta.",
-      "pairs": [
-        {
-          "id": "p1",
-          "left": "Batching contínuo",
-          "right": "Remonta o lote a cada passo para não reter a GPU em sequências já terminadas"
-        },
-        {
-          "id": "p2",
-          "left": "KV cache",
-          "right": "Estado de atenção que cresce com contexto e concorrência e limita a VRAM"
-        },
-        {
-          "id": "p3",
-          "left": "MIG",
-          "right": "Fatias isoladas de GPU, cada uma com memória e núcleos dedicados"
-        },
-        {
-          "id": "p4",
-          "left": "p99",
-          "right": "Percentil que expõe a cauda de latência escondida pela média"
-        }
-      ],
-      "explanation": "Cada termo descreve um limite ou uma decisão distinta: composição do lote, memória, isolamento de hardware e cauda de latência.",
       "options": [
         "a",
         "b",
@@ -36670,6 +36190,166 @@
       ],
       "correctIndex": 0,
       "explanation": "Cada termo tem um papel: ReAct alterna, ferramenta age, injeção ataca, orçamento limita e MLOps opera."
+    }
+  ],
+  "inferencia-vllm": [
+    {
+      "id": "iv21-q1",
+      "question": "O serviço de chat gera poucos tokens por segundo e a GPU mostra uso de cálculo baixo. Qual é a explicação?",
+      "kind": "multiple",
+      "explanation": "Cada token exige ler pesos e cache de atenção; a banda de memória satura antes do poder de cálculo. Uso baixo de FLOPs com tokens/s baixo é a assinatura clássica do gargalo de memória.",
+      "options": [
+        "A inferência é memory-bound: a GPU espera pela memória",
+        "A rede está saturada e limita os tokens por segundo",
+        "O modelo tem poucos parâmetros para esta tarefa",
+        "A GPU não tem núcleos suficientes para as matrizes"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "iv21-q2",
+      "question": "Sem KV cache, qual seria o custo de gerar o token n de uma sequência?",
+      "kind": "multiple",
+      "explanation": "Sem o cache, cada token novo reprocessa os n−1 anteriores para recalcular chaves e valores, o custo total explode quadraticamente. Com o cache, cada passo lê o estado guardado e agrega um token: custo linear.",
+      "options": [
+        "Nada: o custo por token ficaria exatamente igual ao de hoje",
+        "Uma leitura de disco a mais para cada token que for gerado",
+        "Reprocessar todo o histórico a cada passo, custo quadrático",
+        "Só o prefill ficaria mais caro do que já é hoje em dia"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "iv21-q3",
+      "question": "Modelo de 70B, 80 camadas, 8 cabeças de KV de dimensão 128, FP16 (GQA). Quanto o KV cache ocupa por token?",
+      "kind": "multiple",
+      "explanation": "2 × 80 × 8 × 128 × 2 bytes ≈ 320 KB por token. Sem GQA (64 cabeças de KV) seria ~2,6 MB, quase 8× mais; é essa diferença que permite contextos longos em batch hoje.",
+      "options": [
+        "Cerca de 40 KB",
+        "Cerca de 320 KB",
+        "Cerca de 2,6 MB",
+        "Cerca de 25 MB"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "iv21-q4",
+      "question": "O que o PagedAttention muda na gestão do KV cache?",
+      "kind": "multiple",
+      "explanation": "Ele empresta a memória virtual do sistema operacional: páginas de tamanho fixo, tabela de mapeamento e alocação sob demanda. O desperdício quase desaparece e cabem muito mais sequências simultâneas na mesma GPU.",
+      "options": [
+        "Reduz o número de camadas que o modelo mantém na memória",
+        "Elimina a necessidade de manter um cache de atenção",
+        "Acelera o treino com acumulação de gradiente em lote",
+        "Pagina o cache em blocos, desperdício abaixo de 4%"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "iv21-q5",
+      "question": "Uma requisição longa segura o lote inteiro e a latência p95 dispara. Qual é o diagnóstico?",
+      "kind": "multiple",
+      "explanation": "No lote estático, ninguém sai antes do último terminar, e a cauda paga a conta. O batching contínuo troca requisições a cada passo de decode: os rápidos saem, os novos entram, e a GPU não fica esperando.",
+      "options": [
+        "O batching contínuo está inserindo requisições demais no lote",
+        "A GPU é lenta demais para o tamanho do modelo servido",
+        "O KV cache está pequeno para o contexto que está em uso",
+        "O lote é estático: todos esperam a requisição mais lenta"
+      ],
+      "correctIndex": 3
+    },
+    {
+      "id": "iv21-q6",
+      "question": "Ordene as fases do atendimento de uma requisição de inferência.",
+      "kind": "ordering",
+      "explanation": "A requisição é tokenizada, o prompt passa pelo prefill em paralelo, os tokens são gerados um a um no decode e devolvidos em streaming.",
+      "items": [
+        "Chegada do prompt e tokenização",
+        "Prefill: processar o prompt em paralelo",
+        "Decode: gerar um token por passo",
+        "Streaming dos tokens ao cliente"
+      ],
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "iv21-q7",
+      "question": "Você quer caber um modelo maior na mesma placa. O que a quantização de pesos reduz de imediato?",
+      "kind": "multiple",
+      "explanation": "Menos bits por peso cortam o arquivo e a leitura por token; a qualidade cai de forma desigual, e é por isso que se mede a tarefa antes de escolher INT4 ou Q4_K_M. Camadas, contexto e cabeças não mudam com a quantização.",
+      "options": [
+        "Os bytes por parâmetro, a memória e a banda lida por token",
+        "O número de camadas do modelo, que passa a ser menor",
+        "O contexto máximo, que fica limitado pela escala escolhida",
+        "O número de cabeças de atenção, que cai pela metade"
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "iv21-q8",
+      "question": "O usuário reclama da demora até a PRIMEIRA palavra aparecer. Qual métrica e qual fase explicam isso?",
+      "kind": "multiple",
+      "explanation": "A espera até o primeiro token é o TTFT, e quem manda nele é o prefill, processar o prompt inteiro. Tokens por segundo descrevem o decode, a \"velocidade de digitação\" depois que a resposta começou.",
+      "options": [
+        "Tokens por segundo agregados de todo o servidor",
+        "TTFT: o prefill domina a espera até o primeiro token",
+        "Utilização da GPU e da banda de memória do servidor",
+        "Latência média medida no balanceador de carga"
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "iv21-q9",
+      "question": "Quando uma TPU tende a ganhar de uma GPU no mesmo trabalho?",
+      "kind": "multiple",
+      "explanation": "A TPU é desenhada em volta da matriz sistólica e do XLA: o arranjo só rende com lote grande e formas estáveis, que enchem as unidades e evitam recompilação. Cargas pequenas, irregulares ou em pesquisa que muda de forma a cada passo favorecem a GPU.",
+      "options": [
+        "Quando o lote é pequeno e a arquitetura muda a cada experimento",
+        "Quando o modelo usa operadores exóticos e formas dinâmicas",
+        "Quando a conta é GEMM densa, com lote grande e formas estáveis",
+        "Quando o time quer recompilar o grafo a cada passo do treino"
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "iv21-q10",
+      "question": "Relacione cada peça do serviço à sua função.",
+      "kind": "match",
+      "explanation": "Prefill e decode são as fases; MIG é o isolamento de cargas pequenas; o custo por mil tokens é a divisão que transforma vazão em fatura.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Prefill",
+          "right": "Processa o prompt inteiro em paralelo; tende a ser compute-bound."
+        },
+        {
+          "id": "p2",
+          "left": "Decode",
+          "right": "Gera um token por passo lendo o KV cache; é memory-bound."
+        },
+        {
+          "id": "p3",
+          "left": "MIG",
+          "right": "Particiona a GPU em fatias isoladas com núcleos, memória e banda próprios."
+        },
+        {
+          "id": "p4",
+          "left": "Custo por 1k tokens",
+          "right": "Preço da GPU por hora dividido pela vazão, a conta que expõe instância ociosa."
+        }
+      ],
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "correctIndex": 0
     }
   ]
 }

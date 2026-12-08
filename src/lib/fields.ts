@@ -442,7 +442,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c18',
     unlockAfter: ['c12'],
-    blockIds: ['arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'bibliotecas-aceleradas', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'tpu-xla', 'serving-gpu'],
+    blockIds: ['arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'inferencia-vllm'],
     pt: {
       name: 'Campo 17 — Computação Paralela e GPUs',
       tagline: 'Milhares de núcleos por kernel: GPUs, CUDA e treino em escala.',

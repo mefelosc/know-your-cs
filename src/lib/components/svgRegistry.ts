@@ -74,6 +74,8 @@ import DockerComposeLayers from './svg/DockerComposeLayers.svelte';
 import BiasVarianceCurves from './svg/BiasVarianceCurves.svelte';
 import TransformerAttention from './svg/TransformerAttention.svelte';
 import RagPipelineFlow from './svg/RagPipelineFlow.svelte';
+import WarpDivergenceSimt from './svg/WarpDivergenceSimt.svelte';
+import GpuMemoryHierarchy from './svg/GpuMemoryHierarchy.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -142,5 +144,7 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'docker-compose-layers': DockerComposeLayers,
   'bias-variance-curves': BiasVarianceCurves,
   'transformer-attention': TransformerAttention,
-  'rag-pipeline-flow': RagPipelineFlow
+  'rag-pipeline-flow': RagPipelineFlow,
+  'warp-divergence-simt': WarpDivergenceSimt,
+  'gpu-memory-hierarchy': GpuMemoryHierarchy
 };

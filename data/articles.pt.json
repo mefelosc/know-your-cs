@@ -45164,6 +45164,31 @@
       "text": "Você escreve um kernel CUDA que parece eficiente, roda e descobre que a [GPU](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico) passa 85% do tempo ociosa. O código está correto, os resultados batem, mas o tempo não cai. O gargalo quase nunca é a matemática, é o modelo mental do hardware. Este texto monta esse modelo antes da primeira linha de [CUDA](https://pt.wikipedia.org/wiki/CUDA): por que a CPU e a GPU otimizam coisas diferentes, o que é um SM, por que um desvio de branch dentro de um warp custa caro e por que a hierarquia de memória define o teto real do kernel."
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: um kernel correto que deixa 85% da GPU parada",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: latência contra vazão, warp de 32 threads e quatro níveis",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: do pipeline do Campo 5 ao SM que alimenta o kernel",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: calcular ocupação e bytes lidos antes de reescrever",
+          "value": "04"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: a placa de jogos que virou processador"
     },
@@ -45220,8 +45245,18 @@
       "text": "O custo aparece no desvio de branch. Se metade das threads de um warp entra em um if e a outra metade no else, as duas metades executam em série: o warp paga o tempo das duas rotas, com metade das lanes ativas em cada uma. Divergência não impede o resultado de sair correto, mas corta a vazão efetiva ao meio, ou pior."
     },
     {
+      "type": "svg",
+      "id": "warp-divergence-simt",
+      "alt": "Dois caminhos do mesmo warp: 20 lanes ativas no ramo if e 12 no else, executados em série.",
+      "caption": "A divergência não muda o resultado: ela dobra o tempo do warp porque cada caminho roda com lanes ociosas."
+    },
+    {
       "type": "paragraph",
       "text": "Cada nível da [hierarquia de memória](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_%28inform%C3%A1tica%29) troca latência por capacidade. Registradores são privados por thread e respondem em cerca de um ciclo. A memória compartilhada (shared) é um espaço pequeno, controlado pelo programador, visível para todo o bloco, com latência de algumas dezenas de ciclos. O cache L2 é compartilhado pelo chip inteiro. A memória global (DRAM) tem centenas de ciclos de latência e banda fixa."
+    },
+    {
+      "type": "paragraph",
+      "text": "Formalize o teto de um nível: a banda efetiva é $$BW_{ef} = \\frac{\\text{bytes úteis}}{t}$$ e ela mede o que o kernel consegue usar, não o pico impresso na caixa. Um acesso coalescido aproveita quase toda a linha de cache; um acesso disperso move a mesma linha várias vezes e derruba a banda efetiva sem mudar o pico."
     },
     {
       "type": "paragraph",
@@ -45233,7 +45268,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Este é o primeiro bloco do Campo 15 que olha para o hardware. O que vem depois é consequência direta: escrever kernels em `cuda-fundamentos`, organizar o tráfego de bytes em `memoria-gpu-otimizacao`, medir o que o hardware entregou em `profiling-nsight` e empacotar a conta em unidades dedicadas em `tensor-cores-precisao`. Do lado do modelo, `otimizacao-ml` e `treino-distribuido` assumem que você já sabe o que são ocupação e banda. Sem este degrau, os quatro parecem listas de truques."
+      "text": "Este é o primeiro bloco do Campo 17 que olha para o hardware. O que vem depois é consequência direta: escrever kernels em `cuda-fundamentos`, organizar o tráfego de bytes em `memoria-gpu-otimizacao`, medir o que o hardware entregou em `profiling-nsight` e empacotar a conta em unidades dedicadas em `tensor-cores-precisao`. Do lado do modelo, o treino do Campo 16 e `treino-distribuido` assumem que você já sabe o que são ocupação e banda. Sem este degrau, os quatro parecem listas de truques."
     },
     {
       "type": "heading",
@@ -45242,6 +45277,10 @@
     {
       "type": "paragraph",
       "text": "Ocupação é a razão entre warps ativos e o máximo que o SM suporta. Ocupação alta dá ao escalonador mais opções para esconder latência; ocupação baixa deixa janelas em que nenhum warp está pronto para executar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A conta da ocupação é uma razão simples: $$O = \\frac{W_{ativos}}{W_{max}}$$. Com 16 warps residentes num SM que suporta 64, a ocupação é 25%. O número não é uma nota: ele diz quantas opções o escalonador tem para trocar de warp quando um deles espera memória."
     },
     {
       "type": "paragraph",
@@ -45281,6 +45320,15 @@
         "Confira pela medição da próxima vez que tiver uma GPU na mão: compare os bytes movimentados por segundo do kernel ruim e do bom contra o teto de banda da placa."
       ],
       "ordered": true
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada em Python puro: preveja a ocupação do enunciado e confirme a conta, sem placa nenhuma."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "BLOCK = 32\nREG_PER_THREAD = 128\nREG_FILE_BYTES = 256 * 1024\nMAX_THREADS = 2048\n\nregs = REG_FILE_BYTES // 4\nblocks_by_regs = regs // (BLOCK * REG_PER_THREAD)\nwarps_active = blocks_by_regs * BLOCK // 32\nwarps_max = MAX_THREADS // 32\n\nprint(f\"blocos residentes por SM: {blocks_by_regs}\")\nprint(f\"warps ativos: {warps_active} de {warps_max}\")\nprint(f\"ocupacao: {warps_active / warps_max:.0%}\")\n"
     },
     {
       "type": "timeline",
@@ -45378,6 +45426,31 @@
       "text": "CUDA é a plataforma de computação paralela da NVIDIA que transforma a [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico) em um processador programável de propósito geral. Neste ponto do currículo você abandona a descrição do modelo e escreve o primeiro kernel de verdade: uma função que roda em milhares de threads simultâneas na GPU. O lançamento é explícito, feito com a sintaxe <<<blocos, threads>>>, e obriga a raciocinar sobre índices, memória e sincronização. A introdução canônica está na página de [CUDA](https://pt.wikipedia.org/wiki/CUDA); o pano de fundo conceitual é [computação paralela](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_paralela)."
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: o primeiro kernel roda, mas o tempo não cai",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: thread, bloco e grid, índice global e barreira",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: a ISA e os ponteiros do Campo 5 viram lançamento",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: calcular grade, cauda e custo de cópia antes de medir",
+          "value": "04"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: o dia em que a placa virou programável"
     },
@@ -45419,6 +45492,10 @@
     },
     {
       "type": "paragraph",
+      "text": "O contrato do índice é uma linha: $$i = \\text{blockIdx.x} \\cdot \\text{blockDim.x} + \\text{threadIdx.x}$$. A grade que cobre $n$ elementos com blocos de $B$ threads é $$G = \\left\\lceil \\frac{n}{B} \\right\\rceil$$, e o teto explica por que o último bloco quase sempre sobra."
+    },
+    {
+      "type": "paragraph",
       "text": "Errar essa fórmula é o bug número um de quem vem de código sequencial: usar só threadIdx.x faz várias threads escreverem o mesmo elemento, e usar blockIdx.x sem blockDim.x pula faixas inteiras do vetor. O padrão se estende a duas dimensões, onde o índice linear de uma matriz é blockIdx.y * gridDim.x + blockIdx.x, multiplicado ainda pela largura da linha."
     },
     {
@@ -45456,7 +45533,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Leia este bloco como o primeiro degrau de uma escada de quatro: aqui você aprende a lançar e a indexar; em `memoria-gpu-otimizacao` a pergunta passa a ser quantos bytes cada thread move; em `profiling-nsight` você mede o que a placa entregou; e em `tensor-cores-precisao` a conta vai para unidades dedicadas. Os blocos de portas lógicas e de arquitetura de CPU deste campo explicam o resto: o mesmo problema de alimentar unidades ociosas aparece um nível abaixo, no silício."
+      "text": "Leia este bloco como o primeiro degrau de uma escada de quatro: aqui você aprende a lançar e a indexar; em `memoria-gpu-otimizacao` a pergunta passa a ser quantos bytes cada thread move; em `profiling-nsight` você mede o que a placa entregou; e em `tensor-cores-precisao` a conta vai para unidades dedicadas. Os blocos de portas lógicas e de arquitetura de CPU do Campo 4 explicam o resto: o mesmo problema de alimentar unidades ociosas aparece um nível abaixo, no silício."
     },
     {
       "type": "heading",
@@ -45501,6 +45578,15 @@
         "Confira o mascaramento: sem o `if (i < n)`, as 192 threads extras escreveriam fora do vetor, e o erro apareceria longe da linha que o causou."
       ],
       "ordered": true
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada em Python puro: preveja a grade, a cauda e o tamanho da cópia antes de rodar, sem GPU."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "n = 1_000_000\nthreads = 256\nblocks = (n + threads - 1) // threads\nlaunched = blocks * threads\n\nprint(f\"blocos: {blocks}\")\nprint(f\"threads lancadas: {launched}\")\nprint(f\"threads ociosas na cauda: {launched - n}\")\nprint(f\"bytes de um vetor float32: {n * 4 / 1e6:.1f} MB\")\n"
     },
     {
       "type": "timeline",
@@ -45598,6 +45684,31 @@
       "text": "A GPU entrega aritmética barata e memória cara. Buscar um dado de 32 bits na memória externa custa centenas de vezes mais energia do que executar uma multiplicação de ponto flutuante, e essa proporção é o resumo de tudo o que vem depois. O resultado prático é que a maioria dos kernels não triviais gasta o tempo movimentando bytes, não calculando. Tratar a [hierarquia de memória](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_%28inform%C3%A1tica%29) como um orçamento de tráfego, e não como um detalhe de implementação, é o que separa um kernel que escala de um que empaca."
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: a transposição que roda a um décimo da banda",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: orçamento de bytes, coalescência, shared e bancos",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: a localidade do Campo 5 aplicada ao warp",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: contar bytes e comparar com o teto de banda",
+          "value": "04"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: quando a memória virou o gargalo"
     },
@@ -45635,6 +45746,12 @@
       ]
     },
     {
+      "type": "svg",
+      "id": "gpu-memory-hierarchy",
+      "alt": "A hierarquia de memória de uma GPU em camadas: registradores e shared dentro do SM, L2 no chip e HBM fora do die.",
+      "caption": "Cada degrau troca latência por capacidade; o kernel decide quantas viagens faz entre eles."
+    },
+    {
       "type": "heading",
       "text": "Etapa 3 — Na prática: coalescer, reusar em shared e escapar dos bank conflicts"
     },
@@ -45669,6 +45786,10 @@
     {
       "type": "paragraph",
       "text": "O modelo Roofline dá o teto de forma direta: a banda da memória multiplicada pela intensidade aritmética, que é a razão entre operações e bytes trafegados. Se a intensidade do kernel é menor que a do ponto de inflexão, ele vive abaixo da reta inclinada, limitado por banda, e reduzir o número de operações não move o tempo de execução. Um kernel limitado por memória é praticamente insensível à aritmética."
+    },
+    {
+      "type": "paragraph",
+      "text": "O roofline transforma essa hierarquia em uma conta: $$I = \\frac{\\text{FLOPs}}{\\text{Bytes}}, \\qquad P \\le \\min(P_{pico}, BW \\cdot I)$$. O ponto em que a reta de banda encontra o teto de compute é o joelho; à esquerda dele, reduzir operações não move o tempo."
     },
     {
       "type": "paragraph",
@@ -45721,6 +45842,15 @@
         "Confirme por medição: mesma matriz, mesmo tipo de dado, 30 repetições, e compare a banda efetiva em GB/s com os 1,5 TB/s do teto."
       ],
       "ordered": true
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada em Python puro: preveja o piso de banda de uma transposição 4096 × 4096."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "n = 4096\nbytes_moved = 2 * n * n * 4\nbandwidth = 1.5e12\nseconds = bytes_moved / bandwidth\n\nprint(f\"bytes: {bytes_moved / 1e6:.0f} MB\")\nprint(f\"piso de tempo: {seconds * 1e6:.0f} us\")\n"
     },
     {
       "type": "timeline",
@@ -45818,6 +45948,31 @@
       "text": "Três dias reescrevendo um kernel de multiplicação de matrizes para usar tiling em memória compartilhada renderam 1,8% de ganho. O gargalo real estava em outro lugar: um memcpy host→device fora de passo com o stream de computação, que dominava a timeline. Sem medir, esse engenheiro otimizou a parte errada e ainda acreditou que tinha funcionado. O [perfil de desempenho](https://en.wikipedia.org/wiki/Profiling_(computer_programming)) não existe para confirmar intuições, existe para trocá-las por números que você consegue defender numa revisão de código."
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: três dias de tiling para ganhar 1,8% no lugar errado",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: roofline, ocupação, stalls e timeline",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: a medição que separa kernel de pipeline no Campo 11",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: calcular a intensidade e decidir o lado do joelho",
+          "value": "04"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: a era em que otimizar era adivinhação"
     },
@@ -45840,6 +45995,10 @@
     {
       "type": "paragraph",
       "text": "Posicione o kernel no [modelo roofline](https://en.wikipedia.org/wiki/Roofline_model): calcule a intensidade aritmética (FLOPs por byte) e veja se o ponto cai na região limitada por banda ou por compute."
+    },
+    {
+      "type": "paragraph",
+      "text": "A forma compacta do modelo é $$P \\le \\min(P_{pico}, BW \\cdot I)$$, com $I$ em FLOPs por byte. O joelho fica em $I_{joelho} = P_{pico} / BW$; um kernel à esquerda dele é limitado por memória, à direita, por compute."
     },
     {
       "type": "image",
@@ -45902,7 +46061,7 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 4 — Onde isto se encaixa e para que serve: a utilidade: um número que sobrevive à revisão"
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: um número que sobrevive à revisão"
     },
     {
       "type": "paragraph",
@@ -45926,7 +46085,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Registre o ambiente junto com o número: CPU, GPU, driver, versão do CUDA e as flags de [otimização de compilador](https://pt.wikipedia.org/wiki/Otimiza%C3%A7%C3%A3o_de_compilador) usadas (-O3, --use_fast_math, arquitetura alvo). Um resultado sem esse contexto não é reproduzível e não sobrevive a uma revisão. Antes de confiar em qualquer contador, leia a [documentação do Nsight Compute](https://docs.nvidia.com/nsight-compute/) sobre o que ele mede, contadores mal interpretados geram otimizações confiantes e inúteis."
+      "text": "Registre o ambiente junto com o número: CPU, GPU, driver, versão do CUDA e as flags de [otimização do compilador](https://pt.wikipedia.org/wiki/Compilador) usadas (-O3, --use_fast_math, arquitetura alvo). Um resultado sem esse contexto não é reproduzível e não sobrevive a uma revisão. Antes de confiar em qualquer contador, leia a [documentação do Nsight Compute](https://docs.nvidia.com/nsight-compute/) sobre o que ele mede, contadores mal interpretados geram otimizações confiantes e inúteis."
     },
     {
       "type": "paragraph",
@@ -45960,12 +46119,21 @@
       "ordered": true
     },
     {
+      "type": "paragraph",
+      "text": "Bancada em Python puro: preveja a intensidade aritmética do GEMM de 4096 × 4096 e o lado do joelho."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "flops = 2 * 4096**3\nbytes_moved = 3 * 4096**2 * 4\nintensity = flops / bytes_moved\nridge = 15e12 / 1.5e12\n\nprint(f\"FLOPs: {flops / 1e9:.0f} GFLOP\")\nprint(f\"bytes: {bytes_moved / 1e6:.0f} MB\")\nprint(f\"intensidade: {intensity:.0f} FLOP/B\")\nside = \"compute-bound\" if intensity > ridge else \"memory-bound\"\nprint(f\"joelho: {ridge:.0f} FLOP/B -> {side}\")\n"
+    },
+    {
       "type": "timeline",
       "items": [
         {
           "year": "2007",
           "title": "PTXAS expõe custo por kernel",
-          "text": "As primeiras ferramentas de profiling em CUDA aparecem. O compilador PTXAS passa a reportar registradores e spilling por kernel, dando ao engenheiro a primeira leitura direta de [otimização de compilador](https://pt.wikipedia.org/wiki/Otimiza%C3%A7%C3%A3o_de_compilador) aplicada ao hardware."
+          "text": "As primeiras ferramentas de profiling em CUDA aparecem. O compilador PTXAS passa a reportar registradores e spilling por kernel, dando ao engenheiro a primeira leitura direta de [otimização do compilador](https://pt.wikipedia.org/wiki/Compilador) aplicada ao hardware."
         },
         {
           "year": "2009",
@@ -46050,229 +46218,35 @@
       "text": "A primeira é comparar builds diferentes: um kernel em debug tem dezenas de vezes menos otimização e ocupa recursos de forma distinta de um em release. Sempre compare o mesmo binário, a mesma arquitetura e o mesmo tamanho de problema. A segunda é concluir a partir de uma única execução: GPUs variam com clock térmico, concorrência e sorte de escalonamento. Rode cada configuração várias vezes, olhe mediana e dispersão, e só então declare ganho."
     }
   ],
-  "bibliotecas-aceleradas": [
-    {
-      "type": "lede",
-      "text": "Toda rede neural moderna, por baixo das camadas, das funções de ativação e das épocas de treino, reduz-se a uma operação que existe desde os anos 1960: a [multiplicação de matrizes](https://pt.wikipedia.org/wiki/Multiplica%C3%A7%C3%A3o_de_matrizes). Treinar um [modelo de aprendizado de máquina](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) consome a maior parte do tempo de GPU dentro de GEMM, a rotina genérica de produto de matrizes, chamada milhões de vezes com formas diferentes. Este verbete trata das bibliotecas que já resolveram esse problema (cuBLAS, cuDNN, cuSPARSE, cuFFT e Thrust) e do que acontece quando um time decide reimplementar o que elas fazem de graça."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 1 — A história primeiro: a álgebra linear dos anos 1970 que a GPU teve de igualar"
-    },
-    {
-      "type": "paragraph",
-      "text": "A interface BLAS nasceu nos anos 1970 para dar aos programas de [álgebra linear](https://pt.wikipedia.org/wiki/%C3%81lgebra_linear) um contrato comum: rotinas com nomes fixos e resultados previsíveis. Passaram-se décadas até a [GPU](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico) ter uma implementação à altura. Em 2007, o cuBLAS chegou junto com o CUDA 1.0 e transformou [multiplicação de matrizes](https://pt.wikipedia.org/wiki/Multiplica%C3%A7%C3%A3o_de_matrizes) em chamada de função. Em 2014 veio o cuDNN, com as primitivas de rede neural que o cuBLAS não cobria. O aperto era sempre o mesmo: cada equipe escrevia o próprio kernel, gastava meses afinando e voltava a ficar para trás na geração seguinte de hardware."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 2 — Por dentro: por que a multiplicação de matrizes domina o tempo"
-    },
-    {
-      "type": "paragraph",
-      "text": "Uma camada densa é uma multiplicação de matrizes; uma convolução pode ser reescrita como multiplicação de matrizes; o bloco de atenção de um transformer é, no núcleo, dois produtos de matrizes e uma softmax. A [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico) foi projetada para fazer muitas multiplicações e somas ao mesmo tempo, e é por isso que [computação paralela](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_paralela) e aprendizado profundo cresceram juntos."
-    },
-    {
-      "type": "paragraph",
-      "text": "GEMM (general matrix multiply) é o nome da rotina que calcula C = αAB + βC com formas arbitrárias. Ela parece trivial, mas extrair desempenho dela é difícil por um motivo que não é aritmético: o gargalo é a memória. Os dados precisam sair da memória global para a memória compartilhada e para os registradores no ritmo certo, ou a GPU fica ociosa esperando o barramento enquanto as unidades de cálculo param."
-    },
-    {
-      "type": "image",
-      "src": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Matrix_Multiplication.png",
-      "alt": "Esquema da multiplicação de matrizes que combina a entrada e os pesos para produzir a saída",
-      "caption": "Uma camada densa reduz-se a isto: multiplicar a entrada pela matriz de pesos, a operação que o cuBLAS executa na GPU.",
-      "credit": "EMJzero (Wikimedia Commons)",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Matrix_Multiplication.png"
-    },
-    {
-      "type": "paragraph",
-      "text": "É por isso que uma GEMM escrita à mão quase sempre perde do cuBLAS. Um kernel ingênuo atinge uma fração pequena do pico; um kernel bem feito, com tiling, vetorização e double buffering, chega perto, mas leva meses para ser afinado, e volta a ficar para trás a cada geração de [arquitetura CUDA](https://pt.wikipedia.org/wiki/CUDA)."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 3 — Na prática: chamar cuBLAS e cuDNN do próprio código"
-    },
-    {
-      "type": "paragraph",
-      "text": "O cuBLAS é a implementação da NVIDIA para BLAS, a interface padrão de [álgebra linear](https://pt.wikipedia.org/wiki/%C3%81lgebra_linear) numérica que existe desde os anos 1970. Ele cobre os três níveis da especificação: operações vetor-vetor, matriz-vetor e matriz-matriz, além de resolução de sistemas triangulares e de multiplicações com transposição."
-    },
-    {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/GPU_workstation_lid_off.webp/1280px-GPU_workstation_lid_off.webp",
-      "alt": "Gabinete aberto de uma estação de trabalho com a placa de vídeo à vista",
-      "caption": "A caixa aberta de uma estação com placa de vídeo: é essa placa que executa a multiplicação de matrizes vendida como biblioteca, e é o caminho até a memória que decide a velocidade.",
-      "credit": "Wikideas1 (Wikimedia Commons, CC0)",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:GPU_workstation_lid_off.webp"
-    },
-    {
-      "type": "paragraph",
-      "text": "Quase todo o valor prático está no nível 3, as operações matriz-matriz. Aí o cuBLAS não é apenas rápido: ele escolhe entre dezenas de kernels de acordo com o tamanho, o layout e o tipo de dado, e aciona os Tensor Cores quando a combinação de precisões permite. Quando você escreve @ entre dois tensores no PyTorch, é essa biblioteca que executa, e é por isso que reimplementá-la no seu próprio kernel é trabalho perdido antes de começar."
-    },
-    {
-      "type": "paragraph",
-      "text": "O cuDNN cobre o que o cuBLAS não cobre: convolução, pooling, normalização por lote, softmax, funções de perda e as rotinas de atenção. A convolução é o caso mais ilustrativo, porque reescrevê-la como multiplicação de matrizes nem sempre é a melhor escolha, existem algoritmos diretos, a transformação im2col e o método de Winograd, e a biblioteca decide entre eles conforme o formato e o tamanho do tensor."
-    },
-    {
-      "type": "paragraph",
-      "text": "O ganho do cuDNN não é só velocidade bruta: ele oferece modos determinísticos, heurísticas de seleção de algoritmo e suporte a treino com precisão mista. Quando alguém reimplementa a convolução para entender melhor o que acontece, o resultado costuma ser duas a dez vezes mais lento e numericamente instável, enquanto a biblioteca encostada continuava atualizada."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 4 — Onde isto se encaixa e para que serve: qual biblioteca para qual forma de problema"
-    },
-    {
-      "type": "paragraph",
-      "text": "Nem todo modelo é matriz densa. Embeddings esparsos, grafos e sistemas de recomendação geram matrizes com a maior parte dos elementos em zero, e é aí que entra o cuSPARSE: ele armazena apenas os valores não nulos e economiza memória, mas troca regularidade de acesso por economia. Uma matriz muito esparsa com padrão aleatório pode acabar mais lenta que a versão densa, porque a GPU perde a capacidade de coalescer as leituras."
-    },
-    {
-      "type": "paragraph",
-      "text": "O cuFFT cobre transformadas rápidas de Fourier em GPU, comuns em processamento de sinais e em partes de visão computacional. Já o Thrust é o análogo da STL na GPU: ele oferece sort, reduce, scan e transform com iteradores genéricos, sem que o time escreva um kernel CUDA. É a ferramenta certa quando a operação é uma dessas primitivas e o volume não justifica um kernel próprio, e a ferramenta errada quando alguém tenta encaixar uma operação irregular em um reduce que na verdade roda em dez etapas disfarçadas."
-    },
-    {
-      "type": "list",
-      "title": "Quando cada biblioteca é a resposta",
-      "items": [
-        "Multiplicação de matrizes densas, sistemas triangulares e operações vetoriais: cuBLAS.",
-        "Convolução, pooling, normalização e ativação em camadas de rede neural: cuDNN.",
-        "Matrizes majoritariamente nulas, com medida antes e depois: cuSPARSE.",
-        "Fourier em GPU para sinais e visão: cuFFT.",
-        "sort, reduce, scan e transform sobre vetores grandes: Thrust.",
-        "Muitas chamadas sobre poucas matrizes pequenas: agrupar em lote antes de culpar a biblioteca."
-      ]
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 5 — Armadilhas clássicas: a biblioteca errada, a versão velha e a medição com o tipo errado"
-    },
-    {
-      "type": "paragraph",
-      "text": "O erro mais caro não é escolher a biblioteca errada uma vez; é descobrir isso tarde. Um pipeline que passa matrizes esparsas para o cuBLAS desperdiça memória e banda; um que usa o cuBLAS no lugar do cuDNN perde as rotinas especializadas de convolução; um que chama cublasSgemm em laço com matrizes minúsculas morre no custo de lançamento do kernel, porque o trabalho útil de cada chamada é menor que a latência para disparar."
-    },
-    {
-      "type": "paragraph",
-      "text": "Do outro lado, a biblioteca evolui junto com o hardware, e ficar em versão antiga custa desempenho sem que ninguém tenha pedido. Cada geração de GPU introduz caminhos novos: os Tensor Cores, a partir da arquitetura Volta, fazem multiplicação e acumulação em precisão reduzida, e é a versão nova do cuBLAS e do cuDNN que sabe usá-los. Um modelo que roda a 40% do pico com uma biblioteca de dois anos atrás pode chegar a 70% apenas atualizando a biblioteca e recompilando, sem tocar no modelo."
-    },
-    {
-      "type": "paragraph",
-      "text": "Falta a armadilha de medição: comparar precisões diferentes. Uma multiplicação de matrizes em float64 é ordens de magnitude mais lenta que a mesma conta em float16 pelos Tensor Cores, e quem cronometra a versão errada conclui que a biblioteca é lenta. Antes de reescrever qualquer coisa, confirme o tipo de dado, o formato de layout e o tamanho do lote: os três mudam o caminho escolhido dentro da biblioteca, e a mesma chamada pode cair em um kernel diferente só por causa disso."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 6 — Exemplo guiado: medir a intensidade aritmética de uma multiplicação de matrizes"
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "import torch\n\n# Duas matrizes grandes: o custo real está em não trazer os dados para a CPU\na = torch.randn(4096, 4096, device=\"cuda\", dtype=torch.float16)\nb = torch.randn(4096, 4096, device=\"cuda\", dtype=torch.float16)\n\n# a @ b despacha para o cuBLAS; em fp16 ele aciona os Tensor Cores\nc = torch.matmul(a, b)\nprint(c.shape, c.dtype)\n\n# A convolução sai do cuDNN, não do cuBLAS\nx = torch.randn(32, 3, 224, 224, device=\"cuda\")\nw = torch.randn(64, 3, 3, 3, device=\"cuda\")\ny = torch.nn.functional.conv2d(x, w, padding=1)\nprint(y.shape)"
-    },
-    {
-      "type": "paragraph",
-      "text": "Use o exemplo do código para fazer a conta que decide se o esforço de otimizar vale algo."
-    },
-    {
-      "type": "list",
-      "items": [
-        "Duas matrizes 4096 × 4096: a multiplicação custa 2 × 4096³ ≈ 1,37 × 10¹¹ operações de ponto flutuante.",
-        "O tráfego mínimo é ler as duas entradas e escrever a saída: 3 × 4096² × 4 bytes ≈ 201 MB em float32, metade disso em float16.",
-        "A intensidade aritmética é a razão entre os dois: 1,37 × 10¹¹ ÷ 2,0 × 10⁸ ≈ 683 operações por byte.",
-        "Com banda de 1,5 TB/s e 15 TFLOPs/s de pico em float32, o joelho da curva fica em 10 operações por byte. 683 está muito à direita do joelho, ou seja, essa conta é limitada por aritmética e não por memória.",
-        "Confira com o cronômetro: 1,37 × 10¹¹ ÷ 15 × 10¹² ≈ 9 milissegundos. Se o seu tempo está muito acima disso, o problema é outro, provavelmente a cópia dos dados ou um lote pequeno demais."
-      ],
-      "ordered": true
-    },
-    {
-      "type": "timeline",
-      "items": [
-        {
-          "year": "2007",
-          "title": "CUDA e cuBLAS tornam a GPU uma plataforma de álgebra linear",
-          "text": "A CUDA 1.0 chega com o cuBLAS, e multiplicar matrizes em GPU deixa de ser resultado de artigo acadêmico para virar chamada de função em C."
-        },
-        {
-          "year": "2011",
-          "title": "Thrust entra no toolkit com a CUDA 4.0",
-          "text": "O Thrust, biblioteca de iteradores e algoritmos genéricos, passa a acompanhar o toolkit e dá à GPU sort, reduce e scan sem escrever kernel."
-        },
-        {
-          "year": "2014",
-          "title": "cuDNN 1.0 padroniza as primitivas de redes neurais",
-          "text": "A NVIDIA lança o cuDNN com convolução, pooling e normalização prontas, e frameworks como Caffe e Torch deixam de manter kernels próprios."
-        },
-        {
-          "year": "2017",
-          "title": "Tensor Cores no Volta mudam a conta do GEMM",
-          "text": "A arquitetura Volta introduz unidades de multiplicação-acumulação em precisão reduzida, e a versão nova do cuBLAS extrai vazão que nenhum kernel genérico alcançava."
-        }
-      ]
-    },
-    {
-      "type": "keyTerms",
-      "title": "Conceitos-chave",
-      "items": [
-        {
-          "term": "GEMM",
-          "text": "A rotina genérica de produto de matrizes, chamada milhões de vezes com formas diferentes e dona da maior parte do tempo de GPU."
-        },
-        {
-          "term": "cuBLAS",
-          "text": "A implementação da NVIDIA para álgebra linear densa, que escolhe entre dezenas de kernels e aciona os Tensor Cores."
-        },
-        {
-          "term": "cuDNN",
-          "text": "As primitivas de rede neural que o cuBLAS não cobre: convolução, pooling, normalização, softmax e atenção."
-        },
-        {
-          "term": "cuSPARSE",
-          "text": "A biblioteca para matrizes majoritariamente nulas, que guarda só os valores não nulos e troca regularidade por economia."
-        },
-        {
-          "term": "Tensor Cores",
-          "text": "As unidades que fazem multiplicação e acumulação em precisão reduzida, a partir da arquitetura Volta."
-        },
-        {
-          "term": "Thrust",
-          "text": "O análogo da STL na GPU: sort, reduce, scan e transform com iteradores, sem escrever um kernel CUDA."
-        }
-      ]
-    },
-    {
-      "type": "figures",
-      "title": "Atores: pessoas e empresas",
-      "items": [
-        {
-          "name": "[Nvidia](https://pt.wikipedia.org/wiki/Nvidia)",
-          "years": "1993–",
-          "role": "cuBLAS e cuDNN · 2007",
-          "text": "Entregou o cuBLAS junto com o CUDA 1.0 e depois o cuDNN com convolução pronta: roube a ideia de não reescrever o kernel que o fornecedor já otimizou."
-        },
-        {
-          "name": "[Jack Dongarra](https://pt.wikipedia.org/wiki/Jack_Dongarra)",
-          "years": "1950–",
-          "role": "LAPACK · 1992",
-          "text": "Coordenou BLAS e LAPACK, a régua que a GPU teve de aprender a bater: roube a ideia de fixar a interface antes de otimizar a implementação."
-        },
-        {
-          "name": "[Gene Golub](https://pt.wikipedia.org/wiki/Gene_Golub)",
-          "years": "1932–2007",
-          "role": "Matrix Computations · 1983",
-          "text": "Escreveu com Van Loan o Matrix Computations, que separa decomposição de truque de implementação: roube a lição de escolher a decomposição antes de chamar a biblioteca."
-        }
-      ]
-    },
-    {
-      "type": "video",
-      "youtubeId": "5_pdDxHoGG0",
-      "title": "Como implementar deep learning para GPUs NVIDIA com GPU Coder (MATLAB)"
-    },
-    {
-      "type": "callout",
-      "title": "Atualizar a biblioteca é decisão de desempenho, não de manutenção",
-      "text": "Uma versão antiga de cuBLAS ou cuDNN não é só dívida técnica: é vazão deixada na mesa. Antes de otimizar um kernel próprio, meça o pico que a biblioteca da versão instalada alcança na sua GPU, muitas melhorias caseiras reimplementam, com meses de atraso, o que uma atualização de versão já entregava de graça."
-    }
-  ],
   "tensor-cores-precisao": [
     {
       "type": "lede",
       "text": "Tensor Cores são unidades de hardware, presentes nas GPUs desde a arquitetura Volta, que executam uma multiplicação-acumulação de matrizes pequenas por ciclo de clock e somam os produtos em FP32. Um CUDA Core tradicional deixa um único resultado de multiplicação por instrução; um Tensor Core recebe uma matriz 4x4 (ou maior) e devolve a soma acumulada em uma só operação. A conta é simples: mais operações por instrução, mais throughput por watt. Antes de espalhar o treino por dezenas de GPUs, é esse multiplicador que você quer garantir no bolso, e é a [unidade de processamento tensorial](https://pt.wikipedia.org/wiki/Unidade_de_Processamento_Tensorial) que o entrega."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: a mesma placa entrega 10× mais quando o dado chega em menos bits",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: Tensor Cores, faixa contra precisão e acumulador em FP32",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: a GEMM do Campo 16 e as bibliotecas que a produzem",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: medir o passo da mantissa antes de ligar a precisão mista",
+          "value": "04"
+        }
+      ]
     },
     {
       "type": "heading",
@@ -46281,6 +46255,10 @@
     {
       "type": "paragraph",
       "text": "Até 2017, ganhar vazão em GPU significava comprar mais placas. A arquitetura Volta colocou no silício unidades que multiplicam e acumulam matrizes inteiras por ciclo, os Tensor Cores, e mudou a conta: a mesma placa passou a entregar várias vezes mais operações por segundo, desde que o dado chegasse em precisão reduzida. Em 2019, o formato BF16 tirou o estouro de faixa do caminho e a precisão mista virou rotina de treino. O aperto que este bloco resolve é esse: vazão não sai de graça, ela é trocada por faixa e por precisão, e alguém precisa saber o que está pagando nessa troca."
+    },
+    {
+      "type": "paragraph",
+      "text": "A ideia de não reescrever a multiplicação de matrizes é mais velha que a GPU. A interface BLAS nasceu nos anos 1970 para dar à [álgebra linear](https://pt.wikipedia.org/wiki/%C3%81lgebra_linear) um contrato de rotinas com nomes fixos e resultados previsíveis. Em 2007, o cuBLAS chegou junto com o CUDA 1.0 e transformou a [multiplicação de matrizes](https://pt.wikipedia.org/wiki/Multiplica%C3%A7%C3%A3o_de_matrizes) em chamada de função; em 2014, o cuDNN trouxe as primitivas de rede neural que o cuBLAS não cobria. O aperto era sempre o mesmo: cada equipe escrevia o próprio kernel, gastava meses afinando e voltava a ficar para trás na geração seguinte de hardware."
     },
     {
       "type": "heading",
@@ -46304,6 +46282,18 @@
     },
     {
       "type": "paragraph",
+      "text": "Essa conta tem nome. GEMM, general matrix multiply, calcula $C = \\alpha AB + \\beta C$ com formas arbitrárias e aparece milhões de vezes no treino. O Tensor Core é o executante; quem escolhe o kernel, o layout e a precisão é a biblioteca. Quando você escreve `@` entre dois tensores no PyTorch, o cuBLAS recebe a chamada, seleciona entre dezenas de kernels e aciona os Tensor Cores quando a combinação de tipos permite."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/a/ad/Matrix_Multiplication.png",
+      "alt": "Esquema da multiplicação de matrizes que combina a entrada e os pesos para produzir a saída",
+      "caption": "A camada densa inteira cabe nesta figura: a mesma GEMM que o cuBLAS executa, só com formas maiores.",
+      "credit": "EMJzero (Wikimedia Commons, CC0)",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Matrix_Multiplication.png"
+    },
+    {
+      "type": "paragraph",
       "text": "Faixa é o intervalo de valores representáveis; precisão é quanta informação significativa cabe nesses bits. O FP16 tem 5 bits de expoente e 10 de mantissa: faixa estreita, mantissa maior, e estoura fácil acima de 65.504. O BF16 tem 8 bits de expoente e 7 de mantissa: a mesma faixa do FP32, com menos precisão. Por isso o BF16 virou padrão de treino, o gradiente não estoura, e o FP16 ainda aparece na inferência, onde a faixa das ativações é previsível."
     },
     {
@@ -46317,6 +46307,10 @@
     {
       "type": "paragraph",
       "text": "Vale decorar três fronteiras: o FP16 satura em 65.504 e seu menor número normal é ~6,1 × 10⁻⁵; o BF16 troca mantissa por expoente e preserva a faixa do FP32; e o TF32 mantém 8 bits de expoente com 10 de mantissa, um meio-termo popular para acumular em GPUs Ampere. A armadilha clássica é escolher o formato por popularidade, não por distribuição: ativações com picos grandes pedem BF16 ou escalonamento; pesos pequenos e estáveis toleram FP16 sem drama."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nem toda conta chega ao Tensor Core. Convolução, pooling e normalização ficam no cuDNN, que escolhe entre algoritmo direto, im2col e Winograd conforme o formato. Matrizes majoritariamente nulas vão para o cuSPARSE, que guarda só os valores não nulos. Fourier fica no cuFFT, e sort, reduce e scan no Thrust. A regra é escolher a biblioteca pela forma do problema, não pela fama do nome."
     },
     {
       "type": "heading",
@@ -46352,7 +46346,11 @@
     },
     {
       "type": "paragraph",
-      "text": "A precisão que você escolhe aqui reaparece em todo lugar. Em `otimizacao-ml` ela decide a taxa de aprendizado que o treino aguenta; em `treino-distribuido` e em `serving-gpu` é o número de bytes por parâmetro que diz quantos pesos cabem na memória da placa; na inferência, os formatos de 4 e 8 bits fazem a mesma troca com outro nome. E o teto é físico: toda vez que a vazão sobe, alguém pagou com mantissa, e a pergunta é sempre se a sua tarefa sente a diferença."
+      "text": "A precisão que você escolhe aqui reaparece em todo lugar. No Campo 16 ela decide a taxa de aprendizado que o treino aguenta; em `treino-distribuido` e na inferência é o número de bytes por parâmetro que diz quantos pesos cabem na memória da placa; na inferência, os formatos de 4 e 8 bits fazem a mesma troca com outro nome. E o teto é físico: toda vez que a vazão sobe, alguém pagou com mantissa, e a pergunta é sempre se a sua tarefa sente a diferença."
+    },
+    {
+      "type": "paragraph",
+      "text": "As bibliotecas são a ponte para produção: o mesmo cuBLAS que treina o modelo é o que serve a GEMM do transformer, e o cuDNN é o que entrega a convolução da visão. Elas também são a régua do que você não deve reescrever: um kernel próprio só entra quando a medição mostra que a biblioteca não cobre aquela forma, não quando o time acha que consegue fazer melhor."
     },
     {
       "type": "heading",
@@ -46381,6 +46379,10 @@
       ]
     },
     {
+      "type": "paragraph",
+      "text": "A biblioteca errada custa mais que a precisão errada. Passar matrizes esparsas ao cuBLAS desperdiça memória e banda; usar cuBLAS no lugar do cuDNN perde as rotinas especializadas de convolução; chamar `cublasSgemm` em laço com matrizes minúsculas morre no custo de lançamento, porque o trabalho útil de cada chamada é menor que a latência para disparar. E comparar precisões diferentes engana: uma GEMM em float64 é ordens de magnitude mais lenta que a mesma conta em float16 pelos Tensor Cores, e quem cronometra a versão errada conclui que a biblioteca é lenta. Confirme tipo, layout e tamanho do lote antes de reescrever qualquer coisa."
+    },
+    {
       "type": "heading",
       "text": "Etapa 6 — Exemplo guiado: medir o passo da mantissa antes de treinar"
     },
@@ -46404,6 +46406,15 @@
         "Entenda o estrago em escala: um milhão de parcelas de 0,0001 soma 100, e perto de 100 o passo do FP16 é muitas vezes maior que 0,0001, então as parcelas deixam de contar. É por isso que o acumulador fica em FP32 mesmo quando as entradas são reduzidas."
       ],
       "ordered": true
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada em Python puro: preveja o passo da mantissa antes de rodar; é aritmética, não depende de placa."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "def quantize(value, mantissa_bits):\n    step = 2 ** -mantissa_bits\n    return round(value / step) * step\n\nfor name, bits in ((\"FP16\", 10), (\"BF16\", 7), (\"FP32\", 23)):\n    out = quantize(1.0 + 1e-4, bits)\n    print(f\"{name}: 1.0 + 1e-4 -> {out:.6f}\")\n"
     },
     {
       "type": "timeline",
@@ -46457,6 +46468,14 @@
         {
           "term": "Calibração",
           "text": "Escolher a escala por tensor ou por canal no FP8; a escala errada satura ou apaga o tensor inteiro."
+        },
+        {
+          "term": "GEMM",
+          "text": "A rotina geral de produto de matrizes, $C = \\alpha AB + \\beta C$, que domina o tempo de treino e é o alvo do Tensor Core."
+        },
+        {
+          "term": "cuBLAS",
+          "text": "A implementação de BLAS da NVIDIA: escolhe o kernel, o layout e a precisão, e aciona os Tensor Cores quando os tipos permitem."
         }
       ]
     },
@@ -46492,19 +46511,44 @@
     },
     {
       "type": "video",
-      "youtubeId": "hHpC9Sywh4U",
-      "title": "Mixed precision training from scratch: PyTorch (ExplainingAI)"
+      "youtubeId": "uTLHK4Qkokg",
+      "title": "NVIDIA Tensor Cores Explained: 6 Generations from FP16 to FP4 (Full Tutorial)"
     },
     {
       "type": "callout",
       "title": "O que praticar e onde errar menos",
-      "text": "Precisão mista não é interruptor de velocidade. É uma troca: você ganha throughput e paga com faixa e precisão numérica. Trate cada formato como decisão de engenharia, instrumente o GradScaler, rode grad-check nas camadas sensíveis e meça o erro contra um baseline em FP32 antes de escalar o treino para mais GPUs. A armadilha mais cara é ler “sem NaN” como “correto”; a segunda é calibrar o FP8 uma única vez e esperar que a distribuição das ativações nunca mude."
+      "text": "Precisão mista não é interruptor de velocidade. É uma troca: você ganha throughput e paga com faixa e precisão numérica. Trate cada formato como decisão de engenharia, instrumente o GradScaler, rode grad-check nas camadas sensíveis e meça o erro contra um baseline em FP32 antes de escalar o treino para mais GPUs. A armadilha mais cara é ler 'sem NaN' como 'correto'; a segunda é calibrar o FP8 uma única vez; a terceira é reescrever a GEMM que o cuBLAS já entrega otimizada."
     }
   ],
   "triton-kernels": [
     {
       "type": "lede",
       "text": "Escrever um kernel [CUDA](https://pt.wikipedia.org/wiki/CUDA) que chega perto do pico de desempenho obriga a gerenciar memória compartilhada, sincronização e mapeamento de threads na mão, e cada erro nesse nível custa horas de depuração. O Triton troca essa camada por uma linguagem Python embutida: você descreve o que cada programa faz sobre um bloco de dados e o compilador decide como aquilo vira código de GPU."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: o kernel à mão que ninguém quer escrever e a máscara que mente",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: programa por tile, BLOCK_SIZE e o que o compilador decide",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: a fusão que o PyTorch 2.0 emite por baixo do modelo",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: comparar com torch.add em tamanho não múltiplo do bloco",
+          "value": "04"
+        }
+      ]
     },
     {
       "type": "heading",
@@ -46555,8 +46599,12 @@
       "text": "Um softmax ingênuo percorre o tensor três vezes: máximo, exponencial, soma e depois a divisão. O custo dominante não é a aritmética, é a banda de memória. A versão fundida carrega cada linha uma única vez para registradores, calcula máximo, exponencial e soma ali dentro e grava o resultado normalizado. O [algoritmo](https://pt.wikipedia.org/wiki/Algoritmo) é o mesmo; o tráfego de memória global cai por um fator de três. Foi essa redução de banda, e não uma esperteza algébrica, que fez a fusão de kernel virar padrão nas bibliotecas de atenção, e é o exemplo clássico de [computação paralela](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_paralela) em que medir a banda explica o resultado melhor do que contar operações."
     },
     {
+      "type": "paragraph",
+      "text": "O ganho da fusão é de tráfego, não de álgebra. Em uma linha de $N$ elementos, a versão ingênua lê e escreve o tensor várias vezes: $$B_{\\text{naive}} \\approx 6N\\ \\text{bytes}, \\qquad B_{\\text{fused}} \\approx 2N\\ \\text{bytes}$$. Com a banda fixa, cortar de seis para dois é cortar o tempo por três."
+    },
+    {
       "type": "code",
-      "language": "python",
+      "language": "cuda",
       "code": "import torch\nimport triton\nimport triton.language as tl\n\n\n@triton.jit\ndef add_kernel(x_ptr, y_ptr, out_ptr, n_elements, BLOCK_SIZE: tl.constexpr):\n    # Um programa cuida de um bloco de elementos.\n    pid = tl.program_id(axis=0)\n    offsets = pid * BLOCK_SIZE + tl.arange(0, BLOCK_SIZE)\n    mask = offsets < n_elements\n    x = tl.load(x_ptr + offsets, mask=mask)\n    y = tl.load(y_ptr + offsets, mask=mask)\n    tl.store(out_ptr + offsets, x + y, mask=mask)\n\n\ndef add(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:\n    out = torch.empty_like(x)\n    n = x.numel()\n    # cdiv arredonda para cima: o ultimo bloco pode passar do fim.\n    grid = lambda meta: (triton.cdiv(n, meta['BLOCK_SIZE']),)\n    add_kernel[grid](x, y, out, n, BLOCK_SIZE=1024)\n    return out\n"
     },
     {
@@ -46611,6 +46659,15 @@
         "Repita 30 vezes e olhe a dispersão. Em kernels de microssegundos, o ruído da medição é maior que o efeito que você quer provar."
       ],
       "ordered": true
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada em Python puro: preveja a grade, a borda e os bytes de um kernel vetorial antes de rodar."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "n = 1_000_001\nblock = 1024\ngrid = (n + block - 1) // block\nlast = n - (grid - 1) * block\n\nprint(f\"blocos: {grid}\")\nprint(f\"ultimo bloco: {last} de {block} elementos\")\nprint(f\"bytes trafegados: {3 * n * 4 / 1e6:.1f} MB\")\n"
     },
     {
       "type": "timeline",
@@ -46693,8 +46750,8 @@
     },
     {
       "type": "video",
-      "youtubeId": "gYAqwpFgAmQ",
-      "title": "OpenAI Triton: a linguagem Python para programar GPU (Giulio Federico)"
+      "youtubeId": "F46V4XnKaJU",
+      "title": "Triton Beginner Coding Tutorial From Scratch - Step by Step - Kernel Fusion"
     },
     {
       "type": "callout",
@@ -46706,6 +46763,31 @@
     {
       "type": "lede",
       "text": "Um modelo que não cabe numa única placa obriga a dividir o trabalho, e, a partir desse ponto, quase todo problema de desempenho é um problema de comunicação. Treinar [aprendizado profundo](https://pt.wikipedia.org/wiki/Aprendizado_profundo) em [computação distribuída](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_distribu%C3%ADda) não é somar GPUs e receber velocidade proporcional: o que decide o tempo de parede é quanto cada placa passa esperando as outras. Este verbete cobre as três formas de paralelismo, o DDP, o FSDP/ZeRO, o papel do NCCL e a topologia do [cluster](https://pt.wikipedia.org/wiki/Cluster)."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: 8 GPUs que gastam 146 ms no coletivo para 80 ms de conta",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: dados, tensor e pipeline, all-reduce e sharding",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: a fila e a topologia do Campo 12 no passo de treino",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: refazer a conta do all-reduce para o seu modelo",
+          "value": "04"
+        }
+      ]
     },
     {
       "type": "heading",
@@ -46726,6 +46808,10 @@
     {
       "type": "paragraph",
       "text": "O caminho mais comum é replicar o modelo e dar a cada GPU uma fatia do lote. Cada placa calcula o forward e o backward sobre seus exemplos, e no fim do passo os gradientes precisam ser somados entre todas, um all-reduce. Só então o otimizador aplica a atualização. Esquecer a sincronização faz cada réplica treinar um modelo diferente. O ponto de ruptura é este: o cálculo local cresce com o lote por GPU, mas o all-reduce cresce com o tamanho do modelo. Modelos grandes com lotes pequenos por placa afundam em comunicação."
+    },
+    {
+      "type": "paragraph",
+      "text": "O volume que cada placa move num all-reduce em anel é $$V = 2 \\cdot \\frac{N-1}{N} \\cdot P$$, com $P$ em bytes de gradiente e $N$ em GPUs. O tempo do coletivo é $V / BW$, e é essa razão contra o tempo de cálculo que decide se vale adicionar placa."
     },
     {
       "type": "image",
@@ -46770,7 +46856,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Coloque este bloco no mapa do campo: `pipeline-paralelismo` trata a divisão por camadas, `tpu-xla` mostra o caminho de quem compra acelerador e interconexão juntos, e `serving-gpu` reaproveita a mesma conta de bytes por parâmetro para decidir quantos pesos cabem na memória. A régua vale nos três: meça a fração de comunicação antes de comprar placa, porque adicionar GPU a um passo dominado por coletivo só aumenta a espera."
+      "text": "Coloque este bloco no mapa do campo: `pipeline-paralelismo` trata a divisão por camadas, `inferencia-vllm` reaproveita a mesma conta de bytes por parâmetro para decidir quantos pesos cabem na memória, e o Campo 16 mostra o modelo que você está dividindo. A régua vale nos três: meça a fração de comunicação antes de comprar placa, porque adicionar GPU a um passo dominado por coletivo só aumenta a espera."
     },
     {
       "type": "heading",
@@ -46783,6 +46869,10 @@
     {
       "type": "paragraph",
       "text": "Com N GPUs e o mesmo lote por placa, o lote efetivo fica N vezes maior. Menos passos de atualização por época e um gradiente muito mais suave exigem reescalar o learning rate, de forma linear (regra de escala linear) ou pela raiz do fator, e, muitas vezes, aquecer o lr nos primeiros passos para evitar divergência. Ignorar isso produz um treino que parece funcionar e generaliza pior: o modelo passa por menos atualizações, com passos que não acompanham o lote."
+    },
+    {
+      "type": "paragraph",
+      "text": "O lote efetivo não é o lote de uma placa: $$B_{ef} = B_{micro} \\cdot N_{gpu} \\cdot A$$, em que $A$ é o acúmulo de gradiente. Dobrar GPUs dobra o lote efetivo, e o learning rate precisa acompanhar."
     },
     {
       "type": "list",
@@ -46816,6 +46906,15 @@
         "Leve para a sua máquina em forma de razão: tempo de coletivo dividido pelo tempo total do passo. Acima de 0,4, o próximo ganho vem de sharding, de lote maior por GPU ou de interconexão melhor, nesta ordem."
       ],
       "ordered": true
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada em Python puro: preveja a conta do all-reduce para 250 milhões de parâmetros antes de comprar placa."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "params = 250_000_000\nbytes_per_param = 4\ngpus = 8\nbandwidth = 12e9\n\ngrad_bytes = params * bytes_per_param\nmoved = 2 * (gpus - 1) / gpus * grad_bytes\nseconds = moved / bandwidth\n\nprint(f\"gradiente: {grad_bytes / 1e9:.2f} GB\")\nprint(f\"movido por GPU: {moved / 1e9:.2f} GB\")\nprint(f\"all-reduce: {seconds * 1e3:.0f} ms\")\n"
     },
     {
       "type": "timeline",
@@ -46905,397 +47004,6 @@
       "type": "callout",
       "title": "O gargalo está sempre no coletivo",
       "text": "Antes de adicionar GPUs, meça quanto do passo é comunicação. Se o all-reduce domina, mais placas só aumentam a espera; sharding, lote maior por GPU e interconexão melhor atacam causas diferentes, na ordem certa, cada uma rende."
-    }
-  ],
-  "tpu-xla": [
-    {
-      "type": "lede",
-      "text": "A TPU (Tensor Processing Unit) parte de uma aposta estreita: se quase todo o trabalho de uma rede neural é multiplicar matriz por matriz, então o chip inteiro deve ser desenhado em volta dessa multiplicação, e não em volta da flexibilidade. O que aparece no fim são três peças amarradas entre si (um arranjo sistólico, um compilador (o XLA) e uma hierarquia de memória pensada para lotes grandes) e um conjunto bem definido de tarefas em que essa combinação entrega menos por segundo do que uma GPU."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 1 — A história primeiro: um chip desenhado em volta de uma operação"
-    },
-    {
-      "type": "paragraph",
-      "text": "O projeto da [TPU](https://pt.wikipedia.org/wiki/Unidade_de_Processamento_Tensorial) começou dentro do Google em 2013, com uma aposta estreita: se quase todo o trabalho de uma rede neural é multiplicar matriz por matriz, o chip inteiro deve ser desenhado em volta disso. A primeira geração foi anunciada em 2016 já rodando em produção, a segunda chegou em 2017 com foco em treino e com o XLA no caminho, e a quarta trouxe interconexão óptica entre chips. O aperto era o custo por operação: comprar hardware de propósito geral para uma conta só é pagar por flexibilidade que a carga não usa."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 2 — Por dentro: a matriz sistólica e o cache que ela dispensa"
-    },
-    {
-      "type": "paragraph",
-      "text": "Em vez de um núcleo único que lê dois operandos da memória e grava um resultado, a matriz sistólica organiza milhares de unidades de multiplicação em grade. Um valor entra pela borda, é multiplicado por uma unidade, e os resultados parciais caminham para as unidades vizinhas a cada ciclo. O dado percorre o arranjo em ondas regulares e cada valor que entra é reaproveitado dezenas de vezes antes de sair, é essa reutilização que dá nome ao desenho. O arranjo funciona como uma linha de montagem densa, onde ninguém espera: o ciclo ditado apenas pelo tempo de propagação entre unidades."
-    },
-    {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Weights_Stationary_Systolic_Array_Example.png/1280px-Weights_Stationary_Systolic_Array_Example.png",
-      "alt": "Diagrama de um arranjo sistólico 2x2 no modo weights stationary, com os pesos parados nas células e os dados entrando pelas bordas",
-      "caption": "A outra face do arranjo: com os pesos parados nas células, o mesmo valor serve todas as linhas, e é esse reuso que dispensa o cache.",
-      "credit": "EMJzero (Wikimedia Commons, CC0)",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Weights_Stationary_Systolic_Array_Example.png"
-    },
-    {
-      "type": "paragraph",
-      "text": "GPUs gastam boa parte da energia buscando operandos na memória e trazendo-os para perto dos núcleos. Na matriz sistólica o reuso acontece dentro do próprio arranjo: o mesmo peso alimenta a linha inteira e o mesmo dado de entrada alimenta a coluna. Por isso a taxa de leitura na memória externa cai ordens de grandeza, e um cache de alta capacidade perde função: o que importa passa a ser largura de banda contínua, não latência de acerto. Entender esse ponto exige olhar a hierarquia de memória como um custo de energia e não de tempo, o que é o centro de qualquer discussão de [arquitetura de computadores](https://pt.wikipedia.org/wiki/Arquitetura_de_computadores)."
-    },
-    {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Output_Stationary_Systolic_Array_Example.png/1280px-Output_Stationary_Systolic_Array_Example.png",
-      "alt": "Diagrama do fluxo de dados dentro de um array sistólico 2x2 com saídas estacionárias",
-      "caption": "Um array sistólico 2x2 em ação: cada célula passa o dado adiante e multiplica-acumula no ritmo da vizinha, sem ninguém buscar nada na memória, a ideia que a TPU herdou para as matrizes que o XLA compila.",
-      "credit": "EMJzero (Wikimedia Commons, CC0)",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Output_Stationary_Systolic_Array_Example.png"
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 3 — Na prática: escrever o grafo e deixar o XLA compilar"
-    },
-    {
-      "type": "paragraph",
-      "text": "O XLA é um [compilador](https://pt.wikipedia.org/wiki/Compilador) que consome o grafo de operações do modelo e emite código para o acelerador. Três decisões mudam tudo. A primeira é a fusão de kernels: várias operações pequenas viram um único kernel, sem ida e volta à memória entre elas. A segunda é o layout de memória: a ordem física dos eixos de um tensor decide se os acessos são contíguos ou aos saltos. A terceira é a escolha de tiling compatível com a grade do arranjo. Nada disso acontece em tempo de execução, o que tira do caminho a interpretação de cada operação."
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "import jax\nimport jax.numpy as jnp\n\n@jax.jit\ndef camada(x, w):\n    return jnp.maximum(0.0, x @ w)\n\nx = jnp.ones((4096, 1024), dtype=jnp.bfloat16)\nw = jnp.ones((1024, 4096), dtype=jnp.bfloat16)\n\ny = camada(x, w)         # primeira chamada: o XLA compila para esta forma\ny2 = camada(x, w)        # mesma forma: reaproveita o binário em cache\ny3 = camada(x[:100], w)  # forma nova: dispara uma nova compilação\nprint(y.shape, y2.shape, y3.shape)"
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 4 — Onde isto se encaixa e para que serve: quando a TPU ganha e quando a GPU ganha"
-    },
-    {
-      "type": "paragraph",
-      "text": "O arranjo só rende quando todos os ciclos têm trabalho útil. Isso exige lotes grandes e formas previsíveis: um lote pequeno, ou uma matriz cujas dimensões não casam com a grade, deixa unidades ociosas e derruba a vazão medida. A TPU não tenta ser boa em tudo; ela maximiza operações por segundo em multiplicação de matrizes densas e aceita que cargas menores fiquem mais rápidas em [circuitos integrados de aplicação específica](https://pt.wikipedia.org/wiki/Circuito_integrado_de_aplica%C3%A7%C3%A3o_especifica) de outro tipo, como uma FPGA reconfigurável. Não existe almoço grátis: cada watt gasto em generalidade é um watt que não vira multiplicação."
-    },
-    {
-      "type": "list",
-      "title": "Quando a TPU perde para a GPU",
-      "items": [
-        "Modelo pequeno e lote unitário: o arranjo fica subutilizado, porque não há paralelismo de lote para amortizar o custo de enchê-lo.",
-        "Grafo muito irregular: condicionais por exemplo, laços com número variável de passos e formas dinâmicas quebram a fusão e disparam recompilações.",
-        "Pesquisa que muda de arquitetura a cada passo: cada forma nova ou conjunto de operações novo invalida o binário compilado e traz o custo de compilação de volta ao meio do experimento.",
-        "Operadores exóticos e formatos fora do repertório: o conjunto de instruções do acelerador cobre um conjunto limitado de precisões e layouts, e o que escapa dele precisa ser emulado."
-      ]
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 5 — Armadilhas clássicas: a recompilação que volta a cada forma nova"
-    },
-    {
-      "type": "paragraph",
-      "text": "Compilar tudo dá eficiência, mas amarra o binário à forma exata dos tensores. Se o último lote do passo tem 7 exemplos em vez de 8, muda a forma e o XLA recompila um binário novo; a recompilação some do radar com lotes fixos e reaparece como lentidão em padrões variáveis. Pipelines com formas instáveis, sequências de comprimento livre e busca de hiperparâmetros que altera a arquitetura a cada passo são os casos clássicos de recompilação constante. O mesmo compromisso aparece em qualquer [eletrônica digital](https://pt.wikipedia.org/wiki/Eletr%C3%B4nica_digital) que ganha velocidade trocando decisões de execução por decisões de projeto."
-    },
-    {
-      "type": "paragraph",
-      "text": "A armadilha é silenciosa porque não gera erro: o programa continua correto e só fica mais lento. Duas defesas ajudam. Fixe as formas, com preenchimento até um múltiplo redondo e lote fixo, para o binário compilado ser reaproveitado. E cronometre o primeiro passo separado dos seguintes: se o primeiro gasta dezenas de vezes mais, você está medindo compilação e não computação. A mesma disciplina vale para qualquer framework que compila grafos, porque o sintoma é idêntico."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 6 — Exemplo guiado: contar a ocupação do arranjo antes de comprar"
-    },
-    {
-      "type": "paragraph",
-      "text": "Faça a conta que decide se essa máquina é a certa para o seu caso, e ela é aritmética de multiplicação e divisão."
-    },
-    {
-      "type": "list",
-      "items": [
-        "Um arranjo sistólico 128 × 128 faz 128 × 128 = 16.384 multiplicações por ciclo, contra uma de um núcleo escalar.",
-        "A 1 GHz, isso dá 16.384 × 10⁹ ≈ 1,64 × 10¹³ multiplicações por segundo, se todos os ciclos tiverem trabalho útil.",
-        "Uma camada 4096 × 4096 × 4096 precisa de 4096³ ≈ 6,9 × 10¹⁰ multiplicações. Divida pela vazão: 6,9 × 10¹⁰ ÷ 1,64 × 10¹³ ≈ 4,2 milissegundos com o arranjo cheio.",
-        "Agora conte o que o lote faz com isso. Com lote 1 e formas que não casam com a grade, parte das unidades fica ociosa e o tempo real fica muito acima da conta. Some ainda os primeiros passos, em que o XLA gasta tempo compilando em vez de calcular.",
-        "Confirme com duas medidas: rode o mesmo modelo com lote 8 e com lote 128 e compare operações por segundo. Se o lote pequeno entrega uma fração muito menor da vazão, o custo é o arranjo ocioso e não a conta."
-      ],
-      "ordered": true
-    },
-    {
-      "type": "timeline",
-      "items": [
-        {
-          "year": "2013",
-          "title": "O projeto da TPU começa dentro do Google",
-          "text": "A equipe parte de circuitos integrados de aplicação específica já usados em inferência e aposta em um arranjo sistólico dedicado a multiplicação de matrizes, com o desenho fechado antes de a demanda por treino explodir."
-        },
-        {
-          "year": "2016",
-          "title": "Primeira geração anunciada e já em produção",
-          "text": "A TPU v1 é revelada em 2016 depois de já rodar em data centers, servindo inferência em larga escala, sem memória de treino e dependente de um host externo para todo o resto do modelo."
-        },
-        {
-          "year": "2017",
-          "title": "Segunda geração e o XLA entram no caminho",
-          "text": "A TPU v2 é anunciada com foco em treino e memória unificada, e o XLA passa a ser a interface padrão entre o modelo escrito e o acelerador, tornando a compilação parte obrigatória do fluxo."
-        },
-        {
-          "year": "2021",
-          "title": "TPU v4 e a escala própria",
-          "text": "A geração v4 traz interconexão óptica entre chips e arranjos muito grandes, consolidando a TPU como infraestrutura própria de treino em escala, e não como placa avulsa para qualquer carga de trabalho."
-        }
-      ]
-    },
-    {
-      "type": "keyTerms",
-      "title": "Conceitos-chave",
-      "items": [
-        {
-          "term": "Matriz sistólica",
-          "text": "Milhares de unidades de multiplicação em grade, com o dado percorrendo o arranjo em ondas regulares e reaproveitado dezenas de vezes."
-        },
-        {
-          "term": "XLA",
-          "text": "O compilador que consome o grafo do modelo e emite código para o acelerador, sem interpretar operação por operação."
-        },
-        {
-          "term": "Fusão de kernels",
-          "text": "Várias operações pequenas virando um único kernel, sem ida e volta à memória entre elas."
-        },
-        {
-          "term": "Layout de memória",
-          "text": "A ordem física dos eixos de um tensor, que decide se os acessos são contíguos ou aos saltos."
-        },
-        {
-          "term": "Tiling",
-          "text": "A escolha do recorte de dados compatível com a grade do arranjo."
-        },
-        {
-          "term": "Recompilação",
-          "text": "Uma forma de tensor nova invalida o binário e traz o custo de compilação para o meio do experimento."
-        }
-      ]
-    },
-    {
-      "type": "figures",
-      "title": "Atores: pessoas e empresas",
-      "items": [
-        {
-          "name": "[Google](https://pt.wikipedia.org/wiki/Google)",
-          "years": "1998–",
-          "role": "TPU · 2016",
-          "text": "Anunciou a TPU em 2016 com o chip dedicado à multiplicação de matrizes e já rodando em produção: roube a lição de desenhar o hardware em volta do cálculo dominante."
-        },
-        {
-          "name": "[TensorFlow](https://pt.wikipedia.org/wiki/TensorFlow)",
-          "years": "2015–",
-          "role": "XLA · 2017",
-          "text": "Juntou o XLA ao caminho em 2017 e passou a compilar o grafo para o acelerador: roube a ideia de fundir operações e formas previsíveis para sustentar a vazão."
-        },
-        {
-          "name": "[Demis Hassabis](https://pt.wikipedia.org/wiki/Demis_Hassabis)",
-          "years": "1976–",
-          "role": "DeepMind · 2017",
-          "text": "Comandou a DeepMind quando o AlphaGo Zero aprendeu Go sozinho em TPUs em 2017: roube a lição de que hardware dedicado vira resultado de pesquisa antes de virar produto."
-        }
-      ]
-    },
-    {
-      "type": "video",
-      "youtubeId": "aV0bTDKXBP8",
-      "title": "Google's TPU clusters explained (Lex Clips)"
-    },
-    {
-      "type": "callout",
-      "title": "A regra prática",
-      "text": "Antes de escolher TPU, responda três perguntas: o lote é grande o bastante para encher o arranjo, as formas são estáveis o suficiente para não recompilar a cada passo, e o trabalho é regular o bastante para a fusão de kernels render? Três sim indicam TPU; qualquer não indica que uma GPU vai entregar mais por segundo. Modelos grandes de [aprendizado profundo](https://pt.wikipedia.org/wiki/Aprendizado_profundo) treinados em TPU funcionam exatamente porque todas as três condições foram resolvidas no desenho do sistema."
-    }
-  ],
-  "serving-gpu": [
-    {
-      "type": "lede",
-      "text": "Servir um modelo é a etapa em que FLOPs viram latência, vazão e uma fatura de nuvem. Este capstone fecha o campo: você já sabe treinar, quantizar e distribuir o trabalho; agora precisa decidir quantas requisições cabem por segundo, a que preço por token e com qual cauda de latência, decisões que nenhum benchmark de treino responde."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 1 — A história primeiro: o dia em que o custo por token virou requisito"
-    },
-    {
-      "type": "paragraph",
-      "text": "Servir modelo sempre existiu, mas em 2022 o custo por token virou requisito de projeto: o sistema Orca formalizou o batching contínuo e mediu quanto de vazão se perde quando a fila anda por rodadas. Em 2023, o vLLM popularizou o cache de chaves e valores paginado e mostrou que o limite de concorrência é memória, não capacidade de cálculo. Do lado do hardware, a placa que estreou as fatias isoladas já vinha de 2020. O aperto que guia este bloco é o contrato de nível de serviço: latência de cauda, vazão e preço por mil tokens precisam ser decididos juntos, e nenhum teste de treino responde por eles."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 2 — Por dentro: latência contra vazão e o batching contínuo"
-    },
-    {
-      "type": "paragraph",
-      "text": "Vazão é quantos tokens o serviço entrega por segundo; [latência](https://pt.wikipedia.org/wiki/Lat%C3%AAncia) é quanto tempo uma requisição espera até receber a resposta. A GPU rende mais com lotes grandes: mais trabalho por passada amortiza a leitura dos pesos e a sobrecarga de lançamento de kernel. O mesmo lote grande faz cada requisição esperar pelas vizinhas, e a latência do usuário final piora. Não existe configuração que melhore as duas ao mesmo tempo: existe um ponto de operação escolhido por contrato de nível de serviço."
-    },
-    {
-      "type": "paragraph",
-      "text": "O batching estático espera encher um lote ou estourar um timeout, executa e só então aceita o próximo grupo. Se uma requisição do lote termina cedo, a GPU continua alocada a ela até o fim do passo mais lento: a [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico) fica ociosa atrás de trabalho já concluído. O batching contínuo remonta o lote a cada passo de decodificação, retirando sequências terminadas e encaixando requisições novas na mesma passada. É a diferença entre uma fila que esvazia por rodadas e uma fila que nunca para de andar."
-    },
-    {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Chase_%26_Baker_player_piano%2C_Buffalo%2C_NY%2C_circa_1885.JPG/1280px-Chase_%26_Baker_player_piano%2C_Buffalo%2C_NY%2C_circa_1885.JPG",
-      "alt": "Interior de um piano mecânico de 1885 com o painel aberto, o rolo de papel perfurado montado no estojo e as alavancas de feltro acima do teclado",
-      "caption": "O piano mecânico de 1885 lê o rolo perfurado nota por nota sem parar entre uma e outra, que é a ideia de servir tokens por segundo com a GPU ocupada o tempo todo.",
-      "credit": "Daderot (Wikimedia Commons, domínio público)",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Chase_%26_Baker_player_piano,_Buffalo,_NY,_circa_1885.JPG"
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 3 — Na prática: medir tokens por segundo e a conta por mil tokens"
-    },
-    {
-      "type": "paragraph",
-      "text": "Custo por 1k tokens não é preço de tabela, é divisão: (preço da GPU por hora ÷ 3600) ÷ tokens por segundo × 1000. A US$ 3,60 por hora e 1.000 tokens/s, mil tokens levam um segundo e custam US$ 0,001; a mesma placa a 500 tokens/s cobra US$ 0,002 pelos mesmos mil tokens. Por isso a instância subutilizada é o erro caro: você paga pela capacidade que não usa, e desconto de reserva nenhum cobre vazão pela metade. Em [computação em nuvem](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_em_nuvem), escalar réplicas sem medir a vazão por réplica apenas multiplica o desperdício, o balanceamento entre réplicas só ajuda depois que cada uma está de fato carregada."
-    },
-    {
-      "type": "image",
-      "src": "https://upload.wikimedia.org/wikipedia/commons/d/db/NIE_1905_Flour_-_older_flour-mill.jpg",
-      "alt": "Corte esquemático de um moinho de farinha, com a moega, as mós e as peças rotuladas por letras",
-      "caption": "O corte de um moinho antigo mostra a moega alimentando a mó: encher a moega e só então girar é o lote estático, deixar o grão cair sem parar é o batching contínuo.",
-      "credit": "New International Encyclopedia (1905), public domain, via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:NIE_1905_Flour_-_older_flour-mill.jpg"
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "import asyncio\n\nasync def serve(q, model, max_batch=32, window=0.01):\n    while True:\n        batch = [await q.get()]\n        await asyncio.sleep(window)   # janela curta: junta o que ja chegou\n        while len(batch) < max_batch and not q.empty():\n            batch.append(q.get_nowait())\n        await model.generate(batch)   # N requisicoes em uma passada de GPU"
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde a GPU fica no mapa do serviço"
-    },
-    {
-      "type": "paragraph",
-      "text": "Uma GPU inteira serve bem um modelo grande sob carga alta; serve mal doze modelos pequenos com tráfego irregular, porque cada instância de modelo carrega pesos e KV cache próprios e a memória estoura antes da computação. O MIG (Multi-Instance GPU) particiona o hardware em fatias isoladas, cada uma com seus núcleos, sua memória e sua largura de banda. O isolamento impede que um inquilino degrade o outro, ao custo de fatias fixas e menos flexíveis. Para cargas pequenas, várias fatias vendem o mesmo silício com aproveitamento melhor do que uma GPU monolítica presa a um modelo ocioso."
-    },
-    {
-      "type": "paragraph",
-      "text": "Durante a decodificação o modelo relê as chaves e os valores de todos os tokens anteriores; o KV cache guarda esse estado em vez de recomputar o prefixo a cada passo. O cache cresce com o comprimento da sequência e com o número de requisições simultâneas, e disputa com os próprios pesos a memória da GPU. O limite de concorrência de um serviço de [aprendizado de máquina](https://pt.wikipedia.org/wiki/Aprendizado_de_m%C3%A1quina) quase nunca é FLOPs: é memória. O PagedAttention trata esse cache como páginas de tamanho fixo, reduz a fragmentação da alocação e mantém mais sequências na mesma VRAM. Quantizar pesos e cache compra a mesma folga por outro caminho."
-    },
-    {
-      "type": "paragraph",
-      "text": "Este é o último bloco do Campo 15, e por isso ele recolhe o que os anteriores entregaram: a conta de bytes por parâmetro que decidiu a memória do modelo em `tensor-cores-precisao` reaparece aqui como limite de quantas sequências cabem na placa, e a régua de medir antes de opinar vem de `profiling-nsight`. Do lado de fora do campo, o motor de inferência e o caminho entre a requisição e o usuário cuidam do resto. O que fica deste bloco é o hábito de tratar a fatura e a latência de cauda como requisitos de projeto, não como consequência."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 5 — Armadilhas clássicas: a média que esconde o p99"
-    },
-    {
-      "type": "paragraph",
-      "text": "Média esconde o problema. O p50 descreve a experiência comum, o p95 e o p99 descrevem a cauda que o usuário reclama. Um serviço com p50 de 40 ms e p99 de 900 ms está quebrado para 1% das requisições, e essa cauda costuma vir de lote grande demais, fila acumulada ou memória no teto. O que se mede antes de opinar: tokens por segundo, tempo até o primeiro token, latência ponta a ponta em p50, p95 e p99, requisições em voo e custo por 1k tokens. Quando o p99 estoura, reduza a janela de batching, limite a concorrência admitida, separe rotas curtas de rotas longas em fatias distintas, ou faça a requisição lenta falhar rápido em vez de arrastar a fila."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 6 — Exemplo guiado: fazer a conta do custo e provar o p99"
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "Tokens por segundo efetivos por réplica, medidos na saída e não no pedido.",
-        "Latência ponta a ponta em p50, p95 e p99 sob a concorrência real de produção.",
-        "Memória de KV cache em uso contra a VRAM disponível no pior caso.",
-        "Custo por 1k tokens, recalculado a cada mudança de batch ou de réplica.",
-        "Quantas requisições ficam na fila e por quanto tempo antes de serem atendidas."
-      ]
-    },
-    {
-      "type": "paragraph",
-      "text": "Junte as duas contas do bloco num roteiro de uma página, com números que qualquer pessoa reproduz."
-    },
-    {
-      "type": "list",
-      "items": [
-        "Escolha o preço da placa por hora, US$ 3,60 por exemplo. Isso dá US$ 0,001 por segundo de aluguel.",
-        "Meça a vazão da réplica em tokens por segundo, contando os tokens de saída. A 1.000 tokens/s, mil tokens custam US$ 0,001; a 500 tokens/s, custam US$ 0,002. Capacidade parada é a linha mais cara da fatura.",
-        "Meça p50, p95 e p99 com a concorrência real de produção. Um p99 dez vezes maior que o p50 quer dizer lote grande demais ou fila acumulada.",
-        "Dobre o lote máximo e meça tudo de novo. Anote o que aconteceu com a vazão, com o p99 e com o custo por mil tokens, nessa ordem.",
-        "Se o p99 estourou, aplique a correção mais barata primeiro, janela de batching menor ou limite de concorrência admitida, e prove a melhora com os mesmos números em vez de com a impressão de que ficou melhor."
-      ],
-      "ordered": true
-    },
-    {
-      "type": "timeline",
-      "items": [
-        {
-          "year": "2017",
-          "title": "Volta traz os Tensor Cores",
-          "text": "A arquitetura Volta e a V100 colocam unidades de multiplicação matricial no silício e mudam o custo por FLOP; servir passa a depender de como os lotes alimentam essas unidades."
-        },
-        {
-          "year": "2020",
-          "title": "MIG parte a A100",
-          "text": "A A100 introduz o Multi-Instance GPU, que entrega fatias de hardware isoladas e permite atender várias cargas pequenas sem que uma degrade o desempenho da outra."
-        },
-        {
-          "year": "2022",
-          "title": "Batching contínuo vira paper",
-          "text": "O sistema Orca, publicado na OSDI, formaliza a remontagem do lote a cada passo de decodificação e mede o ganho de vazão em modelos generativos."
-        },
-        {
-          "year": "2023",
-          "title": "PagedAttention e o KV cache paginado",
-          "text": "O vLLM populariza a paginação do KV cache, reduz a fragmentação de memória e mantém muito mais sequências simultâneas residentes na mesma GPU."
-        }
-      ]
-    },
-    {
-      "type": "keyTerms",
-      "title": "Conceitos-chave",
-      "items": [
-        {
-          "term": "Vazão",
-          "text": "Quantos tokens o serviço entrega por segundo; cresce com lotes grandes, ao preço da latência."
-        },
-        {
-          "term": "Latência",
-          "text": "Quanto tempo uma requisição espera até a resposta, medida em p50, p95 e p99, nunca na média."
-        },
-        {
-          "term": "Batching contínuo",
-          "text": "Remontar o lote a cada passo, retirando sequências terminadas e encaixando novas na mesma passada."
-        },
-        {
-          "term": "Custo por 1k tokens",
-          "text": "A divisão que revela o preço real: preço da GPU por hora sobre a vazão da réplica, e instância subutilizada é erro caro."
-        },
-        {
-          "term": "MIG",
-          "text": "O particionamento da GPU em fatias isoladas com núcleos, memória e banda próprios, para cargas pequenas."
-        },
-        {
-          "term": "KV cache",
-          "text": "O estado dos tokens anteriores, que cresce com contexto e concorrência e disputa a memória com os pesos: o limite real é memória."
-        }
-      ]
-    },
-    {
-      "type": "figures",
-      "title": "Atores: pessoas e empresas",
-      "items": [
-        {
-          "name": "[NVIDIA](https://pt.wikipedia.org/wiki/NVIDIA)",
-          "years": "1993–",
-          "role": "Tensor Cores · 2017",
-          "text": "Estreou os Tensor Cores na Volta em 2017 e depois partiu a A100 em instâncias com o MIG: roube a ideia de otimizar a peça para a operação que domina o serviço."
-        },
-        {
-          "name": "[Microsoft](https://pt.wikipedia.org/wiki/Microsoft)",
-          "years": "1975–",
-          "role": "ONNX Runtime · 2019",
-          "text": "Fez o formato ONNX com a Meta e lançou o runtime em 2019 para levar o mesmo modelo a qualquer hardware: roube a lição de padronizar o artefato antes de otimizar cada alvo."
-        },
-        {
-          "name": "[Meta Platforms](https://pt.wikipedia.org/wiki/Meta_Platforms)",
-          "years": "2004–",
-          "role": "TorchServe · 2020",
-          "text": "Abriu o TorchServe em 2020 para transformar o modelo treinado em serviço com versão e métrica: roube a ideia de tratar latência de cauda como requisito de projeto."
-        }
-      ]
-    },
-    {
-      "type": "video",
-      "youtubeId": "bX2hsi253QY",
-      "title": "TurboQuant: LLM local 8x mais rápido com 6x menos memória (AI ProgBr)"
-    },
-    {
-      "type": "callout",
-      "title": "O que praticar agora",
-      "text": "Pegue um modelo aberto de 7 bilhões de parâmetros e meça uma única rota: tokens/s e p50/p95/p99 sob concorrência fixa. Calcule o custo por 1k tokens com o preço de hora da GPU que você escolher. Depois dobre o batch máximo e meça de novo, anote o que aconteceu com a vazão, com o p99 e com a conta. Se o p99 estourar, aplique uma das quatro correções do último passo e prove a mudança com números."
     }
   ],
   "features-avaliacao": [
@@ -62939,6 +62647,303 @@
       "type": "callout",
       "title": "Mão na massa",
       "text": "Monte um agente com três ferramentas, orçamento de cinco passos e confirmação para ação destrutiva. Avalie dez trajetórias e exija oito sucessos e zero ações proibidas. Depois injete um documento malicioso e mostre a defesa. Quatro provas antes de fechar: (1) o laço para no orçamento; (2) o documento suspeito é bloqueado; (3) a permissão é mínima; (4) o rollback está pronto. Dica: [OWASP LLM Top 10](https://genai.owasp.org/llm-top-10/) lista os riscos e as mitigações que o capstone cobra."
+    }
+  ],
+  "inferencia-vllm": [
+    {
+      "type": "lede",
+      "title": "Inferência eficiente: vLLM, KV cache e batching",
+      "text": "Treinar é uma coisa; servir é outra. Na inferência o gargalo deixa de ser a matemática e passa a ser a memória: cada token gerado depende de um estado que precisa ser lido e reescrito a cada passo."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: o KV cache estoura a VRAM antes de a GPU suar a conta",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: prefill e decode, páginas de cache e quantização",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: a memória virtual do Campo 6 e o modelo do Campo 16 no serviço",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: calcular o KV cache e o custo por mil tokens",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: inferência é memory-bound"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um [Servidor](https://pt.wikipedia.org/wiki/Servidor) de inferência raramente fica lento por falta de FLOPs. Para gerar um único token, o modelo precisa ler todos os seus pesos e todo o cache de atenção, a GPU passa mais tempo esperando os dados chegarem da memória do que multiplicando matrizes. A conta é dura: um modelo de 70B em FP16 guarda cerca de 140 GB de pesos, e cada passo de decodificação lê esse montante inteiro, faça um FLOP que for. É por isso que dizemos que a inferência é memory-bound: a [banda de memória](https://pt.wikipedia.org/wiki/Largura_de_banda) satura antes do poder de cálculo. E é também por isso que lote ajuda tanto, o mesmo peso lido na mesma passada serve todos os pedidos do lote de uma vez."
+    },
+    {
+      "type": "paragraph",
+      "text": "A consequência prática é direta: otimizar inferência é, antes de tudo, otimizar o tráfego de memória. Reduzir o que se lê por passo (quantização), reaproveitar o que já foi calculado (cache) e agrupar trabalho em paralelo (lote) rendem mais do que comprar GPUs mais rápidas. Vale a lógica de qualquer sistema de [Inteligência artificial](https://pt.wikipedia.org/wiki/Intelig%C3%AAncia_artificial) em produção: o custo real vem de mover dados, não de fazer contas."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Generic_block_diagram_of_a_GPU.svg/1280px-Generic_block_diagram_of_a_GPU.svg.png",
+      "alt": "Diagrama de blocos genérico de uma GPU, com os controladores de memória que a inferência precisa alimentar",
+      "caption": "Gerar um token exige ler todos os pesos e o cache de atenção, então é o tráfego de memória, e não a conta, que define a vazão.",
+      "credit": "ScotXW (Wikimedia Commons)",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Generic_block_diagram_of_a_GPU.svg"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: KV cache, paginação e as duas fases"
+    },
+    {
+      "type": "paragraph",
+      "text": "Durante a atenção, cada token produz um vetor de chave (K) e um vetor de valor (V). O KV cache guarda esses vetores para todos os tokens já processados, para que o próximo token não precise reprocessar o histórico inteiro. Sem ele, gerar o token n exigiria recalcular os n−1 anteriores, um custo que cresce de forma quadrática."
+    },
+    {
+      "type": "paragraph",
+      "text": "O tamanho cresce linearmente com o contexto: 2 (K e V) × número de camadas × cabeças de KV × dimensão da cabeça × comprimento da sequência × bytes por valor. Nos números de hoje: um 70B de 80 camadas com 8 cabeças de KV de dimensão 128 (GQA) gasta 2 × 80 × 8 × 128 × 2 bytes ≈ 320 KB por token em FP16, um contexto de 32 mil tokens ocupa uns 10 GB só de cache. Sem GQA, com 64 cabeças de KV, seria quase 8× mais. Contexto gigante não é apenas “mais texto”: é memória que deixa de sobrar para atender mais requisições ao mesmo tempo."
+    },
+    {
+      "type": "paragraph",
+      "text": "O tamanho do cache é uma multiplicação de fatores: $$M_{KV} = 2 \\cdot L \\cdot H \\cdot d \\cdot S \\cdot B \\quad \\text{bytes}$$, em que $L$ é o número de camadas, $H$ as cabeças de KV, $d$ a dimensão da cabeça, $S$ o comprimento da sequência e $B$ o lote. O fator 2 é K e V. Com 80 camadas, 8 cabeças de 128 dimensões e FP16, cada token custa cerca de 320 KB; 32 mil tokens passam de 10 GB."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Nvidia%4016nm%40Pascal%40GP100%40Tesla_P100%40T_Taiwan_1912A1_PN9G70.S6W_GP100-897-A1_DSC07479-DSC07596.jpg/1280px-Nvidia%4016nm%40Pascal%40GP100%40Tesla_P100%40T_Taiwan_1912A1_PN9G70.S6W_GP100-897-A1_DSC07479-DSC07596.jpg",
+      "alt": "Fotomicrografia das pilhas de memória HBM ao lado do chip de uma GPU",
+      "caption": "As pilhas de memória HBM coladas ao lado do chip da GPU: gerar cada token relê esse cache, e é a largura de banda até aqui que fixa a vazão do servidor.",
+      "credit": "FritzchensFritz (Wikimedia Commons, CC0)",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Nvidia@16nm@Pascal@GP100@Tesla_P100@T_Taiwan_1912A1_PN9G70.S6W_GP100-897-A1_DSC07479-DSC07596.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Alocar o KV cache como um bloco contíguo por requisição desperdiça memória de três jeitos: reserva pelo comprimento máximo que talvez nunca chegue, fragmentação interna (o arredondamento do alocador) e fragmentação externa (buracos espalhados impedem encaixar uma sequência nova mesmo com memória total sobrando). Medições do paper do vLLM mostram que os sistemas anteriores usavam só 20–38% do cache alocado. O PagedAttention resolve tratando o cache como páginas de tamanho fixo mapeadas por uma tabela, memória virtual de sistema operacional aplicada à atenção: aloca sob demanda, sem exigir contiguidade."
+    },
+    {
+      "type": "paragraph",
+      "text": "Com blocos paginados, duas sequências podem compartilhar páginas idênticas (o mesmo prefixo de sistema, por exemplo), com copy-on-write quando os caminhos divergem, e o desperdício cai para menos de 4%, contra os 60–80% típicos da alocação contígua. O resultado é mais sequências simultâneas na mesma GPU, ou seja, mais throughput pelo mesmo dinheiro."
+    },
+    {
+      "type": "paragraph",
+      "text": "Servir uma requisição tem duas fases. O prefill processa o prompt inteiro de uma vez, em paralelo, e tende a ser compute-bound; o decode gera um token por passo, sempre relendo o KV cache, e é memory-bound. O prefill domina o tempo até o primeiro token (TTFT); o decode domina o tempo por token de saída (TPOT), que é o que o usuário sente como “demora para começar” e “velocidade de digitação”."
+    },
+    {
+      "type": "paragraph",
+      "text": "Batching estático junta um lote de requisições e só libera quando todas terminam, uma requisição lenta segura as demais e a cauda (p95) explode. O batching contínuo (agendamento por iteração, apresentado no sistema Orca (OSDI 2022)) insere e remove requisições a cada passo de decodificação, mantendo a GPU ocupada sem penalizar quem chegou depois. É a diferença entre uma fila única travada e um [Sistema distribuído](https://pt.wikipedia.org/wiki/Sistema_distribu%C3%ADdo) que agenda trabalho continuamente."
+    },
+    {
+      "type": "paragraph",
+      "text": "Quantizar é a outra alavanca de memória, e ela age em três alvos. Nos pesos, INT8 corta o arquivo pela metade e INT4 corta outra metade, com formatos como Q4_K_M guardando escalas por bloco para proteger as camadas sensíveis. Nas ativações, a conta dentro da GPU acelera, mas o fluxo de [vírgula flutuante](https://pt.wikipedia.org/wiki/V%C3%ADrgula_flutuante) é mais delicado. No KV cache, menos bits por entrada sustentam contexto maior na mesma placa. A granularidade é o botão seguinte: uma escala por tensor é barata, mas um outlier estica a faixa e apaga os demais valores; escalas por canal ou por bloco preservam melhor o sinal. A qualidade não cai igual em toda camada, e as primeiras, as últimas e as projeções de atenção costumam ser as mais sensíveis. A [quantização](https://pt.wikipedia.org/wiki/Quantiza%C3%A7%C3%A3o) de pesos é a mais barata de testar: GGUF empacota pesos e metadados num arquivo único, e a variante escolhida é uma decisão de memória, não de moda."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: medir TTFT, p95 e custo por milhão"
+    },
+    {
+      "type": "paragraph",
+      "text": "Meça o que o usuário sente: tempo até o primeiro token (TTFT), tokens por segundo (throughput), [latência](https://pt.wikipedia.org/wiki/Lat%C3%AAncia) p95 e custo por milhão de tokens. A média esconde a cauda, e é a cauda que faz o usuário reclamar. Fixe um limite de concorrência e um teto de contexto; sem eles, um único prompt gigante derruba a latência de todos."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "from openai import OpenAI\nimport time\n\nclient = OpenAI(base_url=\"http://localhost:8000/v1\", api_key=\"EMPTY\")\n\nt0 = time.perf_counter()\nresp = client.chat.completions.create(\n    model=\"meta-llama/Meta-Llama-3-8B-Instruct\",\n    messages=[{\"role\": \"user\", \"content\": \"Explique o KV cache.\"}],\n)\ndt = time.perf_counter() - t0\n\nprint(resp.choices[0].message.content)\nprint(f\"{resp.usage.completion_tokens / dt:.1f} tokens/s\")"
+    },
+    {
+      "type": "paragraph",
+      "text": "Medição honesta pede carga realista, não uma requisição solitária. Rode vinte pedidos com tamanhos de prompt e de saída parecidos com os de produção, em paralelo, e olhe a distribuição inteira. O mesmo servidor costuma triplicar o p95 quando passa de quatro para oito requisições simultâneas."
+    },
+    {
+      "type": "paragraph",
+      "text": "Servir em GPU é decidir o ponto de operação. Uma placa inteira serve bem um modelo grande sob carga alta e serve mal doze modelos pequenos com tráfego irregular, porque cada instância carrega pesos e KV cache próprios. O MIG particiona o hardware em fatias isoladas, com núcleos, memória e banda próprios; o isolamento impede que um inquilino degrade o outro, ao custo de fatias fixas. E o custo por mil tokens é uma divisão: $$C_{1k} = \\frac{p_{GPU}/3600}{TPS} \\cdot 1000$$. Instância subutilizada é a linha mais cara da fatura."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: tensor parallel e as alavancas baratas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Tensor parallel fatia os pesos de cada camada entre várias GPUs e sincroniza a cada passo, uma soma coletiva por camada, dezenas de vezes por token gerado. Vale a pena quando o modelo não cabe em uma GPU ou quando uma placa sozinha não dá conta da carga; o que torna isso viável é a comunicação rápida (NVLink dentro do servidor, não Ethernet entre máquinas). Para modelos pequenos, o pedágio de sincronização custa mais do que ajuda."
+    },
+    {
+      "type": "paragraph",
+      "text": "Tensor parallel resolve o caso do modelo que não cabe numa placa, ao preço de sincronizar a cada camada. Antes de partir para ele, esgote o que é barato: quantizar os pesos, limitar o contexto, agrupar requisições e cortar o que entra no prompt. Escalar em GPUs multiplica o custo por hora; as outras alavancas não."
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando a conta é GEMM densa e o lote é grande, existe outro caminho. A TPU desenha o chip em volta de uma [matriz sistólica](https://en.wikipedia.org/wiki/Systolic_array): milhares de multiplicadores em grade, com o dado percorrendo o arranjo em ondas e o peso parado na célula. O reuso acontece dentro do próprio arranjo, então a leitura na memória externa cai e um cache grande perde função. O [XLA](https://www.tensorflow.org/xla) compila o grafo inteiro, funde operações e fixa o layout e o tiling; o preço é recompilar quando a forma do tensor muda. A TPU ganha em treino e inferência de formas estáveis e lote grande; a GPU ganha em cargas irregulares, pesquisa que muda de arquitetura e modelos pequenos."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Weights_Stationary_Systolic_Array_Example.png/1280px-Weights_Stationary_Systolic_Array_Example.png",
+      "alt": "Arranjo sistólico 2x2 com os pesos parados nas células e os dados entrando pelas bordas",
+      "caption": "O dado entra pela borda e caminha pela grade: cada valor é reutilizado dezenas de vezes antes de sair, e é isso que dispensa o cache.",
+      "credit": "EMJzero (Wikimedia Commons, CC0)",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Weights_Stationary_Systolic_Array_Example.png"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: média boa com p95 ruim, contexto sem teto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro armadilhas aparecem em quase todo serviço. Reportar a média e ignorar a cauda, quando um p95 de oito segundos com média de um segundo já é um serviço ruim. Deixar o contexto sem teto, o que derruba a concorrência sem aviso. Usar batching estático e deixar uma requisição longa segurar o lote. E medir com uma requisição por vez para concluir que o sistema escala."
+    },
+    {
+      "type": "paragraph",
+      "text": "Outras três armadilhas fecham o campo. Julgar a quantização pelo tamanho do arquivo: um Q4_K_M e um Q5_K_M podem ter o mesmo tempo por token quando a decodificação é limitada por compute ou o modelo cabe no cache, e o menor não trouxe ganho. Medir só perplexidade: ela sobe devagar enquanto a extração de números despenca. E trocar a forma do tensor a cada passo num acelerador compilado: o XLA recompila, o primeiro passo gasta dezenas de vezes mais e a lentidão não gera erro nenhum."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: achar a concorrência que o serviço aguenta"
+    },
+    {
+      "type": "paragraph",
+      "text": "Suba um servidor local e responda a duas perguntas: qual concorrência ele aguenta e onde a latência começa a doer."
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        "Sirva um modelo de 7 a 8 bilhões de parâmetros quantizado, com um teto de contexto definido, e deixe a memória da GPU monitorada.",
+        "Envie vinte requisições em paralelo, com prompts do tamanho dos reais, e registre TTFT, tokens por segundo, p95 e pico de memória.",
+        "Repita com o dobro da concorrência e compare. Anote o ponto em que o KV cache encosta no teto da placa.",
+        "Repita uma terceira vez com metade do teto de contexto, mantendo os mesmos prompts.",
+        "Verificação: o número que decide é a concorrência que o serviço sustenta com p95 dentro do que o usuário tolera. Se reduzir o contexto dobrou a concorrência, o gargalo era memória e não GPU."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A escolha da variante segue o mesmo método: previsão, bancada, decisão. Antes de rodar, escreva qual variante você espera que mantenha a qualidade e por quê; depois meça."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Monte 20 tarefas reais com resposta esperada, no formato que vai rodar em produção.",
+        "Sirva Q8_0, Q5_K_M e Q4_K_M no mesmo hardware e com o mesmo teto de contexto.",
+        "Meça acerto, TTFT, tokens por segundo e memória de pico em cada variante.",
+        "Escolha a mais estreita que fica dentro de um ponto percentual do Q8_0; se nenhuma fica, o problema é o tamanho do modelo."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Bancada em Python puro: preveja o KV cache de um 70B com GQA antes de subir o servidor, sem placa."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "layers = 80\nkv_heads = 8\nhead_dim = 128\nseq = 32768\nbatch = 1\nbytes_per_value = 2\n\nkv_bytes = 2 * layers * kv_heads * head_dim * seq * batch * bytes_per_value\nprint(f\"KV cache por sequencia: {kv_bytes / 1e9:.1f} GB\")\nprint(f\"com 8 sequencias: {8 * kv_bytes / 1e9:.1f} GB\")\nprint(f\"contexto de 4k: {kv_bytes * 4096 / seq / 1e9:.2f} GB\")\n"
+    },
+    {
+      "type": "timeline",
+      "items": [
+        {
+          "year": "2017",
+          "title": "Attention Is All You Need",
+          "text": "Vaswani e equipe consolidam a atenção como operação central do transformer, e criam o estado (K e V) por token que depois viraria o KV cache."
+        },
+        {
+          "year": "2022",
+          "title": "Batching contínuo",
+          "text": "O Orca (OSDI 2022) mostra o agendamento por iteração: trocar pedidos a cada passo, em vez de esperar o lote inteiro terminar, o throughput sob carga mista salta."
+        },
+        {
+          "year": "2023",
+          "title": "PagedAttention e vLLM",
+          "text": "Kwon e equipe (SOSP 2023) paginam o KV cache com tabela de blocos: o desperdício de 60–80% cai para menos de 4% e cabem muito mais sequências por GPU."
+        },
+        {
+          "year": "2024",
+          "title": "O padrão se espalha",
+          "text": "Batching contínuo e cache paginado viram item obrigatório dos motores abertos (TGI, TensorRT-LLM, SGLang com RadixAttention), e o prefix caching reaproveita o prefill entre requisições parecidas."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Conceitos-chave",
+      "items": [
+        {
+          "term": "Memory-bound",
+          "text": "A inferência satura a banda de memória antes do cálculo; otimizar é ler menos dados por passo."
+        },
+        {
+          "term": "KV cache",
+          "text": "Os vetores K e V dos tokens já processados, guardados para não recalcular o histórico a cada token novo."
+        },
+        {
+          "term": "PagedAttention",
+          "text": "O cache tratado como páginas de tamanho fixo mapeadas por tabela, como memória virtual, com menos de 4% de desperdício."
+        },
+        {
+          "term": "Prefill",
+          "text": "A fase que processa o prompt inteiro em paralelo e domina o tempo até o primeiro token."
+        },
+        {
+          "term": "Decode",
+          "text": "A fase de um token por passo, que relê o cache e domina a velocidade sentida na digitação."
+        },
+        {
+          "term": "Batching contínuo",
+          "text": "Inserir e remover requisições a cada passo de decodificação, sem deixar a GPU ociosa nem a fila travada."
+        },
+        {
+          "term": "Quantização",
+          "text": "Guardar pesos ou cache em menos bits (INT8, INT4) e reconstruir com escala; menos memória por token."
+        },
+        {
+          "term": "XLA",
+          "text": "O compilador que funde o grafo e fixa layout e tiling para o acelerador; forma nova dispara recompilação."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e empresas",
+      "items": [
+        {
+          "name": "[Universidade da Califórnia em Berkeley](https://pt.wikipedia.org/wiki/Universidade_da_Calif%C3%B3rnia_em_Berkeley)",
+          "years": "1868–",
+          "role": "vLLM · 2023",
+          "text": "Criou o vLLM e o PagedAttention em 2023 e trocou a fragmentação de memória por páginas: roube a lição de que servir modelo é problema de alocação."
+        },
+        {
+          "name": "[NVIDIA](https://pt.wikipedia.org/wiki/NVIDIA)",
+          "years": "1993–",
+          "role": "TensorRT-LLM · 2023",
+          "text": "Empacotou o TensorRT-LLM em 2023 com kernels fundidos e batching para servidor: roube a ideia de que vazão nasce no código do kernel, não na placa."
+        },
+        {
+          "name": "[Hugging Face](https://pt.wikipedia.org/wiki/Hugging_Face)",
+          "years": "2016–",
+          "role": "TGI · 2023",
+          "text": "Pôs o batching contínuo no servidor de geração em 2023 e abriu o motor para modelos abertos: roube o hábito de não deixar a GPU esperando a requisição mais lenta."
+        },
+        {
+          "name": "[Google](https://pt.wikipedia.org/wiki/Google)",
+          "years": "1998–",
+          "role": "TPU · 2016",
+          "text": "Anunciou a TPU em 2016 já rodando em produção e desenhou o chip em volta da matriz sistólica: roube a lição de escolher o acelerador pela forma da carga, não pela marca."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "DNrIu_EZz5k",
+      "title": "LLM inference engines: vLLM, KV cache, PagedAttention and continuous batching"
+    },
+    {
+      "type": "callout",
+      "title": "O gargalo é a memória, não a conta",
+      "text": "O gargalo é a memória, não a conta. Gere menos, releia menos, quantize com medida e agrupe melhor; KV cache paginado, batching contínuo e contexto limitado fazem mais pela latência e pelo custo do que qualquer GPU mais rápida. E quando a carga for GEMM densa de forma estável, compare a TPU com XLA antes de comprar mais uma placa: o acelerador certo depende da forma do trabalho, não da marca. Este é o último bloco do Campo 17: você sai sabendo medir tokens por segundo, custo por milhão e latência de cauda, que é o que se cobra de quem serve modelo em produção."
     }
   ]
 }

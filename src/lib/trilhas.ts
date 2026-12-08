@@ -176,8 +176,9 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
   ],
   c18: [
     { id: 'arquitetura', from: 0, to: 1, pt: { name: 'Arquitetura da GPU', tagline: 'SMs, warps e a hierarquia de memória antes de qualquer kernel.' }, en: { name: 'GPU architecture', tagline: 'SMs, warps and the memory hierarchy before any kernel.' } },
-    { id: 'cuda', from: 1, to: 7, pt: { name: 'CUDA na mão', tagline: 'Kernels, memória, profiling, bibliotecas e precisão: medir antes de acelerar.' }, en: { name: 'CUDA hands-on', tagline: 'Kernels, memory, profiling, libraries and precision: measuring before accelerating.' } },
-    { id: 'escala', from: 7, to: 10, pt: { name: 'Escala e serving', tagline: 'Treino distribuído, TPU e o custo por token em produção.' }, en: { name: 'Scale and serving', tagline: 'Distributed training, TPUs and the cost per token in production.' } },
+    { id: 'cuda', from: 1, to: 4, pt: { name: 'Kernels e memória', tagline: 'Threads, blocos, grids e o caminho do dado: coalescência, shared e profiling.' }, en: { name: 'Kernels and memory', tagline: 'Threads, blocks, grids and the data path: coalescing, shared memory and profiling.' } },
+    { id: 'aceleracao', from: 4, to: 6, pt: { name: 'Aceleração e kernels customizados', tagline: 'Tensor Cores, precisão mista e Triton: o multiplicador e o kernel sob medida.' }, en: { name: 'Acceleration and custom kernels', tagline: 'Tensor Cores, mixed precision and Triton: the multiplier and the bespoke kernel.' } },
+    { id: 'escala', from: 6, to: 8, pt: { name: 'Escala e inferência', tagline: 'Treino distribuído e o custo por token em produção.' }, en: { name: 'Scale and inference', tagline: 'Distributed training and the cost per token in production.' } },
   ],
   c15: [
     { id: 'projeto', from: 0, to: 1, pt: { name: 'Projeto final', tagline: 'Escopo, MVP e demo pública: o curso virando prova.' }, en: { name: 'Final project', tagline: 'Scope, MVP and public demo: the course becoming proof.' } },

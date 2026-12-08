@@ -114,6 +114,17 @@ describe('curriculum integrity', () => {
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'hci-ux')).toBe(false);
   });
 
+  it('C18 is the 8-block GPU field (reformed 2026-12-08)', () => {
+    const c18 = langs.pt.find((a) => a.id === 'c18')!;
+    expect(c18.blocks.map((b) => b.id)).toEqual([
+      'arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight',
+      'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'inferencia-vllm'
+    ]);
+    for (const gone of ['bibliotecas-aceleradas', 'quantizacao-gguf', 'serving-gpu', 'tpu-xla']) {
+      expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === gone), gone).toBe(false);
+    }
+  });
+
   it('C1 is the 17-block math ramp (reformed 2026-09-26)', () => {
     const c1 = langs.pt.find((a) => a.id === 'c1')!;
     expect(c1.blocks.map((b) => b.id)).toEqual([
