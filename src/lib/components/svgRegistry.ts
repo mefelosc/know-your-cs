@@ -76,6 +76,9 @@ import TransformerAttention from './svg/TransformerAttention.svelte';
 import RagPipelineFlow from './svg/RagPipelineFlow.svelte';
 import WarpDivergenceSimt from './svg/WarpDivergenceSimt.svelte';
 import GpuMemoryHierarchy from './svg/GpuMemoryHierarchy.svelte';
+import GraphicsPipeline3d from './svg/GraphicsPipeline3d.svelte';
+import RayTracingBvh from './svg/RayTracingBvh.svelte';
+import BezierEasingCurves from './svg/BezierEasingCurves.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -146,5 +149,8 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'transformer-attention': TransformerAttention,
   'rag-pipeline-flow': RagPipelineFlow,
   'warp-divergence-simt': WarpDivergenceSimt,
-  'gpu-memory-hierarchy': GpuMemoryHierarchy
+  'gpu-memory-hierarchy': GpuMemoryHierarchy,
+  'graphics-pipeline-3d': GraphicsPipeline3d,
+  'ray-tracing-bvh': RayTracingBvh,
+  'bezier-easing-curves': BezierEasingCurves
 };

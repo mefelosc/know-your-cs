@@ -41,6 +41,10 @@ ACCENT_ALLOW_TOKENS = {
     "édouard", "rené", "françois", "jürgen", "lászló", "lovász", "radó",
     "corbató", "büttner", "josé", "joão", "são", "galápagos", "traité",
     "géométrie", "arithmétique", "língua", "Ã©", "Ã",
+    # Emprestimos/termos tecnicos correntes em ingles (grafia canonica com acento).
+    "bézier", "moiré",
+    # Nome proprio citado no verbete de animacao.
+    "holmér",
 }
 ACCENT_ALLOW_BLOCKS = {
     "ascii-unicode": "os acentos sao o proprio dado do verbete (é, ã, ç, José, JoÃ)",

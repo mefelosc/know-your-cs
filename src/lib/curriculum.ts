@@ -135,15 +135,15 @@ export const LEVELS: LevelMeta[] = [
   },
   {
     id: 'avancado',
-    fieldIds: ['c14', 'c16', 'c13', 'c18', 'c15'],
+    fieldIds: ['c14', 'c16', 'c13', 'c18', 'c17', 'c15'],
     pt: {
       name: 'Avançado: eletivas',
-      tagline: 'Aprofunde por interesse: aplicações web, cloud, IA e GPUs abrem juntas ao fechar o núcleo.',
+      tagline: 'Aprofunde por interesse: aplicações web, cloud, IA, GPUs e gráficos abrem juntas ao fechar o núcleo.',
       prereq: 'Core concluído (Segurança fecha o núcleo). Escolha pela curiosidade, ou pela vaga.'
     },
     en: {
       name: 'Advanced: electives',
-      tagline: 'Go deep by interest: web applications, cloud, AI and GPUs open together once the core closes.',
+      tagline: 'Go deep by interest: web applications, cloud, AI, GPUs and graphics open together once the core closes.',
       prereq: 'Core done (Security closes the nucleus). Pick by curiosity, or by the job post.'
     }
   }

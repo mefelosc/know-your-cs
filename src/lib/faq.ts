@@ -29,11 +29,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'O que é o Know Your CS?', en: 'What is Know Your CS?' },
     a: {
       pt: [
-        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **19 campos** e **247 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud e GPUs.',
+        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **20 campos** e **253 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs e gráficos.',
         'Cada bloco é um verbete de estudo (com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar) fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
       ],
       en: [
-        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **19 fields** and **247 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud and GPUs.',
+        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **20 fields** and **253 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs and graphics.',
         'Each block is a study article (history, explanation, key terms, practice, one video and sources to go deeper) closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
       ]
     }
@@ -99,11 +99,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Como o conteúdo está organizado?', en: 'How is the content organised?' },
     a: {
       pt: [
-        'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Matemática, Programação, Sistemas digitais, Arquitetura, Sistemas operacionais, Redes, Banco de dados, Linguagens e compiladores, Teoria da computação, Engenharia de software, Distribuídos, Segurança, Web, Cloud e infraestrutura, IA, GPUs e outras). O bloco é a unidade de estudo.',
+        'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Matemática, Programação, Sistemas digitais, Arquitetura, Sistemas operacionais, Redes, Banco de dados, Linguagens e compiladores, Teoria da computação, Engenharia de software, Distribuídos, Segurança, Web, Cloud e infraestrutura, IA, GPUs, gráficos e outras). O bloco é a unidade de estudo.',
         'Dentro de um bloco a ordem é sempre a mesma: o problema, a resposta, o conceito, os termos-chave, a prática e o aprofundamento, mais a auto-checagem e o quiz.'
       ],
       en: [
-        'In three levels: **Journey › field › block**. A field is an area of knowledge (Math, Programming, Digital systems, Architecture, Operating systems, Networking, Databases, Languages and compilers, Theory of computation, Software engineering, Distributed systems, Security, Web, Cloud and infrastructure, AI, GPUs and others). A block is the unit of study.',
+        'In three levels: **Journey › field › block**. A field is an area of knowledge (Math, Programming, Digital systems, Architecture, Operating systems, Networking, Databases, Languages and compilers, Theory of computation, Software engineering, Distributed systems, Security, Web, Cloud and infrastructure, AI, GPUs, graphics and others). A block is the unit of study.',
         'Inside a block the order never changes: the problem, the answer, the concept, the key terms, practice and going deeper, plus a self-check and the quiz.'
       ]
     }
@@ -155,11 +155,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto tempo leva para terminar?', en: 'How long does it take to finish?' },
     a: {
       pt: [
-        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **247 blocos**, cerca de **409 mil palavras** em português (≈ 35 horas só de leitura), **2.470 questões** de quiz e **1.407 recursos** recomendados (510 vídeos, 570 websites, 327 livros).',
+        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **253 blocos**, cerca de **419 mil palavras** em português (≈ 35 horas só de leitura), **2.530 questões** de quiz e **1.439 recursos** recomendados (522 vídeos, 582 websites, 335 livros).',
         'Traduzindo: no ritmo de um bloco por dia, dá uns nove meses. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
       ],
       en: [
-        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **247 blocks**, roughly **409 thousand words** in Portuguese (≈ 35 hours of reading alone), **2,470 quiz questions** and **1,407 recommended resources** (510 videos, 570 websites, 327 books).',
+        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **253 blocks**, roughly **419 thousand words** in Portuguese (≈ 35 hours of reading alone), **2,530 quiz questions** and **1,439 recommended resources** (522 videos, 582 websites, 335 books).',
         'In plain terms: at one block per day, about nine months. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
       ]
     }

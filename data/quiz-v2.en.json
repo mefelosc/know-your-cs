@@ -36351,5 +36351,985 @@
       ],
       "correctIndex": 0
     }
+  ],
+  "graficos-rasterizacao": [
+    {
+      "id": "gra-q1",
+      "question": "What does a framebuffer store while the image is being drawn?",
+      "options": [
+        "The color of every pixel in the grid, ready for the monitor",
+        "The list of triangles that the CPU sent to the scene",
+        "The vertex coordinates after the projection step is done",
+        "The texture file that will be applied to the surface later"
+      ],
+      "correctIndex": 0,
+      "explanation": "The framebuffer is the memory holding one color per grid cell. It is the destination of rasterization; triangle lists and coordinates live in other pipeline stages."
+    },
+    {
+      "id": "gra-q2",
+      "question": "Why does the edge test use the pixel center instead of the corner?",
+      "options": [
+        "Because a corner belongs to four cells and has no single owner",
+        "Because the center represents the cell area and avoids a shift",
+        "Because the center is the only point the GPU can compute",
+        "Because a corner would require integers and more memory"
+      ],
+      "correctIndex": 1,
+      "explanation": "The center is one sample that stands for the whole cell. Using the corner shifts the image by half a pixel and creates ambiguity between neighboring cells."
+    },
+    {
+      "id": "gra-q3",
+      "question": "What is the advantage of Bresenham's algorithm for drawing lines?",
+      "options": [
+        "It computes each pixel color from the scene texture",
+        "It draws the line with second-order differential equations",
+        "It uses integers only and an incremental decision per column",
+        "It guarantees exactly one pixel per row along the line"
+      ],
+      "correctIndex": 2,
+      "explanation": "Bresenham avoids division and real numbers: it keeps a decision variable and updates it with additions and comparisons at every column."
+    },
+    {
+      "id": "gra-q4",
+      "question": "All three edge-function values share the same sign. What does that mean?",
+      "options": [
+        "That the point is outside the triangle and must be discarded",
+        "That the point lies on the edge and needs antialiasing",
+        "That the triangle is flipped and the vertex order changed",
+        "That the cell center lies inside the tested triangle"
+      ],
+      "correctIndex": 3,
+      "explanation": "Equal signs on the three edges mean the point falls on the same side of all of them, which places it inside the triangle."
+    },
+    {
+      "id": "gra-q5",
+      "question": "A cell receives 3 of 4 samples inside the triangle. What is the coverage?",
+      "options": [
+        "0.75, and the final color mixes 75% triangle with 25% background",
+        "0.25, and the final color mixes 25% triangle with 75% background",
+        "1.00, because one sample inside is enough to paint the cell",
+        "0.50, because the average uses only the edge samples"
+      ],
+      "correctIndex": 0,
+      "explanation": "Coverage is the fraction of samples inside: 3 of 4 gives 0.75. The final color is the weighted blend of the triangle color and the background color."
+    },
+    {
+      "id": "gra-q6",
+      "question": "Why does the top-left rule prevent cracks between two neighboring triangles?",
+      "options": [
+        "Because it paints the shared edge twice and covers the crack completely",
+        "Because it assigns the edge to a single triangle without ambiguity",
+        "Because it rounds the edge position to the nearest pixel center",
+        "Because it disables the depth test along the outer mesh border"
+      ],
+      "correctIndex": 1,
+      "explanation": "The rule deterministically decides which triangle owns the shared edge. There is no double refusal (a crack) and no double inclusion (a repeated pixel)."
+    },
+    {
+      "id": "gra-q7",
+      "kind": "ordering",
+      "question": "Place the rasterization stage in the correct pipeline order.",
+      "items": [
+        "Vertex shader transforms vertices into clip space",
+        "Primitive assembly forms the triangles",
+        "Rasterization decides which pixels each triangle covers",
+        "Fragment shader computes the color of each coverage",
+        "Depth test and blending write into the framebuffer"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Rasterization comes after transformation and assembly, and before the fragment shader. Depth testing and blending close the pipeline at the framebuffer."
+    },
+    {
+      "id": "gra-q8",
+      "kind": "match",
+      "question": "Match each term to its definition.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Pixel",
+          "right": "Grid cell that stores one color"
+        },
+        {
+          "id": "p2",
+          "left": "Framebuffer",
+          "right": "Memory holding the color of every cell"
+        },
+        {
+          "id": "p3",
+          "left": "Antialiasing",
+          "right": "Average of several samples per cell"
+        },
+        {
+          "id": "p4",
+          "left": "Triangle",
+          "right": "Primitive with three vertices and three edges"
+        }
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Each term names a part of the same mechanism: the cell, the memory that holds it, the average that softens the edge and the primitive that fills the grid."
+    },
+    {
+      "id": "gra-q9",
+      "kind": "ordering",
+      "question": "Order Bresenham's loop for a line with a gentle slope.",
+      "items": [
+        "Compute dx, dy and the initial decision value",
+        "For each column x, light the pixel at (x, y)",
+        "Add the decision value to the accumulated error",
+        "If the error crossed the limit, increment y and adjust the error"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The algorithm initializes the deltas, walks the columns lighting one pixel per x, and updates the incremental decision, stepping y only when the error crosses the limit."
+    },
+    {
+      "id": "gra-q10",
+      "kind": "editing",
+      "question": "The code below rejects points exactly on the edge and leaves cracks. Which fix works?",
+      "code": "inside = (e0 > 0 and e1 > 0 and e2 > 0) or (e0 < 0 and e1 < 0 and e2 < 0)",
+      "language": "python",
+      "options": [
+        "Replace with >= and <= only in the first combination and drop the second",
+        "Replace with != in every comparison and sort the vertices",
+        "Replace with >= and <= in both combinations and keep the orientation",
+        "Replace with > and < and add one sample at the cell corner"
+      ],
+      "correctIndex": 2,
+      "explanation": "Strict comparison rejects zero-valued points, which sit exactly on the edge. Using >= and <= in both orientations includes the border without losing symmetry."
+    }
+  ],
+  "graficos-pipeline-3d": [
+    {
+      "id": "gpl-q1",
+      "question": "Why does the order of scale, rotation and translation matter in a model matrix?",
+      "options": [
+        "Because matrix multiplication is not commutative and shifts the center",
+        "Because the GPU accepts only one transform at a time in the shader",
+        "Because translation must be applied before any scaling operation",
+        "Because rotation should always come after the camera translation"
+      ],
+      "correctIndex": 0,
+      "explanation": "Swapping the order changes the result because matrices do not commute. Translating before rotating makes the object orbit instead of spinning around its own center."
+    },
+    {
+      "id": "gpl-q2",
+      "question": "What does a w coordinate equal to 1 allow a 4 by 4 matrix to represent?",
+      "options": [
+        "The vertex color without needing a separate alpha channel",
+        "Translation as multiplication instead of a separate addition",
+        "The pixel depth before the z-buffer test runs on the fragment",
+        "The surface normal after the rasterizer interpolates it"
+      ],
+      "correctIndex": 1,
+      "explanation": "With w = 1, the fourth column of the matrix enters the sum and translation becomes a multiplication. Without it, translation would need a separate addition."
+    },
+    {
+      "id": "gpl-q3",
+      "question": "After the projection matrix, what does the GPU do with x, y and z?",
+      "options": [
+        "It adds w to every component to move the object away from the origin",
+        "It multiplies by w to recover the position in world space",
+        "It divides by w to reach normalized device coordinates",
+        "It compares them with the z-buffer before computing the fragment color"
+      ],
+      "correctIndex": 2,
+      "explanation": "The w divide is what produces perspective and takes homogeneous coordinates to normalized space, with x and y between -1 and 1."
+    },
+    {
+      "id": "gpl-q4",
+      "question": "What does the z-buffer store for each pixel?",
+      "options": [
+        "The final fragment color after blending with the background",
+        "The texture coordinate of the fragment closest to the screen",
+        "The identifier of the triangle covering that pixel",
+        "The smallest depth drawn so far at that pixel"
+      ],
+      "correctIndex": 3,
+      "explanation": "The z-buffer stores the smallest depth seen so far. A new fragment writes color only if its depth is smaller than the stored one."
+    },
+    {
+      "id": "gpl-q5",
+      "question": "What is the difference between clipping and culling?",
+      "options": [
+        "Clipping cuts what crosses the border; culling discards what is outside",
+        "Clipping discards what is outside; culling cuts what crosses the border",
+        "Clipping removes back faces; culling adjusts the screen aspect ratio",
+        "Clipping sorts the triangles; culling computes the view matrix"
+      ],
+      "correctIndex": 0,
+      "explanation": "Clipping creates new geometry when it cuts through the frustum. Culling is cheaper: it rejects entirely what has no chance of appearing."
+    },
+    {
+      "id": "gpl-q6",
+      "question": "Why does a very small near plane make z-fighting worse?",
+      "options": [
+        "Because it increases the number of triangles that need clipping",
+        "Because it concentrates z precision near the camera and flattens the back",
+        "Because it flips the sign of w and puts the scene behind the viewer",
+        "Because it forces the GPU to use integers instead of real numbers"
+      ],
+      "correctIndex": 1,
+      "explanation": "Depth precision is not linear: small near values spend almost all resolution close to the camera, leaving the background with little difference between depths."
+    },
+    {
+      "id": "gpl-q7",
+      "kind": "ordering",
+      "question": "Order the spaces a vertex passes through in the pipeline.",
+      "items": [
+        "Object space, where the model is defined",
+        "World space, after the model matrix",
+        "Camera space, after the view matrix",
+        "Clip space, after the projection matrix",
+        "Normalized space, after the w divide",
+        "Screen space, after the viewport transform"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The order is object, world, camera, clip, normalized and screen. Each step has its own matrix or division, and skipping one breaks perspective."
+    },
+    {
+      "id": "gpl-q8",
+      "kind": "match",
+      "question": "Match each passage to the matrix or operation that performs it.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Object to world",
+          "right": "Model matrix"
+        },
+        {
+          "id": "p2",
+          "left": "World to camera",
+          "right": "View matrix"
+        },
+        {
+          "id": "p3",
+          "left": "Camera to clip",
+          "right": "Projection matrix"
+        },
+        {
+          "id": "p4",
+          "left": "Clip to normalized",
+          "right": "Divide by w"
+        }
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Model, view and projection are the three MVP matrices; the fourth passage is not a matrix but the w divide that closes perspective."
+    },
+    {
+      "id": "gpl-q9",
+      "kind": "ordering",
+      "question": "Order the path of a fragment until it appears on screen.",
+      "items": [
+        "Compute the position in clip space",
+        "Clip whatever crosses the frustum",
+        "Rasterize and interpolate depth",
+        "Compare with the z-buffer and write if smaller"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Projected position first, then clipping, rasterization with depth interpolation and finally the depth test that decides the write."
+    },
+    {
+      "id": "gpl-q10",
+      "kind": "editing",
+      "question": "The code below skips the step that creates perspective. Which line fixes it?",
+      "code": "ndc = [clip[0], clip[1], clip[2]]",
+      "language": "python",
+      "options": [
+        "Multiply every component by clip[3] before using the result",
+        "Replace clip[3] with 1 and keep the three components as they are",
+        "Divide every component by clip[3] before using the result",
+        "Add clip[3] to the three components and normalize the final vector"
+      ],
+      "correctIndex": 2,
+      "explanation": "A homogeneous coordinate only becomes NDC after the division by w, stored in clip[3]. Multiplying or adding w leaves the point in clip space."
+    }
+  ],
+  "iluminacao-texturas": [
+    {
+      "id": "ilu-q1",
+      "question": "Lambert's diffuse term depends on which quantity?",
+      "options": [
+        "The cosine between the surface normal and the light direction",
+        "The sine of the angle between the normal and the camera direction",
+        "The physical distance from the light source to the object center",
+        "The angle formed by two reflected rays on the same surface"
+      ],
+      "correctIndex": 0,
+      "explanation": "Lambert diffuse is proportional to the cosine between normal and light, obtained by the dot product. The camera does not enter this term."
+    },
+    {
+      "id": "ilu-q2",
+      "question": "What does the H vector represent in the Blinn-Phong model?",
+      "options": [
+        "The normal direction after interpolation and renormalization",
+        "The normalized average between light and camera directions",
+        "The light reflection vector computed with Snell's law",
+        "The surface tangent used by the normal map"
+      ],
+      "correctIndex": 1,
+      "explanation": "H is the normalized average of L and V. The specular highlight grows when H aligns with the normal, which happens when the camera sits in the reflection direction."
+    },
+    {
+      "id": "ilu-q3",
+      "question": "What is the purpose of a texture's mipmap chain?",
+      "options": [
+        "To store copies of the texture in different compression formats",
+        "To increase texture resolution when the camera moves closer",
+        "To pick a smaller version and reduce aliasing at a distance",
+        "To correct the texture color space before lighting"
+      ],
+      "correctIndex": 2,
+      "explanation": "A mipmap is a chain of reduced versions. At a distance, many texture cells fall into one pixel, and the smaller version keeps the pattern from turning into noise."
+    },
+    {
+      "id": "ilu-q4",
+      "question": "Why must the normal be renormalized in the fragment shader?",
+      "options": [
+        "Because the texture replaces the normal stored at each vertex",
+        "Because the projection matrix divides every surface normal by w",
+        "Because the depth test erases the interpolated normal afterward",
+        "Because linear interpolation shortens the vector between vertices"
+      ],
+      "correctIndex": 3,
+      "explanation": "The linear average of two unit normals is shorter than 1. Without renormalizing, the dot product with the light becomes low and the surface darkens."
+    },
+    {
+      "id": "ilu-q5",
+      "question": "Why must an sRGB texture be converted to linear before lighting?",
+      "options": [
+        "Because lighting multiplication needs linear values to add up correctly",
+        "Because the sRGB format stores fewer bits and loses shadow precision",
+        "Because the GPU cannot read textures that use sRGB encoding",
+        "Because the conversion reduces the memory cost of the texture"
+      ],
+      "correctIndex": 0,
+      "explanation": "Lighting adds linear intensities. If the texture is sRGB encoded, its values are not proportional to energy and the result looks dark and low contrast."
+    },
+    {
+      "id": "ilu-q6",
+      "question": "What does energy conservation impose on a PBR model?",
+      "options": [
+        "That the diffuse color must always exceed the specular color",
+        "That diffuse and specular together cannot exceed incoming light",
+        "That the specular highlight must always use the maximum exponent",
+        "That the texture must have mipmaps before it is lit"
+      ],
+      "correctIndex": 1,
+      "explanation": "The sum of reflected terms cannot exceed the incident energy. Without that rule, the material shines brighter than the source and reads as cheap plastic."
+    },
+    {
+      "id": "ilu-q7",
+      "kind": "ordering",
+      "question": "Order the computation of a per-fragment color in a simple shader.",
+      "items": [
+        "Normalize the interpolated normal",
+        "Compute the light vector and the view vector",
+        "Add Lambert's diffuse term",
+        "Add the Blinn-Phong specular term",
+        "Combine with the texture color and write the fragment"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The normal comes first, then the light and view vectors, the two terms and the final combination with the texture. This order makes the dependencies clear."
+    },
+    {
+      "id": "ilu-q8",
+      "kind": "ordering",
+      "question": "Order the selection of a texture sample with mipmaps.",
+      "items": [
+        "Compute the fragment's UV coordinates",
+        "Estimate the UV derivative with respect to the screen",
+        "Choose the mipmap level from the derivative",
+        "Perform bilinear or trilinear filtering"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "UVs are interpolated, the derivative shows how much the texture shrinks on screen, the level is chosen from it and filtering smooths the sample."
+    },
+    {
+      "id": "ilu-q9",
+      "kind": "match",
+      "question": "Match each term to its role in lighting.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Normal",
+          "right": "Says where the surface looks"
+        },
+        {
+          "id": "p2",
+          "left": "Diffuse",
+          "right": "Scatters light in all directions"
+        },
+        {
+          "id": "p3",
+          "left": "Specular",
+          "right": "Concentrates the highlight at the reflection"
+        },
+        {
+          "id": "p4",
+          "left": "Mipmap",
+          "right": "Picks the reduced version of the texture"
+        }
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The normal orients the math, diffuse gives the shading, specular gives the highlight and the mipmap controls texture sampling with distance."
+    },
+    {
+      "id": "ilu-q10",
+      "kind": "editing",
+      "question": "The code below lets negative light become a dark color. Which change fixes it?",
+      "code": "diffuse = kd * dot(N, L)",
+      "language": "python",
+      "options": [
+        "Replace the dot product with a cross product to align the vectors",
+        "Multiply the result by two to compensate for the negative sign",
+        "Wrap the dot product in max(0.0, ...) before multiplying",
+        "Normalize the light vector again after the dot product"
+      ],
+      "correctIndex": 2,
+      "explanation": "When light comes from behind, the dot product goes negative. The max(0.0, ...) clamp zeroes that contribution instead of subtracting light from the surface."
+    }
+  ],
+  "ray-tracing": [
+    {
+      "id": "ray-q1",
+      "question": "What is the parametric equation of a ray with origin O and direction D?",
+      "options": [
+        "P(t) = O + tD, with t greater than or equal to zero",
+        "P(t) = O - tD, with t between minus one and one",
+        "P(t) = O × D, with t equal to the vector length",
+        "P(t) = O + D/t, with t greater than the distance"
+      ],
+      "correctIndex": 0,
+      "explanation": "The ray is a half-line: it starts at O and advances along D as t grows. The sign of t must be positive so intersections behind the camera are rejected."
+    },
+    {
+      "id": "ray-q2",
+      "question": "The ray-sphere discriminant is negative. What does that mean?",
+      "options": [
+        "That the ray is inside the sphere and exits on the other side",
+        "That the ray does not meet the sphere at any point",
+        "That the sphere is behind the camera and needs clipping",
+        "That the sphere normal points in the wrong direction"
+      ],
+      "correctIndex": 1,
+      "explanation": "A negative discriminant means the quadratic has no real root, so the ray passes far from the sphere."
+    },
+    {
+      "id": "ray-q3",
+      "question": "How does ray tracing decide whether a point is in shadow?",
+      "options": [
+        "It compares the point depth with the scene z-buffer",
+        "It reads the shadow map generated by the previous raster pass",
+        "It fires a ray from the point to the light and checks for blockers",
+        "It computes the dot product between the normal and the camera"
+      ],
+      "correctIndex": 2,
+      "explanation": "The shadow ray leaves the hit point toward the light. If it meets any surface before the light, the point receives no direct light."
+    },
+    {
+      "id": "ray-q4",
+      "question": "What is the reflected ray direction relative to the normal N?",
+      "options": [
+        "D + 2(D·N)N, which adds the normal twice to the ray",
+        "N - 2(D·N)D, which swaps the normal direction for the ray",
+        "D × N, which rotates the ray ninety degrees around the normal",
+        "D - 2(D·N)N, which mirrors the ray around the normal"
+      ],
+      "correctIndex": 3,
+      "explanation": "Reflection mirrors D around N. The factor 2(D·N) removes the component pointing into the surface and returns the component pointing outward."
+    },
+    {
+      "id": "ray-q5",
+      "question": "What is a BVH for in a ray tracer?",
+      "options": [
+        "To group objects in boxes so whole groups can be discarded",
+        "To store the final color of each pixel after shading",
+        "To sort triangles by depth before drawing them",
+        "To compute the normal of every vertex during intersection"
+      ],
+      "correctIndex": 0,
+      "explanation": "The BVH groups objects into bounding volumes. If the ray misses a box, every object inside it is discarded without an individual test."
+    },
+    {
+      "id": "ray-q6",
+      "question": "Why must the ray direction be normalized?",
+      "options": [
+        "So the hit color does not depend on the vector length",
+        "So t is measured in world distance units",
+        "So the discriminant is always positive in the equation",
+        "So the sphere normal points away from the center"
+      ],
+      "correctIndex": 1,
+      "explanation": "With a unit direction, t is the distance traveled in world units. Without normalization, the same t represents different distances."
+    },
+    {
+      "id": "ray-q7",
+      "kind": "ordering",
+      "question": "Order the path of a primary ray until the pixel color.",
+      "items": [
+        "Generate the camera ray through the pixel center",
+        "Find the nearest intersection in the scene",
+        "Compute the normal and color at the hit point",
+        "Fire shadow and reflection rays",
+        "Combine the contributions and write the pixel"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The ray is born at the camera, finds the surface, computes the normal, spawns secondary rays and only then is the color combined and written."
+    },
+    {
+      "id": "ray-q8",
+      "kind": "ordering",
+      "question": "Order the search for an intersection in a BVH.",
+      "items": [
+        "Test the ray against the root box",
+        "Descend into the child whose box the ray crosses",
+        "Test the triangles in the reached leaves",
+        "Keep the smallest distance found"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The search starts at the root, descends through the children the ray actually crosses, tests the leaf triangles and keeps the smallest valid distance."
+    },
+    {
+      "id": "ray-q9",
+      "kind": "match",
+      "question": "Match each term to its role in the ray tracer.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Ray",
+          "right": "Origin and direction of a query"
+        },
+        {
+          "id": "p2",
+          "left": "Intersection",
+          "right": "Point where the ray meets the surface"
+        },
+        {
+          "id": "p3",
+          "left": "Shadow",
+          "right": "Ray blocked before reaching the light"
+        },
+        {
+          "id": "p4",
+          "left": "BVH",
+          "right": "Tree of boxes that speeds up the search"
+        }
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The ray is the query, the intersection is the answer, the shadow is a blocked ray and the BVH is the structure that avoids testing the whole scene."
+    },
+    {
+      "id": "ray-q10",
+      "kind": "editing",
+      "question": "The function below may accept an intersection behind the camera. Which change fixes it?",
+      "code": "return (-b - math.sqrt(disc)) / (2 * a)",
+      "language": "python",
+      "options": [
+        "Flip the sign of b to positive before dividing by 2a",
+        "Compute the root with a positive sign instead of a negative one",
+        "Check that t is greater than zero before accepting the hit",
+        "Normalize the ray direction after computing the value of t"
+      ],
+      "correctIndex": 2,
+      "explanation": "The root can be negative, which places the point behind the origin. The t > 0 test is what guarantees the intersection lies ahead of the ray."
+    }
+  ],
+  "shaders-webgl": [
+    {
+      "id": "shd-q1",
+      "question": "What must the vertex shader return for the pipeline to continue?",
+      "options": [
+        "A position in clip space, written to gl_Position",
+        "A final per-pixel color, ready for the framebuffer",
+        "A list of triangles already rasterized on screen",
+        "A texture atlas with the model's UV coordinates"
+      ],
+      "correctIndex": 0,
+      "explanation": "The vertex shader returns a homogeneous position in gl_Position. Primitive assembly and rasterization use that position to form and cover triangles."
+    },
+    {
+      "id": "shd-q2",
+      "question": "When does the fragment shader run?",
+      "options": [
+        "Once per vertex, before primitive assembly",
+        "Once per fragment covered by rasterization",
+        "Once per triangle, after the depth test",
+        "Once per draw call, before binding the buffers"
+      ],
+      "correctIndex": 1,
+      "explanation": "The fragment shader runs for every fragment generated by rasterization. That is why its cost grows with covered screen area, not with vertex count."
+    },
+    {
+      "id": "shd-q3",
+      "question": "What is the difference between a uniform and an attribute?",
+      "options": [
+        "A uniform changes per vertex; an attribute is fixed per draw",
+        "A uniform is a texture; an attribute is a projection matrix",
+        "A uniform is fixed per draw; an attribute changes per vertex",
+        "A uniform exists only in fragment; an attribute only in vertex"
+      ],
+      "correctIndex": 2,
+      "explanation": "A uniform is constant during the draw, such as the MVP matrix. An attribute is read per vertex, such as position and normal, and changes for every buffer element."
+    },
+    {
+      "id": "shd-q4",
+      "question": "What happens to a varying between the vertex and fragment shader?",
+      "options": [
+        "It is discarded if the fragment has no texture attached",
+        "It is recomputed by the fragment shader from scratch",
+        "It is converted into a uniform by the driver before the draw",
+        "It is interpolated by the rasterizer at every fragment"
+      ],
+      "correctIndex": 3,
+      "explanation": "The varying is written in the vertex, interpolated by the rasterizer and read in the fragment. That path is what carries a color gradient across the triangle."
+    },
+    {
+      "id": "shd-q5",
+      "question": "What specification is WebGL 1.0 based on?",
+      "options": [
+        "OpenGL ES 2.0, with shaders in GLSL ES",
+        "Direct3D 12, with shaders written in HLSL",
+        "Vulkan 1.0, with shaders compiled to SPIR-V",
+        "Metal 2, with shaders written in MSL"
+      ],
+      "correctIndex": 0,
+      "explanation": "WebGL 1.0 is a web API based on OpenGL ES 2.0, and its shaders use the GLSL ES variant. The other APIs belong to other platforms."
+    },
+    {
+      "id": "shd-q6",
+      "question": "What does the expression `color.rgb` do on a vec4 named color?",
+      "options": [
+        "It creates a new vec4 with the alpha channel repeated",
+        "It selects the first three channels as a vec3",
+        "It converts the color to linear space automatically",
+        "It reverses the channel order to BGR"
+      ],
+      "correctIndex": 1,
+      "explanation": "The `.rgb` swizzle builds a vec3 from the red, green and blue channels. It does not convert color space or reorder to BGR."
+    },
+    {
+      "id": "shd-q7",
+      "kind": "ordering",
+      "question": "Order the path of a vertex until the framebuffer.",
+      "items": [
+        "Vertex shader transforms and prepares the data",
+        "Primitive assembly forms triangles",
+        "Rasterization generates the covered fragments",
+        "Fragment shader computes the color of each fragment",
+        "Depth test and blending write into the framebuffer"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The vertex comes first, then assembly, rasterization, the fragment shader and the final write. The two programmable stages sit at opposite ends of the chain."
+    },
+    {
+      "id": "shd-q8",
+      "kind": "ordering",
+      "question": "Order the minimum WebGL boilerplate for a demo.",
+      "items": [
+        "Compile the vertex shader and the fragment shader",
+        "Link the two into a program and check the link",
+        "Create buffers and upload the vertices",
+        "Bind the attributes and the uniforms",
+        "Call drawArrays or drawElements"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Shaders first, then the program, the buffers, the attribute and uniform binding and finally the draw call. Skipping a step usually produces a blank screen."
+    },
+    {
+      "id": "shd-q9",
+      "kind": "match",
+      "question": "Match each term to its role in the shader.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Vertex shader",
+          "right": "Runs once per vertex"
+        },
+        {
+          "id": "p2",
+          "left": "Fragment shader",
+          "right": "Runs once per fragment"
+        },
+        {
+          "id": "p3",
+          "left": "Uniform",
+          "right": "Value fixed during the draw"
+        },
+        {
+          "id": "p4",
+          "left": "Varying",
+          "right": "Value interpolated between stages"
+        }
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The two programs run at different frequencies; the uniform is constant and the varying is the data that crosses the boundary interpolated."
+    },
+    {
+      "id": "shd-q10",
+      "kind": "editing",
+      "question": "The code below makes the triangle disappear. Which fix works?",
+      "code": "gl_Position = vec4(aPosition, 0.0);",
+      "language": "glsl",
+      "options": [
+        "Change w to -1.0, which flips the depth of the whole scene",
+        "Multiply the position by the view matrix before anything",
+        "Change w to 1.0, which represents a point in space",
+        "Declare aPosition as vec4 instead of vec3 in the shader"
+      ],
+      "correctIndex": 2,
+      "explanation": "With w equal to zero, the w divide explodes and the vertex is not a valid point. For a position, w must be 1.0 before projection."
+    }
+  ],
+  "animacao-interpolacao": [
+    {
+      "id": "ani-q1",
+      "question": "What is a keyframe in an animation?",
+      "options": [
+        "A pose defined at a specific instant on the timeline",
+        "A frame generated automatically between two poses",
+        "The frame rate configured on the user's monitor",
+        "The texture file applied to the animated character"
+      ],
+      "correctIndex": 0,
+      "explanation": "The keyframe is the reference pose at a chosen instant. The system interpolates the in-between frames from one keyframe to the next."
+    },
+    {
+      "id": "ani-q2",
+      "question": "Which formula represents linear interpolation between a and b?",
+      "options": [
+        "a + b * t, with t between zero and one",
+        "a + (b - a) * t, with t between zero and one",
+        "(a + b) / t, with t greater than one",
+        "a * t + b * t, with t between minus one and one"
+      ],
+      "correctIndex": 1,
+      "explanation": "Lerp starts at a and adds the difference toward b multiplied by t. At t = 0 it is a; at t = 1 it is b; in the middle it is the average."
+    },
+    {
+      "id": "ani-q3",
+      "question": "Why should position be updated with velocity times delta time?",
+      "options": [
+        "Because delta time automatically corrects the character rotation",
+        "Because the GPU only accepts animation with a variable time per frame",
+        "Because then motion depends on time, not on the frame count",
+        "Because delta time removes the need to define keyframes"
+      ],
+      "correctIndex": 2,
+      "explanation": "Multiplying by the elapsed fraction of a second makes distance depend on real time. Without it, a faster machine animates faster."
+    },
+    {
+      "id": "ani-q4",
+      "question": "How many control points does a cubic Bézier curve use?",
+      "options": [
+        "Two, one at the start and one at the end of the curve",
+        "Three, with two at the start and one at the end",
+        "Five, with two tension points on each side",
+        "Four, two at the ends and two in between"
+      ],
+      "correctIndex": 3,
+      "explanation": "The cubic has four points: P0 and P3 at the ends, P1 and P2 pulling the curve. The middle points are not crossed, they only steer the path."
+    },
+    {
+      "id": "ani-q5",
+      "question": "What does an easing function change in an animation?",
+      "options": [
+        "The speed at which time advances, without changing the path",
+        "The geometric path traveled between the two keyframes of the clip",
+        "The number of bones that participate in deforming the mesh",
+        "The frame rate configured inside the animation engine"
+      ],
+      "correctIndex": 0,
+      "explanation": "Easing reshapes normalized time. The path between keyframes stays the same; what changes is the acceleration and deceleration along it."
+    },
+    {
+      "id": "ani-q6",
+      "question": "Why is rotation usually interpolated with quaternions and slerp?",
+      "options": [
+        "Because a quaternion uses less memory than a Euler angle",
+        "Because it avoids gimbal lock and picks the shortest path",
+        "Because slerp computes collisions between the rig bones",
+        "Because the GPU does not accept 3 by 3 rotation matrices"
+      ],
+      "correctIndex": 1,
+      "explanation": "A quaternion represents rotation without Euler angle order, and slerp interpolates along the shortest arc, avoiding gimbal lock."
+    },
+    {
+      "id": "ani-q7",
+      "kind": "ordering",
+      "question": "Order the animation loop of a game.",
+      "items": [
+        "Read the clock and compute delta time",
+        "Update the simulation and physics",
+        "Evaluate the animation curves at the keyframes",
+        "Update the rig and skinning",
+        "Draw the frame and repeat"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "Time comes first, then simulation, curves, rig and drawing. The order guarantees the frame uses the updated state from the same instant."
+    },
+    {
+      "id": "ani-q8",
+      "kind": "ordering",
+      "question": "Order the construction of a cubic Bézier curve.",
+      "items": [
+        "Interpolate P0 with P1, P1 with P2 and P2 with P3",
+        "Interpolate the first two results",
+        "Interpolate the previous result with the last one",
+        "The final point is the curve value at t"
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The cubic is built in three levels of lerp: three at the first, two at the second and one at the third. The last result is the curve point."
+    },
+    {
+      "id": "ani-q9",
+      "kind": "match",
+      "question": "Match each term to its role in animation.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Keyframe",
+          "right": "Reference pose at an instant"
+        },
+        {
+          "id": "p2",
+          "left": "Interpolation",
+          "right": "Value computed between samples"
+        },
+        {
+          "id": "p3",
+          "left": "Easing",
+          "right": "Curve that reshapes time"
+        },
+        {
+          "id": "p4",
+          "left": "Delta time",
+          "right": "Time elapsed between two frames"
+        }
+      ],
+      "correctIndex": 0,
+      "options": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "explanation": "The keyframe anchors the pose, interpolation fills the interval, easing changes the rhythm and delta time ties the simulation to the clock."
+    },
+    {
+      "id": "ani-q10",
+      "kind": "editing",
+      "question": "The code below animates faster on better monitors. Which change fixes it?",
+      "code": "position += velocity",
+      "language": "python",
+      "options": [
+        "Add acceleration before updating the position",
+        "Multiply the position by two on every frame",
+        "Multiply the velocity by delta time before adding",
+        "Normalize the velocity after updating the position"
+      ],
+      "correctIndex": 2,
+      "explanation": "Without delta time, position advances one step per frame and effective speed depends on the frame rate. Multiplying by elapsed time fixes it."
+    }
   ]
 }

@@ -30,7 +30,7 @@
       ? ['fluência.', 'maestria.', 'autonomia.', 'certeza.', 'clareza.']
       : ['fluency.', 'mastery.', 'autonomy.', 'certainty.', 'clarity.'];
 
-  // Vitrine: capa do primeiro bloco como cartaz + laço contínuo dos 19 campos.
+  // Vitrine: capa do primeiro bloco como cartaz + laço contínuo dos 20 campos.
   $: heroCover = getBlock($locale, 'historia-da-computacao')?.block.cover?.src;
 
   async function openStartModal() {
@@ -156,7 +156,7 @@
     </div>
   </section>
 
-  <!-- VITRINE: os 19 campos em laço contínuo, capa + número + nome (pedido 2026-09-10) -->
+  <!-- VITRINE: os 20 campos em laço contínuo, capa + número + nome (pedido 2026-09-10) -->
   <section class="mt-8" aria-label={$locale === 'pt' ? 'Visão geral' : 'Overview'}>
     <h2 class="font-bold text-lg sm:text-xl px-1">{$locale === 'pt' ? 'Visão geral' : 'Overview'}</h2>
     <div class="mt-3">

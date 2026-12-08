@@ -52,7 +52,7 @@ describe('chain', () => {
     }
   });
 
-  it('os níveis costuram os 19 campos sem buraco nem repetição', () => {
+  it('os níveis costuram os 20 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);
     expect(new Set(ids).size).toBe(FIELDS.length);

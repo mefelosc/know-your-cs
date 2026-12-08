@@ -63,6 +63,7 @@ describe('field layer (fields C0-C21)', () => {
       'c16',
       'c13',
       'c18',
+      'c17',
       'c15'
     ]);
     expect(getField('c0')?.blockIds).toContain('historia-da-computacao');
@@ -99,18 +100,19 @@ describe('field layer (fields C0-C21)', () => {
     expect(isFieldOpen(blank, counts, 'c14')).toBe(false);
   });
 
-  it('c14, c16, c13, c18 e c15 abrem em paralelo ao fechar c12', () => {
+  it('c14, c16, c13, c18, c17 e c15 abrem em paralelo ao fechar c12', () => {
     expect(isFieldOpen(blank, counts, 'c13')).toBe(false);
     expect(isFieldOpen(blank, counts, 'c15')).toBe(false);
     expect(isFieldOpen(blank, counts, 'c16')).toBe(false);
     expect(isFieldOpen(blank, counts, 'c18')).toBe(false);
+    expect(isFieldOpen(blank, counts, 'c17')).toBe(false);
     const c12 = doneState(getField('c12')!.blockIds);
-    for (const id of ['c14', 'c16', 'c13', 'c18', 'c15']) {
+    for (const id of ['c14', 'c16', 'c13', 'c18', 'c17', 'c15']) {
       expect(isFieldOpen(c12, counts, id), id).toBe(true);
     }
     // c11 sozinho não basta para as eletivas.
     const c11 = doneState(getField('c11')!.blockIds);
-    for (const id of ['c14', 'c16', 'c13', 'c18', 'c15']) {
+    for (const id of ['c14', 'c16', 'c13', 'c18', 'c17', 'c15']) {
       expect(isFieldOpen(c11, counts, id), id).toBe(false);
     }
     // Paralelas não se destravam por vizinhança linear.
@@ -125,6 +127,7 @@ describe('field layer (fields C0-C21)', () => {
     expect(unlockDependencies('c16').map((f) => f.id)).toEqual(['c12']);
     expect(unlockDependencies('c13').map((f) => f.id)).toEqual(['c12']);
     expect(unlockDependencies('c18').map((f) => f.id)).toEqual(['c12']);
+    expect(unlockDependencies('c17').map((f) => f.id)).toEqual(['c12']);
     expect(unlockDependencies('c10').map((f) => f.id)).toEqual(['c8']);
     expect(unlockDependencies('c9').map((f) => f.id)).toEqual(['c10']);
     expect(unlockDependencies('nope')).toEqual([]);
@@ -183,9 +186,15 @@ describe('field layer (fields C0-C21)', () => {
     const c14 = getField('c14')!; // id fora da ordem numérica: agora é o "Campo 14"
     expect(fieldLabel(c14, 'pt')).toEqual({ num: '14', title: 'Aplicações web' });
     expect(fieldLabel(c14, 'en')).toEqual({ num: '14', title: 'Web Applications' });
-    const c18 = getField('c18')!; // Campo 17, entre IA (16) e Fluência (18)
+    const c18 = getField('c18')!; // Campo 17, entre IA (16) e Gráficos (18)
     expect(fieldLabel(c18, 'pt')).toEqual({ num: '17', title: 'Computação Paralela e GPUs' });
     expect(fieldLabel(c18, 'en').num).toBe('17');
+    const c17 = getField('c17')!; // Campo 18, entre GPU (17) e Fluência (19)
+    expect(fieldLabel(c17, 'pt')).toEqual({ num: '18', title: 'Gráficos e interação' });
+    expect(fieldLabel(c17, 'en')).toEqual({ num: '18', title: 'Graphics and Interaction' });
+    const c15 = getField('c15')!; // antigo Campo 18, agora Campo 19
+    expect(fieldLabel(c15, 'pt')).toEqual({ num: '19', title: 'Fluência' });
+    expect(fieldLabel(c15, 'en')).toEqual({ num: '19', title: 'Fluency' });
 
     for (const f of FIELDS) {
       for (const l of ['pt', 'en'] as const) {

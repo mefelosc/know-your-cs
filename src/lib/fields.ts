@@ -35,9 +35,9 @@ export interface FieldMeta {
 }
 
 /**
- * Trilho de CAMPOS: os blocos agrupados em 19 campos (C0 Pré-requisitos →
+ * Trilho de CAMPOS: os blocos agrupados em 20 campos (C0 Pré-requisitos →
  * C15 Fluência) exibidos como identidade principal da jornada — sem numeração
- * global "19/296" como rótulo.
+ * global "20/253" como rótulo.
  * Campo abre com as dependências de `unlockAfter` 100% concluídas (cadeado
  * entre campos; dentro do campo e nos blocos, ordem segue sugestão, bloco com
  * cadeado no anterior). Matemática (C1) corre em paralelo desde o início:
@@ -56,7 +56,9 @@ export interface FieldMeta {
  * Distribuídos para o campo próprio C16 "Cloud e Infraestrutura"; GPU/CUDA saem de IA
  * para o campo próprio C18 "Computação Paralela e GPUs"; toolchain/ELF vai de
  * Linguagens para Arquitetura, e coleta de lixo de SO para Linguagens. As eletivas
- * (C14, C16, C13, C18, C15) abrem todas ao fechar Segurança (C12).
+ * (C14, C16, C13, C18, C17, C15) abrem todas ao fechar Segurança (C12).
+ * 2026-12-08 (fase 5C): C17 "Gráficos e interação" entra entre GPU (C18) e
+ * Fluência (C15); o antigo "Campo 18 — Fluência" passa a Campo 19.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -462,17 +464,39 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
+    id: 'c17',
+    unlockAfter: ['c12'],
+    blockIds: ['graficos-rasterizacao', 'graficos-pipeline-3d', 'iluminacao-texturas', 'ray-tracing', 'shaders-webgl', 'animacao-interpolacao'],
+    pt: {
+      name: 'Campo 18 — Gráficos e interação',
+      tagline: 'Rasterizar, iluminar e animar: a imagem que a GPU desenha em paralelo.',
+      milestone: '1963 · Sketchpad: desenhar virou interação'
+    },
+    en: {
+      name: 'Field 18 — Graphics and Interaction',
+      tagline: 'Rasterize, light and animate: the image the GPU draws in parallel.',
+      milestone: '1963 · Sketchpad: drawing became interaction'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Mipmap_Aliasing_Comparison.png/960px-Mipmap_Aliasing_Comparison.png',
+      alt: { pt: 'Piso xadrez renderizado sem mipmap à esquerda, cintilante ao longe, e com mipmap à direita, estável', en: 'A checkered floor rendered without mipmaps on the left, shimmering in the distance, and with mipmaps on the right, stable' },
+      caption: { pt: 'Textura, amostragem e aliasing no mesmo quadro: a GPU escolhe uma versão menor da textura para o chão distante parar de cintilar.', en: 'Texture, sampling and aliasing in one frame: the GPU picks a smaller version of the texture so the distant floor stops shimmering.' },
+      credit: 'Imagem: BillyBob CornCob, CC0, via Wikimedia Commons / Image: BillyBob CornCob, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Mipmap_Aliasing_Comparison.png'
+    }
+  },
+  {
     id: 'c15',
     unlockAfter: ['c12'],
     papel: 'final',
     blockIds: ['projeto-final', 'entrevistas-tecnicas', 'entrevista-comportamental', 'system-design-entrevista', 'portfolio-github', 'contribuicao-oss', 'carreira-junior', 'comunicacao-tecnica', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
-      name: 'Campo 18 — Fluência',
+      name: 'Campo 19 — Fluência',
       tagline: 'Provar e refletir: entrevista e ética.',
       milestone: '2015 · Blind 75: padrões, não pânico'
     },
     en: {
-      name: 'Field 18 — Fluency',
+      name: 'Field 19 — Fluency',
       tagline: 'Prove and reflect: interviews and ethics.',
       milestone: '2015 · Blind 75: patterns, not panic'
     },
@@ -519,7 +543,7 @@ export function fieldLabel(meta: FieldMeta, locale: 'pt' | 'en'): { num: string;
   return { num: String(FIELDS.indexOf(meta)), title: nome };
 }
 
-/** Ordem do trilho: C0 → C15 (19 campos estáveis; lista plana na ordem sugerida). */
+/** Ordem do trilho: C0 → C15 (20 campos estáveis; lista plana na ordem sugerida). */
 export function fieldOrder(): string[] {
   return FIELDS.flatMap((s) => s.blockIds);
 }

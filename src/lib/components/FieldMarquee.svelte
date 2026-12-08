@@ -6,7 +6,7 @@
   import { dragscroll } from '$lib/dragscroll';
 
   /**
-   * Vitrine da home: os 19 campos em laço contínuo, da direita para a esquerda.
+   * Vitrine da home: os 20 campos em laço contínuo, da direita para a esquerda.
    * A capa de cada campo é a do seu primeiro bloco (as capas históricas do acervo);
    * o cartão mostra só número + nome.
    * NÃO é clicável de propósito (decisão do dono, 2026-09-10): é vitrine, não porta —

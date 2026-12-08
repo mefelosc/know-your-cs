@@ -125,6 +125,16 @@ describe('curriculum integrity', () => {
     }
   });
 
+  it('C17 is the 6-block graphics field (new 2026-12-08)', () => {
+    const c17 = langs.pt.find((a) => a.id === 'c17')!;
+    const ids = [
+      'graficos-rasterizacao', 'graficos-pipeline-3d', 'iluminacao-texturas',
+      'ray-tracing', 'shaders-webgl', 'animacao-interpolacao'
+    ];
+    expect(c17.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c17')!.blocks.map((b) => b.id)).toEqual(ids);
+  });
+
   it('C1 is the 17-block math ramp (reformed 2026-09-26)', () => {
     const c1 = langs.pt.find((a) => a.id === 'c1')!;
     expect(c1.blocks.map((b) => b.id)).toEqual([

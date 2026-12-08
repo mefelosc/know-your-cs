@@ -109347,6 +109347,2855 @@
     ]
   },
   {
+    "id": "c17",
+    "icon": "🎨",
+    "title": "Graphics and Interaction",
+    "tagline": "From pixel to motion: rasterization, 3D pipeline, light, ray tracing and animation.",
+    "description": "Real-time graphics and interaction: from the pixel grid to the shader and animation, with the arithmetic the GPU runs in parallel.",
+    "blocks": [
+      {
+        "id": "graficos-rasterizacao",
+        "areaId": "c17",
+        "quiz": [
+          {
+            "id": "gra-q1",
+            "question": "What does a framebuffer store while the image is being drawn?",
+            "options": [
+              "The color of every pixel in the grid, ready for the monitor",
+              "The list of triangles that the CPU sent to the scene",
+              "The vertex coordinates after the projection step is done",
+              "The texture file that will be applied to the surface later"
+            ],
+            "correctIndex": 0,
+            "explanation": "The framebuffer is the memory holding one color per grid cell. It is the destination of rasterization; triangle lists and coordinates live in other pipeline stages."
+          },
+          {
+            "id": "gra-q2",
+            "question": "Why does the edge test use the pixel center instead of the corner?",
+            "options": [
+              "Because a corner belongs to four cells and has no single owner",
+              "Because the center represents the cell area and avoids a shift",
+              "Because the center is the only point the GPU can compute",
+              "Because a corner would require integers and more memory"
+            ],
+            "correctIndex": 1,
+            "explanation": "The center is one sample that stands for the whole cell. Using the corner shifts the image by half a pixel and creates ambiguity between neighboring cells."
+          },
+          {
+            "id": "gra-q3",
+            "question": "What is the advantage of Bresenham's algorithm for drawing lines?",
+            "options": [
+              "It computes each pixel color from the scene texture",
+              "It draws the line with second-order differential equations",
+              "It uses integers only and an incremental decision per column",
+              "It guarantees exactly one pixel per row along the line"
+            ],
+            "correctIndex": 2,
+            "explanation": "Bresenham avoids division and real numbers: it keeps a decision variable and updates it with additions and comparisons at every column."
+          },
+          {
+            "id": "gra-q4",
+            "question": "All three edge-function values share the same sign. What does that mean?",
+            "options": [
+              "That the point is outside the triangle and must be discarded",
+              "That the point lies on the edge and needs antialiasing",
+              "That the triangle is flipped and the vertex order changed",
+              "That the cell center lies inside the tested triangle"
+            ],
+            "correctIndex": 3,
+            "explanation": "Equal signs on the three edges mean the point falls on the same side of all of them, which places it inside the triangle."
+          },
+          {
+            "id": "gra-q5",
+            "question": "A cell receives 3 of 4 samples inside the triangle. What is the coverage?",
+            "options": [
+              "0.75, and the final color mixes 75% triangle with 25% background",
+              "0.25, and the final color mixes 25% triangle with 75% background",
+              "1.00, because one sample inside is enough to paint the cell",
+              "0.50, because the average uses only the edge samples"
+            ],
+            "correctIndex": 0,
+            "explanation": "Coverage is the fraction of samples inside: 3 of 4 gives 0.75. The final color is the weighted blend of the triangle color and the background color."
+          },
+          {
+            "id": "gra-q6",
+            "question": "Why does the top-left rule prevent cracks between two neighboring triangles?",
+            "options": [
+              "Because it paints the shared edge twice and covers the crack completely",
+              "Because it assigns the edge to a single triangle without ambiguity",
+              "Because it rounds the edge position to the nearest pixel center",
+              "Because it disables the depth test along the outer mesh border"
+            ],
+            "correctIndex": 1,
+            "explanation": "The rule deterministically decides which triangle owns the shared edge. There is no double refusal (a crack) and no double inclusion (a repeated pixel)."
+          },
+          {
+            "id": "gra-q7",
+            "kind": "ordering",
+            "question": "Place the rasterization stage in the correct pipeline order.",
+            "items": [
+              "Vertex shader transforms vertices into clip space",
+              "Primitive assembly forms the triangles",
+              "Rasterization decides which pixels each triangle covers",
+              "Fragment shader computes the color of each coverage",
+              "Depth test and blending write into the framebuffer"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "Rasterization comes after transformation and assembly, and before the fragment shader. Depth testing and blending close the pipeline at the framebuffer."
+          },
+          {
+            "id": "gra-q8",
+            "kind": "match",
+            "question": "Match each term to its definition.",
+            "pairs": [
+              {
+                "id": "p1",
+                "left": "Pixel",
+                "right": "Grid cell that stores one color"
+              },
+              {
+                "id": "p2",
+                "left": "Framebuffer",
+                "right": "Memory holding the color of every cell"
+              },
+              {
+                "id": "p3",
+                "left": "Antialiasing",
+                "right": "Average of several samples per cell"
+              },
+              {
+                "id": "p4",
+                "left": "Triangle",
+                "right": "Primitive with three vertices and three edges"
+              }
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "Each term names a part of the same mechanism: the cell, the memory that holds it, the average that softens the edge and the primitive that fills the grid."
+          },
+          {
+            "id": "gra-q9",
+            "kind": "ordering",
+            "question": "Order Bresenham's loop for a line with a gentle slope.",
+            "items": [
+              "Compute dx, dy and the initial decision value",
+              "For each column x, light the pixel at (x, y)",
+              "Add the decision value to the accumulated error",
+              "If the error crossed the limit, increment y and adjust the error"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The algorithm initializes the deltas, walks the columns lighting one pixel per x, and updates the incremental decision, stepping y only when the error crosses the limit."
+          },
+          {
+            "id": "gra-q10",
+            "kind": "editing",
+            "question": "The code below rejects points exactly on the edge and leaves cracks. Which fix works?",
+            "code": "inside = (e0 > 0 and e1 > 0 and e2 > 0) or (e0 < 0 and e1 < 0 and e2 < 0)",
+            "language": "python",
+            "options": [
+              "Replace with >= and <= only in the first combination and drop the second",
+              "Replace with != in every comparison and sort the vertices",
+              "Replace with >= and <= in both combinations and keep the orientation",
+              "Replace with > and < and add one sample at the cell corner"
+            ],
+            "correctIndex": 2,
+            "explanation": "Strict comparison rejects zero-valued points, which sit exactly on the edge. Using >= and <= in both orientations includes the border without losing symmetry."
+          }
+        ],
+        "title": "Rasterization: the image as a grid of pixels",
+        "why": "Every screen is a grid, and every piece of geometry has to learn how to fit into it. Understanding rasterization explains why edges shimmer, why fonts stay sharp and where the GPU spends a frame's time.",
+        "explainPrompt": "Explain why the three-edge test uses the pixel center and how the top-left rule prevents cracks between neighboring triangles.",
+        "readings": [
+          {
+            "title": "Rasterisation — Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Rasterisation",
+            "desc": "The concept from vector geometry to the pixel grid, with the vocabulary used by every graphics API."
+          },
+          {
+            "title": "Rasterization stage — Scratchapixel",
+            "url": "https://www.scratchapixel.com/lessons/3d-basic-rendering/rasterization-practical-implementation/rasterization-stage.html",
+            "desc": "A implementação comentada do teste de aresta e da cobertura, no mesmo nível de detalhe do código deste bloco."
+          }
+        ],
+        "books": [
+          {
+            "title": "Fundamentals of Computer Graphics",
+            "author": "Steve Marschner e Peter Shirley",
+            "chapter": "Cap. 3 (Raster Images) e Cap. 8 (The Graphics Pipeline)",
+            "desc": "O capítulo 3 explica por que a imagem é uma grade de amostras; o 8 mostra onde a rasterização se encaixa no pipeline completo."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Triangles to Pixels - Computerphile",
+            "url": "https://www.youtube.com/watch?v=aweqeMxDnu4",
+            "meta": "Computerphile",
+            "desc": "Como um triângulo vira pixels numa explicação curta e visual, com o vocabulário certo para ler qualquer documento de GPU."
+          },
+          {
+            "title": "Rasterizer Algorithm Explanation",
+            "url": "https://www.youtube.com/watch?v=t7Ztio8cwqM",
+            "meta": "HuCE - cpvrLab",
+            "desc": "O algoritmo passo a passo, incluindo a decisão de cobertura, para quem quer ver a conta antes de confiar na biblioteca."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Rgb-raster-image.svg/960px-Rgb-raster-image.svg.png",
+          "alt": "A pixelated smiley face enlarged, with its red, green and blue channel breakdown beside it",
+          "caption": "A face in pixels and the color arithmetic behind it: each cell is a mix of red, green and blue, not a vector drawing.",
+          "credit": "Gringer, CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Rgb-raster-image.svg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "Every image on a screen begins with a decision repeated millions of times: which color each cell of the grid receives. Geometry arrives as continuous lines and triangles, while the display only knows how to light pixels. Rasterization is the bridge between those two worlds, and this block shows the arithmetic a GPU performs in parallel to cross it."
+          },
+          {
+            "type": "overview",
+            "items": [
+              {
+                "kind": "term",
+                "label": "Pixel and framebuffer: the grid that becomes memory",
+                "value": "01"
+              },
+              {
+                "kind": "term",
+                "label": "Bresenham: a whole line without decimals",
+                "value": "02"
+              },
+              {
+                "kind": "term",
+                "label": "Triangle: the edge test that fills",
+                "value": "03"
+              },
+              {
+                "kind": "term",
+                "label": "Antialiasing: the edge that learns to blend",
+                "value": "04"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 1 — History first: from vector strokes to the framebuffer"
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1963, [Sketchpad](https://en.wikipedia.org/wiki/Sketchpad) by [Ivan Sutherland](https://en.wikipedia.org/wiki/Ivan_Sutherland) showed that a person could draw directly on a screen with a light pen. That screen had no pixels: the electron beam traveled across the [cathode-ray tube](https://en.wikipedia.org/wiki/Cathode-ray_tube) and drew line segments one at a time, like writing on a board that erases itself. The image was a list of strokes, not a grid of points."
+          },
+          {
+            "type": "paragraph",
+            "text": "The turn came with television scanning. Instead of steering the beam wherever geometry existed, the system sweeps the screen in rows, left to right and top to bottom, and decides the color of each cell along the way. That requires a [framebuffer](https://en.wikipedia.org/wiki/Framebuffer): a region of memory holding one color per cell. In the early 1970s that memory was extremely expensive, and the [Xerox Alto](https://en.wikipedia.org/wiki/Xerox_Alto) of 1973 displayed 606 by 808 pixels in black and white. Storing the whole image was already an engineering achievement."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Rasterizing_triangle_edge.svg/960px-Rasterizing_triangle_edge.svg.png",
+            "alt": "A triangle clipped by the screen edge, with one vertex outside the visible area and an edge crossing the grid.",
+            "caption": "The triangle edge crosses the grid: every touched cell needs a decision. The point outside the screen reminds us that clipping and rasterization are different stages that talk constantly.",
+            "credit": "Vierge Marie, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Rasterizing_triangle_edge.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "Once memory became cheap enough, the grid won. [Rasterization](https://en.wikipedia.org/wiki/Rasterisation) stopped being a laboratory curiosity and became the basis of the [personal computer](https://en.wikipedia.org/wiki/Personal_computer), the game console and the phone. The price of that choice is well known: once the image has become pixels, returning to exact geometry is impossible. Everything the GPU does afterward operates on samples, not on infinite lines."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — How it works: the grid, the pixel center and the edge test"
+          },
+          {
+            "type": "paragraph",
+            "text": "Try to draw a line from (0, 0) to (10, 3) by lighting one pixel per column. If you round the height to the nearest integer, the line becomes a staircase and some pixels repeat horizontally. If you round down, the line disappears in the middle. The problem is not that the arithmetic is hard: the right question has not been asked yet. Which point in the cell represents the whole cell?"
+          },
+          {
+            "type": "paragraph",
+            "text": "The model that settles this treats each [pixel](https://en.wikipedia.org/wiki/Pixel) as a square cell and samples at its center, at (x + 0.5, y + 0.5). The framebuffer is a width by height matrix with a few channels per cell, typically red, green, blue and alpha. Bresenham's line uses integers only: it keeps a decision variable that says whether the next pixel steps up or stays on the same row, and updates that variable with additions and comparisons. No division per pixel, no floating point."
+          },
+          {
+            "type": "paragraph",
+            "text": "For a triangle the idea is the same, but with three half-edges. Each edge defines a linear function that is positive on one side and negative on the other. A point is inside when all three signs agree. The edge function from $P_0$ to $P_1$ is $$E(x,y) = (x - x_0)(y_1 - y_0) - (y - y_0)(x_1 - x_0).$$ If all three values share a sign, the cell center falls inside the triangle. The sign also carries orientation: reversing the vertex order flips every sign, so the test must accept both orientations."
+          },
+          {
+            "type": "image",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Bresenham_line.png",
+            "alt": "A sloped line over a grid, with the pixels chosen by Bresenham's algorithm highlighted in green.",
+            "caption": "Bresenham picks one pixel per column and keeps the line visually continuous with integer arithmetic. The decision to step up fits in a single variable.",
+            "credit": "Zelda, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Bresenham_line.png"
+          },
+          {
+            "type": "paragraph",
+            "text": "The fill rule known as top-left closes the last gap. When two neighboring cells share an edge, they cannot both decide that the point belongs to them, or the same pixel is drawn twice; and they cannot both refuse, or a background sliver appears in the middle of the surface. The rule assigns the edge to one of the triangles deterministically. It is a one-line detail that separates a clean image from one with seams."
+          },
+          {
+            "type": "heading",
+            "text": "Step 3 — In practice: a triangle rasterizer in a few lines"
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running the code, make a prediction on paper: how many pixels will the triangle below light in an 8 by 8 grid? Draw the grid, mark the vertices and count. Only then run it and compare."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "# Rasterize a 2D triangle with the three-edge test.\ndef edge(ax, ay, bx, by, px, py):\n    return (px - ax) * (by - ay) - (py - ay) * (bx - ax)\n\ntri = [(2, 1), (6, 2), (3, 6)]\nfor y in range(8):\n    row = \"\"\n    for x in range(8):\n        px, py = x + 0.5, y + 0.5\n        e0 = edge(*tri[0], *tri[1], px, py)\n        e1 = edge(*tri[1], *tri[2], px, py)\n        e2 = edge(*tri[2], *tri[0], px, py)\n        inside = (e0 >= 0 and e1 >= 0 and e2 >= 0) or (e0 <= 0 and e1 <= 0 and e2 <= 0)\n        row += \"#\" if inside else \".\"\n    print(row)"
+          },
+          {
+            "type": "paragraph",
+            "text": "The output should show a continuous blob, with no holes between rows. If you counted a different number, you probably forgot the half-pixel offset or tested only one orientation. Swap the vertex order and run again: the blob must be identical. That is the first sign that the test is robust."
+          },
+          {
+            "type": "interactive",
+            "id": "triangle-rasterizer-3d",
+            "title": "Triangle rasterizer",
+            "caption": "Drag the vertices and watch which cells the edge test lights. The outline shows the geometry; the squares show the per-pixel decision."
+          },
+          {
+            "type": "heading",
+            "text": "Step 4 — Where this fits and what it is for: the GPU's front door"
+          },
+          {
+            "type": "paragraph",
+            "text": "In the graphics pipeline, rasterization is the fixed-function stage after the vertex shader and before the fragment shader. The vertex shader delivers transformed positions; primitive assembly forms triangles; rasterization finds which cells each triangle covers; the fragment shader computes the color of each coverage; and the result goes to the framebuffer, often with an auxiliary buffer so the image does not appear half-drawn while it is being rendered."
+          },
+          {
+            "type": "paragraph",
+            "text": "The vertical bridge is direct. On the [GPU](https://en.wikipedia.org/wiki/Graphics_processing_unit), rasterization is implemented in hardware because it must keep up with memory bandwidth: every pixel costs a read and a write, and the order of accesses matters. Mobile GPUs use tile-based rasterization, keeping a small block of pixels in local memory and writing only the final result. The application decides how many triangles to send; the hardware decides how to fill the grid with them."
+          },
+          {
+            "type": "paragraph",
+            "text": "What is it for? Everything that has to appear on a screen: the font in this text, the map on a phone, the system menu, the character in a game, the chart in a spreadsheet. Rasterizing well is what separates a crisp interface from a shaky one, and what lets a game draw millions of triangles per frame without its cost exploding linearly with resolution."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Digital-DEC-PMAGB-B-Grafikkarte.png/960px-Digital-DEC-PMAGB-B-Grafikkarte.png",
+            "alt": "A DEC PMAGB-B framebuffer board seen from above, with memory chips and connectors.",
+            "caption": "A 1990s framebuffer board: memory dedicated to holding the pixel grid. Before the GPU became programmable, the hardware was already, literally, a board full of memory.",
+            "credit": "Teewurzler, CC0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Digital-DEC-PMAGB-B-Grafikkarte.png"
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Classic traps: jaggies, cracks and the wrong color"
+          },
+          {
+            "type": "paragraph",
+            "text": "The first trap is [aliasing](https://en.wikipedia.org/wiki/Anti-aliasing): one sample per pixel cannot represent an edge that changes inside the cell. Thin lines disappear, roofs turn into moiré and triangle edges become staircases. Supersampling antialiasing solves it with more samples per pixel; MSAA does something similar only at edges, with less memory. Neither is free: the cost shows up in bandwidth and fill rate."
+          },
+          {
+            "type": "paragraph",
+            "text": "The second trap is the crack between triangles that share an edge. If each triangle uses a different inclusion rule, or if the center position is computed with different rounding, a background line appears in the middle of a surface that should be continuous. The top-left rule and consistent floating-point arithmetic exist for this. The third is blending in the wrong space: the framebuffer stores values encoded in sRGB, and the arithmetic mean of two encoded pixels is not the perceptual mean the eye expects."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Sampling at the corner of the cell instead of the center shifts the whole image by half a pixel.",
+              "Testing only one triangle orientation makes half of the objects disappear.",
+              "Ignoring the fill rule produces cracks or duplicated pixels along edges.",
+              "Blending colors in sRGB without converting to linear darkens gradients and transparency.",
+              "Confusing overdraw with coverage: a pixel may be drawn many times before it appears."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Guided example: rasterize on paper and prove the coverage"
+          },
+          {
+            "type": "paragraph",
+            "text": "Take an 8 by 8 grid and the triangle (2, 1), (6, 2), (3, 6). Mark the cell centers, apply the sign of the three edges and paint the cells where all three signs agree. The success criterion is local and verifiable: each painted row must be a continuous interval, with no hole, and the total must match the code. If you find a row with two separate blocks, the inclusion rule is inconsistent."
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running, predict the coverage of the top-left corner cell: 0.25, 0.50 or 0.75? Now build the antialiasing version: instead of one sample per cell, use four, at (0.25, 0.25), (0.75, 0.25), (0.25, 0.75) and (0.75, 0.75). The coverage of a cell is the fraction of samples inside. An edge cell with three samples inside receives 75% of the triangle color and 25% of the background color. The code below computes that fraction and prints the coverage map."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "# 2x2 coverage of a triangle on a 4x4 grid.\ndef edge(ax, ay, bx, by, px, py):\n    return (px - ax) * (by - ay) - (py - ay) * (bx - ax)\n\ndef inside(tri, px, py):\n    e0 = edge(*tri[0], *tri[1], px, py)\n    e1 = edge(*tri[1], *tri[2], px, py)\n    e2 = edge(*tri[2], *tri[0], px, py)\n    return (e0 >= 0 and e1 >= 0 and e2 >= 0) or (e0 <= 0 and e1 <= 0 and e2 <= 0)\n\ntri = [(0.5, 0.5), (3.5, 1.0), (1.0, 3.5)]\noffsets = [(0.25, 0.25), (0.75, 0.25), (0.25, 0.75), (0.75, 0.75)]\nfor y in range(4):\n    row = []\n    for x in range(4):\n        hits = sum(inside(tri, x + dx, y + dy) for dx, dy in offsets)\n        row.append(f\"{hits / 4:.2f}\")\n    print(\" \".join(row))"
+          },
+          {
+            "type": "paragraph",
+            "text": "The readiness check is to explain, without notes, why an edge cell may receive 0.50 instead of 0 or 1. If the answer is “because the sample represents area”, you understand the model. If it is “because the code uses four samples”, the why is still missing. The next block takes these pixels and arranges them into a 3D scene."
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1963",
+                "title": "Sketchpad and the light pen",
+                "text": "Ivan Sutherland demonstrates a system where the user draws directly on the screen; the image is still vectorial, made of strokes rather than a pixel grid."
+              },
+              {
+                "year": "1973",
+                "title": "Xerox Alto and the bitmap display",
+                "text": "The Xerox PARC workstation displays 606 by 808 black-and-white pixels and popularizes the idea of storing the entire screen in memory."
+              },
+              {
+                "year": "1982",
+                "title": "The Genesis Effect in Star Trek II",
+                "text": "The sequence created by Lucasfilm Computer Graphics shows the public that an entire image can be computed pixel by pixel, with fire, a planet and shadows."
+              },
+              {
+                "year": "1996",
+                "title": "3dfx Voodoo and home rasterization",
+                "text": "The 3D card for PCs brings textured triangle rasterization with a z-buffer to the home computer and changes the game market forever."
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Pixel",
+                "text": "The smallest cell of a raster image; it stores a color and is treated as a sample, not as a point without area."
+              },
+              {
+                "term": "Framebuffer",
+                "text": "The memory region that stores the color of every pixel; it is the final destination of rasterization and what the monitor reads to form the image."
+              },
+              {
+                "term": "Rasterization",
+                "text": "The process of converting continuous geometry, such as triangles and lines, into the discrete pixel grid a display can show."
+              },
+              {
+                "term": "Antialiasing",
+                "text": "The technique of using more than one sample per pixel, or an average of coverage, to soften edges and reduce jaggies."
+              },
+              {
+                "term": "Triangle",
+                "text": "The basic GPU primitive: three vertices define three half-edges, and the edge test decides which cells fall inside."
+              }
+            ]
+          },
+          {
+            "type": "figures",
+            "title": "People and companies",
+            "items": [
+              {
+                "name": "[Ivan Sutherland](https://en.wikipedia.org/wiki/Ivan_Sutherland)",
+                "years": "1938–",
+                "role": "Sketchpad and interactive drawing",
+                "text": "Showed in 1963 that a computer could be a drawing tool, not just a calculator that prints results."
+              },
+              {
+                "name": "[John Warnock](https://en.wikipedia.org/wiki/John_Warnock)",
+                "years": "1940–2023",
+                "role": "Warnock's algorithm and the printed page",
+                "text": "Created a visibility algorithm for complex scenes and later founded Adobe, bringing page rasterization to the desktop."
+              },
+              {
+                "name": "[Edwin Catmull](https://en.wikipedia.org/wiki/Edwin_Catmull)",
+                "years": "1945–",
+                "role": "Z-buffer, textures and Pixar",
+                "text": "Developed the z-buffer and texture mapping in his 1974 thesis, and helped turn rasterization into the basis of digital cinema."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "brDJVEPOeY8",
+            "title": "How Real Time Computer Graphics and Rasterization work (FloatyMonkey)"
+          },
+          {
+            "type": "callout",
+            "title": "Takeaway",
+            "text": "Rasterizing is deciding coverage, not drawing outlines. Pick the pixel center, test the three edges with the same sign, respect the fill rule and only then paint. When an edge shimmers, ask how many samples exist per cell before blaming the resolution."
+          }
+        ],
+        "requires": [
+          "algebra-linear",
+          "arquitetura-gpu"
+        ],
+        "buildsOn": "First block of the field: it uses the linear algebra of transformations to handle coordinates and the GPU execution model (GPU architecture) to justify why rasterization runs in parallel, trading continuous geometry for a grid.",
+        "depth": 2
+      },
+      {
+        "id": "graficos-pipeline-3d",
+        "areaId": "c17",
+        "quiz": [
+          {
+            "id": "gpl-q1",
+            "question": "Why does the order of scale, rotation and translation matter in a model matrix?",
+            "options": [
+              "Because matrix multiplication is not commutative and shifts the center",
+              "Because the GPU accepts only one transform at a time in the shader",
+              "Because translation must be applied before any scaling operation",
+              "Because rotation should always come after the camera translation"
+            ],
+            "correctIndex": 0,
+            "explanation": "Swapping the order changes the result because matrices do not commute. Translating before rotating makes the object orbit instead of spinning around its own center."
+          },
+          {
+            "id": "gpl-q2",
+            "question": "What does a w coordinate equal to 1 allow a 4 by 4 matrix to represent?",
+            "options": [
+              "The vertex color without needing a separate alpha channel",
+              "Translation as multiplication instead of a separate addition",
+              "The pixel depth before the z-buffer test runs on the fragment",
+              "The surface normal after the rasterizer interpolates it"
+            ],
+            "correctIndex": 1,
+            "explanation": "With w = 1, the fourth column of the matrix enters the sum and translation becomes a multiplication. Without it, translation would need a separate addition."
+          },
+          {
+            "id": "gpl-q3",
+            "question": "After the projection matrix, what does the GPU do with x, y and z?",
+            "options": [
+              "It adds w to every component to move the object away from the origin",
+              "It multiplies by w to recover the position in world space",
+              "It divides by w to reach normalized device coordinates",
+              "It compares them with the z-buffer before computing the fragment color"
+            ],
+            "correctIndex": 2,
+            "explanation": "The w divide is what produces perspective and takes homogeneous coordinates to normalized space, with x and y between -1 and 1."
+          },
+          {
+            "id": "gpl-q4",
+            "question": "What does the z-buffer store for each pixel?",
+            "options": [
+              "The final fragment color after blending with the background",
+              "The texture coordinate of the fragment closest to the screen",
+              "The identifier of the triangle covering that pixel",
+              "The smallest depth drawn so far at that pixel"
+            ],
+            "correctIndex": 3,
+            "explanation": "The z-buffer stores the smallest depth seen so far. A new fragment writes color only if its depth is smaller than the stored one."
+          },
+          {
+            "id": "gpl-q5",
+            "question": "What is the difference between clipping and culling?",
+            "options": [
+              "Clipping cuts what crosses the border; culling discards what is outside",
+              "Clipping discards what is outside; culling cuts what crosses the border",
+              "Clipping removes back faces; culling adjusts the screen aspect ratio",
+              "Clipping sorts the triangles; culling computes the view matrix"
+            ],
+            "correctIndex": 0,
+            "explanation": "Clipping creates new geometry when it cuts through the frustum. Culling is cheaper: it rejects entirely what has no chance of appearing."
+          },
+          {
+            "id": "gpl-q6",
+            "question": "Why does a very small near plane make z-fighting worse?",
+            "options": [
+              "Because it increases the number of triangles that need clipping",
+              "Because it concentrates z precision near the camera and flattens the back",
+              "Because it flips the sign of w and puts the scene behind the viewer",
+              "Because it forces the GPU to use integers instead of real numbers"
+            ],
+            "correctIndex": 1,
+            "explanation": "Depth precision is not linear: small near values spend almost all resolution close to the camera, leaving the background with little difference between depths."
+          },
+          {
+            "id": "gpl-q7",
+            "kind": "ordering",
+            "question": "Order the spaces a vertex passes through in the pipeline.",
+            "items": [
+              "Object space, where the model is defined",
+              "World space, after the model matrix",
+              "Camera space, after the view matrix",
+              "Clip space, after the projection matrix",
+              "Normalized space, after the w divide",
+              "Screen space, after the viewport transform"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The order is object, world, camera, clip, normalized and screen. Each step has its own matrix or division, and skipping one breaks perspective."
+          },
+          {
+            "id": "gpl-q8",
+            "kind": "match",
+            "question": "Match each passage to the matrix or operation that performs it.",
+            "pairs": [
+              {
+                "id": "p1",
+                "left": "Object to world",
+                "right": "Model matrix"
+              },
+              {
+                "id": "p2",
+                "left": "World to camera",
+                "right": "View matrix"
+              },
+              {
+                "id": "p3",
+                "left": "Camera to clip",
+                "right": "Projection matrix"
+              },
+              {
+                "id": "p4",
+                "left": "Clip to normalized",
+                "right": "Divide by w"
+              }
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "Model, view and projection are the three MVP matrices; the fourth passage is not a matrix but the w divide that closes perspective."
+          },
+          {
+            "id": "gpl-q9",
+            "kind": "ordering",
+            "question": "Order the path of a fragment until it appears on screen.",
+            "items": [
+              "Compute the position in clip space",
+              "Clip whatever crosses the frustum",
+              "Rasterize and interpolate depth",
+              "Compare with the z-buffer and write if smaller"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "Projected position first, then clipping, rasterization with depth interpolation and finally the depth test that decides the write."
+          },
+          {
+            "id": "gpl-q10",
+            "kind": "editing",
+            "question": "The code below skips the step that creates perspective. Which line fixes it?",
+            "code": "ndc = [clip[0], clip[1], clip[2]]",
+            "language": "python",
+            "options": [
+              "Multiply every component by clip[3] before using the result",
+              "Replace clip[3] with 1 and keep the three components as they are",
+              "Divide every component by clip[3] before using the result",
+              "Add clip[3] to the three components and normalize the final vector"
+            ],
+            "correctIndex": 2,
+            "explanation": "A homogeneous coordinate only becomes NDC after the division by w, stored in clip[3]. Multiplying or adding w leaves the point in clip space."
+          }
+        ],
+        "title": "The 3D pipeline: from scene to pixel",
+        "why": "Between the model and the screen sits a chain of spaces and matrices that decides where each object lands and who appears in front. Understanding that chain is what separates tuning numbers in the dark from diagnosing an object that vanished.",
+        "explainPrompt": "Explain why translation fits into a 4 by 4 matrix with homogeneous coordinates and why the w divide creates perspective.",
+        "readings": [
+          {
+            "title": "Graphics pipeline — Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Graphics_pipeline",
+            "desc": "The canonical map of the stages, from vertex processing to the framebuffer, with the names used by every API."
+          },
+          {
+            "title": "Coordinate Systems — LearnOpenGL",
+            "url": "https://learnopengl.com/Getting-started/Coordinate-Systems",
+            "desc": "The five spaces explained with code and diagrams, including the MVP matrices and the perspective divide."
+          }
+        ],
+        "books": [
+          {
+            "title": "Real-Time Rendering",
+            "author": "Tomas Akenine-Möller, Eric Haines e Naty Hoffman",
+            "chapter": "Cap. 2 (The Graphics Rendering Pipeline) e Cap. 4 (Transforms)",
+            "desc": "O capítulo 2 mostra a arquitetura do pipeline; o 4 desenvolve as matrizes e as projeções que este bloco usa."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Graphics Pipeline Overview - Vulkan Game Engine Tutorial 02",
+            "url": "https://www.youtube.com/watch?v=_riranMmtvI",
+            "meta": "Brendan Galea",
+            "desc": "A mesma sequência de estágios vista por quem escreve uma engine, com o vocabulário de Vulkan que aparece em documentação real."
+          },
+          {
+            "title": "How do Video Game Graphics Work?",
+            "url": "https://www.youtube.com/watch?v=C8YtdC8mxTU",
+            "meta": "Branch Education",
+            "desc": "Uma visão visual do caminho do vértice ao pixel, útil para fixar a ordem das etapas antes de decorar matrizes."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/BMRT_-_Teapots.png/960px-BMRT_-_Teapots.png",
+          "alt": "Three rendered Utah teapots, one white, one gray and one translucent green, on a wooden table",
+          "caption": "The Utah teapot, the test object that crossed decades of 3D pipelines: the same scene, three materials and a camera projecting it all onto the grid.",
+          "credit": "Morn, CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:BMRT_-_Teapots.png"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "A 3D scene has no pixels: it has vertices, triangles and an imaginary camera. Between that description and the final image sits a fixed sequence of matrix multiplications that decides where each thing appears, what falls outside the screen and who is in front of whom. This block walks that path from model to pixel without skipping steps."
+          },
+          {
+            "type": "overview",
+            "items": [
+              {
+                "kind": "term",
+                "label": "Spaces: object, world, camera and clip",
+                "value": "01"
+              },
+              {
+                "kind": "term",
+                "label": "Homogeneous coordinates: translation becomes a matrix",
+                "value": "02"
+              },
+              {
+                "kind": "term",
+                "label": "Perspective projection: the frustum and the w divide",
+                "value": "03"
+              },
+              {
+                "kind": "term",
+                "label": "Z-buffer: whoever is in front appears",
+                "value": "04"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 1 — History first: from vector drawing to a hardware pipeline"
+          },
+          {
+            "type": "paragraph",
+            "text": "The [Sketchpad](https://en.wikipedia.org/wiki/Sketchpad) of 1963 already manipulated shapes on a plane, but a three-dimensional scene demanded mathematics that was not ready for real time. In the 1970s, the University of Utah became the center of that effort: the [Utah teapot](https://en.wikipedia.org/wiki/Utah_teapot) became the standard test object, and [Edwin Catmull](https://en.wikipedia.org/wiki/Edwin_Catmull) described the [z-buffer](https://en.wikipedia.org/wiki/Z-buffering) in his 1974 thesis. The idea was simple and powerful: store, per pixel, the smallest depth seen so far."
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1982, Silicon Graphics put the pipeline into hardware with Jim Clark's Geometry Engine. For the first time, transforming, clipping and projecting triangles stopped being the CPU's exclusive job. The graphics workstation became a product, and the pipeline architecture it used spread to consoles and later to the PC."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Geometry_pipeline_en.svg/960px-Geometry_pipeline_en.svg.png",
+            "alt": "Diagram of the geometry pipeline: model and camera transformation, lighting, projection, clipping and window transformation.",
+            "caption": "The geometry pipeline in five boxes: object coordinates become camera coordinates, then clip coordinates and finally device coordinates. Every arrow is a matrix or a division.",
+            "credit": "PaterMcFly / Vierge Marie, CC0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Geometry_pipeline_en.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "The next turn was programmability. In 2001, the GeForce 3 allowed developers to write the vertex shader and the fragment shader, but the sequence of spaces stayed the same. What changed was who fills the boxes: fixed functions before, small parallel programs after. Understanding the spaces is what lets you write any shader without getting lost."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — How it works: matrices, spaces and the division that creates perspective"
+          },
+          {
+            "type": "paragraph",
+            "text": "Try a mental test: rotate an object 90 degrees and then move it one unit to the right. Now move it first and rotate it after. The result is not the same. Order matters because transformations are matrix multiplications, and matrix multiplication is not commutative. The pipeline settles this by fixing the order: scale first, then rotation, then translation, all packed into a single model matrix."
+          },
+          {
+            "type": "paragraph",
+            "text": "To fit translation into a multiplication, we use [homogeneous coordinates](https://en.wikipedia.org/wiki/Homogeneous_coordinates): a 3D point becomes a four-component vector with w equal to 1. A 4 by 4 matrix can then represent scale, rotation and translation together. The model matrix takes object space to world space; the view matrix takes world space to camera space; the projection matrix takes camera space to clip space. The product of the three is the MVP matrix the vertex shader applies to every vertex."
+          },
+          {
+            "type": "paragraph",
+            "text": "Perspective projection is the piece that fools the eye. It preserves the view frustum, the pyramid between the near and far planes, and compresses whatever is far away. The matrix below depends on the field of view $\\theta$, the screen aspect and the near and far planes, with $f = 1/\\tan(\\theta/2)$: $$P = \\begin{bmatrix} f/aspect & 0 & 0 & 0 \\\\ 0 & f & 0 & 0 \\\\ 0 & 0 & \\frac{far+near}{near-far} & \\frac{2 \\cdot far \\cdot near}{near-far} \\\\ 0 & 0 & -1 & 0 \\end{bmatrix}.$$ The -1 in the last row copies depth into w. After the multiplication, the GPU divides x, y and z by w. That division is what makes a distant object shrink."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Z-buffer.svg/960px-Z-buffer.svg.png",
+            "alt": "Two overlapping triangles and the depth grids that decide which one appears in each pixel.",
+            "caption": "The z-buffer stores the smallest depth per pixel. A triangle arriving later only paints if its z is smaller; the grid on the right shows the final depth.",
+            "credit": "Vierge Marie, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Z-buffer.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "After the division, the point is in normalized device coordinates, with x and y between -1 and 1. Whatever falls outside is clipped, not simply discarded: [clipping](https://en.wikipedia.org/wiki/Clipping_(computer_graphics)) cuts the triangle at the boundary and creates new vertices. Only then does the viewport transform that normalized square into the real window. The z-buffer comes last, comparing each fragment's depth with the one already stored."
+          },
+          {
+            "type": "heading",
+            "text": "Step 3 — In practice: multiply the matrix and watch the point shrink"
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running, predict the sign of x and y on screen for the point (1, 1, -5). It sits to the right and above the camera center, so the projection should keep both signs positive. The interesting question is size: with a 60 degree field of view and aspect 1.5, the point should land well inside the normalized square, not on its border."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import math\n\ndef mat4_mul_vec(m, v):\n    return [sum(m[r][c] * v[c] for c in range(4)) for r in range(4)]\n\ndef perspective(fov_deg, aspect, near, far):\n    f = 1 / math.tan(math.radians(fov_deg) / 2)\n    return [\n        [f / aspect, 0, 0, 0],\n        [0, f, 0, 0],\n        [0, 0, (far + near) / (near - far), (2 * far * near) / (near - far)],\n        [0, 0, -1, 0],\n    ]\n\npoint = [1.0, 1.0, -5.0, 1.0]\nclip = mat4_mul_vec(perspective(60, 1.5, 0.1, 100), point)\nndc = [clip[0] / clip[3], clip[1] / clip[3], clip[2] / clip[3]]\nprint([round(v, 3) for v in ndc])"
+          },
+          {
+            "type": "paragraph",
+            "text": "The output should be approximately [0.231, 0.346, 0.962]. The x is smaller than the y because the aspect is 1.5: the same vertical field of view covers more horizontal space, so the point looks closer to the center horizontally. The z is positive because, in the OpenGL convention, the far plane is +1 and this point sits closer to the back than to the camera. If you forgot the w divide, the values came out five times larger. That is the most common mistake when implementing the matrix by hand."
+          },
+          {
+            "type": "svg",
+            "id": "graphics-pipeline-3d",
+            "alt": "Diagram of the 3D pipeline with object, world, camera, clip and screen spaces, and the matrices between them.",
+            "caption": "The five spaces of the 3D pipeline. Every arrow is a matrix; the w divide happens between clip space and normalized device space."
+          },
+          {
+            "type": "heading",
+            "text": "Step 4 — Where this fits and what it is for: the contract between scene and GPU"
+          },
+          {
+            "type": "paragraph",
+            "text": "In the vertex shader, the MVP matrix is the contract between scene and GPU. The program receives position, normal and texture coordinates, multiplies by the matrix and delivers a position in clip space. Rasterization and the fragment shader do not know where the triangle came from; they work with what arrived. That is why a matrix mistake shows up as an object that disappears, spins wrong or sits behind the camera, not as an error message."
+          },
+          {
+            "type": "paragraph",
+            "text": "The vertical bridge is in the hardware. The [z-buffer](https://en.wikipedia.org/wiki/Z-buffering) costs memory and bandwidth per pixel; that is why modern GPUs compress depth and run hierarchical tests before reading the whole buffer. Clipping and culling save work before rasterization, and the order of stages exists to throw away what will not appear as early as possible. In the application, the same matrix appears in maps, CAD, games and scientific visualization."
+          },
+          {
+            "type": "paragraph",
+            "text": "What is it for? To answer three questions every frame: where the object lands on screen, what falls outside it and who covers whom. The answer is always a composition of transforms and a depth comparison. When you move the camera in a game, this chain is being recomputed sixty or one hundred twenty times per second."
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Classic traps: order, w and precision"
+          },
+          {
+            "type": "paragraph",
+            "text": "The first trap is the order of transformations. Swapping translation and rotation makes the object orbit instead of spinning in place, and the bug looks like physics when it is actually matrix order. The second is the storage convention: some libraries use row-major matrices, others column-major, and the multiplication must be consistent with the convention. In GLSL, matrices are column-major by default."
+          },
+          {
+            "type": "paragraph",
+            "text": "The third is forgetting the w divide. The projection matrix produces homogeneous coordinates, and the point only becomes NDC after the division. The fourth is z precision: with a very small near plane, almost all precision floats close to the camera and distant objects start fighting for the same pixel, the famous z-fighting. The fifth is confusing culling with clipping: culling discards what is entirely outside; clipping cuts what crosses the boundary."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Applying translation before rotation changes the object's center of rotation.",
+              "Mixing row-major matrices with column vectors produces transposed results.",
+              "Comparing z without dividing by w puts everything in the wrong place.",
+              "Using near = 0.001 flattens precision and causes z-fighting in the background.",
+              "Transforming normals with the wrong model matrix bends the lighting."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Guided example: project a cube and check the edges"
+          },
+          {
+            "type": "paragraph",
+            "text": "Take a cube of side 2 centered at the origin, with vertices at ±1. Apply the projection matrix with a 60 degree field of view, aspect 1.5, near 0.1 and far 100, then divide by w. The success criterion is verifiable: all eight points must fall inside [-1, 1] in x and y, and normalized z must stay between -1 and 1. If any x or y leaves the interval, the cube is outside the frustum or the matrix is wrong."
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running, predict which of the two cubes fits inside the frustum and which is cut by the near plane. The code below projects the eight vertices and prints the x, y and z ranges. Run it with the cube at z = -5 and then at z = -0.5. In the first case the cube fits; in the second, it crosses the camera and the near plane, and the coordinates leave the normalized range. The difference between the two results is the difference between a visible object and one the camera is cutting through."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import math\n\ndef mat4_mul_vec(m, v):\n    return [sum(m[r][c] * v[c] for c in range(4)) for r in range(4)]\n\ndef perspective(fov_deg, aspect, near, far):\n    f = 1 / math.tan(math.radians(fov_deg) / 2)\n    return [\n        [f / aspect, 0, 0, 0],\n        [0, f, 0, 0],\n        [0, 0, (far + near) / (near - far), (2 * far * near) / (near - far)],\n        [0, 0, -1, 0],\n    ]\n\nP = perspective(60, 1.5, 0.1, 100)\nfor z in (-5.0, -0.5):\n    pts = []\n    for x in (-1, 1):\n        for y in (-1, 1):\n            clip = mat4_mul_vec(P, [x, y, z, 1.0])\n            pts.append([clip[0] / clip[3], clip[1] / clip[3], clip[2] / clip[3]])\n    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]; zs = [p[2] for p in pts]\n    print(z, round(min(xs), 2), round(max(xs), 2), round(min(ys), 2), round(max(ys), 2), round(min(zs), 2))"
+          },
+          {
+            "type": "paragraph",
+            "text": "The readiness check is to point at any pixel in the image and name the sequence of spaces its vertex crossed to get there. If you can say object, world, camera, clip and screen, and name the matrix or division between each pair, the pipeline is no longer a black box. The next block lights those triangles with light and texture."
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1963",
+                "title": "Sketchpad and direct manipulation",
+                "text": "Ivan Sutherland shows that a computer can manipulate shapes in real time, but the scene is still two-dimensional and the pipeline is handmade."
+              },
+              {
+                "year": "1974",
+                "title": "Catmull and the z-buffer",
+                "text": "Edwin Catmull's thesis describes the per-pixel depth buffer, the solution that resolves visibility without sorting the triangles in the scene."
+              },
+              {
+                "year": "1982",
+                "title": "Silicon Graphics Geometry Engine",
+                "text": "Jim Clark's chip moves transformation, clipping and projection into hardware and turns the graphics workstation into a product."
+              },
+              {
+                "year": "2001",
+                "title": "GeForce 3 and the programmable pipeline",
+                "text": "The GPU allows vertex and fragment shaders, but keeps the same sequence of spaces the fixed pipeline already used."
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Homogeneous coordinates",
+                "text": "A point representation with an extra w component, which allows translation to be written as a matrix multiplication."
+              },
+              {
+                "term": "Projection matrix",
+                "text": "The matrix that takes camera space to clip space and prepares the w divide that produces perspective."
+              },
+              {
+                "term": "Clip space",
+                "text": "The homogeneous space after projection, before the w divide, where the frustum becomes a cube and clipping happens."
+              },
+              {
+                "term": "Z-buffer",
+                "text": "The per-pixel depth buffer that stores the smallest z drawn so far and decides which fragment appears in front."
+              },
+              {
+                "term": "View frustum",
+                "text": "The truncated pyramid between the near and far planes that defines everything the camera can see."
+              }
+            ]
+          },
+          {
+            "type": "figures",
+            "title": "People and companies",
+            "items": [
+              {
+                "name": "[Ivan Sutherland](https://en.wikipedia.org/wiki/Ivan_Sutherland)",
+                "years": "1938–",
+                "role": "Sketchpad and the interactive scene",
+                "text": "Opened the path to real-time graphical manipulation and mentored a generation of researchers who built the pipeline."
+              },
+              {
+                "name": "[Jim Clark](https://en.wikipedia.org/wiki/James_H._Clark)",
+                "years": "1944–",
+                "role": "Geometry Engine and Silicon Graphics",
+                "text": "Moved transformation and clipping into silicon, proving the pipeline could be fast enough to become an industrial product."
+              },
+              {
+                "name": "[Edwin Catmull](https://en.wikipedia.org/wiki/Edwin_Catmull)",
+                "years": "1945–",
+                "role": "Z-buffer and computer images",
+                "text": "Described the z-buffer and helped found Pixar, where the geometry and image pipeline became cinema."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "kpA5X6eI6fM",
+            "title": "The Programmable Graphics Pipeline (Mike Shah)"
+          },
+          {
+            "type": "callout",
+            "title": "Takeaway",
+            "text": "The 3D pipeline is a chain of spaces, not a loose formula. Before touching any shader, write down which space the data occupies and which matrix takes it to the next one. When an object disappears, check w, the frustum and the transform order, in that order."
+          }
+        ],
+        "requires": [
+          "graficos-rasterizacao"
+        ],
+        "buildsOn": "Second block: it takes the pixel grid from the previous block and places a whole 3D scene inside it, with camera, projection and depth.",
+        "depth": 3
+      },
+      {
+        "id": "iluminacao-texturas",
+        "areaId": "c17",
+        "quiz": [
+          {
+            "id": "ilu-q1",
+            "question": "Lambert's diffuse term depends on which quantity?",
+            "options": [
+              "The cosine between the surface normal and the light direction",
+              "The sine of the angle between the normal and the camera direction",
+              "The physical distance from the light source to the object center",
+              "The angle formed by two reflected rays on the same surface"
+            ],
+            "correctIndex": 0,
+            "explanation": "Lambert diffuse is proportional to the cosine between normal and light, obtained by the dot product. The camera does not enter this term."
+          },
+          {
+            "id": "ilu-q2",
+            "question": "What does the H vector represent in the Blinn-Phong model?",
+            "options": [
+              "The normal direction after interpolation and renormalization",
+              "The normalized average between light and camera directions",
+              "The light reflection vector computed with Snell's law",
+              "The surface tangent used by the normal map"
+            ],
+            "correctIndex": 1,
+            "explanation": "H is the normalized average of L and V. The specular highlight grows when H aligns with the normal, which happens when the camera sits in the reflection direction."
+          },
+          {
+            "id": "ilu-q3",
+            "question": "What is the purpose of a texture's mipmap chain?",
+            "options": [
+              "To store copies of the texture in different compression formats",
+              "To increase texture resolution when the camera moves closer",
+              "To pick a smaller version and reduce aliasing at a distance",
+              "To correct the texture color space before lighting"
+            ],
+            "correctIndex": 2,
+            "explanation": "A mipmap is a chain of reduced versions. At a distance, many texture cells fall into one pixel, and the smaller version keeps the pattern from turning into noise."
+          },
+          {
+            "id": "ilu-q4",
+            "question": "Why must the normal be renormalized in the fragment shader?",
+            "options": [
+              "Because the texture replaces the normal stored at each vertex",
+              "Because the projection matrix divides every surface normal by w",
+              "Because the depth test erases the interpolated normal afterward",
+              "Because linear interpolation shortens the vector between vertices"
+            ],
+            "correctIndex": 3,
+            "explanation": "The linear average of two unit normals is shorter than 1. Without renormalizing, the dot product with the light becomes low and the surface darkens."
+          },
+          {
+            "id": "ilu-q5",
+            "question": "Why must an sRGB texture be converted to linear before lighting?",
+            "options": [
+              "Because lighting multiplication needs linear values to add up correctly",
+              "Because the sRGB format stores fewer bits and loses shadow precision",
+              "Because the GPU cannot read textures that use sRGB encoding",
+              "Because the conversion reduces the memory cost of the texture"
+            ],
+            "correctIndex": 0,
+            "explanation": "Lighting adds linear intensities. If the texture is sRGB encoded, its values are not proportional to energy and the result looks dark and low contrast."
+          },
+          {
+            "id": "ilu-q6",
+            "question": "What does energy conservation impose on a PBR model?",
+            "options": [
+              "That the diffuse color must always exceed the specular color",
+              "That diffuse and specular together cannot exceed incoming light",
+              "That the specular highlight must always use the maximum exponent",
+              "That the texture must have mipmaps before it is lit"
+            ],
+            "correctIndex": 1,
+            "explanation": "The sum of reflected terms cannot exceed the incident energy. Without that rule, the material shines brighter than the source and reads as cheap plastic."
+          },
+          {
+            "id": "ilu-q7",
+            "kind": "ordering",
+            "question": "Order the computation of a per-fragment color in a simple shader.",
+            "items": [
+              "Normalize the interpolated normal",
+              "Compute the light vector and the view vector",
+              "Add Lambert's diffuse term",
+              "Add the Blinn-Phong specular term",
+              "Combine with the texture color and write the fragment"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The normal comes first, then the light and view vectors, the two terms and the final combination with the texture. This order makes the dependencies clear."
+          },
+          {
+            "id": "ilu-q8",
+            "kind": "ordering",
+            "question": "Order the selection of a texture sample with mipmaps.",
+            "items": [
+              "Compute the fragment's UV coordinates",
+              "Estimate the UV derivative with respect to the screen",
+              "Choose the mipmap level from the derivative",
+              "Perform bilinear or trilinear filtering"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "UVs are interpolated, the derivative shows how much the texture shrinks on screen, the level is chosen from it and filtering smooths the sample."
+          },
+          {
+            "id": "ilu-q9",
+            "kind": "match",
+            "question": "Match each term to its role in lighting.",
+            "pairs": [
+              {
+                "id": "p1",
+                "left": "Normal",
+                "right": "Says where the surface looks"
+              },
+              {
+                "id": "p2",
+                "left": "Diffuse",
+                "right": "Scatters light in all directions"
+              },
+              {
+                "id": "p3",
+                "left": "Specular",
+                "right": "Concentrates the highlight at the reflection"
+              },
+              {
+                "id": "p4",
+                "left": "Mipmap",
+                "right": "Picks the reduced version of the texture"
+              }
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The normal orients the math, diffuse gives the shading, specular gives the highlight and the mipmap controls texture sampling with distance."
+          },
+          {
+            "id": "ilu-q10",
+            "kind": "editing",
+            "question": "The code below lets negative light become a dark color. Which change fixes it?",
+            "code": "diffuse = kd * dot(N, L)",
+            "language": "python",
+            "options": [
+              "Replace the dot product with a cross product to align the vectors",
+              "Multiply the result by two to compensate for the negative sign",
+              "Wrap the dot product in max(0.0, ...) before multiplying",
+              "Normalize the light vector again after the dot product"
+            ],
+            "correctIndex": 2,
+            "explanation": "When light comes from behind, the dot product goes negative. The max(0.0, ...) clamp zeroes that contribution instead of subtracting light from the surface."
+          }
+        ],
+        "title": "Lighting and textures: why a surface changes color",
+        "why": "The same geometry can look like plastic, metal, skin or paper depending on how it answers light. This block teaches you to read that answer in vectors and samples, and to avoid the fake highlight that gives a badly built material away.",
+        "explainPrompt": "Explain the difference between Lambert's diffuse term and Blinn-Phong's specular term, and why the normal must be renormalized per fragment.",
+        "readings": [
+          {
+            "title": "Blinn–Phong reflection model — Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Blinn%E2%80%93Phong_reflection_model",
+            "desc": "The equations behind the model, including the halfway vector and the specular exponent, with the original references."
+          },
+          {
+            "title": "Basic Lighting — LearnOpenGL",
+            "url": "https://learnopengl.com/Lighting/Basic-Lighting",
+            "desc": "Ambient, diffuse and specular implemented in GLSL, with the normal and light vectors explained step by step."
+          }
+        ],
+        "books": [
+          {
+            "title": "Real-Time Rendering",
+            "author": "Tomas Akenine-Möller, Eric Haines e Naty Hoffman",
+            "chapter": "Cap. 5 (Shading Basics), Cap. 6 (Texturing) e Cap. 9 (Physically Based Shading)",
+            "desc": "Os três capítulos cobrem exatamente a progressão deste bloco: sombreamento básico, textura e o modelo fisicamente baseado que corrige o plástico."
+          }
+        ],
+        "videos": [
+          {
+            "title": "OpenGL Tutorial 23 - Blinn-Phong Lighting",
+            "url": "https://www.youtube.com/watch?v=-NSBP5q8nNE",
+            "meta": "Victor Gordan",
+            "desc": "A implementação do modelo no shader, com os vetores normal, luz e câmera aparecendo na ordem em que o código precisa deles."
+          },
+          {
+            "title": "How Does Lighting Work in Games? (a brief history of Phong reflection)",
+            "url": "https://www.youtube.com/watch?v=oEwhDKB0BnQ",
+            "meta": "Undeniable Dilemma",
+            "desc": "A história curta do modelo de Phong até os jogos atuais, para ligar a fórmula à evolução dos materiais."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/3chromeballs.png/960px-3chromeballs.png",
+          "alt": "Three chrome spheres, red, green and blue, reflecting a checkerboard floor",
+          "caption": "Chrome spheres: almost all the color comes from the reflected environment, not from a diffuse color. That is the limit separating a local lighting model from a real material.",
+          "credit": "Martinkb, domínio público, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:3chromeballs.png"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "A white sphere under a lamp is not white everywhere. It has a bright side, a soft terminator, a shadow and a small highlight that moves when you walk. None of that is in the geometry: it is in how the surface responds to light. This block builds that response, from the normal vector to the texel, and shows why the difference between Phong and PBR is not just marketing."
+          },
+          {
+            "type": "overview",
+            "items": [
+              {
+                "kind": "term",
+                "label": "Normal: the arrow that says where the surface looks",
+                "value": "01"
+              },
+              {
+                "kind": "term",
+                "label": "Lambert: the cosine between normal and light",
+                "value": "02"
+              },
+              {
+                "kind": "term",
+                "label": "Phong and Blinn-Phong: cheap specular highlights",
+                "value": "03"
+              },
+              {
+                "kind": "term",
+                "label": "UV, mipmaps and filtering: the image that dresses the model",
+                "value": "04"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 1 — History first: from shading formulas to physically based material"
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1975, [Bui Tuong Phong](https://en.wikipedia.org/wiki/Bui_Tuong_Phong) published a model that split reflected light into three terms: ambient, diffuse and specular. The idea was to save work: instead of simulating the physics of light transport, one cosine for diffuse and one power for the highlight were enough. Two years later, [Jim Blinn](https://en.wikipedia.org/wiki/Jim_Blinn) replaced the reflection vector with a halfway vector between light and camera, and the result became more stable and cheaper. Blinn-Phong became the standard for decades."
+          },
+          {
+            "type": "paragraph",
+            "text": "Texture mapping arrived along the same path. [Edwin Catmull](https://en.wikipedia.org/wiki/Edwin_Catmull)'s 1974 thesis already described looking up an image by surface coordinates. In the 1980s, [Cook and Torrance](https://en.wikipedia.org/wiki/Bidirectional_reflectance_distribution_function) formalized a microfacet model with energy conservation, the direct ancestor of today's PBR. The difference took time to reach real time because it demanded more arithmetic per pixel."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Phong_shading.svg/960px-Phong_shading.svg.png",
+            "alt": "Diagram of lighting vectors: normal, light direction, camera direction and reflection vector.",
+            "caption": "The vectors of the Phong model: normal N, light L, camera V and reflection R. Every color term is born from a dot product between them.",
+            "credit": "Wojciech Muła, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Phong_shading.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "Today the pipeline is programmable, and the lighting model is a material choice. The same triangle can use Lambert, Blinn-Phong or a microfacet BRDF, and the difference shows in the image. What has not changed is the contract: the fragment shader receives a normal, a light direction, a view direction and a texture sample, and returns a color. The formulas change; the vectors are the same."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — How it works: normal, cosine and the texture as a lookup"
+          },
+          {
+            "type": "paragraph",
+            "text": "Hold a white plastic sphere up to the light and watch the terminator. It is not a hard line: it is a soft transition, because the normal changes gradually across the surface. If you paint the sphere with a constant color and ignore the normal, it becomes a flat disk. The problem is not the color; it is that the color must vary with the angle between surface and light."
+          },
+          {
+            "type": "paragraph",
+            "text": "Lambert's diffuse term solves this with a dot product. The [normal](https://en.wikipedia.org/wiki/Normal_(geometry)) is a unit vector perpendicular to the surface; the light direction is also unit length. The cosine of the angle between them is $N \\cdot L$. When light hits head-on, the product is 1; when it grazes the surface, it is 0; when it comes from behind, it goes negative and must be clamped. The formula is $$L_d = k_d \\max(0, N \\cdot L),$$ where $k_d$ is the material's diffuse color."
+          },
+          {
+            "type": "paragraph",
+            "text": "The specular term imitates the highlight of plastic and metal. In original Phong, you compute the reflection $R$ of the light around the normal and measure the angle between $R$ and the camera. In Blinn-Phong, you use the halfway vector $H = \\text{normalize}(L + V)$ and the formula $$L_s = k_s \\max(0, N \\cdot H)^n.$$ The exponent $n$ controls the size of the highlight: larger means narrower and harder. The model does not conserve energy on its own, which is why it looks too much like plastic next to a microfacet BRDF."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Mipmap_Aliasing_Comparison.png/960px-Mipmap_Aliasing_Comparison.png",
+            "alt": "Comparison of a checkerboard floor without mipmap and with mipmap: the left side shimmers in the distance, the right side stays stable.",
+            "caption": "Without mipmaps, the distant checkerboard turns into noise because many texture cells fall into one pixel. With mipmaps, the GPU picks a smaller version and the average stays stable.",
+            "credit": "BillyBob CornCob, CC0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Mipmap_Aliasing_Comparison.png"
+          },
+          {
+            "type": "paragraph",
+            "text": "The texture enters as a lookup. Each vertex carries $u$ and $v$ coordinates between 0 and 1, and the rasterizer interpolates them across the triangle. The fragment shader uses the pair to read a texel, a cell of the texture image. If the texture is larger than the area on screen, several samples fall into the same pixel and the result shimmers; that is where the mipmap comes in, a chain of reduced versions the GPU selects from the UV derivatives. [UV mapping](https://en.wikipedia.org/wiki/Texture_mapping) is the contract that ties the surface to the image."
+          },
+          {
+            "type": "heading",
+            "text": "Step 3 — In practice: light a sphere with Lambert and Blinn-Phong"
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running, predict the values. With the normal pointing at the camera and the light 60 degrees away, Lambert's cosine should be near 0.45. With the H vector nearly aligned to the normal and exponent 32, the specular should be quite small, near 0.006. If your intuition says the highlight will be strong, remember that a power of 32 drives any value below 1 down very fast."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import math\n\ndef normalize(v):\n    n = math.sqrt(sum(c * c for c in v))\n    return [c / n for c in v]\n\ndef dot(a, b):\n    return sum(x * y for x, y in zip(a, b))\n\nN = normalize([0.0, 0.0, 1.0])\nL = normalize([0.6, 0.8, 0.5])\nV = normalize([0.0, 0.0, 1.0])\nH = normalize([L[i] + V[i] for i in range(3)])\nlambert = max(0.0, dot(N, L))\nspecular = max(0.0, dot(N, H)) ** 32\nprint(round(lambert, 3), round(specular, 3))"
+          },
+          {
+            "type": "paragraph",
+            "text": "The output should be 0.447 and 0.006. The cosine is 0.447 because the light is about 63 degrees from the normal, not 60. The specular is almost zero because exponent 32 drives the value down even with H a few degrees off axis. Move the light to (0, 0, 1) and run again: diffuse goes to 1 and specular to 1, the point of maximum highlight. That variation is what gives the sphere volume."
+          },
+          {
+            "type": "heading",
+            "text": "Step 4 — Where this fits and what it is for: the fragment that becomes material"
+          },
+          {
+            "type": "paragraph",
+            "text": "In the pipeline, lighting happens in the fragment shader, after rasterization and interpolation. The vertex shader can deliver the normal, the position and the UV coordinates; the rasterizer interpolates them; the fragment shader normalizes the normal, samples the texture and combines the terms. On modern GPUs the texture lookup uses dedicated units, and the larger cost is usually bandwidth, not the arithmetic itself."
+          },
+          {
+            "type": "paragraph",
+            "text": "The vertical bridge shows up in the material. A normal map stores one normal per texel and makes a smooth surface look detailed; a roughness map tells the BRDF how wide the microfacet distribution is; an environment map can replace direct light with a capture of the surroundings. In the application, the same shader dresses the game character, the product in the store and the building in the architectural model. What differs is the set of textures and parameters, not the pipeline."
+          },
+          {
+            "type": "paragraph",
+            "text": "What is it for? To answer one question per pixel: how much light from this source reaches this surface and in which direction does it leave. The diffuse answer gives the shading; the specular gives the highlight; the texture gives the fine variation; the mipmap keeps that variation from turning into noise. Without these four pieces, a 3D scene looks like a colored wireframe."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/SphereCover.png/960px-SphereCover.png",
+            "alt": "A blue and red checkerboard sphere with regions A and B highlighted, showing the UV mapping seam.",
+            "caption": "The same checkerboard wrapped around a sphere: UV coordinates stretch near the poles and create a seam. Mapping is choosing where the image folds.",
+            "credit": "RobHar, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:SphereCover.png"
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Classic traps: bent normals, encoded color and infinite highlight"
+          },
+          {
+            "type": "paragraph",
+            "text": "The first trap is interpolating normals and forgetting to renormalize. The linear average of two unit normals is shorter than 1, and the dot product with the light becomes artificially low. The second is lighting a sRGB texture without converting to linear: the lighting math adds intensities, and sRGB encoding is not linear. The result is a dark, low-contrast material that no brightness slider can fix."
+          },
+          {
+            "type": "paragraph",
+            "text": "The third is using a specular model without energy conservation. If diffuse plus specular exceeds the incoming light, the object shines brighter than the source, and the eye reads it as cheap plastic. The fourth is forgetting mipmaps and suffering aliasing on repeated textures. The fifth is treating a normal map as an ordinary color image: it stores vectors, and its encoding and color space must be handled as data, not as paint."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Normalize the normal per fragment instead of trusting interpolation.",
+              "Convert color textures from sRGB to linear before lighting.",
+              "Choose the specular exponent together with roughness, not by eye.",
+              "Generate mipmaps for every texture that will be seen at a distance.",
+              "Treat normal and roughness maps as linear data, never as sRGB."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Guided example: shade one line of the sphere and prove the terminator"
+          },
+          {
+            "type": "paragraph",
+            "text": "Consider a sphere of radius 1 centered at the origin and a point light at (0, 0, 5). For a horizontal line through the center, compute the normal at each point, the cosine with the light and the diffuse color. The success criterion is verifiable: at the point closest to the light, diffuse is 1; at the terminator it falls to 0; beyond that it stays 0, never negative. If a negative value appears, the max(0, ...) clamp is missing."
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running, predict diffuse at the point closest to the light: 0, 0.5 or 1? The code below walks the line and prints diffuse at five positions. Run it with the light at (0, 0, 5) and then at (0, 5, 5). In the second case the terminator moves up and the lower part of the sphere darkens. The proof that the model is right is that the terminator follows the light direction, not the camera position."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import math\n\nlight = (0.0, 0.0, 5.0)\nfor x in (-1.0, -0.5, 0.0, 0.5, 1.0):\n    y = 0.0\n    z = math.sqrt(max(0.0, 1.0 - x * x - y * y))\n    n = (x, y, z)\n    l = (light[0] - x, light[1] - y, light[2] - z)\n    ln = math.sqrt(sum(c * c for c in l))\n    l = tuple(c / ln for c in l)\n    diffuse = max(0.0, sum(n[i] * l[i] for i in range(3)))\n    print(round(x, 1), round(diffuse, 3))"
+          },
+          {
+            "type": "paragraph",
+            "text": "The readiness check is to explain why the terminator is a curve rather than a line, and why it moves when the light moves but not when the camera moves. If you answered with the normal and the dot product, you understand the model. The next block swaps rasterization for rays and shows the same light by another route."
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1974",
+                "title": "Catmull and texture mapping",
+                "text": "Edwin Catmull's thesis describes how to look up an image by surface coordinates, opening the way for UV mapping."
+              },
+              {
+                "year": "1975",
+                "title": "Phong's illumination model",
+                "text": "Bui Tuong Phong separates ambient, diffuse and specular and proposes the first highlight cheap enough for real time."
+              },
+              {
+                "year": "1977",
+                "title": "Blinn and the halfway vector",
+                "text": "Jim Blinn replaces the reflection vector with a vector between light and camera, making the highlight more stable and faster to compute."
+              },
+              {
+                "year": "1982",
+                "title": "Cook-Torrance and microfacets",
+                "text": "Cook and Torrance publish a model with a microfacet distribution and energy conservation, the basis of the PBR games use today."
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Normal",
+                "text": "The unit vector perpendicular to the surface that says where it looks and enters every lighting dot product."
+              },
+              {
+                "term": "Diffuse",
+                "text": "The part of light that scatters in all directions; it depends on the cosine between normal and light, not on the camera position."
+              },
+              {
+                "term": "Specular",
+                "text": "The part concentrated around the reflection direction; in Blinn-Phong it depends on the halfway vector between light and camera."
+              },
+              {
+                "term": "UV mapping",
+                "text": "The correspondence between points on the surface and coordinates in the texture image, responsible for dressing the model."
+              },
+              {
+                "term": "Mipmap",
+                "text": "The chain of reduced texture versions the GPU selects according to on-screen size, in order to avoid aliasing."
+              }
+            ]
+          },
+          {
+            "type": "figures",
+            "title": "People and companies",
+            "items": [
+              {
+                "name": "[Jim Blinn](https://en.wikipedia.org/wiki/Jim_Blinn)",
+                "years": "1949–",
+                "role": "Blinn-Phong and textures",
+                "text": "Simplified Phong's specular with the halfway vector and helped popularize texture mapping in the graphics pipeline."
+              },
+              {
+                "name": "[Pat Hanrahan](https://en.wikipedia.org/wiki/Pat_Hanrahan)",
+                "years": "1955–",
+                "role": "RenderMan and production lighting",
+                "text": "Brought shading models and textures into RenderMan, the tool that turned cinema lighting into software."
+              },
+              {
+                "name": "[Bui Tuong Phong](https://en.wikipedia.org/wiki/Bui_Tuong_Phong)",
+                "years": "1942–1975",
+                "role": "The 1975 illumination model",
+                "text": "Published at 32 the model that separated ambient, diffuse and specular and gave its name to the first generation of light shaders."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "lH61rdpJ5v8",
+            "title": "OpenGL - lighting with the Phong reflection model (Brian Will)"
+          },
+          {
+            "type": "callout",
+            "title": "Takeaway",
+            "text": "Lighting combines four questions: what is the normal, where does the light come from, where does the camera look and which texel was sampled. If the surface looks like cheap plastic, check energy and color space before raising the brightness. If detail turns into noise, the problem is sampling, not resolution."
+          }
+        ],
+        "requires": [
+          "graficos-pipeline-3d"
+        ],
+        "buildsOn": "Third block: it uses the triangles already projected by the pipeline and adds the material's response to light, plus the image that dresses the surface.",
+        "depth": 3
+      },
+      {
+        "id": "ray-tracing",
+        "areaId": "c17",
+        "quiz": [
+          {
+            "id": "ray-q1",
+            "question": "What is the parametric equation of a ray with origin O and direction D?",
+            "options": [
+              "P(t) = O + tD, with t greater than or equal to zero",
+              "P(t) = O - tD, with t between minus one and one",
+              "P(t) = O × D, with t equal to the vector length",
+              "P(t) = O + D/t, with t greater than the distance"
+            ],
+            "correctIndex": 0,
+            "explanation": "The ray is a half-line: it starts at O and advances along D as t grows. The sign of t must be positive so intersections behind the camera are rejected."
+          },
+          {
+            "id": "ray-q2",
+            "question": "The ray-sphere discriminant is negative. What does that mean?",
+            "options": [
+              "That the ray is inside the sphere and exits on the other side",
+              "That the ray does not meet the sphere at any point",
+              "That the sphere is behind the camera and needs clipping",
+              "That the sphere normal points in the wrong direction"
+            ],
+            "correctIndex": 1,
+            "explanation": "A negative discriminant means the quadratic has no real root, so the ray passes far from the sphere."
+          },
+          {
+            "id": "ray-q3",
+            "question": "How does ray tracing decide whether a point is in shadow?",
+            "options": [
+              "It compares the point depth with the scene z-buffer",
+              "It reads the shadow map generated by the previous raster pass",
+              "It fires a ray from the point to the light and checks for blockers",
+              "It computes the dot product between the normal and the camera"
+            ],
+            "correctIndex": 2,
+            "explanation": "The shadow ray leaves the hit point toward the light. If it meets any surface before the light, the point receives no direct light."
+          },
+          {
+            "id": "ray-q4",
+            "question": "What is the reflected ray direction relative to the normal N?",
+            "options": [
+              "D + 2(D·N)N, which adds the normal twice to the ray",
+              "N - 2(D·N)D, which swaps the normal direction for the ray",
+              "D × N, which rotates the ray ninety degrees around the normal",
+              "D - 2(D·N)N, which mirrors the ray around the normal"
+            ],
+            "correctIndex": 3,
+            "explanation": "Reflection mirrors D around N. The factor 2(D·N) removes the component pointing into the surface and returns the component pointing outward."
+          },
+          {
+            "id": "ray-q5",
+            "question": "What is a BVH for in a ray tracer?",
+            "options": [
+              "To group objects in boxes so whole groups can be discarded",
+              "To store the final color of each pixel after shading",
+              "To sort triangles by depth before drawing them",
+              "To compute the normal of every vertex during intersection"
+            ],
+            "correctIndex": 0,
+            "explanation": "The BVH groups objects into bounding volumes. If the ray misses a box, every object inside it is discarded without an individual test."
+          },
+          {
+            "id": "ray-q6",
+            "question": "Why must the ray direction be normalized?",
+            "options": [
+              "So the hit color does not depend on the vector length",
+              "So t is measured in world distance units",
+              "So the discriminant is always positive in the equation",
+              "So the sphere normal points away from the center"
+            ],
+            "correctIndex": 1,
+            "explanation": "With a unit direction, t is the distance traveled in world units. Without normalization, the same t represents different distances."
+          },
+          {
+            "id": "ray-q7",
+            "kind": "ordering",
+            "question": "Order the path of a primary ray until the pixel color.",
+            "items": [
+              "Generate the camera ray through the pixel center",
+              "Find the nearest intersection in the scene",
+              "Compute the normal and color at the hit point",
+              "Fire shadow and reflection rays",
+              "Combine the contributions and write the pixel"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The ray is born at the camera, finds the surface, computes the normal, spawns secondary rays and only then is the color combined and written."
+          },
+          {
+            "id": "ray-q8",
+            "kind": "ordering",
+            "question": "Order the search for an intersection in a BVH.",
+            "items": [
+              "Test the ray against the root box",
+              "Descend into the child whose box the ray crosses",
+              "Test the triangles in the reached leaves",
+              "Keep the smallest distance found"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The search starts at the root, descends through the children the ray actually crosses, tests the leaf triangles and keeps the smallest valid distance."
+          },
+          {
+            "id": "ray-q9",
+            "kind": "match",
+            "question": "Match each term to its role in the ray tracer.",
+            "pairs": [
+              {
+                "id": "p1",
+                "left": "Ray",
+                "right": "Origin and direction of a query"
+              },
+              {
+                "id": "p2",
+                "left": "Intersection",
+                "right": "Point where the ray meets the surface"
+              },
+              {
+                "id": "p3",
+                "left": "Shadow",
+                "right": "Ray blocked before reaching the light"
+              },
+              {
+                "id": "p4",
+                "left": "BVH",
+                "right": "Tree of boxes that speeds up the search"
+              }
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The ray is the query, the intersection is the answer, the shadow is a blocked ray and the BVH is the structure that avoids testing the whole scene."
+          },
+          {
+            "id": "ray-q10",
+            "kind": "editing",
+            "question": "The function below may accept an intersection behind the camera. Which change fixes it?",
+            "code": "return (-b - math.sqrt(disc)) / (2 * a)",
+            "language": "python",
+            "options": [
+              "Flip the sign of b to positive before dividing by 2a",
+              "Compute the root with a positive sign instead of a negative one",
+              "Check that t is greater than zero before accepting the hit",
+              "Normalize the ray direction after computing the value of t"
+            ],
+            "correctIndex": 2,
+            "explanation": "The root can be negative, which places the point behind the origin. The t > 0 test is what guarantees the intersection lies ahead of the ray."
+          }
+        ],
+        "title": "Ray tracing: following the ray backwards",
+        "why": "Instead of projecting triangles, ray tracing asks what each ray hits. The swap explains shadows, reflections and glass in a way rasterization can only imitate, and shows why a BVH is worth more than a faster processor.",
+        "explainPrompt": "Explain how the quadratic equation solves ray-sphere intersection and why the BVH changes the cost from millions of tests to a few nodes.",
+        "readings": [
+          {
+            "title": "Ray Tracing in One Weekend (free online edition)",
+            "url": "https://raytracing.github.io/books/RayTracingInOneWeekend.html",
+            "desc": "O livro curto que constrói um ray tracer do zero, capítulo a capítulo, com o mesmo espírito prático deste bloco."
+          },
+          {
+            "title": "Bounding volume hierarchy — Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/Bounding_volume_hierarchy",
+            "desc": "A estrutura que torna o ray tracing viável, com as estratégias de construção e o custo de travessia."
+          }
+        ],
+        "books": [
+          {
+            "title": "Ray Tracing in One Weekend",
+            "author": "Peter Shirley",
+            "chapter": "Cap. 1–8 (raios, esferas, materiais e sombras)",
+            "desc": "O roteiro mais direto para escrever o primeiro ray tracer: cada capítulo acrescenta uma peça que este bloco explica em teoria."
+          },
+          {
+            "title": "Fundamentals of Computer Graphics",
+            "author": "Steve Marschner e Peter Shirley",
+            "chapter": "Cap. 4 (Ray Tracing) e Cap. 13 (More Ray Tracing)",
+            "desc": "A versão formal da interseção, do shading e da recursão, para quem quer a demonstração por trás das fórmulas."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Recursive Ray Tracing - Computerphile",
+            "url": "https://www.youtube.com/watch?v=nOCPpT-Sn0A",
+            "meta": "Computerphile",
+            "desc": "A recursão de Whitted explicada com raios de sombra e reflexão, no nível de detalhe que o código deste bloco pede."
+          },
+          {
+            "title": "Ray Tracing in 5 minutes",
+            "url": "https://www.youtube.com/watch?v=H5TB2l7zq6s",
+            "meta": "Graphics in 5 Minutes",
+            "desc": "Um resumo visual para revisar a intuição antes de encarar a BVH e a recursão com depth limit."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/BMRT_-_Cornell_box_big.png/960px-BMRT_-_Cornell_box_big.png",
+          "alt": "Rendered Cornell box with blue and red walls, inner boxes and a light on the ceiling",
+          "caption": "The Cornell box: two boxes, two colored walls and one light. The whole image is born from rays that hit surfaces and come back with color.",
+          "credit": "Morn, CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:BMRT_-_Cornell_box_big.png"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "Rasterization asks which pixels each triangle covers. Ray tracing asks the opposite: for every pixel, it shoots a ray through the scene and finds what it hits. The swap looks small, but it changes everything: shadows, reflections and refraction stop being tricks and become consequences of the same geometric query."
+          },
+          {
+            "type": "overview",
+            "items": [
+              {
+                "kind": "term",
+                "label": "Camera as the origin of rays",
+                "value": "01"
+              },
+              {
+                "kind": "term",
+                "label": "Ray-sphere intersection: a quadratic equation",
+                "value": "02"
+              },
+              {
+                "kind": "term",
+                "label": "Shadows and reflections: secondary rays",
+                "value": "03"
+              },
+              {
+                "kind": "term",
+                "label": "BVH: how not to test millions of triangles",
+                "value": "04"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 1 — History first: from ray casting to real-time rays"
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1968, Arthur Appel described ray casting as a way to determine visibility: instead of sorting the objects in the scene, shoot a ray from the eye and see what it hits first. The idea was elegant but expensive for the hardware of the time. In 1980, [Turner Whitted](https://en.wikipedia.org/wiki/J._Turner_Whitted) took the step that defined the method: when a ray hits a surface, it spawns secondary rays toward the light, the reflection and the refraction. Recursive [ray tracing](https://en.wikipedia.org/wiki/Ray_tracing_(graphics)) was born."
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1986, [Jim Kajiya](https://en.wikipedia.org/wiki/Jim_Kajiya) formulated the rendering equation and path tracing, generalizing the idea to light transport. For decades the method stayed inside cinema and preview rendering, because every pixel demanded many rays. The turn came with dedicated hardware: in 2018, NVIDIA launched RT cores that accelerate ray intersection in real time. The 1980 algorithm returned to center stage."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Example_of_bounding_volume_hierarchy.JPG/960px-Example_of_bounding_volume_hierarchy.JPG",
+            "alt": "A scene with objects grouped in boxes and the corresponding bounding volume tree.",
+            "caption": "The scene on the left and the BVH on the right: each box groups nearby objects, and a ray that misses the box can ignore the whole group at once.",
+            "credit": "Houjun8022, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Example_of_bounding_volume_hierarchy.JPG"
+          },
+          {
+            "type": "paragraph",
+            "text": "The cost difference explains the delay. A 1920 by 1080 frame has about two million pixels; if each one shoots a ray and each ray tests a million triangles, that is two trillion tests per frame. No machine does that at 60 frames per second without a structure that discards most of the scene. Ray tracing only became interactive when the industry learned to build and traverse that structure in silicon."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — How it works: the ray equation and the sphere math"
+          },
+          {
+            "type": "paragraph",
+            "text": "Picture a scene with a million triangles and a camera with a million pixels. The naive count gives a trillion intersections per frame, and the computer spends all day drawing one image. The problem is not the intersection formula: it is that almost every ray tests almost every triangle and comes back empty. The model needs a way to discard whole groups before looking inside them."
+          },
+          {
+            "type": "paragraph",
+            "text": "A ray is a half-line with origin $O$ and direction $D$: $$\\mathbf{P}(t) = \\mathbf{O} + t\\mathbf{D}, \\quad t \\ge 0.$$ For the sphere with center $C$ and radius $r$, solve $|\\mathbf{P}(t) - C|^2 = r^2$. Substituting and writing $\\mathbf{oc} = \\mathbf{O} - C$ gives a quadratic with $a = D \\cdot D$, $b = 2\\,\\mathbf{oc} \\cdot D$ and $c = \\mathbf{oc} \\cdot \\mathbf{oc} - r^2$. The roots are $$t = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}.$$ A negative discriminant means the ray misses the sphere. A positive one gives the first visible surface at the smaller positive root."
+          },
+          {
+            "type": "paragraph",
+            "text": "With the hit point and the normal $N = (P - C)/r$, shading works as in the previous block. The difference is that the shadow does not come from a map: a [shadow ray](https://en.wikipedia.org/wiki/Ray_casting) is fired from the hit point toward the light. If anything blocks the path before the light, the point is in shadow. For the reflection, compute $R = D - 2(D \\cdot N)N$ and fire another ray. Recursion stops when the ray leaves the scene or reaches the depth limit."
+          },
+          {
+            "type": "paragraph",
+            "text": "The structure that makes this viable is the BVH, a tree of bounding volumes. Each node stores a box containing a group of objects; if the ray misses the box, the whole group is discarded. The scene becomes a binary tree, built once and traversed millions of times per frame. The gain is enormous: instead of testing a million triangles per ray, you test a few nodes and a small set of candidate triangles."
+          },
+          {
+            "type": "heading",
+            "text": "Step 3 — In practice: hit a sphere with a ray"
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running, predict the value of t. The ray starts at the origin (0, 0, 0), points toward -z and the sphere has center (0, 0, -5) and radius 1. The nearest surface is 4 units away, so the smaller positive root should be 4. If your code returns 6, it picked the back root. If it returns something negative, it failed to discard what is behind the camera."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import math\n\ndef hit_sphere(center, radius, origin, direction):\n    oc = [origin[i] - center[i] for i in range(3)]\n    a = sum(c * c for c in direction)\n    b = 2 * sum(oc[i] * direction[i] for i in range(3))\n    c = sum(x * x for x in oc) - radius * radius\n    disc = b * b - 4 * a * c\n    if disc < 0:\n        return None\n    return (-b - math.sqrt(disc)) / (2 * a)\n\nprint(hit_sphere([0, 0, -5], 1, [0, 0, 0], [0, 0, -1]))"
+          },
+          {
+            "type": "paragraph",
+            "text": "The output should be 4.0. Change the direction to (0, 0, 1) and the result becomes None: the ray points away from the sphere. Now move the origin to (0, 0, -3) and see t = 1.0: the camera is inside the radius and the surface is one unit away. These three tests cover the cases that most often break a ray tracer."
+          },
+          {
+            "type": "svg",
+            "id": "ray-tracing-bvh",
+            "alt": "A scene with rays, a sphere, a shadow and a BVH tree of bounding boxes beside it.",
+            "caption": "The primary ray hits the sphere; the shadow ray travels to the light and is blocked; the BVH decides which boxes need to be opened at each step."
+          },
+          {
+            "type": "heading",
+            "text": "Step 4 — Where this fits and what it is for: the path of light backwards"
+          },
+          {
+            "type": "paragraph",
+            "text": "In the pipeline, ray tracing is an alternative to rasterization, not a stage inside it. The camera generates one ray per pixel, the ray finds the nearest surface and shading computes the color. In offline production, this allows dozens of rays per pixel and convergence to a physically correct image. In real time, a hybrid is used: rasterize the main scene and ray trace shadows, reflections and ambient occlusion, where the visual gain pays for the cost."
+          },
+          {
+            "type": "paragraph",
+            "text": "The vertical bridge is in RT cores and memory. The BVH is a large structure with 64-byte nodes and packed triangles; the GPU traverses that tree with dedicated units and reorders rays to improve cache coherence. The bottleneck moves: instead of filling pixels, the cost is building the BVH, traversing it and shading the hits. The application chooses how many rays per pixel it can afford."
+          },
+          {
+            "type": "paragraph",
+            "text": "What is it for? To answer “what does this ray hit?” instead of “which pixels does this triangle cover?”. It is the same question a photographic camera asks, which is why shadows, reflections and glass come out naturally. Film, architecture, product design and games use the same algorithm with different time budgets."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Ray_marching%2Btracing_render_of_Cornell_Box.png/960px-Ray_marching%2Btracing_render_of_Cornell_Box.png",
+            "alt": "A Cornell box rendered with ray marching and ray tracing, with colored walls and inner boxes.",
+            "caption": "The Cornell box is the classic light transport test: colored walls bleed color into each other, and ray tracing resolves this with secondary rays.",
+            "credit": "Vyrii, CC0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Ray_marching%2Btracing_render_of_Cornell_Box.png"
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Classic traps: acne, rays behind and bad trees"
+          },
+          {
+            "type": "paragraph",
+            "text": "The first trap is shadow acne. The shadow ray leaves exactly from the surface and may hit the same object because of floating-point error; the result is dark stripes. The fix is to offset the origin along the normal by an epsilon. The second is accepting negative roots: an intersection behind the camera does not count, and the test must require $t > 0$. The third is forgetting to normalize the direction: with $|D| \\neq 1$, t stops being a distance in world units."
+          },
+          {
+            "type": "paragraph",
+            "text": "The fourth is recursion without a limit. Every reflection spawns another ray, and a scene with two facing mirrors can explode into millions of rays. The depth limit and the termination probability exist for this. The fifth is a badly built BVH: splitting objects by index without looking at the geometry produces overlapping boxes and loses almost all the gain. Building well matters as much as traversing."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Offset the shadow ray origin along the normal to avoid acne.",
+              "Accept only roots with t greater than a positive epsilon.",
+              "Normalize the direction so t is measured in world units.",
+              "Limit recursion depth and use probabilistic termination.",
+              "Build the BVH from geometry, not from index order."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Guided example: one sphere, one light and one shadow"
+          },
+          {
+            "type": "paragraph",
+            "text": "Place a sphere at (0, 0, -5) and a light at (5, 5, 0). For the pixel that hits the top of the sphere, compute the point and the normal, fire a shadow ray toward the light and check whether any sphere blocks the path. The success criterion is verifiable: the top must be lit; the side away from the light must be in shadow; and the shadow cast on the floor must start exactly where the light ray grazes the sphere."
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running, predict which of the two blockers darkens the point and which lets the light through. The code below tests the shadow of a point against a second sphere. Run it with the blocker at (2, 2, -4) and then at (-2, -2, -4). In the first case the light is blocked; in the second, it is not. The proof that the ray tracer is right is that the shadow moves when the light moves, but not when the camera moves."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import math\n\ndef hit_any(center, radius, origin, direction):\n    oc = [origin[i] - center[i] for i in range(3)]\n    a = sum(c * c for c in direction)\n    b = 2 * sum(oc[i] * direction[i] for i in range(3))\n    c = sum(x * x for x in oc) - radius * radius\n    disc = b * b - 4 * a * c\n    if disc < 0:\n        return False\n    t = (-b - math.sqrt(disc)) / (2 * a)\n    return t > 1e-6\n\npoint = [0.0, 1.0, -5.0]\nlight = [5.0, 5.0, 0.0]\nd = [light[i] - point[i] for i in range(3)]\nn = math.sqrt(sum(c * c for c in d))\nd = [c / n for c in d]\nfor blocker in ([2, 2, -4], [-2, -2, -4]):\n    print(blocker, hit_any(blocker, 1, point, d))"
+          },
+          {
+            "type": "paragraph",
+            "text": "The readiness check is to explain why the same intersection test serves the camera and the shadow, changing only the origin and the direction. If you understand that a ray is just a geometric query, the algorithm stops being magic. The next block shows how to program that query on the GPU with shaders."
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1968",
+                "title": "Arthur Appel and ray casting",
+                "text": "Appel describes shooting rays from the eye to determine visibility, avoiding an explicit ordering of the objects in the scene."
+              },
+              {
+                "year": "1980",
+                "title": "Whitted and recursive tracing",
+                "text": "Turner Whitted spawns secondary rays for shadow, reflection and refraction, and defines the ray tracer architecture we still use."
+              },
+              {
+                "year": "1986",
+                "title": "Kajiya and the rendering equation",
+                "text": "Jim Kajiya formalizes light transport and path tracing, generalizing ray tracing to materials and global illumination."
+              },
+              {
+                "year": "2018",
+                "title": "NVIDIA RTX and RT cores",
+                "text": "Hardware dedicated to ray intersection makes ray tracing interactive, and the algorithm returns to the center of real-time games."
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Ray",
+                "text": "A half-line with origin and direction, used to query the scene instead of projecting geometry onto the screen."
+              },
+              {
+                "term": "Intersection",
+                "text": "The point where the ray meets a surface; the smallest positive root decides which object is seen first."
+              },
+              {
+                "term": "Shadow",
+                "text": "The result of a ray fired from the hit point toward the light; if something blocks the path, the point receives no direct light."
+              },
+              {
+                "term": "Reflection",
+                "text": "The secondary ray generated by the mirror formula, which continues along the reflected direction to find what the material shows."
+              },
+              {
+                "term": "BVH",
+                "text": "The bounding volume hierarchy that groups objects in boxes and lets whole groups be discarded without testing every triangle."
+              }
+            ]
+          },
+          {
+            "type": "figures",
+            "title": "People and companies",
+            "items": [
+              {
+                "name": "[J. Turner Whitted](https://en.wikipedia.org/wiki/J._Turner_Whitted)",
+                "years": "1947–",
+                "role": "Recursive ray tracing",
+                "text": "In 1980, he showed that a ray could spawn shadow, reflection and refraction rays, and defined the ray tracer renderers still follow."
+              },
+              {
+                "name": "[Jim Kajiya](https://en.wikipedia.org/wiki/Jim_Kajiya)",
+                "years": "1951–",
+                "role": "Rendering equation and path tracing",
+                "text": "Formalized light transport and showed how to sample paths, opening the door to physically correct rendering."
+              },
+              {
+                "name": "[Alvy Ray Smith](https://en.wikipedia.org/wiki/Alvy_Ray_Smith)",
+                "years": "1943–",
+                "role": "Pixar and the digital image",
+                "text": "Helped build Pixar's rendering infrastructure, where ray tracing and path tracing became a filmmaking tool."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "gBPNO6ruevk",
+            "title": "Ray Tracing Essentials, Part 1: Basics of Ray Tracing (NVIDIA Developer)"
+          },
+          {
+            "type": "callout",
+            "title": "Takeaway",
+            "text": "Ray tracing swaps the question: instead of covering pixels, it queries the scene by ray. Intersection is just an equation; the cost is repeating the query millions of times. That is why the BVH, the epsilon and the recursion limit are not details: they separate a beautiful image from a program that never finishes."
+          }
+        ],
+        "requires": [
+          "graficos-pipeline-3d"
+        ],
+        "buildsOn": "Fourth block: it reuses the camera, projection and normal from the 3D pipeline, but swaps the coverage question for the intersection question.",
+        "depth": 3
+      },
+      {
+        "id": "shaders-webgl",
+        "areaId": "c17",
+        "quiz": [
+          {
+            "id": "shd-q1",
+            "question": "What must the vertex shader return for the pipeline to continue?",
+            "options": [
+              "A position in clip space, written to gl_Position",
+              "A final per-pixel color, ready for the framebuffer",
+              "A list of triangles already rasterized on screen",
+              "A texture atlas with the model's UV coordinates"
+            ],
+            "correctIndex": 0,
+            "explanation": "The vertex shader returns a homogeneous position in gl_Position. Primitive assembly and rasterization use that position to form and cover triangles."
+          },
+          {
+            "id": "shd-q2",
+            "question": "When does the fragment shader run?",
+            "options": [
+              "Once per vertex, before primitive assembly",
+              "Once per fragment covered by rasterization",
+              "Once per triangle, after the depth test",
+              "Once per draw call, before binding the buffers"
+            ],
+            "correctIndex": 1,
+            "explanation": "The fragment shader runs for every fragment generated by rasterization. That is why its cost grows with covered screen area, not with vertex count."
+          },
+          {
+            "id": "shd-q3",
+            "question": "What is the difference between a uniform and an attribute?",
+            "options": [
+              "A uniform changes per vertex; an attribute is fixed per draw",
+              "A uniform is a texture; an attribute is a projection matrix",
+              "A uniform is fixed per draw; an attribute changes per vertex",
+              "A uniform exists only in fragment; an attribute only in vertex"
+            ],
+            "correctIndex": 2,
+            "explanation": "A uniform is constant during the draw, such as the MVP matrix. An attribute is read per vertex, such as position and normal, and changes for every buffer element."
+          },
+          {
+            "id": "shd-q4",
+            "question": "What happens to a varying between the vertex and fragment shader?",
+            "options": [
+              "It is discarded if the fragment has no texture attached",
+              "It is recomputed by the fragment shader from scratch",
+              "It is converted into a uniform by the driver before the draw",
+              "It is interpolated by the rasterizer at every fragment"
+            ],
+            "correctIndex": 3,
+            "explanation": "The varying is written in the vertex, interpolated by the rasterizer and read in the fragment. That path is what carries a color gradient across the triangle."
+          },
+          {
+            "id": "shd-q5",
+            "question": "What specification is WebGL 1.0 based on?",
+            "options": [
+              "OpenGL ES 2.0, with shaders in GLSL ES",
+              "Direct3D 12, with shaders written in HLSL",
+              "Vulkan 1.0, with shaders compiled to SPIR-V",
+              "Metal 2, with shaders written in MSL"
+            ],
+            "correctIndex": 0,
+            "explanation": "WebGL 1.0 is a web API based on OpenGL ES 2.0, and its shaders use the GLSL ES variant. The other APIs belong to other platforms."
+          },
+          {
+            "id": "shd-q6",
+            "question": "What does the expression `color.rgb` do on a vec4 named color?",
+            "options": [
+              "It creates a new vec4 with the alpha channel repeated",
+              "It selects the first three channels as a vec3",
+              "It converts the color to linear space automatically",
+              "It reverses the channel order to BGR"
+            ],
+            "correctIndex": 1,
+            "explanation": "The `.rgb` swizzle builds a vec3 from the red, green and blue channels. It does not convert color space or reorder to BGR."
+          },
+          {
+            "id": "shd-q7",
+            "kind": "ordering",
+            "question": "Order the path of a vertex until the framebuffer.",
+            "items": [
+              "Vertex shader transforms and prepares the data",
+              "Primitive assembly forms triangles",
+              "Rasterization generates the covered fragments",
+              "Fragment shader computes the color of each fragment",
+              "Depth test and blending write into the framebuffer"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The vertex comes first, then assembly, rasterization, the fragment shader and the final write. The two programmable stages sit at opposite ends of the chain."
+          },
+          {
+            "id": "shd-q8",
+            "kind": "ordering",
+            "question": "Order the minimum WebGL boilerplate for a demo.",
+            "items": [
+              "Compile the vertex shader and the fragment shader",
+              "Link the two into a program and check the link",
+              "Create buffers and upload the vertices",
+              "Bind the attributes and the uniforms",
+              "Call drawArrays or drawElements"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "Shaders first, then the program, the buffers, the attribute and uniform binding and finally the draw call. Skipping a step usually produces a blank screen."
+          },
+          {
+            "id": "shd-q9",
+            "kind": "match",
+            "question": "Match each term to its role in the shader.",
+            "pairs": [
+              {
+                "id": "p1",
+                "left": "Vertex shader",
+                "right": "Runs once per vertex"
+              },
+              {
+                "id": "p2",
+                "left": "Fragment shader",
+                "right": "Runs once per fragment"
+              },
+              {
+                "id": "p3",
+                "left": "Uniform",
+                "right": "Value fixed during the draw"
+              },
+              {
+                "id": "p4",
+                "left": "Varying",
+                "right": "Value interpolated between stages"
+              }
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The two programs run at different frequencies; the uniform is constant and the varying is the data that crosses the boundary interpolated."
+          },
+          {
+            "id": "shd-q10",
+            "kind": "editing",
+            "question": "The code below makes the triangle disappear. Which fix works?",
+            "code": "gl_Position = vec4(aPosition, 0.0);",
+            "language": "glsl",
+            "options": [
+              "Change w to -1.0, which flips the depth of the whole scene",
+              "Multiply the position by the view matrix before anything",
+              "Change w to 1.0, which represents a point in space",
+              "Declare aPosition as vec4 instead of vec3 in the shader"
+            ],
+            "correctIndex": 2,
+            "explanation": "With w equal to zero, the w divide explodes and the vertex is not a valid point. For a position, w must be 1.0 before projection."
+          }
+        ],
+        "title": "Shaders and WebGL: programming the graphics card",
+        "why": "The GPU stops being a closed box when you write the program that runs on every vertex and every pixel. This block opens the box with GLSL and WebGL, and shows why the same pipeline sits in games, websites and phones.",
+        "explainPrompt": "Explain the contract between vertex shader and fragment shader, and what the rasterizer interpolates between them.",
+        "readings": [
+          {
+            "title": "WebGL shaders and GLSL — WebGL2 Fundamentals",
+            "url": "https://webgl2fundamentals.org/webgl/lessons/webgl-shaders-and-glsl.html",
+            "desc": "O guia que explica os dois shaders, os atributos e as varyings com exemplos que rodam no navegador."
+          },
+          {
+            "title": "Shaders — LearnOpenGL",
+            "url": "https://learnopengl.com/Getting-started/Shaders",
+            "desc": "O mesmo contrato em OpenGL, com o código completo de compilação, link e passagem de dados para a GPU."
+          }
+        ],
+        "books": [
+          {
+            "title": "Real-Time Rendering",
+            "author": "Tomas Akenine-Möller, Eric Haines e Naty Hoffman",
+            "chapter": "Cap. 3 (The Graphics Processing Unit)",
+            "desc": "A arquitetura da GPU e os estágios programáveis, para entender por que o shader é organizado em lanes e warps."
+          },
+          {
+            "title": "Fundamentals of Computer Graphics",
+            "author": "Steve Marschner e Peter Shirley",
+            "chapter": "Cap. 17 (Using Graphics Hardware)",
+            "desc": "O capítulo que monta um programa gráfico com buffers, estado e shaders, na mesma ordem do boilerplate deste bloco."
+          }
+        ],
+        "videos": [
+          {
+            "title": "Writing a Shader in OpenGL - The Cherno",
+            "url": "https://www.youtube.com/watch?v=71BLZwRGUJE",
+            "meta": "The Cherno",
+            "desc": "O shader escrito linha a linha, da compilação ao primeiro triângulo, no ritmo de quem está montando uma engine."
+          },
+          {
+            "title": "WebGL Tutorial - Hello, Triangle!",
+            "url": "https://www.youtube.com/watch?v=y2UsQB3WSvo",
+            "meta": "Indigo Code",
+            "desc": "O mesmo conceito no navegador, com o boilerplate de WebGL que este bloco menciona, para ver a API em ação."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Aqsis_-_Utah_teapot_displacement_shader.png/960px-Aqsis_-_Utah_teapot_displacement_shader.png",
+          "alt": "Utah teapot with procedural displacement beside a green vase, rendered with a shader",
+          "caption": "A vertex shader can displace the surface before it becomes pixels. The teapot on the right has the same mesh as the classic one; what changes is the program that deforms it.",
+          "credit": "Morn, CC0, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Aqsis_-_Utah_teapot_displacement_shader.png"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "For decades, the graphics card was a closed box: you handed it triangles and it applied the same recipe every time. Shaders opened the box. Today you write the program that runs on every vertex and the program that runs on every fragment, and that freedom is what produces water, fire, skin and interfaces that look like nothing off the shelf."
+          },
+          {
+            "type": "overview",
+            "items": [
+              {
+                "kind": "term",
+                "label": "Programmable pipeline: vertex, rasterization and fragment",
+                "value": "01"
+              },
+              {
+                "kind": "term",
+                "label": "GLSL: the language that runs on the GPU",
+                "value": "02"
+              },
+              {
+                "kind": "term",
+                "label": "Data: attributes, uniforms, varyings and textures",
+                "value": "03"
+              },
+              {
+                "kind": "term",
+                "label": "WebGL and WebGPU: the GPU inside the browser",
+                "value": "04"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 1 — History first: from fixed function to shaders in the browser"
+          },
+          {
+            "type": "paragraph",
+            "text": "In the early 1980s, the graphics pipeline was a sequence of fixed functions: transform, light, clip, rasterize. The programmer chose parameters but did not write the program. In 2001, the GeForce 3 introduced programmable vertex and fragment shaders, and the GPU stopped being a one-recipe machine. In 2004, OpenGL 2.0 standardized [GLSL](https://en.wikipedia.org/wiki/OpenGL_Shading_Language), a C-like language for those stages."
+          },
+          {
+            "type": "paragraph",
+            "text": "The web arrived later. In 2011, [WebGL](https://en.wikipedia.org/wiki/WebGL) 1.0 brought the programmable pipeline to the browser, based on OpenGL ES 2.0. In 2023, WebGPU began shipping in browsers, with a more modern model and access to compute shaders. The difference between the two is API and era, not idea: in both, you write programs that run on the card."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/WebGL_Logo.svg/960px-WebGL_Logo.svg.png",
+            "alt": "The WebGL logo in red on a transparent background.",
+            "caption": "WebGL is the bridge between JavaScript and the GPU. The logo is simple; the responsibility it carries is not: the same card pipeline runs inside the tab.",
+            "credit": "Khronos Group, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:WebGL_Logo.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "What really changed was the contract. Before, the GPU decided how to combine light and texture; after, the programmer decided, and the GPU became a massively parallel vector processor. The per-pixel cost went up, but the range of effects exploded. A modern game runs dozens of different shaders in the same frame, one per material."
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — How it works: two programs, many vertices and even more fragments"
+          },
+          {
+            "type": "paragraph",
+            "text": "Try to make an effect the fixed pipeline does not offer: a wave that deforms the surface and changes color with height. There is no button for that. The only way out is to run code on every vertex to move the position and on every fragment to compute the color. The problem is that those two moments have different data and cannot be merged into one program."
+          },
+          {
+            "type": "paragraph",
+            "text": "The [vertex shader](https://en.wikipedia.org/wiki/Shader) receives a vertex's attributes, such as position, normal and color, and returns a position in clip space. It runs once per vertex. Then come primitive assembly and rasterization, which are not programmable. The [fragment shader](https://en.wikipedia.org/wiki/Shader) receives the interpolated values of each fragment and returns a color. It runs once per fragment, and that is where most of the cost lives."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/VertexShader.MaxDZ8.svg/960px-VertexShader.MaxDZ8.svg.png",
+            "alt": "Diagram of a vertex shader receiving uniforms and vertex attributes and returning a processed vertex.",
+            "caption": "The vertex shader receives uniforms (the same for the draw) and attributes (one per vertex), and delivers a processed vertex to primitive assembly.",
+            "credit": "MaxDZ8, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:VertexShader.MaxDZ8.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "Communication between the two stages goes through three kinds of data. A `uniform` is constant during the draw, such as the MVP matrix or the light position. An attribute is per vertex, such as position and normal. A `varying`, called `in`/`out` in modern GLSL, is written by the vertex shader and interpolated by the rasterizer before reaching the fragment shader. Knowing who carries what is half the work of writing a shader that works."
+          },
+          {
+            "type": "heading",
+            "text": "Step 3 — In practice: a colored triangle in GLSL"
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running, predict the center color. The three vertices receive 0.0, 1.0 and 0.5 in the red channel. The rasterizer interpolates linearly, so the center should receive the average, 0.5. If your prediction was 1.0, you are thinking of the nearest vertex color, not of the fragment interpolation."
+          },
+          {
+            "type": "code",
+            "language": "glsl",
+            "code": "#version 300 es\nin vec3 aPosition;\nin vec3 aColor;\nuniform mat4 uMVP;\nout vec3 vColor;\n\nvoid main() {\n    vColor = aColor;\n    gl_Position = uMVP * vec4(aPosition, 1.0);\n}"
+          },
+          {
+            "type": "paragraph",
+            "text": "The vertex shader above does not light or texture anything: it only passes the color along and projects the position. The fragment shader below receives the interpolated color and writes it to the framebuffer. Together they form the minimum program that draws a gradient triangle. All the sophistication of a water or skin shader is a variation on the same skeleton."
+          },
+          {
+            "type": "code",
+            "language": "glsl",
+            "code": "#version 300 es\nprecision highp float;\nin vec3 vColor;\nout vec4 outColor;\n\nvoid main() {\n    outColor = vec4(vColor, 1.0);\n}"
+          },
+          {
+            "type": "paragraph",
+            "text": "Interpolation is not magic: it is a weighted average using the barycentric coordinates of the point inside the triangle. Before running, predict the color for weights (0.5, 0.5, 0): does it land closer to 0.5 or to 1? The Python code below computes the center color with equal weights and confirms the predicted 0.5. Run it with different weights and watch the color pull toward one of the vertices."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "# Interpolate a triangle color at the center (equal weights).\nc0, c1, c2 = 0.0, 1.0, 0.5\nb0 = b1 = b2 = 1 / 3\ncolor = b0 * c0 + b1 * c1 + b2 * c2\nprint(round(color, 3))"
+          },
+          {
+            "type": "heading",
+            "text": "Step 4 — Where this fits and what it is for: the program that runs on the card"
+          },
+          {
+            "type": "paragraph",
+            "text": "In hardware, the vertex shader and the fragment shader run on SIMT units: many lanes execute the same instruction on different data. A warp of 32 lanes advances together, and control-flow divergence is expensive. The vertex shader is usually limited by vertices and bandwidth; the fragment shader by fill rate and texture reads. Knowing which stage dominates the frame is what guides optimization."
+          },
+          {
+            "type": "paragraph",
+            "text": "The vertical bridge is in the bus and in state. Every draw sends uniforms, binds buffers and sets the program; every state change costs something. In the application, libraries like Three.js hide the boilerplate but not the cost: one extra draw call or one oversized texture shows up in the profile. WebGL and WebGPU expose the same model with different APIs, and WebGPU adds compute shaders for general tasks."
+          },
+          {
+            "type": "paragraph",
+            "text": "What is it for? To create materials and effects the fixed pipeline cannot: water with waves, procedural fire, cartoon outlines, heat distortion, blurred interfaces, GPU data visualization. It also explains why an effect that looks simple in Shadertoy can be expensive on a phone: the cost is in the number of fragments and the textures sampled."
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Classic traps: precision, attributes and lost context"
+          },
+          {
+            "type": "paragraph",
+            "text": "The first trap is precision. In WebGL, `highp` may not exist in every fragment shader; using `mediump` without thinking makes color vary in bands. The second is attribute location: the same name in different shaders can receive different indices, and the buffer must be bound to the right one. The third is the missing uniform: if the compiler removes an unused variable, the lookup fails silently and the value never arrives."
+          },
+          {
+            "type": "paragraph",
+            "text": "The fourth is trusting interpolated normals without renormalizing, as in the lighting block. The fifth is mixing WebGL 1 and 2: `attribute`/`varying` and `in`/`out` are not interchangeable, and the shader fails to compile with a message that does not always point at the right line. The sixth is ignoring context loss: the GPU can reset, and the program must recreate buffers and textures."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Declare fragment shader precision before using floats.",
+              "Read the compile log and the link log, not only the status.",
+              "Bind each attribute to the index the program expects.",
+              "Renormalize interpolated normals before lighting.",
+              "Treat context lost and context restored as part of the lifecycle."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Guided example: paint the triangle and prove interpolation"
+          },
+          {
+            "type": "paragraph",
+            "text": "Use the triangle from the code with colors 0.0, 1.0 and 0.5. At the center, the color should be 0.5; near the vertex with value 1, it should approach 1; near the vertex with value 0, it should approach 0. The success criterion is verifiable: the color changes continuously and linearly along each edge, with no jumps. If there is a jump, the value is not being interpolated but read from a single vertex."
+          },
+          {
+            "type": "paragraph",
+            "text": "The code below computes the color for three points with different barycentric coordinates. Run it and confirm that the weights always sum to 1 and that the color stays between 0 and 1. Then change the middle vertex color to blue and watch the gradient change direction. That is the basis of any gradient effect in a shader."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "def blend(c0, c1, c2, b0, b1, b2):\n    return b0 * c0 + b1 * c1 + b2 * c2\n\ncolors = (0.0, 1.0, 0.5)\nfor weights in ((1, 0, 0), (0.5, 0.5, 0), (1/3, 1/3, 1/3)):\n    print(weights, round(blend(*colors, *weights), 3))"
+          },
+          {
+            "type": "paragraph",
+            "text": "The readiness check is to explain why the fragment shader does not see the original vertex but an interpolated average, and why that is an advantage rather than a loss. If you understand the contract between the two programs, the next block can animate those vertices in time."
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "2001",
+                "title": "GeForce 3 and programmable shaders",
+                "text": "The GPU starts accepting vertex and fragment programs, and the fixed pipeline stops being the only option for effects."
+              },
+              {
+                "year": "2004",
+                "title": "OpenGL 2.0 and GLSL",
+                "text": "The shader language is standardized, and writing a GPU program stops depending on each vendor's dialect."
+              },
+              {
+                "year": "2011",
+                "title": "WebGL 1.0 in the browser",
+                "text": "The programmable pipeline reaches the web on top of OpenGL ES 2.0, and any page can draw 3D without a plugin."
+              },
+              {
+                "year": "2023",
+                "title": "WebGPU begins shipping",
+                "text": "A more modern API with compute shaders and less global state starts reaching browsers and expands what the web can do on the GPU."
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Vertex shader",
+                "text": "The program that runs once per vertex, transforms the position and prepares the data that will be interpolated."
+              },
+              {
+                "term": "Fragment shader",
+                "text": "The program that runs once per fragment, receives interpolated values and returns the final pixel color."
+              },
+              {
+                "term": "GLSL",
+                "text": "The C-like shader language used by OpenGL, WebGL and part of the GPU ecosystem."
+              },
+              {
+                "term": "Uniform",
+                "text": "A value constant during the whole draw, such as the projection matrix or the light position, visible to both stages."
+              },
+              {
+                "term": "Varying",
+                "text": "A value written by the vertex shader and interpolated by the rasterizer before reaching the fragment shader."
+              }
+            ]
+          },
+          {
+            "type": "figures",
+            "title": "People and companies",
+            "items": [
+              {
+                "name": "[Jim Blinn](https://en.wikipedia.org/wiki/Jim_Blinn)",
+                "years": "1949–",
+                "role": "Shaders and lighting models",
+                "text": "Showed that the shading program could be separated from geometry, an idea that anticipated the programmable pipeline."
+              },
+              {
+                "name": "[Pat Hanrahan](https://en.wikipedia.org/wiki/Pat_Hanrahan)",
+                "years": "1955–",
+                "role": "RenderMan and the shading language",
+                "text": "Helped create RenderMan's shading language, which inspired GLSL and modern shader languages."
+              },
+              {
+                "name": "[Vladimir Vukićević](https://en.wikipedia.org/wiki/Vladimir_Vuki%C4%87evi%C4%87)",
+                "years": "1979–",
+                "role": "WebGL and the GPU in the browser",
+                "text": "Started the project that became WebGL, bringing the programmable pipeline to the web without a proprietary plugin."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "5W7JLgFCkwI",
+            "title": "How Shaders Work in OpenGL (The Cherno)"
+          },
+          {
+            "type": "callout",
+            "title": "Takeaway",
+            "text": "A shader is a contract between two programs: the vertex decides position and prepares the data; the fragment receives the interpolated average and decides color. If the effect does not appear, check compile, link, attributes and uniforms, in that order. If it appears wrong, check precision and interpolation."
+          }
+        ],
+        "requires": [
+          "iluminacao-texturas",
+          "graficos-pipeline-3d"
+        ],
+        "buildsOn": "Fifth block: it takes the pipeline math and the lighting models from the previous block and turns them into programs that run on the GPU.",
+        "depth": 4
+      },
+      {
+        "id": "animacao-interpolacao",
+        "areaId": "c17",
+        "quiz": [
+          {
+            "id": "ani-q1",
+            "question": "What is a keyframe in an animation?",
+            "options": [
+              "A pose defined at a specific instant on the timeline",
+              "A frame generated automatically between two poses",
+              "The frame rate configured on the user's monitor",
+              "The texture file applied to the animated character"
+            ],
+            "correctIndex": 0,
+            "explanation": "The keyframe is the reference pose at a chosen instant. The system interpolates the in-between frames from one keyframe to the next."
+          },
+          {
+            "id": "ani-q2",
+            "question": "Which formula represents linear interpolation between a and b?",
+            "options": [
+              "a + b * t, with t between zero and one",
+              "a + (b - a) * t, with t between zero and one",
+              "(a + b) / t, with t greater than one",
+              "a * t + b * t, with t between minus one and one"
+            ],
+            "correctIndex": 1,
+            "explanation": "Lerp starts at a and adds the difference toward b multiplied by t. At t = 0 it is a; at t = 1 it is b; in the middle it is the average."
+          },
+          {
+            "id": "ani-q3",
+            "question": "Why should position be updated with velocity times delta time?",
+            "options": [
+              "Because delta time automatically corrects the character rotation",
+              "Because the GPU only accepts animation with a variable time per frame",
+              "Because then motion depends on time, not on the frame count",
+              "Because delta time removes the need to define keyframes"
+            ],
+            "correctIndex": 2,
+            "explanation": "Multiplying by the elapsed fraction of a second makes distance depend on real time. Without it, a faster machine animates faster."
+          },
+          {
+            "id": "ani-q4",
+            "question": "How many control points does a cubic Bézier curve use?",
+            "options": [
+              "Two, one at the start and one at the end of the curve",
+              "Three, with two at the start and one at the end",
+              "Five, with two tension points on each side",
+              "Four, two at the ends and two in between"
+            ],
+            "correctIndex": 3,
+            "explanation": "The cubic has four points: P0 and P3 at the ends, P1 and P2 pulling the curve. The middle points are not crossed, they only steer the path."
+          },
+          {
+            "id": "ani-q5",
+            "question": "What does an easing function change in an animation?",
+            "options": [
+              "The speed at which time advances, without changing the path",
+              "The geometric path traveled between the two keyframes of the clip",
+              "The number of bones that participate in deforming the mesh",
+              "The frame rate configured inside the animation engine"
+            ],
+            "correctIndex": 0,
+            "explanation": "Easing reshapes normalized time. The path between keyframes stays the same; what changes is the acceleration and deceleration along it."
+          },
+          {
+            "id": "ani-q6",
+            "question": "Why is rotation usually interpolated with quaternions and slerp?",
+            "options": [
+              "Because a quaternion uses less memory than a Euler angle",
+              "Because it avoids gimbal lock and picks the shortest path",
+              "Because slerp computes collisions between the rig bones",
+              "Because the GPU does not accept 3 by 3 rotation matrices"
+            ],
+            "correctIndex": 1,
+            "explanation": "A quaternion represents rotation without Euler angle order, and slerp interpolates along the shortest arc, avoiding gimbal lock."
+          },
+          {
+            "id": "ani-q7",
+            "kind": "ordering",
+            "question": "Order the animation loop of a game.",
+            "items": [
+              "Read the clock and compute delta time",
+              "Update the simulation and physics",
+              "Evaluate the animation curves at the keyframes",
+              "Update the rig and skinning",
+              "Draw the frame and repeat"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "Time comes first, then simulation, curves, rig and drawing. The order guarantees the frame uses the updated state from the same instant."
+          },
+          {
+            "id": "ani-q8",
+            "kind": "ordering",
+            "question": "Order the construction of a cubic Bézier curve.",
+            "items": [
+              "Interpolate P0 with P1, P1 with P2 and P2 with P3",
+              "Interpolate the first two results",
+              "Interpolate the previous result with the last one",
+              "The final point is the curve value at t"
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The cubic is built in three levels of lerp: three at the first, two at the second and one at the third. The last result is the curve point."
+          },
+          {
+            "id": "ani-q9",
+            "kind": "match",
+            "question": "Match each term to its role in animation.",
+            "pairs": [
+              {
+                "id": "p1",
+                "left": "Keyframe",
+                "right": "Reference pose at an instant"
+              },
+              {
+                "id": "p2",
+                "left": "Interpolation",
+                "right": "Value computed between samples"
+              },
+              {
+                "id": "p3",
+                "left": "Easing",
+                "right": "Curve that reshapes time"
+              },
+              {
+                "id": "p4",
+                "left": "Delta time",
+                "right": "Time elapsed between two frames"
+              }
+            ],
+            "correctIndex": 0,
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "explanation": "The keyframe anchors the pose, interpolation fills the interval, easing changes the rhythm and delta time ties the simulation to the clock."
+          },
+          {
+            "id": "ani-q10",
+            "kind": "editing",
+            "question": "The code below animates faster on better monitors. Which change fixes it?",
+            "code": "position += velocity",
+            "language": "python",
+            "options": [
+              "Add acceleration before updating the position",
+              "Multiply the position by two on every frame",
+              "Multiply the velocity by delta time before adding",
+              "Normalize the velocity after updating the position"
+            ],
+            "correctIndex": 2,
+            "explanation": "Without delta time, position advances one step per frame and effective speed depends on the frame rate. Multiplying by elapsed time fixes it."
+          }
+        ],
+        "title": "Animation and interpolation: motion as a function of time",
+        "why": "An animation that changes speed when the monitor changes is wrong, even if it looks pretty. This block shows how keyframes, curves and delta time turn poses into stable motion, and why the right curve is worth more than more frames.",
+        "explainPrompt": "Explain why delta time makes animation frame-rate independent and how a cubic Bézier curve interpolates between four control points.",
+        "readings": [
+          {
+            "title": "Bézier curve — Wikipedia",
+            "url": "https://en.wikipedia.org/wiki/B%C3%A9zier_curve",
+            "desc": "The formal definition, the control-point construction and the properties that make the cubic so useful for timing."
+          },
+          {
+            "title": "Easing Functions Cheat Sheet",
+            "url": "https://easings.net/",
+            "desc": "As curvas de easing mais usadas, com a fórmula e o gráfico de cada uma, para comparar antes de escolher."
+          }
+        ],
+        "books": [
+          {
+            "title": "Fundamentals of Computer Graphics",
+            "author": "Steve Marschner e Peter Shirley",
+            "chapter": "Cap. 15 (Curves) e Cap. 16 (Computer Animation)",
+            "desc": "O capítulo 15 formaliza Bézier e splines; o 16 cobre keyframes, deformações, personagens e animação baseada em física."
+          }
+        ],
+        "videos": [
+          {
+            "title": "12 Principles of Animation (Official Full Series)",
+            "url": "https://www.youtube.com/watch?v=uDqjIdI4bF4",
+            "meta": "AlanBeckerTutorials",
+            "desc": "Os doze princípios com exemplos animados, a base de timing que nenhuma curva de easing substitui."
+          },
+          {
+            "title": "An In-Depth look at Lerp, Smoothstep, and Shaping Functions",
+            "url": "https://www.youtube.com/watch?v=YJB1QnEmlTs",
+            "meta": "SimonDev",
+            "desc": "As funções de interpolação e suavização lado a lado, para escolher a curva certa em vez de copiar um número mágico."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Print%2C_Zoetrope_Strip%2C_Dancers%2C_ca._1860_%28CH_18760339%29.jpg/960px-Print%2C_Zoetrope_Strip%2C_Dancers%2C_ca._1860_%28CH_18760339%29.jpg",
+          "alt": "A nineteenth-century zoetrope strip with twelve poses of a dancing couple",
+          "caption": "Twelve separate poses and the motion the eye completes: animation was already interpolation before computers existed. What changed is who does the math.",
+          "credit": "Cooper Hewitt, Smithsonian Design Museum, domínio público, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Print,_Zoetrope_Strip,_Dancers,_ca._1860_(CH_18760339).jpg"
+        },
+        "content": [
+          {
+            "type": "lede",
+            "text": "An animated film is not a sequence of loose images: it is a function of time sampled by the screen. Between two keyframes, someone must decide where the object is at every instant, and that decision is interpolation. This block shows how to turn poses into curves, why delta time saves motion and when simple physics beats a pretty curve."
+          },
+          {
+            "type": "overview",
+            "items": [
+              {
+                "kind": "term",
+                "label": "Frame and time: keyframes and the timeline",
+                "value": "01"
+              },
+              {
+                "kind": "term",
+                "label": "Interpolation: linear, Bézier and easing",
+                "value": "02"
+              },
+              {
+                "kind": "term",
+                "label": "Motion with physics: velocity, acceleration and delta time",
+                "value": "03"
+              },
+              {
+                "kind": "term",
+                "label": "Animation pipeline: rig, skinning and state",
+                "value": "04"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 1 — History first: from the zoetrope to the skeleton rig"
+          },
+          {
+            "type": "paragraph",
+            "text": "In 1832, the phenakistiscope showed that a sequence of slightly different drawings could become motion when spun fast enough. The zoetrope took the idea to a circular strip, and [Eadweard Muybridge](https://en.wikipedia.org/wiki/Eadweard_Muybridge) used photography in 1878 to break a horse's gallop into successive poses. Animation was born from the same question this block asks: how many poses does the eye need to believe in motion?"
+          },
+          {
+            "type": "paragraph",
+            "text": "[Cinema](https://en.wikipedia.org/wiki/Cinema) added industry. In 1928, [Walt Disney](https://en.wikipedia.org/wiki/Walt_Disney) used sound and animation in Steamboat Willie, and the studios created the animation principles that still guide timing today: anticipation, squash and stretch, arcs. In 1986, Pixar showed Luxo Jr., the first fully digital short to prove a lamp could have personality. In 1995, Toy Story brought computer animation to the feature film."
+          },
+          {
+            "type": "paragraph",
+            "text": "Computing changed the scale. Instead of drawing every frame, the animator defines poses at key instants and the system interpolates. The skeleton rig lets one bone move and deform the whole mesh; skinning computes each vertex's weight on each bone. What was a paper strip became a mathematical function with dozens of parameters, but the question is the same: how do you fill the interval between two poses?"
+          },
+          {
+            "type": "heading",
+            "text": "Step 2 — How it works: keyframes, curves and the game clock"
+          },
+          {
+            "type": "paragraph",
+            "text": "Run the same animation on a 60 Hz monitor and on a 144 Hz one. If the code adds velocity every frame, the object moves faster on the second monitor. Motion no longer depends on time; it depends on the frame count. The problem appears exactly when the hardware changes, and the fix is not to tune the speed by eye: it is to measure the time between frames."
+          },
+          {
+            "type": "paragraph",
+            "text": "The base is linear interpolation between two keyframes: $$\\text{lerp}(a,b,t) = a + (b - a)t,$$ with $t$ between 0 and 1. For a whole pose, position, rotation and scale are interpolated. Rotation should not be interpolated as three Euler angles, because the path depends on order and can pass through gimbal lock; the right tool is a quaternion and slerp. The cubic Bézier curve generalizes lerp with two control points: $$B(t) = (1-t)^3P_0 + 3(1-t)^2tP_1 + 3(1-t)t^2P_2 + t^3P_3.$$ Easing is such a curve applied to time, not to position."
+          },
+          {
+            "type": "image",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/d/db/B%C3%A9zier_3_big.gif",
+            "alt": "Animation of a cubic Bézier curve being built by successive interpolations between four control points.",
+            "caption": "The cubic Bézier is born from three lerps: two on the edges and one between the results. The animation shows the construction happening.",
+            "credit": "Phil Tregoning, public domain, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A9zier_3_big.gif"
+          },
+          {
+            "type": "paragraph",
+            "text": "Delta time enters the integration. Instead of `position += velocity`, use `position += velocity * dt`, where `dt` is the time elapsed since the previous frame. For simple [physics](https://en.wikipedia.org/wiki/Physics), semi-implicit Euler updates velocity first and position second: `velocity += acceleration * dt; position += velocity * dt`. The result is stable enough for a character and cheap enough to run on any machine."
+          },
+          {
+            "type": "heading",
+            "text": "Step 3 — In practice: sample a Bézier curve and an easing"
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running, predict the value at the middle of the curve. With control points 0, 0, 1 and 1, the Bézier at 0.5 should give 0.5, because the curve is symmetric. At 0.25, the value is not 0.25: the curve hugs the first control point and stays near 0.156. If your prediction was 0.25, you were thinking of lerp, not Bézier."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "def cubic_bezier(p0, p1, p2, p3, t):\n    u = 1 - t\n    return u**3 * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t**3 * p3\n\ndef ease_in_out(t):\n    return 3 * t * t - 2 * t * t * t\n\nfor t in (0.0, 0.25, 0.5, 0.75, 1.0):\n    print(round(ease_in_out(t), 3), round(cubic_bezier(0, 0, 1, 1, t), 3))"
+          },
+          {
+            "type": "paragraph",
+            "text": "The output shows the two curves side by side: the smooth easing and the Bézier with the same control points. In the middle both give 0.5; at the ends the Bézier accelerates and decelerates differently. Change the control points to (0, 1, 0, 1) and watch the curve pass 0.5 before the middle: that is how an overshooting motion appears."
+          },
+          {
+            "type": "svg",
+            "id": "bezier-easing-curves",
+            "alt": "Graph with linear, ease-in, ease-out and ease-in-out curves drawn over time.",
+            "caption": "Normalized time on the horizontal axis and value on the vertical. Easing changes the speed of motion without changing the path between keyframes."
+          },
+          {
+            "type": "heading",
+            "text": "Step 4 — Where this fits and what it is for: the frame that becomes motion"
+          },
+          {
+            "type": "paragraph",
+            "text": "In a game, the main loop reads the clock, computes delta time, updates the simulation, evaluates the animation curves and draws. Skinning can run on the CPU or the GPU: the GPU receives each bone matrix and computes the final position of every vertex in the vertex shader. In web applications, CSS has its own easing curves, and requestAnimationFrame delivers the browser time. The concept is the same everywhere."
+          },
+          {
+            "type": "paragraph",
+            "text": "The vertical bridge is in the time budget. At 60 Hz, each frame has 16.6 ms; at 120 Hz, 8.3 ms. An animation that runs physics with many bodies or computes skinning on the CPU can blow the budget and drop the frame rate. The fix is to measure, move what can move to the GPU and simplify what is not visible. A pretty curve is worth nothing if the frame does not arrive on time."
+          },
+          {
+            "type": "paragraph",
+            "text": "What is it for? To bring characters, interfaces, cameras, particles and transitions to life. A button that appears with easing feels faster than the same button with linear motion, even when both take the same time. Animation is not decoration: it is how a system communicates cause, effect and continuity."
+          },
+          {
+            "type": "image",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Linear_interpolation_with_pixels.png",
+            "alt": "Two red texels and a black pixel between them, illustrating linear interpolation of samples.",
+            "caption": "Interpolating means answering what exists between two samples. The same gesture that blends two texels places a character between two keyframes.",
+            "credit": "Mewtow, CC0, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:Linear_interpolation_with_pixels.png"
+          },
+          {
+            "type": "heading",
+            "text": "Step 5 — Classic traps: frames, angles and time spikes"
+          },
+          {
+            "type": "paragraph",
+            "text": "The first trap is frame-dependent animation. Adding velocity without multiplying by delta time makes motion accelerate on a faster machine. The second is interpolating rotations as Euler angles: the path can turn the wrong way or lock at gimbal lock. The third is a huge delta time: when the tab goes to the background, the next frame may have a dt of seconds and the character walks through a wall."
+          },
+          {
+            "type": "paragraph",
+            "text": "The fourth is interpolating color in sRGB and getting a dirty gray in the middle of the gradient. The fifth is forgetting to normalize the quaternion after interpolation, which distorts the rotation. The sixth is confusing easing with physics: easing changes timing, but it does not respond to collisions or forces. If the object must bounce, the curve alone will not do it."
+          },
+          {
+            "type": "list",
+            "ordered": false,
+            "items": [
+              "Multiply every velocity and acceleration by delta time.",
+              "Interpolate rotations with quaternion and slerp, not Euler.",
+              "Clamp the maximum delta time to avoid jumps after a pause.",
+              "Normalize the quaternion after any interpolation.",
+              "Separate curve animation from physical simulation with collisions."
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Step 6 — Guided example: the same ball at 60 and 120 Hz"
+          },
+          {
+            "type": "paragraph",
+            "text": "Simulate a falling ball with constant acceleration and initial position zero. Run the simulation with steps of 1/60 and 1/120 of a second and compare the position at the same total time, say 1 second. The success criterion is verifiable: the two positions must be practically equal, with a difference of about four hundredths. If the 120 Hz ball is far ahead, the integration is using the step count instead of time."
+          },
+          {
+            "type": "paragraph",
+            "text": "Before running, predict whether the two positions will match or the 120 Hz one will move ahead. The code below makes exactly that comparison. It uses semi-implicit integration and prints the final position for both steps. The small difference that appears is discretization error, and it shrinks as the step shrinks. What must not happen is the position depending on the frame count as if time did not exist."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "def simulate(dt, seconds=1.0):\n    pos = 0.0\n    vel = 0.0\n    acc = -9.8\n    steps = int(seconds / dt)\n    for _ in range(steps):\n        vel += acc * dt\n        pos += vel * dt\n    return pos\n\nfor dt in (1 / 60, 1 / 120):\n    print(round(dt, 5), round(simulate(dt), 4))"
+          },
+          {
+            "type": "paragraph",
+            "text": "The readiness check is to explain why the result does not change when the frame rate doubles, and why a small difference still exists. If you answered “because total time is the same, but the discrete step is not exact”, you understand the contract. The next step is to apply these curves to a rig and watch the character move."
+          },
+          {
+            "type": "timeline",
+            "title": "Timeline",
+            "items": [
+              {
+                "year": "1832",
+                "title": "Phenakistiscope and the illusion of motion",
+                "text": "A disc with successive drawings spins and shows that the eye completes motion when the poses arrive fast enough."
+              },
+              {
+                "year": "1878",
+                "title": "Muybridge and the gallop breakdown",
+                "text": "A sequence of photographs of a moving horse proves that frame-by-frame analysis can reveal what the eye cannot see."
+              },
+              {
+                "year": "1986",
+                "title": "Luxo Jr. and digital animation",
+                "text": "Pixar shows that a lamp can have personality, and that computer animation does not need to imitate hand drawing to work."
+              },
+              {
+                "year": "1995",
+                "title": "Toy Story and the digital feature",
+                "text": "The first fully computer-animated feature brings rigs, skinning and curve interpolation to the general public."
+              }
+            ]
+          },
+          {
+            "type": "keyTerms",
+            "title": "Key concepts",
+            "items": [
+              {
+                "term": "Keyframe",
+                "text": "A pose defined at a specific instant on the timeline; the system fills the intervals between keyframes."
+              },
+              {
+                "term": "Interpolation",
+                "text": "The computation of an intermediate value between two samples, used for position, rotation, color and any animatable parameter."
+              },
+              {
+                "term": "Bézier curve",
+                "text": "A parametric curve defined by control points, used to give acceleration and deceleration to motion."
+              },
+              {
+                "term": "Easing",
+                "text": "The curve that reshapes normalized time before evaluating the animation, changing speed without changing the path."
+              },
+              {
+                "term": "Delta time",
+                "text": "The time elapsed between two frames, used so the simulation depends on time and not on the frame rate."
+              }
+            ]
+          },
+          {
+            "type": "figures",
+            "title": "People and companies",
+            "items": [
+              {
+                "name": "[Eadweard Muybridge](https://en.wikipedia.org/wiki/Eadweard_Muybridge)",
+                "years": "1830–1904",
+                "role": "The photographic breakdown of motion",
+                "text": "Photographed a horse's gallop in successive poses and showed that motion could be studied outside the human eye."
+              },
+              {
+                "name": "[Walt Disney](https://en.wikipedia.org/wiki/Walt_Disney)",
+                "years": "1901–1966",
+                "role": "The principles of animation",
+                "text": "Systematized anticipation, squash and stretch and timing, and turned animation into an industrial language with its own rules."
+              },
+              {
+                "name": "[Pierre Bézier](https://en.wikipedia.org/wiki/Pierre_B%C3%A9zier)",
+                "years": "1910–1999",
+                "role": "Bézier curves",
+                "text": "Developed the parametric curves at Renault, and they became the basis of animation curves and vector drawing."
+              },
+              {
+                "name": "[John Lasseter](https://en.wikipedia.org/wiki/John_Lasseter)",
+                "years": "1957–",
+                "role": "Pixar and computer animation",
+                "text": "Directed Luxo Jr. and Toy Story and showed that digital technique could serve storytelling, not just the image."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "youtubeId": "aVwxzDHniEw",
+            "title": "The Beauty of Bézier Curves (Freya Holmér)"
+          },
+          {
+            "type": "callout",
+            "title": "To take away",
+            "text": "Animation is a function of time, and time must be measured, not counted in frames. Define keyframes, choose the curve, integrate with delta time and handle rotation with quaternions. If the motion changes when the monitor changes, the bug is not in the curve: it is in the clock."
+          }
+        ],
+        "requires": [
+          "graficos-pipeline-3d"
+        ],
+        "buildsOn": "Sixth block: it takes the field's vertices and pipeline and moves them through time, closing the track with the question the eye asks when it sees motion.",
+        "depth": 3
+      }
+    ]
+  },
+  {
     "id": "c15",
     "icon": "🎓",
     "title": "Fluency",

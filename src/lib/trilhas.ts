@@ -180,6 +180,11 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'aceleracao', from: 4, to: 6, pt: { name: 'Aceleração e kernels customizados', tagline: 'Tensor Cores, precisão mista e Triton: o multiplicador e o kernel sob medida.' }, en: { name: 'Acceleration and custom kernels', tagline: 'Tensor Cores, mixed precision and Triton: the multiplier and the bespoke kernel.' } },
     { id: 'escala', from: 6, to: 8, pt: { name: 'Escala e inferência', tagline: 'Treino distribuído e o custo por token em produção.' }, en: { name: 'Scale and inference', tagline: 'Distributed training and the cost per token in production.' } },
   ],
+  c17: [
+    { id: 'pixels', from: 0, to: 2, pt: { name: 'Do pixel ao triângulo', tagline: 'A grade de amostras e o pipeline que transforma geometria em fragmentos.' }, en: { name: 'From pixel to triangle', tagline: 'The sample grid and the pipeline that turns geometry into fragments.' } },
+    { id: 'luz', from: 2, to: 4, pt: { name: 'Luz e imagem', tagline: 'Materiais, texturas e o caminho do raio: a cor final de cada pixel.' }, en: { name: 'Light and image', tagline: 'Materials, textures and the ray path: the final colour of every pixel.' } },
+    { id: 'movimento', from: 4, to: 6, pt: { name: 'Shader e movimento', tagline: 'A GPU programável e a animação que interpola entre quadros.' }, en: { name: 'Shader and motion', tagline: 'The programmable GPU and the animation that interpolates between frames.' } },
+  ],
   c15: [
     { id: 'projeto', from: 0, to: 1, pt: { name: 'Projeto final', tagline: 'Escopo, MVP e demo pública: o curso virando prova.' }, en: { name: 'Final project', tagline: 'Scope, MVP and public demo: the course becoming proof.' } },
     { id: 'entrevistas', from: 1, to: 4, pt: { name: 'Entrevistas', tagline: 'Técnica, comportamental e system design ao vivo.' }, en: { name: 'Interviews', tagline: 'Technical, behavioural and live system design.' } },

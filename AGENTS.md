@@ -33,7 +33,7 @@ atalho: a sequência é sugestão forte, não prisão.
   listados em `unlockAfter` (`isFieldOpen`; C1 corre em paralelo desde o início, C2
   depende de C0; cada campo do núcleo depende do anterior — C3→C2, C4→C3, C4b→C4,
   C5→C4b, C6→C5, C7→C6, C8→C7, C10→C8, C9→C10, C11→C9, C12→C11; as eletivas C14,
-  C16, C13, C18 e C15 abrem todas juntas ao fechar C12) e bloco
+  C16, C13, C18, C17 e C15 abrem todas juntas ao fechar C12) e bloco
   abre com 100% do anterior do campo (`isBlockOpen`, tudo em `src/lib/fields.ts` com
   tela de bloqueio e volta). Dentro do bloco, ritual sem bloqueio
   (quiz libera após marcar vistos; parcial conta como concluído para a porta).
@@ -55,9 +55,9 @@ atalho: a sequência é sugestão forte, não prisão.
 
 ## Conteúdo bilíngue (contratos rígidos)
 
-- `data/curriculum.{pt,en}.json` é GERADO — nunca edite à mão (19 campos
+- `data/curriculum.{pt,en}.json` é GERADO — nunca edite à mão (20 campos
   estáveis: c0, c1, c2, c3, c4, c4b, c5, c6, c7, c8, c10, c9, c11, c12,
-  c14, c16, c13, c18, c15). Fontes + script:
+  c14, c16, c13, c18, c17, c15). Fontes + script:
   `data/articles.*.json`, `data/quiz-v2.*.json`, `data/videos.*.json`,
   `data/covers.json` (capas 16:9, mesmos `src` pt/en, `alt/caption` por idioma),
   `tools/apply_curriculum.py` (idempotente; re-execução não muda nada).
@@ -106,16 +106,16 @@ atalho: a sequência é sugestão forte, não prisão.
 - Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
 - Rotas: `/` (home + chamada da Jornada — o card “breve história” leva ao bloco 1,
-  `/bloco/historia-da-computacao`), `/campos` (holofote dos 19 campos com cadeado),
+  `/bloco/historia-da-computacao`), `/campos` (holofote dos 20 campos com cadeado),
   `/campo/[id]`, `/bloco/[id]` (pré-renderizadas; `prerender = true` no layout).
   Rotas antigas viram redirects estáticos (meta refresh + `location.replace` + link,
   `adapter-static` não faz 301 de servidor): `/capitulos` → `/campos`,
   `/semestre/:id` → `/campo/:id`, `/topic/:id` → `/bloco/:id` (este último pós-handoff).
   Rotas mortas removidas em 2026-09-09 (opção B do dono: só Jornada): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
-- Camada de campos: `src/lib/fields.ts` (19 campos C0–C18, 296 blocos; funções puras
+- Camada de campos: `src/lib/fields.ts` (20 campos C0–C18 + C4b, 253 blocos; funções puras
   cobertas por `fields.test.ts`, trilho via `fieldOrder`/`blockNeighbors`); palavra rotativa em
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
-- Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X", C0–C18);
+- Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X", C0–C18 + C4b);
   unidade = **Bloco** (Block, não Aula/Etapa/Tópico); Quiz (não Prova); quiz 3 partes =
   Fundamentos → Aplicação → Armadilhas. "Roadmap"/"fase" não aparecem na UI. PT-BR e EN via `src/lib/i18n.ts` (paridade rígida).
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), remote privado
@@ -225,7 +225,7 @@ atalho: a sequência é sugestão forte, não prisão.
 
 ## Template Jornada›Campo›Bloco (2026-09-10, autorizado pelo dono)
 
-- Hierarquia: Jornada (produto/landing) › Campo (17, C0–C15+C4b) › Bloco (290 unidades).
+- Hierarquia: Jornada (produto/landing) › Campo (20, C0–C18 + C4b) › Bloco (253 unidades).
 - Página do bloco (`/bloco/[id]`): barra 3px fixa + breadcrumb `know-your-cs / {campo} /
   bloco N/M` + capa 16:9 + H1 + `why` 1.25rem âmbar + chips (✓ concluída · quiz % ·
   vistos N/M · ✦/◐) + abas [Estudar | Quiz] + coluna ~75ch (tipografia 1.05rem/1.7)

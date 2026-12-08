@@ -40,6 +40,7 @@ import PasswordHashLab from './PasswordHashLab.svelte';
 import DiffieHellmanViz from './DiffieHellmanViz.svelte';
 import OverfittingCurveViz from './OverfittingCurveViz.svelte';
 import AttentionWeightsViz from './AttentionWeightsViz.svelte';
+import TriangleRasterizer3D from './TriangleRasterizer3D.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -73,5 +74,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'password-hash-lab': PasswordHashLab,
   'diffie-hellman-viz': DiffieHellmanViz,
   'overfitting-curve-viz': OverfittingCurveViz,
-  'attention-weights-viz': AttentionWeightsViz
+  'attention-weights-viz': AttentionWeightsViz,
+  'triangle-rasterizer-3d': TriangleRasterizer3D
 };
