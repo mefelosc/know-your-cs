@@ -71,6 +71,9 @@ import OAuth2AuthCodeFlow from './svg/OAuth2AuthCodeFlow.svelte';
 import DomEventLoop from './svg/DomEventLoop.svelte';
 import RestHttpCycle from './svg/RestHttpCycle.svelte';
 import DockerComposeLayers from './svg/DockerComposeLayers.svelte';
+import BiasVarianceCurves from './svg/BiasVarianceCurves.svelte';
+import TransformerAttention from './svg/TransformerAttention.svelte';
+import RagPipelineFlow from './svg/RagPipelineFlow.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -136,5 +139,8 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'oauth2-auth-code-flow': OAuth2AuthCodeFlow,
   'dom-event-loop': DomEventLoop,
   'rest-http-cycle': RestHttpCycle,
-  'docker-compose-layers': DockerComposeLayers
+  'docker-compose-layers': DockerComposeLayers,
+  'bias-variance-curves': BiasVarianceCurves,
+  'transformer-attention': TransformerAttention,
+  'rag-pipeline-flow': RagPipelineFlow
 };

@@ -38,6 +38,8 @@ import TuringMachineSim from './TuringMachineSim.svelte';
 import RaftConsensusSim from './RaftConsensusSim.svelte';
 import PasswordHashLab from './PasswordHashLab.svelte';
 import DiffieHellmanViz from './DiffieHellmanViz.svelte';
+import OverfittingCurveViz from './OverfittingCurveViz.svelte';
+import AttentionWeightsViz from './AttentionWeightsViz.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -69,5 +71,7 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'turing-machine-sim': TuringMachineSim,
   'raft-consensus-sim': RaftConsensusSim,
   'password-hash-lab': PasswordHashLab,
-  'diffie-hellman-viz': DiffieHellmanViz
+  'diffie-hellman-viz': DiffieHellmanViz,
+  'overfitting-curve-viz': OverfittingCurveViz,
+  'attention-weights-viz': AttentionWeightsViz
 };

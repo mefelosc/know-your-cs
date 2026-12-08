@@ -419,7 +419,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c13',
     unlockAfter: ['c12'],
-    blockIds: ['ia-ml', 'busca-planejamento', 'ml-classico', 'nlp-classico', 'embeddings-palavras', 'tokenizacao-bpe', 'regressao-validacao', 'arvores-ensembles', 'deep-learning', 'visao-cnn', 'llms-pratica', 'agentes-mlops', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'otimizacao-ml', 'cnns-rnns', 'treino-escala', 'embeddings-rag', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-instrucao', 'alinhamento-rlhf', 'avaliacao-llm', 'rag-avancado', 'quantizacao-gguf', 'lora-peft', 'inferencia-vllm', 'agentes-react', 'orquestracao-agentes', 'seguranca-llm', 'capstone-tabular', 'capstone-nlp', 'capstone-agente'],
+    blockIds: ['ia-ml', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'deep-learning', 'otimizacao-ml', 'visao-cnn', 'nlp-embeddings', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-alinhamento', 'rag-avaliacao-llm', 'agentes-seguranca-mlops'],
     pt: {
       name: 'Campo 16 — IA',
       tagline: 'Do clássico ao agente: aprender, treinar e pôr em produção.',
