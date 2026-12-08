@@ -139,12 +139,11 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'legado', from: 14, to: 15, pt: { name: 'Legado', tagline: 'Refatorar sem parar o negócio.' }, en: { name: 'Legacy', tagline: 'Refactor without stopping the business.' } },
   ],
   c10: [
-    { id: 'linguagens', from: 0, to: 3, pt: { name: 'Linguagens formais', tagline: 'Expressões regulares, autômatos e gramáticas livres: o que cada máquina reconhece.' }, en: { name: 'Formal languages', tagline: 'Regular expressions, automata and context-free grammars: what each machine recognises.' } },
-    { id: 'limites', from: 3, to: 6, pt: { name: 'Limites e computabilidade', tagline: 'Onde a máquina termina e a prova encontra um muro.' }, en: { name: 'Limits and computability', tagline: 'Where the machine ends and proof meets a wall.' } },
-    { id: 'complexidade', from: 6, to: 9, pt: { name: 'Complexidade', tagline: 'Indecidibilidade, P versus NP e o preço de provar ou convencer.' }, en: { name: 'Complexity', tagline: 'Undecidability, P versus NP and the cost of proving or convincing.' } },
-    { id: 'aproximacao', from: 9, to: 10, pt: { name: 'Aleatoriedade', tagline: 'Aceitar respostas boas quando a exata não vem.' }, en: { name: 'Randomness', tagline: 'Accept good answers when the exact one does not come.' } },
-    { id: 'logica', from: 10, to: 11, pt: { name: 'Lógica computacional', tagline: 'SAT, verificação e prova assistida por máquina.' }, en: { name: 'Computational logic', tagline: 'SAT, verification and machine-checked proof.' } },
-    { id: 'criptografia', from: 11, to: 12, pt: { name: 'Informação e criptografia', tagline: 'Entropia, segredo e limites da prova.' }, en: { name: 'Information and cryptography', tagline: 'Entropy, secrets and the limits of proof.' } },
+    { id: 'linguagens', from: 0, to: 3, pt: { name: 'Linguagens formais', tagline: 'Do estado finito à fita: o que cada máquina reconhece.' }, en: { name: 'Formal languages', tagline: 'From finite state to tape: what each machine recognises.' } },
+    { id: 'limites', from: 3, to: 5, pt: { name: 'Limites e reduções', tagline: 'Onde a máquina para e como a dureza viaja entre problemas.' }, en: { name: 'Limits and reductions', tagline: 'Where the machine stops and how hardness travels between problems.' } },
+    { id: 'complexidade', from: 5, to: 8, pt: { name: 'Complexidade', tagline: 'P, NP e o preço de decidir, aproximar e sortear.' }, en: { name: 'Complexity', tagline: 'P, NP and the price of deciding, approximating and sampling.' } },
+    { id: 'logica', from: 8, to: 9, pt: { name: 'Lógica computacional', tagline: 'SAT, SMT e prova assistida por máquina.' }, en: { name: 'Computational logic', tagline: 'SAT, SMT and machine-checked proof.' } },
+    { id: 'informacao', from: 9, to: 10, pt: { name: 'Teoria da informação', tagline: 'Entropia, redundância e o limite da compressão.' }, en: { name: 'Information theory', tagline: 'Entropy, redundancy and the compression limit.' } },
   ],
   c11: [
     { id: 'distribuidos', from: 0, to: 1, pt: { name: 'Sistemas distribuídos', tagline: 'Várias máquinas fingindo ser uma, com falha em todo lugar.' }, en: { name: 'Distributed systems', tagline: 'Several machines pretending to be one, with failure everywhere.' } },

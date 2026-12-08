@@ -46,6 +46,18 @@ describe('curriculum integrity', () => {
     ]);
   });
 
+  it('C10 is the 10-block theory field (reformed 2026-12-07)', () => {
+    const c10 = langs.pt.find((a) => a.id === 'c10')!;
+    expect(c10.blocks.map((b) => b.id)).toEqual([
+      'linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade',
+      'reducoes-chomsky', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao',
+      'logica-computacional', 'teoria-da-informacao'
+    ]);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'automatos')).toBe(false);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'indecidibilidade')).toBe(false);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'limites-da-computacao')).toBe(false);
+  });
+
   it('C1 is the 17-block math ramp (reformed 2026-09-26)', () => {
     const c1 = langs.pt.find((a) => a.id === 'c1')!;
     expect(c1.blocks.map((b) => b.id)).toEqual([

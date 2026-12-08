@@ -285,15 +285,15 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c10',
     unlockAfter: ['c8'],
-    blockIds: ['linguagens-regulares', 'automatos', 'gramaticas-livres', 'maquinas-turing', 'limites-da-computacao', 'computabilidade', 'indecidibilidade', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'criptografia-informacao'],
+    blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade', 'reducoes-chomsky', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'teoria-da-informacao'],
     pt: {
       name: 'Campo 10 — Teoria',
-      tagline: 'O limite do computável: reconhecer, decidir, reduzir, criptografar.',
+      tagline: 'O limite do computável: reconhecer, decidir, reduzir, comprovar.',
       milestone: '1936 · Turing: o que dá para decidir'
     },
     en: {
       name: 'Field 10 — Theory',
-      tagline: 'The limits of computing: recognise, decide, reduce, encrypt.',
+      tagline: 'The limits of computing: recognise, decide, reduce, prove.',
       milestone: '1936 · Turing: what can be decided'
     },
     cover: {

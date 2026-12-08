@@ -55,6 +55,9 @@ import QueryPlanJoins from './svg/QueryPlanJoins.svelte';
 import WalCrashRecovery from './svg/WalCrashRecovery.svelte';
 import CompilerPipeline from './svg/CompilerPipeline.svelte';
 import GcMarkSweep from './svg/GcMarkSweep.svelte';
+import ChomskyHierarchy from './svg/ChomskyHierarchy.svelte';
+import TuringTapeHead from './svg/TuringTapeHead.svelte';
+import PnpReductionMap from './svg/PnpReductionMap.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -104,5 +107,8 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'query-plan-joins': QueryPlanJoins,
   'wal-crash-recovery': WalCrashRecovery,
   'compiler-pipeline': CompilerPipeline,
-  'gc-mark-sweep': GcMarkSweep
+  'gc-mark-sweep': GcMarkSweep,
+  'chomsky-hierarchy': ChomskyHierarchy,
+  'turing-tape-head': TuringTapeHead,
+  'pnp-reduction-map': PnpReductionMap
 };

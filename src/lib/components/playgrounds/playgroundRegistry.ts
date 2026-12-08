@@ -34,6 +34,7 @@ import CpuSchedulerViz from './CpuSchedulerViz.svelte';
 import CidrCalculatorViz from './CidrCalculatorViz.svelte';
 import BPlusTreeViz from './BPlusTreeViz.svelte';
 import AcidIsolationViz from './AcidIsolationViz.svelte';
+import TuringMachineSim from './TuringMachineSim.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -61,5 +62,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'cpu-scheduler-viz': CpuSchedulerViz,
   'cidr-calculator-viz': CidrCalculatorViz,
   'bplus-tree-viz': BPlusTreeViz,
-  'acid-isolation-viz': AcidIsolationViz
+  'acid-isolation-viz': AcidIsolationViz,
+  'turing-machine-sim': TuringMachineSim
 };
