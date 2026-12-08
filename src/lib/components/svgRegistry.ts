@@ -61,6 +61,10 @@ import PnpReductionMap from './svg/PnpReductionMap.svelte';
 import HexagonalArch from './svg/HexagonalArch.svelte';
 import CacheAsideFlow from './svg/CacheAsideFlow.svelte';
 import CiCdCanaryPipeline from './svg/CiCdCanaryPipeline.svelte';
+import LamportVectorClocks from './svg/LamportVectorClocks.svelte';
+import ConsistentHashingRing from './svg/ConsistentHashingRing.svelte';
+import CapPacelcMatrix from './svg/CapPacelcMatrix.svelte';
+import RaftElectionLog from './svg/RaftElectionLog.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -116,5 +120,9 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'pnp-reduction-map': PnpReductionMap,
   'hexagonal-arch': HexagonalArch,
   'cache-aside-flow': CacheAsideFlow,
-  'ci-cd-canary-pipeline': CiCdCanaryPipeline
+  'ci-cd-canary-pipeline': CiCdCanaryPipeline,
+  'lamport-vector-clocks': LamportVectorClocks,
+  'consistent-hashing-ring': ConsistentHashingRing,
+  'cap-pacelc-matrix': CapPacelcMatrix,
+  'raft-election-log': RaftElectionLog
 };

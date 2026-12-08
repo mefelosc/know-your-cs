@@ -79,6 +79,18 @@ describe('curriculum integrity', () => {
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'limites-da-computacao')).toBe(false);
   });
 
+  it('C11 is the 12-block distributed field (reformed 2026-12-07)', () => {
+    const c11 = langs.pt.find((a) => a.id === 'c11')!;
+    expect(c11.blocks.map((b) => b.id)).toEqual([
+      'distribuidos', 'relogios-distribuidos', 'replicacao-consistencia',
+      'sharding-particionamento', 'consistencia-cap', 'consenso-raft',
+      'transacoes-saga', 'armazenamento-distribuido', 'streaming-kafka',
+      'tolerancia-falhas', 'chaos-resiliencia', 'capstone-distribuido'
+    ]);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'mensageria-streaming')).toBe(false);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'replicacao-sharding')).toBe(false);
+  });
+
   it('C1 is the 17-block math ramp (reformed 2026-09-26)', () => {
     const c1 = langs.pt.find((a) => a.id === 'c1')!;
     expect(c1.blocks.map((b) => b.id)).toEqual([

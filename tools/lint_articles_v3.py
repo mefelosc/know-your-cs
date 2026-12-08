@@ -67,6 +67,7 @@ V3_TOPICS = {
     "calculo-otimizacao",
     "camada-fisica-enlace",
     "capstone-agente",
+    "capstone-distribuido",
     "capstone-nlp",
     "capstone-plataforma",
     "capstone-tabular",
@@ -174,7 +175,6 @@ V3_TOPICS = {
     "memoria-gpu-otimizacao",
     "memorias-sram-dram",
     "mensageria-eventos",
-    "mensageria-streaming",
     "metaprogramacao-macros",
     "microarquitetura-intro",
     "ml-classico",
@@ -243,7 +243,6 @@ V3_TOPICS = {
     "relogios-distribuidos",
     "replicacao-backup",
     "replicacao-consistencia",
-    "replicacao-sharding",
     "resposta-incidentes",
     "risc-cisc-arm",
     "roteamento-bgp",
@@ -254,6 +253,7 @@ V3_TOPICS = {
     "seguranca-software",
     "service-mesh-observabilidade",
     "serving-gpu",
+    "sharding-particionamento",
     "sinais-analogico-digital",
     "sincronizacao-locks",
     "sintaxe-gramaticas",
@@ -297,7 +297,7 @@ V3_TOPICS = {
     "visao-cnn",
     "wal-recuperacao",
     "websocket-grpc",
-            }
+}
 
 GENERIC_PT = {
     "história",

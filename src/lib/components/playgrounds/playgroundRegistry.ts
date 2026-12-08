@@ -35,6 +35,7 @@ import CidrCalculatorViz from './CidrCalculatorViz.svelte';
 import BPlusTreeViz from './BPlusTreeViz.svelte';
 import AcidIsolationViz from './AcidIsolationViz.svelte';
 import TuringMachineSim from './TuringMachineSim.svelte';
+import RaftConsensusSim from './RaftConsensusSim.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -63,5 +64,6 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'cidr-calculator-viz': CidrCalculatorViz,
   'bplus-tree-viz': BPlusTreeViz,
   'acid-isolation-viz': AcidIsolationViz,
-  'turing-machine-sim': TuringMachineSim
+  'turing-machine-sim': TuringMachineSim,
+  'raft-consensus-sim': RaftConsensusSim
 };

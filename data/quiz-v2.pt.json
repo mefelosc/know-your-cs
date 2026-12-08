@@ -3015,135 +3015,140 @@
       "id": "di-q1",
       "question": "A rede partiu no meio. Pelo teorema CAP, o que você precisa escolher?",
       "options": [
-        "Consistência ou Disponibilidade",
-        "Velocidade ou preço baixo",
-        "SQL ou NoSQL, sempre",
-        "Frontend ou backend, tanto faz"
+        "Consistência ou disponibilidade para as operações",
+        "Velocidade ou preço baixo para o cluster inteiro",
+        "SQL ou NoSQL, sempre que houver partição",
+        "Frontend ou backend, tanto faz o desenho"
       ],
       "correctIndex": 0,
-      "explanation": "Isso mesmo: com partição, a disputa é consistência contra disponibilidade. Volte na seção do CAP se marcou outra letra."
+      "explanation": "Com partição, a disputa é consistência contra disponibilidade. A escolha vale para a operação que precisa responder durante o corte, não para o produto inteiro."
     },
     {
       "id": "di-q2",
-      "question": "Uma API idempotente garante que…",
+      "question": "Qual das oito falácias aparece quando alguém escreve mil chamadas remotas num laço?",
       "options": [
-        "Ela é bem mais rápida do que as outras",
-        "Repetir a chamada não duplica o efeito",
-        "Ela usa cache em todas as chamadas possíveis",
-        "Ela é sempre síncrona, por decisão de design"
+        "A rede é homogênea, então o laço roda igual",
+        "A latência é zero, então o laço sai de graça",
+        "A topologia não muda, então o laço é estável",
+        "O custo de transporte é zero, então o laço escala"
       ],
       "correctIndex": 1,
-      "explanation": "Isso: repetir a chamada não duplica o efeito, retry vira seguro. Volte em idempotência se errou."
+      "explanation": "A falácia da latência zero é a que produz o laço com chamada remota. O tempo de ida e volta existe, e mil chamadas sequenciais somam mil vezes esse tempo."
     },
     {
       "id": "di-q3",
-      "question": "Escalar horizontalmente quer dizer…",
+      "question": "O cliente recebeu timeout, mas o servidor processou o pedido. Qual é o risco do retry?",
       "options": [
-        "Adicionar RAM apenas",
-        "Trocar por máquina maior",
-        "Adicionar mais máquinas",
-        "Reescrever em outra linguagem"
+        "O servidor perde a transação já confirmada",
+        "O cliente esquece a resposta que já recebeu",
+        "O efeito se repete e a cobrança sai duas vezes",
+        "O timeout cancela o trabalho no meio do disco"
       ],
       "correctIndex": 2,
-      "explanation": "Exato: mais máquinas, não máquina maior, com balanceador na frente. Volte na diferença horizontal × vertical."
+      "explanation": "O efeito já aconteceu e a resposta não voltou. Sem chave de idempotência, o retry executa de novo e duplica o débito."
     },
     {
       "id": "di-q4",
-      "question": "Você dá retry num POST de pagamento sem chave de idempotência. O perigo?",
+      "question": "O que um timeout de heartbeat realmente informa sobre o nó?",
       "options": [
-        "Nenhum risco, HTTP resolve",
-        "Só um pouco de lentidão",
-        "Só em pico de acesso",
-        "Cobrança duplicada: gere a chave"
+        "Que o nó morreu e pode ser removido do cluster",
+        "Que o disco do nó perdeu os dados confirmados",
+        "Que a partição de rede é permanente e total",
+        "Que ele não respondeu dentro do prazo combinado"
       ],
       "correctIndex": 3,
-      "explanation": "Quase! Sem a chave, o retry pode cobrar duas vezes. Volte na lista de armadilhas."
+      "explanation": "Timeout mede ausência de resposta no prazo, não morte. O nó pode estar lento, com rede ruim ou com fila cheia; remover exige segunda observação."
     },
     {
       "id": "di-q5",
-      "question": "Para aguentar f nós caídos, o cluster precisa de…",
+      "question": "Por que um sistema distribuído aceita a falha parcial como ponto de partida?",
       "options": [
-        "2f+1 nós, para a maioria sobreviver",
-        "Exatamente f nós, nem um a mais",
-        "f+1 nós, sem exigir maioria nenhuma",
-        "Um único nó extremamente confiável"
+        "Porque parte do sistema pode falhar sem parar o resto",
+        "Porque o hardware de servidor é sempre confiável",
+        "Porque a nuvem elimina a necessidade de réplica",
+        "Porque o TCP garante que a resposta sempre chega"
       ],
       "correctIndex": 0,
-      "explanation": "Isso: 2f+1 nós, para a maioria sobreviver a f quedas. Volte na conta do quórum."
+      "explanation": "Falha parcial é a definição do problema: um nó, um link ou um disco falha enquanto o restante segue. O desenho precisa continuar servindo com essa parte quebrada."
     },
     {
       "id": "di-q6",
-      "question": "Um vendedor promete SLA de 100%. Isso é…",
+      "question": "Qual é a diferença entre retry seguro e retry cego?",
       "options": [
-        "Padrão de mercado, sempre",
-        "Impossível: falha é caso de teste",
-        "Exigível por contrato, assine",
-        "Só para bancos e afins"
+        "O seguro espera mais tempo antes de tentar de novo",
+        "O seguro usa idempotência e repete sem duplicar efeito",
+        "O cego tem timeout maior e por isso não duplica",
+        "O cego só funciona quando a rede está saudável"
       ],
       "correctIndex": 1,
-      "explanation": "Quase! Cem por cento não existe: falha é caso de teste, e noves são estatística. Volte na seção de uso."
+      "explanation": "O que separa os dois é a idempotência: a mesma chave devolve o mesmo resultado e o efeito acontece uma vez, mesmo com três tentativas."
     },
     {
       "id": "di-q7",
-      "kind": "ordering",
-      "question": "Coloque estes marcos em ordem cronológica:",
-      "items": [
-        "Relógios lógicos",
-        "Paxos e consenso",
-        "CAP",
-        "Google/Amazon"
-      ],
+      "question": "Uma operação remota ficou lenta e o cliente repetiu. O que o ledger precisa guardar para não cobrar de novo?",
       "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "O endereço IP de cada tentativa de chamada",
+        "O tempo exato em que o cliente desistiu",
+        "A chave de idempotência do pedido original",
+        "A versão do servidor que respondeu primeiro"
       ],
-      "correctIndex": 0,
-      "explanation": "Isso: relógios lógicos, Paxos, CAP e só então a era Google/Amazon. Confira na linha do tempo."
-    },
-    {
       "correctIndex": 2,
-      "explanation": "Isso: 3 votos, maioria de 5. Lembre: f+1 tolera f quedas, então 3 aguenta 2. Volte na conta do quórum se errou.",
+      "explanation": "A chave identifica a tentativa como o mesmo pedido. O servidor procura a chave antes de executar e devolve o recibo já gravado em vez de cobrar outra vez."
+    },
+    {
       "id": "di-q8",
-      "options": [
-        "1 voto",
-        "2 votos",
-        "3 votos",
-        "5 votos"
+      "kind": "match",
+      "question": "Associe cada conceito ao seu papel no desenho.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Parte do sistema quebra sem parar o todo",
+          "right": "Problema de base"
+        },
+        {
+          "id": "p2",
+          "left": "Prazo que transforma silêncio em decisão",
+          "right": "Detecção de suspeita"
+        },
+        {
+          "id": "p3",
+          "left": "Repetir a operação sem repetir o efeito",
+          "right": "Retry seguro"
+        },
+        {
+          "id": "p4",
+          "left": "Tempo de ida e volta com cauda longa",
+          "right": "Custo da rede"
+        }
       ],
-      "question": "Num cluster de 5 nós, o quórum pede quantos votos?"
-    },
-    {
-      "correctIndex": 3,
-      "explanation": "Isso mesmo: reenvie com a mesma chave guardada, nem reenvio cego, nem cobrança nova. Volte em idempotência.",
-      "id": "di-q9",
-      "options": [
-        "Reenviar sem alterações quantas vezes for preciso",
-        "Desistir e dizer ao usuário que foi pago",
-        "Cobrar de novo a cada tentativa",
-        "Reenviar com a mesma chave de idempotência guardada"
-      ],
-      "question": "O POST de pagamento estourou o timeout sem resposta. Saída segura?"
-    },
-    {
       "correctIndex": 0,
-      "explanation": "Perfeito: 1978, 2000, 2004–2007 e 2013 em diante. A linha do tempo tem a ordem completa.",
-      "id": "di-q10",
-      "items": [
-        "Relógios lógicos de Lamport (1978)",
-        "CAP de Brewer (2000)",
-        "Dynamo e Bigtable em escala planetária (2004-2007)",
-        "Raft e Kubernetes (2013-hoje)"
-      ],
+      "explanation": "Cada termo cobre uma camada do mesmo incidente: a falha acontece, o prazo detecta, a chave protege e a latência explica por que o prazo estourou."
+    },
+    {
+      "id": "di-q9",
       "kind": "ordering",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+      "question": "Ordene a sequência de uma chamada remota que falha e é repetida com segurança.",
+      "items": [
+        "O cliente envia o pedido com uma chave de idempotência.",
+        "O servidor executa o débito e grava o recibo ligado à chave.",
+        "A resposta se perde no caminho de volta para o cliente.",
+        "O timeout estoura e o cliente repete com a mesma chave.",
+        "O servidor encontra a chave, devolve o recibo e não executa de novo."
       ],
-      "question": "Ordene estes marcos do mais antigo ao mais recente:"
+      "correctIndex": 0,
+      "explanation": "O caminho é enviar, executar, perder a resposta, repetir e receber o recibo. A repetição só é segura porque a chave viaja desde a primeira tentativa."
+    },
+    {
+      "id": "di-q10",
+      "question": "O time quer retirar um nó que respondeu em 2,5 s. Qual é a decisão correta?",
+      "options": [
+        "Remover na hora, porque qualquer atraso é falha",
+        "Aumentar o timeout até o nó responder rápido",
+        "Reiniciar o nó e ignorar o tempo de resposta",
+        "Marcar como suspeito e rechecar antes de remover"
+      ],
+      "correctIndex": 3,
+      "explanation": "Suspeita não é morte. A segunda observação separa atraso de falha, e só então a remoção e a réplica entram em ação."
     }
   ],
   "dp-greedy": [
@@ -15280,1217 +15285,1026 @@
   "consenso-raft": [
     {
       "id": "cr-q1",
-      "question": "Num grupo de 5, o quórum pede…",
+      "question": "Por que o Raft exige maioria para eleger um líder?",
       "options": [
-        "3 votos, a maioria",
-        "2 votos, um abaixo da maioria",
-        "5 votos, unanimidade exigida",
-        "1 voto, o do líder"
+        "Porque dois líderes não dividem o voto",
+        "Porque a minoria sempre tem o log mais atualizado",
+        "Porque o líder precisa de todos os nós para ler",
+        "Porque a maioria reduz a latência de replicação"
       ],
       "correctIndex": 0,
-      "explanation": "Isso: maioria estrita, 5//2+1 = 3. Refaça a conta para 3 e 7 nós na definição de quórum."
+      "explanation": "Dois grupos de maioria se cruzam em pelo menos um nó, e esse nó não vota duas vezes no mesmo termo. É a interseção que impede dois líderes."
     },
     {
       "id": "cr-q2",
-      "question": "O líder Raft caiu. E agora?",
+      "question": "O que acontece com um líder que perde contato com a maioria?",
       "options": [
-        "O sistema para até alguém religar",
-        "Timeout sem heartbeat → nova eleição",
-        "Os dados somem até o líder voltar",
-        "Nada: segue sem líder até alguém notar"
+        "Ele continua confirmando escritas normalmente",
+        "Ele pode se achar líder, mas não confirma entrada nova",
+        "Ele é removido do cluster imediatamente por consenso",
+        "Ele vira seguidor do primeiro nó que responder"
       ],
       "correctIndex": 1,
-      "explanation": "Isso: o silêncio estoura o timeout de heartbeat e os seguidores abrem eleição. Volte em eleição e heartbeat."
+      "explanation": "Sem maioria, o commit não avança. O líder pode continuar tentando, mas as entradas novas não são confirmadas e serão descartadas pelo próximo líder."
     },
     {
       "id": "cr-q3",
-      "question": "O log replicado promete…",
+      "question": "Qual regra impede um líder novo de apagar uma entrada confirmada?",
       "options": [
-        "Velocidade de escrita em todos os nós",
-        "Criptografia ponta a ponta dos comandos",
-        "Mesma sequência de comandos na maioria",
-        "Backup externo automático das máquinas"
+        "O líder novo copia o log de qualquer nó disponível",
+        "O líder novo apaga todo o log antigo antes de assumir",
+        "O eleitor vota em quem tem o log mais atual",
+        "O commit é refeito do zero a cada eleição"
       ],
       "correctIndex": 2,
-      "explanation": "Exato: a mesma sequência de comandos na maioria, garantia de acordo, não de velocidade. Volte em replicação de log e commit por quórum."
+      "explanation": "O eleitor só vota em candidato cujo log é pelo menos tão atual quanto o seu. Uma entrada confirmada está na maioria, e qualquer novo líder precisa dela."
     },
     {
       "id": "cr-q4",
-      "question": "Para que serve o termo (epoch)?",
+      "question": "O que é o commitIndex no Raft?",
       "options": [
-        "Medir o tempo desde o boot do nó",
-        "Ordenar os logs por tamanho",
-        "Eleger sempre o mesmo nó como líder",
-        "Distinguir líderes de épocas diferentes"
+        "O índice da última entrada que o líder recebeu do cliente",
+        "O contador de termos que o nó já participou",
+        "O número de seguidores conectados ao líder",
+        "O índice da última entrada armazenada pela maioria"
       ],
       "correctIndex": 3,
-      "explanation": "Isso mesmo: separar líderes de épocas diferentes; voto de termo velho é ignorado. Volte no conceito de termo."
+      "explanation": "O commitIndex marca a última entrada que a maioria armazenou e que pode ser aplicada à máquina de estado com segurança."
     },
     {
       "id": "cr-q5",
-      "question": "Pegadinha: '2 de 3 caíram, segue o jogo'. Certo?",
+      "question": "Por que o Raft usa timeout de eleição aleatório?",
       "options": [
-        "Não: sem maioria não há progresso seguro",
-        "Sim, é normal e o cluster segue",
-        "Sim, com 1 nó vivo o cluster anda",
-        "Só leitura continua, escrita para"
+        "Para reduzir a chance de empate entre candidatos",
+        "Para garantir que o líder sempre vença a eleição",
+        "Para sincronizar o relógio físico entre os nós",
+        "Para aumentar a latência de replicação do log"
       ],
       "correctIndex": 0,
-      "explanation": "Quase! Com 1 de 3 não há maioria: o certo é parar, não seguir. Volte em quórum e segurança × disponibilidade."
+      "explanation": "Timeouts diferentes fazem um candidato pedir votos antes dos outros, o que reduz empates. O timeout não garante vitória, reduz a chance de disputa repetida."
     },
     {
       "id": "cr-q6",
-      "kind": "ordering",
-      "question": "Ordene a eleição no Raft, do primeiro sinal de falha ao estado estável:",
-      "items": [
-        "Timeout sem líder",
-        "Candidato pede votos",
-        "Maioria elege",
-        "Líder manda heartbeats"
-      ],
+      "question": "Qual é a diferença entre Paxos e Raft no escopo do curso?",
       "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "Paxos é mais simples e Raft é mais antigo",
+        "Raft separa eleição, log e segurança",
+        "Paxos não precisa de maioria para decidir",
+        "Raft tolera nós bizantinos e Paxos não"
       ],
-      "correctIndex": 0,
-      "explanation": "Isso: detectar, candidatar, eleger e estabilizar com heartbeats. Volte no ciclo de eleição."
-    },
-    {
       "correctIndex": 1,
-      "explanation": "Isso: só o líder recebe escritas e replica o log. Volte nos papéis do Raft.",
+      "explanation": "Raft foi projetado para ser ensinável, com eleição, replicação e segurança em partes separadas. Paxos é uma família de protocolos com fama de difícil."
+    },
+    {
       "id": "cr-q7",
+      "question": "Um líder recebeu uma entrada e quer responder ao cliente antes da maioria. Qual é o risco?",
       "options": [
-        "Um seguidor qualquer",
-        "O líder",
-        "Todos os nós ao mesmo tempo",
-        "O candidato em eleição"
+        "O seguidor passa a viver à frente do líder",
+        "O termo da eleição volta a zero automaticamente",
+        "A entrada pode ser descartada após queda",
+        "O quórum de leitura deixa de funcionar"
       ],
-      "question": "No Raft, quem atende escrita de cliente?"
-    },
-    {
       "correctIndex": 2,
-      "explanation": "Isso: nova eleição, e a maioria de 3 mantém o cluster decidindo. Volte na conta do quórum.",
+      "explanation": "Sem maioria, a entrada não está confirmada. Se o líder cair, um novo líder pode não tê-la e o cliente perde a escrita que achou durável."
+    },
+    {
       "id": "cr-q8",
+      "kind": "editing",
+      "question": "O código marca commit antes da maioria. Qual linha corrige a condição?",
+      "code": "# errado: confirma com qualquer número de cópias\nif confirmacoes > 0:\n    commit = indice\n",
+      "language": "python",
       "options": [
-        "O cluster para até o nó voltar",
-        "Cada metade segue decidindo sozinha",
-        "Nova eleição, e a maioria de 3 decide",
-        "O seguidor mais antigo vira líder sem voto"
+        "if confirmacoes == len(nos) - 1:  # falta um",
+        "if confirmacoes > len(nos) // 2 - 1:",
+        "if confirmacoes == len(nos):  # exige todos",
+        "if confirmacoes >= len(nos) // 2 + 1:"
       ],
-      "question": "Um cluster Raft de 5 perde um nó. Resultado?"
-    },
-    {
       "correctIndex": 3,
-      "explanation": "Isso: ninguém vence, abre-se novo termo com nova votação. Volte em eleições.",
-      "id": "cr-q9",
-      "options": [
-        "Os dois viram líderes do mesmo termo",
-        "O candidato mais antigo vence automaticamente",
-        "Os seguidores escolhem por timestamp",
-        "Ninguém vence; novo termo com nova eleição"
-      ],
-      "question": "Dois candidatos empatam com 2 votos cada em 5 nós. E aí?"
+      "explanation": "O commit exige maioria, que é floor(n/2) + 1. Confirmar com qualquer cópia marca como durável uma entrada que ainda pode desaparecer."
     },
     {
+      "id": "cr-q9",
+      "kind": "ordering",
+      "question": "Ordene a eleição de líder no Raft.",
+      "items": [
+        "O seguidor não recebe heartbeat dentro do timeout e vira candidato.",
+        "O candidato incrementa o termo e pede votos aos outros nós.",
+        "Cada nó vota no máximo uma vez naquele termo.",
+        "O candidato que soma maioria se declara líder.",
+        "O novo líder envia heartbeats e os seguidores reconhecem o termo."
+      ],
       "correctIndex": 0,
-      "explanation": "Perfeito: quórum, líder, eleição e termo nos seus lugares. Volte nas fichas do consenso se trocou algum.",
+      "explanation": "O caminho é timeout, candidatura, voto, maioria e heartbeat. Sem maioria, o candidato volta a seguidor e espera o próximo timeout."
+    },
+    {
       "id": "cr-q10",
       "kind": "match",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
+      "question": "Ligue cada peça do Raft à sua função.",
       "pairs": [
         {
           "id": "p1",
-          "left": "Quorum",
-          "right": "Maioria dos nós que legitima eleições e commits."
+          "left": "Identifica a eleição e impede voto duplo",
+          "right": "Época"
         },
         {
           "id": "p2",
-          "left": "Líder",
-          "right": "Nó eleito que centraliza as decisões do termo."
+          "left": "Leva a entrada do líder aos seguidores",
+          "right": "Replicação"
         },
         {
           "id": "p3",
-          "left": "Eleição",
-          "right": "Procedimento iniciado após timeout sem heartbeat."
+          "left": "Marca a entrada armazenada pela maioria",
+          "right": "Durabilidade"
         },
         {
           "id": "p4",
-          "left": "Termo",
-          "right": "Contador de épocas que invalida líderes antigos."
+          "left": "Mostra que o líder continua vivo",
+          "right": "Liderança"
         }
       ],
-      "question": "Ligue cada termo do Raft ao seu resumo:"
-    }
-  ],
-  "replicacao-sharding": [
-    {
-      "id": "rsh-q1",
-      "question": "R+W>N promete…",
-      "options": [
-        "Leitura cruza escrita (vê o novo)",
-        "Velocidade de leitura em todo nó",
-        "Nada: é só um detalhe de espaço",
-        "Dobro de espaço por segurança"
-      ],
       "correctIndex": 0,
-      "explanation": "Isso: soma acima de N força leitura e escrita a se cruzarem. Volte no quórum de leitura e escrita."
-    },
-    {
-      "id": "rsh-q2",
-      "question": "Ler de seguidor atrasado devolve…",
-      "options": [
-        "Perda total dos dados",
-        "Leitura velha eventual",
-        "Escrita bloqueada no primário",
-        "Corrupção silenciosa do dado"
-      ],
-      "correctIndex": 1,
-      "explanation": "Exato: dado velho, não dado perdido, a atualização chega depois. Volte na replicação assíncrona."
-    },
-    {
-      "id": "rsh-q3",
-      "question": "Exemplo clássico de hotspot?",
-      "options": [
-        "O disco cheio do nó principal",
-        "Rede lenta em todas as rotas",
-        "Uma celebridade inteira numa partição",
-        "Backup rodando na hora errada"
-      ],
-      "correctIndex": 2,
-      "explanation": "Isso: celebridade com milhões de seguidores numa fatia só, acesso concentrado, não disco cheio. Volte na chave de particionamento."
-    },
-    {
-      "id": "rsh-q4",
-      "question": "O hash consistente brilha ao…",
-      "options": [
-        "Ordenar as chaves em cada nó",
-        "Criar a tabela de roteamento",
-        "Deletar tudo e recarregar",
-        "Adicionar nó movendo poucas chaves"
-      ],
-      "correctIndex": 3,
-      "explanation": "Isso: adicionar ou remover nó movendo poucas chaves. Volte no anel e nos nós virtuais."
-    },
-    {
-      "id": "rsh-q5",
-      "question": "Pegadinha: '3 réplicas = 3x leitura'. Vale?",
-      "options": [
-        "Quase: lag e roteamento comem parte",
-        "Sim, exatamente três vezes mais",
-        "Não: replicar sempre piora",
-        "Só multiplica com cache na frente"
-      ],
-      "correctIndex": 0,
-      "explanation": "Quase! Lag e roteamento comem parte do ganho linear. Volte na escalabilidade real das réplicas."
-    },
-    {
-      "id": "rsh-q6",
-      "kind": "ordering",
-      "question": "Ordene a escrita com quórum, do cliente à resposta:",
-      "items": [
-        "Escrever no líder",
-        "Replicar seguidores",
-        "Aguardar W ACKs",
-        "Responder cliente"
-      ],
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "correctIndex": 0,
-      "explanation": "Isso: líder, replicar, esperar W confirmações, responder. Volte no caminho da escrita."
-    },
-    {
-      "correctIndex": 1,
-      "explanation": "Isso: R=2, W=2, a conta R mais W maior que N fecha. Volte na regra da interseção.",
-      "id": "rsh-q7",
-      "options": [
-        "R=1, W=1",
-        "R=2, W=2",
-        "R=2, W=1",
-        "R=1, W=2"
-      ],
-      "question": "Com N=3, que R e W garantem o cruzamento?"
-    },
-    {
-      "correctIndex": 2,
-      "explanation": "Isso: reparticionar por chave de alta cardinalidade. Volte em hotspots.",
-      "id": "rsh-q8",
-      "options": [
-        "Reduzir o fator de replicação de todo o cluster",
-        "Aumentar os timeouts de leitura do cliente",
-        "Trocar a chave por outra de alta cardinalidade",
-        "Desligar o hash consistente da camada"
-      ],
-      "question": "A chave da celebridade afoga a fatia. Conserto?"
-    },
-    {
-      "correctIndex": 3,
-      "explanation": "Isso: devolver dado velho por causa do lag. Volte no lag de seguidor.",
-      "id": "rsh-q9",
-      "options": [
-        "Sempre devolve a escrita mais recente do sistema",
-        "Dispensa qualquer quorum em qualquer modelo",
-        "Nunca pode servir leituras de nenhum tipo",
-        "Pode devolver dado velho pelo lag de replicação"
-      ],
-      "question": "Ler numa réplica seguidora pode…"
-    },
-    {
-      "correctIndex": 0,
-      "explanation": "Perfeito: líder-seguidor, quórum, sharding e hash consistente. Volte nas fichas se trocou algum.",
-      "id": "rsh-q10",
-      "kind": "match",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "pairs": [
-        {
-          "id": "p1",
-          "left": "Líder/seguidor",
-          "right": "Um nó recebe escritas, os demais copiam e servem leituras."
-        },
-        {
-          "id": "p2",
-          "left": "Quorum",
-          "right": "Contagem mínima de réplicas que valida leituras (R) e escritas (W)."
-        },
-        {
-          "id": "p3",
-          "left": "Sharding",
-          "right": "Particionamento horizontal do dado por chave entre nós."
-        },
-        {
-          "id": "p4",
-          "left": "Hash consistente",
-          "right": "Mapeamento em anel que move poucas chaves ao mudar o cluster."
-        }
-      ],
-      "question": "Ligue cada termo de replicação ao seu resumo:"
+      "explanation": "Cada peça cobre uma parte do protocolo: época, replicação, durabilidade e sinal de vida. Nenhuma delas funciona sozinha."
     }
   ],
   "consistencia-cap": [
     {
       "id": "ccp-q1",
-      "question": "Linearizável se parece com…",
+      "question": "O que a letra P do CAP representa?",
       "options": [
-        "1 máquina só, ordem total respeitada",
-        "Offline: ninguém responde na hora",
-        "Eventual: cada réplica demora o seu tanto",
-        "Grátis: o sistema não cobra nada"
+        "Uma condição da rede a qualquer momento",
+        "Uma escolha de produto entre velocidade e preço",
+        "Um tipo de banco que não aceita réplica",
+        "Uma garantia de que a rede nunca perde pacote"
       ],
       "correctIndex": 0,
-      "explanation": "Isso: uma máquina só, com ordem total. Volte na escada de consistência."
+      "explanation": "Tolerância a partição é uma condição do ambiente: a rede pode se dividir. Não é uma característica que se liga ou desliga no banco."
     },
     {
       "id": "ccp-q2",
-      "question": "CAP: na partição, você abre mão de…",
+      "question": "Durante uma partição, o que um sistema CP faz com a escrita do lado minoritário?",
       "options": [
-        "Os três, só escolher direito",
-        "Consistência OU disponibilidade",
-        "Só a latência das réplicas",
-        "Nada: o teorema é só teoria"
+        "Aceita e resolve o conflito depois com merge",
+        "Recusa ou bloqueia até recuperar a maioria",
+        "Redireciona a escrita para qualquer nó disponível",
+        "Aumenta o timeout e responde com valor antigo"
       ],
       "correctIndex": 1,
-      "explanation": "Isso: um entre consistência e disponibilidade. Volte no triângulo CAP."
+      "explanation": "O sistema CP prefere recusar a aceitar uma escrita que não pode ser confirmada pela maioria. A disponibilidade fica menor durante o corte."
     },
     {
       "id": "ccp-q3",
-      "question": "Curtida em rede social aceita…",
+      "question": "Por que CA não é uma opção em rede real?",
       "options": [
-        "Nada: a curtida exige forte",
-        "Linearizável sempre, em qualquer réplica",
-        "Eventual (contador aproxima)",
-        "Blockchain com prova de trabalho"
+        "Porque todo banco moderno é AP por padrão",
+        "Porque consistência forte exige hardware especial",
+        "Porque a partição pode acontecer e obriga a escolha",
+        "Porque a nuvem remove a possibilidade de partição"
       ],
       "correctIndex": 2,
-      "explanation": "Isso: eventual, com contador aproximado. Volte em classificar operações pelo custo do erro."
+      "explanation": "CA só vale quando não há partição, o que na prática significa uma máquina só. Em rede real, P pode acontecer e a escolha volta."
     },
     {
       "id": "ccp-q4",
-      "question": "Saldo bancário exige…",
+      "question": "O que PACELC acrescenta ao CAP?",
       "options": [
-        "Eventual, que chega quando der",
-        "Cache local por agência",
-        "Nenhuma: saldo é só leitura",
-        "Forte (não gaste 2x o mesmo)"
+        "Uma terceira letra para o custo de armazenamento",
+        "A garantia de que a partição nunca afeta a leitura",
+        "Um modelo de consistência mais fraco que o eventual",
+        "A escolha entre latência e consistência sem partição"
       ],
       "correctIndex": 3,
-      "explanation": "Isso: força total, o mesmo dinheiro nunca sai duas vezes. Volte em quando o eventual é inaceitável."
+      "explanation": "PACELC trata o dia comum: se não há partição, a escolha é entre latência (L) e consistência (C). O CAP só trata o dia da partição."
     },
     {
       "id": "ccp-q5",
-      "question": "Pegadinha: 'sistema CA distribuído'. Existe?",
+      "question": "Qual operação combina com consistência eventual?",
       "options": [
-        "Mito: partição vem; CA só single-node",
-        "O ideal de todo arquiteto",
-        "Comum em sistemas bancários",
-        "O barato de quem ignora partições"
+        "A contagem de visualizações de um vídeo",
+        "O saldo da conta bancária no momento do saque",
+        "A revogação de um token de acesso",
+        "O estoque no instante da cobrança"
       ],
       "correctIndex": 0,
-      "explanation": "Quase! Partição um dia vem, CA distribuído é mito; CA é single-node. Volte no porquê."
+      "explanation": "Contagem de visualizações aceita atraso e convergência. Saldo, revogação e estoque cobram a leitura forte porque o erro custa caro."
     },
     {
       "id": "ccp-q6",
-      "kind": "ordering",
-      "question": "Ordene a escolha de consistência, do mapeamento à revisão:",
-      "items": [
-        "Mapear a operação",
-        "Medir custo do erro",
-        "Escolher o nível",
-        "Revisar no incidente"
-      ],
+      "question": "O que disponibilidade significa na definição formal do CAP?",
       "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "Que o sistema nunca perde uma escrita confirmada",
+        "Que todo nó não falho responde a todo pedido sem erro",
+        "Que a latência fica abaixo de cem milissegundos",
+        "Que a réplica secundária assume em um segundo"
       ],
-      "correctIndex": 0,
-      "explanation": "Isso: mapear, precificar o erro, escolher e revisar nos incidentes. Volte em escolhas por operação."
-    },
-    {
       "correctIndex": 1,
-      "explanation": "Isso: escolher entre consistência e disponibilidade. Volte no triângulo CAP.",
+      "explanation": "Disponibilidade é sobre responder, não sobre acertar: todo nó que não falhou devolve resposta sem erro. O valor pode estar velho, e é aí que entra a escolha."
+    },
+    {
       "id": "ccp-q7",
+      "question": "A rede está saudável e a leitura forte espera a maioria. Qual escolha do PACELC está em jogo?",
       "options": [
-        "Manter C, A e P funcionando ao mesmo tempo",
-        "Escolher entre consistência e disponibilidade",
-        "Trocar latência por throughput sempre",
-        "Desligar a tolerância a partição de vez"
+        "PA, porque a disponibilidade foi escolhida",
+        "EC, porque a consistência foi abandonada",
+        "EL, latência trocada por consistência",
+        "PC, porque a partição ainda está ativa"
       ],
-      "question": "Na partição, o teorema CAP impõe…"
-    },
-    {
       "correctIndex": 2,
-      "explanation": "Isso: pagamento forte, curtida eventual, nível segue o custo do erro. Volte no custo do erro.",
+      "explanation": "Sem partição, o E do PACELC vale: o sistema escolheu consistência e pagou com latência. É o custo invisível que aparece em todo request."
+    },
+    {
       "id": "ccp-q8",
+      "kind": "editing",
+      "question": "O código decide a disponibilidade durante a partição. Qual linha corrige a lógica do CAP?",
+      "code": "# errado: promete as duas durante a partição\ndisponivel = consistente = True\n",
+      "language": "python",
       "options": [
-        "Curtida exige linearizável; saldo bancário tolera eventual",
-        "Feed e curtida pedem linearizável sempre",
-        "Tudo deve ser sempre linearizável",
-        "Pagamento pede linearizável; curtida tolera eventual"
+        "disponivel = consistente  # igual ao valor",
+        "disponivel = True  # sempre disponível",
+        "disponivel = consistente or True",
+        "disponivel = not consistente"
       ],
-      "question": "Que divisão de níveis por operação faz sentido?"
-    },
-    {
       "correctIndex": 3,
-      "explanation": "Isso: réplicas convergem se as escritas pararem, sem prazo. Volte na definição de eventual.",
-      "id": "ccp-q9",
-      "options": [
-        "É sinônimo de linearizável, algo bem forte",
-        "Toda leitura vê a última escrita já concluída",
-        "Dispensa qualquer tipo de reconciliação entre réplicas",
-        "Réplicas convergem se as escritas pararem, sem prazo"
-      ],
-      "question": "Sobre consistência eventual, é correto dizer…"
+      "explanation": "Durante a partição, consistência e disponibilidade são mutuamente exclusivas. Se o sistema mantém consistência, a disponibilidade cai, e a linha correta inverte a escolha."
     },
     {
+      "id": "ccp-q9",
+      "kind": "ordering",
+      "question": "Ordene a decisão de uma operação sob o CAP e o PACELC.",
+      "items": [
+        "Identifique o requisito: pode responder valor velho?",
+        "Se houver partição, escolha entre consistência e disponibilidade.",
+        "Se não houver, escolha entre latência e consistência.",
+        "Documente a regra de conflito para o caso de divergência.",
+        "Verifique a escolha em teste com a rede cortada."
+      ],
       "correctIndex": 0,
-      "explanation": "Perfeito: linearizável, eventual, partição e PACELC. Volte nas fichas se trocou algum.",
+      "explanation": "O caminho começa no requisito, passa pela partição, pelo dia comum e pela regra de conflito. Testar com a rede cortada é o que separa desenho de intenção."
+    },
+    {
       "id": "ccp-q10",
       "kind": "match",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
+      "question": "Ligue cada termo à sua definição curta.",
       "pairs": [
         {
           "id": "p1",
-          "left": "Linearizável",
-          "right": "Nível mais forte: parece uma máquina única em ordem real."
+          "left": "Toda operação parece ocorrer em um instante único",
+          "right": "Ordem global"
         },
         {
           "id": "p2",
-          "left": "Consistência eventual",
-          "right": "Réplicas convergem se as escritas pararem, sem prazo."
+          "left": "As réplicas convergem quando as escritas param",
+          "right": "Convergência sem prazo"
         },
         {
           "id": "p3",
-          "left": "Partição",
-          "right": "Divisão da rede que força a escolha do CAP."
+          "left": "Recusa escrita sem maioria durante a partição",
+          "right": "Consistência primeiro"
         },
         {
           "id": "p4",
-          "left": "PACELC",
-          "right": "Sem partição, latência se troca por consistência."
+          "left": "Aceita escrita e resolve o conflito depois",
+          "right": "Disponibilidade primeiro"
         }
       ],
-      "question": "Ligue cada termo de consistência ao seu resumo:"
+      "correctIndex": 0,
+      "explanation": "Cada termo responde uma pergunta diferente: qual ordem, quando converge, o que faz na partição e o que faz no conflito."
     }
   ],
   "relogios-distribuidos": [
     {
       "id": "rl-q1",
-      "question": "Skew de relógio provoca…",
+      "question": "O que a relação aconteceu-antes garante entre dois eventos?",
       "options": [
-        "Ordenar errado por timestamp físico",
-        "Pane total do cluster inteiro",
-        "Nada: relógio é sempre confiável",
-        "Lentidão nas respostas de rede"
+        "Que a influência causal dispensa relógio global",
+        "Que o evento de menor relógio físico veio primeiro",
+        "Que os dois eventos sempre têm o mesmo carimbo lógico",
+        "Que a rede entregou as mensagens na ordem de envio"
       ],
       "correctIndex": 0,
-      "explanation": "Isso: ordenação errada por timestamp físico. Volte em por que timestamps mentem."
+      "explanation": "A relação é construída por ordem local e mensagens: se A influenciou B, A aconteceu antes. Ela não depende de relógio físico nem garante ordem total."
     },
     {
       "id": "rl-q2",
-      "question": "Lamport garante que…",
+      "question": "Qual é a regra do relógio de Lamport ao receber uma mensagem com marca 7?",
       "options": [
-        "Ordem total de todos os eventos",
-        "Se a→b então L(a)<L(b), não a volta",
-        "O tempo real de cada evento",
-        "Sincronia dos relógios físicos"
+        "Copiar o valor 7 e seguir sem incrementar",
+        "Adotar o máximo entre o local e 7, mais um",
+        "Somar 7 ao contador local e continuar",
+        "Zerar o contador e recomeçar a contagem"
       ],
       "correctIndex": 1,
-      "explanation": "Isso: se a→b então L(a)<L(b), só uma direção. Volte na condição de relógio."
+      "explanation": "A regra é max(local, mensagem) + 1. Ela garante que o recebimento fique depois de qualquer evento que a mensagem carregou."
     },
     {
       "id": "rl-q3",
-      "question": "Vetor detecta…",
+      "question": "O contador de Lamport de A é menor que o de B. O que se pode concluir?",
       "options": [
-        "Falhas de disco em cada nó",
-        "A lentidão da rede entre nós",
-        "Causalidade e concorrência exatas",
-        "A partição de rede do cluster"
+        "Que A aconteceu antes de B, sem dúvida",
+        "Que B aconteceu antes de A, pela causalidade",
+        "Nada: a implicação vale em uma direção",
+        "Que os dois eventos são necessariamente concorrentes"
       ],
       "correctIndex": 2,
-      "explanation": "Isso: causalidade e concorrência exatas. Volte na comparação de vetores."
+      "explanation": "L(a) < L(b) não prova a → b. Dois eventos concorrentes podem receber números diferentes, e o contador simples não distingue esse caso."
     },
     {
       "id": "rl-q4",
-      "question": "NTP entrega…",
+      "question": "Para que serve o relógio vetorial além do contador de Lamport?",
       "options": [
-        "Nanossegundos exatos em todo lugar",
-        "Ordem total dos eventos globais",
-        "Consenso distribuído entre réplicas",
-        "Aproximação de ms (não verdade)"
+        "Para sincronizar o relógio físico pela rede local",
+        "Para reduzir o tamanho do carimbo em cluster grande",
+        "Para garantir ordem total sem nenhuma regra extra",
+        "Para detectar quando dois eventos são concorrentes"
       ],
       "correctIndex": 3,
-      "explanation": "Isso: aproximação de milissegundos, não verdade. Volte nos limites do relógio físico."
+      "explanation": "O vetor compara nas duas direções: se nenhum vetor domina o outro, os eventos são concorrentes. É a informação que o contador simples perde."
     },
     {
       "id": "rl-q5",
-      "question": "Pegadinha: 'timestamp igual = simultâneo'. Vale?",
+      "question": "Por que o last-write-wins com relógio físico pode perder a escrita mais nova?",
       "options": [
-        "Não: granularidade e skew escondem ordem",
-        "Com um NTP confiável, sim, com certeza",
-        "Com GPS no datacenter, sim, sempre",
-        "Sim, sempre que os timestamps batem"
+        "Porque um salto do NTP para trás inverte a ordem dos carimbos",
+        "Porque o disco grava fora de ordem e inverte as versões",
+        "Porque a réplica mais lenta sempre recebe o carimbo menor",
+        "Porque o TCP reordena as mensagens antes de entregar"
       ],
       "correctIndex": 0,
-      "explanation": "Quase! Granularidade e skew escondem a ordem real. Volte em por que carimbos iguais nada provam."
+      "explanation": "Se o relógio volta atrás, um evento posterior recebe carimbo menor. A regra escolhe o maior carimbo e descarta justamente a escrita mais nova."
     },
     {
       "id": "rl-q6",
-      "kind": "ordering",
-      "question": "Ordene a regra de Lamport, do evento local à comparação:",
-      "items": [
-        "Evento local: +1",
-        "Envio: carimba",
-        "Recebe: max+1",
-        "Comparar parcial"
-      ],
+      "question": "O que o TrueTime entrega ao Spanner que um relógio comum não entrega?",
       "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "Um instante exato com erro zero para todo nó",
+        "Uma janela de incerteza explícita",
+        "Um relógio lógico que dispensa hardware especial",
+        "Uma ordem total gratuita, sem espera entre transações"
       ],
-      "correctIndex": 0,
-      "explanation": "Isso: tick, carimbo, máximo-mais-um e comparação. Volte nas regras de Lamport."
-    },
-    {
       "correctIndex": 1,
-      "explanation": "Isso: ordem causal aconteceu-antes, sem relógio de parede. Volte em Lamport 1978.",
+      "explanation": "O TrueTime devolve um intervalo com erro declarado. O Spanner espera a incerteza passar para ordenar, trocando latência por consistência."
+    },
+    {
       "id": "rl-q7",
+      "kind": "editing",
+      "question": "O código atualiza o relógio de Lamport ao receber. Qual linha corrige a regra?",
+      "code": "# regra errada: adota o valor recebido sem o máximo\nself.relogio = marca + 1\n",
+      "language": "python",
       "options": [
-        "Hora global exata em milissegundos",
-        "Ordem causal aconteceu-antes sem relógio de parede",
-        "Sincronia perfeita via NTP",
-        "Timestamps físicos confiáveis entre máquinas"
+        "self.relogio = min(self.relogio, marca) + 1",
+        "self.relogio = self.relogio + marca + 1",
+        "self.relogio = max(self.relogio, marca) + 1",
+        "self.relogio = marca - self.relogio + 1"
       ],
-      "question": "Um relógio de Lamport garante…"
-    },
-    {
       "correctIndex": 2,
-      "explanation": "Isso: máximo entre local e recebido, mais um. Volte na regra de recebimento.",
+      "explanation": "O recebimento adota o maior entre o contador local e a marca recebida, e então incrementa. É a regra que preserva a causalidade."
+    },
+    {
       "id": "rl-q8",
+      "question": "A máquina ficou pausada na virtualização e o relógio de parede saltou. Qual é a consequência clássica?",
       "options": [
-        "Mantém o contador igual",
-        "Zera o contador local",
-        "Máximo entre local e recebido, mais um",
-        "Copia o timestamp físico da mensagem"
+        "O TCP reenvia todas as mensagens da fila",
+        "O disco perde os blocos que estavam no cache",
+        "O relógio lógico deixa de ser monotônico para sempre",
+        "O timeout de parede estoura sem trabalho"
       ],
-      "question": "No recebimento, o carimbo de Lamport…"
-    },
-    {
       "correctIndex": 3,
-      "explanation": "Isso: eles não distinguem causalidade de concorrência. Volte na pegadinha.",
-      "id": "rl-q9",
-      "options": [
-        "Não funcionam sem um GPS disponível",
-        "Exigem relógios atômicos caros em cada nó",
-        "Custam mais por mensagem do que os vetores",
-        "Não distinguem causalidade de concorrência"
-      ],
-      "question": "A pegadinha clássica dos relógios de Lamport?"
+      "explanation": "Um salto de hora de parede faz uma operação curta parecer eterna. Timeout precisa de relógio monotônico, que não volta atrás."
     },
     {
+      "id": "rl-q9",
+      "kind": "ordering",
+      "question": "Ordene os eventos de uma troca de mensagens que estabelece causalidade.",
+      "items": [
+        "A executa um evento local e incrementa o próprio contador.",
+        "A envia a mensagem carregando o contador atual.",
+        "B recebe a mensagem e adota o máximo entre os contadores, mais um.",
+        "B executa um evento local e incrementa o contador de novo.",
+        "O contador de B fica maior que o de A, preservando a causalidade."
+      ],
       "correctIndex": 0,
-      "explanation": "Perfeito: skew, aconteceu-antes, Lamport e vetores. Volte nas fichas se trocou algum.",
+      "explanation": "A ordem é evento, envio, recebimento, novo evento e comparação. Cada passo incrementa ou adota o máximo, e a causalidade viaja junto com a mensagem."
+    },
+    {
       "id": "rl-q10",
       "kind": "match",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
+      "question": "Associe cada mecanismo ao seu custo principal.",
       "pairs": [
         {
           "id": "p1",
-          "left": "Skew",
-          "right": "Diferença entre relógios físicos, fonte das mentiras de timestamp."
+          "left": "Sincroniza pela rede com erro declarado",
+          "right": "Precisão limitada"
         },
         {
           "id": "p2",
-          "left": "Aconteceu-antes",
-          "right": "Ordem parcial de Lamport com passos locais e envio-recebimento."
+          "left": "Contador pequeno com ordem causal parcial",
+          "right": "Não detecta concorrência"
         },
         {
           "id": "p3",
-          "left": "Relógio de Lamport",
-          "right": "Contador único por processo com tick, carimbo e máximo-mais-um."
+          "left": "Vetor por processo que detecta concorrência",
+          "right": "Cresce com o cluster"
         },
         {
           "id": "p4",
-          "left": "Relógio vetorial",
-          "right": "Um contador por processo, com teste exato de causalidade."
+          "left": "Janela de incerteza com hardware de relógio",
+          "right": "Custo e espera"
         }
       ],
-      "question": "Ligue cada termo do tempo distribuído ao seu resumo:"
+      "correctIndex": 0,
+      "explanation": "Cada mecanismo compra uma garantia e paga um preço: erro, espaço, hardware ou espera. A escolha depende da garantia que a operação precisa."
     }
   ],
   "tolerancia-falhas": [
     {
       "id": "tf-q1",
-      "question": "O detector declara 'suspeito' quando…",
+      "question": "Por que retry sem limite pode derrubar um serviço que estava apenas lento?",
       "options": [
-        "Heartbeat atrasa além do timeout",
-        "CPU alta no servidor todo",
-        "Disco cheio na partição",
-        "Sempre, por precaução"
+        "Porque cada tentativa multiplica a carga",
+        "Porque o retry muda a chave da mensagem original",
+        "Porque o timeout do cliente aumenta automaticamente",
+        "Porque o servidor recusa conexões depois do primeiro erro"
       ],
       "correctIndex": 0,
-      "explanation": "Isso: heartbeat atrasou além do timeout. Volte nos detectores de heartbeat."
+      "explanation": "Cada cliente que repete adiciona carga ao servidor já sobrecarregado. Sem teto, a falha de um serviço vira tempestade em toda a cadeia."
     },
     {
       "id": "tf-q2",
-      "question": "Disjuntor aberto…",
+      "question": "Qual é o papel do jitter no backoff?",
       "options": [
-        "Tenta sempre, sem parar",
-        "Falha rápido sem chamar o caído",
-        "Desliga tudo em cascata",
-        "Ignora o erro e segue"
+        "Aumentar o timeout do chamador",
+        "Espalhar as tentativas no tempo",
+        "Garantir que a primeira tentativa sempre funcione",
+        "Reduzir o número de réplicas do serviço"
       ],
       "correctIndex": 1,
-      "explanation": "Isso: falha rápido sem chamar o caído. Volte nos estados do disjuntor."
+      "explanation": "Sem jitter, todos calculam o mesmo intervalo e voltam no mesmo instante. O jitter transforma a multidão sincronizada numa fila espalhada."
     },
     {
       "id": "tf-q3",
-      "question": "Retry sem jitter provoca…",
+      "question": "O que o disjuntor faz no estado aberto?",
       "options": [
-        "Nada, o retry é inofensivo",
-        "Lentidão de uma vez só",
-        "Trovoada sincronizada na volta",
-        "Segurança extra na rede"
+        "Continua chamando o serviço para medir a latência",
+        "Aumenta o retry para tentar recuperar a chamada",
+        "Falha rápido e espera o teste",
+        "Troca a conexão para outra região automaticamente"
       ],
       "correctIndex": 2,
-      "explanation": "Isso: trovoadas sincronizadas no serviço que volta. Volte em jitter e orçamentos."
+      "explanation": "No estado aberto, o disjuntor não chama o serviço. Ele falha rápido para liberar recursos e espera o tempo de meio-aberto para testar a volta."
     },
     {
       "id": "tf-q4",
-      "question": "Degradar com cache velho…",
+      "question": "Para que serve o bulkhead?",
       "options": [
-        "É proibido por contrato",
-        "Corrompe o cache inteiro",
-        "Nunca ajuda, é mentira",
-        "Melhor que erro na leitura"
+        "Para duplicar cada chamada em duas regiões",
+        "Para comprimir o payload das requisições",
+        "Para substituir o disjuntor em todos os casos",
+        "Para isolar recursos por dependência"
       ],
       "correctIndex": 3,
-      "explanation": "Isso: velho vence erro em leitura tolerante. Volte na degradação graciosa."
+      "explanation": "O bulkhead separa pools de conexão e threads por dependência. Uma dependência lenta não pode consumir todos os recursos e derrubar as outras."
     },
     {
       "id": "tf-q5",
-      "question": "Pegadinha: 'retry infinito salva'. Salva?",
+      "question": "Um timeout de baixo maior que o do chamador produz qual problema?",
       "options": [
-        "Não: amplifica a queda em avalanche",
-        "Sim, salvou sempre até hoje",
-        "Com backoff e jitter, sim",
-        "Só à noite com pouco tráfego"
+        "O chamador desiste, o trabalho continua",
+        "O chamador recebe a resposta antes do tempo",
+        "O servidor reduz a latência para caber no prazo",
+        "O retry é desativado automaticamente"
       ],
       "correctIndex": 0,
-      "explanation": "Quase! Retry infinito amplifica a queda em tempestade. Volte nos orçamentos de retry."
+      "explanation": "O cliente desiste e libera a thread, mas o servidor continua trabalhando. O recurso fica ocupado por uma resposta que ninguém vai ler."
     },
     {
       "id": "tf-q6",
-      "kind": "ordering",
-      "question": "Ordene o ciclo do disjuntor, do limiar à recuperação:",
-      "items": [
-        "Falhas passam do limiar",
-        "Abre e falha rápido",
-        "Meio-aberto testa",
-        "Fecha recuperado"
-      ],
+      "question": "O que é backpressure?",
       "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "Um aumento de timeout para absorver picos",
+        "Um sinal para o produtor desacelerar",
+        "Uma cópia de segurança do banco antes do deploy",
+        "Um tipo de cache para aliviar a leitura"
       ],
-      "correctIndex": 0,
-      "explanation": "Isso: disparar, falhar rápido, testar e fechar. Volte no ciclo do disjuntor."
-    },
-    {
       "correctIndex": 1,
-      "explanation": "Isso: guarda fechado-aberto-meio-aberto que falha rápido sob falha. Volte nos estados.",
+      "explanation": "Backpressure avisa o produtor de que a fila está cheia. Em vez de aceitar e estourar memória, o sistema desacelera ou descarta com política declarada."
+    },
+    {
       "id": "tf-q7",
+      "question": "Qual é a ordem correta de um retry saudável?",
       "options": [
-        "Uma fila ilimitada que absorve qualquer pico de tráfego da rede",
-        "Um guarda fechado-aberto-meio-aberto que falha rápido sob falha",
-        "Um backup diário e completo de todo o banco de dados principal",
-        "Um balanceador que divide a carga igualmente entre os nós"
+        "Tentar em paralelo sem esperar a resposta",
+        "Esperar o dobro do timeout e tentar uma vez",
+        "Tentar, esperar e tentar com teto",
+        "Aumentar o timeout a cada tentativa"
       ],
-      "question": "O que é um disjuntor (circuit breaker)?"
-    },
-    {
       "correctIndex": 2,
-      "explanation": "Isso: retry com backoff, jitter e orçamento limitado. Volte em retry storms.",
+      "explanation": "O retry saudável tem limite, espera crescente e jitter. A ordem evita amplificar a carga e dá tempo para o serviço se recuperar."
+    },
+    {
       "id": "tf-q8",
+      "kind": "editing",
+      "question": "O retry está sincronizado. Qual linha adiciona jitter ao intervalo?",
+      "code": "# errado: todos os clientes esperam exatamente o mesmo tempo\nespera = base * (2 ** k)\n",
+      "language": "python",
       "options": [
-        "Retry imediato em loop por todos os clientes ao mesmo tempo",
-        "Dobrar o número de réplicas do serviço chamador",
-        "Retry com backoff, jitter e orçamento limitado",
-        "Desligar por completo os timeouts do cliente"
+        "espera = base * (2 ** k) + 1  # sem sorteio",
+        "espera = cap  # fixo, sem crescimento nem jitter",
+        "espera = base / (2 ** k)  # diminui a cada tentativa",
+        "espera = random.uniform(0, min(cap, base * (2 ** k)))"
       ],
-      "question": "O serviço caído está voltando. Anti-retry-storm?"
-    },
-    {
       "correctIndex": 3,
-      "explanation": "Isso: suspeito não é morto, age-se sob suspeita aceitando falsos positivos. Volte em detectores.",
-      "id": "tf-q9",
-      "options": [
-        "A suspeita equivale à certeza da morte do nó de vez",
-        "Um timeout longo elimina os falsos positivos sem custo algum",
-        "Um heartbeat dispensa o uso de qualquer timeout no sistema",
-        "Suspeito não é morto: age-se sob suspeita, com falsos positivos"
-      ],
-      "question": "Sobre detectores por heartbeat, vale que…"
+      "explanation": "O jitter sorteia um valor dentro do teto calculado. Assim os clientes não voltam no mesmo instante e a carga se espalha."
     },
     {
+      "id": "tf-q9",
+      "kind": "ordering",
+      "question": "Ordene a reação a uma dependência que começa a falhar.",
+      "items": [
+        "A chamada estoura o timeout e falha.",
+        "O cliente tenta de novo com backoff e jitter.",
+        "As falhas passam do limite e o disjuntor abre.",
+        "As chamadas seguintes falham rápido, sem tocar o serviço.",
+        "Depois do tempo, uma chamada de teste fecha o disjuntor."
+      ],
       "correctIndex": 0,
-      "explanation": "Perfeito: heartbeat, disjuntor, backpressure e jitter. Volte nas fichas se trocou algum.",
+      "explanation": "A sequência é falha, retry, abertura, falha rápida e teste. Cada etapa existe para impedir que a falha se propague e para permitir a recuperação."
+    },
+    {
       "id": "tf-q10",
       "kind": "match",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
+      "question": "Ligue cada padrão ao problema que ele resolve.",
       "pairs": [
         {
           "id": "p1",
-          "left": "Heartbeat",
-          "right": "Sinal de vida cuja ausência após timeout marca suspeita."
+          "left": "Espera infinita por resposta",
+          "right": "Libera o recurso"
         },
         {
           "id": "p2",
-          "left": "Disjuntor",
-          "right": "Guarda fechado-aberto-meio-aberto que falha rápido."
+          "left": "Tentativas em rajada",
+          "right": "Espaça no tempo"
         },
         {
           "id": "p3",
-          "left": "Backpressure",
-          "right": "Sinal de que o destino pede aos produtores para desacelerar."
+          "left": "Clientes sincronizados",
+          "right": "Espalha a carga"
         },
         {
           "id": "p4",
-          "left": "Jitter",
-          "right": "Aleatoriedade nos delays de retry contra trovoadas sincronizadas."
+          "left": "Chamada a serviço já quebrado",
+          "right": "Falha rápido"
         }
       ],
-      "question": "Ligue cada termo de tolerância ao seu resumo:"
+      "correctIndex": 0,
+      "explanation": "Cada padrão fecha uma porta diferente da cascata. Juntos, eles evitam que uma lentidão pequena derrube o sistema inteiro."
     }
   ],
   "streaming-kafka": [
     {
       "id": "sk-q1",
-      "question": "Partição entrega…",
+      "question": "Qual é a diferença central entre uma fila e um log?",
       "options": [
-        "Paralelismo com ordem na chave",
-        "ordem global garantida sempre",
-        "menos uso de disco",
-        "sem precisar de broker"
+        "O log retém e permite replay; a fila apaga",
+        "A fila guarda para sempre e o log apaga na leitura",
+        "A fila tem partições e o log tem filas internas",
+        "O log não permite múltiplos consumidores independentes"
       ],
       "correctIndex": 0,
-      "explanation": "Isso: paralelismo mantendo ordem por chave. Volte em tópicos e partições."
+      "explanation": "A fila remove a mensagem depois do reconhecimento; o log mantém os registros por retenção e cada consumidor escolhe o seu offset para reler."
     },
     {
       "id": "sk-q2",
-      "question": "Offset commitado serve para…",
+      "question": "O que garante a ordem das mensagens no Kafka?",
       "options": [
-        "Apagar os dados antigos do tópico inteiro",
-        "Retomar de onde parou ou fazer replay",
-        "Acelerar o consumo de cada partição",
-        "Criptografar as mensagens do produtor"
+        "O grupo de consumidores escolhido",
+        "A chave cair sempre na mesma partição",
+        "O commit do offset antes do processamento",
+        "A retenção configurada no tópico"
       ],
       "correctIndex": 1,
-      "explanation": "Isso: registrar progresso para retomar e fazer replay. Volte no commit de offset."
+      "explanation": "A ordem é garantida dentro de uma partição. Mensagens com a mesma chave vão para a mesma partição, então a ordem entre elas é preservada."
     },
     {
       "id": "sk-q3",
-      "question": "Retenção de 7 dias quer dizer…",
+      "question": "At-least-once pode produzir qual efeito colateral?",
       "options": [
-        "backup externo automático diário",
-        "deleção total em 7 dias",
-        "Reconsumir a semana quando preciso",
-        "nada, é só marketing"
+        "Perder a mensagem quando o consumidor cai",
+        "Trocar a ordem das partições do tópico",
+        "Processar a mesma mensagem duas vezes",
+        "Apagar o offset antes do commit"
       ],
       "correctIndex": 2,
-      "explanation": "Isso: reconsumir a semana passada quando preciso. Volte em retenção contra filas."
+      "explanation": "Processar e confirmar depois garante que nada se perde, mas a queda antes do commit faz a mensagem ser entregue de novo. O consumidor precisa ser idempotente."
     },
     {
       "id": "sk-q4",
-      "question": "Exactly-once pede…",
+      "question": "Em que momento o consumidor exactly-once confirma o offset?",
       "options": [
-        "Nunca existe em sistema algum",
-        "Só o Kafka oferece de fábrica",
-        "Só com RAM suficiente no broker",
-        "Broker e consumidor idempotente"
+        "Antes de ler a mensagem do broker",
+        "Depois de qualquer tentativa, mesmo com erro",
+        "No rebalanceamento, quando perde a partição",
+        "Na mesma transação local do efeito"
       ],
       "correctIndex": 3,
-      "explanation": "Isso: broker mais consumidor idempotente. Volte na escada de semânticas."
+      "explanation": "O offset e o efeito entram na mesma unidade atômica. Se o efeito falha, o offset não avança; se o offset avança, o efeito está gravado."
     },
     {
       "id": "sk-q5",
-      "question": "Pegadinha: 'partição = ordem global'. Vale?",
+      "question": "O que um grupo de consumidores faz quando um membro entra?",
       "options": [
-        "Não: ordem dentro da partição",
-        "Sim, ordem total no cluster",
-        "Sim, com um broker só",
-        "Sim, com SSD rápido"
+        "Rebalanceia as partições entre os membros",
+        "Duplica todas as partições para o novo membro",
+        "Apaga o offset do membro que saiu",
+        "Muda a chave das mensagens já gravadas"
       ],
       "correctIndex": 0,
-      "explanation": "Quase! Ordem vale dentro da partição ou chave, só. Volte no mito da ordem global."
+      "explanation": "O grupo redistribui as partições para incluir o novo membro. Cada partição continua com um único dono, e o offset de cada uma é retomado do último commit."
     },
     {
       "id": "sk-q6",
-      "kind": "ordering",
-      "question": "Ordene o consumo com offset, da leitura ao replay:",
-      "items": [
-        "Ler do offset",
-        "Processar",
-        "Commitar avanço",
-        "Repetir/falhar→replay"
-      ],
+      "question": "Por que uma chave quente derruba o paralelismo do consumo?",
       "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "Porque o broker recusa chaves repetidas",
+        "Porque a chave cai na mesma partição",
+        "Porque o grupo cria uma partição por chave",
+        "Porque o offset deixa de ser monotônico"
       ],
-      "correctIndex": 0,
-      "explanation": "Isso: ler, processar, commitar, e replay na falha. Volte no loop de consumo."
-    },
-    {
       "correctIndex": 1,
-      "explanation": "Isso: ordem só dentro da partição. Volte na frase de entrevista.",
+      "explanation": "A chave define a partição, e uma chave muito usada concentra todo o tráfego numa partição. O restante do grupo fica ocioso."
+    },
+    {
       "id": "sk-q7",
+      "question": "O que o lag do consumidor mede?",
       "options": [
-        "Ordem global em todo o tópico",
-        "Ordem apenas dentro da partição",
-        "Ordem por timestamp de produção",
-        "Ordem alfabética das chaves"
+        "O tempo de vida da mensagem na retenção",
+        "O número de partições do tópico",
+        "A distância entre produzido e confirmado",
+        "A latência de rede entre produtor e broker"
       ],
-      "question": "Quanto a ordem, a partição Kafka garante…"
-    },
-    {
       "correctIndex": 2,
-      "explanation": "Isso: retoma do último commitado e faz replay. Volte em offsets.",
+      "explanation": "O lag é a distância entre a ponta do log e o offset confirmado. Ele mostra o atraso do consumidor e a partição que ficou para trás."
+    },
+    {
       "id": "sk-q8",
+      "kind": "editing",
+      "question": "O consumidor confirma o offset antes do efeito. Qual linha corrige a ordem?",
+      "code": "# bug: confirma antes de processar\nconfirmar_offset(msg.offset)\nprocessar(msg)\n",
+      "language": "python",
       "options": [
-        "Recomeça do fim, ignorando a lacuna inteira",
-        "Perde todo o histórico antigo do tópico",
-        "Retoma do último offset e faz replay",
-        "Precisa recriar o tópico do zero"
+        "confirmar_offset(msg.offset + 1)\nprocessar(msg)",
+        "processar(msg)\nprocessar(msg)  # repete o efeito",
+        "confirmar_offset(msg.offset)  # confirma antes",
+        "processar(msg)\nconfirmar_offset(msg.offset)"
       ],
-      "question": "O consumidor caiu antes de commitar. Ao voltar…"
-    },
-    {
       "correctIndex": 3,
-      "explanation": "Isso: broker mais consumidor idempotente ou transacional. Volte na escada de semânticas.",
-      "id": "sk-q9",
-      "options": [
-        "Basta uma retenção longa no tópico",
-        "Pelo-menos-uma com retries rápidos",
-        "Basta aumentar as partições do tópico",
-        "Consumidor idempotente ou transacional"
-      ],
-      "question": "Exatamente-uma exige…"
+      "explanation": "Processar antes de confirmar evita perder a mensagem na queda. O preço é a repetição, e a idempotência do consumidor fecha a conta."
     },
     {
-      "correctIndex": 0,
-      "explanation": "Perfeito: tópico, partição, offset e exactly-once. Volte nas fichas se trocou algum.",
-      "id": "sk-q10",
+      "id": "sk-q9",
       "kind": "match",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
+      "question": "Ligue cada semântica ao seu risco.",
       "pairs": [
         {
           "id": "p1",
-          "left": "Tópico",
-          "right": "Log nomeado que produtores anexam e consumidores assinam."
+          "left": "Confirma antes de processar",
+          "right": "Pode perder"
         },
         {
           "id": "p2",
-          "left": "Partição",
-          "right": "Fatia ordenada de um tópico com ordem por chave."
+          "left": "Processa antes de confirmar",
+          "right": "Pode duplicar"
         },
         {
           "id": "p3",
-          "left": "Offset",
-          "right": "Marcador cuja confirmação registra progresso e permite replay."
+          "left": "Efeito e offset na mesma transação",
+          "right": "Custo e escopo"
         },
         {
           "id": "p4",
-          "left": "Exactly-once",
-          "right": "Cada evento contando uma vez via broker mais consumidor idempotente."
+          "left": "Reler offsets antigos",
+          "right": "Depende da retenção"
         }
       ],
-      "question": "Ligue cada termo de streaming ao seu resumo:"
+      "correctIndex": 0,
+      "explanation": "Cada semântica troca um risco por outro. A escolha depende do custo de perder e do custo de duplicar para a operação."
+    },
+    {
+      "id": "sk-q10",
+      "kind": "ordering",
+      "question": "Ordene a vida de uma mensagem em uma partição.",
+      "items": [
+        "O produtor escolhe a chave e envia a mensagem.",
+        "O broker grava a mensagem no fim da partição e atribui um offset.",
+        "O consumidor lê a partir do seu offset confirmado.",
+        "O consumidor processa e grava o efeito de forma idempotente.",
+        "O consumidor confirma o offset seguinte e o lag diminui."
+      ],
+      "correctIndex": 0,
+      "explanation": "A mensagem nasce no produtor, recebe offset, é lida, processada e confirmada. A posição do commit é o que define a semântica de entrega."
     }
   ],
   "armazenamento-distribuido": [
     {
       "id": "ad-q1",
-      "question": "O GFS separa…",
+      "question": "No GFS, qual é o papel do mestre de metadados?",
       "options": [
-        "Metadados (mestre) de dados (chunks)",
-        "Nada: é um sistema monolítico",
-        "Leitura de escrita no mesmo nó",
-        "Tudo junto no mesmo servidor"
+        "Dizer ao cliente onde cada chunk está",
+        "Guardar o conteúdo de todos os chunks",
+        "Executar a aplicação que lê o arquivo",
+        "Compactar os chunks antes de gravar"
       ],
       "correctIndex": 0,
-      "explanation": "Isso: metadados no mestre, bytes nos chunks. Volte na arquitetura do GFS."
+      "explanation": "O mestre guarda o mapa de chunks e a localização, não os dados. O cliente pergunta onde está e lê direto do servidor de dados."
     },
     {
       "id": "ad-q2",
-      "question": "Chunk de 64MB ajuda porque…",
+      "question": "Por que o GFS usa chunks de 64 MB e não blocos pequenos?",
       "options": [
-        "É mais rápido de transmitir",
-        "Metadados cabem na RAM do mestre",
-        "É mais seguro contra falhas",
-        "Usa menos espaço em disco"
+        "Para impedir que o cliente leia o arquivo inteiro",
+        "Para reduzir metadados e chamadas ao mestre",
+        "Para garantir que cada chunk caiba em um único rack",
+        "Para eliminar a necessidade de checksum"
       ],
       "correctIndex": 1,
-      "explanation": "Isso: os metadados passam a caber na RAM do mestre. Volte no tamanho do chunk."
+      "explanation": "Chunks grandes reduzem o tamanho do mapa de metadados e o número de consultas. O preço é maior desperdício no final de arquivos pequenos."
     },
     {
       "id": "ad-q3",
-      "question": "Sem mestre, o Dynamo decide por…",
+      "question": "O que a replicação rack-aware evita?",
       "options": [
-        "líder fixo",
-        "sorteio",
-        "Quorum no anel",
-        "votação manual"
+        "Que o mesmo chunk seja lido por dois clientes",
+        "Que o mestre precise de um snapshot",
+        "Que um rack derrube todas as cópias",
+        "Que o objeto seja sobrescrito no lugar"
       ],
       "correctIndex": 2,
-      "explanation": "Isso: quórum no anel. Volte em Dynamo contra GFS."
+      "explanation": "Colocar réplicas em racks diferentes garante que a falha de um rack não leve todas as cópias do chunk. Réplica no mesmo rack é cópia de conveniência, não de durabilidade."
     },
     {
       "id": "ad-q4",
-      "question": "Objeto S3 é…",
+      "question": "Qual é a diferença entre bloco do HDFS e objeto do S3?",
       "options": [
-        "Editável no lugar, como arquivo",
-        "Local ao servidor que o criou",
-        "Temporário até o próximo job",
-        "Imutável: sobrescrever cria versão nova"
+        "O bloco é imutável e o objeto é editável",
+        "O bloco não pode ser replicado e o objeto pode",
+        "O objeto exige um NameNode e o bloco não",
+        "O bloco é do arquivo; o objeto tem chave"
       ],
       "correctIndex": 3,
-      "explanation": "Isso: imutável e versionável, sobrescrever cria versão. Volte na imutabilidade."
+      "explanation": "O HDFS organiza arquivos em blocos; o S3 organiza objetos por bucket e chave. O objeto é imutável e não tem hierarquia de diretórios."
     },
     {
       "id": "ad-q5",
-      "question": "Pegadinha: '11 noves = nunca perde'. Vale?",
+      "question": "Onde mora o risco quando o mestre de metadados falha?",
       "options": [
-        "Durabilidade estatística, não mágica",
-        "Só com MFA e senha forte",
-        "Sim, garantido pelo provedor",
-        "Só no plano pago da nuvem"
+        "No índice, que diz onde cada chunk está",
+        "Nos dados, que são apagados do disco",
+        "Na rede, que perde os pacotes TCP",
+        "No cliente, que esquece o nome do arquivo"
       ],
       "correctIndex": 0,
-      "explanation": "Quase! Onze noves são estatística mais versão, réplica e backup. Volte na conta de durabilidade."
+      "explanation": "Os dados continuam no disco, mas sem o mapa ninguém sabe quais chunks formam qual arquivo. Por isso o metadado é replicado e o log é gravado antes de aplicar."
     },
     {
       "id": "ad-q6",
-      "kind": "ordering",
-      "question": "Ordene a leitura no GFS, do mestre ao checksum:",
-      "items": [
-        "Perguntar chunk ao mestre",
-        "Contatar o dono",
-        "Ler réplica próxima",
-        "Verificar checksum"
-      ],
+      "question": "O que a durabilidade de onze noves do S3 não cobre?",
       "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "A falha simultânea de vários discos",
+        "A exclusão acidental pelo operador",
+        "A corrupção de um setor do disco",
+        "A substituição de um rack inteiro"
       ],
-      "correctIndex": 0,
-      "explanation": "Isso: localizar, contatar, ler a mais próxima e verificar. Volte no caminho de leitura."
-    },
-    {
       "correctIndex": 1,
-      "explanation": "Isso: guarda o mapa arquivo-para-chunks e localizações. Volte no mestre do GFS.",
+      "explanation": "Durabilidade mede a probabilidade de perda por falha de infraestrutura. Exclusão acidental, erro de software e credencial vazada são outra categoria de risco."
+    },
+    {
       "id": "ad-q7",
+      "question": "Para que serve o checksum por chunk na leitura?",
       "options": [
-        "Guardar todos os bytes de cada arquivo",
-        "Guardar o mapa de arquivos para chunks",
-        "Executar os jobs de MapReduce",
-        "Servir as leituras de objetos por chave"
+        "Para comprimir o chunk antes de enviar",
+        "Para escolher o rack mais próximo do cliente",
+        "Para detectar corrupção silenciosa",
+        "Para decidir se o chunk precisa de outra réplica"
       ],
-      "question": "No GFS, o mestre…"
-    },
-    {
       "correctIndex": 2,
-      "explanation": "Isso: objetos imutáveis versionados. Volte no casamento forma-acesso.",
+      "explanation": "O checksum é recalculado na leitura e comparado ao valor gravado. Se divergir, o chunk está corrompido e o sistema busca outra réplica."
+    },
+    {
       "id": "ad-q8",
+      "kind": "editing",
+      "question": "O código grava a réplica no mesmo rack. Qual linha corrige a colocação?",
+      "code": "# errado: as três réplicas caem no mesmo rack\nreplicas = [nos[0], nos[1], nos[2]]\n",
+      "language": "python",
       "options": [
-        "Tabela relacional com 2PC",
-        "Anel com quorum forte por escrita",
-        "Objetos imutáveis versionados",
-        "Chunks mutáveis com travas globais"
+        "replicas = [nos[0], nos[0], nos[1]]",
+        "replicas = [nos[0], nos[2], nos[2]]",
+        "replicas = nos[:3]  # primeiros nós",
+        "replicas = escolher_um_no_por_rack(3)"
       ],
-      "question": "Fotos raramente alteradas combinam com…"
-    },
-    {
       "correctIndex": 3,
-      "explanation": "Isso: estatística de durabilidade com réplicas, versões e backup, não promessa absoluta. Volte na durabilidade.",
-      "id": "ad-q9",
-      "options": [
-        "Um sinônimo de consistência linearizável",
-        "A promessa de que nenhum dado jamais se perde",
-        "Uma garantia de disponibilidade de 100%",
-        "Estatística de durabilidade com réplicas e backup"
-      ],
-      "question": "Os onze noves significam de fato…"
+      "explanation": "A colocação correta escolhe um nó de cada rack, para que a falha de um rack não derrube todas as cópias do chunk."
     },
     {
+      "id": "ad-q9",
+      "kind": "ordering",
+      "question": "Ordene a leitura de um arquivo no GFS.",
+      "items": [
+        "O cliente pergunta ao mestre onde estão os chunks do arquivo.",
+        "O mestre devolve a lista de servidores de dados por chunk.",
+        "O cliente escolhe o servidor mais próximo e pede o chunk.",
+        "O servidor lê o disco e confere o checksum.",
+        "O cliente recebe o chunk e monta o arquivo."
+      ],
       "correctIndex": 0,
-      "explanation": "Perfeito: chunk, metadados, anel e objeto. Volte nas fichas se trocou algum.",
+      "explanation": "A leitura separa metadado de dado: o mestre indica o caminho, o servidor entrega o chunk e o cliente monta. É essa separação que deixa o mestre pequeno."
+    },
+    {
       "id": "ad-q10",
       "kind": "match",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
+      "question": "Ligue cada sistema ao seu contrato principal.",
       "pairs": [
         {
           "id": "p1",
-          "left": "Chunk",
-          "right": "Bloco grande de tamanho fixo, 64MB no GFS."
+          "left": "Chunks com mestre de metadados",
+          "right": "Arquivo em escala"
         },
         {
           "id": "p2",
-          "left": "Metadados",
-          "right": "Mapa arquivo-para-chunks guardado pelo mestre em RAM."
+          "left": "Blocos com NameNode e DataNodes",
+          "right": "Arquivo aberto"
         },
         {
           "id": "p3",
-          "left": "Anel",
-          "right": "Anel de hash onde o quorum substitui o mestre."
+          "left": "Anel com quórum e versionamento",
+          "right": "Key-value disponível"
         },
         {
           "id": "p4",
-          "left": "Objeto",
-          "right": "Unidade imutável de chave-para-blob com versionamento."
+          "left": "Objeto imutável por bucket e chave",
+          "right": "Storage como serviço"
         }
       ],
-      "question": "Ligue cada termo do armazenamento ao seu resumo:"
+      "correctIndex": 0,
+      "explanation": "Cada sistema escolhe o que representar: arquivo, arquivo aberto, chave-valor ou objeto. A escolha muda o contrato, não o problema da réplica."
     }
   ],
   "transacoes-saga": [
     {
       "id": "ts-q1",
-      "question": "2PC trava porque…",
+      "question": "Por que o 2PC pode bloquear recursos por tempo indeterminado?",
       "options": [
-        "Segura lock até o commit global",
-        "Usa disco duas vezes em cada fase",
-        "É um protocolo velho, dos anos 1980",
-        "É lento por natureza"
+        "Porque o coordenador cai após o prepare",
+        "Porque os participantes nunca confirmam o prepare",
+        "Porque o banco não grava no WAL durante o 2PC",
+        "Porque a rede sempre perde a mensagem de commit"
       ],
       "correctIndex": 0,
-      "explanation": "Isso: participantes seguram locks até o veredito global. Volte no bloqueio do 2PC."
+      "explanation": "Depois do prepare, o participante segura locks e não pode decidir sozinho. Se o coordenador cai, ele espera até a recuperação ou a intervenção."
     },
     {
       "id": "ts-q2",
-      "question": "Saga desfaz com…",
+      "question": "O que uma saga faz quando um passo falha no meio?",
       "options": [
-        "Rollback global único no fim",
-        "Transação de compensação por passo",
-        "Reboot dos serviços envolvidos",
-        "Restore de backup do banco"
+        "Executa rollback global em todos os bancos",
+        "Aciona compensações dos passos já confirmados",
+        "Repete o passo até ele funcionar, sem limite",
+        "Apaga o log para não deixar rastro"
       ],
       "correctIndex": 1,
-      "explanation": "Isso: uma transação de compensação por passo. Volte no desenho da compensação."
+      "explanation": "A saga não tem rollback global. Ela executa a compensação de cada passo confirmado, em ordem inversa, para desfazer o efeito."
     },
     {
       "id": "ts-q3",
-      "question": "Coreografia e orquestração se diferenciam em…",
+      "question": "Qual problema o padrão outbox resolve?",
       "options": [
-        "Na linguagem de programação usada",
-        "No banco de dados escolhido",
-        "Sem maestro: serviços reagem a eventos",
-        "Na velocidade de execução"
+        "A latência entre o banco e o cliente",
+        "A falta de índice na tabela de pedidos",
+        "A escrita dupla entre banco e fila",
+        "O lock global do two-phase commit"
       ],
       "correctIndex": 2,
-      "explanation": "Isso: coreografia não tem maestro, eventos movem os serviços. Volte nos dois estilos."
+      "explanation": "O outbox grava o evento na mesma transação local do dado. A publicação acontece depois, e o evento não existe sem o dado nem o contrário."
     },
     {
       "id": "ts-q4",
-      "question": "Outbox resolve…",
+      "question": "Por que a compensação precisa ser idempotente?",
       "options": [
-        "A lentidão do banco de dados",
-        "O particionamento das tabelas",
-        "A autenticação entre serviços",
-        "O dual-write: banco e evento juntos"
+        "Porque o cliente pode executar o passo duas vezes",
+        "Porque o banco não aceita duas transações iguais",
+        "Porque o coordenador ordena os passos ao contrário",
+        "Porque o retry reenvia a compensação"
       ],
       "correctIndex": 3,
-      "explanation": "Isso: dual-write, banco e evento saem juntos ou nada. Volte no dual-write."
+      "explanation": "A compensação também pode falhar e ser repetida. Sem idempotência, o estorno acontece duas vezes e o efeito oposto fica maior que o original."
     },
     {
       "id": "ts-q5",
-      "question": "Pegadinha: 'saga é ACID'. É?",
+      "question": "Qual é a diferença entre rollback e compensação?",
       "options": [
-        "Não: é eventual, com compensação",
-        "Sim, se a saga usar 2PC no final",
-        "Só quando há orquestrador no comando",
-        "Sim, totalmente ACID como o banco"
+        "O rollback age no local; a compensação é nova ação",
+        "O rollback desfaz o que foi confirmado; a compensação desfaz o não confirmado",
+        "Os dois são sinônimos em banco distribuído",
+        "A compensação só existe quando há um único serviço"
       ],
       "correctIndex": 0,
-      "explanation": "Quase! Sagas trocam isolamento por progresso com compensação. Volte no contrato honesto."
+      "explanation": "O rollback desfaz o que ainda não foi confirmado. A compensação é uma nova transação que neutraliza um efeito já confirmado, com a sua própria falha possível."
     },
     {
       "id": "ts-q6",
-      "kind": "ordering",
-      "question": "Ordene a saga de compra, da reserva à compensação:",
-      "items": [
-        "Reservar estoque",
-        "Cobrar pagamento",
-        "Emitir entrega",
-        "Falhou? compensar"
-      ],
+      "question": "Um consumidor recebe o mesmo evento de pagamento duas vezes. Qual proteção evita a cobrança dupla?",
       "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "Aumentar o timeout do consumidor",
+        "Uma chave de idempotência por evento",
+        "Apagar a fila depois da primeira leitura",
+        "Usar um único consumidor no grupo"
       ],
-      "correctIndex": 0,
-      "explanation": "Isso: reservar, cobrar, despachar, e compensar ao contrário. Volte no fluxo da saga."
-    },
-    {
       "correctIndex": 1,
-      "explanation": "Isso: sequência de transações locais com compensações. Volte em sagas.",
+      "explanation": "A chave de idempotência identifica o evento. O consumidor procura a chave antes de executar e devolve o resultado anterior na repetição."
+    },
+    {
       "id": "ts-q7",
+      "kind": "editing",
+      "question": "O consumidor processa o evento antes de verificar a chave. Qual linha corrige a ordem?",
+      "code": "# bug: cobra antes de checar se o evento já foi processado\nevento = fila.pop()\ncobrar(evento)\nregistrar(evento)\n",
+      "language": "python",
       "options": [
-        "Commit atômico com travas globais no banco",
-        "Sequência de transações locais compensáveis",
-        "Protocolo de eleição de líder entre os nós",
-        "Um log replicado por quorum entre nós"
+        "evento = fila.pop()\ncobrar(evento)\ncobrar(evento)\nregistrar(evento)\n# cobra duas vezes",
+        "evento = fila.pop()\nregistrar(evento)\ncobrar(evento)\n# registra antes de cobrar o efeito",
+        "evento = fila.pop()\nif evento.id in processados:\n    return\ncobrar(evento)\nregistrar(evento)",
+        "evento = fila.pop()\ncobrar(evento)\n# sem consultar a chave de idempotência"
       ],
-      "question": "O que é uma saga?"
-    },
-    {
       "correctIndex": 2,
-      "explanation": "Isso: roda as compensações ao contrário, reembolsa e solta o estoque. Volte no caminho de falha.",
+      "explanation": "A verificação da chave vem antes do efeito. Se o evento já está registrado, o consumidor devolve o resultado e não cobra de novo."
+    },
+    {
       "id": "ts-q8",
-      "options": [
-        "Segurar as travas até o coordenador voltar",
-        "Esperar o timeout e tentar o commit global",
-        "Rodar as compensações: reembolsar e soltar",
-        "Recobrar o cartão até vir a aprovação"
-      ],
-      "question": "O pagamento falhou após reservar o estoque. A saga…"
-    },
-    {
-      "correctIndex": 3,
-      "explanation": "Isso: sagas trocam isolamento por progresso com compensação. Volte no contrato honesto.",
-      "id": "ts-q9",
-      "options": [
-        "Sagas oferecem isolamento ACID completo e total",
-        "O 2PC nunca bloqueia nenhum recurso, em nenhum caso",
-        "O outbox publica eventos sem transação local",
-        "Sagas trocam isolamento por progresso e compensação"
-      ],
-      "question": "Sobre sagas e 2PC, é verdade que…"
-    },
-    {
-      "correctIndex": 0,
-      "explanation": "Perfeito: 2PC, saga, compensação e outbox. Volte nas fichas se trocou algum.",
-      "id": "ts-q10",
       "kind": "match",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
+      "question": "Associe cada padrão à sua função.",
       "pairs": [
         {
           "id": "p1",
-          "left": "2PC",
-          "right": "Protocolo de commit atômico com fases de prepare e commit."
+          "left": "Coordenador decide commit ou abort",
+          "right": "Atomicidade entre serviços"
         },
         {
           "id": "p2",
-          "left": "Saga",
-          "right": "Sequência de transações locais com compensações, sem travas globais."
+          "left": "Passos locais com compensação",
+          "right": "Fluxo longo sem lock"
         },
         {
           "id": "p3",
-          "left": "Compensação",
-          "right": "Transação que desfaz semanticamente um passo concluído."
+          "left": "Evento gravado com o dado",
+          "right": "Escrita dupla resolvida"
         },
         {
           "id": "p4",
-          "left": "Outbox",
-          "right": "Padrão que persiste eventos com os dados para publicar juntos."
+          "left": "Repetir sem duplicar efeito",
+          "right": "Retry seguro"
         }
       ],
-      "question": "Ligue cada termo de transação ao seu resumo:"
+      "correctIndex": 0,
+      "explanation": "Os quatro padrões resolvem partes diferentes do mesmo problema: decidir, compensar, publicar e repetir. Nenhum deles sozinho fecha a compra."
+    },
+    {
+      "id": "ts-q9",
+      "kind": "ordering",
+      "question": "Ordene uma saga de compra que falha no passo de nota fiscal.",
+      "items": [
+        "Reservar o estoque e gravar o evento na outbox.",
+        "Cobrar o pagamento e registrar a aprovação.",
+        "Tentar emitir a nota fiscal e receber a falha.",
+        "Compensar o pagamento com estorno idempotente.",
+        "Compensar o estoque liberando a reserva."
+      ],
+      "correctIndex": 0,
+      "explanation": "A ordem executa os passos e desfaz de trás para frente. Se o estorno falhar, o retry precisa encontrar a mesma chave e não estornar duas vezes."
+    },
+    {
+      "id": "ts-q10",
+      "kind": "match",
+      "question": "Ligue cada termo ao seu papel.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Conduz o prepare e a decisão do 2PC",
+          "right": "Ponto de bloqueio"
+        },
+        {
+          "id": "p2",
+          "left": "Ação oposta a um passo já confirmado",
+          "right": "Desfaz com nova transação"
+        },
+        {
+          "id": "p3",
+          "left": "Tabela de eventos na transação local",
+          "right": "Evita escrita dupla"
+        },
+        {
+          "id": "p4",
+          "left": "Identifica a repetição do evento",
+          "right": "Protege o consumidor"
+        }
+      ],
+      "correctIndex": 0,
+      "explanation": "Cada termo cobre uma falha diferente do caminho. A chave protege a repetição, a outbox protege a publicação, a compensação protege o efeito e o coordenador concentra o bloqueio."
     }
   ],
   "kubernetes-basico": [
@@ -26828,321 +26642,145 @@
   "replicacao-consistencia": [
     {
       "id": "rc17-q1",
-      "kind": "multiple",
-      "question": "Em um sistema com N réplicas, o que é quórum?",
+      "question": "O que a consistência eventual promete?",
       "options": [
-        "O número de clientes que o cluster consegue atender ao mesmo tempo",
-        "O número total de réplicas que o cluster mantém vivas em produção",
-        "O tempo máximo que uma operação pode esperar pela resposta de uma réplica",
-        "O mínimo de réplicas cujas respostas contam para aceitar uma operação"
+        "Que as réplicas convergem sem escritas",
+        "Que toda leitura vê a última escrita, sempre",
+        "Que a escrita só confirma depois de todas as réplicas",
+        "Que o cliente nunca lê de uma réplica atrasada"
       ],
-      "correctIndex": 3,
-      "explanation": "Quórum é o mínimo de réplicas que precisam responder para a operação valer; N é apenas o total de cópias existentes."
+      "correctIndex": 0,
+      "explanation": "Eventual promete convergência sem prazo curto: se as escritas pararem, as réplicas chegam ao mesmo valor. Não promete que a próxima leitura vê a escrita anterior."
     },
     {
       "id": "rc17-q2",
-      "kind": "multiple",
-      "question": "Com N = 3, W = 2 e R = 2, por que toda leitura enxerga a última escrita?",
+      "question": "Com N=5, W=3 e R=3, o que a leitura garante?",
       "options": [
-        "Porque R + W > N garante que leitura e escrita se cruzam em alguma réplica",
-        "Porque as réplicas sincronizam seus relógios por hardware de precisão",
-        "Porque o líder encaminha toda leitura para si mesmo antes de responder",
-        "Porque os dados replicados são imutáveis depois que alguém os escreve"
+        "Que ela consulta todas as réplicas do cluster",
+        "Que uma réplica tem a última escrita",
+        "Que a escrita espera as cinco réplicas confirmarem",
+        "Que o líder responde mesmo com a rede partida"
       ],
-      "correctIndex": 0,
-      "explanation": "2 + 2 supera 3, então todo conjunto de leitura cruza todo conjunto de escrita; basta escolher a versão mais nova."
+      "correctIndex": 1,
+      "explanation": "W + R = 6 > N = 5, então os conjuntos se intersectam em pelo menos uma réplica. Essa réplica tem a última escrita, e a leitura a encontra."
     },
     {
       "id": "rc17-q3",
-      "kind": "multiple",
-      "question": "Qual modelo exige que toda operação pareça ocorrer em um único instante, na ordem real do tempo?",
+      "question": "Qual topologia aceita escrita em mais de um nó e por isso precisa de resolução de conflito?",
       "options": [
-        "Consistência eventual",
-        "Linearizabilidade",
-        "Consistência causal",
-        "Read-your-writes"
+        "Líder-seguidor com leitura no seguidor",
+        "Primário-secundário com failover manual",
+        "Multi-líder com escrita em qualquer região",
+        "Líder único com fila de replicação assíncrona"
       ],
-      "correctIndex": 1,
-      "explanation": "Linearizabilidade dá a cada operação um ponto único na linha do tempo, respeitando a ordem real em que foram chamadas."
+      "correctIndex": 2,
+      "explanation": "Multi-líder aceita escrita em vários nós, então duas escritas concorrentes podem divergir. A resolução de conflito é parte do desenho, não um detalhe."
     },
     {
       "id": "rc17-q4",
-      "kind": "multiple",
-      "question": "O que a consistência eventual promete?",
+      "question": "O que é lag de replicação?",
       "options": [
-        "Que toda leitura enxerga sempre a última escrita confirmada no sistema",
-        "Que o sistema nunca fica indisponível, nem mesmo durante partição de rede",
-        "Que, se as escritas pararem, todas as réplicas convergem para o mesmo valor",
-        "Que os efeitos nunca são visíveis antes das suas causas correspondentes"
+        "A diferença de relógio entre líder e seguidor",
+        "O tempo que o cliente espera na fila do banco",
+        "A perda de uma transação no caminho de rede",
+        "O atraso entre líder e seguidor"
       ],
-      "correctIndex": 2,
-      "explanation": "Eventual garante convergência quando o fluxo de escritas cessa; durante o processo as leituras podem variar."
+      "correctIndex": 3,
+      "explanation": "Lag é o atraso de aplicação do log no seguidor. Ele não é perda de dado: a escrita está no líder, mas ainda não apareceu na cópia que atendeu a leitura."
     },
     {
       "id": "rc17-q5",
-      "kind": "multiple",
-      "question": "O usuário troca a foto de perfil, recarrega e vê a foto antiga; recarrega de novo e vê a nova. Qual é a causa mais provável?",
+      "question": "Por que W + R = N não garante leitura da última escrita?",
       "options": [
-        "A escrita foi rejeitada pelo líder e nunca chegou às réplicas",
-        "O disco de uma das réplicas corrompeu o arquivo da foto",
-        "O navegador do usuário precisa limpar o cache a cada troca",
-        "A primeira leitura após a escrita caiu numa réplica atrasada"
+        "Porque a interseção dos conjuntos pode ser vazia",
+        "Porque o líder pode recusar a leitura antes do commit",
+        "Porque o seguidor sempre responde a versão mais nova",
+        "Porque o quórum só vale para escrita, não para leitura"
       ],
-      "correctIndex": 3,
-      "explanation": "A escrita foi aceita, mas a leitura seguinte foi roteada para uma réplica que ainda não tinha reaplicado a mudança."
+      "correctIndex": 0,
+      "explanation": "Com W + R = N, os conjuntos podem ser disjuntos. A leitura pode consultar réplicas que não têm a escrita mais recente, e a garantia desaparece."
     },
     {
       "id": "rc17-q6",
-      "kind": "multiple",
-      "question": "Com N = 3, qual configuração prioriza leitura rápida e aceita risco de dado obsoleto?",
+      "question": "Qual é a diferença entre durabilidade e consistência?",
       "options": [
-        "W = 1 e R = 1",
-        "W = 2 e R = 2",
-        "W = 3 e R = 3",
-        "W = 2 e R = 3"
+        "Durabilidade vale para disco; consistência vale para memória",
+        "Durabilidade contra perda; consistência contra leitura errada",
+        "Consistência protege contra perda; durabilidade protege contra atraso",
+        "As duas são sinônimos de quórum em banco distribuído"
       ],
-      "correctIndex": 0,
-      "explanation": "W = 1 e R = 1 responde rápido, mas 1 + 1 não supera 3: não há cruzamento garantido entre leitura e escrita."
+      "correctIndex": 1,
+      "explanation": "A escrita pode estar durável em uma réplica e invisível nas outras. Durabilidade é sobre não perder; consistência é sobre qual versão o leitor enxerga."
     },
     {
       "id": "rc17-q7",
-      "kind": "multiple",
-      "question": "Como garantir read-your-writes para um cliente específico?",
+      "question": "O cliente atualizou o perfil e a próxima leitura caiu numa réplica atrasada. Qual é o nome da anomalia?",
       "options": [
-        "Elevar W para N em todas as escritas que aquele cliente fizer no sistema",
-        "Rotear a leitura para uma réplica que já reaplicou a última escrita daquele cliente",
-        "Desligar a replicação enquanto aquele cliente permanecer conectado no sistema",
-        "Aceitar consistência eventual para aquele cliente e não prometer nada além"
+        "Leitura monotônica invertida",
+        "Consistência eventual forte",
+        "Read-your-writes violado",
+        "Prefixo consistente quebrado"
       ],
-      "correctIndex": 1,
-      "explanation": "Basta levar na sessão a posição da última escrita e só ler de réplicas que já chegaram até ali."
+      "correctIndex": 2,
+      "explanation": "Read-your-writes é a garantia de que o cliente enxerga a própria escrita. A réplica atrasada quebrou exatamente essa promessa."
     },
     {
       "id": "rc17-q8",
-      "kind": "multiple",
-      "question": "Durante uma partição de rede, o que um sistema do lado AP (disponível sob partição) tipicamente faz?",
+      "kind": "editing",
+      "question": "A leitura usa quórum, mas a condição está errada. Qual linha garante W + R > N?",
+      "code": "# n=3, w=2, r=1: a leitura pode não ver a última escrita\nif w + r >= n:\n    print(\"quorum forte\")\n",
+      "language": "python",
       "options": [
-        "Recusa toda escrita até que a rede entre os datacenters volte ao normal",
-        "Converge instantaneamente entre todas as réplicas que ficaram isoladas",
-        "Aceita escritas nos nós isolados e depois precisa reconciliar divergências",
-        "Mantém linearizabilidade estrita em troca de mais latência nas operações"
+        "if w + r == n:",
+        "if w + r < n:",
+        "if w + r != n:",
+        "if w + r > n:"
       ],
-      "correctIndex": 2,
-      "explanation": "O lado AP responde sempre, mas escritas concorrentes em partições separadas divergem e exigem reconciliação depois."
+      "correctIndex": 3,
+      "explanation": "A garantia exige interseção não vazia, e isso é w + r > n. Com w + r == n os conjuntos podem ser disjuntos, e a leitura não vê a última escrita."
     },
     {
       "id": "rc17-q9",
       "kind": "ordering",
-      "question": "Ordene o caminho de uma escrita até ela poder ser lida com garantia de quórum.",
+      "question": "Ordene o caminho de uma leitura que precisa enxergar a própria escrita.",
       "items": [
-        "O cliente envia a escrita ao líder, que a registra com um número de versão.",
-        "O líder encaminha a escrita às outras réplicas e espera W confirmações.",
-        "A escrita é considerada aceita e o resultado volta ao cliente.",
-        "Uma leitura contata R réplicas, escolhe a versão mais nova e responde."
-      ],
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "O cliente escreve no líder e recebe a versão gravada.",
+        "O cliente guarda a versão na sessão.",
+        "A leitura chega à réplica com a versão mínima exigida.",
+        "A réplica atrasada não atende e a leitura espera ou vai ao líder.",
+        "O cliente recebe uma versão maior ou igual à que guardou."
       ],
       "correctIndex": 0,
-      "explanation": "Sem W confirmações a escrita não vale, e a leitura só encontra a versão nova porque os conjuntos de R e W se cruzam."
+      "explanation": "O caminho prende a leitura à versão da escrita. Sem esse mínimo, a réplica atrasada responde e o cliente volta no tempo."
     },
     {
       "id": "rc17-q10",
       "kind": "match",
-      "question": "Relacione cada modelo à garantia que ele realmente entrega.",
+      "question": "Ligue cada topologia à sua característica principal.",
       "pairs": [
         {
           "id": "p1",
-          "left": "Linearizabilidade",
-          "right": "Toda operação parece ocorrer em um instante único, na ordem real do tempo."
+          "left": "Um nó escreve e os outros aplicam o log",
+          "right": "Simples, com lag"
         },
         {
           "id": "p2",
-          "left": "Consistência causal",
-          "right": "Um efeito nunca é observado antes da causa que o produziu."
+          "left": "Vários nós aceitam escrita e precisam de merge",
+          "right": "Conflito explícito"
         },
         {
           "id": "p3",
-          "left": "Consistência eventual",
-          "right": "Cessando as escritas, todas as réplicas convergem para o mesmo valor."
+          "left": "Quórum decide leitura e escrita",
+          "right": "Aritmética de conjunto"
         },
         {
           "id": "p4",
-          "left": "Read-your-writes",
-          "right": "O cliente sempre lê a própria escrita mais recente."
+          "left": "Seguidor atende leitura sem prometer a última versão",
+          "right": "Lag no produto"
         }
       ],
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
       "correctIndex": 0,
-      "explanation": "Cada modelo define um nível diferente de visibilidade; confundir read-your-writes com linearizabilidade é a troca mais comum."
-    }
-  ],
-  "mensageria-streaming": [
-    {
-      "id": "ms17-q1",
-      "question": "Qual é a diferença estrutural entre o Kafka e uma fila de mensagens clássica?",
-      "options": [
-        "Nos dois modelos o broker apaga a mensagem imediatamente, assim que o consumidor confirma o recebimento.",
-        "O Kafka mantém as mensagens em memória e as descarta todas quando o broker reinicia por causa de uma falha.",
-        "A fila clássica guarda todo o histórico em disco, enquanto o Kafka apaga cada mensagem assim que ela é consumida.",
-        "O Kafka anexa registros a um log imutável e consumir avança um cursor; a fila clássica apaga a mensagem consumida."
-      ],
-      "correctIndex": 3,
-      "explanation": "O log append-only é a diferença central: o Kafka não apaga a mensagem a pedido do consumidor, então retenção e replay passam a ser possíveis.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ms17-q2",
-      "question": "Dois eventos do mesmo pedido foram gravados com a mesma chave em um tópico com oito partições. O que o Kafka garante?",
-      "options": [
-        "Ordem só dentro da partição que recebeu os dois; a mesma chave cai sempre nela",
-        "Ordem global entre todas as partições do tópico, garantida pelo hash da chave",
-        "Nenhuma ordem sequer, nem mesmo dentro de uma única partição do tópico",
-        "Ordem global, desde que o produtor configure acks=all em todas as gravações"
-      ],
-      "correctIndex": 0,
-      "explanation": "A ordem do Kafka é por partição. Como a chave faz o hash para o mesmo destino, eventos com a mesma chave mantêm a ordem relativa entre si.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ms17-q3",
-      "question": "Um consumidor processa o lote e só depois confirma o offset. Qual semântica de entrega ele implementa?",
-      "options": [
-        "At-most-once, porque a confirmação do offset só acontece depois do processamento",
-        "At-least-once: queda entre processar e confirmar gera reprocessamento, e pode duplicar",
-        "Exactly-once, porque o offset nunca pode ficar à frente do processamento feito",
-        "Nenhuma, porque sem transações o Kafka não oferece garantia de entrega nenhuma"
-      ],
-      "correctIndex": 1,
-      "explanation": "Processar antes de confirmar garante que nada se perde, ao custo de duplicar sempre que a falha cai na janela entre as duas operações.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ms17-q4",
-      "question": "Um grupo de consumidores com doze instâncias lê um tópico com oito partições. O que acontece?",
-      "options": [
-        "As doze instâncias dividem as oito partições, então cada partição é lida por uma instância e meia",
-        "O grupo é rejeitado de imediato e o coordenador recusa as instâncias excedentes do grupo",
-        "Apenas oito instâncias recebem uma partição cada; as quatro restantes ficam ociosas sem processar nada",
-        "O Kafka cria automaticamente as quatro partições que faltam, só para acomodar as instâncias"
-      ],
-      "correctIndex": 2,
-      "explanation": "Cada partição é atribuída a exatamente um membro do grupo, então o paralelismo de leitura é limitado pelo número de partições.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ms17-q5",
-      "question": "O time afirma que o pipeline é exactly-once de ponta a ponta porque o broker está com transações habilitadas, mas o consumidor grava em um Postgres externo. Qual é a lacuna?",
-      "options": [
-        "É só questão de configuração: basta trocar o isolation.level do consumidor para read_committed e tudo fecha",
-        "Nenhuma lacuna: as transações habilitadas no broker cobrem também qualquer sistema externo acessado por JDBC",
-        "A lacuna está apenas no lado do produtor, que precisa usar acks=all para fechar a garantia de ponta a ponta",
-        "A transação do broker não cobre a escrita no Postgres; sem idempotência no destino, um reprocessamento duplica o registro"
-      ],
-      "correctIndex": 3,
-      "explanation": "A transação do Kafka cobre escrita em tópicos e commit de offset. Ao cruzar para um sistema externo, a garantia de ponta a ponta depende de idempotência no consumidor.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ms17-q6",
-      "question": "Um grupo entra em rebalanceamento contínuo e a leitura fica parada. O consumidor leva 90 segundos por lote e o timeout de sessão é de 30 segundos. Qual é a correção mais direta?",
-      "options": [
-        "Encurtar o lote processado por poll ou ampliar o timeout, para o membro não ser expulso no meio",
-        "Aumentar o número de partições do tópico, para diluir o lote entre mais instâncias do grupo",
-        "Desativar o auto-commit e deixar o offset avançar sozinho pelo broker, sem confirmação",
-        "Mover o consumidor para o mesmo host em que roda o broker, para cortar a latência de rede"
-      ],
-      "correctIndex": 0,
-      "explanation": "O grupo rebalanceia porque o membro é considerado morto no meio do lote. Encurtar o trabalho por poll ou ampliar o timeout remove a causa do ciclo.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ms17-q7",
-      "question": "Um tópico de estado guarda o saldo atual de cada conta. Um consumidor novo precisa reconstruir o estado completo sem ler anos de eventos. Qual configuração atende?",
-      "options": [
-        "Retenção por tempo de sete dias com a política delete executada a cada hora.",
-        "cleanup.policy=compact, que mantém a última versão de cada chave e descarta as anteriores.",
-        "Retenção infinita, deixando o consumidor varrer o log em busca do último offset de cada chave.",
-        "Desativar a retenção e particionar por conta, para que cada partição tenha uma única chave."
-      ],
-      "correctIndex": 1,
-      "explanation": "A compactação preserva o último valor por chave, então um consumidor novo reconstrói o estado completo sem reprocessar todo o histórico.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ms17-q8",
-      "question": "Ao ler o tópico de pedidos com kcat você vê todos os registros com p=0, embora o tópico tenha trinta partições. Qual é a causa provável?",
-      "options": [
-        "O consumidor está usando um offset inicial errado e, por isso, só enxerga a primeira partição",
-        "O broker está com apenas um líder ativo e as demais partições ficaram sem réplica alguma",
-        "A chave enviada pelo produtor é nula ou fixa, então o particionador concentra tudo na mesma partição",
-        "O produtor está usando acks=0, o que força toda gravação a ir para a partição zero"
-      ],
-      "correctIndex": 2,
-      "explanation": "Sem chave ou com chave fixa o hash não distribui, e todo o tráfego cai na mesma partição. É o sintoma clássico de chave de particionamento mal escolhida.",
-      "kind": "multiple"
-    },
-    {
-      "id": "ms17-q9",
-      "question": "Ordene as etapas do incidente em que o cliente recebeu duas cobranças pelo mesmo pedido.",
-      "items": [
-        "O broker considera o consumidor morto após o timeout e reatribui a partição a outra instância.",
-        "Um lote é entregue ao consumidor, que começa a processar sem ter confirmado o offset.",
-        "A nova instância relê a partir do último offset confirmado e executa o pagamento uma segunda vez.",
-        "O processo morre no meio do processamento, sem enviar nenhuma confirmação ao broker."
-      ],
-      "explanation": "A duplicação nasce da janela entre processar e confirmar: a queda no meio do lote faz o grupo reassumir a partição e reprocessar a mensagem que já tinha sido aplicada.",
-      "kind": "ordering",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "correctIndex": 0
-    },
-    {
-      "id": "ms17-q10",
-      "question": "Relacione cada semântica ou configuração à sua consequência observável.",
-      "pairs": [
-        {
-          "id": "p1",
-          "left": "At-most-once",
-          "right": "Nunca duplica, mas perde a mensagem quando o processo cai antes de processá-la."
-        },
-        {
-          "id": "p2",
-          "left": "At-least-once",
-          "right": "Nunca perde, mas duplica sempre que a falha ocorre entre o processamento e o commit."
-        },
-        {
-          "id": "p3",
-          "left": "Exactly-once com transações do broker",
-          "right": "Vale para as operações internas do Kafka e deixa de valer ao cruzar a fronteira para um sistema externo."
-        },
-        {
-          "id": "p4",
-          "left": "Chave de mensagem nula",
-          "right": "Todos os registros caem na mesma partição e a ordem deixa de ser paralelizável."
-        }
-      ],
-      "explanation": "Cada semântica é um ponto na troca entre perder e duplicar, e a chave de particionamento decide quanta vazão o consumidor consegue extrair do tópico.",
-      "kind": "match",
-      "options": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "correctIndex": 0
+      "explanation": "Cada topologia troca simplicidade por disponibilidade ou por conflito. O read replica é o caso mais comum e o mais fácil de esquecer na promessa ao cliente."
     }
   ],
   "service-mesh-observabilidade": [
@@ -27468,162 +27106,145 @@
   "chaos-resiliencia": [
     {
       "id": "cr17-q1",
-      "question": "Qual é a diferença central entre cobertura de testes e resiliência?",
+      "question": "O que separa engenharia do caos de vandalismo?",
       "options": [
-        "Testes medem latência em produção; resiliência mede cobertura de ramos",
-        "São sinônimos sempre que a cobertura de testes passa de 80%",
-        "Testes existem só para código distribuído; resiliência vale para monolitos",
-        "Testes cobrem o caso saudável; resiliência cobre a falha do ambiente"
+        "Hipótese, blast radius e condição de aborto",
+        "A quantidade de servidores derrubados no experimento",
+        "O uso de uma ferramenta paga em vez de script",
+        "A falha ser injetada apenas em desenvolvimento"
       ],
-      "correctIndex": 3,
-      "explanation": "Cobertura exercita o caminho feliz e os ramos de lógica; ela não exercita a falha das dependências, que é o objeto da resiliência.",
-      "kind": "multiple"
+      "correctIndex": 0,
+      "explanation": "O experimento tem hipótese, variável, blast radius e aborto. Sem esses elementos, derrubar componente não ensina nada e vira incidente."
     },
     {
       "id": "cr17-q2",
-      "question": "O que é um SLI?",
+      "question": "Qual é o orçamento de erro de 99,9% em um mês de 30 dias?",
       "options": [
-        "Uma medição crua do serviço, como latência ou taxa de erro.",
-        "O orçamento de erro restante na janela.",
-        "O processo de injetar falhas em produção.",
-        "A meta contratual de disponibilidade acordada com o cliente."
+        "Aproximadamente 4,3 minutos",
+        "Aproximadamente 43,2 minutos",
+        "Aproximadamente 7,2 horas",
+        "Aproximadamente 30 minutos"
       ],
-      "correctIndex": 0,
-      "explanation": "SLI é a medição crua; o SLO é a meta sobre ela e o orçamento de erro é o que sobra de tolerância.",
-      "kind": "multiple"
+      "correctIndex": 1,
+      "explanation": "30 dias têm 43.200 minutos. Um SLO de 99,9% permite 0,1%, ou seja, 43,2 minutos de indisponibilidade no mês."
     },
     {
       "id": "cr17-q3",
-      "question": "O que é orçamento de erro (error budget)?",
+      "question": "Para que serve o raio de explosão em um experimento?",
       "options": [
-        "O custo mensal da infraestrutura de failover da equipe",
-        "A indisponibilidade que o SLO permite antes da violação",
-        "O número de retries permitidos em cada requisição",
-        "A lista de exceções autorizadas dentro de um postmortem"
+        "Para medir o tamanho do time de plantão",
+        "Para definir o tempo de retenção dos logs",
+        "Para limitar o dano e o escopo",
+        "Para escolher o fornecedor de nuvem"
       ],
-      "correctIndex": 1,
-      "explanation": "O orçamento de erro traduz o SLO em tempo disponível para falhar; quando ele acaba, a prioridade sai de feature e vai para estabilização.",
-      "kind": "multiple"
+      "correctIndex": 2,
+      "explanation": "O blast radius é o limite de dano que o experimento pode causar. Ele começa pequeno e cresce só quando o time tem confiança e processo para conter o efeito."
     },
     {
       "id": "cr17-q4",
-      "question": "Em um experimento de engenharia do caos, o que é o 'estado estável'?",
+      "question": "O que um game day precisa ter antes de começar?",
       "options": [
-        "O ambiente de teste totalmente isolado do ambiente de produção",
-        "O conjunto de servidores deixados sem carga durante o teste",
-        "A definição mensurável do comportamento normal, usada como base",
-        "A configuração de recursos reservada para as emergências"
+        "Uma lista de culpados para o postmortem",
+        "Um aumento de 100% na capacidade do cluster",
+        "A remoção de todos os alertas de produção",
+        "Hipótese, critério de sucesso e aborto"
       ],
-      "correctIndex": 2,
-      "explanation": "Estado estável é a linha de base mensurável: sem ele não há como dizer se o experimento confirmou ou refutou a hipótese.",
-      "kind": "multiple"
+      "correctIndex": 3,
+      "explanation": "O game day é um experimento combinado, com hipótese e critério. Sem isso, o time não sabe se o exercício passou nem quando deve parar."
     },
     {
       "id": "cr17-q5",
-      "question": "Um serviço entra em retry storm após uma falha parcial. Qual mudança ataca a causa?",
+      "question": "Por que medir só o componente engana no caos?",
       "options": [
-        "Aumentar o número de tentativas para 10.",
-        "Reduzir o timeout do servidor para 50 ms.",
-        "Remover o circuit breaker para dar mais chance ao serviço.",
-        "Adicionar jitter ao backoff para dessincronizar os clientes."
+        "Porque o serviço reinicia e o usuário não vê",
+        "Porque o componente sempre reporta o estado errado",
+        "Porque a métrica de componente é sempre maior que a do usuário",
+        "Porque o experimento não pode ser repetido"
       ],
-      "correctIndex": 3,
-      "explanation": "O jitter dessincroniza as tentativas; aumentar tentativas ou remover o circuit breaker só amplifica a carga.",
-      "kind": "multiple"
+      "correctIndex": 0,
+      "explanation": "O componente pode voltar rápido e o produto continuar degradado. O SLO mede o que o usuário sente, e é ele que define o sucesso do experimento."
     },
     {
       "id": "cr17-q6",
-      "question": "O timeout interno de um serviço está em 60 s, mas o cliente desiste em 10 s. Qual é o problema?",
+      "question": "Qual é o primeiro passo de um experimento de caos?",
       "options": [
-        "O servidor continua processando o que ninguém vai receber",
-        "Nenhum: timeouts diferentes são independentes e seguros",
-        "O cliente deveria ter um timeout maior que o do servidor",
-        "O DNS vai resolver o mesmo endereço duas vezes e gerar erro"
+        "Derrubar a região de produção inteira",
+        "Definir o estado estacionário",
+        "Aumentar o timeout de todas as chamadas",
+        "Desligar o disjuntor para ver o que acontece"
       ],
-      "correctIndex": 0,
-      "explanation": "Timeout interno maior que o do cliente mantém trabalho vivo sem consumidor, gastando recursos e escondendo o erro na métrica.",
-      "kind": "multiple"
+      "correctIndex": 1,
+      "explanation": "A hipótese parte do estado estacionário: o que deveria permanecer verdadeiro durante a falha. Sem essa referência, não há como medir o efeito."
     },
     {
       "id": "cr17-q7",
-      "question": "Coloque as etapas de um experimento de caos na ordem correta.",
-      "items": [
-        "Definir o estado estável com métricas e uma janela.",
-        "Escrever a hipótese e o que provaria que ela está errada.",
-        "Escolher o escopo mínimo e garantir o botão de parada.",
-        "Injetar a falha dentro do escopo e observar as métricas.",
-        "Fazer o postmortem sem culpa e registrar o que a hipótese errou."
-      ],
-      "explanation": "O experimento segue estado estável, hipótese, escopo com botão de parada, injeção e só então postmortem.",
-      "kind": "ordering",
+      "question": "O que o Chaos Monkey da Netflix fazia?",
       "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "Desligava o banco de dados principal",
+        "Apagava backups antigos do S3",
+        "Derrubava instâncias de propósito",
+        "Reduzia o timeout das chamadas externas"
       ],
-      "correctIndex": 0
+      "correctIndex": 2,
+      "explanation": "O Chaos Monkey encerrava instâncias em produção para forçar o serviço a sobreviver à perda de máquina. A falha era real, mas o escopo era controlado."
     },
     {
       "id": "cr17-q8",
-      "question": "Relacione cada padrão de resiliência com a falha que ele evita.",
-      "pairs": [
-        {
-          "id": "p1",
-          "left": "Timeout",
-          "right": "Impede que uma thread espere indefinidamente por uma dependência morta."
-        },
-        {
-          "id": "p2",
-          "left": "Backoff com jitter",
-          "right": "Evita que os clientes se sincronizem em rajadas de retry."
-        },
-        {
-          "id": "p3",
-          "left": "Circuit breaker",
-          "right": "Transforma falha lenta em falha rápida ao parar de chamar."
-        },
-        {
-          "id": "p4",
-          "left": "Bulkhead",
-          "right": "Impede que uma dependência lenta consuma o pool de conexões das demais."
-        }
-      ],
-      "explanation": "Cada padrão responde a um modo de falha distinto; tratar retry como timeout é aplicar o remédio errado.",
-      "kind": "match",
+      "kind": "editing",
+      "question": "O experimento não tem condição de aborto. Qual linha corrige o risco?",
+      "code": "# errado: o experimento segue mesmo com o SLO estourado\nwhile tempo < 600:\n    injetar_falha()\n",
+      "language": "python",
       "options": [
-        "a",
-        "b",
-        "c",
-        "d"
+        "while tempo > 0:\n    injetar_falha()  # sem gatilho",
+        "while True:\n    injetar_falha()  # sem limite",
+        "while tempo < 60:\n    injetar_falha()  # janela curta",
+        "while tempo < 600 and slo_ok():\n    injetar_falha()"
       ],
-      "correctIndex": 0
+      "correctIndex": 3,
+      "explanation": "A condição de aborto interrompe o experimento quando o SLO estoura ou o blast radius é atingido. Sem ela, o exercício pode consumir o orçamento inteiro."
     },
     {
       "id": "cr17-q9",
-      "question": "Por que retry sem jitter é pior que não fazer retry em um serviço saturado?",
-      "options": [
-        "Ele aumenta a latência média, mas nunca a taxa de erro",
-        "Ele sincroniza os clientes, que tentam de novo juntos e recriam o pico",
-        "O jitter só serve para operações que não são idempotentes",
-        "Sem jitter o backoff exponencial cresce rápido demais e derruba o cliente"
+      "kind": "ordering",
+      "question": "Ordene um experimento de caos responsável.",
+      "items": [
+        "Defina a hipótese e o estado estacionário esperado.",
+        "Escolha a variável e o menor raio de explosão possível.",
+        "Injete a falha com a condição de aborto armada.",
+        "Meça o efeito no SLO e compare com a hipótese.",
+        "Registre o aprendizado e ajuste o desenho ou o runbook."
       ],
-      "correctIndex": 1,
-      "explanation": "Sem jitter todos os clientes recuam e voltam no mesmo instante, recriando o pico que derrubou o serviço.",
-      "kind": "multiple"
+      "correctIndex": 0,
+      "explanation": "A ordem é hipótese, escopo, injeção, medição e aprendizado. Cada etapa reduz a chance de o experimento virar o incidente que ele queria prevenir."
     },
     {
       "id": "cr17-q10",
-      "question": "O que melhor caracteriza 'caos sem escopo', o erro comum da prática?",
-      "options": [
-        "Rodar o experimento por tempo demais.",
-        "Injetar falha em produção sem estado estável, hipótese nem critério de parada.",
-        "Testar apenas em ambiente de staging.",
-        "Deixar o autor do experimento controlar o botão de parada."
+      "kind": "match",
+      "question": "Ligue cada termo ao seu papel.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Meta de saúde do serviço",
+          "right": "Estado estacionário"
+        },
+        {
+          "id": "p2",
+          "left": "Falha permitida no período",
+          "right": "Limite de dano"
+        },
+        {
+          "id": "p3",
+          "left": "Experimento planejado com o time",
+          "right": "Ensaio geral"
+        },
+        {
+          "id": "p4",
+          "left": "Escopo máximo da injeção",
+          "right": "Contenção"
+        }
       ],
-      "correctIndex": 2,
-      "explanation": "Falha injetada sem estado estável, hipótese nem critério de parada é só indisponibilidade, não experimento.",
-      "kind": "multiple"
+      "correctIndex": 0,
+      "explanation": "O SLO define o alvo, o orçamento define o limite, o game day ensaia e o blast radius contém. Os quatro juntos tornam o caos uma prática de engenharia."
     }
   ],
   "capstone-plataforma": [
@@ -40309,6 +39930,294 @@
       ],
       "correctIndex": 0,
       "explanation": "Cada técnica cobre um ponto cego diferente: regra local, fronteira, entrada não pensada e teste sem assert. A pirâmide combina as quatro."
+    }
+  ],
+  "sharding-particionamento": [
+    {
+      "id": "rsh-q1",
+      "question": "Por que `hash(chave) % N` move quase todas as chaves quando N muda?",
+      "options": [
+        "Porque o resto da divisão muda para quase todo valor",
+        "Porque o hash da chave é recalculado com outra semente",
+        "Porque o anel perde os nós virtuais já distribuídos",
+        "Porque o banco reescreve o índice inteiro no disco"
+      ],
+      "correctIndex": 0,
+      "explanation": "O módulo depende de N. Quando N muda, o resto da divisão muda para quase toda chave, e o dono muda junto."
+    },
+    {
+      "id": "rsh-q2",
+      "question": "O que o hash consistente move quando um nó entra no anel?",
+      "options": [
+        "Todas as chaves de todas as partições do cluster",
+        "Apenas o arco entre o nó novo e o antecessor",
+        "Somente as chaves que já estavam duplicadas",
+        "O índice inteiro, para reconstruir a função hash"
+      ],
+      "correctIndex": 1,
+      "explanation": "O nó novo assume o arco entre ele e o antecessor. Só as chaves desse arco mudam de dono, o que é uma fração do total."
+    },
+    {
+      "id": "rsh-q3",
+      "question": "Para que servem nós virtuais num anel consistente?",
+      "options": [
+        "Para duplicar o dado em cada posição do anel",
+        "Para reduzir o número de servidores necessários",
+        "Para equilibrar a carga entre servidores desiguais",
+        "Para substituir o quórum de leitura e escrita"
+      ],
+      "correctIndex": 2,
+      "explanation": "Vários pontos por servidor suavizam os arcos e aproximam a carga da média. Sem vnodes, um servidor pode receber um arco enorme."
+    },
+    {
+      "id": "rsh-q4",
+      "question": "Uma chave de partição `pais` num cluster global tende a produzir o quê?",
+      "options": [
+        "Distribuição uniforme, porque há muitos países",
+        "Perda de dado, porque a chave é textual",
+        "Replicação automática em todas as partições",
+        "Hot spot por concentrar tráfego"
+      ],
+      "correctIndex": 3,
+      "explanation": "Baixa cardinalidade e tráfego desigual concentram a carga. O Brasil inteiro pode cair numa partição só, enquanto outra fica vazia."
+    },
+    {
+      "id": "rsh-q5",
+      "question": "Qual é o custo de uma consulta cross-shard?",
+      "options": [
+        "Uma chamada por partição e a soma dos resultados",
+        "Nenhum, porque o roteador resolve numa chamada local",
+        "Uma escrita em cada partição para confirmar a leitura",
+        "Um lock global que bloqueia o cluster inteiro"
+      ],
+      "correctIndex": 0,
+      "explanation": "A consulta precisa falar com cada partição e juntar as respostas. Quanto mais partições, maior a latência e o risco de uma delas falhar."
+    },
+    {
+      "id": "rsh-q6",
+      "question": "O que caracteriza um hot spot mesmo com a função hash correta?",
+      "options": [
+        "O anel tem mais nós virtuais que o necessário",
+        "Uma chave recebe muito mais tráfego",
+        "O cliente usa quórum forte em todas as leituras",
+        "O banco replicou a mesma chave em todos os nós"
+      ],
+      "correctIndex": 1,
+      "explanation": "O hash distribui chaves, não popularidade. Uma chave famosa recebe muito tráfego e cai inteira num servidor, independentemente do anel."
+    },
+    {
+      "id": "rsh-q7",
+      "question": "Qual é a primeira decisão antes de escolher entre faixa e hash?",
+      "options": [
+        "Qual é o tamanho do disco de cada servidor",
+        "Qual é a versão do banco e o seu fornecedor",
+        "A consulta mais frequente e sua chave",
+        "Quantos nós virtuais o cluster suporta"
+      ],
+      "correctIndex": 2,
+      "explanation": "A consulta define a chave, e a chave define a partição. Sem isso, o sharding distribui bem e consulta mal, ou o contrário."
+    },
+    {
+      "id": "rsh-q8",
+      "kind": "editing",
+      "question": "O anel usa módulo em vez de sucessor. Qual linha corrige o dono da chave?",
+      "code": "# errado: o módulo muda quase tudo quando N muda\nno = hash(chave) % len(nos)\n",
+      "language": "python",
+      "options": [
+        "no = hash(chave) + len(nos)  # soma sem buscar no anel",
+        "no = len(nos) % hash(chave)  # inverte",
+        "no = hash(chave) * len(nos)  # multiplica",
+        "no = primeiro_no_a_frente(hash(chave), anel)"
+      ],
+      "correctIndex": 3,
+      "explanation": "O anel procura o primeiro nó à frente da posição da chave. O módulo é justamente o que move quase todas as chaves quando o número de nós muda."
+    },
+    {
+      "id": "rsh-q9",
+      "kind": "ordering",
+      "question": "Ordene o caminho de uma chave num anel consistente.",
+      "items": [
+        "Calcule o hash da chave e obtenha uma posição no círculo.",
+        "Percorra o anel no sentido horário até o primeiro nó.",
+        "O nó encontrado é o dono da chave e recebe a operação.",
+        "Se um nó novo entra, ele assume o arco entre ele e o antecessor.",
+        "Só as chaves desse arco precisam ser movidas."
+      ],
+      "correctIndex": 0,
+      "explanation": "O caminho é hash, sucessor, dono e movimento local. A entrada de um nó novo mexe num arco, não no cluster inteiro."
+    },
+    {
+      "id": "rsh-q10",
+      "kind": "match",
+      "question": "Ligue cada estratégia ao seu efeito principal.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Cada partição cobre um intervalo de chave",
+          "right": "Consulta por intervalo"
+        },
+        {
+          "id": "p2",
+          "left": "A chave define a partição por função",
+          "right": "Distribuição uniforme"
+        },
+        {
+          "id": "p3",
+          "left": "Um serviço de metadados aponta o dono",
+          "right": "Roteamento flexível"
+        },
+        {
+          "id": "p4",
+          "left": "Várias posições do mesmo nó no anel",
+          "right": "Carga equilibrada"
+        }
+      ],
+      "correctIndex": 0,
+      "explanation": "Cada estratégia compra uma propriedade e paga um custo: intervalo facilita a consulta, hash espalha, diretório flexibiliza e vnode equilibra."
+    }
+  ],
+  "capstone-distribuido": [
+    {
+      "id": "capd-q1",
+      "question": "O que o anel consistente decide em um key-value store?",
+      "options": [
+        "Qual nó é dono da chave e das réplicas",
+        "Qual cliente tem permissão para escrever",
+        "Qual versão da chave é a mais nova",
+        "Qual é o timeout de leitura do cliente"
+      ],
+      "correctIndex": 0,
+      "explanation": "O anel mapeia a chave para uma posição e o primeiro nó à frente é o dono. Os próximos nós no anel recebem as réplicas."
+    },
+    {
+      "id": "capd-q2",
+      "question": "Com N=3, W=2 e R=2, o que a leitura garante?",
+      "options": [
+        "Que ela consulta todas as réplicas do cluster",
+        "Que a leitura cruza a escrita e vê a nova",
+        "Que a escrita espera as três réplicas confirmarem",
+        "Que o cliente nunca lê uma versão antiga"
+      ],
+      "correctIndex": 1,
+      "explanation": "W + R = 4 > N = 3, então os conjuntos se cruzam. A leitura de duas réplicas encontra ao menos uma que participou da escrita."
+    },
+    {
+      "id": "capd-q3",
+      "question": "Como a versão monotônica evita o problema do relógio físico?",
+      "options": [
+        "Ela usa NTP para sincronizar todas as máquinas",
+        "Ela apaga as versões antigas automaticamente",
+        "Ela usa um contador local, não a hora",
+        "Ela usa o relógio do cliente como referência"
+      ],
+      "correctIndex": 2,
+      "explanation": "A versão é um contador por chave, independente da hora de parede. Ela não volta atrás quando o NTP ajusta o relógio e mantém a ordem das escritas."
+    },
+    {
+      "id": "capd-q4",
+      "question": "O que a idempotência por id de pedido evita?",
+      "options": [
+        "Que o anel mude de dono quando um nó entra",
+        "Que a leitura consulte réplicas atrasadas",
+        "Que o reparo copie a versão errada",
+        "Que a escrita repetida crie outra versão"
+      ],
+      "correctIndex": 3,
+      "explanation": "O id de pedido identifica a escrita. Se o mesmo pedido chega de novo, o store devolve a versão original em vez de gravar outra."
+    },
+    {
+      "id": "capd-q5",
+      "question": "Por que o reparo é necessário depois de uma falha?",
+      "options": [
+        "Porque a réplica atrasada precisa da versão nova",
+        "Porque o anel perde as posições quando um nó cai",
+        "Porque o cliente esquece o id do pedido",
+        "Porque a leitura forte apaga a versão antiga"
+      ],
+      "correctIndex": 0,
+      "explanation": "A falha deixa réplicas sem a escrita nova. O reparo copia a versão maior para elas e restaura o fator de replicação efetivo."
+    },
+    {
+      "id": "capd-q6",
+      "question": "Qual é o custo de escolher W=1 e R=1 em N=3?",
+      "options": [
+        "A leitura sempre encontra a última escrita",
+        "A leitura pode não encontrar a última escrita",
+        "A escrita fica mais lenta que com W=3",
+        "O anel deixa de precisar de nós virtuais"
+      ],
+      "correctIndex": 1,
+      "explanation": "Com um nó em cada conjunto, a leitura pode cair em uma réplica que não viu a escrita. A interseção deixa de ser garantida."
+    },
+    {
+      "id": "capd-q7",
+      "question": "O que o capstone junta em um único desenho?",
+      "options": [
+        "Apenas o consenso Raft e o relógio vetorial",
+        "Somente cache e CDN de borda",
+        "Anel, quórum, versão e idempotência",
+        "Compilador e sistema operacional"
+      ],
+      "correctIndex": 2,
+      "explanation": "O capstone é a integração do anel do particionamento, do quórum da replicação, da versão e da idempotência do retry num key-value store."
+    },
+    {
+      "id": "capd-q8",
+      "kind": "editing",
+      "question": "O store repete a versão a cada retry. Qual linha corrige a escrita?",
+      "code": "# bug: incrementa a versão mesmo com o mesmo pedido\ndef escrever(req, chave, valor):\n    versao += 1\n",
+      "language": "python",
+      "options": [
+        "if req in pedidos:\n    return versao\nversao += 2",
+        "pedidos[req] = versao\nreturn versao\nversao += 1",
+        "if req not in pedidos:\n    return pedidos[req]\nversao += 1",
+        "if req in pedidos:\n    return pedidos[req]\nversao += 1"
+      ],
+      "correctIndex": 3,
+      "explanation": "O id do pedido precisa ser consultado antes do incremento. Se ele já existe, a escrita devolve a versão original e não cria outra."
+    },
+    {
+      "id": "capd-q9",
+      "kind": "ordering",
+      "question": "Ordene a escrita de uma chave no store replicado.",
+      "items": [
+        "Calcule a posição da chave no anel e encontre o dono.",
+        "Escolha as três réplicas: o dono e os dois sucessores.",
+        "Incremente a versão e grave nas W primeiras réplicas.",
+        "Confirme a escrita quando W réplicas responderem.",
+        "Repare as réplicas atrasadas com a versão maior."
+      ],
+      "correctIndex": 0,
+      "explanation": "A ordem é anel, réplicas, versão, confirmação e reparo. O reparo é o que mantém o fator de replicação real depois de uma falha."
+    },
+    {
+      "id": "capd-q10",
+      "kind": "match",
+      "question": "Ligue cada peça do capstone ao seu papel.",
+      "pairs": [
+        {
+          "id": "p1",
+          "left": "Distribui chaves entre nós",
+          "right": "Localiza o dono"
+        },
+        {
+          "id": "p2",
+          "left": "W e R garantem a interseção",
+          "right": "Decide a leitura"
+        },
+        {
+          "id": "p3",
+          "left": "Contador monotônico por chave",
+          "right": "Escolhe a cópia nova"
+        },
+        {
+          "id": "p4",
+          "left": "Copia a versão maior para atrasadas",
+          "right": "Restaura a réplica"
+        }
+      ],
+      "correctIndex": 0,
+      "explanation": "Cada peça responde uma pergunta do desenho: onde mora, quando vale, qual é a nova e como recuperar. O store é a composição das quatro."
     }
   ]
 }

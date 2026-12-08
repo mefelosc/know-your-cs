@@ -509,15 +509,15 @@
     "depth": 2
   },
   "distribuidos": {
-    "buildsOn": {
-      "en": "Uses concurrency, packets and replication to agree without a center.",
-      "pt": "Usa concorrência, pacotes e replicação para acordar sem centro."
-    },
     "requires": [
       "concorrencia",
       "tcp-udp",
       "transacoes-acid"
     ],
+    "buildsOn": {
+      "pt": "Usa a concorrência do Campo 5, os sockets e o TCP do Campo 7 e a atomicidade dos bancos do Campo 8 como peças de uma máquina que falha em partes.",
+      "en": "Uses concurrency from Field 5, sockets and TCP from Field 7 and database atomicity from Field 8 as parts of a machine that fails in pieces."
+    },
     "depth": 4
   },
   "frontend-web": {
@@ -1117,81 +1117,81 @@
   },
   "consenso-raft": {
     "requires": [
-      "distribuidos"
+      "consistencia-cap"
     ],
     "buildsOn": {
-      "pt": "Concretiza o distribuidos: acordo com quorum, não com fé.",
-      "en": "Concretizes distribuidos: agreement by quorum, not faith."
+      "pt": "Transforma a escolha do CAP em protocolo: maioria, termo e log para decidir sem relógio global.",
+      "en": "Turns the CAP choice into a protocol: majority, term and log to decide without a global clock."
     },
     "depth": 4
   },
-  "replicacao-sharding": {
+  "sharding-particionamento": {
     "requires": [
-      "consenso-raft"
+      "replicacao-consistencia"
     ],
     "buildsOn": {
-      "pt": "Aplica o consenso-raft: replicar log é replicar dado.",
-      "en": "Applies consenso-raft: replicating logs is replicating data."
+      "pt": "Aplica a réplica do bloco anterior ao problema de repartir o dado: cada partição também tem líder, seguidor e quórum.",
+      "en": "Applies the replica from the previous block to the problem of splitting the data: each partition also has a leader, follower and quorum."
     },
     "depth": 3
   },
   "consistencia-cap": {
     "requires": [
-      "replicacao-sharding"
+      "sharding-particionamento"
     ],
     "buildsOn": {
-      "pt": "Dá nome ao preço do replicacao-sharding: réplica rápida ou certa.",
-      "en": "Names the replicacao-sharding price: fast or right replica."
+      "pt": "Dá nome ao preço do particionamento: quando a partição separa os nós, a leitura responde velha ou espera.",
+      "en": "Names the price of partitioning: when the partition splits the nodes, the read answers stale or waits."
     },
     "depth": 3
   },
   "relogios-distribuidos": {
     "requires": [
-      "consistencia-cap"
+      "distribuidos"
     ],
     "buildsOn": {
-      "pt": "Ordena o consistencia-cap: 'aconteceu antes' sem NTP perfeito.",
-      "en": "Orders consistencia-cap: 'happened-before' without perfect NTP."
+      "pt": "Pega a falha parcial que abre o Campo 12 e pergunta o que antes significa quando o relógio de cada máquina discorda.",
+      "en": "Takes the partial failure that opens Field 12 and asks what before means when every machine clock disagrees."
     },
     "depth": 3
   },
   "tolerancia-falhas": {
     "requires": [
-      "relogios-distribuidos"
+      "consenso-raft"
     ],
     "buildsOn": {
-      "pt": "Opera o relogios-distribuidos: suspeito ≠ morto, aja assim mesmo.",
-      "en": "Operates relogios-distribuidos: suspect ≠ dead, act anyway."
+      "pt": "Volta ao heartbeat e ao timeout da eleição para tratar a falha lenta: suspeita, retry e disjuntor.",
+      "en": "Returns to the heartbeat and election timeout to handle slow failure: suspicion, retry and circuit breaker."
     },
     "depth": 3
   },
   "streaming-kafka": {
     "requires": [
-      "tolerancia-falhas"
+      "armazenamento-distribuido"
     ],
     "buildsOn": {
-      "pt": "O mensageria-eventos em escala planetária e replayável.",
-      "en": "Mensageria-eventos at planetary, replayable scale."
+      "pt": "Reusa a ideia de log imutável e réplica do armazenamento para transformar o disco em fluxo de eventos.",
+      "en": "Reuses the immutable log and replica idea from storage to turn the disk into an event stream."
     },
     "depth": 3
   },
   "armazenamento-distribuido": {
     "requires": [
-      "streaming-kafka"
+      "transacoes-saga"
     ],
     "buildsOn": {
-      "pt": "Persiste o replicacao-sharding: o disco também distribui.",
-      "en": "Persists replicacao-sharding: disks distribute too."
+      "pt": "Desce do protocolo de transação ao disco: o mesmo quórum que decide o commit replica chunk e objeto.",
+      "en": "Descends from the transaction protocol to the disk: the same quorum that decides commit replicates chunks and objects."
     },
     "depth": 3
   },
   "transacoes-saga": {
     "requires": [
-      "armazenamento-distribuido"
+      "consenso-raft"
     ],
     "buildsOn": {
-      "pt": "Transação do transacoes-acid através da partição do consistencia-cap.",
-      "en": "Transacoes-acid transactions across consistencia-cap partitions."
+      "pt": "Usa a ordem do log de consenso para atravessar serviços com 2PC, compensação e outbox.",
+      "en": "Uses the consensus log order to cross services with 2PC, compensation and outbox."
     },
     "depth": 4
   },
@@ -1958,21 +1958,11 @@
   },
   "replicacao-consistencia": {
     "requires": [
-      "distribuidos"
+      "relogios-distribuidos"
     ],
     "buildsOn": {
-      "pt": "Conecta consenso a garantias de leitura/escrita do dado.",
-      "en": "Skeleton of Replication, quorum, and consistency models: full content coming with the real article."
-    },
-    "depth": 3
-  },
-  "mensageria-streaming": {
-    "requires": [
-      "distribuidos"
-    ],
-    "buildsOn": {
-      "pt": "Desacopla serviços com durabilidade antes de orquestrar sagas.",
-      "en": "Skeleton of Messaging and streaming: Kafka and delivery semantics: full content coming with the real article."
+      "pt": "Usa a ordem causal de Lamport para explicar por que réplica atrasada não é a mesma coisa que réplica errada.",
+      "en": "Uses Lamport's causal order to explain why a lagging replica is not the same thing as a wrong replica."
     },
     "depth": 3
   },
@@ -2001,8 +1991,8 @@
       "tolerancia-falhas"
     ],
     "buildsOn": {
-      "pt": "Testa a resiliência desenhada sob falha injetada controlada.",
-      "en": "Skeleton of Chaos engineering and resilience (SLOs, game days): full content coming with the real article."
+      "pt": "Testa a resiliência desenhada no bloco anterior sob falha injetada com hipótese e raio de explosão declarados.",
+      "en": "Tests the resilience designed in the previous block under injected failure with a declared hypothesis and blast radius."
     },
     "depth": 3
   },
@@ -2823,5 +2813,17 @@
       "en": "Joins the grammar stack with impossibility proofs to carry hardness between problems."
     },
     "depth": 3
+  },
+  "capstone-distribuido": {
+    "requires": [
+      "consenso-raft",
+      "sharding-particionamento",
+      "tolerancia-falhas"
+    ],
+    "buildsOn": {
+      "pt": "Junta o anel do particionamento, o quórum da replicação e a idempotência do retry num único key-value store.",
+      "en": "Joins the partitioning ring, the replication quorum and retry idempotency in a single key-value store."
+    },
+    "depth": 4
   }
 }
