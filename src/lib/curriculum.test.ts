@@ -241,12 +241,10 @@ describe('curriculum integrity', () => {
   });
 
   it('youtube playlists/channels carry an explicit thumb (no auto cover)', () => {
-    // CMU playlist: página bloqueada para bot, sem thumb verificável — exceção única e documentada
-    const allow = new Set(['transacoes-nosql: CMU Intro to Databases']);
     for (const areas of Object.values(langs)) {
       for (const t of areas.flatMap((a) => a.blocks)) {
         for (const v of t.videos) {
-          if (v.url.includes('youtube.com') && !v.url.includes('watch?v=') && !allow.has(`${t.id}: ${v.title}`)) {
+          if (v.url.includes('youtube.com') && !v.url.includes('watch?v=')) {
             expect((v.thumb ?? '').length, `${t.id}: ${v.title}`).toBeGreaterThan(10);
           }
         }

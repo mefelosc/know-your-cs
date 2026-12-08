@@ -32,6 +32,8 @@ import FloatIeee754 from './FloatIeee754.svelte';
 import CacheSimulator from './CacheSimulator.svelte';
 import CpuSchedulerViz from './CpuSchedulerViz.svelte';
 import CidrCalculatorViz from './CidrCalculatorViz.svelte';
+import BPlusTreeViz from './BPlusTreeViz.svelte';
+import AcidIsolationViz from './AcidIsolationViz.svelte';
 
 export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'bits-flip': BitsFlip,
@@ -57,5 +59,7 @@ export const PLAYGROUND_REGISTRY: Record<string, Component> = {
   'float-ieee754': FloatIeee754,
   'cache-simulator': CacheSimulator,
   'cpu-scheduler-viz': CpuSchedulerViz,
-  'cidr-calculator-viz': CidrCalculatorViz
+  'cidr-calculator-viz': CidrCalculatorViz,
+  'bplus-tree-viz': BPlusTreeViz,
+  'acid-isolation-viz': AcidIsolationViz
 };

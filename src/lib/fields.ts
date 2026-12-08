@@ -241,7 +241,7 @@ export const FIELDS: FieldMeta[] = [
   {
     id: 'c7',
     unlockAfter: ['c6'],
-    blockIds: ['sql-basico', 'sql-avancado', 'modelagem', 'normalizacao', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-nosql', 'nosql-documento', 'replicacao-backup', 'engenharia-dados'],
+    blockIds: ['sql-basico', 'sql-avancado', 'modelagem', 'normalizacao', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'engenharia-dados'],
     pt: {
       name: 'Campo 8 — Bancos de Dados',
       tagline: 'Guardar bem e perguntar rápido: do SQL ao índice.',

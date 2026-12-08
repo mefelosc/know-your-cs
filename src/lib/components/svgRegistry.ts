@@ -49,6 +49,10 @@ import DeadlockWaitGraph from './svg/DeadlockWaitGraph.svelte';
 import PacketEncapsulation from './svg/PacketEncapsulation.svelte';
 import CidrSubnetNat from './svg/CidrSubnetNat.svelte';
 import TlsHandshakeFlow from './svg/TlsHandshakeFlow.svelte';
+import BtreeVsLsm from './svg/BtreeVsLsm.svelte';
+import MvccSnapshots from './svg/MvccSnapshots.svelte';
+import QueryPlanJoins from './svg/QueryPlanJoins.svelte';
+import WalCrashRecovery from './svg/WalCrashRecovery.svelte';
 
 export const SVG_REGISTRY: Record<string, Component> = {
   'fsm-states': FsmStates,
@@ -92,5 +96,9 @@ export const SVG_REGISTRY: Record<string, Component> = {
   'deadlock-wait-graph': DeadlockWaitGraph,
   'packet-encapsulation': PacketEncapsulation,
   'cidr-subnet-nat': CidrSubnetNat,
-  'tls-handshake-flow': TlsHandshakeFlow
+  'tls-handshake-flow': TlsHandshakeFlow,
+  'btree-vs-lsm': BtreeVsLsm,
+  'mvcc-snapshots': MvccSnapshots,
+  'query-plan-joins': QueryPlanJoins,
+  'wal-crash-recovery': WalCrashRecovery
 };

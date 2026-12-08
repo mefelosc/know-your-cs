@@ -194,7 +194,7 @@ V3_TOPICS = {
     "multiplexadores-decodificadores",
     "nlp-classico",
     "normalizacao",
-    "nosql-documento",
+    "nosql-modelos",
     "np-completude",
     "numeros-codigos",
     "numeros-e-operacoes",
@@ -289,7 +289,7 @@ V3_TOPICS = {
     "tokenizacao-bpe",
     "tolerancia-falhas",
     "tpu-xla",
-    "transacoes-nosql",
+    "transacoes-acid",
     "transacoes-saga",
     "transistor-moore",
     "tratamento-erros",
@@ -302,6 +302,7 @@ V3_TOPICS = {
     "virtualizacao-containers",
     "visao-cnn",
     "websocket-grpc",
+    "wal-recuperacao",
 }
 
 GENERIC_PT = {

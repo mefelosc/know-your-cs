@@ -1929,7 +1929,7 @@
       "type": "image"
     },
     {
-      "text": "No andar de cima mora a classe NP, dos problemas cuja solução se verifica rápido mas se encontra devagar, e ninguém sabe se existe atalho geral: é o [P versus NP](https://pt.wikipedia.org/wiki/P_versus_NP). Reconhecer o bicho muda a estratégia, porque em vez de caçar o ótimo vale aproximar, restringir ou podar. Esta régua é cobrada rio abaixo: as estruturas de dados do Campo 2, a ordenação e a programação dinâmica do Campo 4, os índices do Campo 9 e o discurso de limite do Campo 12 falam todos em O, Ω e Θ.",
+      "text": "No andar de cima mora a classe NP, dos problemas cuja solução se verifica rápido mas se encontra devagar, e ninguém sabe se existe atalho geral: é o [P versus NP](https://pt.wikipedia.org/wiki/P_versus_NP). Reconhecer o bicho muda a estratégia, porque em vez de caçar o ótimo vale aproximar, restringir ou podar. Esta régua é cobrada rio abaixo: as estruturas de dados do Campo 2, a ordenação e a programação dinâmica do Campo 4, os índices do Campo 8 e o discurso de limite do Campo 12 falam todos em O, Ω e Θ.",
       "type": "paragraph"
     },
     {
@@ -2187,7 +2187,7 @@
       "type": "list"
     },
     {
-      "text": "Fora do campo, a escolha vira custo em três lugares. O Campo 4 de Algoritmos cobra escolher a estrutura pelo preço e constrói ordenação, dois ponteiros, árvores e heaps em cima desta decisão. O Campo 9 de Bancos de Dados constrói índices, que são esta mesma ideia de chave e endereço em escala de disco. O Campo 15 de IA conta e agrupa vocabulário, que é o exercício deste bloco rodando em milhões de linhas.",
+      "text": "Fora do campo, a escolha vira custo em três lugares. O Campo 4 de Algoritmos cobra escolher a estrutura pelo preço e constrói ordenação, dois ponteiros, árvores e heaps em cima desta decisão. O Campo 8 de Bancos de Dados constrói índices, que são esta mesma ideia de chave e endereço em escala de disco. O Campo 15 de IA conta e agrupa vocabulário, que é o exercício deste bloco rodando em milhões de linhas.",
       "type": "paragraph"
     },
     {
@@ -3192,6 +3192,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Tabela: colunas fixas, uma linha por registro"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "SELECT projeta; WHERE filtra antes da conta"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "JOIN cruza pela chave primária/estrangeira"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "GROUP BY resume; HAVING filtra grupos"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: do fichário à língua declarativa"
     },
@@ -3214,6 +3239,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: tabela, consulta e o emprego de cada cláusula"
+    },
+    {
+      "type": "paragraph",
+      "text": "A quebra aparece no primeiro ORM: você lista 100 pedidos e o código dispara mais uma consulta por cliente para buscar o nome, 101 idas ao banco onde um JOIN resolveria em uma. O banco não fica lento por falta de hardware; ele fica lento porque a pergunta foi feita em pedaços. Preveja o custo antes de escrever: quantas idas ao banco a tela de pedidos faz hoje?"
+    },
+    {
+      "type": "paragraph",
+      "text": "A cardinalidade de um cruzamento tem teto: o produto cartesiano de $A$ e $B$ tem $|A| \\times |B|$ linhas, e o JOIN filtrado devolve no máximo isso: $|A \\bowtie B| \\le |A| \\times |B|$. É por isso que cruzar sem chave explode: 10 mil clientes vezes 1 milhão de pedidos são $10^{10}$ pares antes de qualquer filtro."
     },
     {
       "text": "Chame de [tabela](https://pt.wikipedia.org/wiki/Tabela_(banco_de_dados)) o que a planilha já ensinou: um quadro com colunas fixas e uma linha por item, cada coluna um atributo (título, autor, ano), cada linha um registro, que no modelo relacional também se chama tupla. O conjunto de tabelas sobre um assunto, guardado com ordem e regras, é um [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados): o fichário, só que a gaveta nunca emperra e mil pessoas consultam ao mesmo tempo. E a pergunta feita ao fichário, \"quais livros deste autor depois de 2000?\", tem nome: [consulta](https://pt.wikipedia.org/wiki/SQL). Escrevê-la numa língua que a máquina entende, em vez de apontar com o dedo, é o trabalho inteiro deste campo.",
@@ -3254,6 +3287,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: perguntar no SQLite e ver as linhas voltarem"
+    },
+    {
+      "type": "paragraph",
+      "text": "Previsão antes do enter: com seis livros e `WHERE ano > 2000`, quantas linhas passam? Quais autores sobrevivem ao `HAVING COUNT(*) > 1`? Escreva a resposta antes de rodar; o critério observável é a saída `Lima|3` da Etapa 6."
     },
     {
       "text": "Toda pergunta tem duas metades, e o par SELECT/WHERE é exatamente isso: SELECT projeta as colunas que você quer ver, WHERE filtra as linhas que interessam, projetar e filtrar, nada mais. `SELECT nome FROM clientes` mostra uma coluna de todas as linhas; com `WHERE ano > 2000` só passam as linhas que obedecem à condição. As tabelas se ligam por identidade: a chave primária é o documento da linha (o `id` que nunca repete), e a chave estrangeira é o elo que aponta para a chave primária de outra tabela, pedido aponta para cliente. Guarde o par chave primária/estrangeira, porque ele é o esqueleto de tudo que vem depois: sem identidade não há ligação, sem ligação não há pergunta entre tabelas.",
@@ -3300,7 +3337,11 @@
     },
     {
       "type": "paragraph",
-      "text": "Guarde o lugar deste bloco no Campo 9. Ele é a porta: o SQL que você acabou de escrever é a língua em que todos os blocos seguintes conversam. Modelagem e normalização decidem o desenho das tabelas, armazenamento e otimizador cuidam da velocidade, transações garantem que nada entra pela metade e engenharia de dados leva as mesmas perguntas para o lado analítico. Quando um bloco seguinte falar de índice, de plano ou de ACID, ele está falando do que acontece por baixo desta mesma consulta."
+      "text": "Guarde o lugar deste bloco no Campo 8. Ele é a porta: o SQL que você acabou de escrever é a língua em que todos os blocos seguintes conversam. Modelagem e normalização decidem o desenho das tabelas, armazenamento e otimizador cuidam da velocidade, transações garantem que nada entra pela metade e engenharia de dados leva as mesmas perguntas para o lado analítico. Quando um bloco seguinte falar de índice, de plano ou de ACID, ele está falando do que acontece por baixo desta mesma consulta."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte entre camadas: uma abaixo, a página de 4 a 8 KB que o buffer pool traz do disco com `read`/`mmap` e confirma com `fsync` (Campo 6, Sistemas Operacionais); acima, o ORM e a API que transformam `SELECT` em objetos e o pool de conexões que segura o socket aberto (Campos 11 e 12, Engenharia e Distribuídos). O SQL que você escreve é o contrato entre as duas: se o ORM dispara N+1, a camada de baixo paga 101 páginas; se a API pagina mal, a de cima espera."
     },
     {
       "type": "heading",
@@ -3401,19 +3442,19 @@
           "text": "Na IBM, trocou hierarquias por tabelas e lógica: o artigo de 1970 fundou o banco relacional (sem retrato livre no Commons).",
           "role": "Modelo relacional · 1970",
           "years": "1923–2003",
-          "name": "Edgar F. Codd"
+          "name": "[Edgar F. Codd](https://pt.wikipedia.org/wiki/Edgar_F._Codd)"
         },
         {
           "text": "Definiu as transações ACID e mediu bancos com benchmark: o dado que sobrevive à queda.",
           "role": "Transações · Turing 1998",
           "years": "1944–2007",
-          "name": "Jim Gray"
+          "name": "[Jim Gray](https://pt.wikipedia.org/wiki/Jim_Gray_(cientista_da_computa%C3%A7%C3%A3o))"
         },
         {
           "text": "Criou o primeiro compilador (1952) e liderou o COBOL; chegou a contra-almirante popularizando “bug” e “debugar”.",
           "role": "COBOL · dados",
           "years": "1906–1992",
-          "name": "Grace Hopper"
+          "name": "[Grace Hopper](https://pt.wikipedia.org/wiki/Grace_Hopper)"
         }
       ]
     },
@@ -3434,6 +3475,31 @@
       "text": "Ninguém levanta parede sem planta baixa: o pedreiro precisa saber onde vai cada porta antes da primeira fiada de tijolos. Com banco de dados é igual, criar tabelas no impulso funciona até a primeira reforma, quando cada dado repetido vira três verdades brigando. Modelar é desenhar antes de criar: listar o que existe, eleger identidades e decidir quantos se ligam com quantos. Seis etapas: a história primeiro, o vocabulário do DER, identidade e contagem, um fato por lugar, a locadora guiada e as três passadas até a tabela."
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Entidade e relacionamento: o vocabulário do DER"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Chave primária identifica sem repetir"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Chave estrangeira sustenta a integridade"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Cardinalidade decide quantos se ligam"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: de Codd ao desenho antes do CREATE"
     },
@@ -3444,6 +3510,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: entidades, chaves e cardinalidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "A planta baixa errada só cobra na primeira consulta real: um cliente com três endereços vira três linhas no pedido e o total do mês triplica. Modelar não é desenhar bonito; é decidir onde cada fato mora antes que o código invente um lugar. Preveja: seu próximo formulário cria uma entidade nova ou uma coluna repetida?"
+    },
+    {
+      "type": "paragraph",
+      "text": "A cardinalidade é uma restrição de contagem: em 1:N, cada linha do lado N aponta para exatamente uma do lado 1, e o lado 1 pode ter $0..N$ matches. Em N:N, o par precisa de tabela associativa, e o número de pares possíveis é $|A| \\times |B|$."
     },
     {
       "type": "paragraph",
@@ -3474,6 +3548,10 @@
       "text": "Etapa 3 — Na prática: desenhar no papel e no SQLite"
     },
     {
+      "type": "paragraph",
+      "text": "Previsão antes do CREATE: qual INSERT vai falhar, o filho sem pai ou o pai apagado com filho pendurado? O critério observável é o `FOREIGN KEY constraint failed` da Etapa 6."
+    },
+    {
       "type": "list",
       "ordered": false,
       "items": [
@@ -3490,7 +3568,7 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o desenho que o Campo 9 inteiro vai conferir"
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o desenho que o Campo 8 inteiro vai conferir"
     },
     {
       "type": "paragraph",
@@ -3510,7 +3588,11 @@
     },
     {
       "type": "paragraph",
-      "text": "Este é o bloco que decide o resto do Campo 9. O que sai daqui vira o schema que normalização vai limpar, a tabela que armazenamento e otimizador vão varrer, o dado que transações vão proteger e a origem que engenharia de dados vai copiar para o lado analítico. Errar o desenho custa caro depois, porque tabela em produção com dado dentro não se redesenha de graça: refatora em migration, com janela de manutenção e paciência. Desenhe como se o sistema fosse durar, porque quase sempre dura."
+      "text": "Este é o bloco que decide o resto do Campo 8. O que sai daqui vira o schema que normalização vai limpar, a tabela que armazenamento e otimizador vão varrer, o dado que transações vão proteger e a origem que engenharia de dados vai copiar para o lado analítico. Errar o desenho custa caro depois, porque tabela em produção com dado dentro não se redesenha de graça: refatora em migration, com janela de manutenção e paciência. Desenhe como se o sistema fosse durar, porque quase sempre dura."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte: abaixo, a chave estrangeira vira verificação de página e lock no buffer pool (Campo 6); acima, o ORM transforma o DER em classes e migrations, e a API expõe o agregado (Campos 11 e 12). O desenho que você faz aqui decide o N+1 de amanhã: cada relacionamento N:N sem tabela associativa vira laço no código."
     },
     {
       "type": "heading",
@@ -3617,19 +3699,19 @@
       "title": "Atores: pessoas e empresas",
       "items": [
         {
-          "name": "Peter Chen",
+          "name": "[Peter Chen](https://pt.wikipedia.org/wiki/Peter_Chen)",
           "years": "1947–",
           "role": "Modelo ER · 1976",
           "text": "Deu o papel e o lápis do projeto de dados: entidades, relacionamentos e o diagrama que todo curso desenha (sem retrato livre no Commons)."
         },
         {
-          "name": "Barbara Liskov",
+          "name": "[Barbara Liskov](https://pt.wikipedia.org/wiki/Barbara_Liskov)",
           "years": "1939–",
           "role": "Abstração · Turing 2008",
           "text": "Definiu tipos abstratos e o princípio da substituição: modele contratos, não acidentes de implementação."
         },
         {
-          "name": "Edgar F. Codd",
+          "name": "[Edgar F. Codd](https://pt.wikipedia.org/wiki/Edgar_F._Codd)",
           "years": "1923–2003",
           "role": "Normalização · 1970",
           "text": "As formas normais são dele: cada fato no seu lugar, sem repetição, o resto é consequência (sem retrato livre no Commons)."
@@ -3647,165 +3729,179 @@
       "text": "Roteiro em três passes no SQLite. 1) Desenhe no papel o DER de uma locadora (CLIENTE, FILME, LOCAÇÃO com a N:N resolvida) e implemente com `CREATE TABLE` e Chaves estrangeiras, confira o gabarito `Machado de Assis | Dom Casmurro`. 2) Tente quebrar o desenho: filme sem cliente, locação órfã (`autor_id 9`), delete de pai com filho pendurado, tudo deve ser rejeitado; se a órfã entrar, confira o `PRAGMA foreign_keys=ON`. 3) Escreva as três passadas do seu desenho: conceitual (o DER no papel), lógico (as tabelas, chaves e tipos) e físico (onde o índice entra), e diga cada cardinalidade em voz alta. Só avance quando Entidade/relacionamento, Chave primária/estrangeira, Cardinalidade, Normalização, Desnormalização e DER saírem sem consulta, a prova exige 100%."
     }
   ],
-  "transacoes-nosql": [
+  "transacoes-acid": [
     {
-      "text": "Transferir dinheiro não pode \"quase\" funcionar: ou debita e credita, ou nada acontece, meio débito é roubo ou presente, nunca transferência. As transações são esse tudo-ou-nada dos dados. E quando a fila do banco virou o planeta inteiro, nasceu a pergunta incômoda: do que abrir mão quando um banco só não basta?",
-      "type": "lede"
+      "type": "lede",
+      "text": "Transferir dinheiro não pode quase funcionar: ou debita e credita, ou nada acontece. Meio débito é roubo ou presente, nunca transferência. A transação é esse tudo-ou-nada, e o isolamento é a parte que quase ninguém vê: duas operações corretas sozinhas podem, juntas, deixar o plantão vazio ou o estoque negativo. Este bloco abre o pacote ACID, os níveis de isolamento, os locks e o MVCC que os bancos usam para conciliar correção e concorrência."
     },
     {
-      "type": "heading",
-      "text": "Etapa 1 — A história primeiro: o tudo-ou-nada que virou contrato"
-    },
-    {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Safe_deposit_vault_1908.jpg/960px-Safe_deposit_vault_1908.jpg",
-      "alt": "Cofre de 1908",
-      "caption": "Cofre de 1908: atomicidade em aço, tudo ou nada desde sempre.",
-      "credit": "Via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Safe_deposit_vault_1908.jpg"
-    },
-    {
-      "text": "A história cabe em três nomes: Gray garantiu o tudo-ou-nada, Brewer provou o preço da escala, e Google (Bigtable/MapReduce) e Amazon (Dynamo) publicaram entre 2004 e 2007 a escala sem SQL, em 2009, Mongo, Cassandra e Redis abriram o cardápio NoSQL. A intuição de projeto sobrevive intacta: comece [relacional](https://pt.wikipedia.org/wiki/Banco_de_dados_relacional) e distribua quando a escala mandar, escolhendo de olhos abertos o que sacrificar. Quem escolhe banco pelo padrão de acesso acerta; quem escolhe pela moda paga a conta em incidente. O próximo verbete abre o item mais popular do cardápio: o documento.",
-      "type": "paragraph"
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 2 — Por dentro: ACID, réplica e particionamento"
-    },
-    {
-      "text": "A [transação](https://pt.wikipedia.org/wiki/Transa%C3%A7%C3%A3o_(banco_de_dados)) é o pacote indivisível: débito + crédito entram juntos ou nada entra, o rollback desfaz qualquer metade. O contrato tem quatro letras, ACID: atomicidade (tudo ou nada), consistência (de válido em válido), isolamento (concorrentes sem se atropelar) e durabilidade (confirmado é para sempre, mesmo com queda no meio). Jim Gray definiu e mediu esse contrato nos anos 1970–80, e ele continua o padrão-ouro: comece todo projeto aqui, porque integridade de graça só o relacional dá.",
-      "type": "paragraph"
-    },
-    {
-      "text": "A web estourou a escala de um servidor só, e a saída foi distribuir em dois eixos: a replicação copia os dados para ler perto e sobreviver a queda (com preço chamado lag, o atraso da cópia) e o particionamento fatia os dados entre máquinas para a escrita escalar na horizontal. Cada eixo cobra: réplica serve leitura velha por segundos, partição exige saber onde cada fatia mora. Não existe almoço grátis em sistema distribuído, só conta que você escolhe pagar.",
-      "type": "paragraph"
-    },
-    {
-      "text": "Eric Brewer batizou o trilema em 2000: o [teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP) prova que, sob partição de rede, o sistema escolhe consistência ou disponibilidade, nunca as duas. O PACELC completa: sem partição, a troca é latência contra consistência. Dessa matemática nasceu o [NoSQL](https://pt.wikipedia.org/wiki/NoSQL), \"não só relacional\": documento, chave-valor, colunar e grafo, cada um num ponto do triângulo. E a consistência eventual não é bagunça: é contrato com atraso declarado, convergindo sem prometer o agora. O [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) relacional reagiu engolindo JSON e distribuindo-se, a guerra virou cardápio.",
-      "type": "paragraph"
-    },
-    {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Dynamodb--table-creation.png/960px-Dynamodb--table-creation.png",
-      "alt": "Criar uma tabela no DynamoDB",
-      "caption": "Criar uma tabela no DynamoDB: chave primária definida na mão, capacidade elástica no resto, o modelo NoSQL em uma tela do console.",
-      "credit": "Vitaly Zdanevich",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Dynamodb--table-creation.png"
-    },
-    {
-      "type": "image",
-      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/PACELC_theorem.png/960px-PACELC_theorem.png",
-      "alt": "Diagrama do teorema PACELC",
-      "caption": "PACELC: com partição escolha entre disponibilidade e consistência; sem partição, entre latência e consistência.",
-      "credit": "Via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:PACELC_theorem.png"
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 3 — Na prática: ver o tudo-ou-nada acontecendo"
-    },
-    {
+      "type": "overview",
       "items": [
-        "Débito + crédito? Transação ACID: rollback se qualquer parte falhar, teste matando o processo no meio.",
-        "Leitura estranha sob concorrência? Suba o isolamento e meça o custo: proteção nunca é grátis.",
-        "Leitura velha aceitável (feed, catálogo)? Réplica com lag declarado resolve sem drama.",
-        "Escrita estourando um servidor? Particione pela chave de acesso, não pela moda."
-      ],
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "ACID: atomicidade, consistência, isolamento e durabilidade"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Anomalias: leitura suja, não repetível, fantasma, lost update e write skew"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Níveis de isolamento: do read uncommitted ao serializable"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Locks e MVCC: bloquear linhas ou versionar snapshots"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do tudo-ou-nada ao snapshot"
+    },
+    {
+      "type": "paragraph",
+      "text": "A [transação](https://pt.wikipedia.org/wiki/Transa%C3%A7%C3%A3o_(banco_de_dados)) nasceu da dor do dinheiro: nos anos 1970 e 1980, Jim Gray definiu e mediu o contrato [ACID](https://pt.wikipedia.org/wiki/ACID) que faz um débito e um crédito entrarem juntos ou não entrarem. O padrão SQL-92 transformou esse contrato em quatro níveis de isolamento, cada um prometendo esconder uma família de anomalias. Em 1995, Hal Berenson e colegas publicaram a crítica que todo engenheiro deveria ler: os quatro nomes do padrão não cobriam tudo, e fenômenos como leitura fantasma e write skew escapavam pela fresta. A resposta da indústria veio em duas frentes: locks cada vez mais finos e o [controle de concorrência multiversão](https://pt.wikipedia.org/wiki/Controle_de_concorr%C3%AAncia_multivers%C3%A3o), o MVCC que deixa o leitor trabalhar sobre um snapshot enquanto o escritor grava outra versão. No PostgreSQL 9.1, em 2011, o isolamento serializable por snapshot (SSI) fechou parte dessa lacuna. Guarde a linha: primeiro o tudo-ou-nada, depois o quanto cada transação enxerga das outras."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: ACID, anomalias, níveis, locks e MVCC"
+    },
+    {
+      "type": "paragraph",
+      "text": "A quebra aparece no write skew, o bug que passa no teste de cada transação isolada: dois médicos de plantão, cada um confere que o outro está de plantão, cada um decide sair, e o plantão fica vazio. Cada transação leu um estado válido e gravou uma decisão válida sozinha; o commit das duas juntas viola a regra do hospital. O mesmo acontece com o estoque que fica negativo quando duas compras leem 1 unidade e cada uma subtrai 1. Preveja antes de rodar: seu código checa a regra dentro da mesma transação que grava, ou confia na ordem em que as requisições chegaram?"
+    },
+    {
+      "type": "paragraph",
+      "text": "A transação é o pacote indivisível: débito e crédito entram juntos ou nada entra, e o rollback desfaz qualquer metade. O contrato tem quatro letras: atomicidade (tudo ou nada), consistência (de um estado válido para outro), isolamento (concorrentes sem se atropelar) e durabilidade (confirmado é para sempre, mesmo com queda no meio). Durabilidade não é promessa da aplicação: é o commit que só retorna depois que o log chegou ao disco, o mesmo `fsync` que o Campo 6 explica."
+    },
+    {
+      "type": "paragraph",
+      "text": "As anomalias têm nome e sintoma. Leitura suja é ler o que outra transação ainda não confirmou e talvez nunca confirme. Leitura não repetível é ler a mesma linha duas vezes e ver valores diferentes porque alguém commitou no meio. Leitura fantasma é repetir um filtro e ganhar linhas novas. Lost update é dois incrementos que leem o mesmo valor e um sobrescreve o outro. Write skew é a regra que vale para o conjunto e é checada por partes, como os dois médicos. Cada anomalia é uma promessa quebrada por uma ordem de operações, e é por isso que o nível de isolamento importa mesmo quando o código parece correto."
+    },
+    {
+      "type": "paragraph",
+      "text": "O nível de isolamento é o contrato entre correção e concorrência. Read uncommitted aceita leitura suja e quase nenhum banco sério entrega isso de verdade; read committed, o padrão do PostgreSQL, só vê dados confirmados, mas a mesma consulta pode mudar dentro da transação; repeatable read congela o snapshot e impede leituras não repetíveis, mas ainda pode sofrer write skew; serializable garante que o resultado é equivalente a uma ordem serial qualquer, pagando com abortos e retry. No SQLite, o padrão é serializable com lock de escrita, e o `BEGIN IMMEDIATE` reserva a escrita antes de ler, exatamente para evitar a corrida entre ler e gravar."
+    },
+    {
+      "type": "paragraph",
+      "text": "Duas famílias implementam esse contrato. Os locks bloqueiam antes de conflitar: lock compartilhado para ler, exclusivo para escrever, e o two-phase locking segura tudo até o commit. O preço é espera e [deadlock](https://pt.wikipedia.org/wiki/Deadlock), quando duas transações seguram cada uma o que a outra quer. O MVCC evita a espera do leitor: cada escrita cria uma versão nova, cada transação enxerga o snapshot do seu início, e a limpeza das versões mortas fica para o vacuum. O leitor não bloqueia o escritor, o escritor não bloqueia o leitor, e o conflito real vira aborto no commit, que é o preço pago para não travar a fila inteira."
+    },
+    {
+      "type": "svg",
+      "id": "mvcc-snapshots",
+      "alt": "Linha do tempo de versões de uma tupla, com uma transação lendo o snapshot antigo enquanto outra grava a versão nova.",
+      "caption": "MVCC em desenho: Tx2 lê o snapshot do início enquanto Tx3 grava a versão 150, e o commit só troca a versão válida."
+    },
+    {
+      "type": "paragraph",
+      "text": "A formalização é curta. Duas transações $T_1$ e $T_2$ são serializáveis se existe alguma ordem serial que produz o mesmo resultado; no grafo de conflitos, uma aresta $T_i \\to T_j$ significa que $T_i$ leu ou escreveu antes de $T_j$ no mesmo item. Ciclo no grafo é anomalia. O write skew clássico tem $r_1(A), r_2(A), w_1(B), w_2(B)$: ninguém escreveu o que o outro leu, então o grafo parece inocente, mas a regra que liga $A$ a $B$ foi violada. É a prova de que olhar só o par lido/escrito não basta: o invariante também é parte do contrato."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: ver o rollback e o conflito no SQLite"
+    },
+    {
+      "type": "paragraph",
+      "text": "Previsão antes do enter: depois do ROLLBACK, qual saldo cada conta mostra? Se você trocar ROLLBACK por COMMIT, a soma das duas contas muda? E se o processo morrer entre o segundo UPDATE e o COMMIT, o que o banco devolve na próxima abertura? Escreva as três respostas antes de rodar o código; o critério observável é a soma continuar 100.0 em todos os caminhos."
+    },
+    {
+      "type": "list",
       "ordered": false,
-      "type": "list"
+      "items": [
+        "Abra o banco e crie `conta(id, saldo)` com 100.0 na conta 1 e 0.0 na conta 2.",
+        "Rode `BEGIN`, debite 30 da conta 1, credite 30 na conta 2 e confira os saldos intermediários.",
+        "Troque `ROLLBACK` por `COMMIT` e confirme que a soma das duas contas continua 100.0.",
+        "Repita com `BEGIN IMMEDIATE` e duas conexões: a segunda espera a primeira, em vez de ler um saldo que vai mudar."
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncon.isolation_level = None  # transações explícitas\ncon.executescript(\"\"\"\nCREATE TABLE conta (id INTEGER PRIMARY KEY, saldo REAL);\nINSERT INTO conta VALUES (1, 100.0), (2, 0.0);\n\"\"\")\n\ncon.execute(\"BEGIN\")\ncon.execute(\"UPDATE conta SET saldo = saldo - 30 WHERE id = 1\")\ncon.execute(\"UPDATE conta SET saldo = saldo + 30 WHERE id = 2\")\nprint(con.execute(\"SELECT id, saldo FROM conta ORDER BY id\").fetchall())\ncon.execute(\"ROLLBACK\")\nprint(con.execute(\"SELECT id, saldo FROM conta ORDER BY id\").fetchall())\n\ncon.execute(\"BEGIN\")\ncon.execute(\"UPDATE conta SET saldo = saldo - 30 WHERE id = 1\")\ncon.execute(\"UPDATE conta SET saldo = saldo + 30 WHERE id = 2\")\ncon.execute(\"COMMIT\")\nprint(con.execute(\"SELECT SUM(saldo) FROM conta\").fetchone())\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída real foi `[(1, 70.0), (2, 30.0)]` dentro da transação, `[(1, 100.0), (2, 0.0)]` depois do ROLLBACK e `(100.0,)` depois do COMMIT. Nada ficou pela metade: o rollback devolveu o estado anterior e o commit preservou a soma. Para ver a concorrência de verdade, abra duas conexões no mesmo arquivo, rode `BEGIN IMMEDIATE` na primeira e tente `BEGIN IMMEDIATE` na segunda: ela espera o lock, e é essa espera que impede a corrida entre ler e gravar. O playground abaixo mostra o mesmo conflito sem instalar banco nenhum."
+    },
+    {
+      "type": "interactive",
+      "id": "acid-isolation-viz",
+      "title": "Isolamento na bancada",
+      "caption": "Troque o nível de isolamento e veja quais anomalias aparecem, do read committed ao serializable."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o contrato que a API não vê"
+    },
+    {
+      "type": "paragraph",
+      "text": "O banco garante ACID, mas a API não herda isso de graça. Uma camada abaixo, o commit vira registro no WAL e `fsync` no disco (Campo 6, Sistemas Operacionais); um crash no meio da escrita é o assunto do próximo bloco, `wal-recuperacao`. Uma camada acima, o ORM agrupa operações em transações que você não escreveu, e o serviço de pedidos pode chamar dois bancos diferentes: aí o ACID local não basta, e entra a transação distribuída do Campo 12. O contrato que você escolhe aqui (isolamento, retry, idempotência) é o contrato que a API inteira herda."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Dinheiro e estoque que não podem divergir? Transação ACID com isolamento alto e retry no conflito.",
+        "Leitura de relatório que tolera segundos de atraso? Read committed resolve sem pagar o preço do serializable.",
+        "Contador de likes com milhares por segundo? Chave-valor com incremento atômico, não uma linha relacional com lock.",
+        "Regra que vale para o conjunto (dois médicos, duas contas)? Cheque dentro da mesma transação ou pague o serializable."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: write skew, transação longa e retry ingênuo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro armadilhas se repetem. Primeira: confiar no repeatable read para tudo, e descobrir o write skew em produção porque o snapshot não enxerga a regra entre linhas. Segunda: segurar uma transação aberta enquanto espera chamada de rede, o lock fica preso e a fila inteira espera; transação deve ser curta, chamada externa fica fora. Terceira: retry sem idempotência, o conflito aborta, o cliente repete e a operação acontece duas vezes; use chave de idempotência ou um `UPDATE` condicional. Quarta: subir o isolamento sem medir, o serializable aumenta abortos e o throughput cai; meça a taxa de conflito antes de culpar o banco. A regra de bolso: anomalia suspeita se resolve com invariante explícito, transação curta e retry desenhado, não com mais hardware."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: a transferência que sobrevive ao crash"
+    },
+    {
+      "type": "paragraph",
+      "text": "Monte o cenário completo no SQLite: crie `conta`, insira 100 e 0, abra a transação, debite 30, simule uma falha antes do crédito com um `ROLLBACK` e confira os saldos. Depois repita com o crédito no lugar e `COMMIT`, e confirme a soma 100.0. Por último, abra o arquivo em outra conexão e tente ler durante a transação: o SQLite mostra o valor antigo até o commit, que é o snapshot em ação. O gabarito é sempre o mesmo, a soma não muda e o dinheiro não some."
     },
     {
       "type": "code",
       "language": "sql",
-      "code": "CREATE TABLE conta (id INTEGER PRIMARY KEY, saldo REAL);\nINSERT INTO conta VALUES (1, 100.0), (2, 0.0);\n\nBEGIN;\nUPDATE conta SET saldo = saldo - 30 WHERE id = 1;\nUPDATE conta SET saldo = saldo + 30 WHERE id = 2;\nSELECT id, saldo FROM conta ORDER BY id;   -- 1|70.0   2|30.0\nROLLBACK;\nSELECT id, saldo FROM conta ORDER BY id;   -- 1|100.0  2|0.0\n\n-- na versão que vale, o COMMIT substitui o ROLLBACK\n-- e a soma das duas contas continua 100.0"
+      "code": "-- roteiro no sqlite3\nBEGIN IMMEDIATE;\nUPDATE conta SET saldo = saldo - 30 WHERE id = 1;\n-- falha aqui: ROLLBACK, e o saldo volta a 100.0\nUPDATE conta SET saldo = saldo + 30 WHERE id = 2;\nCOMMIT;\nSELECT SUM(saldo) AS total FROM conta;  -- 100.0\n"
     },
     {
       "type": "paragraph",
-      "text": "Rodei o roteiro no SQLite. Dentro da transação o `SELECT` mostrou `1|70.0` e `2|30.0`; depois do `ROLLBACK` voltou para `1|100.0` e `2|0.0`, como se nada tivesse acontecido. Trocando o ROLLBACK por `COMMIT`, o saldo ficou em `1|70.0` e `2|30.0` e a soma das duas contas continuou `100.0`, que é a garantia que faz a transferência existir. Teste a parte cruel do exercício: mate o processo entre o `BEGIN` e o `COMMIT` e confira que nada foi aplicado. No [SQLite](https://pt.wikipedia.org/wiki/SQLite) o arquivo é o banco inteiro, então dá para abrir duas sessões e ver uma delas esperando pela outra."
+      "text": "A verificação é numérica e local: a soma tem de ser 100.0 antes, durante e depois de qualquer caminho que não seja o commit completo. Se a soma mudar, alguma metade vazou; se a segunda conexão ler 70.0 antes do commit, o isolamento não está no nível que você prometeu. Rode o mesmo roteiro com `PRAGMA journal_mode=WAL` e depois sem ele, e compare o comportamento no crash simulado. O próximo bloco explica por que o WAL é o que faz o commit sobreviver ao desligamento na tomada."
     },
     {
-      "type": "heading",
-      "text": "Etapa 4 — Onde isto se encaixa e para que serve: cada modelo para quê no cardápio do campo"
-    },
-    {
-      "type": "paragraph",
-      "text": "Com o trilema no bolso, a pergunta vira cardápio: cada modelo NoSQL nasceu para um padrão de acesso, e errar o padrão é pagar a conta em incidente. O documento ([MongoDB](https://pt.wikipedia.org/wiki/MongoDB)) guarda agregados inteiros (pedido com itens, perfil com endereços) e brilha quando você lê e escreve o agregado de uma vez, com esquema que evolui sem migração traumática. A chave-valor ([Redis](https://pt.wikipedia.org/wiki/Redis)) é o armário indexado pela etiqueta: sessão, cache, contador e fila leve, com latência de microssegundos na memória, e some sem dó se o dado pode ser reconstruído. O colunar ([Apache Cassandra](https://pt.wikipedia.org/wiki/Apache_Cassandra)) escreve séries temporais e eventos em escala planetária, particionando por chave e aceitando a consistência eventual como preço da escrita que nunca trava. O grafo serve vizinhança (amigos de amigos, fraude em rede, recomendação) onde a pergunta é o caminho, não a linha. E o [modelo relacional](https://pt.wikipedia.org/wiki/Modelo_relacional) continua dono do dinheiro: onde ACID é lei, comece relacional e só distribua quando a escala mandar, com Replicação para leitura e Particionamento para escrita, cada eixo com seu lag declarado."
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "Dinheiro e estoque que não podem divergir? Relacional com ACID: rollback se qualquer parte falhar.",
-        "Agregado lido inteiro (pedido, perfil)? Documento: um fetch traz tudo, sem join.",
-        "Sessão, cache e placar? Chave-valor em memória: etiqueta entra, valor sai em microssegundos.",
-        "Eventos e séries em volume brutal? Colunar particionado: escrita que nunca trava, leitura com atraso declarado.",
-        "Pergunta sobre caminhos (amigos, fraude)? Grafo: vizinhança é índice, não join caro.",
-        "Leitura velha aceitável (feed, catálogo)? Réplica com Consistência eventual e lag declarado resolve sem drama."
-      ]
-    },
-    {
-      "type": "paragraph",
-      "text": "[Teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP) e consistência eventual são o vocabulário que o Campo 9 usa até o fim. O bloco de replicação e backup mostra o preço prático do lag, o de engenharia de dados convive com dado velho por natureza, e qualquer sistema que você desenhar depois cai num ponto desse triângulo. Guarde também a ordem de decisão: comece relacional, distribua quando a escala exigir e escreva o que você abriu mão para distribuí-lo."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 5 — Armadilhas clássicas: onde o trilema morde"
-    },
-    {
-      "type": "paragraph",
-      "text": "Quatro mordidas se repetem. Primeira: tratar NoSQL como banco sem regras, sem esquema não é sem modelagem, e quem despeja documento sem pensar no padrão de acesso descobre no primeiro pico que índice continua existindo, só com outro nome. Segunda: esquecer o lag da Replicação, ler da réplica logo após escrever e acusar o sistema de perder dado, quando o contrato prometia apenas Consistência eventual em segundos. Terceira: particionar pela chave errada, escolher o campo da moda em vez da chave de acesso concentra tudo numa partição quente (hot partition) e o Particionamento vira enfeite: meça a distribuição antes de comemorar. Quarta: pôr saldo bancário em sistema eventualmente consistente, o CAP não perdoa romantismo: onde divergência temporária é prejuízo, a resposta é ACID e isolamento pago com latência, não gambiarra com retry. Regra de bolso: número estranho após escrita, pense em lag; pico que não escala, pense em chave quente."
-    },
-    {
-      "type": "heading",
-      "text": "Etapa 6 — Exemplo guiado: três casos, três vereditos"
-    },
-    {
-      "type": "paragraph",
-      "text": "Classifique sem olhar o gabarito e só então confira. Caso 1: transferência entre contas com débito e crédito, veredito: relacional com ACID, porque meio débito é roubo ou presente; isolamento alto, latência paga sem choro. Caso 2: feed de rede social lido milhões de vezes por segundo, onde post com 3 segundos de atraso ninguém nota, veredito: colunar ou documento com Replicação e Consistência eventual, lag declarado no contrato. Caso 3: carrinho de compras que precisa sobreviver a queda, mesclar sessões de dois aparelhos e raramente é lido junto, veredito: documento ou chave-valor com Particionamento pela chave do usuário, convergindo por reconciliação. Acertar os três dizendo modelo E consistência E por quê é ler o triângulo CAP como cardápio, e nunca mais escolher banco pela moda."
-    },
-    {
-      "type": "paragraph",
-      "text": "O exercício vale mais quando você escreve o veredito e a razão antes de conferir. Use sempre a mesma régua de três perguntas: o acesso típico lê o agregado inteiro, a perda de alguns segundos é aceitável, a conta pode divergir por um instante de um lado? Quem responde sim às três dificilmente precisa de transação distribuída, e quem responde não às três dificilmente se salva com consistência eventual."
-    },
-    {
-      "type": "list",
-      "ordered": false,
-      "items": [
-        "Placar de campeonato lido por milhares de torcedores: chave-valor em memória, o placar é opinião pública e um segundo de atraso não muda o jogo.",
-        "Fechamento contábil do mês: relacional com ACID e isolamento alto, aqui a soma precisa fechar no centavo.",
-        "Verificação: escreva para cada caso a linha de justificativa que você defenderia numa revisão de código, sem ela a escolha volta a ser gosto."
-      ]
-    },
-    {
-      "items": [
-        {
-          "text": "Gray define as transações tudo-ou-nada e mede bancos com benchmarks: o contrato que o dinheiro exige.",
-          "title": "ACID e Gray",
-          "year": "1970s–80s"
-        },
-        {
-          "text": "Brewer enuncia o trilema: sob partição, escolha consistência ou disponibilidade, ter tudo é impossível.",
-          "title": "Teorema CAP",
-          "year": "2000"
-        },
-        {
-          "text": "Google e Amazon publicam Bigtable, MapReduce e Dynamo: a escala planetária sem SQL, com atraso declarado.",
-          "title": "Bigtable e Dynamo",
-          "year": "2004–07"
-        },
-        {
-          "text": "Mongo, Cassandra e Redis estreiam: documento, colunar e chave-valor viram prateleira de supermercado.",
-          "title": "NoSQL",
-          "year": "2009"
-        },
-        {
-          "text": "Relacional distribuído de um lado, NoSQL maduro do outro: escolha pelo acesso, com transações de volta ao cardápio.",
-          "title": "Cardápio",
-          "year": "Hoje"
-        }
-      ],
+      "type": "timeline",
       "title": "Linha do tempo",
-      "type": "timeline"
+      "items": [
+        {
+          "year": "1970s",
+          "title": "ACID e Gray",
+          "text": "Jim Gray define e mede as transações tudo-ou-nada: o contrato que o dinheiro exige e que todo banco sério copia."
+        },
+        {
+          "year": "1992",
+          "title": "SQL-92 e os níveis",
+          "text": "O padrão codifica quatro níveis de isolamento, cada um prometendo esconder uma família de anomalias de concorrência."
+        },
+        {
+          "year": "1995",
+          "title": "Crítica de Berenson",
+          "text": "Berenson e colegas mostram que os nomes do padrão não cobrem tudo: leitura fantasma e write skew escapam pela fresta."
+        },
+        {
+          "year": "2011",
+          "title": "Serializable por snapshot",
+          "text": "O PostgreSQL 9.1 traz o SSI, isolamento serializable sobre MVCC, sem transformar todo leitor em espera de lock."
+        }
+      ]
     },
     {
       "type": "keyTerms",
@@ -3817,59 +3913,59 @@
         },
         {
           "term": "ACID",
-          "text": "Atomicidade, consistência, isolamento e durabilidade, o contrato padrão-ouro definido e medido por Jim Gray."
+          "text": "Atomicidade, consistência, isolamento e durabilidade: o contrato que faz a transferência existir mesmo com falha."
         },
         {
-          "term": "Replicação",
-          "text": "Copiar os dados para ler perto e sobreviver a queda, pagando o preço do lag da cópia."
+          "term": "Nível de isolamento",
+          "text": "O contrato entre correção e concorrência, do read committed ao serializable, com o preço em abortos e espera."
         },
         {
-          "term": "Particionamento",
-          "text": "Fatiar os dados entre máquinas para a escrita escalar, exigindo saber onde cada fatia mora."
+          "term": "MVCC",
+          "text": "Cada escrita cria uma versão nova e cada transação lê o snapshot do seu início; o leitor não bloqueia o escritor."
         },
         {
-          "term": "Teorema CAP",
-          "text": "Sob partição de rede, o sistema escolhe consistência ou disponibilidade, nunca as duas ao mesmo tempo."
+          "term": "Write skew",
+          "text": "A regra que vale para o conjunto é checada por partes: dois médicos saem, cada um viu o outro de plantão, e o plantão fica vazio."
         },
         {
-          "term": "Consistência eventual",
-          "text": "Contrato com atraso declarado: os dados convergem, sem prometer o agora."
+          "term": "Lock",
+          "text": "O bloqueio compartilhado para ler e exclusivo para escrever; o two-phase locking segura tudo até o commit e pode gerar deadlock."
         }
       ]
     },
     {
       "type": "figures",
-      "title": "Atores: pessoas e empresas",
+      "title": "Atores: quem definiu o contrato",
       "items": [
         {
-          "name": "Jim Gray",
+          "name": "[Jim Gray](https://pt.wikipedia.org/wiki/Jim_Gray_(cientista_da_computa%C3%A7%C3%A3o))",
           "years": "1944–2007",
-          "role": "Transações · Turing 1998",
-          "text": "Definiu as transações ACID e mediu bancos com benchmark: o dado que sobrevive à queda."
+          "role": "ACID · Turing 1998",
+          "text": "Definiu e mediu as transações tudo-ou-nada: roube o hábito de escrever o invariante antes de escolher o nível de isolamento."
         },
         {
-          "name": "Eric Brewer",
-          "years": "1959–",
-          "role": "Teorema CAP · 2000",
-          "text": "Enunciou o trilema: partição acontecendo, escolha entre consistente e disponível, não dá para ter tudo."
+          "name": "[Michael Stonebraker](https://pt.wikipedia.org/wiki/Michael_Stonebraker)",
+          "years": "1943–",
+          "role": "Postgres · MVCC",
+          "text": "Levou o modelo relacional ao mundo real e ajudou a popularizar o MVCC: roube a ideia de separar leitura de escrita para não travar a fila."
         },
         {
-          "name": "Martin Kleppmann",
-          "years": "–",
-          "role": "DDIA · replicação",
-          "text": "Escreveu a bíblia dos dados distribuídos (Designing Data-Intensive Applications): replicação, partição e consenso explicados (sem retrato livre no Commons)."
+          "name": "[PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL)",
+          "years": "1996–",
+          "role": "SSI · 2011",
+          "text": "Trouxe o isolamento serializable sobre snapshot: roube a prova de que concorrência e correção podem conviver com engenharia, não com sorte."
         }
       ]
     },
     {
       "type": "video",
-      "youtubeId": "4dTI1mVLX3I",
-      "title": "MongoDB – O Banco NoSQL mais Legal (Código Fonte TV)"
+      "youtubeId": "BoK55cQrvsA",
+      "title": "Banco de Dados - Transações (UNIVESP)"
     },
     {
-      "text": "Mão na massa no SQLite: abra duas conexões no mesmo banco, rode `BEGIN; UPDATE conta SET saldo = saldo - 100 WHERE id = 1;` na primeira sem commitar e tente ler o saldo na segunda, observe o isolamento mordendo. Depois faça o commit e confira; repita com ROLLBACK e prove que nada mudou. Feche escrevendo num papel o ponto do seu app no triângulo CAP e qual atraso ele tolera. Só avance quando ACID, CAP, consistência eventual, replicação, particionamento e NoSQL saírem sem consulta, a prova exige 100%. Depois complete o panorama da Etapa 4 em voz alta (um caso de uso por modelo), recite as quatro armadilhas da Etapa 5 com o preço de cada uma e refaça o exemplo guiado da Etapa 6 sem olhar o gabarito.",
       "type": "callout",
-      "title": "Mão na massa"
+      "title": "Mão na massa",
+      "text": "No SQLite, crie `conta(id, saldo)` e rode o roteiro da Etapa 3 prevendo os saldos antes de cada enter. Depois abra duas conexões no mesmo arquivo e prove o lock do `BEGIN IMMEDIATE`, com a segunda esperando a primeira. Troque o ROLLBACK por COMMIT e confirme a soma 100.0, simule um crash entre o débito e o crédito e verifique que nada ficou pela metade. Só avance quando Transação, ACID, Nível de isolamento, MVCC, Write skew e Lock saírem sem consulta, e quando você explicar em voz alta por que o repeatable read ainda permite write skew. A prova exige 100%."
     }
   ],
   "colaboracao": [
@@ -9963,6 +10059,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "B-tree para WHERE seletivo"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Covering index evita a tabela"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Seletividade decide o valor"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "EXPLAIN mede antes e depois"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: da varredura total ao índice escolhido"
     },
@@ -9983,6 +10104,14 @@
       "text": "Etapa 2 — Por dentro: a folha que responde sozinha"
     },
     {
+      "type": "paragraph",
+      "text": "O índice existe, o `EXPLAIN` mostra `SCAN`, e o time jura que criou o índice. A causa costuma ser uma função em cima da coluna: `WHERE UPPER(email) = ...` impede a árvore, porque a árvore está ordenada pelo email puro, não pela versão maiúscula. Preveja o plano antes de rodar: `SEARCH` ou `SCAN`?"
+    },
+    {
+      "type": "paragraph",
+      "text": "A seletividade $s = |\\sigma_{\\text{filtro}}(R)| / |R|$ decide o custo: varrer a tabela custa $O(N)$ páginas; descer a árvore custa $O(\\log_B N + k)$ para $k$ linhas devolvidas. Quando $s$ é alto (metade da tabela), o índice perde: $N$ páginas sequenciais podem ser mais baratas que milhões de buscas pontuais."
+    },
+    {
       "text": "Lembra o big-O? Varredura total é O(n); descer uma árvore é O(log n), e a B+tree em si (páginas, altura, folhas encadeadas) ficou no verbete anterior. Daqui em diante o assunto é escolher e medir índice, e dois detalhes decidem desde já: prefixo importa (`LIKE 'silva%'` desce a árvore, `LIKE '%silva'` lê tudo) e função na coluna (`UPPER(email)`) cega o otimizador.",
       "type": "paragraph"
     },
@@ -10001,6 +10130,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: criar, ler o plano e medir"
+    },
+    {
+      "type": "paragraph",
+      "text": "Previsão: no código, a consulta por `email` usa `SEARCH`, e a consulta com `UPPER(email)` volta para `SCAN`. Escreva os dois planos antes de rodar, e confira com o gabarito da Etapa 6."
     },
     {
       "type": "code",
@@ -10047,7 +10180,11 @@
     },
     {
       "type": "paragraph",
-      "text": "Aqui o Campo 9 começa a medir. Modelagem e normalização arrumaram o schema e armazenamento explicou o disco, então este bloco é o primeiro que olha o relógio. Depois dele, o otimizador mostra quem escolhe o caminho e engenharia de dados leva as mesmas consultas para o warehouse. O índice que você cria hoje é o que o otimizador vai usar ou ignorar amanhã, então o costume de ler o plano vale para o resto do campo."
+      "text": "Aqui o Campo 8 começa a medir. Modelagem e normalização arrumaram o schema e armazenamento explicou o disco, então este bloco é o primeiro que olha o relógio. Depois dele, o otimizador mostra quem escolhe o caminho e engenharia de dados leva as mesmas consultas para o warehouse. O índice que você cria hoje é o que o otimizador vai usar ou ignorar amanhã, então o costume de ler o plano vale para o resto do campo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte: abaixo, a folha do índice é uma página que o buffer pool traz do disco (Campo 6); acima, o ORM e a API repetem a consulta em laço (N+1) e o cache devolve resultado velho (Campos 11 e 12). O índice só ajuda se o predicado chegar limpo até a árvore; a camada de cima é quem costuma sujá-lo."
     },
     {
       "type": "heading",
@@ -10151,19 +10288,19 @@
       "title": "Atores: pessoas e ideias",
       "items": [
         {
-          "name": "Michael Stonebraker",
+          "name": "[Michael Stonebraker](https://pt.wikipedia.org/wiki/Michael_Stonebraker)",
           "years": "1943–",
           "role": "Ingres · Postgres · Turing 2014",
           "text": "Construiu os bancos que o mundo usa e provou que motor open source vence, do Ingres ao Postgres."
         },
         {
-          "name": "Pat Selinger",
+          "name": "[Pat Selinger](https://en.wikipedia.org/wiki/Pat_Selinger)",
           "years": "–",
           "role": "Otimizador · System R",
           "text": "Ensinou o banco a escolher sozinho o plano mais barato, todo EXPLAIN de hoje desce dela."
         },
         {
-          "name": "Don Chamberlin",
+          "name": "[Don Chamberlin](https://en.wikipedia.org/wiki/Donald_D._Chamberlin)",
           "years": "1944–",
           "role": "SQL · System R",
           "text": "Co-criou o SQL: a língua que você otimiza neste verbete, ler plano é ler a obra dele."
@@ -14852,7 +14989,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Grafo é o modelo padrão de relação, e o curso repete o desenho em lugares diferentes: o histórico do Git é um grafo acíclico dirigido, e instalar pacotes é ordenar dependências; planos de consulta, no Campo 9, e topologia de rede, no Campo 8, são o mesmo desenho com outro nome. Os algoritmos do Campo 4, como o caminho mínimo e a ordenação, são o passo seguinte direto."
+      "text": "Grafo é o modelo padrão de relação, e o curso repete o desenho em lugares diferentes: o histórico do Git é um grafo acíclico dirigido, e instalar pacotes é ordenar dependências; planos de consulta, no Campo 8, e topologia de rede, no Campo 7, são o mesmo desenho com outro nome. Os algoritmos do Campo 4, como o caminho mínimo e a ordenação, são o passo seguinte direto."
     },
     {
       "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Undirected_NetworkX_Graph.png/500px-Undirected_NetworkX_Graph.png",
@@ -21403,6 +21540,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "JOIN: escolha antes qual tabela não pode sumir"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "CTE nomeia etapas testáveis"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Window calcula sem esmagar linhas"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "EXPLAIN lê o plano antes do palpite"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: de Codd às janelas"
     },
@@ -21413,6 +21575,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: cruzar, nomear e ranquear sem perder linha"
+    },
+    {
+      "type": "paragraph",
+      "text": "O JOIN que parece certo pode dobrar o relatório: um cliente com três pedidos vira três linhas, e a soma de vendas passa a contar o mesmo cliente três vezes. O sintoma chega como número inflado, não como erro. Antes de rodar a consulta da Etapa 6, preveja quantas linhas cada etapa entrega e onde a duplicação pode nascer."
+    },
+    {
+      "type": "paragraph",
+      "text": "Uma janela não reduz a cardinalidade: `COUNT(*) OVER (PARTITION BY dep)` repete o total do grupo em cada linha, então a saída continua com $N$ linhas, enquanto `GROUP BY dep` devolve $|\\text{dep}|$ linhas. Confundir as duas muda a resposta de $N$ para dezenas."
     },
     {
       "text": "Toda ligação entre tabelas se resolve com o JOIN, que emparelha linhas pela chave: o INNER JOIN só devolve os pares que casaram dos dois lados, o LEFT JOIN mantém todas as linhas da esquerda e preenche com NULL onde não houve par, o RIGHT JOIN faz o espelho e o FULL JOIN não descarta ninguém. A regra de bolso: pergunte primeiro \"qual tabela não posso perder?\", a resposta escolhe o JOIN antes de você digitar. Quem cruza no escuro ganha dois clássicos: linha duplicada quando um lado tem vários pares, e cliente sumido porque o INNER engoliu quem não tinha pedido.",
@@ -21473,6 +21643,10 @@
       "text": "Etapa 3 — Na prática: a consulta em camadas e o raio-X do plano"
     },
     {
+      "type": "paragraph",
+      "text": "Previsão: no empate de 9000, `RANK` devolve dois primeiros; `ROW_NUMBER` devolve um. Quantas linhas você espera de cada versão? Escreva antes de rodar e confira o `rn` recomeçando por departamento."
+    },
+    {
       "type": "code",
       "language": "sql",
       "code": "WITH ranked AS (\n  SELECT dep, nome, sal,\n         ROW_NUMBER() OVER (PARTITION BY dep ORDER BY sal DESC) AS rn\n  FROM funcionarios\n)\nSELECT dep, nome, sal\nFROM ranked\nWHERE rn <= 2\nORDER BY dep, sal DESC;"
@@ -21491,7 +21665,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Este bloco entrega a metade do Campo 9 que vive na consulta, não no desenho. Modelagem e normalização decidem onde o dado mora, armazenamento e otimizador decidem como ele é buscado, e as três ferramentas daqui são o que transforma várias tabelas numa resposta só. Um relatório de vendas por região com o campeão de cada mês é a pergunta que junta JOIN, CTE e janela no mesmo lugar."
+      "text": "Este bloco entrega a metade do Campo 8 que vive na consulta, não no desenho. Modelagem e normalização decidem onde o dado mora, armazenamento e otimizador decidem como ele é buscado, e as três ferramentas daqui são o que transforma várias tabelas numa resposta só. Um relatório de vendas por região com o campeão de cada mês é a pergunta que junta JOIN, CTE e janela no mesmo lugar."
     },
     {
       "type": "list",
@@ -21501,6 +21675,10 @@
         "CTE: cada etapa com nome próprio e testável sozinha, o que funciona vira documentação executável.",
         "Window function: quando você precisa da linha e do ranking juntos, o GROUP BY esmagaria justamente o que você quer ver."
       ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte: abaixo, a árvore B e o buffer pool decidem se o JOIN é busca por índice ou varredura (Campo 8, este campo, e Campo 6); acima, o ORM que monta o SQL em laço e o serviço que pagina o resultado (Campos 11 e 12). A window function que você escreve vira sort em memória ou leitura de índice; o `EXPLAIN` é a fronteira onde as duas camadas conversam."
     },
     {
       "type": "heading",
@@ -21646,6 +21824,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "1NF: um valor por célula"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "2NF: depende da chave inteira"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "3NF e BCNF: sem dependência transitiva"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Desnormalizar só com dono e medição"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: da repetição que virou regra"
     },
@@ -21656,6 +21859,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: 1NF, 2NF, 3NF e BCNF passo a passo"
+    },
+    {
+      "type": "paragraph",
+      "text": "O endereço copiado em cada pedido parece inofensivo até a cliente mudar de casa: três linhas atualizam, uma esquece, e o banco passa a ter dois endereços verdadeiros. A anomalia não grita, ela espera a próxima atualização. Preveja qual cópia vai ficar velha primeiro no seu schema."
+    },
+    {
+      "type": "paragraph",
+      "text": "Dependência funcional é uma promessa: $X \\to Y$ diz que dois registros com o mesmo $X$ têm o mesmo $Y$. A 3NF exige que todo $X \\to Y$ não trivial tenha $X$ como superchave ou $Y$ como atributo primo; a BCNF exige $X$ superchave, sem exceção."
     },
     {
       "text": "A primeira regra é de higiene: na 1NF cada célula guarda um valor só, nada de lista de telefones separada por vírgula, nada de grupo repetido disfarçado de coluna. Tabela com \"telefone1, telefone2, telefone3\" não é tabela, é armadilha: quem busca o terceiro telefone de cada cliente escreve malabarismo. Quebre em tabela própria ligada pela chave e o problema some. Toda redundância restante cobra em moeda chamada anomalia: de inserção (não dá para cadastrar sem inventar dado), de atualização (mudar um fato exige caçar cópias) e de remoção (apagar um pedido apaga o cliente junto).",
@@ -21688,6 +21899,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: as tabelas limpas rodando no SQLite"
+    },
+    {
+      "type": "paragraph",
+      "text": "Previsão: no código abaixo, quantos telefones a cliente 1 terá depois do INSERT? E qual INSERT repetido a chave composta vai recusar? Confira com o `1|3` da Etapa 6."
     },
     {
       "items": [
@@ -21733,7 +21948,11 @@
     },
     {
       "type": "paragraph",
-      "text": "No Campo 9 este bloco é o fiscal do desenho. O bloco anterior desenhou as entidades e este conferiu a régua, e daqui para frente índice, otimizador e transação trabalham sobre o schema que saiu daqui. A [integridade referencial](https://pt.wikipedia.org/wiki/Integridade_referencial) que você ligou com `ON DELETE` é a mesma que engenharia de dados vai respeitar quando copiar dado para o warehouse, e a mesma que trava a faxina quando alguém apagar um cliente que ainda tem pedido."
+      "text": "No Campo 8 este bloco é o fiscal do desenho. O bloco anterior desenhou as entidades e este conferiu a régua, e daqui para frente índice, otimizador e transação trabalham sobre o schema que saiu daqui. A [integridade referencial](https://pt.wikipedia.org/wiki/Integridade_referencial) que você ligou com `ON DELETE` é a mesma que engenharia de dados vai respeitar quando copiar dado para o warehouse, e a mesma que trava a faxina quando alguém apagar um cliente que ainda tem pedido."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte: abaixo, cada tabela vira páginas e cada `ON DELETE` vira checagem de índice (Campo 6); acima, o ORM e a API supõem que o schema não muda de forma, e a engenharia de dados copia o resultado (Campos 11 e 12). Normalizar é baratear as duas pontas: menos página para o disco, menos surpresa para o serviço."
     },
     {
       "type": "heading",
@@ -21863,6 +22082,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Página é a unidade de I/O"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Buffer pool guarda páginas quentes"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "B+Tree para leitura e intervalo"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "LSM para ingestão; compactação cobra"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: do folhear ao índice"
     },
@@ -21883,12 +22127,30 @@
       "text": "Etapa 2 — Por dentro: página, heap e a árvore que ama o disco"
     },
     {
+      "type": "paragraph",
+      "text": "A conta que engana: um índice promete três níveis, mas se o buffer pool está frio cada nível é uma ida ao disco, e o disco é milhares de vezes mais lento que a RAM. O banco parece lento no primeiro acesso e rápido no segundo, e o culpado não é o índice, é o cache. Preveja quantas páginas sua consulta lê no pior caso."
+    },
+    {
+      "type": "paragraph",
+      "text": "A altura de uma B+Tree com fanout $B$ e $N$ chaves é $\\lceil \\log_B N \\rceil$; com $B=100$ e $N=10^9$, são 5 níveis, ou 5 páginas lidas no pior caso. O buffer pool troca essas páginas por RAM: um hit custa nanossegundos; um miss custa o disco."
+    },
+    {
       "text": "A página é a moeda de troca entre disco e memória: a unidade mínima de leitura, tipicamente 8 KB, ler uma linha custa a página inteira, então consulta boa aproveita cada I/O. A tabela nua mora num heap file, o arquivo onde as linhas vivem na ordem de inserção, sem ordem definida: achar ali é folhear do início, sempre. Todo índice é um atalho pago: acelera a leitura cobrando manutenção em cada escrita. Guarde a troca antes das estruturas, ela explica cada decisão deste verbete. E guarde o número: 8 KB por I/O significa que achar uma linha de 100 bytes sem índice pode custar 80 vezes o seu tamanho, é essa taxa fixa que o índice existe para evitar.",
       "type": "paragraph"
     },
     {
+      "type": "paragraph",
+      "text": "Entre a árvore e o disco mora o buffer pool: um cache de páginas em RAM, com lista de substitutos e páginas sujas que só voltam ao disco no checkpoint ou na evicção. Ler é pedir página ao pool; `fsync` e `mmap` são a fronteira com o sistema operacional (Campo 6). Buffer pool pequeno para o workload faz o banco reler a mesma página mil vezes; medir a taxa de acerto é mais barato que comprar disco."
+    },
+    {
       "text": "A B+tree é a árvore balanceada de fanout alto que virou padrão: centenas de chaves por página, altura baixíssima, dados nas folhas encadeadas. Descer 3–4 níveis acha qualquer chave em bilhões, busca pontual e varredura por intervalo no mesmo desenho, porque as folhas ordenadas e encadeadas adoram o \"entre X e Y\". Com fanout 100, três níveis cobrem cerca de um milhão de chaves: altura logarítmica pagando I/O constante, e o código da Etapa 2 deixa você sentir esse logaritmo trocando o fanout com as próprias mãos. É ela que mora por baixo do [índice](https://pt.wikipedia.org/wiki/%C3%8Dndice_(estruturas_de_dados)) dos [bancos de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) relacionais, e da [árvore B](https://pt.wikipedia.org/wiki/%C3%81rvore_B) que o próximo verbete otimiza.",
       "type": "paragraph"
+    },
+    {
+      "type": "svg",
+      "id": "btree-vs-lsm",
+      "alt": "Comparação lado a lado entre B+Tree e LSM-Tree, com leitura, escrita, WAL, MemTable e compactação.",
+      "caption": "B+Tree contra LSM-Tree: a árvore ganha na leitura e no intervalo, a LSM engole escrita sequencial e paga a compactação depois."
     },
     {
       "type": "image",
@@ -21903,8 +22165,18 @@
       "type": "paragraph"
     },
     {
+      "type": "interactive",
+      "id": "bplus-tree-viz",
+      "title": "B+Tree na bancada",
+      "caption": "Insira chaves e veja split, merge e altura mudarem a cada página."
+    },
+    {
       "type": "heading",
       "text": "Etapa 3 — Na prática: medir altura e compactação no terminal"
+    },
+    {
+      "type": "paragraph",
+      "text": "Previsão: com fanout 100, quantos níveis cobrem um bilhão de chaves? E a LSM com quatro níveis, quantas páginas sonda na leitura? Escreva os dois números antes de rodar o código da Etapa 3."
     },
     {
       "items": [
@@ -21944,7 +22216,11 @@
     },
     {
       "type": "paragraph",
-      "text": "Esta é a metade de baixo do Campo 9: o que acontece quando o dado sai da memória. O bloco seguinte pega a árvore que você acabou de conhecer e mostra como escolher e medir índice em consulta de verdade, e o otimizador usa a mesma [árvore B](https://pt.wikipedia.org/wiki/%C3%81rvore_B) para decidir o caminho. Do [PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL) ao MongoDB, todo banco sério continua pagando a mesma taxa fixa por página, e é por isso que esta conta vale em qualquer entrevista."
+      "text": "Esta é a metade de baixo do Campo 8: o que acontece quando o dado sai da memória. O bloco seguinte pega a árvore que você acabou de conhecer e mostra como escolher e medir índice em consulta de verdade, e o otimizador usa a mesma [árvore B](https://pt.wikipedia.org/wiki/%C3%81rvore_B) para decidir o caminho. Do [PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL) ao MongoDB, todo banco sério continua pagando a mesma taxa fixa por página, e é por isso que esta conta vale em qualquer entrevista."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte: abaixo, a página é lida do disco pelo `read`/`mmap` e confirmada por `fsync` (Campo 6); acima, o índice que você escolhe é consumido pelo otimizador e pelo ORM, e a replicação copia o WAL gerado por cada escrita (Campos 8, 11 e 12). A estrutura de armazenamento é a mesma conta nas três camadas: página lida, página suja, página replicada."
     },
     {
       "type": "heading",
@@ -22067,73 +22343,98 @@
       "title": "Mão na massa"
     }
   ],
-  "nosql-documento": [
+  "nosql-modelos": [
     {
-      "text": "Nem todo dado cabe em linha e coluna de tamanho fixo: o pedido com itens variáveis, o perfil com campos que mudam por mês, a sessão que evapora em meia hora. Forçar tudo em tabela rígida é guardar bola em caixa de ovo. Este bloco apresenta a prateleira flexível: o documento que guarda o agregado inteiro e a gaveta chave-valor que expira sozinha, com as regras que impedem a liberdade de virar bagunça.",
-      "type": "lede"
+      "type": "lede",
+      "text": "Nem todo dado cabe em linha e coluna de tamanho fixo: o pedido com itens variáveis, o perfil com campos que mudam por mês, a sessão que evapora em meia hora. Forçar tudo em tabela rígida é guardar bola em caixa de ovo. Este bloco apresenta a prateleira flexível inteira: o documento que guarda o agregado, a chave-valor que expira sozinha, a família de colunas que engole eventos e o grafo que responde caminhos. A régua é sempre o padrão de acesso, nunca a moda."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Documento: o agregado inteiro numa leitura"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Chave-valor: acesso direto e TTL para o efêmero"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Família de colunas e grafo: eventos e caminhos"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Escolher pelo acesso, não pela moda"
+        }
+      ]
     },
     {
       "type": "heading",
-      "text": "Etapa 1 — A história primeiro: do apelido de 1998 ao meetup de 2009"
+      "text": "Etapa 1 — A história primeiro: do apelido de 1998 ao cardápio de 2009"
     },
     {
-      "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Copyright_Card_Catalog_Drawer.jpg/1280px-Copyright_Card_Catalog_Drawer.jpg",
-      "alt": "Gaveta de fichário aberta com centenas de fichas de registro de direitos autorais, cada uma encabeçada pelo seu título",
-      "caption": "A gaveta que resolve pelo agregado: cada ficha guarda tudo sobre uma obra e se acha pelo título, o gesto do documento e da chave-valor antes do banco.",
-      "credit": "Michael Holley (Wikimedia Commons, domínio público)",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Copyright_Card_Catalog_Drawer.jpg"
-    },
-    {
-      "text": "O termo nasceu em 1998 e renasceu no meetup de 2009, quando a web 2.0 precisava escalar além da tabela; naquele ano surgiram MongoDB para documentos e Redis para estruturas em memória. Na década de 2010 todo banco virou um pouco multi-modelo (o relacional engoliu JSON, o documento ganhou transação) e a lição se consolidou: flexibilidade sem governo vira dívida. O [modelo relacional](https://pt.wikipedia.org/wiki/Modelo_relacional) segue vivo ao lado; o próximo verbete protege ambos com réplica e backup.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "O termo [NoSQL](https://pt.wikipedia.org/wiki/NoSQL) nasceu em 1998 como apelido de um banco sem SQL e renasceu no meetup de 2009, quando a web 2.0 precisava escalar além da tabela. No mesmo período, o Google publicou o Bigtable (2006) e a Amazon o Dynamo (2007), mostrando que dava para trocar consistência forte por disponibilidade e escrita em escala. [MongoDB](https://pt.wikipedia.org/wiki/MongoDB) e [Redis](https://pt.wikipedia.org/wiki/Redis) estrearam em 2009, o [Apache Cassandra](https://pt.wikipedia.org/wiki/Apache_Cassandra) veio do Facebook em 2008, e o Neo4j levou o modelo de grafo para o produto. Na década de 2010 todo banco virou um pouco multi-modelo: o relacional engoliu JSON, o documento ganhou transação, e a lição se consolidou: flexibilidade sem governo vira dívida. O [modelo relacional](https://pt.wikipedia.org/wiki/Modelo_relacional) não morreu; dividiu o cardápio."
     },
     {
       "type": "heading",
-      "text": "Etapa 2 — Por dentro: documento, chave-valor e TTL"
+      "text": "Etapa 2 — Por dentro: quatro modelos, um agregado e um contrato de atraso"
     },
     {
-      "text": "A pergunta de ouro: o acesso típico lê tudo junto? Então guarde junto, o documento é o registro em JSON que carrega o agregado inteiro (pedido com itens, perfil com endereços) num pacote só, com schema flexível que evolui sem `ALTER TABLE`. A leitura quente vira uma busca por chave, sem JOIN: o que se lê junto, mora junto. O preço mora no tamanho, array sem limite vira documento gigante, e na escrita parcial, que exige cuidado onde a tabela dava de graça.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "A quebra aparece na partição quente: você escolhe a data como chave, o dia de hoje recebe todos os eventos e os outros 364 dias ficam vazios. O banco escala na horizontal, mas a chave concentra a escrita numa máquina só, e o cluster inteiro espera. O mesmo acontece com o array de itens que cresce sem teto: o documento que era uma leitura vira um objeto gigante, e a atualização passa a reescrever tudo. Preveja antes de modelar: qual é a chave que distribui, e qual é o agregado que chega junto na leitura?"
     },
     {
-      "text": "Para dado efêmero existe modelo mais simples ainda: a chave-valor, onde cada chave única aponta para um valor opaco de acesso direto, sessão, cache, contador, fila. E o truque que dispensa faxina é o TTL, o tempo de vida que expira a chave sozinho: dado temporário nasce com prazo de validade e some sem cron. Sessão de 30 minutos? `guardar(sid, dados, ttl=1800)` e esqueça, o banco limpa. Velocidade aqui é arquitetura, não otimização: acesso por chave exata em memória serve milhões de operações.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "Os modelos respondem a perguntas diferentes. O [documento](https://pt.wikipedia.org/wiki/Banco_de_dados_orientado_a_documentos) guarda um agregado em JSON e é lido inteiro por chave: pedido com itens, perfil com endereços. A chave-valor guarda um valor opaco atrás de uma chave única e brilha no acesso direto: sessão, cache, contador, fila. A família de colunas organiza linhas por chave de partição e colunas por família, feita para escrever eventos e séries em volume brutal. O grafo guarda vértices e arestas e responde vizinhança: amigos de amigos, fraude em rede, recomendação. Cada um troca uma garantia por uma vantagem, e nenhum é gratuito."
+    },
+    {
+      "type": "paragraph",
+      "text": "A unidade de desenho é o agregado: o conjunto que se lê e se escreve junto. Se o pedido e os itens sempre aparecem juntos, embuta; se o histórico de eventos é consultado sozinho, referencie em outra coleção. Embutir errado cria documento gigante e atualização cara; referenciar errado cria N+1 e leitura em duas idas. Acima do modelo mora o contrato de consistência: o [teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP) diz que, sob partição, você escolhe consistência ou disponibilidade, e a [consistência eventual](https://pt.wikipedia.org/wiki/Consist%C3%AAncia_eventual) promete convergência com atraso declarado, não o agora. O PACELC completa: sem partição, a troca é latência contra consistência. Escolher NoSQL é escolher em qual ponto desse contrato o seu agregado vive."
     },
     {
       "type": "image",
-      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Robomongo_0.8.5_-_insertion.png/960px-Robomongo_0.8.5_-_insertion.png",
-      "alt": "Inserção de documento no Robomongo",
-      "caption": "Inserir um documento na prática: `db.movies.insert` guarda o agregado inteiro de uma vez.",
-      "credit": "JackPotte, CC BY-SA 4.0, via Wikimedia Commons",
-      "creditUrl": "https://commons.wikimedia.org/wiki/File:Robomongo_0.8.5_-_insertion.png"
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/PACELC_theorem.png/960px-PACELC_theorem.png",
+      "alt": "Diagrama do teorema PACELC",
+      "caption": "PACELC: com partição escolha entre disponibilidade e consistência; sem partição, entre latência e consistência.",
+      "credit": "Via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:PACELC_theorem.png"
     },
     {
-      "text": "O mito perigoso: \"NoSQL não tem schema\". Tem, só que implícito no código da aplicação, espalhado em vez de declarado. O schema flexível evolui rápido, mas cobra governo: valide na escrita, versione o formato, documente os campos, ou cada deploy vira loteria de formato. O [NoSQL](https://pt.wikipedia.org/wiki/NoSQL) amadureceu e trouxe de volta garantias do [banco de dados relacional](https://pt.wikipedia.org/wiki/Banco_de_dados_relacional): transações multi-documento existem, com limites e letra miúda que você precisa ler. Flexível nunca significou irresponsável, e modelar pelo acesso continua valendo: o [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) segue a leitura, nunca a moda.",
-      "type": "paragraph"
+      "type": "paragraph",
+      "text": "A conta do agregado é simples: ler o agregado inteiro numa chave custa 1 acesso; espalhado em $k$ tabelas custa até $k$ idas, e o ORM pode transformar isso em $k+1$ consultas se cada item buscar o pai. Já a partição tem tamanho médio $D/N$ para $D$ dados e $N$ máquinas, mas a distribuição real depende da chave: uma chave com data concentra o dia de hoje e deixa o resto ocioso. O desenho certo mede a chave pela distribuição, não pela conveniência do formulário."
     },
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: o carrinho e a sessão rodando"
     },
     {
-      "type": "code",
-      "language": "python",
-      "code": "import time\ncarrinho = {\"cliente\": \"ana\", \"itens\": [{\"sku\": \"livro\", \"qtd\": 2}]}\nsessoes = {}\ndef guardar(sid, dados, ttl=30):\n    sessoes[sid] = (dados, time.time() + ttl)\ndef ler(sid):\n    dados, exp = sessoes.get(sid, (None, 0))\n    return dados if time.time() < exp else None\nguardar(\"abc\", carrinho)\nprint(ler(\"abc\")[\"itens\"])"
+      "type": "paragraph",
+      "text": "Previsão antes do enter: depois de guardar o carrinho com três itens e uma sessão com TTL de 1 segundo, o que a leitura devolve na hora? E depois de dois segundos? O critério observável é o agregado chegar inteiro numa leitura só e a sessão evaporar sozinha, sem cron nem faxina."
     },
     {
-      "items": [
-        "Acesso lê o agregado inteiro de uma vez? Documento: pedido com itens elimina JOIN na quente.",
-        "Dado efêmero (sessão, cache)? Chave-valor com TTL: expira sozinho, sem faxina manual.",
-        "Array crescendo sem limite? Pagina, referencia ou arquiva antes de estourar o documento.",
-        "Precisa de integridade entre agregados? Talvez o relacional ainda seja a resposta, compare."
-      ],
+      "type": "list",
       "ordered": false,
-      "type": "list"
+      "items": [
+        "O acesso típico lê o agregado inteiro? Documento, e o pedido com itens chega numa leitura só.",
+        "O dado é efêmero (sessão, cache)? Chave-valor com TTL, que expira sozinho.",
+        "O array cresce sem limite? Pagine, referencie ou arquive antes de estourar o documento.",
+        "A pergunta é sobre caminhos? Grafo, porque vizinhança é aresta, não JOIN caro."
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import time\n\ncarrinho = {\"cliente\": \"bia\", \"itens\": [\n    {\"sku\": \"livro\", \"qtd\": 2},\n    {\"sku\": \"caneta\", \"qtd\": 1},\n    {\"sku\": \"caderno\", \"qtd\": 3}]}\nsessoes = {}\n\ndef guardar(sid, dados, ttl=30):\n    sessoes[sid] = (dados, time.time() + ttl)\n\ndef ler(sid):\n    dados, exp = sessoes.get(sid, (None, 0))\n    return dados if time.time() < exp else None\n\nguardar(\"cart-bia\", carrinho, ttl=1)\nguardar(\"sess-123\", {\"usuario\": \"bia\"}, ttl=1)\nprint(len(ler(\"cart-bia\")[\"itens\"]))   # 3\nprint(ler(\"cart-bia\")[\"cliente\"])      # bia\ntime.sleep(1.1)\nprint(ler(\"cart-bia\"))                  # None\nprint(ler(\"sess-123\"))                 # None\n"
     },
     {
       "type": "paragraph",
-      "text": "Rodei o código do bloco. A primeira linha impressa foi `[{'sku': 'livro', 'qtd': 2}]`, o agregado inteiro chegou numa leitura só, sem segunda consulta. Na sequência, com TTL de 1 segundo, `ler` devolveu o dicionário na hora e `None` depois de dois segundos: a sessão evaporou sozinha, sem cron e sem faxina. Esse é o comportamento que você quer num cache e o que você não quer num pedido, e é a diferença que separa o uso maduro de TTL do uso perigoso."
+      "text": "A saída real foi `3`, `bia`, `None`, `None`. O carrinho tem os três itens na mesma leitura, sem ir buscar item em outra consulta, e as duas chaves expiram juntas quando o prazo acaba. Troque o TTL de 1 segundo por 30 e a leitura depois da pausa volta a devolver o dicionário: o TTL é a única coisa que apaga esse dado, e é por isso que ele nunca deve morar num pedido pago. A verificação final do degrau é a linha de justificativa: documento porque a leitura quente busca o agregado inteiro."
     },
     {
       "type": "heading",
@@ -22141,87 +22442,73 @@
     },
     {
       "type": "paragraph",
-      "text": "Na hora de escolher, troque a moda pela pergunta do acesso, e o cardápio fica simples. O documento serve quando a leitura típica busca o agregado inteiro: pedido com itens, perfil com endereços, tudo que chega junto numa chave só, com schema flexível para evoluir sem migração traumática. A chave-valor serve quando o acesso é direto por identificador e o valor é opaco: sessão, cache, contador, fila, e o TTL aposenta a faxina manual, porque dado temporário nasce com prazo de validade. E o relacional continua no cardápio: quando a integridade mora ENTRE agregados (saldo que não pode furar, reserva que não pode duplicar) a tabela com transação forte ainda é a resposta honesta. O [MongoDB](https://pt.wikipedia.org/wiki/MongoDB) e o [Redis](https://pt.wikipedia.org/wiki/Redis) não mataram a tabela; dividiram o trabalho com ela."
+      "text": "Com os quatro modelos na mão, a escolha vira três perguntas. O acesso lê o agregado inteiro? Documento. O acesso é direto por identificador e o valor é opaco? Chave-valor. A pergunta é sobre caminhos e vizinhança? Grafo. A escrita é massiva e por partição? Família de colunas. Se a integridade mora entre agregados (saldo que não pode furar, reserva que não pode duplicar), a resposta honesta continua sendo o relacional com transação forte. O [MongoDB](https://pt.wikipedia.org/wiki/MongoDB) e o [Redis](https://pt.wikipedia.org/wiki/Redis) não mataram a tabela; dividiram o trabalho com ela, e o [modelo relacional](https://pt.wikipedia.org/wiki/Modelo_relacional) segue dono do dinheiro."
     },
     {
       "type": "list",
       "ordered": false,
       "items": [
-        "Cada documento para quê: leitura do agregado inteiro numa busca, pedido com itens elimina o JOIN da quente.",
-        "Cada chave-valor para quê: acesso direto por id em dado opaco, sessão e cache sem cerimônia.",
-        "Cada TTL para quê: validade automática, temporário que some sozinho, sem cron nem faxina.",
-        "Cada schema flexível para quê: evoluir campos sem ALTER, com validação e versão no código, nunca no improviso.",
-        "Cada relacional para quê: integridade entre agregados, quando a conta precisa fechar, a tabela volta à mesa."
+        "Documento: leitura do agregado inteiro numa busca, pedido com itens sem JOIN na quente.",
+        "Chave-valor: acesso direto por id em dado opaco, sessão e cache sem cerimônia.",
+        "Família de colunas: eventos e séries por partição, escrita que não trava.",
+        "Grafo: vizinhança e caminho, amigos de amigos e fraude em rede.",
+        "Relacional: integridade entre agregados, quando a conta precisa fechar no centavo."
       ]
     },
     {
       "type": "paragraph",
-      "text": "Falta só o hábito que separa o júnior do sênior neste tema: toda escolha de modelo ganha uma linha de justificativa escrita, 'documento porque a leitura quente busca o agregado inteiro', 'chave-valor com TTL porque a sessão evapora em meia hora'. Daqui a seis meses, quando o schema flexível tiver virado três formatos convivendo na mesma coleção, essa linha diz se a decisão foi modelagem pelo acesso ou moda passageira. Banco bom não é o da moda: é o que você consegue explicar com o agregado, o TTL e a leitura na ponta da língua."
-    },
-    {
-      "type": "paragraph",
-      "text": "Guarde o panorama de bolso para a hora da escolha. O documento carrega o agregado inteiro e evolui com schema flexível, perfeito quando a leitura quente busca tudo junto, perigoso quando algum array cresce sem teto. A chave-valor resolve o efêmero com acesso direto e TTL que limpa sozinho, sessão e cache, nunca dinheiro nem pedido. E quando a integridade mora entre agregados, a tabela relacional volta à mesa sem vergonha: flexibilidade sem governo vira dívida, e dívida de formato se paga com migração noturna. Modelo certo é o que você justifica em uma linha, agregado, TTL e leitura na ponta da língua."
-    },
-    {
-      "type": "paragraph",
-      "text": "Este bloco fecha a parte de modelo de dados do Campo 9. Ele responde a pergunta que transações abriu, qual modelo escolher, e prepara os dois últimos blocos do campo: replicação e backup vão cuidar de manter esse dado vivo, engenharia de dados vai copiá-lo para o lado analítico. Na prática, a escolha é o [JSON](https://pt.wikipedia.org/wiki/JSON) que você desenhou virando coleção no [MongoDB](https://pt.wikipedia.org/wiki/MongoDB), ou a chave virando etiqueta no [Redis](https://pt.wikipedia.org/wiki/Redis), e a régua é sempre o padrão de acesso, nunca a moda do momento."
+      "text": "Ponte entre camadas: uma abaixo, cada modelo cai numa estrutura de armazenamento do bloco anterior, B+tree para leitura pontual e LSM para ingestão, e cada escrita termina em página, `fsync` e WAL (Campo 6, Sistemas Operacionais). Uma acima, o ORM e a API expõem o agregado, e a replicação do Campo 12 copia a partição para outra região, com o lag que o contrato de consistência eventual declara. O modelo NoSQL não substitui as camadas: ele escolhe onde a página, o `fsync` e o socket vão pagar a conta."
     },
     {
       "type": "heading",
-      "text": "Etapa 5 — Armadilhas clássicas: array sem teto, TTL no dinheiro, schema sem dono"
+      "text": "Etapa 5 — Armadilhas clássicas: array sem teto, TTL no dinheiro e chave quente"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cinco armadilhas se repetem. Array sem teto estoura o documento e transforma leitura em download. TTL em dado crítico é perda agendada, TTL é para sessão e cache, nunca para pedido ou pagamento. Chave quente concentra a escrita numa partição e o cluster inteiro espera, então escolha a chave pela distribuição, não pela conveniência. Schema implícito sem dono vira loteria de formato, valide na escrita, versione e documente. E embutir o que tem vida própria: histórico consultado sozinho não mora dentro do pedido, referencia em coleção separada. Regra de bolso: o que cresce sem limite mora fora, o que expira não é dinheiro, e o que concentra escrita não é chave."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: três casos, três vereditos"
+    },
+    {
+      "type": "paragraph",
+      "text": "Classifique sem olhar o gabarito e só então confira. Caso 1: transferência entre contas com débito e crédito, veredito relacional com ACID, porque meio débito é roubo ou presente. Caso 2: feed de rede social lido milhões de vezes por segundo, onde um post com 3 segundos de atraso ninguém nota, veredito família de colunas ou documento com replicação e consistência eventual, lag declarado no contrato. Caso 3: carrinho que precisa sobreviver a queda e mesclar sessões de dois aparelhos, veredito documento com partição pela chave do usuário, convergindo por reconciliação. Acertar os três dizendo modelo, consistência e por quê é ler o contrato de dados como cardápio."
     },
     {
       "type": "list",
       "ordered": false,
       "items": [
-        "Array sem teto: itens ou eventos crescendo para sempre estouram o documento, limite, pagine ou quebre em coleção à parte.",
-        "TTL em dado crítico: validade automática em pedido ou pagamento é perda agendada, TTL é para sessão e cache, não para dinheiro.",
-        "Schema implícito sem dono: campos que só existem no código viram loteria de formato, valide na escrita, versione, documente.",
-        "Embutir o que tem vida própria: histórico consultado sozinho não mora dentro do pedido, referencia, não embute."
+        "Placar de campeonato lido por milhares de torcedores: chave-valor em memória, um segundo de atraso não muda o jogo.",
+        "Fechamento contábil do mês: relacional com ACID e isolamento alto, a soma precisa fechar no centavo.",
+        "Verificação: escreva para cada caso a linha de justificativa que você defenderia numa revisão, sem ela a escolha volta a ser gosto."
       ]
     },
     {
-      "type": "heading",
-      "text": "Etapa 6 — Exemplo guiado: carrinho que chega junto, sessão que evapora"
-    },
-    {
-      "type": "paragraph",
-      "text": "Volte ao código deste bloco e execute o ritual completo. Primeiro o agregado: monte um carrinho com três itens, guarde com guardar e leia de volta, confira item por item que o documento chegou inteiro, sem segunda consulta. Agora o efêmero: guarde a sessão com TTL de 1 segundo, leia na hora (existe) e leia depois de dois segundos (evaporou, ler devolve None). E o juízo: liste o que cresce sem limite no seu modelo (histórico de eventos, log de cliques) e decida o destino antes de estourar o documento: paginar, referenciar em coleção separada ou arquivar. Agregado que chega junto, temporário que some sozinho, infinito que mora fora: esse é o NoSQL bem operado."
-    },
-    {
-      "type": "code",
-      "language": "python",
-      "code": "import time\ncarrinho = {\"cliente\": \"bia\", \"itens\": [\n    {\"sku\": \"livro\", \"qtd\": 2},\n    {\"sku\": \"caneta\", \"qtd\": 1},\n    {\"sku\": \"caderno\", \"qtd\": 3}]}\nsessoes = {}\ndef guardar(sid, dados, ttl=30):\n    sessoes[sid] = (dados, time.time() + ttl)\ndef ler(sid):\n    dados, exp = sessoes.get(sid, (None, 0))\n    return dados if time.time() < exp else None\n\nguardar(\"cart-bia\", carrinho, ttl=1)\nguardar(\"sess-123\", {\"usuario\": \"bia\"}, ttl=1)\nprint(len(ler(\"cart-bia\")[\"itens\"]))   # 3\nprint(ler(\"cart-bia\")[\"cliente\"])      # bia\ntime.sleep(1.1)\nprint(ler(\"cart-bia\"))                  # None\nprint(ler(\"sess-123\"))                 # None"
-    },
-    {
-      "type": "paragraph",
-      "text": "A saída real foi `3`, `bia`, `None`, `None`. O carrinho tem os três itens na mesma leitura, sem ir buscar item em outra consulta, e as duas chaves expiram juntas quando o prazo acaba. Troque o TTL de 1 segundo por 30 e a leitura depois da pausa volta a devolver o dicionário: o TTL é a única coisa que apaga esse dado, e é por isso que ele nunca deve morar num pedido pago. Verificação final do degrau: escreva a linha de justificativa da escolha do carrinho, documento porque a leitura quente busca o agregado inteiro."
-    },
-    {
-      "items": [
-        {
-          "text": "Carlo Strozzi batiza um banco de \"NoSQL\": o apelido que viraria movimento uma década depois.",
-          "title": "O apelido",
-          "year": "1998"
-        },
-        {
-          "text": "O meetup de São Francisco rebatiza stores não relacionais; MongoDB e Redis nascem no mesmo ano.",
-          "title": "NoSQL e MongoDB/Redis",
-          "year": "2009"
-        },
-        {
-          "text": "Todo banco vira um pouco multi-modelo: relacional com JSON de um lado, documento com transação do outro.",
-          "title": "Multi-modelo",
-          "year": "2010s"
-        },
-        {
-          "text": "Transações multi-documento chegam aos principais produtos: flexibilidade com contrato, não mais faroeste.",
-          "title": "Transações de volta",
-          "year": "2020s"
-        }
-      ],
+      "type": "timeline",
       "title": "Linha do tempo",
-      "type": "timeline"
+      "items": [
+        {
+          "year": "1998",
+          "title": "O apelido NoSQL",
+          "text": "Carlo Strozzi batiza um banco de NoSQL, um apelido que viraria movimento uma década depois."
+        },
+        {
+          "year": "2006–07",
+          "title": "Bigtable e Dynamo",
+          "text": "Google e Amazon publicam os papers que provam escala horizontal com consistência negociada e escrita distribuída."
+        },
+        {
+          "year": "2009",
+          "title": "MongoDB, Redis e o meetup",
+          "text": "O meetup de São Francisco rebatiza os bancos não relacionais, e MongoDB e Redis estreiam no mesmo ano."
+        },
+        {
+          "year": "2010s",
+          "title": "Multi-modelo",
+          "text": "Todo banco vira um pouco multi-modelo: relacional com JSON de um lado, documento com transação do outro."
+        }
+      ]
     },
     {
       "type": "keyTerms",
@@ -22240,16 +22527,20 @@
           "text": "Cada chave única aponta para um valor opaco de acesso direto: sessão, cache, contador, fila."
         },
         {
-          "term": "TTL",
-          "text": "O tempo de vida que expira a chave sozinho: dado temporário nasce com prazo e some sem faxina."
+          "term": "Família de colunas",
+          "text": "O modelo que organiza linhas por chave de partição e colunas por família, feito para eventos e séries em volume."
         },
         {
-          "term": "Schema flexível",
-          "text": "O esquema implícito no código evoluindo rápido, que cobra governo: valide, versione e documente."
+          "term": "Grafo",
+          "text": "Vértices e arestas que respondem vizinhança: amigos de amigos, fraude em rede e recomendação por caminho."
         },
         {
-          "term": "NoSQL",
-          "text": "A prateleira flexível além da tabela rígida, que amadureceu e recuperou garantias do relacional."
+          "term": "Consistência eventual",
+          "text": "Contrato com atraso declarado: os dados convergem, sem prometer o agora."
+        },
+        {
+          "term": "Partição",
+          "text": "A fatia de dados que mora numa máquina; a chave escolhida decide se a escrita distribui ou concentra."
         }
       ]
     },
@@ -22264,34 +22555,65 @@
           "text": "Levou o documento JSON a banco de produção: roube a ideia de alinhar o dado à forma como o código o usa."
         },
         {
-          "name": "[Cassandra](https://pt.wikipedia.org/wiki/Cassandra)",
+          "name": "[Cassandra](https://pt.wikipedia.org/wiki/Apache_Cassandra)",
           "years": "2008–",
           "role": "Colunas largas · 2008",
-          "text": "Nasceu na Facebook para escrever muito em várias máquinas: roube o desenho guiado pela escrita antes da leitura."
+          "text": "Nasceu no Facebook para escrever muito em várias máquinas: roube o desenho guiado pela escrita antes da leitura."
         },
         {
           "name": "[Redis](https://pt.wikipedia.org/wiki/Redis)",
           "years": "2009–",
           "role": "Chave-valor · 2009",
           "text": "Mostrou que dado em memória com estrutura certa resolve o caso quente: roube a escolha de manter só o urgente na RAM."
+        },
+        {
+          "name": "[Neo4j](https://en.wikipedia.org/wiki/Neo4j)",
+          "years": "2007–",
+          "role": "Grafo · 2007",
+          "text": "Tornou o grafo um produto: roube a pergunta por caminho, em vez de espremer vizinhança em JOIN."
         }
       ]
     },
     {
       "type": "video",
-      "youtubeId": "1B64oqE8PLs",
-      "title": "NoSQL // Dicionário do Programador (Código Fonte TV)"
+      "youtubeId": "4dTI1mVLX3I",
+      "title": "MongoDB – O Banco NoSQL mais Legal (Código Fonte TV)"
     },
     {
-      "text": "Mão na massa no Python (C0): rode o código deste bloco, insira um carrinho com 3 itens, leia de volta e confira o agregado inteiro chegando junto, depois zere o TTL para 1 segundo, espere e prove que a sessão evaporou sozinha. Em seguida modele um pedido real seu nos dois mundos (tabelas vs. documento) e decida pelo acesso, escrevendo a justificativa. Só avance quando documento, chave-valor, TTL, schema flexível e agregado saírem sem consulta, a prova exige 100%. Para revisar: desenhe seu pedido nos dois mundos, tabelas e documento, e aponte onde mora cada acesso; se algum acesso atravessa agregados, anote por que o documento ainda vence (ou admita a tabela). Para fechar, escreva a justificativa de uma linha do seu modelo e guarde junto do código, decisão documentada envelhece melhor que schema flexível sem dono.",
       "type": "callout",
-      "title": "Mão na massa"
+      "title": "Mão na massa",
+      "text": "No Python, rode o código do carrinho e da sessão prevendo a saída antes de cada enter, depois zere o TTL para 1 segundo e prove que a sessão evapora sozinha. Em seguida modele um pedido real seu nos dois mundos (tabelas versus documento) e escreva a justificativa de uma linha escolhendo pelo acesso. Por último, desenhe a chave de partição de um fluxo de eventos e responda qual máquina recebe o dia de hoje: se a resposta for uma só, a chave está quente. Só avance quando Documento, Agregado, Chave-valor, Família de colunas, Grafo, Consistência eventual e Partição saírem sem consulta, e quando você souber dizer não para NoSQL em um caso que pede ACID. A prova exige 100%."
     }
   ],
   "replicacao-backup": [
     {
       "text": "Decore a frase que salva empregos: réplica não é backup. A réplica escala leitura e assume no failover, mas repete na hora o DELETE sem WHERE. O backup volta no tempo e desfaz o estrago. Este bloco ensina os dois, mais o contrato que transforma esperança em número: quanto dado dá para perder, quanto tempo a volta pode demorar.",
       "type": "lede"
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Réplica líder-seguidor serve leitura e assume no failover"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Lag é leitura velha: roteie o frescor"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Backup volta no tempo; réplica repete o erro"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "RPO e RTO são números medidos"
+        }
+      ]
     },
     {
       "type": "heading",
@@ -22304,6 +22626,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: réplica, lag e o WAL que rejoga a história"
+    },
+    {
+      "type": "paragraph",
+      "text": "A réplica está dois segundos atrás e o cliente acabou de comprar: ele recarrega a página, não vê o pedido e abre um chamado dizendo que o dado sumiu. Não sumiu, a leitura foi para a réplica antes de o WAL chegar. Preveja: sua rota de leitura manda o frescor para a primária ou reza para o lag ser curto?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com lag $L$, uma leitura na réplica vê o estado de $t-L$; para não perder a compra, a leitura pós-escrita precisa ir à primária ou esperar o LSN alcançar o commit. O RPO mínimo é $\\text{intervalo do backup} + L$; o RTO é a soma cronometrada de detectar, restaurar e validar."
     },
     {
       "text": "A réplica é a cópia viva do banco: serve leitura para aliviar a primária e assume no failover quando a primária cai, com um atraso chamado lag de replicação. Ler da réplica é ler o passado recente: vale para catálogo e feed, proíbe para saldo e estoque. E grave o limite: réplica protege contra disco morto, nunca contra erro humano, o comando errado replica na hora, em todas as cópias, com eficiência total.",
@@ -22336,6 +22666,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: o ciclo de backup e restore ensaiado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Previsão: depois do DELETE sem WHERE, a réplica também perde os dados? Em quantos segundos? Escreva a resposta antes de rodar o ciclo de restore da Etapa 6."
     },
     {
       "type": "code",
@@ -22375,7 +22709,11 @@
     },
     {
       "type": "paragraph",
-      "text": "No Campo 9 este bloco garante que o dado continue existindo depois do acidente. Ele conversa direto com transações: uma protege a escrita no meio do caminho, a outra sobrevive à queda da máquina inteira. Encerre com dois números escritos e assinados, RPO e RTO, e com a regra 3-2-1 colada na parede. É esse par que engenharia de dados vai herdar quando montar a esteira, e é ele que transforma \"temos backup\" em \"podemos voltar em uma hora\"."
+      "text": "No Campo 8 este bloco garante que o dado continue existindo depois do acidente. Ele conversa direto com transações: uma protege a escrita no meio do caminho, a outra sobrevive à queda da máquina inteira. Encerre com dois números escritos e assinados, RPO e RTO, e com a regra 3-2-1 colada na parede. É esse par que engenharia de dados vai herdar quando montar a esteira, e é ele que transforma \"temos backup\" em \"podemos voltar em uma hora\"."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte: abaixo, a réplica aplica registros do WAL e o backup copia páginas e `fsync` (Campo 6); acima, o balanceador roteia leitura e o serviço decide o que tolera atraso (Campos 11 e 12). O contrato de RPO e RTO é a fronteira entre as duas: ele diz quanto o disco pode perder e quanto o serviço pode esperar."
     },
     {
       "type": "heading",
@@ -22510,6 +22848,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "OLTP registra o presente; OLAP interroga o passado"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "ETL/ELT move e testa o dado"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Parquet colunar lê só as colunas pedidas"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "Linhagem e contrato fazem o dashboard confiável"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: do mainframe ao warehouse"
     },
@@ -22520,6 +22883,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: OLTP contra OLAP e a esteira ETL"
+    },
+    {
+      "type": "paragraph",
+      "text": "O dashboard fechou o mês 10% acima e ninguém sabe por quê: a esteira rodou duas vezes para o mesmo dia e a venda foi contada em dobro. O dado não errou gritando, ele mentiu em silêncio. Preveja: seu pipeline tem uma marca de tempo que torna o reprocessamento idempotente?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ler só 3 de 40 colunas em Parquet custa cerca de $3/40$ do I/O de um CSV, porque o formato colunar guarda cada coluna separada. A agregação OLAP custa $O(\\text{linhas lidas})$ e não $O(\\text{colunas totais})$, e é por isso que a ordem das colunas e o filtro de partição mudam o tempo do dashboard."
     },
     {
       "text": "O banco operacional fala OLTP: transações pequenas e rápidas, uma linha por vez, consistência agora. A análise fala OLAP: leitura de multidões, agregação de história, atraso tolerável, \"vendas por região no trimestre\". Misturar as duas cidades no mesmo banco é travar o caixa com relatório: a primeira decisão da engenharia é separar as cargas, lendo da réplica para não tocar na produção. OLTP registra o presente, OLAP interroga o passado, e entre elas corre a esteira.",
@@ -22557,6 +22928,10 @@
     {
       "type": "heading",
       "text": "Etapa 3 — Na prática: onde cada dado mora"
+    },
+    {
+      "type": "paragraph",
+      "text": "Previsão: no código da Etapa 6, quantos rejeitados a validação encontra? A duplicada entra no total de 2026-01-01? Escreva antes de rodar; o critério observável é `100.0` no dia 1 e dois rejeitados com motivo."
     },
     {
       "items": [
@@ -22598,7 +22973,11 @@
     },
     {
       "type": "paragraph",
-      "text": "Este é o último bloco do Campo 9 e o único que olha o dado depois que ele sai do banco. Linhagem, contrato e orquestração são o que sobra quando o dashboard precisa ser confiável, e são elas que ligam o campo inteiro ao resto da jornada. O caminho agora tem nome completo: o SQL do primeiro bloco pergunta, a modelagem desenha, a normalização limpa, o índice acelera, a transação protege, o backup salva e a esteira entrega o número em que alguém vai decidir."
+      "text": "Este é o último bloco do Campo 8 e o único que olha o dado depois que ele sai do banco. Linhagem, contrato e orquestração são o que sobra quando o dashboard precisa ser confiável, e são elas que ligam o campo inteiro ao resto da jornada. O caminho agora tem nome completo: o SQL do primeiro bloco pergunta, a modelagem desenha, a normalização limpa, o índice acelera, a transação protege, o backup salva e a esteira entrega o número em que alguém vai decidir."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte: abaixo, cada leitura colunar termina em páginas do disco e a escrita do warehouse passa por `fsync` (Campo 6); acima, o dbt e o orquestrador versionam a transformação e o dashboard consome o número (Campos 11 e 12). A linhagem é o fio entre as duas: ela mostra qual página virou qual coluna e qual coluna virou a frase do relatório."
     },
     {
       "type": "heading",
@@ -44855,6 +45234,31 @@
       "type": "lede"
     },
     {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "Álgebra relacional reescreve antes de executar"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "Custo soma páginas, CPU e cardinalidade"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "Nested Loop, Hash e Merge têm regimes"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "EXPLAIN ANALYZE compara estimado e real"
+        }
+      ]
+    },
+    {
       "type": "heading",
       "text": "Etapa 1 — A história primeiro: de System R ao plano que aprende"
     },
@@ -44865,6 +45269,14 @@
     {
       "type": "heading",
       "text": "Etapa 2 — Por dentro: do SQL ao plano: parser, custo e estatística"
+    },
+    {
+      "type": "paragraph",
+      "text": "O mesmo `SELECT` roda em 20 ms na sua máquina e 20 s em produção. O índice é o mesmo; o que mudou foi a estatística: a tabela cresceu dez vezes, o `ANALYZE` não rodou, e o otimizador continua estimando 200 linhas onde existem 2 milhões. Preveja qual plano ele escolhe quando a estimativa mente."
+    },
+    {
+      "type": "paragraph",
+      "text": "O custo de um nested loop é $O(|A| \\cdot |B|)$ comparações sem índice; o hash join constrói a hash do menor lado e sonda o maior em $O(|A| + |B|)$; o merge join paga a ordenação $O(|A|\\log|A| + |B|\\log|B|)$ e depois varre uma vez. A cardinalidade estimada de uma junção é $|R \\bowtie S| \\approx \\frac{|R| \\cdot |S|}{\\max(V(R,a), V(S,a))}$, e é esse número que alimenta o custo."
     },
     {
       "text": "O caminho tem três degraus. Primeiro o parser valida o SQL e o reescritor aplica transformações lógicas sobre a [álgebra relacional](https://pt.wikipedia.org/wiki/%C3%81lgebra_relacional): empurrar o filtro para baixo, aparar coluna que ninguém usa, achatar subconsulta em junção. Depois vem a explosão combinatória: para as mesmas tabelas existem dezenas de planos físicos, outra ordem de [junção](https://pt.wikipedia.org/wiki/Join_(SQL)), outro caminho de acesso, outro algoritmo de junção. E o modelo de custo pontua cada candidato com as estatísticas da tabela e o mais barato vence. O EXPLAIN mostra exatamente esse plano vencedor: operações, ordem, caminhos e custos estimados, sem executar nada.",
@@ -44887,8 +45299,18 @@
       "text": "Etapa 3 — Na prática: ler o EXPLAIN ANALYZE e escolher a junção"
     },
     {
+      "type": "paragraph",
+      "text": "Previsão: sem índice na chave estrangeira, o SQLite varre `pedidos` e busca `clientes`; com o índice, ele inverte. Escreva a ordem dos nós antes de rodar o código da Etapa 6."
+    },
+    {
       "text": "A ordem das junções é o fatorial que assombra o otimizador: com cinco tabelas há dezenas de ordens possíveis, com dez há milhões, e cada ordem muda quais resultados intermediários gigantes nascem no meio do caminho. Para cada par ele escolhe também o algoritmo: nested loop brilha quando o lado de fora é pequeno e o de dentro tem [índice](https://pt.wikipedia.org/wiki/%C3%8Dndice), milhares de buscas pontuais baratas. Hash join engole o caso médio e grande sem ordenação, construindo a tabela hash do menor lado; merge join vence quando as duas entradas já vêm ordenadas pela [árvore B](https://pt.wikipedia.org/wiki/%C3%81rvore_B) ou por um sort anterior barato. E há o veto silencioso: predicado com função em cima da coluna, LIKE com curinga à esquerda ou conversão implícita de tipo impede o uso do índice, porque a árvore está ordenada pelo valor puro, não pelo valor transformado.",
       "type": "paragraph"
+    },
+    {
+      "type": "svg",
+      "id": "query-plan-joins",
+      "alt": "Três planos de junção lado a lado: Nested Loop, Hash Join e Merge Join, com o custo de cada um.",
+      "caption": "Nested Loop, Hash Join e Merge Join: o mesmo resultado, três regimes de custo, e o otimizador escolhe pelo número."
     },
     {
       "type": "image",
@@ -44904,7 +45326,7 @@
     },
     {
       "type": "heading",
-      "text": "Etapa 4 — Onde isto se encaixa e para que serve: quem amarra o Campo 9 a cada consulta"
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: quem amarra o Campo 8 a cada consulta"
     },
     {
       "text": "Este verbete fecha o bloco de Banco de Dados: modelagem e normalização disseram onde os dados moram, transações garantiram que eles sobrevivem ao caos, índices ensinaram a parar de ler tudo, e agora o otimizador mostra quem amarra tudo isso a cada consulta. Serve para três gestos práticos: ler um plano sem medo, criar o índice que o plano realmente usa em vez do índice decorativo, e reescrever o predicado assassino de índice antes de culpar o hardware. E vale o aviso do [PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL) que todo DBA repete: meça a consulta quente com EXPLAIN ANALYZE antes de otimizar, porque polir a consulta fria que roda duas vezes ao dia rende zero e ainda enche o banco de índice que cobra pedágio em cada escrita. A [otimização](https://pt.wikipedia.org/wiki/Otimiza%C3%A7%C3%A3o) começa no profiler do banco, nunca no achismo.",
@@ -44922,7 +45344,11 @@
     },
     {
       "type": "paragraph",
-      "text": "Feche o mapa do Campo 9 com este bloco na mão. Ele é o último da trilha de consulta: os primeiros blocos do campo ensinaram a perguntar, a desenhar, a normalizar e a indexar, e aqui está quem junta tudo a cada `SELECT`. Os três gestos que saem daqui são ler um plano sem medo, criar o índice que o plano realmente usa em vez do índice decorativo e reescrever a consulta que nenhum índice alcança. É também o bloco que explica por que a mesma consulta fica lenta em produção e rápida na sua máquina."
+      "text": "Feche o mapa do Campo 8 com este bloco na mão. Ele é o último da trilha de consulta: os primeiros blocos do campo ensinaram a perguntar, a desenhar, a normalizar e a indexar, e aqui está quem junta tudo a cada `SELECT`. Os três gestos que saem daqui são ler um plano sem medo, criar o índice que o plano realmente usa em vez do índice decorativo e reescrever a consulta que nenhum índice alcança. É também o bloco que explica por que a mesma consulta fica lenta em produção e rápida na sua máquina."
+    },
+    {
+      "type": "paragraph",
+      "text": "Ponte: abaixo, o custo é pago em páginas do buffer pool e em `fsync` de cada escrita (Campo 6); acima, o ORM entrega o SQL e o serviço de dados distribui a consulta por réplicas (Campos 11 e 12). O otimizador é a alfândega entre as duas: ele decide se a consulta desce como índice ou como varredura."
     },
     {
       "type": "heading",
@@ -61445,7 +61871,7 @@
     },
     {
       "type": "paragraph",
-      "text": "As outras duas peças do campo ficam a montante e a jusante: o bloco 13, Expressões regulares, limpa o texto que saiu daqui, e o bloco 14, Projeto do campo, fecha o campo juntando leitura, limpeza e escrita num programa só. Lá fora, o Campo 9 (Bancos de Dados) cobra ler arquivo e gravar resultado em `engenharia-dados`, e o Campo 11 (Engenharia) cobra o mesmo em `observabilidade-sre`: log, exportação e relatório chegam como arquivo antes de virar dado."
+      "text": "As outras duas peças do campo ficam a montante e a jusante: o bloco 13, Expressões regulares, limpa o texto que saiu daqui, e o bloco 14, Projeto do campo, fecha o campo juntando leitura, limpeza e escrita num programa só. Lá fora, o Campo 8 (Bancos de Dados) cobra ler arquivo e gravar resultado em `engenharia-dados`, e o Campo 11 (Engenharia) cobra o mesmo em `observabilidade-sre`: log, exportação e relatório chegam como arquivo antes de virar dado."
     },
     {
       "type": "paragraph",
@@ -62322,7 +62748,7 @@
     },
     {
       "type": "paragraph",
-      "text": "Os consumidores de fora é que mudam o assunto. O Campo 4 (Algoritmos) cobra a pergunta que este campo deixou em segundo plano, [quanto custa](https://pt.wikipedia.org/wiki/Algoritmo), e segue respondendo no teclado: escolher a estrutura, medir o laço, contar operações. O Campo 9 (Bancos de Dados) transforma este resumo em dado consultável. O Campo 11 (Engenharia) cobra o Git de equipe, a mensagem de commit que explica, a [integração contínua](https://pt.wikipedia.org/wiki/Integra%C3%A7%C3%A3o_cont%C3%ADnua) que roda a suíte a cada mudança e o deploy; o que você fez aqui é o pré-requisito dela. E o Campo 3 (Aplicadas) absorve o mesmo CLI como ferramenta de operação dentro de um serviço. O próximo degrau da Jornada é o Campo 4 (Algoritmos), e ele continua sendo conquistado digitando."
+      "text": "Os consumidores de fora é que mudam o assunto. O Campo 4 (Algoritmos) cobra a pergunta que este campo deixou em segundo plano, [quanto custa](https://pt.wikipedia.org/wiki/Algoritmo), e segue respondendo no teclado: escolher a estrutura, medir o laço, contar operações. O Campo 8 (Bancos de Dados) transforma este resumo em dado consultável. O Campo 11 (Engenharia) cobra o Git de equipe, a mensagem de commit que explica, a [integração contínua](https://pt.wikipedia.org/wiki/Integra%C3%A7%C3%A3o_cont%C3%ADnua) que roda a suíte a cada mudança e o deploy; o que você fez aqui é o pré-requisito dela. E o Campo 3 (Aplicadas) absorve o mesmo CLI como ferramenta de operação dentro de um serviço. O próximo degrau da Jornada é o Campo 4 (Algoritmos), e ele continua sendo conquistado digitando."
     },
     {
       "type": "heading",
@@ -65592,6 +66018,227 @@
       "type": "callout",
       "title": "Mão na massa",
       "text": "Feche o campo com uma triagem de verdade: derrube um servidor local de propósito e rode `ping`, `traceroute`, `dig`, `curl -v`, `ss -tlnp` e `tcpdump` na ordem. Anote qual hipótese cada comando eliminou e em qual camada o defeito ficou. Só considere o bloco concluído quando você diagnostica um site fora do ar sem chutar e explica, para cada comando, o que ele prova e o que ele não prova."
+    }
+  ],
+  "wal-recuperacao": [
+    {
+      "type": "lede",
+      "text": "O desligamento na tomada chega no pior instante: metade do pedido gravada, metade do índice atualizada, o commit ainda na memória. O banco não pode adivinhar o que ia acontecer; ele precisa de um diário escrito antes da ação. Este bloco abre o Write-Ahead Logging, o log que transforma o crash em replay, o checkpoint que impede o diário de crescer para sempre e o ARIES que separa o que refazer do que desfazer. No fim, você sabe por que o commit sobrevive e como voltar a um segundo antes do DELETE."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "value": "01",
+          "label": "WAL: registrar a intenção antes de tocar na página"
+        },
+        {
+          "kind": "term",
+          "value": "02",
+          "label": "LSN e checkpoint: até onde o log já foi aplicado"
+        },
+        {
+          "kind": "term",
+          "value": "03",
+          "label": "ARIES: Analysis, Redo e Undo no crash"
+        },
+        {
+          "kind": "term",
+          "value": "04",
+          "label": "PITR: base completa mais WAL até o segundo antes do erro"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do diário de bordo ao ARIES"
+    },
+    {
+      "type": "paragraph",
+      "text": "A recuperação nasceu junto com o banco comercial: nos anos 1970, o System R já separava a página suja da memória do registro durável no disco, e Jim Gray formalizou a ideia de que o log precisa chegar ao disco antes da página que ele descreve. Em 1992, C. Mohan e colegas publicaram o [ARIES](https://en.wikipedia.org/wiki/Algorithms_for_Recovery_and_Isolation_Exploiting_Semantics), o algoritmo que virou padrão: analisar o que estava acontecendo, refazer a história e desfazer só os perdedores. O [PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL) chama o diário de WAL e o arquiva para [recuperação a ponto no tempo](https://en.wikipedia.org/wiki/Point-in-time_recovery); o [SQLite](https://pt.wikipedia.org/wiki/SQLite) ganhou o modo WAL em 2010. A linha é sempre a mesma: escrever a intenção antes da ação, para que o crash encontre uma história completa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: WAL, LSN, checkpoint e ARIES"
+    },
+    {
+      "type": "paragraph",
+      "text": "A quebra é fácil de reproduzir no papel: você atualiza uma página em memória, o sistema desliga antes do `fsync`, e a página fica pela metade. Se o banco tivesse escrito primeiro no log a intenção (valor antigo, valor novo, transação), o replay saberia refazer ou desfazer. O Write-Ahead Logging (WAL) é essa regra de ouro: o registro do log chega ao disco antes da página alterada, e o commit só retorna depois que o registro de commit está durável. Sem WAL, o crash deixa o [banco de dados](https://pt.wikipedia.org/wiki/Banco_de_dados) com páginas rasgadas e sem história para reconstruir; com WAL, o crash é só um ponto de restauração."
+    },
+    {
+      "type": "paragraph",
+      "text": "Cada registro do log recebe um LSN, o log sequence number, que cresce a cada escrita e funciona como o endereço da história. O buffer pool segura páginas sujas em memória; o checkpoint escolhe um ponto até onde vale a pena lavar essas páginas para o disco e anota o LSN correspondente. Um checkpoint fuzzy não para o mundo: ele registra o instante e deixa as [transações](https://pt.wikipedia.org/wiki/Transa%C3%A7%C3%A3o_(banco_de_dados)) continuarem, e o ARIES usa esse ponto para saber de onde começar o replay. O log cresce entre checkpoints, e a conta é direta: com taxa de escrita $R$ e intervalo $\\Delta t$, o WAL ocupa aproximadamente $S \\approx R \\times \\Delta t$. Checkpoint de hora em hora com 100 MB/s de escrita significa até 360 GB de log para reaplicar; checkpoint de minuto em minuto reduz o replay e aumenta o I/O de flush. Não existe almoço grátis, existe escolha de RPO e de tempo de recuperação."
+    },
+    {
+      "type": "paragraph",
+      "text": "O ARIES divide a recuperação em três fases. Analysis lê o log desde o último checkpoint e monta duas tabelas: quais transações estavam ativas e quais páginas estavam sujas. Redo reaplica a história a partir do menor LSN sujo, inclusive operações de transações que vão ser desfeitas, porque repetir a história é mais simples do que pular pedaços. Undo percorre o log ao contrário e desfaz só as transações perdedoras, escrevendo compensation log records (CLRs) para não repetir o trabalho se um novo crash acontecer no meio da recuperação. A regra que fecha o desenho: o undo precisa ser idempotente, e o redo também, porque a recuperação pode ser interrompida e recomeçada."
+    },
+    {
+      "type": "svg",
+      "id": "wal-crash-recovery",
+      "alt": "Fluxo de uma transação que grava no WAL antes de aplicar a página, sofre um crash e é recuperada pelo replay do log.",
+      "caption": "WAL em desenho: a intenção vai para o log, o commit espera o fsync, o crash interrompe a página e o replay reconstrói o estado."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: ver o WAL e o replay no SQLite"
+    },
+    {
+      "type": "paragraph",
+      "text": "Previsão antes do enter: depois de um INSERT confirmado, quantas linhas o banco devolve se o processo cair logo em seguida? E se o crash acontecer antes do commit, quantas linhas sobram? O critério observável é o `-wal` existir enquanto a conexão está aberta, o `PRAGMA wal_checkpoint(TRUNCATE)` encolher o arquivo e a contagem sobreviver à reabertura sem nenhum comando de reparo."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Abra um banco temporário com `PRAGMA journal_mode=WAL` e confirme a resposta `wal`.",
+        "Insira uma linha, faça commit e veja o arquivo `-wal` ao lado do banco.",
+        "Rode `PRAGMA wal_checkpoint(TRUNCATE)` e compare o tamanho do WAL antes e depois.",
+        "Feche sem commitar uma segunda escrita e reabra: a linha não confirmada não existe, e o banco volta ao último commit."
+      ]
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import os\nimport sqlite3\nimport tempfile\n\npath = os.path.join(tempfile.mkdtemp(), \"loja.db\")\ncon = sqlite3.connect(path)\nprint(con.execute(\"PRAGMA journal_mode=WAL\").fetchone())  # ('wal',)\ncon.execute(\"CREATE TABLE pedidos (id INTEGER PRIMARY KEY, valor REAL)\")\ncon.execute(\"INSERT INTO pedidos VALUES (1, 10.0)\")\ncon.commit()\nwal = path + \"-wal\"\nprint(\"wal aberto:\", os.path.getsize(wal) > 0)\nprint(\"linhas confirmadas:\", con.execute(\"SELECT COUNT(*) FROM pedidos\").fetchone()[0])\ncon.execute(\"PRAGMA wal_checkpoint(TRUNCATE)\")\nprint(\"wal depois do checkpoint:\", os.path.getsize(wal))\ncon.execute(\"BEGIN\")\ncon.execute(\"INSERT INTO pedidos VALUES (2, 20.0)\")\ncon.close()  # fecha sem commit: a transação perdedora é desfeita\ncon = sqlite3.connect(path)\nprint(\"linhas após reabrir:\", con.execute(\"SELECT COUNT(*) FROM pedidos\").fetchone()[0])\ncon.close()\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída real foi `('wal',)`, `wal aberto: True`, `linhas confirmadas: 1`, `wal depois do checkpoint: 0` e `linhas após reabrir: 1`. O INSERT confirmado sobreviveu ao fechamento, o INSERT sem commit sumiu, e o checkpoint devolveu o arquivo de log ao tamanho zero. Isso é o WAL no osso: o commit só é durável quando o registro chegou ao disco, e o replay do log é o que reconstrói a página que ficou pela metade. Em produção, o mesmo mecanismo aparece como `pg_wal` no PostgreSQL e como `-wal` no SQLite, com o mesmo contrato."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: a fronteira entre o commit e o disco"
+    },
+    {
+      "type": "paragraph",
+      "text": "Uma camada abaixo, o WAL é uma sequência de `write` e `fsync` sobre arquivos, e o checkpoint é a decisão de quando lavar páginas sujas do buffer pool (Campo 6, Sistemas Operacionais). Uma camada acima, o mesmo log alimenta a réplica, o backup contínuo e o PITR: a replicação líder-seguidor envia WAL, e o arquivamento permite voltar a um segundo antes do DELETE (Campo 12, Distribuídos). O contrato de durabilidade que o banco promete ao seu serviço é exatamente a soma dessas duas camadas: `fsync` no disco e WAL arquivado fora da máquina. Sem a primeira, o commit mente; sem a segunda, o backup não volta no tempo."
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        "Commit lento? Meça o `fsync`: group commit troca latência por throughput e mantém a durabilidade.",
+        "Replay demorando demais? Checkpoint mais frequente reduz o log a reaplicar, mas aumenta o I/O de flush.",
+        "Backup que volta no tempo? Base completa mais WAL arquivado, com o alvo de recuperação testado.",
+        "Réplica atrasada? O lag é o WAL que ainda não chegou; leia a métrica antes de culpar a rede."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: fsync desligado, checkpoint ansioso e WAL sem arquivo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro armadilhas custam caro. Primeira: desligar `fsync` para ganhar throughput e descobrir no crash que o commit era ficção; durabilidade não se negocia com benchmark. Segunda: checkpoint a cada segundo, que transforma o banco em uma máquina de escrever páginas e derruba a vazão; o intervalo é uma conta, não um chute. Terceira: WAL arquivado só na mesma máquina, que morre junto com o banco no incêndio; a cópia precisa de outro meio e outro prédio. Quarta: recuperação nunca ensaiada, com PITR que ninguém sabe apontar para o minuto certo; backup e WAL só existem depois de um restore cronometrado. Regra de bolso: durabilidade se mede no crash, checkpoint se mede no replay, backup se mede no restore."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o crash entre o débito e o crédito"
+    },
+    {
+      "type": "paragraph",
+      "text": "Monte a cena completa: crie `conta(id, saldo)`, ligue o modo WAL, abra a transação, debite 30, simule a queda com um `ROLLBACK` e reabra o banco. Confira que o saldo antigo voltou e que a soma continua 100.0. Repita com o crédito e o commit, e veja o WAL registrar a história antes de a página ser lavada. Depois arquive o banco com `VACUUM INTO` (ou `pg_basebackup` no PostgreSQL), apague uma linha de propósito e tente voltar ao ponto anterior com o backup. O gabarito é numérico: a soma tem de sobreviver a todos os caminhos que passam pelo commit e sumir em todos os que não passam."
+    },
+    {
+      "type": "code",
+      "language": "sql",
+      "code": "-- roteiro no sqlite3, com WAL ligado\nPRAGMA journal_mode=WAL;\nCREATE TABLE conta (id INTEGER PRIMARY KEY, saldo REAL);\nINSERT INTO conta VALUES (1, 100.0), (2, 0.0);\nBEGIN;\nUPDATE conta SET saldo = saldo - 30 WHERE id = 1;\n-- falha simulada aqui: ROLLBACK\nUPDATE conta SET saldo = saldo + 30 WHERE id = 2;\nCOMMIT;\nSELECT SUM(saldo) AS total FROM conta;  -- 100.0\nPRAGMA wal_checkpoint(TRUNCATE);\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A verificação final é o restore: copie o arquivo do banco e o `-wal` para outra pasta, ou use `VACUUM INTO 'backup.db'`, e confirme a soma no backup. Depois apague a tabela no original, reabra o backup e veja a soma 100.0 de volta. O PITR de verdade faz o mesmo com o WAL arquivado, mas o gesto é idêntico: base completa, log aplicado até o ponto desejado e conferência numérica antes de promover a cópia. O próximo bloco mostra o outro lado da cópia: réplica para leitura e backup para o arrependimento."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1970s",
+          "title": "Log antes da página",
+          "text": "O System R separa a página suja do registro durável, e Jim Gray formaliza a regra que o log chega ao disco antes da página."
+        },
+        {
+          "year": "1992",
+          "title": "ARIES",
+          "text": "Mohan e colegas publicam o ARIES, com Analysis, Redo e Undo, o algoritmo que virou padrão de recuperação em banco relacional."
+        },
+        {
+          "year": "2010",
+          "title": "WAL no SQLite",
+          "text": "O SQLite ganha o modo WAL, trocando o journal clássico por um log sequencial que melhora leitura e escrita ao mesmo tempo."
+        },
+        {
+          "year": "2011",
+          "title": "PITR como rotina",
+          "text": "Arquivamento de WAL e recuperação a ponto no tempo deixam de ser truque de especialista e viram expectativa de qualquer serviço sério."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Conceitos-chave",
+      "items": [
+        {
+          "term": "Write-Ahead Logging (WAL)",
+          "text": "A regra de escrever o registro da mudança no log antes de tocar na página: o crash encontra uma história completa para refazer ou desfazer."
+        },
+        {
+          "term": "LSN",
+          "text": "O log sequence number, endereço crescente de cada registro do WAL, que diz onde a história começa e onde o checkpoint parou."
+        },
+        {
+          "term": "Checkpoint",
+          "text": "O ponto até onde as páginas sujas foram lavadas para o disco, usado pelo ARIES para saber de onde começar o replay."
+        },
+        {
+          "term": "ARIES",
+          "text": "O algoritmo de recuperação em três fases, Analysis, Redo e Undo, que reconstrói o estado e desfaz só as transações perdedoras."
+        },
+        {
+          "term": "PITR",
+          "text": "Recuperação a ponto no tempo: base completa mais WAL arquivado devolvem o banco ao segundo anterior ao erro."
+        },
+        {
+          "term": "fsync",
+          "text": "A chamada que força o dado ao disco; o commit só é durável quando o registro do WAL passou por ela."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: o diário e quem o escreveu",
+      "items": [
+        {
+          "name": "[Jim Gray](https://pt.wikipedia.org/wiki/Jim_Gray_(cientista_da_computa%C3%A7%C3%A3o))",
+          "years": "1944–2007",
+          "role": "Durabilidade · Turing 1998",
+          "text": "Formalizou a regra do log antes da página: roube o hábito de medir o crash, não só o commit feliz."
+        },
+        {
+          "name": "[C. Mohan](https://en.wikipedia.org/wiki/C._Mohan)",
+          "years": "1955–",
+          "role": "ARIES · 1992",
+          "text": "Publicou o ARIES e virou a referência de recuperação: roube a separação entre refazer a história e desfazer os perdedores."
+        },
+        {
+          "name": "[PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL)",
+          "years": "1996–",
+          "role": "WAL e PITR",
+          "text": "Expôs o WAL e o arquivamento contínuo como rotina: roube a ideia de tratar o log como parte do backup, não como detalhe interno."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "youtubeId": "Bfm3Ms2cTg0",
+      "title": "Discutindo sobre Banco de Dados - Dos primórdios a Big Data (Fabio Akita)"
+    },
+    {
+      "type": "callout",
+      "title": "Mão na massa",
+      "text": "No SQLite, rode o roteiro da Etapa 3 e preveja a contagem antes de cada enter: `wal` ligado, um commit, um checkpoint e um fechamento sem commit. Depois simule o crash entre o débito e o crédito com `ROLLBACK`, reabra o banco e confirme a soma 100.0. Faça um `VACUUM INTO 'backup.db'`, apague uma linha do original e recupere a soma do backup, cronometrando o restore para estimar seu RTO. Só avance quando Write-Ahead Logging (WAL), LSN, Checkpoint, ARIES, PITR e fsync saírem sem consulta, e quando você explicar em voz alta por que refazer a história antes de desfazer os perdedores é mais simples do que tentar pular o passado. A prova exige 100%."
     }
   ]
 }
