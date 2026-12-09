@@ -296,6 +296,11 @@ V3_TOPICS = {
     "visao-cnn",
     "wal-recuperacao",
     "websocket-grpc",
+    # B12–B14: logica-digital fechado em quinze blocos (Parte 1).
+    "barramentos-e-buffers",
+    "karnaugh-minimizacao",
+    "memoria-associativa",
+    "portas-universais",
 }
 
 GENERIC_PT = {

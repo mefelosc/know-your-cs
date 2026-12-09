@@ -897,9 +897,10 @@
   },
   "portas-logica": {
     "layer": 1,
-    "kind": "mecanismo",
     "part": 1,
+    "kind": "mecanismo",
     "era": "1937",
+    "asOf": "2026-12",
     "predecessor": {
       "era": "1891",
       "before": {
@@ -943,6 +944,30 @@
           "expected": "soma e carry corretos"
         }
       ]
+    },
+    "aiLab": {
+      "conceptKey": "uma-porta-uma-familia-um-atraso",
+      "goal": {
+        "pt": "Sair da tabela-verdade e chegar ao custo: mostrar que a NAND constrói as outras portas, que a família lógica decide tensão e consumo e que o atraso somado em cascata é o que limita o relógio.",
+        "en": "Move from the truth table to the bill: show that NAND builds the other gates, that the logic family decides voltage and power, and that delay added in cascade is what limits the clock."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de FPGA, de standard cell nem de CMOS de 3 nm sem avisar. Quero montar NOT, AND e OR com uma NAND por vez, conferindo a tabela-verdade de cada passo. Depois me pergunte o que muda entre TTL e CMOS em margem de ruído, fan-out e consumo parado, e me faça calcular quantos inversores cabem num caminho de 4 ns com atraso de 0,2 ns por porta.",
+        "en": "I have studied: {blocos}. Do not bring up FPGAs, standard cells or 3 nm CMOS without warning. I want to build NOT, AND and OR one NAND at a time, checking the truth table at each step. Then ask me what changes between TTL and CMOS in noise margin, fan-out and idle power, and make me work out how many inverters fit in a 4 ns path at 0.2 ns per gate."
+      },
+      "pitfalls": {
+        "pt": [
+          "Chamar a NAND de universal e parar aí, sem construir as outras portas e conferir a tabela de cada uma.",
+          "Comparar TTL e CMOS pela velocidade e esquecer o consumo parado, que é o motivo de o CMOS ter vencido.",
+          "Somar o atraso de uma porta uma vez e supor que em cascata o tempo é o mesmo, quando ele se acumula por caminho."
+        ],
+        "en": [
+          "Calling NAND universal and stopping there, without building the other gates and checking each table.",
+          "Comparing TTL and CMOS by speed and forgetting idle power, which is why CMOS won.",
+          "Timing one gate once and assuming a cascade costs the same, when delay accumulates along the path."
+        ]
+      },
+      "verifyCommand": "node -e \"const nand=(a,b)=>a&&b?0:1;const not=a=>nand(a,a);const and=(a,b)=>not(nand(a,b));const or=(a,b)=>nand(not(a),not(b));console.log(and(1,1),or(0,1),not(0))\""
     }
   },
   "bits-bytes": {
@@ -995,13 +1020,134 @@
   },
   "somadores-subtratores": {
     "layer": 2,
+    "part": 1,
     "kind": "mecanismo",
-    "part": 1
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1945",
+      "before": {
+        "pt": "Nos primeiros computadores eletrônicos, somar era um acumulador decimal de válvulas: dez posições por dígito, cada uma com seus flip-flops e sua lógica de transporte. O ENIAC tinha vinte acumuladores desses e somava em série, um dígito por vez.",
+        "en": "In the first electronic computers, adding was a decimal vacuum-tube accumulator: ten positions per digit, each with its own flip-flops and carry logic. The ENIAC had twenty such accumulators and added serially, one digit at a time."
+      },
+      "pain": {
+        "pt": "O custo crescia com o número de dígitos e a soma era lenta porque o transporte atravessava a cadeia inteira. Não havia como dizer quanto tempo uma soma levaria sem contar as etapas, e a conta mudava de máquina para máquina.",
+        "en": "Cost grew with the number of digits and addition was slow because the carry crossed the whole chain. There was no way to state how long an addition took without counting stages, and the answer changed from machine to machine."
+      },
+      "invention": {
+        "pt": "O somador binário trocou a roldana decimal por duas peças: o meio-somador, que soma dois bits, e o somador completo, que recebe o vai-um do vizinho. Emendar N completos dá N bits e um atraso que se mede em portas, e em 1970 o 74181 embalou soma e subtração num chip só.",
+        "en": "The binary adder replaced the decimal wheel with two parts: the half adder, which adds two bits, and the full adder, which takes the carry from its neighbour. Chaining N full adders gives N bits and a delay measured in gates, and in 1970 the 74181 packed addition and subtraction into a single chip."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Do meio-somador ao somador-subtrator de 4 bits",
+        "en": "From half adder to a 4-bit adder-subtractor"
+      },
+      "prompt": {
+        "pt": "Complete `halfAdder(a, b)` e `fullAdder(a, b, cin)` devolvendo `{sum, carry}`. Depois monte `addBits(a, b)` para strings de bits do mesmo tamanho, com o vai-um saindo do bit mais alto, e `subtractBits(a, b)`, que soma o complemento de 2 de b e devolve `carry` como sinal de que não houve empréstimo. Por último, `rippleDepth(bits)` diz quantos atrasos de porta o vai-um atravessa.",
+        "en": "Complete `halfAdder(a, b)` and `fullAdder(a, b, cin)` returning `{sum, carry}`. Then build `addBits(a, b)` for bit strings of the same width, with the carry leaving the top bit, and `subtractBits(a, b)`, which adds the two's complement of b and returns `carry` as the no-borrow signal. Finally, `rippleDepth(bits)` says how many gate delays the carry crosses."
+      },
+      "starterCode": "// adder.js: two gates become one byte of arithmetic\nfunction halfAdder(a, b) {\n  // sum is a XOR b, carry is a AND b\n}\n\nfunction fullAdder(a, b, cin) {\n  // two half adders and an OR for the carries\n}\n\nfunction addBits(a, b) {\n  // walk both strings from the least significant end, carrying out\n}\n\nfunction twos(bits) {\n  // flip every bit and add one\n}\n\nfunction subtractBits(a, b) {\n  // a plus the two's complement of b\n}\n\nfunction rippleDepth(bits) {\n  // two gate delays per bit, because each carry crosses an AND and an OR\n}\n",
+      "solutionCheck": "`halfAdder(1,1)` devolve soma 0 e vai-um 1, `addBits('1011','0110')` devolve `0001` com carry 1 e `subtractBits('0111','0011')` devolve `0100` com carry 1, o que significa que não houve empréstimo. `rippleDepth('1011')` devolve 8, dois atrasos por bit.",
+      "tests": [
+        {
+          "name": "um mais um no meio-somador",
+          "input": "halfAdder(1, 1)",
+          "expected": "{\"sum\":0,\"carry\":1}"
+        },
+        {
+          "name": "um mais zero no meio-somador",
+          "input": "halfAdder(1, 0)",
+          "expected": "{\"sum\":1,\"carry\":0}"
+        },
+        {
+          "name": "três uns no somador completo",
+          "input": "fullAdder(1, 1, 1)",
+          "expected": "{\"sum\":1,\"carry\":1}"
+        },
+        {
+          "name": "zero mais um mais um",
+          "input": "fullAdder(0, 1, 1)",
+          "expected": "{\"sum\":0,\"carry\":1}"
+        },
+        {
+          "name": "onze mais seis em quatro bits",
+          "input": "addBits('1011', '0110')",
+          "expected": "{\"sum\":\"0001\",\"carry\":1}"
+        },
+        {
+          "name": "três mais quatro sem vai-um",
+          "input": "addBits('0011', '0100')",
+          "expected": "{\"sum\":\"0111\",\"carry\":0}"
+        },
+        {
+          "name": "sete menos três",
+          "input": "subtractBits('0111', '0011')",
+          "expected": "{\"sum\":\"0100\",\"carry\":1}"
+        },
+        {
+          "name": "três menos sete empresta",
+          "input": "subtractBits('0011', '0111')",
+          "expected": "{\"sum\":\"1100\",\"carry\":0}"
+        },
+        {
+          "name": "profundidade do vai-um em quatro bits",
+          "input": "rippleDepth('1011')",
+          "expected": "8"
+        },
+        {
+          "name": "quatro bits a mais também somam",
+          "input": "addBits('1111', '0001')",
+          "expected": "{\"sum\":\"0000\",\"carry\":1}"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "somar-e-subtrair-com-o-mesmo-circuito",
+      "goal": {
+        "pt": "Ver a subtração como soma de complemento e o atraso como dívida: cada bit novo acrescenta duas portas no caminho crítico e nada muda na lógica da fatia.",
+        "en": "See subtraction as adding a complement and delay as debt: every new bit adds two gates to the critical path and nothing changes in the slice logic."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de carry-lookahead nem de somador em pipeline sem avisar. Quero montar o meio-somador e o completo com as portas que já conheço, emendar quatro fatias e conferir na mão a soma de 1011 com 0110. Depois me peça a subtração de 7 menos 3 pelo complemento de 2 e me faça explicar por que o carry final descartado é o mesmo sinal de empréstimo.",
+        "en": "I have studied: {blocos}. Do not bring up carry-lookahead or pipelined adders without warning. I want to build the half and full adders from the gates I know, chain four slices and check the addition of 1011 and 0110 by hand. Then ask me for 7 minus 3 through two's complement and make me explain why the discarded final carry is the same borrow signal."
+      },
+      "pitfalls": {
+        "pt": [
+          "Confundir o vai-um que sai do último bit com transbordamento com sinal: são sinais diferentes.",
+          "Montar o somador completo com um meio-somador só e esquecer o segundo, perdendo o vai-um de entrada.",
+          "Subtrair invertendo os bits e descartar o mais 1, o que devolve o resultado deslocado em uma unidade."
+        ],
+        "en": [
+          "Confusing the carry out of the last bit with signed overflow: they are different signals.",
+          "Building the full adder from a single half adder and losing the incoming carry.",
+          "Subtracting by inverting the bits and dropping the plus one, which returns the result off by one."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('adder.js','utf8'));console.log(JSON.stringify(fullAdder(1,1,1)),JSON.stringify(addBits('1011','0110')),JSON.stringify(subtractBits('0111','0011')))\""
+    }
   },
   "ula-circuitos": {
     "layer": 2,
-    "kind": "mecanismo",
     "part": 1,
+    "kind": "mecanismo",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1945",
+      "before": {
+        "pt": "No ENIAC, cada operação tinha o seu próprio conjunto de válvulas: um acumulador somava, outro conjunto comparava, e ligar ou desligar programas mudava a fiação. A máquina não tinha um lugar único que calculasse.",
+        "en": "In the ENIAC, each operation had its own set of tubes: one accumulator added, another group compared, and setting up a program meant changing the wiring. The machine had no single place where the computation happened."
+      },
+      "pain": {
+        "pt": "Reaproveitar a soma para subtrair exigia duplicar circuito, e cada operação nova custava válvulas e calor. O programador precisava saber em que conjunto de válvulas a conta morava antes de escrever qualquer coisa.",
+        "en": "Reusing the adder for subtraction meant duplicating circuitry, and every new operation cost tubes and heat. The programmer had to know which bank of tubes held the arithmetic before writing anything."
+      },
+      "invention": {
+        "pt": "A ULA juntou soma, lógica e seleção num caminho só: as entradas passam por todas as operações ao mesmo tempo, um multiplexador escolhe o resultado e as flags resumem o que saiu. Em 1970 o 74181 fez isso em 4 bits num chip, e a CPU ganhou uma calculadora com endereço.",
+        "en": "The ALU merged addition, logic and selection into one path: the inputs go through every operation at once, a multiplexer picks the result and the flags summarise what came out. In 1970 the 74181 did it for 4 bits on one chip, and the CPU gained an addressable calculator."
+      }
+    },
     "rebuild": {
       "runtime": "cpu-sim",
       "title": {
@@ -1030,30 +1176,488 @@
           "expected": "0000 com zero = 1"
         }
       ]
+    },
+    "aiLab": {
+      "conceptKey": "ula-e-um-somador-com-seletor-e-flags",
+      "goal": {
+        "pt": "Ler a ULA como composição: o somador faz a aritmética, as portas fazem a lógica, o multiplexador escolhe, e as flags são o resumo que o desvio consulta.",
+        "en": "Read the ALU as a composition: the adder does arithmetic, the gates do logic, the multiplexer chooses, and the flags are the summary the branch consults."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de pipeline nem de unidade de ponto flutuante sem avisar. Quero montar uma ULA de 4 bits com AND, OR, ADD e SUB, escolher a operação por dois bits de controle e prever as flags de zero, vai-um e negativo antes de rodar. Depois me dê duas contas em que o vai-um sai e o transbordamento não, e me faça explicar a diferença.",
+        "en": "I have studied: {blocos}. Do not bring up pipelines or floating-point units without warning. I want to build a 4-bit ALU with AND, OR, ADD and SUB, select the operation with two control bits and predict the zero, carry and negative flags before running. Then give me two sums where the carry leaves and overflow does not, and make me explain the difference."
+      },
+      "pitfalls": {
+        "pt": [
+          "Ler a flag de vai-um como transbordamento com sinal, quando a primeira só vale para a leitura sem sinal.",
+          "Esquecer que a subtração é soma com complemento e deixar o pino de controle fora da conta.",
+          "Escolher a operação por um multiplexador que não recebe todas as entradas, deixando saídas flutuando."
+        ],
+        "en": [
+          "Reading the carry flag as signed overflow, when the first only applies to the unsigned reading.",
+          "Forgetting that subtraction is addition with a complement and leaving the control pin out of the sum.",
+          "Selecting the operation with a multiplexer that misses some inputs, leaving outputs floating."
+        ]
+      },
+      "verifyCommand": "node -e \"const alu=(op,a,b)=>op===0?(a&b):op===1?(a|b):op===2?(a+b):(a-b);console.log(alu(2,9,6),alu(3,9,6),alu(0,12,10))\""
     }
   },
   "latches-flipflops": {
     "layer": 2,
-    "kind": "mecanismo",
     "part": 1,
-    "era": "1919"
+    "kind": "mecanismo",
+    "era": "1919",
+    "asOf": "2026-12",
+    "predecessor": {
+      "before": {
+        "pt": "Antes da realimentação, guardar um valor era trabalho de fora do circuito: papel, cartão perfurado ou um operador anotando o resultado. A máquina calculava e esquecia.",
+        "en": "Before feedback, holding a value was work outside the circuit: paper, punched cards or an operator writing down the result. The machine computed and forgot."
+      },
+      "pain": {
+        "pt": "Sem memória interna, cada resultado tinha de ser recalculado ou levado de volta à mão, e a soma em acumulador perdia o valor anterior. As primeiras memórias eletrônicas, como as linhas de atraso, guardavam o dado só enquanto ele circulava.",
+        "en": "With no internal memory, every result had to be recomputed or carried back by hand, and the accumulator sum lost the previous value. Early electronic memories, such as delay lines, kept data only while it circulated."
+      },
+      "invention": {
+        "pt": "O biestável de Eccles e Jordan, de 1918, fechou a saída na entrada e guardou 1 bit sem peça móvel. Com o clock, o par de latches virou flip-flop de borda, e o bit passou a mudar num instante combinado em vez de durante todo o nível.",
+        "en": "The Eccles and Jordan bistable of 1918 fed the output back into the input and held 1 bit with no moving part. With the clock, a pair of latches became an edge-triggered flip-flop, and the bit changed at an agreed instant instead of during the whole level."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Um bit que lembra: latch SR, latch D e flip-flop de borda",
+        "en": "One bit that remembers: SR latch, D latch and edge flip-flop"
+      },
+      "prompt": {
+        "pt": "Implemente `srLatch(s, r, q)`, devolvendo `{q, invalid}`, com a combinação proibida marcada em vez de silenciosa. Depois `dLatch(d, en, q)`, que copia o dado quando o enable está ligado, e `dFlipFlop(prevClk, clk, d, q)`, que só copia na subida do clock. Complete também `jk(j, k, q)` e `toggle(t, q)`.",
+        "en": "Implement `srLatch(s, r, q)`, returning `{q, invalid}`, with the forbidden combination flagged instead of silent. Then `dLatch(d, en, q)`, which copies the data while enable is high, and `dFlipFlop(prevClk, clk, d, q)`, which copies only on the rising clock. Also complete `jk(j, k, q)` and `toggle(t, q)`."
+      },
+      "starterCode": "// latch.js: feedback is the whole trick\nfunction srLatch(s, r, q) {\n  // s sets, r resets, both zero holds, both one is the forbidden state\n}\n\nfunction dLatch(d, en, q) {\n  // transparent while enabled, frozen otherwise\n}\n\nfunction dFlipFlop(prevClk, clk, d, q) {\n  // only a 0 to 1 transition of the clock captures d\n}\n\nfunction jk(j, k, q) {\n  // j sets, k resets, both one toggles, both zero holds\n}\n\nfunction toggle(t, q) {\n  // a T flip-flop: invert when the input is one\n}\n",
+      "solutionCheck": "`srLatch(0,0,1)` mantém a saída em 1 e `srLatch(1,1,0)` devolve `invalid: true`. `dFlipFlop(0,1,1,0)` captura 1 na subida, `dFlipFlop(1,1,1,0)` não muda nada porque não houve borda, e `jk(1,1,0)` inverte o estado.",
+      "tests": [
+        {
+          "name": "setar o latch com S em um",
+          "input": "srLatch(1, 0, 0)",
+          "expected": "{\"q\":1,\"invalid\":false}"
+        },
+        {
+          "name": "segurar o valor com S e R em zero",
+          "input": "srLatch(0, 0, 1)",
+          "expected": "{\"q\":1,\"invalid\":false}"
+        },
+        {
+          "name": "resetar o latch",
+          "input": "srLatch(0, 1, 1)",
+          "expected": "{\"q\":0,\"invalid\":false}"
+        },
+        {
+          "name": "a combinação proibida não passa calada",
+          "input": "srLatch(1, 1, 0)",
+          "expected": "{\"q\":0,\"invalid\":true}"
+        },
+        {
+          "name": "latch D desligado congela",
+          "input": "dLatch(1, 0, 0)",
+          "expected": "0"
+        },
+        {
+          "name": "latch D ligado copia",
+          "input": "dLatch(1, 1, 0)",
+          "expected": "1"
+        },
+        {
+          "name": "flip-flop captura na subida",
+          "input": "dFlipFlop(0, 1, 1, 0)",
+          "expected": "1"
+        },
+        {
+          "name": "nível alto sem borda não captura",
+          "input": "dFlipFlop(1, 1, 1, 0)",
+          "expected": "0"
+        },
+        {
+          "name": "descida do clock também não captura",
+          "input": "dFlipFlop(1, 0, 1, 1)",
+          "expected": "1"
+        },
+        {
+          "name": "JK com os dois em um inverte",
+          "input": "jk(1, 1, 0)",
+          "expected": "{\"q\":1,\"invalid\":false}"
+        },
+        {
+          "name": "toggle ligado inverte o bit",
+          "input": "toggle(1, 0)",
+          "expected": "1"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "realimentacao-guarda-um-bit-na-borda",
+      "goal": {
+        "pt": "Separar nível de borda com o circuito na mão: o latch é transparente enquanto o enable está ligado, e o flip-flop só olha o dado no instante da subida.",
+        "en": "Separate level from edge with the circuit in hand: a latch is transparent while enable is high, and a flip-flop looks at the data only at the rising instant."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de metastabilidade em FPGA nem de sincronizador de dois estágios sem avisar. Quero montar o latch SR com duas portas, achar a combinação proibida pela tabela e depois transformar em latch D e em flip-flop de borda com dois latches. No fim, me peça para explicar por que a saída do flip-flop não muda fora da borda, mesmo com o dado mudando.",
+        "en": "I have studied: {blocos}. Do not bring up FPGA metastability or two-stage synchronisers without warning. I want to build the SR latch from two gates, find the forbidden combination from the table and then turn it into a D latch and an edge flip-flop with two latches. At the end, ask me to explain why the flip-flop output does not change outside the edge, even when the data changes."
+      },
+      "pitfalls": {
+        "pt": [
+          "Ler o latch como se fosse de borda e esperar que ele ignore o dado enquanto o enable está ligado.",
+          "Esconder a combinação proibida do SR em vez de marcá-la, deixando o circuito sem estado definido.",
+          "Montar o flip-flop com dois latches no mesmo nível de clock, que volta a ser transparente."
+        ],
+        "en": [
+          "Reading the latch as if it were edge-triggered and expecting it to ignore data while enable is high.",
+          "Hiding the SR forbidden combination instead of flagging it, leaving the circuit with an undefined state.",
+          "Building the flip-flop from two latches on the same clock level, which becomes transparent again."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('latch.js','utf8'));console.log(JSON.stringify(srLatch(1,1,0)),dFlipFlop(0,1,1,0),dFlipFlop(1,1,1,0),JSON.stringify(jk(1,1,0)))\""
+    }
   },
   "registradores-contadores": {
     "layer": 2,
+    "part": 1,
     "kind": "mecanismo",
-    "part": 1
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1950",
+      "before": {
+        "pt": "O UNIVAC I guardava a palavra em linhas de atraso de mercúrio: o pulso entrava num tubo, viajava como som e voltava no fim, e só existia enquanto circulava. Guardar era fazer o dado esperar.",
+        "en": "The UNIVAC I kept a word in mercury delay lines: the pulse entered a tube, travelled as sound and came back at the far end, and existed only while it circulated. Storing meant making the data wait."
+      },
+      "pain": {
+        "pt": "O dado só estava disponível na hora certa do ciclo, e qualquer atraso fora do compasso perdia a palavra. Contar pulsos era trabalho de um contador mecânico ou de um operador, e a contagem não acompanhava o clock da máquina.",
+        "en": "The data was only available at the right instant of the cycle, and any delay off the beat lost the word. Counting pulses was the job of a mechanical counter or an operator, and the count did not follow the machine clock."
+      },
+      "invention": {
+        "pt": "N flip-flops no mesmo clock deram o registrador paralelo: a palavra inteira é capturada de uma vez e fica parada até a próxima borda. O mesmo arranjo, realimentado, conta: cada borda soma um, e o módulo devolve o zero na hora certa.",
+        "en": "N flip-flops on the same clock gave the parallel register: the whole word is captured at once and stays put until the next edge. The same arrangement, fed back, counts: each edge adds one, and the modulus returns zero at the right moment."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Registrador que desloca e contador que sabe voltar ao zero",
+        "en": "A register that shifts and a counter that knows how to wrap"
+      },
+      "prompt": {
+        "pt": "Implemente `parallelStep(word, d)`, que captura a palavra inteira na borda, e `shiftLeft(word, bitIn)` e `shiftRight(word, bitIn)`, em que o bit entra pela ponta e a palavra anda uma casa. Depois escreva `counterStep(word, mod)`, que soma um e volta ao zero no módulo, `prescaler(freqMHz, div)`, `rippleSkew(n, tpd)` e `binary(value, width)`.",
+        "en": "Implement `parallelStep(word, d)`, which captures the whole word on the edge, and `shiftLeft(word, bitIn)` and `shiftRight(word, bitIn)`, where the bit enters at one end and the word moves one place. Then write `counterStep(word, mod)`, which adds one and wraps at the modulus, `prescaler(freqMHz, div)`, `rippleSkew(n, tpd)` and `binary(value, width)`."
+      },
+      "starterCode": "// regs.js: words that move and counters that wrap\nfunction parallelStep(word, d) {\n  // every flip-flop captures its bit at the same edge\n}\n\nfunction shiftLeft(word, bitIn) {\n  // the new bit enters at the least significant end, the top bit falls off\n}\n\nfunction shiftRight(word, bitIn) {\n  // the new bit enters at the most significant end\n}\n\nfunction counterStep(word, mod) {\n  // read the word, add one, wrap at mod, write it back with the same width\n}\n\nfunction prescaler(freqMHz, div) {\n  // the output clock is the input divided by div\n}\n\nfunction rippleSkew(n, tpd) {\n  // a ripple counter adds one propagation delay per stage\n}\n\nfunction binary(value, width) {\n  // plain binary string, most significant first\n}\n",
+      "solutionCheck": "`shiftLeft('1011',0)` devolve `0110` e `counterStep('1001',10)` devolve `0000`, o mod-10 voltando ao começo. `prescaler(16,3)` devolve 5.333 e `rippleSkew(8,0.25)` devolve 2, os oito estágios somando atraso.",
+      "tests": [
+        {
+          "name": "deslocar para a esquerda com zero",
+          "input": "shiftLeft('1011', 0)",
+          "expected": "\"0110\""
+        },
+        {
+          "name": "deslocar para a direita com um",
+          "input": "shiftRight('1011', 1)",
+          "expected": "\"1101\""
+        },
+        {
+          "name": "registrador paralelo captura a palavra",
+          "input": "parallelStep('0000', '1010')",
+          "expected": "\"1010\""
+        },
+        {
+          "name": "contador mod-dez volta ao zero",
+          "input": "counterStep('1001', 10)",
+          "expected": "\"0000\""
+        },
+        {
+          "name": "contador mod-dez no meio da contagem",
+          "input": "counterStep('0011', 10)",
+          "expected": "\"0100\""
+        },
+        {
+          "name": "divisão de clock exata",
+          "input": "prescaler(8, 8)",
+          "expected": "1"
+        },
+        {
+          "name": "divisão de clock com sobra",
+          "input": "prescaler(16, 3)",
+          "expected": "5.333"
+        },
+        {
+          "name": "atraso acumulado de oito estágios",
+          "input": "rippleSkew(8, 0.25)",
+          "expected": "2"
+        },
+        {
+          "name": "treze em quatro bits",
+          "input": "binary(13, 4)",
+          "expected": "\"1101\""
+        },
+        {
+          "name": "contador binário de quatro bits embrulha em dezesseis",
+          "input": "counterStep('1111', 16)",
+          "expected": "\"0000\""
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "n-flip-flops-no-mesmo-clock-fazem-uma-palavra",
+      "goal": {
+        "pt": "Ver registrador e contador como o mesmo arranjo: N flip-flops no mesmo clock guardam uma palavra, e a realimentação com soma transforma a palavra em contagem.",
+        "en": "See register and counter as the same arrangement: N flip-flops on one clock hold a word, and feeding back an increment turns the word into a count."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de PISO em display de sete segmentos nem de contador síncrono com lookahead sem avisar. Quero montar um registrador de quatro bits, deslocar um bit por borda nas duas direções e depois transformar em contador mod-10, conferindo na mão a volta ao zero. No fim, me faça comparar o atraso do ripple com o do síncrono no mesmo número de estágios.",
+        "en": "I have studied: {blocos}. Do not bring up PISO for seven-segment displays or lookahead synchronous counters without warning. I want to build a four-bit register, shift one bit per edge in both directions and then turn it into a mod-10 counter, checking the wrap by hand. At the end, ask me to compare ripple delay with synchronous delay for the same number of stages."
+      },
+      "pitfalls": {
+        "pt": [
+          "Confundir o enable do registrador com o clock e capturar dado no meio do ciclo.",
+          "Esperar que o contador ripple tenha todos os bits válidos ao mesmo tempo, quando os estágios atrasam em cascata.",
+          "Esquecer o módulo e deixar a contagem passar do valor que o display sabe mostrar."
+        ],
+        "en": [
+          "Confusing the register enable with the clock and capturing data in the middle of the cycle.",
+          "Expecting every ripple counter bit to be valid at once, when the stages delay in cascade.",
+          "Forgetting the modulus and letting the count pass the value the display can show."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('regs.js','utf8'));console.log(shiftLeft('1011',0),counterStep('1001',10),prescaler(16,3),rippleSkew(8,0.25))\""
+    }
   },
   "memorias-sram-dram": {
     "layer": 2,
-    "kind": "mecanismo",
     "part": 1,
-    "era": "1968"
+    "kind": "mecanismo",
+    "era": "1968",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1950",
+      "before": {
+        "pt": "A memória principal era de núcleos de ferrite: anéis minúsculos enfiados à mão em fios de cobre, um anel por bit. Cada plano era costurado por operadoras e o custo crescia com o número de bits.",
+        "en": "Main memory was ferrite cores: tiny rings threaded by hand onto copper wires, one ring per bit. Each plane was stitched by operators and the cost grew with the number of bits."
+      },
+      "pain": {
+        "pt": "Montar memória exigia mão de obra e não encolhia: o anel tinha tamanho mínimo para ser enfiado, e a leitura destruía o valor, que precisava ser reescrito. O limite não era o projeto, era a agulha.",
+        "en": "Building memory took labour and refused to shrink: the ring had a minimum size to be threaded, and reading destroyed the value, which had to be written back. The limit was not the design, it was the needle."
+      },
+      "invention": {
+        "pt": "A célula de silício trocou o anel por carga: a SRAM de 6 transistores guarda o bit sem refresh, e a DRAM de Dennard, de 1966, guarda o bit num capacitor que vaza. Menos transistores por bit, mais bits por pastilha, e o cache de SRAM ficou em volta da DRAM para esconder a latência.",
+        "en": "The silicon cell traded the ring for charge: the 6-transistor SRAM holds the bit without refresh, and Dennard's 1966 DRAM holds the bit in a leaking capacitor. Fewer transistors per bit, more bits per die, and SRAM cache grew around DRAM to hide the latency."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "A conta do bit: transistores, refresh e acerto de linha",
+        "en": "The bill per bit: transistors, refresh and row hits"
+      },
+      "prompt": {
+        "pt": "Implemente `cellTransistors(kind)`, que devolve 6 para SRAM e 1 para DRAM, e `arrayTransistors(cells, kind)`, que multiplica. Depois `refreshOps(rows, windowMs, intervalMs)`, que conta quantas linhas precisam ser relidas na janela, `rowHit(openRow, row)`, `refreshOverhead(rows, intervalMs, cycleNs)`, que devolve a fração do tempo gasta no refresh, e `addressableBytes(rows, cols)`.",
+        "en": "Implement `cellTransistors(kind)`, which returns 6 for SRAM and 1 for DRAM, and `arrayTransistors(cells, kind)`, which multiplies. Then `refreshOps(rows, windowMs, intervalMs)`, which counts how many rows must be reread in the window, `rowHit(openRow, row)`, `refreshOverhead(rows, intervalMs, cycleNs)`, which returns the fraction of time spent refreshing, and `addressableBytes(rows, cols)`."
+      },
+      "starterCode": "// mem.js: the cost of keeping one bit\nfunction cellTransistors(kind) {\n  // sram is a six-transistor bistable, dram is one transistor plus a capacitor\n}\n\nfunction arrayTransistors(cells, kind) {\n  // cells times the cost of the cell\n}\n\nfunction refreshOps(rows, windowMs, intervalMs) {\n  // every row is reread once per interval, so how many reads fit in the window\n}\n\nfunction rowHit(openRow, row) {\n  // the row is already open, so the read is cheap\n}\n\nfunction refreshOverhead(rows, intervalMs, cycleNs) {\n  // rows times the refresh cycle, divided by the whole interval in nanoseconds\n}\n\nfunction addressableBytes(rows, cols) {\n  // bits in the array divided by eight\n}\n",
+      "solutionCheck": "`arrayTransistors(32768,'sram')` devolve 196.608 transistores contra 32.768 da DRAM, e `refreshOps(8192,64,32)` devolve 16.384 leituras na janela. `refreshOverhead(8192,64,50)` devolve 0,0064, ou 0,64% do tempo só relendo.",
+      "tests": [
+        {
+          "name": "custo da célula SRAM",
+          "input": "cellTransistors('sram')",
+          "expected": "6"
+        },
+        {
+          "name": "custo da célula DRAM",
+          "input": "cellTransistors('dram')",
+          "expected": "1"
+        },
+        {
+          "name": "trinta e dois mil bits em SRAM",
+          "input": "arrayTransistors(32768, 'sram')",
+          "expected": "196608"
+        },
+        {
+          "name": "os mesmos bits em DRAM",
+          "input": "arrayTransistors(32768, 'dram')",
+          "expected": "32768"
+        },
+        {
+          "name": "refresh de todas as linhas uma vez",
+          "input": "refreshOps(8192, 64, 64)",
+          "expected": "8192"
+        },
+        {
+          "name": "refresh duas vezes na mesma janela",
+          "input": "refreshOps(8192, 64, 32)",
+          "expected": "16384"
+        },
+        {
+          "name": "leitura na linha já aberta",
+          "input": "rowHit(3, 3)",
+          "expected": "true"
+        },
+        {
+          "name": "leitura em outra linha",
+          "input": "rowHit(3, 4)",
+          "expected": "false"
+        },
+        {
+          "name": "fração do tempo no refresh",
+          "input": "refreshOverhead(8192, 64, 50)",
+          "expected": "0.0064"
+        },
+        {
+          "name": "capacidade do arranjo em bytes",
+          "input": "addressableBytes(8192, 8192)",
+          "expected": "8388608"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "custo-do-bit-em-transistores-e-refresh",
+      "goal": {
+        "pt": "Trocar a palavra densidade por uma conta: quantos transistores cada bit custa, quanto tempo o refresh toma e por que o acerto de linha muda o preço da leitura.",
+        "en": "Trade the word density for arithmetic: how many transistors each bit costs, how much time refresh takes and why a row hit changes the price of a read."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de DDR5, de banco de memória nem de controlador de memória sem avisar. Quero contar os transistores de um arranjo de 32 mil bits em SRAM e em DRAM, calcular quantas linhas precisam de refresh por janela e explicar por que a leitura da DRAM é destrutiva. Depois me pergunte quando vale a pena usar SRAM em vez de DRAM.",
+        "en": "I have studied: {blocos}. Do not bring up DDR5, memory banks or memory controllers without warning. I want to count the transistors of a 32-thousand-bit array in SRAM and in DRAM, work out how many rows need refresh per window and explain why a DRAM read is destructive. Then ask me when SRAM is worth more than DRAM."
+      },
+      "pitfalls": {
+        "pt": [
+          "Chamar a DRAM de memória não volátil: ela esquece sem energia e ainda perde a carga com energia.",
+          "Esquecer o refresh na conta de tempo e supor que a DRAM responde em todo instante.",
+          "Comparar latência com frequência e achar que a memória mais rápida é a de maior clock."
+        ],
+        "en": [
+          "Calling DRAM non-volatile: it forgets without power and even loses charge while powered.",
+          "Leaving refresh out of the time budget and assuming DRAM answers at every instant.",
+          "Comparing latency with frequency and assuming the faster memory is the one with the higher clock."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('mem.js','utf8'));console.log(arrayTransistors(32768,'sram'),arrayTransistors(32768,'dram'),refreshOps(8192,64,32),refreshOverhead(8192,64,50))\""
+    }
   },
   "maquinas-estado": {
     "layer": 2,
-    "kind": "teoria",
     "part": 1,
-    "era": "1955"
+    "kind": "teoria",
+    "era": "1955",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1940",
+      "before": {
+        "pt": "O controle de uma máquina era uma lista de casos: se a alavanca está aqui e o cartão diz aquilo, mova este relé. A lista crescia em folhas soltas e cada caso novo era mais um fio no painel.",
+        "en": "Controlling a machine was a list of cases: if the lever is here and the card says that, move this relay. The list grew on loose sheets and every new case was another wire on the panel."
+      },
+      "pain": {
+        "pt": "A mesma transição aparecia em dois lugares da lista e caía em inconsistência, e o caso de reset era o primeiro a ser esquecido. Testar significava ligar a máquina e esperar o defeito aparecer.",
+        "en": "The same transition showed up in two places on the list and fell out of sync, and the reset case was the first to be forgotten. Testing meant powering the machine and waiting for the fault to show."
+      },
+      "invention": {
+        "pt": "Huffman, Mealy e Moore deram nome e método ao que já se fazia: um conjunto finito de estados, uma tabela de transição e uma regra de saída. O estado passou a resumir a história, e o reset esquecido virou uma linha obrigatória da tabela.",
+        "en": "Huffman, Mealy and Moore gave a name and a method to what was already being done: a finite set of states, a transition table and an output rule. State started summarising history, and the forgotten reset became a mandatory row in the table."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O semáforo como tabela: estados, transições e saída de Moore",
+        "en": "The traffic light as a table: states, transitions and Moore output"
+      },
+      "prompt": {
+        "pt": "Complete a tabela `TRANS` e a função `step(state, event)`, que devolve o próximo estado, com `run(events)` devolvendo a lista de estados visitados. Depois implemente `output(state)`, a saída de Moore que só depende do estado, e `mealy(state, event)`, a saída que também olha o evento. `states()` devolve a lista de estados e `unknown(state)` diz se o estado existe.",
+        "en": "Complete the `TRANS` table and the `step(state, event)` function, which returns the next state, with `run(events)` returning the list of visited states. Then implement `output(state)`, the Moore output that depends only on the state, and `mealy(state, event)`, the output that also looks at the event. `states()` returns the state list and `unknown(state)` says whether the state exists."
+      },
+      "starterCode": "// fsm.js: a traffic light is a table, not a pile of ifs\nconst STATES = ['verde', 'amarelo', 'vermelho'];\n\nconst TRANS = {\n  verde: { tempo: 'amarelo', pedido: 'verde' },\n  amarelo: { tempo: 'vermelho' },\n  vermelho: { tempo: 'verde' },\n};\n\nconst MOORE = { verde: 'siga', amarelo: 'atencao', vermelho: 'pare' };\n\nfunction step(state, event) {\n  // read the table; unknown event keeps the state\n}\n\nfunction run(events, start = 'verde') {\n  // apply each event and collect the state after each one\n}\n\nfunction output(state) {\n  // Moore: only the state matters\n}\n\nfunction mealy(state, event) {\n  // a pedido in verde asks the driver to prepare, otherwise the output of the next state\n}\n\nfunction states() {\n  return STATES;\n}\n\nfunction unknown(state) {\n  // true when the state is not in the table\n}\n",
+      "solutionCheck": "`step('verde','tempo')` devolve `amarelo` e `run(['tempo','tempo','tempo'])` devolve `['amarelo','vermelho','verde']`. `output('vermelho')` devolve `pare` e `mealy('verde','pedido')` devolve `prepare`, a diferença entre esperar o estado e responder ao evento.",
+      "tests": [
+        {
+          "name": "verde para amarelo no tempo",
+          "input": "step('verde', 'tempo')",
+          "expected": "\"amarelo\""
+        },
+        {
+          "name": "amarelo para vermelho no tempo",
+          "input": "step('amarelo', 'tempo')",
+          "expected": "\"vermelho\""
+        },
+        {
+          "name": "vermelho volta para verde",
+          "input": "step('vermelho', 'tempo')",
+          "expected": "\"verde\""
+        },
+        {
+          "name": "pedido no verde mantém o estado",
+          "input": "step('verde', 'pedido')",
+          "expected": "\"verde\""
+        },
+        {
+          "name": "dois eventos visitam dois estados",
+          "input": "run(['tempo', 'tempo'])",
+          "expected": "[\"amarelo\",\"vermelho\"]"
+        },
+        {
+          "name": "três eventos fecham o ciclo",
+          "input": "run(['tempo', 'tempo', 'tempo'])",
+          "expected": "[\"amarelo\",\"vermelho\",\"verde\"]"
+        },
+        {
+          "name": "saída de Moore no verde",
+          "input": "output('verde')",
+          "expected": "\"siga\""
+        },
+        {
+          "name": "saída de Moore no vermelho",
+          "input": "output('vermelho')",
+          "expected": "\"pare\""
+        },
+        {
+          "name": "saída de Mealy olha o evento",
+          "input": "mealy('verde', 'pedido')",
+          "expected": "\"prepare\""
+        },
+        {
+          "name": "Mealy sem pedido herda o próximo estado",
+          "input": "mealy('verde', 'tempo')",
+          "expected": "\"atencao\""
+        },
+        {
+          "name": "lista de estados do semáforo",
+          "input": "states()",
+          "expected": "[\"verde\",\"amarelo\",\"vermelho\"]"
+        },
+        {
+          "name": "estado inexistente é detectado",
+          "input": "unknown('azul')",
+          "expected": "true"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "o-estado-resume-a-historia-que-importa",
+      "goal": {
+        "pt": "Desenhar antes de programar: a tabela de transição é a especificação, o diagrama é a mesma tabela em desenho e a diferença entre Moore e Mealy aparece no instante em que a saída muda.",
+        "en": "Draw before coding: the transition table is the specification, the diagram is the same table drawn, and the difference between Moore and Mealy shows up at the instant the output changes."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de HDL, de FPGA nem de testbench sem avisar. Quero desenhar um semáforo com três estados, escrever a tabela de transição e a saída de Moore, e depois achar o mesmo comportamento em Mealy. Me faça listar os eventos que faltam na tabela, inclusive o reset, e explicar por que um evento desconhecido não deve mudar o estado.",
+        "en": "I have studied: {blocos}. Do not bring up HDL, FPGAs or testbenches without warning. I want to draw a three-state traffic light, write the transition table and the Moore output, and then find the same behaviour in Mealy. Make me list the events missing from the table, including reset, and explain why an unknown event must not change the state."
+      },
+      "pitfalls": {
+        "pt": [
+          "Confundir a saída de Moore com a de Mealy e dizer que a primeira reage ao evento.",
+          "Deixar a tabela incompleta e cair em estado indefinido quando chega um evento não previsto.",
+          "Guardar o estado em variáveis demais, quando o estado atual já resume a história que importa."
+        ],
+        "en": [
+          "Confusing the Moore output with the Mealy one and saying the first reacts to the event.",
+          "Leaving the table incomplete and landing in an undefined state when an unplanned event arrives.",
+          "Keeping the state in too many variables, when the current state already summarises the history that matters."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('fsm.js','utf8'));console.log(step('verde','tempo'),run(['tempo','tempo']).join(','),output('vermelho'),mealy('verde','pedido'))\""
+    }
   },
   "cpu-hack": {
     "layer": 3,
@@ -5453,6 +6057,927 @@
         ]
       },
       "verifyCommand": "node -e \"const y=require('./yield');console.log(y.diesPerWafer(100),y.poissonYield(100,0.5),y.costPerGoodDie(100,0.5,6000))\""
+    }
+  },
+  "portas-universais": {
+    "layer": 1,
+    "part": 1,
+    "kind": "mecanismo",
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Até os anos 1960, cada função lógica era uma pastilha diferente: um catálogo com dezenas de circuitos integrados, cada um com seu pinout, seu teste e sua nota de aplicação. O projetista escolhia a peça que existia, não a que a expressão pedia.",
+        "en": "Until the 1960s every logic function was a different part: a catalogue with dozens of integrated circuits, each with its own pinout, test and application note. The designer picked the part that existed, not the one the expression asked for."
+      },
+      "pain": {
+        "pt": "A dor era de estoque e de qualificação. Cada tipo novo exigia lote próprio, teste próprio e sobressalente próprio, e um projeto grande acabava com dezenas de componentes críticos. A conta piorava quando o fornecedor descontinuava justamente a peça que faltava.",
+        "en": "The pain was inventory and qualification. Every new type demanded its own batch, its own test and its own spare, and a large design ended up with dozens of critical parts. The bill got worse when the supplier discontinued exactly the part you were missing."
+      },
+      "invention": {
+        "pt": "A completude funcional trocou o catálogo pela repetição. Se uma única porta constrói todas as outras, o projeto inteiro cabe num componente, e a engenharia se desloca para a contagem de portas e para o fan-in. Sheffer provou em 1913; a Apollo usou em 1969; o Nand2Tetris ensina desde 2005.",
+        "en": "Functional completeness traded the catalogue for repetition. If a single gate builds all the others, the whole design fits in one component, and engineering moves to gate count and fan-in. Sheffer proved it in 1913; Apollo used it in 1969; Nand2Tetris has taught it since 2005."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Cinco portas e uma só peça: a biblioteca NAND em JavaScript",
+        "en": "Five gates from one part: the NAND library in JavaScript"
+      },
+      "prompt": {
+        "pt": "Implemente `NOT(a)`, `AND(a,b)`, `OR(a,b)`, `XOR(a,b)` e `MUX(d0,d1,sel)` usando apenas a função `NAND(a,b)` já dada. Complete `table(name)`, que devolve a tabela-verdade como uma string de bits na ordem binária das entradas, e `allTablesOk()`, que confere as cinco tabelas contra `EXPECTED`. Por último, `fullAdder(a,b,cin)` devolve `{sum, carry}` montado só com as suas portas.",
+        "en": "Implement `NOT(a)`, `AND(a,b)`, `OR(a,b)`, `XOR(a,b)` and `MUX(d0,d1,sel)` using only the given `NAND(a,b)`. Complete `table(name)`, which returns the truth table as a bit string in binary input order, and `allTablesOk()`, which checks all five tables against `EXPECTED`. Finally, `fullAdder(a,b,cin)` returns `{sum, carry}` built only from your gates."
+      },
+      "starterCode": "// nand.js: every gate in this file is built from NAND and nothing else\nfunction NAND(a, b) {\n  return a && b ? 0 : 1;\n}\n\nfunction NOT(a) {\n  // tie both inputs of one NAND together\n}\n\nfunction AND(a, b) {\n  // NAND followed by NOT\n}\n\nfunction OR(a, b) {\n  // De Morgan: negate both inputs, then NAND\n}\n\nfunction XOR(a, b) {\n  // four NANDs: one for the shared term, two for the halves, one to join\n}\n\nfunction MUX(d0, d1, sel) {\n  // four NANDs: invert sel, gate each input, join with NAND\n}\n\n// how many NANDs each builder spends, counted by hand from the bodies above\nconst COST = { not: 1, and: 2, or: 3, xor: 4, mux: 4 };\n\n// rows are the input assignments in binary order; output is one string of bits\nfunction table(name) {\n  const arity = { not: 1, and: 2, or: 2, xor: 2, mux: 3 }[name];\n  const fn = { not: NOT, and: AND, or: OR, xor: XOR, mux: MUX }[name];\n  // walk every row from 0 to 2^arity - 1 and read the bits from the top\n}\n\nconst EXPECTED = {\n  not: '10',\n  and: '0001',\n  or: '0111',\n  xor: '0110',\n  mux: '00011011',\n};\n\nfunction checkTable(name) {\n  return table(name) === EXPECTED[name];\n}\n\nfunction allTablesOk() {\n  return Object.keys(EXPECTED).every(checkTable);\n}\n\nfunction fullAdder(a, b, cin) {\n  // sum of three bits, carry out when at least two inputs are one\n}\n",
+      "solutionCheck": "As cinco tabelas batem caractere por caractere (`mux` devolve `00011011`) e `allTablesOk()` é verdadeiro. O somador completo de `fullAdder(1,1,0)` devolve soma 0 e vai-um 1, e custa 15 NANDs contadas: 4 para o primeiro XOR, 4 para o segundo, 2 e 2 para os dois ANDs e 3 para o OR.",
+      "tests": [
+        {
+          "name": "negação de zero",
+          "input": "NOT(0)",
+          "expected": "1"
+        },
+        {
+          "name": "conjunção de dois uns",
+          "input": "AND(1,1)",
+          "expected": "1"
+        },
+        {
+          "name": "conjunção com zero",
+          "input": "AND(1,0)",
+          "expected": "0"
+        },
+        {
+          "name": "disjunção com um zero",
+          "input": "OR(0,1)",
+          "expected": "1"
+        },
+        {
+          "name": "ou exclusivo de um e zero",
+          "input": "XOR(1,0)",
+          "expected": "1"
+        },
+        {
+          "name": "ou exclusivo de dois uns",
+          "input": "XOR(1,1)",
+          "expected": "0"
+        },
+        {
+          "name": "multiplexador escolhendo a segunda entrada",
+          "input": "MUX(1,0,1)",
+          "expected": "0"
+        },
+        {
+          "name": "tabela do multiplexador",
+          "input": "table('mux')",
+          "expected": "\"00011011\""
+        },
+        {
+          "name": "as cinco tabelas conferem",
+          "input": "allTablesOk()",
+          "expected": "true"
+        },
+        {
+          "name": "custo do ou exclusivo em NANDs",
+          "input": "COST.xor",
+          "expected": "4"
+        },
+        {
+          "name": "soma de um mais um",
+          "input": "fullAdder(1,1,0)",
+          "expected": "{\"sum\":0,\"carry\":1}"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "nand-e-completa-porque-constroi-not-and-or",
+      "goal": {
+        "pt": "Justificar a completude funcional construindo as portas, e não citando o teorema: cada passo precisa mostrar a tabela-verdade que o comprova.",
+        "en": "Justify functional completeness by building the gates, not by quoting the theorem: every step must show the truth table that proves it."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de bibliotecas padrão, de células AOI nem de FPGA sem avisar. Quero construir NOT, AND, OR, XOR e MUX usando só NAND. Mostre uma construção por vez, com a tabela-verdade ao lado, espere minha conferência e só então siga. No fim, peça que eu conte quantas NANDs um somador de oito bits gasta e diga onde a minha conta erra.",
+        "en": "I have studied: {blocos}. Do not bring up standard-cell libraries, AOI cells or FPGAs without warning. I want to build NOT, AND, OR, XOR and MUX using NAND only. Show one construction at a time with its truth table, wait for my check and only then continue. At the end, ask me to count how many NANDs an eight-bit adder spends and point out where my count goes wrong."
+      },
+      "pitfalls": {
+        "pt": [
+          "Aceitar `AND(a,b) = NAND(a,b)` sem perceber que falta a inversão e a tabela muda na linha em que as duas entradas valem um.",
+          "Provar a completude citando a definição, sem mostrar que NOT, AND e OR já bastam para escrever qualquer soma de produtos.",
+          "Contar portas pelo desenho e esquecer que cada inversão custa uma NAND inteira, o que dobra o custo de uma expressão mal fatorada."
+        ],
+        "en": [
+          "Accepting `AND(a,b) = NAND(a,b)` without noticing the missing inversion, which flips the row where both inputs are one.",
+          "Proving completeness by quoting the definition, without showing that NOT, AND and OR already suffice to write any sum of products.",
+          "Counting gates from the drawing and forgetting that each inversion costs a whole NAND, which doubles the cost of a badly factored expression."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('nand.js','utf8'));console.log(table('mux'),allTablesOk(),JSON.stringify(fullAdder(1,1,0)))\""
+    }
+  },
+  "karnaugh-minimizacao": {
+    "layer": 2,
+    "part": 1,
+    "kind": "mecanismo",
+    "era": "1953",
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do mapa, simplificar era aplicar os teoremas da álgebra booleana um por um, na esperança de enxergar o próximo passo. O resultado dependia da ordem das manipulações e do olho de quem fazia, e duas pessoas chegavam a expressões diferentes para a mesma tabela.",
+        "en": "Before the map, simplifying meant applying Boolean theorems one at a time, hoping to see the next step. The result depended on the order of the manipulations and on the eye of whoever did it, and two people reached different expressions for the same table."
+      },
+      "pain": {
+        "pt": "A dor era dupla: custo e imprevisibilidade. Cada termo a mais virava uma porta AND e um inversor, e cada literal a mais virava entrada de porta. Em telefonia, onde o mesmo tipo de rede se repetia em milhares de centrais, um termo economizado valia dinheiro em escala.",
+        "en": "The pain was double: cost and unpredictability. Every extra term became an AND gate and an inverter, and every extra literal became a gate input. In telephony, where the same network repeated across thousands of exchanges, one saved term was money at scale."
+      },
+      "invention": {
+        "pt": "O mapa trocou a manipulação simbólica por uma figura. Veitch propôs a grade em 1952 e Karnaugh a reordenou em 1953 com código de Gray, de modo que vizinhança no desenho significasse diferença de uma variável. Quine e McCluskey levaram a mesma ideia para uma tabela, que funciona com qualquer número de variáveis.",
+        "en": "The map traded symbolic manipulation for a picture. Veitch proposed the grid in 1952 and Karnaugh reordered it in 1953 with Gray code, so that being neighbours on the drawing meant differing in one variable. Quine and McCluskey carried the same idea into a table, which works for any number of variables."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O mapa em código: Gray, implicantes e soma de produtos",
+        "en": "The map in code: Gray, implicants and sum of products"
+      },
+      "prompt": {
+        "pt": "Implemente `gray(n)`, que devolve os 2^n códigos de Gray como strings de n bits, e `covers(pattern, bits)`, que diz se um implicante cobre um mintermo. Complete `combine(a,b)` para fundir dois padrões que diferem em uma posição e `primes(onset, n)` para devolver todos os implicantes primos. Por último, `verifySop(patterns, onset, n)` confere a soma de produtos contra a tabela inteira, e `literalCost(onset, n)` conta os literais da forma canônica.",
+        "en": "Implement `gray(n)`, returning the 2^n Gray codes as n-bit strings, and `covers(pattern, bits)`, telling whether an implicant covers a minterm. Complete `combine(a,b)` to merge two patterns that differ in one position and `primes(onset, n)` to return every prime implicant. Finally, `verifySop(patterns, onset, n)` checks the sum of products against the whole table, and `literalCost(onset, n)` counts the literals of the canonical form."
+      },
+      "starterCode": "// kmap.js: Gray code, implicants and a Quine-McCluskey pass small enough to read\nfunction bitsOf(minterm, n) {\n  let s = '';\n  for (let i = n - 1; i >= 0; i -= 1) s += String((minterm >> i) & 1);\n  return s;\n}\n\nfunction gray(n) {\n  const out = [];\n  // i XOR (i >> 1) gives the reflected binary code of i\n  return out;\n}\n\n// a pattern is a string over 0, 1 and '-'; '-' means this variable is dropped\nfunction covers(pattern, bits) {\n  // a dash matches both values, a digit must match exactly\n}\n\nfunction combine(a, b) {\n  // return the merged pattern when the two differ in exactly one position\n}\n\n// every prime implicant of the onset, for a function of n variables\nfunction primes(onset, n) {\n  // merge pairs level by level; whatever cannot be merged is prime\n}\n\n// true only when the sum of products equals the onset exactly\nfunction verifySop(patterns, onset, n) {\n  // walk every minterm of the cube and compare with the onset\n}\n\n// literal slots of the canonical sum of products, one term per minterm\nfunction literalCost(onset, n) {\n  // one term per minterm, n literals each\n}\n",
+      "solutionCheck": "`gray(3)` devolve `000,001,011,010,110,111,101,100`. `primes([1,3],2)` devolve `-1` e `primes([0,1,2,3],3)` devolve `0--`. A função de quatro variáveis `Σm(0,2,5,7,8,10,13,15)` simplifica para `-0-0` e `-1-1`, ou seja, dois literais por termo contra os 32 literais da forma canônica.",
+      "tests": [
+        {
+          "name": "código de Gray de dois bits",
+          "input": "gray(2).join('')",
+          "expected": "\"00011110\""
+        },
+        {
+          "name": "código de Gray de três bits",
+          "input": "gray(3).join(',')",
+          "expected": "\"000,001,011,010,110,111,101,100\""
+        },
+        {
+          "name": "quantidade de códigos de quatro bits",
+          "input": "gray(4).length",
+          "expected": "16"
+        },
+        {
+          "name": "implicante que cobre o mintermo",
+          "input": "covers('1-0','100')",
+          "expected": "true"
+        },
+        {
+          "name": "implicante que não cobre",
+          "input": "covers('1-0','111')",
+          "expected": "false"
+        },
+        {
+          "name": "primos de uma função de duas variáveis",
+          "input": "primes([1,3],2).join(' ')",
+          "expected": "\"-1\""
+        },
+        {
+          "name": "primos de meio mapa",
+          "input": "primes([0,1,2,3],3).join(' ')",
+          "expected": "\"0--\""
+        },
+        {
+          "name": "primos do ou exclusivo",
+          "input": "primes([1,2,5,6],3).join(' ')",
+          "expected": "\"-01 -10\""
+        },
+        {
+          "name": "verificação de uma soma de produtos correta",
+          "input": "verifySop(['0--'],[0,1,2,3],3)",
+          "expected": "true"
+        },
+        {
+          "name": "verificação que pega um mintermo faltando",
+          "input": "verifySop(['0--'],[0,1,2,3,7],3)",
+          "expected": "false"
+        },
+        {
+          "name": "literais da forma canônica em quatro variáveis",
+          "input": "literalCost([0,2,5,7,8,10,13,15],4)",
+          "expected": "32"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "agrupar-em-potencias-de-dois-elimina-variaveis",
+      "goal": {
+        "pt": "Simplificar por agrupamento, mostrando em cada grupo quais variáveis somem, e não decorando o desenho final.",
+        "en": "Simplify by grouping, showing for each group which variables disappear, instead of memorising the final drawing."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de síntese lógica industrial nem de Espresso sem avisar. Quero simplificar funções de 2, 3 e 4 variáveis. Para cada função, mostre a tabela de mintermos, o agrupamento proposto e quais variáveis cada grupo elimina. Pare e espere eu conferir antes do próximo passo. No fim, me peça para provar que um termo que sobrou é realmente necessário.",
+        "en": "I have studied: {blocos}. Do not bring up industrial logic synthesis or Espresso without warning. I want to simplify functions of 2, 3 and 4 variables. For each function, show the minterm table, the proposed grouping and which variables each group drops. Pause and wait for my check before the next step. At the end, ask me to prove that a remaining term is really necessary."
+      },
+      "pitfalls": {
+        "pt": [
+          "Agrupar três células ou uma diagonal, que não é potência de dois e não elimina variável nenhuma.",
+          "Esquecer que o mapa enrola nas bordas e deixar de lado um grupo que atravessa a coluna da direita para a esquerda.",
+          "Trocar soma de produtos por produto de somas sem avisar, o que dá uma expressão correta e um desenho completamente diferente."
+        ],
+        "en": [
+          "Grouping three cells or a diagonal, which is not a power of two and drops no variable at all.",
+          "Forgetting that the map wraps at the edges and missing a group that crosses from the right column to the left.",
+          "Swapping sum of products for product of sums without saying so, which yields a correct expression and a completely different drawing."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('kmap.js','utf8'));console.log(gray(3).join(','),primes([0,2,5,7,8,10,13,15],4).join(' '),verifySop(['-0-0','-1-1'],[0,2,5,7,8,10,13,15],4))\""
+    }
+  },
+  "memoria-associativa": {
+    "layer": 2,
+    "part": 1,
+    "kind": "mecanismo",
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da busca por conteúdo, toda memória era indexada. Para saber se uma página estava na RAM, o processador lia a tabela de páginas, pegava o endereço físico e só então fazia o acesso real. Duas leituras de memória para cada acesso, e a segunda dependia da primeira.",
+        "en": "Before content search, every memory was indexed. To know whether a page was in RAM, the processor read the page table, got the physical address and only then performed the real access. Two memory reads per access, and the second depended on the first."
+      },
+      "pain": {
+        "pt": "A dor era de latência e de escala. Cada acesso custava o dobro, e a tabela de páginas crescia com o espaço de endereçamento, então mantê-la toda em registradores era impossível. O que se queria guardar era pouco: as últimas dezenas de traduções usadas.",
+        "en": "The pain was latency and scale. Every access cost twice, and the page table grew with the address space, so keeping it all in registers was impossible. What you wanted to keep was small: the last few dozen translations used."
+      },
+      "invention": {
+        "pt": "A memória associativa trocou o índice pela comparação. Em vez de calcular onde procurar, a máquina compara a chave com todas as linhas ao mesmo tempo e usa a linha que casou. O preço é uma célula com comparador embutido, dez a dezesseis transistores por bit, e a recompensa é um ciclo em vez de dois.",
+        "en": "Associative memory traded the index for comparison. Instead of computing where to look, the machine compares the key with every row at once and uses the row that matched. The price is a cell with a built-in comparator, ten to sixteen transistors per bit, and the reward is one cycle instead of two."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "A busca em paralelo: CAM, máscara e prefixo mais longo",
+        "en": "The parallel search: CAM, mask and longest prefix"
+      },
+      "prompt": {
+        "pt": "Implemente `keyMatches(pattern, key)`, em que o caractere `X` no padrão vale qualquer bit, e `lookupAll(table, query)`, que devolve todos os índices que casam. Complete `lookup`, que devolve o primeiro casamento com prioridade, `prefixPattern(ip, len)`, que transforma um prefixo IPv4 em padrão com `X`, e `lpm(table, ip)`, que escolhe o prefixo mais longo. Por fim, `cellCost(kind, entries, width)` e `costRatio(a, b)` medem o preço em transistores.",
+        "en": "Implement `keyMatches(pattern, key)`, where the character `X` in the pattern matches any bit, and `lookupAll(table, query)`, returning every matching index. Complete `lookup`, which returns the first match by priority, `prefixPattern(ip, len)`, which turns an IPv4 prefix into an `X` pattern, and `lpm(table, ip)`, which picks the longest prefix. Finally, `cellCost(kind, entries, width)` and `costRatio(a, b)` measure the price in transistors."
+      },
+      "starterCode": "// cam.js: address-addressed RAM versus content-addressed memory with masks\nconst CELL_COST = { dram: 1, sram: 6, cam: 10, tcam: 16 };\n\nfunction keyMatches(pattern, key) {\n  // X matches any bit; a digit must match exactly\n}\n\n// every row compares in parallel; the table answers with the row index\nfunction lookupAll(table, query) {\n  // collect every index whose pattern matches the query\n}\n\n// the first matching row wins, which is why a CAM always has a priority order\nfunction lookup(table, query) {\n  // return { i, value } for the first match, or null\n}\n\nfunction ipBits(ip) {\n  return ip\n    .split('.')\n    .map((o) => Number(o).toString(2).padStart(8, '0'))\n    .join('');\n}\n\nfunction prefixPattern(ip, len) {\n  // keep the first len bits and fill the rest with X\n}\n\n// longest prefix match: the row with the largest len among the ones that match\nfunction lpm(table, ip) {\n  // compare the address with every pattern and keep the longest that matches\n}\n\nfunction cellCost(kind, entries, width) {\n  // transistors per cell times entries times width\n}\n\nfunction costRatio(a, b) {\n  // two decimals, as a ratio between the two costs\n}\n",
+      "solutionCheck": "`keyMatches('10X','101')` é verdadeiro e `keyMatches('10X','111')` é falso. Numa tabela de 1024 posições por 32 bits, `cellCost('cam',1024,32)` devolve 327.680 transistores contra 32.768 da DRAM, razão 10; a TCAM do mesmo tamanho devolve 524.288. E `lpm` escolhe `10.1.2.0/24` para 10.1.2.3 e `10.0.0.0/8` para 10.9.9.9.",
+      "tests": [
+        {
+          "name": "curinga no último bit",
+          "input": "keyMatches('10X','101')",
+          "expected": "true"
+        },
+        {
+          "name": "curinga aceitando zero",
+          "input": "keyMatches('10X','100')",
+          "expected": "true"
+        },
+        {
+          "name": "curinga não cobre bit diferente fora dele",
+          "input": "keyMatches('10X','111')",
+          "expected": "false"
+        },
+        {
+          "name": "primeiro casamento por prioridade",
+          "input": "lookup([{pattern:'1010',value:'A'},{pattern:'1011',value:'B'},{pattern:'10XX',value:'C'}],'1011').value",
+          "expected": "\"B\""
+        },
+        {
+          "name": "duas linhas casam com a mesma chave",
+          "input": "lookupAll([{pattern:'1010',value:'A'},{pattern:'1011',value:'B'},{pattern:'10XX',value:'C'}],'1011').join(',')",
+          "expected": "\"1,2\""
+        },
+        {
+          "name": "nenhum casamento devolve nulo",
+          "input": "lookup([{pattern:'1010',value:'A'}],'1111')",
+          "expected": "null"
+        },
+        {
+          "name": "transistores de uma CAM de 1024 por 32",
+          "input": "cellCost('cam',1024,32)",
+          "expected": "327680"
+        },
+        {
+          "name": "transistores da mesma RAM",
+          "input": "cellCost('dram',1024,32)",
+          "expected": "32768"
+        },
+        {
+          "name": "razão entre CAM e DRAM",
+          "input": "costRatio(327680,32768)",
+          "expected": "10"
+        },
+        {
+          "name": "transistores da TCAM equivalente",
+          "input": "cellCost('tcam',1024,32)",
+          "expected": "524288"
+        },
+        {
+          "name": "prefixo de dezesseis bits",
+          "input": "prefixPattern('10.1.0.0',16).slice(0,16)",
+          "expected": "\"0000101000000001\""
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "comparar-em-paralelo-troca-endereco-por-conteudo",
+      "goal": {
+        "pt": "Explicar a busca por conteúdo como comparação em paralelo, e justificar o custo pelo comparador embutido em cada célula, não pela velocidade da memória.",
+        "en": "Explain content search as parallel comparison, and justify the cost by the comparator built into each cell, not by memory speed."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de hashing, de tries nem de P4 sem avisar. Quero entender a memória associativa pelo circuito: como uma linha compara, o que é a match line e por que a TCAM guarda dois bits por célula. Faça uma pergunta por vez e espere minha resposta. No fim, me peça para calcular o custo de uma tabela de 2048 prefixos e dizer o que eu ganharia com um trie.",
+        "en": "I have studied: {blocos}. Do not bring up hashing, tries or P4 without warning. I want to understand associative memory from the circuit: how a row compares, what the match line is and why a TCAM stores two bits per cell. Ask one question at a time and wait for my answer. At the end, ask me to cost a table of 2048 prefixes and say what a trie would buy me."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que a CAM é uma RAM mais rápida, sem notar que a interface é outra: ela recebe conteúdo e devolve posição.",
+          "Ignorar a prioridade: quando duas linhas casam, o resultado depende da ordem, e a ordem é parte do projeto.",
+          "Esquecer o consumo dinâmico: toda busca ativa todas as match lines, então a TCAM grande esquenta mesmo parada."
+        ],
+        "en": [
+          "Saying a CAM is a faster RAM, missing that the interface is different: it takes content and returns a position.",
+          "Ignoring priority: when two rows match, the result depends on the order, and the order is part of the design.",
+          "Forgetting dynamic power: every search drives every match line, so a large TCAM heats up even when idle."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('cam.js','utf8'));console.log(keyMatches('10X','101'),cellCost('cam',1024,32),costRatio(327680,32768))\""
+    }
+  },
+  "barramentos-e-buffers": {
+    "layer": 2,
+    "part": 1,
+    "kind": "mecanismo",
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do terceiro estado, ligar vários chips ao mesmo fio exigia uma porta OR de coletor aberto ou um multiplexador central. A OR de coletor aberto só sabia puxar para baixo e precisava de resistor de pull-up, o que limitava a velocidade; o multiplexador central gastava um fio por fonte e não escalava para um backplane.",
+        "en": "Before the third state, wiring several chips to the same wire meant an open-collector OR or a central multiplexer. The open-collector OR could only pull low and needed a pull-up resistor, which limited speed; the central multiplexer spent one wire per source and did not scale to a backplane."
+      },
+      "pain": {
+        "pt": "A dor era elétrica antes de ser lógica. Se duas saídas comuns fossem ligadas ao mesmo fio e discordassem, a corrente passaria de uma para a outra pelo caminho de menor resistência, aquecendo os transistores e podendo queimá-los. Nenhum protocolo salva um curto.",
+        "en": "The pain was electrical before it was logical. If two ordinary outputs were tied to the same wire and disagreed, current would flow from one into the other through the path of least resistance, heating transistors and possibly destroying them. No protocol saves a short."
+      },
+      "invention": {
+        "pt": "O buffer tri-state acrescentou um enable que desliga a saída de verdade. Com ele, o barramento passou a ser um meio compartilhado: todos ouvem, um fala, e a vez é negociada por arbitragem. O mesmo enable que evita o curto é o que permite ao barramento crescer sem crescer o número de fios.",
+        "en": "The tri-state buffer added an enable that really turns the output off. With it, the bus became a shared medium: everyone listens, one speaks, and the turn is negotiated by arbitration. The same enable that avoids the short is what lets the bus grow without growing the wire count."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O barramento em código: enable, contenção e arbitragem",
+        "en": "The bus in code: enable, contention and arbitration"
+      },
+      "prompt": {
+        "pt": "Implemente `tri(bit, oe)`, que devolve o bit quando `oe` é verdadeiro e `Z` quando é falso, e `resolve(devices)`, que devolve `{state, value, drivers}` com `state` valendo `float`, `ok` ou `conflict`. No conflito, `short` deve indicar se os drivers discordam entre si. Complete também `arbitrate(requests)`, `arbitrateRoundRobin(requests, last)`, `handshake(cycles)` e `parity(bits)`.",
+        "en": "Implement `tri(bit, oe)`, returning the bit when `oe` is true and `Z` when it is false, and `resolve(devices)`, returning `{state, value, drivers}` with `state` set to `float`, `ok` or `conflict`. On a conflict, `short` must say whether the drivers disagree with each other. Also complete `arbitrate(requests)`, `arbitrateRoundRobin(requests, last)`, `handshake(cycles)` and `parity(bits)`."
+      },
+      "starterCode": "// bus.js: one wire, three states, and the cost of two drivers at the same time\nfunction bitsOf(value, width) {\n  let s = '';\n  for (let i = width - 1; i >= 0; i -= 1) s += String((value >> i) & 1);\n  return s;\n}\n\nfunction tri(bit, oe) {\n  // enabled follows the bit, disabled leaves the wire\n}\n\n// devices are { name, bits, oe }; the bus resolves what the drivers impose\nfunction resolve(devices) {\n  // nobody driving, one driver, or more than one\n}\n\nfunction isContention(devices) {\n  return resolve(devices).state === 'conflict';\n}\n\n// fixed priority: the lowest index that asked wins, -1 when nobody asked\nfunction arbitrate(requests) {\n  // first request in index order\n}\n\n// round-robin: the grant moves past the last winner, so nobody starves\nfunction arbitrateRoundRobin(requests, last) {\n  // scan forward from last + 1, wrapping once\n}\n\n// four-phase handshake: request rises, data is taken, ack rises, request falls\nfunction handshake(cycles) {\n  // req is high on steps 0 and 1, ack on steps 1 and 2 of each group of four\n}\n\nfunction parity(bits) {\n  // 1 when the number of ones is odd\n}\n",
+      "solutionCheck": "`tri(1,false)` devolve `Z` e `tri(0,true)` devolve `0`. Dois drivers com bits diferentes dão `state: 'conflict'` e `short: true`; dois drivers com o mesmo valor também dão conflito, mas `short: false`, porque o curto só aparece quando discordam. `arbitrate([0,1,1])` devolve 1 e `bitsOf(15,8)` devolve `00001111`.",
+      "tests": [
+        {
+          "name": "saída desligada sai do fio",
+          "input": "tri(1,false)",
+          "expected": "\"Z\""
+        },
+        {
+          "name": "saída ligada segue o bit",
+          "input": "tri(0,true)",
+          "expected": "\"0\""
+        },
+        {
+          "name": "um driver entrega o valor",
+          "input": "resolve([{bits:'10101010',oe:true},{bits:'10101010',oe:false}]).value",
+          "expected": "\"10101010\""
+        },
+        {
+          "name": "dois drivers discordando",
+          "input": "resolve([{bits:'00001111',oe:true},{bits:'11110000',oe:true}]).state",
+          "expected": "\"conflict\""
+        },
+        {
+          "name": "o curto aparece quando os valores diferem",
+          "input": "resolve([{bits:'00001111',oe:true},{bits:'11110000',oe:true}]).short",
+          "expected": "true"
+        },
+        {
+          "name": "ninguém dirigindo o barramento",
+          "input": "resolve([]).value",
+          "expected": "\"Z\""
+        },
+        {
+          "name": "dois drivers com o mesmo valor ainda são conflito",
+          "input": "resolve([{bits:'1',oe:true},{bits:'1',oe:true}]).short",
+          "expected": "false"
+        },
+        {
+          "name": "arbitragem por prioridade fixa",
+          "input": "arbitrate([0,1,1])",
+          "expected": "1"
+        },
+        {
+          "name": "ninguém pediu o barramento",
+          "input": "arbitrate([0,0,0])",
+          "expected": "-1"
+        },
+        {
+          "name": "oito bits de quinze",
+          "input": "bitsOf(15,8)",
+          "expected": "\"00001111\""
+        },
+        {
+          "name": "paridade de quatro uns",
+          "input": "parity('1011')",
+          "expected": "1"
+        },
+        {
+          "name": "ack sobe no segundo passo",
+          "input": "handshake(4)[1].ack",
+          "expected": "true"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "enable-desliga-a-saida-e-evita-o-curto",
+      "goal": {
+        "pt": "Justificar o terceiro estado pelo curto que ele evita, e não pela conveniência de compartilhar fios, mostrando o que acontece quando dois drivers discordam.",
+        "en": "Justify the third state by the short it avoids, not by the convenience of sharing wires, showing what happens when two drivers disagree."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de PCI Express, de SerDes nem de rede em chip sem avisar. Quero entender o buffer tri-state pela tabela e pela corrente: o que acontece com o fio quando dois drivers discordam, e por que o mesmo valor não salva o projeto. Explique um caso por vez, espere minha resposta e no fim me peça para desenhar a arbitragem de três placas.",
+        "en": "I have studied: {blocos}. Do not bring up PCI Express, SerDes or network-on-chip without warning. I want to understand the tri-state buffer from the table and from the current: what happens to the wire when two drivers disagree, and why the same value does not save the design. Explain one case at a time, wait for my answer, and at the end ask me to draw the arbitration for three cards."
+      },
+      "pitfalls": {
+        "pt": [
+          "Ler `Z` como zero e concluir que o barramento está em repouso quando na verdade está flutuando.",
+          "Achar que dois drivers com o mesmo valor são seguros, esquecendo que a diferença de atraso pode fazer os dois discordarem por um instante.",
+          "Desenhar arbitragem sem dizer o que acontece quando ninguém pede a vez ou quando dois pedem no mesmo ciclo."
+        ],
+        "en": [
+          "Reading `Z` as zero and concluding the bus is at rest when it is really floating.",
+          "Assuming two drivers with the same value are safe, forgetting that a difference in delay can make them disagree for an instant.",
+          "Drawing arbitration without saying what happens when nobody asks for the bus or when two ask in the same cycle."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('bus.js','utf8'));console.log(tri(1,false),JSON.stringify(resolve([{bits:'00001111',oe:true},{bits:'11110000',oe:true}])),arbitrate([0,1,1]))\""
+    }
+  },
+  "inteiros-complemento2": {
+    "layer": 1,
+    "part": 1,
+    "kind": "ideia",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1950",
+      "before": {
+        "pt": "Antes da convenção, o bit mais alto era um aviso separado: um bit dizia o sinal e os outros guardavam o valor. Somar exigia olhar o sinal antes, comparar as magnitudes e escolher entre somar e subtrair.",
+        "en": "Before the convention, the top bit was a separate notice: one bit carried the sign and the rest carried the value. Adding meant reading the sign first, comparing magnitudes and then choosing between adding and subtracting."
+      },
+      "pain": {
+        "pt": "O zero aparecia duas vezes, e o circuito precisava de um caminho extra só para decidir qual soma fazer. Cada comparação custava portas e cada caso especial custava um erro novo na bancada.",
+        "en": "Zero showed up twice, and the circuit needed an extra path just to decide which addition to run. Every comparison cost gates and every special case cost a new bug on the bench."
+      },
+      "invention": {
+        "pt": "O complemento de 2 trocou os casos especiais por uma regra só: negar é inverter todos os bits e somar 1, e subtrair é somar o negativo. O zero ficou único, o circuito ficou o mesmo somador, e o System/360 de 1964 espalhou a convenção pela indústria.",
+        "en": "Two's complement traded the special cases for a single rule: negating means flipping every bit and adding 1, and subtracting means adding the negative. Zero became unique, the circuit became the same adder, and the 1964 System/360 spread the convention across the industry."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Bits com sinal: codificar, negar e detectar o estouro",
+        "en": "Signed bits: encode, negate and catch the overflow"
+      },
+      "prompt": {
+        "pt": "Complete `toBits(n, width)`, que devolve a string de bits do complemento de 2 com o tamanho pedido, e `fromBits(bits)`, que faz o caminho de volta lendo o bit mais alto como sinal. Depois implemente `negate(bits)`, `addBits(a, b)` com embrulho no tamanho e `signedOverflow(a, b)`, que responde se a soma de dois valores com sinal saiu da faixa.",
+        "en": "Complete `toBits(n, width)`, which returns the two's complement bit string at the requested width, and `fromBits(bits)`, which walks back by reading the top bit as the sign. Then implement `negate(bits)`, `addBits(a, b)` with wraparound at the width, and `signedOverflow(a, b)`, which answers whether the sum of two signed values left the range."
+      },
+      "starterCode": "// bits.js: two's complement by hand, no library shortcuts\nfunction toBits(n, width) {\n  // mask the number to the width, then write it as binary, most significant first\n}\n\nfunction fromBits(bits) {\n  // read the top bit as the sign: if it is 1, subtract 2^width from the unsigned value\n}\n\nfunction unsigned(bits) {\n  // the same bits read without a sign\n}\n\nfunction negate(bits) {\n  // flip every bit, then add 1 with carry\n}\n\nfunction addBits(a, b) {\n  // add as unsigned, wrap to the width\n}\n\nfunction signedOverflow(a, b) {\n  // true when both operands have the same sign and the result has the other\n}\n",
+      "solutionCheck": "`toBits(-5, 4)` devolve `1011`, `fromBits('11111011')` devolve -5 e a leitura sem sinal do mesmo valor devolve 251. `negate('0101')` devolve `1011`, `addBits('01111111','00000001')` devolve `10000000` e `signedOverflow` acende nesse caso, mas fica apagado em -1 mais -1.",
+      "tests": [
+        {
+          "name": "menos cinco em quatro bits",
+          "input": "toBits(-5, 4)",
+          "expected": "\"1011\""
+        },
+        {
+          "name": "cinco em quatro bits",
+          "input": "toBits(5, 4)",
+          "expected": "\"0101\""
+        },
+        {
+          "name": "o menor valor de oito bits",
+          "input": "toBits(-128, 8)",
+          "expected": "\"10000000\""
+        },
+        {
+          "name": "cento e vinte e oito embrulha no mesmo padrão",
+          "input": "toBits(128, 8)",
+          "expected": "\"10000000\""
+        },
+        {
+          "name": "volta do padrão para menos cinco",
+          "input": "fromBits('11111011')",
+          "expected": "-5"
+        },
+        {
+          "name": "os mesmos bits sem sinal",
+          "input": "unsigned('11111011')",
+          "expected": "251"
+        },
+        {
+          "name": "negar cinco com complemento de dois",
+          "input": "negate('0101')",
+          "expected": "\"1011\""
+        },
+        {
+          "name": "cento e vinte e sete mais um embrulha",
+          "input": "addBits('01111111', '00000001')",
+          "expected": "\"10000000\""
+        },
+        {
+          "name": "estouro na soma de dois positivos",
+          "input": "signedOverflow('01111111', '00000001')",
+          "expected": "true"
+        },
+        {
+          "name": "menos um mais menos um cabe",
+          "input": "signedOverflow('11111111', '11111111')",
+          "expected": "false"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "complemento-de-2-e-uma-convencao-de-soma",
+      "goal": {
+        "pt": "Entender o complemento de 2 como escolha de projeto, não como definição decorada: por que o zero fica único, por que a subtração vira soma e onde o transbordamento aparece sem aviso.",
+        "en": "Understand two's complement as a design choice, not a memorised definition: why zero becomes unique, why subtraction becomes addition and where overflow shows up without warning."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não use biblioteca de bits pronta nem fale de bignum sem avisar. Quero escrever menos cinco em 4 bits bit a bit, negar invertendo e somando 1, e conferir na mão por que o zero fica único. Depois me dê três somas em que o resultado embrulha e me peça para dizer, em cada uma, se houve transbordamento com sinal e por quê.",
+        "en": "I have studied: {blocos}. Do not use a ready-made bit library or bring up bignums without warning. I want to write minus five in 4 bits bit by bit, negate by flipping and adding 1, and check by hand why zero becomes unique. Then give me three additions whose result wraps and ask me, for each, whether signed overflow happened and why."
+      },
+      "pitfalls": {
+        "pt": [
+          "Tratar `11111011` como 251 sempre, sem notar que a leitura com sinal do mesmo padrão é -5.",
+          "Detectar transbordamento olhando o carry de saída, que só vale para a leitura sem sinal.",
+          "Negar trocando o bit de sinal em vez de inverter tudo e somar 1, o que quebra a soma com o negativo."
+        ],
+        "en": [
+          "Treating `11111011` as always 251, without noticing that the signed reading of the same pattern is -5.",
+          "Detecting overflow from the carry out, which only applies to the unsigned reading.",
+          "Negating by flipping the sign bit instead of inverting everything and adding 1, which breaks adding the negative."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('bits.js','utf8'));console.log(toBits(-5,4),fromBits('1011'),negate('0101'),signedOverflow('01111111','00000001'))\""
+    }
+  },
+  "multiplexadores-decodificadores": {
+    "layer": 2,
+    "part": 1,
+    "kind": "mecanismo",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1940",
+      "before": {
+        "pt": "Nos painéis de plugues e nos quadros de tomada, cada caminho de sinal era um cabo físico. Para trocar a entrada que alimentava uma saída, alguém ia até o painel e movia o plugue, e o mapa de ligações vivia num papel ao lado.",
+        "en": "On plugboards and patch panels, every signal path was a physical cable. To change which input fed an output, someone walked to the panel and moved the plug, and the wiring map lived on a sheet of paper beside it."
+      },
+      "pain": {
+        "pt": "Cada caminho novo custava um cabo novo, e o painel dobrava de tamanho a cada bit acrescentado. A mesma máquina precisava de configurações diferentes para tarefas diferentes, e trocar de tarefa era trocar de fiação.",
+        "en": "Every new path cost a new cable, and the panel doubled in size with each added bit. The same machine needed different settings for different tasks, and changing the task meant changing the wiring."
+      },
+      "invention": {
+        "pt": "O multiplexador transformou a fiação em decisão: com n bits de seleção, um circuito escolhe entre 2^n entradas sem mover um fio. O decodificador fez o caminho inverso, acendendo uma saída por vez, e a partir de 1971 o 74151, o 74138 e o driver de sete segmentos levaram a ideia para a prateleira.",
+        "en": "The multiplexer turned wiring into a decision: with n select bits, a circuit chooses among 2^n inputs without moving a wire. The decoder did the reverse, lighting one output at a time, and from 1971 the 74151, the 74138 and the seven-segment driver put the idea on the shelf."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Selecionar, distribuir e guardar a tabela num MUX",
+        "en": "Select, distribute and store the table in a MUX"
+      },
+      "prompt": {
+        "pt": "Implemente `mux2(d0, d1, sel)` e `mux4(d0, d1, d2, d3, sel)`, que recebe o seletor como string de dois bits. Depois escreva `decode(bits)`, que devolve a saída one-hot como string de 0 e 1, `demux(d, bits)`, que espalha o dado na saída escolhida, `priority(bits)`, que acha o primeiro 1 da esquerda, e `lut(table, inputs)`, que lê a tabela pela posição dada pela entrada.",
+        "en": "Implement `mux2(d0, d1, sel)` and `mux4(d0, d1, d2, d3, sel)`, which takes the selector as a two-bit string. Then write `decode(bits)`, which returns the one-hot output as a string of 0 and 1, `demux(d, bits)`, which spreads the data to the chosen output, `priority(bits)`, which finds the first 1 from the left, and `lut(table, inputs)`, which reads the table at the position given by the input."
+      },
+      "starterCode": "// mux.js: n select bits, 2^n paths\nfunction mux2(d0, d1, sel) {\n  // sel 0 picks d0, sel 1 picks d1\n}\n\nfunction mux4(d0, d1, d2, d3, sel) {\n  // read the two-bit string as an index and pick the matching data input\n}\n\nfunction decode(bits) {\n  // one-hot string of 2^n bits, the selected position is '1'\n}\n\nfunction demux(d, bits) {\n  // the same string, with the data at the selected position\n}\n\nfunction priority(bits) {\n  // index of the leftmost '1', or -1 when all are zero\n}\n\nfunction lut(table, inputs) {\n  // the mux as logic: the table is indexed by the input bits\n}\n",
+      "solutionCheck": "`mux2(1,0,1)` devolve 0, `mux4(0,1,0,1,'11')` devolve 1 e `decode('01')` devolve `0100`. `priority('0010')` devolve 2 e `lut('00010111','101')` devolve 1, o que mostra a tabela-verdade guardada no multiplexador.",
+      "tests": [
+        {
+          "name": "o seletor zero escolhe a primeira entrada",
+          "input": "mux2(1, 0, 0)",
+          "expected": "1"
+        },
+        {
+          "name": "o seletor um escolhe a segunda entrada",
+          "input": "mux2(1, 0, 1)",
+          "expected": "0"
+        },
+        {
+          "name": "quatro entradas com seletor onze",
+          "input": "mux4(0, 1, 0, 1, '11')",
+          "expected": "1"
+        },
+        {
+          "name": "quatro entradas com seletor dez",
+          "input": "mux4(0, 1, 0, 1, '10')",
+          "expected": "0"
+        },
+        {
+          "name": "decodificador de dois bits na segunda saída",
+          "input": "decode('01')",
+          "expected": "\"0100\""
+        },
+        {
+          "name": "decodificador de dois bits na terceira saída",
+          "input": "decode('10')",
+          "expected": "\"0010\""
+        },
+        {
+          "name": "demultiplexador espalha o dado",
+          "input": "demux(1, '10')",
+          "expected": "\"0010\""
+        },
+        {
+          "name": "prioridade acha o segundo fio",
+          "input": "priority('0010')",
+          "expected": "2"
+        },
+        {
+          "name": "prioridade sem nenhum fio aceso",
+          "input": "priority('0000')",
+          "expected": "-1"
+        },
+        {
+          "name": "a LUT responde a linha cinco",
+          "input": "lut('00010111', '101')",
+          "expected": "1"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "selecao-por-bits-e-o-mux-como-logica",
+      "goal": {
+        "pt": "Ver a seleção como endereço e o multiplexador como memória: n bits de seleção escolhem entre 2^n caminhos, e fixar a tabela nas entradas de dados transforma o seletor numa função qualquer.",
+        "en": "See selection as addressing and the multiplexer as memory: n select bits choose among 2^n paths, and fixing the table into the data inputs turns the selector into an arbitrary function."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de LUT de FPGA nem de barramento de memória sem avisar. Quero montar um MUX 2:1 com portas, depois um 4:1 com três 2:1, e conferir a regra do seletor em cada linha. Depois me peça para implementar XOR num MUX 4:1 fixando as entradas, e me faça explicar por que o decodificador precisa de enable e o codificador precisa de prioridade.",
+        "en": "I have studied: {blocos}. Do not bring up FPGA LUTs or memory buses without warning. I want to build a 2:1 MUX from gates, then a 4:1 from three 2:1s, and check the select rule on every row. Then ask me to implement XOR in a 4:1 MUX by fixing the inputs, and make me explain why the decoder needs an enable and the encoder needs priority."
+      },
+      "pitfalls": {
+        "pt": [
+          "Trocar os bits de seleção de ordem e entregar a entrada errada, erro que a tabela-verdade pega e o olho não.",
+          "Deixar o decodificador sem enable e acender duas saídas ao mesmo tempo quando a entrada muda.",
+          "Somar as saídas de um decodificador sem OR, esperando que a seleção aconteça sozinha."
+        ],
+        "en": [
+          "Swapping the select bit order and delivering the wrong input, a mistake the truth table catches and the eye does not.",
+          "Leaving the decoder without an enable and lighting two outputs at once when the input changes.",
+          "Adding decoder outputs without an OR, expecting the selection to happen by itself."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('mux.js','utf8'));console.log(mux2(1,0,1),decode('01'),priority('0010'),lut('00010111','101'))\""
+    }
+  },
+  "relogio-clock-sincronismo": {
+    "layer": 2,
+    "part": 1,
+    "kind": "mecanismo",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1940",
+      "before": {
+        "pt": "Os circuitos de relé e de válvula andavam no ritmo do próprio atraso. Cada bloco reagia quando o sinal chegava, e dois blocos podiam reagir em ordens diferentes conforme a fiação e a temperatura.",
+        "en": "Relay and tube circuits ran at the pace of their own delay. Each block reacted when the signal arrived, and two blocks could react in different orders depending on wiring and temperature."
+      },
+      "pain": {
+        "pt": "A mesma máquina podia dar resultados diferentes no mesmo dia, e o defeito não aparecia no teste porque dependia do tempo. Achar a corrida exigia esfriar o equipamento ou trocar uma válvula por outra de outro lote.",
+        "en": "The same machine could give different results on the same day, and the fault did not show in the test because it depended on timing. Finding the race meant cooling the equipment or swapping a tube for one from another batch."
+      },
+      "invention": {
+        "pt": "O clock comum deu a todos o mesmo instante de decidir: o biestável de 1918 passou a atualizar só na borda, o quartzo de 1921 deu a frequência estável, e o projeto passou a se medir em setup e hold. Quem chega antes da borda espera, quem chega depois perde o turno.",
+        "en": "The shared clock gave everyone the same instant to decide: the 1918 bistable started updating only on the edge, the 1921 quartz gave a stable frequency, and design became a matter of setup and hold. Whoever arrives before the edge waits, whoever arrives after misses the turn."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O orçamento de tempo de um ciclo: período, folga e frequência máxima",
+        "en": "The time budget of one cycle: period, slack and top frequency"
+      },
+      "prompt": {
+        "pt": "Implemente `periodNs(hz)` e `freqMHz(periodNs)` para converter entre frequência e período, sempre arredondando a três casas. Depois escreva `setupSlack({tClk, tClkQ, tComb, tSetup})`, que devolve quanto tempo sobra antes da borda, `maxFreqMHz(tClkQ, tComb, tSetup)`, que devolve a maior frequência inteira em MHz, `holdSlack(tClkQ, tCombMin, tHold)` e `skewPenalty(margin, skew)`.",
+        "en": "Implement `periodNs(hz)` and `freqMHz(periodNs)` to convert between frequency and period, always rounding to three decimals. Then write `setupSlack({tClk, tClkQ, tComb, tSetup})`, which returns how much time is left before the edge, `maxFreqMHz(tClkQ, tComb, tSetup)`, which returns the largest whole frequency in MHz, `holdSlack(tClkQ, tCombMin, tHold)` and `skewPenalty(margin, skew)`."
+      },
+      "starterCode": "// clock.js: the budget of one cycle, in nanoseconds\nfunction round3(x) {\n  return Math.round(x * 1000) / 1000;\n}\n\nfunction periodNs(hz) {\n  // one second is 1e9 ns, so the period is 1e9 divided by the frequency\n}\n\nfunction freqMHz(periodNs) {\n  // a period of 0.4 ns is 2500 MHz: 1000 / period\n}\n\nfunction setupSlack({ tClk, tClkQ, tComb, tSetup }) {\n  // what is left of the period after the launch, the logic and the setup window\n}\n\nfunction maxFreqMHz(tClkQ, tComb, tSetup) {\n  // the shortest period that still works, converted to whole MHz\n}\n\nfunction holdSlack(tClkQ, tCombMin, tHold) {\n  // the data must not arrive too early: clk-to-q plus the shortest logic path minus hold\n}\n\nfunction skewPenalty(margin, skew) {\n  // the clock arrives later at one end, so the margin shrinks by the skew\n}\n",
+      "solutionCheck": "`periodNs(2500000000)` devolve 0.4 e `freqMHz(0.4)` devolve 2500. Com clk de 2,5 ns, 0,3 ns de clk-to-q, 1,6 ns de lógica e 0,35 ns de setup, a folga é 0,25 ns; encurtar o período para 1 ns deixa a folga em -1,25 ns e a frequência máxima cai para 444 MHz.",
+      "tests": [
+        {
+          "name": "período de um gigahertz",
+          "input": "periodNs(1000000000)",
+          "expected": "1"
+        },
+        {
+          "name": "período de dois e meio gigahertz",
+          "input": "periodNs(2500000000)",
+          "expected": "0.4"
+        },
+        {
+          "name": "quatro décimos de nanossegundo em megahertz",
+          "input": "freqMHz(0.4)",
+          "expected": "2500"
+        },
+        {
+          "name": "folga de setup com período suficiente",
+          "input": "setupSlack({tClk: 2.5, tClkQ: 0.3, tComb: 1.6, tSetup: 0.35})",
+          "expected": "0.25"
+        },
+        {
+          "name": "folga negativa quando o período encurta",
+          "input": "setupSlack({tClk: 1, tClkQ: 0.3, tComb: 1.6, tSetup: 0.35})",
+          "expected": "-1.25"
+        },
+        {
+          "name": "frequência máxima inteira",
+          "input": "maxFreqMHz(0.3, 1.6, 0.35)",
+          "expected": "444"
+        },
+        {
+          "name": "folga de hold com caminho curto",
+          "input": "holdSlack(0.3, 0.2, 0.25)",
+          "expected": "0.25"
+        },
+        {
+          "name": "folga de hold com caminho mais curto",
+          "input": "holdSlack(0.3, 0.1, 0.25)",
+          "expected": "0.15"
+        },
+        {
+          "name": "skew come parte da margem",
+          "input": "skewPenalty(0.25, 0.2)",
+          "expected": "0.05"
+        },
+        {
+          "name": "período vezes frequência fecha em mil",
+          "input": "periodNs(2500000000) * 2500",
+          "expected": "1000"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "o-clock-e-um-prazo-nao-um-tique",
+      "goal": {
+        "pt": "Ver o clock como prazo de projeto: o período é um orçamento que se gasta em clk-to-q, lógica e setup, e o skew rouba uma parte antes de o dado chegar.",
+        "en": "See the clock as a design deadline: the period is a budget spent on clk-to-q, logic and setup, and skew steals part of it before the data arrives."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de PLL, de domínio de clock assíncrono nem de DDR sem avisar. Quero calcular o período de 2,5 GHz em nanossegundos, somar clk-to-q mais o caminho combinacional mais setup e dizer se o circuito fecha. Depois me dê um caso em que o setup fecha e o hold quebra, e me peça para explicar como o skew piora um e melhora o outro.",
+        "en": "I have studied: {blocos}. Do not bring up PLLs, asynchronous clock domains or DDR without warning. I want to work out the period of 2.5 GHz in nanoseconds, add clk-to-q plus the combinational path plus setup and say whether the circuit closes. Then give me a case where setup passes and hold fails, and ask me to explain how skew makes one worse and the other better."
+      },
+      "pitfalls": {
+        "pt": [
+          "Somar o atraso do caminho e esquecer o clk-to-q do registrador que lança o dado.",
+          "Tratar gigahertz como período: 2,5 GHz é 0,4 ns, não 2,5 ns.",
+          "Achar que mais clock sempre acelera a conta, quando o caminho crítico é quem manda no período."
+        ],
+        "en": [
+          "Adding the path delay and forgetting the clk-to-q of the register that launches the data.",
+          "Treating gigahertz as a period: 2.5 GHz is 0.4 ns, not 2.5 ns.",
+          "Assuming more clock always speeds the job up, when the critical path is what sets the period."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('clock.js','utf8'));console.log(periodNs(2500000000),freqMHz(0.4),setupSlack({tClk:2.5,tClkQ:0.3,tComb:1.6,tSetup:0.35}),maxFreqMHz(0.3,1.6,0.35))\""
+    }
+  },
+  "ponto-flutuante-ieee": {
+    "layer": 2,
+    "part": 1,
+    "kind": "ideia",
+    "era": "1985",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1940",
+      "before": {
+        "pt": "Cada máquina inventava o seu ponto flutuante: o Z3 de 1941 tinha sinal, expoente e mantissa próprios, o 8087 trouxe outro formato, e os manuais de cada fabricante descreviam um arredondamento diferente.",
+        "en": "Every machine invented its own floating point: the 1941 Z3 had its own sign, exponent and mantissa, the 8087 brought another format, and each maker's manual described a different rounding rule."
+      },
+      "pain": {
+        "pt": "O mesmo programa dava respostas diferentes ao mudar de máquina, e a comparação nunca fechava porque o último bit mudava. Levar um resultado de um computador para outro exigia conversão e uma dose de fé.",
+        "en": "The same program gave different answers when the machine changed, and comparisons never closed because the last bit moved. Carrying a result from one computer to another took conversion and a dose of faith."
+      },
+      "invention": {
+        "pt": "O IEEE 754 de 1985 fixou formato, arredondamento, infinito e NaN, e um programa passou a dar o mesmo resultado em qualquer máquina que seguisse o padrão. Em 2008 a revisão acrescentou a meia precisão, e a mesma gramática passou a servir ao sensor e à rede neural.",
+        "en": "The 1985 IEEE 754 fixed the format, the rounding, infinity and NaN, and a program started giving the same result on any machine that followed the standard. In 2008 the revision added half precision, and the same grammar started serving both the sensor and the neural network."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Desmontar 32 bits: sinal, expoente com viés e mantissa implícita",
+        "en": "Taking 32 bits apart: sign, biased exponent and implied mantissa"
+      },
+      "prompt": {
+        "pt": "Implemente `encode32(x)`, que devolve a string de 32 bits do formato simples com o 1 inicial implícito, e `decode32(bits)`, que lê os três campos de volta para um número. Depois `classify(bits)`, que separa zero, subnormal, normal, infinito e NaN, `nextUp(bits)`, que devolve o próximo valor representável, e `nearlyEqual(a, b, eps)`.",
+        "en": "Implement `encode32(x)`, which returns the 32-bit string of the single format with the implicit leading 1, and `decode32(bits)`, which reads the three fields back into a number. Then `classify(bits)`, which separates zero, subnormal, normal, infinity and NaN, `nextUp(bits)`, which returns the next representable value, and `nearlyEqual(a, b, eps)`."
+      },
+      "starterCode": "// float.js: 32 bits, three fields, one rounding rule\nfunction bits(n, width) {\n  return n.toString(2).padStart(width, '0');\n}\n\nfunction encode32(x) {\n  // sign, biased exponent (127) and the 23 bits after the implicit 1\n}\n\nfunction decode32(s) {\n  // read sign, exponent and mantissa, then rebuild sign * 2^(e - 127) * (1 + mantissa / 2^23)\n}\n\nfunction classify(s) {\n  // zero, subnormal, normal, infinito or nan, decided by the exponent and the mantissa\n}\n\nfunction nextUp(s) {\n  // add one to the bit pattern, which is the next representable value\n}\n\nfunction nearlyEqual(a, b, eps) {\n  // compare the distance with the tolerance, never with ===\n}\n",
+      "solutionCheck": "`encode32(1)` devolve `00111111100000000000000000000000` e `decode32('01000001001000000000000000000000')` devolve 10. `classify` separa o zero do subnormal e o infinito do NaN, `nextUp` devolve o vizinho de 1 e `nearlyEqual(0.1 + 0.2, 0.3, 1e-9)` devolve verdadeiro.",
+      "tests": [
+        {
+          "name": "o um em formato simples",
+          "input": "encode32(1)",
+          "expected": "\"00111111100000000000000000000000\""
+        },
+        {
+          "name": "menos dois em formato simples",
+          "input": "encode32(-2)",
+          "expected": "\"11000000000000000000000000000000\""
+        },
+        {
+          "name": "meio em formato simples",
+          "input": "encode32(0.5)",
+          "expected": "\"00111111000000000000000000000000\""
+        },
+        {
+          "name": "dez bits de volta para número",
+          "input": "decode32('01000001001000000000000000000000')",
+          "expected": "10"
+        },
+        {
+          "name": "menos dois de volta",
+          "input": "decode32('11000000000000000000000000000000')",
+          "expected": "-2"
+        },
+        {
+          "name": "zero positivo é classificado como zero",
+          "input": "classify('00000000000000000000000000000000')",
+          "expected": "\"zero\""
+        },
+        {
+          "name": "menor padrão é subnormal",
+          "input": "classify('00000000000000000000000000000001')",
+          "expected": "\"subnormal\""
+        },
+        {
+          "name": "expoente cheio sem mantissa é infinito",
+          "input": "classify('01111111100000000000000000000000')",
+          "expected": "\"infinito\""
+        },
+        {
+          "name": "expoente cheio com mantissa é NaN",
+          "input": "classify('01111111110000000000000000000000')",
+          "expected": "\"nan\""
+        },
+        {
+          "name": "o vizinho de um",
+          "input": "nextUp('00111111100000000000000000000000')",
+          "expected": "\"00111111100000000000000000000001\""
+        },
+        {
+          "name": "zero vírgula um mais zero vírgula dois com tolerância",
+          "input": "nearlyEqual(0.1 + 0.2, 0.3, 1e-9)",
+          "expected": "true"
+        },
+        {
+          "name": "a mesma comparação sem tolerância falha",
+          "input": "nearlyEqual(0.1 + 0.2, 0.3, 0)",
+          "expected": "false"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "ponto-flutuante-e-cientifica-binaria-com-erro",
+      "goal": {
+        "pt": "Ler o número real como notação científica com orçamento de bits: sinal, expoente com viés e mantissa, com arredondamento declarado e um épsilon para comparar.",
+        "en": "Read the real number as scientific notation on a bit budget: sign, biased exponent and mantissa, with declared rounding and an epsilon for comparisons."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de float16, de bfloat16 nem de tensor core sem avisar. Quero fatiar 0x41200000 em sinal, expoente e mantissa, achar o viés e chegar em 10,0 na mão. Depois me faça explicar por que 0,1 mais 0,2 não fecha em 0,3 e por que a comparação com épsilon é a única honesta.",
+        "en": "I have studied: {blocos}. Do not bring up float16, bfloat16 or tensor cores without warning. I want to slice 0x41200000 into sign, exponent and mantissa, find the bias and reach 10.0 by hand. Then make me explain why 0.1 plus 0.2 does not close at 0.3 and why the epsilon comparison is the only honest one."
+      },
+      "pitfalls": {
+        "pt": [
+          "Comparar dois floats com igualdade exata e tratar o último bit como se fosse erro do programa.",
+          "Esquecer o 1 implícito da mantissa e ler o valor com metade da magnitude certa.",
+          "Somar o viés em vez de subtrair, ou trocar 127 por 1023 no formato simples."
+        ],
+        "en": [
+          "Comparing two floats with exact equality and blaming the program for the last bit.",
+          "Forgetting the implicit 1 of the mantissa and reading a value with half the right magnitude.",
+          "Adding the bias instead of subtracting it, or using 1023 instead of 127 in the single format."
+        ]
+      },
+      "verifyCommand": "node -e \"eval(require('fs').readFileSync('float.js','utf8'));console.log(encode32(1),decode32('01000001001000000000000000000000'),classify('01111111110000000000000000000000'),nearlyEqual(0.1+0.2,0.3,1e-9))\""
     }
   }
 }

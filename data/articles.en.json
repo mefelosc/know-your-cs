@@ -69800,5 +69800,1021 @@
       "title": "Take away",
       "text": "A chip is born from sand, but what sets its price is not the sand: it is area. Every die that occupies more square millimetres loses twice, because fewer fit on the wafer and each has a higher chance of meeting a defect. Yield is the bridge between the physics of the factory and the architecture of the product."
     }
+  ],
+  "portas-universais": [
+    {
+      "type": "lede",
+      "text": "A black plastic package, fourteen pins, four identical gates. The SN7400 on the cover reached the catalogue in 1966 and does one thing: it returns zero when both inputs are one. From it come negation, conjunction, disjunction, exclusive or and the multiplexer, with no other kind of gate. This block explains why that is possible, counts how many NANDs each part costs, and shows where that arithmetic decides the design of a real chip. The computer that guided Apollo to the Moon was built this way, from about 2,800 integrated circuits of a single type."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: a whole catalogue for each logic function",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: functional completeness and the universal gate",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: five gates from one NAND",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: from standard cell to FPGA LUT",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: one stroke of ink that became a factory"
+    },
+    {
+      "type": "paragraph",
+      "text": "Try before you read. Write the truth table of `NAND(a, b)` and try to get the negation of `a` without any other part. The answer fits in one line: tie both inputs together. The exercise looks like a classroom trick until you notice what it implies. If NAND already negates and already combines, maybe nothing else has to be manufactured."
+    },
+    {
+      "type": "paragraph",
+      "text": "The idea is older than the transistor. In 1913 Henry M. Sheffer published a paper showing that the whole of [Boolean algebra](https://en.wikipedia.org/wiki/Boolean_algebra) could be built on a single binary operation, the one that yields zero only when both inputs are one. The result answered a question left open in Whitehead and Russell's Principia Mathematica, which had used two primitive operations. Charles Sanders Peirce had reached the same conclusion in 1880, but the text stayed unpublished and the name that stuck was Sheffer stroke. The operation is called NAND today."
+    },
+    {
+      "type": "paragraph",
+      "text": "Sixty years later the operation became a catalogue product. The [7400 series](https://en.wikipedia.org/wiki/7400-series_integrated_circuits), launched by Texas Instruments in 1966, standardised TTL logic in fourteen-pin packages, and the SN7400 came first: four two-input NANDs, each with four bipolar transistors. The price fell, the catalogue grew, and designers picked among dozens of parts. The question this block follows is a different one: if a single part already solves everything, why did dozens exist?"
+    },
+    {
+      "type": "paragraph",
+      "text": "Because not every project wants the same trade. The Apollo Guidance Computer, the AGC, was built from about 2,800 integrated circuits, and every one of them was the same type: a three-input NOR. There was no NAND in the lunar module. The choice was not logical purity, it was logistics. One component means one batch to qualify, one test, one spare on board. Functional completeness turned that constraint into an advantage, because NOR alone also builds every other gate."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 2005 Noam Nisan and Shimon Schocken turned the fact into a curriculum. The Nand2Tetris course opens with a dry claim, that there is a single primitive gate, and its first project asks for exactly what you will do in step 3: build NOT, AND, OR, XOR, MUX and DMux from NAND alone. The course does not teach electronics, it teaches the consequence. Hardware is a stack of layers, and the bottom of the stack can be one operation."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: the proof in five constructions"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with the table of the [NAND gate](https://en.wikipedia.org/wiki/NAND_gate). `NAND(0,0)=1`, `NAND(0,1)=1`, `NAND(1,0)=1`, `NAND(1,1)=0`. Negation comes for free: `NOT(a) = NAND(a, a)`. If `a` is zero, `NAND(0,0)` returns one; if it is one, `NAND(1,1)` returns zero. It costs one gate, and it is the only construction in the set that duplicates an input."
+    },
+    {
+      "type": "paragraph",
+      "text": "Conjunction costs two: `AND(a,b) = NOT(NAND(a,b))`. Disjunction costs three and uses De Morgan backwards: `OR(a,b) = NAND(NOT(a), NOT(b))`, because negating both inputs and then negating a conjunction returns the sum. Exclusive or costs four: `n = NAND(a,b)`, `x = NAND(a,n)`, `y = NAND(b,n)`, `XOR = NAND(x,y)`. The two-input [multiplexer](https://en.wikipedia.org/wiki/Multiplexer) also costs four: `ns = NAND(sel,sel)` and then `NAND(NAND(d0,ns), NAND(d1,sel))`."
+    },
+    {
+      "type": "paragraph",
+      "text": "The general proof does not enumerate functions. Every Boolean function can be written as a sum of products: a list of terms, each term a product of variables or their negations, added with OR. If you have NOT, AND and OR, you have any function. Since all three come out of NAND, any function comes out of NAND. The property is called [functional completeness](https://en.wikipedia.org/wiki/Functional_completeness), and a set that has it is called a universal gate. NAND is universal; NOR is too."
+    },
+    {
+      "type": "paragraph",
+      "text": "What is not universal is just as instructive. `{AND, OR}` cannot build negation, because both operations are monotone: no combination of them turns a zero into a one. `{XOR}` alone will not do either, because exclusive or is linear over the bits and no network of XORs produces a conjunction. `{NOR}` and `{NAND}` are both complete, and that symmetry explains why Apollo could pick [NOR](https://en.wikipedia.org/wiki/NOR_gate) without losing anything."
+    },
+    {
+      "type": "paragraph",
+      "text": "Gate count is what decides the drawing. A two-input NAND has fan-in 2, that is, two inputs; a three-input one has fan-in 3. Counting NANDs only: NOT costs 1, AND costs 2, OR costs 3, XOR costs 4 and the 2:1 MUX costs 4. A four-input MUX comes from three two-input ones, so 12 NANDs; a sixteen-input one comes from fifteen, so 60. The full adder in step 6 uses 15."
+    },
+    {
+      "type": "paragraph",
+      "text": "Inside the fab the currency changes. In CMOS, a two-input NAND puts two nMOS transistors in series on the pull-down side and two pMOS in parallel on the pull-up side. NOR does the opposite: pMOS in series. Because a hole in pMOS moves worse than an electron in nMOS, the pMOS series is slower and needs wider transistors. That is why NAND2 is among the smallest and fastest cells in a standard library, and why NOR2 pays area to reach the same strength. The industry's preference for NAND is not taste, it is physics."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/MUX_Diagram_using_NAND_Gates.png/1280px-MUX_Diagram_using_NAND_Gates.png",
+      "alt": "Diagram of a 2:1 multiplexer built from four NAND gates, with the selector inverted by a NAND wired as NOT",
+      "caption": "The MUX from step 2 in a drawing: one NAND inverts the selector, two condition each input and the fourth joins the branches. Four gates, no other kind of part.",
+      "credit": "Semleon, diagrama de multiplexador com portas NAND, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:MUX_Diagram_using_NAND_Gates.png"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1913",
+          "title": "Sheffer publishes the single operation",
+          "text": "The paper shows that one binary operation suffices to axiomatise Boolean algebra, answering a question left open by the Principia Mathematica."
+        },
+        {
+          "year": "1966",
+          "title": "The SN7400 becomes everyday stock",
+          "text": "Four two-input NANDs in a fourteen-pin package at low cost, and TTL logic starts to be built from one repeated part."
+        },
+        {
+          "year": "1969",
+          "title": "Apollo flies with a single gate type",
+          "text": "About 2,800 integrated circuits in the AGC, all three-input NORs, chosen for qualification and stock rather than elegance."
+        },
+        {
+          "year": "2005",
+          "title": "Nand2Tetris turns the fact into a class",
+          "text": "The first project of the course asks for NOT, AND, OR, XOR, MUX and DMux built from a single function, NAND."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: five functions, one gate"
+    },
+    {
+      "type": "paragraph",
+      "text": "The code below is the whole library. `NAND` is given, and every other function calls only it. `table(name)` walks the input assignments in binary order and returns the output as a string, which lets you compare tables with text equality instead of reading row by row. `allTablesOk()` does that comparison for all five parts at once."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// nand.js: every gate in this file is built from NAND and nothing else\nfunction NAND(a, b) {\n  return a && b ? 0 : 1;\n}\n\nfunction NOT(a) {\n  return NAND(a, a);\n}\n\nfunction AND(a, b) {\n  return NOT(NAND(a, b));\n}\n\nfunction OR(a, b) {\n  return NAND(NOT(a), NOT(b));\n}\n\nfunction XOR(a, b) {\n  const n = NAND(a, b);\n  return NAND(NAND(a, n), NAND(b, n));\n}\n\nfunction MUX(d0, d1, sel) {\n  const ns = NAND(sel, sel);\n  return NAND(NAND(d0, ns), NAND(d1, sel));\n}\n\nfunction table(name) {\n  const arity = { not: 1, and: 2, or: 2, xor: 2, mux: 3 }[name];\n  const fn = { not: NOT, and: AND, or: OR, xor: XOR, mux: MUX }[name];\n  const out = [];\n  for (let row = 0; row < 1 << arity; row += 1) {\n    const bits = [];\n    for (let i = arity - 1; i >= 0; i -= 1) bits.push((row >> i) & 1);\n    out.push(fn.apply(null, bits));\n  }\n  return out.join('');\n}\n\nfunction allTablesOk() {\n  const expected = { not: '10', and: '0001', or: '0111', xor: '0110', mux: '00011011' };\n  return Object.keys(expected).every((name) => table(name) === expected[name]);\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "The numbers confirm the count from step 2. `table('mux')` returns `00011011`, the truth table of a 2:1 multiplexer read across the eight rows of `d0`, `d1` and `sel`. `COST.xor` is 4 and `COST.mux` is 4, so a four-input MUX built from three two-input ones costs 12 NANDs, and a sixteen-input one costs 60. None of it is an estimate: the test compares strings."
+    },
+    {
+      "type": "paragraph",
+      "text": "The full adder closes the bill. `fullAdder(1,1,0)` returns sum 0 and carry 1, and the path spends 15 NANDs: 4 in the first exclusive or, 4 in the second, 2 and 2 in the two ANDs, and 3 in the OR that joins the carries. Keep that number, because it becomes the cost of an eight-bit adder in step 6."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from cell to chip"
+    },
+    {
+      "type": "paragraph",
+      "text": "In a standard-cell library, NAND2 is usually the reference cell. It sets the row height, the minimum layout pitch and the unit in which area is measured. When you synthesise a circuit, the tool does not draw NANDs from your expression: it picks cells from a catalogue, and NAND2 shows up on almost every path. Universality is not a textbook curiosity, it is the reason the catalogue is small."
+    },
+    {
+      "type": "paragraph",
+      "text": "In an FPGA the same idea appears in disguise. A four-input LUT is a sixteen-to-one multiplexer driven by sixteen memory bits. Programming the LUT amounts to choosing, for each of the sixteen rows of the table, which value comes out. FPGA fabric is not made of NAND, but it is universal by the same argument: any function of four variables fits the table, and bigger functions come from composing tables."
+    },
+    {
+      "type": "paragraph",
+      "text": "By 2026 the decision is economic again. With chiplets, one more cell type is cheap inside the die and expensive in qualification, test and mask inventory. Projects that need variety use libraries with dozens of cells; projects that need robustness repeat the same cell everywhere. Sheffer's question is still being asked, just in a schedule meeting now."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the sentences that sound right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is vocabulary. Logic NAND and NAND flash memory share a name and nothing else. Flash stores charge in floating-gate cells and is organised in pages and blocks; the NAND gate is a Boolean operation. Saying that an SSD uses universal gates confuses the name of a write scheme with the name of a function."
+    },
+    {
+      "type": "list",
+      "items": [
+        "NAND flash is not a logic gate: the name comes from the internal series organisation, not from functional completeness.",
+        "Universal does not mean fast: a NAND-only implementation is usually deeper, with more levels between input and output.",
+        "`{AND, OR}` is not complete: with no negation, no combination of the two turns two ones into a zero.",
+        "The AGC's NOR was not a purity choice: it was the part available, qualified and affordable at that moment."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trap is confusing existence with quality. Proving that one gate suffices does not prove it is the best choice for every branch. Real libraries carry complex cells such as AOI and OAI precisely to cut area and depth on critical paths. Universality guarantees the design is possible with one part; optimisation decides where breaking that rule pays."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: an eight-bit adder made of NANDs"
+    },
+    {
+      "type": "paragraph",
+      "text": "Build one [full adder](https://en.wikipedia.org/wiki/Adder_(electronics)) and check the whole table, not a single row. With `a`, `b` and `cin`, the sum is the exclusive or of the three and the carry is true when at least two inputs are one. The implementation uses `s1 = XOR(a,b)`, `sum = XOR(s1,cin)` and `carry = OR(AND(a,b), AND(s1,cin))`. Counting: 4 + 4 + 2 + 2 + 3 = 15 NANDs, and all eight rows match the arithmetic sum of the three bits."
+    },
+    {
+      "type": "paragraph",
+      "text": "For eight bits, chain eight of those adders and pass the carry from one to the next. That is 8 x 15 = 120 NANDs, or 30 SN7400 packages, since each package holds four. The number is small on purpose: what hurts is not the gate count, it is the critical path. The last bit is only ready after the carry has crossed all eight stages, and each stage adds a few gate levels."
+    },
+    {
+      "type": "paragraph",
+      "text": "That is why real adders trade depth for area. Carry-lookahead computes the carries in parallel with wider gates, spending more NANDs to cut delay. The count you did by hand still holds as a floor: no technique gives back the cost of a gate that does not exist, and every delay saving shows up as area spent somewhere else in the budget."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "functional completeness",
+          "text": "The property of a set of operations that can express any Boolean function. `{NAND}` has it, `{AND, OR}` does not."
+        },
+        {
+          "term": "universal gate",
+          "text": "A gate that, repeated, builds all the others. NAND and NOR are the two classics; NAND2 is the most common in CMOS libraries."
+        },
+        {
+          "term": "Sheffer stroke",
+          "text": "The historical name of NAND, from the 1913 paper in which Henry M. Sheffer showed that one operation was enough for Boolean algebra."
+        },
+        {
+          "term": "fan-in",
+          "text": "The number of inputs of a gate. Larger fan-in cuts logic levels but makes the cell dearer and worsens the delay per input."
+        },
+        {
+          "term": "Nand2Tetris",
+          "text": "The course by Nisan and Schocken that builds a computer from a single primitive gate, NAND, one layer at a time."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Players: people and institutions",
+      "items": [
+        {
+          "name": "Henry M. Sheffer",
+          "years": "1882-1964",
+          "role": "American logician",
+          "text": "Published in 1913 the paper that reduced Boolean algebra to a single binary operation, the one we call NAND today."
+        },
+        {
+          "name": "Texas Instruments",
+          "years": "1930-",
+          "role": "Semiconductor maker",
+          "text": "Launched the 7400 family in 1966 and turned NAND into a cheap catalogue part, repeated across millions of boards."
+        },
+        {
+          "name": "Apollo Guidance Computer",
+          "years": "1966-1975",
+          "role": "Onboard computer of the Apollo programme",
+          "text": "Used about 2,800 integrated circuits of a single type, a three-input NOR, as industrial proof that one gate is enough."
+        },
+        {
+          "name": "Noam Nisan and Shimon Schocken",
+          "years": "2005-",
+          "role": "Authors of the Nand2Tetris course",
+          "text": "Turned functional completeness into a teaching method: the student builds the whole computer from one primitive gate."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Logic Gates 06: NAND Universal Gates",
+      "youtubeId": "Z04Stkiq4NY"
+    },
+    {
+      "type": "callout",
+      "title": "To take away",
+      "text": "One gate is enough because three constructions are enough: negate, conjoin and add. NAND delivers all three, and gate count decides the rest. What changes from project to project is not whether universality exists, it is the price of using it: 1 NAND to negate, 4 for exclusive or, 15 for a full adder and 120 for eight bits. The AGC picked NOR and reached the Moon; the industry picked NAND and reached a billion transistors. Both bills add up."
+    }
+  ],
+  "karnaugh-minimizacao": [
+    {
+      "type": "lede",
+      "text": "Eight minterms in a four-variable function become, in canonical form, eight four-input AND gates and one eight-input OR: 32 literal slots and nine gates for a single output. The map you draw by hand reduces the same function to two two-input AND gates and one OR, with four literals. The difference between the two drawings is not style: it is area, delay and energy. This block covers the 1953 map, the Gray code on its edges, and the next step, Quine-McCluskey, which solves on paper what the drawing no longer holds."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: every extra term is one more gate",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: neighbourhood in Gray code",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: Gray, implicants and verification",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: synthesis, LUTs and don't-cares",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: Bell Labs and the bill for one extra term"
+    },
+    {
+      "type": "paragraph",
+      "text": "Try before you read. Write the table of a three-variable function with four minterms and simplify it using [Boolean algebra](https://en.wikipedia.org/wiki/Boolean_algebra) theorems only. You will notice the problem with the manual method: there is no signal for when to stop, and two different orders of manipulation lead to different expressions for the same table."
+    },
+    {
+      "type": "paragraph",
+      "text": "The setting was the telephone exchange of the 1950s. Switching networks repeated the same logic block thousands of times, and every term saved in an expression saved relays, contacts and maintenance at industrial scale. The cost was not in the design, it was in the design multiplied by every exchange in the country."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1952 Edward W. Veitch published a chart that placed the minterms on a grid, so that terms that could be simplified sat side by side. The next year Maurice Karnaugh, then at Bell Labs, reordered rows and columns with [Gray code](https://en.wikipedia.org/wiki/Gray_code) and turned the grid into the [Karnaugh map](https://en.wikipedia.org/wiki/Karnaugh_map) still taught today. The change looks small and is decisive: with the right order, being neighbours on the drawing means differing in exactly one variable."
+    },
+    {
+      "type": "paragraph",
+      "text": "Gray code was not invented for this. Frank Gray described it in 1947, in a patent application on pulse communication, because a count where only one bit changes per step avoids false readings when the bits do not switch at the same instant. The map inherited that property and used it for another purpose: dropping variables."
+    },
+    {
+      "type": "paragraph",
+      "text": "For functions wider than four variables the drawing starts to betray you. Quine in 1952 and McCluskey in 1956 formalised a tabulation method that does the same work without relying on seeing the grid. It is exact and it is expensive: the number of combinations grows exponentially with the number of variables, which is why industry abandoned it for heuristics and kept it as the reference for optimality."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: neighbourhood, groups and what each group erases"
+    },
+    {
+      "type": "paragraph",
+      "text": "The map is a folded [truth table](https://en.wikipedia.org/wiki/Truth_table). Each cell is a minterm, and rows and columns are ordered in Gray code, so adjacent cells differ in a single variable. That is the whole rule: if two neighbouring cells hold one, the variable that changes between them can be dropped, because the output is the same in both cases."
+    },
+    {
+      "type": "paragraph",
+      "text": "Powers of two follow from that. A group of two cells drops one variable, a group of four drops two and a group of eight drops three. Groups of three cells, or diagonal groups, drop nothing, because no single variable is common to all of them. The map wraps at the edges: the right column is next to the left column, and the bottom row is next to the top."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Karnaugh_map_KV_2mal4_Gruppe_4.svg/1280px-Karnaugh_map_KV_2mal4_Gruppe_4.svg.png",
+      "alt": "Three-variable Karnaugh map with two four-cell groups that overlap and cross the right border",
+      "caption": "Two four-cell groups overlapping in a three-variable map. Overlap is allowed, and the group that crosses the border drops the variable of the column that wraps.",
+      "credit": "RosarioVanTulpe, mapa de Karnaugh com grupos de quatro, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Karnaugh_map_KV_2mal4_Gruppe_4.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "A product of variables that covers cells holding one is called an implicant. When it can no longer be merged with another, it becomes a prime implicant. And when it covers a minterm that no other prime covers, it is essential, and it must be in the answer. The final expression is a [sum of products](https://en.wikipedia.org/wiki/Logic_optimization): each group becomes a term, and the terms are added with OR."
+    },
+    {
+      "type": "paragraph",
+      "text": "Don't-care conditions enter as a wildcard. When an input combination never happens in the real system, the matching cell is marked irrelevant and may be read as one or zero, whichever closes the larger group. That is not cheating: it is using the freedom the design has, and it is where maps usually save the most."
+    },
+    {
+      "type": "paragraph",
+      "text": "Quine-McCluskey does the same without a drawing. Start with the minterms as bit patterns, merge pairs that differ in one position by replacing that position with a dash, and repeat until nothing merges. What remains are the prime implicants. Then build the coverage chart, take the essentials, and solve the rest as a problem of covering every minterm with the fewest terms."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1947",
+          "title": "Gray describes the one-bit-per-step count",
+          "text": "The reflected code appears in a patent application on pulse communication, where avoiding two bits changing at once avoids a false reading."
+        },
+        {
+          "year": "1952",
+          "title": "Veitch publishes the minterm chart",
+          "text": "The grid puts terms that can be simplified side by side and replaces theorem manipulation with a picture read in one glance."
+        },
+        {
+          "year": "1953",
+          "title": "Karnaugh orders the grid with Gray code",
+          "text": "Reordering rows and columns makes neighbourhood mean a difference of one variable, and the method becomes known as the map."
+        },
+        {
+          "year": "1956",
+          "title": "McCluskey closes the tabulation method",
+          "text": "Together with Quine's work, tabulation brings exact minimisation to any number of variables, at the price of exponential growth."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the map as code"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below does three things. `gray(n)` generates the order of the edges, `covers` and `combine` define what an implicant is and when two of them merge, and `primes` repeats the merge until only the unmergeable remains. `verifySop` is the judge: it walks every minterm of the cube and compares the expression with the table, so a wrong simplification cannot slip through."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// kmap.js: Gray code, implicants and a Quine-McCluskey pass small enough to read\nfunction bitsOf(minterm, n) {\n  let s = '';\n  for (let i = n - 1; i >= 0; i -= 1) s += String((minterm >> i) & 1);\n  return s;\n}\n\nfunction gray(n) {\n  const out = [];\n  for (let i = 0; i < 1 << n; i += 1) out.push(bitsOf(i ^ (i >> 1), n));\n  return out;\n}\n\n// a pattern is a string over 0, 1 and '-'; '-' means this variable is dropped\nfunction covers(pattern, bits) {\n  for (let i = 0; i < pattern.length; i += 1) {\n    if (pattern[i] !== '-' && pattern[i] !== bits[i]) return false;\n  }\n  return true;\n}\n\nfunction combine(a, b) {\n  let at = -1;\n  for (let i = 0; i < a.length; i += 1) {\n    if (a[i] === b[i]) continue;\n    if (a[i] === '-' || b[i] === '-') return null;\n    if (at >= 0) return null;\n    at = i;\n  }\n  return at < 0 ? null : a.slice(0, at) + '-' + a.slice(at + 1);\n}\n\n// every prime implicant of the onset, for a function of n variables\nfunction primes(onset, n) {\n  let level = Array.from(new Set(onset.map((m) => bitsOf(m, n))));\n  const found = new Set();\n  while (level.length > 0) {\n    const merged = new Set();\n    const used = new Set();\n    for (let i = 0; i < level.length; i += 1) {\n      for (let j = i + 1; j < level.length; j += 1) {\n        const c = combine(level[i], level[j]);\n        if (c === null) continue;\n        merged.add(c);\n        used.add(level[i]);\n        used.add(level[j]);\n      }\n    }\n    for (const p of level) if (!used.has(p)) found.add(p);\n    level = Array.from(merged).sort();\n  }\n  return Array.from(found).sort();\n}\n\n// true only when the sum of products equals the onset exactly\nfunction verifySop(patterns, onset, n) {\n  const on = new Set(onset);\n  for (let m = 0; m < 1 << n; m += 1) {\n    const hit = patterns.some((p) => covers(p, bitsOf(m, n)));\n    if (hit !== on.has(m)) return false;\n  }\n  return true;\n}\n\n// literal slots of the canonical sum of products, one term per minterm\nfunction literalCost(onset, n) {\n  return onset.length * n;\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "The numbers come straight from the code. `gray(3)` returns `000,001,011,010,110,111,101,100`, the edge order of a three-variable map. `primes([0,1,2,3],3)` returns `0--`, a one-literal term for four minterms. `primes([1,2,5,6],3)` returns `-01` and `-10`, the exclusive or of two variables: the map cannot reduce it further, and neither can the code."
+    },
+    {
+      "type": "paragraph",
+      "text": "The bill that matters shows up in `literalCost`. The four-variable function with eight minterms spends 8 x 4 = 32 literals in canonical form. The simplified version uses two terms of two literals, four in total. The ratio of eight to one is not a drawing detail: it is eight times fewer gate inputs, and in CMOS that becomes area and switching."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from sheet to tool"
+    },
+    {
+      "type": "paragraph",
+      "text": "No designer draws maps for a chip with millions of gates. Logic synthesis uses heuristics, and the best known is Espresso, from the 1980s, which trades the guarantee of optimal for acceptable runtime on functions with dozens of variables. Open tools such as ABC and Yosys play that role today, and the map remains the mental model that explains what they are trying to do."
+    },
+    {
+      "type": "paragraph",
+      "text": "In an FPGA the target of simplification is different. Each four-input LUT realises any function of four variables, so simplifying does not reduce the number of LUTs by itself: it reduces the depth of logic between registers, which is what sets the clock. One term fewer can remove a whole level from the critical path."
+    },
+    {
+      "type": "paragraph",
+      "text": "By 2026 the don't-cares are again where the money is. Designs that declare what never happens, such as invalid bus codes or impossible states of a machine, give the tool freedom to group better. The tool does not invent that freedom: it only uses what the designer declared."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the sentences that sound right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is grouping whatever feels right. Three cells in an L, a diagonal, a group that is not a rectangle of a power of two: none of them drops a variable, because no variable is common to every cell in the group. The group may be large, but it must be a box of 1, 2, 4, 8 or 16 cells."
+    },
+    {
+      "type": "list",
+      "items": [
+        "A group of three cells drops no variable: only powers of two correspond to a term.",
+        "The map edge is next to the opposite edge: ignoring it costs the best group in the function.",
+        "Groups may overlap, and the same minterm can appear in two terms of the answer.",
+        "Simplifying zeros yields a product of sums, not a sum of products: correct expression, different drawing."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trap is confusing fewest literals with least delay. An expression with fewer literals may have more levels when factored, and one with more literals may be shallower. Two-level minimisation is one objective; depth is another, and real tools negotiate both at once."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: a function that only depends on two variables"
+    },
+    {
+      "type": "paragraph",
+      "text": "Take `F = Σm(0,2,5,7,8,10,13,15)` in four variables, with `A` as the most significant bit. There are eight minterms, so the canonical form spends eight four-input AND gates and one eight-input OR. The map shows something else: the eight ones form two blocks of four, one on the four corners and one in the middle of the map, and each block drops two variables."
+    },
+    {
+      "type": "paragraph",
+      "text": "The first block covers minterms 0, 2, 8 and 10, all with `B = 0` and `D = 0`, and becomes `-0-0`. The second covers 5, 7, 13 and 15, all with `B = 1` and `D = 1`, and becomes `-1-1`. The answer is `F = B'D' + BD`, which is to say the function depends on neither `A` nor `C`. Four literals instead of 32, and the check walks all sixteen minterms to prove nothing is missing or extra."
+    },
+    {
+      "type": "paragraph",
+      "text": "It is worth noticing what the map actually did. It did not pick a prettier expression: it showed that two variables do not influence the output, and that information was in the table all along, hidden behind the canonical form. Simplifying is discovering what the function never needed."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "Karnaugh map",
+          "text": "A grid that folds the truth table with Gray-coded edges, so that neighbouring cells differ in one variable and can be grouped."
+        },
+        {
+          "term": "Gray code",
+          "text": "An order in which each step changes a single bit. It is what makes neighbourhood on the map mean dropping exactly one variable."
+        },
+        {
+          "term": "implicant",
+          "text": "A product of variables covering cells that hold one. Prime when it no longer merges; essential when it covers a minterm no other prime covers."
+        },
+        {
+          "term": "sum of products",
+          "text": "A two-level form in which each group becomes an AND term and the terms are added with OR. It is the form the map produces directly."
+        },
+        {
+          "term": "Quine-McCluskey",
+          "text": "A tabulation method that merges patterns differing in one position until only primes remain, exact and exponential in the number of variables."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Players: people and institutions",
+      "items": [
+        {
+          "name": "Frank Gray",
+          "years": "1887-1969",
+          "role": "Physicist at Bell Labs",
+          "text": "Described in 1947 the reflected code in which each step changes one bit, the property the Karnaugh map uses to order its edges."
+        },
+        {
+          "name": "Edward W. Veitch",
+          "years": "1924-2013",
+          "role": "American computer scientist",
+          "text": "Published in 1952 the minterm chart that became the base of the map, still without the Gray-code ordering."
+        },
+        {
+          "name": "Maurice Karnaugh",
+          "years": "1924-2022",
+          "role": "Researcher at Bell Labs",
+          "text": "Reordered the grid in 1953 and turned Veitch's chart into the method still taught today, with neighbourhood worth one variable."
+        },
+        {
+          "name": "Quine and McCluskey",
+          "years": "1952-1956",
+          "role": "Logicians of exact minimisation",
+          "text": "Formalised the tabulation that handles any number of variables, at the price of an exponential growth industry traded for heuristics."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Karnaugh Map (K-map) : 4-Variable K- map Explained (with Solved Examples)",
+      "youtubeId": "v08rGyVYaII"
+    },
+    {
+      "type": "callout",
+      "title": "To take away",
+      "text": "The map does not simplify by magic: it shows that two neighbouring cells share an output and that the variable changing between them does not matter. Groups of 2, 4, 8 and 16 erase 1, 2, 3 and 4 variables, and the edges wrap. Quine-McCluskey does the same without a drawing and is exact, but grows exponentially, which is why industry lives on heuristics. The bill that stays: 32 literals in canonical form against 4 in the simplified one."
+    }
+  ],
+  "memoria-associativa": [
+    {
+      "type": "lede",
+      "text": "An ordinary memory answers one question: given this address, what is the data? Content-addressable memory flips the question and answers in a single cycle: given this content, is it here, and at which row? The answer does not get slower as the table grows, because every row compares at the same time. The price shows up in area: each bit costs about ten transistors instead of one, and the variant that accepts wildcards reaches sixteen. This block shows where that memory appears, in the CPU's TLB and in the router's forwarding table, and why it is always small."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: two memory reads for every access",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: compare the key with every row",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: CAM, mask and longest prefix",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: TLB, FIB, ACL and cost per bit",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the translation that could not cost double"
+    },
+    {
+      "type": "paragraph",
+      "text": "Try before you read. If every access to [virtual memory](https://en.wikipedia.org/wiki/Virtual_memory) had to consult a table first, and that table lived in memory itself, how many reads would one access take? The answer is two, and the second can only start after the first. The problem is not the size of the table, it is the dependency between the two reads."
+    },
+    {
+      "type": "paragraph",
+      "text": "The way out was to keep the last few translations in a small fast place and look them up by content. In 1962 the Manchester Atlas already used [content-addressable memory](https://en.wikipedia.org/wiki/Content-addressable_memory) to translate page addresses, and it is the most cited ancestor of the TLB. The idea was the one that survives today: compare the key with every entry at once, instead of computing where it would be."
+    },
+    {
+      "type": "paragraph",
+      "text": "In the following decade, translation with a page cache became part of the architecture. The System/360 Model 67 and Multics brought virtual memory to commercial machines, and the TLB became a fixed block of the processor, with dozens of entries and one-cycle latency. In 1985 the Intel 80386 brought paging with a 32-entry TLB to the PC, and a mainframe structure became routine."
+    },
+    {
+      "type": "paragraph",
+      "text": "The same problem came back in networking. With classful routing it was enough to read the first bits of the address to know the route. With CIDR, adopted in 1993, every route got a prefix of arbitrary length, and the decision became a [longest prefix match](https://en.wikipedia.org/wiki/Longest_prefix_match) among all that match. Doing that in software costs time per packet; doing it in parallel, in a TCAM, costs transistors."
+    },
+    {
+      "type": "paragraph",
+      "text": "Associative memory is therefore not a better memory. It is a memory with another interface: you hand over the content and it returns the position. That swap explains both the usefulness and the price, and it is what this block measures."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: the row that compares and the row that only reads"
+    },
+    {
+      "type": "paragraph",
+      "text": "In an ordinary memory, the address enters a decoder that activates a single row, and that row returns the data. In associative memory, the search word enters every row at once. Each cell compares the stored bit with the searched bit, and the whole row raises its match line when every bit agrees. The row that matched is returned by a priority encoder."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/9/99/TLB_cache.JPG",
+      "alt": "TLB diagram with the virtual page number broadcast to every row, per-row comparators and the hit indication",
+      "caption": "The TLB is associative memory at work: the virtual page number reaches every row, each row compares its tag, and the one that matches raises the hit line and returns the physical page number.",
+      "credit": "Diagrama de TLB e cache, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:TLB_cache.JPG"
+    },
+    {
+      "type": "paragraph",
+      "text": "The binary CAM cell is a six-transistor SRAM with a comparator attached. The comparator exclusive-ors the stored bit with the searched bit and connects the result to the match line through a transistor. Add it all up and you get about ten transistors per bit. A TCAM adds a second bit per cell, which encodes the don't-care state, and reaches about sixteen."
+    },
+    {
+      "type": "paragraph",
+      "text": "The ternary cell is what makes a prefix possible. With two bits, the cell stores zero, one or don't-care, and don't-care matches any searched value. Without it, a rule such as 10.0.0.0/8 would have to store 24 chosen bits for the rest of the address, and would only match addresses whose bits happened to coincide with them. Don't-care is what says do not compare these bits."
+    },
+    {
+      "type": "paragraph",
+      "text": "When two rows match, the output is decided by priority. In a TLB this almost never happens, because keys are exact. In a routing table it happens all the time, because an address matches every shorter prefix that contains it. That is why a network CAM is programmed in decreasing prefix order, or paired with logic that picks the longest one."
+    },
+    {
+      "type": "paragraph",
+      "text": "The cost has two parts. Area is the one you have seen: ten to sixteen transistors per bit against one for DRAM and six for SRAM. The other is dynamic power, because every search drives every match line at once, even if only one will match. A large TCAM spends energy proportional to the number of rows on each lookup, which is why they are small and live close to whatever needs them."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1962",
+          "title": "The Manchester Atlas translates by content",
+          "text": "An associative memory holds the page translations and avoids the dependent second read, in the first documented use of the idea."
+        },
+        {
+          "year": "1966",
+          "title": "System/360 Model 67 brings translation to the mainframe",
+          "text": "Virtual memory reaches commercial machines and the translation cache becomes a fixed block of the processor."
+        },
+        {
+          "year": "1985",
+          "title": "The 80386 brings paging with a TLB to the PC",
+          "text": "Thirty-two translation entries on the same chip, and a mainframe structure becomes a microcomputer routine."
+        },
+        {
+          "year": "1993",
+          "title": "CIDR turns routing into longest prefix match",
+          "text": "With prefixes of arbitrary length, the per-packet decision needs parallel comparison, and the TCAM enters the router."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the table that compares"
+    },
+    {
+      "type": "paragraph",
+      "text": "The code below is a toy associative memory. `keyMatches` implements the ternary cell, with `X` standing for any bit. `lookupAll` returns every matching index, which shows why priority is needed, and `lookup` returns the first. `prefixPattern` turns an IPv4 prefix into a pattern with wildcards, and `lpm` picks the longest among the matches."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// cam.js: address-addressed RAM versus content-addressed memory with masks\nconst CELL_COST = { dram: 1, sram: 6, cam: 10, tcam: 16 };\n\nfunction keyMatches(pattern, key) {\n  if (pattern.length !== key.length) return false;\n  for (let i = 0; i < pattern.length; i += 1) {\n    if (pattern[i] === 'X') continue;\n    if (pattern[i] !== key[i]) return false;\n  }\n  return true;\n}\n\n// every row compares in parallel; the table answers with the row index\nfunction lookupAll(table, query) {\n  const hits = [];\n  for (let i = 0; i < table.length; i += 1) {\n    if (keyMatches(table[i].pattern, query)) hits.push(i);\n  }\n  return hits;\n}\n\n// the first matching row wins, which is why a CAM always has a priority order\nfunction lookup(table, query) {\n  for (let i = 0; i < table.length; i += 1) {\n    if (keyMatches(table[i].pattern, query)) return { i, value: table[i].value };\n  }\n  return null;\n}\n\nfunction ipBits(ip) {\n  return ip\n    .split('.')\n    .map((o) => Number(o).toString(2).padStart(8, '0'))\n    .join('');\n}\n\nfunction prefixPattern(ip, len) {\n  const bits = ipBits(ip);\n  return bits.slice(0, len) + 'X'.repeat(32 - len);\n}\n\n// longest prefix match: the row with the largest len among the ones that match\nfunction lpm(table, ip) {\n  const bits = ipBits(ip);\n  let best = null;\n  for (const row of table) {\n    if (!keyMatches(row.pattern, bits)) continue;\n    if (best === null || row.len > best.len) best = row;\n  }\n  return best;\n}\n\nfunction cellCost(kind, entries, width) {\n  return CELL_COST[kind] * entries * width;\n}\n\nfunction costRatio(a, b) {\n  return Math.round((a / b) * 100) / 100;\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "The tests show the difference between the two worlds. In a table with `1010`, `1011` and `10XX`, the query `1011` matches two rows, and `lookupAll` returns `1,2`. `lookup` returns `B`, because the exact row comes first; if the order were reversed, it would return `C`. There is no right answer without saying what the priority is."
+    },
+    {
+      "type": "paragraph",
+      "text": "The area bill adds up. `cellCost('cam',1024,32)` returns 327,680 transistors, against 32,768 for a DRAM of the same size, a ratio of 10. For the TCAM, `cellCost('tcam',1024,32)` returns 524,288, sixteen per bit. Keeping a thousand masked prefixes costs half a million transistors, which explains why the full routing table does not fit on chip and why external memory is used."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from TLB to forwarding table"
+    },
+    {
+      "type": "paragraph",
+      "text": "In the processor, the TLB keeps recent translations and answers in one cycle. A miss forces a walk of the page table, which is indexed, and the cost of that walk is exactly what the TLB avoids. The same design appears in [cache](https://en.wikipedia.org/wiki/CPU_cache) tags: comparing the tag of every way at once is an associative search, which is why a fully associative cache is expensive and stays small."
+    },
+    {
+      "type": "paragraph",
+      "text": "In the router, the [routing table](https://en.wikipedia.org/wiki/Routing_table) must decide per packet which prefix is longest. A TCAM does it in one cycle, with the table ordered by prefix length, and that is what allows a 100 Gb/s line with access policies looking at dozens of fields. The limit is not logic, it is power and area: that is why modern switches split the table into blocks and use algorithms for the rest."
+    },
+    {
+      "type": "paragraph",
+      "text": "By 2026 the algorithmic alternative has grown. Compressed tries and hash tables solve longest prefix in software with little memory, and programmable boards such as P4 choose between TCAM and hash tables depending on the profile. The rule of thumb has not changed: use parallel comparison when one cycle is mandatory and the table is small enough for the power budget."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the sentences that sound right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is treating associative memory as a faster RAM. It is not: the interface is different. RAM takes an address and returns data; CAM takes content and returns a position. A program that needs to read position 17 still needs RAM, and a table that must answer whether a key exists is grateful for CAM."
+    },
+    {
+      "type": "list",
+      "items": [
+        "CAM is not faster RAM: it searches by content, and the position is the answer, not the input.",
+        "TCAM does not return the first entry inserted: it returns according to the programmed priority, usually the longest prefix.",
+        "The ternary cell costs two storage bits per logic bit, so the area bill doubles before you count the comparator.",
+        "A hash table solves the average case, not the worst: CAM guarantees one cycle for any query, and that is what hardware pays for."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trap is forgetting power. Because every search drives every row, consumption grows with the number of entries, not with the number of hits. A large, badly sized TCAM heats up even when the network is idle, and that is the technical reason why the full internet routing table does not live inside the switch."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: four prefixes and three addresses"
+    },
+    {
+      "type": "paragraph",
+      "text": "Build a table with four routes: 10.0.0.0/8 to A, 10.1.0.0/16 to B, 10.1.2.0/24 to C and 0.0.0.0/0 to D. For 10.1.2.3 all four rows match, and `lookupAll` returns `0,1,2,3`. `lpm` picks the 24-bit one, and the packet goes to C. For 10.9.9.9 the 8-bit route and the default match, and `lpm` picks A. For 192.168.1.1 only the default matches, and the packet goes to D."
+    },
+    {
+      "type": "paragraph",
+      "text": "The example shows the two properties that define the problem. First, the match is not unique, so priority is part of the answer. Second, the right answer depends on prefix length, not on the order in which routes were configured. A device that returned the first matching row would route wrongly as soon as someone configured the default before the specific routes."
+    },
+    {
+      "type": "paragraph",
+      "text": "Finally, the area bill to take seriously: a table of 2048 masked prefixes, 32 bits each, costs 2048 x 32 x 16 = 1,048,576 transistors. More than a million transistors to store 65,536 useful bits. No ordinary memory spends that, which is why the right question is never whether CAM is fast, but whether one cycle is worth that price."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "associative memory",
+          "text": "Memory that takes content and returns the position where it sits, comparing the key with every row at the same time."
+        },
+        {
+          "term": "CAM",
+          "text": "Content-addressable memory: the binary version, where each cell stores one bit and compares it with the searched bit. It costs about ten transistors per bit."
+        },
+        {
+          "term": "TCAM",
+          "text": "The ternary version, with two bits per cell to encode zero, one and don't-care. It is what makes variable-length prefixes possible, at about sixteen transistors per bit."
+        },
+        {
+          "term": "TLB",
+          "text": "Translation lookaside buffer: the associative memory that holds recent page translations and avoids the dependent second read on every access."
+        },
+        {
+          "term": "longest prefix match",
+          "text": "A forwarding rule in which, among all prefixes that match the address, the most specific one wins, that is, the one with the greatest length."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Players: people and institutions",
+      "items": [
+        {
+          "name": "Manchester Atlas",
+          "years": "1958-1962",
+          "role": "Computer at the University of Manchester",
+          "text": "Used an associative memory to translate page addresses, the most cited ancestor of the TLB and the first large-scale use of content search."
+        },
+        {
+          "name": "System/360 Model 67",
+          "years": "1965-1971",
+          "role": "IBM mainframe",
+          "text": "Brought virtual memory and the translation cache to commercial machines, fixing the TLB as a processor block."
+        },
+        {
+          "name": "Intel 80386",
+          "years": "1985-2007",
+          "role": "x86 processor",
+          "text": "Brought paging with a 32-entry TLB to the microcomputer, and a mainframe structure became routine."
+        },
+        {
+          "name": "CIDR",
+          "years": "1993-",
+          "role": "Classless routing standard",
+          "text": "Replaced fixed classes with prefixes of arbitrary length and turned the routing decision into a longest prefix search."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Cisco CCNP - What Is CAM? (Content Addressable Memory) What is TCAM?",
+      "youtubeId": "be290KSS6mA"
+    },
+    {
+      "type": "callout",
+      "title": "To take away",
+      "text": "Associative memory is not faster: it is addressed backwards. You hand over content and get a position back, in one cycle, because every row compares together. The price is the comparator in each cell: 10 transistors per bit for CAM, 16 for TCAM, against 1 for DRAM. TLB, cache tags and forwarding tables live on the same trick, and all of them are small for the same reason: the area and power bills do not scale."
+    }
+  ],
+  "barramentos-e-buffers": [
+    {
+      "type": "lede",
+      "text": "A wire tied to the output of two chips at the same time is a short circuit waiting for the first instant the two disagree. The answer came with a third state: besides zero and one, the buffer can go to high impedance, like an open switch, and disappear from the wire. With that, an eight-bit bus can be shared by processor, memory and peripherals, as long as only one speaks at a time. This block shows the tri-state table, the arbitration that decides the turn, the handshake that confirms delivery, and the arithmetic that turned the parallel bus into a point-to-point link."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: two drivers on one wire is a short",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: the enable that really turns the output off",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: tri-state, contention and arbitration",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: backplane, I²C and point-to-point",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the backplane and the wire that could not be split"
+    },
+    {
+      "type": "paragraph",
+      "text": "Try before you read. Imagine two ordinary outputs tied to the same wire, one sending a one and the other sending a zero. There is no referee inside the wire: current leaves one output and enters the other through the path of least resistance. The result is not a logical tie, it is heat. Before discussing protocol, the problem is electrical."
+    },
+    {
+      "type": "paragraph",
+      "text": "The first way out was the [open collector](https://en.wikipedia.org/wiki/Open_collector). The output only pulls the wire low and a pull-up resistor restores the high level, so two outputs tied together never fight: whoever pulls, pulls. The price is speed, because the resistor and the wire capacitance form a time constant and the rise is slow. That solution survives today in [I²C](https://en.wikipedia.org/wiki/I2C), with two wires and pull-up resistors."
+    },
+    {
+      "type": "paragraph",
+      "text": "The tri-state buffer solved the problem another way. Instead of limiting what the output may do, it adds an enable that turns the output off entirely, putting it in high impedance. Three-state logic became popular in the 1970s with the 74xx [buffer](https://en.wikipedia.org/wiki/Three-state_logic) families and became the base of backplane buses: every card on the same set of wires, each with its own enable."
+    },
+    {
+      "type": "paragraph",
+      "text": "S-100, from 1975, was the bus that popularised the microcomputer with plug-in cards. ISA, from 1981, took the idea to the IBM PC, and VMEbus, also from 1981, took it to industrial and military systems. All of them share the same design: shared wires, one driver at a time, arbitration to decide the turn and a handshake to confirm delivery."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1992 [PCI](https://en.wikipedia.org/wiki/PCI) organised the bus around a bridge and stricter timing rules. In 2003 PCI Express abandoned the shared medium and moved to differential point-to-point pairs: each device has its own link, and contention stops existing by construction. The change was not fashion. It was the signal-integrity and bandwidth bill that the shared wire could no longer pay."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: three states, one turn and a handshake"
+    },
+    {
+      "type": "paragraph",
+      "text": "The tri-state table has one more column than an ordinary buffer. With `OE` at zero, the output is `Z`, whatever the data; with `OE` at one, the output copies the data. `Z` is neither zero nor one: it is the output disconnected, with very high resistance, as if the pin were tied to nothing."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Tristate_buffer_corrected.svg/1280px-Tristate_buffer_corrected.svg.png",
+      "alt": "Symbol of a tri-state buffer with a data input, an enable input and an output that can go to high impedance",
+      "caption": "The tri-state buffer symbol: when enable is inactive the output is neither zero nor one, it is high impedance. That third state is what makes wire sharing possible.",
+      "credit": "Diagrama de buffer tri-state, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Tristate_buffer_corrected.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "On a bus, every device listens to the wire all the time, but only one may drive. Driving means raising the enable and imposing a level. If two enable at once and disagree, current crosses both output stages and the bus goes into contention. If they agree, there is no short through the supply, but the design is still wrong: a difference in delay makes them disagree for an instant, and that instant is what burns."
+    },
+    {
+      "type": "paragraph",
+      "text": "There are three possible answers to the dispute. The first is to guarantee by construction that only one speaks, with an enable driven by logic. The second is arbitration: a central arbiter takes requests, grants the turn to one and keeps the others waiting, or a daisy chain passes permission from card to card. The third is round-robin, where the grant moves in a circle so nobody starves."
+    },
+    {
+      "type": "paragraph",
+      "text": "The handshake solves the second problem, which is time. In synchronous mode a common clock marks the cycles and validity signals say when the data counts. In asynchronous mode the sender raises the request, the receiver answers with an acknowledgement and the sender drops the request, in a four-phase cycle. When the two sides have different clocks, the crossing signal needs a synchroniser, because it can change exactly on the clock edge and leave the receiver in an undefined state."
+    },
+    {
+      "type": "paragraph",
+      "text": "The alternative to a bus is the [multiplexer](https://en.wikipedia.org/wiki/Multiplexer). It centralises the choice: each source brings its own set of wires to one point and the selector decides which passes. A bus does the opposite, distributing one set of wires and leaving the choice to each device's enable. The multiplexer spends wires and concentrates logic; the bus saves wires and spreads the responsibility of not speaking out of turn."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1975",
+          "title": "S-100 brings plug-in cards to the microcomputer",
+          "text": "A backplane with shared wires and an enable per card, and the Altair 8800 becomes the example everyone copies."
+        },
+        {
+          "year": "1981",
+          "title": "ISA and VMEbus split the market",
+          "text": "ISA takes the bus to the PC and VMEbus takes it to industrial systems, each with its own arbitration and handshake."
+        },
+        {
+          "year": "1992",
+          "title": "PCI organises the bus around a bridge",
+          "text": "Stricter timing and automatic configuration, still on a shared medium with central arbitration."
+        },
+        {
+          "year": "2003",
+          "title": "PCI Express swaps the shared wire for links",
+          "text": "Differential point-to-point pairs, one link per device, and contention disappears by construction instead of by discipline."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the bus in code"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below simulates an eight-bit bus with several devices. `tri` implements the buffer, `resolve` walks the devices and says whether the bus is floating, driven by one or in conflict. On a conflict, the `short` field separates the case where values differ, which is the real short, from the case where they agree, which is still a protocol error."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// bus.js: one wire, three states, and the cost of two drivers at the same time\nfunction bitsOf(value, width) {\n  let s = '';\n  for (let i = width - 1; i >= 0; i -= 1) s += String((value >> i) & 1);\n  return s;\n}\n\nfunction tri(bit, oe) {\n  return oe ? String(bit) : 'Z';\n}\n\n// devices are { name, bits, oe }; the bus resolves what the drivers impose\nfunction resolve(devices) {\n  const driving = devices.filter((d) => d.oe);\n  if (driving.length === 0) return { state: 'float', value: 'Z', drivers: 0 };\n  if (driving.length === 1) return { state: 'ok', value: driving[0].bits, drivers: 1 };\n  const first = driving[0].bits;\n  const short = driving.some((d) => d.bits !== first);\n  return { state: 'conflict', value: 'X', drivers: driving.length, short };\n}\n\nfunction isContention(devices) {\n  return resolve(devices).state === 'conflict';\n}\n\n// fixed priority: the lowest index that asked wins, -1 when nobody asked\nfunction arbitrate(requests) {\n  for (let i = 0; i < requests.length; i += 1) if (requests[i]) return i;\n  return -1;\n}\n\n// round-robin: the grant moves past the last winner, so nobody starves\nfunction arbitrateRoundRobin(requests, last) {\n  for (let step = 1; step <= requests.length; step += 1) {\n    const i = (last + step) % requests.length;\n    if (requests[i]) return i;\n  }\n  return -1;\n}\n\n// four-phase handshake: request rises, data is taken, ack rises, request falls\nfunction handshake(cycles) {\n  const steps = [];\n  for (let t = 0; t < cycles; t += 1) {\n    const req = t % 4 === 0 || t % 4 === 1;\n    const ack = t % 4 === 1 || t % 4 === 2;\n    steps.push({ t, req, ack, data: req && !ack ? 'valid' : 'idle' });\n  }\n  return steps;\n}\n\nfunction parity(bits) {\n  let ones = 0;\n  for (const c of bits) if (c === '1') ones += 1;\n  return ones % 2;\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "The tests show the difference between the three states. `resolve([])` returns `Z`, the bus floating with no driver. `resolve` with one enabled driver returns the value and `state: 'ok'`. With two drivers of different values it returns `conflict` and `short: true`; with two equal drivers it returns `conflict` and `short: false`. The distinction matters because only the first case burns transistors, but both break the protocol."
+    },
+    {
+      "type": "paragraph",
+      "text": "The buffer count is direct. An eight-bit bus with three devices needs 3 x 8 = 24 tri-state buffers, one per bit per device. With 32 bits and eight cards, that is 256. Arbitration does not change that count, it only decides who raises the enable in each cycle, and the handshake does not change the wire count, only the number of cycles until the data counts."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from backplane to serial link"
+    },
+    {
+      "type": "paragraph",
+      "text": "Inside the computer, the memory [bus](https://en.wikipedia.org/wiki/Bus_(computing)) still exists, but it is point to point between the controller and each stick, not a shared medium with several drivers. On chip, the bus became a network on chip, with routers and links, and the arbitration problem became a packet scheduling problem. The tri-state enable survives on FPGA input and output pins and on the internal buses of small microcontrollers."
+    },
+    {
+      "type": "paragraph",
+      "text": "Outside the chip, I²C remains the cleanest example of a shared medium. Two wires, pull-ups, and the rule that everyone only pulls low: contention is impossible by construction, and speed pays the price. SPI swaps the shared medium for a select per slave, which is a multiplexer disguised as a protocol. Each choice answers a different bill of wires, speed and device count."
+    },
+    {
+      "type": "paragraph",
+      "text": "By 2026 the practical lesson is to pick the medium by the arithmetic, not by habit. A shared bus wins when devices are many, slow and close; a point-to-point link wins when the rate is high and signal integrity dominates. PCI Express won in the PC because the bill changed, and I²C survived in the sensor because its bill did not."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the sentences that sound right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is reading `Z` as zero. High impedance is not a low level: it is the absence of a driver. A receiver that reads `Z` as zero turns a floating bus into false data, and the error only shows when nobody is speaking, which is exactly when software least expects it."
+    },
+    {
+      "type": "list",
+      "items": [
+        "`Z` is neither zero nor one: it is the disconnected output, and the wire level is undefined without a pull-up or pull-down.",
+        "Two drivers with the same value are not safe: a difference in delay makes them disagree for an instant.",
+        "Tri-state is not the only way to share: open collector, multiplexer and daisy chain solve the same problem with other bills.",
+        "A bus is not always slower than a point-to-point link: it depends on device count and rate, not on the name."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trap is drawing arbitration without an initial state. What happens when nobody asks for the bus? What happens when two ask in the same cycle? Without an explicit answer, the circuit works on the bench and fails on the first corner case. The third is forgetting the turnaround time: disabling one driver and enabling the other in the same instant creates a window where both drive together."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: three devices and a sequence"
+    },
+    {
+      "type": "paragraph",
+      "text": "Build an eight-bit bus with three devices: memory M holding `00001111`, processor P holding `10101010` and peripheral D holding `11110000`. In cycle 1 only M has enable, and `resolve` returns `ok` with M's value. In cycle 2 only P has enable, and the value changes. In cycle 3 M and P enable together, and the result is `conflict` with `short: true`, because the values differ in four bits."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fix is not electrical, it is protocol. The arbiter must grant the turn to one, and the other enable must stay inactive until the transfer ends. Add the turnaround time: disabling M and enabling P in the same cycle creates an overlap window, so a real design separates the two events by at least half a cycle, and the bus pays for that in frequency."
+    },
+    {
+      "type": "paragraph",
+      "text": "Finally, the variant that does without enable. If the three devices used open collector, as in I²C, none of them could send a high level and contention would vanish: whoever pulls, pulls, and the resistor restores the high level. The price is that the bus loses the ability to tell one zero from two zeros at once, and speed drops because of the pull-up time constant. There is no free lunch, only a different bill."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "bus",
+          "text": "A set of wires shared by several devices, with rules about who may drive, when and for how long."
+        },
+        {
+          "term": "high impedance",
+          "text": "The third state of an output, in which the pin behaves like an open switch and stops influencing the wire."
+        },
+        {
+          "term": "tri-state buffer",
+          "text": "A buffer with an enable that copies the data when enabled and puts the output in high impedance when disabled."
+        },
+        {
+          "term": "arbitration",
+          "text": "The rule that decides which device gets the turn to drive the bus when more than one asks at the same time."
+        },
+        {
+          "term": "handshake",
+          "text": "A confirmation protocol between sender and receiver, synchronous or by request and acknowledgement, that says when data counts."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Players: people and institutions",
+      "items": [
+        {
+          "name": "S-100",
+          "years": "1975-1985",
+          "role": "Backplane bus",
+          "text": "Standardised the microcomputer with plug-in cards, shared wires and an enable per board, and became a synonym for an open bus."
+        },
+        {
+          "name": "ISA",
+          "years": "1981-2000",
+          "role": "PC bus",
+          "text": "Took the shared bus to the IBM PC and survived for almost two decades as the slot everyone knew."
+        },
+        {
+          "name": "VMEbus",
+          "years": "1981-",
+          "role": "Industrial bus",
+          "text": "Carried arbitration and handshake into industrial and military systems, where a bus had to keep working for decades."
+        },
+        {
+          "name": "PCI Express",
+          "years": "2003-",
+          "role": "Serial point-to-point link",
+          "text": "Replaced the shared medium with differential pairs per device, and contention ceased to exist by construction."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Experimenting with Buses and Three-State Logic",
+      "youtubeId": "_3cNcmli6xQ"
+    },
+    {
+      "type": "callout",
+      "title": "To take away",
+      "text": "A bus solves an electrical problem before a logical one: two drivers on the same wire only avoid burning because the enable really turns one of them off. The third state, arbitration and the handshake are the three parts that make it work, and each has a price. When the bill for wires and signal integrity stopped adding up, PCI Express traded the shared medium for links, and I²C kept open collector because its bill never changed."
+    }
   ]
 }

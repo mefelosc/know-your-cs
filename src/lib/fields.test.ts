@@ -32,7 +32,7 @@ function doneState(ids: string[]): ProgressState {
   return { quizBest, selfCheck: {}, viewed };
 }
 
-describe('field layer (28 campos ativos, B11 da v3)', () => {
+describe('field layer (28 campos ativos, B14 da v3)', () => {
   // B0 entrega o esqueleto: alguns campos nascem pequenos e crescem na Fase B.
   // Exceções declaradas (blueprint §6): o campo-mapa é UM bloco por definição e
   // `c-e-unix` nasce com os dois blocos de C que já existem no currículo.
@@ -48,7 +48,7 @@ describe('field layer (28 campos ativos, B11 da v3)', () => {
     const flat = FIELDS.flatMap((s) => s.blockIds);
     expect(new Set(flat).size).toBe(flat.length);
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
-    expect(flat.length).toBe(270);
+    expect(flat.length).toBe(274);
   });
 
   it('exposes stable field ids na ordem da jornada', () => {

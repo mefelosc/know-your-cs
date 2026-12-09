@@ -70,10 +70,11 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'chip', from: 6, to: 9, pt: { name: 'Do circuito ao chip', tagline: 'Tudo num cristal só, a dobra que virou profecia e a fábrica que desenha em silício.' }, en: { name: 'From circuit to chip', tagline: 'Everything on one crystal, the doubling that became a prophecy and the factory that draws on silicon.' } },
   ],
   'logica-digital': [
-    { id: 'portas', from: 0, to: 2, pt: { name: 'Portas e bits', tagline: 'Verdadeiro, falso e a convenção que guarda o sinal.' }, en: { name: 'Gates and bits', tagline: 'True, false and the convention that stores the sign.' } },
-    { id: 'aritmetica', from: 2, to: 5, pt: { name: 'Aritmética em portas', tagline: 'Somar, selecionar e calcular: o caminho até a ULA.' }, en: { name: 'Arithmetic in gates', tagline: 'Add, select and compute: the road to the ALU.' } },
-    { id: 'sequenciais', from: 5, to: 9, pt: { name: 'Circuitos sequenciais', tagline: 'Relógio, memória de 1 bit, registradores e RAM.' }, en: { name: 'Sequential circuits', tagline: 'Clock, 1-bit memory, registers and RAM.' } },
-    { id: 'representacao', from: 9, to: 11, pt: { name: 'Estado e ponto flutuante', tagline: 'Máquinas de estado e o formato que representa o real.' }, en: { name: 'State and floating point', tagline: 'State machines and the format that represents the real.' } },
+    { id: 'portas', from: 0, to: 3, pt: { name: 'Portas e bits', tagline: 'Verdadeiro, falso, a porta que constrói todas e a convenção que guarda o sinal.' }, en: { name: 'Gates and bits', tagline: 'True, false, the gate that builds them all and the convention that stores the sign.' } },
+    { id: 'aritmetica', from: 3, to: 7, pt: { name: 'Aritmética em portas', tagline: 'Somar, selecionar, calcular e enxugar: o caminho até a ULA e o mapa que corta portas.' }, en: { name: 'Arithmetic in gates', tagline: 'Add, select, compute and shrink: the road to the ALU and the map that cuts gates.' } },
+    { id: 'sequenciais', from: 7, to: 10, pt: { name: 'Circuitos sequenciais', tagline: 'Relógio, memória de 1 bit, registradores e contadores: o circuito ganha tempo.' }, en: { name: 'Sequential circuits', tagline: 'Clock, 1-bit memory, registers and counters: the circuit gains time.' } },
+    { id: 'memoria', from: 10, to: 13, pt: { name: 'Memória e barramento', tagline: 'SRAM contra DRAM, a busca por conteúdo e o fio tri-state que divide o barramento.' }, en: { name: 'Memory and bus', tagline: 'SRAM against DRAM, lookup by content and the tri-state wire that shares the bus.' } },
+    { id: 'representacao', from: 13, to: 15, pt: { name: 'Estado e ponto flutuante', tagline: 'Máquinas de estado e o formato que representa o real.' }, en: { name: 'State and floating point', tagline: 'State machines and the format that represents the real.' } },
   ],
   'programa-armazenado': [
     { id: 'arquitetura', from: 0, to: 5, pt: { name: 'A máquina e o contrato', tagline: 'Do modelo armazenado à ISA, ao código de máquina e ao boot.' }, en: { name: 'The machine and the contract', tagline: 'From the stored-program model to the ISA, machine code and boot.' } },

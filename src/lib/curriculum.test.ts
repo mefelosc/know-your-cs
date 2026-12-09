@@ -202,13 +202,14 @@ describe('curriculum integrity', () => {
     expect(f.blocks.some((b) => b.id === 'portas-logica')).toBe(false);
   });
 
-  it('logica-digital guarda 11 blocos depois de ceder o chão físico (B11)', () => {
+  it('logica-digital fecha em 15 blocos com as quatro peças do B12–B14', () => {
     const f = langs.pt.find((a) => a.id === 'logica-digital')!;
     const ids = [
-      'portas-logica', 'inteiros-complemento2', 'somadores-subtratores',
-      'multiplexadores-decodificadores', 'ula-circuitos', 'relogio-clock-sincronismo',
-      'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram',
-      'maquinas-estado', 'ponto-flutuante-ieee'
+      'portas-logica', 'portas-universais', 'inteiros-complemento2',
+      'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos',
+      'karnaugh-minimizacao', 'relogio-clock-sincronismo', 'latches-flipflops',
+      'registradores-contadores', 'memorias-sram-dram', 'memoria-associativa',
+      'barramentos-e-buffers', 'maquinas-estado', 'ponto-flutuante-ieee'
     ];
     expect(f.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.en.find((a) => a.id === 'logica-digital')!.blocks.map((b) => b.id)).toEqual(ids);

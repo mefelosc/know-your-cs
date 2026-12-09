@@ -62,7 +62,10 @@ export interface FieldMeta {
  * `eletricidade-e-circuito` e `rele-e-valvula` entraram com ele. `primeira-geracao`,
  * `embarcados-iot`, `mobile` e `computacao-quantica` nascem nos lotes seguintes;
  * `da-tecla-ao-pixel` ocupa `mapa-do-predio` desde B10 (o antigo
- * `anatomia-do-computador`).
+ * `anatomia-do-computador`). B12–B14 fecharam `logica-digital` em quinze blocos:
+ * `portas-universais` (NAND/NOR completas), `karnaugh-minimizacao`,
+ * `memoria-associativa` (CAM/TCAM) e `barramentos-e-buffers` entraram entre as
+ * peças que já existiam, e a trilha passou a cobrir [0, 15) sem buraco.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -266,7 +269,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'intro',
     unlockAfter: ['eletricidade-ao-chip'],
     icon: '🔌',
-    blockIds: ['portas-logica', 'inteiros-complemento2', 'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos', 'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'ponto-flutuante-ieee'],
+    blockIds: ['portas-logica', 'portas-universais', 'inteiros-complemento2', 'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos', 'karnaugh-minimizacao', 'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'memoria-associativa', 'barramentos-e-buffers', 'maquinas-estado', 'ponto-flutuante-ieee'],
     pt: {
       name: 'Campo 6 — Lógica digital',
       tagline: 'Portas, somadores, ULA, flip-flops, memória: a máquina ganha peças.',
