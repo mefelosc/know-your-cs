@@ -115,6 +115,21 @@ describe('chain', () => {
     ]);
   });
 
+  it('c3 costura vinte blocos em oito estações, do array ao projeto em C', () => {
+    const field = FIELDS.find((f) => f.id === 'c3')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([2, 3, 3, 3, 1, 3, 3, 2]);
+    expect(trilhas.map((t) => t.to)).toEqual([2, 5, 8, 11, 12, 15, 18, 20]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[2].blockIds).toEqual([
+      'hash-dinamica',
+      'analise-amortizada',
+      'ordenacao-algoritmos'
+    ]);
+    expect(trilhas[6].blockIds).toEqual(['dp-greedy', 'backtracking-e-poda', 'fluxo-np-pratica']);
+    expect(trilhas[7].blockIds).toEqual(['benchmark-e-perfil', 'algoritmos-em-c']);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

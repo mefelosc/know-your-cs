@@ -429,6 +429,56 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c3')!.unlockAfter).toEqual(['c2']);
   });
 
+  it('c3 abre a Parte 3 em vinte blocos, do array ao projeto em C (B29–B30)', () => {
+    const f = langs.pt.find((a) => a.id === 'c3')!;
+    const ids = [
+      'estruturas-lineares', 'pilhas-filas-deques', 'recursao', 'busca-binaria-divisao',
+      'two-pointers', 'hash-dinamica', 'analise-amortizada', 'ordenacao-algoritmos',
+      'arvores-binarias-bst', 'heaps-prioridade', 'arvores-avancadas', 'algoritmos-strings',
+      'grafos-travessia', 'union-find', 'grafos-avancados', 'dp-greedy',
+      'backtracking-e-poda', 'fluxo-np-pratica', 'benchmark-e-perfil', 'algoritmos-em-c'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c3')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a memória explícita do C entra no primeiro bloco, e cada novo bloco tem seu pai
+    expect(pc('estruturas-lineares')).toEqual(['estruturas-essenciais', 'c-ponteiros-memoria']);
+    expect(pc('analise-amortizada')).toEqual(['hash-dinamica']);
+    expect(pc('ordenacao-algoritmos')).toContain('analise-amortizada');
+    expect(pc('backtracking-e-poda')).toEqual(['dp-greedy']);
+    expect(pc('benchmark-e-perfil')).toEqual(['fluxo-np-pratica']);
+    expect(pc('algoritmos-em-c')).toEqual(['benchmark-e-perfil']);
+    // a matemática do c1 nunca entra em requires: o trilho é mathJustInTime
+    const c1ids = new Set(langs.pt.find((a) => a.id === 'c1')!.blocks.map((b) => b.id));
+    for (const b of f.blocks) {
+      for (const r of b.requires ?? []) expect(c1ids.has(r), `${b.id} requires ${r}`).toBe(false);
+      for (const m of b.mathJustInTime ?? []) expect(c1ids.has(m), `${b.id}: ${m}`).toBe(true);
+    }
+    for (const b of f.blocks) {
+      expect(b.kind, b.id).toBeTruthy();
+      expect(b.part, b.id).toBe(3);
+      expect([5, 6], b.id).toContain(b.layer);
+      expect(b.asOf, b.id).toBe('2026-12');
+      expect(b.predecessor?.before.pt.length, b.id).toBeGreaterThan(80);
+      expect(b.aiLab?.pitfalls.pt.length, b.id).toBe(3);
+      const cmd = b.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${b.id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${b.id}: require`).toBe(false);
+      if (['mecanismo', 'ferramenta', 'projeto'].includes(b.kind!)) {
+        expect(b.rebuild?.runtime, b.id).toBe('js');
+        expect(b.rebuild?.tests?.length, b.id).toBeGreaterThanOrEqual(10);
+      }
+    }
+    // a análise amortizada é teoria, mas também reconstrói: a dobra medida
+    expect(f.blocks.find((b) => b.id === 'analise-amortizada')!.rebuild?.tests?.length).toBeGreaterThanOrEqual(10);
+    expect(f.blocks.find((b) => b.id === 'algoritmos-em-c')!.layer).toBe(6);
+    expect(f.blocks.find((b) => b.id === 'algoritmos-em-c')!.kind).toBe('projeto');
+    expect(f.blocks.find((b) => b.id === 'algoritmos-em-c')!.era).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'hash-dinamica')!.blackBoxesPaid).toEqual(['hash-conteudo']);
+    // o unlocked do campo seguinte não mudou de porta
+    expect(FIELDS.find((x) => x.id === 'c10')!.unlockAfter).toEqual(['c3']);
+  });
+
   it('C7 is the 12-block database field, model before SQL (7A)', () => {
     const c7 = langs.pt.find((a) => a.id === 'c7')!;
     const ids = [

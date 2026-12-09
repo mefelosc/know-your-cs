@@ -78623,5 +78623,1030 @@
       "title": "A promissória paga",
       "text": "`python` é um programa em C: lexer, parser, compilador, laço de avaliação e objetos com `ob_refcnt`. O `__pycache__` guarda o bytecode, o `dis` mostra as instruções, o `getrefcount` mostra as referências. Quando alguém disser que Python é mágica, você mostra a pilha."
     }
+  ],
+  "analise-amortizada": [
+    {
+      "type": "lede",
+      "text": "Você mede `list.append` num laço de um milhão e o tempo por inserção fica plano. Mesmo assim, uma dessas chamadas copiou o array inteiro para um bloco maior. As duas coisas são verdadeiras ao mesmo tempo, e o nome que as concilia é custo amortizado: a conta não é por operação isolada, é pelo pior total de uma sequência."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: o array de tamanho fixo e o programa que adivinha",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: tamanho, capacidade e fator de crescimento",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: contar cópias em C e em Python",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: hash, Union-Find e tempo real",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: o vetor que cresce e a conta que ninguém fazia"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1957, um programa em [Fortran](https://pt.wikipedia.org/wiki/Fortran) declarava o tamanho de cada [arranjo](https://pt.wikipedia.org/wiki/Arranjo_(computa%C3%A7%C3%A3o)) e recebia exatamente aquela memória. Se o arquivo de entrada tivesse uma linha a mais do que o previsto, o programa não crescia: ele estourava. A solução da época era adivinhar alto, reservar dez mil posições para guardar trezentas e conviver com o desperdício."
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro passo para sair da adivinhação não foi um array que cresce, foi uma estrutura que dispensa memória contígua. A lista ligada da [Lisp](https://pt.wikipedia.org/wiki/Lisp) de 1958 guarda cada elemento num par alocado sob demanda, e crescer é só apontar o último par para um novo. O preço mudou de lugar: em vez de copiar, você paga um ponteiro por elemento e perde a aritmética de índices que a [memória cache](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_cache) adora."
+    },
+    {
+      "type": "paragraph",
+      "text": "O array que cresce sozinho apareceu quando a memória passou a ser pedida em tempo de execução. A função `realloc` do C, das primeiras versões da linguagem, devolve um bloco maior e copia o conteúdo antigo quando não consegue esticar o mesmo bloco no lugar. Com essa peça, qualquer programador podia escrever o padrão que hoje está escondido em `std::vector`, em `list` do Python e em `ArrayList`: quando enche, pede o dobro e copia."
+    },
+    {
+      "type": "paragraph",
+      "text": "Durante vinte anos o padrão foi folclore: todo mundo sabia que dobrar era barato, ninguém conseguia dizer exatamente por quê. Em 1985, Robert Tarjan publicou a análise que batizou as três formas de provar a mesma coisa, o método agregado, o método contábil e o método do potencial, e mostrou que a conta valia para muito mais do que arrays. É essa organização que o resto do bloco segue."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: tamanho, capacidade e o fator que decide tudo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um array dinâmico tem dois números, e confundi-los é a origem de quase todo erro de conta. O tamanho é quantos elementos existem; a capacidade é quantas posições foram reservadas. Enquanto o tamanho for menor que a capacidade, inserir é escrever numa casa livre, com custo constante. Quando os dois se igualam, não há casa livre: é preciso alocar um bloco maior, copiar os elementos antigos e liberar o velho."
+    },
+    {
+      "type": "paragraph",
+      "text": "O custo dessa cópia é o tamanho atual. A pergunta que decide a análise é o que acontece depois: o fator de crescimento. Se a capacidade nova é o dobro da antiga, as cópias acontecem nos tamanhos 1, 2, 4, 8 e assim por diante. Somando todas as cópias até n inserções, a série geométrica para em menos de 2n. O total é linear, então cada inserção custa, em média, uma constante."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Dsa_hash_table.svg/1280px-Dsa_hash_table.svg.png",
+      "alt": "Diagrama de uma tabela de dispersão com baldes apontando para listas de pares chave e valor",
+      "caption": "Cada balde é uma lista de pares. Quando a tabela enche, o redimensionamento percorre todos os baldes: o custo dessa inserção é O(n), e é a sequência que continua O(1) por inserção. A mesma figura vale para o array, que também precisa mover tudo para um bloco maior.",
+      "credit": "Amit6, tabela de dispersão com encadeamento, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Dsa_hash_table.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com essa soma na mão, o método agregado é só dividir: n inserções custam no máximo 3n operações, a escrita de cada uma mais as cópias, logo o custo por inserção é limitado por 3. Não há probabilidade nenhuma nessa frase. O pior caso de uma inserção isolada continua sendo n; o que muda é o pior caso de uma sequência."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1958",
+          "title": "Lisp e a lista ligada",
+          "text": "McCarthy e o grupo do MIT trocam o array contíguo por pares alocados sob demanda, e crescer deixa de exigir uma cópia do bloco inteiro."
+        },
+        {
+          "year": "1973",
+          "title": "O `realloc` do C",
+          "text": "A biblioteca do C ganha `malloc`, `free` e `realloc`, e o array dinâmico fica a poucas linhas de distância de qualquer programa."
+        },
+        {
+          "year": "1985",
+          "title": "Tarjan nomeia a análise",
+          "text": "O artigo Amortized Computational Complexity organiza os métodos agregado, contábil e do potencial, e a conta do array ganha vocabulário."
+        },
+        {
+          "year": "1998",
+          "title": "`std::vector` e o padrão dobrado",
+          "text": "A biblioteca padrão do C++ fixa `push_back` com custo amortizado constante, e o comportamento vira contrato escrito em vez de detalhe de implementação."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: contar as cópias em C e em Python"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa faz a experiência que prova a conta: insere um milhão de elementos num array que dobra e conta quantas cópias aconteceram. Repare que ele não mede tempo de relógio, mede trabalho. Rode e olhe a razão entre cópias e inserções, que fica perto de 1,05 e não cresce com n."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n\n/* Append one value; return how many ints were copied, or (size_t)-1 on OOM. */\nstatic size_t inserir(int **dados, size_t *capacidade, size_t usado, int valor) {\n    size_t copias = 0;\n    if (usado == *capacidade) {\n        size_t nova = *capacidade ? *capacidade * 2 : 1;\n        int *bloco = realloc(*dados, nova * sizeof *bloco);\n        if (bloco == NULL) {\n            return (size_t)-1;\n        }\n        *dados = bloco;\n        *capacidade = nova;\n        copias = usado;\n    }\n    (*dados)[usado] = valor;\n    return copias;\n}\n\nint main(void) {\n    int *dados = NULL;\n    size_t capacidade = 0, usado = 0, copias = 0;\n    for (int i = 0; i < 1000000; i++) {\n        size_t c = inserir(&dados, &capacidade, usado, i);\n        if (c == (size_t)-1) {\n            free(dados);\n            return 1;\n        }\n        copias += c;\n        usado++;\n    }\n    printf(\"insercoes=%zu copias=%zu capacidade=%zu razao=%.3f\\n\",\n           usado, copias, capacidade, (double)copias / (double)usado);\n    free(dados);\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em C, o array é um ponteiro para `int` mais dois contadores, e o crescimento é um `realloc` só. A função `inserir` devolve quantos elementos foram copiados e usa o valor máximo de `size_t` como sinal de falha, e o `main` checa esse retorno antes de somar. Sem essa checagem, um `NULL` vira segmentation fault na primeira escrita, e o programa passa a mentir sobre o próprio custo."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "\"\"\"Count the copies of two growth policies; no timing, only work.\"\"\"\n\n\ndef simular(insercoes, passo):\n    capacidade = 0\n    usado = 0\n    copias = 0\n    while usado < insercoes:\n        if usado == capacidade:\n            nova = capacidade * 2 if passo == 0 else capacidade + passo\n            capacidade = nova or 1\n            copias += usado\n        usado += 1\n    return copias, capacidade\n\n\nfor passo in (0, 1):\n    copias, capacidade = simular(1000, passo)\n    rotulo = \"dobra\" if passo == 0 else \"passo fixo\"\n    print(f\"{rotulo}: copias={copias} capacidade={capacidade} razao={copias / 1000:.3f}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em Python, `list.append` já faz o crescimento, mas o fator não é 2: o CPython soma cerca de um oitavo da capacidade, o que desperdiça menos memória e copia um pouco mais. O programa abaixo simula os dois fatores e imprime a razão de cópias por inserção. Com dobra, a razão fica em 1,023; com passo fixo, ela salta para 499,5 no mesmo laço de mil inserções."
+    },
+    {
+      "type": "paragraph",
+      "text": "O contraste entre os dois números é a matéria inteira. O mesmo número de inserções, o mesmo volume de dados no fim, e um total de cópias que difere por um fator de 488. Trocar a política de crescimento não muda o custo de uma inserção sortuda, muda a ordem de grandeza do trabalho total."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: do hash ao tempo real"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é a [tabela de dispersão](https://pt.wikipedia.org/wiki/Tabela_de_dispers%C3%A3o) que o bloco anterior abriu. Quando o fator de carga passa de um limite, a tabela aloca o dobro de baldes e recoloca todas as chaves. A inserção que dispara o crescimento custa O(n), e a sequência inteira custa O(1) por inserção. Sem essa conta, ninguém ousaria crescer a tabela."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é a compressão de caminho no Union-Find: cada busca achata a árvore e o custo amortizado por operação fica no inverso da função de Ackermann, praticamente constante. É o mesmo raciocínio de créditos, aplicado a ponteiros em vez de cópias. A terceira é a concatenação de strings: construir um texto com `+=` num laço é o caso do passo fixo disfarçado, e o total vira quadrático."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta aplicação é o oposto: sistemas com prazo. Um `append` amortizado constante ainda tem um passo de O(n), e num sistema de tempo real esse passo é uma falha de prazo. Por isso o dicionário do Redis cresce de forma incremental, movendo alguns baldes por operação, e por isso alguns alocadores trabalham com páginas em vez de blocos contíguos. Amortizado é uma promessa sobre o total, não sobre cada chamada."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quinta é de leitura de código alheio. Quando você vê `reserve` numa biblioteca, `capacity` num objeto ou `growth factor` numa configuração, o autor está negociando entre memória desperdiçada e cópias. Saber a conta permite discutir o número com argumento, em vez de repetir o padrão que estava no projeto anterior."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre custo médio"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quase toda discussão sobre amortizado cabe em quatro frases, e cada uma esconde uma confusão diferente. A primeira é a mais comum e a que mais custa caro em entrevista."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"Amortizado é a média dos casos\". Não é. A média supõe uma distribuição de entradas; o amortizado é uma garantia sobre qualquer sequência, inclusive a pior. Não há sorte na conta, há soma telescopada.",
+        "\"Se o pior caso é O(n), não posso usar\". Pode, desde que você saiba quando o passo caro chega. Se o sistema tem prazo por operação, ele é um problema real; se tem prazo por lote, desaparece na soma.",
+        "\"Crescer de 10 em 10 economiza memória\". Economiza no pico e cobra em cópias: o total vira quadrático. O fator constante é o que separa economia de memória de um programa que não termina.",
+        "\"`reserve` é otimização prematura\". Quando o tamanho é conhecido, reservar remove as cópias e o pico de memória dupla. É a otimização com melhor razão entre esforço e ganho nesse tipo de código."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é de vocabulário: antes de dizer que uma operação é cara, diga se você está falando de uma chamada ou de uma sequência. Quase toda discordância sobre desempenho começa aí, e quase toda medição honesta separa as duas coisas antes de comparar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o array instrumentado em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground implementa sete funções. `normalizar` aceita `'dobra'`, `'passo'` ou um objeto com `tipo` e `passo`, para que os testes comparem políticas sem repetir código. `proximaCapacidade` é a regra de crescimento: zero começa em um, e depois ou dobra ou soma o passo."
+    },
+    {
+      "type": "paragraph",
+      "text": "`simular` é o coração: percorre as inserções, copia quando enche e guarda um diário com capacidade, uso e cópias por passo. Com esse diário, `piorPasso` devolve a maior cópia de uma vez e `mediaCopias` devolve a razão do método agregado. Os testes menores são os que você consegue conferir no papel, como oito inserções que copiam sete elementos."
+    },
+    {
+      "type": "paragraph",
+      "text": "`potencial` é a função que faz a conta fechar: Phi igual a duas vezes o uso menos a capacidade. `provaPotencial` soma o custo amortizado passo a passo e confere o telescópio: a soma dos amortizados é igual às cópias mais o potencial final. Rode com mil inserções dobrando e o maior amortizado sai 3; troque para passo fixo e ele sai 1001."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "custo amortizado",
+          "text": "Média por operação no pior caso de uma sequência, sem supor distribuição de entradas. Não é média estatística e não promete nada sobre uma chamada isolada."
+        },
+        {
+          "term": "método agregado",
+          "text": "Somar o custo de n operações e dividir por n. É o mais direto e o que menos exige imaginação, mas não serve quando a sequência mistura estruturas diferentes."
+        },
+        {
+          "term": "método contábil",
+          "text": "Cobrar um preço fixo por operação e guardar o troco como crédito. Quando a operação cara chega, o crédito acumulado paga a conta sem estourar o orçamento."
+        },
+        {
+          "term": "método do potencial",
+          "text": "Definir uma função que mede a energia guardada na estrutura. O custo amortizado é o custo real mais a variação do potencial, e a soma telescopa."
+        },
+        {
+          "term": "fator de crescimento",
+          "text": "A razão entre a capacidade nova e a antiga. Constante maior que 1 dá série geométrica; soma constante dá série aritmética e custo quadrático."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Robert Tarjan",
+          "years": "n. 1948",
+          "role": "Organizou a análise amortizada",
+          "text": "Publicou em 1985 o artigo que deu nome aos três métodos e mostrou que a conta valia para estruturas muito além do array, das splay trees ao Union-Find."
+        },
+        {
+          "name": "Guido van Rossum",
+          "years": "n. 1956",
+          "role": "Autor do Python",
+          "text": "Escolheu para `list` um crescimento de cerca de um oitavo, trocando menos desperdício de memória por mais cópias. É a razão pela qual a razão de cópias do Python é maior que a do vetor do C++."
+        },
+        {
+          "name": "Bjarne Stroustrup",
+          "years": "n. 1950",
+          "role": "Criador do C++",
+          "text": "Levou o array que cresce para a biblioteca padrão como `std::vector`, com `push_back` amortizado constante e `reserve` para quem sabe o tamanho de antemão."
+        },
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Autor do C",
+          "text": "A biblioteca do C deu ao programador a primeira forma portátil de pedir um bloco maior e copiar o conteúdo, que é a peça de que todo array dinâmico depende."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Array Dinâmico (com análise amortizada) [Estrutura de Dados]",
+      "youtubeId": "_dvxrMwzyX0"
+    },
+    {
+      "type": "callout",
+      "title": "A conta que fecha",
+      "text": "Dobrar dá O(1) amortizado porque as cópias formam 1, 2, 4, 8 até n, uma série geométrica cuja soma é menor que 2n. Somar uma constante k dá O(n) amortizado porque as cópias formam k, 2k, 3k até n, uma série aritmética de soma n ao quadrado dividido por k. O método que você escolhe para provar isso muda o texto, não o resultado."
+    }
+  ],
+  "backtracking-e-poda": [
+    {
+      "type": "lede",
+      "text": "Oito rainhas num tabuleiro de xadrez, nenhuma atacando a outra. Um programa que experimenta todas as combinações tem dezesseis milhões de tabuleiros para visitar; o mesmo problema, com uma linha de poda, fecha em 2057 chamadas. A diferença não está na velocidade da máquina, está na ordem em que o programa decide desistir."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: um tabuleiro de xadrez e a explosão combinatória",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: escolher, explorar e desescolher",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: contar nós em C e em Python",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: SAT, escalonamento e expressões",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: das oito damas ao retrocesso com nome"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1848, o enxadrista Max Bezzel mandou para uma revista de xadrez uma pergunta simples de enunciar e difícil de responder: como colocar oito rainhas num tabuleiro comum sem que nenhuma ataque outra. Dois anos depois, Franz Nauck generalizou para n rainhas e publicou as 92 soluções do caso de oito. O problema nasceu resolvido à mão e virou o exemplo padrão de [backtracking](https://pt.wikipedia.org/wiki/Backtracking)."
+    },
+    {
+      "type": "paragraph",
+      "text": "O método manual tem três gestos: colocar uma rainha na primeira casa que não é atacada, descer para a linha seguinte e, quando não existe casa livre, retirar a última rainha e tentar a próxima coluna dela. Nada é copiado e nada é recalculado do zero. O tabuleiro é o estado, e voltar atrás é apagar uma marca."
+    },
+    {
+      "type": "paragraph",
+      "text": "A palavra retrocesso entrou no vocabulário de computação nos anos 1950, com Derrick Henry Lehmer descrevendo buscas que voltam para trás. Em 1960, A. H. Land e A. G. Doig publicaram a [ramificação e limite](https://pt.wikipedia.org/wiki/Branch_and_bound), que troca a pergunta 'esta escolha é possível' por 'esta escolha ainda pode bater o recorde'. Em 1965, Solomon Golomb e Leonard Baumert escreveram o artigo que organizou o retrocesso como método geral."
+    },
+    {
+      "type": "paragraph",
+      "text": "Hoje a mesma ideia sustenta os solucionadores de [SAT](https://pt.wikipedia.org/wiki/Problema_de_satisfatibilidade_booleana) que provam teoremas e os pacotes de programação por restrições que escalam turnos de hospital. O que mudou foi a qualidade da poda: um solucionador moderno passa a maior parte do tempo provando que galhos não têm solução, não procurando soluções."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: escolher, explorar e desescolher"
+    },
+    {
+      "type": "paragraph",
+      "text": "A busca com retrocesso percorre uma árvore de recursão em que cada nível é uma decisão. O estado guarda o que já foi decidido (quais colunas e diagonais estão ocupadas), e cada chamada faz três coisas: escolhe um valor, explora o que vem depois e desescolhe ao voltar. O espaço de busca é o conjunto de todas as decisões possíveis antes de qualquer poda."
+    },
+    {
+      "type": "paragraph",
+      "text": "A poda é uma prova de inviabilidade feita antes de descer: se a coluna já tem rainha, nenhuma solução passa por ali, e o galho inteiro pode ser descartado. Em soma de subconjuntos existem duas provas diferentes: a soma já passou do alvo, ou a soma mais tudo o que resta ainda não chega no alvo. Cada uma descarta uma família de subconjuntos sem examinar nenhum deles."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Wordoku_puzzle_solution.svg/1280px-Wordoku_puzzle_solution.svg.png",
+      "alt": "Grade de um Sudoku de letras já resolvida, com nove linhas e nove colunas preenchidas",
+      "caption": "Um Sudoku é o mesmo problema com três restrições ao mesmo tempo: linha, coluna e bloco. Cada célula é uma decisão, e a poda é verificar as três restrições antes de escrever. O tabuleiro resolvido acima é o resultado de uma busca que quase nunca precisou desfazer.",
+      "credit": "Oceans, solução de um Sudoku de letras, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Wordoku_puzzle_solution.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Vale medir o tamanho do estrago evitado. Sem poda, oito rainhas exigem oito escolhas por linha em oito linhas, ou seja, 8 elevado a 8, mais de dezesseis milhões de arranjos. Com as três restrições verificadas antes de descer, a árvore fica com 2057 nós e produz as mesmas 92 soluções. O resultado é idêntico; o trabalho é quatro ordens de grandeza menor."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1848",
+          "title": "Bezzel propõe as oito rainhas",
+          "text": "A pergunta aparece numa revista de xadrez e vira passatempo de matemáticos, com soluções encontradas à mão e conferidas por simetria."
+        },
+        {
+          "year": "1950",
+          "title": "Lehmer fala em retrocesso",
+          "text": "O vocabulário de busca que volta para trás entra na computação, descrevendo programas que desfazem a última escolha em vez de recomeçar."
+        },
+        {
+          "year": "1960",
+          "title": "Land e Doig publicam a ramificação e limite",
+          "text": "O limite superior vira ferramenta de poda: um galho que não pode bater o recorde atual é descartado sem ser explorado."
+        },
+        {
+          "year": "1965",
+          "title": "Golomb e Baumert formalizam o método",
+          "text": "O artigo Backtrack Programming organiza escolha, teste de viabilidade e retrocesso num algoritmo único, com prova de que nenhuma solução se perde."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: contar nós em C e em Python"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa resolve as oito rainhas e imprime três números: soluções, nós visitados e podas aplicadas. Não há cronômetro, e isso é de propósito: contagem de nós é determinística, então dois programas diferentes podem ser comparados sem depender da máquina."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\n#define N 8\n\nstatic int usa_coluna[N];\nstatic int usa_soma[2 * N];\nstatic int usa_diferenca[2 * N];\nstatic long nos, podas, solucoes;\n\nstatic void explorar(int linha) {\n    nos++;\n    if (linha == N) {\n        solucoes++;\n        return;\n    }\n    for (int c = 0; c < N; c++) {\n        if (usa_coluna[c] || usa_soma[linha + c] || usa_diferenca[linha - c + N - 1]) {\n            podas++;\n            continue;\n        }\n        usa_coluna[c] = 1;\n        usa_soma[linha + c] = 1;\n        usa_diferenca[linha - c + N - 1] = 1;\n        explorar(linha + 1);\n        usa_coluna[c] = 0;\n        usa_soma[linha + c] = 0;\n        usa_diferenca[linha - c + N - 1] = 0;\n    }\n}\n\nint main(void) {\n    explorar(0);\n    printf(\"solucoes=%ld nos=%ld podas=%ld\\n\", solucoes, nos, podas);\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três vetores de marcação bastam. `usa_coluna` guarda as colunas ocupadas, `usa_soma` guarda as diagonais que descem para a direita e `usa_diferenca` guarda as que descem para a esquerda, indexadas por linha mais coluna e por linha menos coluna mais n menos um. Marcar é escrever 1, desescolher é escrever 0, e nenhuma cópia de tabuleiro acontece."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "\"\"\"Subset sum with two cuts and a node counter.\"\"\"\n\n\ndef subconjuntos(valores, alvo):\n    ordenado = sorted(valores, reverse=True)\n    nos = 0\n    podas = 0\n    achado = None\n    escolhidos = []\n\n    def explorar(i, soma):\n        nonlocal nos, podas, achado\n        nos += 1\n        if soma == alvo:\n            if achado is None:\n                achado = list(escolhidos)\n            return\n        if i == len(ordenado) or soma > alvo:\n            podas += 1\n            return\n        if soma + sum(ordenado[i:]) < alvo:\n            podas += 1\n            return\n        escolhidos.append(ordenado[i])\n        explorar(i + 1, soma + ordenado[i])\n        escolhidos.pop()\n        explorar(i + 1, soma)\n\n    explorar(0, 0)\n    return achado, nos, podas\n\n\nprint(subconjuntos([3, 34, 4, 12, 5, 2], 9))\nprint(subconjuntos([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 39))\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa faz a soma de subconjuntos com as duas podas e imprime a solução, os nós e as podas. Para o conjunto de seis números e alvo 9, ele acha `[5, 4]` em 19 nós; a enumeração cega das 64 máscaras também acha, com 64 nós. A razão entre os dois números é o que a poda comprou."
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare que a poda não muda a resposta, muda o caminho. Se você remover a linha que testa o resto, o programa continua correto e fica mais lento; se remover a linha que testa a coluna ocupada, ele fica errado e passa a aceitar tabuleiros com ataque. Essa assimetria é a diferença entre otimizar e quebrar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: SAT, escalonamento e expressões"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é a prova automática. Um solucionador de SAT é um retrocesso com uma poda sofisticada chamada propagação unitária: quando uma cláusula fica com uma única literal possível, ela é fixada e o resto é simplificado. O [problema de satisfatibilidade booleana](https://pt.wikipedia.org/wiki/Problema_de_satisfatibilidade_booleana) foi o primeiro problema provado NP-completo, e é resolvido na prática por busca com poda."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é a otimização inteira. Pacotes de programação linear inteira usam ramificação e limite com relaxações: resolvem a versão contínua, olham o valor ótimo e, se ele não pode bater o melhor inteiro já encontrado, descartam o galho. Turnos de enfermagem, rotas e carteiras de investimento saem desse mesmo esqueleto."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é a leitura de expressões regulares. Muitos motores implementam `a.*b` com retrocesso, e uma expressão mal escrita pode levar tempo exponencial. A correção clássica é trocar a busca com retrocesso por uma máquina de estados que simula todos os caminhos ao mesmo tempo, que é o que motores como o RE2 fazem."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é o oposto: quando a poda não é suficiente. O próximo bloco trata dos problemas em que ninguém conhece algoritmo polinomial e a resposta prática é aceitar a exponencial com poda ou trocar por uma aproximação. Reconhecer o limite é parte de escolher a ferramenta."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro formas de podar errado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quase todo bug de retrocesso é uma das quatro coisas abaixo. A primeira é a mais comum em código escrito à mão e a mais difícil de ver no teste pequeno."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"Esqueci de desescolher\". A marcação fica ligada depois do retorno e o galho irmão herda um estado que não é dele. O sintoma é uma contagem de soluções menor que a real, e o teste com n pequeno costuma passar.",
+        "\"Podo depois de explorar\". Verificar a viabilidade dentro do laço, depois de chamar a recursão, desperdiça exatamente o trabalho que a poda deveria evitar. O programa continua correto e continua lento.",
+        "\"Podo com um limite que não é limite\". Descartar um galho porque a soma parcial já passou do alvo é seguro; descartar porque ela ficou maior que um recorde que ainda pode ser batido não é. Poda errada perde solução sem avisar.",
+        "\"Guardo a solução por referência\". Se a lista de escolhas é compartilhada, a solução salva muda quando a busca volta. Copiar no momento em que a solução é encontrada é obrigatório."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é de disciplina: toda poda precisa de uma frase que a justifique, do tipo 'se a soma já passou, somar mais só aumenta'. Se você não consegue escrever essa frase, o que você tem não é poda, é chute, e o teste que passa hoje pode esconder a solução perdida de amanhã."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: os dois solucionadores em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground tem quatro funções. `rainhas` mantém três vetores de marcação e devolve soluções, nós e podas; `rainhasIngenuo` gera todas as combinações de colunas e só valida no fim, para que o contraste apareça no mesmo teste. Os números esperados são 92 soluções e 2057 nós para oito rainhas."
+    },
+    {
+      "type": "paragraph",
+      "text": "`subconjuntos` ordena os valores do maior para o menor e aplica as duas provas antes de descer: soma maior que o alvo, e soma mais o resto menor que o alvo. A ordem decrescente não é enfeite: ela faz a soma crescer rápido e transforma o corte por excesso em algo que acontece cedo. `subconjuntosIngenuo` percorre todas as máscaras de zero a 2 elevado a n menos um."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo teste de `rainhas(4)`, que tem duas soluções e cabe no papel. Depois compare `rainhas(8)` com `rainhasIngenuo(6)`: a versão sem poda já perde feio num tabuleiro menor. Só então mexa em `subconjuntos`, onde a diferença é mais fácil de explicar e mais difícil de sentir."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "espaço de busca",
+          "text": "O conjunto de todas as decisões possíveis antes de qualquer poda. É uma propriedade do problema, não do algoritmo, e muda quando você muda a representação."
+        },
+        {
+          "term": "poda",
+          "text": "Descartar um galho inteiro com uma prova de que nenhuma solução passa por ele. Sem prova, não é poda: é aposta, e aposta perde solução."
+        },
+        {
+          "term": "retrocesso",
+          "text": "Desfazer a última decisão ao voltar da recursão, restaurando o estado exato que existia antes de escolher. É o gesto que permite compartilhar o mesmo tabuleiro entre todos os galhos."
+        },
+        {
+          "term": "ramificação e limite",
+          "text": "Também chamada de branch and bound. Poda por limite: compara o melhor que aquele galho pode produzir com o melhor resultado já encontrado e descarta o galho quando não pode vencer."
+        },
+        {
+          "term": "árvore de recursão",
+          "text": "A forma da busca: cada nível é uma decisão e cada nó é um estado parcial. Contar nós é medir o trabalho sem depender do relógio da máquina."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Max Bezzel",
+          "years": "1848",
+          "role": "Propôs as oito rainhas",
+          "text": "Publicou o problema em 1848 numa revista de xadrez, sem imaginar que ele viraria o exemplo canônico de busca com retrocesso um século depois."
+        },
+        {
+          "name": "Franz Nauck",
+          "years": "1850",
+          "role": "Generalizou e contou as soluções",
+          "text": "Em 1850 estendeu o problema para n rainhas e publicou as 92 soluções do caso de oito, que continuam sendo o gabarito usado nos testes deste bloco."
+        },
+        {
+          "name": "Ailsa Land",
+          "years": "1960",
+          "role": "Publicou a ramificação e limite com A. G. Doig",
+          "text": "Mostrou como usar um limite para descartar famílias inteiras de soluções, ideia que sustenta os pacotes de otimização até hoje."
+        },
+        {
+          "name": "Solomon Golomb",
+          "years": "1965",
+          "role": "Formalizou o retrocesso",
+          "text": "Com Leonard Baumert, publicou em 1965 o artigo Backtrack Programming, que descreve o método com prova de completude e dá nome ao que os programas já faziam."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Leetcode 51 - Problema das N Rainhas - Explicado",
+      "youtubeId": "rDXn8qI0Y_4"
+    },
+    {
+      "type": "callout",
+      "title": "A regra do galho",
+      "text": "Toda poda precisa de uma frase que a justifique e de um teste que a contradiga. No tabuleiro, a frase é 'coluna e diagonais ocupadas não têm solução'; na soma, é 'passou do alvo' ou 'nem somando o resto chega'. O resto é implementação, e a contagem de nós é o único juiz honesto do ganho."
+    }
+  ],
+  "benchmark-e-perfil": [
+    {
+      "type": "lede",
+      "text": "Todo mundo tem uma teoria sobre qual linha é lenta. Quase toda teoria está errada, e o custo do erro é uma tarde reescrevendo código que respondia por 2% do tempo. Medir é mais barato do que adivinhar, e medir direito é mais difícil do que parece: o relógio tem ruído, o compilador apaga trabalho e o gráfico bonito pode estar mostrando a função errada."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: o palpite que erra e a medição que mente",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: relógio, aquecimento e amostragem",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: cronometrar em C e em Python",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: antes de otimizar e no CI",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do palpite ao amostrador"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1974, Donald Knuth escreveu a frase que todo mundo cita e quase ninguém leu no contexto: otimização prematura é a raiz de todos os males. Ele falava de trocar clareza por eficiência sem medir, e a parte seguinte da frase é a que importa: meça, e só então decida. Meio século depois, a frase continua sendo citada para justificar tanto o excesso quanto a preguiça."
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro instrumento foi o contador. Programas dos anos 1960 e 1970 inseriam incrementos em pontos estratégicos e imprimiam o total no fim, o que media a contagem de eventos e não o tempo. No Unix dessa época já existia uma chamada de sistema que amostrava o contador de programa em intervalos regulares, e o resultado era um mapa de onde o programa passava o tempo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1982, Susan Graham, Peter Kessler e Marshall McKusick publicaram o `gprof`, que juntou duas medidas num relatório só: o perfil plano, com o tempo de cada função, e o grafo de chamadas, com quem chamava quem. Pela primeira vez dava para ver que uma função barata era chamada um milhão de vezes por uma função cara, e que o problema estava na chamada."
+    },
+    {
+      "type": "paragraph",
+      "text": "A medição de tempo ganhou base sólida em 2001, quando a POSIX padronizou o `clock_gettime` com um relógio monotônico que não anda para trás quando o sistema ajusta a hora. Em 2009 o `perf` entrou no Linux e juntou amostragem, contadores de hardware e símbolos do kernel numa ferramenta só. Em 2011, Brendan Gregg publicou o gráfico de chamas, que transformou uma pilha de amostras numa imagem legível."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: relógio, aquecimento e amostragem"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira decisão é qual tempo medir. O tempo de parede é o que o usuário sente, e inclui espera por disco, rede e escalonador. O tempo de CPU é o que o processo consumiu da [unidade central de processamento](https://pt.wikipedia.org/wiki/Unidade_central_de_processamento), e não conta a espera. Para comparar duas implementações, o tempo de CPU é mais estável; para decidir se o programa é rápido o bastante, o tempo de parede é o que vale. E o relógio precisa ser o monotônico, porque o relógio de calendário pode saltar quando o sistema sincroniza a hora."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é quantas vezes medir e como resumir. Uma execução só captura o estado da máquina naquele instante: cache frio, outro processo competindo, frequência do processador mudando. A prática é aquecer uma vez para pagar o custo de carregar páginas e preencher caches, medir muitas repetições e olhar a distribuição. A média é sensível a um único valor absurdo; a mediana e o p95 contam a história que interessa, porque dizem o que acontece no caso típico e no caso ruim."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é onde medir. O perfil por amostragem interrompe o programa em intervalos regulares, por exemplo 99 vezes por segundo, e guarda a pilha de chamadas inteira. Cada função da pilha recebe tempo inclusivo, porque estava na pilha quando a amostra chegou; só a função do topo recebe tempo exclusivo, porque era ela que estava executando. Somar as amostras por pilha dá o formato dobrado, uma linha por caminho, com a contagem no fim."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/SortingAlgoComp.png/960px-SortingAlgoComp.png",
+      "alt": "Gráfico de barras comparando o tempo de execução de vários algoritmos de ordenação",
+      "caption": "Cada barra é uma medição resumida. O gráfico esconde o que o relatório não mostra: tamanho da entrada, máquina, número de repetições e se houve aquecimento. Sem esses quatro dados, a comparação vale para a figura e não para o seu problema.",
+      "credit": "GanKeyu, comparação de tempo entre algoritmos de ordenação, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:SortingAlgoComp.png"
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta decisão é a que mais arruína benchmark sem que ninguém perceba: a eliminação de código morto. Se o resultado de um laço não é usado, o [compilador](https://pt.wikipedia.org/wiki/Compilador) tem o direito de apagar o laço inteiro, e o tempo medido é o tempo de não fazer nada. A defesa é consumir o resultado: imprimir, guardar numa variável `volatile` ou usar uma barreira de compilador. Sem isso, o `-O2` pode transformar uma função de um segundo em zero microssegundos."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1974",
+          "title": "Knuth escreve sobre otimização prematura",
+          "text": "O artigo sobre `go to` defende medir antes de trocar clareza por velocidade, e a frase é citada fora do contexto até hoje."
+        },
+        {
+          "year": "1982",
+          "title": "`gprof` junta perfil e grafo de chamadas",
+          "text": "O relatório passa a mostrar tempo por função e quem chama quem, o que revela o custo escondido nas chamadas."
+        },
+        {
+          "year": "2001",
+          "title": "POSIX padroniza o relógio monotônico",
+          "text": "O `clock_gettime` com `CLOCK_MONOTONIC` dá uma base de tempo que não anda para trás quando o sistema ajusta a hora."
+        },
+        {
+          "year": "2011",
+          "title": "O gráfico de chamas vira padrão",
+          "text": "Brendan Gregg publica o formato que desenha pilhas agregadas como retângulos, e a leitura do perfil passa a ser visual."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: cronometrar em C e em Python"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa em C mede sete repetições do mesmo trabalho, ordena as amostras e imprime a mediana e o p95. O resultado vai para uma variável `volatile` global, que é a forma mais simples de dizer ao compilador que aquele valor tem efeito observável e não pode ser descartado. Sem essa linha, o `-O2` apagaria o laço inteiro."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <stdlib.h>\n#include <time.h>\n\n#define REPETICOES 7\n#define N 20000\n\n/* volatile keeps the optimiser from deleting the whole loop. */\nstatic volatile unsigned long pico;\n\nstatic unsigned long trabalho(unsigned long n) {\n    unsigned long acc = 0;\n    for (unsigned long i = 1; i <= n; i++) {\n        acc += i * i;\n    }\n    return acc;\n}\n\nstatic double agora(void) {\n    struct timespec t;\n    clock_gettime(CLOCK_MONOTONIC, &t);\n    return (double)t.tv_sec + (double)t.tv_nsec / 1e9;\n}\n\nint main(void) {\n    double amostras[REPETICOES];\n    for (int r = 0; r < REPETICOES; r++) {\n        double inicio = agora();\n        pico = trabalho(N);\n        amostras[r] = (agora() - inicio) * 1e6;\n    }\n    for (int i = 1; i < REPETICOES; i++) {\n        for (int j = i; j > 0 && amostras[j - 1] > amostras[j]; j--) {\n            double t = amostras[j - 1];\n            amostras[j - 1] = amostras[j];\n            amostras[j] = t;\n        }\n    }\n    printf(\"mediana=%.2f us p95=%.2f us resultado=%lu\\n\",\n           amostras[REPETICOES / 2], amostras[REPETICOES - 1], pico);\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare no que o programa não faz: não imprime dentro do laço, não mede uma vez só e não compara com outra máquina. As três decisões são o que separa um número de um experimento. A ordenação manual existe para não depender de `qsort` e para deixar claro que o resumo é sobre amostras ordenadas."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "\"\"\"Time one workload, then report a distribution instead of a number.\"\"\"\n\nimport statistics\nimport time\n\nREPETICOES = 7\nN = 20000\n\n\ndef trabalho(n):\n    return sum(i * i for i in range(1, n + 1))\n\n\namostras = []\nresultado = 0\nfor _ in range(REPETICOES):\n    inicio = time.perf_counter()\n    resultado = trabalho(N)\n    amostras.append((time.perf_counter() - inicio) * 1e6)\n\namostras.sort()\nprint(f\"mediana={statistics.median(amostras):.2f} us media={statistics.mean(amostras):.2f} us\")\nprint(f\"p95={amostras[-1]:.2f} us resultado={resultado}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em Python, `time.perf_counter` é o relógio monotônico de maior resolução disponível na biblioteca padrão, e `statistics.median` faz o resumo. O programa imprime mediana, média e p95, e a diferença entre os três é o assunto: numa máquina calma eles ficam próximos; numa máquina com ruído, a média sobe e a mediana não."
+    },
+    {
+      "type": "paragraph",
+      "text": "O mesmo cuidado vale para comparar `-O0` e `-O2`. Compilar com otimização não acelera tudo por igual: o `-O2` apaga variáveis, vetoriza laços e embute constantes, então o código que você mede não é o código que você escreveu. Se a diferença entre os dois níveis for enorme, desconfie do benchmark antes de comemorar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: antes de otimizar e no CI"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é a ordem de trabalho. Antes de mexer numa linha, o perfil responde qual função responde pela maior parte do tempo. Se 80% do tempo está em uma função de biblioteca, otimizar o seu laço não muda nada. A [complexidade de tempo](https://pt.wikipedia.org/wiki/Complexidade_de_tempo) diz o que cresce; o perfil diz onde dói na instância real."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é o teste de regressão de desempenho. Guardar a mediana e o p95 de um cenário no [teste de desempenho](https://pt.wikipedia.org/wiki/Teste_de_desempenho) do projeto permite que a integração contínua avise quando uma mudança piora o número. O teste precisa de tolerância, porque a máquina de CI é compartilhada, e precisa rodar sempre no mesmo cenário."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o perfilamento contínuo em produção. Em vez de reproduzir o problema na sua máquina, o amostrador roda com 1% de sobrecarga no servidor e manda as pilhas agregadas para um serviço. É assim que se descobre que o tempo está numa consulta ao banco e não na função que você suspeitava, e é a mesma ideia do `perf` levada para o servidor."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é a leitura de contadores. Além do tempo, o `perf stat` mostra ciclos, instruções por ciclo, falhas de cache e branches mal previstos. Um programa com poucas instruções por ciclo costuma estar esperando memória, e nenhuma mudança de algoritmo resolve isso. A lei de Amdahl entra aqui: otimizar 10% do tempo não dá ganho de 10% se o resto não acompanhar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro formas de medir o nada"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quase todo benchmark que mente erra em um destes quatro pontos. O primeiro é o mais comum em relatório de projeto e o mais fácil de detectar com uma segunda execução."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"A média deu 12% mais rápido\". Com uma execução por versão, a diferença é ruído. Repita, olhe a distribuição e compare medianas com o mesmo cenário e a mesma máquina.",
+        "\"Rodei uma vez e deu X\". A primeira execução paga carregamento de páginas, cache frio e inicialização de bibliotecas. Aqueça antes de medir e descarte a primeira amostra.",
+        "\"Compilei com `-O0` para medir melhor\". Você mediu um programa que ninguém executa. Meça com a flag que vai para produção e confira se o resultado continua sendo consumido.",
+        "\"O laço roda em 0,000 s\". Quase certo o compilador apagou o laço por eliminação de código morto. Consuma o resultado e meça de novo antes de acreditar no zero."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é de método: escreva a pergunta antes do experimento, escolha a métrica que responde à pergunta e registre as condições junto com o número. Um benchmark sem máquina, sem tamanho de entrada e sem número de repetições não é um resultado, é uma anedota. E anedota não sobrevive à primeira revisão."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o leitor de perfil em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground tem seis funções. `lerAmostras` entende o formato dobrado: cada linha é uma pilha separada por ponto e vírgula, e o último campo é a contagem de amostras. `hotspots` percorre as pilhas somando tempo inclusivo em todos os quadros e exclusivo apenas na folha, e devolve a tabela ordenada pelo inclusivo."
+    },
+    {
+      "type": "paragraph",
+      "text": "`percentil` usa posto mais próximo, que é a definição mais fácil de justificar: com quatro valores, o p50 é o segundo; com vinte, o p95 é o décimo nono. `resumo` devolve média, mediana e p95 juntos, para que a diferença apareça na mesma linha. `semOutliers` aplica a cerca de Tukey e `dobrar` devolve a pilha no formato que o agregador consome."
+    },
+    {
+      "type": "paragraph",
+      "text": "Os números do exemplo são propositalmente pequenos: `main` tem 25 de inclusivo e 5 de exclusivo, `work` tem 20 e 8, `hash` tem 12 e 12. Em `[10, 11, 12, 13, 1000]` a média é 209,2 e a mediana é 12. Se você olhar só a média, o outlier conta a história; se olhar a mediana e o p95, ele aparece como o que é."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "tempo de parede",
+          "text": "O tempo que o usuário espera, incluindo disco, rede e escalonador. É o que importa para a experiência e o mais ruidoso para comparar implementações."
+        },
+        {
+          "term": "relógio monotônico",
+          "text": "Relógio que só avança, mesmo quando o sistema ajusta a hora do calendário. É a base correta para medir duração e o que `CLOCK_MONOTONIC` oferece."
+        },
+        {
+          "term": "perfil por amostragem",
+          "text": "Interromper o programa em intervalos regulares e guardar a pilha de chamadas. Custa pouco e mostra onde o tempo passa, sem instrumentar cada função."
+        },
+        {
+          "term": "tempo exclusivo",
+          "text": "O tempo em que a função estava no topo da pilha, executando o próprio corpo. Somado por função, é o que aponta o trabalho que realmente acontece ali."
+        },
+        {
+          "term": "eliminação de código morto",
+          "text": "A remoção, pelo compilador, de trabalho cujo resultado ninguém lê. É a razão pela qual um benchmark sem consumo do resultado mede o nada."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Donald Knuth",
+          "years": "1974",
+          "role": "Formulou a regra da otimização prematura",
+          "text": "No artigo de 1974 defendeu medir antes de trocar clareza por velocidade, e a frase virou o argumento mais citado e menos lido da engenharia de software."
+        },
+        {
+          "name": "Susan L. Graham",
+          "years": "1982",
+          "role": "Coautora do `gprof`",
+          "text": "No `gprof`, juntou perfil plano e grafo de chamadas e mostrou que o custo pode estar em quem chama e não em quem executa."
+        },
+        {
+          "name": "Ingo Molnar",
+          "years": "2009",
+          "role": "Levou o `perf` para o Linux",
+          "text": "O amostrador que entrou no kernel juntou contadores de hardware, símbolos e pilhas numa ferramenta que qualquer pessoa pode rodar."
+        },
+        {
+          "name": "Brendan Gregg",
+          "years": "2011",
+          "role": "Criou o gráfico de chamas",
+          "text": "Publicou o formato que desenha pilhas agregadas como retângulos e tornou a leitura de perfil uma habilidade visual."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Utilização da Função Clock() do C/C++ - BubbleSort x QuickSort",
+      "youtubeId": "NpAM9tlZmus"
+    },
+    {
+      "type": "callout",
+      "title": "A pergunta antes do número",
+      "text": "Um número de tempo sem a pergunta, a máquina, o tamanho da entrada e o número de repetições não é medição, é anedota. Escreva a pergunta, escolha a métrica, aqueça, repita e resuma com mediana e p95. Se o resultado for zero, desconfie do compilador antes de comemorar."
+    }
+  ],
+  "algoritmos-em-c": [
+    {
+      "type": "lede",
+      "text": "O campo inteiro cabe em três linhas de Python: `dict`, `heapq` e `deque`. Em C, as mesmas três estruturas custam cem linhas, dois `malloc` por nó e uma decisão explícita sobre quem libera cada bloco. O projeto fecha o campo provando que você sabe onde o custo mora e onde o vazamento aparece quando a abstração sai do caminho."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: procurar sem varrer e ordenar sem ordenar",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: dispersão, heap e fila de largura",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: o programa em C e o equivalente em Python",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: sistemas reais e sanitizadores",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: dispersão, heap e largura em três décadas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1953, Hans Peter Luhn escreveu num memorando da IBM a ideia que resolve o problema de procurar sem varrer: calcular um número a partir da chave e usar esse número como índice. Duas chaves diferentes podem cair no mesmo índice, e a solução que ele descreveu foi guardar as colisões numa lista encadeada, que é o [encadeamento separado](https://pt.wikipedia.org/wiki/Tabela_de_dispers%C3%A3o) usado até hoje."
+    },
+    {
+      "type": "paragraph",
+      "text": "A outra metade da ideia, guardar tudo dentro do próprio array com sondagem, foi descrita nos anos 1950 em trabalhos da IBM e apareceu em forma publicada no livro de Kenneth Iverson de 1962. A pergunta que ficou para a década seguinte foi quando crescer: com fator de carga alto a busca degrada, e a resposta prática é realocar o dobro e recolocar tudo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1959, Edward F. Moore publicou a busca em largura como método para achar o caminho mais curto num labirinto, e em 1961 C. Y. Lee aplicou a mesma ideia ao roteamento de circuitos. A [busca em largura](https://pt.wikipedia.org/wiki/Busca_em_largura) explora o grafo em camadas, e a fila é o que garante que a camada k seja visitada antes da camada k mais um."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1964, J. W. J. Williams publicou o algoritmo 232, o heapsort, que guarda o menor elemento na raiz de uma árvore completa representada por um array. O heap binário é a estrutura que responde 'qual é o menor' sem ordenar nada, e é a peça que falta para a fila de prioridade. Em C, as três estruturas dependem do mesmo contrato: quem aloca, quem libera e quando."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: dispersão, heap e fila de largura"
+    },
+    {
+      "type": "paragraph",
+      "text": "A tabela de dispersão é um array de baldes e uma função que transforma chave em índice. No encadeamento separado, cada balde é uma lista de nós, e inserir é caminhar a lista, atualizar se a chave existe ou pendurar um nó novo na frente. O fator de carga, que é o tamanho dividido pelo número de baldes, diz quando a lista média ficou longa demais e a tabela precisa crescer."
+    },
+    {
+      "type": "paragraph",
+      "text": "O heap binário é um array lido como árvore completa. O pai do índice i está em (i menos 1) dividido por 2, o filho esquerdo em 2i mais 1 e o direito em 2i mais 2. Subir e descer trocando com o pai ou com o filho certo mantém a propriedade em tempo logarítmico, e construir o heap de baixo para cima custa tempo linear, não n log n. Para ordenar, o heapsort usa a versão máxima do heap: a raiz guarda o maior, e trocá-la com o fim produz ordem crescente."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Lee_wave_4.png/960px-Lee_wave_4.png",
+      "alt": "Quatro quadros de um labirinto em que a fronteira de exploração se espalha em ondas a partir da origem",
+      "caption": "A onda do algoritmo de Lee é a busca em largura desenhada: cada anel é uma camada de distância. A fila garante que o anel k seja processado inteiro antes do anel k mais um, e é por isso que a primeira vez que um vértice é alcançado já é a distância mínima.",
+      "credit": "Stannic, onda do algoritmo de Lee num labirinto, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Lee_wave_4.png"
+    },
+    {
+      "type": "paragraph",
+      "text": "A busca em largura usa uma fila, e em C a fila é um array com dois índices, começo e fim. Enquanto começo for menor que fim, retira-se o vértice da frente e empilham-se os vizinhos ainda não visitados no fim. O array de distâncias começa em menos um e marca a origem com zero, e cada vizinho novo recebe a distância do pai mais um."
+    },
+    {
+      "type": "paragraph",
+      "text": "A parte que o Python esconde é a posse. Quem chama `tabela_poe` não recebe o nó: o nó pertence à tabela, e só `tabela_libera` pode devolvê-lo ao sistema. Se uma inserção falha no meio do caminho, o código precisa desfazer o que já alocou antes de devolver o erro, e é aí que a maioria dos vazamentos nasce. [Gerenciamento de memória](https://pt.wikipedia.org/wiki/Gerenciamento_de_mem%C3%B3ria) em C é isso: cada `malloc` tem um dono e um momento de liberação."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1953",
+          "title": "Luhn descreve a dispersão com encadeamento",
+          "text": "O memorando da IBM propõe calcular um índice a partir da chave e guardar as colisões em lista, resolvendo a busca sem varrer a coleção."
+        },
+        {
+          "year": "1959",
+          "title": "Moore publica a busca em largura",
+          "text": "O algoritmo do labirinto explora o grafo em camadas e entrega a distância mínima em arestas, com uma fila garantindo a ordem."
+        },
+        {
+          "year": "1964",
+          "title": "Williams publica o heapsort",
+          "text": "O algoritmo 232 guarda o menor na raiz de uma árvore completa representada por array e ordena sem memória auxiliar."
+        },
+        {
+          "year": "2002",
+          "title": "Valgrind entra em cena",
+          "text": "O validador de memória transforma vazamento e leitura inválida em linha de código e contagem de bytes, e passa a caber na rotina de teste."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: o programa em C e o equivalente em Python"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo tem as três estruturas num arquivo só e imprime três linhas: a tabela, o heap ordenado e as distâncias. Compile com `gcc -Wall -Wextra -std=c11` e rode; depois rode de novo sob `valgrind --leak-check=full` e confira que o resumo diz zero bytes perdidos."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\n#define BALDES 8\n#define VERTICES 5\n\ntypedef struct No {\n    char chave[16];\n    int valor;\n    struct No *proximo;\n} No;\n\ntypedef struct {\n    No *baldes[BALDES];\n    size_t tamanho;\n    size_t colisoes;\n} Tabela;\n\nstatic unsigned long hash_djb2(const char *texto) {\n    unsigned long h = 5381;\n    for (const unsigned char *p = (const unsigned char *)texto; *p != '\\0'; p++) {\n        h = ((h << 5) + h) ^ *p;\n    }\n    return h;\n}\n\nstatic void tabela_inicia(Tabela *t) {\n    for (size_t i = 0; i < BALDES; i++) {\n        t->baldes[i] = NULL;\n    }\n    t->tamanho = 0;\n    t->colisoes = 0;\n}\n\nstatic int tabela_poe(Tabela *t, const char *chave, int valor) {\n    size_t i = hash_djb2(chave) % BALDES;\n    for (No *n = t->baldes[i]; n != NULL; n = n->proximo) {\n        if (strcmp(n->chave, chave) == 0) {\n            n->valor = valor;\n            return 1;\n        }\n    }\n    No *novo = malloc(sizeof *novo);\n    if (novo == NULL) {\n        return 0;\n    }\n    snprintf(novo->chave, sizeof novo->chave, \"%s\", chave);\n    novo->valor = valor;\n    novo->proximo = t->baldes[i];\n    if (t->baldes[i] != NULL) {\n        t->colisoes++;\n    }\n    t->baldes[i] = novo;\n    t->tamanho++;\n    return 1;\n}\n\nstatic int tabela_pega(const Tabela *t, const char *chave, int *saida) {\n    for (const No *n = t->baldes[hash_djb2(chave) % BALDES]; n != NULL; n = n->proximo) {\n        if (strcmp(n->chave, chave) == 0) {\n            *saida = n->valor;\n            return 1;\n        }\n    }\n    return 0;\n}\n\nstatic void tabela_libera(Tabela *t) {\n    for (size_t i = 0; i < BALDES; i++) {\n        No *n = t->baldes[i];\n        while (n != NULL) {\n            No *proximo = n->proximo;\n            free(n);\n            n = proximo;\n        }\n        t->baldes[i] = NULL;\n    }\n    t->tamanho = 0;\n}\n\nstatic void heap_desce(int *h, size_t n, size_t i) {\n    for (;;) {\n        size_t esquerda = 2 * i + 1;\n        size_t direita = esquerda + 1;\n        size_t maior = i;\n        if (esquerda < n && h[esquerda] > h[maior]) {\n            maior = esquerda;\n        }\n        if (direita < n && h[direita] > h[maior]) {\n            maior = direita;\n        }\n        if (maior == i) {\n            return;\n        }\n        int t = h[i];\n        h[i] = h[maior];\n        h[maior] = t;\n        i = maior;\n    }\n}\n\nstatic size_t heap_ordena(int *h, size_t n) {\n    for (size_t i = n / 2; i > 0; i--) {\n        heap_desce(h, n, i - 1);\n    }\n    size_t restante = n;\n    while (restante > 1) {\n        int t = h[0];\n        h[0] = h[restante - 1];\n        h[restante - 1] = t;\n        restante--;\n        heap_desce(h, restante, 0);\n    }\n    return n;\n}\n\nstatic const int VIZINHOS[] = {1, 2, 0, 3, 0, 3, 1, 2, 4, 3};\nstatic const size_t INICIO[] = {0, 2, 4, 6, 9, 10};\n\nstatic int bfs(int origem, int *distancia) {\n    int *fila = malloc(VERTICES * sizeof *fila);\n    if (fila == NULL) {\n        return 0;\n    }\n    for (size_t i = 0; i < VERTICES; i++) {\n        distancia[i] = -1;\n    }\n    size_t comeco = 0, fim = 0;\n    distancia[origem] = 0;\n    fila[fim++] = origem;\n    while (comeco < fim) {\n        int u = fila[comeco++];\n        for (size_t k = INICIO[u]; k < INICIO[u + 1]; k++) {\n            int v = VIZINHOS[k];\n            if (distancia[v] == -1) {\n                distancia[v] = distancia[u] + 1;\n                fila[fim++] = v;\n            }\n        }\n    }\n    free(fila);\n    return 1;\n}\n\nint main(void) {\n    Tabela t;\n    tabela_inicia(&t);\n    const char *chaves[] = {\"ana\", \"bia\", \"caio\", \"duda\", \"edu\"};\n    for (size_t i = 0; i < 5; i++) {\n        if (!tabela_poe(&t, chaves[i], (int)i)) {\n            tabela_libera(&t);\n            return 1;\n        }\n    }\n    int valor = -1;\n    int achou = tabela_pega(&t, \"bia\", &valor);\n    printf(\"chaves=%zu colisoes=%zu bia=%d achou=%d\\n\", t.tamanho, t.colisoes, valor, achou);\n\n    int heap[6] = {5, 3, 8, 1, 9, 2};\n    heap_ordena(heap, 6);\n    printf(\"heap:\");\n    for (size_t i = 0; i < 6; i++) {\n        printf(\" %d\", heap[i]);\n    }\n    printf(\"\\n\");\n\n    int distancia[VERTICES];\n    if (!bfs(0, distancia)) {\n        tabela_libera(&t);\n        return 1;\n    }\n    printf(\"bfs:\");\n    for (size_t i = 0; i < VERTICES; i++) {\n        printf(\" %d\", distancia[i]);\n    }\n    printf(\"\\n\");\n\n    tabela_libera(&t);\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três detalhes carregam o programa. `tabela_inicia` zera os baldes e os contadores, porque `malloc` não zera nada. `heap_ordena` constrói um heap máximo de baixo para cima e depois troca a raiz com o último, reduzindo o tamanho; trocar a raiz de um heap máximo com o fim é o que faz a saída sair crescente. E `bfs` aloca a fila, devolve zero se a alocação falhar e libera antes de sair, inclusive no caminho de erro do `main`."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "\"\"\"The same three structures with the batteries included.\"\"\"\n\nimport heapq\nfrom collections import deque\n\ntabela = {}\nfor indice, chave in enumerate([\"ana\", \"bia\", \"caio\", \"duda\", \"edu\"]):\n    tabela[chave] = indice\n\nheap = []\nfor valor in [5, 3, 8, 1, 9, 2]:\n    heapq.heappush(heap, valor)\nordenado = [heapq.heappop(heap) for _ in range(len(heap))]\n\nadjacencia = {0: [1, 2], 1: [0, 3], 2: [0, 3], 3: [1, 2, 4], 4: [3]}\ndistancia = {0: 0}\nfila = deque([0])\nwhile fila:\n    u = fila.popleft()\n    for v in adjacencia[u]:\n        if v not in distancia:\n            distancia[v] = distancia[u] + 1\n            fila.append(v)\n\nprint(f\"chaves={len(tabela)} bia={tabela['bia']}\")\nprint(f\"heap: {' '.join(str(v) for v in ordenado)}\")\nprint(f\"bfs: {' '.join(str(distancia[v]) for v in sorted(distancia))}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O equivalente em Python tem dez linhas e nenhuma decisão de memória. `dict` faz o encadeamento, `heapq` mantém o heap e `deque` dá a fila com `popleft` em tempo constante. O programa imprime os mesmos números, e é justamente essa igualdade de saída que mostra o que a linguagem escondeu: a alocação, a liberação e o tratamento de falha."
+    },
+    {
+      "type": "paragraph",
+      "text": "A comparação honesta não é de velocidade, é de responsabilidade. O C deixa você escolher a representação, controlar o número de alocações e ver o custo de cada decisão. O Python deixa você escrever a solução em três linhas e confiar que alguém já pagou esse preço. Saber qual dos dois você quer é a diferença entre usar a ferramenta e ser usado por ela."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: sistemas reais e sanitizadores"
+    },
+    {
+      "type": "paragraph",
+      "text": "As três estruturas aparecem em sistemas que você usa todos os dias. O dicionário do Redis é uma tabela de dispersão com crescimento incremental; o índice hash do PostgreSQL guarda ponteiros em baldes; o `dict` do Python é uma tabela aberta com sondagem; e o heap aparece nos escalonadores, nos compactadores e no `priority_queue` da biblioteca padrão do C++."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda aplicação é o [ponteiro](https://pt.wikipedia.org/wiki/Ponteiro_(programa%C3%A7%C3%A3o)) como contrato. Uma função que recebe `Tabela *` não sabe se o chamador vai liberar; uma que devolve `No *` transfere a posse e precisa dizer isso no comentário. Bibliotecas grandes escrevem essas regras num cabeçalho e as repetem no `man`, porque um `free` no lugar errado derruba o processo."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o valgrind no lugar do teste manual. `valgrind --leak-check=full ./programa` mostra cada bloco perdido com a pilha de chamadas que o alocou, e o `-fsanitize=address` do GCC faz o mesmo em tempo de execução com menos lentidão. Nenhum dos dois substitui o teste de correção, mas os dois pegam a classe de bug que o teste de correção não vê."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é de método: o mesmo núcleo escrito em C e em JavaScript, como no playground, permite comparar o que cada ambiente cobra. O JavaScript tem coletor de lixo e não deixa você esquecer o `free`; o C deixa, e cobra na forma de vazamento. O [benchmark](https://pt.wikipedia.org/wiki/Teste_de_desempenho) do bloco anterior é o que diz se a troca valeu."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: cinco formas de perder memória"
+    },
+    {
+      "type": "paragraph",
+      "text": "O compilador não avisa sobre vazamento, e o teste de correção passa mesmo com ele. As cinco armadilhas abaixo são as que aparecem em quase toda implementação de primeira viagem."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"Libero no fim, então está tudo bem\". O caminho de erro também precisa liberar. Se a terceira inserção falha, as duas primeiras já alocaram e o `return 1` vaza as duas.",
+        "\"Guardo o próximo antes de liberar\". `free(n)` e depois `n->proximo` lê memória liberada. O próximo tem de ser copiado para uma variável antes do `free`, como no `tabela_libera`.",
+        "\"Reaproveito o iterador depois de remover\". Remover no meio de uma lista encadeada invalida o ponteiro do nó removido. Guarde o anterior e o próximo antes de mexer.",
+        "\"A fila tem sempre espaço\". Em BFS com grafo, cada vértice entra na fila uma vez, então o tamanho máximo é o número de vértices. Alocar menos que isso escreve fora do bloco.",
+        "\"O heap começa no índice 1\". A aritmética de pai e filho muda entre índice 0 e índice 1. Misturar as duas convenções quebra a propriedade sem erro de compilação."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é de rotina: rode o programa sob valgrind antes de dizer que terminou, e leia o resumo mesmo quando tudo parece certo. 'All heap blocks were freed' é a única frase que prova que a conta fechou, e ela custa um comando."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o mesmo núcleo no navegador"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground implementa o núcleo do projeto em JavaScript, com a mesma API do C. `hashString` é a djb2, `novaTabela` cria os baldes, `inserir` e `buscar` fazem o encadeamento e contam colisões, e `fatorCarga` com `maiorBalde` medem a saúde da tabela. Os testes usam quatro baldes e cinco chaves, que forçam colisão de propósito."
+    },
+    {
+      "type": "paragraph",
+      "text": "A parte do heap tem `empurrar`, `topo`, `desempilhar` e `ordenarComHeap`. A subida troca com o pai enquanto ele for maior, a descida troca com o menor filho, e o caso de heap vazio devolve nulo em vez de estourar. A parte do grafo tem `bfs`, com fila e índice de início em vez de `shift`, e `caminho`, que reconstrói a trilha pelo vetor de anteriores."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelos testes de `hashString` e de `buscar`, que são os mais fáceis de conferir à mão. Depois faça o heap ordenar uma lista de seis valores e, por fim, a BFS do grafo de cinco vértices. Quando os treze testes passarem, você tem em JavaScript exatamente o que o programa em C faz com `malloc` e `free`."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "tabela de dispersão",
+          "text": "Array de baldes mais uma função que transforma chave em índice. Resolve busca, inserção e remoção em tempo constante médio, com pior caso linear no tamanho do balde."
+        },
+        {
+          "term": "encadeamento separado",
+          "text": "Cada balde é uma lista de nós. A colisão não expulsa ninguém: o nó novo entra na frente da lista e a busca percorre até achar a chave."
+        },
+        {
+          "term": "fator de carga",
+          "text": "O tamanho dividido pelo número de baldes. Quando passa de um limite, a busca degrada e a tabela precisa crescer e recolocar todas as chaves."
+        },
+        {
+          "term": "heap binário",
+          "text": "Árvore completa guardada num array, com o menor na raiz. Subir e descer mantêm a propriedade em tempo logarítmico e construir o heap custa tempo linear."
+        },
+        {
+          "term": "busca em largura",
+          "text": "Travessia que explora o grafo em camadas usando uma fila. A primeira vez que um vértice é alcançado já é a distância mínima em arestas."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Hans Peter Luhn",
+          "years": "1953",
+          "role": "Descreveu a dispersão com encadeamento",
+          "text": "O memorando da IBM propôs calcular índices a partir de chaves e resolver colisões em lista, base de toda tabela hash moderna."
+        },
+        {
+          "name": "Edward F. Moore",
+          "years": "1959",
+          "role": "Publicou a busca em largura",
+          "text": "Descreveu a travessia em camadas como solução para o caminho mais curto em labirintos, com a fila garantindo a ordem."
+        },
+        {
+          "name": "J. W. J. Williams",
+          "years": "1964",
+          "role": "Publicou o heapsort",
+          "text": "O algoritmo 232 mostrou que uma árvore completa cabe num array e que o menor pode ficar na raiz sem ordenar o resto."
+        },
+        {
+          "name": "Julian Seward",
+          "years": "2002",
+          "role": "Autor do valgrind",
+          "text": "A ferramenta transformou vazamento de memória em linha de código e contagem de bytes, e tornou a verificação uma rotina de teste."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Curso de Programação C | Como implementar uma TABELA HASH com lista encadeada na prática? | aula 261",
+      "youtubeId": "26Lf1t0Rywc"
+    },
+    {
+      "type": "callout",
+      "title": "A conta da memória",
+      "text": "Cada `malloc` tem um dono e um momento de liberação, inclusive no caminho de erro. Cada vértice entra na fila da BFS uma vez, então a fila cabe no número de vértices. Cada índice do heap segue a mesma convenção do começo ao fim. Se as três frases valem, o valgrind fecha em zero e o projeto está pronto."
+    }
   ]
 }

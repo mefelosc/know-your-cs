@@ -96,7 +96,13 @@ export interface FieldMeta {
  * abrindo `c2` por dentro: `interpretador-por-dentro` entra logo depois de
  * `python-basico` e paga as duas promissórias do campo (`python-sobre-c` e
  * `interpretador-python`), levando a escada de `python oi.py` ao lexer, ao parser,
- * ao bytecode e ao `ceval`. O atlas fecha a rodada com 304 blocos.
+ * ao bytecode e ao `ceval`. B29–B30 abrem a Parte 3 pelo campo `c3`, que cresce de
+ * 16 para 20 blocos: `analise-amortizada` entra depois de `hash-dinamica` e paga a
+ * conta da dobra, `backtracking-e-poda` entra depois de `dp-greedy`, e a dupla
+ * `benchmark-e-perfil` + `algoritmos-em-c` fecha o campo medindo antes de otimizar
+ * e reconstruindo hash, heap e BFS em C com dono explícito de memória. O campo
+ * segue a promessa do título — em C primeiro, depois em Python — em cada
+ * `predecessor` e cada `aiLab`. O atlas fecha a rodada com 308 blocos.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -532,7 +538,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'core',
     unlockAfter: ['c2'],
     icon: '🧩',
-    blockIds: ['estruturas-lineares', 'pilhas-filas-deques', 'recursao', 'busca-binaria-divisao', 'two-pointers', 'hash-dinamica', 'ordenacao-algoritmos', 'arvores-binarias-bst', 'heaps-prioridade', 'arvores-avancadas', 'algoritmos-strings', 'grafos-travessia', 'union-find', 'grafos-avancados', 'dp-greedy', 'fluxo-np-pratica'],
+    blockIds: ['estruturas-lineares', 'pilhas-filas-deques', 'recursao', 'busca-binaria-divisao', 'two-pointers', 'hash-dinamica', 'analise-amortizada', 'ordenacao-algoritmos', 'arvores-binarias-bst', 'heaps-prioridade', 'arvores-avancadas', 'algoritmos-strings', 'grafos-travessia', 'union-find', 'grafos-avancados', 'dp-greedy', 'backtracking-e-poda', 'fluxo-np-pratica', 'benchmark-e-perfil', 'algoritmos-em-c'],
     pt: {
       name: 'Campo 13 — Algoritmos e estruturas',
       tagline: 'Em C primeiro, depois em Python: hash, heap e grafo do zero.',
