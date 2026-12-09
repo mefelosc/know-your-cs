@@ -80906,5 +80906,497 @@
       "title": "O caminho inteiro",
       "text": "Texto vira token, token vira árvore, árvore vira valor contra um ambiente. Cada etapa descarta algo que a próxima não precisa: o lexer descarta espaço, o parser descarta pontuação, o avaliador descarta a forma. Quem entende o que cada etapa joga fora entende por que o interpretador de brinquedo e o motor do navegador são o mesmo desenho com tamanhos diferentes."
     }
+  ],
+  "permissoes-e-usuarios": [
+    {
+      "type": "lede",
+      "text": "Todo arquivo em [Unix](https://pt.wikipedia.org/wiki/Unix) carrega um contrato de três linhas: quem é o dono, qual grupo tem acesso e o que sobra para os outros. São nove bits, e o `chmod 755` que você digita é só a forma curta de escrevê-los. O bloco reconstrói o avaliador que o kernel executa a cada abertura de arquivo, e mostra por que um 777 numa pasta compartilhada não é generosidade, é a demolição do contrato."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: o primeiro computador com dois donos ao mesmo tempo",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: doze bits, três classes e quatro dígitos",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: chmod, umask e o mesmo arquivo em dois terminais",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: daemon, contêiner e o 403 da API",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: quando o computador ganhou mais de um dono"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos anos 1950 o computador tinha um usuário por vez. Você reservava a máquina, entregava o baralho de cartões perfurados e voltava no dia seguinte para buscar a listagem. A pergunta \"quem é você\" não existia, porque havia uma pessoa só no console e ela era, na prática, o operador de plantão."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [tempo compartilhado](https://pt.wikipedia.org/wiki/Tempo_compartilhado) mudou isso. O CTSS, demonstrado em 1961 no IBM 709, colocou vários terminais na mesma máquina e alternou a CPU entre eles. Com duas pessoas dentro do computador ao mesmo tempo, o problema deixa de ser eletrônico e vira institucional: o arquivo que está na fita é de quem?"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira resposta foi burocrática e está no manual do CTSS: cada pessoa recebia um número de problema e um número de programador, e o sistema guardava os dois. O [Multics](https://pt.wikipedia.org/wiki/Multics) levou a ideia a sério e deu nome às coisas, com Person_id para quem entra, Project_id para o grupo e, para cada arquivo, uma lista de controle de acesso dizendo quem podia ler, escrever e executar."
+    },
+    {
+      "type": "paragraph",
+      "text": "O Unix escolheu outro caminho, e é o que você usa até hoje: em vez de uma lista por arquivo, três classes fixas e nove bits. Perde-se expressão, porque não dá para dizer que a Ana pode e o Bia não; ganha-se uma verificação que custa três comparações de inteiros. Quase tudo o que este bloco explica vem dessa economia de projeto."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: doze bits, três classes e quatro dígitos"
+    },
+    {
+      "type": "paragraph",
+      "text": "O modo de um arquivo é um número de doze bits. Os nove últimos são três grupos de três letras, leitura, escrita e execução, para o dono, para o grupo do arquivo e para os outros. Os três primeiros são os bits especiais, na ordem setuid, setgid e sticky. Cada bit de permissão é isso: um lugar fixo num número, e não uma frase que o sistema interpreta."
+    },
+    {
+      "type": "paragraph",
+      "text": "O modo octal escreve o mesmo número em quatro dígitos, e cada dígito vai de zero a sete somando 4 para leitura, 2 para escrita e 1 para execução. Então 0644 é dono com 6 (ler e escrever), grupo com 4 (só ler) e outros com 4; 0755 é dono com 7, e grupo e outros com 5 (ler e executar). O dígito da frente carrega os especiais: 4755 é um 0755 com setuid, 1777 é um 0777 com sticky."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/6/61/DPS8M_emulator_running_Multics_screenshot.webp",
+      "alt": "Sessão do Multics num emulador, com o login, o aviso de preempção e a listagem de segmentos com as colunas r e w",
+      "caption": "Uma sessão do Multics em emulador: depois do login, o sistema avisa que a sua fatia está protegida, e a listagem mostra as colunas de acesso de cada segmento. O contrato de confiança é visível na tela.",
+      "credit": "Wikimedia Commons, captura do software histórico Multics (MIT e Bull) rodando no emulador DPS8M, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:DPS8M_emulator_running_Multics_screenshot.webp"
+    },
+    {
+      "type": "paragraph",
+      "text": "Num arquivo, o x significa executar. Num diretório, o mesmo bit significa atravessar: sem x você não chega a um arquivo cujo caminho passe por ali, mesmo sabendo o nome exato. E o r de um diretório é só a lista de nomes, então dá para ler os nomes sem abrir nada e dá para abrir um arquivo sem listar o diretório, desde que você já saiba como ele se chama."
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta do kernel é sempre a mesma e nesta ordem: quem está pedindo é o dono do arquivo? Se não for, algum dos grupos do processo é o grupo do arquivo? Se não for, cai na classe outros. Achada a classe, olha-se o bit da ação pedida. Não existe soma entre classes: se você é o dono, valem os bits do dono, e os do grupo não ajudam em nada."
+    },
+    {
+      "type": "paragraph",
+      "text": "Dois bits especiais merecem nome próprio porque mudam a identidade ou a regra de apagar. O setuid, num executável, faz o processo rodar com o UID do dono do arquivo, e é assim que o `passwd` do dia a dia escreve em /etc/shadow, arquivo que só o [superusuário](https://pt.wikipedia.org/wiki/Superusu%C3%A1rio) altera. O sticky, num diretório, muda quem pode apagar: ligado, só o dono do arquivo, o dono do diretório ou o root removem. É o bit que faz o /tmp ser ponto de encontro sem virar terra de ninguém."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: chmod, umask e o mesmo arquivo em dois terminais"
+    },
+    {
+      "type": "paragraph",
+      "text": "O experimento tem dois programas. O primeiro é shell puro: cria um arquivo, escreve um modo e pergunta ao sistema o que ele entendeu. O segundo é o avaliador, em JavaScript, que responde à mesma pergunta sem tocar no disco. Rode os dois e compare a saída com o que você esperava."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Etapa 3, parte 1: o arquivo nasce 644 porque o umask tirou o resto.\nset -eu\numask 022\npasta=$(mktemp -d)\ntrap 'rm -rf \"$pasta\"' EXIT\ncd \"$pasta\"\nprintf '#!/bin/sh\\necho oi\\n' > natural.sh\nprintf 'sem chmod: %s %s\\n' \"$(stat -c %a natural.sh)\" \"$(stat -c %A natural.sh)\"\nprintf '#!/bin/sh\\necho oi\\n' > relatorio.sh\nchmod 750 relatorio.sh\nprintf 'pedido 750: %s %s\\n' \"$(stat -c %a relatorio.sh)\" \"$(stat -c %A relatorio.sh)\"\nprintf '#!/bin/sh\\necho oi\\n' > copia.sh\nchmod 0644 copia.sh\nprintf 'pedido 644: %s %s\\n' \"$(stat -c %a copia.sh)\" \"$(stat -c %A copia.sh)\"\nchmod u+x copia.sh\nprintf 'depois de u+x: %s %s\\n' \"$(stat -c %a copia.sh)\" \"$(stat -c %A copia.sh)\"\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída tem três lições. O arquivo criado sem `chmod` já nasce 644, porque o `umask` 022 tira a escrita do grupo e dos outros: o modo final é o que você pediu menos o que a máscara proíbe. O `%a` devolve o octal sem o zero da frente e o `%A` devolve as nove letras no formato do `ls -l`. E `chmod u+x` mexe só na casa do dono: o 644 vira 744 e o grupo continua sem executar, que é a diferença entre dar permissão e dar permissão a todos."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Etapa 3, parte 2: octal para classes, classes para resposta.\nconst LETRAS = ['r', 'w', 'x'];\n\nfunction classesDe(octal) {\n  return [1, 2, 3].map((i) => {\n    const n = Number(octal[i]);\n    return LETRAS.filter((_, k) => (n & (4 >> k)) !== 0).join('');\n  });\n}\n\nfunction decide(modo, quem, dono, acao) {\n  const classes = classesDe(modo);\n  const nomes = ['dono', 'grupo', 'outros'];\n  const classe = quem.uid === dono.uid ? 0 : quem.gids.includes(dono.gid) ? 1 : 2;\n  const passa = classes[classe].includes(acao);\n  return `${acao} em ${modo}: ${passa ? 'passa' : 'nega'} pela classe ${nomes[classe]}`;\n}\n\nconst dono = { uid: 1000, gid: 1000 };\nconsole.log(decide('0750', { uid: 1000, gids: [1000] }, dono, 'w'));\nconsole.log(decide('0750', { uid: 1001, gids: [1000] }, dono, 'w'));\nconsole.log(decide('0750', { uid: 1002, gids: [] }, dono, 'r'));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare que a resposta não é um booleano solto: ela carrega a classe que decidiu. É isso que permite explicar uma negação, e é o que falta em quase todo tutorial de chmod, que ensina o número e não ensina a pergunta. O terceiro caso é o mais instrutivo, porque o processo nem está no grupo e cai direto na classe outros."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: daemon, contêiner e o 403"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é o próprio sistema. Todo serviço decente roda com um UID próprio, como www-data, postgres ou nobody, justamente para que um erro no programa não vire um erro na máquina inteira. Essa separação é a versão prática do princípio do menor privilégio: cada processo com o mínimo que precisa para fazer o seu trabalho, e nada além disso."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é o `umask` e o hábito de não confiar no padrão. Um script que cria arquivo de senha herda 644 se ninguém disser nada, e 644 é legível por qualquer usuário do sistema. A diferença entre um incidente e um susto costuma ser uma linha de `umask 077` no começo do programa."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o contêiner. Namespaces separam o que o processo vê, mas o UID continua sendo o mesmo número, e por isso Docker tem `--user`, Kubernetes tem `securityContext` e o 0777 dentro do contêiner é tão ruim quanto fora dele. Empacotar não muda a aritmética do kernel."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é a web. Quando uma API responde 403, houve uma decisão de permissão do lado de lá com a mesma forma: identidade, classe e ação. O modelo de bits é grosseiro para uma aplicação, mas o raciocínio é idêntico, e é por isso que o bloco insiste nele antes de qualquer framework de autorização."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases que custam caro"
+    },
+    {
+      "type": "paragraph",
+      "text": "A lista é curta de propósito. Cada item abaixo já derrubou serviço em produção em algum lugar do mundo, e todos os quatro aparecem em tutorial como se fossem conselho."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"chmod 777 resolve o problema de permissão\". Resolve o sintoma e cria outro: qualquer processo, de qualquer usuário, passa a escrever no arquivo. O 777 é a ausência do contrato, não a configuração dele.",
+        "\"rodo como root só para testar\". Root ignora os bits de leitura e escrita, então o teste passa num ambiente onde o programa jamais funcionaria como usuário comum. O teste mente, e a mentira só aparece depois do deploy.",
+        "\"setuid num script resolve\". O Linux ignora o setuid em script de propósito, porque o interpretador poderia ser trocado no meio do caminho. Quem precisa disso usa um binário pequeno que chama o script.",
+        "\"o grupo é o plano B do dono\". Não é. O kernel para na primeira classe que casa, então um dono sem leitura num arquivo 0400 não lê o arquivo nem sendo do grupo certo."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é de desenho de sistema, não de comando. Permissão é uma decisão sobre quem pode errar, e o erro mais comum é dar a todos o direito de errar no mesmo arquivo. O 750 do primeiro experimento não é mais bonito que o 777, é mais honesto: diz exatamente quem entra e deixa o resto de fora."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o avaliador em oitenta linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground tem cinco funções públicas. `parseModo` traduz octal e simbólico para a mesma estrutura; `podeAcessar` responde à pergunta central; `podeApagar` aplica a regra do sticky; `uidEfetivo` resolve o setuid; `explicar` devolve a frase que você leria numa ficha de auditoria."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo caminho feliz: 0644 com o dono lendo. Depois mude só o UID e veja a classe mudar de dono para grupo; mude o GID do processo e veja cair para outros. Em seguida teste o diretório, porque 0744 deixa listar e não deixa atravessar, e essa diferença é a que mais confunde quem está começando."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por fim quebre de propósito. Peça execução a um 0644, peça leitura a um 0000 com UID zero e tente apagar o arquivo alheio dentro de um diretório 1777. Cada negação precisa vir com motivo, e o motivo é o que você vai usar quando o servidor de produção negar um acesso que deveria funcionar."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1961",
+          "title": "CTSS no ar",
+          "text": "O sistema de tempo compartilhado de Corbató divide o IBM 709 entre vários terminais e cria o problema que este bloco resolve: saber quem é quem dentro da mesma máquina."
+        },
+        {
+          "year": "1964",
+          "title": "Multics e a lista por arquivo",
+          "text": "O projeto do MIT com a Bell Labs e a GE dá nome à identidade, com Person_id e Project_id, e coloca uma lista de controle de acesso em cada arquivo, muito mais expressiva e muito mais cara."
+        },
+        {
+          "year": "1971",
+          "title": "Unix e os nove bits",
+          "text": "Ritchie e Thompson trocam a lista pela economia de três classes e nove bits. A verificação vira aritmética de inteiros, e o modelo sobrevive intacto até o Linux de hoje."
+        },
+        {
+          "year": "1988",
+          "title": "POSIX congela a semântica",
+          "text": "O padrão IEEE 1003.1 escreve o que o Unix já fazia, e a partir daí chmod significa a mesma coisa em qualquer sistema que se diga compatível, inclusive nos que nunca viram um PDP-11."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "bit de permissão",
+          "text": "Cada um dos nove lugares de leitura, escrita e execução nas três classes. O valor não é interpretado: ou está ligado ou não está."
+        },
+        {
+          "term": "modo octal",
+          "text": "A forma curta de escrever os doze bits em quatro dígitos, somando 4 para leitura, 2 para escrita e 1 para execução em cada classe."
+        },
+        {
+          "term": "setuid",
+          "text": "Bit especial que faz o executável rodar com o UID do dono do arquivo, e não com o de quem chamou. É o que permite ao passwd escrever onde só o root escreve."
+        },
+        {
+          "term": "sticky",
+          "text": "Bit especial de diretório que restringe a remoção: com ele ligado, só o dono do arquivo, o dono do diretório ou o root apagam."
+        },
+        {
+          "term": "menor privilégio",
+          "text": "Princípio de projeto em que cada processo recebe o mínimo de acesso necessário. É a razão de existir um UID por serviço em vez de um root para todos."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Fernando Corbató",
+          "years": "1926–2019",
+          "role": "CTSS e Multics",
+          "text": "Levou o tempo compartilhado do papel ao uso diário e, com isso, colocou a identidade do usuário no centro do sistema operacional."
+        },
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941–2011",
+          "role": "Unix e C",
+          "text": "Assinou a versão econômica do controle de acesso: três classes, nove bits e uma verificação que cabia em poucas instruções."
+        },
+        {
+          "name": "Ken Thompson",
+          "years": "1943–",
+          "role": "Unix e o shell",
+          "text": "Com Ritchie, construiu o sistema em que ferramentas pequenas se combinam, e no qual permissão de arquivo é o contrato entre elas."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Usuários, grupos e permissões no Linux (Ubuntu)",
+      "youtubeId": "S2h92LNcEz8"
+    },
+    {
+      "type": "callout",
+      "title": "O contrato em uma frase",
+      "text": "Identidade decide a classe, a classe decide o bit, e o bit decide o acesso. Trocar 777 por 750 não é preciosismo: é trocar todo mundo por quem precisa, e é a diferença entre um arquivo compartilhado e um arquivo abandonado."
+    }
+  ],
+  "escalonador-de-brinquedo": [
+    {
+      "type": "lede",
+      "text": "Um escalonador é uma fila com uma regra de desempate, e o [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional) inteiro depende dessa regra. Este projeto constrói cinco políticas no navegador, do FIFO ao MLFQ, e mede o que cada uma troca: retorno, resposta e número de trocas de contexto. No fim você tem uma tabela, não uma opinião."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: um trabalho longo na frente de todo mundo",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: as três métricas e as cinco regras do MLFQ",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: calcular retorno e resposta à mão",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: CFS, cgroups e a fila do seu servidor",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: da fita ao quantum"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos primeiros sistemas de lote, a fila era feita de fitas. O operador montava o próximo trabalho enquanto a máquina lia o anterior, e a ordem era a ordem em que os cartões chegaram. Ninguém media nada, porque não havia ninguém esperando na frente da máquina: o resultado saía no dia seguinte de qualquer jeito."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [tempo compartilhado](https://pt.wikipedia.org/wiki/Tempo_compartilhado) criou a urgência. Com um terminal na frente de uma pessoa, esperar trinta segundos já incomoda, e um trabalho de dez minutos na frente da fila arruína a sessão de todo mundo. Em 1962, Corbató, Merwin-Daggett e Daley publicaram o sistema experimental do CTSS e descreveram o que hoje chamamos de filas com realimentação: quem usa muito a CPU desce de prioridade, quem espera sobe."
+    },
+    {
+      "type": "paragraph",
+      "text": "Dijkstra descreveu o THE em 1968 e usou prioridade para dar a vez primeiro a quem estava preso em entrada e saída, mantendo os dispositivos ocupados. A ideia geral dos anos seguintes foi sempre a mesma: descobrir o comportamento do processo sem perguntar a ele, porque perguntar é fácil de fraudar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: três métricas e cinco regras"
+    },
+    {
+      "type": "paragraph",
+      "text": "Três números resumem uma política. O tempo de retorno é do instante da chegada até o término, e é o que o dono do trabalho sente. O tempo de resposta é da chegada até a primeira fatia de CPU, e é o que o usuário do terminal sente. A espera é o retorno menos o tempo de CPU, e é o que sobra quando o processo não estava rodando. Todos os três são médias, e média esconde cauda: um processo que sofre inanição nunca é escolhido, não tem primeira fatia e não aparece na conta."
+    },
+    {
+      "type": "paragraph",
+      "text": "O FIFO não tem mistério e tem um defeito conhecido: se o primeiro a chegar for longo, todo mundo atrás espera por ele, e a resposta média explode. O SJF escolhe o menor trabalho primeiro e minimiza o retorno médio, mas exige saber a duração futura, o que ninguém sabe. O STCF é a mesma ideia com preempção: a cada instante, quem tem menos tempo restante roda. É ótimo e é impossível, e por isso serve de régua."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/3/31/Compatible_time-sharing_system_A_programmer%27s_guide_-_Figure_3.2.png",
+      "alt": "Fluxograma de fitas e cartões de controle do sistema de lote do IBM 7090",
+      "caption": "O mundo que o escalonador herdou: cartões de controle entram, fitas de histórico e de saída saem, e cada trabalho espera a sua vez em fita. Antes de dividir a CPU, o sistema dividia fitas, e a fila era física.",
+      "credit": "Wikimedia Commons, figura do guia do programador do CTSS (MIT, domínio público)",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Compatible_time-sharing_system_A_programmer%27s_guide_-_Figure_3.2.png"
+    },
+    {
+      "type": "paragraph",
+      "text": "O round-robin abre mão do retorno para ganhar resposta: cada processo roda um quantum e volta para o fim da fila. O quantum é o botão que decide o trade-off, e ele tem unidade: quantum de um milissegundo com troca de dez microssegundos gasta um por cento da máquina trocando de contexto. O MLFQ junta as duas ideias: várias filas, quantum maior em cada nível, e a política de descer quem gasta o quantum inteiro e subir quem espera."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: medir antes de opinar"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa calcula retorno e resposta a partir de uma lista de fatias. É de propósito a versão mais chata possível: dois laços, um mapa de quem já rodou e uma média no fim. Se você não consegue escrever isso, o simulador maior só vai produzir número errado mais rápido."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// As três métricas saem das fatias, não do relógio.\nconst fatias = [\n  { pid: 'A', inicio: 0, fim: 3 },\n  { pid: 'B', inicio: 3, fim: 5 },\n  { pid: 'C', inicio: 5, fim: 6 },\n];\nconst chegada = { A: 0, B: 1, C: 2 };\n\nconst fim = {};\nconst primeiro = {};\nfor (const f of fatias) {\n  fim[f.pid] = f.fim;\n  if (primeiro[f.pid] === undefined) primeiro[f.pid] = f.inicio;\n}\n\nconst pids = Object.keys(fim);\nconst media = (soma) => (soma / pids.length).toFixed(3);\nconst retorno = pids.reduce((s, pid) => s + fim[pid] - chegada[pid], 0);\nconst resposta = pids.reduce((s, pid) => s + primeiro[pid] - chegada[pid], 0);\n\nconsole.log(`retorno médio: ${media(retorno)}`);\nconsole.log(`resposta média: ${media(resposta)}`);\nconsole.log(`A terminou em ${fim.A} e respondeu em ${primeiro.A}`);\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída confirma a conta que dá para fazer de cabeça: A chega em 0 e termina em 3, B chega em 1 e termina em 5, C chega em 2 e termina em 6, então o retorno médio é (3 + 4 + 4) dividido por 3, que dá 3,667. A resposta média é (0 + 2 + 3) dividido por 3, que dá 1,667. Guarde esses dois números, porque o round-robin vai mexer nos dois em direções opostas."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Round-robin com quantum 2 sobre os mesmos três processos.\nfunction roundRobin(processos, quantum) {\n  const fila = processos.slice().sort((a, b) => a.chegada - b.chegada);\n  const restante = new Map(fila.map((p) => [p.pid, p.duracao]));\n  const prontos = [];\n  const fatias = [];\n  let relogio = 0;\n  let proximo = 0;\n  let atual = null;\n\n  while (proximo < fila.length || prontos.length || atual) {\n    while (proximo < fila.length && fila[proximo].chegada <= relogio) {\n      prontos.push(fila[proximo++].pid);\n    }\n    if (!atual) {\n      if (!prontos.length) { relogio += 1; continue; }\n      atual = prontos.shift();\n    }\n    const inicio = relogio;\n    let gasto = 0;\n    while (gasto < quantum && restante.get(atual) > 0) {\n      restante.set(atual, restante.get(atual) - 1);\n      gasto += 1;\n      relogio += 1;\n      while (proximo < fila.length && fila[proximo].chegada <= relogio) {\n        prontos.push(fila[proximo++].pid);\n      }\n    }\n    fatias.push({ pid: atual, inicio, fim: relogio });\n    if (restante.get(atual) === 0) atual = null;\n    else { prontos.push(atual); atual = null; }\n  }\n  return fatias;\n}\n\nconst processos = [\n  { pid: 'A', chegada: 0, duracao: 3 },\n  { pid: 'B', chegada: 1, duracao: 2 },\n  { pid: 'C', chegada: 2, duracao: 1 },\n];\nconsole.log(roundRobin(processos, 2).map((f) => `${f.pid}[${f.inicio},${f.fim})`).join(' '));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa imprime A[0,2) B[2,4) C[4,5) A[5,6). Compare com o FIFO do primeiro: A termina uma unidade mais tarde, mas B e C respondem em 2 e 4 em vez de 3 e 5, e o retorno médio sobe de 3,667 para 4. Não existe almoço grátis: o round-robin melhora a resposta pagando em retorno e em trocas de contexto."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: CFS, cgroups e a fila do servidor"
+    },
+    {
+      "type": "paragraph",
+      "text": "O escalonador do [Linux](https://pt.wikipedia.org/wiki/Linux) mudou três vezes em vinte anos e sempre na mesma direção: medir melhor o que cada tarefa já consumiu. O O(1) entrou no 2.6 em 2003 e o CFS em 2007, trocando filas por uma árvore ordenada por tempo virtual. O objetivo continua sendo o do CTSS: dar a vez a quem está esperando sem deixar ninguém morrer de fome."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda aplicação é o contêiner. `cpu.shares` e `cpu.max` do cgroup são parâmetros de escalonador expostos como limite, e quem já simulou o quantum entende por que um limite de CPU baixo aumenta a resposta e piora o retorno de quem está dentro."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o seu próprio servidor. Toda fila de trabalho tem uma política, mesmo quando ninguém escreveu: é o primeiro que chega, ou é o que o banco devolveu primeiro. Quando você mede p99 de latência, está medindo a cauda do tempo de resposta, e a cauda é exatamente o que a média esconde."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é a entrevista e a prova de concurso. As questões de escalonamento são sempre a mesma tabela: processos, chegada, duração, e a pergunta sobre retorno médio. Quem já implementou o simulador confere a conta no papel em trinta segundos, e quem decorou a fórmula erra na terceira linha."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre filas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Toda armadilha de [escalonamento](https://pt.wikipedia.org/wiki/Escalonamento_de_processos) nasce de comparar políticas numa carga que favorece uma delas. As quatro abaixo aparecem em prova, em entrevista e em reunião de arquitetura."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"FIFO é justo\". Justo para quem chegou primeiro, e injusto com todo o resto. Justiça em fila não é ordem de chegada, é uma escolha sobre quem paga a espera.",
+        "\"o SJF é ótimo, então uso\". Ótimo no retorno médio e impossível na prática, porque exige a duração futura. Usar SJF de verdade significa estimar, e estimar errado é pior que não estimar.",
+        "\"quantum menor é sempre melhor\". Cada troca custa tempo de CPU e suja o cache. Quantum de 1 unidade troca cinco vezes no exemplo do bloco, contra três do quantum 2.",
+        "\"MLFQ sem boost está de pé\". Sem o boost, um processo que só consome CPU desce até a última fila e pode nunca mais rodar, porque sempre chega alguém interativo na frente."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é de engenharia: política se escolhe com carga, e carga se descreve com número. O simulador do projeto existe para você poder dizer qual política ganha em qual cenário, com a tabela na mão, em vez de repetir o que o livro disse."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o projeto em cinco funções"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground tem cinco funções de escalonamento e uma de métrica. Todas devolvem a mesma estrutura: uma lista de fatias com pid, início e fim, mais as métricas e a ordem de execução. Com essa uniformidade, comparar políticas é rodar a mesma carga em cinco funções e imprimir a tabela."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo FIFO e confira à mão. Depois implemente o round-robin e veja o retorno piorar enquanto a resposta melhora. O SJF e o STCF vêm em seguida, e servem de régua: se o seu MLFQ chegar perto deles sem saber a duração, você entendeu o capítulo. Por último o MLFQ, com rebaixamento e boost, e o teste que prova que o processo longo volta a rodar."
+    },
+    {
+      "type": "paragraph",
+      "text": "Feche o projeto com uma tabela de três cargas: uma em que todos chegam juntos, uma em que o longo chega primeiro e uma em que o interativo chega a cada unidade. Em cada linha, quem venceu em retorno e quem venceu em resposta. Essa tabela é a resposta que serve para entrevista, para revisão de código e para a sua própria intuição."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1962",
+          "title": "CTSS e a fila que realimenta",
+          "text": "Corbató, Merwin-Daggett e Daley publicam o sistema experimental de tempo compartilhado, com prioridades que sobem e descem conforme o uso da CPU."
+        },
+        {
+          "year": "1968",
+          "title": "O THE de Dijkstra",
+          "text": "Dijkstra descreve a multiprogramação em camadas e usa prioridade para atender primeiro quem está preso em entrada e saída, mantendo os dispositivos ocupados."
+        },
+        {
+          "year": "2003",
+          "title": "O(1) no Linux 2.6",
+          "text": "O escalonador de tempo constante substitui a varredura da fila por estruturas indexadas, e o custo de escolher o próximo deixa de crescer com o número de tarefas."
+        },
+        {
+          "year": "2007",
+          "title": "CFS e o tempo virtual",
+          "text": "O CFS entra no Linux e ordena as tarefas numa árvore pelo tempo que cada uma já consumiu. A meta é a mesma do CTSS: dar a vez a quem esperou mais."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "quantum",
+          "text": "A fatia de CPU que um processo recebe antes de voltar para a fila. É o botão que troca resposta por retorno."
+        },
+        {
+          "term": "tempo de retorno",
+          "text": "Do instante da chegada até o término do processo. É a métrica de quem entrega trabalho, e o SJF a minimiza em média."
+        },
+        {
+          "term": "tempo de resposta",
+          "text": "Da chegada até a primeira fatia de CPU. É a métrica de quem está no terminal, e o round-robin a reduz com quantum pequeno."
+        },
+        {
+          "term": "inanição",
+          "text": "Situação em que um processo fica pronto para sempre sem nunca ser escolhido. Acontece com prioridade fixa e é o que o boost do MLFQ evita."
+        },
+        {
+          "term": "preempção",
+          "text": "Tomar a CPU de um processo que ainda não terminou. É o que separa o SJF do STCF e o que obriga o escalonador a salvar contexto."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Fernando Corbató",
+          "years": "1926–2019",
+          "role": "CTSS e filas com realimentação",
+          "text": "Descreveu em 1962 o sistema em que a prioridade depende do comportamento, que é a ideia inteira do MLFQ."
+        },
+        {
+          "name": "Edsger Dijkstra",
+          "years": "1930–2002",
+          "role": "THE e prioridade",
+          "text": "Usou prioridade para atender primeiro quem esperava por entrada e saída, e mostrou que a política de escalonamento muda o desempenho do sistema inteiro."
+        },
+        {
+          "name": "Leonard Kleinrock",
+          "years": "1934–",
+          "role": "Filas e tempo de resposta",
+          "text": "Formalizou filas e tempos de espera na década de 1960, e deu o vocabulário que o escalonador de CPU herdou quase intacto."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Sistemas Operacionais - Algoritmos de Escalonamento",
+      "youtubeId": "3hdU4bEw--c"
+    },
+    {
+      "type": "callout",
+      "title": "A tabela vale mais que a opinião",
+      "text": "Rode as três cargas, imprima retorno e resposta em cada política e guarde o resultado. Quem tem a tabela discute política com número; quem não tem repete o que ouviu dizer, e normalmente ouviu dizer errado."
+    }
   ]
 }

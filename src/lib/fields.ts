@@ -113,8 +113,16 @@ export interface FieldMeta {
  * código emitiu, pagando a conta da velocidade), `sistemas-tipos` passa a
  * depender dele e `verificacao-de-tipos-pratica` + `interpretador-proprio`
  * fecham o campo no gesto que prova o aprendizado: ler o erro do compilador como
- * prova e construir um interpretador de lexer a avaliador. O atlas fecha a
- * rodada com 313 blocos.
+ * prova e construir um interpretador de lexer a avaliador. B33 abre a Parte 4
+ * fechando `c5` em dezoito blocos: `permissoes-e-usuarios` entra depois de
+ * `deadlock-livelock` e transforma identidade em bit (o contrato que separa um
+ * processo do outro), `escalonador-de-brinquedo` é o projeto que mede cinco
+ * políticas com três números e `drivers-modulos` passa a depender dele, porque
+ * antes de falar com o ferro o campo mede quem espera. Os dezesseis blocos
+ * antigos ganharam `predecessor`, `aiLab`, `asOf` e `rebuild` em JS (tabela de
+ * processos, mesa de syscalls, CoW por página, CFS, pipe, mapa de endereços,
+ * tabela de páginas, TLB com LRU, mmap, free list, corrida, mutex, grafo de
+ * espera, devices, inode e /proc). O atlas fecha a rodada com 315 blocos.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -638,7 +646,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'core',
     unlockAfter: ['c8'],
     icon: '⚙️',
-    blockIds: ['so-processos', 'chamadas-sistema', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'drivers-modulos', 'sistemas-arquivos', 'linux-admin'],
+    blockIds: ['so-processos', 'chamadas-sistema', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'permissoes-e-usuarios', 'escalonador-de-brinquedo', 'drivers-modulos', 'sistemas-arquivos', 'linux-admin'],
     pt: {
       name: 'Campo 16 — Sistemas operacionais',
       tagline: 'Lote, tempo compartilhado, Unix, Linux: processo, memória, arquivo.',

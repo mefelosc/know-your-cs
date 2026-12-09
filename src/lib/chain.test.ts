@@ -156,6 +156,19 @@ describe('chain', () => {
     expect(trilhas[5].blockIds).toEqual(['verificacao-de-tipos-pratica', 'interpretador-proprio']);
   });
 
+  it('c5 costura dezoito blocos em seis estações, do processo ao plantão', () => {
+    const field = FIELDS.find((f) => f.id === 'c5')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([5, 5, 3, 2, 2, 1]);
+    expect(trilhas.map((t) => t.to)).toEqual([5, 10, 13, 15, 17, 18]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    // a estação nova junta identidade e tempo: permissão antes do projeto do escalonador
+    expect(trilhas[3].blockIds).toEqual(['permissoes-e-usuarios', 'escalonador-de-brinquedo']);
+    // drivers e arquivos ficam juntos, e o plantão fecha o campo sozinho
+    expect(trilhas[4].blockIds).toEqual(['drivers-modulos', 'sistemas-arquivos']);
+    expect(trilhas[5].blockIds).toEqual(['linux-admin']);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

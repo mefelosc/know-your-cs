@@ -80889,5 +80889,497 @@
       "title": "The whole path",
       "text": "Text becomes tokens, tokens become a tree, the tree becomes a value against an environment. Each stage throws away something the next one does not need: the lexer drops whitespace, the parser drops punctuation, the evaluator drops the shape. Whoever understands what each stage discards understands why the toy interpreter and the browser engine are the same drawing at different sizes."
     }
+  ],
+  "permissoes-e-usuarios": [
+    {
+      "type": "lede",
+      "text": "Every file in [Unix](https://en.wikipedia.org/wiki/Unix) carries a three-line contract: who owns it, which group has access and what is left for everyone else. That is nine bits, and the `chmod 755` you type is just the short spelling. This block rebuilds the checker the kernel runs on every file open, and explains why 777 on a shared folder is not generosity but the demolition of the contract."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: the first computer with two owners at once",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: twelve bits, three classes and four digits",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: chmod, umask and the same file on two terminals",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: daemons, containers and the API 403",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: when the computer gained more than one owner"
+    },
+    {
+      "type": "paragraph",
+      "text": "In the 1950s the computer had one user at a time. You booked the machine, handed over the deck of punched cards and came back the next day for the printout. The question \"who are you\" did not exist, because there was a single person at the console and that person was, in practice, the duty operator."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Time-sharing](https://en.wikipedia.org/wiki/Time-sharing) changed that. CTSS, demonstrated in 1961 on the IBM 709, put several terminals on the same machine and switched the CPU between them. With two people inside the computer at the same time, the problem stops being electronic and becomes institutional: whose file is on that tape?"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first answer was bureaucratic and it is in the CTSS manual: each person got a problem number and a programmer number, and the system kept both. [Multics](https://en.wikipedia.org/wiki/Multics) took the idea seriously and gave things names, with a Person_id for whoever logs in, a Project_id for the group and, for every file, an access control list saying who could read, write and execute."
+    },
+    {
+      "type": "paragraph",
+      "text": "Unix took another road, and it is the one you still use: instead of a list per file, three fixed classes and nine bits. Expression is lost, since you cannot say that Ana may and Bia may not; in exchange the check costs three integer comparisons. Almost everything in this block follows from that design economy."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: twelve bits, three classes and four digits"
+    },
+    {
+      "type": "paragraph",
+      "text": "A file mode is a twelve-bit number. The last nine are three groups of three, read, write and execute, for the owner, for the file's group and for everyone else. The first three are the special bits, in the order setuid, setgid and sticky. Each permission bit is exactly that: a fixed place in a number, not a sentence the system interprets."
+    },
+    {
+      "type": "paragraph",
+      "text": "Octal mode writes the same number in four digits, and each digit runs from zero to seven adding 4 for read, 2 for write and 1 for execute. So 0644 is owner with 6 (read and write), group with 4 (read only) and others with 4; 0755 is owner with 7, group and others with 5 (read and execute). The leading digit carries the specials: 4755 is a 0755 with setuid, 1777 is a 0777 with sticky."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/6/61/DPS8M_emulator_running_Multics_screenshot.webp",
+      "alt": "A Multics session in an emulator, showing the login, the preemption notice and the segment listing with r and w columns",
+      "caption": "A Multics session in an emulator: after the login the system says your slice is protected, and the listing shows the access columns of each segment. The trust contract is visible on the screen.",
+      "credit": "Wikimedia Commons, screenshot of the historical Multics software (MIT and Bull) running on the DPS8M emulator, public domain",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:DPS8M_emulator_running_Multics_screenshot.webp"
+    },
+    {
+      "type": "paragraph",
+      "text": "In a file, x means execute. In a directory the same bit means traverse: without x you cannot reach a file whose path goes through it, even when you know the exact name. The r of a directory is only the list of names, so you can read the names without opening anything, and you can open a file without listing the directory, as long as you already know what it is called."
+    },
+    {
+      "type": "paragraph",
+      "text": "The kernel question is always the same and always in this order: is the caller the owner of the file? If not, is any of the process groups the file's group? If not, fall through to the others class. Once the class is found, look at the bit for the requested action. Classes never add up: if you are the owner, the owner bits decide, and the group bits help with nothing."
+    },
+    {
+      "type": "paragraph",
+      "text": "Two special bits deserve their own name because they change identity or the rule of deletion. Setuid, on an executable, makes the process run with the UID of the file's owner, and that is how the everyday `passwd` writes to /etc/shadow, a file only the [superuser](https://en.wikipedia.org/wiki/Superuser) may change. Sticky, on a directory, changes who may delete: when set, only the file's owner, the directory's owner or root can remove. It is the bit that lets /tmp be a meeting point without becoming no man's land."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: chmod, umask and the same file on two terminals"
+    },
+    {
+      "type": "paragraph",
+      "text": "The experiment has two programs. The first is plain shell: it creates a file, writes a mode and asks the system what it understood. The second is the checker in JavaScript, answering the same question without touching the disk. Run both and compare the output with what you expected."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Step 3, part 1: the file is born 644 because umask removed the rest.\nset -eu\numask 022\nfolder=$(mktemp -d)\ntrap 'rm -rf \"$folder\"' EXIT\ncd \"$folder\"\nprintf '#!/bin/sh\\necho hi\\n' > natural.sh\nprintf 'no chmod: %s %s\\n' \"$(stat -c %a natural.sh)\" \"$(stat -c %A natural.sh)\"\nprintf '#!/bin/sh\\necho hi\\n' > report.sh\nchmod 750 report.sh\nprintf 'asked 750: %s %s\\n' \"$(stat -c %a report.sh)\" \"$(stat -c %A report.sh)\"\nprintf '#!/bin/sh\\necho hi\\n' > copy.sh\nchmod 0644 copy.sh\nprintf 'asked 644: %s %s\\n' \"$(stat -c %a copy.sh)\" \"$(stat -c %A copy.sh)\"\nchmod u+x copy.sh\nprintf 'after u+x: %s %s\\n' \"$(stat -c %a copy.sh)\" \"$(stat -c %A copy.sh)\"\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output carries three lessons. The file created without `chmod` is already 644, because umask 022 removes write from group and others: the final mode is what you asked for minus what the mask forbids. `%a` prints the octal without the leading zero and `%A` prints the nine letters in the `ls -l` shape. And `chmod u+x` touches only the owner slot: 644 becomes 744 and the group still cannot execute, which is the difference between granting a permission and granting it to everyone."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Step 3, part 2: octal into classes, classes into an answer.\nconst LETTERS = ['r', 'w', 'x'];\n\nfunction classesOf(octal) {\n  return [1, 2, 3].map((i) => {\n    const n = Number(octal[i]);\n    return LETTERS.filter((_, k) => (n & (4 >> k)) !== 0).join('');\n  });\n}\n\nfunction decide(mode, who, owner, action) {\n  const classes = classesOf(mode);\n  const names = ['owner', 'group', 'others'];\n  const klass = who.uid === owner.uid ? 0 : who.gids.includes(owner.gid) ? 1 : 2;\n  const allowed = classes[klass].includes(action);\n  return `${action} on ${mode}: ${allowed ? 'allowed' : 'denied'} by the ${names[klass]} class`;\n}\n\nconst owner = { uid: 1000, gid: 1000 };\nconsole.log(decide('0750', { uid: 1000, gids: [1000] }, owner, 'w'));\nconsole.log(decide('0750', { uid: 1001, gids: [1000] }, owner, 'w'));\nconsole.log(decide('0750', { uid: 1002, gids: [] }, owner, 'r'));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Notice that the answer is not a loose boolean: it carries the class that decided. That is what makes a denial explainable, and it is what almost every chmod tutorial skips, since it teaches the number and not the question. The third case is the most instructive, because the process is not even in the group and falls straight into the others class."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: daemons, containers and the 403"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first application is the system itself. Every decent service runs under its own UID, such as www-data, postgres or nobody, precisely so that a bug in the program does not become a bug in the whole machine. That separation is the working version of the principle of least privilege: each process gets the minimum it needs to do its job, and nothing more."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is `umask` and the habit of not trusting defaults. A script that creates a password file inherits 644 when nobody says otherwise, and 644 is readable by every user on the system. The difference between an incident and a scare is usually one line of `umask 077` at the top of the program."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is the container. Namespaces separate what the process sees, but the UID is still the same number, which is why Docker has `--user`, Kubernetes has `securityContext`, and 0777 inside a container is as bad as outside it. Packaging does not change the arithmetic of the kernel."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is the web. When an API answers 403, a permission decision happened on the other side with the same shape: identity, class and action. The bit model is coarse for an application, but the reasoning is identical, which is why this block insists on it before any authorisation framework."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences that cost money"
+    },
+    {
+      "type": "paragraph",
+      "text": "The list is short on purpose. Every item below has already taken a service down somewhere in the world, and all four appear in tutorials as if they were advice."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"chmod 777 fixes the permission problem\". It fixes the symptom and creates another: any process, from any user, can now write to the file. 777 is the absence of the contract, not its configuration.",
+        "\"I run as root just to test\". Root ignores the read and write bits, so the test passes in an environment where the program would never work as a normal user. The test lies, and the lie only shows up after deployment.",
+        "\"setuid on a script fixes it\". Linux ignores setuid on scripts on purpose, because the interpreter could be swapped mid-flight. Whoever needs this uses a small binary that calls the script.",
+        "\"the group is the owner's backup\". It is not. The kernel stops at the first matching class, so an owner without read on a 0400 file cannot read it even when in the right group."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The conclusion belongs to system design, not to a command. Permission is a decision about who is allowed to make a mistake, and the usual error is letting everyone make it in the same file. The 750 of the first experiment is not prettier than 777, it is more honest: it says exactly who gets in and leaves the rest outside."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the checker in eighty lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground has five public functions. `parseModo` translates octal and symbolic into the same structure; `podeAcessar` answers the central question; `podeApagar` applies the sticky rule; `uidEfetivo` resolves setuid; `explicar` returns the sentence you would read in an audit sheet."
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with the happy path: 0644 with the owner reading. Then change only the UID and watch the class move from owner to group; change the process GID and watch it fall to others. Next test the directory, because 0744 lets you list and not traverse, and that difference is what confuses beginners the most."
+    },
+    {
+      "type": "paragraph",
+      "text": "Finally break it on purpose. Ask for execution on a 0644, ask for read on a 0000 with UID zero, and try to delete someone else's file inside a 1777 directory. Every denial must come with a reason, and the reason is what you will use when the production server denies an access that should work."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1961",
+          "title": "CTSS goes live",
+          "text": "Corbató's time-sharing system splits the IBM 709 among several terminals and creates the problem this block solves: telling who is who inside the same machine."
+        },
+        {
+          "year": "1964",
+          "title": "Multics and the per-file list",
+          "text": "The MIT project with Bell Labs and GE gives identity a name, with Person_id and Project_id, and puts an access control list on every file, far more expressive and far more expensive."
+        },
+        {
+          "year": "1971",
+          "title": "Unix and the nine bits",
+          "text": "Ritchie and Thompson trade the list for three classes and nine bits. The check becomes integer arithmetic, and the model survives untouched into today's Linux."
+        },
+        {
+          "year": "1988",
+          "title": "POSIX freezes the semantics",
+          "text": "The IEEE 1003.1 standard writes down what Unix already did, and from then on chmod means the same thing on any system that calls itself compatible, including those that never saw a PDP-11."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "permission bit",
+          "text": "Each of the nine slots for read, write and execute across the three classes. The value is not interpreted: it is either set or it is not."
+        },
+        {
+          "term": "octal mode",
+          "text": "The short spelling of the twelve bits in four digits, adding 4 for read, 2 for write and 1 for execute in each class."
+        },
+        {
+          "term": "setuid",
+          "text": "Special bit that makes the executable run with the UID of the file's owner instead of the caller's. It is what lets passwd write where only root writes."
+        },
+        {
+          "term": "sticky",
+          "text": "Special directory bit that restricts deletion: while set, only the file's owner, the directory's owner or root may remove a file."
+        },
+        {
+          "term": "least privilege",
+          "text": "Design principle where each process gets the minimum access it needs. It is the reason to have one UID per service instead of one root for everything."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors",
+      "items": [
+        {
+          "name": "Fernando Corbató",
+          "years": "1926–2019",
+          "role": "CTSS and Multics",
+          "text": "Moved time-sharing from paper to daily use and, with it, put user identity at the centre of the operating system."
+        },
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941–2011",
+          "role": "Unix and C",
+          "text": "Signed the economical version of access control: three classes, nine bits and a check that fitted in a handful of instructions."
+        },
+        {
+          "name": "Ken Thompson",
+          "years": "1943–",
+          "role": "Unix and the shell",
+          "text": "With Ritchie, built the system where small tools combine, and where file permission is the contract between them."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Linux File Permissions in 5 Minutes | MUST Know!",
+      "youtubeId": "LnKoncbQBsM"
+    },
+    {
+      "type": "callout",
+      "title": "The contract in one sentence",
+      "text": "Identity picks the class, the class picks the bit, and the bit decides the access. Swapping 777 for 750 is not fussiness: it is trading everyone for whoever needs it, and that is the difference between a shared file and an abandoned one."
+    }
+  ],
+  "escalonador-de-brinquedo": [
+    {
+      "type": "lede",
+      "text": "A scheduler is a queue with a tie-breaking rule, and the whole [operating system](https://en.wikipedia.org/wiki/Operating_system) depends on that rule. This project builds five policies in the browser, from FIFO to MLFQ, and measures what each one trades away: turnaround, response and context switches. At the end you have a table, not an opinion."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: one long job in front of everybody",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: the three metrics and the five MLFQ rules",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: computing turnaround and response by hand",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: CFS, cgroups and your server queue",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from tape to quantum"
+    },
+    {
+      "type": "paragraph",
+      "text": "In the first batch systems the queue was made of tapes. The operator mounted the next job while the machine read the previous one, and the order was the order in which the cards had arrived. Nobody measured anything, because nobody was standing in front of the machine: the output came back the next day either way."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Time-sharing](https://en.wikipedia.org/wiki/Time-sharing) created the urgency. With a person sitting in front of a terminal, waiting thirty seconds already hurts, and a ten-minute job at the head of the queue ruins everyone's session. In 1962 Corbató, Merwin-Daggett and Daley published the CTSS experimental system and described what we now call feedback queues: whoever uses the CPU heavily drops in priority, whoever waits rises."
+    },
+    {
+      "type": "paragraph",
+      "text": "Dijkstra described the THE system in 1968 and used priority to serve first whoever was blocked on input and output, keeping the devices busy. The general idea of the following decades stayed the same: find out the behaviour of the process without asking it, because asking is easy to fake."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: three metrics and five rules"
+    },
+    {
+      "type": "paragraph",
+      "text": "Three numbers summarise a policy. Turnaround time is from arrival to completion, and it is what the owner of the job feels. Response is from arrival to the first CPU slice, and it is what the terminal user feels. Waiting is turnaround minus CPU time, and it is what remains when the process was not running. All three are averages, and averages hide the tail: a process that suffers starvation is never picked, has no first slice and does not show up in the count."
+    },
+    {
+      "type": "paragraph",
+      "text": "FIFO holds no mystery and one known defect: if the first to arrive is long, everyone behind waits for it, and mean response explodes. SJF picks the shortest job first and minimises mean turnaround, but it needs the future duration, which nobody knows. STCF is the same idea with preemption: at every instant, whoever has the least remaining time runs. It is optimal and impossible, which is why it serves as a ruler."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/3/31/Compatible_time-sharing_system_A_programmer%27s_guide_-_Figure_3.2.png",
+      "alt": "Flowchart of tapes and control cards in the IBM 7090 batch system",
+      "caption": "The world the scheduler inherited: control cards go in, history and output tapes come out, and every job waits its turn on tape. Before dividing the CPU, the system divided tapes, and the queue was physical.",
+      "credit": "Wikimedia Commons, figure from the CTSS programmer's guide (MIT, public domain)",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Compatible_time-sharing_system_A_programmer%27s_guide_-_Figure_3.2.png"
+    },
+    {
+      "type": "paragraph",
+      "text": "Round-robin gives up turnaround to buy response: each process runs a quantum and goes back to the end of the queue. The quantum is the knob that sets the trade-off, and it has units: a one-millisecond quantum with a ten-microsecond switch burns one per cent of the machine switching context. MLFQ joins both ideas: several queues, a larger quantum in each level, and a policy that demotes whoever spends the whole quantum and promotes whoever waits."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: measure before you argue"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first program computes turnaround and response from a list of slices. It is deliberately the dullest possible version: two loops, a map of who already ran and an average at the end. If you cannot write that, the bigger simulator will only produce the wrong number faster."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The three metrics come from the slices, not from the clock.\nconst slices = [\n  { pid: 'A', start: 0, end: 3 },\n  { pid: 'B', start: 3, end: 5 },\n  { pid: 'C', start: 5, end: 6 },\n];\nconst arrival = { A: 0, B: 1, C: 2 };\n\nconst finish = {};\nconst first = {};\nfor (const f of slices) {\n  finish[f.pid] = f.end;\n  if (first[f.pid] === undefined) first[f.pid] = f.start;\n}\n\nconst pids = Object.keys(finish);\nconst mean = (sum) => (sum / pids.length).toFixed(3);\nconst turnaround = pids.reduce((s, pid) => s + finish[pid] - arrival[pid], 0);\nconst response = pids.reduce((s, pid) => s + first[pid] - arrival[pid], 0);\n\nconsole.log(`mean turnaround: ${mean(turnaround)}`);\nconsole.log(`mean response: ${mean(response)}`);\nconsole.log(`A finished at ${finish.A} and answered at ${first.A}`);\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output confirms the arithmetic you can do in your head: A arrives at 0 and finishes at 3, B arrives at 1 and finishes at 5, C arrives at 2 and finishes at 6, so mean turnaround is (3 + 4 + 4) over 3, which is 3.667. Mean response is (0 + 2 + 3) over 3, which is 1.667. Keep both numbers, because round-robin will push them in opposite directions."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Round-robin with quantum 2 over the same three processes.\nfunction roundRobin(processes, quantum) {\n  const queue = processes.slice().sort((a, b) => a.arrival - b.arrival);\n  const left = new Map(queue.map((p) => [p.pid, p.burst]));\n  const ready = [];\n  const slices = [];\n  let clock = 0;\n  let next = 0;\n  let current = null;\n\n  while (next < queue.length || ready.length || current) {\n    while (next < queue.length && queue[next].arrival <= clock) {\n      ready.push(queue[next++].pid);\n    }\n    if (!current) {\n      if (!ready.length) { clock += 1; continue; }\n      current = ready.shift();\n    }\n    const start = clock;\n    let spent = 0;\n    while (spent < quantum && left.get(current) > 0) {\n      left.set(current, left.get(current) - 1);\n      spent += 1;\n      clock += 1;\n      while (next < queue.length && queue[next].arrival <= clock) {\n        ready.push(queue[next++].pid);\n      }\n    }\n    slices.push({ pid: current, start, end: clock });\n    if (left.get(current) === 0) current = null;\n    else { ready.push(current); current = null; }\n  }\n  return slices;\n}\n\nconst processes = [\n  { pid: 'A', arrival: 0, burst: 3 },\n  { pid: 'B', arrival: 1, burst: 2 },\n  { pid: 'C', arrival: 2, burst: 1 },\n];\nconsole.log(roundRobin(processes, 2).map((f) => `${f.pid}[${f.start},${f.end})`).join(' '));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The second program prints A[0,2) B[2,4) C[4,5) A[5,6). Compare it with the FIFO of the first: A finishes one unit later, but B and C answer at 2 and 4 instead of 3 and 5, and mean turnaround rises from 3.667 to 4. There is no free lunch: round-robin improves response by paying in turnaround and in context switches."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: CFS, cgroups and the server queue"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [Linux](https://en.wikipedia.org/wiki/Linux) scheduler changed three times in twenty years and always in the same direction: measuring better what each task has already consumed. O(1) entered 2.6 in 2003 and CFS in 2007, replacing queues with a tree ordered by virtual time. The goal is still the one from CTSS: give the turn to whoever has waited, without letting anyone starve."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second application is the container. `cpu.shares` and `cpu.max` in cgroups are scheduler parameters exposed as limits, and whoever has simulated the quantum understands why a low CPU limit raises response and worsens the turnaround of those inside."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is your own server. Every job queue has a policy, even when nobody wrote one: it is whoever arrived first, or whoever the database returned first. When you measure p99 latency you are measuring the tail of response time, and the tail is exactly what the average hides."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is the interview and the exam. Scheduling questions are always the same table: processes, arrival, burst, and the question about mean turnaround. Whoever has implemented the simulator checks the arithmetic on paper in thirty seconds, and whoever memorised the formula gets it wrong on the third line."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences about queues"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every trap in [scheduling](https://en.wikipedia.org/wiki/Scheduling_(computing)) comes from comparing policies on a workload that favours one of them. The four below show up in exams, interviews and architecture meetings."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"FIFO is fair\". Fair to whoever arrived first, and unfair to everyone else. Fairness in a queue is not arrival order, it is a choice about who pays the wait.",
+        "\"SJF is optimal, so I use it\". Optimal on mean turnaround and impossible in practice, because it needs the future duration. Using SJF for real means estimating, and estimating badly is worse than not estimating.",
+        "\"a smaller quantum is always better\". Every switch costs CPU time and dirties the cache. A quantum of 1 switches five times in the example of this block, against three with quantum 2.",
+        "\"MLFQ without a boost stands up\". Without the boost, a CPU-only process sinks to the last queue and may never run again, because an interactive one always arrives ahead of it."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The conclusion belongs to engineering: a policy is chosen with a workload, and a workload is described with numbers. The project simulator exists so that you can say which policy wins in which scenario, table in hand, instead of repeating what the book said."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the project in five functions"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground has five scheduling functions and one metric function. All of them return the same structure: a list of slices with pid, start and end, plus the metrics and the execution order. With that uniformity, comparing policies is running the same workload through five functions and printing the table."
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with FIFO and check it by hand. Then implement round-robin and watch turnaround get worse while response improves. SJF and STCF come next and serve as the ruler: if your MLFQ gets close to them without knowing the duration, you understood the chapter. MLFQ comes last, with demotion and boost, and the test that proves the long process runs again."
+    },
+    {
+      "type": "paragraph",
+      "text": "Close the project with a table of three workloads: one where everyone arrives together, one where the long job arrives first and one where an interactive job arrives every time unit. For each row, who won on turnaround and who won on response. That table is the answer that works in an interview, in a code review and for your own intuition."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1962",
+          "title": "CTSS and the feeding-back queue",
+          "text": "Corbató, Merwin-Daggett and Daley publish the experimental time-sharing system, with priorities that rise and fall according to CPU usage."
+        },
+        {
+          "year": "1968",
+          "title": "Dijkstra's THE",
+          "text": "Dijkstra describes layered multiprogramming and uses priority to serve first whoever is blocked on input and output, keeping the devices busy."
+        },
+        {
+          "year": "2003",
+          "title": "O(1) in Linux 2.6",
+          "text": "The constant-time scheduler replaces the queue scan with indexed structures, and the cost of picking the next task stops growing with the number of tasks."
+        },
+        {
+          "year": "2007",
+          "title": "CFS and virtual time",
+          "text": "CFS enters Linux and orders tasks in a tree by the time each one has already consumed. The goal is the same as CTSS: give the turn to whoever waited longer."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "quantum",
+          "text": "The CPU slice a process receives before going back to the queue. It is the knob that trades response for turnaround."
+        },
+        {
+          "term": "turnaround time",
+          "text": "From arrival to completion. It is the metric of whoever delivers work, and SJF minimises it on average."
+        },
+        {
+          "term": "response time",
+          "text": "From arrival to the first CPU slice. It is the metric of whoever sits at the terminal, and round-robin reduces it with a small quantum."
+        },
+        {
+          "term": "starvation",
+          "text": "The state of a process that stays ready forever without ever being picked. It happens with fixed priority and is what the MLFQ boost prevents."
+        },
+        {
+          "term": "preemption",
+          "text": "Taking the CPU from a process that has not finished. It is what separates SJF from STCF and what forces the scheduler to save context."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors",
+      "items": [
+        {
+          "name": "Fernando Corbató",
+          "years": "1926–2019",
+          "role": "CTSS and feedback queues",
+          "text": "Described in 1962 the system where priority depends on behaviour, which is the whole idea behind MLFQ."
+        },
+        {
+          "name": "Edsger Dijkstra",
+          "years": "1930–2002",
+          "role": "THE and priority",
+          "text": "Used priority to serve first whoever waited on input and output, and showed that the scheduling policy changes the performance of the whole system."
+        },
+        {
+          "name": "Leonard Kleinrock",
+          "years": "1934–",
+          "role": "Queues and response time",
+          "text": "Formalised queues and waiting times in the 1960s and gave the vocabulary the CPU scheduler inherited almost unchanged."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Scheduling: Multilevel Feedback Queue",
+      "youtubeId": "O3q3Su47q5g"
+    },
+    {
+      "type": "callout",
+      "title": "The table is worth more than the opinion",
+      "text": "Run the three workloads, print turnaround and response for each policy and keep the result. Whoever has the table argues policy with numbers; whoever does not have it repeats what they heard, and usually heard it wrong."
+    }
   ]
 }

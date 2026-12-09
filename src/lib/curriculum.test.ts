@@ -202,6 +202,73 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c5')!.unlockAfter).toEqual(['c8']);
   });
 
+  it('c5 abre a Parte 4 em dezoito blocos, do processo ao plantão (B33)', () => {
+    const f = langs.pt.find((a) => a.id === 'c5')!;
+    const ids = [
+      'so-processos', 'chamadas-sistema', 'copy-on-write-fork', 'escalonamento',
+      'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao',
+      'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks',
+      'deadlock-livelock', 'permissoes-e-usuarios', 'escalonador-de-brinquedo',
+      'drivers-modulos', 'sistemas-arquivos', 'linux-admin'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c5')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // o campo abre pagando a memória do C e fecha no projeto que mede quem espera
+    expect(pc('so-processos')).toEqual(['garbage-collection', 'arquitetura', 'pilhas-filas-deques']);
+    expect(pc('copy-on-write-fork')).toEqual(['chamadas-sistema', 'so-processos']);
+    expect(pc('permissoes-e-usuarios')).toEqual(['deadlock-livelock']);
+    expect(pc('escalonador-de-brinquedo')).toEqual(['permissoes-e-usuarios']);
+    expect(pc('drivers-modulos')).toEqual(['escalonador-de-brinquedo', 'chamadas-sistema']);
+    expect(pc('sistemas-arquivos')).toEqual(['drivers-modulos', 'alocadores-malloc']);
+    expect(pc('linux-admin')).toEqual(['sistemas-arquivos', 'terminal-e-shell']);
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBeTruthy();
+      expect(block.part, id).toBe(4);
+      expect([5, 6], id).toContain(block.layer);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.pain.en.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.pt.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      expect(block.rebuild?.runtime, id).toBe('js');
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+      expect(block.rebuild?.starterCode, id).toContain('TODO');
+      // o trilho de matemática não entra neste campo: nada de c1 em requires
+      expect(block.mathJustInTime ?? [], id).toEqual([]);
+    }
+    expect(f.blocks.find((b) => b.id === 'permissoes-e-usuarios')!.kind).toBe('ferramenta');
+    expect(f.blocks.find((b) => b.id === 'escalonador-de-brinquedo')!.kind).toBe('projeto');
+    expect(f.blocks.find((b) => b.id === 'escalonador-de-brinquedo')!.layer).toBe(6);
+    expect(f.blocks.find((b) => b.id === 'linux-admin')!.kind).toBe('ferramenta');
+    expect(f.blocks.find((b) => b.id === 'linux-admin')!.layer).toBe(6);
+    // a espinha cronológica do campo sobrevive à migração
+    expect(f.blocks.find((b) => b.id === 'so-processos')!.era).toBe('1961');
+    expect(f.blocks.find((b) => b.id === 'chamadas-sistema')!.era).toBe('1964');
+    expect(f.blocks.find((b) => b.id === 'alocadores-malloc')!.era).toBe('1972');
+    expect(f.blocks.find((b) => b.id === 'sistemas-arquivos')!.era).toBe('1965');
+    expect(f.blocks.find((b) => b.id === 'linux-admin')!.era).toBe('1991');
+    expect(f.blocks.find((b) => b.id === 'permissoes-e-usuarios')!.era).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'escalonador-de-brinquedo')!.era).toBeUndefined();
+    // as promissórias do campo: o processo abre namespaces e quita a si mesmo
+    expect(f.blocks.find((b) => b.id === 'so-processos')!.blackBoxesOpened).toEqual(['namespace-cgroups']);
+    expect(f.blocks.find((b) => b.id === 'so-processos')!.blackBoxesPaid).toEqual(['so-processo']);
+    expect(f.blocks.find((b) => b.id === 'chamadas-sistema')!.blackBoxesPaid).toEqual(['so-chamadas-sistema']);
+    expect(f.blocks.find((b) => b.id === 'escalonamento')!.blackBoxesOpened).toEqual(['tempo-real-escalonador']);
+    expect(f.blocks.find((b) => b.id === 'sistemas-arquivos')!.blackBoxesPaid).toEqual(['sistema-arquivos-vfs']);
+    // a ordem plana do campo é a mesma dos dados: cobriu [0, 18) sem buraco
+    expect(FIELDS.find((x) => x.id === 'c5')!.blockIds).toEqual(ids);
+    // controle-versão continua atrás do sistema operacional inteiro
+    expect(FIELDS.find((x) => x.id === 'controle-versao')!.unlockAfter).toEqual(['c5']);
+  });
+
   it('C11 is the 12-block distributed field (reformed 2026-12-07)', () => {
     const c11 = langs.pt.find((a) => a.id === 'c11')!;
     expect(c11.blocks.map((b) => b.id)).toEqual([
