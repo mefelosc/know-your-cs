@@ -92,8 +92,11 @@ export interface FieldMeta {
  * fonte primária, `gcc-e-o-compilador` entra antes dos três blocos de toolchain que
  * já existiam (`linker-loader-elf`, `build-make-cmake`, `debug-gdb-valgrind`), e
  * `instalacao-ambiente` fecha com a bancada real de C/Unix antes do projeto
- * `mini-shell-em-c`, que usa `fork`, `execvp` e `pipe`. O atlas fecha a rodada com
- * 303 blocos.
+ * `mini-shell-em-c`, que usa `fork`, `execvp` e `pipe`. B26–B28 fecharam a Parte 2
+ * abrindo `c2` por dentro: `interpretador-por-dentro` entra logo depois de
+ * `python-basico` e paga as duas promissórias do campo (`python-sobre-c` e
+ * `interpretador-python`), levando a escada de `python oi.py` ao lexer, ao parser,
+ * ao bytecode e ao `ceval`. O atlas fecha a rodada com 304 blocos.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -503,15 +506,15 @@ export const FIELDS: FieldMeta[] = [
     level: 'intro',
     unlockAfter: ['bancada'],
     icon: '💡',
-    blockIds: ['python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes', 'estruturas-essenciais', 'tipos-memoria', 'orientacao-objetos', 'iteradores-e-geradores', 'arquivos-e-io', 'debug-erros', 'pacotes-ambientes', 'testes-design', 'regex', 'projeto-python'],
+    blockIds: ['python-basico', 'interpretador-por-dentro', 'controle-de-fluxo', 'strings-e-texto', 'funcoes', 'estruturas-essenciais', 'tipos-memoria', 'orientacao-objetos', 'iteradores-e-geradores', 'arquivos-e-io', 'debug-erros', 'pacotes-ambientes', 'testes-design', 'regex', 'projeto-python'],
     pt: {
       name: 'Campo 12 — Do C ao Python',
-      tagline: 'Python depois de C e da bancada: sintaxe, estruturas, memória e ferramentas.',
+      tagline: 'CPython é um programa em C: interpretador, bytecode e objetos sem mágica.',
       milestone: '1991 · Python: legível como pseudocódigo'
     },
     en: {
       name: 'Field 12 — From C to Python',
-      tagline: 'Python after C and the workbench: syntax, structures, memory and tools.',
+      tagline: 'CPython is a C program: interpreter, bytecode and objects without magic.',
       milestone: '1991 · Python: readable as pseudocode'
     },
     cover: {

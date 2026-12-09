@@ -92,6 +92,29 @@ describe('chain', () => {
     expect(trilhas[3].blockIds).toEqual(['instalacao-ambiente', 'mini-shell-em-c']);
   });
 
+  it('c2 costura quinze blocos em três estações, com o interpretador na primeira', () => {
+    const field = FIELDS.find((f) => f.id === 'c2')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([5, 4, 6]);
+    expect(trilhas.map((t) => t.to)).toEqual([5, 9, 15]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[0].blockIds).toEqual([
+      'python-basico',
+      'interpretador-por-dentro',
+      'controle-de-fluxo',
+      'strings-e-texto',
+      'funcoes'
+    ]);
+    expect(trilhas[2].blockIds).toEqual([
+      'arquivos-e-io',
+      'debug-erros',
+      'pacotes-ambientes',
+      'testes-design',
+      'regex',
+      'projeto-python'
+    ]);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

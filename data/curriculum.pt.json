@@ -67888,15 +67888,15 @@
     "id": "c2",
     "icon": "💡",
     "title": "Do C ao Python",
-    "tagline": "Python depois de C e da bancada: sintaxe, estruturas, memória e ferramentas.",
+    "tagline": "CPython é um programa em C: interpretador, bytecode e objetos sem mágica.",
     "description": "Aprofundar a prática depois da rampa: escrever programas, escolher abstrações e provar comportamento.",
     "blocks": [
       {
         "id": "python-basico",
         "areaId": "c2",
         "title": "Python essencial",
-        "why": "A primeira linha roda de verdade: variável, tipo, entrada e saída, e o ciclo de ler o erro e corrigir. É a porta de todo código do resto da jornada.",
-        "explainPrompt": "Explique por que `x = 3` em Python é uma etiqueta em um objeto e não uma caixa, e mostre a diferença com `x = x + 1`.",
+        "why": "Em Python o tipo mora no valor, não no nome: `x = 3` é uma etiqueta num objeto `int`, e `x = \"oi\"` troca o objeto sem trocar a etiqueta. O CPython compila o `.py` para bytecode (`.pyc`) e executa esse bytecode numa máquina virtual escrita em C — a ponte com o C do Campo 10, que o bloco seguinte abre por dentro. Em 2026 o desenho é o mesmo: a 3.13 trouxe build livre de GIL e JIT experimentais, e `uv`/`venv` mudaram o ritual em volta, não o caminho do `.py`.",
+        "explainPrompt": "Explique por que `x = 3` em Python é uma etiqueta num objeto e não uma caixa, o que o `python` faz com o arquivo antes de executar a primeira linha e por que `7 / 2` e `7 // 2` devolvem coisas diferentes. Depois me peça para prever três resultados.",
         "videos": [
           {
             "desc": "Mundo 1 do curso de Python: sintaxe, tipos e os primeiros programas.",
@@ -68158,7 +68158,7 @@
             "type": "heading"
           },
           {
-            "text": "O Python é um [interpretador](https://pt.wikipedia.org/wiki/Interpretador): ele lê o seu arquivo linha por linha, traduz e executa na hora, sem uma etapa separada de compilação para esperar. Daí vem a primeira escolha prática, e ela é uma escolha entre dois modos. No terminal, digitar `python` abre o REPL, o laço que lê, avalia, mostra e espera de novo, e cada linha digitada devolve uma resposta imediata. Num arquivo `ola.py`, o comando `python ola.py` executa o programa inteiro e devolve o controle para o terminal. O REPL é laboratório de hipótese, bom para conferir o tipo de um valor, testar uma expressão e reproduzir um erro em uma única linha; o arquivo é o trabalho que fica.",
+            "text": "O Python é um [interpretador](https://pt.wikipedia.org/wiki/Interpretador), mas a palavra engana se você imagina leitura linha por linha. O `python` é um programa em C: ele lê o arquivo `.py` inteiro, compila para bytecode (as instruções que ficam em `__pycache__` como `.pyc`) e só então executa esse bytecode numa máquina virtual escrita em C. Quem lê linha por linha é o REPL, o laço que lê, avalia e mostra: digitar `python` no terminal abre esse laboratório de hipótese, bom para conferir o tipo de um valor e reproduzir um erro em uma única linha. Num arquivo `ola.py`, `python ola.py` faz o caminho completo, compila e roda o programa até o fim, e devolve o controle para o terminal. Guarde a ponte: a linguagem que você usa aqui é executada por um programa em C, e o bloco seguinte abre esse programa por dentro.",
             "type": "paragraph"
           },
           {
@@ -68373,92 +68373,807 @@
             "type": "callout"
           }
         ],
-        "requires": [],
-        "buildsOn": "Usa o pseudocódigo do Campo 0 para escrever os primeiros programas que rodam.",
+        "requires": [
+          "mini-shell-em-c"
+        ],
+        "buildsOn": "Chega depois do mini-shell em C: o mesmo `fork`/`exec` que criou processos agora explica o `python` que lê o seu arquivo, compila para bytecode e executa na VM. O C do Campo 10 e a bancada do Campo 11 deixam de ser passado e viram o chão da linguagem.",
         "depth": 1,
-        "layer": 4,
+        "layer": 5,
         "part": 2,
         "kind": "ferramenta",
         "era": "1991",
-        "asOf": "2026-11",
+        "asOf": "2026-12",
         "blackBoxesOpened": [
           "compilador-bytecode",
           "gerenciamento-memoria",
-          "tipo-estatico"
+          "tipo-estatico",
+          "python-sobre-c"
         ],
+        "blackBoxesPaid": [],
         "predecessor": {
           "era": "1964",
           "before": {
-            "pt": "BASIC interpretado (Dartmouth, 1964) e Perl (1987): fáceis de escrever, lentos de executar e com pouca estrutura.",
-            "en": "Interpreted BASIC (Dartmouth, 1964) and Perl (1987): fast to write, slow to run and loosely structured."
+            "pt": "Antes de 1991 quem escrevia para máquina escolhia entre dois mundos. As linguagens compiladas — FORTRAN (1957), COBOL (1959), C (1972) — exigiam declarar tudo antes de rodar a primeira linha e cobravam o tipo em cada variável. Os scripts — shell, AWK, BASIC interpretado de Dartmouth (1964) — rodavam na hora, mas viviam de linha numerada, variável global e cola frágil.",
+            "en": "Before 1991, anyone writing for a machine chose between two worlds. Compiled languages — FORTRAN (1957), COBOL (1959), C (1972) — demanded declarations before the first line ran and charged a type on every variable. Scripts — shell, AWK, Dartmouth's interpreted BASIC (1964) — ran immediately but lived on line numbers, global variables and fragile glue."
           },
           "pain": {
-            "pt": "O C era rápido demais para escrever e o script, rápido de escrever e frágil. Faltava uma linguagem que servisse de cola entre os dois.",
-            "en": "C was too slow to write and scripts too fragile; the gap was glue between the two."
+            "pt": "A dor era a distância entre escrever e tocar o sistema. O script resolvia o dia a dia e travava quando o dado crescia; o programa compilado aguentava o dado e cobrava uma semana para ficar de pé. Ninguém tinha, no mesmo arquivo, estrutura de dados de verdade e a velocidade de escrever do script.",
+            "en": "The pain was the distance between writing and touching the system. A script handled the day to day and broke when the data grew; a compiled program handled the data and cost a week to stand up. Nobody had, in the same file, real data structures and a script's speed of writing."
           },
           "invention": {
-            "pt": "Python (van Rossum, CWI, 1991) nasceu como sucessor do ABC: sintaxe legível, tipos dinâmicos e — decisão central — um interpretador escrito em C, extensível em C. Você escreve rápido e delega o pesado ao código compilado.",
-            "en": "Python (van Rossum, CWI, 1991) started as ABC's successor: readable syntax, dynamic types and — the central decision — an interpreter written in C, extensible in C. You write fast and hand the heavy part to compiled code."
+            "pt": "Python (van Rossum, CWI, 1991) veio do ABC com uma decisão que ainda define o campo: sintaxe legível, tipos dinâmicos com objetos de verdade e um interpretador escrito em C. O `.py` não é lido linha a linha: o CPython compila para bytecode (`.pyc`) e executa esse bytecode numa VM em C. É C com rodinhas — você escreve rápido e o peso continua sendo C.",
+            "en": "Python (van Rossum, CWI, 1991) came from ABC with a decision that still defines the field: readable syntax, dynamic types with real objects and an interpreter written in C. The `.py` is not read line by line: CPython compiles it to bytecode (`.pyc`) and runs that bytecode on a VM in C. It is C with training wheels — you write fast and the weight stays in C."
           }
         },
         "rebuild": {
-          "runtime": "pyodide",
+          "runtime": "js",
           "title": {
-            "pt": "Interpretador de expressões com variáveis",
-            "en": "Expression interpreter with variables"
+            "pt": "Máquina de valores: int, float e o nome que aponta",
+            "en": "Value machine: int, float and the name that points"
           },
           "prompt": {
-            "pt": "Escreva tokenizador, parser e avaliador de pilha para expressões com números, variáveis e `+ - * /`. Cerca de 120 linhas; os testes rodam no navegador, sem instalar nada.",
-            "en": "Write a tokenizer, parser and stack evaluator for expressions with numbers, variables and `+ - * /`. About 120 lines; tests run in the browser, nothing to install."
+            "pt": "Complete `valores.js`: cada valor carrega o tipo junto (`{ tipo, valor }`), como o `PyObject` do CPython. `somar` devolve `int` com dois `int` e `float` quando um deles é real; `dividir` sempre devolve `float`; `divisaoInteira` desce (não trunca) e `resto` segue o sinal do divisor. `converter` recusa texto que não é número com a mensagem do Python, `mostrar` escreve o `repr` (`5`, `5.0`, `'oi'`) e `ler` levanta `NameError`.",
+            "en": "Complete `valores.js`: every value carries its type along (`{ tipo, valor }`), like CPython's `PyObject`. `somar` returns `int` for two `int`s and `float` when one is a float; `dividir` always returns `float`; `divisaoInteira` floors (it does not truncate) and `resto` follows the divisor's sign. `converter` rejects non-numeric text with Python's message, `mostrar` writes the `repr` (`5`, `5.0`, `'oi'`) and `ler` raises `NameError`."
           },
-          "starterCode": "def tokenize(src): ...\ndef parse(tokens): ...\ndef evaluate(ast, env): ...",
-          "solutionCheck": "`1 + 2 * x` com `x = 3` devolve 7 e o erro de sintaxe aponta a coluna certa.",
+          "starterCode": "// valores.js: o tipo viaja junto com o valor, como no PyObject do CPython.\n// TODO: devolva { tipo, valor } e faça as contas carregarem o tipo certo.\nconst CACHE_MIN = -5;\nconst CACHE_MAX = 256;\n\nfunction valor(tipo, conteudo) {\n  return null;\n}\n\nfunction inteiro(n) { return valor('int', Math.trunc(n)); }\nfunction real(n) { return valor('float', n); }\nfunction texto(s) { return valor('str', String(s)); }\nfunction booleano(b) { return valor('bool', Boolean(b)); }\nfunction nada() { return valor('NoneType', null); }\n\nfunction tipoDe(v) { return null; }\nfunction somar(a, b) { return null; }\nfunction dividir(a, b) { return null; }\nfunction divisaoInteira(a, b) { return null; }\nfunction resto(a, b) { return null; }\nfunction potencia(a, b) { return null; }\nfunction converter(entrada, alvo) { return null; }\nfunction mostrar(v) { return null; }\n\nfunction ambiente() { return new Map(); }\nfunction atribuir(env, nome, v) { return env; }\nfunction ler(env, nome) { return null; }\nfunction mesmaCaixa(a, b) { return false; }\n",
+          "solutionCheck": "`mostrar(dividir(inteiro(4), inteiro(2)))` devolve `2.0`; `divisaoInteira(-7, 2)` devolve `-4`; `resto(-7, 3)` devolve `2`; `converter('dez','int')` levanta `ValueError: invalid literal for int() with base 10: 'dez'` e `converter(' 42 ','int')` devolve `42`.",
           "tests": [
             {
-              "name": "precedência",
-              "input": "2 + 3 * 4",
-              "expected": "14"
+              "name": "int e float são tipos diferentes",
+              "input": "tipoDe(inteiro(7))",
+              "expected": "int"
             },
             {
-              "name": "variável no ambiente",
-              "input": "x = 3; 2 * x",
-              "expected": "6"
+              "name": "real sempre carrega o tipo float",
+              "input": "tipoDe(real(7))",
+              "expected": "float"
             },
             {
-              "name": "parênteses mudam a ordem",
-              "input": "(2 + 3) * 4",
-              "expected": "20"
+              "name": "soma de dois inteiros devolve inteiro",
+              "input": "mostrar(somar(inteiro(2), inteiro(3)))",
+              "expected": "5"
             },
             {
-              "name": "erro aponta a posição",
-              "input": "2 + * 3",
-              "expected": "SyntaxError na coluna 5"
+              "name": "int com float contagia o resultado",
+              "input": "mostrar(somar(inteiro(2), real(3)))",
+              "expected": "5.0"
+            },
+            {
+              "name": "a divisão / sempre devolve float",
+              "input": "mostrar(dividir(inteiro(4), inteiro(2)))",
+              "expected": "2.0"
+            },
+            {
+              "name": "// arredonda para baixo",
+              "input": "mostrar(divisaoInteira(inteiro(7), inteiro(2)))",
+              "expected": "3"
+            },
+            {
+              "name": "// com negativo desce, não trunca",
+              "input": "mostrar(divisaoInteira(inteiro(-7), inteiro(2)))",
+              "expected": "-4"
+            },
+            {
+              "name": "o resto do Python segue o sinal do divisor",
+              "input": "mostrar(resto(inteiro(-7), inteiro(3)))",
+              "expected": "2"
+            },
+            {
+              "name": "potência com expoente negativo vira float",
+              "input": "mostrar(potencia(inteiro(2), inteiro(-1)))",
+              "expected": "0.5"
+            },
+            {
+              "name": "texto não converte para int",
+              "input": "(()=>{try{converter('dez','int')}catch(e){return e.message}})()",
+              "expected": "ValueError: invalid literal for int() with base 10: 'dez'"
+            },
+            {
+              "name": "a conversão aparara os espaços",
+              "input": "mostrar(converter(' 42 ','int'))",
+              "expected": "42"
+            },
+            {
+              "name": "divisão por zero tem nome próprio",
+              "input": "(()=>{try{dividir(inteiro(1), inteiro(0))}catch(e){return e.message}})()",
+              "expected": "ZeroDivisionError: division by zero"
+            },
+            {
+              "name": "o ambiente devolve o valor guardado",
+              "input": "mostrar(ler(atribuir(ambiente(), 'x', inteiro(3)), 'x'))",
+              "expected": "3"
+            },
+            {
+              "name": "nome inexistente levanta NameError",
+              "input": "(()=>{try{ler(ambiente(),'y')}catch(e){return e.message}})()",
+              "expected": "NameError: name 'y' is not defined"
             }
           ]
         },
         "aiLab": {
-          "conceptKey": "referencia-x-copia",
+          "conceptKey": "nome-valor-e-tipo",
           "goal": {
-            "pt": "Desmontar a frase 'em Python, a = b não copia a lista' até conseguir explicá-la sem consultar nada.",
-            "en": "Take apart the sentence 'in Python, a = b does not copy the list' until you can explain it from memory."
+            "pt": "Levar o aluno a separar nome, valor e tipo em Python, a prever o resultado de `/`, `//`, `%` e `**` e a explicar por que `input()` devolve texto e o que o `python` faz com o arquivo antes de executar.",
+            "en": "Lead the learner to separate name, value and type in Python, to predict the result of `/`, `//`, `%` and `**`, and to explain why `input()` returns text and what `python` does with the file before running it."
           },
           "promptTemplate": {
-            "pt": "Já estudei: {blocos}. Vou explicar por que `a = b` não copia a lista em Python. Aponte CADA imprecisão da minha explicação, uma por vez, e me diga como verificar sozinho no interpretador.",
-            "en": "I have studied: {blocos}. I will explain why `a = b` does not copy the list in Python. Point out EACH imprecision in my explanation, one at a time, and tell me how to check it myself in the interpreter."
+            "pt": "Já estudei: {blocos}. Não me dê a resposta: me peça para prever o tipo e o valor de cinco expressões curtas (`7 / 2`, `7 // 2`, `-7 // 2`, `2 ** -1`, `'7' + '7'`), aponte onde eu confundi nome com objeto e me faça explicar em três frases o caminho de `oi.py` até o primeiro `print`.",
+            "en": "I have studied: {blocos}. Do not give me the answer: ask me to predict the type and value of five short expressions (`7 / 2`, `7 // 2`, `-7 // 2`, `2 ** -1`, `'7' + '7'`), point out where I confused a name with an object, and make me explain in three sentences the path from `oi.py` to the first `print`."
           },
           "pitfalls": {
             "pt": [
-              "Aceitar 'é referência' como explicação completa: falta dizer o que é o objeto e o que é o nome.",
-              "Confundir cópia rasa (`list(b)`) com atribuição.",
-              "Pedir a resposta certa antes de tentar explicar: a IA vira oráculo, não revisor."
+              "Dizer que a variável é uma caixa que guarda o valor, quando o nome aponta para um objeto.",
+              "Esquecer que `input()` devolve `str` e somar texto com número sem converter.",
+              "Chamar Python de interpretado puro, como se não houvesse bytecode entre o arquivo e a execução."
             ],
             "en": [
-              "Accepting 'it is a reference' as a full explanation: it names neither the object nor the binding.",
-              "Confusing a shallow copy (`list(b)`) with assignment.",
-              "Asking for the right answer before trying: the AI becomes an oracle, not a reviewer."
+              "Calling a variable a box that stores the value, when the name points at an object.",
+              "Forgetting that `input()` returns `str` and adding text to a number without converting.",
+              "Calling Python purely interpreted, as if no bytecode sat between the file and execution."
             ]
           },
-          "verifyCommand": "python3 -c \"a=[];b=a;print(a is b, id(a)==id(b))\""
+          "verifyCommand": "node -e \"console.log(7 / 2, Math.floor(7 / 2), 7 % 3, 2 ** -1, '7' + '7')\""
+        }
+      },
+      {
+        "id": "interpretador-por-dentro",
+        "areaId": "c2",
+        "title": "O que acontece quando você roda `python oi.py`",
+        "why": "`python` não é mágica: é um executável em C que lê o seu texto, monta uma árvore, compila para bytecode e executa instruções numa pilha, com objetos no heap contados por referência. Entender esse caminho explica por que existe `__pycache__`, por que `is` não é `==`, por que uma lista muda dentro de uma função e por que o Python ficou mais rápido sem mudar de linguagem.",
+        "explainPrompt": "Sem olhar o texto, me explique o caminho de `oi.py` até o primeiro `print`. Depois me peça para prever, para três trechos curtos, quantas referências o objeto tem em cada linha, e aponte onde eu esqueci que o `getrefcount` conta também o argumento.",
+        "videos": [
+          {
+            "title": "COMPILANDO O PYTHON para Estudar a Fundo.",
+            "url": "https://www.youtube.com/watch?v=oluhT_ye1cU",
+            "meta": "Manual do Código",
+            "desc": "Compila o CPython do fonte para poder ler e mexer no interpretador. É a prova prática de que o Python é um programa em C, e combina com a etapa 4."
+          },
+          {
+            "title": "Tentei Alterar uma Tupla em Python. E CONSEGUI!!! Fazendo um Disassembly pra Entender.",
+            "url": "https://www.youtube.com/watch?v=OEnwuMBVyIM",
+            "meta": "Manual do Código",
+            "desc": "Usa o `dis` para explicar por que uma tupla com lista dentro muda de conteúdo. É a etapa 3 com um caso que parece bug e é o bytecode funcionando."
+          },
+          {
+            "title": "JIT no Python VOLTOU!!!",
+            "url": "https://www.youtube.com/watch?v=nH1vbRwCByc",
+            "meta": "Programador Lhama",
+            "desc": "Conta a volta do JIT ao CPython e o que ele muda no laço de avaliação. Fecha a etapa 1 pelo lado de 2024, depois da 3.11 e do interpretador adaptativo."
+          }
+        ],
+        "readings": [
+          {
+            "title": "CPython",
+            "url": "https://pt.wikipedia.org/wiki/CPython",
+            "desc": "Apresenta a implementação de referência, a diferença para PyPy e Jython e o que quer dizer interpretador escrito em C. Leia antes da etapa 2."
+          },
+          {
+            "title": "dis: desassemblador de bytecode",
+            "url": "https://docs.python.org/pt-br/3/library/dis.html",
+            "desc": "A página oficial do módulo que mostra as instruções, com a lista de opcodes e o que cada um empilha. É a fonte primária da etapa 3."
+          }
+        ],
+        "books": [
+          {
+            "title": "CPython Internals",
+            "author": "Anthony Shaw",
+            "chapter": "Os capítulos sobre o compilador, o objeto `PyObject` e o laço de avaliação",
+            "desc": "Percorre o código do CPython na ordem em que ele roda, do tokenizador ao `ceval`, com o mesmo recorte deste bloco e exercícios de compilação do interpretador."
+          }
+        ],
+        "cover": {
+          "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Player_Piano_Rolls.JPG/1280px-Player_Piano_Rolls.JPG",
+          "alt": "Pilha de rolos de pianola, alguns nas caixas de papelão originais, com os rótulos QRS visíveis",
+          "caption": "Um rolo de pianola guarda a música em furos, e a máquina só lê e executa. O bytecode é a mesma ideia: as instruções já estão decididas antes de a máquina começar.",
+          "credit": "S8333631, rolos de pianola, domínio público, via Wikimedia Commons",
+          "creditUrl": "https://commons.wikimedia.org/wiki/File:Player_Piano_Rolls.JPG"
+        },
+        "quiz": [
+          {
+            "id": "ipy-q1",
+            "section": "Fundamentos",
+            "quizSection": "Fundamentos",
+            "kind": "multiple",
+            "question": "O que é o CPython, antes de tudo?",
+            "options": [
+              "Uma biblioteca em Python que compila arquivos para C",
+              "Um servidor que recebe o código e devolve o resultado",
+              "Um programa escrito em C que lê e executa o seu arquivo",
+              "Um formato de arquivo binário que guarda o bytecode"
+            ],
+            "correctIndex": 2,
+            "explanation": "O interpretador de referência é um programa em C, e a linguagem é uma biblioteca com um REPL em volta. É por isso que uma extensão em C é uma função C comum."
+          },
+          {
+            "id": "ipy-q2",
+            "section": "Fundamentos",
+            "quizSection": "Fundamentos",
+            "kind": "multiple",
+            "question": "Qual é a ordem dos estágios do CPython?",
+            "options": [
+              "Tokens, árvore sintática, bytecode, laço de avaliação",
+              "Árvore sintática, tokens, bytecode, otimização e ligação",
+              "Tokens, bytecode, árvore sintática, laço de avaliação",
+              "Bytecode, tokens, árvore sintática, código de máquina"
+            ],
+            "correctIndex": 0,
+            "explanation": "O lexer produz tokens, o parser monta a AST, o compilador emite bytecode e o `ceval` executa. O `.pyc` guarda o resultado do terceiro estágio para pular os dois primeiros."
+          },
+          {
+            "id": "ipy-q3",
+            "section": "Fundamentos",
+            "quizSection": "Fundamentos",
+            "kind": "multiple",
+            "question": "O que todo `PyObject` tem no começo da `struct`?",
+            "options": [
+              "O tamanho em bytes e o endereço do próximo objeto",
+              "O nome da variável e o número da linha de origem",
+              "O valor em si e uma cópia do código que o criou",
+              "A contagem de referências e o ponteiro para o tipo"
+            ],
+            "correctIndex": 3,
+            "explanation": "`ob_refcnt` e `ob_type` vêm antes do valor. É essa cabeça comum que faz `type()` devolver um objeto e `is` comparar endereço, em qualquer tipo."
+          },
+          {
+            "id": "ipy-q4",
+            "section": "Fundamentos",
+            "quizSection": "Fundamentos",
+            "kind": "multiple",
+            "question": "O que aparece em `__pycache__` depois de rodar um arquivo?",
+            "options": [
+              "O texto do arquivo já sem comentários e sem recuo",
+              "O code object compilado, guardado num arquivo `.pyc`",
+              "A árvore sintática serializada em formato de texto",
+              "Uma cópia do fonte com os nomes das variáveis curtos"
+            ],
+            "correctIndex": 1,
+            "explanation": "O `.pyc` é a prova física da compilação: bytecode mais um cabeçalho com a versão. Se o fonte não mudou, o Python carrega esse arquivo e começa direto no laço de avaliação."
+          },
+          {
+            "id": "ipy-q5",
+            "section": "Aplicação",
+            "quizSection": "Aplicação",
+            "kind": "multiple",
+            "question": "O que `dis.dis(\"z = 5 + 2\")` deve mostrar?",
+            "options": [
+              "Duas constantes, uma soma e uma ordem de guardar `z`",
+              "Uma chamada de função para o operador de soma embutido",
+              "Uma constante já somada, uma ordem de guardar e a volta",
+              "Um laço que percorre os dois números e acumula o total"
+            ],
+            "correctIndex": 2,
+            "explanation": "O compilador dobra constantes: `5 + 2` vira `7` antes de rodar. Sobra empilhar a constante, guardar no nome e devolver `None`. Nada é somado em tempo de execução."
+          },
+          {
+            "id": "ipy-q6",
+            "section": "Aplicação",
+            "quizSection": "Aplicação",
+            "kind": "multiple",
+            "question": "Com dois nomes apontando para a mesma lista, o que `sys.getrefcount(x)` devolve?",
+            "options": [
+              "3, porque o argumento da chamada também conta",
+              "2, porque só os dois nomes contam referências",
+              "1, porque a lista é um objeto mutável único",
+              "0, porque o contador só cresce ao chamar função"
+            ],
+            "correctIndex": 0,
+            "explanation": "O argumento passado para `getrefcount` é mais uma referência temporária. Com dois nomes, o total é 3; depois de um `del`, cai para 2. O `+1` é a pegadinha clássica."
+          },
+          {
+            "id": "ipy-q7",
+            "section": "Aplicação",
+            "quizSection": "Aplicação",
+            "kind": "multiple",
+            "question": "Por que `a is b` pode ser verdadeiro para dois inteiros escritos separados?",
+            "options": [
+              "Porque o `is` compara valor e não o endereço do objeto",
+              "Porque o Python copia inteiros para a mesma região de pilha",
+              "Porque a comparação é resolvida em tempo de compilação",
+              "Porque inteiros pequenos são reaproveitados pelo interpretador"
+            ],
+            "correctIndex": 3,
+            "explanation": "O CPython mantém uma cache de inteiros pequenos, e `a is b` compara endereço. Para valor, use `==`; `is` serve para `None`, `True` e `False`, que são objetos únicos por definição."
+          },
+          {
+            "id": "ipy-q8",
+            "section": "Armadilhas",
+            "quizSection": "Armadilhas",
+            "kind": "multiple",
+            "question": "Uma lista muda dentro de uma função mesmo sem `return`. Por quê?",
+            "options": [
+              "O Python passa argumentos por referência de variável",
+              "O parâmetro é outro nome para o mesmo objeto no heap",
+              "A função recebe uma cópia rasa e altera a cópia",
+              "O `ceval` reaproveita o frame da função anterior"
+            ],
+            "correctIndex": 1,
+            "explanation": "A chamada empilha o ponteiro para o objeto e o parâmetro vira mais um nome apontando para ele. Mutar o conteúdo muda o objeto; rebindar o nome (`x = []`) não muda nada fora da função."
+          },
+          {
+            "id": "ipy-q9",
+            "section": "Armadilhas",
+            "quizSection": "Armadilhas",
+            "kind": "ordering",
+            "question": "Ordene o caminho de `oi.py` até o primeiro `print`:",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "É a mesma ordem que o `dis` pressupõe: sem tokens não há árvore, sem árvore não há bytecode, e sem bytecode o laço não tem o que executar. O `.pyc` só encurta o começo.",
+            "items": [
+              "O lexer corta o texto em tokens com tipo e posição",
+              "O parser monta a árvore sintática abstrata",
+              "O compilador emite bytecode para o code object",
+              "O laço do `ceval` executa uma instrução por vez"
+            ]
+          },
+          {
+            "id": "ipy-q10",
+            "section": "Armadilhas",
+            "quizSection": "Armadilhas",
+            "kind": "match",
+            "question": "Associe cada peça do CPython ao que ela é:",
+            "options": [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            "correctIndex": 0,
+            "explanation": "As quatro peças aparecem quando você roda um arquivo: o objeto no heap, o laço que o manipula, o módulo que mostra as instruções e a pasta que guarda o resultado da compilação.",
+            "pairs": [
+              {
+                "id": "p1",
+                "left": "`PyObject`",
+                "right": "Struct com contador e ponteiro para o tipo"
+              },
+              {
+                "id": "p2",
+                "left": "`ceval.c`",
+                "right": "Laço que executa uma instrução por vez"
+              },
+              {
+                "id": "p3",
+                "left": "`dis`",
+                "right": "Módulo que mostra o bytecode gerado"
+              },
+              {
+                "id": "p4",
+                "left": "`__pycache__`",
+                "right": "Pasta com o code object já compilado"
+              }
+            ]
+          }
+        ],
+        "content": [
+          {
+            "type": "lede",
+            "text": "Você digita `python oi.py` e o programa roda. No caminho, um executável escrito em C leu o arquivo, cortou o texto em tokens, montou uma árvore, compilou essa árvore em instruções e executou as instruções numa pilha, criando objetos no heap que carregam um contador de referências. Nada disso é metáfora: é o mesmo C que você viu em ponteiros e `malloc`, agora do lado de dentro da linguagem."
+          },
+          {
+            "type": "overview",
+            "items": [
+              {
+                "kind": "term",
+                "label": "A dor: script rápido ou sistema de verdade",
+                "value": "01"
+              },
+              {
+                "kind": "term",
+                "label": "Por dentro: lexer, árvore, bytecode, pilha e heap",
+                "value": "02"
+              },
+              {
+                "kind": "term",
+                "label": "Na prática: `dis`, `__pycache__` e contagem de referências",
+                "value": "03"
+              },
+              {
+                "kind": "term",
+                "label": "Onde isto se encaixa: a ponte entre o C e o Python",
+                "value": "04"
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 1 — A história primeiro: de 1989 a 2024, a linguagem que cresceu de dentro"
+          },
+          {
+            "type": "paragraph",
+            "text": "Em dezembro de 1989, Guido van Rossum estava no CWI, em Amsterdã, e tinha acabado de sair do projeto do ABC, uma linguagem didática que ele ajudara a implementar. O ABC era legível e tinha tipos de dados bons, mas não conversava com o sistema: não dava para abrir um arquivo, chamar um processo ou usar uma biblioteca em C. Guido começou um projeto de férias para resolver exatamente isso."
+          },
+          {
+            "type": "paragraph",
+            "text": "A primeira versão pública do [Python](https://pt.wikipedia.org/wiki/Python), a 0.9.0, saiu em fevereiro de 1991 na `alt.sources`. O nome vem do grupo Monty Python, não da cobra, e a escolha diz alguma coisa: a linguagem levava piada a sério e legibilidade mais a sério ainda. O que ela tinha de novo era a combinação: sintaxe curta, objetos de verdade e uma biblioteca que falava com o sistema operacional."
+          },
+          {
+            "type": "paragraph",
+            "text": "A decisão que definiu tudo foi a de implementar em C e expor C. O interpretador é uma biblioteca, e o executável `python` é um REPL em volta dela. É por isso que uma extensão em C é uma função C comum, que uma lista do Python é uma `struct` com tamanho e ponteiro, e que o `ob_refcnt` existe: quem aloca é o C, e alguém precisa decidir quando liberar."
+          },
+          {
+            "type": "paragraph",
+            "text": "Por trinta anos o desenho ficou estável, com a mesma arquitetura e velocidades parecidas. Em 2021 o projeto \"Faster CPython\" começou a mexer no laço de avaliação, e a versão 3.11, de 2022, trouxe o interpretador adaptativo especializante do PEP 659: o mesmo bytecode, mas com instruções que se especializam depois de algumas execuções. Em 2024, a 3.13 acrescentou um JIT experimental e a opção de compilar sem o GIL."
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 2 — Por dentro: texto, tokens, árvore, bytecode, pilha"
+          },
+          {
+            "type": "paragraph",
+            "text": "O primeiro estágio é o lexer, que mora em `Parser/tokenizer.c`. Ele lê bytes e devolve tokens com tipo e posição: `NAME` para `resultado`, `OP` para `+`, `NUMBER` para `21`, `NEWLINE` no fim da linha e `INDENT`/`DEDENT` quando o recuo muda. É o mesmo trabalho que o `cpp` e o `cc1` fazem com C, com uma diferença: aqui o recuo é sintaxe."
+          },
+          {
+            "type": "paragraph",
+            "text": "O segundo estágio é o parser, que desde a versão 3.9 é um parser PEG gerado a partir de uma gramática em `Parser/python.gram`. Ele consome os tokens e monta a [árvore sintática abstrata](https://pt.wikipedia.org/wiki/%C3%81rvore_sint%C3%A1tica_abstrata), a AST, com um nó por construção da linguagem. A árvore é o que o Python entrega no módulo `ast`: `ast.parse(\"2 + 3\")` devolve um `Module` com um `Expr` e um `BinOp` dentro."
+          },
+          {
+            "type": "paragraph",
+            "text": "O terceiro estágio é o compilador, em `Python/compile.c`. Ele percorre a AST e emite [bytecode](https://pt.wikipedia.org/wiki/Bytecode), a linguagem de uma máquina de pilha imaginária: cada operando empilha, cada operador desempilha dois e empilha um, e cada chamada de função empilha os argumentos. O resultado é um code object com o bytecode, as constantes e os nomes usados. É nesse ponto que o `__pycache__` aparece: o code object é salvo em `.pyc` para não recompilar na próxima execução."
+          },
+          {
+            "type": "paragraph",
+            "text": "O quarto estágio é o laço de avaliação, em `Python/ceval.c`, o coração do [CPython](https://pt.wikipedia.org/wiki/CPython). Ele pega o code object, cria um frame com um espaço para os nomes locais e outro para a pilha de valores, e executa uma instrução por vez, num `switch` gigante (ou, nas versões novas, num conjunto de blocos gerados). Cada instrução é pequena: `LOAD_NAME` empilha o valor de um nome, `BINARY_OP` desempilha dois e empilha o resultado."
+          },
+          {
+            "type": "paragraph",
+            "text": "O quinto elemento é o objeto. Todo valor em Python é um `PyObject`, uma `struct` que começa com duas coisas: a contagem de referências, `ob_refcnt`, e o ponteiro para o tipo, `ob_type`. O valor em si vem depois. Quando o `ob_refcnt` chega a zero, o `tp_dealloc` do tipo libera a memória. Objetos que apontam uns para os outros em ciclo não morrem assim, e é para isso que existe o coletor de ciclos do módulo `gc`."
+          },
+          {
+            "type": "image",
+            "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/AST_binary_tree_arithmetic.svg/1280px-AST_binary_tree_arithmetic.svg.png",
+            "alt": "Árvore binária com um nó de soma na raiz, uma multiplicação à esquerda, uma subtração e outra soma abaixo, e as folhas 1, 2, 3, 4 e 5",
+            "caption": "A árvore sintática de `1*(2-3) + (4+5)`: cada nó é uma operação e cada folha é um operando. O compilador percorre essa árvore, não o texto original, e é por isso que a precedência já está resolvida nela.",
+            "credit": "Emergie, árvore sintática de 1*(2-3) + (4+5), domínio público, via Wikimedia Commons",
+            "creditUrl": "https://commons.wikimedia.org/wiki/File:AST_binary_tree_arithmetic.svg"
+          },
+          {
+            "type": "paragraph",
+            "text": "Os nomes vivem em dicionários, não em endereços fixos. Um frame tem `f_locals`, `f_globals` e um ponteiro para os `builtins`; o `LOAD_NAME` procura nessa ordem. É por isso que criar variável dentro de `if` funciona, que `global` existe e que `locals()` devolve um dicionário: nomes são chaves, e valores são ponteiros para objetos."
+          },
+          {
+            "type": "timeline",
+            "title": "Linha do tempo",
+            "items": [
+              {
+                "year": "1991",
+                "title": "Python 0.9.0 sai na alt.sources",
+                "text": "A primeira versão pública já tem exceções, funções e tipos de dados, e é distribuída como código-fonte em C que qualquer um pode compilar."
+              },
+              {
+                "year": "2008",
+                "title": "Python 3.0 quebra a compatibilidade",
+                "text": "A limpeza deixa `str` e `bytes` separados e o `print` vira função, mas o caminho lexer, árvore, bytecode e `ceval` continua exatamente o mesmo."
+              },
+              {
+                "year": "2022",
+                "title": "Python 3.11 e o interpretador adaptativo",
+                "text": "O PEP 659 faz as instruções se especializarem depois de algumas execuções, sem mudar o bytecode que o `dis` mostra, e a linguagem ganha velocidade sem trocar de arquitetura."
+              },
+              {
+                "year": "2024",
+                "title": "Python 3.13, JIT e free-threading",
+                "text": "Um JIT experimental e a opção de compilar sem o GIL entram como experimento, mexendo no que estava intocado havia três décadas: o laço e o cadeado global."
+              }
+            ]
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 3 — Na prática: `dis`, `__pycache__` e o contador de referências"
+          },
+          {
+            "type": "paragraph",
+            "text": "A ferramenta que abre o terceiro estágio é o `dis`. `dis.dis(\"x = 5\")` imprime o bytecode daquele trecho, instrução por instrução. O código abaixo mostra duas coisas ao mesmo tempo: que `y = x` não copia a lista, só acrescenta uma referência, e que o bytecode de uma atribuição é uma constante e uma ordem de guardar."
+          },
+          {
+            "type": "code",
+            "language": "python",
+            "code": "import dis\nimport sys\n\nx = [1, 2, 3]\ny = x\nprint(\"y e x sao o mesmo objeto:\", y is x)\nprint(\"referencias:\", sys.getrefcount(x))\ndel y\nprint(\"depois do del:\", sys.getrefcount(x))\ndis.dis(\"z = 5 + 2\")\n"
+          },
+          {
+            "type": "paragraph",
+            "text": "A saída real, no Python 3.14 desta máquina, é a que está abaixo. Repare no `3` e no `2`: com dois nomes apontando para a lista, `sys.getrefcount` devolve 3, porque o argumento da chamada também é uma referência. Depois do `del`, devolve 2. Quem espera 1 e 0 se assusta, e o motivo é sempre esse."
+          },
+          {
+            "type": "code",
+            "language": "text",
+            "code": "y e x sao o mesmo objeto: True\nreferencias: 3\ndepois do del: 2\n  0           RESUME                   0\n\n  1           LOAD_SMALL_INT           7\n              STORE_NAME               0 (z)\n              LOAD_CONST               1 (None)\n              RETURN_VALUE\n"
+          },
+          {
+            "type": "paragraph",
+            "text": "No Python 3.14 desta máquina a constante aparece como `LOAD_SMALL_INT`; em versões anteriores o mesmo passo aparece como `LOAD_CONST`. O que não muda é a forma: empilha, guarda, empilha, soma, guarda. Ler o `dis` de um trecho é a maneira mais rápida de descobrir por que uma linha é lenta, e é o que explica a diferença entre `x += [1]` e `x = x + [1]`."
+          },
+          {
+            "type": "paragraph",
+            "text": "O `.pyc` é a prova física de que existe compilação. Rode `python -m py_compile oi.py` e apareça um `__pycache__/oi.cpython-314.pyc`, com o bytecode e o cabeçalho que diz para qual versão ele vale. Se o fonte não mudou e a versão é a mesma, o Python carrega o `.pyc` e pula lexer, parser e compilador: o `python oi.py` da segunda vez começa no quarto estágio."
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 4 — Onde isto se encaixa e para que serve: a ponte entre o C e o Python"
+          },
+          {
+            "type": "paragraph",
+            "text": "Este bloco paga a promissória do campo. Até aqui, o Python aparecia como ferramenta; a partir daqui ele é um programa em C que você poderia ler. O `PyObject` é uma `struct` com dois campos na frente; o `ob_refcnt` é um contador que você já viu em `malloc` e `free`; a pilha do `ceval` é a mesma pilha de chamadas que o assembly empurra."
+          },
+          {
+            "type": "paragraph",
+            "text": "A segunda aplicação é escolher entre copiar e referenciar. Saber que `b = a` não copia explica uma família inteira de bugs: duas variáveis que mudam juntas, funções que alteram a lista do chamador e o `[:]` que existe justamente para copiar. Em C isso seria um ponteiro; em Python é um nome no dicionário apontando para o mesmo objeto."
+          },
+          {
+            "type": "paragraph",
+            "text": "A terceira é desempenho com diagnóstico. `dis` mostra se o seu laço cria um objeto por iteração, se uma chamada a atributo se repete e se uma compreensão de lista virou bytecode especializado. Medir com `timeit` e ler com `dis` responde à pergunta que o `time` não responde: onde é que o tempo vai."
+          },
+          {
+            "type": "paragraph",
+            "text": "A quarta é a leitura do fonte. O CPython é grande, mas o caminho é curto: `Parser/`, `Python/compile.c`, `Python/ceval.c`, `Objects/`. Quem já escreveu um interpretador de brinquedo reconhece cada arquivo, e quem reconhece cada arquivo consegue responder perguntas que a documentação não responde, como o custo real de um `for` sobre um dicionário."
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 5 — Armadilhas clássicas: cinco armadilhas de quem olha para dentro"
+          },
+          {
+            "type": "paragraph",
+            "text": "Todas as cinco nascem de uma meia-verdade sobre o interpretador, e todas as cinco aparecem em entrevista de emprego."
+          },
+          {
+            "type": "list",
+            "items": [
+              "\"Python é interpretado\". Ele compila para bytecode antes de executar, e o `.pyc` é a prova. O que existe é um compilador para uma máquina que não é de silício, mais um laço que executa as instruções dessa máquina.",
+              "\"`is` compara valores\". Compara identidade, ou seja, endereço. Inteiros pequenos e algumas strings são reaproveitados, então `a is b` pode ser verdadeiro por acidente. Use `==` para valor e `is` só para `None`, `True` e `False`.",
+              "\"`getrefcount` diz quantos nomes apontam para o objeto\". Diz isso mais um, porque o argumento da chamada também conta. Em CPython otimizado, o valor pode ainda variar com constantes internadas.",
+              "\"`+=` e `+` fazem a mesma coisa\". Em lista, `+=` altera no lugar e `+` cria outra lista. A diferença aparece quando duas variáveis apontam para a mesma lista e só uma é atualizada.",
+              "\"O GIL acabou\". Ele continua no build padrão. O que existe desde a 3.13 é um build experimental sem GIL, que troca o cadeado por travas por objeto e ainda não é o padrão."
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "A conclusão é de vocabulário: bytecode, code object, frame, referência e tipo não são jargão de curso avançado, são as peças do programa que roda quando você aperta Enter. Quem sabe os nomes consegue procurar o resto."
+          },
+          {
+            "type": "heading",
+            "text": "Etapa 6 — Exemplo guiado: um interpretador em duzentas linhas"
+          },
+          {
+            "type": "paragraph",
+            "text": "O playground implementa o caminho inteiro, em miniatura. `lex` corta o texto em tokens com tipo e coluna; `analisar` monta a árvore com precedência de multiplicação sobre soma e parênteses mandando em tudo; `compilar` percorre a árvore e emite instruções de pilha; `desmontar` numera as instruções de dois em dois, como o `dis`."
+          },
+          {
+            "type": "paragraph",
+            "text": "A parte mais interessante é o heap. `novaMaquina` cria um espaço de objetos e um dicionário de nomes; `alocar` cria um objeto com `refcnt` 1; `incref` e `decref` mexem no contador e, quando ele chega a zero, o objeto sai do heap e o id entra na lista de liberados. Rode `x = 5` e `y = x` e veja o mesmo objeto com duas referências; rebinde `x` e veja o contador cair para 1 em vez de 0."
+          },
+          {
+            "type": "paragraph",
+            "text": "O `executar` é o `ceval` em poucas dezenas de linhas: um laço sobre as instruções, uma pilha de valores, um `switch` disfarçado de cadeia de `if`. `LOAD_NAME` empilha uma referência, `STORE_NAME` aloca ou incrementa e ajusta o contador do nome antigo, `BINARY_OP` desempilha dois e empilha um."
+          },
+          {
+            "type": "paragraph",
+            "text": "Para ver o mesmo desenho em C, o programa abaixo é a menor máquina de pilha que ainda merece o nome. Ele tem um vetor de instruções, um ponteiro de instrução, uma pilha de inteiros e um `switch`. Troque `int` por `PyObject *`, acrescente um contador em cada objeto e você terá o começo do `ceval`."
+          },
+          {
+            "type": "code",
+            "language": "c",
+            "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n\nenum { PUSH, ADD, MUL, PRINT, HALT };\n\ntypedef struct {\n    int op;\n    int arg;\n} instrucao;\n\nint main(void) {\n    const instrucao programa[] = {\n        {PUSH, 5}, {PUSH, 2}, {MUL, 0}, {PUSH, 3}, {ADD, 0}, {PRINT, 0}, {HALT, 0}\n    };\n    int pilha[16];\n    int topo = 0;\n    for (size_t ip = 0; ip < sizeof programa / sizeof programa[0]; ip++) {\n        switch (programa[ip].op) {\n        case PUSH: pilha[topo++] = programa[ip].arg; break;\n        case ADD: topo--; pilha[topo - 1] += pilha[topo]; break;\n        case MUL: topo--; pilha[topo - 1] *= pilha[topo]; break;\n        case PRINT: printf(\"%d\\n\", pilha[topo - 1]); break;\n        case HALT: return 0;\n        }\n    }\n    return 0;\n}\n"
+          },
+          {
+            "type": "paragraph",
+            "text": "Compile com `gcc -Wall -Wextra -std=c11 pilha.c -o pilha` e rode: sai `13`. As instruções são `PUSH 5`, `PUSH 2`, `MUL`, `PUSH 3`, `ADD`, `PRINT`, `HALT`, que é exatamente o bytecode que o compilador do playground gera para `5 * 2 + 3`. A diferença entre os dois é o tipo do que está na pilha, e é só isso."
+          },
+          {
+            "type": "keyTerms",
+            "title": "Termos-chave",
+            "items": [
+              {
+                "term": "bytecode",
+                "text": "A linguagem intermediária que o CPython gera e executa. Instruções de uma máquina de pilha, com código numérico fixo, visíveis no `dis`."
+              },
+              {
+                "term": "árvore sintática abstrata",
+                "text": "A estrutura que o parser monta, com um nó por construção da linguagem. É dela que o compilador parte, não do texto original."
+              },
+              {
+                "term": "PyObject",
+                "text": "A `struct` de C que todo valor em Python é: `ob_refcnt`, `ob_type` e o valor. É o que faz `is` comparar endereço e `type()` devolver um objeto."
+              },
+              {
+                "term": "contagem de referências",
+                "text": "O esquema de memória do CPython: cada nome ou estrutura que aponta para um objeto soma um, e o último a sair libera. Ciclos precisam do `gc`."
+              },
+              {
+                "term": "ceval",
+                "text": "O laço de avaliação em `Python/ceval.c`: pega uma instrução, executa, avança, e repete até o `RETURN_VALUE`. É o coração do interpretador."
+              }
+            ]
+          },
+          {
+            "type": "figures",
+            "title": "Atores",
+            "items": [
+              {
+                "name": "CPython",
+                "years": "1991-hoje",
+                "role": "A implementação de referência",
+                "text": "O programa em C que este bloco abriu: lexer, parser, compilador e `ceval`. Guido van Rossum começou a linguagem em dezembro de 1989 e publicou a 0.9.0 em 1991."
+              },
+              {
+                "name": "PEP 659",
+                "years": "2021-2022",
+                "role": "O interpretador adaptativo",
+                "text": "A proposta de Mark Shannon que fez as instruções se especializarem em tempo de execução. Chegou ao público na 3.11, sem mudar o bytecode que o `dis` mostra."
+              },
+              {
+                "name": "PEP 703",
+                "years": "2023-2024",
+                "role": "O build sem GIL",
+                "text": "A proposta de Sam Gross para trocar o cadeado global por travas por objeto. Entrou como experimental na 3.13, mexendo no desenho mais antigo do interpretador."
+              },
+              {
+                "name": "Monty Python",
+                "years": "1969-1983",
+                "role": "A origem do nome",
+                "text": "O grupo britânico de quem a linguagem pegou o nome, e não da cobra. É a piada que explica o tom dos exemplos e do `import this`."
+              }
+            ]
+          },
+          {
+            "type": "video",
+            "title": "Como o interpretador do Python funciona? | Live de Python #218",
+            "youtubeId": "pxfZTAJDipY"
+          },
+          {
+            "type": "callout",
+            "title": "A promissória paga",
+            "text": "`python` é um programa em C: lexer, parser, compilador, laço de avaliação e objetos com `ob_refcnt`. O `__pycache__` guarda o bytecode, o `dis` mostra as instruções, o `getrefcount` mostra as referências. Quando alguém disser que Python é mágica, você mostra a pilha."
+          }
+        ],
+        "requires": [
+          "python-basico"
+        ],
+        "buildsOn": "O bloco anterior ensinou a usar o Python; este abre o programa que executa o Python. O mesmo C de ponteiros, structs e alocação aparece do lado de dentro da linguagem, e a promissória `python-sobre-c` é paga aqui.",
+        "depth": 2,
+        "layer": 5,
+        "part": 2,
+        "kind": "mecanismo",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [
+          "python-sobre-c",
+          "interpretador-python"
+        ],
+        "predecessor": {
+          "before": {
+            "pt": "Antes do Python, quem queria escrever rápido usava shell, AWK ou ABC, a linguagem que Guido van Rossum ajudou a implementar no CWI. O ABC era legível, mas fechado: não dava para chamar código do sistema, e o programa morria onde a biblioteca acabava.",
+            "en": "Before Python, anyone who wanted to write quickly used shell, AWK or ABC, the language Guido van Rossum helped implement at CWI. ABC was readable but closed: it could not call system code, and a program died where the library ended."
+          },
+          "pain": {
+            "pt": "A dor era a distância entre escrever e tocar o sistema. As linguagens de script não serviam para estruturas de dados grandes, e as compiladas exigiam declarar tudo antes de rodar a primeira linha. Ninguém tinha as duas coisas no mesmo arquivo.",
+            "en": "The pain was the distance between writing and touching the system. Scripting languages could not handle large data structures, and compiled ones required declaring everything before the first line ran. Nobody had both in one file."
+          },
+          "invention": {
+            "pt": "Python juntou sintaxe legível, tipos dinâmicos com objetos de verdade e uma biblioteca que fala com o sistema, tudo implementado em C para poder chamar C. O interpretador virou uma biblioteca com um REPL em volta, e a linguagem cresceu de dentro para fora.",
+            "en": "Python joined readable syntax, dynamic types with real objects and a library that talks to the system, all implemented in C so it could call C. The interpreter became a library with a REPL around it, and the language grew from the inside out."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Interpretador de expressões com tokens, AST, bytecode e heap",
+            "en": "Expression interpreter with tokens, AST, bytecode and heap"
+          },
+          "prompt": {
+            "pt": "Complete o interpretador em miniatura: `lex` corta o texto em tokens, `analisar` monta a árvore com precedência e parênteses, `compilar` traduz a árvore para instruções de pilha, `desmontar` numera as instruções de dois em dois, e `executar` roda o laço com pilha, com `alocar`, `incref` e `decref` mantendo o `refcnt` de cada objeto no heap.",
+            "en": "Complete the miniature interpreter: `lex` cuts the text into tokens, `analisar` builds the tree with precedence and parentheses, `compilar` translates the tree into stack instructions, `desmontar` numbers the instructions two by two, and `executar` runs the loop with a stack, while `alocar`, `incref` and `decref` keep every heap object's `refcnt`."
+          },
+          "starterCode": "// pyint.js: o caminho de `python oi.py` em miniatura.\n// Texto -> tokens -> AST -> bytecode -> pilha, com objetos no heap contados\n// por referência. É o esqueleto do que o CPython faz com o seu arquivo.\n\n// ---------------------------------------------------------------- lexer\nfunction lex(fonte) {\n  // TODO: devolva tokens [{ tipo, valor, coluna }] com tipos NUM, NAME, OP,\n  // ATRIB, PAR, NOVO e um EOF no fim. Pule espaços e comentários de `#`.\n  return [];\n}\n\n// ---------------------------------------------------------------- parser\n// Precedência por nível: soma rouba menos que multiplicação, e o parêntese\n// manda em todo mundo. `2 + 3 * 4` vira (2 + (3 * 4)), nunca ((2 + 3) * 4).\nfunction analisar(tokens) {\n  // TODO: devolva { type: 'bloco', corpo: [...] } com nós num, name, neg,\n  // binop, atrib e expr. Use níveis: primário, termo (* /) e expressão (+ -).\n  return { type: 'bloco', corpo: [] };\n}\n\n// ---------------------------------------------------------------- compilar\n// A árvore vira instruções de pilha: cada operando empilha, cada operador\n// desempilha dois e empilha um. O `for` da VM só avança um índice.\nfunction compilar(no) {\n  // TODO: devolva [{ op, arg }] com LOAD_CONST, LOAD_NAME, STORE_NAME,\n  // BINARY_OP, UNARY_NEGATIVE, POP_TOP e RETURN_VALUE no fim.\n  return [];\n}\n\nfunction desmontar(code) {\n  // TODO: devolva uma linha por instrução, com o deslocamento (0, 2, 4...)\n  // alinhado à direita em quatro colunas, o nome e o argumento.\n  return '';\n}\n\n// ---------------------------------------------------------------- heap\n// Todo objeto carrega ob_refcnt. Quem aponta para ele conta; quando o último\n// solta, o objeto morre. É a mesma regra do `Py_REFCNT` no CPython.\nfunction novaMaquina() {\n  return { heap: { objetos: {}, proximoId: 1, liberados: [] }, nomes: {} };\n}\n\nfunction alocar(maquina, valor) {\n  // TODO: crie { valor, refcnt: 1 } em heap.objetos com um id novo.\n  return 0;\n}\n\nfunction incref(maquina, id) {\n  // TODO: some um no refcnt e devolva o novo valor.\n  return 0;\n}\n\nfunction decref(maquina, id) {\n  // TODO: tire um do refcnt; quando chegar a zero, apague o objeto, anote o id\n  // em liberados e devolva 0.\n  return 0;\n}\n\n// ---------------------------------------------------------------- máquina\nfunction executar(code, maquina) {\n  // TODO: rode o laço com uma pilha de { valor } ou { ref }. LOAD_NAME empilha\n  // uma referência, STORE_NAME cria ou reusa o objeto e ajusta o refcnt, e\n  // RETURN_VALUE devolve { valor, erro, maquina }.\n  return { valor: null, erro: null, maquina: maquina };\n}\n\nfunction interpretar(fonte, maquina) {\n  // TODO: encadeie lex, analisar, compilar e executar. Erro de nome vira\n  // \"NameError: name 'x' is not defined\" e divisão por zero vira\n  // \"ZeroDivisionError: division by zero\", ambos em { valor, code, erro, maquina }.\n  return { valor: null, code: [], erro: 'TODO', maquina: maquina || novaMaquina() };\n}\n",
+          "solutionCheck": "`lex('12 + x')` devolve `NUM,OP,NAME,EOF`; em `2 + 3 * 4` a raiz é `+` e a direita é `*`; o parêntese inverte a forma. `compilar` devolve `LOAD_CONST,LOAD_CONST,BINARY_OP,RETURN_VALUE` e `desmontar` numera 0, 2, 4. A máquina acerta 14, 20 e 5. `x = 5` mais `y = x` deixa `refcnt` 2; rebind de `x` deixa 1; soltar o último nome libera o objeto 1. `z + 1` vira NameError e `1 / 0` vira ZeroDivisionError.",
+          "tests": [
+            {
+              "name": "o lexer separa número, operador e nome",
+              "input": "lex('12 + x').map(function (t) { return t.tipo; }).join(',')",
+              "expected": "\"NUM,OP,NAME,EOF\""
+            },
+            {
+              "name": "a multiplicação entra antes da soma na árvore",
+              "input": "analisar(lex('2 + 3 * 4')).corpo[0].valor.op",
+              "expected": "\"+\""
+            },
+            {
+              "name": "e o nó da direita é a multiplicação",
+              "input": "analisar(lex('2 + 3 * 4')).corpo[0].valor.direita.op",
+              "expected": "\"*\""
+            },
+            {
+              "name": "o parêntese muda a forma da árvore",
+              "input": "analisar(lex('(2 + 3) * 4')).corpo[0].valor.esquerda.op",
+              "expected": "\"+\""
+            },
+            {
+              "name": "o bytecode empilha os operandos antes do operador",
+              "input": "compilar(analisar(lex('2 + 3'))).map(function (i) { return i.op; }).join(',')",
+              "expected": "\"LOAD_CONST,LOAD_CONST,BINARY_OP,RETURN_VALUE\""
+            },
+            {
+              "name": "e a soma é a última instrução antes da volta",
+              "input": "compilar(analisar(lex('2 + 3')))[2].arg",
+              "expected": "\"+\""
+            },
+            {
+              "name": "a desmontagem numera as instruções de dois em dois",
+              "input": "desmontar(compilar(analisar(lex('2 + 3')))).split('\\n')[1].trim().split(/\\s+/)[0]",
+              "expected": "\"2\""
+            },
+            {
+              "name": "a máquina de pilha calcula a precedência certa",
+              "input": "interpretar('2 + 3 * 4').valor",
+              "expected": "14"
+            },
+            {
+              "name": "o parêntese ganha da precedência",
+              "input": "interpretar('(2 + 3) * 4').valor",
+              "expected": "20"
+            },
+            {
+              "name": "a subtração associa à esquerda",
+              "input": "interpretar('10 - 2 - 3').valor",
+              "expected": "5"
+            },
+            {
+              "name": "variável guardada é variável lida",
+              "input": "interpretar('x = 5\\nx * 2').valor",
+              "expected": "10"
+            },
+            {
+              "name": "dois nomes apontando para o mesmo objeto contam duas referências",
+              "input": "interpretar('x = 5\\ny = x').maquina.heap.objetos[1].refcnt",
+              "expected": "2"
+            },
+            {
+              "name": "rebind de um nome não mata o objeto do outro",
+              "input": "interpretar('x = 5\\ny = x\\nx = 7').maquina.heap.objetos[1].refcnt",
+              "expected": "1"
+            },
+            {
+              "name": "quando o último nome solta, o objeto é liberado",
+              "input": "interpretar('x = 5\\ny = x\\nx = 7\\ny = 7').maquina.heap.liberados.join(',')",
+              "expected": "\"1\""
+            },
+            {
+              "name": "nome que não existe vira NameError",
+              "input": "interpretar('z + 1').erro",
+              "expected": "\"NameError: name 'z' is not defined\""
+            },
+            {
+              "name": "divisão por zero vira ZeroDivisionError",
+              "input": "interpretar('1 / 0').erro",
+              "expected": "\"ZeroDivisionError: division by zero\""
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "interpretador-como-programa-em-c",
+          "goal": {
+            "pt": "Levar o aluno a ligar cada passo do CPython a uma estrutura de C, a prever o bytecode de uma expressão e a explicar a contagem de referências de um objeto em três linhas de código.",
+            "en": "Lead the learner to tie each CPython step to a C structure, to predict the bytecode of an expression and to explain an object's reference count across three lines of code."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não me dê a saída do `dis`: me peça para prever, instrução por instrução, o bytecode de três expressões curtas, e depois aponte onde eu esqueci o `RESUME` ou contei errado as referências de um objeto temporário.",
+            "en": "I have studied: {blocos}. Do not give me the `dis` output: ask me to predict, instruction by instruction, the bytecode of three short expressions, then point out where I forgot `RESUME` or miscounted the references of a temporary object."
+          },
+          "pitfalls": {
+            "pt": [
+              "Dizer que Python é interpretado puro, esquecendo que ele compila para bytecode antes de executar.",
+              "Usar `is` para comparar valores e cair no cache de inteiros pequenos ou de strings internadas.",
+              "Achar que `sys.getrefcount(x)` devolve o número de nomes que apontam para x, quando ele já conta o argumento."
+            ],
+            "en": [
+              "Calling Python purely interpreted and forgetting that it compiles to bytecode before running.",
+              "Using `is` to compare values and falling for the small-int cache or interned strings.",
+              "Thinking `sys.getrefcount(x)` returns how many names point at x, when it already counts the argument."
+            ]
+          },
+          "verifyCommand": "node -e \"const code=[['LOAD_CONST',2],['LOAD_CONST',3],['LOAD_CONST',4],['BINARY_OP','*'],['BINARY_OP','+'],['RETURN_VALUE']];const st=[];for(const [op,arg] of code){if(op==='LOAD_CONST')st.push(arg);if(op==='BINARY_OP'){const b=st.pop(),a=st.pop();st.push(arg==='+'?a+b:a*b)}}console.log(st.pop())\""
         }
       },
       {
@@ -68960,10 +69675,131 @@
           }
         ],
         "requires": [
+          "interpretador-por-dentro",
           "python-basico"
         ],
-        "buildsOn": "Em cima de Python essencial: com variáveis, tipos e indentação na mão, o programa ganha as duas decisões que todo algoritmo precisa, escolher o caminho e repetir o passo.",
-        "depth": 1
+        "buildsOn": "Depois de ver o interpretador executar instruções, o programa ganha as duas decisões que todo algoritmo precisa: escolher o caminho e repetir o passo. O `range` que aparece aqui é o mesmo objeto que o `for` consome, como o bloco anterior mostrou por dentro.",
+        "depth": 1,
+        "layer": 5,
+        "part": 2,
+        "kind": "ideia",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "1921",
+          "before": {
+            "pt": "Antes de existir programador, a engenharia já desenhava processo no papel. Em 1921 a ASME publicou os símbolos de fluxograma dos Gilbreth: o círculo marca a operação, o losango marca a inspeção e a seta marca o transporte. Desenhar o processo passo a passo virou ofício décadas antes de existir máquina para obedecer.",
+            "en": "Before programmers existed, engineering already drew processes on paper. In 1921 ASME published the Gilbreths' flowchart symbols: a circle for the operation, a diamond for the inspection and an arrow for the transport. Drawing a process step by step became a craft decades before a machine could obey it."
+          },
+          "pain": {
+            "pt": "A dor era traduzir o desenho para a máquina. Sem `if` nem laço, cada decisão virava salto calculado à mão, e o programa ficava ilegível: quem lia não sabia mais qual era o caminho, e uma condição repetida em cinco lugares saía de sincronia no primeiro conserto.",
+            "en": "The pain was translating the drawing into the machine. Without `if` or a loop, every decision became a hand-computed jump and the program turned unreadable: a reader could no longer see the path, and a condition repeated in five places fell out of sync on the first fix."
+          },
+          "invention": {
+            "pt": "O FORTRAN entregou `IF` e `DO` em 1957; em 1966 Böhm e Jacopini mostraram que sequência, seleção e repetição bastam para qualquer fluxograma; em 1968 Dijkstra publicou a carta contra o `goto`. Python herdou as três formas e trocou as chaves pela indentação: o recuo que o campo já usa é a marca do bloco.",
+            "en": "FORTRAN shipped `IF` and `DO` in 1957; in 1966 Böhm and Jacopini showed that sequence, selection and repetition suffice for any flowchart; in 1968 Dijkstra published the letter against `goto`. Python inherited the three shapes and replaced braces with indentation: the indent this field already uses is the block's mark."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Máquina de laço: faixa, verdade e os dois laços",
+            "en": "Loop machine: range, truth and the two loops"
+          },
+          "prompt": {
+            "pt": "Complete `fluxo.js`: `faixa` imita `range` (fim aberto, passo negativo, passo zero é `ValueError`), `verdadeiro` aplica a tabela de verdade do Python, `escolher` percorre os ramos na ordem, `paraCada` respeita `continue` e `break`, e `enquanto` conta voltas com um teto de segurança.",
+            "en": "Complete `fluxo.js`: `faixa` mimics `range` (open end, negative step, zero step is a `ValueError`), `verdadeiro` applies Python's truth table, `escolher` walks the branches in order, `paraCada` honours `continue` and `break`, and `enquanto` counts turns with a safety limit."
+          },
+          "starterCode": "// fluxo.js: decisão e repetição sem açúcar: faixa, verdade, laços e ramos.\n// TODO: cada função abaixo tem um contrato nos testes do bloco.\nfunction faixa(inicio, fim, passo = 1) {\n  return [];\n}\n\nfunction verdadeiro(v) {\n  return false;\n}\n\nfunction escolher(valor, ramos, padrao) {\n  return padrao;\n}\n\nfunction paraCada(colecao, corpo) {\n  return [];\n}\n\nfunction enquanto(estado, condicao, corpo) {\n  return { voltas: 0, estados: [] };\n}\n\nfunction contarNotasValidas(notas) {\n  return 0;\n}\n",
+          "solutionCheck": "`faixa(0,10,3)` devolve `0,3,6,9`; `faixa(0,5,0)` levanta `ValueError: range() arg 3 must not be zero`; `verdadeiro('')` é falso e `verdadeiro('0')` é verdadeiro; `paraCada` pula com `continue` e para com `break`; o Collatz de 6 gasta 8 voltas.",
+          "tests": [
+            {
+              "name": "range para antes do fim",
+              "input": "faixa(1, 11).length",
+              "expected": "10"
+            },
+            {
+              "name": "range aceita passo",
+              "input": "faixa(0, 10, 3).join(',')",
+              "expected": "0,3,6,9"
+            },
+            {
+              "name": "passo negativo desce",
+              "input": "faixa(3, 0, -1).join(',')",
+              "expected": "3,2,1"
+            },
+            {
+              "name": "passo zero é erro nomeado",
+              "input": "(()=>{try{faixa(0,5,0)}catch(e){return e.message}})()",
+              "expected": "ValueError: range() arg 3 must not be zero"
+            },
+            {
+              "name": "texto vazio é falso",
+              "input": "verdadeiro('')",
+              "expected": "false"
+            },
+            {
+              "name": "o texto '0' é verdadeiro",
+              "input": "verdadeiro('0')",
+              "expected": "true"
+            },
+            {
+              "name": "lista vazia é falsa",
+              "input": "verdadeiro([])",
+              "expected": "false"
+            },
+            {
+              "name": "escolher acha o primeiro ramo verdadeiro",
+              "input": "escolher(5, [[n => n >= 7, 'aprovado'], [n => n >= 5, 'recuperacao']], 'reprovado')",
+              "expected": "recuperacao"
+            },
+            {
+              "name": "continue pula sem parar",
+              "input": "paraCada([1, 2, 3, 4], x => (x % 2 === 0 ? 'continue' : x)).join('-')",
+              "expected": "1-3"
+            },
+            {
+              "name": "break para o laço",
+              "input": "paraCada([1, 2, 3], x => (x === 2 ? 'break' : x)).join('-')",
+              "expected": "1"
+            },
+            {
+              "name": "while conta as voltas do Collatz",
+              "input": "enquanto({ n: 6 }, s => s.n !== 1, s => { s.n = s.n % 2 ? s.n * 3 + 1 : s.n / 2; return s; }).voltas",
+              "expected": "8"
+            },
+            {
+              "name": "o contador ignora nota fora da faixa",
+              "input": "contarNotasValidas([7, -1, 11, 9])",
+              "expected": "2"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "ramo-e-laco",
+          "goal": {
+            "pt": "Levar o aluno a prever qual ramo executa e quantas voltas um laço dá, a escrever a condição de parada antes do corpo e a distinguir `break` de `continue`.",
+            "en": "Lead the learner to predict which branch runs and how many turns a loop takes, to write the stop condition before the body and to tell `break` from `continue`."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não escreva o laço por mim: me dê três condições de parada e peça que eu diga se cada uma termina, quantas voltas dá e o que muda com `break`; depois aponte onde eu escrevi `=` no lugar de `==`.",
+            "en": "I have studied: {blocos}. Do not write the loop for me: give me three stop conditions and ask me whether each terminates, how many turns it takes and what changes with `break`; then point out where I wrote `=` instead of `==`."
+          },
+          "pitfalls": {
+            "pt": [
+              "Esquecer de atualizar a variável do `while` e criar um laço que nunca termina.",
+              "Achar que `range(1, 11)` inclui o 11, quando o fim é sempre aberto.",
+              "Usar `=` em vez de `==` na condição e transformar comparação em atribuição."
+            ],
+            "en": [
+              "Forgetting to update the `while` variable and creating a loop that never ends.",
+              "Thinking `range(1, 11)` includes 11, when the end is always open.",
+              "Using `=` instead of `==` in the condition and turning a comparison into an assignment."
+            ]
+          },
+          "verifyCommand": "node -e \"let n = 6, voltas = 0; while (n !== 1) { n = n % 2 ? n * 3 + 1 : n / 2; voltas++; } console.log(voltas, [0,1,2,3].join(','))\""
+        }
       },
       {
         "id": "strings-e-texto",
@@ -69471,8 +70307,128 @@
         "requires": [
           "controle-de-fluxo"
         ],
-        "buildsOn": "Usa os laços e as comparações de Decisão e repetição para percorrer texto, normalizar a entrada e montar a saída formatada.",
-        "depth": 1
+        "buildsOn": "Usa os laços e as comparações de Decisão e repetição para percorrer texto caractere por caractere, normalizar a entrada e montar a saída formatada — inclusive quando o texto precisa virar número e pode falhar na conversão.",
+        "depth": 1,
+        "layer": 5,
+        "part": 2,
+        "kind": "ideia",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "1963",
+          "before": {
+            "pt": "Antes do computador o texto já era objeto físico: na prensa, cada letra era uma peça de metal montada à mão. Quando o texto precisou viajar por fio, teletipos e impressoras tiveram de concordar sobre qual número mandar para mostrar qual letra, e a primeira edição do ASCII saiu em 1963 com 128 posições.",
+            "en": "Before computers, text was already a physical object: in the press, every letter was a metal piece set by hand. When text had to travel over wire, teletypes and printers had to agree on which number produced which letter, and the first ASCII edition shipped in 1963 with 128 positions."
+          },
+          "pain": {
+            "pt": "O ASCII resolvia o inglês técnico e nada além: acento, kana ou ideograma não tinham número. Cada país inventou a sua tabela, e um arquivo escrito no Brasil virava ruído na França. Quem fatiasse texto por byte cortava uma letra ao meio e recebia um caractere que não existia.",
+            "en": "ASCII handled technical English and nothing else: accents, kana or ideograms had no number. Each country invented its own table, and a file written in Brazil became noise in France. Slicing text by byte cut a letter in half and produced a character that did not exist."
+          },
+          "invention": {
+            "pt": "O consórcio Unicode nasceu em janeiro de 1991 e publicou o primeiro volume em outubro daquele ano: uma tabela só onde `é`, `あ` e `你` têm número próprio. O Python 3 abraçou a promessa e fez `str` ser Unicode desde a primeira linha; o fatiamento passou a contar caracteres, e o `encode` ficou explícito quando você quer bytes.",
+            "en": "The Unicode consortium was founded in January 1991 and published its first volume that October: one table where `é`, `あ` and `你` each have their own number. Python 3 embraced the promise and made `str` Unicode from the first line; slicing counts characters, and `encode` is explicit when you want bytes."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Fatiar, medir e formatar como o Python",
+            "en": "Slice, measure and format like Python"
+          },
+          "prompt": {
+            "pt": "Complete `texto.js`: `fatiar` aceita início, fim e passo (inclusive negativos, com fim aberto), `medir` devolve caracteres e bytes UTF-8, `formatar` entende `{nome}`, `{x:.2f}` e alinhamento `{x:>5}`, `normalizar` tira acento, espaço sobrando e caixa, e `quebrar`/`juntar` fecham o par.",
+            "en": "Complete `texto.js`: `fatiar` accepts start, end and step (including negatives and an open end), `medir` returns characters and UTF-8 bytes, `formatar` understands `{nome}`, `{x:.2f}` and `{x:>5}` alignment, `normalizar` removes accents, extra spaces and case, and `quebrar`/`juntar` close the pair."
+          },
+          "starterCode": "// texto.js: a string é uma sequência numerada; fatiar e formatar é o gesto.\n// TODO: fatiar aceita início, fim e passo (inclusive negativos).\nfunction fatiar(s, inicio, fim, passo = 1) {\n  return '';\n}\n\nfunction medir(s) {\n  return { caracteres: 0, bytes: 0 };\n}\n\nfunction formatar(template, valores) {\n  return template;\n}\n\nfunction normalizar(s) {\n  return s;\n}\n\nfunction quebrar(s, separador) {\n  return [];\n}\n\nfunction juntar(partes, separador) {\n  return '';\n}\n\nfunction capitalizar(s) {\n  return s;\n}\n",
+          "solutionCheck": "`fatiar('Python',1,4)` dá `yth`, `fatiar('Python',undefined,undefined,-1)` dá `nohtyP`, `medir('ação')` dá 4 caracteres e 6 bytes, `formatar('{x:.2f}',{x:3.14159})` dá `3.14` e `normalizar('Ação Ção')` dá `acao cao`.",
+          "tests": [
+            {
+              "name": "fatia meio-aberta",
+              "input": "fatiar('Python', 1, 4)",
+              "expected": "yth"
+            },
+            {
+              "name": "passo -1 inverte",
+              "input": "fatiar('Python', undefined, undefined, -1)",
+              "expected": "nohtyP"
+            },
+            {
+              "name": "índice negativo conta do fim",
+              "input": "fatiar('Python', -3)",
+              "expected": "hon"
+            },
+            {
+              "name": "fim maior que a string não estoura",
+              "input": "fatiar('Python', 0, 100)",
+              "expected": "Python"
+            },
+            {
+              "name": "caractere e byte são medidas diferentes",
+              "input": "JSON.stringify(medir('ação'))",
+              "expected": "{\"caracteres\":4,\"bytes\":6}"
+            },
+            {
+              "name": "f-string simples",
+              "input": "formatar('Olá, {nome}!', { nome: 'Ana' })",
+              "expected": "Olá, Ana!"
+            },
+            {
+              "name": "duas casas decimais",
+              "input": "formatar('{x:.2f}', { x: 3.14159 })",
+              "expected": "3.14"
+            },
+            {
+              "name": "alinhamento à direita",
+              "input": "formatar('[{x:>5}]', { x: 42 })",
+              "expected": "[   42]"
+            },
+            {
+              "name": "normalizar tira espaço, acento e caixa",
+              "input": "normalizar('  Ana   SILVA ')",
+              "expected": "ana silva"
+            },
+            {
+              "name": "normalizar resolve acento",
+              "input": "normalizar('Ação Ção')",
+              "expected": "acao cao"
+            },
+            {
+              "name": "quebrar e juntar são inversos",
+              "input": "juntar(quebrar('a,b,c', ','), '|')",
+              "expected": "a|b|c"
+            },
+            {
+              "name": "capitalizar mantém o resto",
+              "input": "capitalizar('aNA')",
+              "expected": "Ana"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "sequencia-e-fatiamento",
+          "goal": {
+            "pt": "Levar o aluno a tratar string como sequência imutável, prever fatias com passo e índice negativos, separar caractere de byte e formatar número sem concatenar.",
+            "en": "Lead the learner to treat a string as an immutable sequence, predict slices with negative step and index, separate characters from bytes and format numbers without concatenating."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não me dê a saída: me peça para prever cinco fatias de `'Python'` (com passo e índice negativos), o tamanho de `'ação'` em caracteres e em bytes, e onde eu errei ao montar a frase com `+` em vez de f-string.",
+            "en": "I have studied: {blocos}. Do not give me the output: ask me to predict five slices of `'Python'` (with negative step and index), the length of `'ação'` in characters and in bytes, and where I went wrong building the sentence with `+` instead of an f-string."
+          },
+          "pitfalls": {
+            "pt": [
+              "Contar bytes e chamar o número de caracteres, esquecendo que `é` ocupa dois bytes em UTF-8.",
+              "Achar que `strip()` ou `lower()` alteram a string original, quando devolvem uma nova.",
+              "Comparar texto sem normalizar caixa e espaço, e concluir que o dado está errado."
+            ],
+            "en": [
+              "Counting bytes and calling it characters, forgetting that `é` takes two bytes in UTF-8.",
+              "Thinking `strip()` or `lower()` change the original string, when they return a new one.",
+              "Comparing text without normalising case and space, then concluding the data is wrong."
+            ]
+          },
+          "verifyCommand": "node -e \"const s = 'ação'; console.log([...s].length, new TextEncoder().encode(s).length, 'Python'.slice(1, 4), [...'Python'].reverse().join(''))\""
+        }
       },
       {
         "id": "funcoes",
@@ -69968,11 +70924,130 @@
           "strings-e-texto",
           "controle-de-fluxo"
         ],
-        "buildsOn": "Depois de decidir, repetir e tratar texto, este bloco dá a última peça da língua: a função com contrato, que os blocos seguintes usam para fatiar o programa e, mais tarde, para testar.",
+        "buildsOn": "Depois de decidir, repetir e tratar texto, este bloco dá a última peça da língua: a função com contrato. A pilha de chamadas que o C do Campo 10 mostrou em assembly chega agora ao Python, e é ela que os blocos seguintes usam para fatiar o programa.",
         "depth": 2,
-        "layer": 4,
+        "layer": 5,
         "part": 2,
-        "kind": "ideia"
+        "kind": "ideia",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [
+          "pilha-de-chamadas"
+        ],
+        "predecessor": {
+          "era": "1951",
+          "before": {
+            "pt": "A função da matemática fazia uma promessa curta: entra valor, sai valor, mesma entrada devolve mesma saída. Em 1843 Ada Lovelace escreveu, nas notas sobre a máquina analítica, um procedimento de passos nomeados para os números de Bernoulli — o primeiro programa publicado. Nomear passos era a ideia; faltava o mecanismo de chamar e voltar.",
+            "en": "The mathematical function made a short promise: value in, value out, same input returns the same output. In 1843 Ada Lovelace wrote, in the notes on the analytical engine, a named-step procedure for Bernoulli numbers — the first published program. Naming steps was the idea; the mechanism to call and return was missing."
+          },
+          "pain": {
+            "pt": "Sem subrotina, o mesmo trecho era copiado em cada lugar que precisava dele, e corrigir um erro exigia achar todas as cópias. O retorno era um salto calculado à mão, e não havia lugar definido para os argumentos: cada programa inventava o seu acordo, e ninguém sabia onde a chamada ia parar.",
+            "en": "Without a subroutine, the same block was copied everywhere it was needed, and fixing a bug meant finding every copy. The return was a hand-computed jump, and there was no defined place for arguments: every program invented its own agreement, and nobody knew where a call would land."
+          },
+          "invention": {
+            "pt": "Em 1951 Wilkes, Wheeler e Gill documentaram a subrotina fechada no manual do EDSAC: um pedaço de código guardado com nome, chamado por quem precisa e que devolve o controle à linha seguinte. Guardar e chamar viraram biblioteca. Python acrescentou keyword arguments, default e closure, mas o quadro na pilha continua sendo a mesma peça.",
+            "en": "In 1951 Wilkes, Wheeler and Gill documented the closed subroutine in the EDSAC manual: a named piece of code, called by whoever needs it, returning control to the next line. Storing and calling became a library. Python added keyword arguments, defaults and closures, but the frame on the stack is the same piece."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Ligar argumentos e empilhar quadros",
+            "en": "Bind arguments and push frames"
+          },
+          "prompt": {
+            "pt": "Complete `chamadas.js`: `resolverArgs` liga posicionais, keywords e defaults e recusa faltando, sobrando e repetido com a mensagem do Python; `pilha` registra entrada e saída de quadros; `trilhaFactorial` mostra a descida; `acumulador` e `acumuladorNovo` provam o default mutável e o conserto; `contador` guarda estado no closure.",
+            "en": "Complete `chamadas.js`: `resolverArgs` binds positional, keywords and defaults and rejects missing, extra and duplicated arguments with Python's message; `pilha` records frame entry and exit; `trilhaFactorial` shows the descent; `acumulador` and `acumuladorNovo` prove the mutable default and the fix; `contador` keeps state in the closure."
+          },
+          "starterCode": "// chamadas.js: argumentos ligados a parâmetros e uma pilha de quadros.\n// TODO: a ligação precisa recusar argumento faltando, a mais e repetido.\nfunction resolverArgs(nome, parametros, args = [], kwargs = {}, padroes = {}) {\n  return {};\n}\n\nfunction pilha() {\n  return {\n    entrar(nome, args = []) {},\n    sair() {},\n    profundidade() { return 0; },\n    trilha() { return []; }\n  };\n}\n\nfunction rastrearFactorial(n, p = pilha()) {\n  return 0;\n}\n\nfunction trilhaFactorial(n) {\n  return [];\n}\n\nfunction acumulador() {\n  return (x) => [];\n}\n\nfunction acumuladorNovo() {\n  return (x, lista = []) => [];\n}\n\nfunction contador() {\n  return () => 0;\n}\n",
+          "solutionCheck": "`resolverArgs('f',['a','b'],[1])` levanta `TypeError: f() missing 1 required positional argument: 'b'`; `trilhaFactorial(3)` mostra três quadros na descida e `rastrearFactorial(4)` devolve 24; `acumulador()` acumula `1-2-3` e `acumuladorNovo()` devolve só `3`; `contador()` chega a 3 na terceira chamada.",
+          "tests": [
+            {
+              "name": "posicionais ligam na ordem",
+              "input": "JSON.stringify(resolverArgs('f', ['a', 'b'], [1, 2]))",
+              "expected": "{\"a\":1,\"b\":2}"
+            },
+            {
+              "name": "default preenche o que falta",
+              "input": "JSON.stringify(resolverArgs('f', ['a', 'b'], [1], {}, { b: 10 }))",
+              "expected": "{\"a\":1,\"b\":10}"
+            },
+            {
+              "name": "keyword argument liga pelo nome",
+              "input": "JSON.stringify(resolverArgs('f', ['a', 'b'], [1], { b: 2 }))",
+              "expected": "{\"a\":1,\"b\":2}"
+            },
+            {
+              "name": "argumento faltando tem nome",
+              "input": "(()=>{try{resolverArgs('f',['a','b'],[1])}catch(e){return e.message}})()",
+              "expected": "TypeError: f() missing 1 required positional argument: 'b'"
+            },
+            {
+              "name": "keyword desconhecido é erro",
+              "input": "(()=>{try{resolverArgs('f',['a'],[],{z:1})}catch(e){return e.message}})()",
+              "expected": "TypeError: f() got an unexpected keyword argument 'z'"
+            },
+            {
+              "name": "valor repetido é erro",
+              "input": "(()=>{try{resolverArgs('f',['a'],[1],{a:2})}catch(e){return e.message}})()",
+              "expected": "TypeError: f() got multiple values for argument 'a'"
+            },
+            {
+              "name": "a pilha conta os quadros",
+              "input": "(()=>{const p=pilha(); p.entrar('a'); p.entrar('b'); const d=p.profundidade(); p.sair(); p.sair(); return d;})()",
+              "expected": "2"
+            },
+            {
+              "name": "a recursão empilha na ordem da descida",
+              "input": "trilhaFactorial(3).map(f => f.nome + ':' + f.profundidade).join('-')",
+              "expected": "fatorial:1-fatorial:2-fatorial:3"
+            },
+            {
+              "name": "o default mutável acumula",
+              "input": "(()=>{const a=acumulador(); a(1); a(2); return a(3).join('-');})()",
+              "expected": "1-2-3"
+            },
+            {
+              "name": "o default novo isola cada chamada",
+              "input": "(()=>{const a=acumuladorNovo(); a(1); a(2); return a(3).join('-');})()",
+              "expected": "3"
+            },
+            {
+              "name": "o closure guarda o próprio contador",
+              "input": "(()=>{const c=contador(); c(); c(); return c();})()",
+              "expected": "3"
+            },
+            {
+              "name": "a recursão devolve o valor certo",
+              "input": "rastrearFactorial(4)",
+              "expected": "24"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "pilha-de-chamadas-e-contrato",
+          "goal": {
+            "pt": "Levar o aluno a ler o contrato de uma função, empilhar e desempilhar quadros numa recursão e explicar escopo, default mutável e o `None` de um retorno esquecido.",
+            "en": "Lead the learner to read a function's contract, push and pop frames in a recursion, and explain scope, mutable defaults and the `None` from a forgotten return."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não escreva a função por mim: me peça para desenhar a pilha de uma recursão de três níveis, decidir qual argumento liga em qual parâmetro e prever o que sai quando o default é uma lista.",
+            "en": "I have studied: {blocos}. Do not write the function for me: ask me to draw the stack of a three-level recursion, decide which argument binds to which parameter and predict what comes out when the default is a list."
+          },
+          "pitfalls": {
+            "pt": [
+              "Esperar que a função altere a variável de fora e confundir escopo local com global.",
+              "Usar lista como default e ver o valor acumular entre chamadas diferentes.",
+              "Esquecer o `return` e receber `None` onde o teste esperava número."
+            ],
+            "en": [
+              "Expecting the function to change the outer variable and confusing local scope with global.",
+              "Using a list as a default and watching the value accumulate across separate calls.",
+              "Forgetting `return` and getting `None` where the test expected a number."
+            ]
+          },
+          "verifyCommand": "node -e \"const f = (n) => (n <= 1 ? 1 : n * f(n - 1)); const c = (() => { let n = 0; return () => ++n; })(); console.log(f(5), c(), c(), c())\""
+        }
       },
       {
         "id": "estruturas-essenciais",
@@ -70495,14 +71570,127 @@
         ],
         "requires": [
           "funcoes",
-          "strings-e-texto",
-          "big-o"
+          "strings-e-texto"
         ],
-        "buildsOn": "Com a régua de custo do Campo 1 e as funções e strings dos blocos anteriores, cada coleção do Python passa a ser escolhida pelo preço da operação dominante, e a referência compartilhada deixa de ser surpresa.",
+        "buildsOn": "Com funções e strings na mão, cada coleção passa a ser escolhida pelo preço da operação dominante. O `hash` que o bloco abre é o mesmo que o `dict` usa, e a conta de custo do Campo 3 volta como régua para decidir entre `list` e `set`.",
         "depth": 2,
         "layer": 5,
         "part": 2,
-        "kind": "ferramenta"
+        "kind": "ferramenta",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [
+          "hash-conteudo"
+        ],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "1953",
+          "before": {
+            "pt": "Antes de existir variável, a informação já morava em formato: o fichário de biblioteca guardava fichas em gavetas por ordem alfabética, e achar o cartão de um livro pelo autor era seguir uma etiqueta em vez de ler a gaveta inteira. Transformar chave em endereço ganhou forma em janeiro de 1953, num memorando interno da IBM escrito por Hans Peter Luhn.",
+            "en": "Before variables, information already lived in a format: the library catalogue kept cards in alphabetical drawers, and finding a book's card by author meant following a label instead of reading the whole drawer. Turning a key into an address took shape in January 1953, in an internal IBM memo by Hans Peter Luhn."
+          },
+          "pain": {
+            "pt": "A dor era a varredura. Procurar em lista custa o tamanho dela, e um programa que consulta mil vezes por linha vira lento sem ninguém saber por quê. Inserir no meio exigia deslocar tudo, e escolher o formato errado cobrava caro em cada operação seguinte, não só na primeira.",
+            "en": "The pain was the scan. Searching a list costs its length, and a program that looks up a thousand times per line becomes slow without anyone knowing why. Inserting in the middle meant shifting everything, and choosing the wrong format charged you on every later operation, not just the first."
+          },
+          "invention": {
+            "pt": "Luhn descreveu o espalhamento com encadeamento; em 1958 McCarthy pôs a lista ligada no centro do Lisp; e o Python juntou as duas ideias em `dict` e `set`, com tempo médio constante para busca e, desde a versão 3.7, ordem de inserção garantida. O preço aparece na colisão e no redimensionamento — é isso que este bloco abre.",
+            "en": "Luhn described hashing with chaining; in 1958 McCarthy put the linked list at the centre of Lisp; and Python joined both ideas in `dict` and `set`, with constant average lookup and, since 3.7, guaranteed insertion order. The price shows up in collisions and resizing — which is what this block opens."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Tabela hash com ordem de inserção",
+            "en": "Hash table with insertion order"
+          },
+          "prompt": {
+            "pt": "Complete `tabela.js`: `novaTabela` cria baldes, `inserir` guarda a ordem e sobrescreve no lugar, `buscar` devolve `null` quando falta, `remover` tira da ordem, `crescer` dobra ao passar de 75%, `conjunto` deduplica preservando ordem e `frequencia` ordena por contagem.",
+            "en": "Complete `tabela.js`: `novaTabela` creates buckets, `inserir` keeps the order and overwrites in place, `buscar` returns `null` when missing, `remover` drops from the order, `crescer` doubles past 75%, `conjunto` dedupes preserving order and `frequencia` sorts by count."
+          },
+          "starterCode": "// tabela.js: dict e set por dentro: hash, balde e ordem de inserção.\nconst TAMANHO_INICIAL = 8;\nconst FATOR_MAXIMO = 0.75;\n\nfunction assinatura(chave) { return String(chave); }\nfunction hash(chave) { return 0; }\nfunction novaTabela() {\n  return { baldes: [], ordem: [], tamanho: 0, redimensionamentos: 0 };\n}\nfunction inserir(tabela, chave, valor) { return tabela; }\nfunction buscar(tabela, chave) { return null; }\nfunction remover(tabela, chave) { return tabela; }\nfunction chaves(tabela) { return []; }\nfunction itens(tabela) { return []; }\nfunction conjunto(valores) { return []; }\nfunction frequencia(palavras) { return []; }\n",
+          "solutionCheck": "`chaves` sai na ordem de inserção; sobrescrever não muda a posição; `remover` tira da ordem; a colisão de `ab` e `ba` não perde valor; dez chaves forçam redimensionamento; `conjunto([3,1,3,2,1])` dá `3,1,2` e `frequencia` devolve `[['ana',3],['bia',2],['caio',1]]`.",
+          "tests": [
+            {
+              "name": "buscar devolve o que foi inserido",
+              "input": "(()=>{const t=novaTabela(); inserir(t,'a',1); return buscar(t,'a');})()",
+              "expected": "1"
+            },
+            {
+              "name": "chave ausente devolve None",
+              "input": "(()=>{const t=novaTabela(); inserir(t,'a',1); return buscar(t,'z');})()",
+              "expected": "null"
+            },
+            {
+              "name": "a ordem é a de inserção",
+              "input": "(()=>{const t=novaTabela(); inserir(t,'a',1); inserir(t,'b',2); inserir(t,'c',3); return chaves(t).join('');})()",
+              "expected": "abc"
+            },
+            {
+              "name": "sobrescrever não muda a posição",
+              "input": "(()=>{const t=novaTabela(); inserir(t,'a',1); inserir(t,'b',2); inserir(t,'a',9); return chaves(t).join('') + ':' + buscar(t,'a');})()",
+              "expected": "ab:9"
+            },
+            {
+              "name": "remover tira da ordem",
+              "input": "(()=>{const t=novaTabela(); inserir(t,'a',1); inserir(t,'b',2); remover(t,'a'); return chaves(t).join('');})()",
+              "expected": "b"
+            },
+            {
+              "name": "colisão não perde valor",
+              "input": "(()=>{const t=novaTabela(); inserir(t,'ab',1); inserir(t,'ba',2); return buscar(t,'ab') + buscar(t,'ba');})()",
+              "expected": "3"
+            },
+            {
+              "name": "a tabela cresce quando enche",
+              "input": "(()=>{const t=novaTabela(); for(let i=0;i<10;i++) inserir(t,'k'+i,i); return t.redimensionamentos > 0;})()",
+              "expected": "true"
+            },
+            {
+              "name": "o conjunto tira repetido e guarda a ordem",
+              "input": "conjunto([3,1,3,2,1]).join(',')",
+              "expected": "3,1,2"
+            },
+            {
+              "name": "o Counter devolve os mais frequentes",
+              "input": "JSON.stringify(frequencia(['ana','bia','ana','caio','bia','ana']))",
+              "expected": "[[\"ana\",3],[\"bia\",2],[\"caio\",1]]"
+            },
+            {
+              "name": "chave mutável não é hashable",
+              "input": "(()=>{try{inserir(novaTabela(), ['a'], 1)}catch(e){return e.message}})()",
+              "expected": "TypeError: unhashable type: 'list'"
+            },
+            {
+              "name": "itens devolve pares na ordem",
+              "input": "JSON.stringify((()=>{const t=novaTabela(); inserir(t,'a',1); inserir(t,'b',2); return itens(t);})())",
+              "expected": "[[\"a\",1],[\"b\",2]]"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "hash-balde-e-ordem",
+          "goal": {
+            "pt": "Levar o aluno a escolher a coleção pelo custo da operação dominante, explicar colisão e redimensionamento e justificar a ordem de inserção do `dict`.",
+            "en": "Lead the learner to choose the collection by the cost of the dominant operation, explain collision and resizing, and justify `dict`'s insertion order."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não me diga a estrutura: me dê quatro tarefas e peça a escolha com o custo da operação dominante; depois me faça prever a ordem de `chaves` depois de sobrescrever e remover.",
+            "en": "I have studied: {blocos}. Do not tell me the structure: give me four tasks and ask for the choice with the dominant operation's cost; then make me predict the order of `chaves` after overwriting and removing."
+          },
+          "pitfalls": {
+            "pt": [
+              "Achar que `dict` é ordenado por valor, quando a ordem é a de inserção.",
+              "Usar lista como chave e receber `TypeError: unhashable type: 'list'`.",
+              "Medir só o caso médio e esquecer que a colisão degrada a busca."
+            ],
+            "en": [
+              "Thinking a `dict` is ordered by value, when the order is insertion order.",
+              "Using a list as a key and getting `TypeError: unhashable type: 'list'`.",
+              "Measuring only the average case and forgetting that collisions degrade lookup."
+            ]
+          },
+          "verifyCommand": "node -e \"const m = new Map(); m.set('ana', 1); m.set('bia', 2); m.set('ana', 3); console.log([...m.keys()].join(','), m.get('ana'))\""
+        }
       },
       {
         "id": "tipos-memoria",
@@ -71006,11 +72194,128 @@
           "estruturas-essenciais",
           "python-basico"
         ],
-        "buildsOn": "Depois de criar objetos e classes, o sinal de igual muda de sentido: o nome não guarda o valor, aponta para ele, e este bloco mostra identidade, cópia, contagem e a limpeza que o interpretador faz sozinho.",
+        "buildsOn": "Depois de criar objetos e coleções, o sinal de igual muda de sentido: o nome não guarda o valor, aponta para ele. O heap com `refcnt` que o interpretador mostrou em miniatura ganha aqui as consequências práticas — identidade, cópia rasa, cópia profunda e liberação.",
         "depth": 2,
         "layer": 5,
         "part": 2,
-        "kind": "ideia"
+        "kind": "ideia",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "1947",
+          "before": {
+            "pt": "Guardar um valor além da linha que o criou é ideia antiga: o tubo de Williams, de 1947, foi a primeira memória que sobrevivia com a máquina ligada. Desde então todo sistema responde à mesma dupla de perguntas — onde o valor mora e até quando — e o C respondeu com endereço e `malloc`, deixando a conta na mão do programador.",
+            "en": "Keeping a value beyond the line that created it is an old idea: the Williams tube of 1947 was the first memory that survived with the machine on. Since then every system answers the same two questions — where the value lives and until when — and C answered with addresses and `malloc`, leaving the bill to the programmer."
+          },
+          "pain": {
+            "pt": "O preço do endereço era o vazamento e o ponteiro solto: quem esquecesse um `free` perdia memória, quem liberasse duas vezes derrubava o programa. Do outro lado, a cópia ingênua dava a falsa segurança de duplicar tudo, e o programa continuava mudando um objeto que achava ter copiado.",
+            "en": "The price of the address was the leak and the dangling pointer: whoever forgot a `free` lost memory, whoever freed twice crashed. On the other side, naive copying gave the false safety of duplicating everything, while the program kept changing an object it thought it had copied."
+          },
+          "invention": {
+            "pt": "O Lisp trouxe a coleta de lixo em 1959 com a promessa de devolver o que o programa esqueceu. O CPython escolheu a versão determinística: cada objeto carrega um contador e morre no instante em que perde o último nome, com um coletor de ciclos por cima. O nome vira etiqueta, e a identidade passa a ser um número de objeto.",
+            "en": "Lisp brought garbage collection in 1959 with the promise of returning what the program forgot. CPython chose the deterministic version: every object carries a counter and dies the instant it loses its last name, with a cycle collector on top. The name becomes a label, and identity becomes an object number."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Heap, nomes e contagem de referências",
+            "en": "Heap, names and reference counting"
+          },
+          "prompt": {
+            "pt": "Complete `memoria.js`: `novo` cria o objeto no heap, `apontar` incrementa o novo e decrementa o antigo, `soltar` libera no zero e registra em `liberados`, `inteiroPequeno` reusa o cache de -5 a 256, `eh` compara identidade e `iguais` compara valor; `copiaRasa` e `copiaProfunda` provam os dois níveis.",
+            "en": "Complete `memoria.js`: `novo` creates the heap object, `apontar` increments the new one and decrements the old, `soltar` frees at zero and records it in `liberados`, `inteiroPequeno` reuses the -5 to 256 cache, `eh` compares identity and `iguais` compares value; `copiaRasa` and `copiaProfunda` prove both levels."
+          },
+          "starterCode": "// memoria.js: nomes apontam para objetos no heap, com contagem de referências.\nconst CACHE_MIN = -5;\nconst CACHE_MAX = 256;\n\nfunction heap() {\n  return { objetos: new Map(), cache: new Map(), proximo: 1, liberados: [] };\n}\nfunction novo(h, tipo, conteudo = null) { return 0; }\nfunction objeto(h, id) { return null; }\nfunction inteiroPequeno(h, n) { return 0; }\nfunction apontar(h, env, nome, id) { return env; }\nfunction soltar(h, env, nome) { return 0; }\nfunction referencias(h, id) { return 0; }\nfunction nomesDe(env, id) { return []; }\nfunction eh(a, b) { return false; }\nfunction iguais(h, a, b) { return false; }\nfunction mutarLista(h, id, item) { return []; }\nfunction mutarAninhado(h, id, indice, item) { return []; }\nfunction copiaRasa(h, id) { return 0; }\nfunction copiaProfunda(h, id) { return 0; }\n",
+          "solutionCheck": "Dois nomes no mesmo objeto dão `referencias` 2; rebind solta o antigo e `liberados` registra o id; `256` reusa o objeto e `257` não; `eh` é identidade e `iguais` é valor; a cópia rasa compartilha o nível de dentro e a profunda isola; `soltar` de nome inexistente é `NameError`.",
+          "tests": [
+            {
+              "name": "a = b aponta para o mesmo objeto",
+              "input": "(()=>{const h=heap(), e=new Map(); const a=novo(h,'list',[1]); apontar(h,e,'a',a); apontar(h,e,'b',a); return eh(e.get('a'), e.get('b'));})()",
+              "expected": "true"
+            },
+            {
+              "name": "dois nomes, duas referências",
+              "input": "(()=>{const h=heap(), e=new Map(); const a=novo(h,'list',[1]); apontar(h,e,'a',a); apontar(h,e,'b',a); return referencias(h,a);})()",
+              "expected": "2"
+            },
+            {
+              "name": "o cache guarda 256",
+              "input": "(()=>{const h=heap(); return eh(inteiroPequeno(h,256), inteiroPequeno(h,256));})()",
+              "expected": "true"
+            },
+            {
+              "name": "257 já não é o mesmo objeto",
+              "input": "(()=>{const h=heap(); return eh(inteiroPequeno(h,257), inteiroPequeno(h,257));})()",
+              "expected": "false"
+            },
+            {
+              "name": "mas 257 == 257 continua verdadeiro",
+              "input": "(()=>{const h=heap(); return iguais(h, inteiroPequeno(h,257), inteiroPequeno(h,257));})()",
+              "expected": "true"
+            },
+            {
+              "name": "mutar por um alias muda o outro",
+              "input": "(()=>{const h=heap(), e=new Map(); const a=novo(h,'list',[1]); apontar(h,e,'a',a); apontar(h,e,'b',a); mutarLista(h, e.get('b'), 2); return JSON.stringify(objeto(h, e.get('a')).valor);})()",
+              "expected": "[1,2]"
+            },
+            {
+              "name": "rebind solta o objeto antigo",
+              "input": "(()=>{const h=heap(), e=new Map(); const a=novo(h,'int',1); apontar(h,e,'a',a); apontar(h,e,'a',novo(h,'int',2)); return h.liberados.includes(a);})()",
+              "expected": "true"
+            },
+            {
+              "name": "soltar o último nome libera o objeto",
+              "input": "(()=>{const h=heap(), e=new Map(); const a=novo(h,'list',[1]); apontar(h,e,'a',a); soltar(h,e,'a'); return h.liberados.join(',');})()",
+              "expected": "1"
+            },
+            {
+              "name": "a cópia rasa compartilha o nível de dentro",
+              "input": "(()=>{const h=heap(); const o=novo(h,'list',[[1]]); const r=copiaRasa(h,o); mutarAninhado(h, r, 0, 2); return JSON.stringify(objeto(h,o).valor);})()",
+              "expected": "[[1,2]]"
+            },
+            {
+              "name": "a cópia profunda isola o nível de dentro",
+              "input": "(()=>{const h=heap(); const o=novo(h,'list',[[1]]); const p=copiaProfunda(h,o); mutarAninhado(h, p, 0, 2); return JSON.stringify(objeto(h,o).valor);})()",
+              "expected": "[[1]]"
+            },
+            {
+              "name": "nomesDe lista quem aponta para o objeto",
+              "input": "(()=>{const h=heap(), e=new Map(); const a=novo(h,'list',[1]); apontar(h,e,'a',a); apontar(h,e,'b',a); return nomesDe(e,a).join(',');})()",
+              "expected": "a,b"
+            },
+            {
+              "name": "soltar nome inexistente é NameError",
+              "input": "(()=>{try{soltar(heap(), new Map(), 'x')}catch(e){return e.message}})()",
+              "expected": "NameError: name 'x' is not defined"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "referencia-x-copia",
+          "goal": {
+            "pt": "Levar o aluno a explicar a frase 'em Python, `a = b` não copia a lista' até conseguir prever identidade, contagem e o efeito de cada tipo de cópia sem consultar nada.",
+            "en": "Lead the learner to explain the sentence 'in Python, `a = b` does not copy the list' until they can predict identity, counts and the effect of each copy kind without looking anything up."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não me dê a resposta: me faça prever `is` e `==` em cinco pares (incluindo 256 e 257), dizer quantas referências cada linha deixa e apontar o que `copy.copy` ainda compartilha.",
+            "en": "I have studied: {blocos}. Do not give me the answer: make me predict `is` and `==` on five pairs (including 256 and 257), say how many references each line leaves and point out what `copy.copy` still shares."
+          },
+          "pitfalls": {
+            "pt": [
+              "Usar `is` para comparar valores e cair no cache de inteiros pequenos ou de strings internadas.",
+              "Achar que `copy.copy` isola listas aninhadas, quando ela só duplica o nível de fora.",
+              "Contar nomes e esquecer que `sys.getrefcount(x)` já conta o próprio argumento."
+            ],
+            "en": [
+              "Using `is` to compare values and falling for the small-int cache or interned strings.",
+              "Thinking `copy.copy` isolates nested lists, when it only duplicates the outer level.",
+              "Counting names and forgetting that `sys.getrefcount(x)` already counts its own argument."
+            ]
+          },
+          "verifyCommand": "node -e \"const o = { v: 1 }; const a = o; const b = o; b.v = 2; console.log(a.v, a === b, JSON.stringify(structuredClone(o)))\""
+        }
       },
       {
         "id": "orientacao-objetos",
@@ -71541,8 +72846,123 @@
           "python-basico",
           "funcoes"
         ],
-        "buildsOn": "Com o contrato das funções na mão, o programa ganha a última peça de organização do campo: a classe com invariante, a composição antes da herança e o objeto que o resto do C2 vai destrinchar.",
-        "depth": 2
+        "buildsOn": "Com a identidade e o contrato das funções na mão, o programa ganha a peça de organização do campo: a classe com invariante, composição antes da herança e o objeto que sabe se representar. O `self` é o mesmo nome-que-aponta de dois blocos atrás.",
+        "depth": 2,
+        "layer": 5,
+        "part": 2,
+        "kind": "ideia",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "1967",
+          "before": {
+            "pt": "Nos anos 1960 o hardware ficou mais poderoso mais rápido do que a capacidade de escrever software: os projetos entregavam tarde, custavam mais e deixavam programas que ninguém conseguia alterar sem quebrar outra parte. O aperto ganhou nome na conferência da NATO em 1968, em Garmisch: crise do software.",
+            "en": "In the 1960s hardware grew more powerful faster than the ability to write software: projects shipped late, cost more and left programs nobody could change without breaking another part. The squeeze got its name at the 1968 NATO conference in Garmisch: the software crisis."
+          },
+          "pain": {
+            "pt": "A dor era o dado e o comportamento separados. A estrutura ficava num arquivo e as funções que a mexiam em outro, sem nada que impedisse alguém de gravar saldo negativo por fora. Cada mudança exigia lembrar de todos os lugares que tocavam o dado, e esquecer um deles era o bug.",
+            "en": "The pain was data and behaviour apart. The structure lived in one file and the functions that touched it in another, with nothing stopping anyone from writing a negative balance from outside. Every change meant remembering every place that touched the data, and forgetting one was the bug."
+          },
+          "invention": {
+            "pt": "Simula, de Nygaard e Dahl, nasceu em 1961 para simular navios e carga num porto e apresentou classes e subclasses em Oslo, em maio de 1967. Juntar estado e operações num bloco com regra foi a resposta; Smalltalk espalhou a ideia, e Python trouxe herança múltipla com o MRO C3, que resolve o diamante por linearização.",
+            "en": "Simula, by Nygaard and Dahl, was born in 1961 to simulate ships and harbour cargo and presented classes and subclasses in Oslo in May 1967. Joining state and operations in one block with a rule was the answer; Smalltalk spread the idea, and Python brought multiple inheritance with the C3 MRO, which resolves the diamond by linearisation."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "MRO C3 e a busca do atributo",
+            "en": "C3 MRO and attribute lookup"
+          },
+          "prompt": {
+            "pt": "Complete `mro.js`: `linearizar` implementa o C3 (e recusa diamante inconsistente com o `TypeError` do CPython), `resolver` percorre o MRO, `lerAtributo` dá prioridade à instância, `cadeiaSuper`/`superDe` mostram por onde o `super` anda e `mostrarObjeto` escreve o `repr`.",
+            "en": "Complete `mro.js`: `linearizar` implements C3 (and rejects an inconsistent diamond with CPython's `TypeError`), `resolver` walks the MRO, `lerAtributo` gives the instance priority, `cadeiaSuper`/`superDe` show where `super` walks and `mostrarObjeto` writes the `repr`."
+          },
+          "starterCode": "// mro.js: herança como ordem de busca (C3) e o super() andando nela.\nfunction exemplo() {\n  return {\n    object: { bases: [], metodos: {} },\n    A: { bases: ['object'], metodos: { falar: () => 'A' } },\n    B: { bases: ['A'], metodos: {} },\n    C: { bases: ['A'], metodos: {} },\n    D: { bases: ['B', 'C'], metodos: { falar: () => 'D' } }\n  };\n}\n\nfunction linearizar(mapa, nome) {\n  return [];\n}\n\nfunction resolver(mapa, classe, atributo) {\n  return null;\n}\n\nfunction lerAtributo(mapa, classe, instancia, nome) {\n  return null;\n}\n\nfunction cadeiaSuper(mapa, classe, metodo) {\n  return [];\n}\n\nfunction superDe(mapa, classe, metodo) {\n  return null;\n}\n\nfunction temMetodo(mapa, classe, atributo) {\n  return false;\n}\n\nfunction mostrarObjeto(nome, campos) {\n  return '';\n}\n",
+          "solutionCheck": "`linearizar(exemplo(),'D')` dá `D<B<C<A<object`; `resolver` acha `A` no herdado e `D` no override; `cadeiaSuper` dá `D,A`; atributo de instância vence a classe; o diamante inconsistente levanta o `TypeError` de MRO; `mostrarObjeto('Conta',{titular:'ana',saldo:50})` dá `Conta(titular='ana', saldo=50)`.",
+          "tests": [
+            {
+              "name": "o diamante vira uma ordem só",
+              "input": "linearizar(exemplo(),'D').join('<')",
+              "expected": "D<B<C<A<object"
+            },
+            {
+              "name": "B herda de A",
+              "input": "linearizar(exemplo(),'B').join('<')",
+              "expected": "B<A<object"
+            },
+            {
+              "name": "resolver acha o dono herdado",
+              "input": "resolver(exemplo(),'B','falar')",
+              "expected": "A"
+            },
+            {
+              "name": "o override vence",
+              "input": "resolver(exemplo(),'D','falar')",
+              "expected": "D"
+            },
+            {
+              "name": "a cadeia do super segue o MRO",
+              "input": "cadeiaSuper(exemplo(),'D','falar').join(',')",
+              "expected": "D,A"
+            },
+            {
+              "name": "superDe devolve o próximo dono",
+              "input": "superDe(exemplo(),'D','falar')",
+              "expected": "A"
+            },
+            {
+              "name": "atributo de instância tem prioridade",
+              "input": "lerAtributo(exemplo(),'B',{falar:'meu'},'falar')",
+              "expected": "instancia"
+            },
+            {
+              "name": "sem atributo de instância, vale a classe",
+              "input": "lerAtributo(exemplo(),'B',{},'falar')",
+              "expected": "A"
+            },
+            {
+              "name": "herança circular não tem ordem",
+              "input": "(()=>{try{linearizar(exemploConflito(),'Z')}catch(e){return e.message.startsWith('TypeError: Cannot create a consistent')}})()",
+              "expected": "true"
+            },
+            {
+              "name": "o método herdado existe na classe C",
+              "input": "temMetodo(exemplo(),'C','falar')",
+              "expected": "true"
+            },
+            {
+              "name": "repr do objeto é o nome dos campos",
+              "input": "mostrarObjeto('Conta', { titular: 'ana', saldo: 50 })",
+              "expected": "Conta(titular='ana', saldo=50)"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "mro-e-invariante",
+          "goal": {
+            "pt": "Levar o aluno a escrever uma classe com invariante, prever o MRO de um diamante e escolher composição quando a herança não é 'é um'.",
+            "en": "Lead the learner to write a class with an invariant, predict a diamond's MRO and choose composition when inheritance is not an 'is a'."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não escreva a classe por mim: me peça o MRO de um diamante antes de rodar, o dono de um método herdado e um caso em que composição resolveria melhor; depois aponte onde eu quebrei o invariante.",
+            "en": "I have studied: {blocos}. Do not write the class for me: ask for a diamond's MRO before running, the owner of an inherited method and a case where composition would do better; then point out where I broke the invariant."
+          },
+          "pitfalls": {
+            "pt": [
+              "Usar lista como atributo de classe e ver o estado vazar entre instâncias.",
+              "Chamar herança de 'é um' quando o problema era só reuso de código.",
+              "Definir `__eq__` e esquecer que o `__hash__` herdado deixa de valer."
+            ],
+            "en": [
+              "Using a list as a class attribute and watching state leak between instances.",
+              "Calling inheritance an 'is a' when the problem was only code reuse.",
+              "Defining `__eq__` and forgetting that the inherited `__hash__` stops applying."
+            ]
+          },
+          "verifyCommand": "node -e \"const L = { A: ['A','object'], B: ['B','A','object'], C: ['C','A','object'], D: ['D','B','C','A','object'] }; console.log(L.D.join(' < '), L.D.indexOf('A'))\""
+        }
       },
       {
         "id": "iteradores-e-geradores",
@@ -72081,8 +73501,128 @@
           "orientacao-objetos",
           "estruturas-essenciais"
         ],
-        "buildsOn": "Depois de coleções e classes na mão, o laço deixa de ser magia: `iter()` e `next()` viram chamada de método, `yield` transforma função em fluxo e o `with` aparece como o mesmo protocolo de ganchos.",
-        "depth": 2
+        "buildsOn": "Depois de coleções e classes na mão, o laço deixa de ser magia: `iter()` e `next()` viram chamada de método, `yield` transforma função em fluxo e o `with` aparece como primo do protocolo. A preguiça que o bloco ensina é o que salva o arquivo grande do bloco seguinte.",
+        "depth": 2,
+        "layer": 5,
+        "part": 2,
+        "kind": "ideia",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "2001",
+          "before": {
+            "pt": "Nas primeiras versões do Python o `for` confiava no protocolo de sequência: bastava definir `__getitem__()` e o Python pedia `obj[0]`, `obj[1]` até o índice faltar. Servia para lista e texto, e era uma mentira elegante para tudo que não tem índice, como um arquivo aberto ou um dicionário na ordem de chegada.",
+            "en": "In early Python the `for` relied on the sequence protocol: define `__getitem__()` and Python asked for `obj[0]`, `obj[1]` until the index ran out. It worked for lists and text, and was an elegant lie for everything without an index, such as an open file or a dictionary in arrival order."
+          },
+          "pain": {
+            "pt": "A dor era a memória. A compreensão de lista, que chegou no Python 2.0 em 2000, deixou a transformação legível e cobrou um preço invisível: `[x for x in dados]` constrói a lista inteira antes do primeiro item. Enquanto o dado cabe, ninguém percebe; quando a entrada vira 2 GB, o programa morre de `MemoryError` antes da primeira resposta.",
+            "en": "The pain was memory. The list comprehension that arrived with Python 2.0 in 2000 made transformation readable and charged an invisible price: `[x for x in dados]` builds the whole list before the first item. While the data fits, nobody notices; when the input becomes 2 GB, the program dies of `MemoryError` before the first answer."
+          },
+          "invention": {
+            "pt": "O Python 2.2, em 2001, unificou iteradores com `iter`/`next` e trouxe o `yield` da PEP 255: a função guarda o ponto onde parou e retoma dali. As expressões geradoras vieram no 2.4, e a biblioteca ganhou `itertools`. O `for` passou a pedir um item por vez, e a memória deixou de crescer com o dado.",
+            "en": "Python 2.2, in 2001, unified iterators with `iter`/`next` and brought `yield` from PEP 255: the function saves where it stopped and resumes there. Generator expressions came in 2.4, and the library gained `itertools`. `for` started asking for one item at a time, and memory stopped growing with the data."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Gerador como máquina de estados",
+            "en": "Generator as a state machine"
+          },
+          "prompt": {
+            "pt": "Complete `gerador.js`: `iterar` monta o iterador com `proximo()`, `coletar` consome até `feito`, `geradorDePares` guarda o índice e o estado (novo, rodando, esgotado), `tomar` para no enésimo item sem avaliar o resto, e `expressaoGeradora` conta as avaliações para provar a preguiça.",
+            "en": "Complete `gerador.js`: `iterar` builds the iterator with `proximo()`, `coletar` consumes until `feito`, `geradorDePares` keeps the index and the state (new, running, exhausted), `tomar` stops at the nth item without evaluating the rest, and `expressaoGeradora` counts evaluations to prove laziness."
+          },
+          "starterCode": "// gerador.js: o `for` pede um item por vez; o gerador pausa e retoma.\nfunction iteravel(valores) {\n  return { tipo: 'list', itens: valores.slice(), iteracoes: 0 };\n}\n\nfunction iterar(objeto) {\n  return { proximo: () => ({ valor: null, feito: true }) };\n}\n\nfunction coletar(iterador, limite = Infinity) {\n  return [];\n}\n\nfunction geradorDePares(ate) {\n  return {\n    proximo: () => ({ valor: null, feito: true }),\n    execucoes: () => 0,\n    esgotado: () => true\n  };\n}\n\nfunction contadorInfinito() {\n  return { proximo: () => ({ valor: null, feito: true }) };\n}\n\nfunction tomar(iterador, quantos) {\n  return [];\n}\n\nfunction expressaoGeradora(itens, transformar) {\n  return { proximo: () => ({ valor: null, feito: true }), avaliacoes: () => 0 };\n}\n\nfunction enumerar(itens, inicio = 0) {\n  return [];\n}\n\nfunction zipar(a, b) {\n  return [];\n}\n",
+          "solutionCheck": "`coletar(iterar(iteravel([1,2,3])))` dá `1,2,3`; `coletar(geradorDePares(6))` dá `0,2,4` e a segunda coleta vem vazia; `tomar(contadorInfinito(),4)` dá `0,1,2,3`; a expressão geradora tem 0 avaliações antes do primeiro item e 2 depois de dois; `zipar` para na lista menor.",
+          "tests": [
+            {
+              "name": "o iterador entrega um item por vez",
+              "input": "iterar(iteravel([1])).proximo().valor",
+              "expected": "1"
+            },
+            {
+              "name": "coletar percorre até o fim",
+              "input": "coletar(iterar(iteravel([1,2,3]))).join(',')",
+              "expected": "1,2,3"
+            },
+            {
+              "name": "quando acaba, feito vira true",
+              "input": "(()=>{const it=iterar(iteravel([1])); it.proximo(); return it.proximo().feito;})()",
+              "expected": "true"
+            },
+            {
+              "name": "o gerador de pares entrega 0,2,4",
+              "input": "coletar(geradorDePares(6)).join(',')",
+              "expected": "0,2,4"
+            },
+            {
+              "name": "o gerador é de uso único",
+              "input": "(()=>{const g=geradorDePares(4); coletar(g); return coletar(g).length;})()",
+              "expected": "0"
+            },
+            {
+              "name": "chamar de novo recomeça",
+              "input": "(()=>{coletar(geradorDePares(4)); return coletar(geradorDePares(4)).join(',');})()",
+              "expected": "0,2"
+            },
+            {
+              "name": "tomar para o infinito no quarto item",
+              "input": "tomar(contadorInfinito(), 4).join(',')",
+              "expected": "0,1,2,3"
+            },
+            {
+              "name": "a expressão geradora ainda não avaliou nada",
+              "input": "expressaoGeradora([1,2,3], n => n * 2).avaliacoes()",
+              "expected": "0"
+            },
+            {
+              "name": "depois de dois itens, duas avaliações",
+              "input": "(()=>{const g=expressaoGeradora([1,2,3], n => n * 2); tomar(g,2); return g.avaliacoes();})()",
+              "expected": "2"
+            },
+            {
+              "name": "enumerate devolve índice e valor",
+              "input": "JSON.stringify(enumerar(['a','b']))",
+              "expected": "[[0,\"a\"],[1,\"b\"]]"
+            },
+            {
+              "name": "zip para na lista menor",
+              "input": "JSON.stringify(zipar([1,2,3],['a','b']))",
+              "expected": "[[1,\"a\"],[2,\"b\"]]"
+            },
+            {
+              "name": "range com início escolhido",
+              "input": "JSON.stringify(enumerar(['x'], 1))",
+              "expected": "[[1,\"x\"]]"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "iterador-e-estado-pausado",
+          "goal": {
+            "pt": "Levar o aluno a escrever o protocolo do `for` à mão, prever o estado de um gerador (novo, rodando, esgotado) e medir quantas avaliações a preguiça economizou.",
+            "en": "Lead the learner to write the `for` protocol by hand, predict a generator's state (new, running, exhausted) and measure how many evaluations laziness saved."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não me dê o código: me peça para abrir um `for` em `iter`/`next`/`StopIteration`, prever em que estado o gerador está depois de dois itens e explicar por que reusar o mesmo gerador devolve vazio.",
+            "en": "I have studied: {blocos}. Do not give me the code: ask me to open a `for` into `iter`/`next`/`StopIteration`, predict the generator's state after two items and explain why reusing the same generator returns empty."
+          },
+          "pitfalls": {
+            "pt": [
+              "Achar que o gerador rebobina e chamar `list(g)` duas vezes esperando a mesma lista.",
+              "Chamar a função geradora e esperar que o corpo rode na chamada, quando ele só roda no primeiro `next`.",
+              "Apagar item da coleção enquanto o `for` a percorre e receber `RuntimeError`."
+            ],
+            "en": [
+              "Thinking a generator rewinds and calling `list(g)` twice expecting the same list.",
+              "Calling the generator function and expecting the body to run on the call, when it runs on the first `next`.",
+              "Deleting items while `for` walks the collection and getting a `RuntimeError`."
+            ]
+          },
+          "verifyCommand": "node -e \"function* pares(n) { for (let i = 0; i < n; i += 2) yield i; } const g = pares(6); console.log([...g].join(','), [...g].join(','))\""
+        }
       },
       {
         "id": "arquivos-e-io",
@@ -72579,11 +74119,133 @@
           "controle-de-fluxo",
           "strings-e-texto"
         ],
-        "buildsOn": "Parte do texto (métodos de string, `strip`, fatias) e da decisão dentro do laço para varrer o arquivo linha a linha e montar o resumo que o programa grava.",
+        "buildsOn": "Parte do texto (métodos de string, `strip`, fatias) e da decisão dentro do laço para varrer o arquivo linha a linha e montar o resumo. O gerador do bloco anterior é o que permite ler o arquivo grande sem montar a lista inteira.",
         "depth": 2,
         "layer": 5,
         "part": 2,
-        "kind": "mecanismo"
+        "kind": "mecanismo",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "1890",
+          "before": {
+            "pt": "Antes de existir programa, existia guarda. Em 1890 o censo dos Estados Unidos precisava somar milhões de respostas, e a máquina de Herman Hollerith transformou cada resposta num furo no cartão perfurado: o dado virou marca física e passou a sobreviver a quem o escreveu, que é a primeira promessa de qualquer arquivo.",
+            "en": "Before programs existed, storage did. In 1890 the U.S. census had to add millions of answers, and Herman Hollerith's machine turned each answer into a hole in a punched card: data became a physical mark and started surviving its writer, which is any file's first promise."
+          },
+          "pain": {
+            "pt": "A dor era a memória volátil. O que ficava só na RAM morria no desligamento, e o que ia para o papel exigia alguém para copiar à mão. Quando o dado passou para o disco, apareceu o segundo problema: o programa escrevia no buffer, o arquivo continuava vazio, e ninguém sabia em que ponto do arquivo estava.",
+            "en": "The pain was volatile memory. What lived only in RAM died on shutdown, and what went to paper needed someone to copy by hand. When data moved to disk, the second problem appeared: the program wrote to a buffer, the file stayed empty, and nobody knew where in the file they were."
+          },
+          "invention": {
+            "pt": "O arquivo digital herdou o nome da gaveta: um diretório com nomes que apontam para bytes. O sistema juntou cursor, modo e buffer, e o Python embrulhou isso num objeto que se fecha sozinho no `with`. O `pathlib`, o `csv` e o `json` vieram depois, mas todos falam com a mesma porta: abrir, ler, escrever, fechar.",
+            "en": "The digital file inherited the drawer's name: a directory with names pointing at bytes. The system joined cursor, mode and buffer, and Python wrapped it in an object that closes itself in `with`. `pathlib`, `csv` and `json` came later, but they all talk to the same door: open, read, write, close."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Buffer, modo e cursor do arquivo",
+            "en": "Buffer, mode and file cursor"
+          },
+          "prompt": {
+            "pt": "Complete `arquivo.js`: `abrir` respeita `r`/`w`/`a` (e o `FileNotFoundError`), `escrever` guarda no buffer e `despejar`/`fechar` levam ao disco, `posicao` conta o que já foi escrito, `comArquivo` fecha no `finally`, e `linhas`/`decodificar`/`codificar` tratam quebra de linha e UTF-8.",
+            "en": "Complete `arquivo.js`: `abrir` honours `r`/`w`/`a` (and `FileNotFoundError`), `escrever` keeps the buffer and `despejar`/`fechar` push it to disk, `posicao` counts what was written, `comArquivo` closes in `finally`, and `linhas`/`decodificar`/`codificar` handle newlines and UTF-8."
+          },
+          "starterCode": "// arquivo.js: buffer, modo de abertura e o que só aparece depois do flush.\nfunction sistema() {\n  return { arquivos: new Map(), descritores: 0 };\n}\n\nfunction abrir(fs, nome, modo = 'r') {\n  return {\n    escrever() { return 0; },\n    despejar() {},\n    fechar() {},\n    posicao() { return 0; },\n    ler() { return ''; },\n    buscar() { return 0; }\n  };\n}\n\nfunction comArquivo(fs, nome, modo, corpo) {\n  return corpo(abrir(fs, nome, modo));\n}\n\nfunction linhas(texto) {\n  return [];\n}\n\nfunction decodificar(bytes) {\n  return '';\n}\n\nfunction codificar(texto) {\n  return [];\n}\n",
+          "solutionCheck": "`abrir(fs,'nao.txt','r')` levanta `FileNotFoundError`; escrever não muda o arquivo antes de `despejar` ou `fechar`; `w` trunca e `a` acrescenta; `posicao` anda com o texto; `linhas('a\\nb\\n')` dá `['a','b']`; `decodificar` de dois bytes dá `ç` e `codificar` devolve `195,167`.",
+          "tests": [
+            {
+              "name": "abrir para leitura sem arquivo é FileNotFoundError",
+              "input": "(()=>{try{abrir(sistema(),'nao.txt','r')}catch(e){return e.message}})()",
+              "expected": "FileNotFoundError: [Errno 2] No such file or directory: 'nao.txt'"
+            },
+            {
+              "name": "escrever não toca o disco antes do flush",
+              "input": "(()=>{const fs=sistema(); const f=abrir(fs,'a.txt','w'); f.escrever('oi'); return fs.arquivos.get('a.txt').length;})()",
+              "expected": "0"
+            },
+            {
+              "name": "o flush despeja o buffer",
+              "input": "(()=>{const fs=sistema(); const f=abrir(fs,'a.txt','w'); f.escrever('oi'); f.despejar(); return fs.arquivos.get('a.txt');})()",
+              "expected": "oi"
+            },
+            {
+              "name": "fechar despeja o que faltava",
+              "input": "(()=>{const fs=sistema(); const f=abrir(fs,'a.txt','w'); f.escrever('oi'); f.fechar(); return fs.arquivos.get('a.txt');})()",
+              "expected": "oi"
+            },
+            {
+              "name": "o modo w apaga o conteúdo antigo",
+              "input": "(()=>{const fs=sistema(); fs.arquivos.set('a.txt','velho'); const f=abrir(fs,'a.txt','w'); f.fechar(); return fs.arquivos.get('a.txt').length;})()",
+              "expected": "0"
+            },
+            {
+              "name": "o modo a escreve no fim",
+              "input": "(()=>{const fs=sistema(); fs.arquivos.set('a.txt','a'); const f=abrir(fs,'a.txt','a'); f.escrever('b'); f.fechar(); return fs.arquivos.get('a.txt');})()",
+              "expected": "ab"
+            },
+            {
+              "name": "a posição anda com o que já foi escrito",
+              "input": "(()=>{const fs=sistema(); const f=abrir(fs,'a.txt','w'); f.escrever('oi'); return f.posicao();})()",
+              "expected": "2"
+            },
+            {
+              "name": "ler devolve do começo ao fim",
+              "input": "(()=>{const fs=sistema(); fs.arquivos.set('a.txt','oi'); return abrir(fs,'a.txt','r').ler();})()",
+              "expected": "oi"
+            },
+            {
+              "name": "o context manager fecha sozinho",
+              "input": "(()=>{const fs=sistema(); comArquivo(fs,'x.txt','w',f=>f.escrever('ok')); return fs.arquivos.get('x.txt');})()",
+              "expected": "ok"
+            },
+            {
+              "name": "linhas ignora o \\n final",
+              "input": "JSON.stringify(linhas('a\\nb\\n'))",
+              "expected": "[\"a\",\"b\"]"
+            },
+            {
+              "name": "linhas aceita CRLF",
+              "input": "JSON.stringify(linhas('a\\r\\nb'))",
+              "expected": "[\"a\",\"b\"]"
+            },
+            {
+              "name": "UTF-8 decodifica dois bytes em um caractere",
+              "input": "decodificar(new Uint8Array([0xc3, 0xa7]))",
+              "expected": "ç"
+            },
+            {
+              "name": "codificar mostra os bytes de ç",
+              "input": "codificar('ç').join(',')",
+              "expected": "195,167"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "buffer-modo-e-encoding",
+          "goal": {
+            "pt": "Levar o aluno a explicar por que escrever não muda o arquivo na hora, o que cada modo faz com o conteúdo antigo e como encoding e newline mudam os bytes lidos.",
+            "en": "Lead the learner to explain why writing does not change the file immediately, what each mode does to old content and how encoding and newline change the bytes read."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não me dê a resposta: me faça prever o conteúdo do arquivo depois de `escrever` sem `flush`, o que `w` faz com o texto antigo, e onde o `encoding='utf-8'` resolve um `UnicodeDecodeError`.",
+            "en": "I have studied: {blocos}. Do not give me the answer: make me predict the file content after `escrever` without `flush`, what `w` does to the old text, and where `encoding='utf-8'` fixes a `UnicodeDecodeError`."
+          },
+          "pitfalls": {
+            "pt": [
+              "Abrir com `w` para acrescentar e apagar o arquivo inteiro sem perceber.",
+              "Esquecer o `encoding='utf-8'` e ler lixo na máquina de outra pessoa.",
+              "Não fechar o arquivo e perder o buffer que ainda não foi escrito."
+            ],
+            "en": [
+              "Opening with `w` to append and wiping the whole file without noticing.",
+              "Forgetting `encoding='utf-8'` and reading garbage on someone else's machine.",
+              "Not closing the file and losing the buffer that was never written."
+            ]
+          },
+          "verifyCommand": "node -e \"const disco = new Map([['a.txt', '']]); const buffer = ['oi']; console.log(disco.get('a.txt').length); disco.set('a.txt', buffer.join('')); console.log(disco.get('a.txt'))\""
+        }
       },
       {
         "id": "debug-erros",
@@ -73080,18 +74742,134 @@
           "arquivos-e-io",
           "terminal-e-shell"
         ],
-        "buildsOn": "Fecha o ciclo dos dados: com o arquivo lido, o erro nomeado e o conserto provado, o programa pequeno aguenta entrada torta e o defeito vira diagnóstico.",
+        "buildsOn": "Fecha o ciclo dos dados: com o arquivo lido, o erro nomeado e o conserto provado, o programa pequeno aguenta entrada torta e o defeito vira diagnóstico. O terminal da bancada entra aqui como o lugar onde o traceback aparece e onde o `pdb` para o programa.",
         "depth": 2,
         "layer": 5,
         "part": 2,
         "kind": "ferramenta",
-        "asOf": "2026-11"
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "1947",
+          "before": {
+            "pt": "Em 1947, no Harvard Mark II, uma mariposa presa num relê travou uma conta e a equipe colou o inseto no diário de bordo com a nota “primeiro caso real de bug encontrado”. A palavra já era gíria de engenharia, mas foi Grace Hopper contando a história que fez o bug virar vocabulário de computação.",
+            "en": "In 1947, on the Harvard Mark II, a moth stuck in a relay stopped a calculation and the team taped the insect into the logbook with the note 'first actual case of bug being found'. The word was already engineering slang, but Grace Hopper telling the story made bug part of computing vocabulary."
+          },
+          "pain": {
+            "pt": "A dor era o erro sem endereço. Quando o programa parava, a máquina dizia que parou e nada mais: qual linha, qual valor, qual chamada. Sem relatório, o conserto virava tentativa, e o hábito de esconder a mensagem atrás de um `except` genérico trocava o diagnóstico por um silêncio pior.",
+            "en": "The pain was an error without an address. When the program stopped, the machine said it stopped and nothing else: which line, which value, which call. Without a report, the fix became guesswork, and hiding the message behind a generic `except` traded the diagnosis for a worse silence."
+          },
+          "invention": {
+            "pt": "Em 1949 Wilkes depurava o EDSAC entre a sala da máquina e a dos cartões, e entendeu que boa parte da vida seria achar erro no próprio programa. O traceback veio dar nome e caminho; a hierarquia de exceções deu família; o `try/except/finally` deu tratamento, e o `raise from` deixou a causa explícita em vez de escondida.",
+            "en": "In 1949 Wilkes debugged the EDSAC between the machine room and the card room, and understood that much of life would be finding errors in one's own program. The traceback gave it a name and a path; the exception hierarchy gave it a family; `try/except/finally` gave it handling, and `raise from` made the cause explicit instead of hidden."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Traceback, família de exceções e finally",
+            "en": "Traceback, exception family and finally"
+          },
+          "prompt": {
+            "pt": "Complete `traceback.js`: `lerTraceback` extrai tipo, mensagem, arquivo, linha e quadros; `ehSubclasse` sobe a família; `tratar` escolhe o primeiro handler compatível e sobe quando não há; `executarComFinally` roda o `finally` mesmo com erro; `formatarTraceback` e `formatarCadeia` remontam o relatório.",
+            "en": "Complete `traceback.js`: `lerTraceback` extracts type, message, file, line and frames; `ehSubclasse` walks the family up; `tratar` picks the first compatible handler and re-raises when there is none; `executarComFinally` runs `finally` even on error; `formatarTraceback` and `formatarCadeia` rebuild the report."
+          },
+          "starterCode": "// traceback.js: ler o relatório do erro, tratar pela família e rodar o finally.\nconst FAMILIA = {\n  BaseException: null,\n  Exception: 'BaseException',\n  ArithmeticError: 'Exception',\n  ZeroDivisionError: 'ArithmeticError',\n  OSError: 'Exception',\n  FileNotFoundError: 'OSError',\n  ValueError: 'Exception',\n  TypeError: 'Exception',\n  KeyError: 'LookupError',\n  LookupError: 'Exception'\n};\n\nfunction ehSubclasse(classe, base) { return false; }\nfunction lerTraceback(texto) { return { frames: [] }; }\nfunction tratar(classe, handlers) { return null; }\nfunction executarComFinally(acao, finalizar) { finalizar(); return 'ok'; }\nfunction formatarTraceback(frames, erro) { return ''; }\nfunction formatarCadeia(causa, principal) { return ''; }\nfunction resumir(erro) { return ''; }\n",
+          "solutionCheck": "`lerTraceback` devolve `ValueError` e a mensagem com `'dez'`; `FileNotFoundError` cai no handler de `OSError`; sem handler o erro sobe; o `finally` roda antes da propagação; `formatarCadeia` inclui `direct cause`; formatar e ler de volta preserva a linha 3.",
+          "tests": [
+            {
+              "name": "o tipo do erro vem da última linha",
+              "input": "(()=>{const t=lerTraceback(\"Traceback (most recent call last):\\n  File \\\"idade.py\\\", line 1, in <module>\\n    idade = int(input())\\nValueError: invalid literal for int() with base 10: 'dez'\\n\"); return t.tipo;})()",
+              "expected": "ValueError"
+            },
+            {
+              "name": "a mensagem preserva o valor culpado",
+              "input": "(()=>{const t=lerTraceback(\"Traceback (most recent call last):\\n  File \\\"idade.py\\\", line 1, in <module>\\n    idade = int(input())\\nValueError: invalid literal for int() with base 10: 'dez'\\n\"); return t.mensagem.includes(\"'dez'\")})()",
+              "expected": "true"
+            },
+            {
+              "name": "o arquivo e a linha ficam no relatório",
+              "input": "(()=>{const t=lerTraceback(\"Traceback (most recent call last):\\n  File \\\"idade.py\\\", line 1, in <module>\\nValueError: ruim\\n\"); return t.arquivo + ':' + t.linha;})()",
+              "expected": "idade.py:1"
+            },
+            {
+              "name": "o quadro guarda a função",
+              "input": "(()=>{const t=lerTraceback(\"Traceback (most recent call last):\\n  File \\\"a.py\\\", line 2, in main\\n    x()\\n  File \\\"a.py\\\", line 7, in f\\nValueError: ruim\\n\"); return t.frames.map(f=>f.funcao).join(',');})()",
+              "expected": "main,f"
+            },
+            {
+              "name": "FileNotFoundError é tratado como OSError",
+              "input": "tratar('FileNotFoundError', [{classe:'OSError',acao:'os'},{classe:'Exception',acao:'ex'}])",
+              "expected": "os"
+            },
+            {
+              "name": "sem específico, cai no Exception",
+              "input": "tratar('ValueError', [{classe:'OSError',acao:'os'},{classe:'Exception',acao:'ex'}])",
+              "expected": "ex"
+            },
+            {
+              "name": "sem handler, a exceção sobe",
+              "input": "(()=>{try{tratar('KeyError', [{classe:'ValueError',acao:'v'}])}catch(e){return e.message}})()",
+              "expected": "Exceção não tratada: KeyError"
+            },
+            {
+              "name": "o finally roda mesmo com erro",
+              "input": "(()=>{const r=[]; try{executarComFinally(()=>{throw new Error('boom')},()=>r.push('fim'))}catch(e){r.push('pegou')} return r.join('-');})()",
+              "expected": "fim-pegou"
+            },
+            {
+              "name": "a cadeia marca a causa direta",
+              "input": "(()=>{const t=lerTraceback(\"Traceback (most recent call last):\\n  File \\\"a.py\\\", line 1, in f\\nValueError: x\\n\"); const c=lerTraceback(\"Traceback (most recent call last):\\n  File \\\"a.py\\\", line 2, in g\\nTypeError: y\\n\"); return formatarCadeia({frames:t.frames,erro:t},{frames:c.frames,erro:c}).includes('direct cause');})()",
+              "expected": "true"
+            },
+            {
+              "name": "formatar e ler voltam ao mesmo quadro",
+              "input": "lerTraceback(formatarTraceback([{arquivo:'a.py',linha:3,funcao:'f',codigo:'x = 1'}],{tipo:'ZeroDivisionError',mensagem:'division by zero'})).linha",
+              "expected": "3"
+            },
+            {
+              "name": "ValueError não é OSError",
+              "input": "ehSubclasse('ValueError','OSError')",
+              "expected": "false"
+            },
+            {
+              "name": "ZeroDivisionError é ArithmeticError",
+              "input": "ehSubclasse('ZeroDivisionError','ArithmeticError')",
+              "expected": "true"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "traceback-e-familia-de-excecoes",
+          "goal": {
+            "pt": "Levar o aluno a ler o traceback de baixo para cima, escolher o `except` mais específico pela família e provar que o `finally` roda antes de o erro subir.",
+            "en": "Lead the learner to read a traceback bottom-up, choose the most specific `except` by family and prove that `finally` runs before the error propagates."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não conserte por mim: me dê um traceback e peça tipo, mensagem, arquivo e linha; depois me faça escolher entre dois `except` e prever a ordem em que `finally` e a propagação acontecem.",
+            "en": "I have studied: {blocos}. Do not fix it for me: give me a traceback and ask for type, message, file and line; then make me choose between two `except` clauses and predict the order of `finally` and propagation."
+          },
+          "pitfalls": {
+            "pt": [
+              "Ler o traceback de cima para baixo e parar na primeira linha, que só repete o começo.",
+              "Engolir o erro com `except Exception: pass` e perder a mensagem que dizia o motivo.",
+              "Achar que o `finally` só roda quando o bloco termina sem erro."
+            ],
+            "en": [
+              "Reading the traceback top-down and stopping at the first line, which only repeats the start.",
+              "Swallowing the error with `except Exception: pass` and losing the message that gave the reason.",
+              "Thinking `finally` only runs when the block finishes without an error."
+            ]
+          },
+          "verifyCommand": "node -e \"try { null.x } catch (e) { console.log(e.name + ': ' + e.message) } finally { console.log('fim') }\""
+        }
       },
       {
         "id": "pacotes-ambientes",
         "areaId": "c2",
         "title": "Módulos e ambientes",
-        "why": "Sem ambiente próprio, 'funciona na minha máquina' vence: módulo, venv e dependência presa fazem o código viajar.",
+        "why": "Sem ambiente próprio, 'funciona na minha máquina' vence: módulo, venv e dependência presa fazem o código viajar. Em 2026 o `uv` acelerou esse ritual; a regra de isolar cada projeto continua a mesma.",
         "explainPrompt": "Explique o que o `if __name__ == '__main__'` separa, e por que isso importa quando outro arquivo importa o seu.",
         "videos": [
           {
@@ -73617,8 +75395,128 @@
           "funcoes",
           "python-basico"
         ],
-        "buildsOn": "Usa funções e scripts do campo para organizar código em módulos e ambiente reproduzível.",
-        "depth": 2
+        "buildsOn": "Usa funções e scripts do campo para organizar código em módulos e ambiente reproduzível, e a leitura de erro de dois blocos atrás para interpretar o `ModuleNotFoundError`. O `if __name__ == '__main__'` fecha o contrato entre o arquivo que roda e o que é importado.",
+        "depth": 2,
+        "layer": 5,
+        "part": 2,
+        "kind": "ferramenta",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "2004",
+          "before": {
+            "pt": "Até meados dos anos 2000 instalar uma biblioteca em Python era trabalho manual: baixar, descompactar, rodar o script de instalação e torcer para as dependências aparecerem. Pior: todo projeto dividia o mesmo Python do sistema, então atualizar uma biblioteca para um projeto quebrava o outro.",
+            "en": "Until the mid-2000s, installing a Python library was manual work: download, unpack, run the install script and hope the dependencies showed up. Worse: every project shared the same system Python, so updating a library for one project broke the other."
+          },
+          "pain": {
+            "pt": "A dor era o ambiente compartilhado. O `pip install` escrevia na pasta global, o projeto vizinho herdava a versão nova, e a máquina do colega tinha outra combinação. Quando o próprio arquivo se chamava `random.py`, o `import` achava o errado e o erro aparecia longe da causa.",
+            "en": "The pain was the shared environment. `pip install` wrote to the global folder, the neighbouring project inherited the new version, and the colleague's machine had another combination. When the file itself was called `random.py`, `import` found the wrong one and the error appeared far from the cause."
+          },
+          "invention": {
+            "pt": "O setuptools ensinou a declarar dependências em 2004, o virtualenv isolou pastas em 2007 e a PyPA assumiu pip e virtualenv em 2011. No mesmo ano a PEP 405 desenhou o `venv`, que entrou na biblioteca padrão com o Python 3.3 em 2012 — e desde 3.4 ele já nasce com pip. Isolar virou duas linhas de terminal.",
+            "en": "setuptools learned to declare dependencies in 2004, virtualenv isolated folders in 2007 and the PyPA took over pip and virtualenv in 2011. That same year PEP 405 designed `venv`, which entered the standard library with Python 3.3 in 2012 — and since 3.4 it ships with pip. Isolation became two terminal lines."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Import, sys.path e ambiente isolado",
+            "en": "Import, sys.path and isolated environment"
+          },
+          "prompt": {
+            "pt": "Complete `imports.js`: `buscarModulo` procura na pasta, no site-packages e na stdlib nessa ordem, `importar` levanta `ModuleNotFoundError`, `ambiente`/`visivel` mostram o isolamento do venv, `instalar` escreve no ambiente certo, `versaoCompativel` entende `==`, `>=`, `<` e `checarRequisitos` relata o conflito.",
+            "en": "Complete `imports.js`: `buscarModulo` searches the folder, site-packages and stdlib in that order, `importar` raises `ModuleNotFoundError`, `ambiente`/`visivel` show venv isolation, `instalar` writes to the right environment, `versaoCompativel` understands `==`, `>=`, `<` and `checarRequisitos` reports the conflict."
+          },
+          "starterCode": "// imports.js: o `import` procura na pasta, no site-packages e na biblioteca padrão.\nfunction estado({ stdlib = {}, site = {}, local = {} } = {}) {\n  return { camadas: { local, site, stdlib }, instalados: new Map() };\n}\nfunction buscarModulo(nome, st) { return null; }\nfunction importar(nome, st) { return null; }\nfunction ambiente({ global = [], venv = null } = {}) {\n  return { global: new Set(global), venv: venv === null ? null : new Set(venv) };\n}\nfunction visivel(amb, pacote) { return false; }\nfunction instalar(amb, pacote) { return amb; }\nfunction versaoCompativel(instalada, especificacao) { return false; }\nfunction checarRequisitos(requisitos, instalados) { return { ok: true, conflitos: [] }; }\n",
+          "solutionCheck": "`random.py` na pasta vence a stdlib; sem ele, vale a stdlib; pasta com `__init__` é pacote; módulo ausente levanta `ModuleNotFoundError: No module named 'nada'`; o venv esconde o global até `instalar`; `>=1.0` aceita 1.2.3 e recusa 2.0; o conflito diz `django 3.2.0 não atende >=4.0`.",
+          "tests": [
+            {
+              "name": "o arquivo da pasta vence a biblioteca padrão",
+              "input": "buscarModulo('random', estado({ stdlib: { 'random.py': '/usr/lib/python3/random.py' }, local: { 'random.py': './random.py' } })).origem",
+              "expected": "local"
+            },
+            {
+              "name": "sem arquivo local, vale a stdlib",
+              "input": "buscarModulo('random', estado({ stdlib: { 'random.py': '/usr/lib/python3/random.py' } })).caminho",
+              "expected": "/usr/lib/python3/random.py"
+            },
+            {
+              "name": "pasta com __init__ é um pacote",
+              "input": "buscarModulo('utils', estado({ local: { utils: './utils' } })).caminho",
+              "expected": "./utils/__init__.py"
+            },
+            {
+              "name": "site-packages entra entre local e stdlib",
+              "input": "buscarModulo('requests', estado({ site: { 'requests.py': '.venv/lib/requests.py' }, stdlib: { 'requests.py': '/usr/lib/requests.py' } })).origem",
+              "expected": "site-packages"
+            },
+            {
+              "name": "módulo que não existe tem erro próprio",
+              "input": "(()=>{try{importar('nada', estado())}catch(e){return e.message}})()",
+              "expected": "ModuleNotFoundError: No module named 'nada'"
+            },
+            {
+              "name": "o venv esconde o pacote global",
+              "input": "visivel(ambiente({ global: ['requests'], venv: [] }), 'requests')",
+              "expected": "false"
+            },
+            {
+              "name": "sem venv, o global aparece",
+              "input": "visivel(ambiente({ global: ['requests'] }), 'requests')",
+              "expected": "true"
+            },
+            {
+              "name": "instalar no venv torna visível",
+              "input": "(()=>{const a=ambiente({ global: [], venv: [] }); instalar(a,'requests'); return visivel(a,'requests');})()",
+              "expected": "true"
+            },
+            {
+              "name": "1.2.3 atende >= 1.0",
+              "input": "versaoCompativel('1.2.3', '>=1.0')",
+              "expected": "true"
+            },
+            {
+              "name": "1.2.3 não atende >= 2.0",
+              "input": "versaoCompativel('1.2.3', '>=2.0')",
+              "expected": "false"
+            },
+            {
+              "name": "== exige a versão exata",
+              "input": "versaoCompativel('2.0.0', '==2.0.0')",
+              "expected": "true"
+            },
+            {
+              "name": "o conflito de versão tem mensagem",
+              "input": "checarRequisitos({ django: '>=4.0' }, { django: '3.2.0' }).conflitos[0]",
+              "expected": "django 3.2.0 não atende >=4.0"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "sys-path-e-venv",
+          "goal": {
+            "pt": "Levar o aluno a prever qual módulo vence a busca, explicar o que o venv isola e julgar se uma versão instalada atende ao requisito declarado.",
+            "en": "Lead the learner to predict which module wins the search, explain what the venv isolates and judge whether an installed version satisfies the declared requirement."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não instale nada por mim: me dê três pastas com o mesmo `random.py` e peça qual vence, depois me faça decidir se `1.2.3` atende `>=1.0` e onde o `pip` sem venv escreveu.",
+            "en": "I have studied: {blocos}. Do not install anything for me: give me three folders with the same `random.py` and ask which wins, then make me decide whether `1.2.3` satisfies `>=1.0` and where pip without a venv wrote."
+          },
+          "pitfalls": {
+            "pt": [
+              "Batizar o próprio arquivo de `random.py` e sombrear a biblioteca padrão.",
+              "Instalar com o pip do sistema e achar que o venv recebeu o pacote.",
+              "Deixar a versão solta e descobrir a quebra na máquina do colega."
+            ],
+            "en": [
+              "Naming your own file `random.py` and shadowing the standard library.",
+              "Installing with the system pip and thinking the venv received the package.",
+              "Leaving the version unpinned and discovering the break on a colleague's machine."
+            ]
+          },
+          "verifyCommand": "node -e \"const cmp = (a, b) => a.split('.').reduce((r, x, i) => r || (Number(x) - Number(b.split('.')[i] || 0)), 0); console.log(cmp('1.2.3', '1.0') > 0, cmp('3.2.0', '4.0') > 0, ['local','site-packages','stdlib'].join(' > '))\""
+        }
       },
       {
         "id": "testes-design",
@@ -74118,8 +76016,123 @@
           "pacotes-ambientes",
           "debug-erros"
         ],
-        "buildsOn": "Usa depuração e ambiente para provar comportamento com testes que falham antes de passar.",
-        "depth": 2
+        "buildsOn": "Usa a depuração e o ambiente do campo para provar comportamento com testes que falham antes de passar. O `assert` que o traceback mostrou como leitura de erro aparece aqui como especificação executável, e o relatório do pytest é o mesmo formato de diagnóstico.",
+        "depth": 2,
+        "layer": 5,
+        "part": 2,
+        "kind": "ferramenta",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "1999",
+          "before": {
+            "pt": "Em 1947 a mariposa no Mark II virou registro de defeito, e a caçada a bugs começou a virar disciplina. Mas o teste continuou manual por décadas: alguém rodava o programa, olhava a saída e dizia que estava certo. Dijkstra deixou o limite honesto: o teste mostra a presença do erro, nunca a ausência.",
+            "en": "In 1947 the moth in the Mark II became a defect record, and bug hunting started becoming a discipline. But testing stayed manual for decades: someone ran the program, looked at the output and said it was right. Dijkstra left the honest limit: testing shows the presence of errors, never their absence."
+          },
+          "pain": {
+            "pt": "A dor era o retorno do bug. Você corrige, roda uma vez, funciona; duas semanas depois a mesma falha volta no pior dia, porque nada impediu que ela voltasse. Teste escrito depois do código tende a repetir a implementação, e teste que não falha quando o código quebra não prova nada.",
+            "en": "The pain was the returning bug. You fix it, run it once, it works; two weeks later the same failure returns on the worst day, because nothing stopped it from returning. A test written after the code tends to repeat the implementation, and a test that does not fail when the code breaks proves nothing."
+          },
+          "invention": {
+            "pt": "No fim dos anos 1990, dentro da programação extrema, Kent Beck formalizou o TDD em três gestos: escreva o teste que falha, escreva o mínimo que passa, limpe com o teste ligado. O pytest, de 2004, tirou o cerimonial do caminho: uma função `test_`, um `assert` e um relatório que diz exatamente qual caso quebrou.",
+            "en": "In the late 1990s, inside extreme programming, Kent Beck formalised TDD in three moves: write the failing test, write the minimum that passes, clean up with the test on. pytest, from 2004, took the ceremony out of the way: a `test_` function, an `assert` and a report that says exactly which case broke."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "Coleta, fixture e relatório do pytest",
+            "en": "pytest collection, fixtures and report"
+          },
+          "prompt": {
+            "pt": "Complete `pytest.js`: `coletar` só aceita `test_*.py::test_*`, `parametrizar` gera um id por caso, `executar` marca passed/failed, `resumo` conta na ordem do pytest, `detalharFalha` monta o bloco do `assert` e `rodarComFixture` mostra sessão montando uma vez e função montando por teste.",
+            "en": "Complete `pytest.js`: `coletar` only accepts `test_*.py::test_*`, `parametrizar` generates one id per case, `executar` marks passed/failed, `resumo` counts in pytest order, `detalharFalha` builds the `assert` block and `rodarComFixture` shows session mounting once and function mounting per test."
+          },
+          "starterCode": "// pytest.js: a suíte em miniatura: coleta, parametriza, roda e relata.\nfunction coletar(arquivos) { return []; }\nfunction parametrizar(nome, casos) { return []; }\nfunction executar(casos) { return []; }\nfunction resumo(resultados, segundos = 0.01) { return ''; }\nfunction detalharFalha(caso) { return ''; }\nfunction rodarComFixture(escopo, testes) { return { montagens: 0, resultados: [] }; }\n",
+          "solutionCheck": "`coletar` só pega `test_*.py::test_*`; `parametrizar` gera `test_media[1-2]`; o resumo sai `1 failed, 1 passed in 0.01s`; fixture de sessão monta uma vez e a de função monta três; a falha mostra `assert 4 == 5` e termina em `1 failed`.",
+          "tests": [
+            {
+              "name": "a coleta só pega test_*.py",
+              "input": "coletar({ 'test_dobro.py': ['test_dobro_de_dois', 'ajuda'] }).join(',')",
+              "expected": "test_dobro.py::test_dobro_de_dois"
+            },
+            {
+              "name": "arquivo fora do padrão não entra",
+              "input": "coletar({ 'dobro.py': ['test_x'], 'test_media.py': ['test_media'] }).join(',')",
+              "expected": "test_media.py::test_media"
+            },
+            {
+              "name": "a ordem é a do arquivo",
+              "input": "coletar({ 'test_b.py': ['test_2'], 'test_a.py': ['test_1'] }).join(',')",
+              "expected": "test_b.py::test_2,test_a.py::test_1"
+            },
+            {
+              "name": "parametrizar gera um id por caso",
+              "input": "parametrizar('test_media', [[1,2],[3,4]]).join(',')",
+              "expected": "test_media[1-2],test_media[3-4]"
+            },
+            {
+              "name": "o resumo conta só o que passou",
+              "input": "resumo([{status:'passed'},{status:'passed'}])",
+              "expected": "2 passed in 0.01s"
+            },
+            {
+              "name": "o resumo separa falha de acerto",
+              "input": "resumo([{status:'failed'},{status:'passed'}])",
+              "expected": "1 failed, 1 passed in 0.01s"
+            },
+            {
+              "name": "skip conta no resumo",
+              "input": "resumo([{status:'passed'},{status:'skipped'}])",
+              "expected": "1 passed, 1 skipped in 0.01s"
+            },
+            {
+              "name": "fixture de sessão monta uma vez",
+              "input": "rodarComFixture('session', ['test_a','test_b','test_c']).montagens",
+              "expected": "1"
+            },
+            {
+              "name": "fixture de função monta a cada teste",
+              "input": "rodarComFixture('function', ['test_a','test_b','test_c']).montagens",
+              "expected": "3"
+            },
+            {
+              "name": "a falha mostra o assert e os dois lados",
+              "input": "detalharFalha({ id: 'test_dobro.py::test_dobro_de_dois', esperado: 5, obtido: 4 }).includes('assert 4 == 5')",
+              "expected": "true"
+            },
+            {
+              "name": "o relatório da falha termina no 1 failed",
+              "input": "detalharFalha({ id: 'test_x.py::test_x', esperado: 5, obtido: 4 }).split('\\n').pop()",
+              "expected": "1 failed"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "teste-como-especificacao",
+          "goal": {
+            "pt": "Levar o aluno a escrever o teste antes do código, escolher casos de borda que a pressa esquece e ler o resumo do pytest sem se enganar com o verde.",
+            "en": "Lead the learner to write the test before the code, choose edge cases haste forgets and read pytest's summary without being fooled by green."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não escreva o teste por mim: me dê a função e peça três casos, sendo um de borda; depois critique meu teste que só repete a implementação e me faça ler um resumo `1 failed, 2 passed`.",
+            "en": "I have studied: {blocos}. Do not write the test for me: give me the function and ask for three cases, one of them an edge; then critique my test that only repeats the implementation and make me read a `1 failed, 2 passed` summary."
+          },
+          "pitfalls": {
+            "pt": [
+              "Escrever um teste que repete a implementação e nunca falha de verdade.",
+              "Testar só o caminho feliz e deixar a borda (lista vazia, zero, negativo) sem prova.",
+              "Mudar o teste para ele passar em vez de mudar o código que está errado."
+            ],
+            "en": [
+              "Writing a test that repeats the implementation and never truly fails.",
+              "Testing only the happy path and leaving the edge (empty list, zero, negative) unproven.",
+              "Changing the test so it passes instead of changing the code that is wrong."
+            ]
+          },
+          "verifyCommand": "node -e \"const media = (n) => (n.length ? n.reduce((a, b) => a + b, 0) / n.length : null); console.log(media([10, 8]), media([]))\""
+        }
       },
       {
         "id": "regex",
@@ -74616,8 +76629,123 @@
           "strings-e-texto",
           "arquivos-e-io"
         ],
-        "buildsOn": "Depois de dominar texto e arquivo, o molde entra no lugar do `split` e do `replace` para validar entrada e extrair campos de linha de log.",
-        "depth": 2
+        "buildsOn": "Depois de dominar texto e arquivo, o molde entra no lugar do `split` e do `replace` para validar entrada e extrair campos da linha de log. Os testes do bloco anterior são o que prova que o molde aceita o que deve e recusa o que não deve.",
+        "depth": 2,
+        "layer": 5,
+        "part": 2,
+        "kind": "ferramenta",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "1951",
+          "before": {
+            "pt": "A ideia nasceu como álgebra, décadas antes de existir computador para usá-la. Em 1951 Stephen Kleene descreveu os eventos regulares e o operador estrela — o `*` que significa zero ou mais repetições — num artigo de matemática pura sobre autômatos finitos. Primeiro formalizou-se o que era um padrão.",
+            "en": "The idea was born as algebra, decades before a computer existed to use it. In 1951 Stephen Kleene described regular events and the star operator — the `*` meaning zero or more repetitions — in a pure mathematics paper on finite automata. First came the formalisation of what a pattern is."
+          },
+          "pain": {
+            "pt": "A dor era procurar formato com comparação literal. Quem precisava achar uma data escrevia uma escada de `if` sobre cada posição, e o código quebrava quando o mês vinha com um dígito. Cada formato novo exigia uma função nova, e ninguém conseguia ler a regra sem executá-la na cabeça.",
+            "en": "The pain was searching for a format with literal comparison. Whoever needed a date wrote an `if` ladder over each position, and the code broke when the month had one digit. Every new format demanded a new function, and nobody could read the rule without running it in their head."
+          },
+          "invention": {
+            "pt": "Em 1968 Ken Thompson compilou expressões regulares para autômatos e enfiou a máquina dentro do editor `ed`, do Unix; o comando que imprimia as linhas casadas virou o `grep`, e procurar deixou de ser comparar palavra por palavra. Perl espalhou a sintaxe nos anos 1980, e o `re` do Python trouxe grupos nomeados e `fullmatch`.",
+            "en": "In 1968 Ken Thompson compiled regular expressions into automata and put the machine inside Unix's `ed`; the command that printed matched lines became `grep`, and searching stopped being word-by-word comparison. Perl spread the syntax in the 1980s, and Python's `re` brought named groups and `fullmatch`."
+          }
+        },
+        "rebuild": {
+          "runtime": "regex",
+          "title": {
+            "pt": "Um molde que extrai os campos do log",
+            "en": "One mould that extracts the log fields"
+          },
+          "prompt": {
+            "pt": "Escreva a expressão que extrai, na ordem em que aparecem, a data `AAAA-MM-DD`, a hora `HH:MM:SS`, o nível `INFO`/`ERRO`, o e-mail e o IPv4 de cada linha — sem capturar `INFORMAÇÃO` nem um status solto como `200`. Uma alternância com âncoras de palavra resolve.",
+            "en": "Write the expression that extracts, in the order they appear, the `YYYY-MM-DD` date, the `HH:MM:SS` time, the `INFO`/`ERRO` level, the e-mail and the IPv4 of each line — without capturing `INFORMAÇÃO` or a bare status like `200`. One alternation with word boundaries does it."
+          },
+          "starterCode": "\\d{4}",
+          "solutionCheck": "A linha boa sai `2026-09-26|10:00:01|INFO|ana@exemplo.com`; `INFORMAÇÃO` não casa `INFO`; `info` minúsculo não casa; duas horas saem na ordem; `200` sozinho não casa; o IPv4 precisa dos quatro blocos.",
+          "tests": [
+            {
+              "name": "a linha boa extrai data, hora, nível e e-mail",
+              "input": "2026-09-26 10:00:01 INFO ana@exemplo.com",
+              "expected": "2026-09-26|10:00:01|INFO|ana@exemplo.com"
+            },
+            {
+              "name": "o ERRO também é campo",
+              "input": "2026-09-26 23:59:59 ERRO bia@exemplo.com.br",
+              "expected": "2026-09-26|23:59:59|ERRO|bia@exemplo.com.br"
+            },
+            {
+              "name": "o IP entra quando aparece",
+              "input": "ERRO 198.51.100.7",
+              "expected": "ERRO|198.51.100.7"
+            },
+            {
+              "name": "linha sem data continua rendendo",
+              "input": "INFO caio@exemplo.com",
+              "expected": "INFO|caio@exemplo.com"
+            },
+            {
+              "name": "INFORMAÇÃO não é o nível INFO",
+              "input": "INFORMAÇÃO solta",
+              "expected": "no match"
+            },
+            {
+              "name": "o nível é sensível à caixa",
+              "input": "info ana@exemplo.com",
+              "expected": "ana@exemplo.com"
+            },
+            {
+              "name": "duas horas na mesma linha",
+              "input": "10:00:01 e 11:22:33",
+              "expected": "10:00:01|11:22:33"
+            },
+            {
+              "name": "só a data casa sozinha",
+              "input": "2026-01-02",
+              "expected": "2026-01-02"
+            },
+            {
+              "name": "texto sem campo nenhum não casa",
+              "input": "sem nada aqui",
+              "expected": "no match"
+            },
+            {
+              "name": "o status 200 não é campo deste molde",
+              "input": "200",
+              "expected": "no match"
+            },
+            {
+              "name": "o IPv4 precisa dos quatro blocos",
+              "input": "198.51.100.7 e 10.0.0.1",
+              "expected": "198.51.100.7|10.0.0.1"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "molde-x-texto-literal",
+          "goal": {
+            "pt": "Levar o aluno a descrever o formato antes de escrever o molde, prever ganância de quantificador e escolher entre `search`, `match` e `fullmatch`.",
+            "en": "Lead the learner to describe the format before writing the mould, predict quantifier greediness and choose between `search`, `match` and `fullmatch`."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não escreva a regex por mim: me peça o formato em português antes do molde, três exemplos que devem casar e dois que não devem; depois aponte onde meu `.*` ficou guloso demais.",
+            "en": "I have studied: {blocos}. Do not write the regex for me: ask for the format in plain words before the mould, three strings that should match and two that should not; then point out where my `.*` became too greedy."
+          },
+          "pitfalls": {
+            "pt": [
+              "Usar `re.match` e achar que ele procura em qualquer posição da linha.",
+              "Esquecer o `r` antes da string e comer a barra invertida do `\\d`.",
+              "Deixar o `.*` guloso e capturar a linha inteira onde queria um campo."
+            ],
+            "en": [
+              "Using `re.match` and thinking it searches anywhere in the line.",
+              "Forgetting the `r` before the string and eating the backslash in `\\d`.",
+              "Leaving `.*` greedy and capturing the whole line where a field was wanted."
+            ]
+          },
+          "verifyCommand": "node -e \"const re = /\\d{4}-\\d{2}-\\d{2}|\\bINFO\\b/g; console.log('2026-09-26 INFO'.match(re).join('|'), 'INFORMAÇÃO'.match(re))\""
+        }
       },
       {
         "id": "projeto-python",
@@ -75125,11 +77253,138 @@
           "testes-design",
           "arquivos-e-io"
         ],
-        "buildsOn": "Fecha o campo: lê um arquivo de verdade, valida e transforma com as ferramentas do campo, entrega relatório, suíte verde, README e commit pequeno, e ensaia o que o Campo 5 cobra.",
+        "buildsOn": "Fecha o campo: lê um arquivo de verdade, valida e transforma com as ferramentas do campo — `pathlib`, `re`, `argparse`, `Counter` — entrega relatório, suíte verde, README e commit pequeno, e ensaia o que a Parte 3 vai cobrar em C.",
         "depth": 2,
-        "layer": 5,
+        "layer": 6,
         "part": 2,
-        "kind": "projeto"
+        "kind": "projeto",
+        "asOf": "2026-12",
+        "blackBoxesOpened": [],
+        "blackBoxesPaid": [],
+        "predecessor": {
+          "era": "1976",
+          "before": {
+            "pt": "Todo programa começou como um segredo: rodava na máquina de quem o escreveu, com os arquivos na pasta certa e o passo a passo guardado na cabeça de uma pessoa só. Em abril de 1976 Stuart Feldman publicou o `make` no Bell Labs, e “como reconstruir o programa” deixou de ser memória para virar arquivo que qualquer um executa do mesmo jeito.",
+            "en": "Every program started as a secret: it ran on its author's machine, with the files in the right folder and the steps kept in one person's head. In April 1976 Stuart Feldman published `make` at Bell Labs, and 'how to rebuild the program' stopped being memory and became a file anyone runs the same way."
+          },
+          "pain": {
+            "pt": "A dor era a entrega. Sem README, quem recebia a pasta não sabia por onde começar; sem dependência declarada, o programa quebrava na primeira máquina diferente; sem teste, cada conserto era uma aposta. O código funcionava, e o projeto não.",
+            "en": "The pain was delivery. Without a README, whoever received the folder did not know where to start; without declared dependencies, the program broke on the first different machine; without tests, every fix was a bet. The code worked, and the project did not."
+          },
+          "invention": {
+            "pt": "O README virou o resquício do acordo: um arquivo de texto, lido antes de qualquer outro, que diz o que há na pasta e por onde começar. A ideia de projeto reproduzível juntou `make`, requirements presos e suíte automatizada, e o Python de 1991 fechou o pacote com a promessa que este campo usou: caber em poucas dezenas de linhas legíveis.",
+            "en": "The README became the agreement's remnant: a text file, read before any other, saying what is in the folder and where to start. The reproducible-project idea joined `make`, pinned requirements and an automated suite, and Python in 1991 closed the package with the promise this field used: fit in a few dozen readable lines."
+          }
+        },
+        "rebuild": {
+          "runtime": "js",
+          "title": {
+            "pt": "O capstone em miniatura: relatório de acessos",
+            "en": "The capstone in miniature: access report"
+          },
+          "prompt": {
+            "pt": "Complete `resumo.js`: `separar` aceita `hora ip status` e recusa o resto com motivo, `resumir` conta linhas, válidas, status e IP campeão, `formatar` escreve o relatório do bloco, `lerArgs` imita o `argparse` (default, `--formato`, erro de uso) e `executar` liga arquivo, resumo e saída.",
+            "en": "Complete `resumo.js`: `separar` accepts `time ip status` and rejects the rest with a reason, `resumir` counts lines, valid ones, statuses and the champion IP, `formatar` writes the block's report, `lerArgs` mimics `argparse` (default, `--formato`, usage error) and `executar` wires file, summary and output."
+          },
+          "starterCode": "// resumo.js: o capstone: ler o arquivo, separar o que presta e relatar.\nconst PADRAO = /^$/; // TODO: data, hora, IP e status numa linha só\n\nconst LINHAS_EXEMPLO = [\n  '09:15 203.0.113.42 200',\n  '09:16 203.0.113.42 404',\n  '09:17 198.51.100.7 200',\n  '09:18 sem ip aqui',\n  '09:19 198.51.100.7 500'\n];\n\nfunction separar(linhas) { return { validas: [], invalidas: [] }; }\nfunction resumir(linhas) { return {}; }\nfunction formatar(resumo) { return ''; }\nfunction lerArgs(argv) { return { entrada: 'acessos.log', formato: 'texto' }; }\nfunction executar(argv, fs) { return ''; }\n",
+          "solutionCheck": "`separar(LINHAS_EXEMPLO)` dá 4 válidas e 1 inválida; `resumir(...).porStatus[200]` é 2; o IP campeão é `203.0.113.42` com 2; a primeira linha do relatório é `linhas: 5 | validas: 4 | invalidas: 1`; `lerArgs(['--formato'])` levanta o erro de uso e o JSON devolve 4 válidas.",
+          "tests": [
+            {
+              "name": "o padrão aceita a linha boa",
+              "input": "separar(['09:15 203.0.113.42 200']).validas.length",
+              "expected": "1"
+            },
+            {
+              "name": "a linha suja cai em invalidas",
+              "input": "separar(['09:18 sem ip aqui']).invalidas[0].motivo",
+              "expected": "linha fora do padrão"
+            },
+            {
+              "name": "quatro válidas e uma inválida",
+              "input": "separar(LINHAS_EXEMPLO).validas.length + '/' + separar(LINHAS_EXEMPLO).invalidas.length",
+              "expected": "4/1"
+            },
+            {
+              "name": "o resumo conta por status",
+              "input": "resumir(LINHAS_EXEMPLO).porStatus[200]",
+              "expected": "2"
+            },
+            {
+              "name": "o IP campeão aparece com a contagem",
+              "input": "resumir(LINHAS_EXEMPLO).ipMaisFrequente.ip + ':' + resumir(LINHAS_EXEMPLO).ipMaisFrequente.vezes",
+              "expected": "203.0.113.42:2"
+            },
+            {
+              "name": "a primeira linha do relatório",
+              "input": "formatar(resumir(LINHAS_EXEMPLO)).split('\\n')[0]",
+              "expected": "linhas: 5 | validas: 4 | invalidas: 1"
+            },
+            {
+              "name": "o relatório lista cada status",
+              "input": "formatar(resumir(LINHAS_EXEMPLO)).includes('  404: 1')",
+              "expected": "true"
+            },
+            {
+              "name": "o relatório fecha no IP campeão",
+              "input": "formatar(resumir(LINHAS_EXEMPLO)).split('\\n').pop()",
+              "expected": "ip mais frequente: 203.0.113.42 (2 vezes)"
+            },
+            {
+              "name": "o argparse tem default",
+              "input": "lerArgs([]).entrada",
+              "expected": "acessos.log"
+            },
+            {
+              "name": "o argparse lê --formato",
+              "input": "lerArgs(['--formato','json']).formato",
+              "expected": "json"
+            },
+            {
+              "name": "o argparse lê a posição",
+              "input": "lerArgs(['acessos.log']).entrada",
+              "expected": "acessos.log"
+            },
+            {
+              "name": "argumento sem valor é erro de uso",
+              "input": "(()=>{try{lerArgs(['--formato'])}catch(e){return e.message}})()",
+              "expected": "usage: resumo_acessos.py [-h] [--formato FORMATO] entrada"
+            },
+            {
+              "name": "o programa inteiro roda no arquivo",
+              "input": "executar([], new Map([['acessos.log', LINHAS_EXEMPLO.join('\\n')]])).split('\\n').length",
+              "expected": "5"
+            },
+            {
+              "name": "formato json devolve os campos",
+              "input": "JSON.parse(executar(['--formato','json'], new Map([['acessos.log', LINHAS_EXEMPLO.join('\\n')]]))).validas",
+              "expected": "4"
+            }
+          ]
+        },
+        "aiLab": {
+          "conceptKey": "programa-entregue-x-programa-que-roda-aqui",
+          "goal": {
+            "pt": "Levar o aluno a transformar um script em entrega: ler argumentos, recusar linha suja sem derrubar o relatório e escrever o README que outra pessoa consegue seguir.",
+            "en": "Lead the learner to turn a script into a delivery: read arguments, reject a dirty line without killing the report and write the README another person can follow."
+          },
+          "promptTemplate": {
+            "pt": "Já estudei: {blocos}. Não escreva o programa por mim: me peça o desenho do relatório, três linhas que devem ser recusadas com o motivo e o que o README precisa dizer; depois critique meu `argparse` e meu teste.",
+            "en": "I have studied: {blocos}. Do not write the program for me: ask for the report design, three lines that should be rejected with the reason and what the README must say; then critique my `argparse` and my test."
+          },
+          "pitfalls": {
+            "pt": [
+              "Deixar caminho absoluto no código e quebrar na pasta de outra pessoa.",
+              "Deixar a linha suja derrubar o relatório inteiro em vez de recusá-la com motivo.",
+              "Entregar sem teste e chamar de pronto antes de outra pessoa rodar."
+            ],
+            "en": [
+              "Leaving an absolute path in the code and breaking in someone else's folder.",
+              "Letting a dirty line kill the whole report instead of rejecting it with a reason.",
+              "Delivering without a test and calling it done before anyone else runs it."
+            ]
+          },
+          "verifyCommand": "node -e \"const l = '09:15 203.0.113.42 200'; const m = l.match(/^(\\d{2}:\\d{2}) (\\d{1,3}(?:\\.\\d{1,3}){3}) (\\d{3})$/); console.log(m.slice(1).join('|'), 'sem ip aqui'.match(/^(\\d{2}:\\d{2})/))\""
+        }
       }
     ]
   },
@@ -88451,9 +90706,7 @@
         "layer": 5,
         "part": 3,
         "kind": "mecanismo",
-        "blackBoxesPaid": [
-          "interpretador-python"
-        ]
+        "blackBoxesPaid": []
       },
       {
         "id": "garbage-collection",

@@ -105,9 +105,9 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'projeto', from: 9, to: 11, pt: { name: 'Bancada real e o projeto', tagline: 'As peças instaladas e provadas, e o mini-shell que usa fork, exec e pipe.' }, en: { name: 'Real workbench and project', tagline: 'The pieces installed and proved, and the mini shell that uses fork, exec and pipe.' } },
   ],
   c2: [
-    { id: 'lingua', from: 0, to: 4, pt: { name: 'A língua', tagline: 'Do pseudocódigo ao Python de verdade: guardar, decidir, repetir e decompor.' }, en: { name: 'The language', tagline: 'From pseudocode to real Python: store, decide, repeat and decompose.' } },
-    { id: 'dados', from: 4, to: 8, pt: { name: 'Dados, memória e objetos', tagline: 'Coleções, identidade, tipos e objetos: o programa ganha modelo.' }, en: { name: 'Data, memory and objects', tagline: 'Collections, identity, types and objects: the program gains a model.' } },
-    { id: 'modelo', from: 8, to: 14, pt: { name: 'Arquivos, erro e projeto', tagline: 'Arquivo, erro tratado, ambiente, prova, regex e o projeto que fecha o campo.' }, en: { name: 'Files, errors and project', tagline: 'Files, handled errors, environment, proof, regex and the project that closes the field.' } },
+    { id: 'lingua', from: 0, to: 5, pt: { name: 'A língua e o interpretador', tagline: 'Do C ao Python: o programa que executa, depois guardar, decidir, repetir e decompor.' }, en: { name: 'The language and the interpreter', tagline: 'From C to Python: the program that runs it, then store, decide, repeat and decompose.' } },
+    { id: 'dados', from: 5, to: 9, pt: { name: 'Dados, memória e objetos', tagline: 'Coleções, identidade, tipos e objetos: o programa ganha modelo.' }, en: { name: 'Data, memory and objects', tagline: 'Collections, identity, types and objects: the program gains a model.' } },
+    { id: 'modelo', from: 9, to: 15, pt: { name: 'Arquivos, erro e projeto', tagline: 'Arquivo, erro tratado, ambiente, prova, regex e o projeto que fecha o campo.' }, en: { name: 'Files, errors and project', tagline: 'Files, handled errors, environment, proof, regex and the project that closes the field.' } },
   ],
   c3: [
     { id: 'lineares', from: 0, to: 2, pt: { name: 'Estruturas lineares', tagline: 'Array, lista ligada, pilha e fila: o formato que decide o preço de cada gesto.' }, en: { name: 'Linear structures', tagline: 'Array, linked list, stack and queue: the shape that decides the price of every gesture.' } },

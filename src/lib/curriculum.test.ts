@@ -50,10 +50,10 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('C2 é o campo de Python depois de C e da bancada (14 blocos, memória antes de arquivos)', () => {
+  it('C2 é o campo de Python depois de C e da bancada (15 blocos, memória antes de arquivos)', () => {
     const c2 = langs.pt.find((a) => a.id === 'c2')!;
     expect(c2.blocks.map((b) => b.id)).toEqual([
-      'python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes',
+      'python-basico', 'interpretador-por-dentro', 'controle-de-fluxo', 'strings-e-texto', 'funcoes',
       'estruturas-essenciais', 'tipos-memoria', 'orientacao-objetos', 'iteradores-e-geradores',
       'arquivos-e-io', 'debug-erros', 'pacotes-ambientes', 'testes-design', 'regex', 'projeto-python'
     ]);
@@ -381,6 +381,52 @@ describe('curriculum integrity', () => {
     expect(f.blocks.find((b) => b.id === 'tty-e-historia-do-terminal')!.kind).toBe('ideia');
     // a bancada fica entre o C e o Python, sem atalho
     expect(FIELDS.find((x) => x.id === 'c2')!.unlockAfter).toEqual(['bancada']);
+  });
+
+  it('c2 abre o interpretador por dentro e fecha a Parte 2 em quinze blocos (B26–B28)', () => {
+    const f = langs.pt.find((a) => a.id === 'c2')!;
+    const ids = [
+      'python-basico', 'interpretador-por-dentro', 'controle-de-fluxo',
+      'strings-e-texto', 'funcoes', 'estruturas-essenciais', 'tipos-memoria',
+      'orientacao-objetos', 'iteradores-e-geradores', 'arquivos-e-io',
+      'debug-erros', 'pacotes-ambientes', 'testes-design', 'regex', 'projeto-python'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c2')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // o Python do campo entra depois da bancada de C, sem caixa-preta
+    expect(pc('python-basico')).toEqual(['mini-shell-em-c']);
+    expect(pc('interpretador-por-dentro')).toEqual(['python-basico']);
+    expect(pc('controle-de-fluxo')).toEqual(['interpretador-por-dentro', 'python-basico']);
+    expect(pc('funcoes')).toEqual(['strings-e-texto', 'controle-de-fluxo']);
+    expect(pc('projeto-python')).toEqual(['regex', 'testes-design', 'arquivos-e-io']);
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBeTruthy();
+      expect(block.part, id).toBe(2);
+      expect([5, 6], id).toContain(block.layer);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(['js', 'regex'], id).toContain(block.rebuild?.runtime);
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      // autocontido: o comando inline não pode depender de módulo do repositório
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+    }
+    expect(f.blocks.find((b) => b.id === 'python-basico')!.era).toBe('1991');
+    expect(f.blocks.find((b) => b.id === 'interpretador-por-dentro')!.era).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'interpretador-por-dentro')!.kind).toBe('mecanismo');
+    expect(f.blocks.find((b) => b.id === 'regex')!.rebuild?.runtime).toBe('regex');
+    expect(f.blocks.find((b) => b.id === 'projeto-python')!.layer).toBe(6);
+    // as promissórias do campo são emitidas e pagas dentro dele
+    expect(f.blocks.find((b) => b.id === 'python-basico')!.blackBoxesOpened).toContain('python-sobre-c');
+    expect(f.blocks.find((b) => b.id === 'funcoes')!.blackBoxesPaid).toEqual(['pilha-de-chamadas']);
+    expect(
+      f.blocks.find((b) => b.id === 'interpretador-por-dentro')!.blackBoxesPaid
+    ).toEqual(['python-sobre-c', 'interpretador-python']);
+    // o próximo campo continua atrás deste
+    expect(FIELDS.find((x) => x.id === 'c3')!.unlockAfter).toEqual(['c2']);
   });
 
   it('C7 is the 12-block database field, model before SQL (7A)', () => {

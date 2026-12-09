@@ -185,6 +185,7 @@ ESCADA_TOPICS = {
     "ingles-tecnico",
     "instalacao-ambiente",
     "inteiros-complemento2",
+    "interpretador-por-dentro",
     "interpretadores-ast",
     "interrupcoes-excecoes",
     "ip-subredes",

@@ -1066,7 +1066,7 @@
       "type": "heading"
     },
     {
-      "text": "O Python é um [interpretador](https://pt.wikipedia.org/wiki/Interpretador): ele lê o seu arquivo linha por linha, traduz e executa na hora, sem uma etapa separada de compilação para esperar. Daí vem a primeira escolha prática, e ela é uma escolha entre dois modos. No terminal, digitar `python` abre o REPL, o laço que lê, avalia, mostra e espera de novo, e cada linha digitada devolve uma resposta imediata. Num arquivo `ola.py`, o comando `python ola.py` executa o programa inteiro e devolve o controle para o terminal. O REPL é laboratório de hipótese, bom para conferir o tipo de um valor, testar uma expressão e reproduzir um erro em uma única linha; o arquivo é o trabalho que fica.",
+      "text": "O Python é um [interpretador](https://pt.wikipedia.org/wiki/Interpretador), mas a palavra engana se você imagina leitura linha por linha. O `python` é um programa em C: ele lê o arquivo `.py` inteiro, compila para bytecode (as instruções que ficam em `__pycache__` como `.pyc`) e só então executa esse bytecode numa máquina virtual escrita em C. Quem lê linha por linha é o REPL, o laço que lê, avalia e mostra: digitar `python` no terminal abre esse laboratório de hipótese, bom para conferir o tipo de um valor e reproduzir um erro em uma única linha. Num arquivo `ola.py`, `python ola.py` faz o caminho completo, compila e roda o programa até o fim, e devolve o controle para o terminal. Guarde a ponte: a linguagem que você usa aqui é executada por um programa em C, e o bloco seguinte abre esse programa por dentro.",
       "type": "paragraph"
     },
     {
@@ -78342,6 +78342,286 @@
       "type": "callout",
       "title": "O desenho de `ls | wc -l`",
       "text": "Três processos e dois descritores: o shell cria um pipe, faz fork duas vezes, e cada filho troca uma ponta por 0 ou 1 com `dup2` antes do `exec`. O pai fecha as duas pontas e espera duas vezes. Se você consegue desenhar isso de memória, escreveu o shell de verdade."
+    }
+  ],
+  "interpretador-por-dentro": [
+    {
+      "type": "lede",
+      "text": "Você digita `python oi.py` e o programa roda. No caminho, um executável escrito em C leu o arquivo, cortou o texto em tokens, montou uma árvore, compilou essa árvore em instruções e executou as instruções numa pilha, criando objetos no heap que carregam um contador de referências. Nada disso é metáfora: é o mesmo C que você viu em ponteiros e `malloc`, agora do lado de dentro da linguagem."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: script rápido ou sistema de verdade",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: lexer, árvore, bytecode, pilha e heap",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: `dis`, `__pycache__` e contagem de referências",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: a ponte entre o C e o Python",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: de 1989 a 2024, a linguagem que cresceu de dentro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em dezembro de 1989, Guido van Rossum estava no CWI, em Amsterdã, e tinha acabado de sair do projeto do ABC, uma linguagem didática que ele ajudara a implementar. O ABC era legível e tinha tipos de dados bons, mas não conversava com o sistema: não dava para abrir um arquivo, chamar um processo ou usar uma biblioteca em C. Guido começou um projeto de férias para resolver exatamente isso."
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira versão pública do [Python](https://pt.wikipedia.org/wiki/Python), a 0.9.0, saiu em fevereiro de 1991 na `alt.sources`. O nome vem do grupo Monty Python, não da cobra, e a escolha diz alguma coisa: a linguagem levava piada a sério e legibilidade mais a sério ainda. O que ela tinha de novo era a combinação: sintaxe curta, objetos de verdade e uma biblioteca que falava com o sistema operacional."
+    },
+    {
+      "type": "paragraph",
+      "text": "A decisão que definiu tudo foi a de implementar em C e expor C. O interpretador é uma biblioteca, e o executável `python` é um REPL em volta dela. É por isso que uma extensão em C é uma função C comum, que uma lista do Python é uma `struct` com tamanho e ponteiro, e que o `ob_refcnt` existe: quem aloca é o C, e alguém precisa decidir quando liberar."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por trinta anos o desenho ficou estável, com a mesma arquitetura e velocidades parecidas. Em 2021 o projeto \"Faster CPython\" começou a mexer no laço de avaliação, e a versão 3.11, de 2022, trouxe o interpretador adaptativo especializante do PEP 659: o mesmo bytecode, mas com instruções que se especializam depois de algumas execuções. Em 2024, a 3.13 acrescentou um JIT experimental e a opção de compilar sem o GIL."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: texto, tokens, árvore, bytecode, pilha"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro estágio é o lexer, que mora em `Parser/tokenizer.c`. Ele lê bytes e devolve tokens com tipo e posição: `NAME` para `resultado`, `OP` para `+`, `NUMBER` para `21`, `NEWLINE` no fim da linha e `INDENT`/`DEDENT` quando o recuo muda. É o mesmo trabalho que o `cpp` e o `cc1` fazem com C, com uma diferença: aqui o recuo é sintaxe."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo estágio é o parser, que desde a versão 3.9 é um parser PEG gerado a partir de uma gramática em `Parser/python.gram`. Ele consome os tokens e monta a [árvore sintática abstrata](https://pt.wikipedia.org/wiki/%C3%81rvore_sint%C3%A1tica_abstrata), a AST, com um nó por construção da linguagem. A árvore é o que o Python entrega no módulo `ast`: `ast.parse(\"2 + 3\")` devolve um `Module` com um `Expr` e um `BinOp` dentro."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro estágio é o compilador, em `Python/compile.c`. Ele percorre a AST e emite [bytecode](https://pt.wikipedia.org/wiki/Bytecode), a linguagem de uma máquina de pilha imaginária: cada operando empilha, cada operador desempilha dois e empilha um, e cada chamada de função empilha os argumentos. O resultado é um code object com o bytecode, as constantes e os nomes usados. É nesse ponto que o `__pycache__` aparece: o code object é salvo em `.pyc` para não recompilar na próxima execução."
+    },
+    {
+      "type": "paragraph",
+      "text": "O quarto estágio é o laço de avaliação, em `Python/ceval.c`, o coração do [CPython](https://pt.wikipedia.org/wiki/CPython). Ele pega o code object, cria um frame com um espaço para os nomes locais e outro para a pilha de valores, e executa uma instrução por vez, num `switch` gigante (ou, nas versões novas, num conjunto de blocos gerados). Cada instrução é pequena: `LOAD_NAME` empilha o valor de um nome, `BINARY_OP` desempilha dois e empilha o resultado."
+    },
+    {
+      "type": "paragraph",
+      "text": "O quinto elemento é o objeto. Todo valor em Python é um `PyObject`, uma `struct` que começa com duas coisas: a contagem de referências, `ob_refcnt`, e o ponteiro para o tipo, `ob_type`. O valor em si vem depois. Quando o `ob_refcnt` chega a zero, o `tp_dealloc` do tipo libera a memória. Objetos que apontam uns para os outros em ciclo não morrem assim, e é para isso que existe o coletor de ciclos do módulo `gc`."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/AST_binary_tree_arithmetic.svg/1280px-AST_binary_tree_arithmetic.svg.png",
+      "alt": "Árvore binária com um nó de soma na raiz, uma multiplicação à esquerda, uma subtração e outra soma abaixo, e as folhas 1, 2, 3, 4 e 5",
+      "caption": "A árvore sintática de `1*(2-3) + (4+5)`: cada nó é uma operação e cada folha é um operando. O compilador percorre essa árvore, não o texto original, e é por isso que a precedência já está resolvida nela.",
+      "credit": "Emergie, árvore sintática de 1*(2-3) + (4+5), domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:AST_binary_tree_arithmetic.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os nomes vivem em dicionários, não em endereços fixos. Um frame tem `f_locals`, `f_globals` e um ponteiro para os `builtins`; o `LOAD_NAME` procura nessa ordem. É por isso que criar variável dentro de `if` funciona, que `global` existe e que `locals()` devolve um dicionário: nomes são chaves, e valores são ponteiros para objetos."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1991",
+          "title": "Python 0.9.0 sai na alt.sources",
+          "text": "A primeira versão pública já tem exceções, funções e tipos de dados, e é distribuída como código-fonte em C que qualquer um pode compilar."
+        },
+        {
+          "year": "2008",
+          "title": "Python 3.0 quebra a compatibilidade",
+          "text": "A limpeza deixa `str` e `bytes` separados e o `print` vira função, mas o caminho lexer, árvore, bytecode e `ceval` continua exatamente o mesmo."
+        },
+        {
+          "year": "2022",
+          "title": "Python 3.11 e o interpretador adaptativo",
+          "text": "O PEP 659 faz as instruções se especializarem depois de algumas execuções, sem mudar o bytecode que o `dis` mostra, e a linguagem ganha velocidade sem trocar de arquitetura."
+        },
+        {
+          "year": "2024",
+          "title": "Python 3.13, JIT e free-threading",
+          "text": "Um JIT experimental e a opção de compilar sem o GIL entram como experimento, mexendo no que estava intocado havia três décadas: o laço e o cadeado global."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: `dis`, `__pycache__` e o contador de referências"
+    },
+    {
+      "type": "paragraph",
+      "text": "A ferramenta que abre o terceiro estágio é o `dis`. `dis.dis(\"x = 5\")` imprime o bytecode daquele trecho, instrução por instrução. O código abaixo mostra duas coisas ao mesmo tempo: que `y = x` não copia a lista, só acrescenta uma referência, e que o bytecode de uma atribuição é uma constante e uma ordem de guardar."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "import dis\nimport sys\n\nx = [1, 2, 3]\ny = x\nprint(\"y e x sao o mesmo objeto:\", y is x)\nprint(\"referencias:\", sys.getrefcount(x))\ndel y\nprint(\"depois do del:\", sys.getrefcount(x))\ndis.dis(\"z = 5 + 2\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída real, no Python 3.14 desta máquina, é a que está abaixo. Repare no `3` e no `2`: com dois nomes apontando para a lista, `sys.getrefcount` devolve 3, porque o argumento da chamada também é uma referência. Depois do `del`, devolve 2. Quem espera 1 e 0 se assusta, e o motivo é sempre esse."
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "y e x sao o mesmo objeto: True\nreferencias: 3\ndepois do del: 2\n  0           RESUME                   0\n\n  1           LOAD_SMALL_INT           7\n              STORE_NAME               0 (z)\n              LOAD_CONST               1 (None)\n              RETURN_VALUE\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "No Python 3.14 desta máquina a constante aparece como `LOAD_SMALL_INT`; em versões anteriores o mesmo passo aparece como `LOAD_CONST`. O que não muda é a forma: empilha, guarda, empilha, soma, guarda. Ler o `dis` de um trecho é a maneira mais rápida de descobrir por que uma linha é lenta, e é o que explica a diferença entre `x += [1]` e `x = x + [1]`."
+    },
+    {
+      "type": "paragraph",
+      "text": "O `.pyc` é a prova física de que existe compilação. Rode `python -m py_compile oi.py` e apareça um `__pycache__/oi.cpython-314.pyc`, com o bytecode e o cabeçalho que diz para qual versão ele vale. Se o fonte não mudou e a versão é a mesma, o Python carrega o `.pyc` e pula lexer, parser e compilador: o `python oi.py` da segunda vez começa no quarto estágio."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: a ponte entre o C e o Python"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este bloco paga a promissória do campo. Até aqui, o Python aparecia como ferramenta; a partir daqui ele é um programa em C que você poderia ler. O `PyObject` é uma `struct` com dois campos na frente; o `ob_refcnt` é um contador que você já viu em `malloc` e `free`; a pilha do `ceval` é a mesma pilha de chamadas que o assembly empurra."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda aplicação é escolher entre copiar e referenciar. Saber que `b = a` não copia explica uma família inteira de bugs: duas variáveis que mudam juntas, funções que alteram a lista do chamador e o `[:]` que existe justamente para copiar. Em C isso seria um ponteiro; em Python é um nome no dicionário apontando para o mesmo objeto."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é desempenho com diagnóstico. `dis` mostra se o seu laço cria um objeto por iteração, se uma chamada a atributo se repete e se uma compreensão de lista virou bytecode especializado. Medir com `timeit` e ler com `dis` responde à pergunta que o `time` não responde: onde é que o tempo vai."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é a leitura do fonte. O CPython é grande, mas o caminho é curto: `Parser/`, `Python/compile.c`, `Python/ceval.c`, `Objects/`. Quem já escreveu um interpretador de brinquedo reconhece cada arquivo, e quem reconhece cada arquivo consegue responder perguntas que a documentação não responde, como o custo real de um `for` sobre um dicionário."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: cinco armadilhas de quem olha para dentro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todas as cinco nascem de uma meia-verdade sobre o interpretador, e todas as cinco aparecem em entrevista de emprego."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"Python é interpretado\". Ele compila para bytecode antes de executar, e o `.pyc` é a prova. O que existe é um compilador para uma máquina que não é de silício, mais um laço que executa as instruções dessa máquina.",
+        "\"`is` compara valores\". Compara identidade, ou seja, endereço. Inteiros pequenos e algumas strings são reaproveitados, então `a is b` pode ser verdadeiro por acidente. Use `==` para valor e `is` só para `None`, `True` e `False`.",
+        "\"`getrefcount` diz quantos nomes apontam para o objeto\". Diz isso mais um, porque o argumento da chamada também conta. Em CPython otimizado, o valor pode ainda variar com constantes internadas.",
+        "\"`+=` e `+` fazem a mesma coisa\". Em lista, `+=` altera no lugar e `+` cria outra lista. A diferença aparece quando duas variáveis apontam para a mesma lista e só uma é atualizada.",
+        "\"O GIL acabou\". Ele continua no build padrão. O que existe desde a 3.13 é um build experimental sem GIL, que troca o cadeado por travas por objeto e ainda não é o padrão."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é de vocabulário: bytecode, code object, frame, referência e tipo não são jargão de curso avançado, são as peças do programa que roda quando você aperta Enter. Quem sabe os nomes consegue procurar o resto."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: um interpretador em duzentas linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground implementa o caminho inteiro, em miniatura. `lex` corta o texto em tokens com tipo e coluna; `analisar` monta a árvore com precedência de multiplicação sobre soma e parênteses mandando em tudo; `compilar` percorre a árvore e emite instruções de pilha; `desmontar` numera as instruções de dois em dois, como o `dis`."
+    },
+    {
+      "type": "paragraph",
+      "text": "A parte mais interessante é o heap. `novaMaquina` cria um espaço de objetos e um dicionário de nomes; `alocar` cria um objeto com `refcnt` 1; `incref` e `decref` mexem no contador e, quando ele chega a zero, o objeto sai do heap e o id entra na lista de liberados. Rode `x = 5` e `y = x` e veja o mesmo objeto com duas referências; rebinde `x` e veja o contador cair para 1 em vez de 0."
+    },
+    {
+      "type": "paragraph",
+      "text": "O `executar` é o `ceval` em poucas dezenas de linhas: um laço sobre as instruções, uma pilha de valores, um `switch` disfarçado de cadeia de `if`. `LOAD_NAME` empilha uma referência, `STORE_NAME` aloca ou incrementa e ajusta o contador do nome antigo, `BINARY_OP` desempilha dois e empilha um."
+    },
+    {
+      "type": "paragraph",
+      "text": "Para ver o mesmo desenho em C, o programa abaixo é a menor máquina de pilha que ainda merece o nome. Ele tem um vetor de instruções, um ponteiro de instrução, uma pilha de inteiros e um `switch`. Troque `int` por `PyObject *`, acrescente um contador em cada objeto e você terá o começo do `ceval`."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n\nenum { PUSH, ADD, MUL, PRINT, HALT };\n\ntypedef struct {\n    int op;\n    int arg;\n} instrucao;\n\nint main(void) {\n    const instrucao programa[] = {\n        {PUSH, 5}, {PUSH, 2}, {MUL, 0}, {PUSH, 3}, {ADD, 0}, {PRINT, 0}, {HALT, 0}\n    };\n    int pilha[16];\n    int topo = 0;\n    for (size_t ip = 0; ip < sizeof programa / sizeof programa[0]; ip++) {\n        switch (programa[ip].op) {\n        case PUSH: pilha[topo++] = programa[ip].arg; break;\n        case ADD: topo--; pilha[topo - 1] += pilha[topo]; break;\n        case MUL: topo--; pilha[topo - 1] *= pilha[topo]; break;\n        case PRINT: printf(\"%d\\n\", pilha[topo - 1]); break;\n        case HALT: return 0;\n        }\n    }\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Compile com `gcc -Wall -Wextra -std=c11 pilha.c -o pilha` e rode: sai `13`. As instruções são `PUSH 5`, `PUSH 2`, `MUL`, `PUSH 3`, `ADD`, `PRINT`, `HALT`, que é exatamente o bytecode que o compilador do playground gera para `5 * 2 + 3`. A diferença entre os dois é o tipo do que está na pilha, e é só isso."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "bytecode",
+          "text": "A linguagem intermediária que o CPython gera e executa. Instruções de uma máquina de pilha, com código numérico fixo, visíveis no `dis`."
+        },
+        {
+          "term": "árvore sintática abstrata",
+          "text": "A estrutura que o parser monta, com um nó por construção da linguagem. É dela que o compilador parte, não do texto original."
+        },
+        {
+          "term": "PyObject",
+          "text": "A `struct` de C que todo valor em Python é: `ob_refcnt`, `ob_type` e o valor. É o que faz `is` comparar endereço e `type()` devolver um objeto."
+        },
+        {
+          "term": "contagem de referências",
+          "text": "O esquema de memória do CPython: cada nome ou estrutura que aponta para um objeto soma um, e o último a sair libera. Ciclos precisam do `gc`."
+        },
+        {
+          "term": "ceval",
+          "text": "O laço de avaliação em `Python/ceval.c`: pega uma instrução, executa, avança, e repete até o `RETURN_VALUE`. É o coração do interpretador."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "CPython",
+          "years": "1991-hoje",
+          "role": "A implementação de referência",
+          "text": "O programa em C que este bloco abriu: lexer, parser, compilador e `ceval`. Guido van Rossum começou a linguagem em dezembro de 1989 e publicou a 0.9.0 em 1991."
+        },
+        {
+          "name": "PEP 659",
+          "years": "2021-2022",
+          "role": "O interpretador adaptativo",
+          "text": "A proposta de Mark Shannon que fez as instruções se especializarem em tempo de execução. Chegou ao público na 3.11, sem mudar o bytecode que o `dis` mostra."
+        },
+        {
+          "name": "PEP 703",
+          "years": "2023-2024",
+          "role": "O build sem GIL",
+          "text": "A proposta de Sam Gross para trocar o cadeado global por travas por objeto. Entrou como experimental na 3.13, mexendo no desenho mais antigo do interpretador."
+        },
+        {
+          "name": "Monty Python",
+          "years": "1969-1983",
+          "role": "A origem do nome",
+          "text": "O grupo britânico de quem a linguagem pegou o nome, e não da cobra. É a piada que explica o tom dos exemplos e do `import this`."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Como o interpretador do Python funciona? | Live de Python #218",
+      "youtubeId": "pxfZTAJDipY"
+    },
+    {
+      "type": "callout",
+      "title": "A promissória paga",
+      "text": "`python` é um programa em C: lexer, parser, compilador, laço de avaliação e objetos com `ob_refcnt`. O `__pycache__` guarda o bytecode, o `dis` mostra as instruções, o `getrefcount` mostra as referências. Quando alguém disser que Python é mágica, você mostra a pilha."
     }
   ]
 }
