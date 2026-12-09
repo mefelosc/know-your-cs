@@ -242,6 +242,26 @@ describe('chain', () => {
     expect(trilhas[5].blockIds).toEqual(['seguranca-redes', 'seguranca-de-ia']);
   });
 
+  it('c9 abre a Parte 5 com dezessete blocos em quatro estações, da crise ao agente', () => {
+    const field = FIELDS.find((f) => f.id === 'c9')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([4, 5, 4, 4]);
+    expect(trilhas.map((t) => t.to)).toEqual([4, 9, 13, 17]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    // a crise de 1968 abre o campo e a qualidade responde no mesmo movimento
+    expect(trilhas[0].blockIds).toEqual(['crise-do-software-1968', 'clean-code', 'refatoracao-legado', 'design-patterns']);
+    // a estação do meio costura prova, fronteira e registro da decisão
+    expect(trilhas[1].blockIds).toEqual([
+      'testes-avancados', 'testes-de-contrato', 'arquitetura-software', 'adr-e-documentacao', 'code-review-com-ia'
+    ]);
+    // o fecho junta entrega e operação com o trabalho feito com agente
+    expect(trilhas[3].blockIds).toEqual([
+      'cicd-deploy', 'observabilidade-sre', 'monorepo-e-build', 'desenvolvimento-com-agentes'
+    ]);
+    // a Web continua atrás da engenharia inteira
+    expect(FIELDS.find((x) => x.id === 'c14')!.unlockAfter).toEqual(['c9']);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

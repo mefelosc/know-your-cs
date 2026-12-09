@@ -793,7 +793,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'avancado',
     unlockAfter: ['c12'],
     icon: '🧰',
-    blockIds: ['clean-code', 'refatoracao-legado', 'design-patterns', 'testes-avancados', 'arquitetura-software', 'apis-web', 'caching-estrategias', 'mensageria-eventos', 'system-design', 'cicd-deploy', 'observabilidade-sre'],
+    blockIds: ['crise-do-software-1968', 'clean-code', 'refatoracao-legado', 'design-patterns', 'testes-avancados', 'testes-de-contrato', 'arquitetura-software', 'adr-e-documentacao', 'code-review-com-ia', 'apis-web', 'caching-estrategias', 'mensageria-eventos', 'system-design', 'cicd-deploy', 'observabilidade-sre', 'monorepo-e-build', 'desenvolvimento-com-agentes'],
     pt: {
       name: 'Campo 21 — Engenharia de software',
       tagline: 'Crise de 1968, cascata, ágil, DevOps: software com gente e com agente.',

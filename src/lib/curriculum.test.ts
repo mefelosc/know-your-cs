@@ -62,24 +62,92 @@ describe('curriculum integrity', () => {
     );
   });
 
-  it('C9 is the 11-block engineering field (git-em-equipe saiu para controle-versao)', () => {
-    const c9 = langs.pt.find((a) => a.id === 'c9')!;
-    expect(c9.blocks.map((b) => b.id)).toEqual([
-      'clean-code',
-      'refatoracao-legado',
-      'design-patterns',
-      'testes-avancados',
-      'arquitetura-software',
-      'apis-web',
-      'caching-estrategias',
-      'mensageria-eventos',
-      'system-design',
-      'cicd-deploy',
-      'observabilidade-sre'
-    ]);
+  it('C9 abre a Parte 5 em dezessete blocos, da crise de 1968 ao agente (reformed 2026-12-09)', () => {
+    const f = langs.pt.find((a) => a.id === 'c9')!;
+    const ids = [
+      'crise-do-software-1968', 'clean-code', 'refatoracao-legado', 'design-patterns',
+      'testes-avancados', 'testes-de-contrato', 'arquitetura-software', 'adr-e-documentacao',
+      'code-review-com-ia', 'apis-web', 'caching-estrategias', 'mensageria-eventos',
+      'system-design', 'cicd-deploy', 'observabilidade-sre', 'monorepo-e-build',
+      'desenvolvimento-com-agentes'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c9')!.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'git-no-dia-a-dia')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'testes-mutuacao')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'design-patterns-avancado')).toBe(false);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a crise abre o campo a partir do SQL distribuido e o codigo limpo pousa nela
+    expect(pc('crise-do-software-1968')).toEqual(['new-sql-distribuido']);
+    expect(pc('clean-code')).toEqual(['crise-do-software-1968', 'git-em-equipe', 'testes-design']);
+    expect(pc('refatoracao-legado')).toEqual(['clean-code', 'testes-design']);
+    expect(pc('design-patterns')).toEqual(['refatoracao-legado', 'clean-code', 'orientacao-objetos']);
+    expect(pc('testes-avancados')).toEqual(['design-patterns', 'clean-code', 'testes-design']);
+    // o contrato tem porta propria entre a piramide e a arquitetura
+    expect(pc('testes-de-contrato')).toEqual(['testes-avancados']);
+    expect(pc('arquitetura-software')).toEqual(['testes-de-contrato', 'design-patterns', 'orientacao-objetos']);
+    expect(pc('adr-e-documentacao')).toEqual(['arquitetura-software']);
+    expect(pc('code-review-com-ia')).toEqual(['adr-e-documentacao']);
+    expect(pc('apis-web')).toEqual(['code-review-com-ia', 'arquitetura-software', 'redes-http']);
+    expect(pc('caching-estrategias')).toEqual(['apis-web', 'indices-otimizacao']);
+    expect(pc('mensageria-eventos')).toEqual(['caching-estrategias', 'apis-web', 'transacoes-acid']);
+    expect(pc('system-design')).toEqual(['mensageria-eventos', 'caching-estrategias', 'transacoes-acid']);
+    expect(pc('cicd-deploy')).toEqual(['system-design', 'testes-avancados', 'git-em-equipe']);
+    expect(pc('observabilidade-sre')).toEqual(['cicd-deploy', 'system-design']);
+    // o fecho do campo junta build em monorepo e trabalho com agente
+    expect(pc('monorepo-e-build')).toEqual(['observabilidade-sre']);
+    expect(pc('desenvolvimento-com-agentes')).toEqual(['monorepo-e-build']);
+    const layers: Record<string, number> = {
+      'crise-do-software-1968': 6, 'clean-code': 6, 'refatoracao-legado': 6, 'design-patterns': 6,
+      'testes-avancados': 6, 'testes-de-contrato': 6, 'arquitetura-software': 6, 'adr-e-documentacao': 6,
+      'code-review-com-ia': 6, 'apis-web': 7, 'caching-estrategias': 7, 'mensageria-eventos': 7,
+      'system-design': 7, 'cicd-deploy': 7, 'observabilidade-sre': 7, 'monorepo-e-build': 7,
+      'desenvolvimento-com-agentes': 7
+    };
+    const kinds: Record<string, string> = {
+      'crise-do-software-1968': 'ideia', 'clean-code': 'ideia', 'refatoracao-legado': 'ferramenta',
+      'design-patterns': 'ideia', 'testes-avancados': 'ferramenta', 'testes-de-contrato': 'ferramenta',
+      'arquitetura-software': 'ideia', 'adr-e-documentacao': 'ideia', 'code-review-com-ia': 'ferramenta',
+      'apis-web': 'ferramenta', 'caching-estrategias': 'ideia', 'mensageria-eventos': 'mecanismo',
+      'system-design': 'projeto', 'cicd-deploy': 'projeto', 'observabilidade-sre': 'ferramenta',
+      'monorepo-e-build': 'ferramenta', 'desenvolvimento-com-agentes': 'ferramenta'
+    };
+    // sem rebuild: as ideias e projetos antigos do campo (blueprint: runtime none)
+    const semRebuild = ['clean-code', 'design-patterns', 'arquitetura-software', 'caching-estrategias', 'system-design', 'cicd-deploy'];
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(5);
+      expect(block.layer, id).toBe(layers[id]);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      if (!semRebuild.includes(id)) {
+        expect(block.rebuild?.runtime, id).toBe('js');
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+        expect(block.rebuild?.starterCode, id).toContain('TODO');
+      } else {
+        expect(block.rebuild, id).toBeUndefined();
+      }
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+    }
+    // a espinha cronologica do campo: 1968 abre, o contrato nao tem era
+    expect(f.blocks.find((b) => b.id === 'crise-do-software-1968')!.era).toBe('1968');
+    expect(f.blocks.find((b) => b.id === 'testes-de-contrato')!.era).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'monorepo-e-build')!.era).toBeUndefined();
+    // a ordem plana do campo e a mesma dos dados: cobriu [0, 17) sem buraco
+    expect(FIELDS.find((x) => x.id === 'c9')!.blockIds).toEqual(ids);
+    // a Parte 5 abre aqui: seguranca inteira antes, Web so depois de engenharia
+    expect(FIELDS.find((x) => x.id === 'c9')!.unlockAfter).toEqual(['c12']);
+    expect(FIELDS.find((x) => x.id === 'c14')!.unlockAfter).toEqual(['c9']);
   });
 
   it('C10 is the 12-block theory field, from finite state to entropy (B31)', () => {
