@@ -413,16 +413,83 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c6')!.unlockAfter).toEqual(['controle-versao']);
   });
 
-  it('C11 is the 12-block distributed field (reformed 2026-12-07)', () => {
-    const c11 = langs.pt.find((a) => a.id === 'c11')!;
-    expect(c11.blocks.map((b) => b.id)).toEqual([
-      'distribuidos', 'relogios-distribuidos', 'replicacao-consistencia',
-      'sharding-particionamento', 'consistencia-cap', 'consenso-raft',
-      'transacoes-saga', 'armazenamento-distribuido', 'streaming-kafka',
-      'tolerancia-falhas', 'chaos-resiliencia', 'capstone-distribuido'
-    ]);
+  it('C11 abre os distribuídos em quatorze blocos, da falha parcial ao capstone (reformed 2026-12-09)', () => {
+    const f = langs.pt.find((a) => a.id === 'c11')!;
+    const ids = [
+      'distribuidos', 'relogios-distribuidos', 'relogios-logicos', 'replicacao-consistencia',
+      'sharding-particionamento', 'consistencia-cap', 'consenso-raft', 'transacoes-saga',
+      'armazenamento-distribuido', 'streaming-kafka', 'tolerancia-falhas',
+      'observabilidade-distribuida', 'chaos-resiliencia', 'capstone-distribuido'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c11')!.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'mensageria-streaming')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'replicacao-sharding')).toBe(false);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a falha parcial abre o campo a partir da API, da concorrência e do TCP
+    expect(pc('distribuidos')).toEqual(['api-rest', 'concorrencia', 'tcp-udp']);
+    expect(pc('relogios-distribuidos')).toEqual(['distribuidos']);
+    // Lamport e vetor ganham bloco próprio entre o tempo físico e a replicação
+    expect(pc('relogios-logicos')).toEqual(['relogios-distribuidos']);
+    expect(pc('replicacao-consistencia')).toEqual(['relogios-logicos', 'relogios-distribuidos']);
+    expect(pc('sharding-particionamento')).toEqual(['replicacao-consistencia']);
+    expect(pc('consistencia-cap')).toEqual(['sharding-particionamento']);
+    expect(pc('consenso-raft')).toEqual(['consistencia-cap']);
+    expect(pc('transacoes-saga')).toEqual(['consenso-raft']);
+    expect(pc('armazenamento-distribuido')).toEqual(['transacoes-saga']);
+    expect(pc('streaming-kafka')).toEqual(['armazenamento-distribuido']);
+    expect(pc('tolerancia-falhas')).toEqual(['streaming-kafka', 'consenso-raft']);
+    // o trace distribuído tem porta própria entre a tolerância e o caos
+    expect(pc('observabilidade-distribuida')).toEqual(['tolerancia-falhas']);
+    expect(pc('chaos-resiliencia')).toEqual(['observabilidade-distribuida', 'tolerancia-falhas']);
+    expect(pc('capstone-distribuido')).toEqual(['chaos-resiliencia', 'consenso-raft', 'sharding-particionamento']);
+    const kinds: Record<string, string> = {
+      'distribuidos': 'ideia', 'relogios-distribuidos': 'mecanismo', 'relogios-logicos': 'mecanismo',
+      'replicacao-consistencia': 'mecanismo', 'sharding-particionamento': 'mecanismo',
+      'consistencia-cap': 'ideia', 'consenso-raft': 'mecanismo', 'transacoes-saga': 'mecanismo',
+      'armazenamento-distribuido': 'mecanismo', 'streaming-kafka': 'ferramenta',
+      'tolerancia-falhas': 'mecanismo', 'observabilidade-distribuida': 'ferramenta',
+      'chaos-resiliencia': 'ferramenta', 'capstone-distribuido': 'projeto'
+    };
+    // sem rebuild: as ideias do campo (blueprint: runtime none); o Raft mantém o simulador e ganha o Reconstrua
+    const semRebuild = ['distribuidos', 'consistencia-cap'];
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(5);
+      expect(block.layer, id).toBe(7);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      if (!semRebuild.includes(id)) {
+        expect(block.rebuild?.runtime, id).toBe('js');
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+        expect(block.rebuild?.starterCode, id).toContain('TODO');
+      } else {
+        expect(block.rebuild, id).toBeUndefined();
+      }
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+    }
+    // a espinha do campo: Lamport abre a ordem, o Raft quita a promissória do consenso
+    expect(f.blocks.find((b) => b.id === 'relogios-logicos')!.era).toBe('1978');
+    expect(f.blocks.find((b) => b.id === 'consenso-raft')!.blackBoxesPaid).toEqual(['consenso-distribuido']);
+    expect(f.blocks.find((b) => b.id === 'replicacao-consistencia')!.era).toBeUndefined();
+    // o simulador de Raft continua no verbete, ao lado do Reconstrua
+    const raft = f.blocks.find((b) => b.id === 'consenso-raft')!;
+    expect((raft.content ?? []).some((b) => b.type === 'interactive' && b.id === 'raft-consensus-sim')).toBe(true);
+    // a ordem plana do campo é a mesma dos dados: cobriu [0, 14) sem buraco
+    expect(FIELDS.find((x) => x.id === 'c11')!.blockIds).toEqual(ids);
+    // a Web inteira antes, e a nuvem só depois dos distribuídos
+    expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c14']);
+    expect(FIELDS.find((x) => x.id === 'c16')!.unlockAfter).toEqual(['c11']);
   });
 
   it('C12 fecha a Parte 4 em treze blocos, de César a LGPD (reformed 2026-12-09)', () => {
@@ -488,16 +555,79 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c9')!.unlockAfter).toEqual(['c12']);
   });
 
-  it('C14 is the 7-block web field (docker-compose foi para cloud)', () => {
-    const c14 = langs.pt.find((a) => a.id === 'c14')!;
-    expect(c14.blocks.map((b) => b.id)).toEqual([
-      'html-css', 'javascript-dom', 'react-spa', 'api-rest',
-      'autenticacao-web', 'acessibilidade-web', 'publicar-web'
-    ]);
+  it('C14 abre a Web em doze blocos, de Berners-Lee ao desempenho (reformed 2026-12-09)', () => {
+    const f = langs.pt.find((a) => a.id === 'c14')!;
+    const ids = [
+      'hipertexto-berners-lee', 'html-css', 'javascript-e-a-web', 'javascript-dom',
+      'bundlers-e-build', 'react-spa', 'api-rest', 'autenticacao-web',
+      'acessibilidade-web', 'webassembly', 'publicar-web', 'web-performance'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c14')!.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'frontend-web')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'backend-rest')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'hci-ux')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'docker-compose')).toBe(true);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a proposta de 1989 abre o campo a partir do agente com prova
+    expect(pc('hipertexto-berners-lee')).toEqual(['desenvolvimento-com-agentes']);
+    expect(pc('html-css')).toEqual(['hipertexto-berners-lee']);
+    // o JavaScript de 1995 tem bloco próprio entre a página e o DOM vivo
+    expect(pc('javascript-e-a-web')).toEqual(['html-css']);
+    expect(pc('javascript-dom')).toEqual(['javascript-e-a-web', 'html-css', 'funcoes']);
+    // o bundler entra antes do React que ele entrega ao navegador
+    expect(pc('bundlers-e-build')).toEqual(['javascript-dom']);
+    expect(pc('react-spa')).toEqual(['bundlers-e-build', 'javascript-dom']);
+    expect(pc('api-rest')).toEqual(['react-spa', 'python-basico']);
+    expect(pc('autenticacao-web')).toEqual(['api-rest']);
+    expect(pc('acessibilidade-web')).toEqual(['autenticacao-web', 'html-css', 'react-spa']);
+    // WebAssembly mora entre a acessibilidade e a publicação que o fecha
+    expect(pc('webassembly')).toEqual(['acessibilidade-web']);
+    expect(pc('publicar-web')).toEqual(['webassembly', 'acessibilidade-web', 'autenticacao-web']);
+    expect(pc('web-performance')).toEqual(['publicar-web']);
+    const kinds: Record<string, string> = {
+      'hipertexto-berners-lee': 'ideia', 'html-css': 'ferramenta', 'javascript-e-a-web': 'ideia',
+      'javascript-dom': 'ferramenta', 'bundlers-e-build': 'ferramenta', 'react-spa': 'ferramenta',
+      'api-rest': 'ferramenta', 'autenticacao-web': 'ferramenta', 'acessibilidade-web': 'ideia',
+      'webassembly': 'mecanismo', 'publicar-web': 'projeto', 'web-performance': 'ferramenta'
+    };
+    // sem rebuild: só a ideia de acessibilidade; as outras ideias nascem com reconstrução medida
+    const semRebuild = ['acessibilidade-web'];
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(5);
+      expect(block.layer, id).toBe(7);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      if (!semRebuild.includes(id)) {
+        expect(block.rebuild?.runtime, id).toBe('js');
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+        expect(block.rebuild?.starterCode, id).toContain('TODO');
+      } else {
+        expect(block.rebuild, id).toBeUndefined();
+      }
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+    }
+    // a espinha cronológica: 1989 abre, HTML e JS guardam as suas datas, o bundler não tem era
+    expect(f.blocks.find((b) => b.id === 'hipertexto-berners-lee')!.era).toBe('1989');
+    expect(f.blocks.find((b) => b.id === 'javascript-e-a-web')!.era).toBe('1995');
+    expect(f.blocks.find((b) => b.id === 'webassembly')!.era).toBe('2017');
+    expect(f.blocks.find((b) => b.id === 'bundlers-e-build')!.era).toBeUndefined();
+    // a ordem plana do campo é a mesma dos dados: cobriu [0, 12) sem buraco
+    expect(FIELDS.find((x) => x.id === 'c14')!.blockIds).toEqual(ids);
+    // a engenharia inteira antes, os distribuídos só depois da Web
+    expect(FIELDS.find((x) => x.id === 'c14')!.unlockAfter).toEqual(['c9']);
+    expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c14']);
   });
 
   it('C18 is the 8-block GPU field (reformed 2026-12-08)', () => {

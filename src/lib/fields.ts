@@ -819,7 +819,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'avancado',
     unlockAfter: ['c9'],
     icon: '🚀',
-    blockIds: ['html-css', 'javascript-dom', 'react-spa', 'api-rest', 'autenticacao-web', 'acessibilidade-web', 'publicar-web'],
+    blockIds: ['hipertexto-berners-lee', 'html-css', 'javascript-e-a-web', 'javascript-dom', 'bundlers-e-build', 'react-spa', 'api-rest', 'autenticacao-web', 'acessibilidade-web', 'webassembly', 'publicar-web', 'web-performance'],
     pt: {
       name: 'Campo 22 — Web',
       tagline: 'Hipertexto, Berners-Lee 1989, JS, AJAX, SPA, SSR: a camada que todo mundo vê.',
@@ -844,7 +844,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'avancado',
     unlockAfter: ['c14'],
     icon: '🕸️',
-    blockIds: ['distribuidos', 'relogios-distribuidos', 'replicacao-consistencia', 'sharding-particionamento', 'consistencia-cap', 'consenso-raft', 'transacoes-saga', 'armazenamento-distribuido', 'streaming-kafka', 'tolerancia-falhas', 'chaos-resiliencia', 'capstone-distribuido'],
+    blockIds: ['distribuidos', 'relogios-distribuidos', 'relogios-logicos', 'replicacao-consistencia', 'sharding-particionamento', 'consistencia-cap', 'consenso-raft', 'transacoes-saga', 'armazenamento-distribuido', 'streaming-kafka', 'tolerancia-falhas', 'observabilidade-distribuida', 'chaos-resiliencia', 'capstone-distribuido'],
     pt: {
       name: 'Campo 23 — Distribuídos',
       tagline: 'Relógios, replicação, consenso: quando a rede mente.',

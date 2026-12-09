@@ -262,6 +262,41 @@ describe('chain', () => {
     expect(FIELDS.find((x) => x.id === 'c14')!.unlockAfter).toEqual(['c9']);
   });
 
+  it('c14 continua a Parte 5 com doze blocos em três estações, de Berners-Lee ao desempenho', () => {
+    const field = FIELDS.find((f) => f.id === 'c14')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([5, 4, 3]);
+    expect(trilhas.map((t) => t.to)).toEqual([5, 9, 12]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    // a origem de 1989 abre e o bundler fecha o frontend antes dos componentes
+    expect(trilhas[0].blockIds).toEqual([
+      'hipertexto-berners-lee', 'html-css', 'javascript-e-a-web', 'javascript-dom', 'bundlers-e-build'
+    ]);
+    expect(trilhas[1].blockIds).toEqual(['react-spa', 'api-rest', 'autenticacao-web', 'acessibilidade-web']);
+    // o fecho junta a segunda máquina do navegador, a publicação e a métrica
+    expect(trilhas[2].blockIds).toEqual(['webassembly', 'publicar-web', 'web-performance']);
+    // os distribuídos continuam logo depois da Web inteira
+    expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c14']);
+  });
+
+  it('c11 fecha a sequência com catorze blocos em quatro estações, da falha parcial ao capstone', () => {
+    const field = FIELDS.find((f) => f.id === 'c11')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([3, 3, 4, 4]);
+    expect(trilhas.map((t) => t.to)).toEqual([3, 6, 10, 14]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    // os relógios lógicos fecham os fundamentos antes da replicação
+    expect(trilhas[0].blockIds).toEqual(['distribuidos', 'relogios-distribuidos', 'relogios-logicos']);
+    expect(trilhas[1].blockIds).toEqual(['replicacao-consistencia', 'sharding-particionamento', 'consistencia-cap']);
+    expect(trilhas[2].blockIds).toEqual(['consenso-raft', 'transacoes-saga', 'armazenamento-distribuido', 'streaming-kafka']);
+    // o trace distribuído entra entre a tolerância e o caos, e o capstone fecha
+    expect(trilhas[3].blockIds).toEqual([
+      'tolerancia-falhas', 'observabilidade-distribuida', 'chaos-resiliencia', 'capstone-distribuido'
+    ]);
+    // a nuvem continua atrás dos distribuídos inteiros
+    expect(FIELDS.find((x) => x.id === 'c16')!.unlockAfter).toEqual(['c11']);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);
