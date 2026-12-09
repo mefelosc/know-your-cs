@@ -328,6 +328,11 @@ ESCADA_TOPICS = {
     # B15–B17: programa-armazenado fechado em treze blocos (Parte 1 inteira).
     "primeiro-programa-binario",
     "von-neumann-edsac",
+    # B18–B19: assembly-montador fechado em oito blocos (o montador entra no campo).
+    "convencao-de-chamadas",
+    "mnemonicos-wilkes",
+    "montador-por-dentro",
+    "montador-projeto",
 }
 
 

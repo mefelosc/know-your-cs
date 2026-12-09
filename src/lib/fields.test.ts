@@ -48,7 +48,7 @@ describe('field layer (28 campos ativos, B17 da v3)', () => {
     const flat = FIELDS.flatMap((s) => s.blockIds);
     expect(new Set(flat).size).toBe(flat.length);
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
-    expect(flat.length).toBe(276);
+    expect(flat.length).toBe(280);
   });
 
   it('exposes stable field ids na ordem da jornada', () => {

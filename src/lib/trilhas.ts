@@ -82,8 +82,10 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'desempenho', from: 10, to: 13, pt: { name: 'Memória e desempenho', tagline: 'Cache, vetores e a batalha das ISAs no mundo real.' }, en: { name: 'Memory and performance', tagline: 'Cache, vectors and the ISA battle in the real world.' } },
   ],
   'assembly-montador': [
-    { id: 'isa', from: 0, to: 2, pt: { name: 'Do mnemônico ao endereço', tagline: 'Assembly e modos de endereçamento: o contrato em palavras.' }, en: { name: 'From mnemonic to address', tagline: 'Assembly and addressing modes: the contract in words.' } },
-    { id: 'chamadas', from: 2, to: 4, pt: { name: 'Chamadas e exceções', tagline: 'Quadro de ativação, pilha e a porta do kernel.' }, en: { name: 'Calls and exceptions', tagline: 'Activation frame, stack and the kernel door.' } },
+    { id: 'nomes', from: 0, to: 2, pt: { name: 'Do número ao nome', tagline: 'Assembly e o gesto de Wilkes: dar um nome legível a cada código de operação.' }, en: { name: 'From number to name', tagline: 'Assembly and Wilkes\' gesture: give a readable name to every operation code.' } },
+    { id: 'enderecos-pilha', from: 2, to: 5, pt: { name: 'Endereço, pilha e chamada', tagline: 'Onde o operando mora, como o quadro se forma e quem salva o quê numa chamada.' }, en: { name: 'Address, stack and call', tagline: 'Where the operand lives, how the frame forms and who saves what on a call.' } },
+    { id: 'kernel', from: 5, to: 6, pt: { name: 'A porta do kernel', tagline: 'Vetor, máscara e retorno: o aviso que interrompe o fluxo sem perder o fio.' }, en: { name: 'The kernel door', tagline: 'Vector, mask and return: the notice that interrupts the flow without losing the thread.' } },
+    { id: 'montador', from: 6, to: 8, pt: { name: 'O montador', tagline: 'Duas passadas, uma tabela de símbolos e cem linhas que traduzem texto em byte.' }, en: { name: 'The assembler', tagline: 'Two passes, one symbol table and a hundred lines that turn text into bytes.' } },
   ],
   'c-e-unix': [
     { id: 'c', from: 0, to: 2, pt: { name: 'C: o endereço como linguagem', tagline: 'Ponteiros e structs: o programa passa a ver a memória.' }, en: { name: 'C: the address as a language', tagline: 'Pointers and structs: the program starts to see memory.' } },

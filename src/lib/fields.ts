@@ -338,15 +338,24 @@ export const FIELDS: FieldMeta[] = [
     level: 'intro',
     unlockAfter: ['programa-armazenado'],
     icon: '🧾',
-    blockIds: ['assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes'],
+    blockIds: [
+      'assembly-riscv',
+      'mnemonicos-wilkes',
+      'modos-enderecamento',
+      'registradores-pilha-chamadas',
+      'convencao-de-chamadas',
+      'interrupcoes-excecoes',
+      'montador-por-dentro',
+      'montador-projeto'
+    ],
     pt: {
       name: 'Campo 8 — Assembly e o montador',
-      tagline: 'Mnemônicos, RISC-V, pilha e chamadas: o contrato da CPU em palavras.',
+      tagline: 'Mnemônicos, RISC-V, pilha, chamadas e o montador que traduz: o contrato da CPU em palavras.',
       milestone: '1949 · EDSAC: o número vira mnemônico'
     },
     en: {
       name: 'Field 8 — Assembly and the assembler',
-      tagline: 'Mnemonics, RISC-V, stack and calls: the CPU contract in words.',
+      tagline: 'Mnemonics, RISC-V, stack, calls and the assembler that translates: the CPU contract in words.',
       milestone: '1949 · EDSAC: the number becomes a mnemonic'
     },
     cover: {

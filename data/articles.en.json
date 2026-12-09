@@ -71329,5 +71329,1019 @@
       "title": "Para levar",
       "text": "The Journey's first program has five instructions to add and nine to multiply, and none of them is multiplication. The machine only loads, stores, adds, subtracts and jumps; everything else is composition. Writing that in numbers is what we call machine code, and the pain of fixing addresses by hand is why the next block exists."
     }
+  ],
+  "mnemonicos-wilkes": [
+    {
+      "type": "lede",
+      "text": "On EDSAC an addition instruction was not called `ADD` or `0x20`: it was called A. Subtraction was S, storing was T. Wilkes's team deliberately chose a one-letter mnemonic for each operation code, and Wilkes and Wheeler wrote a 31-word program that read the tape and turned those letters into numbers. That program, Initial Orders, is the first assembler on record, and it is why you do not memorise operation codes today."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: memorising codes and counting addresses",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: name the opcode and symbolise the address",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: an 8-bit assembler and disassembler",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: every ISA, debugger and linker",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: an alphabet for the machine"
+    },
+    {
+      "type": "paragraph",
+      "text": "Try before reading. Write the instruction that adds the contents of address 12 using numbers only. Now write the same instruction using one letter. Which of the two can you review a week later without the table? The difference between the answers is why the assembler exists."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [EDSAC](https://en.wikipedia.org/wiki/EDSAC) was built in Cambridge from 1947 and ran its first programs on 6 May 1949. Input was five-hole paper tape and output was a teleprinter. Instead of forcing the programmer to memorise bit patterns, [Maurice Wilkes](https://en.wikipedia.org/wiki/Maurice_Wilkes) and his team decided that each operation code would be represented by a single letter: A to add, S to subtract, T to transfer to memory, Z to stop."
+    },
+    {
+      "type": "paragraph",
+      "text": "The choice was not aesthetic. The tape was punched by a teleprinter keyboard, and one letter per operation fitted the five-channel width without inventing a new code. The program was typed as text, with letters and decimal numbers, and the reader handed the tape to the computer. What was missing was something to translate that text into the 17-bit word the hardware understood."
+    },
+    {
+      "type": "paragraph",
+      "text": "That something was [Initial Orders](https://en.wikipedia.org/wiki/EDSAC), a 31-word program set on a bank of uniselector switches and loaded into the low words of memory at startup. It read the tape, converted letters into codes and decimal numbers into binary addresses, and only then handed control to the user's program. That is the definition of an assembler, and by May 1949 it also relocated addresses."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1951 Wilkes, Wheeler and Gill published the EDSAC manual with the instruction set, the one-letter mnemonics and the first subroutine library in history. The book was the first programming text on record, and its existence makes the point: once the notation is readable, knowledge circulates between people instead of staying locked to the author of the program."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: what a mnemonic really is"
+    },
+    {
+      "type": "paragraph",
+      "text": "A [mnemonic](https://en.wikipedia.org/wiki/Mnemonic) is a short name pointing at a number. Nothing more. `LDA` is not a machine instruction: it is a label the assembler swaps for a three-bit code before writing the word. The machine still sees bits, and the assembler is the dictionary between the two worlds."
+    },
+    {
+      "type": "paragraph",
+      "text": "The assembler also resolves [symbolic addresses](https://en.wikipedia.org/wiki/Assembly_language). Instead of saying the jump goes to position 14, you write `end` and let the assembler count. It makes two passes: the first records where each label landed; the second replaces names with numbers and writes the words. Without that trick, inserting an instruction in the middle would break every following jump."
+    },
+    {
+      "type": "paragraph",
+      "text": "The translation must be reversible to be useful in debugging. A disassembler reads the bytes and returns the mnemonics, which is what `objdump` does when you ask to see the code a compiler produced. Assembling and disassembling is the same table read in two directions, and checking the round trip is a cheap consistency test."
+    },
+    {
+      "type": "paragraph",
+      "text": "The dictionary has limits. If the mnemonic does not exist, the line is invalid. If the operand does not fit the five reserved bits, the value does not enter. If the label was never defined, the second pass fails. A good assembler reports those three cases with the exact line, which is why it beats a conversion spreadsheet: the spreadsheet does not complain."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/EDSAC_replica_detail_TNMOC-CP.jpg/960px-EDSAC_replica_detail_TNMOC-CP.jpg",
+      "alt": "Corridor between the racks of the EDSAC replica, with period wiring running along the ceiling and panels",
+      "caption": "The EDSAC replica in the museum: every panel was hand-wired, and the program arrived on paper tape. The mnemonic was how people stopped memorising what the wiring already knew.",
+      "credit": "BadgersCP, EDSAC replica at TNMOC, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:EDSAC_replica_detail_TNMOC-CP.jpg"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1949",
+          "title": "Initial Orders goes into operation",
+          "text": "A 31-word program, set on switches, translates letters and decimal numbers from the tape into the EDSAC's 17-bit word."
+        },
+        {
+          "year": "1951",
+          "title": "The first programming textbook",
+          "text": "Wilkes, Wheeler and Gill document the instruction set, the mnemonics and the subroutine library, and the notation starts being taught."
+        },
+        {
+          "year": "1952",
+          "title": "Hopper and the A-0 compiler",
+          "text": "The next step is translating whole expressions, not single instructions: the compiler begins to separate itself from the assembler."
+        },
+        {
+          "year": "1956",
+          "title": "SAP is distributed for the IBM 704",
+          "text": "The SHARE group starts distributing Roy Nutt's symbolic assembler, and programming stops being line-by-line translation."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: an assembler that fits on one page"
+    },
+    {
+      "type": "paragraph",
+      "text": "The machine below has 8-bit words: three bits of opcode and five bits of operand. That gives eight instructions and addresses from 0 to 31. The dictionary is the only thing between readable text and the byte the machine executes, and it is what you will write. The same object assembles and disassembles."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "const OPCODES = { LDA: 0, STA: 1, ADD: 2, SUB: 3, JMP: 4, JZ: 5, LDI: 6, HLT: 7 };\nconst NAMES = ['LDA', 'STA', 'ADD', 'SUB', 'JMP', 'JZ', 'LDI', 'HLT'];\n\nfunction encode(mnemonic, operand = 0) {\n  const op = OPCODES[String(mnemonic).toUpperCase()];\n  if (op === undefined) return null;\n  if (!Number.isInteger(operand) || operand < 0 || operand > 31) return null;\n  return (op << 5) | operand;\n}\n\nfunction decode(byte) {\n  return { op: NAMES[byte >> 5], operand: byte & 0x1f };\n}\n\nfunction assembleLine(line) {\n  const clean = line.replace(/;.*$/, '').replace(/\\s+/g, ' ').trim();\n  if (!clean) return null;\n  const [name, arg] = clean.split(' ');\n  return encode(name, arg === undefined ? 0 : Number(arg));\n}\n\nfunction disassemble(bytes) {\n  return bytes.map((byte) => {\n    const { op, operand } = decode(byte);\n    return `${op} ${operand}`;\n  });\n}\n\nfunction roundTrip(source) {\n  const bytes = source.split('\\n').map(assembleLine).filter((b) => b !== null);\n  const listing = disassemble(bytes).join('\\n');\n  const again = listing.split('\\n').map(assembleLine).filter((b) => b !== null);\n  return again.join(',') === bytes.join(',');\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "The most direct test is `encode('LDA', 5)`, which returns 5, because `LDA`'s opcode is zero and the operand takes the low five bits. `encode('HLT')` returns 224, which is `1110 0000` in binary. `decode(37)` returns `STA 5`, because 37 is `0010 0101`: opcode 1, operand 5. Notice the arithmetic is always the same, shift and mask."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second test is the round trip. `roundTrip` assembles three lines, disassembles the result and assembles again, comparing the bytes. If the dictionary is coherent the two arrays are equal. Swap two names and the trip complains. It is the same test compiler teams use to prove the assembler and the disassembler agree about the format."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from Wilkes to objdump"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every real architecture has a mnemonic repertoire. RISC-V has `add`, `lw` and `beq`; x86-64 has `mov`, `lea` and `jne`; ARM has `ldr` and `b`. Each assembler is a translator with the same structure you just wrote, plus addressing modes, macros and section directives. Wilkes's idea did not change, it grew."
+    },
+    {
+      "type": "paragraph",
+      "text": "The disassembler shows up in every inspection tool. When a program breaks without source, the debugger prints the address and the disassembled instruction; when a compiler optimises too hard, you check the generated Assembly; when malware is analysed, the first step is disassembling the binary. Reading a disassembler is the practical skill born in this block."
+    },
+    {
+      "type": "paragraph",
+      "text": "The assembler is also the border between two worlds that do not mix. The compiler emits Assembly, the assembler emits an object file, the linker joins objects and resolves external symbols. Each stage has its own format, and the mnemonic is the last layer where a human still recognises the instruction before it becomes real bits."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the sentences that sound right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is believing Assembly is portable. It is not. The same `MOV` means different things on x86 and on ARM, and the instruction set changes with the architecture. What is portable is the high-level language; Assembly is the language of a specific machine, with names chosen by convenience."
+    },
+    {
+      "type": "list",
+      "items": [
+        "The mnemonic does not change the machine: it only stops you typing the numeric code and getting a digit wrong.",
+        "An assembler is not a compiler: it translates one instruction per line, while a compiler translates a whole expression into several instructions.",
+        "The EDSAC letters are not universal: A means add there, and on another ISA the same letter may not exist."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trap is confusing the label with the final address. A label is a promise that the second pass will discover the number. If the program grows and the label moves, the assembler recalculates everything; had you written the number by hand, you would have to redo the arithmetic. The promise is what makes the program editable."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is believing the assembler is a modern luxury. It was born from the need to make the computer read its own input program, and Initial Orders was loaded from switches because there was nowhere else to keep it. The first assembler was written in machine code so the next ones could be written in letters."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: assembling five lines by hand"
+    },
+    {
+      "type": "paragraph",
+      "text": "Take these five lines: `LDI 7`, `STA 9`, `LDA 9`, `ADD 10`, `HLT 0`. The first has opcode 6 and operand 7, so the byte is 199. The second has opcode 1 and operand 9, so it is 41. The third has opcode 0 and operand 9, so it is 9. The fourth has opcode 2 and operand 10, so it is 74. The fifth has opcode 7 and operand 0, so it is 224."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now push those five bytes through the disassembler: it returns exactly the five lines, in the same order. Change the second operand to 40 and the assembler returns null, because five bits only reach 31. The error shows up before the program runs, which is the advantage of a translator with a contract instead of a checking habit."
+    },
+    {
+      "type": "paragraph",
+      "text": "To close, insert one line at the beginning and watch the addresses. Without labels every number has to be recounted by hand. With labels the first pass repositions the tags and the second writes the new numbers. That boring arithmetic is what you delegate to the assembler, and it is why it is one of the first tools a programmer gets."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "mnemonic",
+          "text": "Short name, such as `LDA` or `ADD`, representing an operation code. It exists for humans to read, and the assembler swaps it for the matching number."
+        },
+        {
+          "term": "operation code",
+          "text": "Numeric field of the instruction choosing the operation. On EDSAC it was represented by a letter; on this block's machine it takes three bits."
+        },
+        {
+          "term": "assembler",
+          "text": "Program that translates mnemonics and labels into machine words. The EDSAC one, called Initial Orders, had 31 words and ran from switches."
+        },
+        {
+          "term": "symbolic address",
+          "text": "Label replacing a position number until the assembler computes the final value on the first pass and writes it on the second."
+        },
+        {
+          "term": "disassembler",
+          "text": "Tool that runs the other way and returns mnemonics from bytes, used in debuggers and in binary analysis."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Maurice Wilkes",
+          "years": "1913-2010",
+          "role": "Head of the Cambridge Mathematical Laboratory",
+          "text": "Defined the one-letter-per-operation repertoire and led the team that put EDSAC into service, with Initial Orders as the entry point."
+        },
+        {
+          "name": "David Wheeler",
+          "years": "1927-2004",
+          "role": "EDSAC programmer",
+          "text": "Wrote Initial Orders with Wilkes and the subroutine library, and invented addressing techniques that outlived EDSAC."
+        },
+        {
+          "name": "Initial Orders",
+          "years": "1949",
+          "role": "First assembler in history",
+          "text": "A 31-word program set on switches that read the tape, converted letters and decimal numbers and handed control to the user's program."
+        },
+        {
+          "name": "Grace Hopper",
+          "years": "1906-1992",
+          "role": "American mathematician and programmer",
+          "text": "Took the idea further with the A-0 compiler in 1952, showing that translating instructions was only the first step of a longer chain."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "What Is Assembly Language?",
+      "youtubeId": "1FXhjErUz58"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "A mnemonic is a nickname for a number, and an assembler is the dictionary that swaps nickname for number in both directions. EDSAC needed 31 words to do that in 1949, and the gesture has been repeated on every architecture since. When you read a disassembler in a debugger you are seeing the same table Wilkes and Wheeler set on switches."
+    }
+  ],
+  "convencao-de-chamadas": [
+    {
+      "type": "lede",
+      "text": "A library written in Rust has to talk to a program written in C, and neither knows the other's variable names. What links them is a low-level contract: where arguments arrive, who saves each register, where the return address lives and how the stack is aligned. That contract is the calling convention, and without it the simplest call returns control to the wrong place and overwrites a value the caller still needed."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: shared registers with no rule",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: split who saves what",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a stack frame simulator",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: FFI, syscalls and binary security",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the call that did not exist yet"
+    },
+    {
+      "type": "paragraph",
+      "text": "Try before reading. Picture two functions written by different people, both using the same four registers. The first stores 7 in R0 and calls the second, which uses R0 for another calculation. Who should save the 7: the caller or the callee? Without an agreement the answer is nobody, and the value is lost."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [EDSAC](https://en.wikipedia.org/wiki/EDSAC) had no subroutine call instruction, and that was not an oversight: the idea was still being invented. The program jumped to an address and returned on its own, with the return address kept in an agreed memory slot. Wilkes, Wheeler and Gill documented the technique in the 1951 book, together with the first subroutine library."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1953 Wilkes published a proposal for relative addressing on EDSAC, precisely to make subroutines easier. The problem was that a subroutine must return to the right point, and the point changes on every call. The solution that became standard was to keep the return address on a stack, with the call instruction pushing it and the return instruction popping it automatically."
+    },
+    {
+      "type": "paragraph",
+      "text": "When Unix was rewritten in C during the 1970s, the calling convention stopped being an assembler detail and became a system contract. The compiler emits calls according to a fixed rule, the operating system uses the same rule for system calls and shared libraries count on it to work. Today that rule has a formal name, [ABI](https://en.wikipedia.org/wiki/Application_binary_interface), and it is what lets a binary from 2010 run on a 2026 processor."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: who saves what, and why"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [calling convention](https://en.wikipedia.org/wiki/Calling_convention) splits registers into two groups. Volatile, or caller-saved, registers may be destroyed by the callee: whoever needs the value after the call must save it first. Each volatile register is a promise only the caller can keep. Non-volatile, or callee-saved, registers must be preserved by the callee, which saves them on entry and restores them on exit if it decides to use them."
+    },
+    {
+      "type": "paragraph",
+      "text": "The split exists for efficiency. If every register were callee-saved, every function would save all of them, even the ones it never touches. If every register were caller-saved, the caller would save everything before any call. The middle ground lets a function save only what it actually spoils, and the caller save only what it actually needs to keep."
+    },
+    {
+      "type": "paragraph",
+      "text": "Each architecture picks names and roles. In the [System V AMD64](https://en.wikipedia.org/wiki/X86-64) convention, used on Linux and macOS, the first six integer arguments go in `rdi`, `rsi`, `rdx`, `rcx`, `r8` and `r9`, the return goes in `rax` and the stack must be 16-byte aligned before the call. On [RISC-V](https://en.wikipedia.org/wiki/RISC-V) arguments go in `a0` to `a7`, the return in `a0` and the return address in `ra`, with `t0` to `t6` volatile and `s0` to `s11` preserved."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [stack frame](https://en.wikipedia.org/wiki/Call_stack) is the visible part of the convention. The call instruction pushes the [return address](https://en.wikipedia.org/wiki/Calling_convention) and jumps; the callee reserves room for locals and spills; the return undoes everything. If the alignment or the order of saves is wrong, the program breaks in a way the debugger reports as a jump into nowhere."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/ProgramCallStack2_en.svg/960px-ProgramCallStack2_en.svg.png",
+      "alt": "Diagram of a call stack with inactive frames, the active frame, return links and the stack pointer",
+      "caption": "The active frame and the ones before it in a classic call-stack diagram. The return link sits among the data, and the pointer marks where the next frame begins.",
+      "credit": "Agateller, call stack diagram, public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:ProgramCallStack2_en.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1949",
+          "title": "EDSAC has no call instruction",
+          "text": "Subroutines return through an agreed memory address, and the technique is still handcrafted, with no automatic stack."
+        },
+        {
+          "year": "1951",
+          "title": "The subroutine library is published",
+          "text": "Wilkes, Wheeler and Gill document the call and return, and the subroutine becomes a reusable part instead of copied code."
+        },
+        {
+          "year": "1953",
+          "title": "Wilkes proposes relative addressing",
+          "text": "Positioning code relative to a point makes subroutine calls easier and anticipates the symbolic address."
+        },
+        {
+          "year": "1973",
+          "title": "Unix is rewritten in C",
+          "text": "The calling convention becomes a system contract, used by the compiler, the libraries and the system calls."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: a stack frame simulator"
+    },
+    {
+      "type": "paragraph",
+      "text": "The simulator below has three volatile registers, two preserved ones, a stack pointer and a return address. The caller keeps 7 in `t0` and 100 in `s0`, then calls a function that writes 999 into both. The question the code answers is simple: what does the caller see afterwards, under each combination of saves?"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "const CALLER_SAVED = ['t0', 't1', 't2'];\nconst CALLEE_SAVED = ['s0', 's1'];\n\nfunction runCall({ spillT0 = false, calleeSavesS0 = true } = {}) {\n  const m = new Machine();\n  function callee() {\n    const saved = calleeSavesS0 ? m.push(m.regs.s0) : null;\n    m.regs.t0 = 999;\n    m.regs.s0 = 999;\n    if (saved !== null) m.regs.s0 = m.pop();\n  }\n  function caller() {\n    m.regs.t0 = 7;\n    m.regs.s0 = 100;\n    m.push(m.regs.t0);\n    callee();\n    const spilled = m.pop();\n    if (spillT0) m.regs.t0 = spilled;\n    return { t0: m.regs.t0, s0: m.regs.s0 };\n  }\n  const out = caller();\n  return { ...out, balanced: m.regs.sp === m.base };\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "With `spillT0` true and `calleeSavesS0` true, the caller recovers 7 and 100: it saved the volatile and the function saved the preserved one. With `spillT0` false the caller loses the 7 and sees 999, because it trusted a register the convention never promised to preserve. With `calleeSavesS0` false the caller sees 999 in `s0`, and the fault belongs to the callee."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second part of the simulator pushes the return address across nested calls. The `enter` function saves `ra` before swapping the value, runs the body and restores on the way out. The result is a list with the entry and exit of each level, and a final `ra` equal to the initial one. Remove the save and the second call returns to the wrong place, the classic bug of forgetting that `ra` is a register like any other."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from Rust to syscall"
+    },
+    {
+      "type": "paragraph",
+      "text": "The convention is what allows mixing languages. When a Rust function is exported with `extern \"C\"`, the compiler follows the system ABI and a C program can call it without knowing Rust exists on the other side. If every language invented its own rule, no shared library would work and the operating system could not call anything."
+    },
+    {
+      "type": "paragraph",
+      "text": "The same rule holds for system calls. The program puts the call number in an agreed register, the arguments in the convention's registers and executes an instruction that switches to the kernel. The difference between Linux, Windows and macOS is exactly the names and the order, which is why a binary does not cross systems without recompiling."
+    },
+    {
+      "type": "paragraph",
+      "text": "There is a security side as well. Because the return address lives on the stack, a buffer overflow can overwrite it and divert execution, which is the basis of return-oriented attacks. Modern mitigations, such as stack canaries and shadow stacks, exist to protect exactly the contract this block describes. Understanding the convention is understanding why those defences look the way they do."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the sentences that sound right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is believing callee-saved means the function must save every preserved register. It only saves the ones it uses. The compiler chooses which, and a leaf function often saves none because it never touches them."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Arguments do not always go on the stack: in System V AMD64 the first six integers travel in registers, and the stack takes the overflow.",
+        "The ABI is not the same everywhere: Windows x64 uses four registers and reserves 32 shadow bytes, while Linux uses six and reserves none.",
+        "Stack alignment is not a style detail: SIMD instructions require 16 bytes, and a misaligned frame crashes the program."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is trusting the compiler to fix everything. It does fix things inside one binary, but it does not invent a convention when you call a library built in another language. That is why the `extern \"C\"` declaration exists and why it is not optional when exporting to C."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is confusing return with result. The return address says where to go back; the result says what the function computed. The two may travel in different registers, and swapping one for the other produces a jump to a value that looks like a number and crashes the process on the next step."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: following the stack step by step"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with an empty stack and the pointer at 1024. The caller writes 7 into `t0` and 100 into `s0`. It pushes 7 at address 1023, because it decided to keep the volatile. It calls the function, which pushes 100 at address 1022 to preserve `s0`, writes 999 into both registers and pops 100 back into `s0`."
+    },
+    {
+      "type": "paragraph",
+      "text": "On the way out, `s0` holds 100 and `t0` holds 999. The caller pops the 7 from address 1023 and, because it asked to restore, `t0` goes back to 7. The pointer returns to 1024 and the stack is balanced. Had the function not saved `s0`, the value 100 would be gone and the caller would use 999 without noticing."
+    },
+    {
+      "type": "paragraph",
+      "text": "Repeat the exercise without the volatile spill and with two levels of calls. The lesson is always the same: every value that survives a call was saved by someone, and the convention decides who. When you debug a return to the wrong address, what is missing is a `push` line the convention required."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "calling convention",
+          "text": "Agreed rule about where arguments go, how the result comes back and which registers the caller and the callee must preserve."
+        },
+        {
+          "term": "ABI",
+          "text": "Application binary interface: the low-level contract covering calls, type sizes, alignment and object format between libraries."
+        },
+        {
+          "term": "volatile register",
+          "text": "Caller-saved register the callee may destroy. Whoever needs the value after the call must save it first, on its own stack."
+        },
+        {
+          "term": "stack frame",
+          "text": "Region of the stack reserved by a call, holding return address, saved registers, locals and arguments that did not fit in registers."
+        },
+        {
+          "term": "return address",
+          "text": "Position the function must return to when it finishes. In the modern convention it lives on the stack, pushed by the call instruction."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Maurice Wilkes",
+          "years": "1913-2010",
+          "role": "Head of the Cambridge Mathematical Laboratory",
+          "text": "Proposed in 1953 the relative addressing that made EDSAC subroutine calls easier and helped fix the idea of automatic return."
+        },
+        {
+          "name": "David Wheeler",
+          "years": "1927-2004",
+          "role": "EDSAC programmer",
+          "text": "Documented the call and return technique used in the 1951 subroutine library, before any call instruction existed in hardware."
+        },
+        {
+          "name": "System V ABI",
+          "years": "1983-",
+          "role": "Set of Unix calling conventions",
+          "text": "Defines argument registers, volatile and preserved ones, and is why Linux and macOS binaries share the same rule."
+        },
+        {
+          "name": "RISC-V International",
+          "years": "2015-",
+          "role": "Foundation that maintains the open ISA",
+          "text": "Publishes the RISC-V calling convention, with `a0` to `a7` for arguments and `s0` to `s11` preserved, adopted by compilers and systems."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Assembly Calling Convention - x86_64 AMD64 ABI and Stack Frame",
+      "youtubeId": "iJYx5lJaEKM"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "A function call is an agreement: arguments arrive through agreed registers, volatiles may be destroyed, preserved ones must come back intact and the return sits on the stack. Without that agreement a Rust library and a C program do not understand each other, and even the simplest system call fails. The convention is invisible while it works and is the first suspect when the program jumps into nowhere."
+    }
+  ],
+  "montador-por-dentro": [
+    {
+      "type": "lede",
+      "text": "You write `JMP LOOP` and the label `LOOP` only shows up four lines below. Nothing there says where it lives in memory, and neither do you: every line above pushes the address forward. The assembler settles the pending question in two passes. The first walks the text counting bytes and records where each label will land. The second walks it again and replaces every name with the number the first one recorded. That back and forth is what turns readable text into machine code, and this block opens it up."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: absolute addresses written by hand",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: count bytes before translating",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a two-pass assembler",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: symbols, linker and binary",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the address nobody wanted to count"
+    },
+    {
+      "type": "paragraph",
+      "text": "Try before reading. You have a program of eight instructions and must insert one of them at the top. How many addresses in the old program stay valid? None. Every jump that pointed at the third instruction now points at the fourth, and every hand-written address has to be recounted. That was the job of anyone programming the [EDSAC](https://en.wikipedia.org/wiki/EDSAC) in 1949."
+    },
+    {
+      "type": "paragraph",
+      "text": "The EDSAC had no assembler. There were initial orders, written by David Wheeler, that read letters from a tape and emitted the matching instructions, but without symbols: addresses were typed as numbers. A program worked until its first edit. Inserting an instruction in the middle forced a recount of every jump target in the file, and the mistake surfaced much later, when the machine jumped to the wrong place."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1955 IBM delivered SOAP for the IBM 650, the Symbolic Optimal Assembly Program by Stan Poley. The programmer wrote names and the program translated them into addresses. The adjective in the name was not decoration: the 650 kept instructions on a magnetic drum, access time depended on position, so SOAP also chose where to place each instruction so the drum turned less. Symbolic addresses and optimisation in the same program, in 1955, on a computer with two thousand words of memory."
+    },
+    {
+      "type": "paragraph",
+      "text": "The structure left behind is the two-pass one. The first pass translates nothing: it walks the text, counts how many bytes each instruction takes and stores the name and address pair in a [symbol table](https://en.wikipedia.org/wiki/Symbol_table). The second walks it again, now with a complete table, and emits [machine code](https://en.wikipedia.org/wiki/Machine_code) with names already replaced by numbers. It is the same split a modern [compiler](https://en.wikipedia.org/wiki/Compiler) makes between parsing and code generation, and the same one the linker repeats across files."
+    },
+    {
+      "type": "paragraph",
+      "text": "The reason to split into two passes is simple enough to say out loud: on the first pass the assembler does not yet know the address of a label that appears after the jump. A forward reference is a promise. The first pass records where the promise will be kept; the second one collects. Whoever tries to do everything at once needs another trick, and that trick has a name and a cost, as the traps section shows."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/b/b9/X86_Assembly_Listing_for_ComplexAdd.png",
+      "alt": "x86 Assembly listing with the address on the left, the bytes in the middle and the mnemonic on the right",
+      "caption": "The output of the second pass: address, emitted bytes and instruction on the same line. This listing is how you check an assembler without running the program.",
+      "credit": "Luis150902, listagem de Assembly x86 de uma soma de complexos, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:X86_Assembly_Listing_for_ComplexAdd.png"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: two passes, two problems"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first pass keeps one number: the location counter. It starts at zero (or at the address the origin directive gives) and every instruction pushes it forward by the size it takes. On the didactic processor of this field every instruction takes two bytes, an opcode and an operand. When a line carries a label, the counter value at that moment is the label address, and it goes into the symbol table before the instruction advances. A label alone on a line takes no byte at all: it points at whatever comes next."
+    },
+    {
+      "type": "paragraph",
+      "text": "Two counting traps show up on day one. The first is forgetting that size depends on the instruction: it is always two bytes on the didactic processor, but on x86 the same line may take one to fifteen, and a `.word` of data takes one. The second is counting the label line as if it were an instruction, which shifts every later address by two bytes and produces jumps that land in the middle of an instruction, one byte before the opcode."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second pass has duller work that is easier to test: for each line, find the opcode, encode the register and resolve the operand. A numeric operand is ready. A label operand is a table lookup. If the name is not there, the assembler has two honest options: stop with an error naming the missing symbol, or emit zero and let the program break at run time. The first is the only defensible one, which is why `undefined symbol` shows up in every terminal in the world."
+    },
+    {
+      "type": "paragraph",
+      "text": "The forward reference case is what justifies the design. When the second pass reaches `JZ R1, END`, the label `END` was already visited in the first pass, even though it sits further down the text. The table is what turns a promise into a number. A one-pass assembler can only match it with patching: emit a placeholder, keep the placeholder address in a pending list, and come back to fill it in when the label appears. It works, it is used in toy assemblers and in JITs, and it costs one more structure to manage."
+    },
+    {
+      "type": "paragraph",
+      "text": "The final product is a sequence of bytes plus a map. The map has a name: the symbol table of the object. It is what the linker reads to join two files, and what the debugger uses to show `main` instead of `0x401136`. When you open a binary with `nm` and see names next to addresses, you are looking at the result of a first pass that ran years earlier, on somebody else's computer."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1947",
+          "title": "Kathleen Booth builds the first assembler",
+          "text": "For the ARC she creates a notation with symbols and the program that translates it, a decade before the term became factory routine."
+        },
+        {
+          "year": "1949",
+          "title": "The EDSAC gets initial orders",
+          "text": "Wheeler writes the routine that reads letters from tape and emits instructions, but addresses are still numbers typed by hand."
+        },
+        {
+          "year": "1955",
+          "title": "SOAP brings symbolic addresses to the IBM 650",
+          "text": "Poley joins a symbol table to drum placement, proving that translating names could be faster than hand coding."
+        },
+        {
+          "year": "1973",
+          "title": "Unix consolidates assembler and linker",
+          "text": "`as` produces an object with a symbol table and `ld` resolves across files, repeating the two passes at system scale."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: a two-pass assembler in JavaScript"
+    },
+    {
+      "type": "paragraph",
+      "text": "The code below is the core of the field assembler, written for the didactic eight-bit processor you met in earlier blocks: `LOAD`, `STORE`, `ADD`, `SUB`, `JMP`, `JZ`, `NOP` and `HALT`, registers `R0` to `R3`, each instruction in two bytes. `parse` strips comments and splits label, mnemonic and arguments; `pass1` does the counting; `twoPass` resolves operands and returns the listing with addresses."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "function pass1(source) {\n  const symbols = {};\n  let addr = 0;\n  for (const row of parse(source)) {\n    if (row.label) {\n      if (symbols[row.label] !== undefined) return { symbols, error: 'duplicate label: ' + row.label };\n      symbols[row.label] = addr;\n    }\n    if (row.op && INSTRUCTIONS[row.op]) addr += SIZE;\n  }\n  return { symbols, size: addr };\n}\n\nfunction twoPass(source) {\n  const { symbols, error } = pass1(source);\n  if (error) return { error };\n  const code = [];\n  let addr = 0;\n  for (const row of parse(source)) {\n    if (!row.op) continue;\n    const spec = INSTRUCTIONS[row.op];\n    if (!spec) return { error: 'unknown mnemonic: ' + row.op };\n    const reg = spec.operands === 2 ? register(row.args[0]) : null;\n    const name = spec.operands === 1 ? row.args[0] : row.args[1];\n    const arg = spec.operands === 0 ? null : resolve(name, symbols);\n    if (spec.operands > 0 && arg === null) return { error: 'unknown symbol: ' + name };\n    code.push({ addr, op: row.op, reg, arg });\n    addr += SIZE;\n  }\n  return { symbols, code, size: addr };\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "With the program `LOOP: SUB R1, 1 / JZ R1, END / JMP LOOP / END: HALT`, the first pass returns `{ LOOP: 0, END: 6 }` and size 8. The second returns four instructions: `SUB` at address 0 with register 1, `JZ` at address 2 targeting 6, `JMP` at address 4 targeting 0, and `HALT` at address 6. Notice what the second pass did that the first did not: it looked back and forward at once, and both lookups landed in the same table."
+    },
+    {
+      "type": "paragraph",
+      "text": "The error cases are part of the exercise. `JMP FIM` with no `FIM:` anywhere returns `unknown symbol: FIM`, and two labels with the same name return `duplicate label`. Neither is an implementation detail: they are the two messages you will see from any real assembler, and both come from the same table, one for a missing entry and one for an extra one."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from object to debugger"
+    },
+    {
+      "type": "paragraph",
+      "text": "The assembler is the first piece of an assembly line that continues after it. What it produces is not an executable: it is an object with code, data and a symbol table marking what is still unresolved. The linker joins several objects, resolves symbols across them and writes the final addresses. If you have seen `multiple definition of main`, you have seen the same symbol table rejecting a repeated name, now at project scale."
+    },
+    {
+      "type": "paragraph",
+      "text": "The two-pass split survives because the problem survives. A modern compiler runs dozens of passes; an assembler for a real architecture runs two or three, and needs them because instructions have variable sizes. An assembler for a RISC architecture, with four-byte instructions and fixed alignment, still runs two, because the label may sit ahead. The structure changes clothes, not skeleton."
+    },
+    {
+      "type": "paragraph",
+      "text": "There are less obvious uses. A debugger that shows a function name instead of an address is reading the symbol table left in the binary. A stack trace from an unoptimised build names every frame for the same reason. An emulator loads a ROM and disassembles the bytes through the inverse table, opcode to mnemonic. In every case, somebody at some point counted bytes before translating."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the arithmetic that looks right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is assuming every instruction takes the same amount of space. On the didactic processor that holds by decree, but the habit kills on x86, where size depends on the opcode and the addressing mode. Whoever writes the counter with a fixed increment is right in the toy and wrong in the real world, and the symptom is a jump that lands one byte past the label."
+    },
+    {
+      "type": "list",
+      "items": [
+        "A label alone on a line takes no byte, but a label on the instruction line points at its start.",
+        "Counting a comment line as an instruction shifts every later address, and the error only shows up at the jump.",
+        "Resolving a forward reference on the first pass is impossible: the symbol is not in the table yet.",
+        "Two instructions sharing a label go unnoticed if the table is a plain object and the check is not explicit."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trap is believing the assembler knows every size before translating. On architectures with variable-length instructions, size depends on the operand, and the operand may be a symbol still unresolved. That is why real assemblers run more than two passes or fix the size with an explicit addressing mode, and why `.byte` and `.word` exist: they let the programmer declare the size instead of guessing it."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is confusing the map with the program. The symbol table holds addresses, not instructions. Testing the assembler by staring at the table is like checking a guest list and forgetting to hold the party: the tests that matter compare the emitted bytes and, when possible, run the result in a simulator to watch the jump land in the right place."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: follow the count to the last byte"
+    },
+    {
+      "type": "paragraph",
+      "text": "Take the loop program and follow the first pass line by line, counter starting at zero. The line `LOOP: SUB R1, 1` has a label: `LOOP` receives 0, and the counter moves to 2. The line `JZ R1, END` has no label, and the counter goes to 4. The line `JMP LOOP` takes it to 6. The line `END: HALT` records `END` as 6 and closes at 8. The table is complete, and not a single instruction has been translated yet."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second pass starts again at zero, now with a full table. `SUB R1, 1` becomes a subtract opcode with register 1 and operand 1. `JZ R1, END` looks up `END` and finds 6, so the conditional jump targets 6. `JMP LOOP` looks up `LOOP` and finds 0, the backward jump. `HALT` closes. If you swap `SUB` for `ADD` and change nothing else, the addresses stay identical, because the size did not change: that independence between content and address is what the first pass guarantees."
+    },
+    {
+      "type": "paragraph",
+      "text": "Run the exercise backwards: add a `NOP` before `LOOP`. Now `LOOP` is 2, `END` is 8 and the `JMP` targets 2 without you touching it. Had you written the addresses by hand, you would have edited two lines. The difference between those two worlds is the reason the assembler exists."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "two-pass assembler",
+          "text": "A program that walks the source twice: the first pass only counts bytes and builds the symbol table, the second emits bytes with names resolved."
+        },
+        {
+          "term": "symbol table",
+          "text": "Map from name to address kept during assembly. It is queried in the second pass and partly written into the object for the linker."
+        },
+        {
+          "term": "location counter",
+          "text": "Number telling where the next instruction will land. It advances by each instruction size and is the value recorded when a label appears."
+        },
+        {
+          "term": "forward reference",
+          "text": "Use of a label defined further down the text. It is the reason the first pass exists and the case that separates an assembler from a one-pass translator."
+        },
+        {
+          "term": "machine code",
+          "text": "The byte sequence the processor actually runs. The assembler is the program that produces it from text with names."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Kathleen Booth",
+          "years": "1947",
+          "role": "Programmer at Birkbeck College",
+          "text": "Wrote a symbolic notation for the ARC and the program that translated it, the first documented assembler, before the term existed."
+        },
+        {
+          "name": "David Wheeler",
+          "years": "1949",
+          "role": "EDSAC programmer",
+          "text": "Wrote the initial orders that read letters from tape and emitted instructions. No symbols yet, but already the idea of translating notation into code."
+        },
+        {
+          "name": "Stan Poley",
+          "years": "1955",
+          "role": "IBM engineer",
+          "text": "Built SOAP for the IBM 650, joining symbolic addressing to drum placement. It was the first assembler used at commercial scale."
+        },
+        {
+          "name": "GNU binutils",
+          "years": "1986-",
+          "role": "Toolset of the GNU project",
+          "text": "Brought `as` and `ld` to a family of architectures, with symbol tables and relocation that survive in today's binaries."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Two Pass Assemblers Tutorial",
+      "youtubeId": "BUZycVrWPa4"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "An assembler works in two passes because the first question has no immediate answer: where is the label that has not appeared yet? The first pass counts bytes and answers where; the second queries the table and answers what. Two visits to the text, one table in between, and the program stops being text to become bytes. Every symbol error you have ever seen was born here."
+    }
+  ],
+  "montador-projeto": [
+    {
+      "type": "lede",
+      "text": "The program has labels, comments, registers and constants. The machine only understands bytes. Between the two sits a hundred-line program you will write end to end, and the result is not a school exercise: it is a real assembler, with two passes, a symbol table, jump resolution and error messages that say what is missing. In the end, `assemble(source)` returns the bytes and the address map, and the same text you wrote runs in the field simulator."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: machine code typed by hand",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: two-byte instruction, label as a number",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: `assemble` with errors and a map",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: disassembler, emulator and ROM",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the day typing the program was the program"
+    },
+    {
+      "type": "paragraph",
+      "text": "Before editors existed, the program entered the machine as a number. On the [Altair 8800](https://en.wikipedia.org/wiki/Altair_8800), from 1975, the operator flipped switches on the front panel to store each byte, and a two-hundred-byte program demanded two hundred switch decisions. A mistake at position 137 forced a re-check of every address from there on. Anyone who programmed that way learned quickly why writing names was worth the effort."
+    },
+    {
+      "type": "paragraph",
+      "text": "The next step was the monitor: a program in ROM that accepted hexadecimal and wrote to memory. The [KIM-1](https://en.wikipedia.org/wiki/KIM-1), from 1976, carried a hex keypad and a seven-segment display for exactly that, and the Nascom 2, from 1981, shipped with an assembler on tape. The sequence is always the same: first the monitor arrives, then the assembler, because typing `LDA #$10` is less work than typing `A9 10` and far less work than flipping eight switches."
+    },
+    {
+      "type": "paragraph",
+      "text": "On bigger machines the assembler came from the factory. The [IBM 1130](https://en.wikipedia.org/wiki/IBM_1130), from 1965, was sold with the system assembler, and the programmer dropped a deck of cards and received a listing with address, bytes and source side by side. That listing is the format you will reproduce here: one line per instruction, address on the left, bytes in the middle, text on the right."
+    },
+    {
+      "type": "paragraph",
+      "text": "FAP, from 1958, for the IBM 709, was one of the first assemblers with macros and became famous for generating code nobody wanted to rewrite by hand. The [Netwide Assembler](https://en.wikipedia.org/wiki/Netwide_Assembler), from 1996, showed the idea still held thirty eight years later, now on personal computers. The assembler you are about to write is the same animal at toy scale: text goes in, bytes come out, a table sits in the middle."
+    },
+    {
+      "type": "paragraph",
+      "text": "The target is the didactic processor that runs through this field: eight bits, four registers, sixteen memory positions and eight instructions. It is small on purpose. Every difficulty of a real assembler fits inside it: counting bytes, resolving a label ahead, encoding a register inside the opcode, handling constants and refusing a symbol that does not exist."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/IBM_1130_system_TNMOC-CP.jpg/1280px-IBM_1130_system_TNMOC-CP.jpg",
+      "alt": "IBM 1130 system in a museum, with console, keyboard and line printer side by side",
+      "caption": "The IBM 1130 shipped with a factory assembler: the programmer handed in the card deck and got the listing back with addresses already resolved.",
+      "credit": "BadgersCP, sistema IBM 1130 no National Museum of Computing, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:IBM_1130_system_TNMOC-CP.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: the contract between text and byte"
+    },
+    {
+      "type": "paragraph",
+      "text": "The contract has three parts. The first is size: every instruction takes two bytes, an opcode and an operand. The second is register encoding: the low four bits of the opcode hold `R0` to `R3`, so `LOAD R1, 5` becomes `0x11 0x05` and `STORE R2, 3` becomes `0x22 0x03`. The third is address: a label is worth its position in bytes, counted from the start of the program, and a jump carries that number in the operand."
+    },
+    {
+      "type": "paragraph",
+      "text": "The opcode table of the didactic processor is short and fits in one line of code: `HALT` at `0x00`, `NOP` at `0x01`, `LOAD` at `0x10`, `STORE` at `0x20`, `ADD` at `0x30`, `SUB` at `0x40`, `JZ` at `0x50` and `JMP` at `0x60`. A mnemonic that is not in the table has to become an error, not a zero: a mistyped name that turns into `HALT` turns the program into a riddle."
+    },
+    {
+      "type": "paragraph",
+      "text": "A comment starts with `;` and runs to the end of the line. A blank line produces no byte. A label is a name followed by a colon, and it may stand alone or be attached to an instruction. A constant is a name followed by `=`, as in `N = 3`, and it takes no space at all: it is substituted wherever it appears. The `.word` directive reserves one byte of data, which breaks the two-by-two arithmetic and forces the counter to respect each line size."
+    },
+    {
+      "type": "paragraph",
+      "text": "The output format is an object with two fields: `bytes`, the list of numbers from 0 to 255, and `symbols`, the label-to-address map. Anyone who wants to check the result writes a twenty-line disassembler that reads the bytes two at a time and prints mnemonic and operand. Testing an assembler without a disassembler means accepting anything that did not explode."
+    },
+    {
+      "type": "paragraph",
+      "text": "The first pass is identical to the previous block: walk the lines, store the constant, store the label with the current address, advance by the size. The difference is that a line may now be data, so the size depends on the kind. The second pass emits: opcode plus register, operand resolved from a number, a constant or a label, and an `& 0xff` at the end to guarantee the byte fits in a byte."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1958",
+          "title": "FAP brings macros to the IBM 709",
+          "text": "The factory assembler accepts macros and prints a listing with address, bytes and source, the format assemblers copy to this day."
+        },
+        {
+          "year": "1975",
+          "title": "Altair 8800 goes in by switches",
+          "text": "Without a keyboard, the program is typed byte by byte on the front panel; a wrong address means re-checking from that point onward."
+        },
+        {
+          "year": "1981",
+          "title": "Nascom 2 ships with an assembler",
+          "text": "A Z80 microcomputer with keyboard and assembler on tape: text with mnemonics is the normal way to write a program again."
+        },
+        {
+          "year": "1996",
+          "title": "NASM consolidates the PC assembler",
+          "text": "Clean syntax, macros and several object formats; the same two-pass structure, now in free and portable software."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: a hundred lines that become bytes"
+    },
+    {
+      "type": "paragraph",
+      "text": "The whole program fits in a hundred lines of JavaScript, with no library and no trick. `strip` cuts the comment, `rows` splits label, mnemonic and arguments, `isConst` recognises the constant line, and `assemble` runs both passes: the first fills `consts` and `symbols`, the second writes the bytes. `valueOf` is the only place that decides between number, constant and label, and it is what returns `null` when the symbol does not exist."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "function assemble(source) {\n  const list = rows(source);\n  const consts = {};\n  const symbols = {};\n  let addr = 0;\n  for (const row of list) {\n    const name = row.op ? row.op.toUpperCase() : null;\n    if (isConst(row)) {\n      const value = Number(row.args[1]);\n      if (Number.isNaN(value)) return { error: 'bad constant: ' + row.op };\n      consts[row.op] = value;\n      continue;\n    }\n    if (row.label) {\n      if (symbols[row.label] !== undefined) return { error: 'duplicate label: ' + row.label };\n      symbols[row.label] = addr;\n    }\n    if (name && OPCODES[name] === undefined && name !== '.WORD') {\n      return { error: 'unknown mnemonic: ' + row.op };\n    }\n    addr += name === '.WORD' ? 1 : name ? 2 : 0;\n  }\n  const bytes = [];\n  for (const row of list) {\n    const name = row.op ? row.op.toUpperCase() : null;\n    if (isConst(row)) continue;\n    if (name === '.WORD') { bytes.push(valueOf(row.args[0], consts, symbols) & 0xff); continue; }\n    if (!name) continue;\n    let opcode = OPCODES[name], operand = 0;\n    if (NEEDS_REG.includes(name)) {\n      const reg = /^R([0-3])$/i.exec(row.args[0] || '');\n      if (!reg) return { error: 'unknown register: ' + row.args[0] };\n      opcode += Number(reg[1]);\n      operand = valueOf(row.args[1], consts, symbols);\n    } else if (name === 'JMP') {\n      operand = valueOf(row.args[0], consts, symbols);\n    }\n    if (operand === null) return { error: 'unknown symbol: ' + row.args[0] };\n    bytes.push(opcode & 0xff, operand & 0xff);\n  }\n  return { bytes, symbols };\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "The test program is the same loop from the previous block, now with the load in front: `LOAD R1, 3` at address 0, `LOOP: SUB R1, 1` at 2, `JZ R1, END` at 4, `JMP LOOP` at 6 and `END: HALT` at 8. The bytes come out `[17, 3, 65, 1, 81, 8, 96, 2, 0, 0]`, and the table returns `{ LOOP: 2, END: 8 }`. The backward jump uses 2, the forward conditional uses 8, and both numbers came from the same pass."
+    },
+    {
+      "type": "paragraph",
+      "text": "The tests that matter do not stop at the happy program. A jump to a missing label must return an error naming it, not a zero. A repeated label must return an error, not overwrite the first one. An unknown mnemonic must stop before emitting. A constant used before it is defined must fail on the first pass, not the second. Without those four cases the assembler passes the example and lies about the rest."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from object to emulator"
+    },
+    {
+      "type": "paragraph",
+      "text": "The assembler you wrote is the reduced model of GNU `as` and NASM. The difference is scale: a real assembler has hundreds of mnemonics, addressing modes, section directives, alignment and relocation. The structure is the same, and when you read the documentation of a real assembler you recognise every piece: counter, table, resolution, emission."
+    },
+    {
+      "type": "paragraph",
+      "text": "With the bytes in hand, the natural next step is an emulator. It reads `bytes[pc]` and `bytes[pc+1]`, decodes opcode and operand, executes and advances the pointer. The loop you assembled runs in the emulator and finishes with `R1` at zero, closing the cycle: text, bytes, execution. A disassembler walks back and serves as a check: assemble, disassemble and compare with the original text catches encoding mistakes a byte test misses."
+    },
+    {
+      "type": "paragraph",
+      "text": "It is the same path used in video game emulation, firmware analysis and CTFs. The ROM is a file of bytes; the disassembler turns bytes into mnemonics; the assembler turns mnemonics back into bytes after the edit. Whoever wrote their own assembler knows exactly where the opcode keeps the register and why one extra byte changes everything."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: what passes the first test and breaks on the second"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is the operand that does not fit. The address is one byte, and a program with more than 255 bytes of code has a label that does not fit. Without a check, `& 0xff` turns address 300 into 44 and the jump lands somewhere that exists and is wrong. That is the worst kind of bug: it does not crash, it diverges."
+    },
+    {
+      "type": "list",
+      "items": [
+        "A label at the end of the program points to the first byte after the code, not to the last instruction.",
+        "A constant declared after its use fails on the first pass, because the table does not have it yet.",
+        "`.word` takes one byte, not two: mixing data and instructions shifts every later label.",
+        "A mistyped mnemonic must become an error; accepting it as `NOP` hides the problem until run time."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is testing only with programs that assemble. An assembler that accepts everything and never complains passes the tutorial examples and fails on the first real program. The four error cases of this block exist for that: missing symbol, repeated label, invalid mnemonic and invalid constant. Each one needs a test that expects the message, not the silence."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is trusting the listing without running it. Bytes that are right on paper may be wrong in argument order, and the program only reveals that when it runs. Assemble, disassemble and execute: the three checks together cover what each one alone lets through."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the loop, byte by byte"
+    },
+    {
+      "type": "paragraph",
+      "text": "Write the program and follow the first pass. `LOAD R1, 3` takes 0 and 1. `LOOP: SUB R1, 1` records `LOOP` at 2 and takes 2 and 3. `JZ R1, END` takes 4 and 5. `JMP LOOP` takes 6 and 7. `END: HALT` records `END` at 8 and takes 8 and 9. The total size is 10, and the table has two names."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second pass emits in order: `0x11 0x03` for the load, `0x41 0x01` for the subtract, `0x51 0x08` for the conditional jump, `0x60 0x02` for the unconditional jump and `0x00 0x00` for the halt. Notice that `JZ` carries the register in the opcode and the target in the operand, and that `JMP` carries no register at all."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now run it by hand. With `R1` at 3, the `SUB` leaves 2 and the `JZ` does not jump because the result is not zero. The `JMP` goes back to 2, the `SUB` leaves 1, the `JZ` does not jump, the `JMP` goes back. The `SUB` leaves 0, the `JZ` jumps to 8 and the `HALT` stops everything. Three rounds, zero in the register, program finished in the right place. If your assembler got the `JZ` target wrong by one byte, the loop runs forever: that is how a counting mistake shows up."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "assembler",
+          "text": "Program that translates text with mnemonics and labels into machine-code bytes, resolving addresses in two passes."
+        },
+        {
+          "term": "opcode",
+          "text": "Byte that says which operation the machine runs. In the low four bits of this processor travels the register number."
+        },
+        {
+          "term": "directive",
+          "text": "Source line that commands the assembler instead of becoming an instruction, such as `.word`, which reserves one data byte."
+        },
+        {
+          "term": "symbol table",
+          "text": "Label-to-address map built on the first pass and queried on the second. It is what makes a jump forward possible."
+        },
+        {
+          "term": "disassembler",
+          "text": "Program that walks the other way: reads bytes, recognises opcode and operand and prints the mnemonic. It is how you check the assembly."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "FAP",
+          "years": "1958",
+          "role": "Assembler for the IBM 709",
+          "text": "One of the first assemblers with macros, shipped with the machine and used to produce listings with address and bytes."
+        },
+        {
+          "name": "IBM 1130",
+          "years": "1965",
+          "role": "IBM engineering computer",
+          "text": "Came with assembler and compiler in the system package; the programmer dropped the deck and got the listing with addresses already resolved."
+        },
+        {
+          "name": "Nascom 2",
+          "years": "1981",
+          "role": "British Z80 microcomputer",
+          "text": "Shipped with an assembler on tape and a full keyboard, marking the return of text with mnemonics as the normal way to write a program."
+        },
+        {
+          "name": "NASM",
+          "years": "1996-",
+          "role": "Open-source x86 assembler",
+          "text": "Consolidated clean syntax, macros and several object formats, with the same two-pass structure in free software."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Write Your Own Assembler for Your Own CPU",
+      "youtubeId": "5ImTvOyvH2w"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "A complete assembler is not a term project: it is two passes, one table and a table of opcodes. What separates the toy from the tool is error handling. Your `assemble` returns bytes when the text is right and a message with the symbol name when it is not, and that second half is the one you will use every day."
+    }
   ]
 }

@@ -169,7 +169,7 @@
         {labels.show}
       </summary>
       <div class="mt-2 rounded-2xl border border-stone-200 dark:border-stone-800 overflow-hidden">
-        <div class="flex items-center justify-between gap-2 bg-stone-100/70 dark:bg-white/[0.04] px-3 py-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-stone-100/70 dark:bg-white/[0.04] px-3 py-1.5">
           <p class="mono text-[10px] uppercase tracking-[0.14em] text-stone-600 dark:text-stone-400">{labels.prompt}</p>
           <p class="mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400">{promptText.length} <span aria-hidden="true">·</span> {doneTitles.length} {labels.blocks}</p>
         </div>

@@ -2164,22 +2164,419 @@
     "kind": "ferramenta",
     "part": 2,
     "era": "1949",
-    "asOf": "2026-11"
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "era": "1946",
+      "before": {
+        "pt": "Em 1947, programar era compor números. O programador escrevia a lista de instruções numa folha, consultava a tabela de códigos de operação e convertia cada linha em uma palavra de bits, corrigindo os endereços dos saltos a cada instrução inserida.",
+        "en": "In 1947, programming meant composing numbers. The programmer wrote the instruction list on paper, looked up the operation code table and turned each line into a word of bits, fixing jump addresses after every inserted instruction."
+      },
+      "pain": {
+        "pt": "A dor era de revisão. Um dígito trocado virava outra instrução e um endereço desatualizado virava um salto para o lugar errado, sem nenhuma pista na listagem. Conferir um programa de cinquenta linhas custava mais que escrevê-lo.",
+        "en": "The pain was review. One wrong digit became another instruction and an outdated address became a jump to the wrong place, with no clue in the listing. Checking a fifty-line program cost more than writing it."
+      },
+      "invention": {
+        "pt": "O assembly deu nome à operação e deixou o endereço ser simbólico. O programador passou a escrever A 5 em vez de 37, e uma ferramenta traduzia de volta para a fita. Revisar o programa virou ler o programa, e a ISA ganhou uma notação que sobreviveu ao cartão perfurado.",
+        "en": "Assembly named the operation and let the address be symbolic. The programmer wrote A 5 instead of 37, and a tool translated it back to the tape. Reviewing the program became reading the program, and the ISA gained a notation that outlived the punched card."
+      }
+    },
+    "rebuild": {
+      "runtime": "cpu-sim",
+      "title": {
+        "pt": "O mesmo laço na CPU didática: rótulo, salto e memória",
+        "en": "The same loop on the didactic CPU: label, jump and memory"
+      },
+      "prompt": {
+        "pt": "Escreva o programa que soma 4 + 3 + 2 + 1 com um laço e grava o total em M[12]. Carregue o total em R0 e o contador em R1, marque o começo com o rótulo `loop:`, some o contador ao total, desconte 1 com `SUB R1, #1` (é o SUB que liga a flag Z), saia com `JZ fim` e volte com `JMP loop`. O `STORE R0, 12` e o `HALT` já estão no lugar.",
+        "en": "Write the program that adds 4 + 3 + 2 + 1 with a loop and stores the total in M[12]. Load the total into R0 and the counter into R1, mark the start with the `loop:` label, add the counter to the total, subtract 1 with `SUB R1, #1` (the SUB sets the Z flag), leave with `JZ fim` and go back with `JMP loop`. `STORE R0, 12` and `HALT` are already in place."
+      },
+      "starterCode": "; some 4 + 3 + 2 + 1 com um laço e grave o total em M[12]\nLOAD R0, #0        ; total\nLOAD R1, #4        ; contador: 4, 3, 2, 1\nloop:\n; TODO: some o contador ao total (ADD R0, R1)\n; TODO: desconte 1 do contador (SUB R1, #1)\n; TODO: saia do laço quando a flag Z ligar (JZ fim)\n; TODO: volte para o começo do laço (JMP loop)\nfim:\nSTORE R0, 12\nHALT\n",
+      "solutionCheck": "O programa gasta 2 instruções de preparo e 4 por volta, dá 4 voltas e para com M[12] = 10, R0 = 10, R1 = 0 e Z = 1. O salto para trás vale pelo rótulo `loop`, que o leitor troca pelo índice 2 sem contar byte nenhum à mão.",
+      "tests": [
+        {
+          "name": "total gravado em M[12]",
+          "expected": "M[12] = 10"
+        },
+        {
+          "name": "acumulador com o total",
+          "expected": "R0 = 10"
+        },
+        {
+          "name": "contador zerado no fim",
+          "expected": "R1 = 0"
+        },
+        {
+          "name": "flag Z ligada pela última subtração",
+          "expected": "Z = 1"
+        },
+        {
+          "name": "o programa parou no HALT",
+          "expected": "halted"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "assembly-como-nomes-para-instrucoes-e-enderecos",
+      "goal": {
+        "pt": "Explicar o assembly como tradução legível do código de máquina, mostrando registrador por registrador o que uma listagem faz, em vez de recitar a sintaxe.",
+        "en": "Explain assembly as the readable translation of machine code, showing register by register what a listing does, instead of reciting the syntax."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de compiladores, ligadores nem de otimização sem avisar. Quero traçar uma listagem RISC-V de seis linhas: para cada instrução, diga o que muda em registrador e memória, qual é o endereço do salto e o que o processador faz no ciclo buscar-decodificar-executar.",
+        "en": "I have studied: {blocos}. Do not bring up compilers, linkers or optimisation without warning. I want to trace a six-line RISC-V listing: for each instruction, say what changes in registers and memory, what the jump address is and what the processor does in the fetch-decode-execute cycle."
+      },
+      "pitfalls": {
+        "pt": [
+          "Chamar registrador de variável: o registrador é um lugar fixo com nome, e a variável mora nele ou na memória por decisão do compilador.",
+          "Ler `add a0, a0, a1` como soma de três valores independentes, sem notar que o destino é também a primeira fonte.",
+          "Achar que o assembly é portátil entre arquiteturas: a mesma intenção vira instruções diferentes em RISC-V, x86 e ARM."
+        ],
+        "en": [
+          "Calling a register a variable: the register is a fixed named slot, and the variable lives in it or in memory by the compiler's decision.",
+          "Reading `add a0, a0, a1` as a sum of three independent values, missing that the destination is also the first source.",
+          "Assuming assembly is portable across architectures: the same intention becomes different instructions on RISC-V, x86 and ARM."
+        ]
+      },
+      "verifyCommand": "node -e \"let t=0;for(let i=4;i>0;i--)t+=i;console.log('M[12]='+t+' R1=0 Z=1')\""
+    }
   },
   "modos-enderecamento": {
     "layer": 4,
     "kind": "mecanismo",
-    "part": 2
+    "part": 2,
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "era": "1950",
+      "before": {
+        "pt": "Nos primeiros computadores, cada instrução dizia o endereço absoluto do operando. Percorrer um vetor significava reescrever a instrução para cada elemento, e a mesma rotina não servia para dois vetores diferentes.",
+        "en": "On the first computers, every instruction named the absolute address of its operand. Walking an array meant rewriting the instruction for each element, and the same routine never served two different arrays."
+      },
+      "pain": {
+        "pt": "A dor aparecia quando o dado mudava de lugar. O programa inteiro precisava ser recalculado, e bibliotecas de sub-rotina copiavam trechos só para trocar o endereço gravado dentro da instrução.",
+        "en": "The pain showed up when the data moved. The whole program had to be recomputed, and subroutine libraries copied whole routines just to patch the address baked into the instruction."
+      },
+      "invention": {
+        "pt": "O registrador de índice de 1954 separou onde o vetor começa de qual elemento se quer: a instrução passou a somar o índice à base. Os modos de endereçamento generalizaram a ideia, e o compilador ficou encarregado de escolher o mais barato para cada acesso.",
+        "en": "The 1954 index register separated where the array starts from which element is wanted: the instruction added the index to the base. Addressing modes generalised the idea, and the compiler took over choosing the cheapest one for each access."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O endereço efetivo: quatro modos, uma conta",
+        "en": "The effective address: four modes, one calculation"
+      },
+      "prompt": {
+        "pt": "Complete `effectiveAddress(instr, regs)`, `readOperand(instr, regs, memory)` e `writeOperand(instr, regs, memory, value)` para os quatro modos: `immediate` (o valor está na instrução), `register` (o valor está na gaveta), `direct` (o endereço está na instrução) e `base` (regs[base] + offset + index * scale). Imediato nunca é destino. O teste do modo `register` falha se você devolver o endereço em vez do valor.",
+        "en": "Complete `effectiveAddress(instr, regs)`, `readOperand(instr, regs, memory)` and `writeOperand(instr, regs, memory, value)` for the four modes: `immediate` (the value is in the instruction), `register` (the value is in the slot), `direct` (the address is in the instruction) and `base` (regs[base] + offset + index * scale). Immediate is never a destination. The `register` test fails if you return the address instead of the value."
+      },
+      "starterCode": "// modos.js: imediato, registrador, direto e base+deslocamento\nconst MODES = ['immediate', 'register', 'direct', 'base'];\n\nfunction effectiveAddress(instr, regs) {\n  if (instr.mode === 'immediate') return instr.value ?? 0;\n  if (instr.mode === 'direct') return instr.address ?? 0;\n  // TODO: 'register' devolve o valor do registrador, não o endereço dele\n  // TODO: 'base' soma regs[base] + offset + index * scale\n  return 0;\n}\n\nfunction readOperand(instr, regs, memory) {\n  // TODO: imediato lê o próprio valor; 'register' devolve regs[reg];\n  // os outros modos leem a memória no endereço efetivo\n  return 0;\n}\n\nfunction writeOperand(instr, regs, memory, value) {\n  // TODO: escreva no registrador ou no endereço efetivo;\n  // imediato não é destino e precisa lançar um erro\n}\n",
+      "solutionCheck": "Com s0 = 256 e t0 = 3, `base + 12` e `base + index * 4` chegam ao mesmo 268; `readOperand` de `direct 3` devolve o que está em memory[3], e o modo `register` devolve 7 mesmo quando memory[7] guarda outro número. Escrever em imediato lança erro em vez de falhar calado.",
+      "tests": [
+        {
+          "name": "imediato é o próprio valor",
+          "input": "effectiveAddress({mode:'immediate', value:5}, {})",
+          "expected": "5"
+        },
+        {
+          "name": "direto é o endereço escrito",
+          "input": "effectiveAddress({mode:'direct', address:64}, {})",
+          "expected": "64"
+        },
+        {
+          "name": "base mais deslocamento",
+          "input": "effectiveAddress({mode:'base', base:'s0', offset:12}, {s0:256})",
+          "expected": "268"
+        },
+        {
+          "name": "indexado com escala de 4 bytes",
+          "input": "effectiveAddress({mode:'base', base:'s0', index:'t0', scale:4}, {s0:256,t0:3})",
+          "expected": "268"
+        },
+        {
+          "name": "registrador entrega o valor, não o endereço",
+          "input": "readOperand({mode:'register', reg:'a1'}, {a1:7}, {7:99})",
+          "expected": "7"
+        },
+        {
+          "name": "leitura direta na memória",
+          "input": "readOperand({mode:'direct', address:3}, {}, {3:99})",
+          "expected": "99"
+        },
+        {
+          "name": "leitura base mais deslocamento",
+          "input": "readOperand({mode:'base', base:'sp', offset:8}, {sp:16}, {24:5})",
+          "expected": "5"
+        },
+        {
+          "name": "escrita no endereço efetivo",
+          "input": "(()=>{const m={};writeOperand({mode:'base',base:'s0',offset:4},{s0:256},m,7);return m[260]})()",
+          "expected": "7"
+        },
+        {
+          "name": "escrita no registrador",
+          "input": "(()=>{const r={};writeOperand({mode:'register',reg:'a0'},r,{},33);return r.a0})()",
+          "expected": "33"
+        },
+        {
+          "name": "imediato não é destino",
+          "input": "(()=>{try{writeOperand({mode:'immediate',value:1},{},{},2);return 'sem erro'}catch(e){return 'erro'}})()",
+          "expected": "\"erro\""
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "endereco-efetivo-e-modos-de-enderecamento",
+      "goal": {
+        "pt": "Calcular o endereço efetivo de cada modo e justificar por que o compilador escolhe um em vez do outro, com o número na mão.",
+        "en": "Calculate the effective address of each mode and justify why the compiler picks one over another, with the number in hand."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de cache nem de memória virtual sem avisar. Quero percorrer `v[i]` em RISC-V e em x86: mostre a conta do endereço efetivo em cada modo, diga quantos acessos à memória cada versão gasta e por que o modo indexado com escala existe.",
+        "en": "I have studied: {blocos}. Do not bring up caches or virtual memory without warning. I want to walk `v[i]` on RISC-V and on x86: show the effective address arithmetic in each mode, say how many memory accesses each version spends and why the scaled indexed mode exists."
+      },
+      "pitfalls": {
+        "pt": [
+          "Confundir o valor do registrador com o endereço dele: `lw a0, (a1)` lê a memória, `mv a0, a1` copia o número.",
+          "Esquecer a escala do tipo: em C, `v + i` avança `i * sizeof(int)` bytes, não `i` bytes.",
+          "Achar que indireto é o mesmo que base mais deslocamento: um lê o endereço da memória, o outro soma ao registrador."
+        ],
+        "en": [
+          "Confusing a register's value with its address: `lw a0, (a1)` reads memory, `mv a0, a1` copies the number.",
+          "Forgetting the type scale: in C, `v + i` advances `i * sizeof(int)` bytes, not `i` bytes.",
+          "Assuming indirection is the same as base plus displacement: one reads the address from memory, the other adds to a register."
+        ]
+      },
+      "verifyCommand": "node -e \"const r={s0:256,t0:3};console.log('base='+(r.s0+12),'indexado='+(r.s0+r.t0*4))\""
+    }
   },
   "registradores-pilha-chamadas": {
     "layer": 4,
     "kind": "mecanismo",
-    "part": 2
+    "part": 2,
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "era": "1955",
+      "before": {
+        "pt": "Uma chamada de função nos anos 1950 era um salto e um acordo oral. Cada rotina guardava o endereço de retorno onde o programador tinha combinado, em uma posição fixa que o próximo chamador também usava.",
+        "en": "A function call in the 1950s was a jump plus a spoken agreement. Each routine saved the return address wherever the programmer had agreed, in a fixed slot the next caller would reuse."
+      },
+      "pain": {
+        "pt": "A dor era a recursão. Sem um lugar próprio para cada ativação, uma função que chama a si mesma sobrescrevia o próprio endereço de volta, e guardar tudo em posições fixas limitava a profundidade sem avisar ninguém.",
+        "en": "The pain was recursion. With no private place for each activation, a function calling itself overwrote its own return address, and fixed slots capped the depth without warning anyone."
+      },
+      "invention": {
+        "pt": "O ALGOL formalizou o quadro de ativação em 1960, e a pilha deu a cada chamada o seu pedaço de memória. O processador ganhou SP, FP e instruções de empilhar, e o camarim virou rotina automática em vez de combinação entre programadores.",
+        "en": "ALGOL formalised the activation frame in 1960, and the stack gave every call its own slice of memory. The processor gained SP, FP and push instructions, and the dressing room became automatic instead of a deal between programmers."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "A pilha em movimento: empilhar, chamar, voltar",
+        "en": "The stack in motion: push, call, return"
+      },
+      "prompt": {
+        "pt": "Complete `push`, `pop`, `call` e `ret` de uma máquina que começa com SP = 4096 e memória esparsa. Cada célula ocupa 4 bytes, então `push` subtrai 4 do SP antes de gravar e `pop` lê antes de somar 4 de volta. `call` empilha o PC e salta; `ret` desempilha para o PC. O teste de três chamadas aninhadas confere o SP no fundo e o retorno na ordem inversa.",
+        "en": "Complete `push`, `pop`, `call` and `ret` for a machine that starts with SP = 4096 and sparse memory. Every cell takes 4 bytes, so `push` subtracts 4 from SP before storing and `pop` reads before adding 4 back. `call` pushes the PC and jumps; `ret` pops back into the PC. The three-level nesting test checks SP at the bottom and the returns in reverse order."
+      },
+      "starterCode": "// pilha.js: cada célula ocupa 4 bytes e a pilha cresce para baixo\nfunction newMachine() {\n  return { sp: 4096, mem: {}, pc: 0, ra: 0 };\n}\n\nfunction push(m, value) {\n  // TODO: desça o SP em 4 e grave o valor na posição nova\n}\n\nfunction pop(m) {\n  // TODO: leia no SP atual, suba o SP em 4 e devolva o valor\n}\n\nfunction call(m, target) {\n  // TODO: empilhe o PC (endereço de volta) e salte para target\n}\n\nfunction ret(m) {\n  // TODO: desempilhe para o PC e devolva o endereço restaurado\n}\n",
+      "solutionCheck": "Três chamadas aninhadas levam o SP de 4096 para 4084, com o endereço de retorno da primeira chamada em mem[4092]. Os três `ret` devolvem 40, 101 e 201 na ordem inversa e trazem o SP de volta a 4096, sem sobrar célula ocupada.",
+      "tests": [
+        {
+          "name": "SP inicial",
+          "input": "newMachine().sp",
+          "expected": "4096"
+        },
+        {
+          "name": "dois pushes gastam 8 bytes",
+          "input": "(()=>{const m=newMachine();push(m,1);push(m,2);return m.sp})()",
+          "expected": "4088"
+        },
+        {
+          "name": "ordem LIFO",
+          "input": "(()=>{const m=newMachine();push(m,1);push(m,2);return [pop(m),pop(m)]})()",
+          "expected": "[2,1]"
+        },
+        {
+          "name": "pop devolve o SP ao lugar",
+          "input": "(()=>{const m=newMachine();push(m,9);pop(m);return m.sp})()",
+          "expected": "4096"
+        },
+        {
+          "name": "call empilha o endereço de volta",
+          "input": "(()=>{const m=newMachine();m.pc=40;call(m,100);return m.mem[4092]})()",
+          "expected": "40"
+        },
+        {
+          "name": "call salta para o alvo",
+          "input": "(()=>{const m=newMachine();m.pc=40;call(m,100);return m.pc})()",
+          "expected": "100"
+        },
+        {
+          "name": "ret restaura o PC",
+          "input": "(()=>{const m=newMachine();m.pc=40;call(m,100);return ret(m)})()",
+          "expected": "40"
+        },
+        {
+          "name": "três chamadas aninhadas descem 12 bytes",
+          "input": "(()=>{const m=newMachine();m.pc=40;call(m,100);m.pc=101;call(m,200);m.pc=201;call(m,300);return m.sp})()",
+          "expected": "4084"
+        },
+        {
+          "name": "o fundo da pilha guarda a primeira volta",
+          "input": "(()=>{const m=newMachine();m.pc=40;call(m,100);m.pc=101;call(m,200);m.pc=201;call(m,300);return m.mem[4092]})()",
+          "expected": "40"
+        },
+        {
+          "name": "três ret devolvem o SP inicial",
+          "input": "(()=>{const m=newMachine();m.pc=40;call(m,100);m.pc=101;call(m,200);m.pc=201;call(m,300);ret(m);ret(m);ret(m);return m.sp})()",
+          "expected": "4096"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "quadro-de-ativacao-e-pilha-de-chamadas",
+      "goal": {
+        "pt": "Montar e desmontar um quadro de ativação passo a passo, com o valor de SP em cada gesto, em vez de decorar o desenho da pilha.",
+        "en": "Build and tear down an activation frame step by step, with SP's value at every gesture, instead of memorising the stack diagram."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de convenção de chamadas nem de ABI sem avisar. Quero empilhar três chamadas aninhadas: mostre o valor de SP antes e depois de cada prólogo, onde fica o endereço de retorno e o que o epílogo desfaz, com a conta em bytes.",
+        "en": "I have studied: {blocos}. Do not bring up calling conventions or the ABI without warning. I want to stack three nested calls: show SP before and after each prologue, where the return address sits and what the epilogue undoes, with the arithmetic in bytes."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que a pilha cresce para cima: em x86 e RISC-V ela cresce para endereços menores, e `push` subtrai do SP.",
+          "Esquecer que o endereço de retorno é empilhado pela própria instrução `call`, não pelo prólogo da função.",
+          "Tratar SP e FP como sinônimos: o SP anda durante a função, o FP fica fixo como âncora do quadro."
+        ],
+        "en": [
+          "Saying the stack grows upwards: on x86 and RISC-V it grows towards lower addresses, and `push` subtracts from SP.",
+          "Forgetting that the return address is pushed by the `call` instruction itself, not by the function prologue.",
+          "Treating SP and FP as synonyms: SP moves during the function, FP stays put as the frame anchor."
+        ]
+      },
+      "verifyCommand": "node -e \"let sp=4096;const m={};const push=v=>{sp-=4;m[sp]=v};const pop=()=>{const v=m[sp];sp+=4;return v};push(40);push(7);console.log('sp='+sp,'topo='+pop(),'fundo='+pop(),'fim='+sp)\""
+    }
   },
   "interrupcoes-excecoes": {
     "layer": 4,
     "kind": "mecanismo",
-    "part": 2
+    "part": 2,
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "era": "1955",
+      "before": {
+        "pt": "Antes do aviso, a CPU perguntava. O programa ficava em laço esperando o dispositivo terminar a leitura, e cada periférico novo entrava na conta de tempo de todos os outros.",
+        "en": "Before the notice existed, the CPU asked. The program sat in a loop waiting for the device to finish reading, and every new peripheral entered everyone else's time budget."
+      },
+      "pain": {
+        "pt": "A dor era o desperdício e a ordem. Um disco lento travava o teclado, e um erro interno só aparecia quando o programa conferia o resultado, tarde demais para dizer onde a instrução tinha falhado.",
+        "en": "The pain was waste and ordering. A slow disk blocked the keyboard, and an internal error only surfaced when the program checked the result, too late to say which instruction had failed."
+      },
+      "invention": {
+        "pt": "O canal de entrada e saída do IBM 709 e o System/360 transformaram o aviso em rotina. O hardware salva o mínimo, pula para um vetor e o software decide o resto; a mesma porta atende o dispositivo e a exceção, com prioridade e retorno.",
+        "en": "The IBM 709 I/O channel and the System/360 turned the notice into a routine. Hardware saves the minimum, jumps through a vector and software decides the rest; the same door serves the device and the exception, with priority and return."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O desvio que ninguém pediu: vetor, prioridade e retorno",
+        "en": "The detour nobody asked for: vector, priority and return"
+      },
+      "prompt": {
+        "pt": "Complete `request`, `take` e `iret` de uma CPU de brinquedo. `request` enfileira `{vector, priority}`; `take` só atende com a CPU habilitada, escolhe a maior prioridade (empate pela ordem de chegada), guarda o PC em `savedPc`, troca o PC pelo endereço da tabela e devolve `{vector, savedPc, handler}`; `iret` restaura o PC e limpa o salvamento. Vetor sem entrada na tabela deixa o PC onde está.",
+        "en": "Complete `request`, `take` and `iret` for a toy CPU. `request` queues `{vector, priority}`; `take` only serves when the CPU is enabled, picks the highest priority (ties by arrival order), stores the PC in `savedPc`, swaps the PC for the table entry and returns `{vector, savedPc, handler}`; `iret` restores the PC and clears the save. A vector with no table entry leaves the PC where it is."
+      },
+      "starterCode": "// trap.js: o aviso chega, o vetor decide para onde ir\nfunction newCpu() {\n  return { pc: 0, enabled: true, pending: [], savedPc: null, handler: null };\n}\n\nfunction request(cpu, irq) {\n  // TODO: enfileire a interrupção e devolva o tamanho da fila\n}\n\nfunction take(cpu, table) {\n  // TODO: se estiver desabilitada ou sem fila, devolva null\n  // TODO: escolha a maior prioridade, salve o PC e troque pelo handler\n}\n\nfunction iret(cpu) {\n  // TODO: devolva o PC salvo, limpe savedPc e handler\n}\n",
+      "solutionCheck": "Com o PC em 7 e uma interrupção de vetor 2 apontando para 20, `take` devolve vetor 2 e deixa o PC em 20 com `savedPc` 7; `iret` traz o PC de volta a 7. Com duas pendentes, a de prioridade 3 passa antes da de prioridade 0, e o empate sai na ordem em que chegou.",
+      "tests": [
+        {
+          "name": "a CPU nasce habilitada",
+          "input": "newCpu().enabled",
+          "expected": "true"
+        },
+        {
+          "name": "request devolve o tamanho da fila",
+          "input": "(()=>{const c=newCpu();return request(c,{vector:2,priority:0})})()",
+          "expected": "1"
+        },
+        {
+          "name": "desabilitada não atende",
+          "input": "(()=>{const c=newCpu();c.pc=7;c.enabled=false;request(c,{vector:2,priority:0});return take(c,[,10,20])})()",
+          "expected": "null"
+        },
+        {
+          "name": "habilitada desvia para o handler",
+          "input": "(()=>{const c=newCpu();c.pc=7;request(c,{vector:2,priority:0});take(c,[,10,20]);return c.pc})()",
+          "expected": "20"
+        },
+        {
+          "name": "o PC antigo fica salvo",
+          "input": "(()=>{const c=newCpu();c.pc=7;request(c,{vector:2,priority:0});return take(c,[,10,20]).savedPc})()",
+          "expected": "7"
+        },
+        {
+          "name": "iret devolve o PC",
+          "input": "(()=>{const c=newCpu();c.pc=7;request(c,{vector:2,priority:0});take(c,[,10,20]);return iret(c)})()",
+          "expected": "7"
+        },
+        {
+          "name": "maior prioridade passa primeiro",
+          "input": "(()=>{const c=newCpu();request(c,{vector:2,priority:0});request(c,{vector:5,priority:3});return take(c,[,10,20,,,50]).vector})()",
+          "expected": "5"
+        },
+        {
+          "name": "empate respeita a ordem de chegada",
+          "input": "(()=>{const c=newCpu();request(c,{vector:2,priority:1});request(c,{vector:5,priority:1});return take(c,[,10,20,,,50]).vector})()",
+          "expected": "2"
+        },
+        {
+          "name": "a fila encolhe depois do atendimento",
+          "input": "(()=>{const c=newCpu();request(c,{vector:2,priority:0});take(c,[,10,20]);return c.pending.length})()",
+          "expected": "0"
+        },
+        {
+          "name": "vetor sem entrada mantém o PC",
+          "input": "(()=>{const c=newCpu();c.pc=7;request(c,{vector:9,priority:0});take(c,[,10,20]);return c.pc})()",
+          "expected": "7"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "interrupcao-vetor-e-retorno-do-contexto",
+      "goal": {
+        "pt": "Seguir o caminho de uma interrupção do aviso ao retorno, dizendo o que o hardware salva e o que o software precisa salvar, em vez de repetir que a CPU para.",
+        "en": "Follow an interrupt from the notice to the return, saying what hardware saves and what software must save, instead of repeating that the CPU stops."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de escalonador nem de drivers sem avisar. Quero disparar uma interrupção de teclado no meio de um laço: diga o que entra no vetor, o que a ISR precisa salvar, por que a interrupção fica mascarada durante o atendimento e o que muda numa exceção síncrona como divisão por zero.",
+        "en": "I have studied: {blocos}. Do not bring up the scheduler or drivers without warning. I want to fire a keyboard interrupt in the middle of a loop: say what goes into the vector, what the ISR must save, why interrupts stay masked during the handler and what changes in a synchronous exception such as division by zero."
+      },
+      "pitfalls": {
+        "pt": [
+          "Achar que a CPU para: ela salva o mínimo e desvia, e o programa continua depois do retorno.",
+          "Misturar exceção e interrupção: a primeira nasce da instrução, a segunda chega de fora e pode ser mascarada.",
+          "Fazer trabalho longo dentro da ISR, atrasando todas as outras interrupções do sistema."
+        ],
+        "en": [
+          "Thinking the CPU stops: it saves the minimum and jumps, and the program continues after the return.",
+          "Mixing exception and interrupt: the first is born from the instruction, the second arrives from outside and can be masked.",
+          "Doing long work inside the ISR, delaying every other interrupt in the system."
+        ]
+      },
+      "verifyCommand": "node -e \"const q=[{v:2,p:0},{v:5,p:3}];q.sort((a,b)=>b.p-a.p);console.log('primeiro='+q[0].v,'pendentes='+q.length)\""
+    }
   },
   "c-ponteiros-memoria": {
     "layer": 4,
@@ -8007,6 +8404,451 @@
         ]
       },
       "verifyCommand": "node -e \"console.log(Math.log2(32),Math.log2(16))\""
+    }
+  },
+  "mnemonicos-wilkes": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "era": "1949",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do montador, o programador era o tradutor. Ele consultava uma tabela de códigos, convertia cada instrução em um número e contava as posições para saber o endereço de cada salto. O programa final era uma lista de números que ninguém conseguia revisar sem a tabela ao lado.",
+        "en": "Before the assembler, the programmer was the translator. They looked up a code table, turned each instruction into a number and counted positions to find each jump address. The final program was a list of numbers nobody could review without the table beside it."
+      },
+      "pain": {
+        "pt": "A dor era de manutenção. Um dígito trocado mudava a operação, uma instrução inserida deslocava todos os endereços seguintes e a conferência era feita a olho. Quanto maior o programa, mais caro ficava corrigir, e o custo crescia mais rápido que o número de linhas.",
+        "en": "The pain was maintenance. One wrong digit changed the operation, an inserted instruction shifted every following address and checking was done by eye. The larger the program, the more expensive the fix, and the cost grew faster than the line count."
+      },
+      "invention": {
+        "pt": "O mnemônico e o rótulo trocaram números por nomes. Um programa passou a ler o texto, anotar as posições dos rótulos e escrever as palavras de máquina, e essa intermediação deu ao programador a liberdade de editar. O Initial Orders de 1949, com 31 palavras, é o ancestral de todo montador que existe.",
+        "en": "The mnemonic and the label traded numbers for names. A program started reading the text, recording label positions and writing the machine words, and that mediation gave the programmer freedom to edit. The 1949 Initial Orders, with 31 words, is the ancestor of every assembler in existence."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Montador e desmontador de 8 bits: o dicionário em duas direções",
+        "en": "An 8-bit assembler and disassembler: the dictionary in two directions"
+      },
+      "prompt": {
+        "pt": "Complete `encode(mnemonic, operand)`, que junta três bits de opcode com cinco de operando e recusa nome desconhecido ou operando fora da faixa. Depois escreva `decode(byte)`, `assembleLine(line)`, que ignora comentários e espaços, e `disassemble(bytes)`, que devolve a listagem. Por fim, `roundTrip(source)` monta, desmonta e monta de novo para provar que as duas direções concordam.",
+        "en": "Complete `encode(mnemonic, operand)`, which packs three bits of opcode with five bits of operand and rejects an unknown name or an out-of-range operand. Then write `decode(byte)`, `assembleLine(line)`, which ignores comments and spacing, and `disassemble(bytes)`, which returns the listing. Finally, `roundTrip(source)` assembles, disassembles and assembles again to prove both directions agree."
+      },
+      "starterCode": "// assembler.js: mnemônicos viram uma palavra de 8 bits, e a palavra volta a ser texto.\nconst OPCODES = { LDA: 0, STA: 1, ADD: 2, SUB: 3, JMP: 4, JZ: 5, LDI: 6, HLT: 7 };\nconst NAMES = ['LDA', 'STA', 'ADD', 'SUB', 'JMP', 'JZ', 'LDI', 'HLT'];\n\n// três bits de opcode e cinco de operando: 0 a 31 cabe em um byte\nfunction encode(mnemonic, operand = 0) {\n  // procure o opcode, valide a faixa e junte os campos com deslocamento e máscara\n}\n\nfunction decode(byte) {\n  // devolva { op, operand }\n}\n\nfunction assembleLine(line) {\n  const clean = line.replace(/;.*$/, '').replace(/\\s+/g, ' ').trim();\n  if (!clean) return null;\n  // separe nome e argumento, trate a ausência de argumento e chame encode\n}\n\nfunction disassemble(bytes) {\n  // devolva uma lista de linhas \"MNEMONICO operando\"\n}\n\nfunction roundTrip(source) {\n  // monte, desmonte e monte de novo; compare os bytes das duas montagens\n}\n\nconst SAMPLE = 'LDI 7\\nSTA 9\\nLDA 9\\nADD 10\\nHLT 0';\n",
+      "solutionCheck": "`encode('LDA', 5)` devolve 5 e `encode('HLT')` devolve 224. `decode(37)` devolve `STA 5`, `disassemble([37, 224])` devolve `['STA 5', 'HLT 0']` e `roundTrip` confirma que a ida e a volta produzem os mesmos bytes. Um operando 40 é recusado antes de gerar a palavra.",
+      "tests": [
+        {
+          "name": "codificar LDA 5",
+          "input": "encode('LDA', 5)",
+          "expected": "5"
+        },
+        {
+          "name": "codificar HLT sem operando",
+          "input": "encode('HLT')",
+          "expected": "224"
+        },
+        {
+          "name": "decodificar STA 5",
+          "input": "decode(37)",
+          "expected": "{\"op\":\"STA\",\"operand\":5}"
+        },
+        {
+          "name": "linha com comentário e espaços",
+          "input": "assembleLine('  add 9 ; soma')",
+          "expected": "73"
+        },
+        {
+          "name": "operando fora da faixa",
+          "input": "assembleLine('LDA 40')",
+          "expected": "null"
+        },
+        {
+          "name": "mnemônico inexistente",
+          "input": "encode('lixo', 1)",
+          "expected": "null"
+        },
+        {
+          "name": "listagem de dois bytes",
+          "input": "disassemble([37, 224])",
+          "expected": "[\"STA 5\",\"HLT 0\"]"
+        },
+        {
+          "name": "ida e volta das cinco linhas",
+          "input": "roundTrip(SAMPLE)",
+          "expected": "true"
+        },
+        {
+          "name": "opcode de ADD",
+          "input": "OPCODES.ADD",
+          "expected": "2"
+        },
+        {
+          "name": "nome do opcode 5",
+          "input": "NAMES[5]",
+          "expected": "\"JZ\""
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "mnemonico-e-montador-como-dicionario-bidirecional",
+      "goal": {
+        "pt": "Tratar o mnemônico como apelido de número e o montador como dicionário com contrato, capaz de recusar nome desconhecido e operando fora da faixa antes de gerar qualquer byte.",
+        "en": "Treat the mnemonic as a nickname for a number and the assembler as a dictionary with a contract, able to reject an unknown name and an out-of-range operand before producing any byte."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de compilador, linker nem de linguagem de alto nível sem avisar. Quero implementar um montador de brinquedo com três bits de opcode e cinco de operando, provar a ida e a volta com cinco linhas e discutir os três erros que ele precisa recusar: nome desconhecido, operando grande demais e comentário no meio da linha.",
+        "en": "I have studied: {blocos}. Do not bring up compilers, linkers or high-level languages without warning. I want to implement a toy assembler with three opcode bits and five operand bits, prove the round trip on five lines and discuss the three errors it must reject: unknown name, oversized operand and a comment in the middle of the line."
+      },
+      "pitfalls": {
+        "pt": [
+          "Tratar `LDA` como se fosse uma instrução do hardware, quando é um nome que só existe no dicionário do montador.",
+          "Montar sem validar a faixa do operando e descobrir o erro só quando a palavra já foi gravada, com os bits truncados em silêncio.",
+          "Desmontar um byte com opcode inexistente e devolver `undefined` sem avisar, em vez de sinalizar que a palavra não é uma instrução válida."
+        ],
+        "en": [
+          "Treating `LDA` as if it were a hardware instruction, when it is a name that exists only in the assembler's dictionary.",
+          "Assembling without validating the operand range and discovering the error only after the word is written, with the bits silently truncated.",
+          "Disassembling a byte with an invalid opcode and returning `undefined` without warning, instead of flagging that the word is not a valid instruction."
+        ]
+      },
+      "verifyCommand": "node -e \"const a=require('./assembler');console.log(a.encode('LDA',5),a.decode(37),a.roundTrip('LDI 7\\nSTA 9\\nHLT 0'))\""
+    }
+  },
+  "convencao-de-chamadas": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "mecanismo",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes de existir convenção, cada programador escolhia onde guardar o retorno e quais registradores preservar. Uma subrotina escrita por outra pessoa podia destruir um valor vivo, e o programa voltava para um endereço que só fazia sentido no código original.",
+        "en": "Before conventions existed, each programmer chose where to keep the return and which registers to preserve. A subroutine written by someone else could destroy a live value, and the program returned to an address that only made sense in the original code."
+      },
+      "pain": {
+        "pt": "A dor crescia com o tamanho do sistema. Bibliotecas compartilhadas, chamadas de sistema e compiladores diferentes precisavam concordar sobre registradores, ordem de argumentos e alinhamento. Sem esse acordo, cada combinação de linguagem e sistema exigia uma cola nova, e o binário deixava de ser portátil.",
+        "en": "The pain grew with system size. Shared libraries, system calls and different compilers had to agree on registers, argument order and alignment. Without that agreement, every combination of language and system needed new glue, and the binary stopped being portable."
+      },
+      "invention": {
+        "pt": "A convenção de chamada transformou o acordo em padrão. Uma tabela diz quais registradores o chamador preserva, quais o chamado preserva, onde vão os argumentos e como a pilha se alinha. Com isso, um compilador gera código que qualquer biblioteca compatível consegue chamar, e a ABI vira o contrato do sistema.",
+        "en": "The calling convention turned the agreement into a standard. A table states which registers the caller preserves, which the callee preserves, where arguments go and how the stack aligns. With that, a compiler emits code any compatible library can call, and the ABI becomes the system contract."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Quem salva o quê: um simulador de quadro de pilha",
+        "en": "Who saves what: a stack frame simulator"
+      },
+      "prompt": {
+        "pt": "Implemente `runCall({ spillT0, calleeSavesS0 })`, em que o chamador guarda 7 em `t0` e 100 em `s0`, e a função chamada escreve 999 nos dois. `spillT0` diz se o chamador salvou o volátil na pilha; `calleeSavesS0` diz se a função salvou o preservado antes de usá-lo. Complete também `runNested()`, que empilha o endereço de retorno em três níveis e devolve a trilha, e `alignTo(n)`, que arredonda o tamanho do quadro para 16 bytes.",
+        "en": "Implement `runCall({ spillT0, calleeSavesS0 })`, where the caller keeps 7 in `t0` and 100 in `s0`, and the callee writes 999 into both. `spillT0` says whether the caller saved the volatile on the stack; `calleeSavesS0` says whether the callee saved the preserved one before using it. Also complete `runNested()`, which pushes the return address across three levels and returns the trace, and `alignTo(n)`, which rounds the frame size up to 16 bytes."
+      },
+      "starterCode": "// frames.js: quem salva qual registrador, e onde mora o endereço de retorno\nconst CALLER_SAVED = ['t0', 't1', 't2'];\nconst CALLEE_SAVED = ['s0', 's1'];\n\nfunction alignTo(size, alignment = 16) {\n  // arredonde para cima, para o múltiplo de 16\n}\n\nclass Machine {\n  constructor(base = 1024) {\n    this.base = base;\n    this.regs = { t0: 0, t1: 0, t2: 0, s0: 0, s1: 0, ra: 0, sp: base };\n    this.slots = {};\n    this.depth = 0;\n    this.maxDepth = 0;\n    this.log = [];\n  }\n  push(value) {\n    // desça o ponteiro e grave o valor\n  }\n  pop() {\n    // leia o valor e suba o ponteiro\n  }\n  get balanced() {\n    return this.regs.sp === this.base;\n  }\n}\n\nfunction runCall({ spillT0 = false, calleeSavesS0 = true } = {}) {\n  const m = new Machine();\n  function callee() {\n    // se a função salva s0, empilhe antes de escrever 999\n    // escreva 999 em t0 e em s0 e restaure o que foi salvo\n  }\n  function caller() {\n    m.regs.t0 = 7;\n    m.regs.s0 = 100;\n    // empilhe o volátil, chame a função, desempilhe e restaure se pedido\n    return { t0: m.regs.t0, s0: m.regs.s0 };\n  }\n  const out = caller();\n  return { ...out, balanced: m.balanced };\n}\n\nfunction runNested() {\n  const m = new Machine();\n  function enter(name, body) {\n    // salve ra, troque pelo nome, conte a profundidade, execute e restaure\n  }\n  enter('caller', () => enter('middle', () => enter('leaf', () => {})));\n  return { maxDepth: m.maxDepth, log: m.log, balanced: m.balanced, ra: m.regs.ra };\n}\n",
+      "solutionCheck": "`runCall({spillT0:true, calleeSavesS0:true})` devolve 7 e 100; sem o salvamento do volátil o chamador vê 999 em `t0`; sem o salvamento do preservado ele vê 999 em `s0`. `runNested()` chega a três níveis, registra entrada e saída de cada um e termina com a pilha balanceada. `alignTo(20)` devolve 32.",
+      "tests": [
+        {
+          "name": "volátil salvo pelo chamador",
+          "input": "runCall({ spillT0: true, calleeSavesS0: true }).t0",
+          "expected": "7"
+        },
+        {
+          "name": "preservado mantido pela função",
+          "input": "runCall({ spillT0: true, calleeSavesS0: true }).s0",
+          "expected": "100"
+        },
+        {
+          "name": "volátil perdido sem salvamento",
+          "input": "runCall({ spillT0: false, calleeSavesS0: true }).t0",
+          "expected": "999"
+        },
+        {
+          "name": "preservado perdido pela função",
+          "input": "runCall({ spillT0: true, calleeSavesS0: false }).s0",
+          "expected": "999"
+        },
+        {
+          "name": "pilha balanceada na volta",
+          "input": "runCall({ spillT0: true, calleeSavesS0: true }).balanced",
+          "expected": "true"
+        },
+        {
+          "name": "três níveis de chamada",
+          "input": "runNested().maxDepth",
+          "expected": "3"
+        },
+        {
+          "name": "trilha de entrada e saída",
+          "input": "runNested().log",
+          "expected": "[\"caller\",\"middle\",\"leaf\",\"return:leaf\",\"return:middle\",\"return:caller\"]"
+        },
+        {
+          "name": "pilha balanceada no aninhado",
+          "input": "runNested().balanced",
+          "expected": "true"
+        },
+        {
+          "name": "quadro alinhado em 16 bytes",
+          "input": "alignTo(20)",
+          "expected": "32"
+        },
+        {
+          "name": "registradores voláteis",
+          "input": "CALLER_SAVED.length",
+          "expected": "3"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "convencao-de-chamada-volatil-preservado-e-quadro-de-pilha",
+      "goal": {
+        "pt": "Explicar a convenção de chamada como contrato de preservação, mostrando quem salva cada registrador e por que o endereço de retorno mora na pilha.",
+        "en": "Explain the calling convention as a preservation contract, showing who saves each register and why the return address lives on the stack."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de compiladores, de linkers nem de segurança de binários sem avisar. Quero entender a convenção de chamada como contrato: quem salva os voláteis, quem salva os preservados, onde ficam os argumentos e por que a pilha precisa de alinhamento. Depois me peça para traçar uma chamada aninhada de três níveis e apontar exatamente em que endereço cada salvamento acontece.",
+        "en": "I have studied: {blocos}. Do not bring up compilers, linkers or binary security without warning. I want to understand the calling convention as a contract: who saves volatiles, who saves preserved registers, where arguments live and why the stack needs alignment. Then ask me to trace a three-level nested call and point at exactly which address each save happens."
+      },
+      "pitfalls": {
+        "pt": [
+          "Achar que callee-saved obriga a salvar todos os registradores preservados, quando a função só precisa salvar os que realmente usa.",
+          "Esquecer que o alinhamento de 16 bytes é pré-requisito de instruções SIMD e só descobrir o problema quando o programa quebra na primeira chamada.",
+          "Trocar o endereço de retorno pelo valor de retorno ao ler um desmontador, o que transforma uma chamada normal em salto para o endereço errado."
+        ],
+        "en": [
+          "Believing callee-saved forces every preserved register to be saved, when the function only needs the ones it actually uses.",
+          "Forgetting that 16-byte alignment is a prerequisite for SIMD instructions and only discovering it when the program breaks on the first call.",
+          "Swapping the return address for the return value while reading a disassembler, turning a normal call into a jump to the wrong address."
+        ]
+      },
+      "verifyCommand": "node -e \"const f=require('./frames');console.log(f.runCall({spillT0:true}).t0,f.runNested().log.length,f.alignTo(20))\""
+    }
+  },
+  "montador-por-dentro": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "mecanismo",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do montador, o programador escrevia o endereço de cada salto à mão, em decimal ou octal, e recontava tudo quando inseria uma instrução. O programa era uma lista de números posicionais que só fazia sentido enquanto ninguém mexesse no meio dela.",
+        "en": "Before the assembler, the programmer wrote every jump address by hand, in decimal or octal, and recounted everything when inserting an instruction. The program was a list of positional numbers that only made sense as long as nobody touched the middle of it."
+      },
+      "pain": {
+        "pt": "A dor crescia com o tamanho do programa. Uma instrução a mais no começo deslocava todos os alvos seguintes, e o erro só aparecia na execução, como um salto para o meio de outra instrução. Bibliotecas de subrotinas compartilhadas tornavam o problema pior, porque o endereço dependia de onde o código seria carregado.",
+        "en": "The pain grew with program size. One extra instruction at the top shifted every later target, and the error only showed at run time, as a jump into the middle of another instruction. Shared subroutine libraries made it worse, because the address depended on where the code would be loaded."
+      },
+      "invention": {
+        "pt": "O montador de duas passadas separou contar de traduzir. A primeira volta constrói a tabela de símbolos e o contador de localização; a segunda consulta a tabela e emite os bytes. Com isso, o programador passou a escrever nomes e a inserir linhas sem recontar nada, e o mesmo mapa virou a base do ligador.",
+        "en": "The two-pass assembler separated counting from translating. The first pass builds the symbol table and the location counter; the second queries the table and emits bytes. Programmers started writing names and inserting lines without recounting, and the same map became the basis of the linker."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "montador-duas-passadas-tabela-de-simbolos-e-referencia-para-frente",
+      "goal": {
+        "pt": "Explicar por que o montador precisa de duas passadas, mostrando o que cada uma sabe e o que ainda não sabe, e ligar isso à tabela de símbolos que sobrevive no objeto.",
+        "en": "Explain why the assembler needs two passes, showing what each one knows and does not know yet, and connect it to the symbol table that survives in the object."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de compiladores otimizadores nem de linkagem dinâmica sem avisar. Quero ver o montador como duas voltas sobre o mesmo texto: na primeira, o contador de localização e a tabela; na segunda, a resolução dos operandos. Depois me peça para prever os endereços de um programa com um rótulo repetido e um salto para frente, e para apontar qual passada falha em cada caso.",
+        "en": "I have studied: {blocos}. Do not bring up optimising compilers or dynamic linking without warning. I want the assembler as two passes over the same text: first the location counter and the table, then operand resolution. Then ask me to predict the addresses of a program with a repeated label and a forward jump, and to point out which pass fails in each case."
+      },
+      "pitfalls": {
+        "pt": [
+          "Achar que a primeira passada já emite bytes, quando ela só conta e anota endereços.",
+          "Contar a linha do rótulo como instrução e concluir que o salto está certo porque o programa rodou uma vez.",
+          "Tratar a tabela de símbolos como detalhe interno, esquecendo que ela é gravada no objeto e lida pelo ligador."
+        ],
+        "en": [
+          "Thinking the first pass already emits bytes, when it only counts and records addresses.",
+          "Counting the label line as an instruction and concluding the jump is right because the program ran once.",
+          "Treating the symbol table as an internal detail, forgetting it is written into the object and read by the linker."
+        ]
+      },
+      "verifyCommand": "node -e \"const a=require('./two-pass');const p='LOOP: SUB R1, 1\\nJZ R1, END\\nJMP LOOP\\nEND: HALT';console.log(a.pass1(p).symbols, a.twoPass(p).code.map(i=>i.addr))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "As duas voltas: tabela de símbolos e resolução de saltos",
+        "en": "The two passes: symbol table and jump resolution"
+      },
+      "prompt": {
+        "pt": "Complete `pass1(source)`, que percorre o fonte e devolve `{ symbols, size }`, e `twoPass(source)`, que chama a primeira passada e devolve `{ symbols, code, size }` com cada instrução em `{ addr, op, reg, arg }`. Cada instrução ocupa 2 bytes, rótulo sozinho não ocupa nada e comentário começa com `;`. Operando desconhecido vira `{ error: 'unknown symbol: FIM' }` e rótulo repetido vira `{ error: 'duplicate label: LOOP' }`.",
+        "en": "Complete `pass1(source)`, which walks the source and returns `{ symbols, size }`, and `twoPass(source)`, which calls the first pass and returns `{ symbols, code, size }` with each instruction as `{ addr, op, reg, arg }`. Every instruction takes 2 bytes, a lone label takes none and a comment starts with `;`. An unknown operand becomes `{ error: 'unknown symbol: FIM' }` and a repeated label becomes `{ error: 'duplicate label: LOOP' }`."
+      },
+      "starterCode": "// two-pass.js: passo 1 anota endereços, passo 2 troca rótulos por números\nconst INSTRUCTIONS = {\n  NOP: { operands: 0 }, HALT: { operands: 0 }, JMP: { operands: 1 },\n  LOAD: { operands: 2 }, STORE: { operands: 2 }, ADD: { operands: 2 },\n  SUB: { operands: 2 }, JZ: { operands: 2 }\n};\nconst SIZE = 2;\n\nfunction parse(source) {\n  const rows = [];\n  source.split('\\n').forEach((raw, index) => {\n    const cut = raw.indexOf(';');\n    let line = (cut < 0 ? raw : raw.slice(0, cut)).trim();\n    if (!line) return;\n    let label = null;\n    const colon = line.indexOf(':');\n    if (colon >= 0) {\n      label = line.slice(0, colon).trim();\n      line = line.slice(colon + 1).trim();\n    }\n    const parts = line ? line.replace(/,/g, ' ').split(/\\s+/).filter(Boolean) : [];\n    const op = parts.length ? parts[0].toUpperCase() : null;\n    rows.push({ label, op, args: parts.slice(1), line: index + 1 });\n  });\n  return rows;\n}\n\nfunction register(text) {\n  const found = /^R([0-3])$/i.exec(text || '');\n  return found ? Number(found[1]) : null;\n}\n\nfunction pass1(source) {\n  // TODO: percorra as linhas na ordem e grave cada rótulo no endereço corrente\n  // (cada instrução ocupa SIZE bytes; a linha só com rótulo não ocupa nada)\n  return { symbols: {}, size: 0 };\n}\n\nfunction twoPass(source) {\n  // TODO: chame pass1 e, na segunda volta, resolva cada operando com resolve()\n  // Devolva { symbols, code: [{ addr, op, reg, arg }], size } ou { error }\n  return { symbols: {}, code: [], size: 0 };\n}\n\nfunction resolve(text, symbols) {\n  // TODO: número vira Number; rótulo vira symbols[rótulo]; desconhecido vira null\n  return null;\n}\n",
+      "solutionCheck": "`pass1` devolve `{ LOOP: 0, END: 6 }` para o laço de quatro linhas; `twoPass` resolve `JZ R1, END` para 6 e `JMP LOOP` para 0; salto para rótulo inexistente devolve erro com o nome do símbolo; rótulo repetido devolve `duplicate label`.",
+      "tests": [
+        {
+          "name": "rótulo de trás mora no endereço 0",
+          "input": "pass1(\"LOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").symbols.LOOP",
+          "expected": "0"
+        },
+        {
+          "name": "rótulo da frente mora no endereço 6",
+          "input": "pass1(\"LOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").symbols.END",
+          "expected": "6"
+        },
+        {
+          "name": "salto condicional para a frente resolvido",
+          "input": "twoPass(\"LOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").code[1].arg",
+          "expected": "6"
+        },
+        {
+          "name": "salto para trás resolvido",
+          "input": "twoPass(\"LOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").code[2].arg",
+          "expected": "0"
+        },
+        {
+          "name": "tamanho do programa em bytes",
+          "input": "twoPass(\"LOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").size",
+          "expected": "8"
+        },
+        {
+          "name": "salto para a frente numa linha só",
+          "input": "twoPass(\"      JMP END\\n      LOAD R1, 7\\nEND:  HALT\").code[0].arg",
+          "expected": "4"
+        },
+        {
+          "name": "símbolo indefinido vira erro",
+          "input": "twoPass(\"      JMP FIM\\n      HALT\").error",
+          "expected": "\"unknown symbol: FIM\""
+        },
+        {
+          "name": "rótulo repetido vira erro",
+          "input": "twoPass(\"LOOP: NOP\\nLOOP: HALT\").error",
+          "expected": "\"duplicate label: LOOP\""
+        },
+        {
+          "name": "comentário não vira rótulo",
+          "input": "Object.keys(pass1(\"; cabeçalho\\n      LOAD R1, 2   ; dois na mão\\n      HALT\").symbols).length",
+          "expected": "0"
+        },
+        {
+          "name": "registrador sai como número",
+          "input": "twoPass(\"LOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").code[0].reg",
+          "expected": "1"
+        }
+      ]
+    }
+  },
+  "montador-projeto": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "projeto",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Sem montador, o programa entrava na máquina como número: chaves no painel, teclado hexadecimal ou cartão perfurado. Cada byte era uma decisão do programador, e não havia nome nenhum para consultar quando o salto caía no lugar errado.",
+        "en": "Without an assembler, the program entered the machine as a number: switches on the panel, hex keypad or punched card. Every byte was a decision by the programmer, and there was no name to consult when the jump landed in the wrong place."
+      },
+      "pain": {
+        "pt": "A dor era o custo da edição. Mudar uma instrução no começo exigia recalcular cada endereço seguinte, e um erro de um byte só aparecia quando o programa travava ou entrava em laço. Em máquinas pequenas, o montador era a diferença entre programar e digitar.",
+        "en": "The pain was the cost of editing. Changing one instruction at the top meant recomputing every later address, and a one-byte mistake only showed when the program hung or looped. On small machines, the assembler was the difference between programming and typing."
+      },
+      "invention": {
+        "pt": "O montador transformou o trabalho em duas passadas mais uma tabela. O programador escreve nomes, o programa conta bytes e resolve endereços, e a listagem com endereço, bytes e fonte permite conferir linha por linha. Escrever o próprio montador é o teste final de que a conta foi entendida.",
+        "en": "The assembler turned the work into two passes plus one table. The programmer writes names, the program counts bytes and resolves addresses, and the listing with address, bytes and source lets anyone check line by line. Writing your own assembler is the final test that the arithmetic was understood."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "montador-completo-opcode-com-registrador-constante-e-direcao-de-dado",
+      "goal": {
+        "pt": "Fechar o ciclo do campo: escrever o montador inteiro, com constantes, dados e erros, e provar o resultado desmontando e executando os bytes.",
+        "en": "Close the field cycle: write the whole assembler, with constants, data and errors, and prove the result by disassembling and executing the bytes."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de ligador, relocação nem formato ELF sem avisar. Quero revisar o meu montador de cem linhas como um contrato: tabela de opcodes, registrador nos bits baixos, rótulo em bytes, constante substituída, `.word` de um byte. Depois aponte três programas de teste que eu deveria ter escrito e que não estão no enunciado, com o erro que cada um pega.",
+        "en": "I have studied: {blocos}. Do not bring up linkers, relocation or ELF format without warning. I want to review my hundred-line assembler as a contract: opcode table, register in the low bits, label in bytes, constant substituted, one-byte `.word`. Then point out three test programs I should have written that are not in the prompt, with the mistake each one catches."
+      },
+      "pitfalls": {
+        "pt": [
+          "Aceitar mnemônico desconhecido e emitir `NOP`, escondendo o erro até a execução.",
+          "Tratar `.word` como instrução de dois bytes e deslocar todos os rótulos seguintes.",
+          "Testar só programas que montam, sem nenhum caso de erro esperado."
+        ],
+        "en": [
+          "Accepting an unknown mnemonic and emitting `NOP`, hiding the error until execution.",
+          "Treating `.word` as a two-byte instruction and shifting every later label.",
+          "Testing only programs that assemble, with no expected-error case at all."
+        ]
+      },
+      "verifyCommand": "node -e \"const a=require('./assemble');const p='LOAD R1, 3\\nLOOP: SUB R1, 1\\nJZ R1, END\\nJMP LOOP\\nEND: HALT';const r=a.assemble(p);console.log(r.bytes.join(','), JSON.stringify(r.symbols))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Cem linhas: `assemble` do texto ao byte",
+        "en": "One hundred lines: `assemble` from text to byte"
+      },
+      "prompt": {
+        "pt": "Complete `assemble(source)` para devolver `{ bytes, symbols }`. Cada instrução ocupa 2 bytes, com o registrador somado ao opcode (`LOAD` `0x10` a `0x13`, `STORE` `0x20` a `0x23`, `ADD` `0x30`, `SUB` `0x40`, `JZ` `0x50`); `HALT` é `0x00`, `NOP` é `0x01` e `JMP` é `0x60`. Aceite comentário com `;`, rótulo com `:`, constante `N = 3` (sem ocupar byte) e `.word` de um byte. Erro vira `{ error }`, com o nome do símbolo.",
+        "en": "Complete `assemble(source)` to return `{ bytes, symbols }`. Every instruction takes 2 bytes, with the register added to the opcode (`LOAD` `0x10` to `0x13`, `STORE` `0x20` to `0x23`, `ADD` `0x30`, `SUB` `0x40`, `JZ` `0x50`); `HALT` is `0x00`, `NOP` is `0x01` and `JMP` is `0x60`. Accept `;` comments, `:` labels, `N = 3` constants (taking no byte) and one-byte `.word`. An error becomes `{ error }`, carrying the symbol name."
+      },
+      "starterCode": "// assemble.js: texto com rótulos entra, bytes saem\nconst OPCODES = {\n  HALT: 0x00, NOP: 0x01, LOAD: 0x10, STORE: 0x20,\n  ADD: 0x30, SUB: 0x40, JZ: 0x50, JMP: 0x60\n};\nconst NEEDS_REG = ['LOAD', 'STORE', 'ADD', 'SUB', 'JZ'];\n\nfunction strip(raw) {\n  const cut = raw.indexOf(';');\n  return (cut < 0 ? raw : raw.slice(0, cut)).trim();\n}\n\nfunction rows(source) {\n  const out = [];\n  for (const raw of source.split('\\n')) {\n    let line = strip(raw);\n    if (!line) continue;\n    let label = null;\n    const colon = line.indexOf(':');\n    if (colon >= 0) {\n      label = line.slice(0, colon).trim();\n      line = line.slice(colon + 1).trim();\n    }\n    if (!line) { out.push({ label, op: null, args: [] }); continue; }\n    const parts = line.replace(/,/g, ' ').split(/\\s+/).filter(Boolean);\n    out.push({ label, op: parts[0], args: parts.slice(1) });\n  }\n  return out;\n}\n\nfunction assemble(source) {\n  // TODO: primeira volta — constantes (N = 3) e rótulos com o endereço corrente\n  // TODO: segunda volta — opcode (com o registrador somado) + operando em bytes\n  // Devolva { bytes, symbols } ou { error }\n  return { bytes: [], symbols: {} };\n}\n",
+      "solutionCheck": "O laço de cinco linhas monta `[17,3,65,1,81,8,96,2,0,0]` com `{ LOOP: 2, END: 8 }`; o salto condicional para frente monta `[81,4,17,7,0,0]`; `N = 3` some do código e aparece só no operando; `.word` ocupa um byte; símbolo ausente e rótulo repetido devolvem erro com o nome.",
+      "tests": [
+        {
+          "name": "rótulo do laço no endereço 2",
+          "input": "assemble(\"      LOAD R1, 3\\nLOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").symbols.LOOP",
+          "expected": "2"
+        },
+        {
+          "name": "rótulo do fim no endereço 8",
+          "input": "assemble(\"      LOAD R1, 3\\nLOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").symbols.END",
+          "expected": "8"
+        },
+        {
+          "name": "bytes do laço com salto para trás",
+          "input": "assemble(\"      LOAD R1, 3\\nLOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").bytes",
+          "expected": "[17,3,65,1,81,8,96,2,0,0]"
+        },
+        {
+          "name": "salto condicional para a frente",
+          "input": "assemble(\"      JZ R1, FIM\\n      LOAD R1, 7\\nFIM:  HALT\").bytes",
+          "expected": "[81,4,17,7,0,0]"
+        },
+        {
+          "name": "constante substituída na carga",
+          "input": "assemble(\"N = 3\\n      LOAD R1, N\\n      STORE R1, N\\n      HALT\").bytes",
+          "expected": "[17,3,33,3,0,0]"
+        },
+        {
+          "name": "dados ocupam um byte cada",
+          "input": "assemble(\"TABLE: .word 7\\n       .word 9\\n       HALT\").bytes",
+          "expected": "[7,9,0,0]"
+        },
+        {
+          "name": "rótulo aponta para o dado",
+          "input": "assemble(\"TABLE: .word 7\\n       .word 9\\n       HALT\").symbols.TABLE",
+          "expected": "0"
+        },
+        {
+          "name": "símbolo indefinido vira erro",
+          "input": "assemble(\"      JMP FIM\\n      HALT\").error",
+          "expected": "\"unknown symbol: FIM\""
+        },
+        {
+          "name": "rótulo repetido vira erro",
+          "input": "assemble(\"LOOP: NOP\\nLOOP: HALT\").error",
+          "expected": "\"duplicate label: LOOP\""
+        },
+        {
+          "name": "programa de dois saltos tem dez bytes",
+          "input": "assemble(\"      LOAD R1, 3\\nLOOP: SUB R1, 1\\n      JZ R1, END\\n      JMP LOOP\\nEND:  HALT\").bytes.length",
+          "expected": "10"
+        }
+      ]
     }
   }
 }

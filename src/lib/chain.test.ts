@@ -52,6 +52,16 @@ describe('chain', () => {
     }
   });
 
+  it('assembly-montador costura oito blocos em quatro estações', () => {
+    const field = FIELDS.find((f) => f.id === 'assembly-montador')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([2, 3, 1, 2]);
+    expect(trilhas.map((t) => t.to)).toEqual([2, 5, 6, 8]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[0].blockIds).toEqual(['assembly-riscv', 'mnemonicos-wilkes']);
+    expect(trilhas[3].blockIds).toEqual(['montador-por-dentro', 'montador-projeto']);
+  });
+
   it('os níveis costuram os 28 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

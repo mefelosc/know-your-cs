@@ -236,6 +236,32 @@ describe('curriculum integrity', () => {
     expect(pc('boot-kernel')).toContain('primeiro-programa-binario');
   });
 
+  it('assembly-montador fecha a Parte 2 em oito blocos (B18–B19)', () => {
+    const f = langs.pt.find((a) => a.id === 'assembly-montador')!;
+    const ids = [
+      'assembly-riscv', 'mnemonicos-wilkes', 'modos-enderecamento',
+      'registradores-pilha-chamadas', 'convencao-de-chamadas',
+      'interrupcoes-excecoes', 'montador-por-dentro', 'montador-projeto'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'assembly-montador')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // do número ao nome: Wilkes vem depois do assembly e antes do endereço
+    expect(pc('assembly-riscv')).toContain('codigo-maquina-encoding');
+    expect(pc('mnemonicos-wilkes')).toContain('assembly-riscv');
+    expect(pc('modos-enderecamento')).toContain('mnemonicos-wilkes');
+    // o montador fecha o campo: interrupções -> duas passadas -> projeto
+    expect(pc('montador-por-dentro')).toContain('interrupcoes-excecoes');
+    expect(pc('montador-projeto')).toContain('montador-por-dentro');
+    for (const id of ids) {
+      expect(f.blocks.find((b) => b.id === id)!.kind, id).toBeTruthy();
+      expect(f.blocks.find((b) => b.id === id)!.layer, id).toBe(4);
+      expect(f.blocks.find((b) => b.id === id)!.asOf, id).toBe('2026-12');
+    }
+    expect(f.blocks.find((b) => b.id === 'montador-projeto')!.kind).toBe('projeto');
+    expect(f.blocks.find((b) => b.id === 'mnemonicos-wilkes')!.kind).toBe('ideia');
+  });
+
   it('C7 is the 12-block database field, model before SQL (7A)', () => {
     const c7 = langs.pt.find((a) => a.id === 'c7')!;
     const ids = [
