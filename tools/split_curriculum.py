@@ -11,7 +11,10 @@ para testes e ferramentas):
      id, areaId, title, why, explainPrompt, depth, cover, requires, buildsOn e as CONTAGENS
      de vídeos/leituras/livros (o progresso depende dessas contagens, não das listas).
   2) static/dados/t/<id>.json — payload do bloco com os DOIS idiomas:
-     {"pt": {content, quiz, videos, readings, books}, "en": {...}}
+     {"pt": {content, quiz, videos, readings, books, v3?}, "en": {...}, "v3"?}
+     O `v3` do topo traz os metadados v3 completos (predecessor, rebuild, aiLab),
+     que são language-neutral; o `v3` de cada idioma traz só o recorte estrutural
+     (layer, kind, part, era, asOf, mathRole, livro-razão de caixas-pretas).
 
 Assim o cliente baixa `~25 KB` ao abrir um bloco (não 8 MB), e trocar de idioma nesse
 bloco não custa requisição nova. Idempotente: pode rodar quantas vezes quiser.
@@ -25,10 +28,17 @@ DATA = ROOT / "data"
 OUT_LIB = ROOT / "src" / "lib" / "dados"
 OUT_TOPICS = ROOT / "static" / "dados" / "t"
 KEEP = ("id", "areaId", "title", "why", "explainPrompt", "depth", "cover", "requires", "buildsOn")
+# Metodologia v3 (docs/metodologia-v3.md): o índice leve leva o recorte estrutural;
+# o payload do bloco leva o recorte + os textos completos no topo.
+V3_INDEX = ("layer", "kind", "part", "era", "asOf", "mathRole", "blackBoxesOpened", "blackBoxesPaid")
+V3_FULL = V3_INDEX + ("predecessor", "rebuild", "aiLab")
 
 
 def slim_block(b: dict) -> dict:
     out = {k: b.get(k) for k in KEEP if k in b}
+    for k in V3_INDEX:
+        if k in b:
+            out[k] = b[k]
     out["nv"] = len(b.get("videos") or [])
     out["nr"] = len(b.get("readings") or [])
     out["nb"] = len(b.get("books") or [])
@@ -71,6 +81,13 @@ def main() -> None:
                 "readings": b.get("readings") or [],
                 "books": b.get("books") or [],
             }
+            slim_v3 = {k: b[k] for k in V3_INDEX if k in b}
+            if slim_v3:
+                payload[l]["v3"] = slim_v3
+        block_pt = index_by_lang["pt"][bid]
+        full_v3 = {k: block_pt[k] for k in V3_FULL if k in block_pt}
+        if full_v3:
+            payload["v3"] = full_v3
         (OUT_TOPICS / f"{bid}.json").write_text(
             json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
         )

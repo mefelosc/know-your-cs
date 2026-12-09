@@ -1,10 +1,15 @@
 """Curriculum maintenance (one-shot, re-runnable).
 
 Merges data/articles.{pt,en}.json + data/quiz-v2.{pt,en}.json +
-data/videos.{pt,en}.json + data/covers.json into
+data/videos.{pt,en}.json + data/covers.json + data/v3-meta.json into
 data/curriculum.{pt,en}.json, and seeded-shuffles
 the options of every quiz NOT covered by quiz-v2 (same permutation in
 pt/en, since question ids are stable across languages).
+
+data/v3-meta.json é o sidecar dos metadados estruturais da metodologia v3
+(layer, kind, part, era, asOf, predecessor, rebuild, aiLab, livro-razão de
+caixas-pretas). Ele é language-neutral: a mesma entrada entra nos dois
+currículos. Blocos sem entrada ficam sem nenhum campo v3 — retrocompatível.
 
 Run:  python3 tools/apply_curriculum.py
 """
@@ -79,6 +84,41 @@ def apply_requires(curriculum: list, lang: str) -> None:
             if indeg[nxt] == 0:
                 queue.append(nxt)
     assert seen == len(order), "ciclo em requires!"
+
+
+def apply_v3_meta(curriculum: list) -> int:
+    """Funde data/v3-meta.json no currículo (metodologia v3, docs/metodologia-v3.md).
+
+    Idempotente: todo campo v3 é apagado e reescrito a partir do sidecar, então
+    rodar duas vezes gera diff zero e remover uma entrada do sidecar limpa o
+    currículo. Chave desconhecida = erro (evita metadado órfão).
+    """
+    V3_KEYS = (
+        "layer", "part", "kind", "era", "asOf", "mathRole",
+        "blackBoxesOpened", "blackBoxesPaid",
+        "predecessor", "rebuild", "aiLab",
+    )
+    path = ROOT / "data" / "v3-meta.json"
+    meta = json.loads(path.read_text()) if path.exists() else {}
+    ids = {t["id"] for area in curriculum for t in area["blocks"]}
+    unknown = sorted(set(meta) - ids)
+    assert not unknown, f"v3-meta para blocos inexistentes: {unknown}"
+    n = 0
+    for area in curriculum:
+        for block in area["blocks"]:
+            for key in V3_KEYS:
+                block.pop(key, None)
+            entry = meta.get(block["id"])
+            if entry is None:
+                continue
+            assert isinstance(entry, dict), f"v3-meta inválido em {block['id']}"
+            extra = sorted(set(entry) - set(V3_KEYS))
+            assert not extra, f"v3-meta com chave extra em {block['id']}: {extra}"
+            for key in V3_KEYS:
+                if key in entry:
+                    block[key] = entry[key]
+            n += 1
+    return n
 
 
 def check_no_duplicate_resources(curriculum: list, lang: str) -> None:
@@ -199,6 +239,7 @@ def main() -> None:
                 apply_perm(q, seeded_perm(q["id"], f"#{attempt}"))
                 n_shuffled += 1
 
+        n_v3 = apply_v3_meta(curriculum)
         apply_requires(curriculum, lang)
         check_no_duplicate_resources(curriculum, lang)
         cur_path.write_text(
@@ -211,7 +252,8 @@ def main() -> None:
                 for q in block["quiz"]:
                     dist[q["correctIndex"]] += 1
         print(f"[{lang}] articles={n_articles} rewritten={n_rewritten} "
-              f"shuffled={n_shuffled} videos={n_videos} covers={n_covers} correctIndex dist={dist}")
+              f"shuffled={n_shuffled} videos={n_videos} covers={n_covers} v3={n_v3} "
+              f"correctIndex dist={dist}")
 
 
 if __name__ == "__main__":
