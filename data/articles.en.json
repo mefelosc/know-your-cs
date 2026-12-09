@@ -80139,5 +80139,755 @@
       "title": "The trade that does not close",
       "text": "At depth 2, parity of n wires needs 2 to the n minus 1 minterms, each with n minus 1 AND gates. At logarithmic depth, an XOR tree does it with 5 times n minus 1 gates. The trade between depth and size is real and measurable, and what Håstad proves is that it has a floor: at constant depth the size is exponential, however many gates you are willing to buy."
     }
+  ],
+  "otimizacao-de-compilador": [
+    {
+      "type": "lede",
+      "text": "The same algorithm, written twice with one variable of difference, can run ten times faster. The culprit is rarely the algorithm and almost always what the [compiler](https://en.wikipedia.org/wiki/Optimizing_compiler) managed to prove about your code before emitting instructions. Optimization is a sequence of rewrites that exchange the program for another one returning the same value, and each rewrite needs a small proof that the exchange is safe. When the proof is relaxed, the program gets faster and the debugger stops finding your variables."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: generated code wastes registers and repeats work",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: IR, passes, fixed point and graph coloring",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: fold, remove dead code and prove the value did not change",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: -O2, debugging, security and ML",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from Fortran to the interference graph"
+    },
+    {
+      "type": "paragraph",
+      "text": "The 1957 Fortran compiler did more than translate. Because John Backus's team wanted generated code to approach hand-written assembly, the compiler had to choose registers and avoid repeated calculations. The idea that compiling includes improving was born there, and not as a luxury: it was the condition for anyone to stop writing assembly."
+    },
+    {
+      "type": "paragraph",
+      "text": "Through the 1960s and 1970s the subject gained structure. Frances Allen described control flow analysis and showed how to represent a program as a graph of basic blocks; John Cocke formalized common subexpression elimination and code motion; the concept of an intermediate representation became the place where passes run, independent of the machine. Optimization stopped being a compiler trick and became a discipline with proofs."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1982 Gregory Chaitin published the idea that became standard: each value in the program is a vertex, an edge joins values that are live at the same time, and [allocating registers](https://en.wikipedia.org/wiki/Register_allocation) is coloring the graph with k colors. If the graph does not fit in k colors, some variable goes to memory, and that is the spill. The same technique, with coalescing improvements, is in the compilers you use today."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: IR, passes and the register bill"
+    },
+    {
+      "type": "paragraph",
+      "text": "An intermediate representation is the program written in a way the compiler likes: three-address instructions, each with at most one operation, and a name for every value. SSA adds one rule, each name is defined exactly once, and with that the use-def analysis becomes trivial. That is why LLVM, MLIR and GPU compilers use SSA: the flow graph becomes explicit and the passes become local."
+    },
+    {
+      "type": "paragraph",
+      "text": "Passes are organized by scope. Constant folding resolves what is already a number; propagation replaces uses of a variable by the value it provably has; dead code elimination removes instructions whose result nobody uses; inlining swaps a call for the function body, paying in size to gain in specialization. Each one is a rewrite that preserves the value, and the pipeline runs to a fixed point, because one pass opens an opportunity for the next."
+    },
+    {
+      "type": "paragraph",
+      "text": "In the end, live values must fit in registers. The interference graph has one vertex per value and an edge between values that coexist; graph coloring with k colors is the allocation, and whatever does not fit becomes a memory access. The problem is NP-hard in general, so compilers use greedy heuristics in Welsh-Powell order, which is exactly what the playground implements."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/3-colouring_of_Petersen_graph.svg/960px-3-colouring_of_Petersen_graph.svg.png",
+      "alt": "Petersen graph with its ten vertices coloured in three colours, with no edge between vertices of the same colour",
+      "caption": "Each vertex is a live value, each edge a coexistence, each colour a register. If two variables overlap in time they cannot share a register, and that constraint is what colouring either solves or reports as a spill.",
+      "credit": "Wikimedia Commons, Petersen graph colored with three colors, CC0",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:3-colouring_of_Petersen_graph.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "The part almost nobody mentions is the price. Every pass depends on an analysis that costs compile time, and the pipeline needs a fixed point that may not converge on large code. That is why -O0 and -O2 differ, and why building with -O3 and link time optimization takes minutes. The compiler is not being lazy, it is spending time proving the exchange is safe, and the proof only covers what the language defines. Where there is undefined behaviour, there is no proof to make."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1957",
+          "title": "Fortran and the compiler that improves",
+          "text": "Backus's team delivers generated code close to hand-written assembly, and optimization becomes part of the compiler contract."
+        },
+        {
+          "year": "1970",
+          "title": "Data flow becomes a discipline",
+          "text": "Allen, Cocke and others formalize basic blocks, data-flow analysis and common subexpression elimination, with preservation proofs."
+        },
+        {
+          "year": "1982",
+          "title": "Chaitin and coloring",
+          "text": "Register allocation becomes graph coloring, and spilling stops being a hack to become a predicted case of the algorithm."
+        },
+        {
+          "year": "2005",
+          "title": "CompCert and the machine-checked proof",
+          "text": "Leroy presents a C compiler with semantics preservation proved in Coq, showing optimization and proof are compatible."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: fold, remove and check the value"
+    },
+    {
+      "type": "paragraph",
+      "text": "The experiment is the whole pipeline in miniature. The program is an AST with numbers, variables, operations, calls and let. `dobrar` resolves operations between numbers; `simplificar` applies identities such as adding zero and multiplying by one; `mortos` removes the let whose name does not appear in the body; `inlinar` replaces the call by the body when the function is small. The pipeline runs all four in sequence until the AST stops changing."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Four passes, one invariant: the value must not change.\nimport json\n\n\ndef const(no):\n    if no[\"k\"] == \"num\":\n        return no[\"v\"]\n    if no[\"k\"] == \"bin\":\n        a, b = const(no[\"a\"]), const(no[\"b\"])\n        if a is None or b is None:\n            return None\n        return {\"+\": a + b, \"-\": a - b, \"*\": a * b}.get(no[\"op\"])\n\n\ndef dobrar(no):\n    if no[\"k\"] in (\"num\", \"var\"):\n        return no\n    if no[\"k\"] == \"bin\":\n        no = {\"k\": \"bin\", \"op\": no[\"op\"], \"a\": dobrar(no[\"a\"]), \"b\": dobrar(no[\"b\"])}\n        valor = const(no)\n        return {\"k\": \"num\", \"v\": valor} if valor is not None else no\n    return no\n\n\ndef avaliar(no, env):\n    if no[\"k\"] == \"num\":\n        return no[\"v\"]\n    if no[\"k\"] == \"var\":\n        return env[no[\"nome\"]]\n    a, b = avaliar(no[\"a\"], env), avaliar(no[\"b\"], env)\n    if no[\"op\"] == \"+\":\n        return a + b\n    if no[\"op\"] == \"-\":\n        return a - b\n    if no[\"op\"] == \"*\":\n        return a * b\n    return a / b\n\n\nprograma = {\"k\": \"bin\", \"op\": \"+\",\n            \"a\": {\"k\": \"bin\", \"op\": \"*\", \"a\": {\"k\": \"num\", \"v\": 2}, \"b\": {\"k\": \"num\", \"v\": 3}},\n            \"b\": {\"k\": \"bin\", \"op\": \"*\", \"a\": {\"k\": \"var\", \"nome\": \"x\"},\n                  \"b\": {\"k\": \"num\", \"v\": 1}}}\n\notimizado = dobrar(programa)\nfor x in (0, 4, 7):\n    antes, depois = avaliar(programa, {\"x\": x}), avaliar(otimizado, {\"x\": x})\n    assert antes == depois, (x, antes, depois)\n    print(f\"x={x} antes={antes} depois={depois} no={json.dumps(otimizado)}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program prints the same value before and after, and the final AST has three nodes instead of seven. The assertion is what matters: no pass is worth anything if the value changes, and that is why every serious compiler ships an equivalence test suite, not only a speed one. The `assert` comparing the two ASTs is the toy version of what CompCert proves in Coq."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Graph coloring: live values as vertices, registers as colors.\ndef colorir(interferencia, k):\n    ordem = sorted(interferencia, key=lambda v: (-len(interferencia[v]), v))\n    cores, derramados = {}, []\n    for valor in ordem:\n        usadas = {cores[v] for v in interferencia[valor] if v in cores}\n        cor = next((c for c in range(k) if c not in usadas), None)\n        if cor is None:\n            derramados.append(valor)\n        else:\n            cores[valor] = cor\n    return cores, sorted(derramados)\n\n\ntriangulo = {\"a\": [\"b\", \"c\"], \"b\": [\"a\", \"c\"], \"c\": [\"a\", \"b\"], \"d\": []}\nfor k in (3, 2):\n    cores, derramados = colorir(triangulo, k)\n    print(f\"k={k} cores={cores} derramados={derramados}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "With three registers the whole triangle fits: a, b and c get different colors and d reuses a's color. With two, one vertex spills, and the program starts reading and writing memory at that point. The acceptance criterion is not a pretty coloring, it is validation: no edge may join two vertices of the same color, and that is what `valida` checks on every test run."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: -O2, debugging and security"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first application is the one you feel without seeing. -O2 turns on dozens of passes, and the gain comes less from exotic instructions than from simple things: the loop that does not need to be a loop, the variable that does not need to exist, the call that does not need to happen. When someone says \"the compiler already optimizes that\", they mean those three."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is debugging. In optimized code variables vanish, instruction order changes and the breakpoint lands on a line that does not correspond. That is why separate builds exist: -O0 -g to debug, -O2 without symbols to measure. Building with optimization and complaining that the [debugger](https://en.wikipedia.org/wiki/Debugger) is wrong is confusing the map with the terrain."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is security. An optimizer that assumes no undefined behaviour may remove a null check, and that removal is the basis of timing attacks on cryptographic code: the compiler sees a loop with a constant iteration count and turns it into something that leaks through the cache. Serious libraries use compiler barriers and constant-time tests to stop the pass."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is model compilation. XLA, TVM and graph compilers run the same four passes over an operation graph: they fold constants, fuse operators (the inlining equivalent), eliminate dead nodes and allocate buffers with coloring. Whoever understands the C pipeline understands the model one, with different names."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences about optimizing"
+    },
+    {
+      "type": "paragraph",
+      "text": "The four confusions below show up every time someone discovers the compiler edits code. The second one causes real bugs, because it involves [undefined behaviour](https://en.wikipedia.org/wiki/Undefined_behavior) and the license it grants the optimizer."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"Optimizing always makes the program faster\". Not always. Inlining grows code and hurts the instruction cache; vectorization can be slower for small inputs. That is why -Os exists, and why measuring first is mandatory.",
+        "\"If the compiler deleted the check, it has a bug\". It does not. If the path was undefined behaviour, the compiler may assume it never happens and remove everything that only serves it. The correct fix is code that does not depend on UB.",
+        "\"The code in the debugger is the code I wrote\". At -O2 it is not. Variables are eliminated, loops are unrolled, calls are inlined, and the line you see may not exist in any instruction.",
+        "\"Building with -O2 is always safe\". It is safe for programs without undefined behaviour. For code that relies on signed overflow, forbidden aliasing or out-of-bounds reads, optimization turns what worked by luck into a reproducible failure."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The useful conclusion is about contract. The compiler promises to preserve the defined behavior of your program, and nothing else. Everything you wrote outside the defined part is unguaranteed, and optimization is where that lack of guarantee shows up first. Whoever writes with that in mind gains speed without losing predictability."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the mini pipeline in a hundred lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground implements the whole pipeline and the allocation. `tamanho` counts nodes, `livres` collects free names, `constante` resolves a constant subtree, and `dobrar`, `simplificar`, `mortos` and `inlinar` are the four passes. `otimizar` repeats the sequence until the AST stabilizes and returns how many rounds were needed, which is a direct measure of the fixed point."
+    },
+    {
+      "type": "paragraph",
+      "text": "`simplificar` has a parameter that changes the story: with `ub: true`, x times zero becomes zero and x divided by x becomes one. With `ub: false`, both rules stay out, because infinity times zero is NaN and zero divided by zero is not one. The block's test compares `String(avaliar(...))` with NaN in the original and zero in the optimized version, the shortest demonstration that the UB license has a price."
+    },
+    {
+      "type": "paragraph",
+      "text": "`sethiUllman` computes how many registers the tree needs in the best evaluation order, `colorir` does the greedy coloring and `valida` checks that no edge joins equal colors. Start with the sum program and watch the AST shrink; then turn `ub` on and see the value differ at infinity; finally run the coloring with three and with two colors and watch the spill appear."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "pass",
+          "text": "A rewrite that walks the whole program and exchanges one construct for an equivalent one. The pipeline is a sequence of them up to the fixed point."
+        },
+        {
+          "term": "dead code",
+          "text": "An instruction whose result nobody uses. It can be removed without changing the value, as long as it has no side effect."
+        },
+        {
+          "term": "graph coloring",
+          "text": "Assigning colors to vertices so that neighbours never share one. With k colors it is the allocation of k registers."
+        },
+        {
+          "term": "SSA",
+          "text": "A form where each value is defined exactly once. It makes use-def explicit and simplifies almost every flow analysis."
+        },
+        {
+          "term": "undefined behaviour",
+          "text": "A situation where the language promises nothing. The optimizer may assume it never occurs, and that is what allows deleting checks."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "People",
+      "items": [
+        {
+          "name": "John Backus",
+          "years": "1924-2007",
+          "role": "Led Fortran",
+          "text": "The 1957 compiler had to optimize to convince programmers to leave assembly behind, and that decision created the field."
+        },
+        {
+          "name": "Frances Allen",
+          "years": "1932-2020",
+          "role": "Founded flow analysis",
+          "text": "Described control-flow graphs and loop optimization, and was the first woman to win the Turing Award, in 2006, for compiler work."
+        },
+        {
+          "name": "Gregory Chaitin",
+          "years": "b. 1947",
+          "role": "Mapped allocation to coloring",
+          "text": "In 1982 he showed that allocating registers is coloring an interference graph, and the heuristic became industry standard."
+        },
+        {
+          "name": "Xavier Leroy",
+          "years": "b. 1968",
+          "role": "Proved the compiler",
+          "text": "Led CompCert, a C compiler with semantics preservation proved in Coq, showing optimization and proof fit together."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Register Allocation using Graph Coloring",
+      "youtubeId": "eWp_-XCwN1A"
+    },
+    {
+      "type": "callout",
+      "title": "The account that closes",
+      "text": "Constant folding reduces (2*3)+(x*1) to 6+x, dead code elimination removes the let nobody uses, and inlining swaps a call for three nodes. None of those exchanges changes the value for defined inputs, and all of them change what the debugger shows. Optimization is safe to the extent your program avoids undefined behaviour, not to the extent the compiler is conservative."
+    }
+  ],
+  "verificacao-de-tipos-pratica": [
+    {
+      "type": "lede",
+      "text": "A type error is the only code review that happens before the program runs. It does not say your algorithm is wrong: it says one expression promises a type and delivers another, and it shows where the two promises meet. Whoever learns to read that sentence stops trying to silence the compiler and starts using the [type system](https://en.wikipedia.org/wiki/Type_system) as the partial proof that the program does what you think it does."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: the error appears far from the line that caused it",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: judgments, unification, variance and narrowing",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: read the error in four questions",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: refactoring, API design and gradual adoption",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from Russell's paradox to the compiler that complains"
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1903 Bertrand Russell showed that the set theory of the time contradicted itself: does the set of all sets that do not contain themselves contain itself? The way out, by Russell and Whitehead, was to stratify objects into types, each level with its membership rule. [Type theory](https://en.wikipedia.org/wiki/Type_theory) was born as a foundation for mathematics, not as a programming tool."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1940 Alonzo Church published the [simply typed lambda calculus](https://en.wikipedia.org/wiki/Simply_typed_lambda_calculus), and the application rule took the shape it still has: if f takes an A and returns a B, and x has type A, then f x has type B. In 1969 Roger Hindley described how to deduce those types without annotations by unifying equations between them; in 1978 Robin Milner took the idea into ML and added let-polymorphism, which lets the identity function serve any type."
+    },
+    {
+      "type": "paragraph",
+      "text": "From the 1980s the subject moved from logic into engineering. Cardelli and Wegner organized the taxonomy of languages; TypeScript brought structural types to JavaScript in 2012; [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) joined types with ownership and borrowing in 2015 and turned a whole class of memory error into a compile error. Gradual typing, formalized in the 2000s, allowed annotating one function at a time without rewriting the program. Today the question is not whether a language has types, but how much of your program they can prove before it runs."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: the typing judgment, unification and what variance decides"
+    },
+    {
+      "type": "paragraph",
+      "text": "A type system is a set of rules of the form premises above, conclusion below. The conclusion is a typing judgment, written as gamma proves e has type t, and the application rule is the most important: if the environment proves that f has type A to B and that x has type A, then f applied to x has type B. Reading a rule is reading a contract: everything above must hold for the line below to hold."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Type inference](https://en.wikipedia.org/wiki/Type_inference) turns those rules into an algorithm through unification. Each unknown becomes a type variable; each use generates an equation; unification solves the equations, binding variables to types until nothing is left, or failing when two different constants must be equal. The occurs check blocks the pathological case of a variable appearing inside its own value, which would make the type infinite."
+    },
+    {
+      "type": "paragraph",
+      "text": "Variance is the rule that decides when one type may replace another inside a constructor. In a function, the parameter is contravariant and the result is covariant: a function taking animal and returning dog fits where a function taking dog and returning animal is expected, and the reverse does not. Swapping the two is the error that produces a run-time failure even though the compiler approved, and it is why Java has a historic hole with arrays."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Eleventh_book_of_specimens_of_printing_types_and_every_requisite_for_typographical_uses_and_adornment_-_Manicules_%28p820%29.png/960px-Eleventh_book_of_specimens_of_printing_types_and_every_requisite_for_typographical_uses_and_adornment_-_Manicules_%28p820%29.png",
+      "alt": "Page of an old type catalogue with dozens of pointing hands, each in a different style",
+      "caption": "The pointing hand is the same gesture as the editor's squiggle: the text passes, and still something there needs attention. A good type error does exactly that, points at the expression and names the contract that broke.",
+      "credit": "Wikimedia Commons, page of a type catalogue with pointing hands, public domain",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Eleventh_book_of_specimens_of_printing_types_and_every_requisite_for_typographical_uses_and_adornment_-_Manicules_(p820).png"
+    },
+    {
+      "type": "paragraph",
+      "text": "Narrowing is the part that makes the system usable day to day. When you test whether a variable is of one type, the compiler starts assuming that type inside the branch, and a union collapses to a single member. That is what lets you call a method after checking that the value is not null, without spreading casts through the code. Without narrowing types would be decorative; with it, they are a flow tool."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1903",
+          "title": "Russell and the paradox",
+          "text": "The foundations crisis forces stratification into types, and type theory is born as a mathematical answer, not as a language feature."
+        },
+        {
+          "year": "1940",
+          "title": "Church and the typed lambda",
+          "text": "The application rule takes its current shape: a function from A to B applied to A returns B, with proof instead of a guess."
+        },
+        {
+          "year": "1978",
+          "title": "Milner and algorithm W",
+          "text": "ML shows types can be inferred with no annotations and still be polymorphic at let, and inference becomes an industry standard."
+        },
+        {
+          "year": "2012",
+          "title": "TypeScript and structural types",
+          "text": "Types enter JavaScript without a mandatory compiler, and checking learns to live with untyped code in the same file."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: read the error in four questions"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every type message, in any language, answers the same four questions. What is the expected type? What is the obtained type? Which subexpression produced the obtained one? And why should the two be equal here? When the message does not answer the third, it is pointing at the symptom rather than the cause, and that is when the error looks impossible to find."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Unification in twenty lines: the core of every type checker.\ndef aplicar(t, subst):\n    if isinstance(t, str):\n        return t\n    if t[0] == \"var\":\n        return aplicar(subst[t[1]], subst) if t[1] in subst else t\n    return (\"fn\", aplicar(t[1], subst), aplicar(t[2], subst))\n\n\ndef unificar(a, b, subst):\n    a, b = aplicar(a, subst), aplicar(b, subst)\n    if a == b:\n        return subst\n    if isinstance(a, tuple) and a[0] == \"var\":\n        subst = dict(subst)\n        subst[a[1]] = b\n        return subst\n    if isinstance(b, tuple) and b[0] == \"var\":\n        return unificar(b, a, subst)\n    if isinstance(a, tuple) and isinstance(b, tuple):\n        subst = unificar(a[1], b[1], subst)\n        return unificar(a[2], b[2], subst)\n    raise ValueError(f\"esperava {a} e veio {b}\")\n\n\nidentidade = (\"fn\", (\"var\", \"a\"), (\"var\", \"a\"))\nresultado = unificar(identidade, (\"fn\", \"int\", (\"var\", \"b\")), {})\nprint(\"substituicao:\", resultado)\nprint(\"identidade aplicada a int:\", aplicar(identidade, resultado))\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program unifies the identity function with a function taking int, and the resulting substitution binds variable a to int. That is the heart of every checker: no magic, only equations, and the order in which you solve them changes the error message, not the result. The `raise` at the end is the E001 that shows up in the playground, with the sentence you have seen a thousand times: expected one type and got another."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Variance in one table: parameters flip, results follow.\ndef compativel(sub, sup, hierarquia):\n    if isinstance(sub, str) or isinstance(sup, str):\n        return sub == sup or sup in hierarquia.get(sub, ())\n    if sub[0] != sup[0]:\n        return False\n    if sub[0] == \"fn\":\n        # parameter contravariant, result covariant\n        return compativel(sup[1], sub[1], hierarquia) and compativel(sub[2], sup[2], hierarquia)\n    return True\n\n\nhierarquia = {\"cachorro\": (\"animal\",), \"gato\": (\"animal\",)}\nf_animal_cachorro = (\"fn\", \"animal\", \"cachorro\")\nf_cachorro_animal = (\"fn\", \"cachorro\", \"animal\")\nprint(compativel(f_animal_cachorro, f_cachorro_animal, hierarquia))\nprint(compativel(f_cachorro_animal, f_animal_cachorro, hierarquia))\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first line prints True and the second False, and the asymmetry is variance. The function that accepts more and returns less fits in place of the one that accepts less and returns more; the reverse would break the caller, because it would pass an animal where the function only understands a dog. Keeping that rule in mind solves most type errors that feel unfair."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: refactoring, design and adoption"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first application is refactoring without fear. Renaming a field, changing a function signature or swapping one type for another is safe to the extent the compiler points at every use. In an untyped language refactoring is textual search with hope; with types it is a list of errors you resolve until it is empty."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is API design. The practical rule is to make illegal states unrepresentable: instead of two optional fields that should never be filled at once, a sum type with two cases. The compiler then charges you for handling each case, and the bug that would come from forgetting one stops compiling."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is performance, and it has two sides. In a statically typed language with monomorphization, the compiler emits a specialized version per type and pays no dynamic dispatch; in a dynamic language with gradual typing, annotations serve the tool and the experimental optimizer, but the cost stays in the runtime. Knowing which of the two you have changes the expectation."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is adoption. Gradual typing exists so you can annotate one function at a time, and `Any` is the valve that lets you live with old code. The valve is necessary and dangerous: each `Any` turns off checking at that point and in everything that depends on it, and the map of where it is off is the real measure of the codebase's maturity."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences about types"
+    },
+    {
+      "type": "paragraph",
+      "text": "The four sentences below appear in code review and architecture discussion. The first is the most seductive, because it is almost true, and the second causes the most production bugs."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"If it compiles, it is correct\". It is not. The type proves local invariants about the shape of the data, not about what the program does with it. A function returning twice what it should has the right type and the wrong result.",
+        "\"TypeScript is safe at run time\". It is not. Checking disappears in the build, and an any coming from JSON, an untyped library or a cast breaks the guarantee. The type protects the code you wrote, not the data that arrives.",
+        "\"any solves it\". It solves the error and turns off the proof. Each any is a hole through which any value passes, and the cost shows up far away, where someone trusts the type any promised.",
+        "\"Covariant arrays are safe\". They are not. If Cat is Animal and you treat a list of Cat as a list of Animal, someone can insert a Dog into it, and the error only appears on read. Java has that hole and pays with a run-time exception."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The useful conclusion is about what to ask of the system. Ask it to make the invalid state impossible to represent, not to guess your intent. Ask for messages with expected, obtained and location, not messages that only say something failed. And remember that the proof ends where external data begins: at the boundary, validate again."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the checker in a hundred lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground implements a small checker with unification and diagnostics. `mostrar` prints types in compiler format, `aplicar` resolves substitutions, `ocorre` does the occurs check and `unificar` returns a new substitution or throws an error with a code. `generalizar` and `instanciar` provide let-polymorphism, and `inferir` walks the AST handling each construct."
+    },
+    {
+      "type": "paragraph",
+      "text": "`estreitar` takes a union and a type test and returns the positive or negative branch, which is the formal version of what TypeScript does with typeof and Rust does with match. `ehSubtipo` and `ehCompativel` implement the nominal hierarchy and variance, and `verificar` turns exceptions into data: a type or a diagnostic with code, location and message, never a crash."
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with identity and watch the type with a variable appear; apply it to a number and to a boolean and observe the substitution. Then build the sum of a string with a number, see E001, and swap the operand order to watch the message change. Finally test the composition of f with f: the type that comes out is the one in the theory, and it proves the algorithm is not guessing."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "typing judgment",
+          "text": "The claim that an expression has a certain type in an environment. The rules say how to deduce one judgment from others."
+        },
+        {
+          "term": "unification",
+          "text": "Solving equations between types by binding variables until only constants remain. It is the engine of inference and the source of the expected versus obtained message."
+        },
+        {
+          "term": "variance",
+          "text": "The substitution rule inside a type constructor. A function parameter is contravariant, the result is covariant."
+        },
+        {
+          "term": "narrowing",
+          "text": "Assuming a more specific type inside a branch after a test. It is what lets you use a value without an explicit cast."
+        },
+        {
+          "term": "gradual typing",
+          "text": "Mixing checked and unchecked parts in the same program. The valve is the dynamic type, which turns off the proof at that point."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "People",
+      "items": [
+        {
+          "name": "Bertrand Russell",
+          "years": "1872-1970",
+          "role": "Opened the foundations crisis",
+          "text": "In 1903 he showed the paradox that broke naive set theory, and stratification into types was the way out he and Whitehead proposed."
+        },
+        {
+          "name": "Alonzo Church",
+          "years": "1903-1995",
+          "role": "Typed the lambda calculus",
+          "text": "In 1940 he defined the simply typed lambda calculus, with the application rule every checker implements today."
+        },
+        {
+          "name": "Robin Milner",
+          "years": "1934-2010",
+          "role": "Brought inference into practice",
+          "text": "In 1978 he described ML inference with algorithm W and let-polymorphism, and won the Turing Award in 1991 for work on languages."
+        },
+        {
+          "name": "Benjamin Pierce",
+          "years": "b. 1964",
+          "role": "Organized how the subject is taught",
+          "text": "Wrote Types and Programming Languages, the book that turned typing rules into readable course material and became the standard reference."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Propositions as Types - Computerphile",
+      "youtubeId": "SknxggwRPzU"
+    },
+    {
+      "type": "callout",
+      "title": "The proof that ends at the boundary",
+      "text": "The type guarantees that, if the data coming in respects the contract, what comes out also respects it. It does not guarantee that the incoming data respects anything: JSON, files and network responses arrive with no type at all. So the practical rule is to validate at the boundary and trust the type inside, not the other way round."
+    }
+  ],
+  "interpretador-proprio": [
+    {
+      "type": "lede",
+      "text": "Every interpreter is the same thing: a program that reads text, turns it into a tree and walks the tree returning values. You use at least four of them a day, in the browser console, in the terminal, in the framework template and in the project's configuration file. Building a small one, with a [lexer](https://en.wikipedia.org/wiki/Lexical_analysis), a recursive descent parser and an evaluator with lexical scope, is the shortest path to understanding all the others."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: every change cost a compile round",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Inside: tokens, tree, environment and closures",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: tokenise, parse and evaluate in Python",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: JSON, templates, DSLs and lint",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from Lisp's eval to Crafting Interpreters"
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1958 John McCarthy published [Lisp](https://en.wikipedia.org/wiki/Lisp_(programming_language)), and the language carried an idea that became architecture: the program is a list, the list is data, and a function called eval walks the list returning a value. Interpreting stopped being an implementation detail and became the definition of the language itself. Everything since is a variation on that cycle."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1964 Kemeny and Kurtz shipped BASIC at Dartmouth with a declared goal: a student should write and run a program in the same session. The line-by-line interpreter was the condition, not the optimisation. In the 1970s Pascal became p-code, a portable bytecode, and the idea of compiling to an imaginary machine and interpreting that machine separated from the tree-walking evaluator."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1995 the JVM took bytecode to the centre of the corporate world with the promise of write once, run anywhere. In 2021 Robert Nystrom published Crafting Interpreters, which teaches the subject by building two complete interpreters for the same language, one tree-walking and one bytecode. That is the model of this block: the only way to learn it is to write yours."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: from text to value in three stages"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first stage is lexical analysis: the text becomes a list of [tokens](https://en.wikipedia.org/wiki/Lexical_analysis), each with a type, a value, a line and a column. The lexer throws away whitespace and comments and is the only place that knows what a number, a name and an operator are. Storing the position in every token looks like luxury and is exactly what lets the error message point at the right column later."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second stage is the parser, which turns tokens into an [abstract syntax tree](https://en.wikipedia.org/wiki/Abstract_syntax_tree), the AST. In recursive descent, each precedence level becomes a function: the one for addition calls the one for multiplication, which calls the one for unary, which calls the one for calls. The AST throws away parentheses and semicolons, because the structure already lives in the shape of the nodes, and that is what keeps the evaluator simple."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third stage is evaluation, and it depends on a lexical environment: a chain of maps in which each node points at its parent. A let creates a new environment, a function stores the environment where it was born, and that is why a closure still sees the variable after the function that created it has finished. Recursion works for the same reason: the function name is defined in the environment the closure captures."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Postfix-dia.svg/960px-Postfix-dia.svg.png",
+      "alt": "Comparison between an expression in infix notation and the same expression in postfix notation",
+      "caption": "The same expression in two forms: infix, with parentheses, and postfix, with none. Postfix needs no parentheses because the order already carries precedence, and that is why the tree, which also needs none, is the evaluator's natural intermediate form.",
+      "credit": "Wikimedia Commons, expression in infix notation and in postfix notation, public domain",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Postfix-dia.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "One piece is still missing, the one that names the block: errors. An interpreter that only accepts correct programs is a broken toy. The lexer must reject an unknown character, the parser must say which token it expected and which arrived, and the evaluator must tell an undefined variable apart from calling something that is not a function. Each one with a code and a position, because the message is the product."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1958",
+          "title": "Lisp and eval",
+          "text": "McCarthy shows that the program can be data and that walking the list returning a value is what interpreting means."
+        },
+        {
+          "year": "1964",
+          "title": "BASIC and the session",
+          "text": "Dartmouth ships a language where the student writes and runs in the same session, and the line-by-line interpreter becomes a requirement."
+        },
+        {
+          "year": "1995",
+          "title": "JVM and bytecode",
+          "text": "Compiling to an imaginary machine separates the tree-walking evaluator from the bytecode interpreter, and bytecode wins the industry."
+        },
+        {
+          "year": "2021",
+          "title": "Crafting Interpreters",
+          "text": "Nystrom publishes the book that teaches by building two interpreters, and the method becomes the reference for anyone writing a first one."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: tokenise, parse and evaluate in Python"
+    },
+    {
+      "type": "paragraph",
+      "text": "The experiment has three short programs, one per stage. The first is the lexer: a single-pass scan that decides, for each character, whether to skip whitespace, read a number, read text, read a name or read an operator. Notice the order of the decisions: the two-character operator is tested before the one-character one, otherwise the equals sign would be read as two separate equals."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Step 1: text to tokens, with line and column for every one.\ndef tokenizar(fonte):\n    tokens, i, linha, coluna = [], 0, 1, 1\n    while i < len(fonte):\n        c = fonte[i]\n        if c in \" \\t\\r\":\n            i, coluna = i + 1, coluna + 1\n            continue\n        if c == \"\\n\":\n            i, linha, coluna = i + 1, linha + 1, 1\n            continue\n        if c.isdigit():\n            inicio = i\n            while i < len(fonte) and fonte[i].isdigit():\n                i += 1\n            tokens.append((\"numero\", int(fonte[inicio:i]), linha, coluna))\n            coluna += i - inicio\n            continue\n        if c.isalpha():\n            inicio = i\n            while i < len(fonte) and fonte[i].isalnum():\n                i += 1\n            tokens.append((\"nome\", fonte[inicio:i], linha, coluna))\n            coluna += i - inicio\n            continue\n        dois = fonte[i:i + 2]\n        if dois in (\"==\", \"!=\", \"<=\", \">=\"):\n            tokens.append((\"op\", dois, linha, coluna))\n            i, coluna = i + 2, coluna + 2\n            continue\n        tokens.append((\"op\", c, linha, coluna))\n        i, coluna = i + 1, coluna + 1\n    tokens.append((\"fim\", None, linha, coluna))\n    return tokens\n\n\nfor tok in tokenizar(\"let x = 42; x == 7\"):\n    print(tok)\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output shows eight tokens, and the numbers on the right are line and column. The lexer does not know what a declaration is or what addition is: it only classifies characters. That separation is what lets you write the parser without worrying about whitespace, and it is why a lexer error is always about a character, never about structure."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Steps 2 and 3: precedence climbing and lexical environments.\nclass Ambiente:\n    def __init__(self, pai=None):\n        self.pai, self.valores = pai, {}\n\n    def obter(self, nome):\n        if nome in self.valores:\n            return self.valores[nome]\n        if self.pai is not None:\n            return self.pai.obter(nome)\n        raise KeyError(f\"variavel nao definida: {nome}\")\n\n\ndef avaliar(no, env):\n    if no[\"k\"] == \"num\":\n        return no[\"v\"]\n    if no[\"k\"] == \"var\":\n        return env.obter(no[\"nome\"])\n    if no[\"k\"] == \"bin\":\n        a, b = avaliar(no[\"a\"], env), avaliar(no[\"b\"], env)\n        return {\"+\": a + b, \"*\": a * b, \"-\": a - b, \"/\": a / b}[no[\"op\"]]\n    if no[\"k\"] == \"se\":\n        return avaliar(no[\"entao\"] if avaliar(no[\"cond\"], env) else no[\"senao\"], env)\n    if no[\"k\"] == \"closure\":\n        return no\n    if no[\"k\"] == \"funcao\":\n        return {\"k\": \"closure\", \"params\": no[\"params\"], \"corpo\": no[\"corpo\"], \"env\": env}\n    if no[\"k\"] == \"chamada\":\n        alvo = avaliar(no[\"fn\"], env)\n        args = [avaliar(a, env) for a in no[\"args\"]]\n        local = Ambiente(alvo[\"env\"])\n        for nome, valor in zip(alvo[\"params\"], args):\n            local.valores[nome] = valor\n        return avaliar(alvo[\"corpo\"], local)\n\n\nsoma5 = {\"k\": \"chamada\", \"fn\": {\"k\": \"funcao\", \"params\": [\"a\"],\n         \"corpo\": {\"k\": \"funcao\", \"params\": [\"b\"],\n                   \"corpo\": {\"k\": \"bin\", \"op\": \"+\",\n                             \"a\": {\"k\": \"var\", \"nome\": \"a\"},\n                             \"b\": {\"k\": \"var\", \"nome\": \"b\"}}}}, \"args\": [{\"k\": \"num\", \"v\": 5}]}\nfechada = avaliar(soma5, Ambiente())\nprint(avaliar({\"k\": \"chamada\", \"fn\": fechada, \"args\": [{\"k\": \"num\", \"v\": 3}]}, Ambiente()))\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Five plus three returns eight, and the path is what matters: the outer call creates an environment binding a to five, and the returned function keeps that environment. When the inner call happens, the local environment binds b to three and points its parent at the environment of a. Looking a name up walks up the chain, and that chain is what earns the name lexical scope."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: language, tool and DSL"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first application is the one you never call an interpreter. Every JSON, YAML or TOML parser is a lexer plus a parser plus a value builder, and every framework template is a lexer plus a parser plus an evaluator with an environment. When Vue compiles a template it runs exactly the pipeline of this block, with one extra step that generates code."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is the analysis tool. ESLint, Prettier, the code formatter and the IDE's renamer all need the tree, not the text, which is why all of them depend on a parser for the language. Whoever understands the tree can write a lint rule the text would never allow, such as spotting a loop that never changes state."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is the domain specific language. A business rule written in text, a permission expression, a query filter: each of those becomes a small grammar sooner or later, and the choice is between a DSL with a hundred-line parser and a tangle of regular expressions. The parser is usually the cheaper thing to maintain."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is the REPL and the debugger. Evaluating an expression in the middle of a run, inspecting the environment of a frame and showing the value of a node are operations that only exist because the program keeps the tree and the environment around. Understanding the evaluator is what explains why the debugger can do what it does."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences about interpreters"
+    },
+    {
+      "type": "paragraph",
+      "text": "The block is short and the traps are big. The four below cost hours of debugging in anyone writing a first interpreter, and the second one is the one that makes the program hang with no message."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"The parser is the magic part\". It is not. It is one function per precedence level, each calling the one below, and the only thing it does is consume a token and build a node. If you can write the grammar in EBNF, you can write the parser.",
+        "\"Left recursion works in recursive descent\". It does not: the rule calls itself before consuming a token and loops forever. The fix is rewriting the grammar, and the classic mistake is trying to patch it with a depth counter.",
+        "\"A closure copies the value of the variable\". It copies the environment, and the difference shows when the value changes later. A closure reading a counter sees the current value, not the snapshot from the moment it was created.",
+        "\"Interpreters are slow by definition\". The tree-walking evaluator is slow, but bytecode, just-in-time compilation and inline caching exist precisely for that. The JVM and V8 are interpreters, and nobody calls them slow."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The useful conclusion is about architecture. Each stage owns one responsibility and one output format, and the most common error is mixing two of them: evaluating during parsing, keeping text in a node where a structure belongs, or resolving names at parse time instead of run time. Separating them well is what lets you swap the evaluator for a bytecode generator without rewriting the rest."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the interpreter in a hundred and fifty lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground has four public functions and a whole language. `tokenizar` returns tokens with line and column; `parse` returns the tree with program, block, let, fn, call, if, binary, unary and literals; `executar` runs the program and returns value, output and error; `formaDoAst` shows only the node types, in visit order, to prove the precedence was understood before any evaluation."
+    },
+    {
+      "type": "paragraph",
+      "text": "The language has let, named and anonymous fn, if as an expression, calls, arithmetic, comparison, text and a print statement. The environment is a class with a parent, and every let creates a new environment, which makes lexical scope real: a function defined before a second let with the same name keeps seeing the old value. `executarDeclaracao` returns the value and the next environment, and that detail is what makes the sequence work."
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with factorial, then Fibonacci, then the closure that adds the captured value. Then break things on purpose: drop a parenthesis, call a number as a function, use a variable that does not exist, and watch the code and column of each error. Finally, write a program of your own that uses all four constructs together, because architecture only sticks when you write it."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "token",
+          "text": "The smallest unit of text with meaning: number, name, operator, text. Every token carries a type, a value, a line and a column."
+        },
+        {
+          "term": "AST",
+          "text": "The tree that keeps the program's structure without the redundant syntax. Parentheses and semicolons vanish because the shape already lives in the nodes."
+        },
+        {
+          "term": "recursive descent",
+          "text": "A parser where each precedence level is a function calling the one below. Easy to write and to debug, and the base of nearly every hand-written parser."
+        },
+        {
+          "term": "lexical environment",
+          "text": "The chain of name-to-value maps that a function captures. Looking a name up walks the chain until it finds one, and failing is an undefined variable error."
+        },
+        {
+          "term": "closure",
+          "text": "The function plus the environment where it was born. It is what lets the returned function still see the outer variable after the call has finished."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Cast",
+      "items": [
+        {
+          "name": "John McCarthy",
+          "years": "1927-2011",
+          "role": "Brought eval",
+          "text": "With Lisp in 1958 he showed that program and data can share a shape and that walking the list is interpreting."
+        },
+        {
+          "name": "John Kemeny",
+          "years": "1926-1992",
+          "role": "Took the interpreter to the classroom",
+          "text": "With Kurtz he shipped BASIC in 1964 so a student could write and run in one session, making the interpreter a teaching requirement."
+        },
+        {
+          "name": "Niklaus Wirth",
+          "years": "1934-2024",
+          "role": "Popularised bytecode",
+          "text": "Pascal and p-code showed that compiling to an imaginary machine and interpreting that machine separates portability from tree-walking evaluation."
+        },
+        {
+          "name": "Robert Nystrom",
+          "years": "b. 1984",
+          "role": "Taught by building",
+          "text": "He wrote Crafting Interpreters, which walks lexer, parser, resolver and bytecode by building two complete interpreters, and became the default method."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "The Craft Behind Crafting Interpreters - Bob Nystrom",
+      "youtubeId": "KieCF1myFj8"
+    },
+    {
+      "type": "callout",
+      "title": "The whole path",
+      "text": "Text becomes tokens, tokens become a tree, the tree becomes a value against an environment. Each stage throws away something the next one does not need: the lexer drops whitespace, the parser drops punctuation, the evaluator drops the shape. Whoever understands what each stage discards understands why the toy interpreter and the browser engine are the same drawing at different sizes."
+    }
   ]
 }

@@ -80156,5 +80156,755 @@
       "title": "A troca que não fecha",
       "text": "Em profundidade 2, paridade de n fios precisa de 2 elevado a n menos 1 mintermos, cada um com n menos 1 portas E. Em profundidade logarítmica, uma árvore de XOR resolve com 5 vezes n menos 1 portas. A troca entre profundidade e tamanho é real e mensurável, e o que Håstad prova é que ela tem um piso: em profundidade constante, o tamanho é exponencial, por mais portas que você possa comprar."
     }
+  ],
+  "otimizacao-de-compilador": [
+    {
+      "type": "lede",
+      "text": "O mesmo algoritmo, escrito duas vezes com uma variável de diferença, pode rodar dez vezes mais rápido. O culpado raramente é o algoritmo e quase sempre é o que o [compilador](https://pt.wikipedia.org/wiki/Compilador) conseguiu provar sobre o seu código antes de gerar as instruções. Otimização é uma sequência de reescritas que trocam o programa por outro que devolve o mesmo valor, e cada reescrita precisa de uma prova pequena de que a troca é segura. Quando a prova é relaxada, o programa fica mais rápido e o debugger deixa de achar as suas variáveis."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: o código gerado desperdiça registradores e repete contas",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: IR, passagens, ponto fixo e coloração de grafos",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: dobrar, remover morto e provar que o valor não mudou",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: -O2, depuração, segurança e ML",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do Fortran ao grafo de interferência"
+    },
+    {
+      "type": "paragraph",
+      "text": "O compilador de Fortran de 1957 já fazia mais do que traduzir. Como o time de John Backus queria que o código gerado se aproximasse do assembly escrito à mão, o compilador precisou escolher registradores e evitar cálculos repetidos. A ideia de que compilar inclui melhorar nasceu ali, e não como luxo: era a condição para que ninguém continuasse escrevendo assembly."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos anos 1960 e 1970, o assunto ganhou estrutura. Frances Allen descreveu a análise de fluxo de controle e mostrou como representar um programa como grafo de blocos básicos; John Cocke formalizou a eliminação de subexpressões comuns e o movimento de código; o conceito de representação intermediária virou o lugar onde as passagens rodam, independentes da máquina. A otimização deixou de ser truque de compilador e virou disciplina com provas."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1982, Gregory Chaitin publicou a ideia que virou padrão: cada valor do programa é um vértice de um grafo, uma aresta liga valores que estão vivos ao mesmo tempo, e alocar registradores é [colorir o grafo](https://pt.wikipedia.org/wiki/Colora%C3%A7%C3%A3o_de_grafos) com k cores. Se o grafo não cabe em k cores, alguma variável vai para a memória, e isso é o spill. A mesma técnica, com melhorias de coalescência, está nos compiladores que você usa hoje."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: IR, passagens e a conta dos registradores"
+    },
+    {
+      "type": "paragraph",
+      "text": "Uma representação intermediária é o programa escrito de um jeito que agrada ao compilador: instruções de três endereços, cada uma com no máximo uma operação, e nomes para cada valor. A forma SSA acrescenta uma regra, cada nome é definido uma única vez, e com isso a análise de quem usa quem fica trivial. É por isso que LLVM, MLIR e os compiladores de GPU usam SSA: o grafo de fluxo fica explícito e as passagens ficam locais."
+    },
+    {
+      "type": "paragraph",
+      "text": "As passagens se organizam por escopo. A dobra de constantes resolve o que já é número; a propagação substitui usos de uma variável pelo valor que ela comprovadamente tem; a eliminação de código morto remove instruções cujo resultado ninguém usa; o inlining troca uma chamada pelo corpo da função, pagando em tamanho para ganhar em especialização. Cada uma é uma reescrita que preserva o valor, e o pipeline roda até o ponto fixo, porque uma passagem abre oportunidade para a outra."
+    },
+    {
+      "type": "paragraph",
+      "text": "No fim, os valores vivos precisam caber nos registradores. O grafo de interferência tem um vértice por valor e uma aresta entre valores que coexistem; a coloração com k cores é a alocação, e o que não couber vira acesso à memória. O problema é NP-difícil no caso geral, então os compiladores usam heurísticas gulosas na ordem de Welsh-Powell, que é exatamente o que o playground implementa."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/3-colouring_of_Petersen_graph.svg/960px-3-colouring_of_Petersen_graph.svg.png",
+      "alt": "Grafo de Petersen com os dez vértices coloridos em três cores, sem nenhuma aresta entre vértices da mesma cor",
+      "caption": "Cada vértice é um valor vivo, cada aresta é uma coexistência, cada cor é um registrador. Se duas variáveis se cruzam no tempo, elas não podem dividir o mesmo registrador, e é essa restrição que a coloração resolve ou denuncia como spill.",
+      "credit": "Wikimedia Commons, coloração do grafo de Petersen com três cores, CC0",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:3-colouring_of_Petersen_graph.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "A parte que quase ninguém conta é o preço. Toda passagem depende de uma análise que consome tempo de compilação, e o pipeline precisa de um ponto fixo que pode não convergir em código grande. Por isso existe a diferença entre -O0 e -O2, e por isso compilar em -O3 com link time optimization demora minutos. O compilador não está sendo preguiçoso, está gastando tempo para provar que a troca é segura, e a prova só vale para o que a linguagem define. Onde há comportamento indefinido, não há prova a fazer."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1957",
+          "title": "Fortran e o compilador que melhora",
+          "text": "O time de Backus entrega código gerado próximo do assembly manual, e a otimização passa a ser parte do contrato do compilador."
+        },
+        {
+          "year": "1970",
+          "title": "Fluxo de dados vira disciplina",
+          "text": "Allen, Cocke e outros formalizam blocos básicos, análise de fluxo e eliminação de subexpressões, com prova de preservação."
+        },
+        {
+          "year": "1982",
+          "title": "Chaitin e a coloração",
+          "text": "Alocação de registradores vira coloração de grafo, e o spill deixa de ser gambiarra para virar caso previsto do algoritmo."
+        },
+        {
+          "year": "2005",
+          "title": "CompCert e a prova mecânica",
+          "text": "Leroy apresenta um compilador C com preservação de semântica provada em Coq, mostrando que otimizar e provar não se excluem."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: dobrar, remover e conferir o valor"
+    },
+    {
+      "type": "paragraph",
+      "text": "O experimento é o pipeline inteiro em miniatura. O programa é um AST com números, variáveis, operações, chamadas e let. `dobrar` resolve as operações entre números; `simplificar` aplica identidades como somar zero e multiplicar por um; `mortos` remove o let cujo nome não aparece no corpo; `inlinar` substitui a chamada pelo corpo quando a função é pequena. O pipeline roda as quatro em sequência até o AST parar de mudar."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Four passes, one invariant: the value must not change.\nimport json\n\n\ndef const(no):\n    if no[\"k\"] == \"num\":\n        return no[\"v\"]\n    if no[\"k\"] == \"bin\":\n        a, b = const(no[\"a\"]), const(no[\"b\"])\n        if a is None or b is None:\n            return None\n        return {\"+\": a + b, \"-\": a - b, \"*\": a * b}.get(no[\"op\"])\n\n\ndef dobrar(no):\n    if no[\"k\"] in (\"num\", \"var\"):\n        return no\n    if no[\"k\"] == \"bin\":\n        no = {\"k\": \"bin\", \"op\": no[\"op\"], \"a\": dobrar(no[\"a\"]), \"b\": dobrar(no[\"b\"])}\n        valor = const(no)\n        return {\"k\": \"num\", \"v\": valor} if valor is not None else no\n    return no\n\n\ndef avaliar(no, env):\n    if no[\"k\"] == \"num\":\n        return no[\"v\"]\n    if no[\"k\"] == \"var\":\n        return env[no[\"nome\"]]\n    a, b = avaliar(no[\"a\"], env), avaliar(no[\"b\"], env)\n    if no[\"op\"] == \"+\":\n        return a + b\n    if no[\"op\"] == \"-\":\n        return a - b\n    if no[\"op\"] == \"*\":\n        return a * b\n    return a / b\n\n\nprograma = {\"k\": \"bin\", \"op\": \"+\",\n            \"a\": {\"k\": \"bin\", \"op\": \"*\", \"a\": {\"k\": \"num\", \"v\": 2}, \"b\": {\"k\": \"num\", \"v\": 3}},\n            \"b\": {\"k\": \"bin\", \"op\": \"*\", \"a\": {\"k\": \"var\", \"nome\": \"x\"},\n                  \"b\": {\"k\": \"num\", \"v\": 1}}}\n\notimizado = dobrar(programa)\nfor x in (0, 4, 7):\n    antes, depois = avaliar(programa, {\"x\": x}), avaliar(otimizado, {\"x\": x})\n    assert antes == depois, (x, antes, depois)\n    print(f\"x={x} antes={antes} depois={depois} no={json.dumps(otimizado)}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa imprime o mesmo valor antes e depois, e o AST final tem três nós em vez de sete. A asserção é o que importa: nenhuma passagem vale se o valor mudar, e é por isso que todo compilador sério tem uma bateria de testes de equivalência, e não só de velocidade. O `assert` que compara os dois ASTs é a versão de brinquedo do que o CompCert prova em Coq."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Graph coloring: live values as vertices, registers as colors.\ndef colorir(interferencia, k):\n    ordem = sorted(interferencia, key=lambda v: (-len(interferencia[v]), v))\n    cores, derramados = {}, []\n    for valor in ordem:\n        usadas = {cores[v] for v in interferencia[valor] if v in cores}\n        cor = next((c for c in range(k) if c not in usadas), None)\n        if cor is None:\n            derramados.append(valor)\n        else:\n            cores[valor] = cor\n    return cores, sorted(derramados)\n\n\ntriangulo = {\"a\": [\"b\", \"c\"], \"b\": [\"a\", \"c\"], \"c\": [\"a\", \"b\"], \"d\": []}\nfor k in (3, 2):\n    cores, derramados = colorir(triangulo, k)\n    print(f\"k={k} cores={cores} derramados={derramados}\")\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com três registradores, o triângulo inteiro cabe: a, b e c recebem cores diferentes e d reaproveita a cor de a. Com dois, um vértice derrama, e o programa passa a ler e escrever memória naquele ponto. O critério de aceitação não é a cor bonita, é a validação: nenhuma aresta pode ligar dois vértices da mesma cor, e é isso que `valida` confere em cada execução do teste."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: -O2, depuração e segurança"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é a que você sente sem ver. -O2 liga dezenas de passagens, e o ganho vem menos de instruções exóticas e mais de coisas simples: o laço que não precisa ser um laço, a variável que não precisa existir, a chamada que não precisa acontecer. Quando alguém diz que o compilador \"já otimiza isso\", está falando dessas três."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é a depuração. Em código otimizado, variáveis somem, a ordem das instruções muda e o ponto de parada cai numa linha que não corresponde. É por isso que existem builds separados: -O0 -g para depurar, -O2 sem símbolo para medir. Compilar com otimização e reclamar que o [depurador](https://pt.wikipedia.org/wiki/Depurador) está errado é confundir o mapa com o terreno."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é a segurança. Um otimizador que assume ausência de comportamento indefinido pode remover uma checagem de nulo, e essa remoção é a base de ataques de temporização em código criptográfico: o compilador vê um laço com número de iterações constante e o transforma em algo que vaza pelo cache. Bibliotecas sérias usam barreiras de compilador e testes de tempo constante para impedir a passagem."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é a compilação de modelos. XLA, TVM e os compiladores de grafos fazem as mesmas quatro passagens sobre um grafo de operações: dobram constantes, fundem operadores (o equivalente a inlining), eliminam nós mortos e alocam buffers com coloração. Quem entende o pipeline de C entende o de um modelo de aprendizado, com nomes diferentes."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre otimizar"
+    },
+    {
+      "type": "paragraph",
+      "text": "As quatro confusões abaixo aparecem sempre que alguém descobre que o compilador mexe no código. A segunda é a que causa bug de verdade, porque envolve [comportamento indefinido](https://pt.wikipedia.org/wiki/Comportamento_indefinido) e a licença que ele dá ao otimizador."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"Otimizar sempre deixa o programa mais rápido\". Nem sempre. Inlining aumenta o código e piora o cache de instruções; vetorização pode ser mais lenta para entradas pequenas. Por isso existe -Os, e por isso medir antes é obrigatório.",
+        "\"Se o compilador apagou a checagem, ele tem um bug\". Não tem. Se o caminho era comportamento indefinido, o compilador pode assumir que ele nunca acontece e remover tudo o que só serve para ele. A escrita correta é a que não depende de UB.",
+        "\"O código no depurador é o código que eu escrevi\". Em -O2 não é. Variáveis são eliminadas, laços são desenrolados, chamadas são inlinadas, e a linha que você vê pode não existir em instrução nenhuma.",
+        "\"Compilar com -O2 é sempre seguro\". É seguro para programas sem comportamento indefinido. Para código que depende de estouro de inteiro com sinal, aliasing proibido ou leitura fora de limites, a otimização transforma o que funcionava por sorte em falha reproduzível."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é de contrato. O compilador promete preservar o comportamento definido do seu programa, e mais nada. Tudo o que você escreveu fora do definido fica sem garantia, e a otimização é onde essa falta de garantia aparece primeiro. Quem escreve pensando nisso ganha velocidade sem perder previsibilidade."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o minipipeline em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground implementa o pipeline inteiro e a alocação. `tamanho` conta nós, `livres` coleta nomes livres, `constante` resolve uma subárvore constante, e `dobrar`, `simplificar`, `mortos` e `inlinar` são as quatro passagens. `otimizar` repete a sequência até o AST estabilizar e devolve quantas voltas foram necessárias, que é uma medida direta do ponto fixo."
+    },
+    {
+      "type": "paragraph",
+      "text": "`simplificar` tem um parâmetro que muda a história: com `ub: true`, x vezes zero vira zero e x dividido por x vira um. Com `ub: false`, as duas regras ficam de fora, porque infinito vezes zero é NaN e zero dividido por zero não é um. O teste do bloco compara `String(avaliar(...))` com NaN no original e zero na versão otimizada, que é a demonstração mais curta de que a licença de UB tem preço."
+    },
+    {
+      "type": "paragraph",
+      "text": "`sethiUllman` calcula quantos registradores a árvore exige na melhor ordem de avaliação, `colorir` faz a coloração gulosa e `valida` confere que nenhuma aresta liga cores iguais. Comece pelo programa de soma e observe o AST encolher; depois ligue `ub` e veja a diferença de valor em infinito; por fim, rode a coloração com três e com duas cores e veja o derramamento aparecer."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "passagem",
+          "text": "Uma reescrita que percorre o programa inteiro e troca uma construção por outra equivalente. O pipeline é uma sequência delas até o ponto fixo."
+        },
+        {
+          "term": "código morto",
+          "text": "Instrução cujo resultado ninguém usa. Pode ser removida sem mudar o valor, desde que não tenha efeito colateral."
+        },
+        {
+          "term": "coloração de grafos",
+          "text": "Atribuir cores aos vértices de modo que vizinhos não compartilhem cor. Com k cores, é a alocação de k registradores."
+        },
+        {
+          "term": "SSA",
+          "text": "Forma em que cada valor é definido uma única vez. Torna explícito quem usa quem e simplifica quase toda análise de fluxo."
+        },
+        {
+          "term": "comportamento indefinido",
+          "text": "Situação em que a linguagem não promete nada. O otimizador pode assumir que ela nunca ocorre, e é isso que permite apagar checagens."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "John Backus",
+          "years": "1924-2007",
+          "role": "Liderou o Fortran",
+          "text": "O compilador de 1957 precisou otimizar para convencer os programadores a largar o assembly, e a decisão criou a área."
+        },
+        {
+          "name": "Frances Allen",
+          "years": "1932-2020",
+          "role": "Fundou a análise de fluxo",
+          "text": "Descreveu grafos de controle e otimização de laços, e foi a primeira mulher a ganhar o Turing, em 2006, pelo trabalho em compiladores."
+        },
+        {
+          "name": "Gregory Chaitin",
+          "years": "n. 1947",
+          "role": "Mapeou alocação em coloração",
+          "text": "Em 1982 mostrou que alocar registradores é colorir um grafo de interferência, e a heurística virou padrão da indústria."
+        },
+        {
+          "name": "Xavier Leroy",
+          "years": "n. 1968",
+          "role": "Provou o compilador",
+          "text": "Liderou o CompCert, um compilador C com preservação de semântica provada em Coq, mostrando que otimizar e provar cabem juntos."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Linguagens e Compiladores - Código intermediário",
+      "youtubeId": "Asj7JNZmxb4"
+    },
+    {
+      "type": "callout",
+      "title": "A conta que fecha",
+      "text": "A dobra de constantes reduz (2*3)+(x*1) a 6+x, a eliminação de código morto tira o let que ninguém usa, e o inlining troca uma chamada por três nós. Nenhuma dessas trocas muda o valor para entradas definidas, e todas mudam o que o depurador mostra. A otimização é segura na medida em que o seu programa evita comportamento indefinido, e não na medida em que o compilador é conservador."
+    }
+  ],
+  "verificacao-de-tipos-pratica": [
+    {
+      "type": "lede",
+      "text": "A mensagem de erro de tipo é a única revisão de código que acontece antes de o programa rodar. Ela não diz que o seu algoritmo está errado: diz que uma expressão promete um tipo e entrega outro, e mostra onde as duas promessas se encontram. Quem aprende a ler essa frase para de tentar calar o compilador e começa a usar o [sistema de tipos](https://pt.wikipedia.org/wiki/Sistema_de_tipos) como a prova parcial de que o programa faz o que você acha que faz."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: o erro aparece longe da linha que o causou",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: juízos, unificação, variância e estreitamento",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: ler o erro em quatro perguntas",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: refatorar, desenhar API e adotar aos poucos",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do paradoxo de Russell ao compilador que reclama"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1903, Bertrand Russell mostrou que a teoria de conjuntos da época se contradiz: o conjunto de todos os conjuntos que não contêm a si mesmos contém a si mesmo? A saída de Russell e Whitehead foi estratificar os objetos em tipos, cada nível com sua regra de pertinência. A [teoria dos tipos](https://pt.wikipedia.org/wiki/Teoria_dos_tipos) nasceu como fundação da matemática, não como ferramenta de programação."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1940, Alonzo Church publicou o [cálculo lambda](https://pt.wikipedia.org/wiki/C%C3%A1lculo_lambda) simplesmente tipado, e a regra de aplicação ganhou a forma que ela tem até hoje: se f recebe um tipo A e devolve B, e x tem tipo A, então f x tem tipo B. Em 1969, Roger Hindley descreveu como deduzir esses tipos sem anotação, unificando equações entre eles; em 1978, Robin Milner levou a ideia para a linguagem ML e acrescentou o let-polimorfismo, que faz a função identidade servir para qualquer tipo."
+    },
+    {
+      "type": "paragraph",
+      "text": "A partir dos anos 1980, o assunto saiu da lógica e entrou na engenharia. Cardelli e Wegner organizaram a taxonomia das linguagens; TypeScript trouxe tipos estruturais para o JavaScript em 2012; Rust juntou tipos com posse e empréstimo em 2015 e transformou uma classe de erro de memória em erro de compilação. A tipagem gradual, formalizada nos anos 2000, permitiu anotar uma função de cada vez sem reescrever o programa inteiro. Hoje a pergunta não é se a linguagem tem tipos, é quanto do seu programa eles conseguem provar antes de rodar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o juízo de tipo, a unificação e o que a variância decide"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um sistema de tipos é um conjunto de regras da forma premissas acima, conclusão abaixo. A conclusão é um juízo de tipo, escrito como gama deduz e tem tipo t, e a regra de aplicação é a mais importante: se o ambiente prova que f tem tipo A seta B e que x tem tipo A, então f aplicado a x tem tipo B. Ler uma regra é ler um contrato: tudo o que está acima precisa valer para que a linha de baixo valha."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [inferência de tipos](https://pt.wikipedia.org/wiki/Infer%C3%AAncia_de_tipos) transforma essas regras em algoritmo por unificação. Cada incógnita vira uma variável de tipo; cada uso gera uma equação; unificar resolve as equações, ligando variáveis a tipos até não sobrar nada, ou falhando quando duas constantes diferentes precisam ser iguais. O occurs check impede o caso patológico de uma variável aparecer dentro do próprio valor, que é o que faria o tipo ser infinito."
+    },
+    {
+      "type": "paragraph",
+      "text": "A variância é a regra que decide quando um tipo pode substituir outro dentro de um construtor. Em uma função, o parâmetro é contravariante e o retorno é covariante: uma função que aceita animal e devolve cachorro serve onde se pede uma que aceita cachorro e devolve animal, e o contrário não serve. Trocar as duas é o erro que produz falha em tempo de execução apesar de o compilador ter aprovado, e é o motivo de Java ter um furo histórico com arrays."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Eleventh_book_of_specimens_of_printing_types_and_every_requisite_for_typographical_uses_and_adornment_-_Manicules_%28p820%29.png/960px-Eleventh_book_of_specimens_of_printing_types_and_every_requisite_for_typographical_uses_and_adornment_-_Manicules_%28p820%29.png",
+      "alt": "Página de um catálogo tipográfico antigo com dezenas de mãos apontando, cada uma em um estilo diferente",
+      "caption": "A mão que aponta é o mesmo gesto do sublinhado ondulado do editor: o texto passa, e ainda assim algo ali precisa de atenção. Um bom erro de tipo faz exatamente isso, aponta a expressão e diz qual contrato foi quebrado.",
+      "credit": "Wikimedia Commons, página de catálogo tipográfico com mãos apontando, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Eleventh_book_of_specimens_of_printing_types_and_every_requisite_for_typographical_uses_and_adornment_-_Manicules_(p820).png"
+    },
+    {
+      "type": "paragraph",
+      "text": "O estreitamento é a parte que faz o sistema ser usável no dia a dia. Quando você testa se uma variável é de um tipo, o compilador passa a assumir esse tipo dentro do ramo, e a união de tipos vira um tipo só. É isso que permite chamar um método depois de checar que o valor não é nulo, sem espalhar conversões pelo código. Sem estreitamento, tipos seriam uma anotação decorativa; com ele, são uma ferramenta de fluxo."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1903",
+          "title": "Russell e o paradoxo",
+          "text": "A crise dos fundamentos força a estratificação em tipos, e a teoria dos tipos nasce como resposta matemática, não como recurso de linguagem."
+        },
+        {
+          "year": "1940",
+          "title": "Church e o lambda tipado",
+          "text": "A regra de aplicação ganha a forma atual: função de A para B aplicada a A devolve B, com prova em vez de palpite."
+        },
+        {
+          "year": "1978",
+          "title": "Milner e o algoritmo W",
+          "text": "ML mostra que dá para inferir tipos sem anotar nada e ainda ter polimorfismo no let, e a inferência vira padrão industrial."
+        },
+        {
+          "year": "2012",
+          "title": "TypeScript e os tipos estruturais",
+          "text": "Tipos entram no JavaScript sem compilador obrigatório, e a checagem passa a conviver com código não tipado no mesmo arquivo."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: ler o erro em quatro perguntas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Toda mensagem de tipo, em qualquer linguagem, responde às mesmas quatro perguntas. Qual é o tipo esperado? Qual é o tipo obtido? Qual subexpressão produziu o obtido? E por que os dois deveriam ser iguais aqui? Quando a mensagem não responde a terceira, ela está apontando o sintoma e não a causa, e é aí que o erro parece impossível de achar."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Unification in twenty lines: the core of every type checker.\ndef aplicar(t, subst):\n    if isinstance(t, str):\n        return t\n    if t[0] == \"var\":\n        return aplicar(subst[t[1]], subst) if t[1] in subst else t\n    return (\"fn\", aplicar(t[1], subst), aplicar(t[2], subst))\n\n\ndef unificar(a, b, subst):\n    a, b = aplicar(a, subst), aplicar(b, subst)\n    if a == b:\n        return subst\n    if isinstance(a, tuple) and a[0] == \"var\":\n        subst = dict(subst)\n        subst[a[1]] = b\n        return subst\n    if isinstance(b, tuple) and b[0] == \"var\":\n        return unificar(b, a, subst)\n    if isinstance(a, tuple) and isinstance(b, tuple):\n        subst = unificar(a[1], b[1], subst)\n        return unificar(a[2], b[2], subst)\n    raise ValueError(f\"esperava {a} e veio {b}\")\n\n\nidentidade = (\"fn\", (\"var\", \"a\"), (\"var\", \"a\"))\nresultado = unificar(identidade, (\"fn\", \"int\", (\"var\", \"b\")), {})\nprint(\"substituicao:\", resultado)\nprint(\"identidade aplicada a int:\", aplicar(identidade, resultado))\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa unifica a função identidade com uma função que recebe int, e a substituição resultante liga a variável a a int. É o coração de todo verificador: não há mágica, há equações, e a ordem em que você as resolve muda a mensagem de erro, não o resultado. O `raise` no fim é o E001 que aparece no playground, com a frase que você viu mil vezes: esperava um tipo e veio outro."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Variance in one table: parameters flip, results follow.\ndef compativel(sub, sup, hierarquia):\n    if isinstance(sub, str) or isinstance(sup, str):\n        return sub == sup or sup in hierarquia.get(sub, ())\n    if sub[0] != sup[0]:\n        return False\n    if sub[0] == \"fn\":\n        # parameter contravariant, result covariant\n        return compativel(sup[1], sub[1], hierarquia) and compativel(sub[2], sup[2], hierarquia)\n    return True\n\n\nhierarquia = {\"cachorro\": (\"animal\",), \"gato\": (\"animal\",)}\nf_animal_cachorro = (\"fn\", \"animal\", \"cachorro\")\nf_cachorro_animal = (\"fn\", \"cachorro\", \"animal\")\nprint(compativel(f_animal_cachorro, f_cachorro_animal, hierarquia))\nprint(compativel(f_cachorro_animal, f_animal_cachorro, hierarquia))\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira linha imprime True e a segunda False, e a assimetria é a variância. A função que aceita mais e devolve menos serve no lugar da que aceita menos e devolve mais; o contrário quebraria quem chama, porque o chamador passaria um animal onde a função só entende cachorro. Guardar essa regra na cabeça resolve a maior parte dos erros de tipo que parecem injustos."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: refatorar, desenhar e adotar"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é refatorar sem medo. Renomear um campo, mudar a assinatura de uma função ou trocar um tipo por outro é seguro na medida em que o compilador aponta todos os usos. Em linguagem sem tipos, refatoração é busca textual com esperança; com tipos, é uma lista de erros que você resolve até zerar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é desenhar API. A regra prática é tornar estados ilegais impossíveis de representar: em vez de dois campos opcionais que nunca deveriam estar preenchidos ao mesmo tempo, um tipo soma com dois casos. O compilador passa a cobrar o tratamento de cada caso, e o bug que nasceria do esquecimento deixa de compilar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é desempenho, e ela tem dois lados. Em linguagem com tipos estáticos e monomorfização, o compilador gera uma versão especializada por tipo e não paga despacho dinâmico; em linguagem dinâmica com tipagem gradual, as anotações servem para ferramenta e para o otimizador experimental, mas o custo continua no runtime. Saber qual dos dois você tem muda a expectativa."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é adoção. Tipagem gradual existe para que você possa anotar uma função de cada vez, e o `Any` é a válvula que permite conviver com código antigo. A válvula é necessária e perigosa: cada `Any` desliga a checagem naquele ponto e em tudo o que depende dele, e o mapa de onde ela está desligada é a verdadeira medida de maturidade do código."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre tipos"
+    },
+    {
+      "type": "paragraph",
+      "text": "As quatro frases abaixo aparecem em revisão de código e em discussão de arquitetura. A primeira é a mais sedutora, porque é quase verdadeira, e a segunda é a que mais gera bug em produção."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"Se compila, está correto\". Não está. O tipo prova invariantes locais sobre a forma dos dados, não sobre o que o programa faz com eles. Uma função que devolve o dobro do que deveria tem o tipo certo e o resultado errado.",
+        "\"TypeScript é seguro em tempo de execução\". Não é. A checagem some no build, e um any vindo de JSON, de biblioteca sem tipos ou de um cast derruba a garantia. O tipo protege o código que você escreveu, não o dado que chega.",
+        "\"any resolve\". Resolve o erro e desliga a prova. Cada any é um buraco por onde passa qualquer valor, e o custo aparece longe, no ponto em que alguém confia no tipo que o any prometeu.",
+        "\"Array covariante é seguro\". Não é. Se Gato é Animal e você trata uma lista de Gato como lista de Animal, alguém pode inserir um Cachorro nela, e o erro só aparece na leitura. Java tem esse furo e paga com exceção em tempo de execução."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é sobre o que pedir do sistema. Peça que ele torne impossível representar o estado inválido, e não que ele adivinhe a sua intenção. Peça mensagens com esperado, obtido e local, e não mensagens que só dizem que algo falhou. E lembre que a prova termina onde o dado externo começa: na fronteira, valide de novo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o verificador em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground implementa um verificador pequeno com unificação e diagnóstico. `mostrar` imprime tipos no formato do compilador, `aplicar` resolve substituições, `ocorre` faz o occurs check e `unificar` devolve a substituição nova ou lança um erro com código. `generalizar` e `instanciar` dão o let-polimorfismo, e `inferir` percorre o AST cuidando de cada construção."
+    },
+    {
+      "type": "paragraph",
+      "text": "`estreitar` recebe uma união e um teste de tipo e devolve o ramo positivo ou negativo, que é a versão formal do que o TypeScript faz com typeof e o Rust faz com match. `ehSubtipo` e `ehCompativel` implementam a hierarquia nominal e a variância, e `verificar` transforma exceção em dado: tipo ou diagnóstico com código, onde e mensagem, nunca um estouro."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pela identidade e veja o tipo com variável aparecer; aplique a um número e a um booleano e observe a substituição. Depois monte a soma de um texto com um número, veja o E001, e troque a ordem dos operandos para ver a mensagem mudar. Por fim, teste a composição de f com f: o tipo que sai é o mesmo da teoria, e é a prova de que o algoritmo não está adivinhando."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "juízo de tipo",
+          "text": "A afirmação de que uma expressão tem certo tipo num ambiente. As regras dizem como deduzir um juízo a partir de outros."
+        },
+        {
+          "term": "unificação",
+          "text": "Resolver equações entre tipos ligando variáveis até sobrar só constantes. É o motor da inferência e a origem da mensagem esperado contra obtido."
+        },
+        {
+          "term": "variância",
+          "text": "A regra de substituição dentro de um construtor de tipo. Parâmetro de função é contravariante, retorno é covariante."
+        },
+        {
+          "term": "estreitamento",
+          "text": "Assumir um tipo mais específico dentro de um ramo depois de um teste. É o que deixa usar um valor sem conversão explícita."
+        },
+        {
+          "term": "tipagem gradual",
+          "text": "Misturar partes checadas e não checadas no mesmo programa. A válvula é o tipo dinâmico, que desliga a prova naquele ponto."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Bertrand Russell",
+          "years": "1872-1970",
+          "role": "Abriu a crise dos fundamentos",
+          "text": "Em 1903 mostrou o paradoxo que derrubou a teoria ingênua dos conjuntos, e a estratificação em tipos foi a saída que ele e Whitehead propuseram."
+        },
+        {
+          "name": "Alonzo Church",
+          "years": "1903-1995",
+          "role": "Tipou o cálculo lambda",
+          "text": "Em 1940 definiu o lambda simplesmente tipado, com a regra de aplicação que todo verificador implementa até hoje."
+        },
+        {
+          "name": "Robin Milner",
+          "years": "1934-2010",
+          "role": "Levou a inferência para a prática",
+          "text": "Em 1978 descreveu com o algoritmo W a inferência de ML, com let-polimorfismo, e ganhou o Turing em 1991 pelo trabalho em linguagens."
+        },
+        {
+          "name": "Benjamin Pierce",
+          "years": "n. 1964",
+          "role": "Organizou o ensino do assunto",
+          "text": "Escreveu Types and Programming Languages, o livro que transformou regra de tipo em material didático legível e virou referência de curso."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Type annotations - Tipagem de dados no Python 3.10",
+      "youtubeId": "2j_Q1k75tIo"
+    },
+    {
+      "type": "callout",
+      "title": "A prova que termina na fronteira",
+      "text": "O tipo garante que, se os dados que entram respeitam o contrato, o que sai também respeita. Ele não garante que os dados que entram respeitam: JSON, arquivo e resposta de rede chegam sem tipo nenhum. Por isso a regra prática é validar na fronteira e confiar no tipo no miolo, e não o contrário."
+    }
+  ],
+  "interpretador-proprio": [
+    {
+      "type": "lede",
+      "text": "Todo [interpretador](https://pt.wikipedia.org/wiki/Interpretador) é a mesma coisa: um programa que lê texto, transforma em uma árvore e caminha pela árvore devolvendo valores. Você usa pelo menos quatro por dia, no console do navegador, no terminal, no template do framework e no arquivo de configuração do projeto. Construir um pequeno, com um [lexer](https://pt.wikipedia.org/wiki/An%C3%A1lise_l%C3%A9xica), um parser de descida recursiva e um avaliador com escopo léxico, é o caminho mais curto para entender todos os outros."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: cada mudança custava uma rodada de compilação",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: tokens, árvore, ambiente e closure",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: tokenizar, parsear e avaliar em Python",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: JSON, templates, DSLs e lint",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do eval do Lisp ao Crafting Interpreters"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1958, John McCarthy publicou o [Lisp](https://pt.wikipedia.org/wiki/Lisp), e a linguagem trazia uma ideia que virou arquitetura: o programa é uma lista, a lista é um dado, e uma função chamada eval percorre a lista devolvendo valor. Interpretar deixou de ser um detalhe de implementação e virou a própria definição da linguagem. Tudo o que veio depois é uma variação sobre esse ciclo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1964, Kemeny e Kurtz entregaram o BASIC em Dartmouth com um objetivo declarado: um estudante deveria escrever e rodar um programa na mesma sessão. O interpretador linha a linha era a condição, não a otimização. Nos anos 1970, o Pascal virou p-code, um bytecode portátil, e a ideia de compilar para uma máquina imaginária e interpretar essa máquina se separou do avaliador de árvore."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1995, a JVM levou o bytecode ao centro do mundo corporativo com a promessa de escrever uma vez e rodar em qualquer lugar. Em 2021, Robert Nystrom publicou Crafting Interpreters, que ensina o assunto construindo dois interpretadores completos para a mesma linguagem, um de árvore e um de bytecode. É o modelo deste bloco: a única forma de aprender é escrever o seu."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: do texto ao valor em três etapas"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira etapa é a análise léxica: o texto vira uma lista de [tokens](https://pt.wikipedia.org/wiki/An%C3%A1lise_l%C3%A9xica), cada um com tipo, valor, linha e coluna. O lexer descarta espaço e comentário e é o único lugar que sabe o que é um número, um nome e um operador. Guardar a posição em cada token parece luxo e é o que permite a mensagem de erro apontar a coluna certa mais tarde."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda etapa é o parser, que transforma tokens em uma [árvore sintática abstrata](https://pt.wikipedia.org/wiki/%C3%81rvore_sint%C3%A1tica_abstrata), a AST. Na descida recursiva, cada nível de precedência vira uma função: a de soma chama a de produto, que chama a de unário, que chama a de chamada. A árvore joga fora parênteses e ponto e vírgula, porque a estrutura já está no formato dos nós, e é isso que faz o avaliador ser simples."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira etapa é a avaliação, e ela depende de um ambiente léxico: uma cadeia de mapas em que cada nó aponta para o pai. Um let cria um ambiente novo, uma função guarda o ambiente em que nasceu, e é por isso que a closure continua vendo a variável mesmo depois de a função que a criou ter terminado. Recursão funciona pelo mesmo motivo: o nome da função é definido no ambiente que a closure captura."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Postfix-dia.svg/960px-Postfix-dia.svg.png",
+      "alt": "Comparação entre uma expressão em notação infixa e a mesma expressão em notação posfixa",
+      "caption": "A mesma expressão em duas formas: infixa, com parênteses, e posfixa, sem nenhum. A posfixa dispensa parêntese porque a ordem já carrega a precedência, e é por isso que a árvore, que também dispensa, é o formato intermediário natural do avaliador.",
+      "credit": "Wikimedia Commons, expressão em notação infixa e em notação posfixa, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Postfix-dia.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Falta a parte que dá nome ao bloco: o erro. Um interpretador que só aceita programa correto é um brinquedo quebrado. O lexer precisa recusar caractere desconhecido, o parser precisa dizer qual token esperava e qual veio, e o avaliador precisa distinguir variável não definida de chamada de algo que não é função. Cada um com código e com posição, porque a mensagem é o produto."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1958",
+          "title": "Lisp e o eval",
+          "text": "McCarthy mostra que o programa pode ser dado e que percorrer a lista devolvendo valor é a própria definição de interpretar."
+        },
+        {
+          "year": "1964",
+          "title": "BASIC e a sessão",
+          "text": "Dartmouth entrega uma linguagem em que o aluno escreve e roda na mesma sessão, e o interpretador linha a linha vira requisito."
+        },
+        {
+          "year": "1995",
+          "title": "JVM e o bytecode",
+          "text": "A ideia de compilar para uma máquina imaginária separa o avaliador de árvore do interpretador de bytecode, e o bytecode ganha a indústria."
+        },
+        {
+          "year": "2021",
+          "title": "Crafting Interpreters",
+          "text": "Nystrom publica o livro que ensina construindo dois interpretadores, e o método vira referência para quem quer escrever o primeiro."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: tokenizar, parsear e avaliar em Python"
+    },
+    {
+      "type": "paragraph",
+      "text": "O experimento tem três programas curtos, um por etapa. O primeiro é o lexer: uma varredura de um passo que decide, a cada caractere, se pula espaço, lê número, lê texto, lê nome ou lê operador. Repare na ordem das decisões: o operador de dois caracteres é testado antes do de um, senão o sinal de igualdade seria lido como dois iguais."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Step 1: text to tokens, with line and column for every one.\ndef tokenizar(fonte):\n    tokens, i, linha, coluna = [], 0, 1, 1\n    while i < len(fonte):\n        c = fonte[i]\n        if c in \" \\t\\r\":\n            i, coluna = i + 1, coluna + 1\n            continue\n        if c == \"\\n\":\n            i, linha, coluna = i + 1, linha + 1, 1\n            continue\n        if c.isdigit():\n            inicio = i\n            while i < len(fonte) and fonte[i].isdigit():\n                i += 1\n            tokens.append((\"numero\", int(fonte[inicio:i]), linha, coluna))\n            coluna += i - inicio\n            continue\n        if c.isalpha():\n            inicio = i\n            while i < len(fonte) and fonte[i].isalnum():\n                i += 1\n            tokens.append((\"nome\", fonte[inicio:i], linha, coluna))\n            coluna += i - inicio\n            continue\n        dois = fonte[i:i + 2]\n        if dois in (\"==\", \"!=\", \"<=\", \">=\"):\n            tokens.append((\"op\", dois, linha, coluna))\n            i, coluna = i + 2, coluna + 2\n            continue\n        tokens.append((\"op\", c, linha, coluna))\n        i, coluna = i + 1, coluna + 1\n    tokens.append((\"fim\", None, linha, coluna))\n    return tokens\n\n\nfor tok in tokenizar(\"let x = 42; x == 7\"):\n    print(tok)\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída mostra oito tokens, e os números à direita são linha e coluna. O lexer não sabe o que é uma declaração nem o que é soma: ele só classifica caracteres. Essa separação é o que permite escrever o parser sem se preocupar com espaço em branco, e é o motivo de a mensagem de erro do lexer ser sempre sobre um caractere, nunca sobre a estrutura."
+    },
+    {
+      "type": "code",
+      "language": "python",
+      "code": "# Steps 2 and 3: precedence climbing and lexical environments.\nclass Ambiente:\n    def __init__(self, pai=None):\n        self.pai, self.valores = pai, {}\n\n    def obter(self, nome):\n        if nome in self.valores:\n            return self.valores[nome]\n        if self.pai is not None:\n            return self.pai.obter(nome)\n        raise KeyError(f\"variavel nao definida: {nome}\")\n\n\ndef avaliar(no, env):\n    if no[\"k\"] == \"num\":\n        return no[\"v\"]\n    if no[\"k\"] == \"var\":\n        return env.obter(no[\"nome\"])\n    if no[\"k\"] == \"bin\":\n        a, b = avaliar(no[\"a\"], env), avaliar(no[\"b\"], env)\n        return {\"+\": a + b, \"*\": a * b, \"-\": a - b, \"/\": a / b}[no[\"op\"]]\n    if no[\"k\"] == \"se\":\n        return avaliar(no[\"entao\"] if avaliar(no[\"cond\"], env) else no[\"senao\"], env)\n    if no[\"k\"] == \"closure\":\n        return no\n    if no[\"k\"] == \"funcao\":\n        return {\"k\": \"closure\", \"params\": no[\"params\"], \"corpo\": no[\"corpo\"], \"env\": env}\n    if no[\"k\"] == \"chamada\":\n        alvo = avaliar(no[\"fn\"], env)\n        args = [avaliar(a, env) for a in no[\"args\"]]\n        local = Ambiente(alvo[\"env\"])\n        for nome, valor in zip(alvo[\"params\"], args):\n            local.valores[nome] = valor\n        return avaliar(alvo[\"corpo\"], local)\n\n\nsoma5 = {\"k\": \"chamada\", \"fn\": {\"k\": \"funcao\", \"params\": [\"a\"],\n         \"corpo\": {\"k\": \"funcao\", \"params\": [\"b\"],\n                   \"corpo\": {\"k\": \"bin\", \"op\": \"+\",\n                             \"a\": {\"k\": \"var\", \"nome\": \"a\"},\n                             \"b\": {\"k\": \"var\", \"nome\": \"b\"}}}}, \"args\": [{\"k\": \"num\", \"v\": 5}]}\nfechada = avaliar(soma5, Ambiente())\nprint(avaliar({\"k\": \"chamada\", \"fn\": fechada, \"args\": [{\"k\": \"num\", \"v\": 3}]}, Ambiente()))\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A soma de cinco com três devolve oito, e o caminho é o que importa: a chamada exterior cria um ambiente com a ligado a cinco, e a função devolvida guarda esse ambiente. Quando a chamada interior acontece, o ambiente local tem b ligado a três e pai apontando para o ambiente de a. Procurar a variável sobe a corrente, e é essa corrente que dá o nome de escopo léxico."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: linguagem, ferramenta e DSL"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é a que você nem chama de interpretador. Todo parser de JSON, YAML ou TOML é lexer mais parser mais construtor de valor, e todo template de framework é lexer mais parser mais avaliador com ambiente. Quando o Vue compila um template, ele faz exatamente o pipeline deste bloco, com um passo extra que gera código."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é a ferramenta de análise. ESLint, Prettier, o formatador de código e o renomeador da IDE precisam da árvore, não do texto, e é por isso que todos dependem de um parser da linguagem. Quem entende a árvore consegue escrever regra de lint que o texto nunca permitiria, como detectar um laço que não muda de estado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é a linguagem específica de domínio. Uma regra de negócio escrita em texto, uma expressão de permissão, um filtro de consulta: cada uma dessas coisas vira uma gramática pequena cedo ou tarde, e a escolha é entre uma DSL com parser de cem linhas e um emaranhado de expressões regulares. O parser costuma ser o caminho mais barato de manter."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é o REPL e o depurador. Avaliar uma expressão no meio da execução, inspecionar o ambiente de um quadro e mostrar o valor de um nó são operações que só existem porque o programa mantém a árvore e o ambiente por perto. Entender o avaliador é o que explica por que o depurador consegue fazer o que faz."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre interpretadores"
+    },
+    {
+      "type": "paragraph",
+      "text": "O bloco é curto e as armadilhas são grandes. As quatro abaixo custam horas de depuração em quem está escrevendo o primeiro interpretador, e a segunda é a que faz o programa travar sem mensagem."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"O parser é a parte mágica\". Não é. Ele é uma função por nível de precedência, cada uma chamando a de baixo, e a única coisa que ele faz é consumir token e montar nó. Se você consegue escrever a gramática em EBNF, consegue escrever o parser.",
+        "\"Recursão à esquerda funciona em descida recursiva\". Não funciona: a regra chama a si mesma antes de consumir token e entra em laço infinito. O conserto é reescrever a gramática, e o erro clássico é tentar resolver com um contador de profundidade.",
+        "\"A closure copia o valor da variável\". Copia o ambiente, e a diferença aparece quando o valor muda depois. Uma closure que lê um contador vê o valor atual, não a foto do momento em que foi criada.",
+        "\"Interpretador é lento por definição\". O avaliador de árvore é lento, mas bytecode, compilação just-in-time e inline caching existem justamente para isso. A JVM e o V8 são interpretadores, e ninguém os chama de lentos."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é de arquitetura. Cada etapa tem uma responsabilidade e um formato de saída, e o erro mais comum é misturar duas: avaliar durante o parsing, guardar texto no nó onde caberia uma estrutura, ou resolver nome em tempo de parsing em vez de tempo de execução. Separar bem é o que permite trocar o avaliador por um gerador de bytecode sem reescrever o resto."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o interpretador em cento e cinquenta linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground tem quatro funções públicas e uma linguagem inteira. `tokenizar` devolve tokens com linha e coluna; `parse` devolve a árvore com programa, bloco, let, fn, chamada, se, binário, unário e literais; `executar` roda o programa e devolve valor, saída e erro; `formaDoAst` mostra só os tipos de nó, na ordem de visita, para provar que a precedência foi entendida antes de qualquer avaliação."
+    },
+    {
+      "type": "paragraph",
+      "text": "A linguagem tem let, fn com nome e anônima, if como expressão, chamada, aritmética, comparação, texto e a instrução print. O ambiente é uma classe com pai, e cada let cria um ambiente novo, o que faz o escopo léxico ser real: uma função definida antes de um segundo let com o mesmo nome continua vendo o valor antigo. `executarDeclaracao` devolve o valor e o ambiente seguinte, e é esse detalhe que faz a sequência funcionar."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo fatorial, depois Fibonacci, depois a closure que soma o valor capturado. Em seguida quebre de propósito: tire um parêntese, chame um número como função, use uma variável que não existe, e veja o código e a coluna de cada erro. Por fim, escreva um programa seu que use as quatro construções juntas, porque é escrevendo que a arquitetura entra na cabeça."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "token",
+          "text": "A menor unidade com significado do texto: número, nome, operador, texto. Cada um carrega tipo, valor, linha e coluna."
+        },
+        {
+          "term": "AST",
+          "text": "A árvore que guarda a estrutura do programa sem a sintaxe redundante. Parênteses e ponto e vírgula desaparecem porque a forma já está nos nós."
+        },
+        {
+          "term": "descida recursiva",
+          "text": "Parser em que cada nível de precedência é uma função que chama a de baixo. Simples de escrever e de depurar, e a base de quase todo parser de mão."
+        },
+        {
+          "term": "ambiente léxico",
+          "text": "A cadeia de mapas nome para valor que a função captura. Procurar um nome sobe a corrente até achar, e falhar é erro de variável não definida."
+        },
+        {
+          "term": "closure",
+          "text": "A função somada ao ambiente em que nasceu. É o que faz a função devolvida continuar enxergando a variável de fora depois que a chamada terminou."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "John McCarthy",
+          "years": "1927-2011",
+          "role": "Trouxe o eval",
+          "text": "Com o Lisp, em 1958, mostrou que programa e dado podem ter a mesma forma e que percorrer a lista é interpretar."
+        },
+        {
+          "name": "John Kemeny",
+          "years": "1926-1992",
+          "role": "Levou o interpretador à sala de aula",
+          "text": "Com Kurtz, entregou o BASIC em 1964 para que o aluno escrevesse e rodasse na mesma sessão, e o interpretador virou requisito pedagógico."
+        },
+        {
+          "name": "Niklaus Wirth",
+          "years": "1934-2024",
+          "role": "Popularizou o bytecode",
+          "text": "O Pascal e o p-code mostraram que compilar para uma máquina imaginária e interpretar essa máquina separa portabilidade de avaliação de árvore."
+        },
+        {
+          "name": "Robert Nystrom",
+          "years": "n. 1984",
+          "role": "Ensinou construindo",
+          "text": "Escreveu Crafting Interpreters, que percorre lexer, parser, resolutor e bytecode construindo dois interpretadores completos, e virou o método padrão."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Como Inventar Sua Própria Linguagem de Programação",
+      "youtubeId": "fDtjZpiWxi4"
+    },
+    {
+      "type": "callout",
+      "title": "O caminho inteiro",
+      "text": "Texto vira token, token vira árvore, árvore vira valor contra um ambiente. Cada etapa descarta algo que a próxima não precisa: o lexer descarta espaço, o parser descarta pontuação, o avaliador descarta a forma. Quem entende o que cada etapa joga fora entende por que o interpretador de brinquedo e o motor do navegador são o mesmo desenho com tamanhos diferentes."
+    }
   ]
 }

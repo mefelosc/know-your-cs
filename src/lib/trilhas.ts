@@ -128,10 +128,11 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
   ],
   c8: [
     { id: 'traducao', from: 0, to: 3, pt: { name: 'Sintaxe, árvore e bytecode', tagline: 'Reconhecer, interpretar e executar símbolos.' }, en: { name: 'Syntax, tree and bytecode', tagline: 'Recognise, interpret and execute symbols.' } },
-    { id: 'runtime', from: 3, to: 5, pt: { name: 'Memória e compilação', tagline: 'Coletor de lixo e a esteira que traduz o programa inteiro.' }, en: { name: 'Memory and compilation', tagline: 'Garbage collector and the pipeline that translates the whole program.' } },
-    { id: 'tipos', from: 5, to: 7, pt: { name: 'Tipos e genericidade', tagline: 'O contrato que antecede a execução e o reuso sem herança.' }, en: { name: 'Types and genericity', tagline: 'The contract before execution and reuse without inheritance.' } },
-    { id: 'paradigmas', from: 7, to: 11, pt: { name: 'Paradigmas', tagline: 'Funcional, lógico e o erro como parte do desenho.' }, en: { name: 'Paradigms', tagline: 'Functional, logic and errors as part of the design.' } },
-    { id: 'ferramentas', from: 11, to: 14, pt: { name: 'Concorrência e ferramentas', tagline: 'Async, macros e o campo virando linter, LSP e DSL.' }, en: { name: 'Concurrency and tools', tagline: 'Async, macros and the field becoming a linter, LSP and DSL.' } },
+    { id: 'runtime', from: 3, to: 6, pt: { name: 'Memória e compilação', tagline: 'Coletor de lixo, a esteira que traduz o programa inteiro e as reescritas que o deixam rápido.' }, en: { name: 'Memory and compilation', tagline: 'Garbage collector, the pipeline that translates the whole program and the rewrites that make it fast.' } },
+    { id: 'tipos', from: 6, to: 8, pt: { name: 'Tipos e genericidade', tagline: 'O contrato que antecede a execução e o reuso sem herança.' }, en: { name: 'Types and genericity', tagline: 'The contract before execution and reuse without inheritance.' } },
+    { id: 'paradigmas', from: 8, to: 12, pt: { name: 'Paradigmas', tagline: 'Funcional, lógico e o erro como parte do desenho.' }, en: { name: 'Paradigms', tagline: 'Functional, logic and errors as part of the design.' } },
+    { id: 'ferramentas', from: 12, to: 15, pt: { name: 'Concorrência e ferramentas', tagline: 'Async, macros e o campo virando linter, LSP e DSL.' }, en: { name: 'Concurrency and tools', tagline: 'Async, macros and the field becoming a linter, LSP and DSL.' } },
+    { id: 'projeto', from: 15, to: 17, pt: { name: 'O tipo como prova e o interpretador', tagline: 'Ler o erro do compilador até construir o próprio lexer, parser e avaliador.' }, en: { name: 'Type as proof and the interpreter', tagline: 'Read the compiler error until you build your own lexer, parser and evaluator.' } },
   ],
   c5: [
     { id: 'chamadas', from: 0, to: 1, pt: { name: 'Chamadas de sistema', tagline: 'A porta do kernel: pedir ao sistema o que o programa não faz sozinho.' }, en: { name: 'System calls', tagline: 'The kernel door: asking the system for what a program cannot do alone.' } },

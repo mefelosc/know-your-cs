@@ -145,6 +145,17 @@ describe('chain', () => {
     ]);
   });
 
+  it('c8 costura dezessete blocos em seis estações, do parsing ao interpretador', () => {
+    const field = FIELDS.find((f) => f.id === 'c8')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([3, 3, 2, 4, 3, 2]);
+    expect(trilhas.map((t) => t.to)).toEqual([3, 6, 8, 12, 15, 17]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    // a esteira nova fecha a tradução com o otimizador na estação de compilação
+    expect(trilhas[1].blockIds).toEqual(['garbage-collection', 'compiladores', 'otimizacao-de-compilador']);
+    expect(trilhas[5].blockIds).toEqual(['verificacao-de-tipos-pratica', 'interpretador-proprio']);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

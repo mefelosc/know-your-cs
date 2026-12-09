@@ -135,6 +135,73 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c8')!.unlockAfter).toEqual(['c10']);
   });
 
+  it('c8 fecha a Parte 3 em dezessete blocos, do parsing ao interpretador próprio (B32)', () => {
+    const f = langs.pt.find((a) => a.id === 'c8')!;
+    const ids = [
+      'sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection',
+      'compiladores', 'otimizacao-de-compilador', 'sistemas-tipos', 'genericidade-traits',
+      'paradigmas', 'funcional-avancado', 'programacao-logica', 'tratamento-erros',
+      'concorrencia-linguagens', 'metaprogramacao-macros', 'ferramentas-dsl',
+      'verificacao-de-tipos-pratica', 'interpretador-proprio'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c8')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a otimização entra depois que o compilador inteiro existe, e os tipos pousam nela
+    expect(pc('otimizacao-de-compilador')).toEqual(['compiladores']);
+    expect(pc('sistemas-tipos')).toEqual(['otimizacao-de-compilador', 'compiladores']);
+    // a verificação prática pousa na ferramenta; o projeto fecha a cadeia do campo
+    expect(pc('verificacao-de-tipos-pratica')).toEqual(['ferramentas-dsl']);
+    expect(pc('interpretador-proprio')).toEqual(['verificacao-de-tipos-pratica']);
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBeTruthy();
+      expect(block.part, id).toBe(3);
+      expect(block.layer, id).toBe(5);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      if (['mecanismo', 'ferramenta', 'projeto'].includes(block.kind!)) {
+        expect(block.rebuild?.runtime, id).toBe('js');
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+      }
+    }
+    expect(f.blocks.find((b) => b.id === 'sintaxe-gramaticas')!.kind).toBe('teoria');
+    expect(f.blocks.find((b) => b.id === 'sintaxe-gramaticas')!.rebuild).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'otimizacao-de-compilador')!.kind).toBe('mecanismo');
+    expect(f.blocks.find((b) => b.id === 'verificacao-de-tipos-pratica')!.kind).toBe('ferramenta');
+    expect(f.blocks.find((b) => b.id === 'interpretador-proprio')!.kind).toBe('projeto');
+    expect(f.blocks.find((b) => b.id === 'concorrencia-linguagens')!.rebuild).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'sintaxe-gramaticas')!.era).toBe('1959');
+    expect(f.blocks.find((b) => b.id === 'otimizacao-de-compilador')!.era).toBeUndefined();
+    // as promissórias do campo são emitidas antes e quitadas nos blocos certos
+    expect(f.blocks.find((b) => b.id === 'interpretadores-ast')!.blackBoxesPaid).toEqual([
+      'compilador-bytecode'
+    ]);
+    expect(f.blocks.find((b) => b.id === 'garbage-collection')!.blackBoxesPaid).toEqual([
+      'gerenciamento-memoria'
+    ]);
+    expect(f.blocks.find((b) => b.id === 'compiladores')!.blackBoxesPaid).toEqual(['compilador-c']);
+    expect(f.blocks.find((b) => b.id === 'sistemas-tipos')!.blackBoxesPaid).toEqual(['tipo-estatico']);
+    // o trilho de matemática nunca entra em requires: só em mathJustInTime
+    const c1ids = new Set(langs.pt.find((a) => a.id === 'c1')!.blocks.map((b) => b.id));
+    for (const b of f.blocks) {
+      for (const r of b.requires ?? []) expect(c1ids.has(r), `${b.id} requires ${r}`).toBe(false);
+      for (const m of b.mathJustInTime ?? []) expect(c1ids.has(m), `${b.id}: ${m}`).toBe(true);
+    }
+    // a ordem plana do campo é a mesma dos dados: cobriu [0, 17) sem buraco
+    expect(FIELDS.find((x) => x.id === 'c8')!.blockIds).toEqual(ids);
+    // c5 continua atrás do campo inteiro, e a Parte 3 fecha aqui
+    expect(FIELDS.find((x) => x.id === 'c5')!.unlockAfter).toEqual(['c8']);
+  });
+
   it('C11 is the 12-block distributed field (reformed 2026-12-07)', () => {
     const c11 = langs.pt.find((a) => a.id === 'c11')!;
     expect(c11.blocks.map((b) => b.id)).toEqual([

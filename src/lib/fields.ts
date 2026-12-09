@@ -107,8 +107,14 @@ export interface FieldMeta {
  * `circuitos-e-complexidade` troca a máquina sequencial pelo circuito, medindo
  * trabalho em portas e tempo em profundidade. Os dois entram entre
  * `logica-computacional` e `teoria-da-informacao`, e o campo inteiro ganhou
- * `predecessor`, `aiLab` e um `rebuild` em JS por bloco. O atlas fecha a rodada
- * com 310 blocos.
+ * `predecessor`, `aiLab` e um `rebuild` em JS por bloco. B32 fecha `c8` em
+ * dezessete blocos e com ele a Parte 3 inteira: `otimizacao-de-compilador` entra
+ * logo depois de `compiladores` (a esteira que reescreve o que a geração de
+ * código emitiu, pagando a conta da velocidade), `sistemas-tipos` passa a
+ * depender dele e `verificacao-de-tipos-pratica` + `interpretador-proprio`
+ * fecham o campo no gesto que prova o aprendizado: ler o erro do compilador como
+ * prova e construir um interpretador de lexer a avaliador. O atlas fecha a
+ * rodada com 313 blocos.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -607,7 +613,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'core',
     unlockAfter: ['c10'],
     icon: '🔤',
-    blockIds: ['sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'sistemas-tipos', 'genericidade-traits', 'paradigmas', 'funcional-avancado', 'programacao-logica', 'tratamento-erros', 'concorrencia-linguagens', 'metaprogramacao-macros', 'ferramentas-dsl'],
+    blockIds: ['sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'otimizacao-de-compilador', 'sistemas-tipos', 'genericidade-traits', 'paradigmas', 'funcional-avancado', 'programacao-logica', 'tratamento-erros', 'concorrencia-linguagens', 'metaprogramacao-macros', 'ferramentas-dsl', 'verificacao-de-tipos-pratica', 'interpretador-proprio'],
     pt: {
       name: 'Campo 15 — Linguagens e compiladores',
       tagline: 'Parsing, tipos, paradigmas e VM: um compilador de verdade, pequeno.',
