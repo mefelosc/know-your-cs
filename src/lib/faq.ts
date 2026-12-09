@@ -29,11 +29,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'O que é o Know Your CS?', en: 'What is Know Your CS?' },
     a: {
       pt: [
-        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **29 campos** e **326 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs e gráficos.',
+        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **29 campos** e **329 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs e gráficos.',
         'Cada bloco é um verbete de estudo (com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar) fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
       ],
       en: [
-        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **29 fields** and **326 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs and graphics.',
+        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **29 fields** and **329 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs and graphics.',
         'Each block is a study article (history, explanation, key terms, practice, one video and sources to go deeper) closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
       ]
     }
@@ -155,11 +155,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto tempo leva para terminar?', en: 'How long does it take to finish?' },
     a: {
       pt: [
-        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **326 blocos**, cerca de **562 mil palavras** em português (≈ 47 horas só de leitura), **3.260 questões** de quiz e **1.874 recursos** recomendados (735 vídeos, 726 websites, 413 livros).',
+        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **329 blocos**, cerca de **569 mil palavras** em português (≈ 47 horas só de leitura), **3.290 questões** de quiz e **1.895 recursos** recomendados (744 vídeos, 732 websites, 419 livros).',
         'Traduzindo: no ritmo de um bloco por dia, dá uns dez meses. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
       ],
       en: [
-        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **326 blocks**, roughly **562 thousand words** in Portuguese (≈ 47 hours of reading alone), **3,260 quiz questions** and **1,874 recommended resources** (735 videos, 726 websites, 413 books).',
+        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **329 blocks**, roughly **569 thousand words** in Portuguese (≈ 47 hours of reading alone), **3,290 quiz questions** and **1,895 recommended resources** (744 videos, 732 websites, 419 books).',
         'In plain terms: at one block per day, about ten months. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
       ]
     }

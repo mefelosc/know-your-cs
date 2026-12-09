@@ -84,8 +84,10 @@ V3_TOPICS = {
     "carreira-junior",
     "cat-wc-em-c",
     "cdn-edge",
+    "cesar-enigma",
     "chamadas-sistema",
     "chaos-resiliencia",
+    "chave-publica-rsa",
     "cicd-deploy",
     "circuito-integrado",
     "circuitos-e-complexidade",
@@ -298,6 +300,7 @@ V3_TOPICS = {
     "risc-cisc-arm",
     "roteamento-bgp",
     "seguranca",
+    "seguranca-de-ia",
     "seguranca-redes",
     "seguranca-software",
     "semicondutor-fisica",
@@ -351,7 +354,8 @@ V3_TOPICS = {
     "visao-cnn",
     "von-neumann-edsac",
     "wal-recuperacao",
-    "websocket-grpc",}
+    "websocket-grpc",
+}
 
 GENERIC_PT = {
     "história",

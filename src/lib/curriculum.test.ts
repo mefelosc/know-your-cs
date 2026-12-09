@@ -357,16 +357,67 @@ describe('curriculum integrity', () => {
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'replicacao-sharding')).toBe(false);
   });
 
-  it('C12 is the 10-block security field (reformed 2026-12-08)', () => {
-    const c12 = langs.pt.find((a) => a.id === 'c12')!;
-    expect(c12.blocks.map((b) => b.id)).toEqual([
-      'seguranca', 'cripto-simetrica', 'pki-tls', 'auth-oauth', 'owasp-top10',
-      'seguranca-software', 'seguranca-redes', 'resposta-incidentes',
-      'pentest-red-team', 'privacidade-lgpd'
-    ]);
+  it('C12 fecha a Parte 4 em treze blocos, de César a LGPD (reformed 2026-12-09)', () => {
+    const f = langs.pt.find((a) => a.id === 'c12')!;
+    const ids = [
+      'cesar-enigma', 'seguranca', 'cripto-simetrica', 'chave-publica-rsa', 'pki-tls',
+      'auth-oauth', 'owasp-top10', 'seguranca-software', 'seguranca-redes',
+      'seguranca-de-ia', 'resposta-incidentes', 'pentest-red-team', 'privacidade-lgpd'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c12')!.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'cripto-aplicada-tls')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'forense-incidentes')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'seguranca-pratica')).toBe(false);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a corrida entre cifra e quebra abre o campo e a modelagem de ameaça pousa nela
+    expect(pc('cesar-enigma')).toEqual(['engenharia-dados']);
+    expect(pc('seguranca')).toEqual(['cesar-enigma', 'redes-http']);
+    // a chave se divide em duas: a simétrica ensina o cofre, RSA separa público e privado
+    expect(pc('cripto-simetrica')).toEqual(['seguranca']);
+    expect(pc('chave-publica-rsa')).toEqual(['cripto-simetrica']);
+    expect(pc('pki-tls')).toEqual(['chave-publica-rsa', 'cripto-simetrica']);
+    // a segurança de IA tem porta própria, e a resposta a incidentes pousa nela
+    expect(pc('seguranca-de-ia')).toEqual(['seguranca-redes']);
+    expect(pc('resposta-incidentes')).toEqual(['seguranca-de-ia', 'seguranca-redes']);
+    expect(pc('privacidade-lgpd')).toEqual(['pentest-red-team', 'resposta-incidentes']);
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBeTruthy();
+      expect(block.part, id).toBe(4);
+      expect(block.layer, id).toBe(7);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      if (['mecanismo', 'ferramenta'].includes(block.kind!)) {
+        expect(block.rebuild?.runtime, id).toBe('js');
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+      }
+    }
+    // a espinha cronológica do campo: 1918 e 1977
+    expect(f.blocks.find((b) => b.id === 'cesar-enigma')!.era).toBe('1918');
+    expect(f.blocks.find((b) => b.id === 'chave-publica-rsa')!.era).toBe('1977');
+    expect(f.blocks.find((b) => b.id === 'auth-oauth')!.era).toBeUndefined();
+    // a matemática entra no trilho just-in-time e nunca em requires
+    expect(f.blocks.find((b) => b.id === 'chave-publica-rsa')!.mathJustInTime).toEqual(['teoria-numeros']);
+    const c1ids = new Set(langs.pt.find((a) => a.id === 'c1')!.blocks.map((b) => b.id));
+    for (const b of f.blocks) {
+      for (const r of b.requires ?? []) expect(c1ids.has(r), `${b.id} requires ${r}`).toBe(false);
+      for (const m of b.mathJustInTime ?? []) expect(c1ids.has(m), `${b.id}: ${m}`).toBe(true);
+    }
+    // a promissória da chave pública, aberta no Git, é quitada em pki-tls
+    expect(f.blocks.find((b) => b.id === 'pki-tls')!.blackBoxesPaid).toEqual(['criptografia-chave-publica']);
+    // a ordem plana do campo é a mesma dos dados: cobriu [0, 13) sem buraco
+    expect(FIELDS.find((x) => x.id === 'c12')!.blockIds).toEqual(ids);
+    // a Parte 5 (engenharia) só abre com o campo de segurança inteiro
+    expect(FIELDS.find((x) => x.id === 'c9')!.unlockAfter).toEqual(['c12']);
   });
 
   it('C14 is the 7-block web field (docker-compose foi para cloud)', () => {

@@ -108,8 +108,10 @@ ESCADA_TOPICS = {
     "carreira-junior",
     "cat-wc-em-c",
     "cdn-edge",
+    "cesar-enigma",
     "chamadas-sistema",
     "chaos-resiliencia",
+    "chave-publica-rsa",
     "cicd-deploy",
     "circuito-integrado",
     "circuitos-e-complexidade",
@@ -322,6 +324,7 @@ ESCADA_TOPICS = {
     "risc-cisc-arm",
     "roteamento-bgp",
     "seguranca",
+    "seguranca-de-ia",
     "seguranca-redes",
     "seguranca-software",
     "semicondutor-fisica",
@@ -375,7 +378,8 @@ ESCADA_TOPICS = {
     "visao-cnn",
     "von-neumann-edsac",
     "wal-recuperacao",
-    "websocket-grpc",}
+    "websocket-grpc",
+}
 
 
 def degrau(heading_text):

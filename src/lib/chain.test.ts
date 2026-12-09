@@ -229,6 +229,19 @@ describe('chain', () => {
     expect(trilhas[5].blockIds).toEqual(['engenharia-dados', 'consultas-em-sql']);
   });
 
+  it('c12 costura treze blocos em nove estações, de César à LGPD', () => {
+    const field = FIELDS.find((f) => f.id === 'c12')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([2, 3, 1, 1, 1, 2, 1, 1, 1]);
+    expect(trilhas.map((t) => t.to)).toEqual([2, 5, 6, 7, 8, 10, 11, 12, 13]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    // a porta do campo junta a cifra quebrada e a modelagem de ameaça
+    expect(trilhas[0].blockIds).toEqual(['cesar-enigma', 'seguranca']);
+    // a estação da criptografia vai da simétrica ao TLS, passando pela chave dividida
+    expect(trilhas[1].blockIds).toEqual(['cripto-simetrica', 'chave-publica-rsa', 'pki-tls']);
+    expect(trilhas[5].blockIds).toEqual(['seguranca-redes', 'seguranca-de-ia']);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

@@ -767,7 +767,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'core',
     unlockAfter: ['c7'],
     icon: '🔒',
-    blockIds: ['seguranca', 'cripto-simetrica', 'pki-tls', 'auth-oauth', 'owasp-top10', 'seguranca-software', 'seguranca-redes', 'resposta-incidentes', 'pentest-red-team', 'privacidade-lgpd'],
+    blockIds: ['cesar-enigma', 'seguranca', 'cripto-simetrica', 'chave-publica-rsa', 'pki-tls', 'auth-oauth', 'owasp-top10', 'seguranca-software', 'seguranca-redes', 'seguranca-de-ia', 'resposta-incidentes', 'pentest-red-team', 'privacidade-lgpd'],
     pt: {
       name: 'Campo 20 — Segurança e criptografia',
       tagline: 'César, Enigma, RSA, TLS: o que se esconde e o que se prova.',

@@ -37,7 +37,7 @@ export function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-const CODE_CLS = 'mono text-[0.92em] bg-stone-100 dark:bg-white/10 rounded px-1 py-0.5';
+const CODE_CLS = 'mono text-[0.92em] bg-stone-100 dark:bg-white/10 rounded px-1 py-0.5 break-words';
 const BOLD_CLS = 'font-semibold';
 
 /** Casa uma regex sticky exatamente na posição `i` (sem buscar adiante). */
