@@ -603,7 +603,7 @@
     </div>
 
     {#if tab === 'learn'}
-      <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" class="mt-6 grid gap-8 lg:grid-cols-[1fr_300px] lg:items-start">
+      <div id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_300px] lg:items-start">
         <!-- Coluna principal: verbete em etapas (ocupa a trilha inteira; a
              ficha do bloco fica colada no texto, sem vão).
              [&>*]:min-w-0 contém o "grid blowout": sem ele, o <pre> do snippet

@@ -45,6 +45,8 @@ ACCENT_ALLOW_TOKENS = {
     "bézier", "moiré",
     # Nome proprio citado no verbete de animacao.
     "holmér",
+    # Nomes proprios (pai de Pascal, cidade de Kepler) de contar-e-calcular.
+    "étienne", "tübingen",
 }
 ACCENT_ALLOW_BLOCKS = {
     "ascii-unicode": "os acentos sao o proprio dado do verbete (é, ã, ç, José, JoÃ)",

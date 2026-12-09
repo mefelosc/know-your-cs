@@ -102,7 +102,18 @@ export const FIELDS: FieldMeta[] = [
     papel: 'rampa',
     unlockAfter: ['aprender-a-aprender'],
     icon: '🧮',
-    blockIds: ['o-que-e-computacao', 'historia-da-computacao', 'numeros-e-operacoes'],
+    blockIds: [
+      'o-que-e-computacao',
+      'historia-da-computacao',
+      'numeros-e-operacoes',
+      'algoritmo-de-euclides',
+      'al-khwarizmi-algebra',
+      'pascal-leibniz-calculadoras',
+      'jacquard-tear',
+      'babbage-lovelace',
+      'hollerith-tabulation',
+      'computadores-humanos'
+    ],
     pt: {
       name: 'Campo 1 — Contar e calcular',
       tagline: 'Do ábaco ao cartão perfurado: a computação antes de existir computador.',

@@ -39,7 +39,9 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
   ],
   'contar-e-calcular': [
     { id: 'computacao', from: 0, to: 2, pt: { name: 'O que é computar', tagline: 'Problema, regra e símbolo: computar antes de existir computador.' }, en: { name: 'What computing is', tagline: 'Problem, rule and symbol: computing before computers existed.' } },
-    { id: 'aritmetica', from: 2, to: 3, pt: { name: 'Aritmética mínima', tagline: 'Estimar, operar e conferir a conta antes de automatizar.' }, en: { name: 'Minimum arithmetic', tagline: 'Estimate, operate and check the arithmetic before automating it.' } },
+    { id: 'aritmetica', from: 2, to: 4, pt: { name: 'Aritmética e o primeiro algoritmo', tagline: 'Estimar, operar e conferir a conta; depois o laço que sobreviveu 2.300 anos.' }, en: { name: 'Arithmetic and the first algorithm', tagline: 'Estimate, operate and check the arithmetic; then the loop that survived 2,300 years.' } },
+    { id: 'mecanismos', from: 4, to: 7, pt: { name: 'A máquina entra em cena', tagline: 'Álgebra escrita, a conta virando engrenagem e o tear lendo cartão.' }, en: { name: 'The machine takes the stage', tagline: 'Written algebra, arithmetic becoming gears and the loom reading a card.' } },
+    { id: 'industria', from: 7, to: 10, pt: { name: 'A indústria do cálculo', tagline: 'O projeto que não ficou pronto, o censo que virou empresa e quem calculava à mão.' }, en: { name: 'The computing industry', tagline: 'The project that was never finished, the census that became a company and the people who computed by hand.' } },
   ],
   'logica-e-informacao': [
     { id: 'logica', from: 0, to: 2, pt: { name: 'Lógica', tagline: 'Proposições, conectivos e a álgebra que vira circuito.' }, en: { name: 'Logic', tagline: 'Propositions, connectives and the algebra that becomes a circuit.' } },

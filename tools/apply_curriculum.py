@@ -221,8 +221,11 @@ def main() -> None:
                 for block in area["blocks"]:
                     if block["id"] in quiz_v2:
                         for q in block["quiz"]:
-                            fixed[q["correctIndex"]] += 1
-                            total += 1
+                            # ordering/match não têm correctIndex (regra do quiz v3):
+                            # só quem tem posição de gabarito entra no balanço.
+                            if "correctIndex" in q:
+                                fixed[q["correctIndex"]] += 1
+                                total += 1
             total += len(pending)
             attempt = 0
             while attempt < 500:
@@ -250,7 +253,8 @@ def main() -> None:
         for area in curriculum:
             for block in area["blocks"]:
                 for q in block["quiz"]:
-                    dist[q["correctIndex"]] += 1
+                    if "correctIndex" in q:
+                        dist[q["correctIndex"]] += 1
         print(f"[{lang}] articles={n_articles} rewritten={n_rewritten} "
               f"shuffled={n_shuffled} videos={n_videos} covers={n_covers} v3={n_v3} "
               f"correctIndex dist={dist}")
