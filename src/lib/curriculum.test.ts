@@ -663,18 +663,84 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('C16 is the 8-block virtualisation field (containers chegam de c5 e c14)', () => {
+  it('C16 fecha a Parte 5 em catorze blocos, do CP-40 à plataforma interna (reformed 2026-12-09)', () => {
     const c16 = langs.pt.find((a) => a.id === 'c16')!;
-    expect(c16.blocks.map((b) => b.id)).toEqual([
-      'virtualizacao-containers', 'docker-compose', 'containers-producao', 'kubernetes-basico',
-      'cloud-aws', 'terraform-iac', 'nuvem-multi-regiao', 'capstone-plataforma'
-    ]);
-    expect(langs.en.find((a) => a.id === 'c16')!.blocks.map((b) => b.id)).toEqual(
-      c16.blocks.map((b) => b.id)
-    );
+    const ids = [
+      'cp40-virtualizacao', 'chroot-e-jails', 'namespaces-e-cgroups', 'virtualizacao-containers',
+      'docker-compose', 'dockerfile-por-dentro', 'containers-producao', 'kubernetes-basico',
+      'cloud-aws', 'terraform-iac', 'serverless', 'nuvem-multi-regiao', 'finops-e-custos', 'capstone-plataforma'
+    ];
+    expect(c16.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c16')!.blocks.map((b) => b.id)).toEqual(ids);
     for (const gone of ['nuvem-devops', 'service-mesh-observabilidade']) {
       expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === gone), gone).toBe(false);
     }
+    const pc = (id: string) => c16.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a escada do isolamento abre o campo e o contêiner fecha a primeira estação
+    expect(pc('cp40-virtualizacao')).toEqual(['sistemas-arquivos']);
+    expect(pc('chroot-e-jails')).toEqual(['cp40-virtualizacao']);
+    expect(pc('namespaces-e-cgroups')).toEqual(['chroot-e-jails']);
+    expect(pc('virtualizacao-containers')).toEqual(['namespaces-e-cgroups', 'sistemas-arquivos', 'so-processos']);
+    expect(pc('docker-compose')).toEqual(['virtualizacao-containers', 'api-rest']);
+    expect(pc('dockerfile-por-dentro')).toEqual(['docker-compose']);
+    expect(pc('containers-producao')).toEqual(['dockerfile-por-dentro', 'virtualizacao-containers', 'docker-compose']);
+    expect(pc('kubernetes-basico')).toEqual(['containers-producao']);
+    expect(pc('cloud-aws')).toEqual(['kubernetes-basico']);
+    expect(pc('terraform-iac')).toEqual(['cloud-aws', 'cicd-deploy']);
+    expect(pc('serverless')).toEqual(['terraform-iac']);
+    expect(pc('nuvem-multi-regiao')).toEqual(['serverless', 'cloud-aws']);
+    expect(pc('finops-e-custos')).toEqual(['nuvem-multi-regiao']);
+    expect(pc('capstone-plataforma')).toEqual(['finops-e-custos', 'nuvem-multi-regiao']);
+    const kinds: Record<string, string> = {
+      'cp40-virtualizacao': 'ideia', 'chroot-e-jails': 'mecanismo', 'namespaces-e-cgroups': 'mecanismo',
+      'virtualizacao-containers': 'ferramenta', 'docker-compose': 'ferramenta', 'dockerfile-por-dentro': 'mecanismo',
+      'containers-producao': 'projeto', 'kubernetes-basico': 'ferramenta', 'cloud-aws': 'ferramenta',
+      'terraform-iac': 'ferramenta', 'serverless': 'ferramenta', 'nuvem-multi-regiao': 'ideia',
+      'finops-e-custos': 'ideia', 'capstone-plataforma': 'projeto'
+    };
+    const layers: Record<string, number> = {
+      'cp40-virtualizacao': 6, 'chroot-e-jails': 6, 'namespaces-e-cgroups': 6, 'virtualizacao-containers': 6,
+      'docker-compose': 7, 'dockerfile-por-dentro': 7, 'containers-producao': 7, 'kubernetes-basico': 7,
+      'cloud-aws': 7, 'terraform-iac': 7, 'serverless': 7, 'nuvem-multi-regiao': 7, 'finops-e-custos': 7, 'capstone-plataforma': 7
+    };
+    // sem rebuild: as ideias do campo (blueprint: runtime none), mesmo com o CP-40 e o FinOps reconstruindo em JS por desvio declarado
+    const semRebuild = ['nuvem-multi-regiao'];
+    for (const id of ids) {
+      const block = c16.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(5);
+      expect(block.layer, id).toBe(layers[id]);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      if (!semRebuild.includes(id)) {
+        expect(block.rebuild?.runtime, id).toBe('js');
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+        expect(block.rebuild?.starterCode, id).toContain('TODO');
+      } else {
+        expect(block.rebuild, id).toBeUndefined();
+      }
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+    }
+    // a espinha do campo: namespaces pagam a promissória do SO e o contêiner paga a da nuvem
+    expect(c16.blocks.find((b) => b.id === 'cp40-virtualizacao')!.era).toBe('1967');
+    expect(c16.blocks.find((b) => b.id === 'chroot-e-jails')!.era).toBe('1979');
+    expect(c16.blocks.find((b) => b.id === 'namespaces-e-cgroups')!.era).toBe('2007');
+    expect(c16.blocks.find((b) => b.id === 'namespaces-e-cgroups')!.blackBoxesPaid).toEqual(['namespace-cgroups']);
+    expect(c16.blocks.find((b) => b.id === 'virtualizacao-containers')!.blackBoxesPaid).toEqual(['virtualizacao']);
+    // a ordem plana do campo é a mesma dos dados: cobriu [0, 14) sem buraco
+    expect(FIELDS.find((x) => x.id === 'c16')!.blockIds).toEqual(ids);
+    // o campo continua atrás dos distribuídos inteiros e a Parte 6 só abre depois dele
+    expect(FIELDS.find((x) => x.id === 'c16')!.unlockAfter).toEqual(['c11']);
+    expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c16']);
   });
 
   it('C1 is the 17-block math ramp (reformed 2026-09-26, cost before tools in 7A)', () => {

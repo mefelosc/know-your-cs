@@ -7064,29 +7064,168 @@
     }
   },
   "virtualizacao-containers": {
-    "layer": 6,
-    "kind": "ferramenta",
     "part": 5,
-    "era": "1979",
-    "asOf": "2026-11",
-    "predecessor": {
-      "era": "1979",
-      "before": {
-        "pt": "`chroot` (1979), jails do FreeBSD e depois cgroups e namespaces: cada tentativa cercava um pedaço do sistema, sem isolar tudo.",
-        "en": "`chroot` (1979), FreeBSD jails, then cgroups and namespaces: each attempt fenced one piece of the system without isolating all of it."
-      },
-      "pain": {
-        "pt": "Uma máquina virtual inteira custa gigabytes e minutos de boot para rodar um único serviço.",
-        "en": "A full virtual machine costs gigabytes and minutes of boot to run a single service."
-      },
-      "invention": {
-        "pt": "Docker (2013) juntou namespaces, cgroups e imagem em camadas: o processo acredita ser dono da máquina, mas compartilha o kernel. O isolamento virou uma receita de arquivos, não um hipervisor.",
-        "en": "Docker (2013) combined namespaces, cgroups and layered images: the process believes it owns the machine while sharing the kernel. Isolation became a recipe of files, not a hypervisor."
-      }
-    },
+    "layer": 6,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "era": "2013",
+    "blackBoxesOpened": [],
     "blackBoxesPaid": [
       "virtualizacao"
-    ]
+    ],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do contêiner, isolar um serviço custava uma máquina inteira: o CP-40 fingia vários computadores completos, o chroot cercava só a raiz e os namespaces do Linux cercavam a visão sem empacotar nada para levar de um servidor a outro.",
+        "en": "Before the container, isolating a service cost a whole machine: CP-40 pretended to be several complete computers, chroot fenced only the root and Linux namespaces fenced the view without packaging anything to carry between servers."
+      },
+      "pain": {
+        "pt": "A dor era a máquina virtual pesada para um serviço só: gigabytes de disco, minutos de boot e um sistema operacional convidado inteiro para rodar um processo que, no fundo, só precisava de uma visão própria e de um teto de consumo.",
+        "en": "The pain was the heavy virtual machine for a single service: gigabytes of disk, minutes of boot and an entire guest operating system to run a process that, deep down, only needed its own view and a consumption ceiling."
+      },
+      "invention": {
+        "pt": "O Docker de 2013 juntou as três peças anteriores numa receita só: namespaces para a visão, cgroups para o teto e imagem em camadas para o pacote. O processo passou a acreditar que era dono solo da máquina, compartilhando o kernel com todo mundo.",
+        "en": "Docker in 2013 joined the three earlier pieces into one recipe: namespaces for the view, cgroups for the ceiling and layered images for the package. The process came to believe it owned the machine alone while sharing the kernel with everyone."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "imagem-camada-kernel-compartilhado",
+      "goal": {
+        "pt": "Dizer, diante de um Dockerfile e de um `docker run`, o que vai para a imagem, o que nasce por container e o que o kernel realmente compartilha, sem chamar contêiner de máquina virtual.",
+        "en": "Say, given a Dockerfile and a `docker run`, what goes into the image, what is born per container and what the kernel really shares, without calling a container a virtual machine."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar um Dockerfile, um `docker run -p` e um volume. Quero que você diga camada por camada o que a imagem carrega, o que só existe enquanto o container vive e o que sobrevive a um `rm` seguido de novo `run`.",
+        "en": "I have studied: {blocks}. I will paste a Dockerfile, a `docker run -p` and a volume. I want you to say layer by layer what the image carries, what exists only while the container lives and what survives an `rm` followed by a fresh `run`."
+      },
+      "pitfalls": {
+        "pt": [
+          "Chamar contêiner de máquina virtual leve e esperar isolamento de kernel que ele não tem.",
+          "Achar que publicar porta no `run` é o mesmo gesto que escrever EXPOSE no Dockerfile.",
+          "Guardar dado que precisa ficar dentro da camada gravável e perder tudo no primeiro `rm`."
+        ],
+        "en": [
+          "Calling a container a lightweight virtual machine and expecting kernel isolation it does not have.",
+          "Believing publishing a port at `run` is the same gesture as writing EXPOSE in the Dockerfile.",
+          "Storing data that must stay inside the writable layer and losing it all at the first `rm`."
+        ]
+      },
+      "verifyCommand": "node -e \"const visivel=(arq)=>arq.camada==='imagem'||arq.camada==='volume';console.log(visivel({caminho:'/app/main.py',camada:'imagem'}),visivel({caminho:'/tmp/scratch',camada:'gravavel'}))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: um mini-motor de containers com imagem, volume e porta",
+        "en": "Rebuild: a mini container engine with image, volume and port"
+      },
+      "prompt": {
+        "pt": "Complete createContainer, start, stop, ps, write, read e portTarget para o motor separar o que vai para a imagem, o que nasce por container e o que sobrevive a um `rm` no volume nomeado.",
+        "en": "Complete createContainer, start, stop, ps, write, read and portTarget so the engine separates what goes into the image, what is born per container and what survives an `rm` in the named volume."
+      },
+      "solutionCheck": "20 testes: container que nasce criado e liga/desliga, ps só de rodando, leitura da camada de cima, escrita que não toca a imagem, container novo lendo o original, porta host para container, volume que sobrevive ao rm e é compartilhado, camada gravável que morre com o container e volume escondendo a imagem no caminho montado.",
+      "starterCode": "// motor.js: o mini-Docker do bloco, do jeito que o motor de verdade separa as pecas.\n//\n// newEngine, buildImage e createVolume ja vem prontos: sao o estado do host.\n// Falta o que o motor faz por container: criar com portas e volumes, ligar e\n// desligar, escrever sem tocar na imagem, ler da camada de cima para baixo e\n// publicar porta do host para dentro do container.\n\nfunction newEngine() {\n  return { imagens: {}, containers: {}, volumes: {}, seq: 0 };\n}\nfunction buildImage(e, nome, camadas) {\n  e.imagens[nome] = { nome: nome, camadas: camadas };\n  return e.imagens[nome];\n}\nfunction createVolume(e, nome) {\n  if (!e.volumes[nome]) e.volumes[nome] = {};\n  return e.volumes[nome];\n}\n// TODO: crie o container (estado 'criado', camada gravavel vazia, portas\n// \"host:container\" viram um mapa e volumes ligam caminho a volume nomeado).\nfunction createContainer(e, nome, imagem, opcoes) { return null; }\nfunction start(c) { return c; }\nfunction stop(c) { return c; }\nfunction rm(e, c) { return null; }\n// TODO: liste so os containers rodando, em ordem alfabetica.\nfunction ps(e) { return []; }\n// TODO: escreva respeitando o mount: dentro de um volume vai para o volume,\n// fora dele vai para a camada gravavel do container (a imagem nao se toca).\nfunction write(e, c, path, conteudo) { return null; }\n// TODO: leia da camada de cima para baixo: volume, gravavel e camadas da imagem.\nfunction read(e, c, path) { return null; }\nfunction readImage(e, nome, path) { return null; }\n// TODO: ache, entre os containers, quem publica a porta do host pedida.\nfunction portTarget(e, hostPort) { return null; }\n",
+      "tests": [
+        {
+          "name": "imagem guarda as camadas da construcao",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{'/app/main.py':'v1'}}]);return e.imagens.api.camadas.length})()",
+          "expected": "1"
+        },
+        {
+          "name": "container nasce criado, nao rodando",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);const c=createContainer(e,'api-1','api',{});return c.estado})()",
+          "expected": "\"criado\""
+        },
+        {
+          "name": "start liga o container",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);const c=start(createContainer(e,'a','api',{}));return c.estado})()",
+          "expected": "\"rodando\""
+        },
+        {
+          "name": "stop desliga sem apagar",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);const c=createContainer(e,'a','api',{});start(c);stop(c);return c.estado})()",
+          "expected": "\"parado\""
+        },
+        {
+          "name": "ps lista so quem esta rodando",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);start(createContainer(e,'b','api',{}));createContainer(e,'a','api',{});return ps(e)})()",
+          "expected": "[\"b\"]"
+        },
+        {
+          "name": "le o arquivo da imagem pela camada de cima",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{'/app/main.py':'base'}},{files:{'/app/main.py':'topo'}}]);const c=createContainer(e,'a','api',{});return read(e,c,'/app/main.py')})()",
+          "expected": "\"topo\""
+        },
+        {
+          "name": "arquivo que nao existe devolve null",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);const c=createContainer(e,'a','api',{});return read(e,c,'/nada.txt')})()",
+          "expected": "null"
+        },
+        {
+          "name": "escrever nao toca a imagem",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{'/app/main.py':'orig'}}]);const c=createContainer(e,'a','api',{});write(e,c,'/app/main.py','editado');return readImage(e,'api','/app/main.py')})()",
+          "expected": "\"orig\""
+        },
+        {
+          "name": "a escrita aparece no container",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{'/app/main.py':'orig'}}]);const c=createContainer(e,'a','api',{});write(e,c,'/app/main.py','editado');return read(e,c,'/app/main.py')})()",
+          "expected": "\"editado\""
+        },
+        {
+          "name": "container novo le a imagem original de novo",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{'/x.txt':'orig'}}]);const c1=createContainer(e,'a','api',{});write(e,c1,'/x.txt','mudou');const c2=createContainer(e,'b','api',{});return read(e,c2,'/x.txt')})()",
+          "expected": "\"orig\""
+        },
+        {
+          "name": "porta publicada mapeia host para container",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);createContainer(e,'a','api',{portas:['8080:8000']});return portTarget(e,'8080')})()",
+          "expected": "\"8000\""
+        },
+        {
+          "name": "porta nao publicada devolve null",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);createContainer(e,'a','api',{});return portTarget(e,'9999')})()",
+          "expected": "null"
+        },
+        {
+          "name": "o que vai para o volume sobrevive ao rm",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);createVolume(e,'dados');const c=createContainer(e,'a','api',{volumes:{'/dados':'dados'}});write(e,c,'/dados/nota.txt','fica');rm(e,c);const c2=createContainer(e,'b','api',{volumes:{'/dados':'dados'}});return read(e,c2,'/dados/nota.txt')})()",
+          "expected": "\"fica\""
+        },
+        {
+          "name": "o que fica na camada gravavel morre com o container",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);const c=createContainer(e,'a','api',{});write(e,c,'/tmp/rascunho.txt','some');rm(e,c);const c2=createContainer(e,'b','api',{});return read(e,c2,'/tmp/rascunho.txt')})()",
+          "expected": "null"
+        },
+        {
+          "name": "dois containers compartilham o mesmo volume",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);createVolume(e,'dados');const c1=createContainer(e,'a','api',{volumes:{'/dados':'dados'}});const c2=createContainer(e,'b','api',{volumes:{'/dados':'dados'}});write(e,c1,'/dados/lista.txt','do-a');return read(e,c2,'/dados/lista.txt')})()",
+          "expected": "\"do-a\""
+        },
+        {
+          "name": "volume esconde a imagem naquele caminho",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{'/dados/velho.txt':'img'}}]);createVolume(e,'dados');const c=createContainer(e,'a','api',{volumes:{'/dados':'dados'}});return read(e,c,'/dados/velho.txt')})()",
+          "expected": "null"
+        },
+        {
+          "name": "imagem intocada depois de varias escritas",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{'/x.txt':'0'}}]);const c=createContainer(e,'a','api',{});write(e,c,'/x.txt','1');write(e,c,'/y.txt','2');return readImage(e,'api','/y.txt')})()",
+          "expected": "null"
+        },
+        {
+          "name": "o mapa de portas guarda os dois lados",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);const c=createContainer(e,'a','api',{portas:['80:8000','443:8443']});return c.portas})()",
+          "expected": "{\"80\":\"8000\",\"443\":\"8443\"}"
+        },
+        {
+          "name": "ps ordena os nomes",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);start(createContainer(e,'zeta','api',{}));start(createContainer(e,'alfa','api',{}));return ps(e)})()",
+          "expected": "[\"alfa\",\"zeta\"]"
+        },
+        {
+          "name": "ler volume vazio devolve null",
+          "input": "(()=>{const e=newEngine();buildImage(e,'api',[{files:{}}]);createVolume(e,'v');const c=createContainer(e,'a','api',{volumes:{'/d':'v'}});return read(e,c,'/d/nada')})()",
+          "expected": "null"
+        }
+      ]
+    }
   },
   "linux-admin": {
     "layer": 6,
@@ -9861,25 +10000,500 @@
     }
   },
   "docker-compose": {
-    "layer": 7,
-    "kind": "ferramenta",
     "part": 5,
+    "layer": 7,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
     "era": "2013",
-    "asOf": "2026-11"
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do Compose, subir o sistema era decorar uma sequência de `docker run` com nomes, redes e volumes escritos na mão: cada serviço exigia a ordem certa de flags, e esquecer qualquer uma derrubava a conexão com o banco.",
+        "en": "Before Compose, bringing the system up meant memorizing a sequence of hand-written `docker run` commands with names, networks and volumes: each service demanded the right flag order, and forgetting any one of them dropped the database connection."
+      },
+      "pain": {
+        "pt": "A dor era o ambiente que só o autor montava: a API subia antes do banco ficar pronto, o nome do serviço não resolvia dentro da rede, a senha morava no comando colado no histórico do shell e o colega reproduzia metade do caminho.",
+        "en": "The pain was the environment only its author could assemble: the API came up before the database was ready, the service name did not resolve inside the network, the password lived in a shell-history command and a colleague reproduced half the path."
+      },
+      "invention": {
+        "pt": "A resposta foi declarar o conjunto inteiro num arquivo só: serviços, dependências, variáveis, volumes e rede com DNS pelo nome do serviço. Um comando sobe tudo na ordem, e o mesmo arquivo é a documentação do ambiente.",
+        "en": "The answer was declaring the whole set in a single file: services, dependencies, variables, volumes and a network with DNS by service name. One command brings everything up in order, and the same file documents the environment."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "servicos-declarados-ordem-dns",
+      "goal": {
+        "pt": "Ler um compose e dizer quem sobe antes de quem, como um serviço encontra o outro pelo nome e qual variável chega de fora, sem confundir ordem de declaração com ordem de subida.",
+        "en": "Read a compose file and say who comes up before whom, how one service finds another by name and which variable comes from outside, without confusing declaration order with startup order."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar um docker-compose.yml com api, banco e worker. Quero que você derive a ordem de subida pelo depends_on, diga o endereço que a api usa para achar o banco e aponte a variável que o arquivo espera do ambiente.",
+        "en": "I have studied: {blocks}. I will paste a docker-compose.yml with api, database and worker. I want you to derive the startup order from depends_on, state the address the api uses to find the database and point out the variable the file expects from the environment."
+      },
+      "pitfalls": {
+        "pt": [
+          "Confundir a ordem em que os serviços estão escritos no arquivo com a ordem em que eles sobem.",
+          "Apontar a api para localhost achando que ali mora o banco, quando o DNS só resolve pelo nome do serviço.",
+          "Colar segredo direto no YAML em vez de passar a variável pelo ambiente."
+        ],
+        "en": [
+          "Confusing the order services are written in the file with the order they come up.",
+          "Pointing the api at localhost believing the database lives there, when DNS only resolves by service name.",
+          "Pasting a secret straight into the YAML instead of passing the variable through the environment."
+        ]
+      },
+      "verifyCommand": "node -e \"const resolve=(rede,nome)=>rede[nome]||null;console.log(resolve({api:'172.20.0.2',db:'172.20.0.3'},'db'),resolve({api:'172.20.0.2'},'localhost'))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: um mini-Compose que sobe na ordem, resolve pelo nome e barra a porta",
+        "en": "Rebuild: a mini Compose that starts in order, resolves by name and blocks the port"
+      },
+      "prompt": {
+        "pt": "Complete ordem, interpola, resolve, sobe e desce para o arquivo declarar o conjunto: dependências primeiro, variável do ambiente interpolada, DNS pelo nome do serviço e porta de host repetida barrada com erro.",
+        "en": "Complete ordem, interpola, resolve, sobe and desce so the file declares the set: dependencies first, the environment variable interpolated, DNS by service name and a repeated host port blocked with an error."
+      },
+      "solutionCheck": "20 testes: ordem pelo depends_on e não pela escrita, cadeia de três e de quatro serviços, interpolação com padrão e com ambiente, resolução pelo nome e localhost fora da rede, subida com IPs na ordem, conflito de porta barrando o segundo, environment interpolado, volume criado e sobrevivente, descida invertida e estado parado.",
+      "starterCode": "// compose.js: o mini-Compose do bloco, com um arquivo_yaml virando estruturas.\n//\n// newProject ja vem pronto: e o arquivo lido. Falta o que o Compose faz com\n// ele: ordenar pela dependencia (nao pela ordem escrita), interpolar a\n// variavel do ambiente, resolver o nome do servico para um IP da rede e\n// subir barrando porta repetida e descendo na ordem inversa.\n\nfunction newProject(servicos) {\n  return { servicos: servicos, estados: {}, volumes: {}, ips: {} };\n}\n// TODO: devolva os servicos com as dependencias antes dos dependentes,\n// desempatando pela ordem alfabetica.\nfunction ordem(p) { return []; }\n// TODO: troque ${VAR} e ${VAR:-padrao} pelos valores do ambiente dado.\nfunction interpola(valor, env) { return String(valor); }\n// TODO: o DNS da rede interna: nome de servico resolve, o resto nao.\nfunction resolve(p, nome) { return null; }\n// TODO: suba na ordem derivada, atribua IPs 172.20.0.2 em diante, interpole o\n// environment, crie os volumes nomeados e barre porta de host repetida.\nfunction sobe(p, env) { return { iniciados: [], erros: [] }; }\n// TODO: desligue na ordem inversa da subida; os volumes ficam.\nfunction desce(p) { return []; }\nfunction estado(p, nome) { return p.estados[nome] || null; }\n",
+      "tests": [
+        {
+          "name": "a ordem respeita o depends_on, nao a escrita",
+          "input": "(()=>{const p=newProject({api:{depends_on:['db']},db:{}});return ordem(p)})()",
+          "expected": "[\"db\",\"api\"]"
+        },
+        {
+          "name": "tres servicos em cadeia sobem na ordem da cadeia",
+          "input": "(()=>{const p=newProject({web:{depends_on:['api']},api:{depends_on:['db']},db:{}});return ordem(p)})()",
+          "expected": "[\"db\",\"api\",\"web\"]"
+        },
+        {
+          "name": "sem dependencia, ordem alfabetica",
+          "input": "(()=>{const p=newProject({zeta:{},alfa:{}});return ordem(p)})()",
+          "expected": "[\"alfa\",\"zeta\"]"
+        },
+        {
+          "name": "variavel interpolada vem do ambiente",
+          "input": "interpola('postgres://${DB_USER}@db/app',{DB_USER:'kyc'})",
+          "expected": "\"postgres://kyc@db/app\""
+        },
+        {
+          "name": "padrao entra quando a variavel falta",
+          "input": "interpola('${PORTA:-5432}',{})",
+          "expected": "\"5432\""
+        },
+        {
+          "name": "variavel presente vence o padrao",
+          "input": "interpola('${PORTA:-5432}',{PORTA:'3306'})",
+          "expected": "\"3306\""
+        },
+        {
+          "name": "o nome do servico resolve para o ip da rede",
+          "input": "(()=>{const p=newProject({api:{depends_on:['db']},db:{}});sobe(p,{});return resolve(p,'db')})()",
+          "expected": "\"172.20.0.2\""
+        },
+        {
+          "name": "localhost nao resolve dentro da rede",
+          "input": "(()=>{const p=newProject({db:{}});sobe(p,{});return resolve(p,'localhost')})()",
+          "expected": "null"
+        },
+        {
+          "name": "sobe inicia todos na ordem derivada",
+          "input": "(()=>{const p=newProject({api:{depends_on:['db']},db:{}});return sobe(p,{}).iniciados})()",
+          "expected": "[\"db\",\"api\"]"
+        },
+        {
+          "name": "o estado fica rodando depois de subir",
+          "input": "(()=>{const p=newProject({db:{}});sobe(p,{});return estado(p,'db')})()",
+          "expected": "\"rodando\""
+        },
+        {
+          "name": "porta de host repetida vira erro e barra o segundo",
+          "input": "(()=>{const p=newProject({a:{ports:['8080:80']},b:{ports:['8080:81']}});const r=sobe(p,{});return r.erros.length})()",
+          "expected": "1"
+        },
+        {
+          "name": "o servico em conflito nao sobe",
+          "input": "(()=>{const p=newProject({a:{ports:['8080:80']},b:{ports:['8080:81']}});sobe(p,{});return estado(p,'b')})()",
+          "expected": "null"
+        },
+        {
+          "name": "environment interpolado chega ao servico",
+          "input": "(()=>{const p=newProject({api:{environment:{BANCO:'postgres://${DB_USER}@db/app'}}});sobe(p,{DB_USER:'kyc'});return p.servicos.api._ambiente.BANCO})()",
+          "expected": "\"postgres://kyc@db/app\""
+        },
+        {
+          "name": "volume nomeado e criado ao subir",
+          "input": "(()=>{const p=newProject({db:{volumes:['dados:/var/lib/postgresql/data']}});sobe(p,{});return Object.keys(p.volumes)})()",
+          "expected": "[\"dados\"]"
+        },
+        {
+          "name": "descer para na ordem inversa",
+          "input": "(()=>{const p=newProject({web:{depends_on:['api']},api:{depends_on:['db']},db:{}});sobe(p,{});return desce(p)})()",
+          "expected": "[\"web\",\"api\",\"db\"]"
+        },
+        {
+          "name": "depois de descer, o estado e parado",
+          "input": "(()=>{const p=newProject({db:{}});sobe(p,{});desce(p);return estado(p,'db')})()",
+          "expected": "\"parado\""
+        },
+        {
+          "name": "o volume sobrevive ao descer e ao subir de novo",
+          "input": "(()=>{const p=newProject({db:{volumes:['dados:/d']}});sobe(p,{});p.volumes.dados['/d/x']='1';desce(p);sobe(p,{});return p.volumes.dados['/d/x']})()",
+          "expected": "\"1\""
+        },
+        {
+          "name": "ips sao atribuidos na ordem de subida",
+          "input": "(()=>{const p=newProject({api:{depends_on:['db']},db:{}});sobe(p,{});return [resolve(p,'db'),resolve(p,'api')]})()",
+          "expected": "[\"172.20.0.2\",\"172.20.0.3\"]"
+        },
+        {
+          "name": "servico desconhecido nao resolve",
+          "input": "(()=>{const p=newProject({db:{}});sobe(p,{});return resolve(p,'inexistente')})()",
+          "expected": "null"
+        },
+        {
+          "name": "dependencia herdada em cadeia longa respeita a ordem",
+          "input": "(()=>{const p=newProject({d:{depends_on:['c']},c:{depends_on:['b']},b:{depends_on:['a']},a:{}});return ordem(p)})()",
+          "expected": "[\"a\",\"b\",\"c\",\"d\"]"
+        }
+      ]
+    }
   },
   "containers-producao": {
-    "layer": 7,
-    "kind": "projeto",
     "part": 5,
+    "layer": 7,
+    "asOf": "2026-12",
+    "kind": "projeto",
     "era": "2013",
-    "asOf": "2026-11"
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da imagem enxuta de produção, o contêiner de desenvolvimento subia para o servidor com compilador, cabeçalho e segredo dentro: a imagem era a máquina inteira do autor, copiada com tudo o que ela tinha de sobra.",
+        "en": "Before the lean production image, the development container shipped to the server with compiler, headers and secrets inside: the image was the author's whole machine, copied with everything it had to spare."
+      },
+      "pain": {
+        "pt": "A dor era o artefato maior que o serviço: gigabyte de toolchain viajando a cada deploy, CVE no compilador contando como CVE do produto, segredo de teste publicado por engano e nenhuma lista do que realmente entrou na imagem.",
+        "en": "The pain was an artefact bigger than the service: gigabytes of toolchain travelling on every deploy, a compiler CVE counting as a product CVE, a test secret published by mistake and no list of what actually entered the image."
+      },
+      "invention": {
+        "pt": "A resposta foi tratar imagem como artefato auditável: build em vários estágios entregando só o runtime, SBOM com a lista exata de pacotes, base pinada por digest e varredura que barra segredo e vulnerabilidade crítica antes do push.",
+        "en": "The answer was treating the image as an auditable artefact: a multi-stage build delivering only the runtime, an SBOM listing the exact packages, a digest-pinned base and a scan that blocks secrets and critical vulnerabilities before the push."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "artefato-sbom-gate",
+      "goal": {
+        "pt": "Auditar uma imagem camada a camada: o que o estágio final realmente entrega, onde um segredo se esconde e qual achado barra o push.",
+        "en": "Audit an image layer by layer: what the final stage really delivers, where a secret hides and which finding blocks the push."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar a lista de camadas de uma imagem com tamanhos e o SBOM dela. Quero que você some o tamanho entregue, liste os arquivos que o estágio final carrega e diga qual achado, se algum, barra a publicação.",
+        "en": "I have studied: {blocks}. I will paste an image layer list with sizes and its SBOM. I want you to add up the delivered size, list the files the final stage carries and say which finding, if any, blocks publishing."
+      },
+      "pitfalls": {
+        "pt": [
+          "Medir a imagem pelo tamanho do primeiro estágio e esquecer que só o último é entregue.",
+          "Apagar o segredo numa camada posterior achando que ele saiu da imagem, quando a camada anterior ainda o guarda.",
+          "Aceitar tag solta como pin e deixar o mesmo build entregar outra base amanhã."
+        ],
+        "en": [
+          "Measuring the image by the first stage size and forgetting only the last one ships.",
+          "Deleting a secret in a later layer believing it left the image, when the earlier layer still holds it.",
+          "Accepting a loose tag as a pin and letting the same build ship a different base tomorrow."
+        ]
+      },
+      "verifyCommand": "node -e \"const tamanhoFinal=(estagios)=>estagios[estagios.length-1].reduce((s,c)=>s+c.size,0);console.log(tamanhoFinal([[{size:900}],[{size:120},{size:30}]]))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: a auditoria da imagem que barra segredo, tamanho e CVE",
+        "en": "Rebuild: the image audit that blocks secrets, size and CVEs"
+      },
+      "prompt": {
+        "pt": "Complete tamanhoEstagio, tamanhoFinal, arquivosFinais, segredos, sbom, pinned e portao para tratar a imagem como artefato: só o último estágio é entregue, segredo apagado continua na camada e o portão barra o que não pode subir.",
+        "en": "Complete tamanhoEstagio, tamanhoFinal, arquivosFinais, segredos, sbom, pinned and portao to treat the image as an artefact: only the last stage ships, a deleted secret still lives in its layer and the gate blocks what must not ship."
+      },
+      "solutionCheck": "20 testes: soma de camadas, último estágio como artefato, arquivos sobreviventes às remoções, remoção que não encolhe, segredo em .env, id_rsa e .pem mesmo apagado, SBOM do estágio final, pin por digest contra tag solta e o portão aprovando e barrando por tamanho, segredo e CVE crítica.",
+      "starterCode": "// auditoria.js: a auditoria da imagem de producao, camada por camada.\n//\n// newStage ja vem pronto: um estagio e as suas camadas, com tamanho, arquivos\n// e remocoes. Falta o que o portao de publicacao calcula: o tamanho que um\n// estagio entrega de verdade, os arquivos que sobrevivem as remocoes, os\n// segredos escondidos em qualquer camada e a lista de pacotes do SBOM.\n\nfunction newStage(nome, camadas, pacotes) {\n  return { nome: nome, camadas: camadas, pacotes: pacotes || [] };\n}\n// TODO: o tamanho de um estagio e a soma das camadas (remover nao encolhe).\nfunction tamanhoEstagio(estagio) { return 0; }\n// TODO: so o ultimo estagio e entregue: e ele que o push publica.\nfunction tamanhoFinal(estagios) { return 0; }\n// TODO: aplique arquivos e remocoes na ordem e liste os sobreviventes.\nfunction arquivosFinais(estagio) { return []; }\n// TODO: segredo em qualquer camada conta (.env, id_rsa, .pem), mesmo apagado depois.\nfunction segredos(estagios) { return []; }\n// TODO: o SBOM e a lista de pacotes do estagio final, em ordem.\nfunction sbom(estagios) { return []; }\n// TODO: base pinada e a que traz @sha256: na linha do FROM.\nfunction pinned(daLinha) { return false; }\n// TODO: o portao barra segredo, imagem acima do limite e CVE critica.\nfunction portao(estagios, vulnerabilidades, limites) { return { ok: true, motivos: [] }; }\n",
+      "tests": [
+        {
+          "name": "o tamanho do estagio e a soma das camadas",
+          "input": "tamanhoEstagio(newStage('build',[{size:900},{size:300}]))",
+          "expected": "1200"
+        },
+        {
+          "name": "so o ultimo estagio conta no artefato entregue",
+          "input": "tamanhoFinal([newStage('build',[{size:900}]),newStage('final',[{size:100},{size:50}])])",
+          "expected": "150"
+        },
+        {
+          "name": "arquivos sobrevivem as remocoes das camadas seguintes",
+          "input": "arquivosFinais(newStage('f',[{size:1,files:[{path:'/a'},{path:'/b'}]},{size:1,removes:['/b']}]))",
+          "expected": "[\"/a\"]"
+        },
+        {
+          "name": "remover na camada seguinte nao encolhe o tamanho",
+          "input": "tamanhoEstagio(newStage('f',[{size:100,files:[{path:'/a'}]},{size:10,removes:['/a']}]))",
+          "expected": "110"
+        },
+        {
+          "name": "segredo de teste escondido numa camada e achado",
+          "input": "segredos([newStage('f',[{size:1,files:[{path:'/app/.env'}]}])])",
+          "expected": "[\"/app/.env\"]"
+        },
+        {
+          "name": "segredo apagado depois continua na imagem",
+          "input": "segredos([newStage('f',[{size:1,files:[{path:'/root/id_rsa'}]},{size:1,removes:['/root/id_rsa']}])])",
+          "expected": "[\"/root/id_rsa\"]"
+        },
+        {
+          "name": "chave pem tambem conta como segredo",
+          "input": "segredos([newStage('f',[{size:1,files:[{path:'/etc/ssl/chave.pem'}]}])])",
+          "expected": "[\"/etc/ssl/chave.pem\"]"
+        },
+        {
+          "name": "imagem limpa nao tem segredo",
+          "input": "segredos([newStage('f',[{size:1,files:[{path:'/app/main.py'}]}])])",
+          "expected": "[]"
+        },
+        {
+          "name": "o sbom lista os pacotes do estagio final",
+          "input": "sbom([newStage('b',[],[{nome:'gcc'}]),newStage('f',[],[{nome:'flask'},{nome:'requests'}])])",
+          "expected": "[\"flask\",\"requests\"]"
+        },
+        {
+          "name": "from pinado por digest conta como pin",
+          "input": "pinned('FROM python:3.11@sha256:abc123')",
+          "expected": "true"
+        },
+        {
+          "name": "tag solta nao e pin",
+          "input": "pinned('FROM python:3.11-slim')",
+          "expected": "false"
+        },
+        {
+          "name": "o portao aprova imagem enxuta e limpa",
+          "input": "portao([newStage('f',[{size:100,files:[{path:'/app/main.py'}]}])],{critica:0},{maxSize:200}).ok",
+          "expected": "true"
+        },
+        {
+          "name": "o portao barra imagem acima do limite",
+          "input": "portao([newStage('f',[{size:500}])],{critica:0},{maxSize:200}).ok",
+          "expected": "false"
+        },
+        {
+          "name": "o portao barra segredo mesmo com tamanho ok",
+          "input": "portao([newStage('f',[{size:10,files:[{path:'/app/.env'}]}])],{critica:0},{maxSize:200}).motivos.length",
+          "expected": "1"
+        },
+        {
+          "name": "o portao barra vulnerabilidade critica",
+          "input": "portao([newStage('f',[{size:10}])],{critica:2},{maxSize:200}).motivos.length",
+          "expected": "1"
+        },
+        {
+          "name": "os motivos nomeiam o problema",
+          "input": "portao([newStage('f',[{size:500}])],{critica:0},{maxSize:200}).motivos[0].includes('500')",
+          "expected": "true"
+        },
+        {
+          "name": "arquivos finais em ordem alfabetica",
+          "input": "arquivosFinais(newStage('f',[{size:1,files:[{path:'/z'},{path:'/a'}]}]))",
+          "expected": "[\"/a\",\"/z\"]"
+        },
+        {
+          "name": "o artefato final ignora o estagio de build",
+          "input": "arquivosFinais(newStage('f',[{size:1,files:[{path:'/dist/app'}]}]))",
+          "expected": "[\"/dist/app\"]"
+        },
+        {
+          "name": "segredos de dois estagios se somam sem repetir",
+          "input": "segredos([newStage('b',[{size:1,files:[{path:'/x/.env'}]}]),newStage('f',[{size:1,files:[{path:'/x/.env'}]}])]).length",
+          "expected": "1"
+        },
+        {
+          "name": "vulnerabilidade alta sozinha nao barra",
+          "input": "portao([newStage('f',[{size:10}])],{critica:0,alta:3},{maxSize:200}).ok",
+          "expected": "true"
+        }
+      ]
+    }
   },
   "kubernetes-basico": {
-    "layer": 7,
-    "kind": "ferramenta",
     "part": 5,
+    "layer": 7,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
     "era": "2014",
-    "asOf": "2026-11"
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do Kubernetes, escalonar era escolher o servidor na mão: o operador decidia onde cada contêiner morava, reiniciava processo morto por script próprio e descobria a queda pelo cliente, porque ninguém vigiava o conjunto.",
+        "en": "Before Kubernetes, scaling meant picking the server by hand: the operator decided where each container lived, restarted dead processes with a home-made script and learned of the fall from the client, because nobody watched the whole set."
+      },
+      "pain": {
+        "pt": "A dor era o cluster sem laço: réplica a mais num nó lotado e de menos no outro, pod marcado pronto antes de aceitar conexão, serviço apontando para processo morto e rollback que dependia de lembrar o YAML anterior.",
+        "en": "The pain was a cluster without a loop: one replica too many on a full node and one too few on the other, a pod marked ready before accepting connections, a service pointing at a dead process and a rollback that depended on remembering the previous YAML."
+      },
+      "invention": {
+        "pt": "A resposta foi declarar o estado desejado e deixar controladores convergirem: o agendador encaixa pods onde cabe, o laço de reconciliação cria e apaga réplicas até bater, sondas dizem quem está pronto e o serviço só entrega para quem passou.",
+        "en": "The answer was declaring the desired state and letting controllers converge: the scheduler fits pods where they belong, the reconciliation loop creates and deletes replicas until they match, probes say who is ready and the service only delivers to whoever passed."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "desejado-reconciliacao-sonda",
+      "goal": {
+        "pt": "Prever, diante de um Deployment e de nós com capacidade, onde cada pod nasce, quando ele entra no serviço e o que o laço faz quando um nó some.",
+        "en": "Predict, given a Deployment and nodes with capacity, where each pod is born, when it joins the service and what the loop does when a node disappears."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar nós com CPU e memória, um Deployment de três réplicas e as sondas. Quero que você encaixe os pods onde cabem, diga quem entra antes no serviço e o que muda se um nó cair com um pod em cima.",
+        "en": "I have studied: {blocks}. I will paste nodes with CPU and memory, a three-replica Deployment and its probes. I want you to fit the pods where they belong, say who joins the service first and what changes if a node falls with a pod on it."
+      },
+      "pitfalls": {
+        "pt": [
+          "Marcar o pod como pronto no nascimento e mandar tráfego para um processo que ainda não aceita conexão.",
+          "Pedir réplica sem contar a capacidade dos nós e culpar o agendador pelo pod que não coube.",
+          "Apagar o pod na mão e estranhar quando o laço o recria um instante depois."
+        ],
+        "en": [
+          "Marking the pod ready at birth and sending traffic to a process that accepts no connection yet.",
+          "Asking for replicas without counting node capacity and blaming the scheduler for the pod that did not fit.",
+          "Deleting the pod by hand and being surprised when the loop recreates it a moment later."
+        ]
+      },
+      "verifyCommand": "node -e \"const cabe=(no,pod)=>no.cpuLivre>=pod.cpu&&no.memLivre>=pod.mem;console.log(cabe({cpuLivre:2,memLivre:1024},{cpu:1,mem:512}),cabe({cpuLivre:1,memLivre:256},{cpu:1,mem:512}))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: um mini-cluster que agenda, reconcilia e só entrega para quem passou na sonda",
+        "en": "Rebuild: a mini cluster that schedules, reconciles and only delivers to whoever passed the probe"
+      },
+      "prompt": {
+        "pt": "Complete agenda, reconcile, tick, endpoints e mataNo para o laço convergir: pod encaixado onde cabe, réplicas criadas e apagadas até bater o desejado, sonda marcando prontidão e serviço entregando só para pod pronto com o rótulo.",
+        "en": "Complete agenda, reconcile, tick, endpoints and mataNo so the loop converges: pods fitted where they belong, replicas created and deleted until they match the desired, probes marking readiness and the service delivering only to ready pods with the label."
+      },
+      "solutionCheck": "22 testes: encaixe por CPU e memória nos dois limites, réplicas criadas e apagadas pelo laço, pod que nasce não pronto e sonda que marca, pod doente fora do serviço, rótulo que não casa fora, escala para baixo e para zero, laço sem capacidade criando só o que cabe, idempotência da reconciliação, queda de nó com reposição no outro e nomes sequenciais.",
+      "starterCode": "// cluster.js: o mini-cluster do bloco, com o laco que converge o desejado.\n//\n// newCluster e newDeployment ja vem prontos: nos com capacidade e o estado\n// desejado. Falta o que os controladores fazem: encaixar o pod onde ele cabe,\n// reconciliar o numero de replicas, sondar quem esta pronto e so entregar\n// servico para pod pronto com o rotulo pedido.\n\nfunction newCluster(nos) {\n  return {\n    nos: nos.map((n) => ({ nome: n.nome, cpu: n.cpu, mem: n.mem })),\n    pods: {}, seq: 0,\n  };\n}\nfunction newDeployment(nome, replicas, rotulos, cpu, mem) {\n  return { nome: nome, replicas: replicas, rotulos: rotulos, cpu: cpu, mem: mem, podSeq: 0 };\n}\n// TODO: ache o primeiro no (em ordem de nome) onde cpu e memoria do pod cabem.\nfunction agenda(cluster, podCpu, podMem) { return null; }\n// TODO: crie pods ate bater as replicas (sem nome repetido) e apague o excesso,\n// devolvendo os nomes dos pods do deployment.\nfunction reconcile(cluster, dep) { return []; }\n// TODO: a sonda roda: pronto vira o valor de saudavel de cada pod.\nfunction tick(cluster) { return null; }\n// TODO: o servico so entrega para pod pronto cujo rotulo casa com o seletor.\nfunction endpoints(cluster, seletor) { return []; }\n// TODO: derrube o no e os pods que moravam nele.\nfunction mataNo(cluster, nomeNo) { return null; }\nfunction escala(dep, n) { dep.replicas = n; return dep.replicas; }\n",
+      "tests": [
+        {
+          "name": "o agendador encaixa no primeiro no que cabe",
+          "input": "agenda(newCluster([{nome:'n1',cpu:4,mem:4096},{nome:'n2',cpu:4,mem:4096}]),1,512)",
+          "expected": "\"n1\""
+        },
+        {
+          "name": "pod grande demais nao cabe em nenhum no",
+          "input": "agenda(newCluster([{nome:'n1',cpu:1,mem:512}]),4,512)",
+          "expected": "null"
+        },
+        {
+          "name": "reconciliar cria as replicas pedidas",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',3,{app:'api'},1,512);return reconcile(c,d).length})()",
+          "expected": "3"
+        },
+        {
+          "name": "pod novo nasce nao pronto",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',1,{app:'api'},1,512);reconcile(c,d);return c.pods['api-1'].pronto})()",
+          "expected": "false"
+        },
+        {
+          "name": "depois da sonda, o pod saudavel fica pronto",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',1,{app:'api'},1,512);reconcile(c,d);tick(c);return c.pods['api-1'].pronto})()",
+          "expected": "true"
+        },
+        {
+          "name": "pod doente nunca entra no servico",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',1,{app:'api'},1,512);reconcile(c,d);c.pods['api-1'].saudavel=false;tick(c);return endpoints(c,{app:'api'})})()",
+          "expected": "[]"
+        },
+        {
+          "name": "o servico entrega para os pods prontos com o rotulo",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',2,{app:'api'},1,512);reconcile(c,d);tick(c);return endpoints(c,{app:'api'}).length})()",
+          "expected": "2"
+        },
+        {
+          "name": "rotulo que nao casa fica de fora",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',1,{app:'api'},1,512);reconcile(c,d);tick(c);return endpoints(c,{app:'web'})})()",
+          "expected": "[]"
+        },
+        {
+          "name": "escalar para baixo apaga o excesso",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',3,{app:'api'},1,512);reconcile(c,d);escala(d,1);return reconcile(c,d)})()",
+          "expected": "[\"api-1\"]"
+        },
+        {
+          "name": "sem capacidade, o laço cria so o que cabe",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:2,mem:8192}]);const d=newDeployment('api',5,{app:'api'},1,512);return reconcile(c,d).length})()",
+          "expected": "2"
+        },
+        {
+          "name": "reconciliar de novo nao duplica nem renomeia",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',2,{app:'api'},1,512);const a=reconcile(c,d);const b=reconcile(c,d);return [a.join(','),b.join(',')]})()",
+          "expected": "[\"api-1,api-2\",\"api-1,api-2\"]"
+        },
+        {
+          "name": "a memoria tambem limita o encaixe",
+          "input": "agenda(newCluster([{nome:'n1',cpu:8,mem:256},{nome:'n2',cpu:8,mem:4096}]),1,1024)",
+          "expected": "\"n2\""
+        },
+        {
+          "name": "o segundo deployment divide o nó pelo que sobrou",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:2,mem:8192}]);const a=newDeployment('a',1,{app:'a'},2,512);const b=newDeployment('b',1,{app:'b'},1,512);reconcile(c,a);return agenda(c,1,512)})()",
+          "expected": "null"
+        },
+        {
+          "name": "derrubar um no apaga os pods dele",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:1,mem:8192},{nome:'n2',cpu:8,mem:8192}]);const d=newDeployment('api',2,{app:'api'},1,512);reconcile(c,d);mataNo(c,'n1');return Object.keys(c.pods).length})()",
+          "expected": "1"
+        },
+        {
+          "name": "depois da queda, o laço repoe a replica no outro no",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192},{nome:'n2',cpu:8,mem:8192}]);const d=newDeployment('api',2,{app:'api'},1,512);reconcile(c,d);mataNo(c,'n1');const r=reconcile(c,d);return [r.length,c.pods[r[r.length-1]].node]})()",
+          "expected": "[2,\"n2\"]"
+        },
+        {
+          "name": "escala guarda o novo numero de replicas",
+          "input": "(()=>{const d=newDeployment('api',1,{},1,512);escala(d,4);return d.replicas})()",
+          "expected": "4"
+        },
+        {
+          "name": "nomes de pod sao sequenciais por deployment",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('web',2,{app:'web'},1,512);return reconcile(c,d)})()",
+          "expected": "[\"web-1\",\"web-2\"]"
+        },
+        {
+          "name": "servico vazio antes da primeira sonda",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',1,{app:'api'},1,512);reconcile(c,d);return endpoints(c,{app:'api'})})()",
+          "expected": "[]"
+        },
+        {
+          "name": "pods de outro deployment nao entram no servico",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const a=newDeployment('api',1,{app:'api'},1,512);const b=newDeployment('web',1,{app:'web'},1,512);reconcile(c,a);reconcile(c,b);tick(c);return endpoints(c,{app:'api'})})()",
+          "expected": "[\"api-1\"]"
+        },
+        {
+          "name": "a sonda nao revive pod doente no tick seguinte",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',1,{app:'api'},1,512);reconcile(c,d);c.pods['api-1'].saudavel=false;tick(c);tick(c);return c.pods['api-1'].pronto})()",
+          "expected": "false"
+        },
+        {
+          "name": "o pod lembra o no onde foi encaixado",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',1,{app:'api'},1,512);reconcile(c,d);return c.pods['api-1'].node})()",
+          "expected": "\"n1\""
+        },
+        {
+          "name": "reconciliar com zero replicas apaga tudo",
+          "input": "(()=>{const c=newCluster([{nome:'n1',cpu:8,mem:8192}]);const d=newDeployment('api',2,{app:'api'},1,512);reconcile(c,d);escala(d,0);return reconcile(c,d)})()",
+          "expected": "[]"
+        }
+      ]
+    }
   },
   "ia-ml": {
     "layer": 7,
@@ -32667,6 +33281,1576 @@
           "name": "replicas nao repetem no",
           "input": "new Set(replicasDaChave('pedido-9',['a','b','c','d'],4)).size",
           "expected": "4"
+        }
+      ]
+    }
+  },
+  "cp40-virtualizacao": {
+    "part": 5,
+    "layer": 6,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "era": "1967",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes das máquinas virtuais, o computador era usado em lote: a equipe entregava um baralho de cartões, esperava horas ou dias e recebia a saída impressa.",
+        "en": "Before virtual machines, the computer ran in batch: a team handed over a deck of cards, waited hours or days, and got the printed output back."
+      },
+      "pain": {
+        "pt": "Um erro de vírgula no cartão custava um ciclo inteiro de espera, e enquanto um programa rodava ninguém mais podia usar a máquina. O tempo compartilhado melhorou a fila, mas todos continuavam dentro do mesmo sistema operacional.",
+        "en": "A misplaced comma on one card cost a whole waiting cycle, and while one program ran nobody else could use the machine. Time-sharing improved the queue, but everyone still lived inside the same operating system."
+      },
+      "invention": {
+        "pt": "O CP-40, e depois o CP-67, colocou um monitor embaixo dos sistemas operacionais: cada pesquisador recebia um System/360 completo, com kernel próprio, e o monitor só aparecia quando uma instrução privilegiada pedia ajuda.",
+        "en": "CP-40, and later CP-67, put a monitor underneath the operating systems: each researcher got a complete System/360 with its own kernel, and the monitor only showed up when a privileged instruction asked for help."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "trap-and-emulate",
+      "goal": {
+        "pt": "Classificar instruções em comuns, privilegiadas e sensíveis, decidir se um conjunto é virtualizável e explicar o que acontece com o estado do guest quando uma instrução vira trap.",
+        "en": "Classify instructions as ordinary, privileged and sensitive, decide whether a set is virtualizable, and explain what happens to guest state when an instruction traps."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar uma lista de instruções de um guest e quero que você diga, uma por uma, se ela roda direto, se vira trap ou se vaza estado do host. No fim, diga se o conjunto é virtualizável pelo critério de Popek e Goldberg e onde meu raciocínio errou.",
+        "en": "I have studied: {blocos}. I will paste a list of guest instructions and I want you to say, one by one, whether it runs directly, traps, or leaks host state. At the end, say whether the set is virtualizable by the Popek-Goldberg criterion and where my reasoning went wrong."
+      },
+      "pitfalls": {
+        "pt": [
+          "Aceitar 'toda instrução privilegiada vira trap' sem perguntar o que acontece com o estado virtual do guest.",
+          "Confundir instrução sensível com instrução privilegiada e concluir que a x86 clássica era virtualizável.",
+          "Tomar o custo do trap como único custo e esquecer a memória que o monitor mantém por máquina virtual."
+        ],
+        "en": [
+          "Accepting 'every privileged instruction traps' without asking what happens to the guest's virtual state.",
+          "Confusing sensitive with privileged and concluding that classic x86 was virtualizable.",
+          "Treating trap cost as the only cost and forgetting the memory the monitor keeps per virtual machine."
+        ]
+      },
+      "verifyCommand": "node -e \"const sensivel=(op)=>['CLI','STI','SGDT','POPF'].includes(op);console.log(sensivel('SGDT'),sensivel('ADD'))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: um monitor de máquinas virtuais com trap-and-emulate",
+        "en": "Rebuild: a virtual machine monitor with trap-and-emulate"
+      },
+      "prompt": {
+        "pt": "Complete execute, emulate, runVm, runDirect, cost e runTwo para rodar um guest com estado virtual, contar traps e comparar com o mesmo programa sem monitor.",
+        "en": "Complete execute, emulate, runVm, runDirect, cost and runTwo to run a guest with virtual state, count traps and compare it with the same program without a monitor."
+      },
+      "solutionCheck": "21 testes: instrução comum sem trap, CLI e RDTime como sensíveis, as três condições de Popek-Goldberg, trap-and-emulate contra tradução binária, contagem de traps, HALT do guest com e sem VMM, registradores isolados, vazamento do relógio do host contado como falha de isolamento e duas VMs no mesmo host sem compartilhar registradores.",
+      "starterCode": "// cp40.js: o monitor de maquinas virtuais do CP-40.\n//\n// classify, virtualizable e strategy JA vem prontos: sao a regra de Popek e\n// Goldberg (1974) escrita em tres linhas. Falta o mecanismo que faz a regra\n// valer na pratica: rodar o guest com estado virtual, transformar instrucao\n// privilegiada em trap e emular o efeito sem tocar no host.\n\nconst PRIVILEGED = ['cli', 'sti', 'halt', 'out'];\nconst SENSITIVE_READ = ['rdtime', 'rdid', 'popf', 'sgdt'];\n\nfunction classify(op) {\n  if (PRIVILEGED.indexOf(op) >= 0) return 'privileged';\n  if (SENSITIVE_READ.indexOf(op) >= 0) return 'sensitive';\n  return 'ordinary';\n}\n\nfunction virtualizable(ops) {\n  return ops.every((op) => classify(op) !== 'sensitive');\n}\n\nfunction strategy(ops) {\n  return virtualizable(ops) ? 'trap-and-emulate' : 'binary-translation';\n}\n\nfunction newHost() {\n  return { interrupts: true, running: true, outputs: [], clock: 1000 };\n}\n\nfunction newGuest() {\n  return { regs: [0, 0, 0, 0], memory: {}, interrupts: true, halted: false, traps: 0, leaks: 0, clock: 0 };\n}\n\n// TODO: executa instrucao comum no estado do guest (set, add, mul, store, load).\nfunction execute(op, guest) {\n  return guest;\n}\n\n// TODO: aplica o efeito da instrucao privilegiada no estado VIRTUAL do guest.\n// cli/sti mexem em guest.interrupts, halt marca guest.halted, out empilha em\n// host.outputs. O host nunca sente nada.\nfunction emulate(op, guest, host) {\n  return guest;\n}\n\n// TODO: percorre o programa. Privilegiada conta trap e vai para emulate;\n// sensivel conta leak e copia o relogio do host; o resto vai para execute.\nfunction runVm(program) {\n  return { guest: newGuest(), host: newHost() };\n}\n\n// TODO: o mesmo programa SEM VMM, para comparar: aqui a instrucao privilegiada\n// muda o host de verdade e o halt derruba a maquina inteira.\nfunction runDirect(program) {\n  return { guest: newGuest(), host: newHost() };\n}\n\n// TODO: instrucoes * 1 + traps * 20 (custo de atravessar o VMM).\nfunction cost(instructions, traps, trapCost) {\n  return 0;\n}\n\n// TODO: roda dois guests separados e junta os traps e as saidas do host.\nfunction runTwo(programA, programB) {\n  return { regsA: [], regsB: [], traps: 0, hostOutputs: [] };\n}\n",
+      "tests": [
+        {
+          "name": "instrucao comum nao precisa de trap",
+          "input": "classify('add')",
+          "expected": "\"ordinary\""
+        },
+        {
+          "name": "cli e privilegiada: desliga interrupcoes da maquina",
+          "input": "classify('cli')",
+          "expected": "\"privileged\""
+        },
+        {
+          "name": "rdtime e sensivel mas nao privilegiada",
+          "input": "classify('rdtime')",
+          "expected": "\"sensitive\""
+        },
+        {
+          "name": "conjunto com instrucoes privilegiadas ainda e virtualizavel",
+          "input": "virtualizable(['set','add','store','halt','out'])",
+          "expected": "true"
+        },
+        {
+          "name": "ler o relogio do host sem trap quebra a virtualizacao",
+          "input": "virtualizable(['set','rdtime'])",
+          "expected": "false"
+        },
+        {
+          "name": "popf na x86 classica e o exemplo historico de instrucao sensivel sem trap",
+          "input": "virtualizable(['popf'])",
+          "expected": "false"
+        },
+        {
+          "name": "conjunto virtualizavel usa trap-and-emulate",
+          "input": "strategy(['set','halt'])",
+          "expected": "\"trap-and-emulate\""
+        },
+        {
+          "name": "conjunto nao virtualizavel precisa de traducao binaria",
+          "input": "strategy(['sgdt'])",
+          "expected": "\"binary-translation\""
+        },
+        {
+          "name": "tres instrucoes privilegiadas geram tres traps",
+          "input": "runVm([{op:'cli'},{op:'out',value:1},{op:'halt'}]).guest.traps",
+          "expected": "3"
+        },
+        {
+          "name": "o halt do guest nao desliga o host quando existe VMM",
+          "input": "runVm([{op:'halt'}]).host.running",
+          "expected": "true"
+        },
+        {
+          "name": "sem VMM o halt do guest derruba a maquina inteira",
+          "input": "runDirect([{op:'halt'}]).host.running",
+          "expected": "false"
+        },
+        {
+          "name": "o guest acha que desligou as interrupcoes",
+          "input": "runVm([{op:'cli'}]).guest.interrupts",
+          "expected": "false"
+        },
+        {
+          "name": "o host continua com interrupcoes ligadas depois do cli",
+          "input": "runVm([{op:'cli'}]).host.interrupts",
+          "expected": "true"
+        },
+        {
+          "name": "sem VMM o cli do guest desliga as interrupcoes do host",
+          "input": "runDirect([{op:'cli'}]).host.interrupts",
+          "expected": "false"
+        },
+        {
+          "name": "a saida de dispositivo e emulada e fica registrada no host",
+          "input": "runVm([{op:'out',value:42}]).host.outputs",
+          "expected": "[42]"
+        },
+        {
+          "name": "somar no registrador zero do guest da cinco",
+          "input": "runVm([{op:'set',reg:0,value:2},{op:'add',reg:0,value:3}]).guest.regs[0]",
+          "expected": "5"
+        },
+        {
+          "name": "store e load passam pelo mesmo barramento do guest",
+          "input": "runVm([{op:'set',reg:1,value:7},{op:'store',addr:16,reg:1},{op:'load',reg:2,addr:16}]).guest.regs",
+          "expected": "[0,7,7,0]"
+        },
+        {
+          "name": "leitura sensivel sem trap vaza o relogio do host",
+          "input": "runVm([{op:'rdtime'}]).guest.clock",
+          "expected": "1000"
+        },
+        {
+          "name": "o vazamento e contado como falha de isolamento",
+          "input": "runVm([{op:'rdtime'}]).guest.leaks",
+          "expected": "1"
+        },
+        {
+          "name": "cada trap custa vinte unidades de tempo",
+          "input": "cost(100,10)",
+          "expected": "300"
+        },
+        {
+          "name": "duas maquinas virtuais no mesmo host nao compartilham registradores",
+          "input": "runTwo([{op:'set',reg:0,value:9}],[{op:'set',reg:0,value:4}]).regsA",
+          "expected": "[9,0,0,0]"
+        }
+      ]
+    }
+  },
+  "chroot-e-jails": {
+    "part": 5,
+    "layer": 6,
+    "asOf": "2026-12",
+    "kind": "mecanismo",
+    "era": "1979",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do chroot, um processo via o sistema de arquivos inteiro: a raiz era uma só para todos, e qualquer caminho absoluto levava ao mesmo lugar, inclusive aos arquivos dos outros serviços.",
+        "en": "Before chroot, a process saw the whole file system: there was one root for everyone, and any absolute path led to the same place, including the files of other services."
+      },
+      "pain": {
+        "pt": "Serviços de rede, como FTP e servidores de impressão, rodavam como root e precisavam de acesso a arquivos de fora. Um erro de caminho ou um bug de parsing entregava o /etc real a quem estava do outro lado da conexão.",
+        "en": "Network services such as FTP and print servers ran as root and needed access to files outside. A path mistake or a parsing bug handed the real /etc to whoever was on the other side of the connection."
+      },
+      "invention": {
+        "pt": "O chroot trocou a raiz do processo por um diretório escolhido, e o kernel passou a resolver todo caminho a partir dali. O processo continuava no mesmo kernel, mas via um sistema de arquivos menor, montado à mão.",
+        "en": "chroot swapped the process root for a chosen directory, and the kernel started resolving every path from there. The process stayed on the same kernel but saw a smaller file system, assembled by hand."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "chroot",
+      "goal": {
+        "pt": "Resolver caminhos com raiz trocada, reconhecer o escape por fd e por cwd, e explicar o que a jail do FreeBSD acrescenta para fechar as duas portas.",
+        "en": "Resolve paths with a swapped root, recognise the fd and cwd escapes, and explain what the FreeBSD jail adds to close both doors."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou descrever uma configuração de chroot com um processo e alguns descritores abertos. Quero que você diga se ele escapa, por qual porta, e o que eu deveria mudar na configuração para fechar essa porta.",
+        "en": "I have studied: {blocos}. I will describe a chroot setup with one process and a few open descriptors. I want you to say whether it escapes, through which door, and what I should change in the setup to close that door."
+      },
+      "pitfalls": {
+        "pt": [
+          "Achar que chroot é fronteira de segurança e rodar o processo como root dentro da jaula.",
+          "Esquecer o chdir para a nova raiz e deixar o diretório corrente do lado de fora.",
+          "Ignorar descritores abertos antes da troca de raiz, que continuam válidos depois dela."
+        ],
+        "en": [
+          "Believing chroot is a security boundary and running the process as root inside the cage.",
+          "Forgetting to chdir to the new root and leaving the current directory outside.",
+          "Ignoring descriptors opened before the root swap, which stay valid afterwards."
+        ]
+      },
+      "verifyCommand": "node -e \"const dentro=(path)=>{let d=0;for(const s of path.split('/').filter(Boolean)){if(s==='..')d=Math.max(0,d-1);else d++}return d};console.log(dentro('/srv/jaula/../../etc'))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: um chroot com escape por fd e uma jail que fecha a porta",
+        "en": "Rebuild: a chroot with the fd escape and a jail that closes the door"
+      },
+      "prompt": {
+        "pt": "Complete resolvePath, chroot, enterChroot, jail, escapeViaCwd e escapeViaFd para reproduzir o escape de 1979 e ver a cerca do FreeBSD segurando o mesmo ataque.",
+        "en": "Complete resolvePath, chroot, enterChroot, jail, escapeViaCwd and escapeViaFd to reproduce the 1979 escape and watch the FreeBSD fence hold the same attack."
+      },
+      "solutionCheck": "21 testes: o `..` parando na raiz, caminho absoluto resolvido dentro da jaula, arquivo fora dela invisível, EPERM sem privilégio, o escape pelo cwd sem chdir, o escape por fd aberto antes do chroot, a jail do FreeBSD com pid 1, fds zerados, rede própria, processos que se enxergam dentro e não se enxergam de fora, e o uid zero por dentro.",
+      "starterCode": "// jail.js: o chroot do Unix V7 e a cerca do FreeBSD.\n//\n// newFs, parent, join, exists, isDir e newProc ja vem prontos: o sistema de\n// arquivos e o processo sao so dados. Falta o que a syscall faz de verdade:\n// resolver o caminho parando em root, abrir fd, chamar chroot e, no caso do\n// FreeBSD, entrar numa jail que tambem esconde rede e processos.\n\nfunction newFs() {\n  return {\n    dirs: {\n      '/': ['bin', 'etc', 'home', 'srv', 'tmp', 'usr', 'var'],\n      '/bin': ['sh', 'ls'],\n      '/etc': [],\n      '/home': [],\n      '/home/alice': [],\n      '/srv': ['jail'],\n      '/srv/jail': ['bin', 'etc', 'tmp'],\n      '/srv/jail/bin': ['sh'],\n      '/srv/jail/etc': [],\n      '/srv/jail/tmp': [],\n      '/tmp': [],\n      '/usr': ['bin'],\n      '/usr/bin': ['python3'],\n      '/var': ['log'],\n      '/var/log': [],\n    },\n    files: {\n      '/etc/passwd': 'root:x:0:0:root:/root:/bin/sh',\n      '/etc/hosts': '127.0.0.1 localhost',\n      '/srv/jail/etc/passwd': 'root:x:0:0:root:/:/bin/sh',\n      '/srv/jail/bin/sh': '<binario>',\n      '/bin/sh': '<binario>',\n      '/var/log/syslog': 'boot ok',\n    },\n  };\n}\n\nfunction parent(path) {\n  if (path === '/') return '/';\n  const cut = path.lastIndexOf('/');\n  return cut <= 0 ? '/' : path.slice(0, cut);\n}\n\nfunction join(base, name) {\n  return base === '/' ? '/' + name : base + '/' + name;\n}\n\nfunction exists(fs, path) {\n  return Object.prototype.hasOwnProperty.call(fs.dirs, path)\n    || Object.prototype.hasOwnProperty.call(fs.files, path);\n}\n\nfunction isDir(fs, path) {\n  return Object.prototype.hasOwnProperty.call(fs.dirs, path);\n}\n\nfunction newProc(fs, opts) {\n  const options = opts || {};\n  return {\n    fs: fs,\n    root: options.root || '/',\n    cwd: options.cwd || options.root || '/',\n    uid: options.uid === undefined ? 0 : options.uid,\n    pid: options.pid || 42,\n    fds: [],\n    jail: null,\n  };\n}\n\nconst fs = newFs();\n\n// TODO: resolver o caminho a partir de root (absoluto) ou cwd (relativo),\n// ignorando '' e '.', e fazendo '..' parar quando chega na raiz do processo.\nfunction resolvePath(proc, path) {\n  return proc.root;\n}\n\n// TODO: resolver, conferir que e diretorio e gravar em proc.cwd.\nfunction chdir(proc, path) {\n  return null;\n}\n\n// TODO: resolver, conferir que existe e devolver {path} guardando em proc.fds.\nfunction open(proc, path) {\n  return null;\n}\n\n// TODO: resolver e devolver o conteudo do arquivo, ou null.\nfunction read(proc, path) {\n  return null;\n}\n\n// TODO: resolver, conferir que o diretorio pai existe e gravar no fs.\nfunction write(proc, path, content) {\n  return null;\n}\n\n// TODO: resolver e devolver os filhos do diretorio em ordem alfabetica.\nfunction ls(proc, path) {\n  return null;\n}\n\n// TODO: uid 0 troca proc.root; qualquer outro uid lanca erro com code EPERM.\nfunction chroot(proc, newRoot) {\n  return proc.root;\n}\n\n// TODO: chroot e, logo depois, chdir('/') dentro da raiz nova.\nfunction enterChroot(proc, newRoot) {\n  return proc.root;\n}\n\n// TODO: chroot na raiz da jaula, cwd igual a raiz, fds zerados, pid 1 e o\n// objeto proc.jail com id, rede e processos proprios.\nfunction jail(proc, options) {\n  return proc;\n}\n\n// TODO: so escapa quando o cwd ficou fora da raiz; devolve o caminho alcancado\n// ou null quando a cerca segurou.\nfunction escapeViaCwd(proc) {\n  return null;\n}\n\n// TODO: fchdir no fd antigo e depois '..'. Na jail o fd ja nao vale.\nfunction escapeViaFd(proc, fd) {\n  return null;\n}\n\n// TODO: mesma jail enxerga; um dentro e outro fora nao.\nfunction visible(procA, procB) {\n  return false;\n}\n\n// TODO: sem jail ve tudo; com jail so ve a porta da propria rede.\nfunction netVisible(proc, port) {\n  return false;\n}\n\nfunction whoami(proc) {\n  return proc.uid;\n}\n",
+      "tests": [
+        {
+          "name": "o .. para na raiz do chroot",
+          "input": "(() => { const p = newProc(newFs(), {root:'/srv/jail'}); return resolvePath(p,'..'); })()",
+          "expected": "\"/srv/jail\""
+        },
+        {
+          "name": "caminho absoluto e resolvido dentro da raiz nova",
+          "input": "(() => { const p = newProc(newFs(), {root:'/srv/jail'}); return resolvePath(p,'/etc/passwd'); })()",
+          "expected": "\"/srv/jail/etc/passwd\""
+        },
+        {
+          "name": "o shell copiado para a jaula existe",
+          "input": "(() => { const p = newProc(newFs(), {root:'/srv/jail'}); return exists(p.fs,'/bin/sh'); })()",
+          "expected": "true"
+        },
+        {
+          "name": "o python que ficou fora da jaula nao existe para o processo",
+          "input": "(() => { const p = newProc(newFs(), {root:'/srv/jail'}); return exists(p.fs,'/usr/bin/python3'); })()",
+          "expected": "false"
+        },
+        {
+          "name": "ler /etc/passwd dentro da jaula devolve a copia da jaula",
+          "input": "(() => { const p = newProc(newFs(), {root:'/srv/jail'}); return read(p,'/etc/passwd'); })()",
+          "expected": "\"root:x:0:0:root:/:/bin/sh\""
+        },
+        {
+          "name": "listar a raiz mostra so o que foi copiado",
+          "input": "(() => { const p = newProc(newFs(), {root:'/srv/jail'}); return ls(p,'/'); })()",
+          "expected": "[\"bin\",\"etc\",\"tmp\"]"
+        },
+        {
+          "name": "chroot sem privilegio devolve EPERM",
+          "input": "(() => { const p = newProc(newFs(), {uid:1000}); try { chroot(p,'/srv/jail'); return 'ok'; } catch (e) { return e.code; } })()",
+          "expected": "\"EPERM\""
+        },
+        {
+          "name": "chroot com privilegio troca a raiz",
+          "input": "(() => { const p = newProc(newFs()); return chroot(p,'/srv/jail'); })()",
+          "expected": "\"/srv/jail\""
+        },
+        {
+          "name": "entrar no chroot sem chdir deixa o cwd fora e o .. escapa",
+          "input": "(() => { const p = newProc(newFs()); chroot(p,'/srv/jail'); return escapeViaCwd(p); })()",
+          "expected": "\"/\""
+        },
+        {
+          "name": "chdir na raiz logo depois do chroot fecha o escape classico",
+          "input": "(() => { const p = newProc(newFs()); enterChroot(p,'/srv/jail'); return escapeViaCwd(p); })()",
+          "expected": "null"
+        },
+        {
+          "name": "fd aberto antes do chroot permite fchdir e .. para fora",
+          "input": "(() => { const p = newProc(newFs()); const fd = open(p,'/srv'); chroot(p,'/srv/jail'); return escapeViaFd(p,fd); })()",
+          "expected": "\"/\""
+        },
+        {
+          "name": "escrever /etc/passwd dentro da jaula nao toca o passwd do host",
+          "input": "(() => { const fs = newFs(); const p = newProc(fs); enterChroot(p,'/srv/jail'); write(p,'/etc/passwd','invadido'); return fs.files['/etc/passwd']; })()",
+          "expected": "\"root:x:0:0:root:/root:/bin/sh\""
+        },
+        {
+          "name": "a jail do FreeBSD comeca com pid 1",
+          "input": "jail(newProc(newFs())).pid",
+          "expected": "1"
+        },
+        {
+          "name": "a jail zera a lista de fds, entao o fd antigo nao vale",
+          "input": "(() => { const p = newProc(newFs()); const fd = open(p,'/srv'); jail(p); return escapeViaFd(p,fd); })()",
+          "expected": "null"
+        },
+        {
+          "name": "a jail comeca com cwd igual a raiz",
+          "input": "(() => { const p = jail(newProc(newFs())); return escapeViaCwd(p); })()",
+          "expected": "null"
+        },
+        {
+          "name": "dois processos na mesma jail se enxergam",
+          "input": "(() => { const fs = newFs(); const a = jail(newProc(fs), {id:'x'}); const b = jail(newProc(fs), {id:'x'}); return visible(a,b); })()",
+          "expected": "true"
+        },
+        {
+          "name": "processo de fora nao enxerga processo da jail",
+          "input": "(() => { const fs = newFs(); const a = jail(newProc(fs)); const b = newProc(fs); return visible(a,b); })()",
+          "expected": "false"
+        },
+        {
+          "name": "a jail tem rede propria: porta 8080 do host nao aparece",
+          "input": "(() => { const p = jail(newProc(newFs())); return [netVisible(p,8080), netVisible(p,22)]; })()",
+          "expected": "[false,true]"
+        },
+        {
+          "name": "processo sem jail ve a rede inteira",
+          "input": "netVisible(newProc(newFs()), 8080)",
+          "expected": "true"
+        },
+        {
+          "name": "parent e join montam o caminho sem barra dupla",
+          "input": "(() => { return [parent('/srv/jail'), join('/','bin'), join('/srv/jail','etc')]; })()",
+          "expected": "[\"/srv\",\"/bin\",\"/srv/jail/etc\"]"
+        },
+        {
+          "name": "quem esta na jail continua sendo uid zero por dentro",
+          "input": "(() => { const p = jail(newProc(newFs(), {uid:0})); return whoami(p); })()",
+          "expected": "0"
+        }
+      ]
+    }
+  },
+  "namespaces-e-cgroups": {
+    "part": 5,
+    "layer": 6,
+    "asOf": "2026-12",
+    "kind": "mecanismo",
+    "era": "2007",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [
+      "namespace-cgroups"
+    ],
+    "predecessor": {
+      "before": {
+        "pt": "Antes dos namespaces, só existia a jail: um processo preso a uma raiz, a uma rede e a uma lista de processos, mas sem limite de consumo e sem composição.",
+        "en": "Before namespaces there was only the jail: a process pinned to a root, a network and a process list, but with no consumption limits and no composition."
+      },
+      "pain": {
+        "pt": "Cada sistema resolvia o problema do seu jeito, e nenhum conseguia dar a um processo uma visão própria de rede, de hostname ou de contagem de pids. Quem precisava de isolamento fino acabava pagando uma máquina virtual inteira.",
+        "en": "Each system solved the problem its own way, and none could give a process its own view of the network, the hostname or the pid count. Anyone who needed fine isolation ended up paying for a whole virtual machine."
+      },
+      "invention": {
+        "pt": "O Linux fatiou o isolamento em seis namespaces independentes e acrescentou o cgroup para medir consumo, mais o overlayfs para empilhar arquivos. Com as três peças, o container deixou de ser um produto e virou uma receita.",
+        "en": "Linux sliced isolation into six independent namespaces and added the cgroup to measure consumption, plus overlayfs to stack files. With the three pieces, the container stopped being a product and became a recipe."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "namespaces-e-cgroups",
+      "goal": {
+        "pt": "Dizer qual namespace muda o que o processo vê, qual limite de cgroup corta o consumo e como o overlay resolve leitura e escrita em camadas, sem confundir as três perguntas.",
+        "en": "Say which namespace changes what the process sees, which cgroup limit cuts consumption, and how the overlay resolves reads and writes across layers, without confusing the three questions."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar a saída de ps, de cat /sys/fs/cgroup/memory.max e de mount dentro de um container. Quero que você diga qual peça responde a cada linha e o que aconteceria se eu removesse uma delas.",
+        "en": "I have studied: {blocos}. I will paste the output of ps, cat /sys/fs/cgroup/memory.max and mount inside a container. I want you to say which piece answers each line and what would happen if I removed one of them."
+      },
+      "pitfalls": {
+        "pt": [
+          "Chamar o container de máquina virtual leve e esperar isolamento de kernel que ele não tem.",
+          "Confundir limite de cgroup com reserva garantida de CPU ou de memória.",
+          "Achar que o overlay copia o arquivo inteiro para a camada de cima em toda escrita."
+        ],
+        "en": [
+          "Calling the container a lightweight virtual machine and expecting kernel isolation it does not have.",
+          "Confusing a cgroup limit with a guaranteed reservation of CPU or memory.",
+          "Believing the overlay copies the whole file up on every write."
+        ]
+      },
+      "verifyCommand": "node -e \"const dentroPid=(ns,hostPid)=>ns==='pid'?1:hostPid;console.log(dentroPid('pid',4312),dentroPid('host',4312))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: um container com unshare, cgroup v2 e overlayfs",
+        "en": "Rebuild: a container with unshare, cgroup v2 and overlayfs"
+      },
+      "prompt": {
+        "pt": "Complete unshare, ps, mounts, uidIn, charge, memCurrent, oomCheck e as funções do overlay para montar um mini-container com pid 1, teto de memória e camadas de arquivo.",
+        "en": "Complete unshare, ps, mounts, uidIn, charge, memCurrent, oomCheck and the overlay functions to assemble a mini container with pid 1, a memory ceiling and file layers."
+      },
+      "solutionCheck": "26 testes: processo novo nos namespaces do host, ps antes e depois do unshare de pid, hostname no uts novo sem vazar, rede nova só com loopback, mounts isolados por mount namespace, uid no user namespace, clone como pid 1, cpu.max com throttling, memory.max com OOM killer escolhendo o maior consumo, a árvore única do cgroups v2 e o overlay com lowerdir, upperdir e whiteout.",
+      "starterCode": "// namespaces.js: o mini-container do bloco, do jeito que o kernel faz.\n//\n// NS_TYPES, newHost, newProc, freshView e parentOf ja vem prontos: sao os\n// dados do host. Falta o que muda o mundo do processo: unshare e clone criam\n// a visao nova, ps/hostname/interfaces/mounts/uidIn mostram o que ele ve, o\n// cgroup conta e corta o consumo, e o overlay empilha as camadas de arquivo.\n\nconst NS_TYPES = ['pid', 'mnt', 'uts', 'net', 'ipc', 'user'];\n\nfunction newHost() {\n  return {\n    seq: 0,\n    procs: {},\n    nextPid: 100,\n    ns: {\n      pid: { host: { id: 'host' } },\n      mnt: { host: { id: 'host', mounts: { '/': 'rootfs', '/proc': 'procfs' } } },\n      uts: { host: { id: 'host', hostname: 'web-01' } },\n      net: { host: { id: 'host', ifaces: ['eth0', 'lo'] } },\n      ipc: { host: { id: 'host', queues: 2 } },\n      user: { host: { id: 'host', uidMap: { 0: 0 } } },\n    },\n    cgroups: { '/': { path: '/', limits: {}, usage: {}, throttled: 0, oomKills: [] } },\n  };\n}\n\nfunction newProc(host, opts) {\n  const options = opts || {};\n  const pid = options.pid || host.nextPid;\n  host.nextPid += 1;\n  const proc = {\n    pid: pid,\n    insidePid: pid,\n    ns: { pid: 'host', mnt: 'host', uts: 'host', net: 'host', ipc: 'host', user: 'host' },\n    cgroup: '/',\n    root: '/',\n    uid: options.uid === undefined ? 1000 : options.uid,\n  };\n  host.procs[pid] = proc;\n  return proc;\n}\n\nfunction freshView(host, type, id) {\n  if (type === 'pid') return { id: id };\n  if (type === 'mnt') return { id: id, mounts: {} };\n  if (type === 'uts') return { id: id, hostname: 'localhost' };\n  if (type === 'net') return { id: id, ifaces: ['lo'] };\n  if (type === 'ipc') return { id: id, queues: 0 };\n  return { id: id, uidMap: { 0: 100000 } };\n}\n\n// TODO: para cada tipo pedido, criar a visao nova no host e apontar proc.ns.\n// No pid namespace o processo entra como pid 1.\nfunction unshare(host, proc, types) {\n  return proc;\n}\n\n// TODO: criar um filho com as visoes pedidas (ou herdar as do pai) e calcular\n// o insidePid dele contando quem ja esta naquele namespace.\nfunction clone(host, parent, types) {\n  return newProc(host);\n}\n\n// TODO: listar os insidePid de quem compartilha o mesmo pid namespace.\nfunction ps(host, proc) {\n  return [];\n}\n\nfunction hostname(host, proc) {\n  return host.ns.uts[proc.ns.uts].hostname;\n}\n\nfunction setHostname(host, proc, name) {\n  host.ns.uts[proc.ns.uts].hostname = name;\n  return name;\n}\n\n// TODO: devolver as interfaces da visao de rede do processo (copia).\nfunction interfaces(host, proc) {\n  return [];\n}\n\n// TODO: devolver os mounts da visao de mnt do processo (copia rasa).\nfunction mounts(host, proc) {\n  return {};\n}\n\n// TODO: acrescentar o mount na visao do processo e devolver o mapa novo.\nfunction mount(host, proc, target, source) {\n  return mounts(host, proc);\n}\n\n// TODO: host devolve proc.uid; user namespace novo devolve 0.\nfunction uidIn(host, proc) {\n  return proc.uid;\n}\n\nfunction newOverlay(lower, upper) {\n  return {\n    lower: Object.assign({}, lower || {}),\n    upper: Object.assign({}, upper || {}),\n    whiteouts: {},\n  };\n}\n\n// TODO: whiteout esconde; senao upper ganha de lower.\nfunction overlayRead(fs, path) {\n  return null;\n}\n\n// TODO: gravar em upper e limpar o whiteout do mesmo caminho.\nfunction overlayWrite(fs, path, data) {\n  return null;\n}\n\n// TODO: apagar de upper e marcar whiteout quando o arquivo existe em lower.\nfunction overlayRemove(fs, path) {\n  return null;\n}\n\n// TODO: juntar lower e upper em ordem de caminho, com upper vencendo.\nfunction overlayList(fs) {\n  return {};\n}\n\nfunction parentOf(path) {\n  if (path === '/' || path === '') return '/';\n  const cut = path.lastIndexOf('/');\n  return cut <= 0 ? '/' : path.slice(0, cut);\n}\n\nfunction newCgroup(host, path, limits) {\n  host.cgroups[path] = {\n    path: path,\n    parent: parentOf(path),\n    limits: limits || {},\n    usage: {},\n    throttled: 0,\n    oomKills: [],\n  };\n  return host.cgroups[path];\n}\n\n// TODO: criar o cgroup quando faltar e apontar proc.cgroup.\nfunction addProc(host, proc, path) {\n  return proc.cgroup;\n}\n\n// TODO: todos os cgroups da subarvore, incluindo o proprio.\nfunction descendants(host, path) {\n  return [path];\n}\n\n// TODO: somar o consumo do pid e marcar throttled quando passar de cpuMax.\nfunction charge(host, path, pid, usage) {\n  return { cpu: 0, mem: 0 };\n}\n\n// TODO: quanto passou do teto de cpu (0 quando nao ha teto).\nfunction cpuExcess(host, path) {\n  return 0;\n}\n\n// TODO: somar cpu de todos os pids da subarvore.\nfunction cpuTotal(host, path) {\n  return 0;\n}\n\n// TODO: somar memoria de todos os pids da subarvore.\nfunction memCurrent(host, path) {\n  return 0;\n}\n\n// TODO: se passar de memMax, matar quem tem a maior conta e registrar em oomKills.\nfunction oomCheck(host, path) {\n  return null;\n}\n\n// TODO: processo novo + unshare de todos os tipos + cgroup com teto + overlay.\nfunction createContainer(host, options) {\n  return { pid: 0, insidePid: 0, cgroup: '/', namespaces: {}, overlay: newOverlay({}, {}) };\n}\n",
+      "tests": [
+        {
+          "name": "processo novo nasce nos namespaces do host",
+          "input": "newProc(newHost()).ns.pid",
+          "expected": "\"host\""
+        },
+        {
+          "name": "ps do host lista os dois processos criados",
+          "input": "(() => { const h = newHost(); newProc(h); const p = newProc(h); return ps(h,p); })()",
+          "expected": "[100,101]"
+        },
+        {
+          "name": "unshare de pid faz o processo virar pid 1 da sua visao",
+          "input": "(() => { const h = newHost(); const p = newProc(h); unshare(h,p,['pid']); return p.insidePid; })()",
+          "expected": "1"
+        },
+        {
+          "name": "dentro do namespace de pid novo, ps mostra so ele mesmo",
+          "input": "(() => { const h = newHost(); const p = newProc(h); unshare(h,p,['pid']); return ps(h,p); })()",
+          "expected": "[1]"
+        },
+        {
+          "name": "o namespace de pid sai do host",
+          "input": "(() => { const h = newHost(); const p = newProc(h); unshare(h,p,['pid']); return p.ns.pid !== 'host'; })()",
+          "expected": "true"
+        },
+        {
+          "name": "hostname trocado no uts novo nao vaza para o host",
+          "input": "(() => { const h = newHost(); const p = newProc(h); unshare(h,p,['uts']); setHostname(h,p,'caixa'); return hostname(h,newProc(h)); })()",
+          "expected": "\"web-01\""
+        },
+        {
+          "name": "dentro do uts novo, o hostname e o que foi definido",
+          "input": "(() => { const h = newHost(); const p = newProc(h); unshare(h,p,['uts']); setHostname(h,p,'caixa'); return hostname(h,p); })()",
+          "expected": "\"caixa\""
+        },
+        {
+          "name": "rede nova comeca so com a interface de loopback",
+          "input": "(() => { const h = newHost(); const p = newProc(h); unshare(h,p,['net']); return interfaces(h,p); })()",
+          "expected": "[\"lo\"]"
+        },
+        {
+          "name": "a rede do host continua com eth0",
+          "input": "(() => { const h = newHost(); return interfaces(h,newProc(h)); })()",
+          "expected": "[\"eth0\",\"lo\"]"
+        },
+        {
+          "name": "mount namespace novo comeca sem os mounts do host",
+          "input": "(() => { const h = newHost(); const p = newProc(h); unshare(h,p,['mnt']); return mounts(h,p); })()",
+          "expected": "{}"
+        },
+        {
+          "name": "o mount namespace do host tem a raiz e o proc",
+          "input": "(() => { const h = newHost(); return mounts(h,newProc(h)); })()",
+          "expected": "{\"/\":\"rootfs\",\"/proc\":\"procfs\"}"
+        },
+        {
+          "name": "mount dentro do namespace novo so aparece la",
+          "input": "(() => { const h = newHost(); const p = newProc(h); unshare(h,p,['mnt']); return mount(h,p,'/data','volume'); })()",
+          "expected": "{\"/data\":\"volume\"}"
+        },
+        {
+          "name": "no user namespace o processo e root la dentro",
+          "input": "(() => { const h = newHost(); const p = newProc(h,{uid:1000}); unshare(h,p,['user']); return uidIn(h,p); })()",
+          "expected": "0"
+        },
+        {
+          "name": "fora do user namespace o uid e o do host",
+          "input": "(() => { const h = newHost(); return uidIn(h,newProc(h,{uid:1000})); })()",
+          "expected": "1000"
+        },
+        {
+          "name": "clone com pid novo entra como pid 1",
+          "input": "(() => { const h = newHost(); const p = newProc(h); unshare(h,p,['pid']); const c = clone(h,p,['pid']); return [c.insidePid, ps(h,c)]; })()",
+          "expected": "[1,[1]]"
+        },
+        {
+          "name": "cgroup v2: 150 de cpu contra teto de 100 deixa 50 de excedente",
+          "input": "(() => { const h = newHost(); newCgroup(h,'/apps',{cpuMax:100}); charge(h,'/apps',1,{cpu:150}); return cpuExcess(h,'/apps'); })()",
+          "expected": "50"
+        },
+        {
+          "name": "o cgroup marca que houve throttling",
+          "input": "(() => { const h = newHost(); newCgroup(h,'/apps',{cpuMax:100}); charge(h,'/apps',1,{cpu:150}); return h.cgroups['/apps'].throttled; })()",
+          "expected": "1"
+        },
+        {
+          "name": "cpu do cgroup soma a subarvore inteira",
+          "input": "(() => { const h = newHost(); newCgroup(h,'/apps',{cpuMax:100}); newCgroup(h,'/apps/sub',{}); charge(h,'/apps',1,{cpu:150}); charge(h,'/apps/sub',2,{cpu:10}); return cpuTotal(h,'/apps'); })()",
+          "expected": "160"
+        },
+        {
+          "name": "memoria do cgroup tambem soma a subarvore",
+          "input": "(() => { const h = newHost(); newCgroup(h,'/apps',{memMax:256}); newCgroup(h,'/apps/sub',{}); charge(h,'/apps',1,{mem:100}); charge(h,'/apps/sub',2,{mem:200}); return memCurrent(h,'/apps'); })()",
+          "expected": "300"
+        },
+        {
+          "name": "memory.max estourado mata o processo de maior conta",
+          "input": "(() => { const h = newHost(); newCgroup(h,'/apps',{memMax:256}); newCgroup(h,'/apps/sub',{}); charge(h,'/apps',1,{mem:100}); charge(h,'/apps/sub',2,{mem:200}); return oomCheck(h,'/apps'); })()",
+          "expected": "2"
+        },
+        {
+          "name": "a lista de mortos do cgroup registra o pid escolhido",
+          "input": "(() => { const h = newHost(); newCgroup(h,'/apps',{memMax:256}); newCgroup(h,'/apps/sub',{}); charge(h,'/apps',1,{mem:100}); charge(h,'/apps/sub',2,{mem:200}); oomCheck(h,'/apps'); return h.cgroups['/apps'].oomKills; })()",
+          "expected": "[2]"
+        },
+        {
+          "name": "overlay le da camada de baixo quando o arquivo nao esta em cima",
+          "input": "overlayRead(newOverlay({'/etc/os-release':'ID=base'},{}),'/etc/os-release')",
+          "expected": "\"ID=base\""
+        },
+        {
+          "name": "escrever no overlay cria a copia na camada de cima",
+          "input": "(() => { const fs = newOverlay({'/app':'v1'},{}); overlayWrite(fs,'/app','v2'); return [overlayRead(fs,'/app'), fs.lower['/app']]; })()",
+          "expected": "[\"v2\",\"v1\"]"
+        },
+        {
+          "name": "remover cria whiteout e esconde o arquivo de baixo",
+          "input": "(() => { const fs = newOverlay({'/a':'lower','/b':'lower'},{}); overlayWrite(fs,'/a','upper'); overlayRemove(fs,'/b'); return overlayList(fs); })()",
+          "expected": "{\"/a\":\"upper\"}"
+        },
+        {
+          "name": "cgroup v2 tem uma arvore unica: /apps/sub pende de /apps",
+          "input": "(() => { return [parentOf('/apps/sub'), parentOf('/apps'), parentOf('/')]; })()",
+          "expected": "[\"/apps\",\"/\",\"/\"]"
+        },
+        {
+          "name": "o container liga as tres pecas e o processo ve pid 1",
+          "input": "(() => { const c = createContainer(newHost()); return [c.insidePid, c.cgroup, Object.keys(c.namespaces).filter((k) => c.namespaces[k] !== 'host').length]; })()",
+          "expected": "[1,\"/containers/c1\",6]"
+        }
+      ]
+    }
+  },
+  "dockerfile-por-dentro": {
+    "part": 5,
+    "layer": 7,
+    "asOf": "2026-12",
+    "kind": "mecanismo",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da imagem em camadas, o servidor era montado por receita: uma sequência de comandos de instalação que precisava rodar na ordem certa, em uma máquina limpa, e que ninguém conseguia reproduzir meses depois.",
+        "en": "Before the layered image, a server was assembled by recipe: a sequence of install commands that had to run in the right order, on a clean machine, and that nobody could reproduce months later."
+      },
+      "pain": {
+        "pt": "A receita envelhecia: o repositório mudava, a versão da biblioteca subia e o build de hoje já não era o de ontem. 'Funciona na minha máquina' virou o nome dessa dor, porque a máquina era parte da receita.",
+        "en": "The recipe aged: the repository changed, the library version moved up and today's build was no longer yesterday's. 'Works on my machine' became the name of that pain, because the machine was part of the recipe."
+      },
+      "invention": {
+        "pt": "O docker build passou a executar cada instrução e guardar o diff como um tarball identificado por sha256. A imagem virou uma lista de camadas imutáveis, e o cache virou uma consequência do endereço, não uma otimização opcional.",
+        "en": "docker build started executing each instruction and storing the diff as a tarball named by its sha256. The image became a list of immutable layers, and the cache became a consequence of the address rather than an optional optimization."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "dockerfile-camadas",
+      "goal": {
+        "pt": "Ler um Dockerfile e prever quais camadas são reconstruídas quando um arquivo muda, por que a imagem não encolhe ao apagar arquivo e como o multi-stage corta o tamanho final.",
+        "en": "Read a Dockerfile and predict which layers rebuild when a file changes, why the image does not shrink when a file is deleted, and how multi-stage cuts the final size."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar um Dockerfile e a lista de arquivos do contexto. Quero que você diga, instrução por instrução, se a camada bate no cache, e qual seria o tamanho final se eu apagasse a pasta de build no fim.",
+        "en": "I have studied: {blocos}. I will paste a Dockerfile and the list of files in the context. I want you to say, instruction by instruction, whether the layer hits the cache, and what the final size would be if I deleted the build folder at the end."
+      },
+      "pitfalls": {
+        "pt": [
+          "Achar que apagar um arquivo em uma camada posterior reduz o tamanho da imagem.",
+          "Colocar COPY antes do install e perder o cache a cada mudança de uma linha de código.",
+          "Deixar segredo em ARG ou em ENV e acreditar que ele não fica na imagem."
+        ],
+        "en": [
+          "Believing that deleting a file in a later layer reduces the image size.",
+          "Placing COPY before the install and losing the cache on every one-line code change.",
+          "Leaving a secret in ARG or ENV and believing it does not stay in the image."
+        ]
+      },
+      "verifyCommand": "node -e \"const chave=(pai,inst,arq)=>(pai+'>'+inst+'>'+(arq||'')).length;console.log(chave('base','RUN'),chave('base','COPY','app.py'))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: um construtor de camadas OCI com sha256 e cache",
+        "en": "Rebuild: an OCI layer builder with sha256 and cache"
+      },
+      "prompt": {
+        "pt": "Complete sha256, cacheKey, layerDigest, build, multiStage e history para transformar uma lista de instruções em camadas com digest, contar acertos de cache e comparar o tamanho de um build de um estágio com o multi-stage.",
+        "en": "Complete sha256, cacheKey, layerDigest, build, multiStage and history to turn a list of instructions into digest-bearing layers, count cache hits and compare a single-stage build against multi-stage."
+      },
+      "solutionCheck": "22 testes: SHA-256 nos vetores conhecidos, digest sensível a um caractere e ao pai, chave de cache do RUN e do COPY, hit completo na reconstrução, corte do cache a partir do COPY alterado, apt em uma ou duas camadas, remoção que não encolhe a imagem, soma de tamanhos, histórico por camada, corte do multi-stage e o estágio final 97,6% menor.",
+      "starterCode": "// oci.js: o construtor de camadas do docker build.\n//\n// K, utf8Bytes, rotr e newBuilder ja vem prontos. Falta o que da nome a tudo:\n// sha256 do conteudo, chave de cache por pai + instrucao, montagem da imagem e\n// o corte do multi-stage.\n\nconst K = [\n  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,\n];\n\nfunction rotr(x, n) {\n  return (x >>> n) | (x << (32 - n));\n}\n\nfunction utf8Bytes(text) {\n  const out = [];\n  for (let i = 0; i < text.length; i += 1) {\n    let code = text.charCodeAt(i);\n    if (code < 0x80) out.push(code);\n    else if (code < 0x800) out.push(0xc0 | (code >> 6), 0x80 | (code & 63));\n    else out.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));\n  }\n  return out;\n}\n\n// TODO: preencher com 0x80, zerar ate 56 mod 64, escrever o tamanho em bits,\n// rodar as 64 rodadas com K e devolver 8 palavras em hexadecimal.\nfunction sha256(text) {\n  return '';\n}\n\nfunction newBuilder() {\n  return { cache: {}, builds: 0 };\n}\n\n// TODO: somar os valores de adds e de removes (dois mapas caminho -> bytes).\nfunction sumAdds(adds) {\n  return 0;\n}\n\nfunction sumRemoves(removes) {\n  return 0;\n}\n\n// TODO: pai + instrucao; so o COPY entra com o hash dos arquivos.\nfunction cacheKey(parent, step) {\n  return '';\n}\n\n// TODO: pai + JSON de instrucao, adds e removes.\nfunction layerDigest(parent, step) {\n  return '';\n}\n\n// TODO: para cada passo, consultar builder.cache; em caso de acerto reusar o\n// digest, senao calcular e guardar. Somar tamanho, contar hits/misses e\n// fechar com o digest da imagem (sha256 dos digests das camadas).\nfunction build(builder, steps) {\n  return { layers: [], size: 0, hits: 0, misses: 0, digest: '' };\n}\n\nfunction imageSize(image) {\n  return image.size;\n}\n\n// TODO: contar digests distintos.\nfunction uniqueLayers(image) {\n  return 0;\n}\n\n// TODO: devolver a instrucao de cada camada, na ordem.\nfunction history(image) {\n  return [];\n}\n\n// TODO: construir cada estagio e devolver so o ultimo como imagem final.\nfunction multiStage(builder, stages) {\n  return { stages: [], final: null };\n}\n\nfunction fitRatio(finalSize, singleStageSize) {\n  return Math.round((1 - finalSize / singleStageSize) * 1000) / 1000;\n}\n",
+      "tests": [
+        {
+          "name": "sha256 de string vazia e o vetor conhecido",
+          "input": "sha256('')",
+          "expected": "\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\""
+        },
+        {
+          "name": "sha256 de abc e o vetor conhecido",
+          "input": "sha256('abc')",
+          "expected": "\"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\""
+        },
+        {
+          "name": "um caractere diferente muda o digest inteiro",
+          "input": "sha256('app.py:1') !== sha256('app.py:2')",
+          "expected": "true"
+        },
+        {
+          "name": "duas camadas com o mesmo pai e a mesma instrucao tem o mesmo digest",
+          "input": "(() => { const b = newBuilder(); const a = build(b,[{op:'RUN',instr:'apt-get update',adds:{'/var/lib/apt/lists/x':30000000}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1234},adds:{'/app/app.py':1234}}]); const c = build(b,[{op:'RUN',instr:'apt-get update',adds:{'/var/lib/apt/lists/x':30000000}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1234},adds:{'/app/app.py':1234}}]); return a.layers[0].digest === c.layers[0].digest; })()",
+          "expected": "true"
+        },
+        {
+          "name": "RUN com o mesmo comando e conteudo diferente continua batendo no cache",
+          "input": "(() => { const b = newBuilder(); const a = build(b,[{op:'RUN',instr:'apt-get update',adds:{'/l':1}}]); const c = build(b,[{op:'RUN',instr:'apt-get update',adds:{'/l':999}}]); return [a.layers[0].digest === c.layers[0].digest, c.hits, c.misses]; })()",
+          "expected": "[true,1,0]"
+        },
+        {
+          "name": "COPY muda a chave quando o hash do arquivo muda",
+          "input": "(() => { const b = newBuilder(); const a = build(b,[{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1},adds:{'/app/app.py':1}}]); const c = build(b,[{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':2},adds:{'/app/app.py':2}}]); return [a.layers[0].digest === c.layers[0].digest, c.hits, c.misses]; })()",
+          "expected": "[false,0,1]"
+        },
+        {
+          "name": "reconstruir a mesma receita inteira bate no cache em todas as camadas",
+          "input": "(() => { const b = newBuilder(); build(b,[{op:'RUN',instr:'apt-get update',adds:{'/var/lib/apt/lists/x':30000000}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1234},adds:{'/app/app.py':1234}}]); const again = build(b,[{op:'RUN',instr:'apt-get update',adds:{'/var/lib/apt/lists/x':30000000}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1234},adds:{'/app/app.py':1234}}]); return [again.hits, again.misses]; })()",
+          "expected": "[2,0]"
+        },
+        {
+          "name": "mudar o arquivo do COPY derruba o cache do COPY em diante",
+          "input": "(() => { const b = newBuilder(); const one = [{op:'RUN',instr:'apt-get update',adds:{'/l':1}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1},adds:{'/app':1}},{op:'RUN',instr:'python -m compileall /app',adds:{'/app/pyc':2}}]; const two = [{op:'RUN',instr:'apt-get update',adds:{'/l':1}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':2},adds:{'/app':2}},{op:'RUN',instr:'python -m compileall /app',adds:{'/app/pyc':2}}]; build(b,one); const after = build(b,two); return [after.hits, after.misses]; })()",
+          "expected": "[1,2]"
+        },
+        {
+          "name": "apt update e install separados viram duas camadas",
+          "input": "(() => { const b = newBuilder(); const img = build(b,[{op:'RUN',instr:'apt-get update',adds:{'/lists':30000000}},{op:'RUN',instr:'apt-get install -y curl',adds:{'/curl':5000000}}]); return [img.layers.length, img.size]; })()",
+          "expected": "[2,35000000]"
+        },
+        {
+          "name": "apt update e install numa linha viram uma camada so",
+          "input": "(() => { const b = newBuilder(); const img = build(b,[{op:'RUN',instr:'apt-get update && apt-get install -y curl',adds:{'/lists':30000000,'/curl':5000000}}]); return [img.layers.length, img.size]; })()",
+          "expected": "[1,35000000]"
+        },
+        {
+          "name": "remover arquivo na camada seguinte nao encolhe a imagem",
+          "input": "(() => { const b = newBuilder(); const img = build(b,[{op:'RUN',instr:'apt-get install',adds:{'/lists':30000000}},{op:'RUN',instr:'rm -rf /var/lib/apt/lists',removes:{'/lists':30000000}}]); return [img.size, img.layers[1].size]; })()",
+          "expected": "[30000000,0]"
+        },
+        {
+          "name": "o total da imagem e a soma das camadas",
+          "input": "(() => { const b = newBuilder(); const img = build(b,[{op:'RUN',instr:'apt-get update',adds:{'/var/lib/apt/lists/x':30000000}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1234},adds:{'/app/app.py':1234}}]); let soma = 0; for (let i = 0; i < img.layers.length; i += 1) soma += img.layers[i].size; return [soma, imageSize(img)]; })()",
+          "expected": "[30001234,30001234]"
+        },
+        {
+          "name": "o historico guarda a instrucao de cada camada",
+          "input": "(() => { const b = newBuilder(); return history(build(b,[{op:'RUN',instr:'apt-get update',adds:{'/var/lib/apt/lists/x':30000000}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1234},adds:{'/app/app.py':1234}}])); })()",
+          "expected": "[\"apt-get update\",\"COPY app.py /app/\"]"
+        },
+        {
+          "name": "multi-stage entrega so as camadas do ultimo estagio",
+          "input": "(() => { const b = newBuilder(); const r = multiStage(b,[{name:'build',steps:[{op:'RUN',instr:'go build',adds:{'/tmp/bin':800000000}}]},{name:'run',steps:[{op:'COPY',instr:'COPY --from=build',files:{'bin':1},adds:{'/app/bin':20000000}}]}]); return [r.stages[0].size, r.final.size]; })()",
+          "expected": "[800000000,20000000]"
+        },
+        {
+          "name": "o estagio final e 97,6 por cento menor",
+          "input": "(() => { const b = newBuilder(); const r = multiStage(b,[{name:'build',steps:[{op:'RUN',instr:'go build',adds:{'/tmp/bin':800000000}}]},{name:'run',steps:[{op:'COPY',instr:'COPY --from=build',files:{'bin':1},adds:{'/app/bin':20000000}}]}]); return fitRatio(r.final.size, 820000000); })()",
+          "expected": "0.976"
+        },
+        {
+          "name": "soma de adds ignora o que foi removido",
+          "input": "(() => { return [sumAdds({'/a':10,'/b':5}), sumRemoves({'/a':10})]; })()",
+          "expected": "[15,10]"
+        },
+        {
+          "name": "camadas distintas contadas por digest",
+          "input": "(() => { const b = newBuilder(); const img = build(b,[{op:'RUN',instr:'apt-get update',adds:{'/var/lib/apt/lists/x':30000000}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1234},adds:{'/app/app.py':1234}}]); return [uniqueLayers(img), img.layers.length]; })()",
+          "expected": "[2,2]"
+        },
+        {
+          "name": "o digest da imagem muda quando uma camada muda",
+          "input": "(() => { const b = newBuilder(); const a = build(b,[{op:'COPY',instr:'COPY a /a',files:{'a':1},adds:{'/a':1}}]); const c = build(b,[{op:'COPY',instr:'COPY a /a',files:{'a':2},adds:{'/a':2}}]); return a.digest !== c.digest; })()",
+          "expected": "true"
+        },
+        {
+          "name": "cada build conta o numero de construcoes",
+          "input": "(() => { const b = newBuilder(); build(b,[{op:'RUN',instr:'apt-get update',adds:{'/var/lib/apt/lists/x':30000000}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1234},adds:{'/app/app.py':1234}}]); build(b,[{op:'RUN',instr:'apt-get update',adds:{'/var/lib/apt/lists/x':30000000}},{op:'COPY',instr:'COPY app.py /app/',files:{'app.py':1234},adds:{'/app/app.py':1234}}]); return b.builds; })()",
+          "expected": "2"
+        },
+        {
+          "name": "a chave de cache do RUN nao olha o conteudo dos arquivos",
+          "input": "(() => { const a = cacheKey('pai',{op:'RUN',instr:'apt-get update',files:{'x':1}}); const b = cacheKey('pai',{op:'RUN',instr:'apt-get update',files:{'x':2}}); return a === b; })()",
+          "expected": "true"
+        },
+        {
+          "name": "a chave de cache do COPY olha o hash dos arquivos",
+          "input": "(() => { const a = cacheKey('pai',{op:'COPY',instr:'COPY . .',files:{'x':1}}); const b = cacheKey('pai',{op:'COPY',instr:'COPY . .',files:{'x':2}}); return a !== b; })()",
+          "expected": "true"
+        },
+        {
+          "name": "o digest de uma camada muda quando o pai muda",
+          "input": "(() => { const a = layerDigest('pai-1',{instr:'RUN x',adds:{'/f':1}}); const b = layerDigest('pai-2',{instr:'RUN x',adds:{'/f':1}}); return a !== b; })()",
+          "expected": "true"
+        }
+      ]
+    }
+  },
+  "serverless": {
+    "part": 5,
+    "layer": 7,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do FaaS, quem queria rodar código na web alugava uma máquina ou um contêiner e pagava o mês inteiro, inclusive as horas em que ninguém acessava nada.",
+        "en": "Before FaaS, anyone who wanted to run code on the web rented a machine or a container and paid for the whole month, including the hours when nobody visited."
+      },
+      "pain": {
+        "pt": "Dimensionar para o pico significava pagar capacidade ociosa na maior parte do dia, e dimensionar para a média significava cair no primeiro pico. Além disso, cada serviço exigia alguém cuidando de patch, sistema operacional e capacidade.",
+        "en": "Sizing for the peak meant paying for idle capacity most of the day, and sizing for the average meant falling over on the first peak. On top of that, every service needed someone to handle patches, the operating system and capacity."
+      },
+      "invention": {
+        "pt": "O Lambda juntou três ideias: a plataforma sobe a máquina por você, o código é acionado por evento e a conta vem por invocação e por GB-segundo. O isolamento por microVM, com o Firecracker em 2018, tornou esse modelo rápido e seguro o bastante para multi-inquilino.",
+        "en": "Lambda joined three ideas: the platform boots the machine for you, the code is triggered by an event, and the bill arrives per invocation and per GB-second. MicroVM isolation, with Firecracker in 2018, made that model fast and safe enough for multi-tenancy."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "serverless",
+      "goal": {
+        "pt": "Simular chegada de pedidos, contar quantos pagaram cold start e comparar o custo de FaaS com o de uma instância fixa, justificando a escolha com números.",
+        "en": "Simulate request arrivals, count how many paid the cold start and compare the cost of FaaS with a fixed instance, justifying the choice with numbers."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar a curva de requisições de um dia e a duração média da função. Quero que você estime cold starts, latência p95 e custo mensal, e diga em que ponto uma instância fixa passaria a compensar.",
+        "en": "I have studied: {blocos}. I will paste a day of request volume and the average function duration. I want you to estimate cold starts, p95 latency and the monthly cost, and say where a fixed instance would start to pay off."
+      },
+      "pitfalls": {
+        "pt": [
+          "Comparar o preço por invocação com o preço de uma VPS sem somar GB-segundo e concorrência.",
+          "Ignorar o cold start na latência que o usuário sente, olhando só a média do painel.",
+          "Abrir uma conexão de banco por invocação e derrubar o banco com uma rajada de conexões."
+        ],
+        "en": [
+          "Comparing the price per invocation with a VPS price without adding GB-seconds and concurrency.",
+          "Ignoring the cold start in the latency users feel, looking only at the dashboard average.",
+          "Opening one database connection per invocation and taking the database down with a burst."
+        ]
+      },
+      "verifyCommand": "node -e \"const gbSegundo=(ms,memGB)=>ms/1000*memGB;console.log(gbSegundo(200,0.5))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: um simulador de cold start, fila e conta por GB-segundo",
+        "en": "Rebuild: a simulator of cold start, queue and GB-second billing"
+      },
+      "prompt": {
+        "pt": "Complete simulate, faasCost, vmCost, compare e keepWarm para medir cold starts, p95 e o ponto em que a instância fixa passa a ganhar do FaaS.",
+        "en": "Complete simulate, faasCost, vmCost, compare and keepWarm to measure cold starts, p95 and the point where a fixed instance beats FaaS."
+      },
+      "solutionCheck": "20 testes: cold start com boot de microVM e init, warm start só com handler e overhead, TTL de 5 minutos, fila com uma e com duas instâncias, fração de pedidos frios, percentis p50 e p95, custo de um milhão de pedidos em GB-segundo, ponto de virada contra a instância fixa e o override de configuração sobre o padrão.",
+      "starterCode": "// faas.js: cold start, fila e a conta do serverless.\n//\n// DEFAULTS, config, percentile, PER_REQUEST, PER_GB_SECOND e round6 ja vem\n// prontos. Falta o que responde a pergunta de arquitetura: simular a chegada\n// dos pedidos, contar quantos pagaram boot de microVM, e comparar o preco por\n// invocacao com o de uma instancia que fica ligada o mes inteiro.\n\nconst DEFAULTS = {\n  pool: 4,\n  ttl: 300000,\n  coldBoot: 125,\n  initMs: 180,\n  warmMs: 3,\n};\n\nfunction config(options) {\n  const out = {};\n  const keys = Object.keys(DEFAULTS);\n  for (let i = 0; i < keys.length; i += 1) {\n    const key = keys[i];\n    out[key] = options && options[key] !== undefined ? options[key] : DEFAULTS[key];\n  }\n  return out;\n}\n\nfunction percentile(values, p) {\n  if (!values.length) return null;\n  const sorted = values.slice().sort((a, b) => a - b);\n  let rank = Math.ceil(p * sorted.length) - 1;\n  if (rank < 0) rank = 0;\n  if (rank > sorted.length - 1) rank = sorted.length - 1;\n  return sorted[rank];\n}\n\n// TODO: manter a lista de instancias ({freeAt, lastUsed}). Reaproveitar quem\n// esta livre e dentro do ttl; senao abrir instancia nova ate o pool; senao\n// esperar a primeira livre. Latencia = (frio ? boot + init : warm) + duracao\n// + espera. Devolver invocations, cold, warm, instances, p50, p95, maxWait.\nfunction simulate(requests, options) {\n  const cfg = config(options);\n  return { invocations: [], cold: 0, warm: requests.length, instances: 0, p50: null, p95: null, maxWait: 0 };\n}\n\nfunction coldRatio(run) {\n  return run.invocations.length ? run.cold / run.invocations.length : 0;\n}\n\nconst PER_REQUEST = 0.0000002;\nconst PER_GB_SECOND = 0.0000166667;\n\nfunction round6(value) {\n  return Math.round(value * 1000000) / 1000000;\n}\n\n// TODO: requests * preco por request + GB-segundo * preco por GB-segundo.\n// GB-segundo = requests * (duracao em ms / 1000) * (memoria MB / 1024).\nfunction faasCost(opts) {\n  return { requestCost: 0, computeCost: 0, gbSeconds: 0, total: 0 };\n}\n\n// TODO: hourly * hours, arredondado a seis casas.\nfunction vmCost(opts) {\n  return 0;\n}\n\n// TODO: comparar os dois totais e devolver {faas, vm, cheaper, ratio}.\nfunction compare(opts) {\n  return { faas: 0, vm: 0, cheaper: 'faas', ratio: null };\n}\n\n// Concorrencia provisionada: paga a instancia parada para nao pagar o cold start.\nconst PER_GB_SECOND_PROVISIONED = 0.0000041;\n\n// TODO: count * horas * 3600 * (memoria MB / 1024) * preco provisionado.\nfunction keepWarm(count, hours, memoryMb) {\n  return 0;\n}\n",
+      "tests": [
+        {
+          "name": "a primeira invocacao paga o boot da microVM",
+          "input": "simulate([{at:0,duration:50}]).invocations[0].cold",
+          "expected": "true"
+        },
+        {
+          "name": "cold start custa boot de 125 ms mais init de 180 ms, alem do handler",
+          "input": "simulate([{at:0,duration:50}]).invocations[0].latency",
+          "expected": "355"
+        },
+        {
+          "name": "a segunda invocacao reaproveita a instancia quente",
+          "input": "simulate([{at:0,duration:50},{at:1000,duration:50}]).invocations[1].cold",
+          "expected": "false"
+        },
+        {
+          "name": "instancia quente custa so o handler mais 3 ms de overhead",
+          "input": "simulate([{at:0,duration:50},{at:1000,duration:50}]).invocations[1].latency",
+          "expected": "53"
+        },
+        {
+          "name": "depois do ttl de 5 minutos a instancia morre e o pedido volta a ser frio",
+          "input": "simulate([{at:0,duration:50},{at:400000,duration:50}],{pool:1}).cold",
+          "expected": "2"
+        },
+        {
+          "name": "quatro pedidos espacados tem so um cold start",
+          "input": "simulate([{at:0,duration:50},{at:1000,duration:50},{at:2000,duration:50},{at:3000,duration:50}]).cold",
+          "expected": "1"
+        },
+        {
+          "name": "p50 e p95 da mesma serie mostram o pedido que pagou o boot",
+          "input": "(() => { const r = simulate([{at:0,duration:50},{at:1000,duration:50},{at:2000,duration:50},{at:3000,duration:50}]); return [r.p50, r.p95]; })()",
+          "expected": "[53,355]"
+        },
+        {
+          "name": "a fracao de pedidos frios e 25 por cento",
+          "input": "coldRatio(simulate([{at:0,duration:50},{at:1000,duration:50},{at:2000,duration:50},{at:3000,duration:50}]))",
+          "expected": "0.25"
+        },
+        {
+          "name": "com uma instancia e tres pedidos ao mesmo tempo, dois esperam na fila",
+          "input": "(() => { const r = simulate([{at:0,duration:50},{at:0,duration:50},{at:0,duration:50}],{pool:1}); return [r.cold, r.maxWait]; })()",
+          "expected": "[1,763]"
+        },
+        {
+          "name": "com duas instancias, dois pedidos sobem frios e o terceiro espera",
+          "input": "(() => { const r = simulate([{at:0,duration:50},{at:0,duration:50},{at:0,duration:50}],{pool:2}); return [r.cold, r.invocations[2].wait]; })()",
+          "expected": "[2,355]"
+        },
+        {
+          "name": "um milhao de pedidos de 200 ms em 512 MB custa requests mais GB-segundo",
+          "input": "faasCost({requests:1000000,durationMs:200,memoryMb:512}).total",
+          "expected": "1.86667"
+        },
+        {
+          "name": "o volume cobrado e 100 mil GB-segundo",
+          "input": "faasCost({requests:1000000,durationMs:200,memoryMb:512}).gbSeconds",
+          "expected": "100000"
+        },
+        {
+          "name": "com carga baixa o FaaS ganha da instancia fixa",
+          "input": "compare({requests:1000000,durationMs:200,memoryMb:512,vmMonthly:12}).cheaper",
+          "expected": "\"faas\""
+        },
+        {
+          "name": "com 50 milhoes de pedidos a instancia fixa ganha",
+          "input": "compare({requests:50000000,durationMs:200,memoryMb:512,vmMonthly:12}).cheaper",
+          "expected": "\"vm\""
+        },
+        {
+          "name": "duas instancias quentes de 512 MB por um mes custam 10,77",
+          "input": "keepWarm(2,730,512)",
+          "expected": "10.7748"
+        },
+        {
+          "name": "a instancia pequena de tabela custa 8,47 por mes",
+          "input": "vmCost({})",
+          "expected": "8.468"
+        },
+        {
+          "name": "config aceita override e completa o resto com o padrao",
+          "input": "(() => { const c = config({pool:1}); return [c.pool, c.coldBoot, c.warmMs]; })()",
+          "expected": "[1,125,3]"
+        },
+        {
+          "name": "percentil por posto mais proximo",
+          "input": "percentile([10,20,30,40],0.5)",
+          "expected": "20"
+        },
+        {
+          "name": "lista vazia nao tem percentil",
+          "input": "percentile([],0.5)",
+          "expected": "null"
+        },
+        {
+          "name": "tres pedidos simultaneos com uma instancia usam uma unica instancia",
+          "input": "simulate([{at:0,duration:50},{at:0,duration:50},{at:0,duration:50}],{pool:1}).instances",
+          "expected": "1"
+        }
+      ]
+    }
+  },
+  "finops-e-custos": {
+    "part": 5,
+    "layer": 7,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da nuvem, capacidade era compra: alguém aprovava um servidor, o servidor chegava, era instalado e a conta aparecia uma vez, no orçamento de capital daquele ano.",
+        "en": "Before the cloud, capacity was a purchase: someone approved a server, the server arrived, was installed, and the bill appeared once, in that year's capital budget."
+      },
+      "pain": {
+        "pt": "O custo estava separado de quem escrevia o código. Quando a cobrança passou a ser por uso, cada decisão de arquitetura virou uma linha na fatura, e nenhum engenheiro tinha sido treinado para ler aquilo.",
+        "en": "The cost sat apart from whoever wrote the code. When billing moved to usage, every architecture decision became a line on the bill, and no engineer had been trained to read it."
+      },
+      "invention": {
+        "pt": "O FinOps juntou engenharia, finanças e produto em um ciclo: prever, alocar por dono, comparar com o valor entregue e otimizar o que não paga. A fatura deixou de ser surpresa e virou sinal de arquitetura.",
+        "en": "FinOps joined engineering, finance and product in one cycle: forecast, allocate to an owner, compare against the value delivered and optimize what does not pay. The bill stopped being a surprise and became an architecture signal."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "finops",
+      "goal": {
+        "pt": "Ler uma fatura linha a linha, identificar desperdício por egress, IOPS, GPU ociosa e log de alta cardinalidade, e escolher o modelo de compra pela utilização.",
+        "en": "Read a bill line by line, identify waste from egress, IOPS, idle GPU and high-cardinality logs, and choose the purchase model by utilisation."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar as linhas de uma fatura de nuvem com consumo e preço. Quero que você calcule o custo de cada linha, aponte o maior desperdício e diga qual corte eu faço primeiro, justificando com a conta.",
+        "en": "I have studied: {blocos}. I will paste the lines of a cloud bill with usage and price. I want you to compute the cost of each line, point out the largest waste and say which cut comes first, with the arithmetic."
+      },
+      "pitfalls": {
+        "pt": [
+          "Otimizar a linha de computação e deixar o egress, que cresce com o sucesso do produto.",
+          "Comprar instância reservada para carga que oscila e vai passar metade do ano ociosa.",
+          "Medir utilização de GPU pela média do dia e esconder horas inteiras paradas."
+        ],
+        "en": [
+          "Optimizing the compute line and leaving egress, which grows with the product's success.",
+          "Buying a reserved instance for a workload that swings and will sit idle half the year.",
+          "Measuring GPU utilisation by the daily average and hiding whole idle hours."
+        ]
+      },
+      "verifyCommand": "node -e \"const egresso=(gb,preco)=>Math.round(gb*preco*100)/100;console.log(egresso(500,0.09))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: uma calculadora de fatura e um auditor de desperdício",
+        "en": "Rebuild: a bill calculator and a waste auditor"
+      },
+      "prompt": {
+        "pt": "Complete egressCost, storageCost, idleGpuWaste, logCost, bill, audit e compareCompute para transformar consumo em dolar e ordenar os cortes por economia.",
+        "en": "Complete egressCost, storageCost, idleGpuWaste, logCost, bill, audit and compareCompute to turn usage into dollars and order the cuts by savings."
+      },
+      "solutionCheck": "21 testes: franquia de egress zerada e terabyte cobrado, tráfego entre zonas, IOPS provisionado, GPU ociosa queimando dinheiro, ingestão de log por cardinalidade, as seis linhas da fatura somando 2664,93, o auditor ordenando achados por economia, compromisso contra sob demanda nas duas pontas do mês e arredondamento em duas casas.",
+      "starterCode": "// finops.js: a fatura da nuvem e o auditor de desperdicio.\n//\n// PRICES, round2, storageCost, logCost, compareCompute, bill e audit ja vem\n// prontos? Nao. O que vem pronto e so a tabela de precos: falta transformar\n// consumo em dolar (egress com franquia, cross-AZ, GPU parada) e ordenar o que\n// da para cortar hoje.\n\nconst PRICES = {\n  egressPerGb: 0.09,\n  egressFreeGb: 100,\n  crossAzPerGb: 0.01,\n  storagePerGb: 0.08,\n  iopsPerMonth: 0.065,\n  gpuPerHour: 2.48,\n  logIngestPerGb: 0.5,\n  logStorePerGb: 0.03,\n  onDemandHourly: 0.0416,\n  reservedHourly: 0.026,\n  bareMetalMonthly: 25,\n};\n\nfunction round2(value) {\n  return Math.round(value * 100) / 100;\n}\n\n// TODO: cobrar so o que passa da franquia (100 GB por padrao).\nfunction egressCost(gb, opts) {\n  return 0;\n}\n\n// TODO: GB de trafego entre zonas vezes o preco por GB.\nfunction crossAzCost(gb, perGb) {\n  return 0;\n}\n\n// TODO: GB de disco vezes preco por GB, mais IOPS provisionado vezes preco\n// por IOPS-mes.\nfunction storageCost(config) {\n  return 0;\n}\n\n// TODO: horas de GPU vezes (1 - utilizacao) vezes preco da hora.\nfunction idleGpuWaste(config) {\n  return 0;\n}\n\n// TODO: ingestao = series * bytes por serie convertido para GB; retencao pelo\n// GB armazenado; devolver {ingestGb, ingest, store, total}.\nfunction logCost(config) {\n  return { ingestGb: 0, ingest: 0, store: 0, total: 0 };\n}\n\n// TODO: on-demand paga por hora usada; reservado paga 730 horas de qualquer\n// jeito; bare-metal e um valor fixo por mes. Devolver o mais barato.\nfunction compareCompute(opts) {\n  return { onDemand: 0, reserved: 0, bareMetal: 0, cheapest: 'on-demand' };\n}\n\n// TODO: montar as seis linhas (compute, storage, egress, cross-az, gpu, logs)\n// e somar no total.\nfunction bill(config) {\n  return { items: [], total: 0 };\n}\n\n// TODO: achar cross-AZ, IOPS acima do necessario, GPU ociosa e volume de log;\n// ordenar por economia decrescente e somar.\nfunction audit(config) {\n  return { findings: [], total: 0 };\n}\n",
+      "tests": [
+        {
+          "name": "trafego dentro da franquia nao custa nada",
+          "input": "egressCost(80)",
+          "expected": "0"
+        },
+        {
+          "name": "um terabyte de saida custa 83,16",
+          "input": "egressCost(1024)",
+          "expected": "83.16"
+        },
+        {
+          "name": "4,3 TB de saida custam 378",
+          "input": "egressCost(4300)",
+          "expected": "378"
+        },
+        {
+          "name": "trafego entre zonas custa 1 centavo por GB",
+          "input": "crossAzCost(4300)",
+          "expected": "43"
+        },
+        {
+          "name": "500 GB com 10 mil IOPS provisionados custam 690",
+          "input": "storageCost({gb:500,iops:10000})",
+          "expected": "690"
+        },
+        {
+          "name": "GPU parada 62 por cento do mes queima 1122,45",
+          "input": "idleGpuWaste({gpuHours:730,utilization:0.38})",
+          "expected": "1122.45"
+        },
+        {
+          "name": "GPU com utilizacao total nao gera desperdicio",
+          "input": "idleGpuWaste({gpuHours:730,utilization:1})",
+          "expected": "0"
+        },
+        {
+          "name": "200 mil series de 50 KB somam 10 GB de ingestao",
+          "input": "logCost({series:200000,bytesPerSeries:50000}).ingestGb",
+          "expected": "10"
+        },
+        {
+          "name": "a conta de log separa ingestao de retencao",
+          "input": "(() => { const c = logCost({series:200000,bytesPerSeries:50000,storeGb:100}); return [c.ingest, c.store, c.total]; })()",
+          "expected": "[5,3,8]"
+        },
+        {
+          "name": "a fatura soma seis linhas",
+          "input": "bill({hours:730,storageGb:500,iops:10000,egressGb:1024,crossAzGb:4300,gpuHours:730,logSeries:200000,logBytesPerSeries:50000,logStoreGb:100}).items.length",
+          "expected": "6"
+        },
+        {
+          "name": "a linha de computacao de 730 horas custa 30,37",
+          "input": "bill({hours:730,storageGb:500,iops:10000,egressGb:1024,crossAzGb:4300,gpuHours:730,logSeries:200000,logBytesPerSeries:50000,logStoreGb:100}).items[0].amount",
+          "expected": "30.37"
+        },
+        {
+          "name": "o total da fatura do exemplo e 2664,93",
+          "input": "bill({hours:730,storageGb:500,iops:10000,egressGb:1024,crossAzGb:4300,gpuHours:730,logSeries:200000,logBytesPerSeries:50000,logStoreGb:100}).total",
+          "expected": "2664.93"
+        },
+        {
+          "name": "o auditor poe o maior vazamento primeiro",
+          "input": "audit({crossAzGb:4300,iops:10000,iopsNeeded:3000,gpuHours:730,gpuUtilization:0.38,logSeries:200000,logBytesPerSeries:50000}).findings[0].key",
+          "expected": "\"gpu-idle\""
+        },
+        {
+          "name": "a ordem dos achados e por economia",
+          "input": "(() => { const r = audit({crossAzGb:4300,iops:10000,iopsNeeded:3000,gpuHours:730,gpuUtilization:0.38,logSeries:200000,logBytesPerSeries:50000}); return r.findings.map((f) => f.key); })()",
+          "expected": "[\"gpu-idle\",\"iops\",\"cross-az\",\"logs\"]"
+        },
+        {
+          "name": "a economia total do auditor e 1625,45",
+          "input": "audit({crossAzGb:4300,iops:10000,iopsNeeded:3000,gpuHours:730,gpuUtilization:0.38,logSeries:200000,logBytesPerSeries:50000}).total",
+          "expected": "1625.45"
+        },
+        {
+          "name": "IOPS comprado a mais custa 455 por mes",
+          "input": "(() => { const r = audit({crossAzGb:4300,iops:10000,iopsNeeded:3000,gpuHours:730,gpuUtilization:0.38,logSeries:200000,logBytesPerSeries:50000}); return r.findings[1].savings; })()",
+          "expected": "455"
+        },
+        {
+          "name": "com 200 horas no mes, pagar por hora ganha do compromisso",
+          "input": "compareCompute({hours:200}).cheapest",
+          "expected": "\"on-demand\""
+        },
+        {
+          "name": "com o mes inteiro, a instancia reservada ganha",
+          "input": "compareCompute({hours:730}).cheapest",
+          "expected": "\"reserved\""
+        },
+        {
+          "name": "com maquina dedicada barata, o bare-metal ganha",
+          "input": "compareCompute({hours:730,bareMetalMonthly:12}).cheapest",
+          "expected": "\"bare-metal\""
+        },
+        {
+          "name": "arredondar dinheiro em duas casas",
+          "input": "(() => { return [round2(1.234), round2(1.235), round2(0.005)]; })()",
+          "expected": "[1.23,1.24,0.01]"
+        },
+        {
+          "name": "fatura sem consumo nao inventa achado",
+          "input": "(() => { const r = audit({}); return [r.findings.length, r.total]; })()",
+          "expected": "[0,0]"
+        }
+      ]
+    }
+  },
+  "cloud-aws": {
+    "part": 5,
+    "layer": 7,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da conta como API, ter um servidor era comprar, instalar e torcer: prazo de entrega de hardware, sala com chave na portaria e orçamento que só aparecia no fim do mês, quando a fatura já tinha acontecido.",
+        "en": "Before the account as an API, having a server meant buying, installing and hoping: hardware delivery lead time, a room with a key at reception and a budget that only appeared at month end, when the bill had already happened."
+      },
+      "pain": {
+        "pt": "A dor era a conta sem fronteira: usuário com a chave da casa inteira, rede plana onde qualquer instância falava com qualquer outra, wildcard generoso virando mineração de criptomoeda e uma instância esquecida queimando o mês inteiro.",
+        "en": "The pain was the account without borders: a user holding the whole house key, a flat network where any instance talked to any other, a generous wildcard turning into cryptomining and one forgotten instance burning the whole month."
+      },
+      "invention": {
+        "pt": "A resposta foi a conta como fronteira declarada: IAM de menor privilégio avaliando ação sobre recurso, VPC fatiada em sub-redes com endereços contados, e orçamento com alerta antes de a fatura fechar.",
+        "en": "The answer was the account as a declared border: least-privilege IAM evaluating action over resource, a VPC sliced into subnets with counted addresses, and a budget alerting before the bill closes."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "iam-vpc-orcamento",
+      "goal": {
+        "pt": "Avaliar uma política IAM sobre ação e recurso, contar os hosts úteis de uma sub-rede e dizer quando o orçamento apita, sem aceitar wildcard como prova de least-privilege.",
+        "en": "Evaluate an IAM policy over action and resource, count a subnet usable hosts and say when the budget alarms, without accepting a wildcard as proof of least privilege."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar uma política IAM, um CIDR de VPC e o gasto do mês. Quero que você diga o que cada declaração permite e nega, quantos hosts a sub-rede /24 entrega e a que porcentagem do orçamento o alerta dispara.",
+        "en": "I have studied: {blocks}. I will paste an IAM policy, a VPC CIDR and the month spend. I want you to say what each statement allows and denies, how many hosts a /24 subnet delivers and at what budget percentage the alarm fires."
+      },
+      "pitfalls": {
+        "pt": [
+          "Escrever `*` como ação e recurso e chamar de política mínima o que é a chave da casa inteira.",
+          "Contar os 256 endereços do /24 como hosts, esquecendo rede, broadcast e os cinco reservados da AWS.",
+          "Confiar no fechamento do mês para descobrir o gasto, quando o alerta existe para apitar no meio dele."
+        ],
+        "en": [
+          "Writing `*` as action and resource and calling the whole house key a minimal policy.",
+          "Counting all 256 addresses of a /24 as hosts, forgetting network, broadcast and the five AWS-reserved ones.",
+          "Trusting month-end closing to discover spend, when the alarm exists to fire in the middle of it."
+        ]
+      },
+      "verifyCommand": "node -e \"const hosts=(prefixo)=>Math.pow(2,32-prefixo)-5;console.log(hosts(24),hosts(28))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: o avaliador de IAM e o fatiador de VPC da conta",
+        "en": "Rebuild: the IAM evaluator and the VPC slicer of the account"
+      },
+      "prompt": {
+        "pt": "Complete casa, permite, hostsUsaveis, subredes, distribuiAz, dentroDaVpc e alertaOrcamento para a conta virar fronteira declarada: curinga que casa, Deny que vence, hosts sem os cinco reservados e alerta a 80% do teto.",
+        "en": "Complete casa, permite, hostsUsaveis, subredes, distribuiAz, dentroDaVpc and alertaOrcamento so the account becomes a declared border: wildcards that match, Deny that wins, hosts without the five reserved and an alarm at 80% of the ceiling."
+      },
+      "solutionCheck": "22 testes: curinga no fim, no começo e sozinho, padrão exato, Allow liberando, negação por padrão, Deny vencendo o wildcard, hosts úteis do /24 e do /28 sem os cinco reservados, fatias de sub-rede com passo certo, rodízio de zonas, pertencimento à VPC e alerta de orçamento a 80% e a 90%.",
+      "starterCode": "// conta.js: a conta AWS do bloco em miniatura, com IAM e VPC.\n//\n// newPolicy e newAccount ja vem prontos: declaracoes e a VPC com suas zonas.\n// Falta o que a plataforma avalia: casar o padrao com curinga, decidir\n// permite/nega com o Deny vencendo, contar os hosts que a AWS nao reserva,\n// fatiar a VPC, espalhar sub-redes pelas zonas e apitar o orcamento.\n\nfunction newPolicy(stmts) { return { stmts: stmts }; }\nfunction newAccount(cidr, azs) { return { cidr: cidr, azs: azs }; }\n// TODO: o curinga casa no fim (s3:Get*), noeco (s3:*Object) e sozinho (*).\nfunction casa(padrao, valor) { return false; }\n// TODO: Deny casa e vence; sem Allow que case, nega por padrao.\nfunction permite(policy, acao, recurso) { return false; }\n// TODO: a AWS reserva 5 enderecos por sub-rede (rede, roteador, DNS, futuro, broadcast).\nfunction hostsUsaveis(prefixo) { return 0; }\n// TODO: fatie o CIDR no prefixo novo, em ordem, devolvendo cada sub-rede.\nfunction subredes(cidr, novoPrefixo) { return []; }\n// TODO: distribua as sub-redes pelas zonas em rodizio.\nfunction distribuiAz(subs, azs) { return []; }\n// TODO: a sub-rede esta dentro da VPC quando os bits do prefixo batem.\nfunction dentroDaVpc(cidrVpc, cidrSub) { return false; }\n// TODO: a porcentagem do teto gastada e o alerta a partir de 80%.\nfunction alertaOrcamento(gasto, teto) { return { pct: 0, alerta: false }; }\n",
+      "tests": [
+        {
+          "name": "curinga no fim casa o prefixo",
+          "input": "casa('s3:Get*','s3:GetObject')",
+          "expected": "true"
+        },
+        {
+          "name": "curinga no fim nao casa outro prefixo",
+          "input": "casa('s3:Get*','s3:PutObject')",
+          "expected": "false"
+        },
+        {
+          "name": "curinga sozinho casa tudo",
+          "input": "casa('*','ec2:RunInstances')",
+          "expected": "true"
+        },
+        {
+          "name": "curinga no comeco casa o sufixo",
+          "input": "casa('*:GetObject','s3:GetObject')",
+          "expected": "true"
+        },
+        {
+          "name": "padrao exato so casa ele mesmo",
+          "input": "casa('s3:ListBucket','s3:GetObject')",
+          "expected": "false"
+        },
+        {
+          "name": "allow libera a acao no recurso",
+          "input": "permite(newPolicy([{Effect:'Allow',Action:['s3:GetObject'],Resource:['arn:aws:s3:::pub/*']}]),'s3:GetObject','arn:aws:s3:::pub/logo.png')",
+          "expected": "true"
+        },
+        {
+          "name": "sem declaracao que case, nega por padrao",
+          "input": "permite(newPolicy([{Effect:'Allow',Action:['s3:GetObject'],Resource:['arn:x']}]),'s3:PutObject','arn:x')",
+          "expected": "false"
+        },
+        {
+          "name": "deny vence o allow generoso",
+          "input": "permite(newPolicy([{Effect:'Allow',Action:['s3:*'],Resource:['*']},{Effect:'Deny',Action:['s3:DeleteBucket'],Resource:['*']}]),'s3:DeleteBucket','arn:x')",
+          "expected": "false"
+        },
+        {
+          "name": "wildcard generoso libera ate o que nao devia",
+          "input": "permite(newPolicy([{Effect:'Allow',Action:['*'],Resource:['*']}]),'ec2:RunInstances','arn:x')",
+          "expected": "true"
+        },
+        {
+          "name": "a sub-rede /24 entrega 251 hosts uteis",
+          "input": "hostsUsaveis(24)",
+          "expected": "251"
+        },
+        {
+          "name": "a /28 entrega 11 hosts uteis",
+          "input": "hostsUsaveis(28)",
+          "expected": "11"
+        },
+        {
+          "name": "fatiar um /24 em /26 devolve quatro sub-redes",
+          "input": "subredes('10.0.0.0/24',26).length",
+          "expected": "4"
+        },
+        {
+          "name": "a segunda sub-rede comeca no passo certo",
+          "input": "subredes('10.0.0.0/24',26)[1]",
+          "expected": "\"10.0.0.64/26\""
+        },
+        {
+          "name": "fatiar a vpc em /20 nao pede prefixo menor",
+          "input": "subredes('10.0.0.0/16',20)[0]",
+          "expected": "\"10.0.0.0/20\""
+        },
+        {
+          "name": "a decima sexta sub-rede /24 fecha a fatia",
+          "input": "subredes('10.0.0.0/20',24).length",
+          "expected": "16"
+        },
+        {
+          "name": "a distribuicao roda pelas zonas",
+          "input": "distribuiAz(['10.0.0.0/24','10.0.1.0/24','10.0.2.0/24'],['a','b']).map((s)=>s.az).join(',')",
+          "expected": "\"a,b,a\""
+        },
+        {
+          "name": "sub-rede dentro da vpc bate os bits",
+          "input": "dentroDaVpc('10.0.0.0/16','10.0.7.0/24')",
+          "expected": "true"
+        },
+        {
+          "name": "sub-rede de outro bloco nao esta na vpc",
+          "input": "dentroDaVpc('10.0.0.0/16','192.168.0.0/24')",
+          "expected": "false"
+        },
+        {
+          "name": "gasto a 90 por cento apita o alerta",
+          "input": "alertaOrcamento(90,100).alerta",
+          "expected": "true"
+        },
+        {
+          "name": "gasto a metade nao apita",
+          "input": "alertaOrcamento(50,100).alerta",
+          "expected": "false"
+        },
+        {
+          "name": "a porcentagem sai com uma casa",
+          "input": "alertaOrcamento(1,3).pct",
+          "expected": "33.3"
+        },
+        {
+          "name": "allow com curinga de acao libera a familia",
+          "input": "permite(newPolicy([{Effect:'Allow',Action:['s3:Get*'],Resource:['arn:b/*']}]),'s3:GetObjectTagging','arn:b/x')",
+          "expected": "true"
+        }
+      ]
+    }
+  },
+  "terraform-iac": {
+    "part": 5,
+    "layer": 7,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da infraestrutura como código, a planta do ambiente morava na cabeça de quem montou: clique no console para criar a rede, script de madrugada para o servidor, e nenhuma lista do que existia, do que era desejado ou do que alguém configurou por fora.",
+        "en": "Before infrastructure as code, the environment blueprint lived in the head of whoever built it: console clicks to create the network, a midnight script for the server, and no list of what existed, what was desired or what someone changed outside."
+      },
+      "pain": {
+        "pt": "A dor era o plano que ninguém lia: apply destruindo o banco porque a ordem saiu errada, estado editado na mão divergindo da nuvem, drift silencioso entre o declarado e o real e a pergunta sem resposta de quem mudou o quê.",
+        "en": "The pain was the plan nobody read: an apply destroying the database because the order came out wrong, hand-edited state diverging from the cloud, silent drift between declared and real and the unanswerable question of who changed what."
+      },
+      "invention": {
+        "pt": "A resposta foi declarar o desejado e derivar a diferença: o plano ordena criar, atualizar e apagar pelo grafo de dependências, o estado registra o que foi aplicado e o drift compara declarado com real antes de qualquer apply.",
+        "en": "The answer was declaring the desired and deriving the difference: the plan orders create, update and delete through the dependency graph, the state records what was applied and drift compares declared against real before any apply."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "plano-grafo-drift",
+      "goal": {
+        "pt": "Ler declarado, estado e real e derivar o plano na ordem certa, apontando o drift que um apply cego esconderia.",
+        "en": "Read declared, state and real and derive the plan in the right order, pointing out the drift a blind apply would hide."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar um mapa desejado, o estado salvo e o estado real depois de alguém mexer no console. Quero que você derive criar, atualizar e apagar na ordem do grafo e liste o drift antes de qualquer apply.",
+        "en": "I have studied: {blocks}. I will paste a desired map, the saved state and the real state after someone fiddled in the console. I want you to derive create, update and delete in graph order and list the drift before any apply."
+      },
+      "pitfalls": {
+        "pt": [
+          "Aplicar sem ler o plano e descobrir a destruição pela ausência do banco, não pelo diff.",
+          "Apagar na ordem de criação e colidir com a dependência que ainda aponta para o recurso apagado.",
+          "Editar o estado na mão para calar o drift, em vez de corrigir a diferença real."
+        ],
+        "en": [
+          "Applying without reading the plan and discovering destruction by the missing database, not by the diff.",
+          "Deleting in creation order and colliding with a dependency still pointing at the deleted resource.",
+          "Hand-editing state to silence drift instead of fixing the real difference."
+        ]
+      },
+      "verifyCommand": "node -e \"const drift=(a,b)=>Object.keys(a).filter((k)=>JSON.stringify(a[k])!==JSON.stringify(b[k]));console.log(drift({p:443,s:3},{p:80,s:3}).join(','))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: o plano ordenado pelo grafo, o apply e o detector de drift",
+        "en": "Rebuild: the graph-ordered plan, the apply and the drift detector"
+      },
+      "prompt": {
+        "pt": "Complete ordemCriacao, plano, aplica e drift para declarar o desejado e derivar a diferença: criar e atualizar na ordem das dependências, apagar na inversa, aplicar escrevendo o estado e apontar o drift antes do apply.",
+        "en": "Complete ordemCriacao, plano, aplica and drift to declare the desired and derive the difference: create and update in dependency order, delete in reverse, apply writing the state and point out drift before applying."
+      },
+      "solutionCheck": "20 testes: ordem do grafo em cadeia de três, criar, atualizar, apagar e plano vazio, apagar na inversa da criação, plano misto, apply gravando e apagando, plano vazio depois do apply, drift por mexida no console, recurso fantasma e recurso sumido, e a cópia do estado sem referenciar o desejado.",
+      "starterCode": "// iac.js: o Terraform do bloco em miniatura, com plano, apply e drift.\n//\n// newState ja vem pronto: o estado e um mapa de endereco para recurso. Falta\n// o que o orquestrador deriva: a ordem do grafo com dependencias primeiro, o\n// plano lendo declarado contra estado, o apply escrevendo o estado e o drift\n// comparando o estado com o real depois de mexerem por fora.\n\nfunction newState() { return { recursos: {} }; }\n// TODO: a ordem de criacao: dependencias antes dos dependentes, desempate alfabetico.\nfunction ordemCriacao(mapa) { return []; }\n// TODO: o plano cria o que falta, atualiza o que mudou e apaga o que sobrou,\n// apagando na ordem inversa da criacao.\nfunction plano(desejado, estado) { return []; }\n// TODO: o apply escreve criar/atualizar a partir do desejado e apaga o resto.\nfunction aplica(estado, acoes, desejado) { return estado; }\n// TODO: drift e a lista de enderecos onde estado e real divergem (ou um dos dois falta).\nfunction drift(estado, real) { return []; }\n",
+      "tests": [
+        {
+          "name": "a rede vem antes da instancia que depende dela",
+          "input": "ordemCriacao({inst:{deps:['rede']},rede:{deps:[]}}).join(',')",
+          "expected": "\"rede,inst\""
+        },
+        {
+          "name": "sem dependencia, ordem alfabetica",
+          "input": "ordemCriacao({b:{deps:[]},a:{deps:[]}}).join(',')",
+          "expected": "\"a,b\""
+        },
+        {
+          "name": "cadeia de tres respeita a ordem inteira",
+          "input": "ordemCriacao({c:{deps:['b']},b:{deps:['a']},a:{deps:[]}}).join(',')",
+          "expected": "\"a,b,c\""
+        },
+        {
+          "name": "recurso que falta no estado entra como criar",
+          "input": "plano({rede:{attrs:{cidr:'10.0.0.0/16'},deps:[]}},newState()).map((a)=>a.acao).join(',')",
+          "expected": "\"criar\""
+        },
+        {
+          "name": "atributo diferente entra como atualizar",
+          "input": "(()=>{const s=newState();s.recursos={inst:{attrs:{tipo:'t3.small'},deps:[]}};return plano({inst:{attrs:{tipo:'t3.medium'},deps:[]}},s)[0].acao})()",
+          "expected": "\"atualizar\""
+        },
+        {
+          "name": "nada diferente devolve plano vazio",
+          "input": "(()=>{const s=newState();s.recursos={inst:{attrs:{tipo:'t3.small'},deps:[]}};return plano({inst:{attrs:{tipo:'t3.small'},deps:[]}},s).length})()",
+          "expected": "0"
+        },
+        {
+          "name": "recurso que saiu do desejado entra como apagar",
+          "input": "(()=>{const s=newState();s.recursos={velho:{attrs:{},deps:[]}};return plano({},s).map((a)=>a.acao).join(',')})()",
+          "expected": "\"apagar\""
+        },
+        {
+          "name": "apagar sai na ordem inversa da criacao",
+          "input": "(()=>{const s=newState();s.recursos={rede:{attrs:{},deps:[]},inst:{attrs:{},deps:['rede']}};return plano({},s).map((a)=>a.addr).join(',')})()",
+          "expected": "\"inst,rede\""
+        },
+        {
+          "name": "criar sai na ordem do grafo, nao alfabetica",
+          "input": "(()=>{const d={inst:{attrs:{},deps:['rede']},rede:{attrs:{},deps:[]}};return plano(d,newState()).map((a)=>a.addr).join(',')})()",
+          "expected": "\"rede,inst\""
+        },
+        {
+          "name": "o apply grava o desejado no estado",
+          "input": "(()=>{const s=newState();const d={rede:{attrs:{cidr:'10.0.0.0/16'},deps:[]}};aplica(s,plano(d,s),d);return s.recursos.rede.attrs.cidr})()",
+          "expected": "\"10.0.0.0/16\""
+        },
+        {
+          "name": "depois do apply, o plano seguinte e vazio",
+          "input": "(()=>{const s=newState();const d={rede:{attrs:{cidr:'x'},deps:[]}};aplica(s,plano(d,s),d);return plano(d,s).length})()",
+          "expected": "0"
+        },
+        {
+          "name": "o apply apaga o que o plano mandou apagar",
+          "input": "(()=>{const s=newState();s.recursos={velho:{attrs:{},deps:[]}};aplica(s,plano({},s),{});return Object.keys(s.recursos).length})()",
+          "expected": "0"
+        },
+        {
+          "name": "mexer no console aparece como drift",
+          "input": "(()=>{const s=newState();s.recursos={inst:{attrs:{porta:443},deps:[]}};const real=newState();real.recursos={inst:{attrs:{porta:80},deps:[]}};return drift(s,real)})()",
+          "expected": "[\"inst\"]"
+        },
+        {
+          "name": "estado e real iguais nao tem drift",
+          "input": "(()=>{const s=newState();s.recursos={inst:{attrs:{porta:443},deps:[]}};const real=newState();real.recursos={inst:{attrs:{porta:443},deps:[]}};return drift(s,real).length})()",
+          "expected": "0"
+        },
+        {
+          "name": "recurso criado por fora aparece no drift",
+          "input": "(()=>{const s=newState();const real=newState();real.recursos={fantasma:{attrs:{},deps:[]}};return drift(s,real)})()",
+          "expected": "[\"fantasma\"]"
+        },
+        {
+          "name": "recurso apagado por fora aparece no drift",
+          "input": "(()=>{const s=newState();s.recursos={inst:{attrs:{},deps:[]}};return drift(s,newState())})()",
+          "expected": "[\"inst\"]"
+        },
+        {
+          "name": "atualizar nao cria nem apaga",
+          "input": "(()=>{const s=newState();s.recursos={inst:{attrs:{tipo:'a'},deps:[]}};const d={inst:{attrs:{tipo:'b'},deps:[]}};aplica(s,plano(d,s),d);return [Object.keys(s.recursos).length,s.recursos.inst.attrs.tipo]})()",
+          "expected": "[1,\"b\"]"
+        },
+        {
+          "name": "dependencia ausente do mapa nao trava a ordem",
+          "input": "ordemCriacao({inst:{deps:['rede']}}).join(',')",
+          "expected": "\"inst\""
+        },
+        {
+          "name": "plano misto ordena criar antes de apagar",
+          "input": "(()=>{const s=newState();s.recursos={velho:{attrs:{},deps:[]}};const d={novo:{attrs:{},deps:[]}};return plano(d,s).map((a)=>a.acao).join(',')})()",
+          "expected": "\"criar,apagar\""
+        },
+        {
+          "name": "o estado aplicado copia, nao referencia o desejado",
+          "input": "(()=>{const s=newState();const d={rede:{attrs:{cidr:'a'},deps:[]}};aplica(s,plano(d,s),d);d.rede.attrs.cidr='b';return s.recursos.rede.attrs.cidr})()",
+          "expected": "\"a\""
+        }
+      ]
+    }
+  },
+  "nuvem-multi-regiao": {
+    "part": 5,
+    "layer": 7,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da multi-região declarada, sobreviver à queda era torcer para o outro servidor estar acordado: a segunda cópia existia ou não existia sem ninguém ter contado, e o primeiro failover real era também o primeiro teste do failover.",
+        "en": "Before declared multi-region, surviving a fall meant hoping the other server was awake: the second copy existed or not with nobody having counted, and the first real failover was also the first failover test."
+      },
+      "pain": {
+        "pt": "A dor era a disponibilidade multiplicada por intuição: duas cópias do mesmo defeito contadas como independentes, RPO e RTO sem número, e o game day que revelava, em produção, que a cópia de emergência nunca tinha recebido dado nenhum.",
+        "en": "The pain was availability multiplied by intuition: two copies of the same flaw counted as independent, RPO and RTO without numbers, and the game day revealing, in production, that the emergency copy had never received any data."
+      },
+      "invention": {
+        "pt": "A resposta foi declarar o domínio de falha e medir o resto: multi-AZ para a zona que cai, multi-região para a região que some, estratégia de DR escolhida por RPO, RTO e custo, e disponibilidade composta calculada em vez de chutada.",
+        "en": "The answer was declaring the failure domain and measuring the rest: multi-AZ for the zone that falls, multi-region for the region that vanishes, a DR strategy chosen by RPO, RTO and cost, and composite availability calculated instead of guessed."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "dominio-falha-rpo-rto",
+      "goal": {
+        "pt": "Separar AZ de região, compor disponibilidade de réplicas assumindo independência e escolher a estratégia de DR pelo par RPO/RTO que o negócio aguenta pagar.",
+        "en": "Separate AZ from region, compose replica availability assuming independence and pick the DR strategy by the RPO/RTO pair the business can afford."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou dar disponibilidade por zona, o RPO e o RTO exigidos e o custo de cada estratégia. Quero que você componha a disponibilidade final, converta o SLA em minutos por ano e diga qual estratégia entrega o par pedido.",
+        "en": "I have studied: {blocks}. I will give per-zone availability, the required RPO and RTO and each strategy cost. I want you to compose the final availability, convert the SLA into minutes per year and say which strategy delivers the requested pair."
+      },
+      "pitfalls": {
+        "pt": [
+          "Multiplicar disponibilidades de réplicas que compartilham o mesmo defeito e chamar de independência.",
+          "Confundir zona com região e vender multi-AZ como seguro contra a região inteira sumir.",
+          "Escolher a estratégia de DR pelo preço sem escrever o RPO e o RTO que ela entrega."
+        ],
+        "en": [
+          "Multiplying availabilities of replicas sharing the same flaw and calling it independence.",
+          "Confusing zone with region and selling multi-AZ as insurance against a whole region vanishing.",
+          "Choosing the DR strategy by price without writing the RPO and RTO it delivers."
+        ]
+      },
+      "verifyCommand": "node -e \"const composta=(a,n)=>1-Math.pow(1-a,n);const minutos=(s)=>Math.round(525600*(1-s));console.log(minutos(0.999),composta(0.99,2))\""
+    }
+  },
+  "capstone-plataforma": {
+    "part": 5,
+    "layer": 7,
+    "asOf": "2026-12",
+    "kind": "projeto",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da plataforma como produto, cada time montava o seu caminho de entrega na mão: pipeline copiado de outro repo, segredo no YAML, malha de serviço desligada onde apertava e o deploy manual de sexta à tarde como política de risco.",
+        "en": "Before the platform as a product, every team hand-built its delivery path: a pipeline copied from another repo, secrets in YAML, the service mesh off wherever it pinched and the Friday-afternoon manual deploy as risk policy."
+      },
+      "pain": {
+        "pt": "A dor era o caminho dourado que ninguém seguia: serviço novo nascendo sem mTLS, GitOps fingindo sincronizar enquanto o live divergia do desejado, orçamento de erro estourado sem alarme e rollback decidido por palpite em plena madrugada.",
+        "en": "The pain was the golden path nobody followed: a new service born without mTLS, GitOps pretending to sync while live diverged from desired, a blown error budget with no alarm and rollback decided by guesswork at 3 a.m."
+      },
+      "invention": {
+        "pt": "A resposta foi a plataforma interna como produto: o caminho dourado entrega pipeline, malha estrita e observabilidade prontos no nascimento do serviço, o controlador GitOps converge desejado e real sem clique, e o orçamento de erro decide quando o canário avança ou volta.",
+        "en": "The answer was the internal platform as a product: the golden path delivers pipeline, strict mesh and observability ready at service birth, the GitOps controller converges desired and real with no clicks, and the error budget decides when the canary advances or rolls back."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "gitops-orcamento-mtls",
+      "goal": {
+        "pt": "Comparar desejado e vivo, cobrar mTLS estrito de quem chama e ler o orçamento de erro para decidir se o canário avança, sem aceitar sincronizado como sinônimo de saudável.",
+        "en": "Compare desired and live, enforce strict mTLS on callers and read the error budget to decide whether the canary advances, without accepting synced as a synonym for healthy."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou colar o desejado no Git, o vivo no cluster, um certificado de origem e as requisições do canário. Quero que você liste o diff de sincronização, diga se a chamada passa no mTLS estrito e quanto do orçamento de erro resta.",
+        "en": "I have studied: {blocks}. I will paste the desired state in Git, the live state in the cluster, a caller certificate and the canary requests. I want you to list the sync diff, say whether the call passes strict mTLS and how much error budget remains."
+      },
+      "pitfalls": {
+        "pt": [
+          "Ler sincronizado como saudável e liberar tráfego para uma versão que está errando tudo.",
+          "Deixar a malha em modo permissivo no serviço novo e descobrir a chamada sem certificado só no incidente.",
+          "Avançar o canário com o orçamento estourado porque o gráfico bonito esconde a taxa de erro."
+        ],
+        "en": [
+          "Reading synced as healthy and releasing traffic to a version failing everything.",
+          "Leaving the mesh in permissive mode on the new service and discovering the certificate-less call only at the incident.",
+          "Advancing the canary with a blown budget because the pretty chart hides the error rate."
+        ]
+      },
+      "verifyCommand": "node -e \"const resta=(total,erros,slo)=>Math.round((slo*total-erros)/total*10000)/100;console.log(resta(10000,30,0.999))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Reconstrua: o GitOps que converge, o orçamento que barra e o canário que volta",
+        "en": "Rebuild: the GitOps that converges, the budget that blocks and the canary that rolls back"
+      },
+      "prompt": {
+        "pt": "Complete diffSync, sync, orcamento, passaMtls e decideCanario para a plataforma funcionar como produto: desejado e vivo comparados, sincronização que converge sem clique, mTLS estrito cobrando spiffe e canário voltando com erro alto ou orçamento zerado.",
+        "en": "Complete diffSync, sync, orcamento, passaMtls and decideCanario so the platform works as a product: desired and live compared, click-free converging sync, strict mTLS demanding spiffe and a canary rolling back on high errors or a spent budget."
+      },
+      "solutionCheck": "21 testes: diff de criar, atualizar e apagar, sync convergindo e zerando o diff, cópia sem referência ao Git, orçamento do SLO de 99,9% com restos negativos, mTLS estrito exigindo spiffe válido contra permissivo aceitando, e canário avançando, completando a 100 e voltando por erro ou por orçamento zerado.",
+      "starterCode": "// plataforma.js: o caminho dourado do capstone em miniatura.\n//\n// newPlatform ja vem pronto: desejado no Git, vivo no cluster e o SLO. Falta\n// o que o controlador e a malha fazem: diff de sincronizacao, sync que\n// converge, orcamento de erro contado, mTLS estrito cobrando certificado e\n// a decisao do canario lendo taxa de erro e orcamento antes de avancar.\n\nfunction newPlatform(slo) {\n  return { desejado: {}, vivo: {}, slo: slo === undefined ? 0.999 : slo };\n}\n// TODO: o diff separa criar (so no desejado), atualizar (diverge) e apagar\n// (so no vivo), cada lista em ordem.\nfunction diffSync(p) { return { criar: [], atualizar: [], apagar: [] }; }\n// TODO: o sync converge o vivo para o desejado e devolve o diff aplicado.\nfunction sync(p) { return { criar: [], atualizar: [], apagar: [] }; }\n// TODO: o orcamento conta os erros permitidos pelo SLO e os que ainda restam.\nfunction orcamento(p, total, erros) { return { permitidos: 0, restantes: 0 }; }\n// TODO: STRICT exige certificado valido com identidade spiffe://; PERMISSIVE aceita.\nfunction passaMtls(cert, modo) { return false; }\n// TODO: erro acima do limite ou orcamento zerado volta o canario; senao avanca\n// um passo, completando ao chegar a 100.\nfunction decideCanario(peso, passo, taxaErro, limiteErro, restantes) { return { peso: peso, acao: 'segura' }; }\n",
+      "tests": [
+        {
+          "name": "o que so esta no desejado entra como criar",
+          "input": "(()=>{const p=newPlatform();p.desejado={api:{replicas:3}};return diffSync(p).criar})()",
+          "expected": "[\"api\"]"
+        },
+        {
+          "name": "o que diverge entre desejado e vivo entra como atualizar",
+          "input": "(()=>{const p=newPlatform();p.desejado={api:{replicas:3}};p.vivo={api:{replicas:1}};return diffSync(p).atualizar})()",
+          "expected": "[\"api\"]"
+        },
+        {
+          "name": "o que so esta no vivo entra como apagar",
+          "input": "(()=>{const p=newPlatform();p.vivo={velho:{replicas:1}};return diffSync(p).apagar})()",
+          "expected": "[\"velho\"]"
+        },
+        {
+          "name": "desejado e vivo iguais nao tem diff",
+          "input": "(()=>{const p=newPlatform();p.desejado={api:{replicas:2}};p.vivo={api:{replicas:2}};return diffSync(p).criar.length+diffSync(p).atualizar.length+diffSync(p).apagar.length})()",
+          "expected": "0"
+        },
+        {
+          "name": "o sync cria o que falta no cluster",
+          "input": "(()=>{const p=newPlatform();p.desejado={api:{replicas:3}};sync(p);return p.vivo.api.replicas})()",
+          "expected": "3"
+        },
+        {
+          "name": "o sync apaga o que saiu do Git",
+          "input": "(()=>{const p=newPlatform();p.vivo={velho:{replicas:1}};sync(p);return Object.keys(p.vivo).length})()",
+          "expected": "0"
+        },
+        {
+          "name": "o sync atualiza o divergente",
+          "input": "(()=>{const p=newPlatform();p.desejado={api:{replicas:5}};p.vivo={api:{replicas:1}};sync(p);return p.vivo.api.replicas})()",
+          "expected": "5"
+        },
+        {
+          "name": "depois do sync, o diff zera",
+          "input": "(()=>{const p=newPlatform();p.desejado={api:{replicas:3}};p.vivo={velho:{x:1}};sync(p);const d=diffSync(p);return d.criar.length+d.atualizar.length+d.apagar.length})()",
+          "expected": "0"
+        },
+        {
+          "name": "o sync devolve o diff que aplicou",
+          "input": "(()=>{const p=newPlatform();p.desejado={api:{replicas:3}};return sync(p).criar})()",
+          "expected": "[\"api\"]"
+        },
+        {
+          "name": "o vivo nao referencia o desejado depois do sync",
+          "input": "(()=>{const p=newPlatform();p.desejado={api:{replicas:3}};sync(p);p.desejado.api.replicas=9;return p.vivo.api.replicas})()",
+          "expected": "3"
+        },
+        {
+          "name": "o orcamento conta os erros que o SLO permite",
+          "input": "orcamento(newPlatform(0.999),10000,0).permitidos",
+          "expected": "10"
+        },
+        {
+          "name": "restam os permitidos menos os erros",
+          "input": "orcamento(newPlatform(0.999),10000,4).restantes",
+          "expected": "6"
+        },
+        {
+          "name": "orcamento estourado fica negativo",
+          "input": "orcamento(newPlatform(0.999),10000,15).restantes",
+          "expected": "-5"
+        },
+        {
+          "name": "mTLS estrito exige certificado valido com spiffe",
+          "input": "passaMtls({valido:true,spiffe:'spiffe://cluster/ns/loja/sa/api'},'STRICT')",
+          "expected": "true"
+        },
+        {
+          "name": "mTLS estrito barra chamada sem certificado",
+          "input": "passaMtls(null,'STRICT')",
+          "expected": "false"
+        },
+        {
+          "name": "mTLS estrito barra certificado vencido",
+          "input": "passaMtls({valido:false,spiffe:'spiffe://x'},'STRICT')",
+          "expected": "false"
+        },
+        {
+          "name": "modo permissivo aceita sem certificado",
+          "input": "passaMtls(null,'PERMISSIVE')",
+          "expected": "true"
+        },
+        {
+          "name": "canario saudavel avanca um passo",
+          "input": "decideCanario(10,10,0.001,0.01,6).peso",
+          "expected": "20"
+        },
+        {
+          "name": "canario com erro acima do limite volta",
+          "input": "decideCanario(50,10,0.05,0.01,6).acao",
+          "expected": "\"volta\""
+        },
+        {
+          "name": "orcamento zerado volta o canario mesmo sem erro novo",
+          "input": "decideCanario(50,10,0.001,0.01,0).peso",
+          "expected": "0"
+        },
+        {
+          "name": "canario que chega a 100 completa a virada",
+          "input": "decideCanario(90,25,0.001,0.01,6)",
+          "expected": "{\"peso\":100,\"acao\":\"completa\"}"
         }
       ]
     }

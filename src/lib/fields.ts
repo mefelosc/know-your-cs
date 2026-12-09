@@ -869,7 +869,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'avancado',
     unlockAfter: ['c11'],
     icon: '☁️',
-    blockIds: ['virtualizacao-containers', 'docker-compose', 'containers-producao', 'kubernetes-basico', 'cloud-aws', 'terraform-iac', 'nuvem-multi-regiao', 'capstone-plataforma'],
+    blockIds: ['cp40-virtualizacao', 'chroot-e-jails', 'namespaces-e-cgroups', 'virtualizacao-containers', 'docker-compose', 'dockerfile-por-dentro', 'containers-producao', 'kubernetes-basico', 'cloud-aws', 'terraform-iac', 'serverless', 'nuvem-multi-regiao', 'finops-e-custos', 'capstone-plataforma'],
     pt: {
       name: 'Campo 24 — Virtualização e cloud',
       tagline: 'CP-40, chroot, cgroups, Docker, K8s: o container com unshare na mão.',

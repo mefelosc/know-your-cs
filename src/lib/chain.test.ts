@@ -297,6 +297,26 @@ describe('chain', () => {
     expect(FIELDS.find((x) => x.id === 'c16')!.unlockAfter).toEqual(['c11']);
   });
 
+  it('c16 fecha a Parte 5 com catorze blocos em quatro estações, do CP-40 à plataforma', () => {
+    const field = FIELDS.find((f) => f.id === 'c16')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([4, 3, 4, 3]);
+    expect(trilhas.map((t) => t.to)).toEqual([4, 7, 11, 14]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    // o CP-40 abre e o contêiner fecha a primeira estação, pagando as promissórias
+    expect(trilhas[0].blockIds).toEqual([
+      'cp40-virtualizacao', 'chroot-e-jails', 'namespaces-e-cgroups', 'virtualizacao-containers'
+    ]);
+    expect(trilhas[1].blockIds).toEqual(['docker-compose', 'dockerfile-por-dentro', 'containers-producao']);
+    expect(trilhas[2].blockIds).toEqual(['kubernetes-basico', 'cloud-aws', 'terraform-iac', 'serverless']);
+    // a escala fecha com a fatura lida como arquitetura e a plataforma interna
+    expect(trilhas[3].blockIds).toEqual(['nuvem-multi-regiao', 'finops-e-custos', 'capstone-plataforma']);
+    // a Parte 6 inteira continua atrás da nuvem
+    expect(FIELDS.find((x) => x.id === 'c13')!.unlockAfter).toEqual(['c16']);
+    expect(FIELDS.find((x) => x.id === 'c18')!.unlockAfter).toEqual(['c16']);
+    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16']);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

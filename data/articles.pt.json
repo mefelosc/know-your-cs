@@ -88448,5 +88448,1587 @@
       "type": "callout",
       "text": "Responda de cabeça: por que um log com traceId vale mais que dez logs soltos? O que o spanId do pai carrega que o traceId não carrega? E por que amostragem de cabeça esconde a falha rara?"
     }
+  ],
+  "cp40-virtualizacao": [
+    {
+      "type": "lede",
+      "text": "Em 1967, um System/360 custava mais que o prédio que o abrigava. Cada equipe do centro de pesquisa queria o computador só para si, e a fila de fitas e cartões era o cronograma real do laboratório. O CP-40 trocou essa posse por uma ilusão bem construída: cada programa passou a rodar dentro de uma máquina inteira, inventada por software, no mesmo hardware."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "O problema não era velocidade: era exclusividade, com a máquina parada enquanto um time depurava.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "CP-40 e CP-67: tempo compartilhado com máquinas virtuais completas, não apenas contas de usuário.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Popek e Goldberg (1974): o que uma arquitetura precisa ter para ser virtualizável.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Por que a x86 clássica pediu tradução binária até VT-x e AMD-V, e o que separa Tipo 1 de Tipo 2.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: da fila de cartões à máquina inventada"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos anos 1950 e 1960, computador era um bem único. A equipe preparava um baralho de cartões perfurados, entregava ao operador e esperava. O [mainframe](https://pt.wikipedia.org/wiki/Mainframe) rodava um trabalho por vez, e o tempo de resposta se media em horas. Um programador podia passar a semana inteira sem ver a saída do próprio programa."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [tempo compartilhado](https://pt.wikipedia.org/wiki/Tempo_compartilhado) mudou o formato da fila. Em 1961, o CTSS do MIT colocou vários terminais no mesmo computador e alternou a CPU entre eles em fatias curtas. O programador digitava, recebia resposta em segundos e sentia que a máquina era dele. Só que não era: todos continuavam dentro do mesmo sistema operacional, e um kernel com defeito derrubava a todos."
+    },
+    {
+      "type": "paragraph",
+      "text": "O CP-40 nasceu em 1964 no Cambridge Scientific Center da [IBM](https://pt.wikipedia.org/wiki/IBM), com um objetivo diferente. Em vez de dividir um sistema operacional entre usuários, o monitor rodava embaixo dos sistemas operacionais: cada pesquisador recebia um System/360 completo, com kernel próprio, biblioteca própria e a liberdade de derrubar a própria máquina sem levar ninguém junto. A versão de produção veio em 1967 como CP-67, e a linhagem chegou ao VM/370 em 1972."
+    },
+    {
+      "type": "paragraph",
+      "text": "A diferença conceitual é grande e vale repetir. No tempo compartilhado, existe um sistema operacional e muitos usuários. Na [virtualização](https://pt.wikipedia.org/wiki/Virtualiza%C3%A7%C3%A3o), existem muitos sistemas operacionais e um monitor embaixo de todos. O primeiro divide o processador; o segundo finge que existem vários processadores, vários discos e várias memórias, cada conjunto pertencendo a um dono diferente."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: trap, emulação e o teorema de 1974"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segredo é não interceptar tudo. Instruções comuns, como somar dois registradores ou acessar a própria memória, rodam direto no processador, na velocidade do hardware. Só as instruções que mexem no estado global da máquina, chamadas de instruções privilegiadas, precisam de ajuda. O [hipervisor](https://pt.wikipedia.org/wiki/Hipervisor) configura o processador para que elas gerem uma interrupção, e essa interrupção é o trap."
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando o trap chega, o monitor olha a instrução, emula o efeito no estado virtual daquela [máquina virtual](https://pt.wikipedia.org/wiki/M%C3%A1quina_virtual) e devolve o controle ao guest. Desligar interrupções, por exemplo, não desliga nada no hardware: o monitor anota que aquele guest está com interrupções virtuais desligadas e mantém as do host ligadas. O guest não percebe a troca, porque o estado que ele lê de volta é sempre o estado virtual."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1974, Gerald Popek e Robert Goldberg escreveram as três condições que fazem essa ilusão valer: equivalência (o programa roda como rodaria no hardware), eficiência (a maioria das instruções executa direto) e controle de recursos (o monitor continua dono da máquina). A condição prática que ficou famosa: toda instrução sensível precisa ser privilegiada. Se uma instrução muda ou revela o estado real e não gera trap, o guest vê o hardware e a ilusão vaza."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/IBM_3270_terminal_with_Selector_Pen.jpg/960px-IBM_3270_terminal_with_Selector_Pen.jpg",
+      "alt": "Terminal IBM 3270 com uma caneta de seleção apontada para a tela verde de fósforo.",
+      "caption": "O terminal é a parte visível da máquina virtual: atrás dele, o monitor entrega um System/360 inteiro para cada sessão. O usuário nunca vê o hardware que está sendo dividido.",
+      "credit": "IBM, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:IBM_3270_terminal_with_Selector_Pen.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "A [arquitetura x86](https://pt.wikipedia.org/wiki/Arquitetura_x86) clássica quebrou essa regra por décadas. Instruções como popf e sgdt leem ou escrevem estado privilegiado e mesmo assim rodam sem trap no modo usuário. Isso tornava a x86 não virtualizável pelo critério de 1974. A VMware contornou o problema em 1999 com tradução binária: varria o código do guest e substituía as instruções problemáticas antes de executar. Em 2005 a Intel adicionou o modo de operação do hipervisor com VT-x, e a AMD fez o equivalente com AMD-V."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: rodar um guest e contar os traps"
+    },
+    {
+      "type": "paragraph",
+      "text": "O laço do monitor é menor do que parece. Ele percorre o programa do guest, deixa as instruções comuns passarem e desvia as privilegiadas para uma função de emulação. O estado do guest fica em uma estrutura separada, e é isso que permite rodar dois guests no mesmo host sem que um veja os registradores do outro."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O laco do monitor: instrucao comum executa, privilegiada vira trap.\nconst programa = [\n  { op: 'set', reg: 0, value: 2 },\n  { op: 'cli' },\n  { op: 'add', reg: 0, value: 3 },\n  { op: 'halt' },\n];\nconst privilegiadas = ['cli', 'sti', 'halt', 'out'];\nconst guest = { regs: [0, 0, 0, 0], interrupts: true, halted: false, traps: 0 };\n\nfor (const passo of programa) {\n  if (privilegiadas.includes(passo.op)) {\n    guest.traps += 1;\n    if (passo.op === 'cli') guest.interrupts = false;\n    if (passo.op === 'halt') guest.halted = true;\n    continue;\n  }\n  if (passo.op === 'set') guest.regs[passo.reg] = passo.value;\n  if (passo.op === 'add') guest.regs[passo.reg] += passo.value;\n}\n\nconsole.log('traps:', guest.traps, 'r0:', guest.regs[0], 'halted:', guest.halted);"
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare no que o guest guarda depois do cli: interrupts igual a false. Para ele, as interrupções estão desligadas; para o host, nada mudou. Essa separação entre estado virtual e estado real é o coração do trap-and-emulate, e também o motivo pelo qual o monitor precisa de uma estrutura por máquina virtual, com cópia dos registradores e das tabelas de página."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A regra de Popek e Goldberg em uma linha: sensivel mas nao privilegiada quebra tudo.\nconst privilegiadas = ['cli', 'sti', 'halt', 'out'];\nconst sensiveisSemTrap = ['rdtime', 'popf', 'sgdt'];\n\nfunction virtualizavel(ops) {\n  return ops.every((op) => !sensiveisSemTrap.includes(op));\n}\n\nconsole.log('conjunto com halt:', virtualizavel(['add', 'store', 'halt']));\nconsole.log('conjunto com rdtime:', virtualizavel(['add', 'rdtime']));\nconsole.log('conjunto com popf:', virtualizavel(['add', 'popf']));"
+    },
+    {
+      "type": "paragraph",
+      "text": "O custo do modelo é proporcional ao número de traps. Cada trap atravessa o monitor, salva contexto, emula e volta, o que custa dezenas ou centenas de ciclos. Se o guest passa a maior parte do tempo em instruções comuns, o preço é irrelevante; se ele faz chamada privilegiada o tempo todo, o monitor vira o gargalo."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Custo didatico: 1 por instrucao e 20 por trap atravessando o monitor.\nfunction custo(instrucoes, traps) {\n  return instrucoes + traps * 20;\n}\n\nconsole.log('3 traps em 100 instrucoes:', custo(100, 3));\nconsole.log('20 traps em 100 instrucoes:', custo(100, 20));\nconsole.log('60 traps em 100 instrucoes:', custo(100, 60));"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o andar que sustenta a nuvem"
+    },
+    {
+      "type": "paragraph",
+      "text": "Toda máquina virtual de nuvem que você aluga hoje é descendente direta do CP-40. O KVM, no kernel do Linux, transforma o próprio sistema operacional em monitor; o Xen, usado por anos em provedores grandes, roda um monitor mínimo embaixo dos guests. Quando você cria uma instância, o provedor está reservando registradores virtuais, memória virtual e um disco virtual, exatamente como o CP-67 fazia com fitas e discos reais."
+    },
+    {
+      "type": "paragraph",
+      "text": "A divisão entre [hipervisor](https://pt.wikipedia.org/wiki/Virtualiza%C3%A7%C3%A3o_de_hardware) Tipo 1 e Tipo 2 é sobre onde o monitor mora, não sobre qualidade. No Tipo 1, ele roda direto no hardware, como CP-67, VM/370, Xen e ESXi. No Tipo 2, ele é um programa dentro de um sistema operacional, como VirtualBox e VMware Workstation. O KVM ocupa um meio do caminho: é um módulo do kernel que usa as extensões de virtualização do processador, então o kernel faz o papel de monitor."
+    },
+    {
+      "type": "paragraph",
+      "text": "A mesma ideia reaparece em lugares inesperados. Virtualização aninhada permite rodar um hipervisor dentro de uma máquina virtual, o que é rotina em laboratório de segurança. Computação confidencial usa extensões como SEV e TDX para que nem o dono do hipervisor consiga ler a memória do guest. E os [containers](https://pt.wikipedia.org/wiki/Docker), que vêm nos próximos blocos, atacam o mesmo problema por outro ângulo: em vez de fingir hardware, eles isolam o que um processo enxerga."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Dividir um servidor caro entre equipes que precisam de sistemas operacionais diferentes.",
+        "Testar um sistema operacional novo sem comprar hardware nem arriscar a máquina de trabalho.",
+        "Migrar uma máquina inteira de um servidor para outro, com memória e disco, durante uma manutenção.",
+        "Rodar código de terceiros com uma fronteira mais forte que a de um processo comum."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: a ilusão que vaza"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é confundir virtualização com emulação. Emular significa interpretar cada instrução e reproduzir o comportamento de outro processador, o que custa ordens de grandeza. Virtualizar significa rodar quase tudo direto e interceptar só o que é sensível. Um emulador de console antigo e uma máquina virtual de nuvem não pertencem à mesma categoria."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é acreditar que Tipo 1 é sempre mais rápido. O que decide desempenho é quantas instruções viram trap e quanto o monitor consegue acelerar com hardware. Um Tipo 2 com VT-x pode ser mais rápido que um Tipo 1 antigo sem extensões de CPU. A arquitetura de 2005 mudou a conta, e muita comparação de internet ficou presa no mundo anterior."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é sobrecomprometer recursos sem medir. Vender 32 vCPUs em um host de 16 funciona enquanto todos os guests dormem; quando três acordam juntos, a latência de cada um explode e ninguém sabe de quem é a culpa. Memória é pior, porque o host precisa decidir o que expulsar, e a decisão aparece como lentidão difusa dentro do guest."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Chamar de virtualização o que é emulação de outra arquitetura e comparar custos inexistentes.",
+        "Assumir que o relógio dentro do guest anda igual ao do host, sem conferir o desvio de TSC.",
+        "Sobrecomprometer CPU e memória sem medir o pico simultâneo dos guests.",
+        "Tratar uma máquina virtual como fronteira de segurança absoluta e ignorar falhas do hipervisor."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: cem instruções, três traps"
+    },
+    {
+      "type": "paragraph",
+      "text": "Suponha um guest que executa cem instruções e faz três chamadas privilegiadas: desliga interrupções, escreve em um dispositivo e desliga a máquina. No modelo de custo acima, o total é 100 mais 3 vezes 20, ou seja, 160 unidades. O monitor custou 60 por cento a mais que a execução direta, e ainda assim o ganho de ter três pesquisadores usando a máquina ao mesmo tempo compensa com folga."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora imagine o mesmo guest com sessenta chamadas privilegiadas em cem instruções. O custo vai a 1.300, treze vezes a execução direta. Esse é o limite prático do trap-and-emulate: ele é barato quando a instrução privilegiada é rara, e insuportável quando o programa vive no kernel. É por isso que a escolha de arquitetura de 1974 ainda decide o desempenho de uma máquina virtual em 2026."
+    },
+    {
+      "type": "timeline",
+      "title": "Da máquina única à máquina inventada",
+      "items": [
+        {
+          "year": "1964",
+          "title": "CP-40 começa",
+          "text": "No Cambridge Scientific Center da IBM, o monitor começa a dar um System/360 virtual para cada pesquisador, com kernel próprio dentro do guest."
+        },
+        {
+          "year": "1967",
+          "title": "CP-67 entra em produção",
+          "text": "A versão para o System/360 modelo 67 vira produto e prova que várias máquinas virtuais cabem em um hardware só."
+        },
+        {
+          "year": "1974",
+          "title": "Popek e Goldberg publicam as condições",
+          "text": "O artigo formaliza equivalência, eficiência e controle de recursos, e define instrução sensível versus instrução privilegiada."
+        },
+        {
+          "year": "2005",
+          "title": "VT-x e AMD-V chegam ao processador",
+          "text": "As extensões de virtualização dão à x86 o modo que faltava, e a tradução binária deixa de ser obrigatória para rodar um guest."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "máquina virtual",
+          "text": "Cópia completa de um computador, com processador, memória e dispositivos, sustentada por software sobre hardware real."
+        },
+        {
+          "term": "hipervisor",
+          "text": "O monitor que roda embaixo dos guests, intercepta instruções privilegiadas e mantém o estado virtual de cada máquina."
+        },
+        {
+          "term": "trap",
+          "text": "Interrupção gerada por uma instrução que o hardware não deixa o guest executar sozinho; é o ponto onde o monitor assume."
+        },
+        {
+          "term": "instrução privilegiada",
+          "text": "Instrução que só o modo kernel pode executar, como desligar interrupções, acessar dispositivos ou parar a CPU."
+        },
+        {
+          "term": "tradução binária",
+          "text": "Técnica que reescreve o código do guest antes de executar, usada na x86 quando instruções sensíveis não geravam trap."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quem construiu a ideia",
+      "items": [
+        {
+          "name": "CP-40",
+          "years": "1964 a 1967",
+          "role": "O primeiro monitor com máquinas virtuais completas",
+          "text": "Provou que um System/360 inteiro podia ser inventado por software, com kernel próprio dentro de cada guest."
+        },
+        {
+          "name": "CP-67",
+          "years": "1967",
+          "role": "A versão que virou produto",
+          "text": "Levou o modelo para o modelo 67 e mostrou que a ilusão aguentava uso real, com vários pesquisadores ao mesmo tempo."
+        },
+        {
+          "name": "Gerald Popek e Robert Goldberg",
+          "years": "1974",
+          "role": "As condições da virtualização",
+          "text": "Formalizaram o que uma arquitetura precisa ter para ser virtualizável, e a resposta ficou conhecida como trap-and-emulate."
+        },
+        {
+          "name": "Intel VT-x e AMD-V",
+          "years": "2005 e 2006",
+          "role": "O hardware que faltava na x86",
+          "text": "Adicionaram o modo de operação do hipervisor, tirando da tradução binária a obrigação de corrigir a arquitetura."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Como surgiu a virtualização - História",
+      "youtubeId": "htaA_vf7eH0"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: por que o guest precisa de um estado virtual de interrupções? O que acontece com um programa que faz sessenta traps em cem instruções? E por que a x86 de 1999 não conseguia rodar um guest sem tradução binária?"
+    }
+  ],
+  "chroot-e-jails": [
+    {
+      "type": "lede",
+      "text": "Em 1979, o Unix V7 ganhou uma chamada de sistema de nove letras que mudava o mundo de um processo: chroot. Em vez de dar a ele o sistema de arquivos inteiro, o kernel passava a resolver todo caminho a partir de um diretório escolhido. O processo continuava no mesmo kernel, com os mesmos privilégios, mas enxergava uma raiz menor. Foi o primeiro isolamento por software da história, e ele fecha menos portas do que parece."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "O que o chroot muda de fato: só a raiz usada para resolver caminhos, nada mais.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "O escape clássico: descritor aberto antes da troca e o diretório corrente fora da cerca.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "FreeBSD Jails (1999): raiz, rede e processos isolados de uma vez.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Solaris Zones (2004) e o passo que faltava: limitar também o consumo.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: a raiz que era de todo mundo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos anos 1970, um servidor [Unix](https://pt.wikipedia.org/wiki/Unix) atendia a várias funções ao mesmo tempo. O mesmo processo que servia arquivos por FTP também enxergava o /etc com as senhas, o /dev com os dispositivos e o diretório de trabalho de qualquer usuário. Não havia separação: havia permissão de arquivo, e permissão é uma regra sobre quem pode abrir o quê, não sobre o que existe."
+    },
+    {
+      "type": "paragraph",
+      "text": "O perigo aparecia nos serviços de rede. Um servidor de FTP anônimo rodava como root, porque precisava trocar de usuário depois do login, e qualquer falha de validação de caminho entregava o [sistema de arquivos](https://pt.wikipedia.org/wiki/Sistema_de_arquivos) inteiro. O atacante não precisava de falha de memória: bastava convencer o programa a abrir o caminho errado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A resposta veio em duas partes. A chamada [chroot](https://pt.wikipedia.org/wiki/Chroot) apareceu no Unix V7, em 1979, e o crédito pela ideia costuma ir para Bill Joy, que a levou ao 4.2BSD em 1982. A segunda parte veio bem depois: em 1999, Poul-Henning Kamp implementou as [jails do FreeBSD](https://pt.wikipedia.org/wiki/FreeBSD), que não mudam só a raiz, mas também a rede e a lista de processos visíveis."
+    },
+    {
+      "type": "paragraph",
+      "text": "Vale guardar a distinção porque ela organiza o resto do bloco. O chroot é uma chamada de sistema que altera um campo do processo: a raiz. A jail é uma política do kernel que junta várias restrições numa estrutura só. A primeira é uma peça; a segunda é um produto. E entre as duas mora o motivo pelo qual a peça sozinha nunca bastou."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: raiz, caminho e as três portas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O kernel guarda, para cada processo, dois caminhos: a raiz e o diretório corrente. Quando o processo pede para abrir um caminho absoluto, a resolução começa na raiz; quando pede um relativo, começa no diretório corrente. O chroot troca o primeiro. O segundo continua onde estava, e essa é a primeira porta aberta."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda porta é o descritor de arquivo. Um [descritor de arquivo](https://pt.wikipedia.org/wiki/Chamada_de_sistema) aberto antes da troca aponta para um objeto do sistema de arquivos real, e o kernel não revalida esse objeto na troca de raiz. Se o descritor aponta para um diretório, a chamada fchdir permite voltar para ele; de lá, um simples ponto ponto sobe até a raiz verdadeira. É o escape que ficou famoso como fchdir breakout."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira porta é mais sutil: o chroot exige privilégio, e o processo que entra na jaula normalmente continua sendo root. Root dentro da jaula ainda pode criar dispositivos, montar sistemas de arquivos e, em kernels antigos, sair dela. Por isso a receita moderna combina chroot com troca de usuário, fechamento de descritores e um [namespace de montagem](https://pt.wikipedia.org/wiki/N%C3%BAcleo_Linux) que impede ver o que está fora."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Bird_cage_in_the_form_of_a_circus_wagon_Birdcage%2C_18th_century_%28CH_18574895%29.jpg/960px-Bird_cage_in_the_form_of_a_circus_wagon_Birdcage%2C_18th_century_%28CH_18574895%29.jpg",
+      "alt": "Gaiola de passarinho antiga em forma de carroça de circo, com rodas e estrutura de arame.",
+      "caption": "A gaiola é um mundo completo, com porta e rodas: por dentro, tudo o que o pássaro precisa. Só que a porta existe, e quem tem a chave sai. A jail do FreeBSD é a versão em que a chave não abre mais nada.",
+      "credit": "Cooper Hewitt, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Bird_cage_in_the_form_of_a_circus_wagon_Birdcage,_18th_century_(CH_18574895).jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O FreeBSD juntou as três correções em uma estrutura só. A jail fixa a raiz e o diretório corrente na entrada, zera a lista de descritores herdados e passa a filtrar o que o processo vê de rede e de processos. Do lado de dentro, o processo é pid 1, tem hostname próprio e só enxerga os próprios sockets. Do lado de fora, o kernel continua sabendo exatamente quem é quem."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: resolver caminho, escapar e fechar a cerca"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira peça é a resolução de caminho. O laço abaixo caminha pelos segmentos e faz o ponto ponto parar quando chega na raiz do processo. Repare que o caminho relativo a partir de um diretório corrente que ficou fora da raiz sobe normalmente, e é exatamente aí que o escape aparece."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Resolver caminho com raiz trocada: o .. para na raiz do processo.\nconst root = '/srv/jail';\nfunction resolve(path) {\n  let cur = root;\n  for (const seg of path.split('/')) {\n    if (seg === '' || seg === '.') continue;\n    if (seg === '..') {\n      if (cur === root) continue;\n      const cut = cur.lastIndexOf('/');\n      cur = cut <= 0 ? '/' : cur.slice(0, cut);\n      continue;\n    }\n    cur = cur === '/' ? '/' + seg : cur + '/' + seg;\n  }\n  return cur;\n}\nconsole.log(resolve('/../../etc/passwd'));\nconsole.log(resolve('/tmp/../bin/sh'));"
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda peça é o escape. O código abaixo não chama o kernel de verdade, mas reproduz a ordem dos fatos: um descritor aberto antes da troca guarda um caminho real, o fchdir volta para ele e o ponto ponto sobe até a raiz verdadeira. O processo nunca precisou de root depois de entrar, só antes."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O escape de 1979 em tres passos: fd antigo, fchdir, ponto ponto.\nconst root = '/srv/jail';\nlet cwd = '/';\nconst fd = { path: '/srv' };      // aberto ANTES do chroot\ncwd = fd.path;                     // fchdir(fd)\nconst cut = cwd.lastIndexOf('/');\ncwd = cut <= 0 ? '/' : cwd.slice(0, cut);   // chdir('..')\nconsole.log('cwd:', cwd, 'escapou:', !cwd.startsWith(root));"
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira peça é a cerca. A jail não tenta impedir o fchdir: ela apaga os descritores antigos na entrada, então não existe fd para onde voltar. E acrescenta duas listas de visibilidade, uma para processos e outra para portas, que o kernel consulta em cada chamada."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A jail do FreeBSD fecha as tres portas de uma vez.\nconst host = { pids: [1, 2, 3], portas: [22, 80, 443], fds: ['/srv'] };\nconst jail = { pids: [1], portas: [22], fds: [] };\nconsole.log('ps no host:', host.pids.length, 'ps na jail:', jail.pids.length);\nconsole.log('porta 443 visivel na jail:', jail.portas.includes(443));\nconsole.log('descritores herdados:', jail.fds.length);"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: do resgate ao container"
+    },
+    {
+      "type": "paragraph",
+      "text": "O uso mais comum do chroot hoje não é segurança, é resgate. Quando um sistema não inicia, o instalador monta o disco em /mnt e entra com chroot /mnt: dali, reinstalar o gerenciador de boot ou regenerar o initramfs funciona, porque os caminhos do sistema quebrado passam a ser os caminhos normais. É a mesma chamada de 1979, usada ao contrário."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo uso é prender serviços de rede. Um servidor [OpenSSH](https://pt.wikipedia.org/wiki/OpenSSH) configurado com ChrootDirectory dá a cada usuário de transferência de arquivos uma visão mínima do disco, com só os binários e bibliotecas necessários. O mesmo vale para servidores de impressão e para a construção de pacotes, onde compilar dentro de uma raiz limpa evita que o ambiente do desenvolvedor vaze para o binário."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro uso é a linha evolutiva. Em 2004, o [Solaris](https://pt.wikipedia.org/wiki/Solaris_(sistema_operacional)) levou a ideia adiante com as Zones, que além de isolar arquivos, rede e processos, permitiam limitar CPU e memória por zona. Essa é a peça que faltava e que os [containers](https://pt.wikipedia.org/wiki/Docker) do Linux vão buscar em 2007 com os cgroups. A [cópia de segurança](https://pt.wikipedia.org/wiki/C%C3%B3pia_de_seguran%C3%A7a) de uma zona, aliás, é o exemplo mais claro de por que isolar caminhos ajuda: o backup passa a ter uma raiz só."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Resgatar um sistema que não inicia, entrando no disco montado como se fosse a raiz.",
+        "Prender um servidor de arquivos em um diretório mínimo, com poucos binários e nenhuma senha.",
+        "Compilar um pacote em uma raiz limpa, sem as bibliotecas do ambiente de desenvolvimento.",
+        "Servir de degrau histórico para entender por que o container moderno precisa de mais que isso."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: a cerca com portão aberto"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é tratar chroot como fronteira de segurança. Ele não é: o processo continua com os mesmos privilégios e o mesmo kernel. Se ele é root, pode criar um dispositivo de bloco e montar o disco real; se herdou um descritor, pode voltar por ele. Chroot é uma mudança de ponto de vista, não uma caixa."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é entrar sem chdir para a nova raiz. O diretório corrente continua do lado de fora, e qualquer caminho relativo com ponto ponto escapa. Esse erro aparece em código de inicialização de serviço até hoje, e é fácil de reproduzir: basta chamar chroot e esquecer o chdir que deveria vir logo depois."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é esquecer o que ficou montado. Um /proc dentro da jaula mostra os processos do host, um /sys mostra dispositivos, e um bind mount esquecido entrega o diretório inteiro. A jaula precisa ser construída com o que entra, não com o que sobra, e é por isso que ferramentas modernas montam a raiz do zero em vez de copiar a do host."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Rodar como root dentro da jaula e acreditar que a chamada de sistema basta.",
+        "Chamar chroot sem chdir para a raiz nova e deixar o diretório corrente fora.",
+        "Herdar descritores de arquivo do processo pai sem fechá-los na entrada.",
+        "Montar /proc, /sys ou um bind mount dentro da jaula e expor o host por eles."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o mesmo ataque nas duas cercas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Considere um serviço que abre o diretório /srv antes de entrar na jaula, para ler a configuração inicial. No chroot, esse descritor sobrevive: o processo chama fchdir, volta para /srv e sobe para /. O ataque tem três linhas e não explora nenhum bug de memória, só a ordem dos fatos. É o tipo de falha que revisão de código não pega, porque cada linha está correta isoladamente."
+    },
+    {
+      "type": "paragraph",
+      "text": "Na jail do FreeBSD, o mesmo serviço entra com a lista de descritores zerada e o diretório corrente fixado na raiz. O fchdir falha, o ponto ponto para na cerca e o processo continua sendo pid 1 de uma visão que só contém a si mesmo. A diferença entre os dois resultados não está no ataque: está em quem participa da decisão. No chroot, só a resolução de caminho; na jail, o kernel inteiro."
+    },
+    {
+      "type": "timeline",
+      "title": "Da raiz trocada à zona",
+      "items": [
+        {
+          "year": "1979",
+          "title": "chroot entra no Unix V7",
+          "text": "A chamada troca a raiz de um processo e dá origem ao primeiro isolamento de sistema de arquivos por software."
+        },
+        {
+          "year": "1982",
+          "title": "A ideia chega ao 4.2BSD",
+          "text": "Bill Joy leva a chamada para a linhagem BSD, de onde ela passa para o Solaris, o FreeBSD e o Linux."
+        },
+        {
+          "year": "1999",
+          "title": "FreeBSD Jails",
+          "text": "Poul-Henning Kamp junta raiz, rede e processos em uma estrutura só, fechando o escape por descritor herdado."
+        },
+        {
+          "year": "2004",
+          "title": "Solaris Zones",
+          "text": "A zona acrescenta limite de CPU e memória ao isolamento de caminhos, antecipando o que os cgroups fariam no Linux."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "chroot",
+          "text": "Chamada de sistema que troca a raiz usada na resolução de caminhos de um processo; não muda privilégios nem kernel."
+        },
+        {
+          "term": "jail",
+          "text": "Estrutura do FreeBSD que isola raiz, diretório corrente, rede e processos, e zera descritores herdados na entrada."
+        },
+        {
+          "term": "descritor de arquivo",
+          "text": "Referência a um arquivo ou diretório aberto; sobrevive à troca de raiz e é a porta do escape por fchdir."
+        },
+        {
+          "term": "namespace de montagem",
+          "text": "Isolamento do Linux que dá ao processo uma tabela de montagens própria, impedindo ver o que ficou fora da jaula."
+        },
+        {
+          "term": "zona",
+          "text": "Isolamento do Solaris que junta raiz, rede e processos com limite de consumo, o antecessor direto do container."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quem construiu a cerca",
+      "items": [
+        {
+          "name": "Unix V7",
+          "years": "1979",
+          "role": "Onde o chroot apareceu",
+          "text": "Trouxe a chamada que troca a raiz de um processo e abriu a linha de isolamento por sistema de arquivos."
+        },
+        {
+          "name": "Bill Joy",
+          "years": "1982",
+          "role": "Levou a ideia ao 4.2BSD",
+          "text": "A implementação no BSD disseminou a chamada para as linhagens seguintes, inclusive Linux e Solaris."
+        },
+        {
+          "name": "Poul-Henning Kamp",
+          "years": "1999",
+          "role": "Autor das jails do FreeBSD",
+          "text": "Percebeu que só a raiz não bastava e juntou rede, processos e descritores na mesma estrutura."
+        },
+        {
+          "name": "Solaris Zones",
+          "years": "2004",
+          "role": "Isolamento com limite de consumo",
+          "text": "Acrescentou CPU e memória ao pacote e mostrou que isolamento sem limite é meia solução."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Jails no FreeBSD",
+      "youtubeId": "nsgIJl5VKpg"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: o que exatamente o chroot troca no processo? Por que um descritor aberto antes da troca continua valendo depois? E o que a jail faz para que o mesmo ataque não funcione?"
+    }
+  ],
+  "namespaces-e-cgroups": [
+    {
+      "type": "lede",
+      "text": "Docker não inventou o container. Em 2007, quando o primeiro cgroup entrou no kernel do Linux, já era possível dar a um processo uma visão própria de processos, de rede, de hostname e de arquivos, e ainda limitar quanto ele consome. O que faltava era uma embalagem com nome comercial. Este bloco abre a embalagem e mostra os três parafusos: namespace, cgroup e overlayfs."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Namespace muda o que o processo enxerga: pids, rede, hostname, montagens, fila e uid.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "cgroup v2 limita quanto ele consome: cpu.max, memory.max e o OOM killer.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "OverlayFS empilha camadas de arquivo com lowerdir, upperdir e merged.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "As três peças juntas, sem mágica: um container é um processo com as três ligadas.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: fatiar o kernel em vez de fingir hardware"
+    },
+    {
+      "type": "paragraph",
+      "text": "O caminho da máquina virtual era fingir hardware. O caminho do [núcleo Linux](https://pt.wikipedia.org/wiki/N%C3%BAcleo_Linux) foi outro: manter um kernel só e convencer cada processo de que ele está sozinho. A primeira peça foi o namespace de montagem, em 2002, que deu a um processo uma tabela de montagens própria e resolveu de vez o problema do /proc montado dentro da jaula."
+    },
+    {
+      "type": "paragraph",
+      "text": "Entre 2006 e 2008 vieram as outras peças. O namespace de uts deu hostname próprio; o de ipc separou filas de mensagens e semáforos; o de pid fez o processo se enxergar como pid 1; o de rede deu interfaces e tabelas de rota próprias; o de usuário, em 2013, permitiu ser root dentro sem ser root fora. Cada um responde a uma pergunta diferente, e o container usa todos ao mesmo tempo."
+    },
+    {
+      "type": "paragraph",
+      "text": "O limite de consumo veio em paralelo, com outro nome. Em 2006, Paul Menage e Rohit Seth propuseram o control group, e a ideia entrou no kernel em 2008. A primeira versão tinha uma árvore por recurso, o que virou um pesadelo de gerenciar; a segunda, o [cgroups](https://pt.wikipedia.org/wiki/Cgroups) v2, chegou em 2016 com uma árvore só e limites proporcionais em vez de pesos."
+    },
+    {
+      "type": "paragraph",
+      "text": "Com as duas peças prontas, o resto foi embalagem. O LXC, em 2008, juntou namespaces e cgroups em uma ferramenta. O [Docker](https://pt.wikipedia.org/wiki/Docker), em 2013, acrescentou a imagem em camadas e o registro, e transformou uma receita de kernel em produto de desenvolvedor. A [virtualização](https://pt.wikipedia.org/wiki/Virtualiza%C3%A7%C3%A3o) por container não substituiu a de hardware: ela apenas escolheu outro ponto de corte."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: três perguntas, três mecanismos"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um namespace é um identificador que o kernel compara. Cada processo carrega um conjunto de ids, e toda chamada que lista algo (processos, interfaces, montagens, hostname) filtra pelo id daquele espaço. Chamar unshare cria ids novos e aponta o processo para eles; chamar clone faz o mesmo para um filho. O processo não ganha um kernel novo, ganha uma etiqueta nova."
+    },
+    {
+      "type": "paragraph",
+      "text": "Um cgroup é uma árvore de contabilidade. No v2 existe uma hierarquia única, e cada processo pertence a um nó. Os arquivos de controle ficam em /sys/fs/cgroup: cpu.max define cota e período, memory.max define o teto de memória, io.max define quantas operações de disco cabem por segundo. A memória é contada de forma hierárquica, então o pai soma o que os filhos usam."
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando a memória passa do teto, alguém precisa morrer, e o kernel não escolhe o culpado: escolhe a maior conta. Esse é o OOM killer, e ele é uma das razões pelas quais limite sem teste de carga engana. O processo menor sobrevive porque ocupa menos, não porque é inocente."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Docker-linux-interfaces.svg/960px-Docker-linux-interfaces.svg.png",
+      "alt": "Diagrama em camadas mostrando o Docker acima de bibliotecas e das interfaces do kernel Linux, incluindo cgroups e namespaces.",
+      "caption": "O diagrama oficial do Docker de 2014 é honesto: embaixo do nome comercial estão as interfaces do kernel. cgroups e namespaces não são detalhe de implementação, são o produto inteiro.",
+      "credit": "Maklaan, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Docker-linux-interfaces.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro mecanismo resolve arquivos, e o kernel o chama de [sistema de arquivos](https://pt.wikipedia.org/wiki/Sistema_de_arquivos) sobreposto. O overlayfs monta duas árvores como uma: lowerdir, que é somente leitura, e upperdir, que recebe as escritas. O ponto de montagem final é o merged. Ler um arquivo procura primeiro em cima e depois embaixo; escrever cria uma cópia em cima, o famoso copy-up. É assim que a imagem fica imutável e o container pode escrever sem tocar nela."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: montar o mini-container peça por peça"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira peça cabe em poucas linhas: criar ids novos e ver o que o processo passa a enxergar. O código abaixo imita o kernel com dois mapas, um de processos e outro de visões, e mostra por que o processo de dentro se acha pid 1 mesmo tendo um pid alto no host."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Namespace de pid: o mesmo processo tem dois numeros.\nconst host = { procs: [{ pid: 812, ns: 'host' }, { pid: 813, ns: 'host' }] };\nfunction unsharePid(proc) {\n  const ns = 'pid:' + host.procs.length;\n  proc.ns = ns;\n  proc.insidePid = host.procs.filter((p) => p.ns === ns).length + 1;\n  return proc;\n}\nconst meu = { pid: 814, ns: 'host', insidePid: 814 };\nunsharePid(meu);\nconsole.log('pid no host:', meu.pid, 'pid dentro:', meu.insidePid);\nconsole.log('quem ele ve:', host.procs.filter((p) => p.ns === meu.ns).length);"
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda peça é o teto. O cgroup não impede o processo de pedir memória; ele decide o que acontece quando a soma da subárvore passa do limite. O exemplo abaixo cobra 300 MB em um grupo com teto de 256 MB e mostra que o kernel mata quem tem a maior conta, não quem pediu por último."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// memory.max: o teto e do grupo, e o OOM escolhe a maior conta.\nconst cg = { limite: 256, contas: { 41: 100, 42: 200 } };\nfunction total() {\n  return Object.values(cg.contas).reduce((a, b) => a + b, 0);\n}\nfunction oomCheck() {\n  if (total() <= cg.limite) return null;\n  const pior = Object.entries(cg.contas).sort((a, b) => b[1] - a[1])[0];\n  delete cg.contas[pior[0]];\n  return pior[0];\n}\nconsole.log('total antes:', total());\nconsole.log('morto:', oomCheck(), 'total depois:', total());"
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira peça é a camada. O overlay guarda duas árvores e um conjunto de whiteouts, que são marcas de arquivo apagado. Ler procura em cima e depois embaixo; escrever cria a cópia em cima; apagar um arquivo que só existe embaixo cria um whiteout, porque não dá para apagar o que é somente leitura."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// OverlayFS em vinte linhas: lower somente leitura, upper recebe escrita.\nconst fs = { lower: { '/etc/os-release': 'ID=debian' }, upper: {}, whiteouts: {} };\nfunction read(path) {\n  if (fs.whiteouts[path]) return null;\n  return fs.upper[path] !== undefined ? fs.upper[path] : fs.lower[path];\n}\nfunction write(path, data) {\n  fs.upper[path] = data;\n  delete fs.whiteouts[path];\n}\nfunction remove(path) {\n  delete fs.upper[path];\n  if (fs.lower[path] !== undefined) fs.whiteouts[path] = true;\n}\nconsole.log('antes:', read('/etc/os-release'));\nwrite('/etc/os-release', 'ID=container');\nconsole.log('depois:', read('/etc/os-release'), 'lower intacto:', fs.lower['/etc/os-release']);\nremove('/etc/os-release');\nconsole.log('apagado:', read('/etc/os-release'), 'whiteout:', fs.whiteouts['/etc/os-release']);"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: a receita que virou produto"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro uso é empacotar. Uma imagem carrega o sistema de arquivos inteiro do serviço, e o runtime só precisa criar os namespaces e apontar o overlay para ela. Isso elimina a diferença entre a máquina do desenvolvedor e o servidor, porque as duas rodam a mesma árvore de arquivos, não a mesma receita de instalação."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo uso é dividir um host com segurança razoável. Em um servidor com trinta serviços, cada um com seu cgroup e seu namespace, um serviço que consome memória demais é morto sozinho em vez de derrubar o vizinho. O [Kubernetes](https://pt.wikipedia.org/wiki/Kubernetes) transforma isso em contrato: requests viram reserva, limits viram teto, e o escalonador escolhe o nó pelo requests."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro uso é o que mais cresceu: o namespace de usuário, que permite rodar tudo sem privilégio no host. Com ele, o processo é root dentro do container e ninguém fora. É a base dos containers rootless e da ideia de que um container comprometido não deve valer mais que um processo comum comprometido. A [chamada de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema) unshare é o que liga essa chave."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Empacotar um serviço com o sistema de arquivos exato que ele testou, sem receita de instalação.",
+        "Rodar vários serviços no mesmo host com teto de memória e de CPU por serviço.",
+        "Dar a cada serviço um hostname e uma rede próprios, sem comprar uma máquina virtual.",
+        "Rodar sem privilégio no host, usando um namespace de usuário para o root de dentro."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: a mágica que não existe"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é chamar container de máquina virtual leve. Não é: o kernel é compartilhado, e uma falha de kernel derruba todos os containers do host. A fronteira é boa para empacotar e mediana para segurança, e quem precisa de kernel isolado continua precisando de máquina virtual ou de microVM."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é confundir limite com reserva. memory.max diz até onde o processo pode ir, não que aquela memória estará disponível. Em um host sobrecarregado, o container respeita o teto e ainda assim passa fome. O Kubernetes separa os dois conceitos justamente por isso, e trocar um pelo outro é o erro de capacidade mais comum."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é a conta do copy-up. Toda escrita em um arquivo que veio da imagem copia o arquivo inteiro para a camada de cima, e um banco de dados rodando em overlay escreve muito. Por isso volumes existem: eles saem do overlay e vão para um diretório comum, sem cópia e sem camada."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Acreditar que container tem kernel próprio e isola falha de kernel do vizinho.",
+        "Tratar memory.max como reserva e prometer memória que o host não tem.",
+        "Rodar banco de dados no overlay e pagar copy-up a cada escrita.",
+        "Deixar o processo 1 do container sem tratar sinais e criar zumbis que ninguém coleta."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: três peças, um processo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Junte as três. O processo novo chama unshare com os seis tipos, entra como pid 1 do próprio espaço, recebe um cgroup com cpu.max de 100 e memory.max de 256 MB, e ganha um overlay cujo lower é a imagem e cujo upper é um diretório temporário. Nada disso é um comando novo: são quatro chamadas de sistema e um ponto de montagem."
+    },
+    {
+      "type": "paragraph",
+      "text": "O que o processo vê: ps com um único item, hostname próprio, uma interface de loopback e a raiz do overlay. O que o host vê: mais um processo, com pid alto, ocupando um nó da árvore de cgroups. A distância entre as duas visões é exatamente o produto que o Docker vende, e ela cabe em uma página de código quando você remove a embalagem."
+    },
+    {
+      "type": "timeline",
+      "title": "As peças que viraram container",
+      "items": [
+        {
+          "year": "2002",
+          "title": "Namespace de montagem",
+          "text": "O Linux 2.4.19 dá a cada processo uma tabela de montagens própria e resolve o vazamento do /proc dentro das jaulas."
+        },
+        {
+          "year": "2006",
+          "title": "cgroups entram no kernel",
+          "text": "A proposta de Paul Menage e Rohit Seth separa contabilidade de consumo do isolamento de visão, e a ideia é mesclada em 2008."
+        },
+        {
+          "year": "2008",
+          "title": "Namespace de rede e LXC",
+          "text": "O Linux 2.6.24 fecha o conjunto com rede própria, e o LXC junta namespaces e cgroups em uma ferramenta só."
+        },
+        {
+          "year": "2016",
+          "title": "cgroups v2",
+          "text": "A árvore única substitui as várias hierarquias da primeira versão e vira a base do container moderno."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "namespace",
+          "text": "Identificador que o kernel compara para filtrar o que um processo vê: pids, rede, montagens, hostname, fila e uid."
+        },
+        {
+          "term": "cgroup",
+          "text": "Nó de uma árvore única de contabilidade, onde cpu.max e memory.max limitam o consumo de um conjunto de processos."
+        },
+        {
+          "term": "overlayfs",
+          "text": "Sistema de arquivos que sobrepõe lowerdir somente leitura e upperdir de escrita em um ponto de montagem merged."
+        },
+        {
+          "term": "cpu.max",
+          "text": "Arquivo do cgroup v2 que define cota e período de CPU, o teto de tempo de processador por janela."
+        },
+        {
+          "term": "OOM killer",
+          "text": "Rotina do kernel que mata o processo de maior consumo quando a memória do grupo passa de memory.max."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quem abriu o motor",
+      "items": [
+        {
+          "name": "Linux 2.4.19",
+          "years": "2002",
+          "role": "Primeiro namespace",
+          "text": "Trouxe o namespace de montagem e mostrou que dava para isolar arquivos sem trocar de kernel."
+        },
+        {
+          "name": "Paul Menage e Rohit Seth",
+          "years": "2006",
+          "role": "Autores do control group",
+          "text": "Separaram contabilidade de consumo do isolamento de visão, criando a peça que faltava para limitar containers."
+        },
+        {
+          "name": "LXC",
+          "years": "2008",
+          "role": "A primeira embalagem",
+          "text": "Juntou namespaces e cgroups em uma ferramenta de containers de sistema, antes do Docker existir."
+        },
+        {
+          "name": "cgroups v2",
+          "years": "2016",
+          "role": "A árvore única",
+          "text": "Substituiu as hierarquias separadas por uma só, com limites proporcionais e contabilidade hierárquica."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Containers não existem: o que o Docker faz de verdade, byte a byte",
+      "youtubeId": "NN0Aqf2MpL8"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: o que um namespace muda e o que um cgroup limita? Por que o OOM killer escolhe o maior consumo e não o culpado? E por que um banco de dados não deve rodar na camada de escrita do overlay?"
+    }
+  ],
+  "dockerfile-por-dentro": [
+    {
+      "type": "lede",
+      "text": "Um Dockerfile de seis linhas pode gerar uma imagem de 1 GB ou de 20 MB, e a diferença quase nunca está no código da aplicação. Está em três decisões: em que ordem as instruções aparecem, o que entra na chave de cache de cada uma e o que fica no estágio final de um build. Este bloco mostra o construtor por dentro, com digest, tarball e a conta que ninguém faz."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Cada instrução vira uma camada, e a camada tem endereço: sha256 do conteúdo.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A chave de cache é pai mais instrução; o COPY inclui o hash dos arquivos.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Copy-on-write em execução: ler vem de baixo, escrever sobe para a camada de cima.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Multi-stage: o compilador fica no estágio jogado fora, e só o binário viaja.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: da receita de instalação ao tarball endereçado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Servidor dos anos 2000 era montado com uma receita. Você instalava o sistema, rodava o gerenciador de pacotes, copiava o código e configurava o serviço, tudo em ordem. Ferramentas como Puppet e Chef transformaram a receita em código, mas o problema continuou: a receita rodava contra um repositório que mudava sozinho, então dois builds da mesma receita davam resultados diferentes."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 2013, na PyCon, Solomon Hykes apresentou o [Docker](https://pt.wikipedia.org/wiki/Docker) com uma ideia diferente. Em vez de descrever como montar, o Dockerfile descrevia como derivar uma imagem a partir de outra, e o build executava cada linha guardando o resultado em uma camada. A receita virou dado, e o dado podia ser identificado por hash."
+    },
+    {
+      "type": "paragraph",
+      "text": "A padronização veio em 2015 com a Open Container Initiative, que separou o formato da imagem do produto que a construía. Hoje qualquer runtime lê o mesmo manifest, e o construtor pode ser o do Docker, o BuildKit, o Podman ou o kaniko. O que muda entre eles é a estratégia de cache, não o formato da camada."
+    },
+    {
+      "type": "paragraph",
+      "text": "A imagem é uma pilha de [sistema de arquivos](https://pt.wikipedia.org/wiki/Sistema_de_arquivos) em camadas. Cada camada é um [tar](https://pt.wikipedia.org/wiki/Tar_(computa%C3%A7%C3%A3o)) comprimido com o diff daquela instrução, e cada uma tem um digest calculado com [SHA-2](https://pt.wikipedia.org/wiki/SHA-2). O manifest lista os digests na ordem, e o runtime monta as camadas como um overlay na hora de rodar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: digest, cache e a ordem das linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O digest é o endereço do conteúdo. Se duas camadas têm o mesmo conjunto de arquivos, elas têm o mesmo sha256 e podem ser armazenadas uma vez só. É por isso que dez imagens diferentes compartilham 90 por cento do armazenamento: a base é literalmente o mesmo objeto, referenciado por dez manifests."
+    },
+    {
+      "type": "paragraph",
+      "text": "A chave do cache de build é outra coisa: é o hash do digest do pai com o texto da instrução. Isso significa que a mesma instrução, repetida sobre o mesmo pai, reaproveita a camada. E significa também que mudar uma linha invalida tudo o que vem depois, porque cada camada carrega o digest da anterior na sua própria chave."
+    },
+    {
+      "type": "paragraph",
+      "text": "O caso do COPY é especial e é a maior fonte de build lento. Para decidir se a camada bate no cache, o construtor precisa saber o hash dos arquivos copiados. Um COPY de uma pasta inteira, incluindo .git e node_modules, muda de hash a cada commit e arrasta o resto do build com ele."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Aahus_port_container_terminal.JPG/960px-Aahus_port_container_terminal.JPG",
+      "alt": "Pilhas de containers de várias cores no terminal de Aarhus, vistas de perto, com fileiras sobrepostas.",
+      "caption": "Pilhas de containers no terminal de Aarhus: a metáfora que o nome pegou. Na imagem, cada caixa se apoia na de baixo, mas na imagem real nenhuma delas carrega o digest da vizinha; é esse endereço por conteúdo que o Dockerfile constrói, camada por camada.",
+      "credit": "Jan Pešula, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Aahus_port_container_terminal.JPG"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em execução, as camadas viram um overlay. Ler um arquivo vem da camada onde ele foi criado; escrever copia o arquivo para a camada de escrita do container. Essa separação é o que permite a mesma imagem servir dez containers ao mesmo tempo, cada um com as suas escritas em um diretório temporário."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: montar a chave e medir o que engorda"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira peça é a chave de cache. O código abaixo isola a regra do algoritmo de hash, que no Docker real é o sha256: o que importa aqui é o que entra na conta. Repare que a instrução de RUN não carrega o estado do repositório, e a de COPY carrega o hash dos arquivos."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A chave de cache e pai + instrucao; no COPY entra o hash dos arquivos.\nfunction cacheKey(digest, parent, step) {\n  const files = step.op === 'COPY' ? JSON.stringify(step.files) : '';\n  return digest(parent + '|' + step.instr + '|' + files);\n}\nconst digest = (text) => 'h' + text.length; // o Docker usa sha256 aqui\nconst run = { op: 'RUN', instr: 'apt-get update' };\nconst copy = { op: 'COPY', instr: 'COPY app.py .', files: { 'app.py': 'v1' } };\nconsole.log(cacheKey(digest, 'scratch', run));\nconsole.log(cacheKey(digest, 'scratch', copy));\nconsole.log(cacheKey(digest, 'scratch', { ...copy, files: { 'app.py': 'v2' } }));"
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda peça é a conta que engana todo mundo. Apagar um arquivo em uma camada seguinte não devolve os bytes da camada anterior: cria um whiteout e mantém o custo. O tamanho da imagem é a soma do que cada camada acrescenta, e é por isso que limpar depois de instalar não resolve."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Remover numa camada seguinte nao devolve os bytes da anterior.\nconst camadas = [\n  { instr: 'RUN apt-get install', adds: { '/var/lib/apt/lists': 30000000 } },\n  { instr: 'RUN rm -rf /var/lib/apt/lists', adds: {}, removes: { '/var/lib/apt/lists': 30000000 } },\n];\nconst soma = (mapa) => Object.values(mapa).reduce((a, b) => a + b, 0);\nconst total = camadas.reduce((acc, c) => acc + soma(c.adds), 0);\nconsole.log('tamanho da imagem:', total);\nconsole.log('o que voce achou que economizou:', soma(camadas[1].removes));"
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira peça é o corte do multi-stage. O primeiro estágio tem compilador, cache de pacotes e fontes, e é jogado fora. O segundo copia só o binário e a biblioteca, com COPY --from. A imagem final não carrega nada do primeiro estágio, porque camada que não está no manifest não existe para o runtime."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Multi-stage: a imagem final so carrega as camadas do ultimo estagio.\nconst build = { compilador: 780000000, fontes: 20000000 };\nconst runtime = { binario: 18000000, libc: 2000000 };\nconst soma = (obj) => Object.values(obj).reduce((a, b) => a + b, 0);\nconst total = soma(build) + soma(runtime);\nconsole.log('estagio de build:', soma(build));\nconsole.log('imagem final:', soma(runtime));\nconsole.log('encolheu:', Math.round((1 - soma(runtime) / total) * 1000) / 10, 'por cento');"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: padrão, registro e cadeia"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro uso é reprodutibilidade. A imagem carrega o sistema de arquivos exato, com versões travadas, e o mesmo digest roda no seu notebook e no servidor. Quando alguém pergunta o que estava em produção, a resposta é um sha256, não uma data de deploy."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo uso é distribuição. Um registro guarda camadas por digest, então o push de uma imagem nova envia só as camadas que ainda não existem lá. É a mesma propriedade que faz o pull de uma versão nova ser rápido quando a base não mudou, e é a razão pela qual a ordem das instruções afeta o tempo de rede."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro uso é a cadeia de suprimentos. Assinatura de imagem, atestado de build e varredura de vulnerabilidade trabalham sobre o digest. Imagem distroless, sem shell e sem gerenciador de pacotes, reduz a superfície e o tamanho ao mesmo tempo. Tudo isso depende de o build ser determinístico o suficiente para o digest significar alguma coisa."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Garantir que o servidor rode o mesmo sistema de arquivos que passou no teste.",
+        "Enviar para o registro só as camadas que mudaram, economizando tempo e tráfego.",
+        "Assinar e verificar uma imagem pelo digest, não pelo nome da tag.",
+        "Reduzir a superfície de ataque usando uma base mínima, sem shell e sem gerenciador."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: o cache que envelhece e o segredo que fica"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é o RUN apt-get update sozinho. A chave de cache olha o texto da instrução, não o conteúdo do repositório. Se a camada está em cache, o build não atualiza a lista de pacotes, e o install seguinte pode pegar uma versão que não existe mais. A correção é juntar update, install e limpeza na mesma instrução."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é a ordem. COPY . . antes do install copia o código, invalida a chave e derruba o cache de tudo o que vem depois. Copiar primeiro só o arquivo de dependências, instalar, e só então copiar o código, mantém o cache do install por meses. A regra é simples: o que muda pouco vem antes."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o segredo. ARG e ENV ficam gravados no histórico da imagem, e um RUN que usa senha deixa o valor na camada. Apagar o arquivo na instrução seguinte não remove o byte do tarball anterior. Segredo entra por montagem temporária de build, nunca por instrução que grava no sistema de arquivos."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Deixar apt-get update em uma camada separada e usar cache de lista velha.",
+        "Copiar o projeto inteiro antes de instalar dependências e perder o cache.",
+        "Passar senha por ARG ou ENV e acreditar que ela desaparece do histórico.",
+        "Usar tag latest e descobrir na semana seguinte que o digest mudou sozinho."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: 1 GB para 20 MB em seis linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece com um Dockerfile de estágio único: base de imagem completa, instalação de compilador, cópia das fontes, build, e no fim um rm -rf na pasta de objetos. A imagem final tem 800 MB de compilador e 20 MB de fontes, porque o rm só criou um whiteout. Nada disso é recuperável depois: o que está na camada está na imagem."
+    },
+    {
+      "type": "paragraph",
+      "text": "Reescreva com dois estágios. O primeiro tem nome, compila e gera o binário. O segundo parte de uma base mínima e copia só o binário, com COPY --from. A imagem final tem 20 MB, o runtime não tem compilador nenhum e o digest muda só quando o binário muda. A conta que parecia otimização virou arquitetura, e o ganho foi de 97,6 por cento."
+    },
+    {
+      "type": "timeline",
+      "title": "Da receita ao manifest",
+      "items": [
+        {
+          "year": "2013",
+          "title": "Docker é apresentado na PyCon",
+          "text": "Solomon Hykes mostra o build em camadas e a ideia de imagem que se pode enviar e rodar em qualquer lugar."
+        },
+        {
+          "year": "2015",
+          "title": "Nasce a Open Container Initiative",
+          "text": "O formato de imagem e o runtime viram especificação aberta, separando o padrão do produto que o criou."
+        },
+        {
+          "year": "2017",
+          "title": "Multi-stage builds",
+          "text": "O Docker 17.05 permite nomear estágios e copiar só o artefato final, cortando a imagem pela raiz."
+        },
+        {
+          "year": "2023",
+          "title": "BuildKit vira padrão",
+          "text": "O construtor novo assume o lugar do antigo, com cache por conteúdo e execução paralela de instruções independentes."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "camada",
+          "text": "Tarball com o diff de uma instrução, guardado separadamente e referenciado pelo digest no manifest."
+        },
+        {
+          "term": "digest",
+          "text": "Endereço da camada, calculado como sha256 do conteúdo; é o que permite deduplicar e assinar."
+        },
+        {
+          "term": "cache de build",
+          "text": "Reaproveitamento de camadas quando pai e instrução coincidem, inclusive o hash dos arquivos no COPY."
+        },
+        {
+          "term": "multi-stage",
+          "text": "Build com vários estágios nomeados, onde a imagem final carrega só as camadas do último."
+        },
+        {
+          "term": "copy-on-write",
+          "text": "Estratégia de execução em que a escrita copia o arquivo para a camada de cima e deixa a imagem intacta."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quem desenhou o formato",
+      "items": [
+        {
+          "name": "Docker",
+          "years": "2013",
+          "role": "O build em camadas popularizado",
+          "text": "Trouxe a imagem com digest e o Dockerfile como receita executável, mudando a forma de empacotar software."
+        },
+        {
+          "name": "Open Container Initiative",
+          "years": "2015",
+          "role": "O padrão aberto",
+          "text": "Separou formato de imagem e runtime do produto, permitindo que qualquer construtor gerasse a mesma imagem."
+        },
+        {
+          "name": "BuildKit",
+          "years": "2017",
+          "role": "O construtor novo",
+          "text": "Trocou o cache por instrução por cache por conteúdo e executou em paralelo o que não depende entre si."
+        },
+        {
+          "name": "Distroless",
+          "years": "2017",
+          "role": "A base mínima",
+          "text": "Mostrou que tirar shell e gerenciador de pacotes da imagem final reduz tamanho e superfície de ataque."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Otimização de Imagens docker com Multi-Stage Build",
+      "youtubeId": "9zcV3TRv7K8"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: o que entra na chave de cache de um COPY e o que não entra na de um RUN? Por que apagar a pasta de build no fim não reduz a imagem? E o que o segundo estágio do multi-stage carrega do primeiro?"
+    }
+  ],
+  "serverless": [
+    {
+      "type": "lede",
+      "text": "Quando alguém diz que uma aplicação é serverless, o servidor continua existindo: ele só não é seu, e a conta chega por invocação em vez de por mês. A troca parece pequena e muda tudo, porque o custo deixa de ser capacidade e passa a ser comportamento. Este bloco mede o fenômeno que decide a fatura e a latência: o cold start."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "O servidor existe: o que muda é quem opera, quem escala e como a conta chega.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Isolamento por microVM: Firecracker e KVM em cerca de 125 ms, não um contêiner frio.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Cold start e reuso quente: a mesma função, duas latências na mesma série.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "A conta: requisição mais GB-segundo, e o ponto em que a VPS fixa ganha.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: de CGI ao pedido que liga a máquina"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1993, um servidor web executava um programa por requisição e devolvia a saída: era o CGI. Cada pedido pagava o custo de iniciar um processo do zero, e ninguém achava aquilo estranho. O problema era outro: o servidor era seu, e você pagava o hardware o mês inteiro, mesmo com a máquina parada de madrugada."
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira resposta foi a hospedagem compartilhada e, depois, a plataforma como serviço. Em 2007, o Heroku vendia exatamente a promessa de empurrar código sem cuidar de servidor, mas o dyno continuava ligado e a conta continuava mensal. O que faltava era a plataforma decidir sozinha quando ligar e quando desligar."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 2014, a Amazon anunciou o [AWS Lambda](https://pt.wikipedia.org/wiki/AWS_Lambda): você envia uma função, cadastra um evento e paga por invocação. Em 2018, a mesma empresa abriu o Firecracker, o hipervisor mínimo que roda cada função em uma microVM com arranque de cerca de 125 milissegundos. O modelo só ficou viável em escala porque o isolamento ficou barato."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [computação em nuvem](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_em_nuvem) já vendia máquina por hora. O serverless vendeu execução por milissegundo, e essa mudança de unidade é a novidade real. Ela obriga a pensar em custo por pedido, em latência de partida e em estado, porque não existe mais um processo vivo entre duas requisições."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: microVM, evento e o ciclo de vida de uma função"
+    },
+    {
+      "type": "paragraph",
+      "text": "O isolamento não é de contêiner comum. O Firecracker usa KVM para criar uma microVM por função, com kernel próprio e uma superfície mínima: sem dispositivo de rede emulado, sem BIOS, sem suporte a disco além do necessário. O custo de memória fica abaixo de 5 MB por microVM, e o arranque cabe em uma fração de segundo."
+    },
+    {
+      "type": "paragraph",
+      "text": "O ciclo de vida tem três estados. No cold start, a plataforma escolhe um host, cria a microVM, inicializa o runtime e carrega o código. No warm start, uma microVM já inicializada recebe a próxima invocação. Depois de alguns minutos sem uso, a microVM é descartada, e a próxima invocação volta a ser fria."
+    },
+    {
+      "type": "paragraph",
+      "text": "O evento é o contrato. A função não fica escutando: ela é chamada com um objeto JSON que descreve o que aconteceu, seja um arquivo novo no armazenamento, uma mensagem na fila, uma requisição HTTP ou um horário agendado. Quem enfileira e quem tenta de novo é a plataforma, não o seu código."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Coin_and_Card_Parking_Meters.jpg/960px-Coin_and_Card_Parking_Meters.jpg",
+      "alt": "Dois parquímetros pretos lado a lado em uma calçada, um deles com leitor de cartão.",
+      "caption": "O parquímetro é a metáfora exata: você não compra a rua nem o guarda, paga pelo tempo em que ocupa a vaga. No FaaS, a vaga é a microVM e o tempo é cobrado em milissegundos de execução e GB de memória.",
+      "credit": "Anônimo, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Coin_and_Card_Parking_Meters.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "A concorrência é o recurso que mais confunde. Cada função tem um limite de execuções simultâneas por conta e por região, e cada execução simultânea pode exigir uma microVM. Quando o tráfego sobe rápido, a plataforma abre instâncias novas em paralelo, e cada uma paga cold start. Concorrência provisionada existe para pagar por instâncias já aquecidas e tirar essa latência do caminho."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: simular chegadas, medir e comparar"
+    },
+    {
+      "type": "paragraph",
+      "text": "O simulador abaixo reproduz o essencial: uma lista de instâncias com o instante em que ficam livres e o instante em que foram usadas pela última vez. Um pedido encontra instância livre e recente, vira reuso quente; se não encontra e ainda cabe no pool, abre microVM nova e paga cold start; se o pool está cheio, espera na fila."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Simulador: reuso quente, cold start e fila em uma lista de instancias.\nconst BOOT = 125, INIT = 180, WARM = 3, TTL = 300000, POOL = 2;\nfunction run(pedidos) {\n  const inst = [];\n  let frios = 0;\n  for (const p of pedidos) {\n    let i = inst.findIndex((x) => x.livre <= p.at && p.at - x.usado <= TTL);\n    let inicio = p.at;\n    if (i < 0 && inst.length < POOL) { inst.push({ livre: 0, usado: 0 }); i = inst.length - 1; frios += 1; }\n    else if (i < 0) {\n      i = inst.reduce((m, x, k) => (x.livre < inst[m].livre ? k : m), 0);\n      inicio = Math.max(p.at, inst[i].livre);\n      if (inicio - inst[i].usado > TTL) frios += 1;\n    }\n    const custo = (i === inst.length - 1 && inst[i].usado === 0 ? BOOT + INIT : WARM);\n    inst[i].livre = inicio + custo + p.dur;\n    inst[i].usado = inst[i].livre;\n  }\n  return { frios, instancias: inst.length };\n}\nconsole.log(run([{ at: 0, dur: 50 }, { at: 1000, dur: 50 }]));\nconsole.log(run([{ at: 0, dur: 50 }, { at: 0, dur: 50 }, { at: 0, dur: 50 }]));"
+    },
+    {
+      "type": "paragraph",
+      "text": "A conta tem duas parcelas. A primeira é por requisição, uma fração de centavo por milhão. A segunda é por GB-segundo: a memória reservada, multiplicada pelo tempo arredondado para cima em milissegundos. Reservar 512 MB em vez de 128 MB não deixa a função quatro vezes mais rápida, mas deixa a conta quatro vezes maior se o tempo não cair."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Custo: requisicao mais GB-segundo. Memoria entra no preco, nao no speedup.\nconst POR_REQ = 0.0000002, POR_GB_S = 0.0000166667;\nfunction custo(requests, ms, mb) {\n  const gbS = requests * (Math.ceil(ms) / 1000) * (mb / 1024);\n  return Math.round((requests * POR_REQ + gbS * POR_GB_S) * 100000) / 100000;\n}\nconsole.log('1M x 200 ms em 512 MB:', custo(1000000, 200, 512));\nconsole.log('1M x 200 ms em 128 MB:', custo(1000000, 200, 128));\nconsole.log('1M x 50 ms em 512 MB:', custo(1000000, 50, 512));"
+    },
+    {
+      "type": "paragraph",
+      "text": "A comparação com a instância fixa depende da utilização. Uma máquina pequena custa cerca de 8,5 dólares por mês e entrega o mês inteiro. Se a função é chamada um milhão de vezes por mês, o FaaS custa menos de dois dólares. Se é chamada cinquenta milhões de vezes, o FaaS passa de noventa dólares e a instância fixa volta a ganhar, com a vantagem de não ter cold start."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O ponto de virada entre FaaS e instancia fixa, com a conta na mesa.\nconst POR_REQ = 0.0000002, POR_GB_S = 0.0000166667;\nfunction faas(requests, ms, mb) {\n  const gbS = requests * (Math.ceil(ms) / 1000) * (mb / 1024);\n  return requests * POR_REQ + gbS * POR_GB_S;\n}\nconst vm = 8.468;\nfor (const n of [1000000, 10000000, 50000000]) {\n  const f = faas(n, 200, 512);\n  console.log(n, 'FaaS:', Math.round(f * 100) / 100, 'VM:', vm, 'ganha:', f < vm ? 'faas' : 'vm');\n}"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: cola, pico e evento"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro uso é cola entre serviços. Redimensionar uma imagem quando um arquivo chega, gravar um registro de auditoria, disparar um e-mail: tarefas curtas, sem estado e acionadas por evento, que não justificam um servidor ligado. Aqui o FaaS é imbatível em custo e em operação, porque a fila e a repetição já vêm prontas."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo uso é pico imprevisível. Um formulário que recebe dez acessos por minuto e, de repente, dez mil em um minuto, não cabe em capacidade fixa sem pagar caro pela ociosidade. A plataforma abre instâncias em paralelo e a conta acompanha o tráfego. É a mesma razão pela qual [Kubernetes](https://pt.wikipedia.org/wiki/Kubernetes) escala horizontalmente, com uma diferença: no FaaS a escala desce a zero."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro uso é a [Amazon Web Services](https://pt.wikipedia.org/wiki/Amazon_Web_Services) como plataforma de eventos: armazenamento, fila, banco e função falam o mesmo vocabulário. O custo disso é acoplamento, e o preço aparece quando você quer sair. A porta de saída é manter a função pequena, com contrato claro, e testar localmente com o mesmo runtime."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Processar um arquivo que acabou de chegar no armazenamento, com fila e repetição prontas.",
+        "Responder a um pico imprevisível sem pagar capacidade ociosa no resto do dia.",
+        "Executar uma tarefa agendada de minutos por dia, em vez de manter um servidor ligado.",
+        "Ligar sistemas existentes com eventos, sem escrever um serviço dedicado para cada um."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: o servidor que volta pela porta dos fundos"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é a conexão de banco. Cada invocação pode abrir uma conexão nova, e mil invocações simultâneas abrem mil conexões. O banco não aguenta, e o sintoma aparece como timeout na função, não como erro de banco. A correção é pooler externo, conexão reaproveitada ou banco que aceita conexão por proxy."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é o cold start fora da média. O painel mostra latência média de 40 ms e o usuário sente 350 ms no primeiro acesso depois do almoço. Quem mede p95 e p99 vê o problema; quem olha média acha que está tudo bem. Concorrência provisionada resolve, mas custa como instância parada."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o limite de execução. Função tem tempo máximo, e o valor mais comum é 15 minutos. Uma importação de arquivo grande que passa disso morre no meio, com trabalho parcial e sem retomada automática. O desenho certo é fatiar a tarefa em mensagens menores e deixar a fila controlar o ritmo."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Abrir conexão de banco por invocação e derrubar o banco em uma rajada de tráfego.",
+        "Medir latência pela média e esconder o cold start que o usuário sente no p99.",
+        "Colocar tarefa de vinte minutos em uma função com limite de quinze.",
+        "Guardar estado em arquivo local e descobrir que a próxima invocação caiu em outra microVM."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: um milhão de pedidos, dois modelos"
+    },
+    {
+      "type": "paragraph",
+      "text": "Considere uma função de 200 ms e 512 MB, chamada um milhão de vezes por mês. O custo de requisição é 0,20 dólar e o de computação é 1,67, o que dá 1,87 no total. A instância fixa equivalente custa 8,47 e fica ociosa a maior parte do tempo. Nesse regime, o FaaS ganha por um fator de quatro, e não há dúvida sobre a escolha."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora multiplique a carga por cinquenta. O FaaS vai a 93,33 e a instância continua em 8,47, com a vantagem extra de não ter cold start e de manter conexão de banco aberta. O ponto de virada não é ideológico: é uma conta de multiplicação que muda de sinal quando o volume cresce. Arquiteto que não faz essa conta está escolhendo por moda."
+    },
+    {
+      "type": "timeline",
+      "title": "Do CGI à microVM",
+      "items": [
+        {
+          "year": "1993",
+          "title": "CGI padroniza o programa por requisição",
+          "text": "Cada acesso executa um processo novo, e o custo de partida passa a fazer parte da latência da web."
+        },
+        {
+          "year": "2007",
+          "title": "Heroku vende plataforma sem servidor",
+          "text": "O desenvolvedor empurra código e não cuida de máquina, mas o dyno continua ligado e a conta continua mensal."
+        },
+        {
+          "year": "2014",
+          "title": "AWS anuncia o Lambda",
+          "text": "A cobrança passa a ser por invocação e por GB-segundo, e a plataforma decide quando ligar e desligar a máquina."
+        },
+        {
+          "year": "2018",
+          "title": "Firecracker abre o código",
+          "text": "A microVM com arranque de cerca de 125 ms torna o isolamento multi-inquilino barato o suficiente para escala."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "cold start",
+          "text": "Primeira invocação em uma microVM nova: inclui boot, inicialização do runtime e carga do código."
+        },
+        {
+          "term": "warm start",
+          "text": "Invocação que reaproveita uma microVM já inicializada e paga só o tempo do código mais o overhead."
+        },
+        {
+          "term": "microVM",
+          "text": "Máquina virtual mínima com kernel próprio, usada para isolar cada função com arranque de fração de segundo."
+        },
+        {
+          "term": "GB-segundo",
+          "text": "Unidade de cobrança do FaaS: memória reservada multiplicada pelo tempo de execução arredondado."
+        },
+        {
+          "term": "concorrência provisionada",
+          "text": "Instâncias mantidas aquecidas e pagas mesmo sem tráfego, para tirar o cold start do caminho."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quem construiu o modelo",
+      "items": [
+        {
+          "name": "CGI",
+          "years": "1993",
+          "role": "O programa por requisição",
+          "text": "Mostrou que era possível executar código a cada acesso, e deixou claro o custo de iniciar um processo do zero."
+        },
+        {
+          "name": "Heroku",
+          "years": "2007",
+          "role": "Plataforma sem servidor",
+          "text": "Levou o desenvolvedor para fora da operação da máquina, mas manteve a cobrança mensal e o processo sempre ligado."
+        },
+        {
+          "name": "AWS Lambda",
+          "years": "2014",
+          "role": "FaaS como produto",
+          "text": "Trocou a unidade de cobrança de mês para invocação e GB-segundo, e criou o vocabulário que a área usa hoje."
+        },
+        {
+          "name": "Firecracker",
+          "years": "2018",
+          "role": "A microVM que tornou viável",
+          "text": "Reduziu o custo de isolamento a ponto de uma microVM por função ser mais barata que um contêiner frio."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Fomos enganados pelo \"serverless\"?",
+      "youtubeId": "fn9mI4Td5vo"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: por que a primeira invocação custa centenas de milissegundos e a segunda não? O que entra na conta de GB-segundo? E em que ponto uma instância fixa passa a ganhar do FaaS?"
+    }
+  ],
+  "finops-e-custos": [
+    {
+      "type": "lede",
+      "text": "A fatura de nuvem é o único documento que descreve a arquitetura inteira sem mentir. Cada réplica, cada zona atravessada, cada gigabyte que sai pela rede e cada hora de GPU parada aparece lá, com preço. Este bloco ensina a ler as cinco linhas que mais surpreendem em 2026 e a transformar a leitura em corte de custo."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Egress e tráfego entre zonas: o custo que cresce quando o produto dá certo.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "IOPS provisionado e GPU ociosa: você paga pelo teto, use ou não.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Log de alta cardinalidade: cada combinação de rótulo vira volume de ingestão.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo de compra: serverless, reservado e bare-metal mudam de vencedor com a utilização.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: da compra de servidor à conta por uso"
+    },
+    {
+      "type": "paragraph",
+      "text": "Até os anos 2000, capacidade era compra. Alguém aprovava um servidor, o servidor chegava em caixa, era instalado no rack e a conta aparecia uma vez, amortizada ao longo de anos. A [despesa de capital](https://pt.wikipedia.org/wiki/Despesa_de_capital) ficava longe do time que escrevia o código, e ninguém precisava pensar em custo por requisição."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 2006, a [Amazon Web Services](https://pt.wikipedia.org/wiki/Amazon_Web_Services) começou a vender capacidade por hora, e a [computação em nuvem](https://pt.wikipedia.org/wiki/Computa%C3%A7%C3%A3o_em_nuvem) transformou investimento em despesa operacional. A vantagem era enorme: ninguém precisava prever o pico com dois anos de antecedência. A desvantagem apareceu no mês seguinte, quando a fatura chegou com centenas de linhas que nenhum engenheiro sabia ler."
+    },
+    {
+      "type": "paragraph",
+      "text": "A disciplina nasceu dessa assimetria. Em 2019, um grupo de praticantes criou a FinOps Foundation, com a ideia de que custo é uma métrica de engenharia como latência e erro. Em 2020 a fundação passou para a Linux Foundation, e o vocabulário de previsão, alocação e otimização entrou no trabalho de plataforma."
+    },
+    {
+      "type": "paragraph",
+      "text": "O que o FinOps não é: uma planilha de cortes. A pergunta central é de valor, e ela é sempre a mesma. Cada real gasto compra latência, disponibilidade ou capacidade. Quando compra algo que ninguém pediu, é desperdício. Quando compra o que o produto precisa, é investimento, e cortar cegamente quebra o produto."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: as cinco linhas que surpreendem"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira linha é o egress, o tráfego que sai do provedor. Costuma ter franquia, algo como 100 GB por mês, e depois cobra por gigabyte. É a linha mais injusta porque cresce com o sucesso: quanto mais gente usa o produto, mais dado sai. Servir o mesmo conteúdo de uma CDN ou manter o tráfego dentro da mesma zona derruba a conta sem tocar no código."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é o tráfego entre zonas de disponibilidade. Cada [largura de banda](https://pt.wikipedia.org/wiki/Largura_de_banda) que atravessa a fronteira da zona custa por gigabyte nos dois sentidos, e microsserviços que conversam entre zonas pagam sem perceber. Colocar o par que mais conversa na mesma zona é uma decisão de arquitetura que aparece direto na fatura."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o IOPS provisionado. Discos de nuvem vendem desempenho como recurso separado: você escolhe quantas operações por segundo quer garantir e paga por isso, mesmo que o disco fique ocioso. Quem provisiona para o pico de uma madrugada de importação paga o ano inteiro por uma capacidade que usa algumas horas."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Desktop_with_laptop_and_calculator_%28Unsplash%29.jpg/960px-Desktop_with_laptop_and_calculator_%28Unsplash%29.jpg",
+      "alt": "Mesa de trabalho vista de cima, com notebook, calculadora e papéis ao lado de uma xícara.",
+      "caption": "A auditoria começa com uma planilha e uma calculadora, não com uma ferramenta cara. O que separa desperdício de investimento é a conta por linha, feita com o consumo real na mão.",
+      "credit": "Anônimo, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Desktop_with_laptop_and_calculator_(Unsplash).jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é a [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gráfico) ociosa. Hora de acelerador parada custa o mesmo que hora ocupada, e um treino que espera dados ou uma inferência que espera fila queimam dinheiro sem produzir nada. Medir utilização por média diária esconde o problema: o que interessa é a fração do tempo com o acelerador de fato ocupado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quinta é o log. A cobrança é por gigabyte ingerido, e o volume cresce com a cardinalidade, que é o número de combinações distintas de rótulos. Colocar identificador de requisição como rótulo cria uma série por pedido, e o volume explode sem que ninguém tenha escrito mais linhas de log."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: calcular a fatura e auditar o desperdício"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira peça é a linha de egress, com franquia. O código abaixo mostra o efeito da franquia e da zona: um terabyte que sai para a internet custa oitenta e três dólares, e o mesmo terabyte atravessando zonas custa dez. A diferença entre os dois caminhos é uma decisão de rede, não de código."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Egress com franquia e trafego entre zonas: dois precos para o mesmo GB.\nconst EGRESS = 0.09, FRANQUIA = 100, CROSS_AZ = 0.01;\nconst egress = (gb) => Math.max(0, gb - FRANQUIA) * EGRESS;\nconst crossAz = (gb) => gb * CROSS_AZ;\nconsole.log('1 TB para a internet:', egress(1024));\nconsole.log('4,3 TB entre zonas:', crossAz(4300));\nconsole.log('80 GB de saida:', egress(80));"
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda peça é a conta da GPU e do log. A GPU ociosa é uma multiplicação direta: horas vezes a fração parada vezes o preço da hora. O log é uma multiplicação de cardinalidade: séries vezes bytes por série, convertido para gigabyte. Nos dois casos, o número que importa é o que sobra depois de multiplicar, não o preço unitário."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// GPU ociosa e log de alta cardinalidade: duas multiplicacoes que assustam.\nconst GPU_HORA = 2.48, LOG_GB = 0.5;\nconst gpuOciosa = (horas, utilizacao) => horas * (1 - utilizacao) * GPU_HORA;\nconst logGb = (series, bytesPorSerie) => (series * bytesPorSerie) / 1e9;\nconsole.log('730 h com 38% de uso:', Math.round(gpuOciosa(730, 0.38) * 100) / 100);\nconsole.log('200 mil series de 50 KB:', logGb(200000, 50000), 'GB');\nconsole.log('custo de ingestao:', Math.round(logGb(200000, 50000) * LOG_GB * 100) / 100);"
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira peça é o modelo de compra. Pagar por hora só compensa quando a máquina é usada; o compromisso de um ano custa menos por hora, mas é pago mesmo nos meses ociosos; o bare-metal é um valor fixo que ganha quando a utilização é alta o bastante. A decisão certa depende da curva de uso, não do desconto anunciado."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Tres modelos, tres formas de pagar: a utilizacao decide o vencedor.\nconst POR_HORA = 0.0416, RESERVADO_HORA = 0.026, BARE_METAL = 25;\nfunction comparar(horas) {\n  const sobDemanda = horas * POR_HORA;\n  const reservado = 730 * RESERVADO_HORA;  // pago mesmo sem usar\n  const opcoes = [\n    ['on-demand', sobDemanda],\n    ['reservado', reservado],\n    ['bare-metal', BARE_METAL],\n  ].sort((a, b) => a[1] - b[1]);\n  return opcoes[0][0];\n}\nconsole.log('200 horas no mes:', comparar(200));\nconsole.log('mes inteiro:', comparar(730));"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: custo como métrica"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro uso é alocar. Sem etiqueta por time, produto e ambiente, a fatura é um número único e ninguém se sente dono dele. Com alocação, cada time vê o próprio custo e passa a tratar a linha como trata a latência: uma métrica que se acompanha toda semana, não uma surpresa de fim de mês."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo uso é o custo unitário. Dividir a conta pelo número de pedidos, de usuários ativos ou de transações transforma dólar em algo comparável ao longo do tempo. Se o produto cresce e o custo por pedido sobe, existe um problema de arquitetura mesmo que a receita cubra a conta."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro uso é a decisão de compra. Saber que a carga é estável permite reservar; saber que é imprevisível permite usar serverless e spot; saber que é alta e constante permite negociar bare-metal. O erro é decidir por moda, e o antídoto é a curva de utilização medida, não a estimada."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Alocar custo por time e por produto, com etiqueta em todo recurso criado.",
+        "Acompanhar o custo unitário por pedido, para separar crescimento de ineficiência.",
+        "Escolher entre reservado, sob demanda e bare-metal pela curva de utilização.",
+        "Cortar desperdício medido, como GPU parada e log com rótulo de alta cardinalidade."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: otimizar a linha errada"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é atacar a linha de computação porque é a maior. Em muitos produtos ela é a maior e a mais bem otimizada, enquanto o egress cresce mais rápido e ninguém olha. O corte certo é o que tem maior economia por esforço, e isso exige a conta por linha, não a intuição."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é comprar compromisso para carga que oscila. A instância reservada é barata por hora e cara por mês ocioso, então quem assina um ano para um serviço sazonal paga desconto e não usa. A regra prática é reservar a base estável e deixar o pico no modelo flexível."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é confundir economia de fatura com economia de negócio. Desligar a réplica que segurava a disponibilidade reduz a conta e aumenta o risco, e o custo do incidente não aparece no mesmo painel. Toda otimização precisa de um dono que responda pelo efeito no produto, senão vira transferência de custo para o cliente."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Cortar computação e ignorar egress, que cresce junto com o tráfego do produto.",
+        "Assinar reserva para carga sazonal e pagar por meses em que a máquina dorme.",
+        "Desligar redundância para reduzir a fatura e transferir o custo para o incidente.",
+        "Medir GPU pela média do dia e concluir que o acelerador está bem utilizado."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: uma fatura de 2.664 dólares"
+    },
+    {
+      "type": "paragraph",
+      "text": "A fatura do exemplo tem seis linhas: 30,37 de computação, 690 de armazenamento com 10 mil IOPS provisionados, 83,16 de egress, 43 de tráfego entre zonas, 1.810,40 de GPU e 8 de log. O total é 2.664,93. Só de olhar, a GPU parece o problema, mas é preciso separar o que é uso legítimo do que é desperdício medido."
+    },
+    {
+      "type": "paragraph",
+      "text": "A auditoria encontra quatro cortes: 1.122,45 de GPU parada em 62 por cento do mês, 455 de IOPS acima do pico medido, 43 de tráfego que podia ficar na mesma zona e 5 de log por rótulo de alta cardinalidade. São 1.625,45, ou 61 por cento da conta, sem tirar uma única funcionalidade do produto."
+    },
+    {
+      "type": "timeline",
+      "title": "Da compra de servidor à disciplina de custo",
+      "items": [
+        {
+          "year": "2006",
+          "title": "A nuvem vende capacidade por hora",
+          "text": "A despesa de capital vira despesa operacional, e o custo passa a acompanhar cada decisão de arquitetura."
+        },
+        {
+          "year": "2014",
+          "title": "O FaaS muda a unidade de cobrança",
+          "text": "Pagar por invocação e por GB-segundo torna o custo proporcional ao comportamento, não à capacidade."
+        },
+        {
+          "year": "2019",
+          "title": "Nasce a FinOps Foundation",
+          "text": "Praticantes formalizam previsão, alocação e otimização como um ciclo entre engenharia, finanças e produto."
+        },
+        {
+          "year": "2020",
+          "title": "A fundação entra na Linux Foundation",
+          "text": "A disciplina ganha governança aberta e o vocabulário de custo unitário se espalha pelas equipes de plataforma."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "egress",
+          "text": "Tráfego que sai do provedor, cobrado por gigabyte depois de uma franquia mensal pequena."
+        },
+        {
+          "term": "IOPS provisionado",
+          "text": "Desempenho de disco comprado como recurso separado e pago pelo teto, independentemente do uso."
+        },
+        {
+          "term": "cardinalidade",
+          "text": "Número de combinações distintas de rótulos de um log ou métrica; multiplica o volume ingerido."
+        },
+        {
+          "term": "custo unitário",
+          "text": "Conta total dividida por pedidos ou usuários, a métrica que separa crescimento de ineficiência."
+        },
+        {
+          "term": "instância reservada",
+          "text": "Compromisso de um ano com desconto por hora, pago mesmo nos meses em que a máquina fica ociosa."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quem transformou conta em disciplina",
+      "items": [
+        {
+          "name": "Amazon Web Services",
+          "years": "2006",
+          "role": "Capacidade por hora",
+          "text": "Trocou compra de servidor por aluguel e colocou a fatura dentro do ciclo de desenvolvimento."
+        },
+        {
+          "name": "AWS Lambda",
+          "years": "2014",
+          "role": "Cobrança por execução",
+          "text": "Levou a granularidade ao milissegundo e tornou custo proporcional ao comportamento do código."
+        },
+        {
+          "name": "FinOps Foundation",
+          "years": "2019",
+          "role": "A disciplina formalizada",
+          "text": "Organizou previsão, alocação e otimização em um ciclo com papéis claros entre as três áreas."
+        },
+        {
+          "name": "Linux Foundation",
+          "years": "2020",
+          "role": "Governança aberta",
+          "text": "Deu à disciplina um lar neutro e espalhou o vocabulário de custo unitário pelo mercado."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "O que é FinOps",
+      "youtubeId": "elL1ZNhIejw"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: por que o egress cresce quando o produto dá certo? O que a média diária esconde sobre a GPU? E por que a instância reservada pode sair mais caro que a sob demanda em uma carga sazonal?"
+    }
   ]
 }

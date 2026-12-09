@@ -91,10 +91,11 @@
   },
   "virtualizacao-containers": {
     "buildsOn": {
-      "en": "Uses process isolation and published ports to pack, kill and recreate.",
-      "pt": "Usa isolamento de processos e portas publicadas para empacotar, matar e recriar."
+      "pt": "Usa os três ajustes do bloco de namespaces e cgroups, o sistema de arquivos do Campo 6 e os processos do Campo 6 para montar a máquina virtual leve: o contêiner é um processo cercado, não um hipervisor inteiro.",
+      "en": "Uses the three adjustments from the namespaces and cgroups block, the Field 6 file system and Field 6 processes to assemble the lightweight virtual machine: the container is a fenced process, not a whole hypervisor."
     },
     "requires": [
+      "namespaces-e-cgroups",
       "sistemas-arquivos",
       "so-processos"
     ],
@@ -1334,8 +1335,8 @@
       "kubernetes-basico"
     ],
     "buildsOn": {
-      "pt": "Usa o Terraform do bloco anterior para declarar a conta, a rede e os recursos que a AWS executa.",
-      "en": "Uses the Terraform from the previous block to declare the account, network and resources AWS executes."
+      "pt": "Usa o cluster do bloco anterior como uma das cargas que a conta executa: identidade mínima, rede declarada e orçamento vigiado antes de ligar qualquer instância.",
+      "en": "Uses the cluster from the previous block as one of the workloads the account runs: least-privilege identity, declared network and a watched budget before switching on any instance."
     },
     "depth": 2
   },
@@ -1891,12 +1892,12 @@
   },
   "nuvem-multi-regiao": {
     "requires": [
-      "terraform-iac",
+      "serverless",
       "cloud-aws"
     ],
     "buildsOn": {
-      "pt": "Usa a conta e a VPC do bloco anterior para separar zonas, regiões e cópias de dados com RPO e RTO declarados.",
-      "en": "Uses the account and VPC from the previous block to separate zones, regions and data copies with declared RPO and RTO."
+      "pt": "Usa a função sem servidor e a conta AWS do bloco anterior para separar zonas, regiões e cópias de dados com RPO e RTO declarados, medidos em minutos de indisponibilidade por ano.",
+      "en": "Uses the serverless function and the AWS account from the previous blocks to separate zones, regions and data copies with declared RPO and RTO, measured in minutes of downtime per year."
     },
     "depth": 3
   },
@@ -1913,11 +1914,12 @@
   },
   "capstone-plataforma": {
     "requires": [
+      "finops-e-custos",
       "nuvem-multi-regiao"
     ],
     "buildsOn": {
-      "pt": "Junta a imagem, o cluster, a infraestrutura e a disponibilidade dos blocos anteriores num caminho de entrega operado por plataforma.",
-      "en": "Combines the image, cluster, infrastructure and availability from previous blocks into a delivery path operated as a platform."
+      "pt": "Junta a imagem, o cluster, a infraestrutura, a disponibilidade multi-região e a leitura da fatura do FinOps num caminho de entrega operado como plataforma interna.",
+      "en": "Combines the image, the cluster, the infrastructure, multi-region availability and the FinOps bill reading into a delivery path operated as an internal platform."
     },
     "depth": 3
   },
@@ -2706,12 +2708,13 @@
   },
   "containers-producao": {
     "requires": [
-      "docker-compose",
-      "virtualizacao-containers"
+      "dockerfile-por-dentro",
+      "virtualizacao-containers",
+      "docker-compose"
     ],
     "buildsOn": {
-      "pt": "Parte dos namespaces e cgroups do Campo 6 e do docker-compose do Campo 14 para transformar a imagem em artefato de produção.",
-      "en": "Builds on the namespaces and cgroups from Field 6 and the docker-compose from Field 14 to turn the image into a production artefact."
+      "pt": "Parte das camadas e do cache do Dockerfile por dentro, do contêiner do Campo 14 e do Compose para transformar a imagem em artefato de produção enxuto, reproduzível e auditável.",
+      "en": "Builds on Dockerfile layers and cache, the Field 14 container and Compose to turn the image into a lean, reproducible and auditable production artefact."
     },
     "depth": 2
   },
@@ -3640,6 +3643,66 @@
     "buildsOn": {
       "pt": "O bloco de tolerância a falhas mostrou o que fazer quando um serviço cai. Este mostra como descobrir qual serviço caiu, em qual requisição e por quê, sem reproduzir o problema na mão.",
       "en": "The fault tolerance block showed what to do when a service fails. This one shows how to discover which service failed, in which request and why, without reproducing the problem by hand."
+    },
+    "depth": 3
+  },
+  "cp40-virtualizacao": {
+    "requires": [
+      "sistemas-arquivos"
+    ],
+    "buildsOn": {
+      "pt": "O bloco de sistemas de arquivos mostrou o que um processo enxerga. Este mostra como o mesmo hardware pode ser visto por vários sistemas operacionais ao mesmo tempo, cada um achando que é dono dele.",
+      "en": "The file systems block showed what a process can see. This one shows how the same hardware can be seen by several operating systems at once, each one believing it owns it."
+    },
+    "depth": 2
+  },
+  "chroot-e-jails": {
+    "requires": [
+      "cp40-virtualizacao"
+    ],
+    "buildsOn": {
+      "pt": "O bloco do CP-40 mostrou como fingir hardware inteiro. Este mostra o caminho oposto, mais barato: manter o mesmo kernel e fingir apenas o sistema de arquivos, até o ponto em que a mentira não segura.",
+      "en": "The CP-40 block showed how to fake a whole piece of hardware. This one shows the opposite, cheaper path: keep the same kernel and fake only the file system, up to the point where the lie stops holding."
+    },
+    "depth": 2
+  },
+  "namespaces-e-cgroups": {
+    "requires": [
+      "chroot-e-jails"
+    ],
+    "buildsOn": {
+      "pt": "O bloco do chroot mostrou que trocar a raiz fecha uma porta e deixa outras. Este mostra as peças que o Linux criou para fechar todas: seis namespaces, um cgroup e uma camada de arquivos.",
+      "en": "The chroot block showed that swapping the root closes one door and leaves others. This one shows the pieces Linux created to close them all: six namespaces, one cgroup and a file layer."
+    },
+    "depth": 3
+  },
+  "dockerfile-por-dentro": {
+    "requires": [
+      "docker-compose"
+    ],
+    "buildsOn": {
+      "pt": "O bloco de Docker e Compose mostrou a ferramenta por fora, com imagem, container e volume. Este desce um nível e mostra o tarball, o digest e a chave de cache que decidem o tamanho e a velocidade do build.",
+      "en": "The Docker and Compose block showed the tool from the outside, with image, container and volume. This one drops a level and shows the tarball, the digest and the cache key that decide build size and speed."
+    },
+    "depth": 3
+  },
+  "serverless": {
+    "requires": [
+      "terraform-iac"
+    ],
+    "buildsOn": {
+      "pt": "O bloco de Terraform mostrou como declarar infraestrutura como código. Este mostra o modelo em que a maior parte da infraestrutura sai do seu código e vira uma tarifa por requisição e por segundo de execução.",
+      "en": "The Terraform block showed how to declare infrastructure as code. This one shows the model where most of the infrastructure leaves your code and becomes a tariff per request and per second of execution."
+    },
+    "depth": 3
+  },
+  "finops-e-custos": {
+    "requires": [
+      "nuvem-multi-regiao"
+    ],
+    "buildsOn": {
+      "pt": "O bloco de multi-região mostrou por que replicar custa latência e disponibilidade. Este mostra o preço: cada cópia, cada zona atravessada e cada gigabyte que sai pela rede aparecem na fatura com nome e sobrenome.",
+      "en": "The multi-region block showed why replicating costs latency and availability. This one shows the price: every copy, every crossed zone and every gigabyte leaving the network appears on the bill with a name."
     },
     "depth": 3
   }
