@@ -122,7 +122,17 @@ export interface FieldMeta {
  * antigos ganharam `predecessor`, `aiLab`, `asOf` e `rebuild` em JS (tabela de
  * processos, mesa de syscalls, CoW por página, CFS, pipe, mapa de endereços,
  * tabela de páginas, TLB com LRU, mmap, free list, corrida, mutex, grafo de
- * espera, devices, inode e /proc). O atlas fecha a rodada com 315 blocos.
+ * espera, devices, inode e /proc). B34 abre `controle-versao` por dentro e o
+ * leva de quatro para nove blocos, na ordem em que o histórico foi inventado:
+ * `diff-e-patch` (a mudança que viaja sozinha, 1974) abre o campo pagando o
+ * sistema de arquivos, `rcs-cvs-svn` mostra o servidor central e a branch como
+ * cópia de diretório, `bitkeeper-e-o-precedente` conta a briga de 2005 que
+ * gerou o Git, `mini-git` quita a promissória `mini-git-objeto` reconstruindo
+ * blob, tree e commit até o id bater com o do Git de verdade, e
+ * `git-bisect-e-historico` transforma o histórico em ferramenta de depuração.
+ * `primeiro-repositorio` passa a fechar o campo, depois de `comunidade-oss`.
+ * Os quatro blocos antigos ganharam `predecessor`, `aiLab`, `asOf 2026-12` e
+ * `rebuild` em JS, e o campo fecha a rodada com 320 blocos.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -671,15 +681,25 @@ export const FIELDS: FieldMeta[] = [
     level: 'core',
     unlockAfter: ['c5'],
     icon: '🌿',
-    blockIds: ['git-essencial', 'git-em-equipe', 'comunidade-oss', 'primeiro-repositorio'],
+    blockIds: [
+      'diff-e-patch',
+      'rcs-cvs-svn',
+      'bitkeeper-e-o-precedente',
+      'git-essencial',
+      'mini-git',
+      'git-em-equipe',
+      'git-bisect-e-historico',
+      'comunidade-oss',
+      'primeiro-repositorio'
+    ],
     pt: {
       name: 'Campo 17 — Controle de versão',
-      tagline: 'diff/patch → RCS → SVN → Git: o histórico como grafo, do comando ao time.',
+      tagline: 'diff/patch → RCS → SVN → Git: o histórico como grafo, do diff ao mini-Git.',
       milestone: '2005 · Git: o histórico vira grafo'
     },
     en: {
       name: 'Field 17 — Version control',
-      tagline: 'diff/patch → RCS → SVN → Git: history as a graph, from command to team.',
+      tagline: 'diff/patch → RCS → SVN → Git: history as a graph, from diff to mini-Git.',
       milestone: '2005 · Git: history becomes a graph'
     },
     cover: {

@@ -81398,5 +81398,1213 @@
       "title": "A tabela vale mais que a opinião",
       "text": "Rode as três cargas, imprima retorno e resposta em cada política e guarde o resultado. Quem tem a tabela discute política com número; quem não tem repete o que ouviu dizer, e normalmente ouviu dizer errado."
     }
+  ],
+  "diff-e-patch": [
+    {
+      "type": "lede",
+      "text": "Todo programador já mandou um arquivo chamado projeto_v2_final2.zip e já recebeu de volta um projeto_v2_final2_corrigido.zip. O [diff](https://pt.wikipedia.org/wiki/Diff) resolveu a primeira metade desse problema em 1974, descrevendo só o que mudou entre duas versões, e o patch resolveu a segunda em 1984, aplicando essa descrição num arquivo que já não é exatamente o original. Este bloco reconstrói os dois."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: a mudança que só existia na cabeça de quem mandou",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: LCS, hunks e o cabeçalho com dois intervalos",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: diff -u, patch e a tabela de LCS",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: revisão, listas de e-mail e git am",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do baralho de cópias ao ed script"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos anos 1970, um programa era um arquivo grande num sistema de arquivos recém-inventado, e duas pessoas trabalhando no mesmo arquivo trabalhavam em cópias. Mandar a versão inteira pelo correio eletrônico custava caro, e redigitar do outro lado introduzia erro que ninguém conseguia localizar depois. A pergunta era simples e não tinha resposta barata: como dizer o que mudou sem mandar tudo?"
+    },
+    {
+      "type": "paragraph",
+      "text": "O diff entrou na Quinta Edição do [Unix](https://pt.wikipedia.org/wiki/Unix), em 1974, escrito por Douglas McIlroy e James Hunt. A ideia era comparar linha por linha e produzir um script de edição para o [ed](https://pt.wikipedia.org/wiki/Ed_(Unix)), o editor de linha da época: em vez de descrever o arquivo novo, ele descrevia os comandos que transformavam o antigo no novo. O artigo de Hunt e McIlroy saiu em 1976, e o algoritmo ficou conhecido como Hunt e Szymanski."
+    },
+    {
+      "type": "paragraph",
+      "text": "O script do ed tinha um defeito prático: era uma lista de comandos de editor, não um documento que alguém pudesse ler e revisar. Em 1984, Larry Wall, o mesmo do Perl, escreveu o patch para aplicar a saída do diff de forma tolerante, procurando o contexto em vez de exigir a posição exata. A partir dali, a mudança virou um arquivo que se arquiva, se comenta e se reaplica, que é o que uma lista de discussão precisa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: a maior subsequência comum e o hunk"
+    },
+    {
+      "type": "paragraph",
+      "text": "O diff compara linhas, não bytes nem sintaxe. Primeiro ele acha a maior subsequência comum às duas versões, ou seja, o maior conjunto de linhas que aparece nas duas na mesma ordem. Tudo que sobra no arquivo antigo vira uma linha de menos, tudo que sobra no novo vira uma linha de mais, e o que ficou na subsequência vira contexto."
+    },
+    {
+      "type": "paragraph",
+      "text": "Um hunk é um bloco de mudanças com as linhas iguais em volta. O contexto é o que ancora o bloco no arquivo: sem ele, o patch teria de confiar no número da linha, e o número muda assim que alguém insere uma linha no topo. Com três linhas de contexto antes e depois, o patch encontra o lugar certo mesmo com deslocamento, e recusa o bloco quando o contexto não existe mais."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/5/57/MS_A_la_recherche_du_temps_perdu.jpg",
+      "alt": "Página de manuscrito com trechos riscados e correções escritas à mão nas margens",
+      "caption": "O ancestral humano do diff: o rascunho com trechos riscados e emendas na margem. O editor marcava o que sai e o que entra sobre uma base que os dois lados conhecem, que é exatamente o que um hunk faz com contexto.",
+      "credit": "Wikimedia Commons, manuscrito de Marcel Proust com correções, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:MS_A_la_recherche_du_temps_perdu.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O formato unificado escreve o cabeçalho como dois intervalos entre arrobas: o antigo, com o sinal de menos, o início e a quantidade de linhas, e o novo, com o sinal de mais, o início e a quantidade. O primeiro intervalo é do arquivo antigo, o segundo é do novo, e a quantidade é o número de linhas que o bloco cobre de cada lado. Quando a quantidade é zero, o início é a linha anterior ao ponto de inserção, e essa convenção é a origem de metade dos relatórios de bug de ferramenta de patch."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: comparar, aplicar e medir"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa compara dois arquivos com o diff de verdade e mostra o formato unificado. Os rótulos fixos existem para a saída ser sempre a mesma: sem eles, o diff escreve data e hora no cabeçalho e a sua captura de tela nunca casa com a do vizinho."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Etapa 3, parte 1: o diff -u de dois arquivos, com rótulos fixos.\nset -eu\npasta=$(mktemp -d)\ntrap 'rm -rf \"$pasta\"' EXIT\ncd \"$pasta\"\nprintf 'um\\ndois\\ntres\\nquatro\\n' > antigo.txt\nprintf 'um\\ndois\\nTRES\\nquatro\\ncinco\\n' > novo.txt\ndiff -u --label antigo.txt --label novo.txt antigo.txt novo.txt || true\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída tem nove linhas e conta uma história: o bloco começa na linha 1 e cobre quatro linhas do antigo e cinco do novo, tres sai, TRES entra, e cinco é acrescentado no fim. O sinal de menos e o de mais aparecem na ordem em que o arquivo antigo é lido, e é por isso que a remoção vem antes da inserção quando as duas acontecem no mesmo ponto."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa é a tabela que decide o diff. Cada célula guarda o tamanho da maior subsequência comum entre o sufixo do antigo e o sufixo do novo, e a partir dela o caminho de volta escolhe entre manter, remover e inserir. Com quatro e cinco linhas, a tabela cabe na tela e a conta fecha à mão."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A tabela de LCS: cada célula guarda o tamanho da maior subsequência comum\n// entre o sufixo do antigo e o sufixo do novo.\nconst antigo = ['um', 'dois', 'tres', 'quatro'];\nconst novo = ['um', 'dois', 'TRES', 'quatro', 'cinco'];\n\nconst t = Array.from({ length: antigo.length + 1 }, () => new Array(novo.length + 1).fill(0));\nfor (let i = antigo.length - 1; i >= 0; i -= 1) {\n  for (let j = novo.length - 1; j >= 0; j -= 1) {\n    t[i][j] = antigo[i] === novo[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);\n  }\n}\n\nconsole.log(`lcs = ${t[0][0]}`);\nconsole.log(`antigo tem ${antigo.length} linhas, novo tem ${novo.length}`);\nconsole.log(`edições mínimas = ${antigo.length + novo.length - 2 * t[0][0]}`);\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A leitura é direta: a maior subsequência comum tem três linhas, um, dois e quatro, e as três edições restantes são a remoção de tres e as inserções de TRES e de cinco. Todo diff é essa conta, com a diferença de que o real usa heurísticas para não gastar memória com arquivos de dez mil linhas."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Etapa 3, parte 2: o mesmo patch aplicado num arquivo com uma linha a mais.\nset -eu\npasta=$(mktemp -d)\ntrap 'rm -rf \"$pasta\"' EXIT\ncd \"$pasta\"\nprintf 'um\\ndois\\ntres\\nquatro\\n' > antigo.txt\nprintf 'um\\ndois\\nTRES\\nquatro\\ncinco\\n' > novo.txt\ndiff -u --label a/antigo.txt --label b/novo.txt antigo.txt novo.txt > mudanca.patch || true\nprintf 'cabecalho\\n' > copia.txt\ncat antigo.txt >> copia.txt\npatch --quiet -o aplicado.txt copia.txt mudanca.patch\ncat aplicado.txt\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro programa usa o patch de verdade num arquivo que ganhou uma linha no topo. O patch encontra o contexto uma linha abaixo do previsto, aplica o bloco e avisa o deslocamento; é essa tolerância que fez o patch vencer o script do ed. Se o contexto tivesse mudado, o bloco seria recusado em vez de aplicado no lugar errado, e essa recusa é a parte que protege o seu arquivo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: revisão, lista e git am"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira aplicação é a revisão de código. Toda tela de pull request mostra um diff unificado, com as linhas vermelhas e verdes no mesmo formato de 1974, e o revisor aprova exatamente aquele recorte. Quem entende o cabeçalho lê a mudança mais rápido e percebe quando o autor mexeu em mais coisa do que disse."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é o fluxo por e-mail, que continua vivo no kernel do [Linux](https://pt.wikipedia.org/wiki/Linux) e em projetos grandes. O comando `git format-patch` gera um diff unificado com metadados no topo, e o `git am` aplica o que chegou na caixa de entrada. É o patch de 1984 com mensagem de commit anexada, e nada mais."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o empacotamento de distribuição. Um pacote Debian é, em boa parte, uma sequência de patches aplicados sobre o código original, e a ferramenta que organiza isso se chama quilt. Quando você vê uma correção de segurança aplicada a um pacote de sistema, é bem provável que seja um arquivo de diff."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é qualquer sistema que precise transmitir versões. Backup incremental, sincronização de arquivos e até a compressão de atualização de aplicativo usam a mesma ideia: descrever a diferença em vez do todo. O algoritmo muda, a pergunta não."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre diferenças"
+    },
+    {
+      "type": "paragraph",
+      "text": "O diff é uma ferramenta honesta e uma péssima narradora. Ela mostra o que mudou e não mostra por quê, e as quatro armadilhas abaixo nascem dessa confusão entre mudança e intenção."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"o diff mostra a menor mudança possível\". Mostra uma das menores em número de linhas, escolhida pela LCS, e não necessariamente a que faz sentido. Mover um bloco aparece como remoção mais inserção.",
+        "\"se o patch aplicou, está certo\". O patch confirma que o contexto casou, não que o resultado compila nem que a lógica sobreviveu. Aplicar e rodar os testes são etapas diferentes.",
+        "\"quanto mais contexto, melhor\". Contexto grande reduz o risco de casar no lugar errado e aumenta o risco de o bloco não casar em lugar nenhum. Três linhas é o acordo que a prática encontrou.",
+        "\"renomear arquivo é uma linha\". Para o diff, renomear é apagar tudo e criar tudo de novo, porque ele compara conteúdo, não identidade. Quem detecta rename é o Git, com heurística própria."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é sobre o que se guarda. Guardar cópias inteiras é caro e não diz nada; guardar a diferença é barato e diz muito, mas depende de uma base combinada. Todo sistema de controle de versão é, no fundo, uma resposta a como manter essa base confiável."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o diff e o patch em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground tem quatro funções. `linhasDe` quebra o texto em linhas sem o vazio do fim, `diffLinhas` monta a lista de iguais, menos e mais a partir da LCS, `diffUnificado` agrupa em hunks com contexto e `aplicarPatch` procura o contexto no arquivo e aplica."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pela LCS e confira a tabela à mão em dois arquivos de quatro linhas. Depois chame `diffUnificado` com contexto 3 e com contexto 1, e veja o número de hunks mudar sem a mudança mudar. Em seguida aplique o patch ao mesmo arquivo e compare com o esperado, linha por linha."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por último quebre de propósito. Insira uma linha no topo e veja o patch ainda casar pelo deslocamento; troque uma linha de contexto e veja o hunk ser recusado com motivo. A recusa é o comportamento que você quer testar antes de confiar no seu aplicador: um patch que aplica sempre é um patch que corrompe arquivo em silêncio."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1974",
+          "title": "diff na Quinta Edição",
+          "text": "McIlroy e Hunt entregam o diff junto com a Quinta Edição do Unix, e a mudança deixa de ser um arquivo inteiro para virar uma lista de linhas."
+        },
+        {
+          "year": "1976",
+          "title": "O artigo que deu nome",
+          "text": "Hunt e McIlroy publicam o algoritmo que ficou conhecido pelo nome dos dois, e o diff passa a ter base formal em vez de heurística de tentativa."
+        },
+        {
+          "year": "1984",
+          "title": "patch, de Larry Wall",
+          "text": "Wall escreve o patch para aplicar a saída do diff procurando o contexto, e a mudança vira um arquivo que viaja sozinho e se aplica com tolerância a deslocamento."
+        },
+        {
+          "year": "2008",
+          "title": "O formato unificado na POSIX",
+          "text": "A POSIX.1 de 2008 inclui o modo unificado, e o cabeçalho com dois intervalos passa a ser o formato padrão que todo revisor de código reconhece."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "subsequência comum",
+          "text": "A maior sequência de linhas que aparece nos dois arquivos na mesma ordem. É o esqueleto que sobra depois de descartar as mudanças."
+        },
+        {
+          "term": "hunk",
+          "text": "O bloco de mudanças com as linhas de contexto em volta. Cada hunk tem um cabeçalho com o intervalo que ocupa em cada arquivo."
+        },
+        {
+          "term": "contexto",
+          "text": "As linhas iguais em volta da mudança. É o que ancora o hunk no arquivo e permite aplicar com deslocamento sem aplicar no lugar errado."
+        },
+        {
+          "term": "patch",
+          "text": "O arquivo que descreve a mudança e o comando que a aplica. Aplicar um patch exige que o contexto ainda exista no destino."
+        },
+        {
+          "term": "diff",
+          "text": "O comando que compara duas versões e o formato da saída que descreve as diferenças linha a linha, com os sinais de menos e mais."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Douglas McIlroy",
+          "years": "1932–",
+          "role": "diff e a caixa de ferramentas do Unix",
+          "text": "Escreveu o diff em 1974 e ajudou a definir a ideia de ferramenta pequena que faz uma coisa só e se combina por pipe."
+        },
+        {
+          "name": "Larry Wall",
+          "years": "1954–",
+          "role": "patch e Perl",
+          "text": "Escreveu o patch em 1984 para aplicar a saída do diff de forma tolerante, e transformou a mudança num objeto que se arquiva e se reenvia."
+        },
+        {
+          "name": "AT&T Bell Laboratories",
+          "years": "1925–",
+          "role": "Unix e as ferramentas de texto",
+          "text": "O laboratório onde diff, ed, grep e companhia nasceram, num ambiente em que compartilhar código entre máquinas diferentes era o problema do dia."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "04. Fazendo mudanças - usando diff - Git e Github na Vida Real",
+      "youtubeId": "mYsjDCTtpso"
+    },
+    {
+      "type": "callout",
+      "title": "A base combinada é o contrato",
+      "text": "O diff descreve a mudança contra uma base, e o patch aplica contra essa mesma base. Quando a base anda, o patch falha, e a falha é o aviso: alguém mudou o arquivo por baixo. Todo sistema de versão existe para manter essa base honesta."
+    }
+  ],
+  "rcs-cvs-svn": [
+    {
+      "type": "lede",
+      "text": "Três sistemas, vinte anos e um desenho só: existe um servidor com a versão boa e cada pessoa leva uma cópia para trabalhar. O [RCS](https://pt.wikipedia.org/wiki/Revision_Control_System) guardou o histórico de um arquivo, o [CVS](https://pt.wikipedia.org/wiki/CVS) levou esse arquivo para um servidor e o [SVN](https://pt.wikipedia.org/wiki/Subversion) trocou a revisão por arquivo por uma revisão do repositório inteiro. O bloco reconstrói os três para mostrar exatamente onde o modelo centralizado dói."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: cópias com data no nome e ninguém sabe qual é a boa",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: trava, delta reverso e revisão atômica",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: o mesmo commit no CVS e no SVN",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: o que o Git herdou e o que ele matou",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do diretório com data ao repositório com número"
+    },
+    {
+      "type": "paragraph",
+      "text": "No começo dos anos 1980, guardar versão era copiar o arquivo para um diretório chamado 1982-03-14 ou para um nome terminado em .bak. Cada cópia ocupava o espaço inteiro do arquivo, e a única forma de saber qual era a boa era perguntar para a pessoa que tinha feito a última alteração. O [RCS](https://pt.wikipedia.org/wiki/Revision_Control_System) apareceu em 1982, escrito por Walter Tichy em Purdue, com duas ideias que resolviam isso de uma vez: guardar só a diferença entre as versões e travar o arquivo enquanto alguém edita."
+    },
+    {
+      "type": "paragraph",
+      "text": "O RCS funcionava num diretório só, com um subdiretório RCS ao lado dos fontes. Isso bastava para um programador e não bastava para uma equipe: cada máquina tinha o seu cofre, e sincronizar dois cofres era trabalho manual. Em 1986, Dick Grune escreveu um conjunto de scripts de shell que conversava com o RCS do outro lado da rede, e chamou aquilo de CVS. A versão em C, de Brian Berliner, saiu em 1990 e virou o padrão das empresas por mais de uma década."
+    },
+    {
+      "type": "paragraph",
+      "text": "O CVS tinha um defeito de projeto que ninguém conseguiu remendar: o commit era por arquivo. Se três arquivos mudassem juntos e o terceiro falhasse, os dois primeiros entravam e o terceiro não, e o repositório ficava num estado que nunca existiu na máquina de ninguém. Em 2000, a CollabNet fundou o Subversion com a promessa de consertar o CVS sem mudar o jeito de trabalhar: revisão única para o repositório inteiro, commit atômico e a mesma cópia de trabalho no disco. A versão 1.0 saiu em 2004."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: trava, delta e atomicidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "O RCS tem um arquivo por documento versionado e guarda a revisão mais recente inteira, com os deltas das anteriores ao lado. O delta é reverso: para voltar da revisão 5 para a 4, o sistema aplica a diferença guardada, em vez de recompor a partir da 1. A vantagem é que a versão mais pedida, a atual, é lida sem aplicar nada. A trava garante que só um edita por vez, e quem chega depois espera ou desiste."
+    },
+    {
+      "type": "paragraph",
+      "text": "O CVS embrulha vários arquivos RCS num diretório remoto e deixa o cliente buscar uma cópia de trabalho. O commit é feito arquivo por arquivo, cada um com a sua revisão, e não existe operação que junte os três num passo só. É por isso que o CVS não tem commit atômico: quando o terceiro arquivo falha, os dois primeiros já subiram, e não há como desfazer sem edição manual."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Copyright_Card_Catalog_Files.jpg/1280px-Copyright_Card_Catalog_Files.jpg",
+      "alt": "Parede de fichários de madeira com milhares de gavetas de catálogo",
+      "caption": "O catálogo central: cada ficha diz onde está a cópia e quem responde por ela. Enquanto o catálogo é a autoridade, todos precisam ir até ele, e quando ele fecha ninguém sabe onde nada está. É a mesma dependência do servidor de CVS.",
+      "credit": "Wikimedia Commons, fichário do United States Copyright Office, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Copyright_Card_Catalog_Files.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O SVN muda a unidade de numeração. Em vez de cada arquivo ter a sua revisão, o repositório inteiro tem uma: o commit que mudou três arquivos criou a revisão 42, e a revisão 42 é o estado inteiro do projeto naquele instante. O cliente manda junto a revisão base em que estava trabalhando, o servidor confere se ela ainda é a atual e recusa o commit inteiro quando alguém chegou antes. É essa conferência que transforma o commit numa operação com tudo ou nada."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: a trava e o commit, lado a lado"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa é a trava do RCS em quinze linhas. Um mapa de arquivo para dono, uma checagem e uma mensagem. O terceiro comando é o mais instrutivo: o mesmo usuário que já tem a trava pode pedir de novo, e o sistema devolve sucesso, porque a trava é dele."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A trava do RCS: um arquivo, um dono por vez.\nconst travas = {};\n\nfunction checkout(arquivo, usuario) {\n  const dono = travas[arquivo];\n  if (dono && dono !== usuario) {\n    return `${usuario} recusado: ${arquivo} está com ${dono}`;\n  }\n  travas[arquivo] = usuario;\n  return `${usuario} reservou ${arquivo}`;\n}\n\nconsole.log(checkout('relatorio.c', 'ana'));\nconsole.log(checkout('relatorio.c', 'bia'));\nconsole.log(checkout('relatorio.c', 'ana'));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída mostra ana reservando, bia sendo recusada e ana reservando de novo sem drama. Trava é isso: não é permissão, é reserva. Quem tem a reserva edita, quem não tem espera, e o custo é que duas pessoas não trabalham no mesmo arquivo ao mesmo tempo nem quando querem coisas diferentes."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O mesmo commit de dois arquivos, no CVS e no SVN.\nconst revisao = { a: 1, b: 1 };\n\n// CVS: cada arquivo entra sozinho, e a base vencida só barra aquele arquivo.\nfunction commitCvs(mudancas) {\n  const aplicados = [];\n  const recusados = [];\n  for (const m of mudancas) {\n    if (m.base !== revisao[m.arquivo]) { recusados.push(m.arquivo); continue; }\n    revisao[m.arquivo] += 1;\n    aplicados.push(m.arquivo);\n  }\n  return { aplicados, recusados };\n}\n\n// SVN: uma revisão para o repositório inteiro, conferida antes de escrever.\nlet revisaoGlobal = 1;\nfunction commitSvn(base, mudancas) {\n  if (base !== revisaoGlobal) return { ok: false, revisao: revisaoGlobal };\n  for (const m of mudancas) revisao[m.arquivo] += 1;\n  revisaoGlobal += 1;\n  return { ok: true, revisao: revisaoGlobal };\n}\n\nconst cvs = commitCvs([\n  { arquivo: 'a', base: 1 },\n  { arquivo: 'b', base: 7 },\n]);\nconsole.log(`CVS: aplicou ${cvs.aplicados.join(',')} e recusou ${cvs.recusados.join(',')}`);\n\nconst svn = commitSvn(7, [{ arquivo: 'a' }, { arquivo: 'b' }]);\nconsole.log(`SVN: ok=${svn.ok} e a revisão continua ${svn.revisao}`);\nconsole.log(`estado final: a=${revisao.a} b=${revisao.b}`);\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa faz o mesmo commit de dois arquivos nos dois sistemas. No CVS, a entra e b é recusado, e o estado final fica com a=2 e b=1, um estado que ninguém tinha no disco. No SVN, a revisão base 7 não confere com a 1 do servidor, e o commit é recusado inteiro: nenhum arquivo se move. A diferença de uma linha no relatório é a diferença entre um projeto consistente e um projeto com metade da correção aplicada."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o que o Git herdou"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro legado é o commit atômico. Quando o [Git](https://pt.wikipedia.org/wiki/Git) entrou em cena, em 2005, ele manteve a ideia do SVN de que um commit é uma unidade, e foi além: o commit é um objeto com hash de conteúdo, e a árvore inteira é identificada por um número que ninguém escolhe. O que o Git matou não foi o commit atômico, foi a necessidade de um servidor para ter história."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo legado é a cópia de trabalho. A separação entre o que está no disco e o que está no repositório, com status no meio, é invenção do modelo centralizado e sobrevive inteira no Git, com os nomes de index e staging. Quem aprendeu SVN reconhece o fluxo, e a diferença está em onde o commit acontece."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro é o custo do modelo. No SVN, toda operação de histórico exige rede: log, blame e diff contra uma revisão antiga ficam lentos ou impossíveis no avião. Branch é uma cópia de diretório no servidor, e o merge precisa de uma propriedade especial para lembrar o que já foi mesclado. São exatamente as três dores que os sistemas distribuídos resolveram."
+    },
+    {
+      "type": "paragraph",
+      "text": "O quarto é a sobrevivência do SVN. Ele continua sendo usado onde o repositório é grande demais ou binário demais para o Git, como estúdios de jogos e empresas com décadas de histórico. Saber o modelo centralizado não é arqueologia: é ler o sistema que ainda roda em metade das empresas grandes."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre repositório"
+    },
+    {
+      "type": "paragraph",
+      "text": "As armadilhas deste bloco são todas de comparação entre modelos, e a mais comum é tratar a diferença como questão de gosto em vez de questão de garantia."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"CVS e SVN são a mesma coisa com nomes diferentes\". A diferença é a garantia: o CVS pode deixar o repositório pela metade, o SVN não. Tudo o mais é consequência disso.",
+        "\"trava é mais seguro que merge\". É mais simples de raciocinar e mais caro de operar: com trava, duas pessoas não editam o mesmo arquivo nem em trechos diferentes, e o projeto anda na velocidade de uma.",
+        "\"revisão por arquivo é mais granular, logo melhor\". Granularidade sem atomicidade é o pior dos mundos: você vê cada arquivo mudar e não consegue dizer qual conjunto de mudanças fazia sentido junto.",
+        "\"commit atômico é detalhe de implementação\". É a diferença entre uma revisão que compila e um estado que nunca existiu. Todo o resto, inclusive o bisect, depende disso."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é de arquitetura. Um sistema de versão é uma máquina de preservar invariantes, e o invariante mais básico é que uma revisão seja um estado coerente do projeto. O CVS não garante isso, o SVN garante enquanto você está online, e o Git garante em qualquer máquina, ao preço de você carregar a história inteira."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: os três modelos em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground tem sete funções. `criarRepo` monta o estado, `rcsCheckout` e `rcsCommit` implementam a trava e a revisão por arquivo, `criarDelta` e `aplicarDelta` fazem o delta reverso, `cvsCommit` aplica arquivo por arquivo e `svnCommit` confere a revisão base antes de escrever."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo caminho do RCS: peça a trava com ana, tente com bia e confira a recusa. Depois faça o commit de ana e verifique que a revisão subiu e que a trava foi liberada. Em seguida teste o delta: crie um delta do texto novo contra o antigo, aplique sobre o novo e veja o antigo voltar exatamente."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por fim compare os dois commits com uma base velha. O do CVS devolve a lista de aplicados e de rejeitados, e o estado final tem metade das mudanças. O do SVN devolve falso e não toca em nada. Rode os dois e guarde a saída: é a demonstração mais curta que existe da diferença entre os modelos."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1982",
+          "title": "RCS",
+          "text": "Walter Tichy entrega o RCS em Purdue, com trava por arquivo e delta reverso, e resolve o problema de guardar versões sem gastar o disco inteiro."
+        },
+        {
+          "year": "1986",
+          "title": "CVS em scripts",
+          "text": "Dick Grune publica os scripts de shell que põem o RCS do outro lado da rede, e o repositório deixa de ser um diretório local para virar um servidor."
+        },
+        {
+          "year": "1990",
+          "title": "CVS em C",
+          "text": "Brian Berliner reescreve o CVS em C, e a ferramenta vira o padrão das empresas por mais de uma década, com todas as limitações do commit por arquivo."
+        },
+        {
+          "year": "2000",
+          "title": "Subversion",
+          "text": "A CollabNet funda o Subversion para consertar o CVS sem mudar o fluxo de trabalho, com revisão global e commit atômico, e a versão 1.0 sai em 2004."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "revisão",
+          "text": "O número que identifica um estado do arquivo no RCS e do repositório inteiro no SVN. É o endereço a partir do qual você compara qualquer coisa."
+        },
+        {
+          "term": "trava",
+          "text": "A reserva exclusiva de um arquivo enquanto alguém edita. Garante que ninguém sobrescreva o outro, ao preço de ninguém trabalhar em paralelo."
+        },
+        {
+          "term": "delta reverso",
+          "text": "A diferença guardada do texto novo para o anterior, aplicada quando alguém pede a versão antiga. Economiza disco porque a versão atual fica inteira."
+        },
+        {
+          "term": "commit atômico",
+          "text": "O commit que entra inteiro ou não entra. É o que separa o SVN do CVS e o que garante que uma revisão seja um estado coerente do projeto."
+        },
+        {
+          "term": "cópia de trabalho",
+          "text": "A pasta no seu disco com a versão que você está editando, separada do repositório. O commit é o que transporta a mudança de uma para o outro."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "RCS",
+          "years": "1982–",
+          "role": "trava e delta reverso",
+          "text": "Um arquivo por documento, uma trava por vez e um delta que volta. É o ponto de partida de tudo o que veio depois."
+        },
+        {
+          "name": "CVS",
+          "years": "1986–2008",
+          "role": "o servidor central",
+          "text": "Levou o RCS para a rede e virou padrão das empresas, com commit por arquivo e todas as dores que isso implica."
+        },
+        {
+          "name": "Subversion",
+          "years": "2000–",
+          "role": "revisão global e atomicidade",
+          "text": "Prometeu consertar o CVS sem mudar o fluxo de trabalho, e entregou revisão por repositório e commit que entra inteiro ou não entra."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Sistema de Controle de Versões - Subversion (INPE)",
+      "youtubeId": "ht95YWmHkvQ"
+    },
+    {
+      "type": "callout",
+      "title": "Uma revisão, um estado",
+      "text": "O que separa CVS de SVN não é o menu nem o comando: é a garantia de que uma revisão representa um estado coerente do projeto. Guarde essa frase, porque ela é o critério para julgar qualquer sistema de versão, inclusive os distribuídos que vieram depois."
+    }
+  ],
+  "bitkeeper-e-o-precedente": [
+    {
+      "type": "lede",
+      "text": "Em abril de 2005, o kernel do Linux perdeu de uma vez o acesso à ferramenta que guardava o seu histórico, e a resposta foi escrever outra em cerca de dez dias. Este bloco conta por que o maior projeto de software livre do mundo dependia de um programa proprietário, o que o [BitKeeper](https://pt.wikipedia.org/wiki/BitKeeper) fazia que os sistemas anteriores não faziam, e o que exatamente o [Git](https://pt.wikipedia.org/wiki/Git) precisou resolver para ocupar o lugar dele."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: patch por e-mail e a ordem que ninguém guardava",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: a cópia central e a cópia completa",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: commit sem servidor e corrente que se confere",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: o que o Git herdou e o que ele mudou",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: o kernel que se organizava por e-mail"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando o [Linux](https://pt.wikipedia.org/wiki/Linux) apareceu, em 1991, o projeto não tinha repositório nenhum: cada colaborador mandava um patch por mensagem para a lista, e o [Linus Torvalds](https://pt.wikipedia.org/wiki/Linus_Torvalds) aplicava à mão no seu diretório. Isso funcionava porque o kernel era pequeno e porque quase todo mundo era o próprio Linus. Em poucos anos, o arquivo de fontes passou de alguns milhares para milhões de linhas, e o ritual continuou exatamente o mesmo."
+    },
+    {
+      "type": "paragraph",
+      "text": "A lista de discussão virou o escritório do projeto. Cada subsistema tinha um responsável que juntava os patches dos outros e mandava um pacote maior para cima, e quem revisava precisava lembrar qual patch veio antes de qual. Essa ordem não estava registrada em lugar nenhum. O patch é um texto que descreve uma diferença contra uma base; se a base andou, o patch não aplica, e o erro aparece como uma linha que não existe mais."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 2002, o kernel adotou o BitKeeper, criado por Larry McVoy e vendido pela BitMover. Era o primeiro sistema distribuído a rodar na escala de um kernel: cada desenvolvedor tinha o histórico inteiro na máquina, fazia commits sem rede e sincronizava quando quisesse. A licença era gratuita para quem desenvolvia software livre, com uma condição explícita: ninguém podia escrever uma ferramenta que lesse os repositórios do BitKeeper."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: a cópia central e a cópia completa"
+    },
+    {
+      "type": "paragraph",
+      "text": "O modelo que o [CVS](https://pt.wikipedia.org/wiki/CVS) e o [Subversion](https://pt.wikipedia.org/wiki/Subversion) vendiam era o cofre: existe um servidor com a versão boa e cada pessoa leva uma cópia de trabalho. Toda consulta ao histórico atravessa a rede, e o commit só existe depois que o servidor aceita. O [controle de versão](https://pt.wikipedia.org/wiki/Controle_de_versão) centralizado é simples de administrar e frágil de operar: sem servidor não há log, não há comparação com uma revisão antiga e não há commit."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Kohlepapier_der_Marke_Barock.jpg/960px-Kohlepapier_der_Marke_Barock.jpg",
+      "alt": "Pacote vermelho de papel-carbono da marca Barock, com os dizeres em alemão, espanhol e francês",
+      "caption": "Papel-carbono: a cópia era feita da cópia, e cada camada perdia nitidez. O modelo centralizado vive disso, uma cópia de trabalho que depende do original; o distribuído troca a folha por um clone com o histórico inteiro, que não perde nada.",
+      "credit": "Foto: Koffeeinist, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Kohlepapier_der_Marke_Barock.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O modelo distribuído inverte a posse. O clone não é uma cópia de trabalho, é outro repositório com todo o histórico, e o servidor passa a ser apenas um ponto de encontro entre iguais. Commit, log, comparação e criação de branch acontecem no disco local, sem pedir licença. O que exige rede é só o encontro: enviar o que você fez e buscar o que os outros fizeram enquanto você estava offline."
+    },
+    {
+      "type": "paragraph",
+      "text": "A troca tem um preço técnico. Se cada clone tem a história inteira, ninguém pode confiar no vizinho, e é aí que entra o snapshot identificado por conteúdo: cada estado do projeto ganha um nome calculado a partir do próprio conteúdo, e cada snapshot aponta para o nome do pai. Guardar o nome do pai e o nome do estado atual basta para provar que a corrente não foi remendada. A integridade deixa de ser uma promessa do servidor e vira uma conta que qualquer clone refaz na sua máquina."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: um commit sem servidor e uma corrente que se confere"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa mostra o commit local. O repositório é um mapa de snapshots, cada um com o pai, o autor, a mensagem e o estado inteiro dos arquivos. A impressão nasce do pai, do autor, da mensagem e dos arquivos ordenados por nome, então dois clones que fizeram o mesmo trabalho chegam ao mesmo nome, e mudar um byte muda o nome."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O commit é local: ninguém pede licença a servidor nenhum.\nfunction impressao(texto) {\n  let h = 0x811c9dc5;\n  for (const c of texto) {\n    h ^= c.charCodeAt(0);\n    h = Math.imul(h, 0x01000193) >>> 0;\n  }\n  return h.toString(16).padStart(8, '0');\n}\n\nconst objetos = {};\nfunction commit(pai, autor, mensagem, arquivos) {\n  const corpo = Object.keys(arquivos).sort().map((n) => `${n}:${arquivos[n]}`).join('\\n');\n  const id = impressao([pai || '(raiz)', autor, mensagem, corpo].join('\\n'));\n  objetos[id] = { pai, autor, mensagem, arquivos };\n  return id;\n}\n\nconst raiz = commit(null, 'ana', 'importa 2.6', { kernel: 'x', makefile: 'y' });\nconst filho = commit(raiz, 'bia', 'corrige escala', { kernel: 'x2', makefile: 'y' });\nconsole.log('raiz  ', raiz, objetos[raiz].pai);\nconsole.log('filho ', filho, objetos[filho].pai === raiz);\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare no que a função não faz: ela não pede rede, não pede permissão e não pergunta se o servidor está no ar. O commit é uma escrita local. O segundo programa faz a conta que no modelo central era trabalho do servidor: pegue um clone, mexa no conteúdo de um snapshot antigo e verifique a corrente. A adulteração aparece no snapshot exato em que o conteúdo deixou de bater com o nome."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o que o Git herdou"
+    },
+    {
+      "type": "paragraph",
+      "text": "O Git nasceu em abril de 2005 com três exigências que vêm direto da crise. A primeira é velocidade, porque o kernel aplicava centenas de patches por semana e o BitKeeper tinha acabado de sair. A segunda é integridade, porque um histórico que pode ser remendado não serve para revisar código de estranhos. A terceira é trabalho offline, porque os desenvolvedores do kernel estão espalhados e muitos trabalham em máquinas sem rede confiável."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A corrente que qualquer clone confere sozinho.\nconst objetos = {};\nfunction impressao(pai, arquivos) {\n  const corpo = Object.keys(arquivos).sort().map((n) => `${n}:${arquivos[n]}`).join('\\n');\n  let h = 0x811c9dc5;\n  for (const c of (pai || '-') + corpo) {\n    h ^= c.charCodeAt(0);\n    h = Math.imul(h, 0x01000193) >>> 0;\n  }\n  return h.toString(16).padStart(8, '0');\n}\nfunction gravar(pai, arquivos) {\n  const id = impressao(pai, arquivos);\n  objetos[id] = { pai, arquivos };\n  return id;\n}\n\nconst a = gravar(null, { main: 'um' });\nconst b = gravar(a, { main: 'dois' });\nconsole.log('corrente ok?', objetos[b].pai === a);\nobjetos[a].arquivos.main = 'mexido';\nconsole.log('impressao antiga ', a);\nconsole.log('impressao recalculada', impressao(null, objetos[a].arquivos));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O que o Git herdou do BitKeeper foi o modelo, não o código: repositório por pessoa, histórico inteiro no clone, branches baratas. O que ele acrescentou foi a transparência do formato. Os objetos são arquivos comuns em .git/objects, o cabeçalho é texto e o corpo depende do tipo, e qualquer pessoa pode abrir o banco com um catálogo de objetos. Essa escolha é o assunto do bloco do mini-Git, e é a razão de o Git ser tão fácil de reimplementar quanto de usar."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [GitHub](https://pt.wikipedia.org/wiki/GitHub), de 2008, mudou outra coisa: transformou o repositório distribuído em praça pública. O Git não precisava de servidor central para ter histórico, mas precisava de um lugar comum para a conversa, e o GitHub ocupou esse lugar sem tirar a autonomia dos clones. É por isso que distribuído nunca significou sem servidor na prática, só sem dependência do servidor para ter história."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre 2005"
+    },
+    {
+      "type": "paragraph",
+      "text": "As armadilhas deste bloco são de memória, não de mecanismo. A história do Git é contada tantas vezes em versão resumida que as datas e as causas se descolam do que aconteceu, e a versão resumida sempre parece mais limpa do que a verdadeira."
+    },
+    {
+      "type": "list",
+      "items": [
+        "o Git foi escrito em dez dias, logo é simples. A primeira versão era um conjunto de scripts que fazia commit e pouco mais; o Git de hoje tem quinze anos de remendos em cima de um núcleo que nasceu pronto.",
+        "o BitKeeper era o vilão da história. Ele era proprietário e restritivo, mas durante três anos foi a melhor ferramenta disponível para o kernel, e a adoção foi uma escolha consciente.",
+        "a licença caiu porque o kernel cresceu. Ela caiu porque alguém escreveu um cliente que lia repositórios do BitKeeper, o que a licença proibia. O gatilho foi técnico e a decisão foi comercial.",
+        "distribuído quer dizer sem servidor. Quer dizer sem dependência: o clone tem a história, então o servidor pode cair sem parar o trabalho. O encontro ainda precisa de um lugar comum.",
+        "patch por e-mail morreu. O kernel continua recebendo patch por e-mail até hoje, e o Git tem comandos dedicados a isso. O que morreu foi a ausência de histórico."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é sobre o custo da dependência. O kernel não quebrou por falta de ferramenta, quebrou por terceirizar o histórico para uma ferramenta que não era dele. A pergunta que fica não é qual é o melhor sistema de versão, e sim quem pode decidir se o meu histórico continua existindo. Em 2005 a resposta era uma empresa; depois disso, passou a ser o clone de cada pessoa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: reconstruir o modelo em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground tem oito funções. criarRepositorio monta o snapshot raiz, clonar copia o banco inteiro, commitLocal escreve o snapshot filho, caminhoDaHistoria anda de pai em pai, verificarIntegridade recalcula as impressões e sincronizar decide entre nada a fazer, avanço rápido, você está à frente e divergiu. precisaDeRede fecha a comparação com o modelo central."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo caminho do clone: crie um repositório, clone, faça um commit no clone e confira que o original não mudou de estado. Depois mexa no conteúdo de um snapshot antigo e rode verificarIntegridade: a conta quebra exatamente no snapshot adulterado, e o motivo diz qual impressão não bate. Por fim, sincronize dois clones que andaram por caminhos diferentes e leia a recusa, que é o mesmo aviso que o Git dá antes de pedir um merge."
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta de fechamento é a que o bloco inteiro prepara: se o snapshot é o estado inteiro e o nome é uma conta sobre ele, o que exatamente o Git guarda em disco quando você faz commit? A resposta está no bloco do mini-Git, e ela é mais simples do que parece: quatro tipos de objeto e um ponteiro que muda de lugar."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1991",
+          "title": "Linux 0.01",
+          "text": "Linus Torvalds publica o primeiro kernel e adota o patch por mensagem como forma de contribuição, o que funciona enquanto o projeto é pequeno."
+        },
+        {
+          "year": "2000",
+          "title": "BitKeeper",
+          "text": "A BitMover lança o BitKeeper, um sistema distribuído comercial com histórico completo em cada cópia e licença restritiva para uso gratuito."
+        },
+        {
+          "year": "2002",
+          "title": "O kernel adota",
+          "text": "Desenvolvedores do kernel ganham licença gratuita e passam a usar o BitKeeper, trocando a ordem contada na lista por um grafo de mudanças de verdade."
+        },
+        {
+          "year": "2005",
+          "title": "A licença cai",
+          "text": "Depois de alguém escrever um cliente que lia repositórios do BitKeeper, a licença gratuita é revogada e o Git nasce em abril, em cerca de dez dias."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "repositório distribuído",
+          "text": "O repositório que carrega o histórico inteiro na máquina de cada pessoa, em vez de guardá-lo só no servidor. É o que permite commit, log e branch sem rede."
+        },
+        {
+          "term": "clone",
+          "text": "A cópia completa de outro repositório, com todos os snapshots e referências. Não é cópia de trabalho: é um repositório inteiro que sabe de onde veio."
+        },
+        {
+          "term": "patch",
+          "text": "O texto que descreve uma diferença contra uma base. Aplica enquanto a base for a mesma; quando a base anda, o patch falha e a ordem das aplicações vira o problema."
+        },
+        {
+          "term": "snapshot",
+          "text": "O estado inteiro do projeto em um instante, guardado como um objeto e nomeado pelo próprio conteúdo. O commit aponta para o snapshot e para o snapshot do pai."
+        },
+        {
+          "term": "integridade",
+          "text": "A garantia de que o conteúdo guardado é o mesmo que foi nomeado. Em vez de confiar no servidor, cada clone recalcula as impressões e compara com os nomes."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "BitKeeper",
+          "years": "2000-2005",
+          "role": "o DVCS proprietário",
+          "text": "Primeiro sistema distribuído a rodar na escala do kernel. A licença gratuita para software livre durou três anos e caiu quando alguém leu os seus repositórios."
+        },
+        {
+          "name": "Git",
+          "years": "2005-",
+          "role": "o substituto em dez dias",
+          "text": "Nasceu com três exigências: velocidade, integridade e trabalho offline. Guarda snapshots nomeados por conteúdo, e é por isso que qualquer clone confere a corrente."
+        },
+        {
+          "name": "LKML",
+          "years": "1995-",
+          "role": "a lista onde os patches chegavam",
+          "text": "A lista de discussão do kernel foi o repositório de fato por quinze anos. Continua sendo o canal de revisão mesmo depois que o histórico saiu dela."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Como Linus Torvald virou o GOAT da Computação! | História do GIT",
+      "youtubeId": "4Ez7uCOImFo"
+    },
+    {
+      "type": "callout",
+      "title": "O que fica",
+      "text": "O kernel não trocou de ferramenta por gosto, trocou porque o histórico era de outra empresa. Guarde a pergunta, mais útil que a cronologia: quem pode decidir se o meu histórico continua existindo? Um clone completo é a resposta técnica, e foi ela que o Git transformou em padrão."
+    }
+  ],
+  "mini-git": [
+    {
+      "type": "lede",
+      "text": "O Git não guarda diferenças: guarda o estado inteiro de cada commit, dentro de objetos nomeados pelo próprio conteúdo, numa pasta que qualquer pessoa pode abrir. Este bloco abre a .git, mostra os quatro tipos de objeto e reconstrói o armazenamento em JavaScript até o id do seu blob bater com o id que o [Git](https://pt.wikipedia.org/wiki/Git) de verdade calcula."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: confiar no delta e no servidor para ter histórico",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: blob, tree, commit e referência",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: o id do blob e a árvore do diretório",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: cada comando vira um objeto",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: a decisão de não guardar diferenças"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em abril de 2005, quem escrevia o Git tinha uma exigência de velocidade que vinha do kernel: aplicar centenas de patches por semana sem que a conta crescesse. A solução antiga era guardar diferenças, e diferenças têm um defeito de projeto: para ler o estado de um arquivo qualquer você precisa aplicar todos os deltas anteriores na ordem certa. Quanto mais velho o projeto, mais caro ler o passado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A escolha do [Linus Torvalds](https://pt.wikipedia.org/wiki/Linus_Torvalds) foi guardar o estado inteiro e deixar que o disco cuide da redundância. Isso parece desperdício e não é, por causa de um detalhe: o objeto é nomeado pelo hash do conteúdo, então dois arquivos com o mesmo texto ocupam um objeto só, e uma árvore que não mudou é reaproveitada por dez commits seguidos. O espaço cresce com o número de conteúdos diferentes, não com o número de commits."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda escolha foi a imutabilidade. Um blob nunca muda de conteúdo, porque mudar o conteúdo muda o nome, e o nome é o endereço. Se nada muda, nada precisa ser travado, e o histórico deixa de ser um arquivo que se reescreve para virar um conjunto de arquivos que só cresce. A única coisa mutável no sistema é a referência, um ponteiro de texto com quarenta caracteres."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: quatro tipos e um cabeçalho"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo objeto mora em .git/objects, em duas letras de pasta e trinta e oito de arquivo, e todo objeto começa com o mesmo cabeçalho: o tipo, um espaço, o tamanho do corpo em bytes e um byte zero. O nome do arquivo é o SHA-1 do cabeçalho mais o corpo. Essa é a regra inteira, e ela vale para os quatro tipos."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/QR_code_for_mobile_English_Wikipedia.svg/500px-QR_code_for_mobile_English_Wikipedia.svg.png",
+      "alt": "Código QR quadrado em preto e branco, com os três quadrados de canto",
+      "caption": "Um código QR não tem nome escolhido por ninguém: o nome é o conteúdo, e qualquer leitor refaz a conta para saber se o desenho está inteiro. O objeto do Git funciona igual, só que o conteúdo é o texto do arquivo e o nome é o SHA-1.",
+      "credit": "Imagem: Brdall, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:QR_code_for_mobile_English_Wikipedia.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O blob é o mais simples: o corpo é o texto do arquivo, byte por byte, sem nome e sem permissão. A tree é a lista de um diretório, e cada entrada tem modo, nome e o id do filho escrito em vinte bytes crus, não em hexadecimal. O commit é texto: a linha tree com o id da árvore, uma linha parent por pai, author com nome e data, uma linha vazia e a mensagem. A referência é um arquivo de texto com um id dentro, e a HEAD é um arquivo que aponta para outra referência."
+    },
+    {
+      "type": "paragraph",
+      "text": "O índice, aquele arquivo .git/index que o git add atualiza, é a única estrutura fora do banco de objetos. Ele guarda o que está pronto para o próximo commit, e é por isso que add e commit são passos separados: o add escreve o blob e anota o id no índice, e o commit escreve a tree a partir do índice e depois o commit. Nada disso precisa de rede, e nada disso depende de um servidor estar no ar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: o id do blob e a árvore do diretório"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa monta o cabeçalho que o Git prepõe ao conteúdo. São três pedaços: o tipo, o tamanho do corpo em bytes e um byte zero. O detalhe que quebra a conta de quase todo mundo é o tamanho: ele conta bytes, não caracteres, então uma palavra com acento ocupa mais espaço do que parece. Errar esse número muda o cabeçalho e, com ele, o id inteiro."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O cabeçalho que o Git prepõe ao conteúdo antes de hashear.\nfunction corpo(tipo, texto) {\n  // O tamanho é em bytes, não em caracteres: acento conta dois.\n  const tamanho = new TextEncoder().encode(texto).length;\n  return `${tipo} ${tamanho}\\u0000${texto}`;\n}\n\nconsole.log(corpo('blob', 'hello\\n').replace('\\u0000', '<NUL>'));\nconsole.log(corpo('blob', 'ação').replace('\\u0000', '<NUL>'));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "No terminal, a conta fecha. O comando git hash-object não precisa de repositório com histórico nem de índice: ele lê o arquivo, monta o cabeçalho e devolve o id. Para o texto hello com quebra de linha, o resultado é ce0136 e o resto; para abc sem quebra, f2ba8f e o resto. É o mesmo número que o playground calcula, e é por isso que o teste de ouro deste bloco vale."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# O terminal devolve o mesmo id que a conta do bloco prevê.\ncd \"$(mktemp -d)\" && git init -q .\nprintf 'hello\\n' > a.txt\nprintf 'abc' > b.txt\ngit hash-object a.txt b.txt\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa mostra o outro detalhe que separa o Git de um banco de dados comum. Na tree, o id do filho não é guardado como quarenta caracteres: cada id vira vinte bytes crus, o que deixa a entrada menor e obriga quem lê a converter. Também é por isso que a árvore precisa ser lida com uma ferramenta, e não com um editor de texto."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A tree guarda o id do filho em vinte bytes crus, não em quarenta letras.\nconst id = 'ce013625030ba8dba906f756967f9e9ca394464a';\nconst crus = [];\nfor (let i = 0; i < id.length; i += 2) crus.push(parseInt(id.slice(i, i + 2), 16));\n\nconsole.log('caracteres no nome:', id.length);\nconsole.log('bytes guardados  :', crus.length);\nconsole.log('primeiros bytes  :', crus.slice(0, 4).join(' '));\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: cada comando vira um objeto"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com os quatro tipos na cabeça, os comandos do dia a dia deixam de ser mágica. O git add escreve um blob por arquivo e anota o id no índice. O git commit escreve uma tree a partir do índice, depois um commit com essa tree e o pai, e move a referência para o commit novo. O git branch cria um arquivo de quarenta bytes e o git checkout troca o conteúdo da HEAD, sem copiar arquivo nenhum."
+    },
+    {
+      "type": "paragraph",
+      "text": "O git cat-file serve para ler o banco por dentro: com -t mostra o tipo, com -s o tamanho e com -p o conteúdo formatado. O git hash-object calcula o id sem gravar nada, e o git ls-tree lista uma árvore como o sistema de arquivos listaria um diretório. São quatro comandos de inspeção, e todos os outros comandos são combinações deles."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [SHA-1](https://pt.wikipedia.org/wiki/SHA-1) é o nome usado desde 2005, e a escolha tem uma consequência de 2017: dois arquivos diferentes podem, em teoria, gerar o mesmo hash. O Git reage a isso comparando o conteúdo quando encontra uma colisão e recusando o objeto; a versão 2.29 em diante também sabe trabalhar com SHA-256. Para quem está aprendendo, o importante é separar as duas funções: o hash é endereço e prova de integridade, não é senha e não foi escolhido para resistir a um ataque de força bruta."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre armazenamento"
+    },
+    {
+      "type": "paragraph",
+      "text": "As armadilhas deste bloco aparecem no primeiro dia de uso e voltam em toda entrevista de emprego. Todas nascem de confundir o que o Git guarda com o que o disco guarda."
+    },
+    {
+      "type": "list",
+      "items": [
+        "o Git guarda diferenças. Ele guarda snapshots; o que existe de delta é a [compressão](https://pt.wikipedia.org/wiki/Compressão_de_dados) do packfile, que agrupa objetos parecidos para ocupar menos disco e não muda o id de nada.",
+        "mesmos arquivos, mesmo commit. O commit inclui a árvore, os pais, o autor e a data, então dois commits com o mesmo conteúdo e pais diferentes têm ids diferentes, mesmo que o diff seja vazio.",
+        "branch é uma cópia dos arquivos. A branch é um arquivo de texto com quarenta caracteres dentro, e o custo de criar mil branches é o custo de criar mil arquivos pequenos.",
+        "hash quebrado, Git quebrado. O SHA-1 tem colisão conhecida desde 2017, e o Git responde comparando conteúdo e recusando o objeto. O modelo sobrevive à função; o que não sobrevive é a confiança cega."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é sobre onde mora a garantia. Num sistema que guarda diferenças, a garantia mora no servidor que aplica os deltas em ordem. Num sistema que guarda objetos nomeados por conteúdo, a garantia mora na conta que qualquer clone refaz. É por isso que o Git consegue ser ao mesmo tempo mais simples de auditar e mais difícil de adulterar em silêncio."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o mini-Git em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground tem dez funções. hashObject escreve o blob com o cabeçalho, writeTree ordena as entradas e monta o corpo binário, commitTree escreve o texto do commit e move a referência, log anda de pai em pai, e caminhoDe devolve o endereço do arquivo dentro de .git/objects. contarObjetos mostra a deduplicação acontecendo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo teste de ouro: hashObject com o texto hello e quebra de linha precisa devolver ce0136 e o resto. Se sair diferente, imprima o tamanho do corpo e o cabeçalho e compare com o que o git cat-file mostra no terminal. Depois monte a árvore dos três arquivos do exemplo e confira o id contra o do Git de verdade, que é 4a6357 e o resto."
+    },
+    {
+      "type": "paragraph",
+      "text": "O último passo é o commit: escreva um commit sem pai, depois outro apontando para ele, e leia o log de trás para a frente. A pergunta de fechamento é sobre o custo: se cada commit guarda a árvore inteira, por que um repositório de dez anos não tem dez anos de espaço? A resposta está no packfile, e o próximo bloco usa o grafo que esses objetos formam."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1979",
+          "title": "Árvore de hash",
+          "text": "Ralph Merkle patenteia a árvore de hashes, em que cada nó resume os filhos e o topo prova o conjunto inteiro sem revelar o conteúdo."
+        },
+        {
+          "year": "2003",
+          "title": "Monotone",
+          "text": "O Monotone começa a usar objetos nomeados por conteúdo num sistema de versão, anos antes do Git, e mostra que o modelo cabia num projeto pequeno."
+        },
+        {
+          "year": "2005",
+          "title": "Git",
+          "text": "Linus Torvalds escolhe snapshots e objetos imutáveis para o Git, com o argumento de velocidade: ler o passado não pode custar aplicar todos os deltas."
+        },
+        {
+          "year": "2017",
+          "title": "Colisão do SHA-1",
+          "text": "Pesquisadores publicam dois PDFs com o mesmo SHA-1, e o Git passa a comparar conteúdo ao encontrar colisão, além de ganhar suporte a SHA-256."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "objeto",
+          "text": "A unidade de armazenamento do Git: um arquivo em .git/objects nomeado pelo SHA-1 do cabeçalho mais o corpo. Existem quatro tipos, e todos seguem a mesma regra."
+        },
+        {
+          "term": "blob",
+          "text": "O objeto que guarda o texto de um arquivo, sem nome e sem permissão. Dois arquivos com o mesmo conteúdo compartilham o mesmo blob, e é isso que segura o disco."
+        },
+        {
+          "term": "tree",
+          "text": "O objeto que representa um diretório: uma lista ordenada de modo, nome e id do filho. A tree não sabe onde ela mesma está montada, só o que tem dentro."
+        },
+        {
+          "term": "commit",
+          "text": "O objeto que junta uma tree, os pais, o autor e a mensagem. Como o texto todo entra no hash, mudar a mensagem muda o id e invalida os filhos."
+        },
+        {
+          "term": "referência",
+          "text": "O ponteiro mutável que aponta para um commit, guardado como texto em .git/refs. A HEAD é uma referência que aponta para outra referência."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Ralph Merkle",
+          "years": "1979-",
+          "role": "a árvore de hashes",
+          "text": "Descreveu a estrutura em que cada nó resume os filhos. O Git aplica a mesma ideia ao diretório: a tree resume os blobs e o commit resume a tree."
+        },
+        {
+          "name": "Git",
+          "years": "2005-",
+          "role": "o armazenamento endereçado",
+          "text": "Quatro tipos de objeto e uma referência mutável. O formato é aberto e cabe numa tela, e é por isso que existe mais de uma reimplementação dele."
+        },
+        {
+          "name": "SHA-1",
+          "years": "1995-",
+          "role": "o nome dos objetos",
+          "text": "A função que transforma o objeto em quarenta caracteres. Foi escolhida por velocidade em 2005 e ganhou suporte a SHA-256 depois da colisão de 2017."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Git do zero: o que acontece de verdade num commit",
+      "youtubeId": "z8bs7lCxS3s"
+    },
+    {
+      "type": "callout",
+      "title": "O que fica",
+      "text": "Abra a pasta .git de qualquer repositório seu e rode git cat-file -p no id de um commit. O que aparece é exatamente o formato que este bloco reconstrói: uma tree, zero ou mais pais, um autor, uma data e a mensagem. Se você consegue ler isso, o Git deixou de ser uma caixa-preta."
+    }
+  ],
+  "git-bisect-e-historico": [
+    {
+      "type": "lede",
+      "text": "Um bug aparece na versão de hoje, o histórico tem mil commits e o culpado é exatamente um. O git bisect transforma essa caçada em dez testes, o reflog guarda o que um rebase largou e o [grafo](https://pt.wikipedia.org/wiki/Git) explica por que as duas coisas funcionam. Este bloco usa o histórico como ferramenta de [depuração](https://pt.wikipedia.org/wiki/Depuração), não como arquivo morto."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: testar versão por versão até o bug sumir",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: o invariante bom e ruim, o reflog e a coleta",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: dez testes em mil commits e o resgate",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: blame, rebase e o copiloto",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: a caçada que virou busca"
+    },
+    {
+      "type": "paragraph",
+      "text": "Durante muito tempo, achar a versão que introduziu um defeito foi trabalho de paciência. Baixava-se a versão anterior, compilava-se, testava-se, e o bug continuava lá; repetia-se até o bug desaparecer. Aí o culpado estava entre duas versões vizinhas, e a comparação das duas árvores era feita a olho. Um problema de trinta minutos de compilação por tentativa virava uma tarde inteira de tentativas."
+    },
+    {
+      "type": "paragraph",
+      "text": "O algoritmo que resolve isso é mais velho que o computador moderno: a [busca binária](https://pt.wikipedia.org/wiki/Busca_binária) foi publicada em 1957 e serve para qualquer sequência ordenada. A condição de uso é uma só: o predicado precisa ser monotônico. Se o bug está presente de um ponto em diante e ausente antes dele, testar o meio descarta metade da faixa de uma vez, e a faixa encolhe pela metade a cada teste."
+    },
+    {
+      "type": "paragraph",
+      "text": "O que faltava não era o algoritmo, era a estrutura de dados. Uma sequência de versões só é ordenada se existir uma linha única, e qualquer merge quebra a linha. O Git resolveu isso em 2005, nos primeiros meses do projeto, com o comando bisect: em vez de andar numa fila, ele anda no grafo, contando quantos commits cada lado contém, e a metade descartada é sempre a metade certa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o invariante, o reflog e a coleta"
+    },
+    {
+      "type": "paragraph",
+      "text": "O bisect guarda dois pontos: um commit que se sabe bom e um que se sabe ruim. Enquanto a distância entre eles passar de um, ele escolhe um commit do meio, pede o teste e move uma das pontas. O número de testes é o teto do logaritmo na base dois do tamanho da faixa, então mil e vinte e quatro commits custam no máximo dez testes, e um milhão custa vinte. O valor não vem de sorte, vem de cada teste descartar metade."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Directed_acyclic_graph_example.svg/1280px-Directed_acyclic_graph_example.svg.png",
+      "alt": "Grafo dirigido acíclico com oito nós numerados e setas apontando para baixo",
+      "caption": "Um grafo dirigido acíclico: as setas nunca voltam e não existe ciclo. O histórico do Git é exatamente isto, com cada seta apontando para o pai, e é por isso que o bisect consegue contar metades em vez de andar numa fila.",
+      "credit": "Imagem: Dimitris131, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Directed_acyclic_graph_example.svg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O teste pode ser automatizado, e é aí que o comando deixa de ser cerimônia: bisect run recebe um script e devolve zero para bom e diferente de zero para ruim. O script roda em cada commit candidato, e o comando segue sozinho. Se um commit não compila e não dá para decidir, o skip o tira da conta sem invalidar a busca, e o número de testes sobe um pouco."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo mecanismo é o reflog, o diário das referências. Toda vez que uma branch ou a HEAD muda de lugar, o Git escreve uma linha em .git/logs com o id antigo, o id novo e a data. É por isso que um rebase, um reset duro ou a troca de branch não apagam nada: os commits saem do alcance das referências, mas continuam citados no diário. O comando reflog lê esse diário, e a recuperação é só mover uma referência de volta para o id antigo."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro mecanismo é a coleta de lixo, que decide o que deixa de existir. A regra é alcance: parte das referências, segue os pais e marca tudo o que encontra; o que sobra é órfão. Órfão não é apagado na hora, porque o reflog ainda o cita: entradas do diário valem noventa dias, e as que já estavam inalcançáveis valem trinta. Passado esse prazo, o objeto solto é podado em duas semanas e o commit finalmente deixa de existir. O commit órfão é lixo, mas lixo com prazo de validade."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: dez testes em mil commits e o resgate"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa é o bisect em quinze linhas. A faixa começa no primeiro commit bom e termina no último ruim; o laço testa o meio e move a ponta que o teste descartou. Com mil e vinte e quatro commits, a faixa cai de mil e vinte e três para quinhentos e onze, depois duzentos e cinquenta e cinco, e assim por diante até sobrar um. A saída mostra o número exato de testes e o culpado."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Busca binária com invariante: bom à esquerda, ruim à direita.\nfunction bisect(commits, ehBom) {\n  let bom = 0;\n  let ruim = commits.length - 1;\n  let passos = 0;\n  while (ruim - bom > 1) {\n    const meio = Math.floor((bom + ruim) / 2);\n    passos += 1;\n    if (ehBom(commits[meio])) bom = meio;\n    else ruim = meio;\n  }\n  return { culpado: commits[ruim].indice, passos };\n}\n\nconst historico = Array.from({ length: 1024 }, (_, i) => ({ indice: i }));\nconsole.log(bisect(historico, (c) => c.indice < 900));\nconsole.log('teto teórico:', Math.ceil(Math.log2(1023)));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa mostra o resgate. O estado tem os commits, as referências e o diário. Mover a referência registra uma linha com o id que saiu e o id que entrou; a partir daí, o commit largado continua alcançável pelo diário, e a coleta de lixo só o apaga quando a linha vence. Troque a idade da linha e veja o mesmo commit sobreviver ou desaparecer."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O diário das referências segura o commit que saiu do alcance.\nconst commits = [\n  { id: 'a', pais: [] },\n  { id: 'b', pais: ['a'] },\n  { id: 'c', pais: ['b'] },\n];\n\nfunction alcancaveis(commits, cabecas) {\n  const porId = new Map(commits.map((c) => [c.id, c]));\n  const vistos = new Set();\n  const pilha = cabecas.slice();\n  while (pilha.length) {\n    const id = pilha.pop();\n    if (vistos.has(id) || !porId.has(id)) continue;\n    vistos.add(id);\n    for (const p of porId.get(id).pais) pilha.push(p);\n  }\n  return [...vistos].sort();\n}\n\nconsole.log('antes do reset ', alcancaveis(commits, ['c']));\nconsole.log('depois do reset', alcancaveis(commits, ['a']));\nconsole.log('órfão ainda citado no diário: c');\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: blame, rebase e o copiloto"
+    },
+    {
+      "type": "paragraph",
+      "text": "O par natural do bisect é o blame. O blame responde quem tocou por último em cada linha de um arquivo, e isso é útil para achar a conversa e o contexto, não para achar a causa. O culpado de um bug raramente é o commit que mudou a linha que quebrou: é o commit que mudou a suposição em outro arquivo, e essa pergunta só o bisect responde, porque ele testa o comportamento e não o texto."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda ligação é com a reescrita de histórico. Rebase e merge resolvem o mesmo problema de forma diferente: o merge preserva os commits e cria um nó que junta os dois lados; o rebase reescreve os commits sobre outra base, e reescrever significa ids novos, porque o pai entrou no hash. Os commits antigos ficam órfãos, o reflog os segura, e quem fez o rebase e se arrependeu recupera o estado anterior em um comando. O que não existe é mágica: se o diário venceu e a coleta rodou, o commit foi embora."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira ligação é com o copiloto de IA, e ela tem uma regra prática. O modelo lê o trecho que você colou, não o seu grafo: ele pode resumir um diff, sugerir um teste e explicar uma mensagem de erro, mas não pode dizer qual commit quebrou nada. Quem responde isso é o bisect, rodando o teste que o modelo ajudou a escrever. A divisão de trabalho é essa: a IA escreve o teste, o histórico responde a pergunta, e você confere as duas coisas antes de confiar."
+    },
+    {
+      "type": "paragraph",
+      "text": "Vale lembrar o contexto social, porque ele muda o que se pode fazer. O [GitHub](https://pt.wikipedia.org/wiki/GitHub), de 2008, tornou o histórico público e compartilhado, e desde então reescrever commits deixou de ser só uma decisão técnica: quem já baixou a branch vai ter trabalho. Em 2020, o Git ganhou a opção de escolher o nome da branch inicial, o que mostra que até o nome de um ponteiro é parte da história social do projeto."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre histórico"
+    },
+    {
+      "type": "paragraph",
+      "text": "As armadilhas deste bloco aparecem quando o histórico é tratado como lista em vez de grafo, e todas custam tempo de depuração. Nenhuma delas é sobre sintaxe: são sobre o modelo mental."
+    },
+    {
+      "type": "list",
+      "items": [
+        "o bisect testa metade dos commits. Ele testa o logaritmo: mil e vinte e quatro commits custam dez testes, e um milhão custa vinte. O que cai pela metade é a faixa, não o número de testes restantes.",
+        "o rebase apaga os commits antigos. Ele os deixa fora do alcance das referências, e o reflog continua citando cada um por noventa dias. Apagar de verdade é trabalho da coleta de lixo, depois do prazo.",
+        "o blame diz quem quebrou o código. Ele diz quem tocou por último naquela linha. O commit que introduziu a suposição errada pode ser de dois anos antes, em outro arquivo.",
+        "a IA conhece o meu histórico. Ela conhece o que você colou. O grafo, os ids e a ordem dos commits não estão no prompt, e o modelo completa o que falta inventando.",
+        "a coleta de lixo apaga o que é velho. Ela apaga o que é inalcançável e já saiu do diário. Um commit de dez anos atrás que a branch ainda alcança nunca é apagado."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é sobre o que o histórico guarda de fato. Ele não é um arquivo de decisões passadas: é uma estrutura consultável, com operações de busca, de resgate e de poda. Quem aprende as três deixa de tratar o passado do projeto como leitura e passa a tratá-lo como ferramenta, e a diferença aparece no primeiro incidente em produção."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: reconstruir a busca e o resgate"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground tem nove funções. bisect implementa a busca com o invariante, passosTeoricos dá o teto logarítmico, alcancaveis e orfaos respondem o que ainda existe, moverRef escreve no diário, recuperar procura um id pelo prefixo, coletarLixo aplica a retenção e reescrever recria commits sobre outra base para mostrar os órfãos nascendo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo bisect: rode com mil e vinte e quatro commits e confira que o número de testes é dez, depois mude a posição do culpado e veja o número cair. Em seguida mexa no diário: mova a referência para trás, recupere o commit pelo prefixo do id e rode a coleta com o diário recente e com o diário vencido. É a diferença entre um commit que sumiu da branch e um commit que deixou de existir."
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta de fechamento é a que junta os dois lados: se o bisect precisa de um commit bom conhecido, como você descobre esse commit quando o bug é antigo e ninguém lembra da última versão que funcionava? A resposta prática é testar as tags de versão publicadas, do mais antigo para o mais novo, e usar a primeira que passa como ponta boa. O resto é a mesma busca."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1957",
+          "title": "Busca binária",
+          "text": "W. W. Peterson publica a busca binária em acesso aleatório, e o algoritmo fica pronto décadas antes de existir um histórico para aplicá-lo."
+        },
+        {
+          "year": "2005",
+          "title": "bisect e reflog",
+          "text": "Nos primeiros meses do Git, o bisect aparece para caçar regressão no grafo e o reflog passa a registrar cada movimento de referência em disco."
+        },
+        {
+          "year": "2008",
+          "title": "Histórico público",
+          "text": "O GitHub torna o histórico uma coisa compartilhada, e reescrever commits passa a ter custo social além do custo técnico de ids novos."
+        },
+        {
+          "year": "2020",
+          "title": "Nome da branch inicial",
+          "text": "O Git ganha a opção de escolher o nome da branch inicial, lembrando que até o nome de um ponteiro faz parte da história de um projeto."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "bisect",
+          "text": "O comando que acha o commit que introduziu um defeito por busca binária no grafo, com um commit bom e um ruim como pontas e o teste no meio."
+        },
+        {
+          "term": "reflog",
+          "text": "O diário das referências, em .git/logs, com o id antigo e o novo de cada movimento. É o que permite recuperar um commit que saiu do alcance."
+        },
+        {
+          "term": "rebase",
+          "text": "A operação que recria commits sobre outra base, gerando ids novos porque o pai entra no hash. Os antigos ficam fora do alcance, mas não somem na hora."
+        },
+        {
+          "term": "alcançável",
+          "text": "O commit que se chega partindo de alguma referência e seguindo os pais. O que é alcançável não é apagado pela coleta de lixo, por mais velho que seja."
+        },
+        {
+          "term": "órfão",
+          "text": "O commit que nenhuma referência alcança. Ele sobrevive enquanto o reflog o cita e some de vez quando o prazo do diário vence e a poda roda."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Busca binária",
+          "years": "1957-",
+          "role": "o algoritmo da caçada",
+          "text": "Publicada para acesso aleatório em memória e aplicada a qualquer sequência ordenada. O bisect é a mesma ideia, com o grafo no lugar da fila."
+        },
+        {
+          "name": "git bisect",
+          "years": "2005-",
+          "role": "a caçada automatizada",
+          "text": "Anda no grafo contando metades, aceita um script de teste e permite pular commit quebrado. Reduz mil commits a dez testes."
+        },
+        {
+          "name": "git reflog",
+          "years": "2005-",
+          "role": "o diário das referências",
+          "text": "Registra cada movimento de branch e de HEAD em .git/logs. É o que explica por que um commit largado por rebase continua recuperável."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Git log, blame e bisect: navegando pelo histórico de commits - WDEV",
+      "youtubeId": "MdprhuyT8sE"
+    },
+    {
+      "type": "callout",
+      "title": "O que fica",
+      "text": "Da próxima vez que um bug aparecer numa versão recente, não leia o diff inteiro: marque um commit bom, marque o ruim e deixe a busca trabalhar. O histórico é a única testemunha do projeto que ainda pode ser interrogada, e o bisect é a única forma barata de fazer a pergunta certa."
+    }
   ]
 }

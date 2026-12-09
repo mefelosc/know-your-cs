@@ -143,8 +143,9 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'operacao', from: 17, to: 18, pt: { name: 'Operação', tagline: 'O plantão: observar, diagnosticar e administrar o Linux.' }, en: { name: 'Operations', tagline: 'The on-call shift: observe, diagnose and administer Linux.' } },
   ],
   'controle-versao': [
-    { id: 'git', from: 0, to: 2, pt: { name: 'Git essencial e em equipe', tagline: 'Do primeiro commit ao histórico como ferramenta de time.' }, en: { name: 'Essential and team Git', tagline: 'From the first commit to history as a team tool.' } },
-    { id: 'comunidade', from: 2, to: 4, pt: { name: 'Comunidade e repositório', tagline: 'Pedir ajuda com contexto e as notas virando repositório.' }, en: { name: 'Community and repository', tagline: 'Ask for help with context and turn notes into a repository.' } },
+    { id: 'patch', from: 0, to: 3, pt: { name: 'A mudança que viaja', tagline: 'diff e patch, o servidor central de RCS e SVN e a briga do BitKeeper que gerou o Git.' }, en: { name: 'The change that travels', tagline: 'diff and patch, the RCS and SVN central server, and the BitKeeper fight that created Git.' } },
+    { id: 'git', from: 3, to: 7, pt: { name: 'Git: do comando ao grafo', tagline: 'O ciclo do dia a dia, o objeto endereçado por conteúdo, o time e o histórico como depurador.' }, en: { name: 'Git: from command to graph', tagline: 'The daily loop, the content-addressed object, the team and history as a debugger.' } },
+    { id: 'comunidade', from: 7, to: 9, pt: { name: 'Comunidade e repositório', tagline: 'Pedir ajuda com contexto e as notas virando repositório.' }, en: { name: 'Community and repository', tagline: 'Ask for help with context and turn notes into a repository.' } },
   ],
   c6: [
     { id: 'mapa', from: 0, to: 2, pt: { name: 'O mapa e o fio', tagline: 'Camadas, sinais, frames e o começo do caminho.' }, en: { name: 'The map and the wire', tagline: 'Layers, signals, frames and the start of the path.' } },

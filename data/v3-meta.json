@@ -283,10 +283,15 @@
   },
   "git-essencial": {
     "layer": 6,
-    "kind": "ferramenta",
     "part": 4,
+    "kind": "ferramenta",
     "era": "2005",
-    "asOf": "2026-11",
+    "asOf": "2026-12",
+    "blackBoxesOpened": [
+      "git-dag",
+      "dns-nome-ip",
+      "mini-git-objeto"
+    ],
     "predecessor": {
       "era": "1990",
       "before": {
@@ -294,8 +299,8 @@
         "en": "`diff` and `patch` by email, RCS, CVS and SVN: the repository was a central server and every branch a directory copy."
       },
       "pain": {
-        "pt": "Mesclar trabalho paralelo era manual e caro. No kernel Linux, o BitKeeper (proprietário) centralizava tudo — e quando a licença foi retirada, o projeto ficou sem chão.",
-        "en": "Merging parallel work was manual and costly. In the Linux kernel, the proprietary BitKeeper centralized everything — and when the license was withdrawn, the project lost its ground."
+        "pt": "Mesclar trabalho paralelo era manual e caro. No kernel Linux, o BitKeeper (proprietário) centralizava tudo, e quando a licença foi retirada o projeto ficou sem chão.",
+        "en": "Merging parallel work was manual and costly. In the Linux kernel, the proprietary BitKeeper centralised everything, and when the licence was withdrawn the project lost its ground."
       },
       "invention": {
         "pt": "Git (Torvalds, 2005) trocou o servidor por um grafo de objetos endereçados por hash: cada commit aponta para o pai, cada arquivo é um blob imutável. O histórico inteiro cabe na sua máquina, sem rede.",
@@ -305,56 +310,297 @@
     "rebuild": {
       "runtime": "js",
       "title": {
-        "pt": "Mini-Git: objetos, árvores e commits",
-        "en": "Mini-Git: objects, trees and commits"
+        "pt": "As três áreas: árvore, índice e HEAD",
+        "en": "The three areas: worktree, index and HEAD"
       },
       "prompt": {
-        "pt": "Implemente um armazenamento endereçado por conteúdo: `hash(conteudo)` devolve o nome do objeto; um commit é um objeto que aponta para a árvore e para o commit pai. Sem rede, sem `.git`: só o grafo.",
-        "en": "Implement a content-addressed store: `hash(content)` returns the object name; a commit is an object pointing to the tree and to its parent. No network, no `.git`: just the graph."
+        "pt": "Implemente o modelo que o `git status` consulta: a árvore de trabalho com os arquivos, o índice com o que foi preparado e o HEAD com o último commit. `status` devolve as duas colunas do `git status --short`, `commit` recusa índice vazio e `checkout` recusa trocar de commit com mudança pendente.",
+        "en": "Implement the model `git status` reads: the worktree with the files, the index with what was staged and HEAD with the last commit. `status` returns the two columns of `git status --short`, `commit` refuses an empty index and `checkout` refuses to switch commits with pending changes."
       },
-      "starterCode": "function hashObject(bytes) { /* sha1('blob ' + len + '\\0' + bytes) */ }\nfunction writeTree(files) { /* mapa nome -> hash do blob */ }\nfunction commit(tree, parent, message) { /* objeto {tree, parent, message} */ }",
-      "solutionCheck": "O hash do seu blob é igual ao de `git hash-object -w`, e dois commits com o mesmo pai formam um grafo acíclico.",
+      "starterCode": "// gitessencial.js: as três áreas do Git (árvore, índice e HEAD).\n// TODO: implemente as funções. Cada comentário diz o que a função devolve.\n\nfunction resumo(texto) {\n  // Já pronto: nome curto e estável para um texto (FNV-1a).\n  let h = 0x811c9dc5;\n  for (let i = 0; i < texto.length; i += 1) {\n    h ^= texto.charCodeAt(i);\n    h = Math.imul(h, 0x01000193) >>> 0;\n  }\n  return h.toString(16).padStart(8, '0');\n}\n\nfunction criarRepo(arquivos) {\n  // TODO: devolva { arvore, indice, historico: [], head: null }\n}\n\nfunction idDoCommit(msg, pai, arquivos) {\n  // TODO: resumo(pai + mensagem + lista de arquivos ordenada)\n}\n\nfunction status(repo) {\n  // TODO: devolva as linhas do `git status --short` (\"?? nome\", \" M nome\", \"M  nome\", \"MM nome\")\n  return [];\n}\n\nfunction add(repo, nome) {\n  // TODO: copie repo.arvore[nome] para repo.indice\n}\n\nfunction addTudo(repo) {\n  // TODO: chame add para cada arquivo da árvore\n}\n\nfunction commit(repo, msg) {\n  // TODO: recuse índice vazio (null), grave { id, msg, pai, arquivos } e limpe o índice\n}\n\nfunction log(repo) {\n  // TODO: devolva [{ id, msg, pai }] do mais novo para o mais antigo\n  return [];\n}\n\nfunction checkout(repo, id) {\n  // TODO: recuse com mudança pendente; senão, troque a árvore pelo commit e mova o HEAD\n}\n\nfunction diffIndice(repo) {\n  // TODO: devolva [\"+novo\", \"M alterado\"] comparando o índice com o último commit\n  return [];\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { resumo, criarRepo, status, add, addTudo, commit, log, checkout, diffIndice, idDoCommit };\n}\n",
+      "solutionCheck": "O `git status --short` do seu modelo mostra ` M` para o arquivo editado, `M ` depois do `add` e `MM` quando você edita de novo; o `checkout` recusa trocar de commit com mudança pendente.",
       "tests": [
         {
-          "name": "objeto é nomeado pelo conteúdo",
-          "input": "hashObject('oi')",
-          "expected": "sha1('blob 2\\0oi')"
+          "name": "repo novo, sem arquivo nenhum, tem status vazio",
+          "input": "status(criarRepo({})).length",
+          "expected": "0"
         },
         {
-          "name": "conteúdo diferente muda o nome",
-          "input": "hashObject('oi') vs hashObject('oi\\n')",
-          "expected": "nomes diferentes"
+          "name": "arquivo que o Git nunca viu aparece como não rastreado",
+          "input": "status(criarRepo({ 'a.txt': 'um' }))[0]",
+          "expected": "'?? a.txt'"
         },
         {
-          "name": "commit aponta para o pai",
-          "input": "commit(tree, pai, msg)",
-          "expected": "o pai recupera o estado anterior"
+          "name": "mudar o arquivo depois do commit aparece na coluna da árvore",
+          "input": "(() => { const r = criarRepo({ 'a.txt': 'um' }); addTudo(r); commit(r, 'primeiro'); r.arvore['a.txt'] = 'dois'; return status(r)[0]; })()",
+          "expected": "' M a.txt'"
+        },
+        {
+          "name": "git add move a mudança para a coluna do índice",
+          "input": "(() => { const r = criarRepo({ 'a.txt': 'um' }); addTudo(r); commit(r, 'primeiro'); r.arvore['a.txt'] = 'dois'; add(r, 'a.txt'); return status(r)[0]; })()",
+          "expected": "'M  a.txt'"
+        },
+        {
+          "name": "mudar de novo depois do add mostra as duas colunas",
+          "input": "(() => { const r = criarRepo({ 'a.txt': 'um' }); addTudo(r); commit(r, 'primeiro'); r.arvore['a.txt'] = 'dois'; add(r, 'a.txt'); r.arvore['a.txt'] = 'três'; return status(r)[0]; })()",
+          "expected": "'MM a.txt'"
+        },
+        {
+          "name": "commit com o índice vazio não cria commit",
+          "input": "commit(criarRepo({ 'a': '1' }), 'nada escolhido')",
+          "expected": "null"
+        },
+        {
+          "name": "commit grava no histórico e esvazia o índice",
+          "input": "(() => { const r = criarRepo({ 'a': '1' }); addTudo(r); commit(r, 'primeiro'); return [r.historico.length, Object.keys(r.indice).length]; })()",
+          "expected": "[1,0]"
+        },
+        {
+          "name": "log vai do commit mais novo para o mais antigo",
+          "input": "(() => { const r = criarRepo({ 'a': '1' }); addTudo(r); commit(r, 'primeiro'); r.arvore['a'] = '2'; addTudo(r); commit(r, 'segundo'); return log(r).map((c) => c.msg); })()",
+          "expected": "[\"segundo\",\"primeiro\"]"
+        },
+        {
+          "name": "mesmo conteúdo, mesmo pai e mesma mensagem dão o mesmo id",
+          "input": "idDoCommit('oi', null, { a: '1' }) === idDoCommit('oi', null, { a: '1' })",
+          "expected": "true"
+        },
+        {
+          "name": "mudar a mensagem muda o id do commit",
+          "input": "idDoCommit('oi', null, { a: '1' }) === idDoCommit('ola', null, { a: '1' })",
+          "expected": "false"
+        },
+        {
+          "name": "o segundo commit aponta para o primeiro como pai",
+          "input": "(() => { const r = criarRepo({ 'a': '1' }); addTudo(r); const primeiro = commit(r, 'um'); r.arvore['a'] = '2'; addTudo(r); const segundo = commit(r, 'dois'); return [r.historico[1].pai === primeiro, segundo === r.head]; })()",
+          "expected": "[true,true]"
+        },
+        {
+          "name": "checkout com mudança pendente é recusado",
+          "input": "(() => { const r = criarRepo({ 'a': '1' }); addTudo(r); const um = commit(r, 'um'); r.arvore['a'] = '2'; return checkout(r, um); })()",
+          "expected": "null"
+        },
+        {
+          "name": "checkout volta o conteúdo do commit escolhido",
+          "input": "(() => { const r = criarRepo({ 'a': '1' }); addTudo(r); const um = commit(r, 'um'); r.arvore['a'] = '2'; addTudo(r); commit(r, 'dois'); checkout(r, um); return r.arvore['a']; })()",
+          "expected": "'1'"
+        },
+        {
+          "name": "diff do índice mostra o arquivo que entrou na bandeja",
+          "input": "(() => { const r = criarRepo({ 'a': '1' }); addTudo(r); commit(r, 'um'); r.arvore['b'] = '2'; add(r, 'b'); return diffIndice(r); })()",
+          "expected": "[\"+b\"]"
         }
       ]
     },
-    "blackBoxesOpened": [
-      "git-dag",
-      "dns-nome-ip",
-      "mini-git-objeto"
-    ]
+    "aiLab": {
+      "conceptKey": "tres-areas-do-git",
+      "goal": {
+        "pt": "Usar a IA como revisora do seu modelo das três áreas, antes de decorar comando.",
+        "en": "Use the AI as a reviewer of your model of the three areas, before memorising commands."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Escrevi um modelo de árvore de trabalho, índice e HEAD em JavaScript. Antes de mostrar código, me faça UMA pergunta por vez sobre onde está o conteúdo depois de cada passo: editar um arquivo, dar add, dar commit e trocar de branch. Corrija a minha resposta dizendo qual das três caixas eu confundi.",
+        "en": "I have studied: {blocos}. I wrote a model of worktree, index and HEAD in JavaScript. Before showing any code, ask me ONE question at a time about where the content lives after each step: editing a file, adding, committing and switching branches. Correct my answer by naming which of the three boxes I confused."
+      },
+      "pitfalls": {
+        "pt": [
+          "Decorar `git add` sem saber que ele copia para o índice, editar depois e achar que o commit leva a versão nova.",
+          "Usar `git commit -a` como atalho e não perceber que ele pula o passo de escolher o que entra.",
+          "Tratar `git checkout` como botão de desfazer: ele troca a árvore inteira e leva junto a mudança não commitada."
+        ],
+        "en": [
+          "Memorising `git add` without knowing it copies to the index, editing afterwards and believing the commit takes the new version.",
+          "Using `git commit -a` as a shortcut and not noticing it skips the step of choosing what enters.",
+          "Treating `git checkout` as an undo button: it swaps the whole worktree and takes uncommitted changes with it."
+        ]
+      },
+      "verifyCommand": "node -e \"const estados={modificado:' M',preparado:'M ',osDois:'MM'};console.log(Object.values(estados).map(s=>JSON.stringify(s)).join(' '))\""
+    }
   },
   "comunidade-oss": {
     "layer": 6,
-    "kind": "ideia",
     "part": 4,
-    "era": "2008",
-    "asOf": "2026-11",
+    "kind": "ideia",
+    "asOf": "2026-12",
     "blackBoxesOpened": [
       "criptografia-chave-publica",
       "tls-handshake",
       "rede-tcp-ip"
-    ]
+    ],
+    "predecessor": {
+      "era": "1991",
+      "before": {
+        "pt": "Antes da web, pedir ajuda era mandar e-mail para uma lista e esperar dias, ou discar para um BBS. O código era fechado, então a resposta dependia da boa vontade de quem tinha acesso ao fonte, e a pergunta morria no arquivo da lista.",
+        "en": "Before the web, asking for help meant emailing a list and waiting days, or dialling into a BBS. The code was closed, so the answer depended on the goodwill of whoever had access to the source, and the question died in the list archive."
+      },
+      "pain": {
+        "pt": "A pergunta mal feita queima a ponte: sem um caso mínimo que reproduza o erro, quem poderia ajudar gasta três mensagens descobrindo o ambiente e desiste. Com o código aberto qualquer pessoa pode ser a que sabe, mas só se conseguir reproduzir o seu problema.",
+        "en": "A badly asked question burns the bridge: without a minimal case that reproduces the error, whoever could help spends three messages discovering your environment and gives up. With open code anyone can be the one who knows, but only if they can reproduce your problem."
+      },
+      "invention": {
+        "pt": "Listas, fóruns e depois os rastreadores de issue viraram a ajuda em artefato público: versão, passos, esperado e obtido ficam registrados, a resposta vira documentação e a próxima pessoa com o mesmo erro encontra a conversa antes de perguntar. É o contrato que o Código de Conduta protege.",
+        "en": "Mailing lists, forums and later issue trackers turned help into a public artefact: version, steps, expected and actual stay recorded, the answer becomes documentation, and the next person with the same error finds the conversation before asking. That is the contract the Code of Conduct protects."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "pergunta-reproduzivel",
+      "goal": {
+        "pt": "Transformar a pergunta travada num relato reproduzível, com a IA no papel de quem não conhece o seu ambiente.",
+        "en": "Turn a stuck question into a reproducible report, with the AI playing someone who does not know your environment."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou pedir ajuda numa issue e quero que você aja como quem nunca viu meu código. Faça UMA pergunta por vez até conseguir reproduzir o erro só com o que eu escrevi, e pare quando faltar versão, passos, esperado ou obtido. No fim, reescreva a minha pergunta em 150 palavras.",
+        "en": "I have studied: {blocos}. I am about to ask for help in an issue and I want you to act as someone who has never seen my code. Ask ONE question at a time until you can reproduce the error from what I wrote alone, and stop when version, steps, expected or actual is missing. At the end, rewrite my question in 150 words."
+      },
+      "pitfalls": {
+        "pt": [
+          "Colar só o print do erro: quem ajuda não consegue copiar a mensagem para buscar.",
+          "Pedir solução para 'não funciona' sem dizer o que era esperado.",
+          "Responder 'consegui, obrigado' e nunca contar qual era a causa."
+        ],
+        "en": [
+          "Pasting only a screenshot of the error: whoever helps cannot copy the message to search it.",
+          "Asking for a fix to 'it does not work' without saying what was expected.",
+          "Replying 'fixed, thanks' and never saying what the cause was."
+        ]
+      },
+      "verifyCommand": "node -e \"const p=['versão','passos','esperado','obtido'];console.log(p.length, ['passos','esperado'].every(k=>p.includes(k)))\""
+    }
   },
   "primeiro-repositorio": {
     "layer": 6,
-    "kind": "projeto",
     "part": 4,
-    "era": "2005"
+    "kind": "projeto",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1982",
+      "before": {
+        "pt": "Antes do controle de versão, o caderno de laboratório era de papel: páginas numeradas, data na margem e a regra de não apagar, só riscar. A cópia de segurança era outra pessoa transcrevendo, ou o caderno perdido na mudança de laboratório.",
+        "en": "Before version control, the lab notebook was paper: numbered pages, date in the margin and the rule of never erasing, only striking through. The backup was someone else transcribing it, or the notebook lost in a lab move."
+      },
+      "pain": {
+        "pt": "Quem estuda programação guarda o progresso em pastas chamadas `notas-final2`: nada diz o que foi aprendido, em que ordem, nem por que a decisão da semana passada fazia sentido. O próprio aluno não consegue reler a própria trilha.",
+        "en": "Anyone learning to program keeps progress in folders named `notes-final2`: nothing says what was learned, in which order, or why last week's decision made sense. The learner cannot re-read their own trail."
+      },
+      "invention": {
+        "pt": "Um repositório de estudos com README, `.gitignore` e commits que explicam o porquê é o caderno de laboratório com histórico consultável: cada commit é uma página datada e o `git log` é o índice que responde 'o que eu sabia em março'. É o ensaio do projeto final.",
+        "en": "A study repository with a README, a `.gitignore` and commits that explain the why is the lab notebook with a searchable history: each commit is a dated page and `git log` is the index that answers 'what did I know in March'. It is the rehearsal for the final project."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O que entra no commit: .gitignore, README e mensagem",
+        "en": "What enters the commit: .gitignore, README and message"
+      },
+      "prompt": {
+        "pt": "Implemente as três decisões do primeiro repositório: o `.gitignore` como lista de regras em que a última que casa vence (com negação e barra final), a lista de arquivos que o `git add .` levaria e a validação de README e de mensagem de commit. Um segredo que entra no commit não é descuido, é regra que faltou.",
+        "en": "Implement the three decisions of a first repository: the `.gitignore` as a list of rules where the last match wins (with negation and trailing slash), the list of files `git add .` would take and the validation of the README and of the commit message. A secret that enters the commit is not an oversight, it is a missing rule."
+      },
+      "starterCode": "// primeirorepo.js: o que entra no repositório e o que fica de fora.\n// TODO: implemente as funções. Cada comentário diz o que a função devolve.\n\nfunction regras(texto) {\n  // TODO: leia o texto do .gitignore e devolva [{ padrao, negacao, soDiretorio, ancoraRaiz }]\n  return [];\n}\n\nfunction paraRegex(regra) {\n  // TODO: transforme o padrão em RegExp ('*' não atravessa '/', '**' atravessa)\n  return /$^/;\n}\n\nfunction casa(caminho, regra) {\n  // TODO: diga se a regra casa com o caminho (sem barra no padrão vale em qualquer nível)\n  return false;\n}\n\nfunction ignorado(caminho, lista) {\n  // TODO: a última regra que casa vence; negação reabre o arquivo\n  return false;\n}\n\nfunction listarCommit(arquivos, lista) {\n  // TODO: devolva os arquivos que o `git add .` levaria\n  return [];\n}\n\nfunction validarReadme(texto) {\n  // TODO: devolva { titulo, ok } com título e corpo de pelo menos 40 caracteres\n  return { titulo: '', ok: false };\n}\n\nconst VAGAS = ['update', 'fix', 'wip', 'ajustes', 'commit', 'teste', '.'];\n\nfunction mensagemRuim(msg) {\n  // TODO: recuse vazio, mensagem vaga, ponto final e mais de 72 caracteres\n  return false;\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = { regras, casa, ignorado, listarCommit, validarReadme, mensagemRuim };\n}\n",
+      "solutionCheck": "O seu `listarCommit` deixa `.env` e o log de fora, a negação `!a.log` volta a incluir o arquivo e `mensagemRuim('update')` devolve true.",
+      "tests": [
+        {
+          "name": "regra sem barra vale em qualquer pasta",
+          "input": "ignorado('a/b/x.log', regras('*.log'))",
+          "expected": "true"
+        },
+        {
+          "name": "regra com barra fica presa à raiz do repositório",
+          "input": "ignorado('a/b/x.log', regras('b/x.log'))",
+          "expected": "false"
+        },
+        {
+          "name": "barra no fim ignora a pasta inteira",
+          "input": "ignorado('node_modules/x/y.js', regras('node_modules/'))",
+          "expected": "true"
+        },
+        {
+          "name": "negação reabre o arquivo e ele volta para o commit",
+          "input": "listarCommit(['a.log', 'b.log'], regras('*.log\\n!a.log'))",
+          "expected": "[\"a.log\"]"
+        },
+        {
+          "name": "a última regra que casa é a que vale",
+          "input": "ignorado('a.log', regras('!a.log\\n*.log'))",
+          "expected": "true"
+        },
+        {
+          "name": "comentário e linha vazia não viram regra",
+          "input": "regras('# segredos\\n\\n*.log').length",
+          "expected": "1"
+        },
+        {
+          "name": "listarCommit deixa de fora o segredo e o log",
+          "input": "(() => { const regrasDoRepo = regras('.env\\n*.log'); return listarCommit(['README.md', 'notas.md', '.env', 'debug.log'], regrasDoRepo); })()",
+          "expected": "[\"README.md\",\"notas.md\"]"
+        },
+        {
+          "name": "sem regra nenhuma, tudo o que existe entra no commit",
+          "input": "listarCommit(['a.md', 'b.txt'], regras('')).length",
+          "expected": "2"
+        },
+        {
+          "name": "README só com título é recusado",
+          "input": "validarReadme('# Minhas notas').ok",
+          "expected": "false"
+        },
+        {
+          "name": "README com título e corpo explica o repositório",
+          "input": "(() => { const corpo = 'Este repositório guarda as notas de estudo do curso, uma pasta por campo.'.repeat(1); return validarReadme('# Minhas notas\\n\\n' + corpo).ok; })()",
+          "expected": "true"
+        },
+        {
+          "name": "README sem título não passa, mesmo com corpo longo",
+          "input": "validarReadme('notas de estudo '.repeat(10)).titulo",
+          "expected": "''"
+        },
+        {
+          "name": "mensagem vaga como update é recusada",
+          "input": "mensagemRuim('update')",
+          "expected": "true"
+        },
+        {
+          "name": "mensagem que diz o porquê é aceita",
+          "input": "mensagemRuim('adiciona o mapa do campo 1')",
+          "expected": "false"
+        },
+        {
+          "name": "mensagem com mais de 72 caracteres é recusada",
+          "input": "mensagemRuim('a'.repeat(73))",
+          "expected": "true"
+        },
+        {
+          "name": "ponto final na mensagem é recusado",
+          "input": "mensagemRuim('adiciona o mapa.')",
+          "expected": "true"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "primeiro-repositorio",
+      "goal": {
+        "pt": "Decidir o que entra no primeiro commit e o que fica de fora, antes de digitar o comando.",
+        "en": "Decide what enters the first commit and what stays out, before typing the command."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou criar o repositório my-notes com as minhas anotações do curso. Antes de qualquer comando, me faça UMA pergunta por vez sobre o que entra no primeiro commit, o que precisa de `.gitignore` e qual é a primeira frase do README. Não aceite resposta vaga: peça o nome do arquivo.",
+        "en": "I have studied: {blocos}. I am about to create the my-notes repository with my course notes. Before any command, ask me ONE question at a time about what enters the first commit, what needs a `.gitignore` and what the first sentence of the README is. Do not accept vague answers: ask for the file name."
+      },
+      "pitfalls": {
+        "pt": [
+          "Commitar `.env` com token por achar que o repositório é privado.",
+          "README que só repete o nome do curso, sem dizer o que o repositório guarda.",
+          "Mensagem de commit 'update', que não diz o que mudou nem por quê."
+        ],
+        "en": [
+          "Committing a `.env` with a token because the repository is assumed private.",
+          "A README that only repeats the course name without saying what the repository holds.",
+          "An 'update' commit message, which says neither what changed nor why."
+        ]
+      },
+      "verifyCommand": "node -e \"const arq=['README.md','notas.md','.env','.gitignore'],fora=['.env'];console.log(arq.filter(a=>!fora.includes(a)).join(','))\""
+    }
   },
   "pesquisa-eficaz": {
     "layer": 7,
@@ -7110,10 +7356,112 @@
   },
   "git-em-equipe": {
     "layer": 6,
-    "kind": "ferramenta",
     "part": 4,
-    "era": "2005",
-    "asOf": "2026-11",
+    "kind": "ferramenta",
+    "asOf": "2026-12",
+    "blackBoxesPaid": [
+      "git-dag"
+    ],
+    "predecessor": {
+      "era": "1990",
+      "before": {
+        "pt": "Antes do Git, ramificar era copiar o diretório no servidor: no CVS cada branch custava um checkout completo e no SVN custava um `svn copy` com caminho na árvore de revisões. O time evitava branch pelo preço, não pela escolha.",
+        "en": "Before Git, branching meant copying the directory on the server: in CVS every branch cost a full checkout, and in SVN it cost an `svn copy` with a path in the revision tree. Teams avoided branches because of the price, not the choice."
+      },
+      "pain": {
+        "pt": "Sem branch barata, todo mundo commita no tronco. O trabalho de duas pessoas se cruza no mesmo arquivo, o merge é manual e ninguém sabe qual entre centenas de commits quebrou o build: achar o culpado é ler o histórico um por um.",
+        "en": "Without cheap branches everybody commits to the trunk. Two people's work crosses in the same file, the merge is manual, and nobody knows which of hundreds of commits broke the build: finding the culprit means reading the history one by one."
+      },
+      "invention": {
+        "pt": "Git fez da branch um ponteiro de quarenta caracteres e do histórico um grafo: o merge acha a base comum sozinho, o rebase reescreve um caminho e o bisect faz busca binária em log2(n) commits. A revisão virou diff entre dois ponteiros, com conversa em volta.",
+        "en": "Git turned a branch into a forty-character pointer and the history into a graph: merge finds the common base by itself, rebase rewrites one path and bisect does a binary search over log2(n) commits. Review became a diff between two pointers, with a conversation around it."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O grafo como estrutura de dados: branch, merge, rebase e bisect",
+        "en": "The graph as a data structure: branch, merge, rebase and bisect"
+      },
+      "prompt": {
+        "pt": "Implemente o histórico como grafo: cada commit guarda os pais, cada branch é um ponteiro e o HEAD diz qual ponteiro anda. `merge` faz avanço rápido quando dá, cria o commit de dois pais quando diverge e não faz nada quando a branch já está contida. `rebase` recria os commits em cima da outra base, com ids novos, e `bisect` acha o primeiro commit ruim em log2(n) tentativas.",
+        "en": "Implement the history as a graph: each commit holds its parents, each branch is a pointer and HEAD says which pointer moves. `merge` fast-forwards when it can, creates the two-parent commit when the branches diverged and does nothing when the branch is already contained. `rebase` recreates the commits on top of the other base with new ids, and `bisect` finds the first bad commit in log2(n) tries."
+      },
+      "starterCode": "// gitequipe.js: o histórico como grafo (branch, merge, rebase e bisect).\n// TODO: implemente as funções. Cada comentário diz o que a função devolve.\n\nfunction resumo(texto) {\n  // Já pronto: nome curto e estável (FNV-1a), no lugar do SHA-1.\n  let h = 0x811c9dc5;\n  for (let i = 0; i < texto.length; i += 1) {\n    h ^= texto.charCodeAt(i);\n    h = Math.imul(h, 0x01000193) >>> 0;\n  }\n  return h.toString(16).padStart(8, '0');\n}\n\nfunction criarRepo() {\n  // Já pronto: o grafo começa vazio e o HEAD é a branch main.\n  return { commits: {}, refs: {}, head: 'main' };\n}\n\nfunction idDo(repo, msg, pais) {\n  // TODO: o id nasce da mensagem e dos pais do commit\n}\n\nfunction commit(repo, msg) {\n  // TODO: grave { id, msg, pais } e mova o ponteiro do HEAD\n}\n\nfunction criarBranch(repo, nome, de) {\n  // TODO: o ponteiro novo nasce no commit de `de` (ou do HEAD)\n}\n\nfunction trocarBranch(repo, nome) {\n  // TODO: mude o HEAD e devolva o commit da branch\n}\n\nfunction ancestrais(repo, id) {\n  // TODO: devolva o commit, os pais, os avós, sem repetir\n  return [];\n}\n\nfunction mergeBase(repo, a, b) {\n  // TODO: o primeiro commit comum aos ancestrais das duas branches\n}\n\nfunction merge(repo, outra) {\n  // TODO: devolva { tipo: 'avancar' | 'ja-contido' | 'merge', id }\n}\n\nfunction rebase(repo, outra) {\n  // TODO: recrie os commits da branch atual em cima de `outra` e devolva os ids novos\n  return [];\n}\n\nfunction bisect(historico, ruim) {\n  // TODO: busca binária no histórico; devolva { indice, passos }\n  return { indice: -1, passos: 0 };\n}\n\nfunction historicoLinear(n) {\n  // Já pronto: n commits em ordem, cada um com o seu índice.\n  return Array.from({ length: n }, (_, i) => ({ id: 'c' + i, indice: i }));\n}\n\nif (typeof module !== 'undefined' && module.exports) {\n  module.exports = {\n    resumo,\n    criarRepo,\n    commit,\n    criarBranch,\n    trocarBranch,\n    ancestrais,\n    mergeBase,\n    merge,\n    rebase,\n    bisect,\n    historicoLinear\n  };\n}\n",
+      "solutionCheck": "O merge só cria commit quando os dois lados andaram, o rebase gera ids novos com as mesmas mensagens e o `bisect` de 1024 commits gasta exatamente 10 passos.",
+      "tests": [
+        {
+          "name": "branch nova aponta para o mesmo commit da branch de origem",
+          "input": "(() => { const r = criarRepo(); commit(r, 'raiz'); criarBranch(r, 'feat'); return r.refs.feat === r.refs.main; })()",
+          "expected": "true"
+        },
+        {
+          "name": "commit em uma branch move só aquela branch",
+          "input": "(() => { const r = criarRepo(); commit(r, 'raiz'); criarBranch(r, 'feat'); const naMain = r.refs.main; trocarBranch(r, 'feat'); commit(r, 'so na feat'); return [r.refs.main === naMain, r.refs.feat !== naMain]; })()",
+          "expected": "[true,true]"
+        },
+        {
+          "name": "ancestrais trazem o commit, o pai e a raiz",
+          "input": "(() => { const r = criarRepo(); commit(r, 'raiz'); commit(r, 'filho'); return ancestrais(r, r.refs.main).length; })()",
+          "expected": "2"
+        },
+        {
+          "name": "merge de branch que só avançou faz fast-forward, sem commit novo",
+          "input": "(() => { const r = criarRepo(); commit(r, 'raiz'); criarBranch(r, 'feat'); trocarBranch(r, 'feat'); commit(r, 'na feat'); trocarBranch(r, 'main'); const antes = Object.keys(r.commits).length; const res = merge(r, 'feat'); return [res.tipo, Object.keys(r.commits).length === antes, r.refs.main === r.refs.feat]; })()",
+          "expected": "[\"avancar\",true,true]"
+        },
+        {
+          "name": "merge divergente cria um commit com dois pais",
+          "input": "(() => { const r = criarRepo(); commit(r, 'raiz'); criarBranch(r, 'feat'); commit(r, 'na main'); trocarBranch(r, 'feat'); commit(r, 'na feat'); trocarBranch(r, 'main'); const res = merge(r, 'feat'); return [res.tipo, r.commits[res.id].pais.length]; })()",
+          "expected": "[\"merge\",2]"
+        },
+        {
+          "name": "merge de uma branch já contida não muda nada",
+          "input": "(() => { const r = criarRepo(); commit(r, 'raiz'); criarBranch(r, 'feat'); commit(r, 'na main'); const antes = r.refs.main; return [merge(r, 'feat').tipo, r.refs.main === antes]; })()",
+          "expected": "[\"ja-contido\",true]"
+        },
+        {
+          "name": "merge-base acha o primeiro commit comum às duas branches",
+          "input": "(() => { const r = criarRepo(); const raiz = commit(r, 'raiz'); criarBranch(r, 'feat'); commit(r, 'na main'); trocarBranch(r, 'feat'); const naFeat = commit(r, 'na feat'); trocarBranch(r, 'main'); return [mergeBase(r, 'main', 'feat') === raiz, mergeBase(r, 'main', 'feat') === naFeat]; })()",
+          "expected": "[true,false]"
+        },
+        {
+          "name": "rebase reescreve o id do commit, mesmo com a mesma mensagem",
+          "input": "(() => { const r = criarRepo(); commit(r, 'raiz'); criarBranch(r, 'feat'); commit(r, 'na main'); trocarBranch(r, 'feat'); const antigo = commit(r, 'na feat'); rebase(r, 'main'); const novos = Object.keys(r.commits).filter((id) => id !== antigo && r.commits[id].msg === 'na feat'); return [novos.length, novos[0] !== antigo, r.refs.feat === novos[0]]; })()",
+          "expected": "[1,true,true]"
+        },
+        {
+          "name": "rebase deixa o commit antigo órfão e aponta a branch para o novo",
+          "input": "(() => { const r = criarRepo(); commit(r, 'raiz'); criarBranch(r, 'feat'); commit(r, 'na main'); trocarBranch(r, 'feat'); const antigo = commit(r, 'na feat'); trocarBranch(r, 'feat'); rebase(r, 'main'); return [Object.keys(r.commits).length, r.refs.feat !== antigo, ancestrais(r, r.refs.feat).includes(antigo)]; })()",
+          "expected": "[4,true,false]"
+        },
+        {
+          "name": "rebase de duas mensagens preserva a ordem pai antes de filho",
+          "input": "(() => { const r = criarRepo(); commit(r, 'raiz'); criarBranch(r, 'feat'); commit(r, 'na main'); trocarBranch(r, 'feat'); commit(r, 'um'); commit(r, 'dois'); rebase(r, 'main'); return ancestrais(r, r.refs.feat).slice(0, 2).map((id) => r.commits[id].msg); })()",
+          "expected": "[\"dois\",\"um\"]"
+        },
+        {
+          "name": "o segundo commit de um rebase aponta para o primeiro recriado",
+          "input": "(() => { const r = criarRepo(); commit(r, 'raiz'); criarBranch(r, 'feat'); commit(r, 'na main'); trocarBranch(r, 'feat'); const um = commit(r, 'um'); commit(r, 'dois'); rebase(r, 'main'); const novoUm = Object.keys(r.commits).find((id) => id !== um && r.commits[id].msg === 'um'); return r.commits[r.refs.feat].pais[0] === novoUm; })()",
+          "expected": "true"
+        },
+        {
+          "name": "bisect em 1024 commits gasta 10 passos",
+          "input": "bisect(historicoLinear(1024), (c) => c.indice >= 900).passos",
+          "expected": "10"
+        },
+        {
+          "name": "bisect aponta o primeiro commit ruim",
+          "input": "bisect(historicoLinear(64), (c) => c.indice >= 37).indice",
+          "expected": "37"
+        },
+        {
+          "name": "bisect sem nenhum commit ruim devolve -1",
+          "input": "bisect(historicoLinear(8), () => false).indice",
+          "expected": "-1"
+        }
+      ]
+    },
     "aiLab": {
       "conceptKey": "merge-vs-rebase",
       "goal": {
@@ -7136,11 +7484,8 @@
           "Resolving a conflict without running the tests afterwards."
         ]
       },
-      "verifyCommand": "git log --graph --oneline --all"
-    },
-    "blackBoxesPaid": [
-      "git-dag"
-    ]
+      "verifyCommand": "node -e \"const h=(p,m)=>{let x=0x811c9dc5;for(const c of p+m){x^=c.charCodeAt(0);x=Math.imul(x,0x01000193)>>>0}return x.toString(16).padStart(8,'0')};console.log(h('raiz','oi'), h('raiz','oi')!==h('outro','oi'))\""
+    }
   },
   "clean-code": {
     "layer": 6,
@@ -21566,6 +21911,762 @@
           "name": "o par major:minor identifica o dispositivo na tabela",
           "input": "nomeDoDispositivo(8, 16)",
           "expected": "\"8:16\""
+        }
+      ]
+    }
+  },
+  "diff-e-patch": {
+    "part": 4,
+    "layer": 6,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "era": "1974",
+    "predecessor": {
+      "before": {
+        "pt": "Antes do diff, colaborar era mandar a listagem inteira pelo correio e pedir que o outro redigitasse as mudanças. O resultado era a pilha de cópias com nomes como projeto_v2_final2, cada uma com um trecho diferente já corrigido, e ninguém sabia qual era a boa.",
+        "en": "Before diff, collaborating meant mailing the whole listing and asking the other side to retype the changes. The result was the pile of copies named project_v2_final2, each with a different passage already fixed, and nobody knew which one was good."
+      },
+      "pain": {
+        "pt": "A dor era o custo de transmitir e o risco de redigitar: um caractere trocado virava um bug que ninguém conseguia localizar, porque a diferença entre duas versões não estava escrita em lugar nenhum. Sem descrição da mudança, revisão era leitura completa.",
+        "en": "The pain was the cost of transmission and the risk of retyping: one wrong character became a bug nobody could locate, because the difference between two versions was written nowhere. Without a description of the change, review meant reading everything."
+      },
+      "invention": {
+        "pt": "A resposta foi descrever a mudança em vez do arquivo: o diff compara as duas versões e emite só o que difere, e o patch lê essa descrição e a aplica. Com isso, a revisão passa a olhar apenas as linhas marcadas, e a mudança vira um objeto que se arquiva, se comenta e se reaplica.",
+        "en": "The answer was to describe the change instead of the file: diff compares the two versions and emits only what differs, and patch reads that description and applies it. Review then looks only at the marked lines, and the change becomes an object you can file, comment on and reapply."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "diff-e-patch",
+      "goal": {
+        "pt": "Usar a IA para gerar os casos em que o seu diff escolhe um alinhamento ruim.",
+        "en": "Use the AI to generate the cases where your diff picks a bad alignment."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Escrevi um diff por LCS e um aplicador de patch. Gere cinco pares de arquivos curtos em que a LCS produz um diff feio, com linhas repetidas ou blocos movidos, e me peça para prever a saída antes de mostrar. Depois explique por que o diff real usa heurísticas além da LCS.",
+        "en": "I have studied: {blocos}. I wrote an LCS diff and a patch applier. Generate five pairs of short files where LCS produces an ugly diff, with repeated lines or moved blocks, and ask me to predict the output before showing it. Then explain why real diff uses heuristics beyond LCS."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA costuma dizer que o diff encontra a menor edição possível. A LCS minimiza inserções e remoções de linhas, e não tem opinião sobre mover um bloco, que aparece como remoção mais inserção.",
+          "Ela tende a ignorar o contexto ao explicar o patch e a afirmar que o patch aplica em qualquer lugar. Sem contexto casando, o hunk é rejeitado, e é essa rejeição que protege o arquivo.",
+          "Pedida a diferença entre diff e git diff, ela responde que são iguais. O git diff compara blob com blob e usa a mesma ideia, mas o formato e o algoritmo têm detalhes próprios."
+        ],
+        "en": [
+          "The AI usually says diff finds the smallest possible edit. LCS minimises line insertions and deletions, and has no opinion about moving a block, which shows up as a removal plus an insertion.",
+          "It tends to skip context when explaining patch and to claim the patch applies anywhere. Without matching context the hunk is rejected, and that rejection is what protects the file.",
+          "Asked about the difference between diff and git diff, it answers that they are the same. git diff compares blob with blob and uses the same idea, but the format and the algorithm have their own details."
+        ]
+      },
+      "verifyCommand": "node -e \"const a='a\\nb\\nc'.split(String.fromCharCode(10)),b='a\\nc'.split(String.fromCharCode(10));const d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));for(let i=1;i<=a.length;i+=1)for(let j=1;j<=b.length;j+=1)d[i][j]=a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1]);console.log(d[a.length][b.length], a.length+b.length-2*d[a.length][b.length])\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O diff por LCS e o aplicador de patch",
+        "en": "The LCS diff and the patch applier"
+      },
+      "prompt": {
+        "pt": "Implemente diffLinhas (LCS sobre linhas), diffUnificado (hunks com contexto e cabeçalho @@) e aplicarPatch (procura o contexto, tolera deslocamento e recusa o hunk que não casa). O patch gerado tem de reconstruir o arquivo novo exatamente.",
+        "en": "Implement diffLinhas (LCS over lines), diffUnificado (hunks with context and @@ headers) and aplicarPatch (find the context, tolerate offsets, reject the hunk that does not match). The generated patch must rebuild the new file exactly."
+      },
+      "solutionCheck": "15 testes: LCS, ordem dos sinais, cabeçalho com contagem zero, dois hunks, aplicação, deslocamento, recusa e patch aplicado duas vezes.",
+      "starterCode": "// diffpatch.js: LCS, diff unificado e aplicador de patch.\n// O esqueleto só sabe quebrar o texto em linhas; falta a comparação.\n\nfunction linhasDe(texto) {\n  const linhas = String(texto).replace(/\\r\\n/g, '\\n').split('\\n');\n  if (linhas.length && linhas[linhas.length - 1] === '') linhas.pop();\n  return linhas;\n}\n\nfunction diffLinhas(antigo, novo) {\n  // TODO: monte a tabela de LCS e produza {tipo, linha} com 'igual', 'menos' e\n  // 'mais'. Nos empates, prefira o \"menos\" para o sinal sair antes do \"mais\".\n  return [];\n}\n\nfunction diffUnificado(antigo, novo, contexto) {\n  // TODO: agrupe as mudanças em hunks com contexto e escreva o cabeçalho\n  // \"@@ -inicio,qtd +inicio,qtd @@\". Arquivos iguais devolvem string vazia.\n  return '';\n}\n\nfunction aplicarPatch(original, patch) {\n  // TODO: leia os hunks, procure o contexto no arquivo (com tolerância de\n  // deslocamento), aplique e recuse o hunk cujo contexto não existir.\n  return { ok: false, linhas: linhasDe(original), texto: String(original), aplicados: 0, rejeitados: [] };\n}\n\n",
+      "tests": [
+        {
+          "name": "uma troca de linha vira um menos e um mais",
+          "input": "diffLinhas('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito','um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove').filter(o=>o.tipo==='menos').length",
+          "expected": "1"
+        },
+        {
+          "name": "as linhas acrescentadas saem na ordem",
+          "input": "diffLinhas('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito','um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove').filter(o=>o.tipo==='mais').map(o=>o.linha).join(',')",
+          "expected": "\"TRES,nove\""
+        },
+        {
+          "name": "apagar o meio deixa as igualdades em volta",
+          "input": "diffLinhas('a\\nb\\nc','a\\nc').map(o=>o.tipo+o.linha).join('|')",
+          "expected": "\"iguala|menosb|igualc\""
+        },
+        {
+          "name": "o cabeçalho do hunk conta oito linhas antigas e nove novas",
+          "input": "diffUnificado('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito','um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove',3).split('\\n')[2]",
+          "expected": "\"@@ -1,8 +1,9 @@\""
+        },
+        {
+          "name": "o patch começa pelos dois nomes de arquivo",
+          "input": "diffUnificado('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito','um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove',3).split('\\n')[0]",
+          "expected": "\"--- antigo\""
+        },
+        {
+          "name": "dois arquivos iguais não geram patch",
+          "input": "diffUnificado('a\\nb','a\\nb',3)",
+          "expected": "\"\""
+        },
+        {
+          "name": "inserir na primeira linha usa o cabeçalho de zero linhas",
+          "input": "diffUnificado('b','a\\nb',0).split('\\n')[2]",
+          "expected": "\"@@ -0,0 +1,1 @@\""
+        },
+        {
+          "name": "com contexto 1 o patch se divide em dois hunks",
+          "input": "(diffUnificado('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito','um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove',1).match(/@@/g)||[]).length",
+          "expected": "4"
+        },
+        {
+          "name": "aplicar o patch devolve exatamente o arquivo novo",
+          "input": "aplicarPatch('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito', diffUnificado('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito','um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove',3)).texto === 'um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove'",
+          "expected": "true"
+        },
+        {
+          "name": "o patch aplica mesmo com o arquivo deslocado",
+          "input": "aplicarPatch('zero\\num\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito', diffUnificado('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito','um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove',3)).ok",
+          "expected": "true"
+        },
+        {
+          "name": "contexto alterado faz o hunk ser recusado",
+          "input": "aplicarPatch('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito', diffUnificado('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito','um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove',3).replace('seis','SEIS')).ok",
+          "expected": "false"
+        },
+        {
+          "name": "a recusa diz qual hunk falhou e por quê",
+          "input": "aplicarPatch('nada\\na\\nver\\ncom\\no\\narquivo', diffUnificado('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito','um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove',3)).rejeitados[0].motivo",
+          "expected": "\"contexto não encontrado\""
+        },
+        {
+          "name": "o patch não se aplica duas vezes",
+          "input": "aplicarPatch('um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove', diffUnificado('um\\ndois\\ntres\\nquatro\\ncinco\\nseis\\nsete\\noito','um\\ndois\\nTRES\\nquatro\\ncinco\\nseis\\nsete\\noito\\nnove',3)).ok",
+          "expected": "false"
+        },
+        {
+          "name": "as linhas do arquivo ignoram o vazio do fim",
+          "input": "linhasDe('a\\nb\\n').length",
+          "expected": "2"
+        },
+        {
+          "name": "um arquivo só de quebras não tem linha nenhuma",
+          "input": "linhasDe('').length",
+          "expected": "0"
+        }
+      ]
+    }
+  },
+  "rcs-cvs-svn": {
+    "part": 4,
+    "layer": 6,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "era": "1982",
+    "predecessor": {
+      "before": {
+        "pt": "Antes do RCS, guardar versão era copiar o arquivo para um diretório com data no nome. O programador fazia isso à mão, esquecia, e a versão boa ficava com quem tinha o diretório mais organizado, não com quem sabia qual era a melhor.",
+        "en": "Before RCS, keeping versions meant copying the file into a directory named after the date. The programmer did it by hand, forgot, and the good version lived with whoever kept the tidiest directory, not with whoever knew which one was best."
+      },
+      "pain": {
+        "pt": "A dor era o espaço e a coordenação: guardar cada versão inteira custava disco, e duas pessoas editando a mesma cópia se sobrescreviam sem aviso. Não havia registro de quem mudou o quê, e o conflito só aparecia quando o programa parava de compilar.",
+        "en": "The pain was space and coordination: keeping every whole version cost disk, and two people editing the same copy overwrote each other without warning. There was no record of who changed what, and the conflict only surfaced when the program stopped compiling."
+      },
+      "invention": {
+        "pt": "A resposta foi um cofre único com histórico: o RCS guardou o texto mais recente e os deltas para voltar, com trava para evitar sobrescrita; o CVS pôs esse cofre num servidor; o SVN trocou a revisão por arquivo por uma revisão do repositório inteiro, com commit atômico.",
+        "en": "The answer was a single vault with history: RCS stored the newest text plus the deltas to go back, with a lock to prevent overwriting; CVS put that vault on a server; SVN replaced per-file revision with a revision of the whole repository, with atomic commits."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "rcs-cvs-svn",
+      "goal": {
+        "pt": "Usar a IA para reconstruir a linha do tempo do controle de versão e apontar o que cada sistema herdou do anterior.",
+        "en": "Use the AI to reconstruct the version control timeline and to point out what each system inherited from the previous one."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Me faça cinco perguntas sobre RCS, CVS e SVN, uma de cada vez, cobrando o que cada um resolveu e o defeito que deixou. Só depois da minha resposta em cada uma, corrija e diga o que eu confundi. Não resuma a história antes de eu tentar.",
+        "en": "I have studied: {blocos}. Ask me five questions about RCS, CVS and SVN, one at a time, testing what each fixed and the defect it left behind. Only after my answer to each, correct me and say what I confused. Do not summarise the history before I try."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA costuma dizer que o SVN foi o primeiro sistema com branches. O CVS já tinha branches por etiqueta; o que o SVN trouxe foi revisão global e commit atômico.",
+          "Ela tende a afirmar que o Git acabou com o servidor central. O Git permite servidor central, e o GitHub é um; o que ele acabou foi com a dependência dele para ter histórico.",
+          "Conversa sobre RCS costuma virar conversa sobre Git. O RCS é de arquivo único, sem servidor, e essa escala pequena é o ponto: entender o começo ajuda a ver o que foi sendo empilhado."
+        ],
+        "en": [
+          "The AI usually says SVN was the first system with branches. CVS already had branches by tag; what SVN brought was a global revision and atomic commits.",
+          "It tends to claim Git ended the central server. Git allows a central server, and GitHub is one; what it ended was the dependency on it to have history.",
+          "Any conversation about RCS drifts into Git. RCS is single-file and serverless, and that small scale is the point: understanding the start shows what got stacked on top."
+        ]
+      },
+      "verifyCommand": "node -e \"const base={rev:1,texto:'um'},atual={rev:2,texto:'dois'},tentativa={rev:1,texto:'tres'};console.log(atual.rev>tentativa.rev?'recusado: base '+tentativa.rev+' < '+atual.rev:'aplicado', base.rev)\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Os três modelos de repositório em um arquivo",
+        "en": "The three repository models in one file"
+      },
+      "prompt": {
+        "pt": "Implemente a trava do RCS, o delta reverso, o commit por arquivo do CVS e o commit atômico do SVN com conferência de revisão base. O simulador precisa mostrar o commit do CVS aplicando metade e o do SVN recusando tudo.",
+        "en": "Implement the RCS lock, the reverse delta, the per-file CVS commit and the atomic SVN commit with a base revision check. The simulator must show the CVS commit applying half of it and the SVN commit refusing everything."
+      },
+      "solutionCheck": "15 testes: trava e recusa, revisão por arquivo, delta reverso ida e volta, commit parcial do CVS, commit atômico do SVN e revisão global.",
+      "starterCode": "// versionamento.js: as três gerações antes do Git.\n// O esqueleto guarda o repositório; falta a política de cada sistema.\n\nfunction criarRepo(arquivos) {\n  const estado = {};\n  for (const nome of Object.keys(arquivos)) {\n    estado[nome] = { texto: arquivos[nome], revisao: 1 };\n  }\n  return { revisao: 1, arquivos: estado, travas: {} };\n}\n\nfunction copiar(repo) {\n  const arquivos = {};\n  for (const nome of Object.keys(repo.arquivos)) {\n    arquivos[nome] = { texto: repo.arquivos[nome].texto, revisao: repo.arquivos[nome].revisao };\n  }\n  return { revisao: repo.revisao, arquivos, travas: { ...repo.travas } };\n}\n\nfunction rcsCheckout(repo, arquivo, usuario) {\n  // TODO: trava exclusiva por arquivo; se já houver dono, recuse.\n  return { ok: false, repo, motivo: 'a fazer' };\n}\n\nfunction rcsCommit(repo, arquivo, usuario, texto) {\n  // TODO: exige a trava do mesmo usuário, sobe a revisão e guarda o delta reverso.\n  return { ok: false, repo, motivo: 'a fazer' };\n}\n\nfunction criarDelta(novo, antigo) {\n  // TODO: delta reverso, lido contra o texto novo, que reconstrói o anterior.\n  return [];\n}\n\nfunction aplicarDelta(novo, delta) {\n  // TODO: percorra o delta consumindo o texto novo quando o passo for 'igual'.\n  return String(novo);\n}\n\nfunction cvsCommit(repo, usuario, mudancas) {\n  // TODO: um commit por arquivo; base vencida recusa só aquele arquivo.\n  return { ok: false, repo, aplicados: [], rejeitados: [], motivo: 'a fazer' };\n}\n\nfunction svnCommit(repo, usuario, base, mudancas) {\n  // TODO: confira a revisão base antes de escrever e trate o commit inteiro\n  // como uma revisão única: ou entra tudo, ou não entra nada.\n  return { ok: false, repo, revisao: repo.revisao, motivo: 'a fazer' };\n}\n\n",
+      "tests": [
+        {
+          "name": "o primeiro checkout leva a trava",
+          "input": "rcsCheckout(criarRepo({a:'um'}),'a','ana').ok",
+          "expected": "true"
+        },
+        {
+          "name": "o segundo checkout bate na trava do primeiro",
+          "input": "rcsCheckout(rcsCheckout(criarRepo({a:'um'}),'a','ana').repo,'a','bia').motivo",
+          "expected": "\"a está travado por ana\""
+        },
+        {
+          "name": "sem a trava ninguém faz commit",
+          "input": "rcsCommit(criarRepo({a:'um'}),'a','bia','x').ok",
+          "expected": "false"
+        },
+        {
+          "name": "quem tem a trava commita e sobe a revisão",
+          "input": "rcsCommit(rcsCheckout(criarRepo({a:'um'}),'a','ana').repo,'a','ana','dois').repo.arquivos.a.revisao",
+          "expected": "2"
+        },
+        {
+          "name": "o delta reverso reconstrói a versão anterior",
+          "input": "aplicarDelta('um\\nDOIS', criarDelta('um\\nDOIS','um\\ndois'))",
+          "expected": "\"um\\ndois\""
+        },
+        {
+          "name": "o delta reverso guarda o que saiu e o que entrou",
+          "input": "criarDelta('um\\nDOIS','um\\ndois').map(d=>d.tipo+':'+d.linha).join('|')",
+          "expected": "\"igual:um|menos:DOIS|mais:dois\""
+        },
+        {
+          "name": "o commit do CVS aplica um arquivo e recusa o outro",
+          "input": "cvsCommit(criarRepo({a:'um',b:'dois'}),'bia',[{arquivo:'a',base:1,texto:'A1'},{arquivo:'b',base:9,texto:'B9'}]).aplicados.join(',')",
+          "expected": "\"a\""
+        },
+        {
+          "name": "o arquivo recusado é o que tinha base vencida",
+          "input": "cvsCommit(criarRepo({a:'um',b:'dois'}),'bia',[{arquivo:'a',base:1,texto:'A1'},{arquivo:'b',base:9,texto:'B9'}]).rejeitados[0].arquivo",
+          "expected": "\"b\""
+        },
+        {
+          "name": "o commit do CVS termina em falso quando algo ficou de fora",
+          "input": "cvsCommit(criarRepo({a:'um',b:'dois'}),'bia',[{arquivo:'a',base:1,texto:'A1'},{arquivo:'b',base:9,texto:'B9'}]).ok",
+          "expected": "false"
+        },
+        {
+          "name": "a metade que entrou continua no repositório",
+          "input": "cvsCommit(criarRepo({a:'um',b:'dois'}),'bia',[{arquivo:'a',base:1,texto:'A1'},{arquivo:'b',base:9,texto:'B9'}]).repo.arquivos.a.texto",
+          "expected": "\"A1\""
+        },
+        {
+          "name": "o commit do SVN cria a revisão seguinte",
+          "input": "svnCommit(criarRepo({a:'um',b:'dois'}),'ana',1,{a:'x',b:'y'}).revisao",
+          "expected": "2"
+        },
+        {
+          "name": "com base vencida o SVN recusa o commit inteiro",
+          "input": "svnCommit(criarRepo({a:'um'}),'ana',7,{a:'x'}).ok",
+          "expected": "false"
+        },
+        {
+          "name": "a recusa do SVN não deixa rastro",
+          "input": "svnCommit(criarRepo({a:'um'}),'ana',7,{a:'x'}).repo.arquivos.a.texto",
+          "expected": "\"um\""
+        },
+        {
+          "name": "um arquivo desconhecido derruba o commit atômico",
+          "input": "svnCommit(criarRepo({a:'um',b:'dois'}),'ana',1,{a:'x',zz:'y'}).repo.arquivos.a.texto",
+          "expected": "\"um\""
+        },
+        {
+          "name": "o SVN numera a revisão por repositório, não por arquivo",
+          "input": "svnCommit(svnCommit(criarRepo({a:'um'}),'ana',1,{a:'x'}).repo,'bia',2,{a:'y'}).revisao",
+          "expected": "3"
+        }
+      ]
+    }
+  },
+  "bitkeeper-e-o-precedente": {
+    "part": 4,
+    "layer": 6,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "era": "2000",
+    "predecessor": {
+      "before": {
+        "pt": "Antes do BitKeeper, o kernel era mantido por patch: cada pessoa mandava um texto de diferença para a lista, um responsável aplicava por cima do que já tinha, e a ordem das aplicações vivia na cabeça de quem revisava.",
+        "en": "Before BitKeeper the kernel was maintained by patch: each person sent a difference to the list, a maintainer applied it on top of what was already there, and the order of applications lived in the reviewer's head."
+      },
+      "pain": {
+        "pt": "A dor era a ordem. O patch descreve uma diferença contra uma base, e quando a base anda o patch não aplica mais. Com centenas de patches por semana, ninguém conseguia dizer qual conjunto formava uma versão que compilava.",
+        "en": "The pain was the order. A patch describes a difference against a base, and when the base moves the patch no longer applies. With hundreds of patches a week, nobody could say which set formed a version that compiled."
+      },
+      "invention": {
+        "pt": "A resposta foi um repositório por pessoa com o histórico inteiro: o BitKeeper em 2002, com licença gratuita e restritiva, e o Git em 2005, com objetos imutáveis e nome calculado a partir do conteúdo, para que qualquer clone pudesse provar sozinho que a corrente não foi remendada.",
+        "en": "The answer was one repository per person holding the whole history: BitKeeper in 2002, with a free and restrictive licence, and Git in 2005, with immutable objects named after their content, so any clone could prove on its own that the chain had not been patched."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "bitkeeper-e-o-precedente",
+      "goal": {
+        "pt": "Usar a IA para separar causa de boato na história do Git e para explicar o que o modelo distribuído mudou.",
+        "en": "Use the AI to separate cause from rumour in the history of Git and to explain what the distributed model changed."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Me faça cinco perguntas sobre a crise do BitKeeper e a criação do Git, uma de cada vez, cobrando causa e consequência e não datas soltas. Só depois da minha resposta em cada uma, corrija e diga o que eu confundi. Não resuma a história antes de eu tentar.",
+        "en": "I have studied: {blocos}. Ask me five questions about the BitKeeper crisis and the creation of Git, one at a time, testing cause and consequence rather than loose dates. Only after my answer to each, correct me and say what I confused. Do not summarise the story before I try."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA costuma dizer que o Git foi escrito em dez dias por diversão. A pressa tinha motivo: o kernel estava sem ferramenta e cada dia sem histórico era um dia de trabalho perdido.",
+          "Ela tende a tratar o BitKeeper como vilão de história. Ele era proprietário e restritivo, mas foi a melhor opção disponível por três anos, e a adoção foi uma escolha consciente do kernel.",
+          "Conversa sobre 2005 costuma virar conversa sobre GitHub. O GitHub é de 2008 e resolveu outra coisa: o lugar comum da conversa, não a existência do histórico."
+        ],
+        "en": [
+          "The AI usually says Git was written in ten days for fun. The hurry had a reason: the kernel had no tool, and every day without history was a day of lost work.",
+          "It tends to treat BitKeeper as a storybook villain. It was proprietary and restrictive, but it was the best available option for three years, and adopting it was a deliberate kernel decision.",
+          "Any conversation about 2005 drifts into GitHub. GitHub is from 2008 and solved something else: a common place for the conversation, not the existence of history."
+        ]
+      },
+      "verifyCommand": "node -e \"const central=[{id:'c1',pai:null}],clone=JSON.parse(JSON.stringify(central));clone.push({id:'c2',pai:'c1'});console.log(central.length, clone.length, clone.every((c,i)=>i===0||c.pai===clone[i-1].id))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O clone completo e a corrente que se confere",
+        "en": "The full clone and the chain you can check"
+      },
+      "prompt": {
+        "pt": "Implemente o repositório distribuído de brinquedo: snapshot raiz com impressão, clone profundo, commit local, caminho da história, verificação de integridade e sincronização com avanço rápido e divergência. O simulador precisa mostrar o commit acontecendo sem servidor e a adulteração quebrando a conta.",
+        "en": "Implement the toy distributed repository: a root snapshot with a fingerprint, a deep clone, a local commit, the history path, the integrity check and a sync with fast-forward and divergence. The simulator must show the commit happening without a server and tampering breaking the sum."
+      },
+      "solutionCheck": "20 testes: impressão determinística, clone independente, commit offline, caminho da história, adulteração de conteúdo e de mensagem, avanço rápido, divergência e dependência de rede por modelo.",
+      "starterCode": "// bitkeeper.js: repositório central contra repositório distribuído.\n// O esqueleto já tem os bytes, a impressão digital e os pares do snapshot;\n// falta a mecânica que fez o kernel trocar de modelo.\n\nfunction bytes(texto) {\n  const out = [];\n  for (let i = 0; i < texto.length; i += 1) {\n    let c = texto.charCodeAt(i);\n    if (c < 0x80) {\n      out.push(c);\n    } else if (c < 0x800) {\n      out.push(0xc0 | (c >> 6), 0x80 | (c & 63));\n    } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < texto.length) {\n      const par = texto.charCodeAt(i + 1);\n      if (par >= 0xdc00 && par <= 0xdfff) {\n        c = 0x10000 + ((c - 0xd800) << 10) + (par - 0xdc00);\n        i += 1;\n        out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));\n      } else {\n        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));\n      }\n    } else {\n      out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));\n    }\n  }\n  return out;\n}\n\nfunction impressao(texto) {\n  let h = 0x811c9dc5;\n  for (const b of bytes(texto)) {\n    h ^= b;\n    h = Math.imul(h, 0x01000193) >>> 0;\n  }\n  return h.toString(16).padStart(8, '0');\n}\n\nfunction pares(arquivos) {\n  return Object.keys(arquivos || {})\n    .sort()\n    .map((nome) => `${nome}:${arquivos[nome]}`)\n    .join('\\n');\n}\n\nfunction idDoSnapshot(pai, autor, mensagem, arquivos) {\n  return impressao([pai || '(raiz)', autor, mensagem, pares(arquivos)].join('\\n'));\n}\n\nfunction criarRepositorio(arquivos, autor, mensagem) {\n  // TODO: calcule o id da raiz com pai nulo e devolva { objetos, atual, remoto },\n  // com objetos[id] = { pai: null, autor, mensagem, arquivos }.\n  return { objetos: {}, atual: null, remoto: null };\n}\n\nfunction clonar(repo) {\n  // TODO: cópia funda de cada snapshot. O clone guarda o id do remoto em\n  // `remoto` para saber, depois, se ficou para trás.\n  return repo;\n}\n\nfunction commitLocal(repo, autor, mensagem, arquivos) {\n  // TODO: o commit é local, então ninguém pede licença: crie o snapshot novo\n  // com pai = repo.atual e devolva a cópia com atual apontando para ele.\n  return repo;\n}\n\nfunction caminhoDaHistoria(repo) {\n  // TODO: ande de pai em pai a partir de repo.atual e devolva os ids.\n  return [];\n}\n\nfunction verificarIntegridade(repo) {\n  // TODO: recalcule a impressão de cada snapshot do caminho e compare com a\n  // chave. Devolva { ok, quebrado, motivo }.\n  return { ok: true, quebrado: null, motivo: 'a fazer' };\n}\n\nfunction sincronizar(clone, remoto) {\n  // TODO: quatro casos: nada a fazer, avanço rápido, você está à frente e\n  // divergiu (o remoto andou por outro caminho).\n  return { ok: false, repo: clone, motivo: 'a fazer' };\n}\n\nfunction precisaDeRede(modelo, acao) {\n  // TODO: no distribuído, commit, log, diff, blame e branch são locais; push e\n  // pull não. No centralizado, tudo passa pelo servidor.\n  return true;\n}\n",
+      "tests": [
+        {
+          "name": "a raiz nasce sem pai",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');return r.objetos[r.atual].pai;})()",
+          "expected": "null"
+        },
+        {
+          "name": "a raiz ganha uma impressão de oito dígitos",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');return r.atual.length;})()",
+          "expected": "8"
+        },
+        {
+          "name": "o mesmo conteúdo gera a mesma raiz",
+          "input": "criarRepositorio({a:'um'},'ana','raiz').atual === criarRepositorio({a:'um'},'ana','raiz').atual",
+          "expected": "true"
+        },
+        {
+          "name": "a ordem dos arquivos não muda a impressão",
+          "input": "criarRepositorio({a:'um',b:'dois'},'ana','raiz').atual === criarRepositorio({b:'dois',a:'um'},'ana','raiz').atual",
+          "expected": "true"
+        },
+        {
+          "name": "mudar um byte muda a impressão",
+          "input": "criarRepositorio({a:'um'},'ana','raiz').atual !== criarRepositorio({a:'UM'},'ana','raiz').atual",
+          "expected": "true"
+        },
+        {
+          "name": "o clone começa no mesmo commit do remoto",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');return clonar(r).atual === r.atual;})()",
+          "expected": "true"
+        },
+        {
+          "name": "o clone traz a história inteira",
+          "input": "(()=>{const r=commitLocal(criarRepositorio({a:'um'},'ana','raiz'),'bia','dois',{a:'dois'});return caminhoDaHistoria(clonar(r)).length;})()",
+          "expected": "2"
+        },
+        {
+          "name": "mexer no clone não mexe no original",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');const c=clonar(r);c.objetos[c.atual].arquivos.a='mexido';return r.objetos[r.atual].arquivos.a;})()",
+          "expected": "\"um\""
+        },
+        {
+          "name": "o commit local acontece sem servidor",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');const c=commitLocal(r,'bia','dois',{a:'dois'});return r.atual !== c.atual;})()",
+          "expected": "true"
+        },
+        {
+          "name": "o commit novo aponta para o pai",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');const c=commitLocal(r,'bia','dois',{a:'dois'});return c.objetos[c.atual].pai === r.atual;})()",
+          "expected": "true"
+        },
+        {
+          "name": "o commit carrega o estado inteiro, não a diferença",
+          "input": "(()=>{const r=criarRepositorio({a:'um',b:'dois'},'ana','raiz');const c=commitLocal(r,'bia','x',{a:'tres',b:'dois'});return Object.keys(c.objetos[c.atual].arquivos).length;})()",
+          "expected": "2"
+        },
+        {
+          "name": "a integridade bate depois de três commits",
+          "input": "(()=>{const r=commitLocal(commitLocal(criarRepositorio({a:'1'},'ana','raiz'),'b','x',{a:'2'}),'c','y',{a:'3'});return verificarIntegridade(r).ok;})()",
+          "expected": "true"
+        },
+        {
+          "name": "mexer no conteúdo antigo quebra a impressão",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');const c=commitLocal(r,'bia','x',{a:'dois'});c.objetos[r.atual].arquivos.a='mexido';return verificarIntegridade(c).quebrado === r.atual;})()",
+          "expected": "true"
+        },
+        {
+          "name": "a quebra diz qual snapshot não bate",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');const c=commitLocal(r,'bia','x',{a:'dois'});c.objetos[r.atual].arquivos.a='mexido';return verificarIntegridade(c).motivo;})()",
+          "expected": "\"conteúdo não bate com a impressão\""
+        },
+        {
+          "name": "mexer na mensagem do pai também quebra",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');const c=commitLocal(r,'bia','x',{a:'dois'});c.objetos[r.atual].mensagem='outra';return verificarIntegridade(c).ok;})()",
+          "expected": "false"
+        },
+        {
+          "name": "sincronizar sem ninguém andar não faz nada",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');return sincronizar(r,r).motivo;})()",
+          "expected": "\"nada a fazer\""
+        },
+        {
+          "name": "quem está atrás recebe avanço rápido",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');const c=commitLocal(r,'bia','x',{a:'dois'});const s=sincronizar(r,c);return s.ok && caminhoDaHistoria(s.repo).length;})()",
+          "expected": "2"
+        },
+        {
+          "name": "quem andou por outro caminho precisa de merge",
+          "input": "(()=>{const r=criarRepositorio({a:'um'},'ana','raiz');const c=commitLocal(r,'bia','x',{a:'dois'});const d=commitLocal(r,'ana','y',{a:'tres'});return sincronizar(d,c).motivo;})()",
+          "expected": "\"o remoto andou por outro caminho: faça merge\""
+        },
+        {
+          "name": "no modelo centralizado o log depende do servidor",
+          "input": "precisaDeRede('central','log')",
+          "expected": "true"
+        },
+        {
+          "name": "no distribuído o log é local e o push não",
+          "input": "[precisaDeRede('distribuido','log'),precisaDeRede('distribuido','push')]",
+          "expected": "[false,true]"
+        }
+      ]
+    }
+  },
+  "mini-git": {
+    "part": 4,
+    "layer": 6,
+    "asOf": "2026-12",
+    "kind": "mecanismo",
+    "blackBoxesPaid": [
+      "mini-git-objeto"
+    ],
+    "predecessor": {
+      "before": {
+        "pt": "Antes de 2005, guardar versão era guardar diferença: o RCS guardava a revisão atual inteira e os deltas para voltar, e o CVS e o SVN faziam o mesmo por arquivo, no servidor, com um número de revisão em cima.",
+        "en": "Before 2005, keeping versions meant keeping differences: RCS stored the current revision whole plus the deltas to go back, and CVS and SVN did the same per file, on the server, with a revision number on top."
+      },
+      "pain": {
+        "pt": "A dor era a confiança no delta: para saber se o histórico estava intacto, era preciso aplicar todos os deltas em ordem e comparar com o servidor. Qualquer remendo no meio passava despercebido, e a comparação exigia rede.",
+        "en": "The pain was trusting the delta: to know whether history was intact you had to apply every delta in order and compare with the server. Any patch in the middle went unnoticed, and the comparison needed the network."
+      },
+      "invention": {
+        "pt": "A resposta foi o objeto imutável endereçado por conteúdo: o blob guarda o texto do arquivo, a tree guarda a lista de nomes e modos, o commit guarda a tree e os pais, e a referência é o único ponteiro que muda. Recalcular o hash prova o estado inteiro.",
+        "en": "The answer was the immutable content-addressed object: the blob holds the file text, the tree holds the list of names and modes, the commit holds the tree and the parents, and the reference is the only pointer that moves. Recomputing the hash proves the whole state."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "mini-git",
+      "goal": {
+        "pt": "Usar a IA para conferir o formato dos objetos contra a documentação e para encontrar onde o seu hash diverge do Git real.",
+        "en": "Use the AI to check the object formats against the documentation and to find where your hash diverges from real Git."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Vou te mostrar o hexdump de um objeto que eu gravei e o id que o meu código calculou. Me faça perguntas uma de cada vez para eu descobrir se o erro está no cabeçalho, no corpo ou na ordem das entradas, e só diga a resposta depois da minha tentativa.",
+        "en": "I have studied: {blocos}. I will show you the hexdump of an object I wrote and the id my code computed. Ask me one question at a time so I find whether the error is in the header, the body or the entry order, and only give the answer after my attempt."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA costuma dizer que o Git guarda diffs. Ele guarda snapshots; o que existe de delta é a compressão do packfile, que não muda o id de nenhum objeto.",
+          "Ela tende a inventar o formato do cabeçalho. O certo é tipo, espaço, tamanho em bytes e um byte zero, e o tamanho é do corpo, não do arquivo nem do id.",
+          "Conversa sobre SHA-1 vira conversa sobre segurança. Aqui o hash é endereço e prova de integridade, não senha; a colisão de 2017 importa, mas não muda o modelo."
+        ],
+        "en": [
+          "The AI usually says Git stores diffs. It stores snapshots; the only delta is packfile compression, which changes no object id at all.",
+          "It tends to invent the header format. The right one is type, space, size in bytes and a zero byte, and the size is the body's, not the file's nor the id's.",
+          "Any talk about SHA-1 drifts into security. Here the hash is an address and a proof of integrity, not a password; the 2017 collision matters, but it does not change the model."
+        ]
+      },
+      "verifyCommand": "node -e \"const c=require('crypto'),nul=String.fromCharCode(0);const h=(t,s)=>c.createHash('sha1').update(Buffer.from(t+' '+Buffer.byteLength(s)+nul+s,'utf8')).digest('hex');console.log(h('blob','oi'), h('blob','oi').length)\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O armazenamento endereçado por conteúdo, em JavaScript",
+        "en": "Content-addressed storage, in JavaScript"
+      },
+      "prompt": {
+        "pt": "Implemente hashObject, writeTree, commitTree e log com os formatos do Git real: cabeçalho tipo tamanho, tree com modo e nome mais os 20 bytes do id, commit com tree, parent, author e mensagem. O teste de ouro é o id do blob de hello mais quebra de linha bater com o do Git de verdade.",
+        "en": "Implement hashObject, writeTree, commitTree and log with the real Git formats: a type-size header, a tree with mode and name plus the 20 raw id bytes, a commit with tree, parent, author and message. The golden test is the blob id of hello plus newline matching real Git."
+      },
+      "solutionCheck": "20 testes: três blobs com ids do Git real, árvore idêntica à do Git real, ordenação das entradas, modo, deduplicação por conteúdo, formato do commit, efeito de mensagem e de pai no id, log com limite e referência movida.",
+      "starterCode": "// minigit.js: o Git de brinquedo.\n// O esqueleto já tem bytes, hex, SHA-1 e a leitura de referência; falta o\n// armazenamento endereçado por conteúdo: blob, tree, commit e log.\n\nfunction bytes(texto) {\n  const out = [];\n  for (let i = 0; i < texto.length; i += 1) {\n    let c = texto.charCodeAt(i);\n    if (c < 0x80) {\n      out.push(c);\n    } else if (c < 0x800) {\n      out.push(0xc0 | (c >> 6), 0x80 | (c & 63));\n    } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < texto.length) {\n      const par = texto.charCodeAt(i + 1);\n      if (par >= 0xdc00 && par <= 0xdfff) {\n        c = 0x10000 + ((c - 0xd800) << 10) + (par - 0xdc00);\n        i += 1;\n        out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));\n      } else {\n        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));\n      }\n    } else {\n      out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));\n    }\n  }\n  return out;\n}\n\nfunction hex(bytesDeEntrada) {\n  return bytesDeEntrada.map((b) => b.toString(16).padStart(2, '0')).join('');\n}\n\nfunction bytesDeHex(texto) {\n  const out = [];\n  for (let i = 0; i < texto.length; i += 2) out.push(parseInt(texto.slice(i, i + 2), 16));\n  return out;\n}\n\n// SHA-1 em JavaScript puro, para o id sair igual ao do Git de verdade.\nfunction sha1hex(entrada) {\n  const dados = entrada.slice();\n  const tamanho = dados.length;\n  dados.push(0x80);\n  while (dados.length % 64 !== 56) dados.push(0);\n  const bits = tamanho * 8;\n  const alto = Math.floor(bits / 4294967296);\n  dados.push((alto >>> 24) & 255, (alto >>> 16) & 255, (alto >>> 8) & 255, alto & 255);\n  dados.push((bits >>> 24) & 255, (bits >>> 16) & 255, (bits >>> 8) & 255, bits & 255);\n\n  let h0 = 0x67452301;\n  let h1 = 0xefcdab89;\n  let h2 = 0x98badcfe;\n  let h3 = 0x10325476;\n  let h4 = 0xc3d2e1f0;\n  const w = new Array(80);\n  for (let bloco = 0; bloco < dados.length; bloco += 64) {\n    for (let j = 0; j < 16; j += 1) {\n      const base = bloco + 4 * j;\n      w[j] = ((dados[base] << 24) | (dados[base + 1] << 16) | (dados[base + 2] << 8) | dados[base + 3]) >>> 0;\n    }\n    for (let j = 16; j < 80; j += 1) {\n      const x = w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16];\n      w[j] = ((x << 1) | (x >>> 31)) >>> 0;\n    }\n    let a = h0;\n    let b = h1;\n    let c = h2;\n    let d = h3;\n    let e = h4;\n    for (let j = 0; j < 80; j += 1) {\n      let f;\n      let k;\n      if (j < 20) {\n        f = (b & c) | (~b & d);\n        k = 0x5a827999;\n      } else if (j < 40) {\n        f = b ^ c ^ d;\n        k = 0x6ed9eba1;\n      } else if (j < 60) {\n        f = (b & c) | (b & d) | (c & d);\n        k = 0x8f1bbcdc;\n      } else {\n        f = b ^ c ^ d;\n        k = 0xca62c1d6;\n      }\n      const t = (((a << 5) | (a >>> 27)) + f + e + k + w[j]) >>> 0;\n      e = d;\n      d = c;\n      c = ((b << 30) | (b >>> 2)) >>> 0;\n      b = a;\n      a = t;\n    }\n    h0 = (h0 + a) >>> 0;\n    h1 = (h1 + b) >>> 0;\n    h2 = (h2 + c) >>> 0;\n    h3 = (h3 + d) >>> 0;\n    h4 = (h4 + e) >>> 0;\n  }\n  return [h0, h1, h2, h3, h4].map((x) => x.toString(16).padStart(8, '0')).join('');\n}\n\nfunction criarRepo() {\n  return { objetos: {}, refs: { 'refs/heads/main': null }, head: 'refs/heads/main' };\n}\n\nfunction hashObject(repo, tipo, conteudo) {\n  // TODO: monte o cabeçalho \"tipo tamanho\\0\", concatene os bytes do conteúdo,\n  // calcule o SHA-1, guarde { tipo, dados: conteudo } e devolva o id.\n  return '';\n}\n\nfunction writeTree(repo, entradas) {\n  // TODO: ordene por nome (diretório conta como \"nome/\"), escreva\n  // \"modo nome\\0\" mais os 20 bytes crus do id, e calcule o SHA-1 do corpo.\n  return '';\n}\n\nfunction commitTree(repo, tree, pais, autor, quando, mensagem) {\n  // TODO: monte o texto do commit (tree, parent, author, linha vazia, mensagem),\n  // calcule o id, guarde o objeto e mova a referência de repo.head.\n  return '';\n}\n\nfunction lerObjeto(repo, id) {\n  return repo.objetos[id] || null;\n}\n\nfunction caminhoDe(id) {\n  // TODO: \".git/objects/aa/bbbb...\" com as duas primeiras letras em pasta.\n  return '';\n}\n\nfunction atualizarRef(repo, nome, id) {\n  repo.refs[nome] = id;\n  return repo;\n}\n\nfunction lerRef(repo, nome) {\n  return repo.refs[nome] === undefined ? null : repo.refs[nome];\n}\n\nfunction idDaHead(repo) {\n  return lerRef(repo, repo.head);\n}\n\nfunction log(repo, id, limite) {\n  // TODO: siga o primeiro pai a partir de id (ou da head) e devolva\n  // { id, mensagem, tree, pais } até o limite.\n  return [];\n}\n\nfunction contarObjetos(repo) {\n  const saida = { blob: 0, tree: 0, commit: 0, total: 0 };\n  for (const id of Object.keys(repo.objetos)) {\n    saida[repo.objetos[id].tipo] += 1;\n    saida.total += 1;\n  }\n  return saida;\n}\n",
+      "tests": [
+        {
+          "name": "o blob de hello mais quebra de linha é o do Git real",
+          "input": "(()=>{const r=criarRepo();return hashObject(r,'blob','hello\\n');})()",
+          "expected": "\"ce013625030ba8dba906f756967f9e9ca394464a\""
+        },
+        {
+          "name": "o blob vazio tem o id que o Git calcula",
+          "input": "(()=>{const r=criarRepo();return hashObject(r,'blob','');})()",
+          "expected": "\"e69de29bb2d1d6434b8b29ae775ad8c2e48c5391\""
+        },
+        {
+          "name": "o blob de abc fecha em f2ba8f",
+          "input": "(()=>{const r=criarRepo();return hashObject(r,'blob','abc');})()",
+          "expected": "\"f2ba8f84ab5c1bce84a7b441cb1959cfc7093b7f\""
+        },
+        {
+          "name": "o objeto guardado se identifica pelo tipo",
+          "input": "(()=>{const r=criarRepo();return lerObjeto(r,hashObject(r,'blob','oi')).tipo;})()",
+          "expected": "\"blob\""
+        },
+        {
+          "name": "o conteúdo volta igual ao que entrou",
+          "input": "(()=>{const r=criarRepo();return lerObjeto(r,hashObject(r,'blob','oi')).dados;})()",
+          "expected": "\"oi\""
+        },
+        {
+          "name": "o id vira caminho de duas letras e resto",
+          "input": "(()=>{const r=criarRepo();return caminhoDe(hashObject(r,'blob','hello\\n'));})()",
+          "expected": "\".git/objects/ce/013625030ba8dba906f756967f9e9ca394464a\""
+        },
+        {
+          "name": "dois arquivos iguais guardam um objeto só",
+          "input": "(()=>{const r=criarRepo();hashObject(r,'blob','oi');hashObject(r,'blob','oi');return contarObjetos(r).total;})()",
+          "expected": "1"
+        },
+        {
+          "name": "a árvore de três arquivos é a mesma do Git real",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','hello\\n');const v=hashObject(r,'blob','');return writeTree(r,[{nome:'a.txt',id:b},{nome:'b.txt',id:b},{nome:'empty.txt',id:v}]);})()",
+          "expected": "\"4a6357910b9cd8a8ce1a3f57f5e6e5530af9854b\""
+        },
+        {
+          "name": "a ordem das entradas não muda o id da árvore",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');const a=writeTree(r,[{nome:'a',id:b},{nome:'b',id:b}]);const c=writeTree(r,[{nome:'b',id:b},{nome:'a',id:b}]);return a === c;})()",
+          "expected": "true"
+        },
+        {
+          "name": "mudar o nome muda a árvore",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');return writeTree(r,[{nome:'a',id:b}]) !== writeTree(r,[{nome:'z',id:b}]);})()",
+          "expected": "true"
+        },
+        {
+          "name": "mudar o modo muda a árvore",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');return writeTree(r,[{nome:'a',modo:'100644',id:b}]) !== writeTree(r,[{nome:'a',modo:'100755',id:b}]);})()",
+          "expected": "true"
+        },
+        {
+          "name": "a árvore guarda as entradas ordenadas",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');const t=writeTree(r,[{nome:'b.txt',id:b},{nome:'a.txt',id:b}]);return lerObjeto(r,t).dados.map(e=>e.nome).join(',');})()",
+          "expected": "\"a.txt,b.txt\""
+        },
+        {
+          "name": "o commit sabe qual é a sua árvore",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');const t=writeTree(r,[{nome:'a',id:b}]);const c=commitTree(r,t,[],'Ana <a@b>',1112868000,'primeiro');return lerObjeto(r,c).dados.tree === t;})()",
+          "expected": "true"
+        },
+        {
+          "name": "o segundo commit guarda o primeiro como pai",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');const t=writeTree(r,[{nome:'a',id:b}]);const c1=commitTree(r,t,[],'Ana <a@b>',1112868000,'um');const c2=commitTree(r,t,[c1],'Bia <b@b>',1112868100,'dois');return lerObjeto(r,c2).dados.pais[0] === c1;})()",
+          "expected": "true"
+        },
+        {
+          "name": "mudar a mensagem muda o commit",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');const t=writeTree(r,[{nome:'a',id:b}]);return commitTree(r,t,[],'Ana <a@b>',1,'um') !== commitTree(r,t,[],'Ana <a@b>',1,'dois');})()",
+          "expected": "true"
+        },
+        {
+          "name": "mudar o pai muda o commit",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');const t=writeTree(r,[{nome:'a',id:b}]);const c1=commitTree(r,t,[],'Ana <a@b>',1,'um');return commitTree(r,t,[],'Ana <a@b>',1,'um') !== commitTree(r,t,[c1],'Ana <a@b>',1,'um');})()",
+          "expected": "true"
+        },
+        {
+          "name": "o log anda de pai em pai",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');const t=writeTree(r,[{nome:'a',id:b}]);const c1=commitTree(r,t,[],'Ana <a@b>',1,'primeiro');const c2=commitTree(r,t,[c1],'Ana <a@b>',2,'segundo');const c3=commitTree(r,t,[c2],'Ana <a@b>',3,'terceiro');return log(r,c3).map(x=>x.mensagem).join(' > ');})()",
+          "expected": "\"terceiro > segundo > primeiro\""
+        },
+        {
+          "name": "o log respeita o limite",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');const t=writeTree(r,[{nome:'a',id:b}]);const c1=commitTree(r,t,[],'Ana <a@b>',1,'um');const c2=commitTree(r,t,[c1],'Ana <a@b>',2,'dois');return log(r,c2,1).length;})()",
+          "expected": "1"
+        },
+        {
+          "name": "o commit move a referência da branch",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');const t=writeTree(r,[{nome:'a',id:b}]);const c=commitTree(r,t,[],'Ana <a@b>',1,'um');return idDaHead(r) === c;})()",
+          "expected": "true"
+        },
+        {
+          "name": "dois commits com o mesmo conteúdo compartilham a árvore",
+          "input": "(()=>{const r=criarRepo();const b=hashObject(r,'blob','x');const t1=writeTree(r,[{nome:'a',id:b}]);const c1=commitTree(r,t1,[],'Ana <a@b>',1,'um');const t2=writeTree(r,[{nome:'a',id:b}]);commitTree(r,t2,[c1],'Ana <a@b>',2,'dois');return t1 === t2;})()",
+          "expected": "true"
+        }
+      ]
+    }
+  },
+  "git-bisect-e-historico": {
+    "part": 4,
+    "layer": 6,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "predecessor": {
+      "before": {
+        "pt": "Antes do bisect, achar a versão que introduziu um defeito era trabalho de paciência: baixar versões antigas uma a uma, compilar e testar até o bug desaparecer, e então comparar duas árvores enormes à mão.",
+        "en": "Before bisect, finding the release that introduced a defect was patient work: fetch old versions one by one, build and test until the bug disappeared, then compare two huge trees by hand."
+      },
+      "pain": {
+        "pt": "A dor era o custo por tentativa: cada teste custava minutos de compilação e um deslocamento mental, e o instinto mandava testar do meio para trás sem registrar o que já tinha sido descartado, o que dobrava o trabalho.",
+        "en": "The pain was the cost per attempt: each test cost minutes of building and a mental context switch, and instinct told you to test from the middle backwards without recording what had been ruled out, which doubled the work."
+      },
+      "invention": {
+        "pt": "A resposta foi transformar a caçada numa busca binária com invariante explícito: um commit bom e um ruim, um teste no meio que descarta metade da faixa, e o grafo no lugar da fila, para que merges não invalidem a conta.",
+        "en": "The answer was to turn the hunt into a binary search with an explicit invariant: one good commit and one bad, a test in the middle that discards half the range, and the graph instead of a queue so merges do not invalidate the sum."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "git-bisect-e-historico",
+      "goal": {
+        "pt": "Usar a IA para transformar um sintoma em teste automatizado que o bisect roda sozinho, sem perder o controle do que muda.",
+        "en": "Use the AI to turn a symptom into an automated test that bisect can run by itself, without losing control of what changes."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Tenho um sintoma e quero um script de teste que devolva zero quando o commit é bom e diferente de zero quando é ruim. Me faça perguntas sobre o sintoma uma de cada vez, e não escreva o script antes de eu descrever como reproduzo o problema à mão.",
+        "en": "I have studied: {blocos}. I have a symptom and I want a test script that returns zero when the commit is good and non-zero when it is bad. Ask me about the symptom one question at a time, and do not write the script before I describe how I reproduce the problem by hand."
+      },
+      "pitfalls": {
+        "pt": [
+          "A IA costuma escrever o script de bisect antes de saber reproduzir o bug. Um teste que passa em todo commit faz o bisect apontar o primeiro commit da faixa e culpar o inocente.",
+          "Ela tende a explicar o histórico do seu repositório de memória. O modelo não vê o seu grafo; ele vê o trecho que você colou, e o que não foi colado ele inventa com confiança.",
+          "Conversa sobre reescrever histórico vira conversa sobre estilo de equipe. O ponto técnico é outro: rebase cria commits novos, os antigos ficam órfãos e o reflog é o que os segura."
+        ],
+        "en": [
+          "The AI usually writes the bisect script before knowing how to reproduce the bug. A test that passes on every commit makes bisect point at the first commit in the range and blame an innocent one.",
+          "It tends to explain your repository's history from memory. The model does not see your graph; it sees the snippet you pasted, and what you did not paste it invents with confidence.",
+          "Talk about rewriting history turns into talk about team style. The technical point is another one: rebase creates new commits, the old ones become orphans and the reflog is what holds them."
+        ]
+      },
+      "verifyCommand": "node -e \"const n=1024;console.log(Math.ceil(Math.log2(n)), Math.ceil(Math.log2(n))===10)\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "A busca binária no grafo e o resgate pelo reflog",
+        "en": "Binary search on the graph and the reflog rescue"
+      },
+      "prompt": {
+        "pt": "Implemente bisect com o invariante bom e ruim, passosTeoricos com o teto logarítmico, alcancaveis e orfaos sobre o grafo, moverRef com reflog, recuperar por prefixo e coletarLixo com retenção. O simulador precisa mostrar 1.024 commits resolvidos em dez testes e o commit órfão sobrevivendo ao reset.",
+        "en": "Implement bisect with the good and bad invariant, passosTeoricos with the logarithmic ceiling, alcancaveis and orfaos over the graph, moverRef with a reflog, recuperar by prefix and coletarLixo with retention. The simulator must show 1,024 commits solved in ten tests and the orphan commit surviving the reset."
+      },
+      "solutionCheck": "21 testes: dez testes em mil e vinte e quatro commits, teto logarítmico, culpado no índice certo, alcance com merge, órfãos depois de reescrever, reflog recente segurando e reflog vencido liberando o objeto.",
+      "starterCode": "// bisect.js: o grafo como ferramenta de busca e de resgate.\n// O esqueleto já monta uma linha de commits e conta objetos; falta a busca\n// binária, o cálculo dos alcançáveis e o reflog que segura o que ia embora.\n\nfunction historicoLinear(n) {\n  const commits = [];\n  for (let i = 0; i < n; i += 1) {\n    const id = `c${String(i).padStart(4, '0')}`;\n    commits.push({ id, indice: i, pais: i === 0 ? [] : [`c${String(i - 1).padStart(4, '0')}`] });\n  }\n  return commits;\n}\n\nfunction bisect(commits, ehBom) {\n  // TODO: o primeiro commit é o bom conhecido. Enquanto a distância entre bom\n  // e ruim passar de 1, teste o do meio e escolha o lado. Devolva\n  // { ruim, indice, passos, testados }.\n  return { ruim: commits.length ? commits[commits.length - 1].id : null, indice: 0, passos: 0, testados: [] };\n}\n\nfunction passosTeoricos(n) {\n  // TODO: o teto é ceil(log2(n - 1)); com um commit só, zero.\n  return 0;\n}\n\nfunction porId(commits) {\n  const mapa = new Map();\n  for (const c of commits) mapa.set(c.id, c);\n  return mapa;\n}\n\nfunction alcancaveis(commits, cabecas) {\n  // TODO: pilha a partir das cabeças, seguindo os pais; devolva os ids em\n  // ordem alfabética, sem repetir e sem laço infinito.\n  return [];\n}\n\nfunction orfaos(commits, cabecas) {\n  // TODO: o que existe no banco e nenhuma cabeça alcança.\n  return [];\n}\n\nfunction criarEstado(commits) {\n  const ponta = commits.length ? commits[commits.length - 1].id : null;\n  return { commits: commits.slice(), refs: { 'refs/heads/main': ponta }, reflog: [] };\n}\n\nfunction moverRef(estado, ref, novo, dia) {\n  // TODO: mude a referência e registre no reflog { ref, de, para, dia }.\n  return estado;\n}\n\nfunction recuperar(estado, prefixo) {\n  // TODO: procure de trás para a frente o primeiro id que comece com o prefixo,\n  // no destino ou na origem de cada entrada do reflog.\n  return null;\n}\n\nfunction coletarLixo(estado, diaAtual, retencaoDias) {\n  // TODO: mantém o que as referências alcançam e o que o reflog ainda segura\n  // (entrada com dia >= diaAtual - retencaoDias). Devolva\n  // { mantidos, apagados, estado }.\n  return { mantidos: [], apagados: [], estado };\n}\n\nfunction reescrever(commits, ids, novoBase) {\n  // TODO: recrie os commits sobre novoBase: mesmo conteúdo, pai diferente,\n  // logo id diferente. Devolva { novos, antigos, commits }.\n  return { novos: [], antigos: (ids || []).slice(), commits: commits.slice() };\n}\n",
+      "tests": [
+        {
+          "name": "mil e vinte e quatro commits custam dez testes",
+          "input": "bisect(historicoLinear(1024), c=>c.indice<900).passos",
+          "expected": "10"
+        },
+        {
+          "name": "o bisect aponta o primeiro commit ruim",
+          "input": "bisect(historicoLinear(1024), c=>c.indice<900).indice",
+          "expected": "900"
+        },
+        {
+          "name": "vinte e cinco commits custam quatro testes",
+          "input": "bisect(historicoLinear(25), c=>c.indice<7).passos",
+          "expected": "4"
+        },
+        {
+          "name": "o culpado da série de vinte e cinco é o índice sete",
+          "input": "bisect(historicoLinear(25), c=>c.indice<7).indice",
+          "expected": "7"
+        },
+        {
+          "name": "com o segundo commit já ruim o culpado é ele",
+          "input": "bisect(historicoLinear(25), c=>c.indice<1).indice",
+          "expected": "1"
+        },
+        {
+          "name": "o teto de mil e vinte e quatro é dez",
+          "input": "passosTeoricos(1024)",
+          "expected": "10"
+        },
+        {
+          "name": "o teto de vinte e cinco é cinco",
+          "input": "passosTeoricos(25)",
+          "expected": "5"
+        },
+        {
+          "name": "um commit só não precisa de teste",
+          "input": "passosTeoricos(1)",
+          "expected": "0"
+        },
+        {
+          "name": "o bisect nunca passa do teto teórico",
+          "input": "bisect(historicoLinear(100), c=>c.indice<33).passos <= passosTeoricos(100)",
+          "expected": "true"
+        },
+        {
+          "name": "o teste recebe sempre um commit do meio",
+          "input": "bisect(historicoLinear(8), c=>c.indice<5).testados.length",
+          "expected": "3"
+        },
+        {
+          "name": "o merge alcança os dois lados",
+          "input": "alcancaveis([{id:'a',pais:[]},{id:'b',pais:['a']},{id:'c',pais:['a']},{id:'m',pais:['b','c']}],['m']).join(',')",
+          "expected": "\"a,b,c,m\""
+        },
+        {
+          "name": "uma cabeça só alcança a linha inteira",
+          "input": "alcancaveis([{id:'a',pais:[]},{id:'b',pais:['a']},{id:'c',pais:['b']}],['c']).join(',')",
+          "expected": "\"a,b,c\""
+        },
+        {
+          "name": "cabeça desconhecida não alcança nada",
+          "input": "alcancaveis([{id:'a',pais:[]},{id:'b',pais:['a']}],['zzz']).length",
+          "expected": "0"
+        },
+        {
+          "name": "os commits fora da cabeça ficam órfãos",
+          "input": "orfaos([{id:'a',pais:[]},{id:'b',pais:['a']},{id:'c',pais:['b']}],['a']).join(',')",
+          "expected": "\"b,c\""
+        },
+        {
+          "name": "o reflog guarda o destino da mudança",
+          "input": "moverRef(criarEstado([{id:'a',pais:[]},{id:'m',pais:['a']}]),'refs/heads/main','a',7).reflog[0].para",
+          "expected": "\"a\""
+        },
+        {
+          "name": "o reflog devolve o commit que a referência largou",
+          "input": "recuperar(moverRef(criarEstado([{id:'a',pais:[]},{id:'m',pais:['a']}]),'refs/heads/main','a',7),'m')",
+          "expected": "\"m\""
+        },
+        {
+          "name": "prefixo que não existe devolve nada",
+          "input": "recuperar(moverRef(criarEstado([{id:'a',pais:[]}]),'refs/heads/main','a',7),'zzz')",
+          "expected": "null"
+        },
+        {
+          "name": "o reflog recente segura o commit órfão",
+          "input": "(()=>{const e=moverRef(criarEstado([{id:'a',pais:[]},{id:'b',pais:['a']},{id:'c',pais:['a']},{id:'m',pais:['b','c']}]),'refs/heads/main','b',10);return coletarLixo(e,10,90).mantidos.length;})()",
+          "expected": "3"
+        },
+        {
+          "name": "o reflog vencido libera o órfão",
+          "input": "(()=>{const e=moverRef(criarEstado([{id:'a',pais:[]},{id:'b',pais:['a']},{id:'c',pais:['a']},{id:'m',pais:['b','c']}]),'refs/heads/main','b',10);return coletarLixo(e,1000,90).apagados.join(',');})()",
+          "expected": "\"c,m\""
+        },
+        {
+          "name": "a coleta nunca apaga o que a referência alcança",
+          "input": "(()=>{const e=moverRef(criarEstado([{id:'a',pais:[]},{id:'b',pais:['a']}]),'refs/heads/main','b',10);return coletarLixo(coletarLixo(e,1000,90).estado,1000,90).apagados.length;})()",
+          "expected": "0"
+        },
+        {
+          "name": "reescrever sobre outra base larga o commit antigo",
+          "input": "(()=>{const base=[{id:'a',pais:[]},{id:'b',pais:['a']}];const r=reescrever(base,['b'],'a');return orfaos(r.commits,[r.novos[0].id]).join(',');})()",
+          "expected": "\"b\""
         }
       ]
     }

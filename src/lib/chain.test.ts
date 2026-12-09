@@ -169,6 +169,27 @@ describe('chain', () => {
     expect(trilhas[5].blockIds).toEqual(['linux-admin']);
   });
 
+  it('controle-versao costura nove blocos em três estações, do diff ao repositório', () => {
+    const field = FIELDS.find((f) => f.id === 'controle-versao')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([3, 4, 2]);
+    expect(trilhas.map((t) => t.to)).toEqual([3, 7, 9]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[0].blockIds).toEqual([
+      'diff-e-patch',
+      'rcs-cvs-svn',
+      'bitkeeper-e-o-precedente'
+    ]);
+    // a estação do meio começa no Git essencial e termina no histórico como depurador
+    expect(trilhas[1].blockIds).toEqual([
+      'git-essencial',
+      'mini-git',
+      'git-em-equipe',
+      'git-bisect-e-historico'
+    ]);
+    expect(trilhas[2].blockIds).toEqual(['comunidade-oss', 'primeiro-repositorio']);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

@@ -269,6 +269,82 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'controle-versao')!.unlockAfter).toEqual(['c5']);
   });
 
+  it('controle-versao cresce de quatro para nove blocos, do diff ao mini-Git (B34)', () => {
+    const f = langs.pt.find((a) => a.id === 'controle-versao')!;
+    const ids = [
+      'diff-e-patch', 'rcs-cvs-svn', 'bitkeeper-e-o-precedente', 'git-essencial', 'mini-git',
+      'git-em-equipe', 'git-bisect-e-historico', 'comunidade-oss', 'primeiro-repositorio'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'controle-versao')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a cadeia do campo entra pelo diff, paga o sistema de arquivos e só então chega ao Git
+    expect(pc('diff-e-patch')).toEqual(['sistemas-arquivos']);
+    expect(pc('rcs-cvs-svn')).toEqual(['diff-e-patch']);
+    expect(pc('bitkeeper-e-o-precedente')).toEqual(['rcs-cvs-svn']);
+    expect(pc('git-essencial')).toEqual(['bitkeeper-e-o-precedente', 'terminal-e-shell']);
+    expect(pc('mini-git')).toEqual(['git-essencial']);
+    expect(pc('git-em-equipe')).toEqual(['mini-git', 'ferramentas-dsl', 'teoria-da-informacao']);
+    expect(pc('git-bisect-e-historico')).toEqual(['git-em-equipe']);
+    expect(pc('comunidade-oss')).toEqual([
+      'git-bisect-e-historico', 'ingles-tecnico', 'terminal-e-shell'
+    ]);
+    expect(pc('primeiro-repositorio')).toEqual(['comunidade-oss', 'git-essencial']);
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBeTruthy();
+      expect(block.part, id).toBe(4);
+      expect(block.layer, id).toBe(6);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.pain.en.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.pt.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      expect(block.mathJustInTime ?? [], id).toEqual([]);
+    }
+    // ferramenta, mecanismo e o projeto que fecha o campo reconstroem em JS, com teste medido
+    for (const id of [
+      'diff-e-patch', 'rcs-cvs-svn', 'bitkeeper-e-o-precedente', 'git-essencial', 'mini-git',
+      'git-em-equipe', 'git-bisect-e-historico', 'primeiro-repositorio'
+    ]) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.rebuild?.runtime, id).toBe('js');
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+      expect(block.rebuild?.starterCode, id).toContain('TODO');
+    }
+    // ...menos a ideia, que abre promissórias e paga a conta em prosa
+    expect(f.blocks.find((b) => b.id === 'comunidade-oss')!.rebuild).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'mini-git')!.kind).toBe('mecanismo');
+    expect(f.blocks.find((b) => b.id === 'primeiro-repositorio')!.kind).toBe('projeto');
+    // a espinha cronológica do campo: 1974, 1982, 2000 e 2005
+    expect(f.blocks.find((b) => b.id === 'diff-e-patch')!.era).toBe('1974');
+    expect(f.blocks.find((b) => b.id === 'rcs-cvs-svn')!.era).toBe('1982');
+    expect(f.blocks.find((b) => b.id === 'bitkeeper-e-o-precedente')!.era).toBe('2000');
+    expect(f.blocks.find((b) => b.id === 'git-essencial')!.era).toBe('2005');
+    for (const id of ['mini-git', 'git-em-equipe', 'git-bisect-e-historico', 'comunidade-oss', 'primeiro-repositorio']) {
+      expect(f.blocks.find((b) => b.id === id)!.era, id).toBeUndefined();
+    }
+    // o livro-razão: o Git essencial emite o grafo e o objeto; o mini-Git quita o objeto
+    expect(f.blocks.find((b) => b.id === 'git-essencial')!.blackBoxesOpened).toEqual([
+      'git-dag', 'dns-nome-ip', 'mini-git-objeto'
+    ]);
+    expect(f.blocks.find((b) => b.id === 'mini-git')!.blackBoxesPaid).toEqual(['mini-git-objeto']);
+    expect(f.blocks.find((b) => b.id === 'git-em-equipe')!.blackBoxesPaid).toEqual(['git-dag']);
+    expect(f.blocks.find((b) => b.id === 'comunidade-oss')!.blackBoxesOpened).toEqual([
+      'criptografia-chave-publica', 'tls-handshake', 'rede-tcp-ip'
+    ]);
+    // a ordem plana do campo é a mesma dos dados: cobriu [0, 9) sem buraco
+    expect(FIELDS.find((x) => x.id === 'controle-versao')!.blockIds).toEqual(ids);
+    // Redes continua atrás do controle de versão inteiro
+    expect(FIELDS.find((x) => x.id === 'c6')!.unlockAfter).toEqual(['controle-versao']);
+  });
+
   it('C11 is the 12-block distributed field (reformed 2026-12-07)', () => {
     const c11 = langs.pt.find((a) => a.id === 'c11')!;
     expect(c11.blocks.map((b) => b.id)).toEqual([
