@@ -32,11 +32,11 @@ function doneState(ids: string[]): ProgressState {
   return { quizBest, selfCheck: {}, viewed };
 }
 
-describe('field layer (29 campos ativos, B21 da v3)', () => {
+describe('field layer (29 campos ativos, B23 da v3)', () => {
   // B0 entrega o esqueleto: alguns campos nascem pequenos e crescem na Fase B.
-  // Exceções declaradas (blueprint §6): o campo-mapa é UM bloco por definição e
-  // `c-e-unix` nasce com os dois blocos de C que já existem no currículo.
-  const MIN_BLOCKS: Record<string, number> = { 'mapa-do-predio': 1, 'c-e-unix': 2 };
+  // Exceção declarada (blueprint §6): o campo-mapa é UM bloco por definição.
+  // `c-e-unix` saiu da lista em B22–B23, quando fechou os doze blocos de C.
+  const MIN_BLOCKS: Record<string, number> = { 'mapa-do-predio': 1 };
   it('cada campo tem o mínimo declarado de blocos (campo-mapa é 1, o resto 3)', () => {
     const min = (id: string) => MIN_BLOCKS[id] ?? 3;
     FIELDS.forEach((s) => {
@@ -48,7 +48,7 @@ describe('field layer (29 campos ativos, B21 da v3)', () => {
     const flat = FIELDS.flatMap((s) => s.blockIds);
     expect(new Set(flat).size).toBe(flat.length);
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
-    expect(flat.length).toBe(287);
+    expect(flat.length).toBe(297);
   });
 
   it('exposes stable field ids na ordem da jornada', () => {
@@ -254,7 +254,9 @@ describe('field layer (29 campos ativos, B21 da v3)', () => {
       blockIdx: getField('c6')!.blockIds.indexOf('sockets-pratica')
     });
     expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 26, blockIdx: 1 });
-    expect(blockField('c-ponteiros-memoria')).toMatchObject({ fieldIdx: 10, blockIdx: 0 });
+    expect(blockField('unix-e-o-c')).toMatchObject({ fieldIdx: 10, blockIdx: 0 });
+    expect(blockField('c-ponteiros-memoria')).toMatchObject({ fieldIdx: 10, blockIdx: 1 });
+    expect(blockField('c-em-2026')).toMatchObject({ fieldIdx: 10, blockIdx: 11 });
     expect(blockField('calculadora-maquina-de-pilha')).toMatchObject({ fieldIdx: 9, blockIdx: 6 });
     expect(blockField('nope')).toBeNull();
   });

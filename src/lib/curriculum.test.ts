@@ -291,6 +291,52 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c-e-unix')!.unlockAfter).toEqual(['primeira-geracao']);
   });
 
+  it('c-e-unix fecha o primeiro C em doze blocos, do Unix ao C de 2026 (B22–B23)', () => {
+    const f = langs.pt.find((a) => a.id === 'c-e-unix')!;
+    const ids = [
+      'unix-e-o-c', 'c-ponteiros-memoria', 'c-structs-alocacao', 'pre-processador-e-macros',
+      'tipos-e-undefined-behavior', 'compilacao-separada', 'c-arquivos-e-io',
+      'c-processos-e-pipes', 'malloc-por-dentro', 'biblioteca-padrao-c', 'cat-wc-em-c', 'c-em-2026'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c-e-unix')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // o C nasce para portar o Unix e ancora no último bloco da primeira geração
+    expect(pc('unix-e-o-c')).toContain('calculadora-maquina-de-pilha');
+    expect(pc('c-ponteiros-memoria')).toContain('unix-e-o-c');
+    // a cadeia anda do endereço ao sistema e só então fecha no C de hoje
+    expect(pc('c-structs-alocacao')).toContain('c-ponteiros-memoria');
+    expect(pc('pre-processador-e-macros')).toContain('c-structs-alocacao');
+    expect(pc('tipos-e-undefined-behavior')).toContain('pre-processador-e-macros');
+    expect(pc('compilacao-separada')).toContain('tipos-e-undefined-behavior');
+    expect(pc('c-arquivos-e-io')).toContain('compilacao-separada');
+    expect(pc('c-processos-e-pipes')).toContain('c-arquivos-e-io');
+    expect(pc('malloc-por-dentro')).toContain('c-processos-e-pipes');
+    expect(pc('biblioteca-padrao-c')).toContain('malloc-por-dentro');
+    expect(pc('cat-wc-em-c')).toContain('biblioteca-padrao-c');
+    expect(pc('c-em-2026')).toContain('cat-wc-em-c');
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBeTruthy();
+      expect(block.part, id).toBe(2);
+      expect([4, 5], id).toContain(block.layer);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.rebuild?.runtime, id).toBe('js');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      // autocontido: o comando inline não pode depender de módulo do repositório
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+    }
+    expect(f.blocks.find((b) => b.id === 'unix-e-o-c')!.era).toBe('1972');
+    expect(f.blocks.find((b) => b.id === 'unix-e-o-c')!.layer).toBe(4);
+    expect(f.blocks.find((b) => b.id === 'c-arquivos-e-io')!.layer).toBe(5);
+    expect(f.blocks.find((b) => b.id === 'cat-wc-em-c')!.kind).toBe('projeto');
+    expect(f.blocks.find((b) => b.id === 'c-em-2026')!.kind).toBe('ideia');
+    // a bancada continua atrás do campo inteiro: o C vem antes da ferramenta
+    expect(FIELDS.find((x) => x.id === 'bancada')!.unlockAfter).toEqual(['c-e-unix']);
+  });
+
   it('C7 is the 12-block database field, model before SQL (7A)', () => {
     const c7 = langs.pt.find((a) => a.id === 'c7')!;
     const ids = [

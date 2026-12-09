@@ -93,7 +93,10 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'projeto', from: 5, to: 7, pt: { name: 'Gerações e a máquina de pilha', tagline: 'De 1GL a 4GL e o projeto que compila uma expressão para uma pilha.' }, en: { name: 'Generations and the stack machine', tagline: 'From 1GL to 4GL and the project that compiles an expression onto a stack.' } },
   ],
   'c-e-unix': [
-    { id: 'c', from: 0, to: 2, pt: { name: 'C: o endereço como linguagem', tagline: 'Ponteiros e structs: o programa passa a ver a memória.' }, en: { name: 'C: the address as a language', tagline: 'Pointers and structs: the program starts to see memory.' } },
+    { id: 'c', from: 0, to: 3, pt: { name: 'C: o endereço como linguagem', tagline: 'Do Unix portado ao ponteiro tipado e à struct com padding: o programa passa a ver a memória.' }, en: { name: 'C: the address as a language', tagline: 'From a ported Unix to the typed pointer and the padded struct: the program starts to see memory.' } },
+    { id: 'compilador', from: 3, to: 6, pt: { name: 'Antes e entre os arquivos', tagline: 'Pré-processador, tipos e ligação: o que acontece fora do compilador.' }, en: { name: 'Before and between files', tagline: 'Preprocessor, types and linking: what happens outside the compiler.' } },
+    { id: 'sistema', from: 6, to: 9, pt: { name: 'Arquivos, processos e heap', tagline: 'Descritores, pipes e o malloc que o programa chama.' }, en: { name: 'Files, processes and heap', tagline: 'Descriptors, pipes and the malloc the program calls.' } },
+    { id: 'projeto', from: 9, to: 12, pt: { name: 'libc, projeto e o C de hoje', tagline: 'A biblioteca que a norma não traz, o cat e o wc, e onde o C ainda manda.' }, en: { name: 'libc, project and C today', tagline: 'The library the standard does not ship, cat and wc, and where C still rules.' } },
   ],
   bancada: [
     { id: 'terminal', from: 0, to: 1, pt: { name: 'Terminal e shell', tagline: 'Teclado, comando e pipe: a bancada ligada e verificada.' }, en: { name: 'Terminal and shell', tagline: 'Keyboard, command and pipe: the workbench switched on and checked.' } },

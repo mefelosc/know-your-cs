@@ -79,7 +79,14 @@ export interface FieldMeta {
  * `arvore-das-linguagens`, `geracao-de-linguagens` (1GL a 4GL) e
  * `calculadora-maquina-de-pilha` fecham o campo em sete blocos. `c-e-unix` passou
  * a exigir `primeira-geracao` e o trilho virou Campo 10, com a cadeia toda
- * renumerada até o Campo 28. O atlas fecha a rodada com 287 blocos.
+ * renumerada até o Campo 28. B22–B23 fecharam `c-e-unix` em doze blocos, na
+ * ordem em que o C se aprende: `unix-e-o-c` abre com a linguagem que nasceu para
+ * portar o sistema; `c-ponteiros-memoria` e `c-structs-alocacao` medem o passo do
+ * ponteiro e o padding; `pre-processador-e-macros`, `tipos-e-undefined-behavior`
+ * e `compilacao-separada` abrem o que o compilador faz antes e entre as unidades;
+ * `c-arquivos-e-io`, `c-processos-e-pipes` e `malloc-por-dentro` entram no sistema;
+ * `biblioteca-padrao-c`, `cat-wc-em-c` e `c-em-2026` fecham com a libc, o projeto
+ * e onde o C ainda manda. O atlas fecha a rodada com 297 blocos.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -414,15 +421,28 @@ export const FIELDS: FieldMeta[] = [
     level: 'intro',
     unlockAfter: ['primeira-geracao'],
     icon: '🧱',
-    blockIds: ['c-ponteiros-memoria', 'c-structs-alocacao'],
+    blockIds: [
+      'unix-e-o-c',
+      'c-ponteiros-memoria',
+      'c-structs-alocacao',
+      'pre-processador-e-macros',
+      'tipos-e-undefined-behavior',
+      'compilacao-separada',
+      'c-arquivos-e-io',
+      'c-processos-e-pipes',
+      'malloc-por-dentro',
+      'biblioteca-padrao-c',
+      'cat-wc-em-c',
+      'c-em-2026'
+    ],
     pt: {
       name: 'Campo 10 — C e Unix',
-      tagline: 'Por que o C nasceu: ponteiros, structs e o endereço como linguagem.',
+      tagline: 'Por que o C nasceu, ponteiros, malloc, pipes: o sistema que ainda roda.',
       milestone: '1972 · Ritchie: C, a linguagem do endereço'
     },
     en: {
       name: 'Field 10 — C and Unix',
-      tagline: 'Why C was born: pointers, structs and the address as a language.',
+      tagline: 'Why C was born, pointers, malloc, pipes: the system still running.',
       milestone: '1972 · Ritchie: C, the language of the address'
     },
     cover: {

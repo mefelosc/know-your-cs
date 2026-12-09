@@ -74179,5 +74179,2529 @@
       "title": "Para levar",
       "text": "Você construiu o caminho inteiro: texto vira token, token vira listagem, listagem vira pilha, pilha vira número. O mesmo desenho está na JVM, no CPython e no WebAssembly, com milhares de opcodes e otimizações que você ainda vai estudar. A diferença entre este projeto e uma máquina virtual de produção é escala, não natureza."
     }
+  ],
+  "unix-e-o-c": [
+    {
+      "type": "lede",
+      "text": "Em 1969, Ken Thompson escreveu o primeiro Unix em assembly para um PDP-7 que a Bell Labs tinha encostado num canto. Três anos depois o mesmo sistema foi reescrito em uma linguagem nova, o C, e essa reescrita é provavelmente a decisão de engenharia mais copiada da história do software. A pergunta deste bloco tem consequência prática: por que uma linguagem criada para portar um sistema operacional virou a camada em que quase todo o resto se apoia?"
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: cada máquina nova exigia reescrever o sistema inteiro",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: uma linguagem fina o bastante para substituir o assembly",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: o mesmo programa em duas arquiteturas",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: ao ler um tipo, um tamanho ou um erro de compilação",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: um sistema que precisava mudar de máquina"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [Multics](https://pt.wikipedia.org/wiki/Multics) era o projeto ambicioso de 1965: um sistema de tempo compartilhado feito por Bell Labs, MIT e General Electric para o GE-645. Em 1969 a Bell Labs saiu do projeto, e o que sobrou nas mãos de [Ken Thompson](https://pt.wikipedia.org/wiki/Ken_Thompson) foi uma ideia de sistema de arquivos e uma máquina pequena encostada no laboratório, o [PDP-7](https://pt.wikipedia.org/wiki/PDP-7), com 18 bits de palavra e poucos milhares de palavras de memória."
+    },
+    {
+      "type": "paragraph",
+      "text": "No PDP-7 não havia linguagem de alto nível disponível, então o [Unix](https://pt.wikipedia.org/wiki/Unix) nasceu em [assembly](https://pt.wikipedia.org/wiki/Assembly), instrução por instrução. Funcionava, e funcionava bem o bastante para se espalhar dentro da [Bell Labs](https://pt.wikipedia.org/wiki/Bell_Labs). O problema apareceu quando chegou o PDP-11, de 16 bits, mais barato e mais capaz: para rodar ali, o sistema precisou ser reescrito outra vez em assembly. Duas versões em assembly significam dois códigos que envelhecem separados, e a Bell Labs passou a manter os dois."
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira tentativa de escapar disso foi o B, de 1969, inspirado no BCPL de Martin Richards. O B era pequeno e tratava tudo como palavra de máquina, o que servia para utilitários e não servia para o kernel: sem tipo de um byte, o acesso a caractere no PDP-11 ficava desajeitado, e não havia como expressar um ponteiro para byte. O B também não tinha tipo para número de ponto flutuante."
+    },
+    {
+      "type": "paragraph",
+      "text": "Entre 1971 e 1973, [Dennis Ritchie](https://pt.wikipedia.org/wiki/Dennis_Ritchie) transformou o B no C: tipos cujo tamanho segue a máquina, vetores, ponteiros com aritmética, structs, o pré-processador e uma biblioteca mínima. O compilador foi escrito em C e passou a compilar a si mesmo, o que hoje chamamos de bootstrap. A linguagem ficou pequena o suficiente para caber na cabeça de uma pessoa e forte o suficiente para descrever um kernel."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1973 o kernel do PDP-11 foi reescrito em [C](https://pt.wikipedia.org/wiki/C_(linguagem_de_programa%C3%A7%C3%A3o)). A aposta era cara: dizia-se que um sistema operacional precisava de assembly para ser rápido. O resultado mostrou que a diferença de desempenho era pequena e que o ganho vinha em outro lugar, na possibilidade de mover o sistema para outra máquina trocando o compilador em vez de reescrever o programa. Em 1977 o Unix rodava em Interdata 8/32, e a portabilidade deixou de ser promessa."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/5/54/Version_6_Unix_SIMH_PDP11_Emulation_Source.png",
+      "alt": "Captura de tela de um emulador de PDP-11 mostrando a listagem do diretório /usr/source do Unix Versão 6, com arquivos s1.c, s2.c e alloc.c",
+      "caption": "O diretório /usr/source do Unix Versão 6, em um emulador de PDP-11. O kernel não é um arquivo gigante: são dezenas de arquivos .c e .h que o vinculador junta, exatamente como o bloco de compilação separada vai mostrar.",
+      "credit": "Aurelien Croc, Unix Versão 6 no emulador SIMH, CC0 / CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Version_6_Unix_SIMH_PDP11_Emulation_Source.png"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o que o C tinha que o assembly não tinha"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira peça é o que este curso chama de tipos finos: `char` ocupa um byte, `int` ocupa a palavra da máquina, `long` ocupa o que o compilador decidir, e um ponteiro guarda um endereço que você pode somar. Não existe camada escondida entre a variável e o endereço. Quando você declara `int x`, o compilador reserva quatro bytes no lugar onde a variável mora, e nada mais acontece."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda peça é o custo zero de abstração. Uma struct é um layout de memória, e o acesso a um campo é um deslocamento fixo a partir do início. Uma chamada de função é um salto com um quadro na pilha. Não há alocação escondida, verificação de limite nem tabela de métodos. Essa transparência é o motivo pelo qual um kernel escrito em C consegue competir com assembly em laços quentes: o compilador não precisa provar nada para gerar o mesmo código que você escreveria à mão."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira peça é a portabilidade, e ela mora no compilador, não no texto. O kernel em C é o mesmo em qualquer máquina; o que muda é o gerador de código, o tamanho dos tipos e um punhado de rotinas em assembly que o compilador não gera, como a troca de contexto. O compilador cruzado, que roda em uma máquina e gera código para outra, é o que permite levar o sistema para o Interdata sem tocar no código-fonte."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta peça é a organização do texto. Um kernel de milhares de linhas não cabe em um arquivo: ele precisa de cabeçalhos, de macros e de compilação separada. O C ganhou essas três coisas quase de graça, e o Unix foi o primeiro sistema grande a usá-las em escala. É por isso que os dois próximos blocos deste campo parecem detalhe e não são: sem eles, o C não teria escalado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quinta peça é histórica e vale como resposta para a pergunta do começo. O que fez o C vencer não foi ser elegante: foi permitir uma reescrita única. A partir de 1973, cada arquitetura nova custava um compilador, não um sistema. O compilador C portável de Steve Johnson, de 1973 a 1976, transformou essa ideia em produto: retargetar o compilador saiu mais barato que reescrever o programa."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1969",
+          "title": "Unix nasce em assembly de PDP-7",
+          "text": "Thompson monta um sistema de arquivos e um shell para um PDP-7 de 18 bits, em assembly, para rodar o jogo Space Travel sem pagar hora de máquina."
+        },
+        {
+          "year": "1972",
+          "title": "C fica utilizável",
+          "text": "Ritchie parte do B e acrescenta char, int com tamanho da máquina, ponteiros com aritmética, structs e o pré-processador. O compilador já se compila sozinho."
+        },
+        {
+          "year": "1973",
+          "title": "O kernel é reescrito em C",
+          "text": "Ritchie e Thompson traduzem o kernel do PDP-11 para C. A aposta é que uma linguagem de alto nível consegue pagar o preço de um sistema operacional."
+        },
+        {
+          "year": "1977",
+          "title": "Unix muda de arquitetura",
+          "text": "A portabilidade deixa de ser promessa: o sistema roda em Interdata 8/32 e depois em VAX sem reescrever o kernel, só trocando o compilador."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: medir o que a linguagem promete"
+    },
+    {
+      "type": "paragraph",
+      "text": "Antes de discutir portabilidade, meça. Este programa imprime o tamanho de cada tipo, o layout de uma struct e a largura da palavra da máquina em que ele está rodando. Rode em um computador de 64 bits e depois em um microcontrolador de 32 ou 16 bits, e compare as duas saídas."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstruct cabecalho {\n    unsigned char tipo;\n    unsigned short tamanho;\n    unsigned int dono;\n};\n\nstatic const char *rotulo(int bytes)\n{\n    if (bytes == 2) {\n        return \"palavra de 16 bits\";\n    }\n    if (bytes == 4) {\n        return \"palavra de 32 bits\";\n    }\n    return \"outra largura\";\n}\n\nint main(void)\n{\n    printf(\"char=%zu short=%zu int=%zu long=%zu ponteiro=%zu\\n\",\n           sizeof(char), sizeof(short), sizeof(int), sizeof(long), sizeof(void *));\n    printf(\"struct=%zu tipo=%zu tamanho=%zu dono=%zu\\n\",\n           sizeof(struct cabecalho),\n           offsetof(struct cabecalho, tipo),\n           offsetof(struct cabecalho, tamanho),\n           offsetof(struct cabecalho, dono));\n    printf(\"int: %s\\n\", rotulo((int)sizeof(int)));\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em uma máquina comum de 64 bits, a primeira linha imprime `char=1 short=2 int=4 long=8 ponteiro=8`. Em um alvo de 32 bits, `long` e `ponteiro` caem para 4. A struct tem 8 bytes, e não os 7 que a soma dos campos sugere, porque `dono` precisa começar em um endereço múltiplo de quatro: esse buraco de um byte é o alinhamento, e ele aparece em todo protocolo binário que você escrever."
+    },
+    {
+      "type": "paragraph",
+      "text": "O ponto não é decorar a tabela. O ponto é que o texto do programa é o mesmo e a resposta muda com a máquina. Um código que assume `sizeof(int) == 4` funciona até o dia em que encontra um alvo diferente, e aí falha de um jeito silencioso: os bytes certos no lugar errado. A defesa é usar `stdint.h` quando o tamanho importa e deixar `int` para o que é só contador."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: do kernel ao seu interpretador"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este bloco é a porta do campo. Os dois seguintes abrem o que o C esconde dentro de uma variável: ponteiros e memória, depois structs, alinhamento e heap. Antes deles, o pré-processador e os tipos aparecem como ferramenta e como contrato, e só então a compilação separada e os arquivos fazem sentido, porque um kernel em C é uma pilha de arquivos que o vinculador junta."
+    },
+    {
+      "type": "paragraph",
+      "text": "A herança está em todo lugar que você já usa. O CPython é um programa em C. O motor do Node é C++. A interface de chamadas de sistema do Linux é definida em termos de C: ponteiros, tamanhos e códigos de erro. Quando uma biblioteca Python diz que recebe um buffer de bytes, existe uma função C atrás dela. Saber C é saber ler o contrato que o resto do mundo assina."
+    },
+    {
+      "type": "paragraph",
+      "text": "Vale ser honesto sobre o limite. O C é portátil no nível do texto, não no nível do binário: a ABI muda entre sistemas, o tamanho dos tipos muda, a ordem dos bytes muda. É por isso que existe biblioteca padrão, cabeçalho de sistema e uma camada de compatibilidade em cada sistema operacional. Portabilidade em C é uma disciplina de quem escreve, não uma garantia da linguagem."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro expectativas erradas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quatro erros aparecem em quase toda primeira semana de C, e os quatro nascem de uma expectativa errada sobre o que a linguagem promete."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Dizer que C é assembly portátil. Não é: o comportamento indefinido deixa o compilador livre para otimizar, e o mesmo texto pode fazer coisas diferentes em máquinas diferentes.",
+        "Assumir tamanho fixo para int, long ou ponteiro. Use stdint.h quando o tamanho importa e aceite que o resto é a palavra da máquina.",
+        "Achar que compilar em x86 garante funcionamento em ARM. A ordem dos bytes, o alinhamento e o sinal de char mudam, e um teste local não cobre isso.",
+        "Concluir que linguagem de alto nível dispensa assembly. A entrada do kernel, a troca de contexto e algumas instruções privilegiadas continuam em assembly em todo sistema real."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A armadilha de fundo é tratar C como linguagem de aplicação. C foi projetada como linguagem de implementação: ela existe para escrever compilador, kernel e biblioteca. Quem a usa para tudo paga o preço em segurança sem receber o benefício em controle."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda armadilha de fundo é confundir portabilidade com indiferença. Um programa C portátil não ignora a máquina: ele isola o que depende dela. O kernel do Unix fez isso com um arquivo de macros por arquitetura, e essa ideia continua em todo projeto que você vai ler, de FreeRTOS a driver de Linux."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o mesmo programa em duas arquiteturas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco faz em pequena escala o que o compilador de 1973 fez em escala real. Ele recebe uma expressão, monta uma árvore e emite duas listagens: uma no dialeto do PDP-11, com pilha de 16 bits, e outra no dialeto do VAX, com registradores de 32 bits. Comece com `port('2+3*4')`."
+    },
+    {
+      "type": "paragraph",
+      "text": "A listagem do PDP-11 é `MOV #2,-(SP)`, `MOV #3,-(SP)`, `MOV #4,-(SP)`, `MUL (SP)+,(SP)` e `ADD (SP)+,(SP)`. A do VAX é `MOVL #2,R0`, `MOVL #3,R1`, `MOVL #4,R2`, `MULL2 R2,R1` e `ADDL2 R1,R0`. Cinco instruções em cada, valor 14 em cada, texto completamente diferente. O que não mudou foi a árvore, e é ela que representa o seu programa."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora mude a expressão para `(2+3)*4`. Nas duas máquinas o valor vira 20, e as duas listagens mudam de forma. É exatamente isso que o kernel ganhou em 1973: uma camada que descreve a intenção e deixa cada máquina receber o código que ela entende. Termine medindo a diferença de largura com `wordBits('pdp11')`, que devolve 16, e `wordBits('vax')`, que devolve 32, e guarde o número: o próximo bloco mostra o que acontece quando esse 16 encontra um valor que não cabe nele."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "portabilidade",
+          "text": "Propriedade de um programa cujo texto não muda quando a máquina muda. Em C, ela depende do compilador e de isolar o que é específico da arquitetura."
+        },
+        {
+          "term": "tipos finos",
+          "text": "Tipos que correspondem diretamente ao hardware: um byte, a palavra da máquina, um endereço. Não há camada escondida entre a variável e a memória."
+        },
+        {
+          "term": "custo zero de abstração",
+          "text": "Ideia de que a construção da linguagem não gera código extra. Uma struct é um layout, um acesso a campo é um deslocamento, uma chamada é um salto."
+        },
+        {
+          "term": "compilador cruzado",
+          "text": "Compilador que roda em uma máquina e gera código para outra. Foi o que permitiu levar o Unix ao Interdata sem reescrever o kernel."
+        },
+        {
+          "term": "reescrita",
+          "text": "Troca do texto do sistema de uma linguagem para outra. A reescrita do kernel do Unix em C, em 1973, é o experimento que este bloco conta."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Criador do C",
+          "text": "Partiu do B e acrescentou os tipos e os ponteiros que tornaram possível escrever um kernel em linguagem de alto nível, e manteve o compilador pequeno o bastante para caber em uma máquina de 16 bits."
+        },
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Criador do Unix",
+          "text": "Escreveu o primeiro Unix em assembly de PDP-7, decidiu reescrevê-lo para o PDP-11 e depois apostou com Ritchie que o C conseguiria carregar o kernel."
+        },
+        {
+          "name": "Steve Johnson",
+          "years": "1944-",
+          "role": "Autor do compilador C portável",
+          "text": "Transformou a portabilidade em produto: o pcc, de 1973 a 1976, separou a frente da linguagem do gerador de código de cada máquina."
+        },
+        {
+          "name": "Bell Labs",
+          "years": "1925-",
+          "role": "Laboratório onde tudo aconteceu",
+          "text": "Manteve o grupo de pesquisa que produziu Unix, C e o compilador portável, e distribuiu o código-fonte para universidades, o que espalhou a linguagem."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "C (A Linguagem de Programação que é uma MÃE) // Dicionário do Programador",
+      "youtubeId": "6mUCcsnCn08"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "O C não nasceu para ser bonito nem seguro: nasceu para que um sistema operacional pudesse mudar de máquina sem ser reescrito. Toda vez que você vê um tipo de tamanho fixo em uma biblioteca, um cabeçalho de sistema ou um erro de compilação sobre ponteiro, está vendo a herança de 1973. A pergunta que vale carregar é sempre a mesma: o que aqui depende da máquina e o que depende do programa?"
+    }
+  ],
+  "pre-processador-e-macros": [
+    {
+      "type": "lede",
+      "text": "Antes de o compilador ver o primeiro token do seu programa, outro programa já mexeu no arquivo: ele apagou comentários, copiou o conteúdo de cada cabeçalho para dentro do texto, trocou nomes por trechos e escolheu quais blocos entram. Esse programa é o pré-processador, e ele não sabe nada sobre tipos, escopo ou funções. Saber o que ele faz explica metade dos erros de C que parecem inexplicáveis, do SQR(a + 1) que dá errado ao cabeçalho incluído duas vezes que quebra o vinculador."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: constantes, arquivos repetidos e código que só existe às vezes",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: um editor de texto automatizado antes do compilador",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um expansor de macros e includes",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: quando um build demora ou um erro aponta para o lugar errado",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: uma linguagem pequena com um ajudante de texto"
+    },
+    {
+      "type": "paragraph",
+      "text": "O C nasceu pequeno de propósito, e uma linguagem pequena não tem espaço para tudo. Em vez de colocar no compilador um mecanismo de módulos, de constantes nomeadas e de compilação condicional, o time do Unix colocou um programa separado que reescrevia o texto antes de o compilador começar. A ideia não era nova: [montadores](https://pt.wikipedia.org/wiki/Assembly) dos anos 1950 já tinham macros, e o [BCPL](https://pt.wikipedia.org/wiki/BCPL) já tinha o GET, que copiava um arquivo dentro do outro."
+    },
+    {
+      "type": "paragraph",
+      "text": "A grande decisão foi manter o ajudante burro. Ele não entende o que é uma variável, não verifica tipo e não respeita escopo: só reconhece linhas que começam com # e troca texto por texto. Essa simplicidade é a razão de ele ser rápido e portátil, e também a razão de quase todo bug estranho de macro existir."
+    },
+    {
+      "type": "paragraph",
+      "text": "No Unix dos anos 1970, o cpp era um programa à parte, chamado pelo comando cc antes do [compilador](https://pt.wikipedia.org/wiki/Compilador) de verdade. Isso deixou marcas no formato dos erros: uma mensagem de compilador aponta para a linha do arquivo original, não para a linha do texto gigante que o pré-processador montou, e é por isso que ler a saída com -E é uma habilidade."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1989 o padrão C89 congelou o comportamento e transformou o truque em contrato: a ordem das fases de tradução, o escopo textual das macros e o significado de cada diretiva. O que era detalhe de implementação passou a ser a parte da linguagem que você precisa conhecer para prever o que o compilador vai receber."
+    },
+    {
+      "type": "paragraph",
+      "text": "Hoje o pré-processador continua sendo texto, e a maior parte das linguagens modernas decidiu não copiar o modelo. Rust tem macros higiênicas, Go tem generate, C++ tenta constexpr. Entender o modelo textual do C é entender o que essas linguagens tentaram consertar, e por que o C não mudou: compatibilidade de quarenta anos de código."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/7/78/Hewes_Street%27s_Exit-Only_Turnstile.jpg",
+      "alt": "Catraca de saída de uma estação de metrô, com a placa No entry sobre ela",
+      "caption": "A catraca deixa passar uma vez e não deixa voltar. A guarda de cabeçalho faz o mesmo com um arquivo .h: o segundo #include encontra a macro já definida e não emite nada.",
+      "credit": "Sunil060902, catraca de saída da estação Hewes Street, domínio público / public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Hewes_Street%27s_Exit-Only_Turnstile.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: quatro diretivas e uma ordem de fases"
+    },
+    {
+      "type": "paragraph",
+      "text": "O trabalho do [pré-processador](https://pt.wikipedia.org/wiki/Pr%C3%A9-processador) acontece em fases, e a ordem importa. Primeiro o texto é cortado em linhas lógicas, depois os comentários viram espaço, depois as diretivas são executadas e só então a expansão textual acontece. O resultado tem nome: unidade de tradução, o arquivo único que o compilador recebe, sem nenhum # sobrando."
+    },
+    {
+      "type": "paragraph",
+      "text": "O #include é uma cópia literal. O pré-processador abre o arquivo indicado, processa as diretivas dele e insere o resultado no ponto da linha. Não existe verificação de duplicata, não existe namespace: se o mesmo cabeçalho entrar duas vezes, o texto entra duas vezes. A guarda de cabeçalho existe para impedir a segunda entrada, usando #ifndef e #define para marcar que aquele arquivo já foi processado."
+    },
+    {
+      "type": "paragraph",
+      "text": "O #define tem duas formas. A de objeto troca um nome por um texto, como MAX por 100. A macro de função recebe argumentos e o corpo é colado com os argumentos substituídos, sem parênteses que você não escreveu. Nos dois casos a substituição é textual: o argumento entra cru, e é por isso que ((x) * (x)) funciona e x * x estraga a soma."
+    },
+    {
+      "type": "paragraph",
+      "text": "O #ifdef, o #ifndef e o #if escolhem o que entra. Eles não avaliam tipos nem valores de variáveis: olham apenas se um nome está definido, ou resolvem uma expressão constante. É assim que um mesmo arquivo compila em Linux e em Windows, com trechos diferentes, e é também assim que uma flag de compilação muda o comportamento do programa sem tocar no código."
+    },
+    {
+      "type": "paragraph",
+      "text": "A expansão textual tem uma regra que evita o infinito: um nome nunca é reexpandido dentro da própria expansão. Se X vale X + 1, o resultado é X + 1, e não um laço. Essa regra, mais o limite de profundidade, é o que separa um pré-processador de uma linguagem de macro de verdade, e é o que o playground deste bloco implementa."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1950",
+          "title": "O macros de montador abre o caminho",
+          "text": "Montadores já aceitavam trechos nomeados que o programa colava no texto antes de montar. O C herdou a ideia e a manteve deliberadamente burra: troca de texto, sem tipo."
+        },
+        {
+          "year": "1967",
+          "title": "BCPL traz o GET",
+          "text": "A diretiva GET do BCPL copiava um arquivo de código dentro de outro. É a avó do #include, e a razão de o C tratar cabeçalho como texto e não como módulo."
+        },
+        {
+          "year": "1973",
+          "title": "O cpp vira programa à parte",
+          "text": "No começo da década, o cc do Unix chamava um programa separado para limpar comentários, resolver includes e expandir macros. O compilador recebia só o texto final."
+        },
+        {
+          "year": "1989",
+          "title": "O padrão congela o comportamento",
+          "text": "O C89 fixa a ordem das fases de tradução e o escopo textual das macros. A partir daí, o que era truque de implementação vira contrato de linguagem."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: ver a expansão com os próprios olhos"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo define quatro macros, uma delas errada de propósito, e usa compilação condicional. Antes de rodar, tente prever a saída. O valor de BAD_SQR(a + 1) não é nove: é o resultado da colagem sem parênteses, e ver esse número na tela vale mais que qualquer aviso."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\n#define MAX 100\n#define SQR(x) ((x) * (x))\n#define BAD_SQR(x) x * x\n#define DOBRO(x) ((x) + (x))\n#define IMPRIME(v) do { printf(\"%s = %d\\n\", #v, (v)); } while (0)\n\n#ifndef LIMITE\n#define LIMITE MAX\n#endif\n\nint main(void)\n{\n    int a = 2;\n    int b = 3;\n\n    IMPRIME(MAX);\n    IMPRIME(SQR(a + 1));\n    IMPRIME(BAD_SQR(a + 1));\n    IMPRIME(DOBRO(b));\n    IMPRIME(LIMITE);\n\n#ifdef DEPURACAO\n    printf(\"depuracao ligada\\n\");\n#else\n    printf(\"depuracao desligada\\n\");\n#endif\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída é `MAX = 100`, `SQR(a + 1) = 9`, `BAD_SQR(a + 1) = 5`, `DOBRO(b) = 6`, `LIMITE = 100` e `depuracao desligada`. O cinco aparece porque a macro sem parênteses vira `2 + 1 * 2 + 1`. O `#v` dentro da macro de impressão transforma o argumento em texto, e o `do { } while (0)` mantém a macro como um único comando, para que ela não quebre um `if` sem chaves."
+    },
+    {
+      "type": "paragraph",
+      "text": "Para ver o texto que o compilador realmente recebe, rode `gcc -E arquivo.c | less`. Você vai encontrar o conteúdo de stdio.h inteiro no topo e as suas macros já resolvidas. É um arquivo de milhares de linhas que você nunca escreveu, e é ele que o compilador lê. Quando um erro aponta para uma linha de um cabeçalho de sistema, é porque o erro está lá, e não no seu arquivo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: do build ao depurador"
+    },
+    {
+      "type": "paragraph",
+      "text": "Toda vez que um build demora porque você mexeu em um cabeçalho, o pré-processador está no meio. Ele é a razão de existir a técnica de cabeçalho pré-compilado e de os sistemas grandes separarem cabeçalho público de cabeçalho interno: o custo de copiar texto é proporcional ao número de arquivos que incluem aquele texto."
+    },
+    {
+      "type": "paragraph",
+      "text": "No depurador, a conta aparece ao contrário. O código que você vê no gdb é o do arquivo original, com macros e includes, mas o binário foi gerado a partir do texto expandido. Entender a diferença evita a caçada errada: um passo a mais dentro de uma macro parece uma linha só, e um erro dentro de um include parece um erro no arquivo que incluiu."
+    },
+    {
+      "type": "paragraph",
+      "text": "O bloco seguinte, sobre tipos e comportamento indefinido, depende diretamente daqui. Muitas armadilhas de tipo nascem de macro: um valor sem parênteses que muda de sinal, uma comparação que vira sem sinal porque a macro trouxe um literal com U. E o bloco de compilação separada fecha o circuito: cabeçalho declara, arquivo .c define, e o pré-processador é quem decide qual texto chega ao compilador de cada unidade."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro macros que já custaram caro"
+    },
+    {
+      "type": "paragraph",
+      "text": "As quatro armadilhas abaixo aparecem em código de produção, não só em exercício. Todas vêm da mesma causa: o pré-processador troca texto sem entender nada."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Macro de função sem parênteses no corpo e nos argumentos. SQR(a + 1) vira a + 1 * a + 1 e o resultado muda sem aviso do compilador.",
+        "Argumento que tem efeito colateral. MAX(i++, limite) incrementa i duas vezes, porque o corpo usa o argumento duas vezes.",
+        "Cabeçalho sem guarda. O segundo include duplica a definição e o vinculador acusa multiple definition, um erro que aponta para o lugar errado.",
+        "Macro que termina em ponto e vírgula ou que não usa do { } while (0). Ela quebra o if sem chaves e cria o clássico dangling else."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Há uma quinta armadilha, mais sutil: dar a uma [macro](https://pt.wikipedia.org/wiki/Macro) o nome de uma variável. Como não existe escopo, o nome é substituído em todo lugar, inclusive na declaração da variável, e o resultado é um erro de sintaxe que não menciona macro nenhuma. O padrão moderno é reservar maiúsculas para macro e nunca usar prefixo comum, e preferir const, enum e função estática quando o texto não precisa ser textual."
+    },
+    {
+      "type": "paragraph",
+      "text": "Vale lembrar do custo escondido: macro não tem tipo, então o compilador não pode avisar sobre uma conversão errada dentro dela. Trocar macro por função inline ou por const quase sempre melhora a mensagem de erro e o depurador, e é a razão de o C moderno oferecer alternativas para os usos mais comuns."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: expandir, incluir e guardar"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco é um pré-processador pequeno, com um conjunto fixo de macros e de cabeçalhos. Comece com `expand('SQR(a+1)', MACROS)`: o resultado é `(a+1)*(a+1)`, porque os parênteses do corpo envolvem o argumento inteiro. Agora troque por `expand('BAD_SQR(a+1)', MACROS)` e veja `a+1*a+1`, a versão quebrada na tela, sem precisar compilar nada."
+    },
+    {
+      "type": "paragraph",
+      "text": "Depois teste a cópia e a guarda: `preprocess('#include \"ops.h\"\nint a = SQR(3);')` devolve o texto com `int a = (3)*(3);` e `int ops_version;`. Inclua o mesmo cabeçalho duas vezes e o texto continua com uma cópia só, porque a guarda define OPS_H na primeira passagem. Por último, teste `#ifdef DEBUG` sem a macro definida e confirme que o bloco desaparece, contado em `skipped`."
+    },
+    {
+      "type": "paragraph",
+      "text": "Feche olhando o detalhe que quase todo mundo erra: `expand('X', { X: { kind: 'object', body: 'X+1' } })` devolve `X+1` e não entra em laço. O pré-processador não reexpande um nome dentro da própria expansão. Guarde essa regra: ela é o que permite escrever macro recursiva sem derrubar o compilador, e é a diferença entre um expansor de brinquedo e um que trava."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "unidade de tradução",
+          "text": "O texto único que o compilador recebe, depois de todos os includes e de todas as expansões. É o arquivo que aparece quando você roda gcc -E."
+        },
+        {
+          "term": "expansão textual",
+          "text": "Troca de um nome pelo corpo da macro, sem tipo e sem escopo. O argumento entra cru, e é por isso que parênteses no corpo fazem tanta diferença."
+        },
+        {
+          "term": "guarda de cabeçalho",
+          "text": "Par de #ifndef e #define que impede o mesmo arquivo de ser processado duas vezes. Sem ela, o include duplicado vira definição duplicada."
+        },
+        {
+          "term": "macro de função",
+          "text": "Macro que recebe argumentos e cola o corpo com eles substituídos. Parece função, mas não tem tipo, não tem escopo e pode avaliar o argumento mais de uma vez."
+        },
+        {
+          "term": "diretiva",
+          "text": "Linha que começa com # e é executada antes da compilação, como include, define, ifdef e endif. Ela não gera código: ela muda o texto que vai gerar código."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Autor do C e do seu pré-processador",
+          "text": "Manteve o pré-processador pequeno e textual, uma escolha que barateou o compilador e criou décadas de armadilha de macro."
+        },
+        {
+          "name": "Martin Richards",
+          "years": "1940-",
+          "role": "Criador do BCPL",
+          "text": "O GET do BCPL copiava arquivos de código e inspirou o include do C, com a mesma ideia de texto colado e nenhuma noção de módulo."
+        },
+        {
+          "name": "Bjarne Stroustrup",
+          "years": "1950-",
+          "role": "Criador do C++",
+          "text": "Manteve include e macros na herança do C e acrescentou templates, que tentam dar tipo ao que a macro fazia por texto."
+        },
+        {
+          "name": "ISO/IEC JTC1/SC22/WG14",
+          "years": "1989-",
+          "role": "Comitê internacional do padrão C",
+          "text": "Mantém o padrão desde o C89 e fixou a ordem das fases de tradução e o comportamento das diretivas, transformando um truque em contrato."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Aula 05 As diretivas de Pré processamento | Curso de C para Iniciantes (HACKERS)",
+      "youtubeId": "zESOB5d8iUQ"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "O pré-processador é um editor de texto automatizado que roda antes do compilador. Ele copia, troca e escolhe, sem entender tipos nem escopo. Quase todo erro de macro nasce de uma dessas três operações feita às cegas. Quando um erro de C parecer impossível, peça ao compilador o texto que ele realmente recebeu: gcc -E costuma resolver o mistério em uma tela."
+    }
+  ],
+  "tipos-e-undefined-behavior": [
+    {
+      "type": "lede",
+      "text": "Em C, o mesmo tipo pode ter tamanhos diferentes em máquinas diferentes, a soma de dois inteiros pode virar outro número e um acesso fora do vetor pode fazer o programa inteiro desaparecer da lógica do compilador. Nada disso é bug do compilador: é o contrato da linguagem, que promete pouco e cobra caro quando você sai dele. Este bloco abre a caixa dos tipos e do comportamento indefinido, que é onde o C deixa de ser previsível e passa a ser uma aposta."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: código que funciona na sua máquina e quebra na do vizinho",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: tipo é contrato com o ABI, e indefinido é contrato quebrado",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um medidor de tipos e um detector de armadilhas",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: ao comparar com unsigned, ler um binário ou depurar um crash",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: uma linguagem que precisou caber em qualquer máquina"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando o C foi criado, em 1972, o alvo era o [PDP-11](https://pt.wikipedia.org/wiki/PDP-11): palavra de 16 bits, byte de 8 bits, ponteiro de 16 bits. Os tipos nasceram colados nessa máquina, e a ideia de que `int` teria sempre quatro bytes ainda não existia. Quando o Unix foi portado para outras arquiteturas, o tamanho dos tipos virou uma decisão de cada compilador, e o texto do programa precisou aprender a não contar com ele."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [norma](https://pt.wikipedia.org/wiki/Norma_t%C3%A9cnica) de 1989 tomou uma decisão conservadora e que ainda hoje define o C: em vez de fixar tamanhos, fixou relações mínimas. `char` ocupa exatamente um byte, `short` tem pelo menos 16 bits, `int` tem pelo menos 16, `long` tem pelo menos 32, e a ordem de tamanho é respeitada. O resto fica com quem implementa, o que permite compilar o mesmo código em um microcontrolador de 8 bits e em um servidor de 64."
+    },
+    {
+      "type": "paragraph",
+      "text": "O preço dessa escolha apareceu na prática. Bibliotecas que assumiam `int` de 32 bits quebravam em máquinas de 16, e programas que gravavam structs em disco liam lixo em arquiteturas de alinhamento diferente. Em 1999 o padrão acrescentou `stdint.h`, com tipos de largura declarada como `int32_t` e `uint64_t`, para que quem precisa de tamanho exato tenha nome para pedir em vez de apostar."
+    },
+    {
+      "type": "paragraph",
+      "text": "O outro lado do contrato é o comportamento indefinido. A norma não podia exigir que toda máquina tratasse estouro de sinal, acesso fora do vetor ou leitura de variável não inicializada de um jeito específico, porque isso custaria desempenho em arquiteturas reais. Então declarou que esses casos não têm comportamento definido: o programa deixa de ter obrigações, e o compilador deixa de ter restrições."
+    },
+    {
+      "type": "paragraph",
+      "text": "Durante décadas isso ficou no rodapé. A partir dos anos 2010, com otimizadores agressivos e com a cultura de segurança, o assunto virou central: compiladores passaram a usar a suposição de que o indefinido nunca acontece para apagar verificações, e ataques passaram a explorar exatamente esse buraco. Hoje o C convive com sanitizadores, com `-fno-strict-aliasing` e com a proposta de tornar o estouro de sinal definido, justamente porque a conta ficou alta."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/02/EB1911_-_Micrometer_Fig._1%2C_2%2C_3.png",
+      "alt": "Três desenhos técnicos de um micrômetro, com o fuso, a escala e o tambor numerado",
+      "caption": "O micrômetro mede o mesmo objeto de formas diferentes conforme a escala que você lê. O sizeof faz o mesmo com um tipo: o número só significa alguma coisa junto com a máquina e o ABI em que ele foi medido.",
+      "credit": "Encyclopædia Britannica, 1911, micrômetro, domínio público / public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:EB1911_-_Micrometer_Fig._1,_2,_3.png"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: promoção, conversão e o que o compilador assume"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira regra é a promoção inteira. Antes de qualquer conta, `char` e `short` sobem para `int`, porque a máquina opera com a palavra dela e não com um byte. É por isso que `unsigned char` valendo 255 somado a 1 dá 256 e não zero: a conta acontece em `int`, e `int` cabe o resultado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda regra é a conversão usual de tipos. Quando os dois lados têm ranks diferentes, o menor é convertido para o maior. Quando têm o mesmo rank e um é sem sinal, o resultado é sem sinal. Daí nasce a armadilha clássica: comparar `-1` com um `unsigned int` transforma o `-1` em um número enorme, e a comparação que parecia verdadeira vira falsa."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira peça é o tamanho, medido por `sizeof`, que devolve bytes e não bits, e por isso confunde tanta gente. O tamanho de uma struct não é a soma dos campos: cada campo começa em um endereço múltiplo do seu alinhamento, e o total é arredondado para o maior alinhamento. Reordenar os campos pode economizar memória, e isso importa em estrutura que aparece milhões de vezes."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta peça é o aliasing estrito. O compilador assume que dois [ponteiros](https://pt.wikipedia.org/wiki/Ponteiro_(programa%C3%A7%C3%A3o)) de tipos diferentes não apontam para a mesma memória; com essa suposição, ele pode carregar um valor uma vez e reutilizá-lo depois de uma escrita por outro ponteiro. Ler um `float` como se fosse `int` por meio de um cast de ponteiro quebra essa suposição e produz resultado que muda com o nível de otimização."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quinta peça é o que o compilador faz com o indefinido. Se o padrão diz que estourar `int` não tem comportamento definido, o otimizador pode concluir que aquele estouro nunca acontece e usar isso para simplificar o código em volta: apagar uma comparação, assumir que um ponteiro não é nulo, cortar um caminho. É o que se chama de otimização baseada em comportamento indefinido, e é a razão de o mesmo programa se comportar diferente com `-O0` e `-O2`."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1972",
+          "title": "Os tipos seguem a máquina",
+          "text": "No C original, char é um byte, int é a palavra do PDP-11 e long é o que couber. O tamanho não é promessa da linguagem: é decisão do compilador para aquela arquitetura."
+        },
+        {
+          "year": "1989",
+          "title": "O padrão aceita a variação",
+          "text": "O C89 não fixa o tamanho de int nem de long. Ele fixa relações mínimas e deixa o resto para o implementador, o que preserva a portabilidade sem quebrar código de máquina pequena."
+        },
+        {
+          "year": "1999",
+          "title": "stdint.h dá nome ao tamanho",
+          "text": "O C99 acrescenta int8_t, uint32_t e companhia, tipos com largura declarada. A partir daí, quem precisa de tamanho exato tem nome para pedir, e quem não precisa continua usando int."
+        },
+        {
+          "year": "2010",
+          "title": "O otimizador aprende a explorar",
+          "text": "Compiladores passam a apagar verificações com base em comportamento indefinido, e o assunto sai do rodapé da norma para o centro da conversa sobre segurança."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: medir antes de acreditar"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo mede tamanhos, mostra as duas comparações que mais confundem e faz uma soma com verificação de estouro. Rode com `-O0` e com `-O2` e compare: as duas primeiras linhas não mudam, e é justamente por isso que elas são confiáveis."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <limits.h>\n#include <stdio.h>\n\nstatic int soma_segura(int a, int b, int *saida)\n{\n    if (b > 0 && a > INT_MAX - b) {\n        return -1;\n    }\n    if (b < 0 && a < INT_MIN - b) {\n        return -1;\n    }\n    *saida = a + b;\n    return 0;\n}\n\nint main(void)\n{\n    int soma = 0;\n    unsigned int grande = 4000000000u;\n\n    printf(\"char=%zu short=%zu int=%zu long=%zu ponteiro=%zu\\n\",\n           sizeof(char), sizeof(short), sizeof(int), sizeof(long), sizeof(void *));\n    printf(\"-1 < 0 como int: %s\\n\", (-1 < 0) ? \"sim\" : \"nao\");\n    printf(\"-1 convertido para unsigned: %u\\n\", (unsigned int)-1);\n    printf(\"(unsigned int)-1 < grande: %s\\n\",\n           ((unsigned int)-1 < grande) ? \"sim\" : \"nao\");\n\n    if (soma_segura(INT_MAX, 1, &soma) != 0) {\n        printf(\"estouro de sinal recusado antes de acontecer\\n\");\n    }\n    if (soma_segura(40, 2, &soma) == 0) {\n        printf(\"40 + 2 = %d\\n\", soma);\n    }\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída mostra `char=1 short=2 int=4 long=8 ponteiro=8`, `-1 < 0 como int: sim`, `-1 convertido para unsigned: 4294967295`, `(unsigned int)-1 < grande: nao` e as duas linhas da soma. O `-1` virou o maior `unsigned int` possível, e por isso a comparação com quatro bilhões é falsa, o oposto do que a leitura em português sugere."
+    },
+    {
+      "type": "paragraph",
+      "text": "A função `soma_segura` faz a conta antes de fazer a conta: verifica se o resultado caberia, usando os limites de `limits.h`. Esse é o padrão para código que não pode falhar, e é o que os compiladores modernos conseguem reconhecer e otimizar sem apagar a verificação. Escrever a checagem depois do estouro não serve, porque o estouro já aconteceu."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: do debug ao seguro"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este bloco é a chave de leitura de metade dos avisos do compilador. Quando o `-Wall` reclama de comparação entre tipos de sinal diferente, ele está apontando para a conversão usual que você acabou de ver. Quando o `-Wconversion` reclama de uma atribuição, está apontando para um estreitamento que pode perder bits."
+    },
+    {
+      "type": "paragraph",
+      "text": "Na prática profissional, o assunto aparece de três formas: sanitizadores (`-fsanitize=undefined,address`), que transformam o indefinido em erro visível; ferramentas de análise estática, que procuram os mesmos padrões sem executar; e revisão de código, que olha para o ponto onde um valor vem de fora e é usado sem checagem. As três atacam o mesmo alvo: o caminho em que o programa sai do contrato."
+    },
+    {
+      "type": "paragraph",
+      "text": "A herança chega até as linguagens modernas. O [Rust](https://pt.wikipedia.org/wiki/Rust_(linguagem_de_programa%C3%A7%C3%A3o)) troca o indefinido por `panic` ou por `overflow` explícito, o C++ tenta resolver parte do problema com `constexpr` e com tipos mais fortes, e o próprio C ganhou propostas para definir o estouro de sinal. Entender o modelo do C é entender o que essas linguagens estão tentando consertar, e por que o conserto custa compatibilidade."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: onde o contrato é rompido"
+    },
+    {
+      "type": "paragraph",
+      "text": "As quatro armadilhas abaixo são as que mais aparecem em código real, e todas compartilham a mesma estrutura: uma suposição que o programador faz e o compilador não é obrigado a fazer."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Estourar um inteiro com sinal e supor que ele dá a volta. O padrão diz que é indefinido, e o otimizador pode apagar a verificação que você escreveu depois.",
+        "Ler ou escrever [fora do vetor](https://pt.wikipedia.org/wiki/Transbordamento_de_dados), inclusive no índice igual ao tamanho. O limite superior é exclusivo, e o byte seguinte pode ser outra variável ou o retorno da função.",
+        "Usar memória depois do free ou ler variável não inicializada. O valor pode ser qualquer coisa, inclusive um ponteiro que parece válido e não é.",
+        "Fazer cast de ponteiro entre tipos diferentes para reinterpretar bytes. O aliasing estrito permite ao compilador assumir que isso não acontece, e o resultado muda com a otimização."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Há uma armadilha de leitura que vale destacar: confundir indefinido com não especificado. Não especificado é quando o padrão deixa várias respostas válidas, como a ordem de avaliação de argumentos; o programa continua tendo comportamento. Indefinido é quando o padrão não impõe nada, e aí qualquer coisa é permitida, inclusive o programa parecer funcionar no seu computador."
+    },
+    {
+      "type": "paragraph",
+      "text": "A defesa prática é chata e funciona: compile com avisos ligados, rode com sanitizador nos testes, prefira tipos de largura fixa quando o formato importa e nunca escreva a verificação depois da operação que pode falhar. Nenhuma dessas medidas prova que o programa está correto, mas todas reduzem a chance de o indefinido passar despercebido até a produção."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: medir, comparar e detectar"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco tem cinco funções e nenhuma mágica. Comece com `sizeof('long', 'lp64')`, que devolve 8, e `sizeof('long', 'ilp32')`, que devolve 4. A mesma pergunta, duas respostas, porque o ABI faz parte da pergunta. Depois `promote('char', 'short')` devolve `int`, e você vê a promoção inteira sem precisar de compilador."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora o ponto do bloco. `arith('int', 2147483647, 1, '+')` devolve `ub: true` e nenhum valor, porque o estouro de sinal não tem resultado definido. Troque para `unsigned int` e o resultado é 0 com `wrapped: true`: a volta é definida, e é por isso que tanta biblioteca usa sem sinal para hash. Em seguida, `compare('unsigned int', -1, 0)` devolve `gt`, a prova de que o `-1` virou o maior valor possível."
+    },
+    {
+      "type": "paragraph",
+      "text": "Feche com `analyze`, que segue a vida de um ponteiro: `malloc`, `free`, `write` devolve um achado de uso depois do free no passo 3, e `index(3, 3)` devolve `false` porque o limite é exclusivo. Essas duas ideias, tempo de vida e limite, são as que mais aparecem em relatório de sanitizador. Reconhecê-las no código que você lê é a habilidade que este bloco entrega."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "comportamento indefinido",
+          "text": "Situação em que o padrão não impõe nenhum comportamento, como estouro de sinal ou acesso fora do vetor. O compilador pode assumir que ela nunca ocorre."
+        },
+        {
+          "term": "promoção inteira",
+          "text": "Conversão automática de char e short para int antes de uma conta. Explica por que unsigned char somado a 1 pode dar 256."
+        },
+        {
+          "term": "conversão usual",
+          "text": "Regra que escolhe o tipo comum de dois operandos. Quando os ranks empatam e um é sem sinal, o resultado é sem sinal, e o negativo vira enorme."
+        },
+        {
+          "term": "aliasing estrito",
+          "text": "Suposição de que ponteiros de tipos diferentes não apontam para a mesma memória. Permite otimizar, e quebra quando você reinterpreta bytes por cast."
+        },
+        {
+          "term": "estouro de sinal",
+          "text": "Resultado que não cabe no inteiro com sinal. É indefinido, ao contrário do estouro sem sinal, que dá a volta de forma definida."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Autor do C",
+          "text": "Deixou os tipos seguirem a máquina para o compilador continuar pequeno, uma decisão que garantiu portabilidade e criou a variação de tamanho que você mede hoje."
+        },
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Coautor do Unix",
+          "text": "Portou o sistema entre arquiteturas e mostrou na prática por que o tamanho de int não pode ser uma constante da linguagem."
+        },
+        {
+          "name": "Chris Lattner",
+          "years": "1978-",
+          "role": "Criador do LLVM",
+          "text": "Construiu a infraestrutura de compilação que transformou a suposição de comportamento indefinido em otimização agressiva e em ferramenta de diagnóstico."
+        },
+        {
+          "name": "ISO/IEC JTC1/SC22/WG14",
+          "years": "1989-",
+          "role": "Comitê internacional do padrão C",
+          "text": "Escreveu as regras de promoção e conversão e decidiu o que fica definido, o que fica não especificado e o que fica indefinido."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Operador sizeof e tipos de dados - Linguagem C",
+      "youtubeId": "33Kwwvotp2w"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "Tipo em C é contrato com o ABI, não promessa de tamanho. Comportamento indefinido é contrato quebrado, e o compilador tem permissão para assumir que você nunca quebra. Por isso o mesmo programa pode funcionar em -O0 e desaparecer em -O2. Meça com sizeof, prefira tipos de largura declarada quando o formato importa e escreva a verificação antes da conta, não depois."
+    }
+  ],
+  "compilacao-separada": [
+    {
+      "type": "lede",
+      "text": "Em C não existe módulo. Existe arquivo, e cada arquivo é compilado sozinho, sem saber o que os outros contêm. O que liga as partes é um contrato escrito em cabeçalhos e uma tabela de nomes que o vinculador percorre no fim. Entender essa separação explica por que o compilador aceita um programa que não liga, por que um cabeçalho sem guarda gera definição múltipla e por que a mensagem de erro mais confusa do C aparece depois que você achou que tinha terminado."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: um programa grande não cabe em um arquivo só",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: declarar no cabeçalho, definir no .c, resolver no vinculador",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um vinculador de brinquedo com tabela de símbolos",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: no erro de linkedição que o compilador não viu",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: um sistema grande demais para um arquivo"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro [Unix](https://pt.wikipedia.org/wiki/Unix) cabia em poucos arquivos de assembly, mas o kernel em C passou de alguns milhares de linhas e não podia mais ser um arquivo só. A solução veio junto com o compilador: compilar cada arquivo separadamente, produzir um arquivo objeto com o código e uma lista de nomes, e juntar tudo no final com um programa chamado vinculador, o ld."
+    },
+    {
+      "type": "paragraph",
+      "text": "A divisão de responsabilidade ficou clara em 1973. O cabeçalho diz o que existe e qual é a assinatura; o arquivo .c diz como aquilo funciona. Quem inclui o cabeçalho sabe chamar a função, e o compilador confere a chamada contra a declaração. Se o corpo existir em outro lugar, o compilador não tem como saber: ele confia na declaração."
+    },
+    {
+      "type": "paragraph",
+      "text": "O comando cc escondia a sequência inteira, mas ela sempre esteve lá: pré-processar, compilar, montar e ligar. O executável saía como a.out, abreviação de assembler output, e o nome sobreviveu tanto que virou piada entre programadores. Quando algo não ligava, a mensagem vinha do ld e não do [compilador](https://pt.wikipedia.org/wiki/Compilador), e é por isso que o vocabulário muda no meio do build."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1976, Stuart Feldman escreveu o make para resolver o efeito colateral óbvio: se cada arquivo é compilado sozinho, mudar um cabeçalho exige recompilar todos os que o incluem. A regra de dependência entre arquivos virou parte do ofício, e o Makefile passou a ser tão importante quanto o código."
+    },
+    {
+      "type": "paragraph",
+      "text": "A padronização de 1989 deu nome ao que já acontecia: unidade de tradução é o texto de um arquivo depois do pré-processador, e é isso que o compilador vê por vez. Duas unidades não sabem uma da outra; o vinculador é o único que vê todas, e só pelos nomes que cada uma exporta."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/IBM_card_storage.NARA.jpg/1280px-IBM_card_storage.NARA.jpg",
+      "alt": "Depósito enorme de caixas de cartões perfurados empilhadas até o teto, vistas de um mezanino",
+      "caption": "Milhares de caixas de cartões, cada uma com o seu rótulo. Um projeto em C é parecido: cada arquivo .o é uma caixa fechada, e o vinculador só conhece os nomes escritos na etiqueta, não o que está dentro.",
+      "credit": "National Archives and Records Administration, depósito de cartões perfurados, domínio público / public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:IBM_card_storage.NARA.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: símbolos, seções e a tabela que resolve tudo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cada arquivo objeto carrega três coisas: as seções com o código e os dados, a tabela de símbolos com os nomes que ele define e os nomes que ele precisa, e as relocações, que dizem onde um endereço ainda precisa ser preenchido. O compilador não sabe onde a função vai morar na memória final, então deixa um buraco anotado e segue."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [vinculador](https://pt.wikipedia.org/wiki/Ligador) faz três passes de trabalho. Primeiro reúne os objetos e as bibliotecas, monta uma tabela única de símbolos e recusa nome exportado por dois arquivos. Depois resolve as referências: cada nome pendente precisa de exatamente uma definição, senão vira referência não resolvida. Por último atribui endereços, preenche as relocações e escreve o executável."
+    },
+    {
+      "type": "paragraph",
+      "text": "A palavra static muda o jogo. Em uma variável ou função de arquivo, ela dá ligação interna: o símbolo existe no objeto, mas não é exportado, e outro arquivo não consegue referenciá-lo. É assim que dois arquivos podem ter cada um o seu helper sem colidir, e é também por isso que uma função static não serve para ser chamada de fora, mesmo com a declaração no cabeçalho."
+    },
+    {
+      "type": "paragraph",
+      "text": "As [bibliotecas](https://pt.wikipedia.org/wiki/Biblioteca_(computa%C3%A7%C3%A3o)) entram como arquivo de objetos. O .a é um pacote de .o com um índice de nomes, e o vinculador só puxa os membros que resolvem algum símbolo pendente, na ordem em que aparecem na linha de comando. Essa ordem explica o erro clássico de biblioteca colocada antes do objeto que a usa: quando o vinculador a percorre, ainda não há nada pendente que ela resolva."
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando o programa é carregado, o trabalho continua: vínculo dinâmico resolve nomes de biblioteca compartilhada em tempo de execução, e o loader mapeia as seções. O modelo é o mesmo, com uma etapa a mais. Entender o modelo estático é o que permite ler o erro do dinâmico, que costuma ser a mesma referência não resolvida, só que descoberta mais tarde."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1971",
+          "title": "O cc compila e liga em um comando",
+          "text": "No Unix, o comando cc chamava o pré-processador, o compilador, o montador e o vinculador em sequência. O executável saía com o nome a.out, de assembler output, e o hábito ficou."
+        },
+        {
+          "year": "1973",
+          "title": "Cabeçalho e arquivo .c se separam",
+          "text": "Com o kernel dividido em dezenas de arquivos, o cabeçalho virou o contrato público de cada módulo e o .c virou a implementação. O compilador passou a compilar uma unidade por vez."
+        },
+        {
+          "year": "1976",
+          "title": "make organiza a recompilação",
+          "text": "Stuart Feldman escreve o make para não recompilar o mundo inteiro a cada mudança. A regra é simples: se o cabeçalho mudou, quem o inclui precisa ser recompilado."
+        },
+        {
+          "year": "1995",
+          "title": "O ELF substitui o a.out",
+          "text": "O formato ELF vira padrão no Linux e nos sistemas comerciais, com seções nomeadas no lugar do antigo a.out. O modelo de símbolos e relocações continua o mesmo de 1973."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: declarar, definir e ligar"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo cabe em um arquivo, mas está escrito como se fosse um projeto de três: o bloco do topo é o que iria para o cabeçalho, a parte do meio é a implementação com uma variável static, e o main é o consumidor. Compile, rode e depois imagine a divisão em arquivos, que é o que os comandos logo abaixo fazem."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\n/* contador.h: o contrato que qualquer arquivo pode incluir */\nint contador_somar(int delta);\nint contador_valor(void);\n\n/* contador.c: a implementacao, com a variavel invisivel para fora */\nstatic int total = 0;\n\nint contador_somar(int delta)\n{\n    total += delta;\n    return total;\n}\n\nint contador_valor(void)\n{\n    return total;\n}\n\nint main(void)\n{\n    printf(\"soma 3: %d\\n\", contador_somar(3));\n    printf(\"soma 4: %d\\n\", contador_somar(4));\n    printf(\"valor: %d\\n\", contador_valor());\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída é `soma 3: 3`, `soma 4: 7` e `valor: 7`. A variável `total` não aparece em nenhum símbolo exportado: ela é interna ao arquivo, e é por isso que dois módulos podem ter cada um o seu `total` sem conflito. As duas funções, sim, são exportadas, e o cabeçalho é a promessa de que existem."
+    },
+    {
+      "type": "code",
+      "language": "sh",
+      "code": "# cada arquivo vira um objeto: o compilador confere, o vinculador resolve\ngcc -c contador.c -o contador.o\ngcc -c main.c -o main.o\n\n# aqui os dois objetos viram um programa\ngcc contador.o main.o -o programa\n\n# a tabela de simbolos de cada objeto: T definido, U pendente\nnm contador.o\nnm main.o\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O `nm` mostra `T contador_somar` e `T contador_valor` no primeiro objeto, com o `t` minúsculo para o `total` interno, e `U contador_somar` no segundo, com U de undefined. Se você remover `contador.o` da linha de ligação, o vinculador reclama de `contador_somar`, não do compilador: a declaração estava lá, a definição não. Essa distinção entre erro de compilação e erro de ligação é metade do diagnóstico em C."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: do erro ao tempo de build"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este bloco explica o formato dos projetos C. Um diretório com `include/` e `src/` é a tradução física da separação entre contrato e implementação. Cabeçalho público é o que o consumidor pode incluir; cabeçalho interno é o que não deve vazar. Quando um projeto cresce e alguém propõe mover um cabeçalho, está discutindo justamente o que é contrato."
+    },
+    {
+      "type": "paragraph",
+      "text": "Explica também o tempo de build. O compilador trabalha por unidade, então compilar em paralelo é natural, e o gargalo vira o número de arquivos que incluem um cabeçalho que mudou. Cabeçalho pré-compilado, compilação incremental e separação de dependências são respostas ao mesmo problema, e todas pressupõem que você saiba o que é uma unidade de tradução."
+    },
+    {
+      "type": "paragraph",
+      "text": "A herança aparece em toda linguagem compilada. O linker do [Rust](https://pt.wikipedia.org/wiki/Rust_(linguagem_de_programa%C3%A7%C3%A3o)), do Go e do C++ resolve os mesmos símbolos com as mesmas regras; o erro de múltipla definição existe em todas. Até o JavaScript teve o problema quando ganhou módulos: dois arquivos declarando o mesmo nome no escopo global é a mesma colisão, resolvida com escopo de módulo em vez de static."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: erros que o compilador não vê"
+    },
+    {
+      "type": "paragraph",
+      "text": "As quatro armadilhas abaixo aparecem em praticamente todo projeto C que passa de alguns arquivos, e todas têm a mesma causa: o compilador confia na declaração e deixa a conferência final para o vinculador."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Definir a mesma função em dois arquivos e receber multiple definition. A causa costuma ser uma função escrita no cabeçalho em vez de apenas declarada.",
+        "Declarar uma função e nunca definir o corpo, o que produz undefined reference no fim da ligação, quando metade do build já passou.",
+        "Declarar static no cabeçalho e esperar que outra unidade use a função. A ligação é interna, e o símbolo não sai do arquivo.",
+        "Colocar a biblioteca antes do objeto na linha de comando. O vinculador percorre na ordem e, quando vê a biblioteca, ainda não tem referência pendente para resolver."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Há ainda a armadilha silenciosa: declarar uma função com uma assinatura no cabeçalho e defini-la com outra no arquivo. Sem protótipo visível na unidade que define, o compilador aceita as duas versões e o programa chama a errada em tempo de execução. Por isso a regra prática é incluir o próprio cabeçalho no arquivo que implementa."
+    },
+    {
+      "type": "paragraph",
+      "text": "A defesa é estrutural, não heroica: um cabeçalho por módulo, o .c incluindo o próprio cabeçalho, declaração sempre com protótipo completo, static para o que não é contrato e uma biblioteca por dependência, na ordem certa. Nenhuma dessas regras é sofisticada, e todas economizam horas de leitura de mensagem de linker."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: montar a tabela de símbolos à mão"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco recebe unidades e devolve o que o vinculador veria. Comece com `symbols(UNITS.staticX)`: o resultado tem `defined` com `x`, `internal` com `helper` e `used` com `helper`. A função helper existe, mas não é exportada, e é isso que o campo internal registra."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora junte duas unidades que definem `helper` e veja o erro: `link([UNITS.helperA, UNITS.helperB])` devolve `multiple definition: helper`. Troque a segunda por `mainDecl`, que declara e chama `helper`, e a ligação passa, com `symbols.helper` apontando para `helper_a.c`. Junte `staticX` com `mainDecl` e o erro muda para `undefined reference: helper`: a definição existe, mas é invisível."
+    },
+    {
+      "type": "paragraph",
+      "text": "Feche com as variáveis: `extern int contador;` em uma unidade e `int contador = 0;` em outra ligam sem erro, e o símbolo aponta para quem definiu. Duas definições, mesmo que iguais, colidem. É a mesma regra do fichário da capa: um cartão por nome, e o vinculador não pergunta o que está escrito dentro, só o nome na aba."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "símbolo",
+          "text": "Nome que uma unidade exporta ou precisa. O vinculador trabalha só com nomes, não com o conteúdo das funções."
+        },
+        {
+          "term": "ligação interna",
+          "text": "O que a palavra static dá a uma função ou variável de arquivo: o símbolo existe no objeto, mas não é visível para outras unidades."
+        },
+        {
+          "term": "tabela de símbolos",
+          "text": "Lista de nomes definidos e pendentes de um objeto. É o que o nm mostra, com T para definido e U para indefinido."
+        },
+        {
+          "term": "arquivo objeto",
+          "text": "Resultado da compilação de uma unidade: seções de código e dados, tabela de símbolos e relocações a preencher."
+        },
+        {
+          "term": "referência não resolvida",
+          "text": "Nome usado e não definido em nenhuma unidade nem biblioteca. O erro aparece na ligação, depois de o compilador ter aprovado tudo."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Coautor do Unix",
+          "text": "Participou do desenho do cc e do ld, na época em que compilar e ligar virou uma sequência de programas separados chamada por um comando só."
+        },
+        {
+          "name": "Bell Labs",
+          "years": "1925-",
+          "role": "Laboratório do Unix e do C",
+          "text": "Precisou dividir um kernel grande em arquivos e criou, na prática, o modelo de cabeçalho mais arquivo que o mundo usa até hoje."
+        },
+        {
+          "name": "GNU Project",
+          "years": "1983-",
+          "role": "Autores do binutils e do gcc",
+          "text": "Padronizou as ferramentas livres de ligação, com ld, ar e nm, e tornou o formato do objeto e da biblioteca parte do cotidiano de quem programa em C."
+        },
+        {
+          "name": "LLVM",
+          "years": "2003-",
+          "role": "Infraestrutura de compilação moderna",
+          "text": "Reimplementou compilador, vinculador e formato de objeto como bibliotecas reutilizáveis, com o mesmo modelo de símbolos criado nos anos 1970."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Programação moderna em C - Aula 17 - Escopo e classes de armazenamento",
+      "youtubeId": "a_O6bNgR5AM"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "Em C, cada arquivo é compilado sozinho e só o vinculador vê o conjunto. Cabeçalho declara, .c define, static esconde e o vinculador resolve por nome. Quase todo erro de linkedição é uma dessas quatro ideias contrariada. Quando a mensagem vier do ld, pare de procurar erro de sintaxe: procure quem deveria ter definido aquele nome."
+    }
+  ],
+  "c-arquivos-e-io": [
+    {
+      "type": "lede",
+      "text": "Para o Unix, quase tudo é arquivo: disco, teclado, terminal, pipe, socket. O que muda é o nome na tabela do processo, não a operação. Essa decisão simples explica por que `cat arquivo | grep erro > saida.txt` funciona, por que o `printf` some quando o programa quebra e por que misturar `printf` com `write` embaralha a ordem da saída. Este bloco abre o caminho entre o seu programa e o kernel, um byte por vez."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: cada dispositivo com uma API diferente",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: um inteiro que aponta para um fluxo de bytes",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um simulador de descritores e buffers",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: ao depurar saída perdida ou ordem trocada",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: a mesma chamada para tudo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos sistemas anteriores ao [Unix](https://pt.wikipedia.org/wiki/Unix), cada dispositivo tinha a sua interface: ler de fita era uma chamada, ler de disco era outra, escrever no terminal era uma terceira. O Unix escolheu o contrário e fez uma aposta que parecia simplista: tudo é arquivo, e o programa fala com o kernel por um número inteiro chamado descritor de arquivo."
+    },
+    {
+      "type": "paragraph",
+      "text": "O número não é o dispositivo: é um índice na tabela de arquivos abertos do processo. Abrir um arquivo devolve o menor número livre, e é por isso que a entrada padrão, a saída padrão e a saída de erro ficam com 0, 1 e 2 em todo processo. O shell não precisa conhecer o programa para [redirecionar](https://pt.wikipedia.org/wiki/Redirecionamento_(computa%C3%A7%C3%A3o)): ele troca o que está naquela posição da tabela antes de executar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda camada veio depois, quando ficou claro que uma chamada de sistema por caractere era caro demais. A biblioteca padrão criou o FILE*, um objeto em espaço de usuário com buffer próprio: o seu programa escreve no buffer, e o buffer conversa com o kernel em blocos grandes. Ganhou-se velocidade e perdeu-se a sincronia imediata entre o que você escreveu e o que o sistema já recebeu."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1988 o [POSIX](https://pt.wikipedia.org/wiki/POSIX) descreveu o contrato: os nomes das chamadas, os três descritores padrão, o comportamento de redirecionamento e o que acontece quando o descritor é inválido. O que era hábito de um laboratório virou base de todo [sistema operacional](https://pt.wikipedia.org/wiki/Sistema_operacional) da família, inclusive dos que você usa sem saber, como o do roteador e o do celular."
+    },
+    {
+      "type": "paragraph",
+      "text": "A herança está em toda linguagem. O `open` do Python devolve um objeto que embrulha um descritor; o `print(flush=True)` existe pelo mesmo motivo que o `fflush`; o `epoll` do Linux espera descritores; o `net.Conn` do Go é um descritor com métodos. Quem entende o modelo do Unix lê essas APIs como variações do mesmo desenho, e não como invenções separadas."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Gifford%2C_IL_silo_and_grain_elevator.jpg/1280px-Gifford%2C_IL_silo_and_grain_elevator.jpg",
+      "alt": "Dois silos de grãos ao lado de uma estrada de terra, um de metal e outro de concreto, sob céu azul",
+      "caption": "O silo guarda o que chegou de uma vez e libera no ritmo do consumo. O buffer do FILE* faz o mesmo: acumula bytes para trocar com o kernel em blocos grandes, em vez de uma chamada por caractere.",
+      "credit": "TheTechnician27, silos de grãos em Gifford, Illinois, CC0 / CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Gifford,_IL_silo_and_grain_elevator.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o que acontece entre o seu printf e o disco"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira peça é o fluxo de bytes. `read` e `write` não sabem de linhas, de campos nem de texto: recebem um descritor, um ponteiro para um bloco de memória e uma quantidade. O que o kernel devolve é quantos bytes passaram, e esse número pode ser menor que o pedido, o que obriga todo código sério a repetir a operação em laço."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda peça é a chamada de sistema. Cada `write` atravessa a fronteira entre o seu processo e o kernel, com troca de contexto e verificação de permissão. É caro em relação a uma soma, e é por isso que ninguém escreve byte a byte em disco. O buffer existe para transformar milhares de chamadas pequenas em algumas chamadas grandes."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira peça é o buffer do FILE*. Ele vive na memória do seu processo e guarda o que ainda não foi enviado. `fflush` força a descarga, `fclose` descarrega e fecha, e o término normal do programa descarrega tudo. Se o programa aborta, o buffer se perde: é a explicação de por que a última mensagem de log desaparece justamente no crash que você queria investigar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta peça é a política de buffer, que muda com o destino. Em um terminal, a saída costuma ser bufferizada por linha, e você vê o texto assim que escreve uma quebra de linha. Em um arquivo ou pipe, ela é bufferizada por bloco, e o texto só aparece quando o buffer enche. O mesmo programa se comporta de forma diferente conforme o destino, e isso confunde muita gente ao rodar com e sem redirecionamento."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quinta peça é o descritor reutilizado. Fechar o 3 e abrir outro arquivo devolve o 3 de novo, porque o kernel sempre escolhe o menor livre. Se algum código guardou o número antigo, ele passa a escrever no arquivo novo sem perceber. É a versão de arquivo do ponteiro pendurado, e o sintoma é dados que aparecem no lugar errado."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1971",
+          "title": "Arquivo, terminal e dispositivo na mesma chamada",
+          "text": "O Unix trata tudo como arquivo: o mesmo read e o mesmo write servem para disco, teclado e fita. O descritor é um inteiro que indexa a tabela de arquivos abertos do processo."
+        },
+        {
+          "year": "1972",
+          "title": "Zero, um e dois ficam reservados",
+          "text": "Todo processo nasce com três descritores abertos: 0 para a entrada, 1 para a saída e 2 para o erro. É por isso que o shell consegue redirecionar antes de o programa começar."
+        },
+        {
+          "year": "1973",
+          "title": "stdio põe um buffer no caminho",
+          "text": "Ainda no começo da década, a biblioteca padrão ganha o FILE*, com buffer próprio, para não pagar uma chamada de sistema por caractere. O preço é a saída presa até o buffer encher ou até o fflush."
+        },
+        {
+          "year": "1988",
+          "title": "POSIX fixa o contrato",
+          "text": "O padrão POSIX descreve open, read, write, close, os descritores 0, 1 e 2 e o comportamento de redirecionamento, e o que era hábito do Unix vira contrato de sistema."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: dois caminhos para o mesmo arquivo"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo escreve no mesmo arquivo por dois caminhos: pela macro do FILE* e direto pelo descritor, com uma descarga no meio. Compile, rode e olhe o arquivo gerado. Depois remova o `fflush` e rode de novo: a ordem inverte, e você vê o problema na prática, sem precisar acreditar na explicação."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <unistd.h>\n\nint main(void)\n{\n    FILE *saida = fopen(\"saida.txt\", \"w\");\n    if (saida == NULL) {\n        return 1;\n    }\n\n    fputs(\"A: veio do FILE*\\n\", saida);\n    fflush(saida);\n\n    if (write(fileno(saida), \"B: veio do write\\n\", 17) < 0) {\n        return 1;\n    }\n\n    fclose(saida);\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O arquivo termina com `A: veio do FILE*` e depois `B: veio do write`, porque a descarga aconteceu antes da escrita direta. Sem o `fflush`, o `write` chega primeiro ao kernel e o conteúdo do FILE* vai depois, no `fclose`, produzindo a ordem invertida. Nada no programa mudou de significado: só a ordem de chegada mudou."
+    },
+    {
+      "type": "code",
+      "language": "sh",
+      "code": "# compila e roda\ngcc -Wall -Wextra -std=c11 programa.c -o programa\n./programa\ncat saida.txt\n\n# o mesmo programa, olhando as chamadas de sistema\nstrace -e trace=write ./programa\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O `strace` mostra os dois caminhos separados: um `write` grande, que veio do buffer, e um `write` de 17 bytes, que veio do descritor. Rodando com a saída redirecionada para um arquivo, os tamanhos mudam, porque a política de buffer muda com o destino. É a diferença entre ver o programa e ver o que o programa pede ao kernel."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: do pipe ao log que some"
+    },
+    {
+      "type": "paragraph",
+      "text": "Este bloco fecha a parte de C do campo e abre a de processos. Um pipe não é um objeto novo: é um par de descritores, um para ler e outro para escrever, e o shell só liga a saída de um processo na entrada do outro. Quando você escreve `cat arquivo | grep erro`, o `cat` recebe o descritor 1 apontando para o pipe, e nada no código dele precisa saber disso."
+    },
+    {
+      "type": "paragraph",
+      "text": "A vida prática de um programador é feita de sintomas deste bloco: o log que não aparece antes do crash, a saída fora de ordem quando se misturam bibliotecas, o programa que funciona no terminal e trava quando a saída vai para um arquivo, o arquivo que fica pela metade porque faltou `fclose`. Todos têm a mesma raiz, e todos se diagnosticam olhando descritores e buffers."
+    },
+    {
+      "type": "paragraph",
+      "text": "A herança chega às linguagens modernas e às ferramentas. Todo servidor web é um laço sobre descritores; todo sistema de log tem uma política de descarga; todo teste de integração que compara saída precisa lidar com buffer. Saber que existe uma camada entre `printf` e o disco é o que permite escolher entre confiar no buffer e forçar a descarga."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quando a ordem e o tempo enganam"
+    },
+    {
+      "type": "paragraph",
+      "text": "As quatro armadilhas abaixo aparecem em código de produção com uma frequência desanimadora, e todas nascem de esquecer que existe uma camada entre o que você escreveu e o que o sistema recebeu."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Misturar `printf` com `write` no mesmo descritor e supor que a ordem do código é a ordem da saída. O buffer pode inverter tudo.",
+        "Ignorar o retorno de `fopen`. Um ponteiro nulo usado em `fputs` derruba o programa, e o erro real era permissão ou caminho.",
+        "Usar o descritor depois de `fclose` ou de `close`. O número pode ter sido reutilizado por outra abertura, e a escrita vai para o arquivo errado.",
+        "Assumir que `fwrite` gravou no disco. Ele gravou no buffer ou no cache do kernel; só a descarga e o `fsync` garantem que o dado saiu."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Há ainda a armadilha de texto contra binário. No Unix não há diferença, e `read` devolve os bytes como estão. Em sistemas que traduzem fim de linha, abrir em modo texto pode alterar o conteúdo, e o mesmo arquivo lido em dois sistemas aparece com tamanhos diferentes. Quando o formato importa, modo binário é a regra."
+    },
+    {
+      "type": "paragraph",
+      "text": "A defesa é simples e chata: escolha um caminho por arquivo, prefira a biblioteca padrão e descarregue nos pontos em que a ordem importa, confira todo retorno de abertura e feche no fim. Se precisar misturar, descarregue antes. Nenhuma dessas regras é avançada, e todas economizam a tarde perdida atrás de uma linha de log que nunca chegou."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: ordenar, abrir e encher o buffer"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco simula descritores e buffers. Comece com a ordem: `write`, depois `printf`, depois `fflush`, depois outro `write` produz `ABC`. Tire o `fflush` e a saída vira `ACB`, porque o `printf` fica preso no buffer até o `fclose`. É a mesma experiência do programa em C, sem compilar."
+    },
+    {
+      "type": "paragraph",
+      "text": "Depois olhe a tabela. `simulate([]).fds` já tem 0, 1 e 2 ocupados por `stdin`, `stdout` e `stderr`, e o primeiro `fopen` devolve 3. Feche o 3 e abra outro arquivo: o 3 volta, porque o kernel escolhe o menor livre. Por último, `simulate` com três `printf` de cem caracteres descarrega sozinho quando o buffer de 256 enche, e a saída já tem 300 bytes antes de qualquer `fflush`."
+    },
+    {
+      "type": "paragraph",
+      "text": "Feche nos erros, que são parte do modelo: `write` no descritor 9 devolve `bad file descriptor: 9`, `fopen` de arquivo inexistente devolve `no such file`, e `fwrite` em FILE* já fechado devolve `not a buffered stream`. Esses três nomes são os que você vai encontrar no `errno` do sistema de verdade. Reconhecê-los no relatório é a metade do diagnóstico."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "descritor de arquivo",
+          "text": "Inteiro que indexa a tabela de arquivos abertos do processo. Zero, um e dois são a entrada, a saída e a saída de erro."
+        },
+        {
+          "term": "fluxo de bytes",
+          "text": "O que read e write transportam: bytes sem tipo, sem linha e sem campo. Quem dá forma ao conteúdo é o código de cima."
+        },
+        {
+          "term": "buffer",
+          "text": "Área em memória que acumula dados para trocar com o kernel em blocos grandes. Explica por que a saída pode atrasar."
+        },
+        {
+          "term": "chamada de sistema",
+          "text": "Pedido do processo ao kernel, como open, read, write e close. Cada uma atravessa a fronteira e custa mais que uma operação comum."
+        },
+        {
+          "term": "flush",
+          "text": "Descarregar o buffer para o descritor. Acontece no fflush, no fclose e no fim normal do programa, mas não no crash."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Coautor do Unix",
+          "text": "Ajudou a decidir que arquivo, terminal e dispositivo compartilhariam a mesma chamada, a base do modelo de descritores."
+        },
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Autor do C e do stdio",
+          "text": "Escreveu a biblioteca de entrada e saída que colocou um buffer entre o programa e o kernel, com o preço de ordem que você viu na etapa 3."
+        },
+        {
+          "name": "IEEE POSIX",
+          "years": "1988-",
+          "role": "Padronizador das chamadas",
+          "text": "Descreveu open, read, write, close e os três descritores padrão, transformando o hábito do Unix em contrato portátil."
+        },
+        {
+          "name": "The Open Group",
+          "years": "1996-",
+          "role": "Mantenedor da especificação",
+          "text": "Continua publicando a especificação POSIX e as páginas de manual que definem o comportamento esperado de cada chamada."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "AEDS 15: Arquivos 2 - Abrir e fechar arquivos (fopen(), fclose(), FILE *p, Ponteiro de Arquivo)",
+      "youtubeId": "b311Bjae6sE"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "O Unix fez tudo ser fluxo de bytes atrás de um inteiro, e a biblioteca padrão pôs um buffer no caminho. Isso dá velocidade e tira sincronia. Quando a ordem importar, descarregue; quando o dado tiver de estar em disco, sincronize; quando o programa quebrar, lembre que a última linha pode ter morrido no buffer. Descritor é endereço, buffer é promessa."
+    }
+  ],
+  "c-processos-e-pipes": [
+    {
+      "type": "lede",
+      "text": "No começo dos anos 1970, ligar dois programas no Unix dava trabalho de encanador. O primeiro escrevia em um arquivo temporário, o segundo lia daquele arquivo, e alguém precisava apagar o lixo no fim. A ideia que resolveu isso cabe em uma página de manual e mudou a forma de programar: um processo pode virar dois com `fork`, cada metade pode trocar de programa com `execve` e um cano de bytes chamado `pipe` liga a saída de um na entrada do outro. Este bloco abre o cano."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: conectar dois programas exigia arquivo temporário e cola manual",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: fork duplica, execve troca a imagem, pipe liga as pontas",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um pipeline simulado com tabela de descritores",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: ao ler um shell script ou caçar um processo que não termina",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do arquivo temporário ao cano de bytes"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [Unix](https://pt.wikipedia.org/wiki/Unix) da primeira edição, em 1971, já tinha as duas chamadas que hoje parecem uma só: `fork` e `exec`. Uma duplica o processo, a outra troca o programa que ele executa. Separadas, elas dão ao programa a chance de arrumar a mesa antes de servir o prato: abrir arquivos, ligar descritores, escolher argumentos."
+    },
+    {
+      "type": "paragraph",
+      "text": "O que faltava era o cano. Sem ele, o shell resolvia `ls | wc -l` com um arquivo temporário: rodava `ls` com a saída redirecionada para um nome em `/tmp`, esperava terminar, rodava `wc` lendo aquele nome e apagava o arquivo. Funcionava, mas cada ligação nova entre dois programas era um pequeno projeto, e o texto atravessava o disco no meio do caminho."
+    },
+    {
+      "type": "paragraph",
+      "text": "A proposta veio de [Douglas McIlroy](https://pt.wikipedia.org/wiki/Douglas_McIlroy), em um memorando de 1964: programas deveriam se conectar como mangueiras de jardim, com uma ponta de saída que encaixa na ponta de entrada do próximo. Ken Thompson implementou a ideia no Unix em 1973, e o artigo de 1974 sobre o sistema já descrevia o `pipe` como parte da interface. O [POSIX](https://pt.wikipedia.org/wiki/POSIX) transformou o desenho em contrato nos anos 1980, e é esse contrato que o seu shell usa hoje."
+    },
+    {
+      "type": "paragraph",
+      "text": "A consequência é cultural antes de ser técnica. Se conectar é barato, o programa certo é o menor que resolve uma coisa só: um que lista, um que filtra, um que conta. O `wc` não precisa saber ler diretórios, e o `ls` não precisa saber contar linhas. Cada um fala a mesma língua, um fluxo de bytes, e o [filtro](https://pt.wikipedia.org/wiki/Filtro_(Unix)) vira o formato padrão de programa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: quatro chamadas e uma tabela"
+    },
+    {
+      "type": "paragraph",
+      "text": "`fork` duplica o processo que a chama. O filho recebe uma cópia da memória, uma cópia da tabela de descritores e um PID novo; o pai recebe o PID do filho. Dentro do filho, `fork` devolve zero; dentro do pai, devolve o número do filho; se algo deu errado, devolve menos um e nada foi criado. A cópia da memória não é física de imediato: o kernel marca as páginas como compartilhadas e só copia quando alguém escreve, a técnica de copy-on-write que economiza tempo e memória."
+    },
+    {
+      "type": "paragraph",
+      "text": "`execve` faz o contrário: não cria processo nenhum, troca a imagem do processo atual pelo programa que você indicou. O PID continua o mesmo, os descritores abertos continuam abertos e a pilha antiga desaparece. Se `execve` der certo, ela não volta; se der errado, devolve menos um e o processo segue vivo, o que explica o `perror` logo depois da chamada no código da etapa 3."
+    },
+    {
+      "type": "paragraph",
+      "text": "`waitpid` é a terceira peça. O pai precisa colher o estado do filho, senão o filho encerrado fica na tabela de processos como um processo zumbi, esperando alguém ler o código de saída. O `status` que a chamada devolve não é o número que o programa retornou: é um pacote de bits que as macros `WIFEXITED` e `WEXITSTATUS` decodificam."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta peça é a [tabela de descritores](https://pt.wikipedia.org/wiki/Descritor_de_arquivo). Cada descritor de arquivo é um número inteiro que indexa a tabela do processo, e cada processo tem a sua, com posições numeradas a partir de zero: 0 é a entrada padrão, 1 é a saída padrão e 2 é a saída de erro. O número aponta para uma descrição de arquivo do sistema, que guarda o deslocamento e os modos de acesso. `dup2` copia uma posição para outra, e é por isso que `dup2(fds[1], 1)` faz o `printf` do filho cair no cano sem que o programa saiba disso."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Pipeline.svg/1280px-Pipeline.svg.png",
+      "alt": "Diagrama de um pipeline com três processos ligados por dois canos, cada seta mostrando o sentido dos bytes",
+      "caption": "Três estágios, dois canos. O desenho vale para qualquer pipeline: o que muda entre `ls | grep x | wc -l` e um cano de verdade é só o nome das caixas.",
+      "credit": "XcepticZP e TuukkaH, diagrama de pipeline, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Pipeline.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1964",
+          "title": "O memorando das mangueiras",
+          "text": "McIlroy propõe que programas se conectem por pontas de entrada e saída, como mangueiras de jardim, em vez de cada par inventar o seu formato de arquivo."
+        },
+        {
+          "year": "1971",
+          "title": "fork e exec já separados",
+          "text": "O Unix da primeira edição tem as duas chamadas distintas: o programa pode arrumar descritores entre a duplicação e a troca de imagem."
+        },
+        {
+          "year": "1973",
+          "title": "O pipe entra no kernel",
+          "text": "Thompson implementa o cano de bytes no Unix. O shell passa a montar pipelines sem arquivo temporário, e o disco sai do caminho."
+        },
+        {
+          "year": "1988",
+          "title": "O desenho vira norma",
+          "text": "O POSIX.1 fixa a semântica de fork, exec, pipe e waitpid, e o mesmo código passa a rodar em sistemas que nunca viram a Bell Labs."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: montar o cano na mão"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo faz o que o shell faz em `printf 'unix\\n' | wc -c`, sem shell nenhum. Ele cria o pipe, faz fork, e no filho troca a entrada padrão pela ponta de leitura antes de executar o `wc`. No pai, escreve quatro bytes e fecha a ponta de escrita. O `wc` vê o fim do arquivo quando a última ponta de escrita fecha, imprime a contagem e termina."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <sys/wait.h>\n#include <unistd.h>\n\nint main(void)\n{\n    int fds[2];\n    if (pipe(fds) != 0) {\n        perror(\"pipe\");\n        return 1;\n    }\n    pid_t pid = fork();\n    if (pid < 0) {\n        perror(\"fork\");\n        return 1;\n    }\n    if (pid == 0) {\n        if (dup2(fds[0], STDIN_FILENO) < 0) {\n            perror(\"dup2\");\n            _exit(1);\n        }\n        close(fds[0]);\n        close(fds[1]);\n        execlp(\"wc\", \"wc\", \"-c\", (char *)NULL);\n        perror(\"execlp\");\n        _exit(127);\n    }\n    close(fds[0]);\n    const char *texto = \"unix\\n\";\n    ssize_t escrito = write(fds[1], texto, strlen(texto));\n    if (escrito < 0) {\n        perror(\"write\");\n    }\n    close(fds[1]);\n    int estado = 0;\n    if (waitpid(pid, &estado, 0) < 0) {\n        perror(\"waitpid\");\n        return 1;\n    }\n    if (WIFEXITED(estado)) {\n        printf(\"filho terminou com status %d\\n\", WEXITSTATUS(estado));\n    }\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Compilado com `gcc -Wall -Wextra -std=c11`, o programa imprime `5` e depois `filho terminou com status 0`. O cinco é o `wc -c` contando os quatro caracteres de `unix` mais o `\\n`. O status zero é o `waitpid` confirmando que o filho saiu normalmente."
+    },
+    {
+      "type": "paragraph",
+      "text": "A ordem dos `close` não é estilo. O filho fecha as duas pontas originais depois do `dup2` para não deixar cópia extra da ponta de escrita; o pai fecha a ponta de leitura antes de escrever. Se qualquer processo esquece uma ponta de escrita aberta, o `wc` nunca recebe o fim do arquivo e fica bloqueado para sempre."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: do shell ao container"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo [shell](https://pt.wikipedia.org/wiki/Shell_(computação)) de Unix é, nesse ponto, um montador de pipelines. `ps aux | grep python | wc -l` é a mesma sequência de quatro chamadas repetida três vezes, com os descritores trocados entre elas. Quando você escreve `2>&1`, está fazendo um `dup2` na mão."
+    },
+    {
+      "type": "paragraph",
+      "text": "A ideia sobreviveu porque o contrato é pequeno: bytes entram, bytes saem, o fim do arquivo é a única mensagem. Um programa escrito em 1975 pode entrar em um pipeline com outro escrito ontem, em qualquer linguagem, porque ninguém precisa compartilhar estrutura de dados, só o formato do fluxo. É a mesma razão pela qual um container consegue juntar processos de origens diferentes: o kernel oferece o cano, e cada lado cuida do seu."
+    },
+    {
+      "type": "paragraph",
+      "text": "O limite também é real. O pipe não guarda fronteiras de mensagem: quem lê recebe um fluxo contínuo e precisa montar os registros sozinho. No Linux o buffer padrão tem 64 KiB, e quando ele enche o escritor bloqueia. Um pipeline mal montado, em que cada estágio espera o outro terminar para começar, trava sem imprimir nada, e o diagnóstico é sempre o mesmo: descubra quem ainda está segurando uma ponta aberta."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro erros que aparecem em todo primeiro pipeline"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quase todo bug de pipe nasce de uma ponta esquecida ou de uma suposição sobre ordem. Os quatro casos abaixo cobrem a maior parte do que aparece em revisão de código e em exercício de sistemas operacionais."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Deixar a ponta de escrita aberta no processo que só lê. O leitor nunca vê o fim do arquivo e fica bloqueado, mesmo que o outro lado já tenha terminado.",
+        "Não chamar `waitpid`. O filho vira zumbi e o pai perde o código de saída, então o script segue como se tudo tivesse dado certo.",
+        "Achar que `execve` retorna quando dá certo. Ela só retorna em caso de erro, e o código depois dela precisa encerrar o processo com `_exit` para não duplicar a execução do pai.",
+        "Montar o pipeline esperando que o primeiro estágio termine antes de o segundo começar. Os dois rodam ao mesmo tempo, e um pipe cheio bloqueia o escritor até o leitor consumir."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Há ainda o caso do sinal. Quando o leitor fecha o cano, quem tenta escrever recebe `SIGPIPE`, e o padrão é encerrar o processo. É por isso que `yes | head -1` termina sem erro visível: o `yes` morre pelo sinal assim que o `head` fecha a ponta, e o shell só reporta o status do último estágio."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o pipeline como traço de execução"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco implementa um shell de brinquedo. `runPipeline` recebe uma lista de estágios, cria um pipe por intervalo, numera os descritores a partir de 3 e devolve três coisas: a saída final, o código de saída e um traço com cada chamada na ordem em que aconteceu. É o mesmo desenho do código em C, sem kernel e sem processos de verdade."
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode `runPipeline([{cmd:'echo',args:['unix']},{cmd:'wc',args:['-c']}])` e leia o traço: `pipe() -> [3, 4]`, `fork() -> 101`, `dup2(4, 1)`, `close(3)`, `execve(\"echo\")`, `waitpid(101) -> 0`, e então a mesma sequência para o segundo estágio, com `dup2(3, 0)`. O primeiro pipe sempre recebe 3 e 4 porque os descritores 0, 1 e 2 já estão ocupados."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora acrescente um terceiro estágio. O traço mostra dois pipes, o primeiro em 3 e 4, o segundo em 5 e 6, e você vê por que o shell precisa fechar pontas: o estágio do meio lê de 3 e escreve em 5, e as outras pontas ficam com quem não usa. Troque o `wc` por um comando inexistente e o modelo devolve `exit: 127`, que é o código que o shell usa quando o `execve` falha."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "fork",
+          "text": "Chamada que duplica o processo. Devolve zero no filho, o PID do filho no pai e menos um em caso de erro."
+        },
+        {
+          "term": "execve",
+          "text": "Chamada que troca a imagem do processo pelo programa indicado. Mantém o PID e os descritores abertos e só retorna se falhar."
+        },
+        {
+          "term": "descritor de arquivo",
+          "text": "Número inteiro que indexa a tabela de arquivos abertos do processo. Zero, um e dois são entrada, saída e erro padrão."
+        },
+        {
+          "term": "pipe",
+          "text": "Cano de bytes unidirecional com duas pontas no kernel. Quem escreve bloqueia quando o buffer enche, e o leitor vê o fim quando todas as pontas de escrita fecham."
+        },
+        {
+          "term": "processo zumbi",
+          "text": "Filho que terminou e ainda não teve o estado colhido pelo pai com waitpid. Ocupa uma entrada na tabela de processos até ser colhido."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Douglas McIlroy",
+          "years": "1932-",
+          "role": "Autor da ideia do pipe",
+          "text": "Escreveu o memorando de 1964 que propôs conectar programas como mangueiras e defendeu o desenho até ele entrar no Unix, em 1973."
+        },
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Implementou o pipe no Unix",
+          "text": "Transformou a proposta em chamada de sistema no Unix da terceira edição e mostrou que o cano cabia no kernel sem aumentar muito o código."
+        },
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Coautor do Unix e do C",
+          "text": "Escreveu com Thompson o artigo de 1974 que documentou pipes, fork e exec, e ajudou a fixar a interface que o POSIX depois padronizou."
+        },
+        {
+          "name": "Bell Labs",
+          "years": "1925-",
+          "role": "Laboratório onde o desenho nasceu",
+          "text": "Manteve o grupo que produziu Unix, C e o pipe, e distribuiu o código-fonte para universidades, o que espalhou o modelo de filtros."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Como bem usar computador: Pipe no Linux",
+      "youtubeId": "OewQf_Kt2mo"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "O pipe é uma decisão de projeto: em vez de um programa chamar o outro por uma função, os dois conversam por um fluxo de bytes que o kernel transporta. Isso permite combinar programas que nunca se conheceram, mas cobra um preço: ninguém garante o formato, e cada lado precisa fechar as pontas que não usa. Quando um pipeline trava, a pergunta certa não é quem está lento, e sim quem ainda está segurando o cano aberto."
+    }
+  ],
+  "malloc-por-dentro": [
+    {
+      "type": "lede",
+      "text": "A mensagem `free(): invalid next size (fast)` não fala de magia negra: alguém escreveu um byte além do fim de um bloco e estragou o cabeçalho do bloco seguinte. Todo ponteiro devolvido por `malloc` tem um cabeçalho escondido alguns bytes antes dele, e é esse cabeçalho que mantém o heap coerente. Este bloco desmonta o alocador até você conseguir prever onde o próximo bloco começa."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: memória de tamanho fixo não serve para dado de tamanho variável",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: cabeçalho por bloco, lista de livres e junção de vizinhos",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um alocador de brinquedo com coalescência",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: ao escolher entre vazar, corromper ou medir o heap",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: do array fixo ao serviço de alocação"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um programa em C declara arrays com tamanho conhecido em tempo de compilação, e durante muito tempo isso bastou. Quando o dado passou a chegar de fora, com tamanho que só se descobre em execução, o programa precisou de uma região que crescesse sob demanda. A solução mais simples foi reservar um bloco grande e distribuir pedaços dele, que é exatamente o que um alocador faz."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nas primeiras versões do Unix, cada programa trazia a sua rotina de alocação, muitas vezes escrita à mão. [Doug Lea](https://pt.wikipedia.org/wiki/Aloca%C3%A7%C3%A3o_de_mem%C3%B3ria) publicou em 1987 o dlmalloc, um alocador genérico que se tornou referência e foi copiado para dentro de bibliotecas. Em 1996, Wolfram Gloger adaptou esse desenho para threads e criou o ptmalloc, que entrou na [glibc](https://pt.wikipedia.org/wiki/GNU_C_Library) e virou o `malloc` de quase todo Linux."
+    },
+    {
+      "type": "paragraph",
+      "text": "A partir dos anos 2000, a alocação deixou de ser um detalhe e virou decisão de desempenho. O jemalloc, de Jason Evans, e o tcmalloc, do Google, atacaram o problema de vários threads alocando ao mesmo tempo, com áreas separadas por thread para reduzir disputa. Em 2019, a Microsoft publicou o mimalloc com a mesma preocupação. O contrato continua sendo `malloc` e `free`, mas a implementação por trás mudou muito."
+    },
+    {
+      "type": "paragraph",
+      "text": "A dor que sobreviveu é a mesma desde os anos 1970: o programa pede uma quantidade e recebe um bloco que quase nunca é exatamente daquele tamanho. O alocador arredonda, separa, junta e mantém um registro. Quando o registro se perde, o erro aparece longe da causa, em uma chamada de `free` que não tem nada a ver com a linha que escreveu fora do bloco."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: cabeçalho, lista de livres e contabilidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [heap](https://pt.wikipedia.org/wiki/Gerenciamento_de_mem%C3%B3ria) é uma região do espaço de endereçamento que cresce em uma direção. No processo principal, a [glibc](https://pt.wikipedia.org/wiki/GNU_C_Library) usa `sbrk` para subir o limite do segmento de dados e, para pedidos grandes, usa `mmap` para reservar uma área separada. Em ambos os casos, o endereço devolvido é o começo do espaço útil, e imediatamente antes dele mora o cabeçalho de bloco."
+    },
+    {
+      "type": "paragraph",
+      "text": "Esse cabeçalho guarda pelo menos duas informações: o tamanho do bloco e se ele está livre. Na glibc, o campo de tamanho carrega também bits de estado, e o tamanho inclui o próprio cabeçalho. Como o alocador precisa de alinhamento, o pedido é arredondado para múltiplo de 16 em uma máquina de 64 bits, e é aí que nasce a fragmentação interna: você pediu 20 bytes e recebeu 24 ou 32, com a diferença presa dentro do bloco."
+    },
+    {
+      "type": "paragraph",
+      "text": "Os blocos livres não ficam em uma fila separada da memória. Eles continuam no lugar, e o alocador mantém uma free list, uma estrutura encadeada que liga os blocos disponíveis por tamanho e por endereço. Quando chega um pedido, a busca percorre essa lista e escolhe o primeiro bloco que cabe, estratégia conhecida como first fit. Se o bloco for grande demais, ele é dividido: uma parte vira o bloco pedido e a sobra volta para a lista."
+    },
+    {
+      "type": "paragraph",
+      "text": "O problema aparece quando a memória livre existe, mas está picada em pedaços menores do que o pedido. Isso é fragmentação externa, e nenhum arredondamento resolve. A defesa é a coalescência: ao liberar um bloco, o alocador olha os vizinhos imediatos e, se estiverem livres, junta os três em um só. Sem essa junção, um programa que aloca e libera em vaivém acaba com um heap cheio de buracos e sem nenhum bloco grande."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Free_List_Diagram.svg/1280px-Free_List_Diagram.svg.png",
+      "alt": "Diagrama de uma lista de blocos livres, com setas ligando cada bloco ao próximo e o campo de tamanho em destaque",
+      "caption": "A free list não é uma fila de memória contígua: é uma lista encadeada que atravessa o heap e liga os blocos que estão disponíveis, onde quer que eles estejam.",
+      "credit": "Guypeter4, diagrama de lista de blocos livres, CC0 / CC0",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Free_List_Diagram.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1987",
+          "title": "dlmalloc vira referência",
+          "text": "Doug Lea publica um alocador genérico com cabeçalho, lista de livres e coalescência, desenho copiado por bibliotecas e por cursos inteiros."
+        },
+        {
+          "year": "1996",
+          "title": "ptmalloc e as threads",
+          "text": "Wolfram Gloger adapta o dlmalloc para vários threads e o código entra na glibc, onde virou o malloc padrão do Linux."
+        },
+        {
+          "year": "2005",
+          "title": "A disputa por desempenho",
+          "text": "jemalloc, de Jason Evans, e tcmalloc, do Google, separam áreas por thread para reduzir a contenção em programas concorrentes."
+        },
+        {
+          "year": "2019",
+          "title": "mimalloc e a nova geração",
+          "text": "A Microsoft publica o mimalloc, com foco em latência e em páginas pequenas, mostrando que o assunto continua aberto."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: um alocador de 120 linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo implementa o suficiente para você ver o desenho: uma arena estática de 256 bytes, cabeçalho de 16 bytes, primeira ajuste, divisão de bloco e coalescência para frente e para trás. Ele não é a glibc e não serve para produção, mas obedece às mesmas regras que o `malloc` de verdade."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\n#define HEAP_BYTES 256\n#define HEADER 16\n\ntypedef struct bloco {\n    size_t tamanho;\n    int livre;\n} bloco;\n\nstatic _Alignas(16) unsigned char arena[HEAP_BYTES];\n\nstatic bloco *primeiro(void)\n{\n    return (bloco *)arena;\n}\n\nstatic void heap_init(void)\n{\n    bloco *b = primeiro();\n    b->tamanho = HEAP_BYTES - HEADER;\n    b->livre = 1;\n}\n\nstatic void heap_print(const char *rotulo)\n{\n    printf(\"%s:\", rotulo);\n    unsigned char *p = arena;\n    while (p < arena + HEAP_BYTES) {\n        bloco *b = (bloco *)p;\n        printf(\" [%s %zu]\", b->livre ? \"livre\" : \"usado\", b->tamanho);\n        p += HEADER + b->tamanho;\n    }\n    printf(\"\\n\");\n}\n\nstatic void *meu_malloc(size_t pedido)\n{\n    size_t precisa = (pedido + 7u) & ~(size_t)7u;\n    unsigned char *p = arena;\n    while (p < arena + HEAP_BYTES) {\n        bloco *b = (bloco *)p;\n        if (b->livre && b->tamanho >= precisa) {\n            size_t sobra = b->tamanho - precisa;\n            if (sobra >= HEADER + 8u) {\n                bloco *novo = (bloco *)(p + HEADER + precisa);\n                novo->tamanho = sobra - HEADER;\n                novo->livre = 1;\n                b->tamanho = precisa;\n            }\n            b->livre = 0;\n            return p + HEADER;\n        }\n        p += HEADER + b->tamanho;\n    }\n    return NULL;\n}\n\nstatic void meu_free(void *ptr)\n{\n    if (ptr == NULL) {\n        return;\n    }\n    bloco *b = (bloco *)((unsigned char *)ptr - HEADER);\n    b->livre = 1;\n    for (;;) {\n        unsigned char *proximo = (unsigned char *)b + HEADER + b->tamanho;\n        if (proximo >= arena + HEAP_BYTES) {\n            break;\n        }\n        bloco *n = (bloco *)proximo;\n        if (!n->livre) {\n            break;\n        }\n        b->tamanho += HEADER + n->tamanho;\n    }\n    unsigned char *p = arena;\n    while (p < (unsigned char *)b) {\n        bloco *anterior = (bloco *)p;\n        unsigned char *proximo = p + HEADER + anterior->tamanho;\n        if (proximo == (unsigned char *)b && anterior->livre) {\n            anterior->tamanho += HEADER + b->tamanho;\n            b = anterior;\n            p = arena;\n            continue;\n        }\n        p = proximo;\n    }\n}\n\nint main(void)\n{\n    heap_init();\n    heap_print(\"inicio\");\n\n    void *a = meu_malloc(20);\n    void *b = meu_malloc(24);\n    void *c = meu_malloc(32);\n    printf(\"offset a=%zu b=%zu c=%zu\\n\",\n           (size_t)((unsigned char *)a - arena),\n           (size_t)((unsigned char *)b - arena),\n           (size_t)((unsigned char *)c - arena));\n    heap_print(\"depois de 20, 24 e 32\");\n\n    meu_free(b);\n    heap_print(\"livre b\");\n    meu_free(a);\n    heap_print(\"livre a\");\n    meu_free(c);\n    heap_print(\"livre c\");\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída mostra o mecanismo em ação. O primeiro bloco livre tem 240 bytes, porque 16 foram gastos no cabeçalho. Depois de `meu_malloc(20)`, o bloco útil tem 24 bytes, e os offsets 16, 56 e 96 mostram que cada bloco seguinte começa 16 bytes depois do fim do anterior. Quando `b` é liberado, ele vira um buraco no meio; quando `a` também é liberado, os dois se juntam em um bloco de 64."
+    },
+    {
+      "type": "paragraph",
+      "text": "Note o que a saída não mostra: o programa não sabe que existe um cabeçalho. Ele recebe `a`, `b` e `c`, e o alocador calcula `(unsigned char *)ptr - HEADER` para voltar ao começo do bloco. É esse cálculo que depende de o cabeçalho estar intacto. Um único byte escrito em `((char *)b)[24]` cai exatamente no campo de tamanho do bloco seguinte."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde o alocador decide o seu programa"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo programa que você usa tem um heap: o `new` do C++ chama `malloc`, o objeto do Python é uma estrutura alocada em C, o motor do JavaScript reserva blocos para cada string. Quando o processo cresce em memória sem devolver, a pergunta raramente é sobre o sistema operacional; é sobre quem chamou `malloc` e não chamou `free`."
+    },
+    {
+      "type": "paragraph",
+      "text": "A escolha do alocador muda o comportamento. Programas com muitos threads sofrem com um único heap compartilhado, porque cada alocação disputa o mesmo cadeado; por isso jemalloc e tcmalloc criam arenas por thread. Já um programa pequeno que aloca e libera o tempo todo pode se beneficiar de um alocador simples, com menos memória desperdiçada em estruturas auxiliares."
+    },
+    {
+      "type": "paragraph",
+      "text": "Medir é parte do trabalho. `valgrind --leak-check=full` mostra o que vazou, e o sanitizer de endereço mostra o byte que passou do limite. Nenhuma das ferramentas adivinha a intenção do programador, mas as duas leem os mesmos cabeçalhos que este bloco desmontou, e é por isso que elas conseguem apontar a linha exata."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro formas de estragar o heap"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os quatro erros abaixo são responsáveis pela maior parte dos relatórios de corrupção de heap. Todos têm a mesma assinatura: o programa funciona por um tempo e cai em um ponto que não tem relação óbvia com a causa."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Esquecer o `free`. O bloco continua marcado como usado, o processo cresce e o sistema começa a trocar memória para o disco.",
+        "Escrever um byte além do fim do bloco. O cabeçalho do vizinho é sobrescrito e a próxima alocação ou liberação lê um tamanho inválido.",
+        "Liberar o mesmo ponteiro duas vezes. O bloco entra duas vezes na free list e pode ser entregue a dois donos diferentes.",
+        "Usar o ponteiro depois do `free`. O bloco pode já ter sido dividido e reaproveitado, e a escrita corrompe dado de outro objeto."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Há ainda o erro de liberar um ponteiro que não veio de `malloc`, como o endereço de uma variável local. O alocador tenta interpretar a memória antes do ponteiro como cabeçalho, encontra um tamanho absurdo e aborta. A mensagem `invalid pointer` é literalmente isso: o campo de tamanho lido não faz sentido para o heap."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o alocador como mapa"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco expõe `makeHeap`, `myMalloc`, `myFree`, `blocoDe` e `heapMap`. O mapa imprime cada bloco como `L` ou `U`, seguido do tamanho e do offset: `U24@0` é um bloco usado de 24 bytes começando no offset zero. Com ele, a fragmentação deixa de ser uma ideia abstrata e vira uma string que você pode comparar antes e depois."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece com `makeHeap(256)` e aloque três blocos. O mapa mostra `U24@0 U24@40 L160@80`: os dois primeiros blocos estão usados e o terceiro começa no offset 80, porque cada bloco carrega 16 bytes de cabeçalho. Libere o do meio e o mapa ganha um `L24@40` no lugar. Libere o primeiro e os dois viram `L64@0`, prova de que a coalescência somou os dois tamanhos e mais um cabeçalho."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora tente alocar 200 bytes com o heap nesse estado. O maior bloco livre é o do fim, com 160, então a resposta é `null`: existe memória livre suficiente no total, mas não contígua. É a fragmentação externa na sua forma mais concreta, e a única saída é liberar mais blocos ou pedir um heap maior."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "heap",
+          "text": "Região do espaço de endereçamento usada para alocação dinâmica, distinta da pilha e dos dados globais. Cresce com sbrk ou mmap."
+        },
+        {
+          "term": "cabeçalho de bloco",
+          "text": "Metadados guardados imediatamente antes do ponteiro devolvido, com tamanho e estado do bloco. Um byte além do fim do bloco cai nele."
+        },
+        {
+          "term": "free list",
+          "text": "Estrutura encadeada que liga os blocos livres do heap, muitas vezes separada por faixa de tamanho. É consultada a cada alocação."
+        },
+        {
+          "term": "fragmentação interna",
+          "text": "Espaço perdido dentro do bloco entregue, porque o pedido foi arredondado para o alinhamento ou para a faixa de tamanho."
+        },
+        {
+          "term": "coalescência",
+          "text": "Junção de blocos livres vizinhos em um bloco maior, feita na liberação para evitar que o heap vire uma colcha de retalhos."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Doug Lea",
+          "years": "1946-",
+          "role": "Autor do dlmalloc",
+          "text": "Publicou em 1987 um alocador genérico com cabeçalho e lista de livres que virou base de bibliotecas e de cursos de sistemas."
+        },
+        {
+          "name": "Wolfram Gloger",
+          "years": "1966-",
+          "role": "Autor do ptmalloc",
+          "text": "Adaptou o dlmalloc para vários threads e colocou o código na glibc, onde se tornou o malloc padrão de boa parte do Linux."
+        },
+        {
+          "name": "Jason Evans",
+          "years": "1975-",
+          "role": "Autor do jemalloc",
+          "text": "Criou um alocador com áreas por thread para reduzir disputa, adotado por FreeBSD, Firefox e bancos de dados."
+        },
+        {
+          "name": "glibc",
+          "years": "1988-",
+          "role": "Biblioteca que distribui os blocos",
+          "text": "Mantém o ptmalloc no centro da libc do Linux e define, na prática, o comportamento de malloc e free para a maioria dos programas."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Tutorial malloc em C - Alocação Dinâmica de Memória",
+      "youtubeId": "d6OjKV5_gCs"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "`malloc` não devolve memória crua: devolve um bloco com contabilidade em volta, e essa contabilidade é o que permite dividir, juntar e reutilizar. O preço é que o programa passa a depender de um contrato que não vê. Escrever fora do bloco, liberar duas vezes ou esquecer o `free` não quebra a linha que você escreveu, quebra o registro que o alocador mantém. Quando o erro aparecer longe, olhe para trás: o culpado está alguns bytes antes."
+    }
+  ],
+  "biblioteca-padrao-c": [
+    {
+      "type": "lede",
+      "text": "Em C, `strlen` não é uma instrução da linguagem: é uma função que mora em uma biblioteca, escrita por outra pessoa, e que você só pode chamar se incluir o cabeçalho certo. O compilador conhece `+`, `if` e `sizeof`, mas não conhece `printf`. Essa separação parece burocracia e é o que permite que o mesmo texto rode em um microcontrolador e em um servidor, com bibliotecas diferentes por baixo."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: sem biblioteca, cada programa reescrevia strings e entrada e saída",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: a norma define a interface, a libc implementa para cada sistema",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: strlen, strlcpy, snprintf e strtol seguros",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: ao escolher entre snprintf e strcpy, ou entre atoi e strtol",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: de um arquivo de objetos a um contrato"
+    },
+    {
+      "type": "paragraph",
+      "text": "A linguagem B, que antecedeu o C, não tinha tipos e não tinha entrada e saída. Quando o Unix passou a ser escrito em C, no começo dos anos 1970, cada programa ainda trazia as suas rotinas de string e de arquivo. A biblioteca nasceu como uma pasta de arquivos-objeto em `/usr/lib`: quem precisava de `printf` ligava aquele objeto ao seu programa."
+    },
+    {
+      "type": "paragraph",
+      "text": "O livro de 1978, [The C Programming Language](https://pt.wikipedia.org/wiki/C_(linguagem_de_programa%C3%A7%C3%A3o)), documentou o que já existia e virou a especificação de fato. Em 1989, o ANSI C transformou a biblioteca em norma: `stdio.h`, `stdlib.h`, `string.h` e `errno.h` passaram a fazer parte do contrato da linguagem, e não de um sistema específico."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [POSIX](https://pt.wikipedia.org/wiki/POSIX) acrescentou uma camada em cima, com funções que o C puro não tem, como `fork`, `pipe` e `read`. A [glibc](https://pt.wikipedia.org/wiki/GNU_C_Library) implementa as duas camadas no Linux; a musl faz o mesmo com menos código; o Android usa a bionic; sistemas embarcados usam newlib ou algo ainda menor. O cabeçalho é o mesmo, a implementação muda."
+    },
+    {
+      "type": "paragraph",
+      "text": "Essa divisão explica uma frase que confunde quem começa: C não tem entrada e saída. Tem uma biblioteca que oferece entrada e saída, e a norma diz o que cada função deve fazer. Um programa que só usa a linguagem, sem biblioteca nenhuma, é chamado de freestanding, e é o que roda em um microcontrolador sem sistema operacional."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: cabeçalho declara, biblioteca entrega"
+    },
+    {
+      "type": "paragraph",
+      "text": "O cabeçalho é uma promessa de assinatura. Quando você escreve `#include <string.h>`, o compilador passa a saber que `size_t strlen(const char *)` existe, mas não gera código para ela: deixa um símbolo pendente para o vinculador resolver. A biblioteca é quem traz o corpo da função, e é por isso que o erro de link aparece depois da compilação."
+    },
+    {
+      "type": "paragraph",
+      "text": "A maior parte da libc é um embrulho conveniente sobre [chamadas de sistema](https://pt.wikipedia.org/wiki/Chamada_de_sistema). `printf` formata o texto em memória e chama `write`; `malloc` chama `brk` ou `mmap`; `fopen` chama `open`. O embrulho existe para dar portabilidade e buffer, não para esconder o sistema. Quando a chamada de sistema falha, a libc traduz o número do erro para uma constante em `errno`."
+    },
+    {
+      "type": "paragraph",
+      "text": "`strlen` é o exemplo mais claro de custo escondido. Uma string em C é um array de bytes com um zero no fim, e nenhuma função guarda o tamanho em outro lugar. Por isso `strlen` é O(n): ela anda byte a byte até encontrar o zero. Em Python, `len` de uma string é O(1) porque o objeto guarda o tamanho; em C, quem quiser O(1) precisa guardar o tamanho junto."
+    },
+    {
+      "type": "paragraph",
+      "text": "A outra consequência é o [NUL](https://pt.wikipedia.org/wiki/Cadeia_de_caracteres), e é dela que nasce o estouro de buffer. Se o terminador não estiver lá, `strlen` continua lendo além do buffer até encontrar um zero por acaso. O resultado é um número errado, um acesso fora do bloco ou uma falha que só aparece com certa entrada. Quase todo bug de string em C começa com um terminador que não foi escrito."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Malloc_versus_HeapAlloc.svg/1280px-Malloc_versus_HeapAlloc.svg.png",
+      "alt": "Diagrama comparando malloc, da biblioteca C, com HeapAlloc, da API do Windows, com blocos de memória dos dois lados",
+      "caption": "`malloc` é uma função de biblioteca, não uma instrução da linguagem. No Windows ela existe, mas por baixo chama outra API; no Linux, chama brk ou mmap. O seu código vê a mesma assinatura nos dois casos.",
+      "credit": "AshishDandekar7, comparativo entre malloc e HeapAlloc, CC0 / CC0",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Malloc_versus_HeapAlloc.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1978",
+          "title": "O livro fixa o que existia",
+          "text": "Kernighan e Ritchie documentam printf, malloc e as funções de string que já circulavam no Unix, e o livro vira a referência de fato."
+        },
+        {
+          "year": "1989",
+          "title": "A biblioteca entra na norma",
+          "text": "O ANSI C padroniza stdio, stdlib, string e errno, separando a interface da implementação de cada sistema."
+        },
+        {
+          "year": "1999",
+          "title": "C99 acrescenta snprintf",
+          "text": "A revisão de 1999 traz snprintf, stdint e novas funções, e o programador ganha uma forma de truncar sem estourar o buffer."
+        },
+        {
+          "year": "2011",
+          "title": "C11 remove gets",
+          "text": "A função que não recebia tamanho sai da norma, e a lição fica: função de string sem limite é dívida de segurança."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: medir o que a biblioteca promete"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo compara a `strlen` da biblioteca com uma contagem escrita à mão, mostra o que `snprintf` faz quando o destino é pequeno e lê dois números com `strtol`, um válido e um que estoura a faixa. Compile com `gcc -Wall -Wextra -std=c11` e rode com um argumento para ver a truncagem acontecer."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstatic size_t contar_ate_nul(const char *texto)\n{\n    size_t n = 0;\n    while (texto[n] != '\\0') {\n        n += 1;\n    }\n    return n;\n}\n\nint main(int argc, char **argv)\n{\n    const char *nome = argc > 1 ? argv[1] : \"unix\";\n    printf(\"strlen=%zu contagem=%zu\\n\", strlen(nome), contar_ate_nul(nome));\n\n    char destino[8];\n    int escrito = snprintf(destino, sizeof destino, \"%s\", nome);\n    printf(\"snprintf=%d guardado=%zu texto=%s\\n\", escrito, strlen(destino), destino);\n\n    char *fim = NULL;\n    errno = 0;\n    long valor = strtol(\"42abc\", &fim, 10);\n    printf(\"strtol=%ld resto=%s errno=%d\\n\", valor, fim, errno);\n\n    errno = 0;\n    fim = NULL;\n    valor = strtol(\"999999999999999999999\", &fim, 10);\n    printf(\"estouro=%ld errno_erange=%d\\n\", valor, errno == ERANGE);\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com `./programa know-your-cs`, a saída é `strlen=12 contagem=12`, `snprintf=12 guardado=7 texto=know-yo`, `strtol=42 resto=abc errno=0` e `estouro=9223372036854775807 errno_erange=1`. O doze do `snprintf` é o tamanho que a string precisaria; o sete é o que coube de fato, incluindo o terminador."
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare no `errno = 0` antes de cada `strtol`. A biblioteca só escreve em `errno` quando falha, então um valor antigo pode fazer você achar que a chamada atual deu erro. E repare no `resto`: `strtol` para no primeiro caractere que não é dígito e devolve o ponteiro, o que permite distinguir `42` de `42abc` sem adivinhar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde a libc aparece sem você ver"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo programa em C ou C++ que você usa está ligado a uma libc. Quando o programa é dinâmico, a biblioteca fica em um arquivo `.so` carregado na inicialização; quando é estático, o código é copiado para dentro do executável e o binário cresce. A escolha muda o tamanho, a velocidade de início e a dependência de versão do sistema."
+    },
+    {
+      "type": "paragraph",
+      "text": "As linguagens de cima também dependem dela. O CPython é um programa em C que chama `malloc`, `fwrite` e `strlen` o tempo todo; o Node carrega a libc do sistema; o Rust pode usar a libc ou uma implementação própria. Quando você vê uma mensagem de erro de alocação em Python, quem falhou foi a libc abaixo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Portabilidade, aqui, é uma via de mão dupla. O mesmo código compila em Linux, macOS e Windows porque a interface é a mesma, mas o comportamento de detalhe muda: o tamanho de `long`, o formato de `%zu`, a mensagem de erro de `strerror`. Um programa que assume a glibc não é portátil, mesmo que use só funções da norma."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro funções que a norma já condenou"
+    },
+    {
+      "type": "paragraph",
+      "text": "A biblioteca padrão carrega decisões dos anos 1970 que a indústria passou décadas corrigindo. As quatro armadilhas abaixo são as que mais aparecem em código legado e em exercício de revisão."
+    },
+    {
+      "type": "list",
+      "items": [
+        "`gets` não recebe o tamanho do destino e não tem como evitar o estouro de buffer. Foi removida na norma C11; use `fgets`, que recebe o limite.",
+        "`strcpy` e `strcat` copiam até o NUL sem saber quanto cabe. Prefira `snprintf` ou `strlcpy`, que recebem o tamanho e sempre terminam a string.",
+        "`sprintf` formata sem limite. `snprintf` devolve o tamanho que seria escrito, então dá para detectar truncagem em vez de descobrir depois.",
+        "`atoi` não distingue zero de erro e não avisa quando o número não cabe. `strtol` devolve o resto e usa `errno` para sinalizar estouro de faixa."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Há ainda um erro de leitura da norma: assumir que `errno` é uma variável global comum. Na prática ela é uma macro que acessa um valor por thread, e por isso duas threads não brigam pelo mesmo erro. Se o seu código guarda o endereço de `errno` em um `int *`, ele para de compilar em plataformas onde a macro não é um simples lvalue."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: a biblioteca como modelo executável"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco reproduz as quatro funções em JavaScript, com strings modeladas como arrays de bytes terminados por zero. `myStrlen` devolve menos um quando não acha o terminador; `myStrlcpy` informa quantos bytes a origem precisava; `snprintfSafe` devolve o tamanho que seria escrito; `parseIntSafe` separa valor, resto e erro de faixa."
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode `myStrlcpy` com destino de 8 bytes e origem `unix`: a resposta é `copiado=4`, `precisa=4`, `truncado=false`. Diminua o destino para 4 e a resposta vira `copiado=3`, `precisa=4`, `truncado=true`, com o quarto byte guardado para o zero. É a diferença entre uma cópia que avisa e uma cópia que transborda."
+    },
+    {
+      "type": "paragraph",
+      "text": "Depois teste `parseIntSafe('12abc')`, que devolve `lixo no fim`, e `parseIntSafe('99999999999999999999')`, que devolve `ERANGE`. O modelo não tem `errno`, então o erro viaja no objeto de retorno, mas a decisão é a mesma que o `strtol` toma: parar no primeiro caractere inválido e sinalizar quando o valor não cabe."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "libc",
+          "text": "Biblioteca que implementa as funções da norma C e as extensões do sistema, como glibc, musl, bionic e newlib. O compilador declara, ela entrega."
+        },
+        {
+          "term": "stdio",
+          "text": "Cabeçalho e conjunto de funções de entrada e saída com buffer, como printf, fopen e fgets. Por baixo, chama read e write."
+        },
+        {
+          "term": "NUL",
+          "text": "Byte zero que termina uma string em C. Sem ele, strlen e qualquer função de string continuam lendo além do buffer."
+        },
+        {
+          "term": "errno",
+          "text": "Macro que dá acesso ao código do último erro de uma chamada de biblioteca. Precisa ser zerada antes da chamada que você quer verificar."
+        },
+        {
+          "term": "estouro de buffer",
+          "text": "Escrita além do espaço reservado, causada por função que não recebe limite, como gets, strcpy ou sprintf."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Criador do C e da primeira biblioteca",
+          "text": "Escreveu boa parte das funções que viraram stdio e stdlib, e ajudou a fixar no livro o contrato que a norma depois adotou."
+        },
+        {
+          "name": "Brian Kernighan",
+          "years": "1942-",
+          "role": "Coautor do livro que virou norma de fato",
+          "text": "Documentou a biblioteca em uso no Unix e transformou exemplos de printf e malloc no vocabulário que várias gerações aprenderam."
+        },
+        {
+          "name": "P. J. Plauger",
+          "years": "1944-",
+          "role": "Implementador da biblioteca padrão",
+          "text": "Escreveu uma das implementações comerciais mais usadas da biblioteca C e um livro que explica cada função da norma, decisão por decisão."
+        },
+        {
+          "name": "Rich Felker",
+          "years": "1982-",
+          "role": "Autor da musl",
+          "text": "Criou uma libc pequena e compatível com a norma, usada em containers e sistemas embarcados, e mostrou que o contrato cabe em menos código."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Curso de Programação C | Como copiar uma string em C com a função strcpy()? | aula 137",
+      "youtubeId": "nu5hYnz0cxg"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "A biblioteca padrão é o que separa a linguagem do sistema. O compilador garante a sintaxe, a libc garante o resto, e a norma garante que o resto tenha o mesmo nome em qualquer lugar. Entender essa camada muda a pergunta de revisão: em vez de perguntar se a função existe, você pergunta qual é o contrato dela, o que ela faz quando o buffer é pequeno e como ela avisa que falhou."
+    }
+  ],
+  "cat-wc-em-c": [
+    {
+      "type": "lede",
+      "text": "O `cat` e o `wc` são os dois programas mais citados quando alguém quer provar que uma ferramenta de Unix pode ser pequena. O primeiro copia bytes de arquivos para a saída, o segundo conta linhas, palavras e bytes. Juntos, eles cabem em menos de duzentas linhas de C e explicam quase tudo o que um filtro precisa fazer: ler, tratar o fim do arquivo, escrever e devolver um código de saída."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: copiar e contar texto exigia um programa novo para cada tarefa",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: um filtro que lê do fluxo e escreve no fluxo, sem saber a origem",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: cat e wc em C e um modelo executável no navegador",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: ao tratar fim de arquivo, erro de escrita e código de saída",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: dois comandos que nasceram com o Unix"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [cat](https://pt.wikipedia.org/wiki/Cat_(Unix)) aparece na primeira edição do Unix, em 1971, com uma tarefa só: concatenar arquivos e despejar o resultado na saída. O nome é abreviação de concatenate, e não tem nada a ver com o animal. Quem quer ver um arquivo na tela usa `cat`; quem quer juntar dois arquivos usa `cat a b > c`."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [wc](https://pt.wikipedia.org/wiki/Wc) também está na primeira edição. Ele conta linhas, palavras e bytes, e a definição de palavra é surpreendentemente simples: sequência máxima de caracteres que não são espaço. Com o `pipe`, em 1973, os dois viraram peças de uma frase maior: `cat relatorio.txt | wc -l` conta as linhas de um arquivo sem que o `wc` saiba o que é um arquivo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1992, o POSIX.2 padronizou as utilidades de linha de comando, incluindo as opções de `cat` e `wc`. Em 2003, o projeto [GNU](https://pt.wikipedia.org/wiki/GNU) juntou os pacotes de arquivos, texto e shell em um só, o coreutils, que é o que você usa hoje no Linux. A implementação mudou, mas o contrato de opções e de saída continua o mesmo."
+    },
+    {
+      "type": "paragraph",
+      "text": "A lição de projeto é que um [filtro](https://pt.wikipedia.org/wiki/Filtro_(Unix)) não precisa saber de onde vêm os bytes. Se a entrada é um arquivo, um pipe ou o teclado, o programa lê do descritor 0 e escreve no 1. É por isso que o mesmo `wc` serve para contar linhas de um arquivo, de uma saída de log ou de um comando que ainda está rodando."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o laço de leitura e a contagem"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os dois programas têm o mesmo esqueleto: abrir a entrada, ler em blocos, tratar o bloco e repetir até o fim. A diferença é o que acontece no meio. O `cat` escreve o bloco na saída; o `wc` atualiza três contadores. Nenhum dos dois carrega o arquivo inteiro na memória, e é isso que permite processar um arquivo maior que a RAM."
+    },
+    {
+      "type": "paragraph",
+      "text": "O fim do arquivo, ou EOF, não é um caractere especial: é o retorno zero da leitura. `fread` devolve quantos itens leu, e zero significa que não há mais nada. Cada bloco lido vai para um buffer na memória, e é esse buffer que a contagem percorre. Um retorno menor que o pedido pode ser normal, porque o arquivo pode terminar no meio do bloco ou a leitura pode ser interrompida; por isso o laço continua enquanto o retorno for maior que zero."
+    },
+    {
+      "type": "paragraph",
+      "text": "A contagem de palavras usa um estado, não um `split`. O programa guarda se o caractere anterior era espaço; quando aparece um caractere que não é espaço e o estado diz que o anterior era espaço, começa uma palavra nova. Essa passada única é o que faz o `wc` ser O(n) em tempo e O(1) em memória, independentemente do tamanho da entrada."
+    },
+    {
+      "type": "paragraph",
+      "text": "As opções mudam só a impressão. `-l` mostra linhas, `-w` mostra palavras, `-c` mostra bytes, e sem opção o programa mostra as três colunas. Quando há mais de um arquivo, cada linha leva o nome e o programa acrescenta uma linha `total` no fim. O código de saída é zero se tudo foi lido e um se algum arquivo falhou."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Stdstreams-notitle.svg/1280px-Stdstreams-notitle.svg.png",
+      "alt": "Diagrama com três fluxos padrão: entrada, saída e erro, cada um ligado a um descritor numerado",
+      "caption": "`cat` lê do descritor 0 e escreve no 1. `wc` faz o mesmo, só que conta no caminho. A barra vertical do shell troca o descritor 1 do primeiro pelo 0 do segundo.",
+      "credit": "Danielpr85, fluxos padrão de entrada e saída, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Stdstreams-notitle.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1971",
+          "title": "cat e wc na primeira edição",
+          "text": "Os dois comandos já existem no Unix da primeira edição, cada um com uma tarefa pequena e uma saída de texto simples de ler."
+        },
+        {
+          "year": "1973",
+          "title": "O pipe junta os dois",
+          "text": "Com o cano de bytes, `cat arquivo | wc -l` passa a funcionar sem arquivo temporário, e os dois viram peças de uma frase maior."
+        },
+        {
+          "year": "1992",
+          "title": "POSIX.2 padroniza as utilidades",
+          "text": "As opções e o formato de saída de cat e wc entram na norma, e o mesmo script passa a rodar em sistemas diferentes."
+        },
+        {
+          "year": "2003",
+          "title": "GNU coreutils",
+          "text": "A fusão de fileutils, textutils e shellutils cria um pacote único, que se torna a implementação padrão na maioria das distribuições."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: o projeto em C"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo implementa os dois comandos em um executável só. O primeiro argumento escolhe o modo: `cat` copia, `wc` conta. No modo `wc`, as opções `-l`, `-w` e `-c` podem vir juntas, e o programa imprime só as colunas pedidas, com largura de sete caracteres e o nome do arquivo no fim."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    unsigned long linhas;\n    unsigned long palavras;\n    unsigned long bytes;\n} contagem;\n\nstatic void contar(contagem *c, const unsigned char *dados, size_t n, int *dentro)\n{\n    size_t i;\n    for (i = 0; i < n; i++) {\n        unsigned char ch = dados[i];\n        c->bytes += 1;\n        if (ch == '\\n') {\n            c->linhas += 1;\n        }\n        if (ch == ' ' || ch == '\\t' || ch == '\\n' || ch == '\\r') {\n            *dentro = 0;\n        } else if (!*dentro) {\n            *dentro = 1;\n            c->palavras += 1;\n        }\n    }\n}\n\nstatic void imprimir(const contagem *c, const int *flags, const char *nome)\n{\n    unsigned long valores[3] = {c->linhas, c->palavras, c->bytes};\n    char linha[64];\n    size_t pos = 0;\n    int i;\n    for (i = 0; i < 3; i++) {\n        if (!flags[i]) {\n            continue;\n        }\n        if (pos > 0) {\n            linha[pos] = ' ';\n            pos += 1;\n        }\n        pos += (size_t)snprintf(linha + pos, sizeof linha - pos, \"%7lu\", valores[i]);\n    }\n    snprintf(linha + pos, sizeof linha - pos, \" %s\", nome == NULL ? \"-\" : nome);\n    printf(\"%s\\n\", linha);\n}\n\nstatic int processar(const char *nome, int mostrar, const int *flags, unsigned long *total)\n{\n    FILE *entrada = stdin;\n    if (nome != NULL) {\n        entrada = fopen(nome, \"rb\");\n        if (entrada == NULL) {\n            fprintf(stderr, \"catwc: %s: nao foi possivel abrir\\n\", nome);\n            return 1;\n        }\n    }\n    contagem c = {0, 0, 0};\n    int dentro = 0;\n    unsigned char buffer[4096];\n    size_t n;\n    while ((n = fread(buffer, 1, sizeof buffer, entrada)) > 0) {\n        contar(&c, buffer, n, &dentro);\n        if (mostrar && fwrite(buffer, 1, n, stdout) != n) {\n            fprintf(stderr, \"catwc: erro de escrita\\n\");\n            return 1;\n        }\n    }\n    if (ferror(entrada)) {\n        fprintf(stderr, \"catwc: erro de leitura\\n\");\n        return 1;\n    }\n    if (nome != NULL) {\n        fclose(entrada);\n    }\n    if (!mostrar) {\n        imprimir(&c, flags, nome);\n    }\n    total[0] += c.linhas;\n    total[1] += c.palavras;\n    total[2] += c.bytes;\n    return 0;\n}\n\nint main(int argc, char **argv)\n{\n    int flags[3] = {0, 0, 0};\n    int mostrar;\n    int primeiro = 2;\n    int i;\n    unsigned long total[3] = {0, 0, 0};\n    int processados = 0;\n    int status = 0;\n\n    if (argc < 2) {\n        fprintf(stderr, \"uso: %s cat|wc [arquivos]\\n\", argv[0]);\n        return 2;\n    }\n    mostrar = strcmp(argv[1], \"cat\") == 0;\n    if (!mostrar) {\n        for (i = 2; i < argc; i++) {\n            const char *flag;\n            if (argv[i][0] != '-') {\n                break;\n            }\n            flag = argv[i] + 1;\n            if (strchr(flag, 'l') != NULL) flags[0] = 1;\n            if (strchr(flag, 'w') != NULL) flags[1] = 1;\n            if (strchr(flag, 'c') != NULL) flags[2] = 1;\n            primeiro = i + 1;\n        }\n        if (!flags[0] && !flags[1] && !flags[2]) {\n            flags[0] = 1;\n            flags[1] = 1;\n            flags[2] = 1;\n        }\n    }\n    for (i = primeiro; i < argc; i++) {\n        status |= processar(argv[i], mostrar, flags, total);\n        processados += 1;\n    }\n    if (processados == 0) {\n        status |= processar(NULL, mostrar, flags, total);\n    } else if (processados > 1) {\n        contagem soma = {total[0], total[1], total[2]};\n        imprimir(&soma, flags, \"total\");\n    }\n    return status;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Compile com `gcc -Wall -Wextra -std=c11 -o catwc catwc.c`. Com dois arquivos de teste, `notas.txt` contendo `oi` e uma quebra de linha, e `duas.txt` contendo `a b` e `c`, a execução de `./catwc wc notas.txt duas.txt` imprime três linhas alinhadas: a primeira com 1 linha, 1 palavra e 3 bytes, a segunda com 2 linhas, 3 palavras e 6 bytes, e a terceira com o total 3, 4 e 9."
+    },
+    {
+      "type": "paragraph",
+      "text": "A parte que mais gente erra é a escrita. `fwrite` pode escrever menos do que recebeu, e o código compara o retorno com o tamanho do bloco. Se a comparação falhar, o programa avisa e devolve um. O `cat` de verdade faz o mesmo, porque um disco cheio ou um pipe fechado não podem passar em silêncio."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: por que esses dois comandos ainda importam"
+    },
+    {
+      "type": "paragraph",
+      "text": "Contar linhas de um log é uma das operações mais comuns de operação de sistemas, e quase sempre é `wc -l`. Copiar um arquivo para a saída padrão é o que permite `cat a b | gzip > c`. Os dois comandos são pequenos, previsíveis e combináveis, e é por isso que continuam no coreutils depois de mais de cinquenta anos."
+    },
+    {
+      "type": "paragraph",
+      "text": "Há até uma brincadeira séria sobre isso: o \"uso inútil do cat\", quando alguém escreve `cat arquivo | grep x` no lugar de `grep x arquivo`. O `cat` não é necessário ali, porque o `grep` já sabe abrir arquivo. A crítica é válida e mostra a diferença entre entender o filtro e decorar o comando."
+    },
+    {
+      "type": "paragraph",
+      "text": "Para o seu aprendizado, o valor está no esqueleto. Quem escreve `cat` e `wc` entende laço de leitura, fim de arquivo, buffer, tratamento de erro e código de saída. Esses cinco elementos aparecem em qualquer programa que lê dados de fora, de um servidor HTTP a um importador de planilha."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro erros que o projeto expõe"
+    },
+    {
+      "type": "paragraph",
+      "text": "Os erros abaixo aparecem na primeira versão de quase todo mundo. Todos são visíveis no código deste bloco, e todos têm consequência mensurável na saída."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Contar caracteres quando o pedido é bytes. Um `ação` ocupa mais bytes do que caracteres, e `-c` e `-m` respondem coisas diferentes.",
+        "Ler uma vez e assumir que o arquivo inteiro veio. `fread` pode devolver menos que o pedido, e o laço precisa continuar até o zero.",
+        "Ignorar o retorno de `fwrite`. Uma escrita parcial passa batido e o arquivo de saída fica truncado sem aviso.",
+        "Sair com zero quando um arquivo não abriu. O script seguinte acha que deu tudo certo, e o erro só aparece no fim da linha de produção."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Há ainda o erro de abrir em modo texto quando o dado é binário. No Linux a diferença é pequena, mas em outros sistemas o modo texto traduz fim de linha e estraga a cópia. `cat` de arquivo binário pede `rb`, e o código deste bloco já abre assim."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o modelo executável no navegador"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco reproduz o mesmo desenho em JavaScript, com um sistema de arquivos virtual. `countText` devolve linhas, palavras e bytes; `runCat` concatena os arquivos ou o `stdin`; `runWc` interpreta `-l`, `-w` e `-c`, imprime colunas de sete caracteres e acrescenta a linha `total` quando há mais de um arquivo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece com `runWc(['-l', 'notas.txt'])` e confira o alinhamento: seis espaços antes do número, porque a coluna tem largura sete. Depois rode `runWc(['-l', 'notas.txt', 'acentos.txt'])` e veja a terceira linha: o total soma as duas contagens, e o nome é `total`, exatamente como no programa em C."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por fim, teste `runCat(['notas.txt', 'nao.txt'])`. A saída traz o conteúdo do arquivo que existe e uma mensagem de erro para o que não existe, com código de saída 1. É a mesma decisão do C: um arquivo ausente não interrompe o processamento dos outros, mas o status final precisa contar que algo falhou."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "filtro",
+          "text": "Programa que lê da entrada padrão, escreve na saída padrão e não precisa saber a origem dos bytes. cat e wc são filtros."
+        },
+        {
+          "term": "coreutils",
+          "text": "Pacote do projeto GNU que reúne cat, wc, ls, cp e dezenas de outras utilidades de linha de comando, padrão no Linux."
+        },
+        {
+          "term": "EOF",
+          "text": "Fim do arquivo, sinalizado pela leitura que devolve zero. Não é um caractere especial e não aparece no meio dos dados."
+        },
+        {
+          "term": "buffer",
+          "text": "Bloco de memória onde os dados lidos são acumulados antes de serem processados ou escritos. Evita uma chamada de sistema por byte."
+        },
+        {
+          "term": "código de saída",
+          "text": "Número que o processo devolve ao terminar. Zero significa sucesso, e qualquer outro valor indica o tipo de falha para o script seguinte."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Autor do primeiro cat",
+          "text": "Escreveu o comando na primeira edição do Unix como uma ferramenta de concatenar arquivos, com menos de cem linhas e nenhuma opção complicada."
+        },
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Coautor do Unix e do C",
+          "text": "Ajudou a definir o modelo de fluxo e de descritor que permite ao cat e ao wc funcionarem sem saber se a entrada é arquivo ou pipe."
+        },
+        {
+          "name": "Richard Stallman",
+          "years": "1953-",
+          "role": "Fundador do projeto GNU",
+          "text": "Lançou a base do coreutils, que reimplementou cat e wc com opções compatíveis e se tornou a versão usada na maioria dos sistemas."
+        },
+        {
+          "name": "GNU coreutils",
+          "years": "2003-",
+          "role": "Pacote que mantém as utilidades",
+          "text": "Reúne as versões modernas de cat e wc, com testes automatizados e compatibilidade com POSIX, e é o que roda no seu terminal hoje."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Curso de Linux - Comando Cat",
+      "youtubeId": "VSAHIbtSyck"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "Um filtro é definido pelo que ele não sabe: não sabe se a entrada é arquivo, pipe ou teclado, e não guarda o texto inteiro para decidir. `cat` e `wc` são pequenos porque obedecem a esse contrato, e continuam úteis porque qualquer programa pode ocupar o lugar da entrada. Quando você escrever o próximo leitor de dados, comece pelo laço: abrir, ler até zero, tratar erro, devolver status."
+    }
+  ],
+  "c-em-2026": [
+    {
+      "type": "lede",
+      "text": "Em 2026, C completou mais de cinquenta anos e continua sendo a linguagem do kernel Linux, do Git, do SQLite e do CPython. Ao mesmo tempo, a maior parte das falhas de segurança exploradas em software escrito em C tem a mesma causa: memória acessada fora do contrato. Este bloco mostra o que mudou na linguagem, o que a indústria aprendeu a usar contra esses erros e onde as equipes novas estão escolhendo Rust ou Zig em vez de C."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: memória manual continua sendo a maior fonte de falhas exploráveis",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: sanitizers, fuzzing e análise estática como rede de segurança",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um auditor de armadilhas que indica a flag certa",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: ao escolher a linguagem de um componente novo e como testá-lo",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: cinco revisões e uma promessa de estabilidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "O C nasceu em 1972, foi padronizado em 1989 e revisado em 1999, 2011, 2017 e 2024. Cada revisão acrescentou pouco: C99 trouxe `stdint.h` e `snprintf`, C11 trouxe threads e tipos atômicos, C17 foi quase só correção de defeitos e [C23](https://pt.wikipedia.org/wiki/C_(linguagem_de_programa%C3%A7%C3%A3o)) trouxe `nullptr`, `constexpr`, `typeof`, `#embed` e atributos com colchetes duplos."
+    },
+    {
+      "type": "paragraph",
+      "text": "A lentidão é intencional. Um comitê com implementadores de vários sistemas não pode quebrar código de trinta anos, e a promessa de compatibilidade é o que mantém C utilizável em kernel, firmware e bibliotecas que ninguém quer reescrever. O próximo rascunho, apelidado C2y, segue em discussão, e a regra continua a mesma: nada entra se o custo de adoção for maior que o benefício."
+    },
+    {
+      "type": "paragraph",
+      "text": "O resultado é uma linguagem que quase não muda e um ecossistema que muda muito. O compilador ficou melhor em avisar, as ferramentas de análise ficaram melhores em encontrar padrões e as bibliotecas ganharam versões seguras de funções antigas. A linguagem continua pequena; o que cresceu foi o conjunto de ferramentas em volta dela."
+    },
+    {
+      "type": "paragraph",
+      "text": "Essa combinação explica por que C ainda é escolhido. A biblioteca padrão é mínima, o tempo de inicialização é quase zero, a ABI é estável e existe um compilador em praticamente toda plataforma. Para um driver, um firmware ou uma biblioteca que precisa ser chamada de qualquer linguagem, essas propriedades valem mais do que as garantias que uma linguagem nova oferece."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: sanitizer, fuzzing e análise estática"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [comportamento indefinido](https://pt.wikipedia.org/wiki/Comportamento_indefinido) é o buraco central. Quando o programa lê fora de um array, assina um estouro de inteiro ou usa um ponteiro depois do `free`, a norma não define o que acontece, e o compilador pode otimizar como se aquilo nunca fosse ocorrer. O programa não precisa produzir um erro: ele pode produzir qualquer coisa."
+    },
+    {
+      "type": "paragraph",
+      "text": "Um sanitizer é um verificador que o compilador insere no binário. O AddressSanitizer coloca zonas vermelhas em volta de cada bloco alocado e mantém uma memória sombra que diz quais bytes são válidos; quando o programa toca em um byte inválido, ele aborta com o endereço e a pilha. O UndefinedBehaviorSanitizer insere checagens antes das operações que a norma não define, como divisão por zero e estouro de inteiro com sinal."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [fuzzing](https://pt.wikipedia.org/wiki/Fuzzing) ataca o problema pelo outro lado: em vez de imaginar entradas, o programa gera entradas e observa se algo quebra. As ferramentas modernas usam cobertura de código para escolher a próxima entrada, e o libFuzzer e o AFL++ são as mais usadas em C. Um fuzzer bem configurado encontra em horas o que uma revisão manual levaria semanas para achar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [análise estática](https://pt.wikipedia.org/wiki/An%C3%A1lise_est%C3%A1tica) fecha o conjunto sem executar o programa. O compilador já faz uma parte com `-Wall -Wextra`, e ferramentas como clang-tidy, cppcheck e o `-fanalyzer` do GCC vão além, seguindo caminhos e apontando padrões suspeitos. Nenhuma das três técnicas substitui a outra: o sanitizer vê o que acontece em execução, o fuzzer encontra entradas que ninguém pensou e a análise vê caminhos que o teste não cobre. Juntas, elas são o que faz a memória segura deixar de ser promessa em um projeto escrito em C."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Linux_Kernel_Struktur.svg/1280px-Linux_Kernel_Struktur.svg.png",
+      "alt": "Diagrama em camadas da estrutura do kernel Linux, com espaço de usuário, chamadas de sistema e subsistemas internos",
+      "caption": "O kernel é a prova de que C ainda manda onde a interface precisa ser estável: chamadas de sistema, drivers e estruturas de dados não podem quebrar a cada versão. Rust entra por cima, em módulos novos, sem reescrever o que já funciona.",
+      "credit": "Larry Ewing, Simon Budig e Anja Gerwinski, estrutura do kernel Linux, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Linux_Kernel_Struktur.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "2011",
+          "title": "C11 e a memória atômica",
+          "text": "A revisão de 2011 traz threads, tipos atômicos e alinhamento explícito, e o C passa a ter vocabulário próprio para concorrência."
+        },
+        {
+          "year": "2016",
+          "title": "OSS-Fuzz e o fuzzing em escala",
+          "text": "O Google lança um serviço que roda fuzzers continuamente em projetos de código aberto e transforma o fuzzing em rotina de manutenção."
+        },
+        {
+          "year": "2022",
+          "title": "Rust entra no kernel Linux",
+          "text": "A versão 6.1 do kernel incorpora a infraestrutura para módulos em Rust, e a fronteira entre as duas linguagens passa a ser discutida em código, não em blog."
+        },
+        {
+          "year": "2024",
+          "title": "C23 é publicada",
+          "text": "A norma ISO/IEC 9899:2024 sai com nullptr, constexpr, typeof, #embed e atributos, a maior atualização em mais de uma década."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: ver o erro que o compilador não vê"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa abaixo parece correto e, sem sanitizer, imprime `unix` e termina com sucesso. Ele aloca `strlen(fonte)` bytes, copia o texto e escreve o terminador em `copia[n]`. O problema é que o terminador precisa de um byte que não foi alocado: a escrita cai exatamente depois do bloco."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint main(void)\n{\n    const char *fonte = \"unix\";\n    size_t n = strlen(fonte);\n    char *copia = malloc(n);\n    if (copia == NULL) {\n        return 1;\n    }\n    memcpy(copia, fonte, n);\n    copia[n] = '\\0';\n    printf(\"%s\\n\", copia);\n    free(copia);\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Compile com `gcc -Wall -Wextra -std=c11 -fsanitize=address -g -o copia copia.c` e rode. O AddressSanitizer aborta na linha da escrita com uma mensagem como `ERROR: AddressSanitizer: heap-buffer-overflow`, `WRITE of size 1` e `0 bytes after 4-byte region`, seguida da pilha de alocação e de um `SUMMARY` apontando o arquivo e a linha. Sem a flag, o mesmo binário não avisa nada."
+    },
+    {
+      "type": "paragraph",
+      "text": "O hábito que vale levar é este: compile o código novo com `-fsanitize=address,undefined -fno-sanitize-recover=all` durante o desenvolvimento e rode a suíte inteira. O `-fno-sanitize-recover` faz o programa parar no primeiro erro em vez de continuar e esconder o próximo. Depois disso, um fuzzer em cima das funções que leem entrada externa encontra o que o teste não imaginou."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde C ainda manda e onde a fronteira se move"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [kernel Linux](https://pt.wikipedia.org/wiki/Linux_(n%C3%BAcleo)) é o maior programa em C em uso, com dezenas de milhões de linhas e uma ABI que não pode quebrar. O Git, o SQLite, o CPython, o PostgreSQL, o nginx e o OpenSSL também são C, e todos têm a mesma característica: são infraestrutura que outras pessoas chamam, e a interface precisa durar mais que a moda."
+    },
+    {
+      "type": "paragraph",
+      "text": "A fronteira se move onde o código é novo e o risco é alto. O Android usa [Rust](https://pt.wikipedia.org/wiki/Rust_(linguagem_de_programa%C3%A7%C3%A3o)) em componentes de sistema desde 2021; a Microsoft escreve partes do kernel do Windows em Rust; o kernel Linux aceita módulos em Rust desde a versão 6.1, em 2022. O [Zig](https://pt.wikipedia.org/wiki/Zig_(linguagem_de_programa%C3%A7%C3%A3o)) propõe uma alternativa com alocadores explícitos e interoperabilidade direta com C, ainda em evolução."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nenhuma dessas linguagens substituiu C no que já existe, e a razão é econômica antes de ser técnica. Reescrever um kernel ou um banco de dados custa anos e introduz novos bugs, enquanto a memória manual pode ser cercada por ferramentas. A escolha realista de 2026 é híbrida: manter o núcleo em C, cercar com sanitizers e testes, e escrever o componente novo na linguagem que oferece a garantia que ele precisa."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [segurança de memória](https://pt.wikipedia.org/wiki/Seguran%C3%A7a_de_mem%C3%B3ria) virou critério de compra e de contrato. Órgãos de segurança publicaram roteiros pedindo linguagens seguras em software novo, e empresas passaram a medir a proporção de código novo escrito em Rust. Isso não torna C inútil: torna o custo de escolher C explícito, e obriga quem escolhe a pagar a conta em ferramentas e revisão."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro conclusões apressadas sobre C"
+    },
+    {
+      "type": "paragraph",
+      "text": "A discussão sobre C em 2026 produz quatro frases que parecem verdades e atrapalham a decisão. Todas têm um grão de razão e um erro embutido."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"C está morto\". O kernel, o Git e o SQLite continuam em C, e a ABI deles é a razão pela qual metade das linguagens novas consegue chamar código antigo.",
+        "\"Sanitizer substitui teste\". O sanitizer só vê o caminho que rodou. Uma função que nunca foi chamada com a entrada certa continua invisível para ele.",
+        "\"A IA revisa os ponteiros por mim\". Um modelo de linguagem pode sugerir o padrão, mas erra endereço, confunde versão da norma e inventa API; o árbitro continua sendo o sanitizer e o teste.",
+        "\"Compila sem aviso, então está seguro\". `-Wall -Wextra` pega uma fração dos casos. O estouro de um byte do exemplo deste bloco passa sem aviso e só aparece no ASan."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão útil é mais chata e mais verdadeira: C é uma linguagem de implementação com contrato explícito, e o custo de usá-la é o custo de verificar. Quem aceita pagar esse custo em ferramentas, testes e revisão consegue o controle que nenhuma linguagem de runtime oferece. Quem não aceita deve escolher outra linguagem, e não fingir que o problema não existe."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: um auditor que liga achado a ferramenta"
+    },
+    {
+      "type": "paragraph",
+      "text": "O playground deste bloco implementa `auditC`, um auditor que varre o código em busca de padrões conhecidos e devolve, para cada achado, a flag de sanitizer capaz de pegá-lo em execução. Ele reconhece `gets`, `strcpy`, `sprintf`, `malloc(strlen(s))` sem o `+ 1`, divisão por zero, estouro de `int` com sinal e uso de ponteiro depois de `free`."
+    },
+    {
+      "type": "paragraph",
+      "text": "Rode `auditC('char *p = malloc(strlen(s));')` e a resposta traz a regra `nul`, porque falta o byte do terminador. Troque por `malloc(strlen(s) + 1)` e a lista fica vazia. Rode `auditC('int x = INT_MAX + 1;')` e as flags incluem `-fsanitize=undefined`, que é o verificador capaz de reclamar daquele estouro."
+    },
+    {
+      "type": "paragraph",
+      "text": "O modelo não é um compilador e não promete encontrar tudo: ele encontra o que as regras descrevem. O valor está no hábito que ele ensina: cada padrão perigoso tem uma ferramenta que o pega, e a decisão de revisão fica mais concreta quando você sabe qual flag rodar e qual teste escrever antes de considerar o código pronto."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "comportamento indefinido",
+          "text": "Situação que a norma não define, como ler fora de um array ou estourar um inteiro com sinal. O compilador pode assumir que ela nunca ocorre."
+        },
+        {
+          "term": "sanitizer",
+          "text": "Verificação inserida pelo compilador no binário, como ASan e UBSan, que aborta com endereço e pilha quando o programa viola uma regra."
+        },
+        {
+          "term": "fuzzing",
+          "text": "Técnica que gera entradas automaticamente e observa falhas, usando cobertura de código para escolher os casos seguintes."
+        },
+        {
+          "term": "análise estática",
+          "text": "Exame do código sem executá-lo, feito por clang-tidy, cppcheck ou pelo analisador do compilador, para achar padrões suspeitos."
+        },
+        {
+          "term": "memória segura",
+          "text": "Propriedade de uma linguagem ou ferramenta que impede acesso fora dos limites e uso depois da liberação, por verificação em compilação ou execução."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Criador do C",
+          "text": "Definiu a linguagem que ainda sustenta kernel, banco de dados e interpretadores, e deixou explícito o contrato mínimo que permite portar código entre máquinas."
+        },
+        {
+          "name": "Linus Torvalds",
+          "years": "1969-",
+          "role": "Criador e mantenedor do kernel Linux",
+          "text": "Manteve o kernel em C por décadas e, em 2022, aceitou a infraestrutura de Rust como forma de permitir código novo com mais garantias."
+        },
+        {
+          "name": "Graydon Hoare",
+          "years": "1979-",
+          "role": "Criador do Rust",
+          "text": "Projetou uma linguagem com ownership e empréstimos que impede boa parte dos erros de memória em tempo de compilação, sem coletor de lixo."
+        },
+        {
+          "name": "Andrew Kelley",
+          "years": "1989-",
+          "role": "Criador do Zig",
+          "text": "Propôs uma linguagem com alocadores explícitos e interoperabilidade direta com C, como alternativa para quem quer controle sem a complexidade do C++."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Segurança da Informação - Vulnerabilidades - Buffer Overflow",
+      "youtubeId": "fxNTyQr94us"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "C em 2026 não é uma disputa entre linguagens, é uma conta de risco. O código antigo fica em C porque a interface precisa durar; o código novo escolhe a linguagem que oferece a garantia que o componente precisa. No meio, a única coisa que não pode faltar é verificação: sanitizer em todo build de desenvolvimento, fuzzer nas funções que leem entrada externa e teste de regressão para cada falha encontrada. Sem isso, a escolha da linguagem é só uma promessa."
+    }
   ]
 }

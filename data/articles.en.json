@@ -74162,5 +74162,2529 @@
       "title": "To take away",
       "text": "You built the whole path: text becomes tokens, tokens become a listing, the listing becomes a stack, the stack becomes a number. The same design sits in the JVM, in CPython and in WebAssembly, with thousands of opcodes and optimisations you will still study. The difference between this project and a production virtual machine is scale, not nature."
     }
+  ],
+  "unix-e-o-c": [
+    {
+      "type": "lede",
+      "text": "In 1969, Ken Thompson wrote the first Unix in assembly for a PDP-7 that Bell Labs had parked in a corner. Three years later the same system was rewritten in a new language, C, and that rewrite is probably the most copied engineering decision in software history. The question in this block has practical consequences: why did a language created to port an operating system become the layer almost everything else rests on?"
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: every new machine meant rewriting the whole system",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: a language thin enough to replace assembly",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: the same program on two architectures",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: when you read a type, a size or a compiler error",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: a system that had to change machines"
+    },
+    {
+      "type": "paragraph",
+      "text": "[Multics](https://en.wikipedia.org/wiki/Multics) was the ambitious project of 1965: a time-sharing system built by Bell Labs, MIT and General Electric for the GE-645. In 1969 Bell Labs left the project, and what [Ken Thompson](https://en.wikipedia.org/wiki/Ken_Thompson) kept was an idea for a file system and a small machine parked in the lab, the [PDP-7](https://en.wikipedia.org/wiki/PDP-7), with an 18-bit word and a few thousand words of memory."
+    },
+    {
+      "type": "paragraph",
+      "text": "The PDP-7 had no high-level language available, so [Unix](https://en.wikipedia.org/wiki/Unix) was born in [assembly](https://en.wikipedia.org/wiki/Assembly_language), instruction by instruction. It worked, and well enough to spread inside [Bell Labs](https://en.wikipedia.org/wiki/Bell_Labs). The trouble arrived with the PDP-11, a 16-bit machine that was cheaper and more capable: to run there, the system had to be rewritten in assembly again. Two assembly versions mean two codebases ageing apart, and Bell Labs ended up maintaining both."
+    },
+    {
+      "type": "paragraph",
+      "text": "The first attempt to escape that was B, in 1969, inspired by Martin Richards's BCPL. B was small and treated everything as a machine word, which was fine for utilities and wrong for the kernel: without a one-byte type, handling characters on the PDP-11 was clumsy, and there was no way to express a pointer to a byte. B had no floating-point type either."
+    },
+    {
+      "type": "paragraph",
+      "text": "Between 1971 and 1973, [Dennis Ritchie](https://en.wikipedia.org/wiki/Dennis_Ritchie) turned B into C: types whose size follows the machine, arrays, pointers with arithmetic, structs, the preprocessor and a minimal library. The compiler was written in C and started compiling itself, what we now call bootstrapping. The language stayed small enough to fit in one head and strong enough to describe a kernel."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1973 the PDP-11 kernel was rewritten in [C](https://en.wikipedia.org/wiki/C_(programming_language)). The bet was expensive: people said an operating system needed assembly to be fast. The result showed that the performance gap was small and that the gain came from somewhere else, from being able to move the system to another machine by replacing the compiler instead of rewriting the program. By 1977 Unix ran on an Interdata 8/32, and portability stopped being a promise."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/5/54/Version_6_Unix_SIMH_PDP11_Emulation_Source.png",
+      "alt": "Screenshot of a PDP-11 emulator showing the /usr/source directory of Unix Version 6, with files s1.c, s2.c and alloc.c",
+      "caption": "The /usr/source directory of Unix Version 6, inside a PDP-11 emulator. The kernel is not one giant file: it is dozens of .c and .h files that the linker stitches together, exactly as the separate compilation block will show.",
+      "credit": "Aurelien Croc, Unix Versão 6 no emulador SIMH, CC0 / CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Version_6_Unix_SIMH_PDP11_Emulation_Source.png"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: what C had that assembly did not"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first piece is what this course calls thin types: `char` takes one byte, `int` takes the machine word, `long` takes whatever the compiler decides, and a pointer holds an address you may add to. There is no hidden layer between the variable and the address. When you declare `int x`, the compiler reserves four bytes where the variable lives, and nothing else happens."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second piece is zero-cost abstraction. A struct is a memory layout, and reading a field is a fixed offset from the start. A function call is a jump with a frame on the stack. There is no hidden allocation, no bounds check, no method table. That transparency is why a kernel written in C can compete with assembly in hot loops: the compiler does not have to prove anything to emit the same code you would write by hand."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third piece is portability, and it lives in the compiler, not in the text. The C kernel source is the same on any machine; what changes is the code generator, the size of the types and a handful of assembly routines the compiler does not emit, such as the context switch. A cross compiler, running on one machine and producing code for another, is what let the system move to the Interdata without touching the source."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth piece is how the text is organised. A kernel of thousands of lines does not fit in one file: it needs headers, macros and separate compilation. C got all three almost for free, and Unix was the first large system to use them at scale. That is why the next two blocks in this field look like detail and are not: without them, C would never have scaled."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fifth piece is historical and answers the opening question. What made C win was not elegance: it was allowing a single rewrite. From 1973 on, each new architecture cost one compiler, not one system. Steve Johnson's portable C compiler, from 1973 to 1976, turned that idea into a product: retargeting the compiler became cheaper than rewriting the program."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1969",
+          "title": "Unix is born in PDP-7 assembly",
+          "text": "Thompson builds a file system and a shell for an 18-bit PDP-7, in assembly, so he can play Space Travel without paying for machine time."
+        },
+        {
+          "year": "1972",
+          "title": "C becomes usable",
+          "text": "Ritchie starts from B and adds char, machine-sized int, pointers with arithmetic, structs and the preprocessor. The compiler already compiles itself."
+        },
+        {
+          "year": "1973",
+          "title": "The kernel is rewritten in C",
+          "text": "Ritchie and Thompson translate the PDP-11 kernel into C. The bet is that a high-level language can pay the price of an operating system."
+        },
+        {
+          "year": "1977",
+          "title": "Unix changes architecture",
+          "text": "Portability stops being a promise: the system runs on Interdata 8/32 and later on VAX without rewriting the kernel, only replacing the compiler."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: measure what the language promises"
+    },
+    {
+      "type": "paragraph",
+      "text": "Before arguing about portability, measure. This program prints the size of each type, the layout of a struct and the word width of the machine it is running on. Run it on a 64-bit computer and then on a 32-bit or 16-bit microcontroller, and compare the two outputs."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\nstruct header {\n    unsigned char kind;\n    unsigned short size;\n    unsigned int owner;\n};\n\nstatic const char *label(int bytes)\n{\n    if (bytes == 2) {\n        return \"16-bit word\";\n    }\n    if (bytes == 4) {\n        return \"32-bit word\";\n    }\n    return \"another width\";\n}\n\nint main(void)\n{\n    printf(\"char=%zu short=%zu int=%zu long=%zu pointer=%zu\\n\",\n           sizeof(char), sizeof(short), sizeof(int), sizeof(long), sizeof(void *));\n    printf(\"struct=%zu kind=%zu size=%zu owner=%zu\\n\",\n           sizeof(struct header),\n           offsetof(struct header, kind),\n           offsetof(struct header, size),\n           offsetof(struct header, owner));\n    printf(\"int: %s\\n\", label((int)sizeof(int)));\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "On a common 64-bit machine the first line prints `char=1 short=2 int=4 long=8 pointer=8`. On a 32-bit target, `long` and `pointer` drop to 4. The struct is 8 bytes, not the 7 the field sizes suggest, because `owner` must start at an address that is a multiple of four: that one-byte hole is alignment, and it shows up in every binary protocol you write."
+    },
+    {
+      "type": "paragraph",
+      "text": "The point is not to memorise the table. The point is that the program text is the same and the answer changes with the machine. Code that assumes `sizeof(int) == 4` works until it meets a different target, and then fails quietly: the right bytes in the wrong place. The defence is `stdint.h` when the size matters and plain `int` for what is only a counter."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from the kernel to your interpreter"
+    },
+    {
+      "type": "paragraph",
+      "text": "This block is the door to the field. The next two open what C hides inside a variable: pointers and memory, then structs, alignment and the heap. Before them, the preprocessor and the types appear as tool and as contract, and only then do separate compilation and files make sense, because a kernel in C is a pile of files the linker stitches together."
+    },
+    {
+      "type": "paragraph",
+      "text": "The inheritance is everywhere you already work. CPython is a C program. The Node engine is C++. The Linux system call interface is defined in terms of C: pointers, sizes and error codes. When a Python library says it takes a buffer of bytes, there is a C function behind it. Knowing C is knowing how to read the contract the rest of the world signs."
+    },
+    {
+      "type": "paragraph",
+      "text": "It is worth being honest about the limit. C is portable at the text level, not at the binary level: the ABI changes between systems, the size of types changes, the byte order changes. That is why the standard library, the system headers and a compatibility layer exist in every operating system. Portability in C is a discipline of the writer, not a guarantee of the language."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four wrong expectations"
+    },
+    {
+      "type": "paragraph",
+      "text": "Four mistakes show up in almost every first week of C, and all four come from a wrong expectation about what the language promises."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Calling C portable assembly. It is not: undefined behaviour lets the compiler optimise freely, and the same text can do different things on different machines.",
+        "Assuming a fixed size for int, long or a pointer. Use stdint.h when the size matters and accept that the rest is the machine word.",
+        "Believing that compiling on x86 guarantees running on ARM. Byte order, alignment and the signedness of char change, and a local test does not cover that.",
+        "Concluding that a high-level language removes the need for assembly. Kernel entry, the context switch and privileged instructions stay in assembly on every real system."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The trap underneath is treating C as an application language. C was designed as an implementation language: it exists to write compilers, kernels and libraries. Whoever uses it for everything pays the safety price without receiving the control benefit."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trap underneath is confusing portability with indifference. A portable C program does not ignore the machine: it isolates what depends on it. The Unix kernel did that with one header of macros per architecture, and the idea survives in every project you will read, from FreeRTOS to a Linux driver."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the same program on two architectures"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground in this block does at small scale what the 1973 compiler did at real scale. It takes an expression, builds a tree and emits two listings: one in the PDP-11 dialect, with a 16-bit stack, and one in the VAX dialect, with 32-bit registers. Start with `port('2+3*4')`."
+    },
+    {
+      "type": "paragraph",
+      "text": "The PDP-11 listing is `MOV #2,-(SP)`, `MOV #3,-(SP)`, `MOV #4,-(SP)`, `MUL (SP)+,(SP)` and `ADD (SP)+,(SP)`. The VAX one is `MOVL #2,R0`, `MOVL #3,R1`, `MOVL #4,R2`, `MULL2 R2,R1` and `ADDL2 R1,R0`. Five instructions each, value 14 each, completely different text. What did not change is the tree, and the tree is what represents your program."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now change the expression to `(2+3)*4`. On both machines the value becomes 20, and both listings change shape. That is exactly what the kernel gained in 1973: a layer that describes the intention and lets each machine receive the code it understands. Finish by measuring the width with `wordBits('pdp11')`, which returns 16, and `wordBits('vax')`, which returns 32, and keep the number: the next block shows what happens when that 16 meets a value that does not fit."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "portability",
+          "text": "The property of a program whose text does not change when the machine changes. In C it depends on the compiler and on isolating what is architecture specific."
+        },
+        {
+          "term": "thin types",
+          "text": "Types that map directly to hardware: one byte, the machine word, an address. There is no hidden layer between the variable and memory."
+        },
+        {
+          "term": "zero-cost abstraction",
+          "text": "The idea that a language construct generates no extra code. A struct is a layout, a field read is an offset, a call is a jump."
+        },
+        {
+          "term": "cross compiler",
+          "text": "A compiler that runs on one machine and produces code for another. It is what carried Unix to the Interdata without rewriting the kernel."
+        },
+        {
+          "term": "rewrite",
+          "text": "Moving the text of a system from one language to another. The 1973 rewrite of the Unix kernel in C is the experiment this block tells."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Creator of C",
+          "text": "Started from B and added the types and pointers that made a kernel writable in a high-level language, keeping the compiler small enough for a 16-bit machine."
+        },
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Creator of Unix",
+          "text": "Wrote the first Unix in PDP-7 assembly, decided to rewrite it for the PDP-11, and then bet with Ritchie that C could carry the kernel."
+        },
+        {
+          "name": "Steve Johnson",
+          "years": "1944-",
+          "role": "Author of the portable C compiler",
+          "text": "Turned portability into a product: the pcc, from 1973 to 1976, separated the language front end from each machine's code generator."
+        },
+        {
+          "name": "Bell Labs",
+          "years": "1925-",
+          "role": "The lab where it happened",
+          "text": "Kept the research group that produced Unix, C and the portable compiler, and shipped the source to universities, which spread the language."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "\"C\" Programming Language: Brian Kernighan - Computerphile",
+      "youtubeId": "de2Hsvxaf8M"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "C was not born to be pretty or safe: it was born so an operating system could change machines without being rewritten. Every time you see a fixed-size type in a library, a system header or a compiler error about a pointer, you are seeing the inheritance of 1973. The question worth carrying is always the same: what here depends on the machine and what depends on the program?"
+    }
+  ],
+  "pre-processador-e-macros": [
+    {
+      "type": "lede",
+      "text": "Before the compiler sees the first token of your program, another program has already edited the file: it erased comments, copied the contents of every header into the text, replaced names with snippets and chose which blocks get in. That program is the preprocessor, and it knows nothing about types, scope or functions. Knowing what it does explains half of the C errors that look impossible, from SQR(a + 1) going wrong to the header included twice that breaks the linker."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: constants, repeated files and code that only exists sometimes",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: an automated text editor before the compiler",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a macro and include expander",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: when a build is slow or an error points at the wrong place",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: a small language with a text helper"
+    },
+    {
+      "type": "paragraph",
+      "text": "C was born small on purpose, and a small language has no room for everything. Instead of putting a module system, named constants and conditional compilation inside the compiler, the Unix team put a separate program that rewrote the text before the compiler started. The idea was not new: [assemblers](https://en.wikipedia.org/wiki/Assembly_language) in the 1950s already had macros, and [BCPL](https://en.wikipedia.org/wiki/BCPL) already had GET, which copied one file inside another."
+    },
+    {
+      "type": "paragraph",
+      "text": "The big decision was to keep the helper dumb. It does not understand what a variable is, it does not check types and it does not respect scope: it only recognises lines starting with # and replaces text with text. That simplicity is why it is fast and portable, and also why almost every strange macro bug exists."
+    },
+    {
+      "type": "paragraph",
+      "text": "On 1970s Unix, cpp was a separate program, called by the cc command before the real [compiler](https://en.wikipedia.org/wiki/Compiler). That left marks on the shape of error messages: a compiler message points at the line in the original file, not at the line in the giant text the preprocessor assembled, which is why reading the output of -E is a skill."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1989 the C89 standard froze the behaviour and turned the trick into a contract: the order of the translation phases, the textual scope of macros and the meaning of each directive. What had been an implementation detail became the part of the language you must know to predict what the compiler will receive."
+    },
+    {
+      "type": "paragraph",
+      "text": "Today the preprocessor is still text, and most modern languages decided not to copy the model. Rust has hygienic macros, Go has generate, C++ tries constexpr. Understanding the textual model of C is understanding what those languages tried to fix, and why C did not change: forty years of source compatibility."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/7/78/Hewes_Street%27s_Exit-Only_Turnstile.jpg",
+      "alt": "Exit turnstile at a subway station, with a No entry sign above it",
+      "caption": "The turnstile lets you through once and does not let you back. A header guard does the same to a .h file: the second #include finds the macro already defined and emits nothing.",
+      "credit": "Sunil060902, catraca de saída da estação Hewes Street, domínio público / public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Hewes_Street%27s_Exit-Only_Turnstile.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: four directives and an order of phases"
+    },
+    {
+      "type": "paragraph",
+      "text": "The work of the [preprocessor](https://en.wikipedia.org/wiki/C_preprocessor) happens in phases, and the order matters. First the text is split into logical lines, then comments become spaces, then the directives run, and only then does textual expansion happen. The result has a name: the translation unit, the single file the compiler receives, with no # left."
+    },
+    {
+      "type": "paragraph",
+      "text": "The #include is a literal copy. The preprocessor opens the given file, processes its directives and inserts the result at the point of the line. There is no duplicate check, no namespace: if the same header enters twice, the text enters twice. The header guard exists to stop the second entry, using #ifndef and #define to mark that the file was already processed."
+    },
+    {
+      "type": "paragraph",
+      "text": "The #define has two forms. The object form replaces a name with a text, like MAX with 100. The function macro takes arguments and the body is pasted with the arguments substituted, without parentheses you did not write. In both cases the substitution is textual: the argument goes in raw, which is why ((x) * (x)) works and x * x ruins the sum."
+    },
+    {
+      "type": "paragraph",
+      "text": "The #ifdef, the #ifndef and the #if choose what gets in. They do not evaluate types or variable values: they only check whether a name is defined, or evaluate a constant expression. That is how one file compiles on Linux and on Windows with different sections, and also how a compiler flag changes program behaviour without touching the code."
+    },
+    {
+      "type": "paragraph",
+      "text": "Textual expansion has one rule that avoids infinity: a name is never re-expanded inside its own expansion. If X is X + 1, the result is X + 1, not a loop. That rule, plus a depth limit, is what separates a preprocessor from a real macro language, and it is what the playground in this block implements."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1950",
+          "title": "The assembler macro opens the way",
+          "text": "Assemblers already accepted named snippets that the program pasted into the text before assembling. C inherited the idea and kept it deliberately dumb: text replacement, no types."
+        },
+        {
+          "year": "1967",
+          "title": "BCPL brings GET",
+          "text": "BCPL's GET directive copied one source file inside another. It is the grandmother of #include, and the reason C treats a header as text and not as a module."
+        },
+        {
+          "year": "1973",
+          "title": "cpp becomes a separate program",
+          "text": "Early in the decade, Unix cc called a separate program to strip comments, resolve includes and expand macros. The compiler received only the final text."
+        },
+        {
+          "year": "1989",
+          "title": "The standard freezes the behaviour",
+          "text": "C89 fixes the order of the translation phases and the textual scope of macros. From then on, what was an implementation trick becomes a language contract."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: seeing the expansion with your own eyes"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below defines four macros, one of them wrong on purpose, and uses conditional compilation. Before running it, try to predict the output. The value of BAD_SQR(a + 1) is not nine: it is the result of pasting without parentheses, and seeing that number on screen is worth more than any warning."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\n#define MAX 100\n#define SQR(x) ((x) * (x))\n#define BAD_SQR(x) x * x\n#define DOBRO(x) ((x) + (x))\n#define PRINTA(v) do { printf(\"%s = %d\\n\", #v, (v)); } while (0)\n\n#ifndef LIMITE\n#define LIMITE MAX\n#endif\n\nint main(void)\n{\n    int a = 2;\n    int b = 3;\n\n    PRINTA(MAX);\n    PRINTA(SQR(a + 1));\n    PRINTA(BAD_SQR(a + 1));\n    PRINTA(DOBRO(b));\n    PRINTA(LIMITE);\n\n#ifdef DEPURACAO\n    printf(\"debug on\\n\");\n#else\n    printf(\"debug off\\n\");\n#endif\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output is `MAX = 100`, `SQR(a + 1) = 9`, `BAD_SQR(a + 1) = 5`, `DOBRO(b) = 6`, `LIMITE = 100` and `debug off`. The five appears because the macro without parentheses becomes `2 + 1 * 2 + 1`. The `#v` inside the print macro turns the argument into text, and `do { } while (0)` keeps the macro as a single statement, so it does not break an if without braces."
+    },
+    {
+      "type": "paragraph",
+      "text": "To see the text the compiler really receives, run `gcc -E file.c | less`. You will find the whole of stdio.h at the top and your macros already resolved. It is a file of thousands of lines you never wrote, and it is what the compiler reads. When an error points at a line of a system header, it is because the error is there, not in your file."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from the build to the debugger"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every time a build takes long because you touched a header, the preprocessor is in the middle. It is the reason precompiled headers exist and the reason large systems split public from internal headers: the cost of copying text is proportional to the number of files that include that text."
+    },
+    {
+      "type": "paragraph",
+      "text": "In the debugger the accounting runs the other way. The code you see in gdb is the one in the original file, with macros and includes, but the binary was generated from the expanded text. Understanding the difference avoids the wrong hunt: an extra step inside a macro looks like a single line, and an error inside an include looks like an error in the file that included it."
+    },
+    {
+      "type": "paragraph",
+      "text": "The next block, on types and undefined behaviour, depends directly on this one. Many type traps are born in macros: a value without parentheses that changes sign, a comparison that becomes unsigned because the macro brought a literal with a U. And the separate compilation block closes the circuit: a header declares, a .c file defines, and the preprocessor decides which text reaches the compiler for each unit."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four macros that already cost money"
+    },
+    {
+      "type": "paragraph",
+      "text": "The four traps below appear in production code, not only in exercises. All of them come from the same cause: the preprocessor replaces text without understanding anything."
+    },
+    {
+      "type": "list",
+      "items": [
+        "A function macro with no parentheses in the body or around the arguments. SQR(a + 1) becomes a + 1 * a + 1 and the result changes with no compiler warning.",
+        "An argument with a side effect. MAX(i++, limit) increments i twice, because the body uses the argument twice.",
+        "A header without a guard. The second include duplicates the definition and the linker reports multiple definition, an error pointing at the wrong place.",
+        "A macro ending in a semicolon or skipping do { } while (0). It breaks the if without braces and creates the classic dangling else."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "There is a fifth, subtler trap: giving a [macro](https://en.wikipedia.org/wiki/Macro_(computer_science)) the name of a variable. Since there is no scope, the name is replaced everywhere, including in the variable declaration, and the result is a syntax error that mentions no macro at all. The modern convention is to reserve uppercase for macros, avoid common prefixes, and prefer const, enum and a static function when the text does not need to be textual."
+    },
+    {
+      "type": "paragraph",
+      "text": "Remember the hidden cost: a macro has no type, so the compiler cannot warn about a wrong conversion inside it. Replacing a macro with an inline function or a const almost always improves the error message and the debugger, and it is why modern C offers alternatives for the most common uses."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: expand, include and guard"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground in this block is a small preprocessor with a fixed set of macros and headers. Start with `expand('SQR(a+1)', MACROS)`: the result is `(a+1)*(a+1)`, because the parentheses in the body wrap the whole argument. Now switch to `expand('BAD_SQR(a+1)', MACROS)` and see `a+1*a+1`, the broken version on screen, without compiling anything."
+    },
+    {
+      "type": "paragraph",
+      "text": "Then test the copy and the guard: `preprocess('#include \"ops.h\"\nint a = SQR(3);')` returns the text with `int a = (3)*(3);` and `int ops_version;`. Include the same header twice and the text still has one copy, because the guard defines OPS_H on the first pass. Finally, test `#ifdef DEBUG` without the macro defined and confirm that the block disappears, counted in `skipped`."
+    },
+    {
+      "type": "paragraph",
+      "text": "Close by looking at the detail almost everyone gets wrong: `expand('X', { X: { kind: 'object', body: 'X+1' } })` returns `X+1` and does not loop. The preprocessor does not re-expand a name inside its own expansion. Keep that rule: it is what lets you write a recursive-looking macro without bringing the compiler down, and it is the difference between a toy expander and one that hangs."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "translation unit",
+          "text": "The single text the compiler receives, after every include and every expansion. It is the file you see when you run gcc -E."
+        },
+        {
+          "term": "textual expansion",
+          "text": "Replacing a name with the macro body, with no types and no scope. The argument goes in raw, which is why parentheses in the body matter so much."
+        },
+        {
+          "term": "header guard",
+          "text": "The pair of #ifndef and #define that stops the same file from being processed twice. Without it, a duplicated include becomes a duplicated definition."
+        },
+        {
+          "term": "function macro",
+          "text": "A macro that takes arguments and pastes the body with them substituted. It looks like a function but has no type, no scope and may evaluate the argument more than once."
+        },
+        {
+          "term": "directive",
+          "text": "A line starting with # that runs before compilation, such as include, define, ifdef and endif. It generates no code: it changes the text that will generate code."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Author of C and its preprocessor",
+          "text": "Kept the preprocessor small and textual, a choice that made the compiler cheap and created decades of macro traps."
+        },
+        {
+          "name": "Martin Richards",
+          "years": "1940-",
+          "role": "Creator of BCPL",
+          "text": "BCPL's GET copied source files and inspired the C include, with the same idea of pasted text and no notion of a module."
+        },
+        {
+          "name": "Bjarne Stroustrup",
+          "years": "1950-",
+          "role": "Creator of C++",
+          "text": "Kept include and macros in the inheritance from C and added templates, which try to give types to what macros did by text."
+        },
+        {
+          "name": "ISO/IEC JTC1/SC22/WG14",
+          "years": "1989-",
+          "role": "The international C standard committee",
+          "text": "Has maintained the standard since C89 and fixed the order of the translation phases and the behaviour of directives, turning a trick into a contract."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "C Preprocessor Explained Part 1: #define",
+      "youtubeId": "1AaseFFnVt4"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "The preprocessor is an automated text editor that runs before the compiler. It copies, replaces and chooses, with no understanding of types or scope. Almost every macro bug is born from one of those three operations done blind. When a C error looks impossible, ask the compiler for the text it actually received: gcc -E usually solves the mystery in one screen."
+    }
+  ],
+  "tipos-e-undefined-behavior": [
+    {
+      "type": "lede",
+      "text": "In C the same type can have different sizes on different machines, the sum of two integers can become another number, and an access outside an array can make the whole program vanish from the compiler's logic. None of that is a compiler bug: it is the contract of the language, which promises little and charges a lot when you leave it. This block opens the box of types and undefined behaviour, where C stops being predictable and becomes a bet."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: code that works on your machine and breaks on the next one",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: a type is a contract with the ABI, and undefined is a broken contract",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a type gauge and a trap detector",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: comparing with unsigned, reading a binary or debugging a crash",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: a language that had to fit any machine"
+    },
+    {
+      "type": "paragraph",
+      "text": "When C was created in 1972, the target was the [PDP-11](https://en.wikipedia.org/wiki/PDP-11): 16-bit word, 8-bit byte, 16-bit pointer. The types were born glued to that machine, and the idea that `int` would always be four bytes did not exist yet. When Unix was ported to other architectures, the size of types became each compiler's decision, and the program text had to learn not to count on it."
+    },
+    {
+      "type": "paragraph",
+      "text": "The 1989 [ANSI C](https://en.wikipedia.org/wiki/ANSI_C) standard made a conservative decision that still defines C: instead of fixing sizes, it fixed minimum relations. `char` takes exactly one byte, `short` has at least 16 bits, `int` at least 16, `long` at least 32, and the size order holds. The rest stays with the implementer, which allows the same code to compile for an 8-bit microcontroller and a 64-bit server."
+    },
+    {
+      "type": "paragraph",
+      "text": "The price of that choice showed up in practice. Libraries that assumed a 32-bit `int` broke on 16-bit machines, and programs that wrote structs to disk read garbage on architectures with different alignment. In 1999 the standard added `stdint.h`, with declared-width types such as `int32_t` and `uint64_t`, so that whoever needs an exact size has a name to ask for instead of a guess."
+    },
+    {
+      "type": "paragraph",
+      "text": "The other side of the contract is undefined behaviour. The standard could not require every machine to handle signed overflow, out-of-bounds access or reading an uninitialised variable in one specific way, because that would cost performance on real architectures. So it declared those cases have no defined behaviour: the program loses its obligations, and the compiler loses its restrictions."
+    },
+    {
+      "type": "paragraph",
+      "text": "For decades this stayed in a footnote. From the 2010s on, with aggressive optimisers and a security culture, it became central: compilers started using the assumption that undefined never happens to delete checks, and attacks started exploiting exactly that gap. Today C lives with sanitizers, with `-fno-strict-aliasing` and with proposals to make signed overflow defined, precisely because the bill got high."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/02/EB1911_-_Micrometer_Fig._1%2C_2%2C_3.png",
+      "alt": "Three technical drawings of a micrometer, with the spindle, the scale and the numbered thimble",
+      "caption": "The micrometer measures the same object differently depending on the scale you read. Sizeof does the same with a type: the number only means something together with the machine and the ABI it was measured on.",
+      "credit": "Encyclopædia Britannica, 1911, micrômetro, domínio público / public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:EB1911_-_Micrometer_Fig._1,_2,_3.png"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: promotion, conversion and what the compiler assumes"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first rule is integer promotion. Before any arithmetic, `char` and `short` rise to `int`, because the machine operates on its word and not on one byte. That is why `unsigned char` holding 255 plus 1 gives 256 and not zero: the arithmetic happens in `int`, and `int` holds the result."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second rule is the usual arithmetic conversion. When the two sides have different ranks, the smaller is converted to the larger. When they have the same rank and one is unsigned, the result is unsigned. That is where the classic trap comes from: comparing `-1` with an `unsigned int` turns the `-1` into a huge number, and the comparison that looked true becomes false."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third piece is size, measured by `sizeof`, which returns bytes and not bits, and therefore confuses so many people. The size of a struct is not the sum of its fields: each field starts at an address that is a multiple of its alignment, and the total is rounded up to the largest alignment. Reordering the fields can save memory, and that matters in a structure that appears millions of times."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth piece is strict aliasing. The compiler assumes that two [pointers](https://en.wikipedia.org/wiki/Pointer_(computer_programming)) of different types do not point to the same memory; with that assumption it may load a value once and reuse it after a write through another pointer. Reading a `float` as if it were an `int` through a pointer cast breaks the assumption and produces a result that changes with the optimisation level."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fifth piece is what the compiler does with undefined. If the standard says that overflowing `int` has no defined behaviour, the optimiser may conclude that the overflow never happens and use that to simplify the code around it: delete a comparison, assume a pointer is not null, cut a path. That is optimisation based on undefined behaviour, and it is why the same program behaves differently at `-O0` and `-O2`."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1972",
+          "title": "Types follow the machine",
+          "text": "In original C, char is one byte, int is the PDP-11 word and long is whatever fits. The size is not a promise of the language: it is the compiler's decision for that architecture."
+        },
+        {
+          "year": "1989",
+          "title": "The standard accepts the variation",
+          "text": "C89 does not fix the size of int or long. It fixes minimum relations and leaves the rest to the implementer, which preserves portability without breaking small-machine code."
+        },
+        {
+          "year": "1999",
+          "title": "stdint.h names the size",
+          "text": "C99 adds int8_t, uint32_t and friends, types with a declared width. From then on, whoever needs an exact size has a name to ask for, and whoever does not keeps using int."
+        },
+        {
+          "year": "2010",
+          "title": "The optimiser learns to exploit it",
+          "text": "Compilers start deleting checks based on undefined behaviour, and the subject moves from the footnote of the standard to the centre of the security conversation."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: measure before believing"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below measures sizes, shows the two comparisons that confuse the most and performs an addition with an overflow check. Run it at `-O0` and at `-O2` and compare: the first lines do not change, and that is exactly why they are trustworthy."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <limits.h>\n#include <stdio.h>\n\nstatic int safe_sum(int a, int b, int *out)\n{\n    if (b > 0 && a > INT_MAX - b) {\n        return -1;\n    }\n    if (b < 0 && a < INT_MIN - b) {\n        return -1;\n    }\n    *out = a + b;\n    return 0;\n}\n\nint main(void)\n{\n    int total = 0;\n    unsigned int big = 4000000000u;\n\n    printf(\"char=%zu short=%zu int=%zu long=%zu pointer=%zu\\n\",\n           sizeof(char), sizeof(short), sizeof(int), sizeof(long), sizeof(void *));\n    printf(\"-1 < 0 as int: %s\\n\", (-1 < 0) ? \"yes\" : \"no\");\n    printf(\"-1 converted to unsigned: %u\\n\", (unsigned int)-1);\n    printf(\"(unsigned int)-1 < big: %s\\n\",\n           ((unsigned int)-1 < big) ? \"yes\" : \"no\");\n\n    if (safe_sum(INT_MAX, 1, &total) != 0) {\n        printf(\"signed overflow refused before it happens\\n\");\n    }\n    if (safe_sum(40, 2, &total) == 0) {\n        printf(\"40 + 2 = %d\\n\", total);\n    }\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output shows `char=1 short=2 int=4 long=8 pointer=8`, `-1 < 0 as int: yes`, `-1 converted to unsigned: 4294967295`, `(unsigned int)-1 < big: no` and the two addition lines. The `-1` became the largest possible `unsigned int`, which is why the comparison with four billion is false, the opposite of what reading it in English suggests."
+    },
+    {
+      "type": "paragraph",
+      "text": "The `safe_sum` function does the arithmetic before doing the arithmetic: it checks whether the result would fit, using the limits from `limits.h`. That is the pattern for code that cannot fail, and it is what modern compilers recognise and optimise without deleting the check. Writing the check after the overflow does not help, because the overflow already happened."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from debug to insurance"
+    },
+    {
+      "type": "paragraph",
+      "text": "This block is the key to half of the compiler warnings. When `-Wall` complains about a comparison between signed and unsigned, it points at the usual conversion you just saw. When `-Wconversion` complains about an assignment, it points at a narrowing that may lose bits."
+    },
+    {
+      "type": "paragraph",
+      "text": "In professional work the subject shows up in three shapes: sanitizers (`-fsanitize=undefined,address`), which turn the undefined into a visible error; static analysis tools, which look for the same patterns without running; and code review, which looks at the point where a value comes from outside and is used without a check. All three attack the same target: the path where the program leaves the contract."
+    },
+    {
+      "type": "paragraph",
+      "text": "The inheritance reaches modern languages. [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) replaces the undefined with `panic` or explicit `overflow`, C++ tries to solve part of the problem with `constexpr` and stronger types, and C itself gained proposals to define signed overflow. Understanding the C model is understanding what those languages are trying to fix, and why the fix costs compatibility."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: where the contract is broken"
+    },
+    {
+      "type": "paragraph",
+      "text": "The four traps below are the ones that show up most in real code, and all share the same structure: an assumption the programmer makes and the compiler is not obliged to make."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Overflowing a [signed integer](https://en.wikipedia.org/wiki/Integer_overflow) and assuming it wraps. The standard says it is undefined, and the optimiser may delete the check you wrote afterwards.",
+        "Reading or writing outside the array, including the index equal to the length. The upper bound is exclusive, and the next byte may be another variable or the return address.",
+        "Using memory after free or reading an uninitialised variable. The value may be anything, including a pointer that looks valid and is not.",
+        "Casting a pointer between different types to reinterpret bytes. [Strict aliasing](https://en.wikipedia.org/wiki/Aliasing_(computing)) lets the compiler assume that does not happen, and the result changes with optimisation."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "There is a reading trap worth highlighting: confusing undefined with unspecified. Unspecified is when the standard leaves several valid answers, such as the evaluation order of arguments; the program still has behaviour. Undefined is when the standard imposes nothing, and then anything is allowed, including the program appearing to work on your computer."
+    },
+    {
+      "type": "paragraph",
+      "text": "The practical defence is boring and it works: compile with warnings on, run with a sanitizer in the tests, prefer fixed-width types when the format matters and never write the check after the operation that can fail. None of those measures proves the program correct, but all reduce the chance of undefined slipping through unnoticed until production."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: measure, compare and detect"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground in this block has five functions and no magic. Start with `sizeof('long', 'lp64')`, which returns 8, and `sizeof('long', 'ilp32')`, which returns 4. Same question, two answers, because the ABI is part of the question. Then `promote('char', 'short')` returns `int`, and you see integer promotion without a compiler."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now the point of the block. `arith('int', 2147483647, 1, '+')` returns `ub: true` and no value, because signed overflow has no defined result. Switch to `unsigned int` and the result is 0 with `wrapped: true`: the wrap is defined, and that is why so many libraries use unsigned for hashing. Next, `compare('unsigned int', -1, 0)` returns `gt`, the proof that `-1` became the largest possible value."
+    },
+    {
+      "type": "paragraph",
+      "text": "Close with `analyze`, which follows a pointer's life: `malloc`, `free`, `write` returns a use-after-free finding at step 3, and `index(3, 3)` returns `false` because the bound is exclusive. Those two ideas, lifetime and bound, are the ones that show up most in a sanitizer report. Recognising them in the code you read is the skill this block delivers."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "undefined behaviour",
+          "text": "A situation where the standard imposes no behaviour, such as signed overflow or out-of-bounds access. The compiler may assume it never occurs."
+        },
+        {
+          "term": "integer promotion",
+          "text": "The automatic conversion of char and short to int before arithmetic. It explains why unsigned char plus 1 can give 256."
+        },
+        {
+          "term": "usual arithmetic conversion",
+          "text": "The rule that picks the common type of two operands. When ranks tie and one is unsigned, the result is unsigned, and the negative becomes huge."
+        },
+        {
+          "term": "strict aliasing",
+          "text": "The assumption that pointers of different types do not point to the same memory. It enables optimisation and breaks when you reinterpret bytes through a cast."
+        },
+        {
+          "term": "signed overflow",
+          "text": "A result that does not fit the signed integer. It is undefined, unlike unsigned overflow, which wraps in a defined way."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Author of C",
+          "text": "Let types follow the machine so the compiler could stay small, a decision that guaranteed portability and created the size variation you measure today."
+        },
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Co-author of Unix",
+          "text": "Ported the system between architectures and showed in practice why the size of int cannot be a constant of the language."
+        },
+        {
+          "name": "Chris Lattner",
+          "years": "1978-",
+          "role": "Creator of LLVM",
+          "text": "Built the compilation infrastructure that turned the assumption of undefined behaviour into aggressive optimisation and into a diagnostic tool."
+        },
+        {
+          "name": "ISO/IEC JTC1/SC22/WG14",
+          "years": "1989-",
+          "role": "The international C standard committee",
+          "text": "Wrote the promotion and conversion rules and decided what stays defined, what stays unspecified and what stays undefined."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Advanced C: The UB and optimizations that trick good programmers.",
+      "youtubeId": "w3_e9vZj7D8"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "A type in C is a contract with the ABI, not a promise of size. Undefined behaviour is a broken contract, and the compiler is allowed to assume you never break it. That is why the same program can work at -O0 and vanish at -O2. Measure with sizeof, prefer declared-width types when the format matters and write the check before the arithmetic, not after."
+    }
+  ],
+  "compilacao-separada": [
+    {
+      "type": "lede",
+      "text": "In C there are no modules. There are files, and each file is compiled alone, without knowing what the others contain. What connects the parts is a contract written in headers and a table of names the linker walks at the end. Understanding that separation explains why the compiler accepts a program that will not link, why a header without a guard produces a multiple definition and why the most confusing C message arrives after you thought you were done."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: a large program does not fit in one file",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: declare in the header, define in the .c, resolve in the linker",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a toy linker with a symbol table",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: in the link error the compiler never saw",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: a system too large for one file"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first [Unix](https://en.wikipedia.org/wiki/Unix) fit in a few assembly files, but the C kernel passed a few thousand lines and could no longer be a single file. The solution came with the compiler: compile each file separately, produce an object file with the code and a list of names, and join everything at the end with a program called the linker, ld."
+    },
+    {
+      "type": "paragraph",
+      "text": "The division of responsibility became clear in 1973. The header says what exists and what the signature is; the .c file says how it works. Whoever includes the header knows how to call the function, and the compiler checks the call against the declaration. If the body lives somewhere else, the compiler cannot know: it trusts the declaration."
+    },
+    {
+      "type": "paragraph",
+      "text": "The cc command hid the whole sequence, but it was always there: preprocess, compile, assemble and link. The executable came out as a.out, short for assembler output, and the name survived so well that it became a joke among programmers. When something did not link, the message came from ld and not from the [compiler](https://en.wikipedia.org/wiki/Compiler), which is why the vocabulary changes halfway through the build."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1976 Stuart Feldman wrote make to solve the obvious side effect: if each file is compiled alone, changing a header requires recompiling everyone that includes it. The dependency rule between files became part of the craft, and the Makefile became as important as the code."
+    },
+    {
+      "type": "paragraph",
+      "text": "The 1989 standard gave a name to what already happened: the translation unit is the text of one file after the preprocessor, and that is what the compiler sees at a time. Two units do not know each other; the linker is the only one that sees all of them, and only through the names each one exports."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/IBM_card_storage.NARA.jpg/1280px-IBM_card_storage.NARA.jpg",
+      "alt": "A huge warehouse of punched-card boxes stacked to the ceiling, seen from a mezzanine",
+      "caption": "Thousands of card boxes, each with its label. A C project looks like this: each .o file is a closed box, and the linker only knows the names written on the label, not what is inside.",
+      "credit": "National Archives and Records Administration, depósito de cartões perfurados, domínio público / public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:IBM_card_storage.NARA.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: symbols, sections and the table that resolves everything"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every object file carries three things: the sections with code and data, the symbol table with the names it defines and the names it needs, and the relocations, which say where an address still has to be filled in. The compiler does not know where the function will live in the final memory, so it leaves a hole and an annotation and moves on."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [linker](https://en.wikipedia.org/wiki/Linker_(computing)) does its work in three passes. First it gathers the objects and libraries, builds a single symbol table and refuses a name exported by two files. Then it resolves references: every pending name needs exactly one definition, or it becomes an unresolved reference. Finally it assigns addresses, fills the relocations and writes the executable."
+    },
+    {
+      "type": "paragraph",
+      "text": "The word static changes the game. On a file-level variable or function it gives internal linkage: the symbol exists in the object, but is not exported, and another file cannot refer to it. That is how two files can each have their own helper without colliding, and also why a static function cannot be called from outside, even with the declaration in the header."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Libraries](https://en.wikipedia.org/wiki/Library_(computing)) come in as files of objects. The .a is a pack of .o files with an index of names, and the linker pulls only the members that resolve a pending symbol, in the order they appear on the command line. That order explains the classic error of a library placed before the object that uses it: when the linker walks it, there is nothing pending for it to resolve yet."
+    },
+    {
+      "type": "paragraph",
+      "text": "When the program is loaded the work continues: dynamic linking resolves shared library names at run time, and the loader maps the sections. The model is the same, with one more step. Understanding the static model is what lets you read the dynamic error, which is usually the same unresolved reference, only discovered later."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1971",
+          "title": "cc compiles and links in one command",
+          "text": "On Unix, the cc command called the preprocessor, the compiler, the assembler and the linker in sequence. The executable came out as a.out, from assembler output, and the habit stuck."
+        },
+        {
+          "year": "1973",
+          "title": "Header and .c file split",
+          "text": "With the kernel split into dozens of files, the header became the public contract of each module and the .c became the implementation. The compiler started building one unit at a time."
+        },
+        {
+          "year": "1976",
+          "title": "make organises recompilation",
+          "text": "Stuart Feldman writes make so the world is not recompiled on every change. The rule is simple: if the header changed, whoever includes it must be rebuilt."
+        },
+        {
+          "year": "1995",
+          "title": "ELF replaces a.out",
+          "text": "The ELF format becomes standard on Linux and commercial systems, with named sections instead of the old a.out. The symbol and relocation model stays the same as in 1973."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: declare, define and link"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below fits in one file, but is written as if it were a project of three: the top block is what would go into the header, the middle part is the implementation with a static variable, and main is the consumer. Compile, run, and then imagine the split into files, which is what the commands below do."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n\n/* contador.h: the contract any file may include */\nint contador_somar(int delta);\nint contador_valor(void);\n\n/* contador.c: the implementation, with the variable hidden from outside */\nstatic int total = 0;\n\nint contador_somar(int delta)\n{\n    total += delta;\n    return total;\n}\n\nint contador_valor(void)\n{\n    return total;\n}\n\nint main(void)\n{\n    printf(\"add 3: %d\\n\", contador_somar(3));\n    printf(\"add 4: %d\\n\", contador_somar(4));\n    printf(\"value: %d\\n\", contador_valor());\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output is `add 3: 3`, `add 4: 7` and `value: 7`. The variable `total` appears in no exported symbol: it is internal to the file, which is why two modules can each have their own `total` without conflict. The two functions are exported, and the header is the promise that they exist."
+    },
+    {
+      "type": "code",
+      "language": "sh",
+      "code": "# each file becomes an object: the compiler checks, the linker resolves\ngcc -c contador.c -o contador.o\ngcc -c main.c -o main.o\n\n# here the two objects become one program\ngcc contador.o main.o -o programa\n\n# the symbol table of each object: T defined, U pending\nnm contador.o\nnm main.o\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The `nm` shows `T contador_somar` and `T contador_valor` in the first object, with a lowercase `t` for the internal `total`, and `U contador_somar` in the second, U for undefined. If you remove `contador.o` from the link line, the linker complains about `contador_somar`, not the compiler: the declaration was there, the definition was not. That distinction between compile error and link error is half of C diagnosis."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from the error to build time"
+    },
+    {
+      "type": "paragraph",
+      "text": "This block explains the shape of C projects. A directory with `include/` and `src/` is the physical translation of the split between contract and implementation. A public header is what the consumer may include; an internal header is what must not leak. When a project grows and someone proposes moving a header, they are discussing exactly what a contract is."
+    },
+    {
+      "type": "paragraph",
+      "text": "It also explains build time. The compiler works per unit, so parallel compilation is natural, and the bottleneck becomes the number of files that include a header that changed. Precompiled headers, incremental builds and dependency separation are answers to the same problem, and all assume you know what a translation unit is."
+    },
+    {
+      "type": "paragraph",
+      "text": "The inheritance shows in every compiled language. The [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)), Go and C++ linkers resolve the same symbols with the same rules; the multiple definition error exists in all of them. Even JavaScript had the problem when it gained modules: two files declaring the same name in global scope is the same collision, solved with module scope instead of static."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: errors the compiler never sees"
+    },
+    {
+      "type": "paragraph",
+      "text": "The four traps below appear in practically every C project that grows past a few files, and all have the same cause: the compiler trusts the declaration and leaves the final check to the linker."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Defining the same function in two files and getting multiple definition. The cause is usually a function written in the header instead of merely declared.",
+        "Declaring a function and never defining the body, which produces undefined reference at the end of the link, when half the build is done.",
+        "Writing static in the header and expecting another unit to use the function. The linkage is internal, and the symbol never leaves the file.",
+        "Placing the library before the object on the command line. The linker walks in order and, when it sees the library, has no pending reference to resolve yet."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "There is also the silent trap: declaring a function with one signature in the header and defining it with another in the file. With no visible prototype in the defining unit, the compiler accepts both versions and the program calls the wrong one at run time. Hence the practical rule of including the header itself in the file that implements it."
+    },
+    {
+      "type": "paragraph",
+      "text": "The defence is structural, not heroic: one header per module, the .c including its own header, declarations always with a full prototype, static for what is not a contract and one library per dependency, in the right order. None of those rules is sophisticated, and all of them save hours of reading linker messages."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: building the symbol table by hand"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground in this block takes units and returns what the linker would see. Start with `symbols(UNITS.staticX)`: the result has `defined` with `x`, `internal` with `helper` and `used` with `helper`. The helper function exists but is not exported, and that is what the internal field records."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now join two units that define `helper` and see the error: `link([UNITS.helperA, UNITS.helperB])` returns `multiple definition: helper`. Replace the second with `mainDecl`, which declares and calls `helper`, and the link passes, with `symbols.helper` pointing at `helper_a.c`. Join `staticX` with `mainDecl` and the error changes to `undefined reference: helper`: the definition exists but is invisible."
+    },
+    {
+      "type": "paragraph",
+      "text": "Close with the variables: `extern int contador;` in one unit and `int contador = 0;` in another link without error, and the symbol points at whoever defined it. Two definitions, even identical, collide. It is the same rule as the card catalogue on the cover: one card per name, and the linker does not ask what is written inside, only the name on the tab."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "symbol",
+          "text": "A name a unit exports or needs. The linker works only with names, not with the content of the functions."
+        },
+        {
+          "term": "internal linkage",
+          "text": "What the static keyword gives a file-level function or variable: the symbol exists in the object but is invisible to other units."
+        },
+        {
+          "term": "symbol table",
+          "text": "The list of defined and pending names of an object. It is what nm shows, with T for defined and U for undefined."
+        },
+        {
+          "term": "object file",
+          "text": "The result of compiling one unit: code and data sections, a symbol table and relocations to fill in."
+        },
+        {
+          "term": "unresolved reference",
+          "text": "A name used and not defined in any unit or library. The error appears at link time, after the compiler approved everything."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Co-author of Unix",
+          "text": "Took part in the design of cc and ld, at the time when compiling and linking became a sequence of separate programs called by one command."
+        },
+        {
+          "name": "Bell Labs",
+          "years": "1925-",
+          "role": "The lab of Unix and C",
+          "text": "Had to split a large kernel into files and created, in practice, the header-plus-file model the world still uses."
+        },
+        {
+          "name": "GNU Project",
+          "years": "1983-",
+          "role": "Authors of binutils and gcc",
+          "text": "Standardised the free linking tools, with ld, ar and nm, and made the object and library format part of everyday C work."
+        },
+        {
+          "name": "LLVM",
+          "years": "2003-",
+          "role": "Modern compilation infrastructure",
+          "text": "Reimplemented compiler, linker and object format as reusable libraries, with the same symbol model created in the 1970s."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "The Optimizer, Makefiles, Separate Compilation, #Include in C++",
+      "youtubeId": "9b8__aO37e4"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "In C each file is compiled alone and only the linker sees the whole. A header declares, a .c defines, static hides and the linker resolves by name. Almost every link error is one of those four ideas contradicted. When the message comes from ld, stop looking for a syntax error: look for whoever should have defined that name."
+    }
+  ],
+  "c-arquivos-e-io": [
+    {
+      "type": "lede",
+      "text": "To Unix, almost everything is a file: disk, keyboard, terminal, pipe, socket. What changes is the name in the process table, not the operation. That simple decision explains why `cat file | grep error > out.txt` works, why `printf` output disappears when the program crashes and why mixing `printf` with `write` scrambles the order. This block opens the path between your program and the kernel, one byte at a time."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: a different API for every device",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: an integer pointing at a stream of bytes",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a simulator of descriptors and buffers",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: when debugging lost output or swapped order",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the same call for everything"
+    },
+    {
+      "type": "paragraph",
+      "text": "In systems before [Unix](https://en.wikipedia.org/wiki/Unix), every device had its own interface: reading from tape was one call, reading from disk another, writing to the terminal a third. Unix chose the opposite and made a bet that looked simplistic: everything is a file, and the program talks to the kernel through an integer called a file descriptor."
+    },
+    {
+      "type": "paragraph",
+      "text": "The number is not the device: it is an index in the process's table of open files. Opening a file returns the lowest free number, which is why standard input, standard output and standard error get 0, 1 and 2 in every process. The shell does not need to know the program to [redirect](https://en.wikipedia.org/wiki/Redirection_(computing)): it swaps what sits at that table position before executing."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second layer came later, when it became clear that one system call per character was too expensive. The standard library created FILE*, an object in user space with its own buffer: your program writes to the buffer, and the buffer talks to the kernel in large blocks. Speed was gained and immediate synchrony between what you wrote and what the system received was lost."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1988 [POSIX](https://en.wikipedia.org/wiki/POSIX) described the contract: the call names, the three standard descriptors, the redirection behaviour and what happens when the descriptor is invalid. What had been a laboratory habit became the base of every [operating system](https://en.wikipedia.org/wiki/Operating_system) in the family, including the ones you use without noticing, such as the router and the phone."
+    },
+    {
+      "type": "paragraph",
+      "text": "The inheritance is in every language. Python's `open` returns an object wrapping a descriptor; `print(flush=True)` exists for the same reason as `fflush`; Linux's `epoll` waits on descriptors; Go's `net.Conn` is a descriptor with methods. Whoever understands the Unix model reads those APIs as variations of one design, not as separate inventions."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Gifford%2C_IL_silo_and_grain_elevator.jpg/1280px-Gifford%2C_IL_silo_and_grain_elevator.jpg",
+      "alt": "Two grain silos beside a dirt road, one metal and one concrete, under a blue sky",
+      "caption": "The silo stores what arrived at once and releases it at the pace of consumption. The FILE* buffer does the same: it accumulates bytes to exchange with the kernel in large blocks instead of one call per character.",
+      "credit": "TheTechnician27, silos de grãos em Gifford, Illinois, CC0 / CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Gifford,_IL_silo_and_grain_elevator.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: what happens between your printf and the disk"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first piece is the stream of bytes. `read` and `write` know nothing about lines, fields or text: they take a descriptor, a pointer to a block of memory and a count. What the kernel returns is how many bytes went through, and that number may be smaller than requested, which forces every serious piece of code to repeat the operation in a loop."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second piece is the system call. Each `write` crosses the boundary between your process and the kernel, with a context switch and a permission check. It is expensive compared to an addition, which is why nobody writes to disk byte by byte. The buffer exists to turn thousands of small calls into a few large ones."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third piece is the FILE* buffer. It lives in your process memory and holds what has not been sent yet. `fflush` forces the dump, `fclose` dumps and closes, and normal program exit dumps everything. If the program aborts, the buffer is lost: that is why the last log line disappears exactly in the crash you wanted to investigate."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth piece is the buffering policy, which changes with the destination. On a terminal, output is usually line buffered, and you see the text as soon as you write a newline. In a file or pipe, it is block buffered, and the text only appears when the buffer fills. The same program behaves differently depending on the destination, which confuses many people when running with and without redirection."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fifth piece is the reused descriptor. Closing 3 and opening another file returns 3 again, because the kernel always picks the lowest free one. If some code kept the old number, it now writes to the new file without noticing. It is the file version of a dangling pointer, and the symptom is data appearing in the wrong place."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1971",
+          "title": "File, terminal and device in the same call",
+          "text": "Unix treats everything as a file: the same read and write serve disk, keyboard and tape. The descriptor is an integer that indexes the process's table of open files."
+        },
+        {
+          "year": "1972",
+          "title": "Zero, one and two are reserved",
+          "text": "Every process is born with three descriptors open: 0 for input, 1 for output and 2 for error. That is why the shell can redirect before the program starts."
+        },
+        {
+          "year": "1973",
+          "title": "stdio puts a buffer in the path",
+          "text": "Still early in the decade, the standard library gains FILE*, with its own buffer, to avoid paying one system call per character. The price is output stuck until the buffer fills or until fflush."
+        },
+        {
+          "year": "1988",
+          "title": "POSIX fixes the contract",
+          "text": "The POSIX standard describes open, read, write, close, the 0, 1 and 2 descriptors and the redirection behaviour, turning a Unix habit into a system contract."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: two paths to the same file"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below writes to the same file by two paths: through the FILE* macro and straight through the descriptor, with a dump in between. Compile, run and look at the file produced. Then remove the `fflush` and run again: the order flips, and you see the problem in practice without having to trust the explanation."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <unistd.h>\n\nint main(void)\n{\n    FILE *out = fopen(\"saida.txt\", \"w\");\n    if (out == NULL) {\n        return 1;\n    }\n\n    fputs(\"A: from FILE*\\n\", out);\n    fflush(out);\n\n    if (write(fileno(out), \"B: from write\\n\", 15) < 0) {\n        return 1;\n    }\n\n    fclose(out);\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The file ends with `A: from FILE*` and then `B: from write`, because the dump happened before the direct write. Without the `fflush`, the `write` reaches the kernel first and the FILE* content goes later, on `fclose`, producing the inverted order. Nothing in the program changed meaning: only the arrival order changed."
+    },
+    {
+      "type": "code",
+      "language": "sh",
+      "code": "# build and run\ngcc -Wall -Wextra -std=c11 programa.c -o programa\n./programa\ncat saida.txt\n\n# the same program, looking at the system calls\nstrace -e trace=write ./programa\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "`strace` shows the two paths apart: one large `write`, which came from the buffer, and a 15-byte `write`, which came from the descriptor. Run with the output redirected to a file and the sizes change, because the buffering policy changes with the destination. It is the difference between seeing the program and seeing what the program asks the kernel."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from the pipe to the vanishing log"
+    },
+    {
+      "type": "paragraph",
+      "text": "This block closes the C part of the field and opens the process part. A pipe is not a new object: it is a pair of descriptors, one to read and one to write, and the shell only connects the output of one process to the input of the other. When you write `cat file | grep error`, `cat` gets descriptor 1 pointing at the pipe, and nothing in its code needs to know."
+    },
+    {
+      "type": "paragraph",
+      "text": "A programmer's daily life is made of symptoms from this block: the log that does not appear before the crash, the output out of order when libraries are mixed, the program that works on the terminal and hangs when output goes to a file, the half-written file because `fclose` was missing. They all share one root, and they are all diagnosed by looking at descriptors and buffers."
+    },
+    {
+      "type": "paragraph",
+      "text": "The inheritance reaches modern languages and tools. Every web server is a loop over [descriptors](https://en.wikipedia.org/wiki/File_descriptor); every logging system has a dump policy; every integration test that compares output has to deal with buffering. Knowing that a layer sits between `printf` and the disk is what lets you choose between trusting the buffer and forcing the dump."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: when order and time deceive"
+    },
+    {
+      "type": "paragraph",
+      "text": "The four traps below appear in production code with discouraging frequency, and all come from forgetting that a layer sits between what you wrote and what the system received."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Mixing `printf` with `write` on the same descriptor and assuming the order in the code is the order in the output. The buffer can invert everything.",
+        "Ignoring the return of `fopen`. A null pointer used in `fputs` crashes the program, and the real error was permission or path.",
+        "Using the descriptor after `fclose` or `close`. The number may have been reused by another open, and the write goes to the wrong file.",
+        "Assuming `fwrite` reached the disk. It reached the buffer or the kernel cache; only the dump and `fsync` guarantee the data left."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "There is also the text versus binary trap. On Unix there is no difference, and `read` returns the bytes as they are. On systems that translate line endings, opening in text mode can alter the content, and the same file read on two systems appears with different sizes. When the format matters, binary mode is the rule."
+    },
+    {
+      "type": "paragraph",
+      "text": "The defence is simple and boring: pick one path per file, prefer the standard library and dump at the points where order matters, check every open return and close at the end. If you must mix, dump first. None of those rules is advanced, and all of them save the lost afternoon chasing a log line that never arrived."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: order, open and fill the buffer"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground in this block simulates descriptors and buffers. Start with the order: `write`, then `printf`, then `fflush`, then another `write` produces `ABC`. Remove the `fflush` and the output becomes `ACB`, because the `printf` stays in the buffer until `fclose`. It is the same experience as the C program, without compiling."
+    },
+    {
+      "type": "paragraph",
+      "text": "Then look at the table. `simulate([]).fds` already has 0, 1 and 2 taken by `stdin`, `stdout` and `stderr`, and the first `fopen` returns 3. Close 3 and open another file: 3 comes back, because the kernel picks the lowest free one. Finally, `simulate` with three `printf` calls of one hundred characters dumps by itself when the 256-byte buffer fills, and the output already has 300 bytes before any `fflush`."
+    },
+    {
+      "type": "paragraph",
+      "text": "Close on the errors, which are part of the model: `write` on descriptor 9 returns `bad file descriptor: 9`, `fopen` of a missing file returns `no such file`, and `fwrite` on an already closed FILE* returns `not a buffered stream`. Those three names are what you will find in the real system's `errno`. Recognising them in the report is half the diagnosis."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "file descriptor",
+          "text": "An integer indexing the process's table of open files. Zero, one and two are standard input, output and error."
+        },
+        {
+          "term": "stream of bytes",
+          "text": "What read and write carry: bytes with no type, no line and no field. The code above gives shape to the content."
+        },
+        {
+          "term": "buffer",
+          "text": "A memory area that accumulates data to exchange with the kernel in large blocks. It explains why output may be delayed."
+        },
+        {
+          "term": "system call",
+          "text": "A request from the process to the kernel, such as open, read, write and close. Each one crosses the boundary and costs more than an ordinary operation."
+        },
+        {
+          "term": "flush",
+          "text": "Dumping the buffer into the descriptor. It happens on fflush, on fclose and on normal program exit, but not on a crash."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Co-author of Unix",
+          "text": "Helped decide that file, terminal and device would share the same call, the base of the descriptor model."
+        },
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Author of C and stdio",
+          "text": "Wrote the input and output library that put a buffer between the program and the kernel, with the ordering price you saw in step 3."
+        },
+        {
+          "name": "IEEE POSIX",
+          "years": "1988-",
+          "role": "Standardiser of the calls",
+          "text": "Described open, read, write, close and the three standard descriptors, turning the Unix habit into a portable contract."
+        },
+        {
+          "name": "The Open Group",
+          "years": "1996-",
+          "role": "Maintainer of the specification",
+          "text": "Still publishes the POSIX specification and the manual pages that define the expected behaviour of each call."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "What's behind a file descriptor in Linux? Also, i/o redirection with dup2.",
+      "youtubeId": "rW_NV6rf0rM"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "Unix made everything a stream of bytes behind an integer, and the standard library put a buffer in the path. That gives speed and takes away synchrony. When order matters, dump; when the data must be on disk, sync; when the program crashes, remember that the last line may have died in the buffer. A descriptor is an address, a buffer is a promise."
+    }
+  ],
+  "c-processos-e-pipes": [
+    {
+      "type": "lede",
+      "text": "In the early 1970s, joining two programs on Unix took plumbing work. The first wrote to a temporary file, the second read that file, and someone had to delete the mess afterwards. The idea that fixed it fits on a manual page and changed the way we program: a process can become two with `fork`, each half can swap programs with `execve`, and a byte channel called `pipe` connects one program's output to the other's input. This block opens the pipe."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: joining two programs needed a temp file and manual glue",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: fork duplicates, execve swaps the image, pipe joins the ends",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a simulated pipeline with a descriptor table",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: when reading a shell script or hunting a process that never ends",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from temporary file to byte channel"
+    },
+    {
+      "type": "paragraph",
+      "text": "[Unix](https://en.wikipedia.org/wiki/Unix) in its first edition, in 1971, already had the two calls that today look like one: `fork` and `exec`. One duplicates the process, the other replaces the program it runs. Kept apart, they give the program a chance to set the table before serving: open files, wire descriptors, choose arguments."
+    },
+    {
+      "type": "paragraph",
+      "text": "What was missing was the channel. Without it, the shell handled `ls | wc -l` with a temporary file: run `ls` with output redirected to a name under `/tmp`, wait for it to finish, run `wc` reading that name, delete the file. It worked, but every new link between two programs was a small project, and the text crossed the disk on the way."
+    },
+    {
+      "type": "paragraph",
+      "text": "The proposal came from [Douglas McIlroy](https://en.wikipedia.org/wiki/Douglas_McIlroy) in a 1964 memo: programs should connect like garden hoses, with an output end that fits the input end of the next one. Ken Thompson implemented the idea in Unix in 1973, and the 1974 paper about the system already described `pipe` as part of the interface. [POSIX](https://en.wikipedia.org/wiki/POSIX) turned the design into a contract in the 1980s, and that contract is what your shell uses today."
+    },
+    {
+      "type": "paragraph",
+      "text": "The consequence is cultural before it is technical. If connecting is cheap, the right program is the smallest one that does a single thing: one lists, one filters, one counts. `wc` does not need to read directories, and `ls` does not need to count lines. Both speak the same language, a stream of bytes, and the [filter](https://en.wikipedia.org/wiki/Filter_(software)) becomes the default shape of a program."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: four calls and one table"
+    },
+    {
+      "type": "paragraph",
+      "text": "`fork` duplicates the calling process. The child gets a copy of memory, a copy of the descriptor table and a new PID; the parent gets the child's PID. Inside the child, `fork` returns zero; inside the parent, it returns the child's number; on failure it returns minus one and nothing was created. The memory copy is not physical at first: the kernel marks pages as shared and copies only when someone writes, the copy-on-write trick that saves time and memory."
+    },
+    {
+      "type": "paragraph",
+      "text": "`execve` does the opposite: it creates no process, it replaces the current process image with the program you named. The PID stays the same, open descriptors stay open, and the old stack disappears. If `execve` succeeds it never returns; if it fails it returns minus one and the process keeps running, which explains the `perror` right after the call in the step 3 code."
+    },
+    {
+      "type": "paragraph",
+      "text": "`waitpid` is the third piece. The parent has to collect the child's status, otherwise the finished child stays in the process table as a zombie process, waiting for someone to read its exit code. The `status` value is not the number the program returned: it is a bit packet that `WIFEXITED` and `WEXITSTATUS` decode."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth piece is the [file descriptor](https://en.wikipedia.org/wiki/File_descriptor) table. Each file descriptor is an integer that indexes the process table, and each process has its own, numbered from zero: 0 is standard input, 1 is standard output and 2 is standard error. The number points to a system-wide open file description that holds the offset and the access modes. `dup2` copies one slot onto another, which is why `dup2(fds[1], 1)` sends the child's `printf` into the channel without the program knowing."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Pipeline.svg/1280px-Pipeline.svg.png",
+      "alt": "Diagram of a pipeline with three processes joined by two channels, each arrow showing the direction of the bytes",
+      "caption": "Three stages, two channels. The drawing holds for any pipeline: the only difference between `ls | grep x | wc -l` and a real pipe is the name on each box.",
+      "credit": "XcepticZP e TuukkaH, diagrama de pipeline, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Pipeline.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1964",
+          "title": "The garden hose memo",
+          "text": "McIlroy proposes that programs connect through input and output ends, like garden hoses, instead of every pair inventing its own file format."
+        },
+        {
+          "year": "1971",
+          "title": "fork and exec already apart",
+          "text": "The first edition of Unix has the two calls distinct: a program can arrange descriptors between the duplication and the image swap."
+        },
+        {
+          "year": "1973",
+          "title": "The pipe enters the kernel",
+          "text": "Thompson implements the byte channel in Unix. The shell assembles pipelines with no temporary file, and the disk leaves the path."
+        },
+        {
+          "year": "1988",
+          "title": "The design becomes a standard",
+          "text": "POSIX.1 fixes the semantics of fork, exec, pipe and waitpid, and the same code runs on systems that never saw Bell Labs."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: building the channel by hand"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below does what the shell does in `printf 'unix\\n' | wc -c`, with no shell at all. It creates the pipe, calls fork, and in the child it swaps standard input for the read end before running `wc`. In the parent it writes four bytes and closes the write end. `wc` sees end of file when the last write end closes, prints the count and exits."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n#include <sys/wait.h>\n#include <unistd.h>\n\nint main(void)\n{\n    int fds[2];\n    if (pipe(fds) != 0) {\n        perror(\"pipe\");\n        return 1;\n    }\n    pid_t pid = fork();\n    if (pid < 0) {\n        perror(\"fork\");\n        return 1;\n    }\n    if (pid == 0) {\n        if (dup2(fds[0], STDIN_FILENO) < 0) {\n            perror(\"dup2\");\n            _exit(1);\n        }\n        close(fds[0]);\n        close(fds[1]);\n        execlp(\"wc\", \"wc\", \"-c\", (char *)NULL);\n        perror(\"execlp\");\n        _exit(127);\n    }\n    close(fds[0]);\n    const char *texto = \"unix\\n\";\n    ssize_t escrito = write(fds[1], texto, strlen(texto));\n    if (escrito < 0) {\n        perror(\"write\");\n    }\n    close(fds[1]);\n    int estado = 0;\n    if (waitpid(pid, &estado, 0) < 0) {\n        perror(\"waitpid\");\n        return 1;\n    }\n    if (WIFEXITED(estado)) {\n        printf(\"filho terminou com status %d\\n\", WEXITSTATUS(estado));\n    }\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Built with `gcc -Wall -Wextra -std=c11`, the program prints `5` and then `filho terminou com status 0`. The five is `wc -c` counting the four characters of `unix` plus the `\\n`. The zero status is `waitpid` confirming the child exited normally."
+    },
+    {
+      "type": "paragraph",
+      "text": "The order of the `close` calls is not style. The child closes both original ends after `dup2` so no extra copy of the write end survives; the parent closes the read end before writing. If any process forgets a write end open, `wc` never receives end of file and blocks forever."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from shell to container"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every Unix [shell](https://en.wikipedia.org/wiki/Shell_(computing)) is, at this point, a pipeline assembler. `ps aux | grep python | wc -l` is the same sequence of four calls repeated three times, with descriptors swapped in between. When you type `2>&1`, you are doing a `dup2` by hand."
+    },
+    {
+      "type": "paragraph",
+      "text": "The idea survived because the contract is small: bytes in, bytes out, end of file as the only message. A program written in 1975 can join a pipeline with one written yesterday, in any language, because nobody has to share a data structure, only the shape of the stream. It is the same reason a container can join processes from different origins: the kernel provides the channel and each side minds its own business."
+    },
+    {
+      "type": "paragraph",
+      "text": "The limit is real too. A pipe keeps no message boundaries: the reader gets a continuous stream and has to reassemble records itself. On Linux the default buffer is 64 KiB, and when it fills the writer blocks. A badly built pipeline, where each stage waits for the other to finish before starting, hangs without printing anything, and the diagnosis is always the same: find out who is still holding an end open."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four mistakes that show up in every first pipeline"
+    },
+    {
+      "type": "paragraph",
+      "text": "Almost every pipe bug comes from a forgotten end or an assumption about order. The four cases below cover most of what appears in code review and in operating systems exercises."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Leaving the write end open in the process that only reads. The reader never sees end of file and blocks, even after the other side has finished.",
+        "Not calling `waitpid`. The child becomes a zombie and the parent loses the exit code, so the script proceeds as if everything went fine.",
+        "Assuming `execve` returns on success. It only returns on error, and the code after it must end the process with `_exit` so the parent's execution is not duplicated.",
+        "Building the pipeline expecting the first stage to finish before the second starts. Both run at the same time, and a full pipe blocks the writer until the reader consumes."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "There is also the signal case. When the reader closes the channel, whoever tries to write gets `SIGPIPE`, and the default is to terminate the process. That is why `yes | head -1` ends with no visible error: `yes` dies from the signal as soon as `head` closes the end, and the shell only reports the last stage's status."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the pipeline as an execution trace"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground in this block implements a toy shell. `runPipeline` takes a list of stages, creates one pipe per gap, numbers descriptors from 3, and returns three things: the final output, the exit code and a trace with every call in the order it happened. It is the same drawing as the C code, with no kernel and no real processes."
+    },
+    {
+      "type": "paragraph",
+      "text": "Run `runPipeline([{cmd:'echo',args:['unix']},{cmd:'wc',args:['-c']}])` and read the trace: `pipe() -> [3, 4]`, `fork() -> 101`, `dup2(4, 1)`, `close(3)`, `execve(\"echo\")`, `waitpid(101) -> 0`, then the same sequence for the second stage with `dup2(3, 0)`. The first pipe always gets 3 and 4 because descriptors 0, 1 and 2 are already taken."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now add a third stage. The trace shows two pipes, the first at 3 and 4, the second at 5 and 6, and you see why the shell has to close ends: the middle stage reads from 3 and writes to 5, and the other ends stay with whoever does not use them. Replace `wc` with a missing command and the model returns `exit: 127`, the code the shell uses when `execve` fails."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "fork",
+          "text": "Call that duplicates the process. It returns zero in the child, the child's PID in the parent and minus one on error."
+        },
+        {
+          "term": "execve",
+          "text": "Call that replaces the process image with the named program. It keeps the PID and open descriptors and only returns on failure."
+        },
+        {
+          "term": "file descriptor",
+          "text": "Integer that indexes the process's open-file table. Zero, one and two are standard input, output and error."
+        },
+        {
+          "term": "pipe",
+          "text": "One-way byte channel with two ends in the kernel. The writer blocks when the buffer fills, and the reader sees end of file when every write end closes."
+        },
+        {
+          "term": "zombie process",
+          "text": "Child that has exited and whose status has not been collected by the parent with waitpid. It holds a process table entry until collected."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Douglas McIlroy",
+          "years": "1932-",
+          "role": "Author of the pipe idea",
+          "text": "Wrote the 1964 memo that proposed connecting programs like garden hoses and kept arguing for the design until it entered Unix in 1973."
+        },
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Implemented the pipe in Unix",
+          "text": "Turned the proposal into a system call in the third edition of Unix and showed the channel fit the kernel without much code."
+        },
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Co-author of Unix and C",
+          "text": "Wrote the 1974 paper with Thompson that documented pipes, fork and exec, helping fix the interface POSIX later standardised."
+        },
+        {
+          "name": "Bell Labs",
+          "years": "1925-",
+          "role": "Lab where the design was born",
+          "text": "Kept the group that produced Unix, C and the pipe, and distributed the source to universities, which spread the filter model."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Unix Pipeline (Brian Kernighan) - Computerphile",
+      "youtubeId": "bKzonnwoR2I"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "The pipe is a design decision: instead of one program calling another through a function, the two talk through a byte stream the kernel carries. That lets programs that never met be combined, but it charges a price: nobody guarantees the format, and each side must close the ends it does not use. When a pipeline hangs, the right question is not who is slow, but who is still holding the channel open."
+    }
+  ],
+  "malloc-por-dentro": [
+    {
+      "type": "lede",
+      "text": "The message `free(): invalid next size (fast)` is not black magic: someone wrote one byte past the end of a block and damaged the header of the next one. Every pointer returned by `malloc` has a hidden header a few bytes before it, and that header is what keeps the heap coherent. This block takes the allocator apart until you can predict where the next block starts."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: fixed-size memory does not fit variable-size data",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: a header per block, a free list and neighbour merging",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a toy allocator with coalescing",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: when choosing between leaking, corrupting or measuring",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from fixed arrays to an allocation service"
+    },
+    {
+      "type": "paragraph",
+      "text": "A C program declares arrays with a size known at compile time, and for a long time that was enough. When data started arriving from outside, with a size only discovered at run time, the program needed a region that grew on demand. The simplest answer was to reserve a large block and hand out pieces of it, which is exactly what an allocator does."
+    },
+    {
+      "type": "paragraph",
+      "text": "In the early Unix versions, every program carried its own allocation routine, often written by hand. [Doug Lea](https://en.wikipedia.org/wiki/C_dynamic_memory_allocation) published dlmalloc in 1987, a general-purpose allocator that became a reference and was copied into libraries. In 1996, Wolfram Gloger adapted that design for threads and created ptmalloc, which entered [glibc](https://en.wikipedia.org/wiki/Glibc) and became the `malloc` of almost every Linux system."
+    },
+    {
+      "type": "paragraph",
+      "text": "From the 2000s on, allocation stopped being a detail and became a performance decision. jemalloc, by Jason Evans, and tcmalloc, from Google, attacked the problem of many threads allocating at once, with per-thread areas that reduce contention. In 2019, Microsoft published mimalloc with the same concern. The contract is still `malloc` and `free`, but the implementation behind it changed a lot."
+    },
+    {
+      "type": "paragraph",
+      "text": "The pain that survived is the same since the 1970s: the program asks for an amount and receives a block that is almost never exactly that size. The allocator rounds, splits, merges and keeps a record. When the record is lost, the error shows up far from the cause, in a `free` call that has nothing to do with the line that wrote outside the block."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: header, free list and bookkeeping"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [heap](https://en.wikipedia.org/wiki/Memory_management) is a region of the address space that grows in one direction. In the main process, [glibc](https://en.wikipedia.org/wiki/Glibc) uses `sbrk` to raise the data segment limit and, for large requests, uses `mmap` to reserve a separate area. In both cases the returned address is the start of the usable space, and immediately before it sits the block header."
+    },
+    {
+      "type": "paragraph",
+      "text": "That header stores at least two facts: the block size and whether it is free. In glibc the size field also carries state bits, and the size includes the header itself. Because the allocator needs alignment, the request is rounded up to a multiple of 16 on a 64-bit machine, and that is where internal fragmentation is born: you asked for 20 bytes and received 24 or 32, with the difference trapped inside the block."
+    },
+    {
+      "type": "paragraph",
+      "text": "Free blocks are not kept in a queue separate from memory. They stay where they are, and the allocator keeps a free list, a linked structure that joins available blocks by size and by address. When a request arrives, the search walks that list and picks the first block that fits, a strategy known as first fit. If the block is too large, it is split: one part becomes the requested block and the remainder goes back to the list."
+    },
+    {
+      "type": "paragraph",
+      "text": "The problem appears when free memory exists but is chopped into pieces smaller than the request. That is external fragmentation, and no rounding solves it. The defence is coalescing: when a block is freed, the allocator looks at its immediate neighbours and, if they are free, merges the three into one. Without that merge, a program that allocates and frees in a loop ends up with a heap full of holes and no large block left."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Free_List_Diagram.svg/1280px-Free_List_Diagram.svg.png",
+      "alt": "Diagram of a free list, with arrows linking each block to the next and the size field highlighted",
+      "caption": "A free list is not a queue of contiguous memory: it is a linked list that walks the heap and joins the blocks that are available, wherever they are.",
+      "credit": "Guypeter4, diagrama de lista de blocos livres, CC0 / CC0",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Free_List_Diagram.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1987",
+          "title": "dlmalloc becomes a reference",
+          "text": "Doug Lea publishes a general-purpose allocator with headers, a free list and coalescing, a design copied by libraries and by entire courses."
+        },
+        {
+          "year": "1996",
+          "title": "ptmalloc and threads",
+          "text": "Wolfram Gloger adapts dlmalloc for several threads and the code enters glibc, where it became the default malloc on Linux."
+        },
+        {
+          "year": "2005",
+          "title": "The performance race",
+          "text": "jemalloc, by Jason Evans, and tcmalloc, from Google, split areas per thread to reduce contention in concurrent programs."
+        },
+        {
+          "year": "2019",
+          "title": "mimalloc and a new generation",
+          "text": "Microsoft publishes mimalloc, focused on latency and small pages, showing the subject is still open."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: an allocator in 120 lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below implements enough for you to see the design: a static arena of 256 bytes, a 16-byte header, first fit, block splitting and coalescing forwards and backwards. It is not glibc and it is not production code, but it obeys the same rules as a real `malloc`."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stddef.h>\n#include <stdio.h>\n\n#define HEAP_BYTES 256\n#define HEADER 16\n\ntypedef struct bloco {\n    size_t tamanho;\n    int livre;\n} bloco;\n\nstatic _Alignas(16) unsigned char arena[HEAP_BYTES];\n\nstatic bloco *primeiro(void)\n{\n    return (bloco *)arena;\n}\n\nstatic void heap_init(void)\n{\n    bloco *b = primeiro();\n    b->tamanho = HEAP_BYTES - HEADER;\n    b->livre = 1;\n}\n\nstatic void heap_print(const char *rotulo)\n{\n    printf(\"%s:\", rotulo);\n    unsigned char *p = arena;\n    while (p < arena + HEAP_BYTES) {\n        bloco *b = (bloco *)p;\n        printf(\" [%s %zu]\", b->livre ? \"livre\" : \"usado\", b->tamanho);\n        p += HEADER + b->tamanho;\n    }\n    printf(\"\\n\");\n}\n\nstatic void *meu_malloc(size_t pedido)\n{\n    size_t precisa = (pedido + 7u) & ~(size_t)7u;\n    unsigned char *p = arena;\n    while (p < arena + HEAP_BYTES) {\n        bloco *b = (bloco *)p;\n        if (b->livre && b->tamanho >= precisa) {\n            size_t sobra = b->tamanho - precisa;\n            if (sobra >= HEADER + 8u) {\n                bloco *novo = (bloco *)(p + HEADER + precisa);\n                novo->tamanho = sobra - HEADER;\n                novo->livre = 1;\n                b->tamanho = precisa;\n            }\n            b->livre = 0;\n            return p + HEADER;\n        }\n        p += HEADER + b->tamanho;\n    }\n    return NULL;\n}\n\nstatic void meu_free(void *ptr)\n{\n    if (ptr == NULL) {\n        return;\n    }\n    bloco *b = (bloco *)((unsigned char *)ptr - HEADER);\n    b->livre = 1;\n    for (;;) {\n        unsigned char *proximo = (unsigned char *)b + HEADER + b->tamanho;\n        if (proximo >= arena + HEAP_BYTES) {\n            break;\n        }\n        bloco *n = (bloco *)proximo;\n        if (!n->livre) {\n            break;\n        }\n        b->tamanho += HEADER + n->tamanho;\n    }\n    unsigned char *p = arena;\n    while (p < (unsigned char *)b) {\n        bloco *anterior = (bloco *)p;\n        unsigned char *proximo = p + HEADER + anterior->tamanho;\n        if (proximo == (unsigned char *)b && anterior->livre) {\n            anterior->tamanho += HEADER + b->tamanho;\n            b = anterior;\n            p = arena;\n            continue;\n        }\n        p = proximo;\n    }\n}\n\nint main(void)\n{\n    heap_init();\n    heap_print(\"inicio\");\n\n    void *a = meu_malloc(20);\n    void *b = meu_malloc(24);\n    void *c = meu_malloc(32);\n    printf(\"offset a=%zu b=%zu c=%zu\\n\",\n           (size_t)((unsigned char *)a - arena),\n           (size_t)((unsigned char *)b - arena),\n           (size_t)((unsigned char *)c - arena));\n    heap_print(\"depois de 20, 24 e 32\");\n\n    meu_free(b);\n    heap_print(\"livre b\");\n    meu_free(a);\n    heap_print(\"livre a\");\n    meu_free(c);\n    heap_print(\"livre c\");\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output shows the mechanism at work. The first free block has 240 bytes, because 16 went into the header. After `meu_malloc(20)`, the usable block has 24 bytes, and the offsets 16, 56 and 96 show that each next block starts 16 bytes after the end of the previous one. When `b` is freed it becomes a hole in the middle; when `a` is freed too, the two merge into a 64-byte block."
+    },
+    {
+      "type": "paragraph",
+      "text": "Note what the output does not show: the program does not know a header exists. It receives `a`, `b` and `c`, and the allocator computes `(unsigned char *)ptr - HEADER` to get back to the block start. That computation depends on the header being intact. A single byte written at `((char *)b)[24]` lands exactly on the next block's size field."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: where the allocator decides your program"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every program you use has a heap: C++ `new` calls `malloc`, a Python object is a structure allocated in C, the JavaScript engine reserves blocks for each string. When a process grows in memory and never gives it back, the question is rarely about the operating system; it is about who called `malloc` and never called `free`."
+    },
+    {
+      "type": "paragraph",
+      "text": "The choice of allocator changes behaviour. Programs with many threads suffer with a single shared heap, because every allocation fights over the same lock; that is why jemalloc and tcmalloc create per-thread arenas. A small program that allocates and frees all the time may benefit from a simple allocator, with less memory wasted on auxiliary structures."
+    },
+    {
+      "type": "paragraph",
+      "text": "Measuring is part of the job. `valgrind --leak-check=full` shows what leaked, and the address sanitizer shows the byte that crossed the limit. Neither tool guesses the programmer's intent, but both read the same headers this block took apart, which is why they can point at the exact line."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four ways to wreck the heap"
+    },
+    {
+      "type": "paragraph",
+      "text": "The four mistakes below account for most heap corruption reports. All of them share the same signature: the program works for a while and crashes at a point with no obvious relation to the cause."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Forgetting `free`. The block stays marked as used, the process grows and the system starts swapping memory to disk.",
+        "Writing one byte past the end of the block. The neighbour's header is overwritten and the next allocation or free reads an invalid size.",
+        "Freeing the same pointer twice. The block enters the free list twice and can be handed to two different owners.",
+        "Using the pointer after `free`. The block may already have been split and reused, and the write corrupts another object's data."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "There is also the mistake of freeing a pointer that did not come from `malloc`, such as the address of a local variable. The allocator tries to read the memory before the pointer as a header, finds an absurd size and aborts. The message `invalid pointer` is literally that: the size field read makes no sense for the heap."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the allocator as a map"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground in this block exposes `makeHeap`, `myMalloc`, `myFree`, `blocoDe` and `heapMap`. The map prints each block as `L` or `U`, followed by size and offset: `U24@0` is a used block of 24 bytes starting at offset zero. With it, fragmentation stops being an abstract idea and becomes a string you can compare before and after."
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with `makeHeap(256)` and allocate three blocks. The map shows `U24@0 U24@40 L160@80`: the first two blocks are used and the third starts at offset 80, because each block carries 16 header bytes. Free the middle one and the map gains an `L24@40` in its place. Free the first one and the two become `L64@0`, proof that coalescing added both sizes plus one header."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now try to allocate 200 bytes with the heap in that state. The largest free block is the last one, with 160, so the answer is `null`: there is enough free memory in total, but not contiguous. That is external fragmentation in its most concrete form, and the only way out is to free more blocks or ask for a larger heap."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "heap",
+          "text": "Region of the address space used for dynamic allocation, separate from the stack and global data. It grows with sbrk or mmap."
+        },
+        {
+          "term": "block header",
+          "text": "Metadata stored immediately before the returned pointer, with the block size and state. One byte past the block end lands on it."
+        },
+        {
+          "term": "free list",
+          "text": "Linked structure that joins the free blocks of the heap, often split by size class. It is consulted on every allocation."
+        },
+        {
+          "term": "internal fragmentation",
+          "text": "Space lost inside the delivered block, because the request was rounded up for alignment or for a size class."
+        },
+        {
+          "term": "coalescing",
+          "text": "Merging neighbouring free blocks into a larger one at free time, so the heap does not become a patchwork."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Doug Lea",
+          "years": "1946-",
+          "role": "Author of dlmalloc",
+          "text": "Published a general-purpose allocator with headers and a free list in 1987 that became the base of libraries and systems courses."
+        },
+        {
+          "name": "Wolfram Gloger",
+          "years": "1966-",
+          "role": "Author of ptmalloc",
+          "text": "Adapted dlmalloc for several threads and put the code into glibc, where it became the default malloc across much of Linux."
+        },
+        {
+          "name": "Jason Evans",
+          "years": "1975-",
+          "role": "Author of jemalloc",
+          "text": "Built an allocator with per-thread areas to reduce contention, adopted by FreeBSD, Firefox and databases."
+        },
+        {
+          "name": "glibc",
+          "years": "1988-",
+          "role": "Library that hands out the blocks",
+          "text": "Keeps ptmalloc at the centre of the Linux libc and defines, in practice, how malloc and free behave for most programs."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Malloc is NOT Magic: Let's Build it to Learn What's Inside!",
+      "youtubeId": "mYBxnojY-JA"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "`malloc` does not return raw memory: it returns a block with bookkeeping around it, and that bookkeeping is what allows splitting, merging and reuse. The price is that the program now depends on a contract it cannot see. Writing outside the block, freeing twice or forgetting `free` does not break the line you wrote, it breaks the record the allocator keeps. When the error shows up far away, look backwards: the culprit is a few bytes before."
+    }
+  ],
+  "biblioteca-padrao-c": [
+    {
+      "type": "lede",
+      "text": "In C, `strlen` is not a language instruction: it is a function that lives in a library, written by someone else, and you can only call it if you include the right header. The compiler knows `+`, `if` and `sizeof`, but it does not know `printf`. That separation looks like bureaucracy and it is what lets the same text run on a microcontroller and on a server, with different libraries underneath."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: without a library, every program rewrote strings and I/O",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: the standard defines the interface, libc implements it per system",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: safe strlen, strlcpy, snprintf and strtol",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: when choosing snprintf over strcpy, or strtol over atoi",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from an object file to a contract"
+    },
+    {
+      "type": "paragraph",
+      "text": "The B language, which came before C, had no types and no input or output. When Unix started being written in C in the early 1970s, every program still carried its own string and file routines. The library was born as a folder of object files in `/usr/lib`: whoever needed `printf` linked that object into their program."
+    },
+    {
+      "type": "paragraph",
+      "text": "The 1978 book, [The C Programming Language](https://en.wikipedia.org/wiki/C_(programming_language)), documented what already existed and became the de facto specification. In 1989, ANSI C turned the library into a standard: `stdio.h`, `stdlib.h`, `string.h` and `errno.h` became part of the language contract, not of a specific system."
+    },
+    {
+      "type": "paragraph",
+      "text": "[POSIX](https://en.wikipedia.org/wiki/POSIX) added a layer on top, with functions plain C does not have, such as `fork`, `pipe` and `read`. [glibc](https://en.wikipedia.org/wiki/Glibc) implements both layers on Linux; musl does the same with less code; Android uses bionic; embedded systems use newlib or something even smaller. The header is the same, the implementation changes."
+    },
+    {
+      "type": "paragraph",
+      "text": "This split explains a sentence that confuses beginners: C has no input and output. It has a library that offers input and output, and the standard says what each function must do. A program that uses only the language, with no library at all, is called freestanding, and it is what runs on a microcontroller with no operating system."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: the header declares, the library delivers"
+    },
+    {
+      "type": "paragraph",
+      "text": "A header is a promise of a signature. When you write `#include <string.h>`, the compiler learns that `size_t strlen(const char *)` exists, but it generates no code for it: it leaves a pending symbol for the linker. The library brings the function body, which is why the link error appears after compilation."
+    },
+    {
+      "type": "paragraph",
+      "text": "Most of libc is a convenient wrapper over [system calls](https://en.wikipedia.org/wiki/System_call). `printf` formats text in memory and calls `write`; `malloc` calls `brk` or `mmap`; `fopen` calls `open`. The wrapper exists to give portability and buffering, not to hide the system. When the system call fails, libc translates the error number into a constant in `errno`."
+    },
+    {
+      "type": "paragraph",
+      "text": "`strlen` is the clearest example of hidden cost. A C string is an array of bytes with a zero at the end, and no function stores the length anywhere else. That is why `strlen` is O(n): it walks byte by byte until it finds the zero. In Python, `len` of a string is O(1) because the object stores the length; in C, whoever wants O(1) has to store the length alongside."
+    },
+    {
+      "type": "paragraph",
+      "text": "The other consequence is the [NUL](https://en.wikipedia.org/wiki/C_string_handling), and it is where the buffer overflow starts. If the terminator is not there, `strlen` keeps reading past the buffer until it finds a zero by chance. The result is a wrong number, an access outside the block or a failure that only shows up with certain input. Almost every C string bug starts with a terminator that was never written."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Malloc_versus_HeapAlloc.svg/1280px-Malloc_versus_HeapAlloc.svg.png",
+      "alt": "Diagram comparing malloc, from the C library, with HeapAlloc, from the Windows API, with memory blocks on both sides",
+      "caption": "`malloc` is a library function, not a language instruction. On Windows it exists, but underneath it calls another API; on Linux it calls brk or mmap. Your code sees the same signature in both cases.",
+      "credit": "AshishDandekar7, comparativo entre malloc e HeapAlloc, CC0 / CC0",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Malloc_versus_HeapAlloc.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1978",
+          "title": "The book fixes what existed",
+          "text": "Kernighan and Ritchie document printf, malloc and the string functions already circulating in Unix, and the book becomes the reference."
+        },
+        {
+          "year": "1989",
+          "title": "The library enters the standard",
+          "text": "ANSI C standardises stdio, stdlib, string and errno, separating the interface from each system's implementation."
+        },
+        {
+          "year": "1999",
+          "title": "C99 adds snprintf",
+          "text": "The 1999 revision brings snprintf, stdint and new functions, and programmers gain a way to truncate without overflowing the buffer."
+        },
+        {
+          "year": "2011",
+          "title": "C11 removes gets",
+          "text": "The function that took no size leaves the standard, and the lesson stays: a string function with no limit is a security debt."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: measuring what the library promises"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below compares library `strlen` with a hand-written count, shows what `snprintf` does when the destination is small, and reads two numbers with `strtol`, one valid and one that overflows the range. Build it with `gcc -Wall -Wextra -std=c11` and run it with an argument to see truncation happen."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <errno.h>\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nstatic size_t contar_ate_nul(const char *texto)\n{\n    size_t n = 0;\n    while (texto[n] != '\\0') {\n        n += 1;\n    }\n    return n;\n}\n\nint main(int argc, char **argv)\n{\n    const char *nome = argc > 1 ? argv[1] : \"unix\";\n    printf(\"strlen=%zu contagem=%zu\\n\", strlen(nome), contar_ate_nul(nome));\n\n    char destino[8];\n    int escrito = snprintf(destino, sizeof destino, \"%s\", nome);\n    printf(\"snprintf=%d guardado=%zu texto=%s\\n\", escrito, strlen(destino), destino);\n\n    char *fim = NULL;\n    errno = 0;\n    long valor = strtol(\"42abc\", &fim, 10);\n    printf(\"strtol=%ld resto=%s errno=%d\\n\", valor, fim, errno);\n\n    errno = 0;\n    fim = NULL;\n    valor = strtol(\"999999999999999999999\", &fim, 10);\n    printf(\"estouro=%ld errno_erange=%d\\n\", valor, errno == ERANGE);\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "With `./program know-your-cs`, the output is `strlen=12 contagem=12`, `snprintf=12 guardado=7 texto=know-yo`, `strtol=42 resto=abc errno=0` and `estouro=9223372036854775807 errno_erange=1`. The twelve from `snprintf` is the length the string would need; the seven is what actually fit, including the terminator."
+    },
+    {
+      "type": "paragraph",
+      "text": "Notice the `errno = 0` before each `strtol`. The library only writes to `errno` when it fails, so an old value can make you think the current call failed. And notice the `resto`: `strtol` stops at the first non-digit and returns the pointer, which lets you tell `42` from `42abc` without guessing."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: where libc shows up without you seeing it"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every C or C++ program you use is linked to a libc. When the program is dynamic, the library sits in a `.so` file loaded at startup; when it is static, the code is copied into the executable and the binary grows. The choice changes size, startup speed and dependence on the system version."
+    },
+    {
+      "type": "paragraph",
+      "text": "The languages above it depend on it too. CPython is a C program that calls `malloc`, `fwrite` and `strlen` all the time; Node loads the system libc; Rust can use libc or its own implementation. When you see an allocation error in Python, what failed was the libc below."
+    },
+    {
+      "type": "paragraph",
+      "text": "Portability, here, is a two-way street. The same code builds on Linux, macOS and Windows because the interface is the same, but the details change: the size of `long`, the `%zu` format, the `strerror` message. A program that assumes glibc is not portable, even if it only uses standard functions."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four functions the standard already condemned"
+    },
+    {
+      "type": "paragraph",
+      "text": "The standard library carries 1970s decisions that the industry spent decades correcting. The four traps below are the ones that show up most in legacy code and in review exercises."
+    },
+    {
+      "type": "list",
+      "items": [
+        "`gets` takes no destination size and has no way to avoid a buffer overflow. It was removed in C11; use `fgets`, which takes the limit.",
+        "`strcpy` and `strcat` copy up to the NUL without knowing what fits. Prefer `snprintf` or `strlcpy`, which take the size and always terminate the string.",
+        "`sprintf` formats with no limit. `snprintf` returns the length that would have been written, so you can detect truncation instead of finding out later.",
+        "`atoi` cannot tell zero from error and does not warn when the number does not fit. `strtol` returns the remainder and uses `errno` to signal overflow."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "There is also a misreading of the standard: assuming `errno` is an ordinary global variable. In practice it is a macro that reaches a per-thread value, which is why two threads do not fight over the same error. If your code stores the address of `errno` in an `int *`, it stops compiling on platforms where the macro is not a simple lvalue."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the library as an executable model"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground in this block reproduces the four functions in JavaScript, with strings modelled as zero-terminated byte arrays. `myStrlen` returns minus one when it finds no terminator; `myStrlcpy` reports how many bytes the source needed; `snprintfSafe` returns the length that would have been written; `parseIntSafe` separates value, remainder and range error."
+    },
+    {
+      "type": "paragraph",
+      "text": "Run `myStrlcpy` with an 8-byte destination and source `unix`: the answer is `copiado=4`, `precisa=4`, `truncado=false`. Shrink the destination to 4 and the answer becomes `copiado=3`, `precisa=4`, `truncado=true`, with the fourth byte kept for the zero. That is the difference between a copy that warns and a copy that overflows."
+    },
+    {
+      "type": "paragraph",
+      "text": "Then try `parseIntSafe('12abc')`, which returns `lixo no fim`, and `parseIntSafe('99999999999999999999')`, which returns `ERANGE`. The model has no `errno`, so the error travels in the return object, but the decision is the same `strtol` makes: stop at the first invalid character and signal when the value does not fit."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "libc",
+          "text": "Library that implements the C standard functions and system extensions, such as glibc, musl, bionic and newlib. The compiler declares, it delivers."
+        },
+        {
+          "term": "stdio",
+          "text": "Header and set of buffered input and output functions, such as printf, fopen and fgets. Underneath, it calls read and write."
+        },
+        {
+          "term": "NUL",
+          "text": "Zero byte that ends a C string. Without it, strlen and every string function keep reading past the buffer."
+        },
+        {
+          "term": "errno",
+          "text": "Macro that reaches the error code of the last library call. It must be cleared before the call you want to check."
+        },
+        {
+          "term": "buffer overflow",
+          "text": "Write past the reserved space, caused by a function that takes no limit, such as gets, strcpy or sprintf."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Creator of C and of the first library",
+          "text": "Wrote much of what became stdio and stdlib, and helped fix in the book the contract the standard later adopted."
+        },
+        {
+          "name": "Brian Kernighan",
+          "years": "1942-",
+          "role": "Co-author of the book that became a de facto standard",
+          "text": "Documented the library in use on Unix and turned printf and malloc examples into the vocabulary several generations learned."
+        },
+        {
+          "name": "P. J. Plauger",
+          "years": "1944-",
+          "role": "Implementer of the standard library",
+          "text": "Wrote one of the most used commercial implementations of the C library and a book that explains every standard function, decision by decision."
+        },
+        {
+          "name": "Rich Felker",
+          "years": "1982-",
+          "role": "Author of musl",
+          "text": "Built a small libc compatible with the standard, used in containers and embedded systems, and showed the contract fits in less code."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "C String Library and String Copy Function - strcpy()",
+      "youtubeId": "DOPs6c0f4Ek"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "The standard library is what separates the language from the system. The compiler guarantees syntax, libc guarantees the rest, and the standard guarantees that the rest has the same name everywhere. Understanding that layer changes the review question: instead of asking whether the function exists, you ask what its contract is, what it does when the buffer is small and how it reports failure."
+    }
+  ],
+  "cat-wc-em-c": [
+    {
+      "type": "lede",
+      "text": "`cat` and `wc` are the two programs people cite when they want to prove a Unix tool can be small. The first copies bytes from files to the output, the second counts lines, words and bytes. Together they fit in fewer than two hundred lines of C and explain almost everything a filter has to do: read, handle end of file, write and return an exit code."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: copying and counting text needed a new program each time",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: a filter that reads the stream and writes the stream, blind to origin",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: cat and wc in C plus an executable model in the browser",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: when handling end of file, write errors and exit codes",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: two commands born with Unix"
+    },
+    {
+      "type": "paragraph",
+      "text": "[cat](https://en.wikipedia.org/wiki/Cat_(Unix)) appears in the first edition of Unix, in 1971, with one job: concatenate files and dump the result to the output. The name is short for concatenate and has nothing to do with the animal. Whoever wants to see a file on screen uses `cat`; whoever wants to join two files uses `cat a b > c`."
+    },
+    {
+      "type": "paragraph",
+      "text": "[wc](https://en.wikipedia.org/wiki/Wc_(Unix)) is in the first edition too. It counts lines, words and bytes, and the definition of a word is surprisingly simple: the longest sequence of characters that are not whitespace. With the `pipe`, in 1973, the two became parts of a larger sentence: `cat report.txt | wc -l` counts the lines of a file without `wc` knowing what a file is."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1992, POSIX.2 standardised the command line utilities, including the options of `cat` and `wc`. In 2003, the [GNU](https://en.wikipedia.org/wiki/GNU) project merged the file, text and shell packages into one, coreutils, which is what you use on Linux today. The implementation changed, but the contract of options and output stayed the same."
+    },
+    {
+      "type": "paragraph",
+      "text": "The design lesson is that a [filter](https://en.wikipedia.org/wiki/Filter_(software)) does not need to know where the bytes come from. If the input is a file, a pipe or the keyboard, the program reads descriptor 0 and writes descriptor 1. That is why the same `wc` counts lines of a file, of a log output or of a command still running."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: the read loop and the counting"
+    },
+    {
+      "type": "paragraph",
+      "text": "Both programs share the same skeleton: open the input, read in blocks, process the block and repeat until the end. The difference is what happens in the middle. `cat` writes the block to the output; `wc` updates three counters. Neither loads the whole file into memory, and that is what lets them process a file larger than RAM."
+    },
+    {
+      "type": "paragraph",
+      "text": "End of file, or EOF, is not a special character: it is the zero return from the read. `fread` returns how many items it read, and zero means there is nothing left. Each block read goes into a memory buffer, and it is that buffer the counting walks. A return smaller than the request can be normal, because the file may end in the middle of the block or the read may be interrupted; that is why the loop continues while the return is greater than zero."
+    },
+    {
+      "type": "paragraph",
+      "text": "Word counting uses a state, not a `split`. The program stores whether the previous character was whitespace; when a non-space character appears and the state says the previous one was space, a new word starts. That single pass is what makes `wc` O(n) in time and O(1) in memory, whatever the input size."
+    },
+    {
+      "type": "paragraph",
+      "text": "The options change only the printing. `-l` shows lines, `-w` shows words, `-c` shows bytes, and with no option the program prints all three columns. When there is more than one file, each line carries the name and the program adds a `total` line at the end. The exit code is zero if everything was read and one if any file failed."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Stdstreams-notitle.svg/1280px-Stdstreams-notitle.svg.png",
+      "alt": "Diagram with the three standard streams: input, output and error, each attached to a numbered descriptor",
+      "caption": "`cat` reads from descriptor 0 and writes to 1. `wc` does the same, only counting along the way. The shell's vertical bar swaps the first program's descriptor 1 for the second's 0.",
+      "credit": "Danielpr85, fluxos padrão de entrada e saída, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Stdstreams-notitle.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1971",
+          "title": "cat and wc in the first edition",
+          "text": "Both commands already exist in the first edition of Unix, each with a small job and an output of plain text easy to read."
+        },
+        {
+          "year": "1973",
+          "title": "The pipe joins the two",
+          "text": "With the byte channel, `cat file | wc -l` works with no temporary file, and the two become parts of a larger sentence."
+        },
+        {
+          "year": "1992",
+          "title": "POSIX.2 standardises the utilities",
+          "text": "The options and output format of cat and wc enter the standard, and the same script runs on different systems."
+        },
+        {
+          "year": "2003",
+          "title": "GNU coreutils",
+          "text": "The merger of fileutils, textutils and shellutils creates a single package, which becomes the default implementation on most distributions."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the project in C"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below implements both commands in a single executable. The first argument chooses the mode: `cat` copies, `wc` counts. In `wc` mode, the `-l`, `-w` and `-c` options can come together, and the program prints only the requested columns, seven characters wide, with the file name at the end."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#define _POSIX_C_SOURCE 200809L\n#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\ntypedef struct {\n    unsigned long linhas;\n    unsigned long palavras;\n    unsigned long bytes;\n} contagem;\n\nstatic void contar(contagem *c, const unsigned char *dados, size_t n, int *dentro)\n{\n    size_t i;\n    for (i = 0; i < n; i++) {\n        unsigned char ch = dados[i];\n        c->bytes += 1;\n        if (ch == '\\n') {\n            c->linhas += 1;\n        }\n        if (ch == ' ' || ch == '\\t' || ch == '\\n' || ch == '\\r') {\n            *dentro = 0;\n        } else if (!*dentro) {\n            *dentro = 1;\n            c->palavras += 1;\n        }\n    }\n}\n\nstatic void imprimir(const contagem *c, const int *flags, const char *nome)\n{\n    unsigned long valores[3] = {c->linhas, c->palavras, c->bytes};\n    char linha[64];\n    size_t pos = 0;\n    int i;\n    for (i = 0; i < 3; i++) {\n        if (!flags[i]) {\n            continue;\n        }\n        if (pos > 0) {\n            linha[pos] = ' ';\n            pos += 1;\n        }\n        pos += (size_t)snprintf(linha + pos, sizeof linha - pos, \"%7lu\", valores[i]);\n    }\n    snprintf(linha + pos, sizeof linha - pos, \" %s\", nome == NULL ? \"-\" : nome);\n    printf(\"%s\\n\", linha);\n}\n\nstatic int processar(const char *nome, int mostrar, const int *flags, unsigned long *total)\n{\n    FILE *entrada = stdin;\n    if (nome != NULL) {\n        entrada = fopen(nome, \"rb\");\n        if (entrada == NULL) {\n            fprintf(stderr, \"catwc: %s: nao foi possivel abrir\\n\", nome);\n            return 1;\n        }\n    }\n    contagem c = {0, 0, 0};\n    int dentro = 0;\n    unsigned char buffer[4096];\n    size_t n;\n    while ((n = fread(buffer, 1, sizeof buffer, entrada)) > 0) {\n        contar(&c, buffer, n, &dentro);\n        if (mostrar && fwrite(buffer, 1, n, stdout) != n) {\n            fprintf(stderr, \"catwc: erro de escrita\\n\");\n            return 1;\n        }\n    }\n    if (ferror(entrada)) {\n        fprintf(stderr, \"catwc: erro de leitura\\n\");\n        return 1;\n    }\n    if (nome != NULL) {\n        fclose(entrada);\n    }\n    if (!mostrar) {\n        imprimir(&c, flags, nome);\n    }\n    total[0] += c.linhas;\n    total[1] += c.palavras;\n    total[2] += c.bytes;\n    return 0;\n}\n\nint main(int argc, char **argv)\n{\n    int flags[3] = {0, 0, 0};\n    int mostrar;\n    int primeiro = 2;\n    int i;\n    unsigned long total[3] = {0, 0, 0};\n    int processados = 0;\n    int status = 0;\n\n    if (argc < 2) {\n        fprintf(stderr, \"uso: %s cat|wc [arquivos]\\n\", argv[0]);\n        return 2;\n    }\n    mostrar = strcmp(argv[1], \"cat\") == 0;\n    if (!mostrar) {\n        for (i = 2; i < argc; i++) {\n            const char *flag;\n            if (argv[i][0] != '-') {\n                break;\n            }\n            flag = argv[i] + 1;\n            if (strchr(flag, 'l') != NULL) flags[0] = 1;\n            if (strchr(flag, 'w') != NULL) flags[1] = 1;\n            if (strchr(flag, 'c') != NULL) flags[2] = 1;\n            primeiro = i + 1;\n        }\n        if (!flags[0] && !flags[1] && !flags[2]) {\n            flags[0] = 1;\n            flags[1] = 1;\n            flags[2] = 1;\n        }\n    }\n    for (i = primeiro; i < argc; i++) {\n        status |= processar(argv[i], mostrar, flags, total);\n        processados += 1;\n    }\n    if (processados == 0) {\n        status |= processar(NULL, mostrar, flags, total);\n    } else if (processados > 1) {\n        contagem soma = {total[0], total[1], total[2]};\n        imprimir(&soma, flags, \"total\");\n    }\n    return status;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Build it with `gcc -Wall -Wextra -std=c11 -o catwc catwc.c`. With two test files, `notas.txt` holding `oi` and a newline, and `duas.txt` holding `a b` and `c`, running `./catwc wc notas.txt duas.txt` prints three aligned lines: the first with 1 line, 1 word and 3 bytes, the second with 2 lines, 3 words and 6 bytes, and the third with the total 3, 4 and 9."
+    },
+    {
+      "type": "paragraph",
+      "text": "The part most people get wrong is the write. `fwrite` may write less than it received, and the code compares the return with the block size. If the comparison fails, the program warns and returns one. Real `cat` does the same, because a full disk or a closed pipe cannot pass in silence."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: why these two commands still matter"
+    },
+    {
+      "type": "paragraph",
+      "text": "Counting lines of a log is one of the most common operations in systems work, and it is almost always `wc -l`. Copying a file to standard output is what allows `cat a b | gzip > c`. The two commands are small, predictable and combinable, which is why they remain in coreutils after more than fifty years."
+    },
+    {
+      "type": "paragraph",
+      "text": "There is even a serious joke about it: the \"useless use of cat\", when someone writes `cat file | grep x` instead of `grep x file`. `cat` is not needed there, because `grep` can open a file itself. The criticism is fair and shows the difference between understanding the filter and memorising the command."
+    },
+    {
+      "type": "paragraph",
+      "text": "For your learning, the value is in the skeleton. Whoever writes `cat` and `wc` understands read loops, end of file, buffers, error handling and exit codes. Those five elements appear in any program that reads data from outside, from an HTTP server to a spreadsheet importer."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four mistakes the project exposes"
+    },
+    {
+      "type": "paragraph",
+      "text": "The mistakes below appear in almost everyone's first version. All of them are visible in this block's code, and all have a measurable effect on the output."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Counting characters when the request is bytes. `ação` takes more bytes than characters, and `-c` and `-m` answer different things.",
+        "Reading once and assuming the whole file arrived. `fread` may return less than requested, and the loop must continue until zero.",
+        "Ignoring the return of `fwrite`. A partial write goes unnoticed and the output file ends up truncated with no warning.",
+        "Exiting with zero when a file did not open. The next script thinks everything worked, and the error only shows up at the end of the pipeline."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "There is also the mistake of opening in text mode when the data is binary. On Linux the difference is small, but on other systems text mode translates line endings and ruins the copy. `cat` of a binary file needs `rb`, and this block's code already opens that way."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the executable model in the browser"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground in this block reproduces the same design in JavaScript, with a virtual file system. `countText` returns lines, words and bytes; `runCat` concatenates the files or `stdin`; `runWc` parses `-l`, `-w` and `-c`, prints seven-character columns and adds a `total` line when there is more than one file."
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with `runWc(['-l', 'notas.txt'])` and check the alignment: six spaces before the number, because the column is seven wide. Then run `runWc(['-l', 'notas.txt', 'acentos.txt'])` and look at the third line: the total adds both counts, and the name is `total`, exactly as in the C program."
+    },
+    {
+      "type": "paragraph",
+      "text": "Finally, try `runCat(['notas.txt', 'nao.txt'])`. The output carries the content of the file that exists and an error message for the one that does not, with exit code 1. It is the same decision as in C: a missing file does not stop the others, but the final status must report that something failed."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "filter",
+          "text": "Program that reads standard input, writes standard output and does not need to know where the bytes come from. cat and wc are filters."
+        },
+        {
+          "term": "coreutils",
+          "text": "GNU project package that gathers cat, wc, ls, cp and dozens of other command line utilities, the default on Linux."
+        },
+        {
+          "term": "EOF",
+          "text": "End of file, signalled by a read that returns zero. It is not a special character and does not appear in the middle of the data."
+        },
+        {
+          "term": "buffer",
+          "text": "Memory block where read data accumulates before being processed or written. It avoids one system call per byte."
+        },
+        {
+          "term": "exit code",
+          "text": "Number the process returns when it ends. Zero means success, and any other value tells the next script what kind of failure happened."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Ken Thompson",
+          "years": "1943-",
+          "role": "Author of the first cat",
+          "text": "Wrote the command in the first edition of Unix as a file concatenation tool, with fewer than a hundred lines and no complicated options."
+        },
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Co-author of Unix and C",
+          "text": "Helped define the stream and descriptor model that lets cat and wc work without knowing whether the input is a file or a pipe."
+        },
+        {
+          "name": "Richard Stallman",
+          "years": "1953-",
+          "role": "Founder of the GNU project",
+          "text": "Launched the base of coreutils, which reimplemented cat and wc with compatible options and became the version used on most systems."
+        },
+        {
+          "name": "GNU coreutils",
+          "years": "2003-",
+          "role": "Package that maintains the utilities",
+          "text": "Gathers the modern versions of cat and wc, with automated tests and POSIX compatibility, and it is what runs in your terminal today."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Re-Writing BSD 4.4 Shell Commands: cat",
+      "youtubeId": "MCuzvy79WWQ"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "A filter is defined by what it does not know: it does not know whether the input is a file, a pipe or the keyboard, and it does not keep the whole text to decide. `cat` and `wc` are small because they obey that contract, and they remain useful because any program can take the place of the input. When you write the next data reader, start with the loop: open, read until zero, handle errors, return a status."
+    }
+  ],
+  "c-em-2026": [
+    {
+      "type": "lede",
+      "text": "In 2026, C turned more than fifty and is still the language of the Linux kernel, Git, SQLite and CPython. At the same time, most of the security flaws exploited in C code share one cause: memory accessed outside the contract. This block shows what changed in the language, what the industry learned to use against those errors, and where new teams are choosing Rust or Zig instead of C."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: manual memory is still the largest source of exploitable flaws",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: sanitizers, fuzzing and static analysis as a safety net",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a trap auditor that names the right compiler flag",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: when picking the language of a new component and how to test it",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: five revisions and a promise of stability"
+    },
+    {
+      "type": "paragraph",
+      "text": "C was born in 1972, standardised in 1989 and revised in 1999, 2011, 2017 and 2024. Each revision added little: C99 brought `stdint.h` and `snprintf`, C11 brought threads and atomic types, C17 was almost only defect fixes and [C23](https://en.wikipedia.org/wiki/C23_(C_standard_revision)) brought `nullptr`, `constexpr`, `typeof`, `#embed` and double-bracket attributes."
+    },
+    {
+      "type": "paragraph",
+      "text": "The slowness is intentional. A committee with implementers from many systems cannot break thirty-year-old code, and the compatibility promise is what keeps C usable in kernels, firmware and libraries nobody wants to rewrite. The next draft, nicknamed C2y, is still under discussion, and the rule stays the same: nothing enters if the adoption cost is larger than the benefit."
+    },
+    {
+      "type": "paragraph",
+      "text": "The result is a language that barely changes and an ecosystem that changes a lot. The compiler got better at warning, the analysis tools got better at finding patterns, and libraries gained safe versions of old functions. The language is still small; what grew is the set of tools around it."
+    },
+    {
+      "type": "paragraph",
+      "text": "That combination explains why C is still chosen. The standard library is minimal, startup time is nearly zero, the ABI is stable and there is a compiler on practically every platform. For a driver, a firmware or a library that must be called from any language, those properties are worth more than the guarantees a new language offers."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: sanitizer, fuzzing and static analysis"
+    },
+    {
+      "type": "paragraph",
+      "text": "[Undefined behavior](https://en.wikipedia.org/wiki/Undefined_behavior) is the central hole. When a program reads outside an array, overflows a signed integer or uses a pointer after `free`, the standard does not define what happens, and the compiler may optimise as if it never could. The program does not have to produce an error: it may produce anything."
+    },
+    {
+      "type": "paragraph",
+      "text": "A sanitizer is a checker the compiler inserts into the binary. AddressSanitizer places red zones around every allocated block and keeps a shadow memory that says which bytes are valid; when the program touches an invalid byte, it aborts with the address and the stack. UndefinedBehaviorSanitizer inserts checks before operations the standard does not define, such as division by zero and signed integer overflow."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Fuzzing](https://en.wikipedia.org/wiki/Fuzzing) attacks the problem from the other side: instead of imagining inputs, the program generates them and watches for crashes. Modern tools use code coverage to choose the next input, and libFuzzer and AFL++ are the most used in C. A well configured fuzzer finds in hours what a manual review would take weeks to notice."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Static analysis](https://en.wikipedia.org/wiki/Static_program_analysis) closes the set without running the program. The compiler already does part of it with `-Wall -Wextra`, and tools such as clang-tidy, cppcheck and GCC's `-fanalyzer` go further, following paths and pointing at suspicious patterns. None of the three techniques replaces the others: the sanitizer sees what happens at run time, the fuzzer finds inputs nobody thought of and the analysis sees paths the test does not cover. Together they are what turns memory safety from a promise into a property of a C project."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Linux_Kernel_Struktur.svg/1280px-Linux_Kernel_Struktur.svg.png",
+      "alt": "Layered diagram of the Linux kernel structure, with user space, system calls and internal subsystems",
+      "caption": "The kernel is proof that C still rules where the interface must be stable: system calls, drivers and data structures cannot break on every release. Rust enters on top, in new modules, without rewriting what already works.",
+      "credit": "Larry Ewing, Simon Budig e Anja Gerwinski, estrutura do kernel Linux, domínio público",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Linux_Kernel_Struktur.svg"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "2011",
+          "title": "C11 and atomic memory",
+          "text": "The 2011 revision brings threads, atomic types and explicit alignment, and C gains its own vocabulary for concurrency."
+        },
+        {
+          "year": "2016",
+          "title": "OSS-Fuzz and fuzzing at scale",
+          "text": "Google launches a service that runs fuzzers continuously on open source projects and turns fuzzing into maintenance routine."
+        },
+        {
+          "year": "2022",
+          "title": "Rust enters the Linux kernel",
+          "text": "Version 6.1 of the kernel incorporates the infrastructure for Rust modules, and the boundary between the two languages starts being discussed in code, not in blogs."
+        },
+        {
+          "year": "2024",
+          "title": "C23 is published",
+          "text": "ISO/IEC 9899:2024 ships with nullptr, constexpr, typeof, #embed and attributes, the largest update in more than a decade."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: seeing the error the compiler does not"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program below looks correct and, without a sanitizer, prints `unix` and exits successfully. It allocates `strlen(fonte)` bytes, copies the text and writes the terminator at `copia[n]`. The problem is that the terminator needs a byte that was not allocated: the write lands exactly after the block."
+    },
+    {
+      "type": "code",
+      "language": "c",
+      "code": "#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n\nint main(void)\n{\n    const char *fonte = \"unix\";\n    size_t n = strlen(fonte);\n    char *copia = malloc(n);\n    if (copia == NULL) {\n        return 1;\n    }\n    memcpy(copia, fonte, n);\n    copia[n] = '\\0';\n    printf(\"%s\\n\", copia);\n    free(copia);\n    return 0;\n}\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Build it with `gcc -Wall -Wextra -std=c11 -fsanitize=address -g -o copia copia.c` and run it. AddressSanitizer aborts on the write line with a message like `ERROR: AddressSanitizer: heap-buffer-overflow`, `WRITE of size 1` and `0 bytes after 4-byte region`, followed by the allocation stack and a `SUMMARY` pointing at the file and line. Without the flag, the same binary says nothing."
+    },
+    {
+      "type": "paragraph",
+      "text": "The habit worth keeping is this: build new code with `-fsanitize=address,undefined -fno-sanitize-recover=all` during development and run the whole suite. `-fno-sanitize-recover` makes the program stop on the first error instead of continuing and hiding the next one. After that, a fuzzer on the functions that read external input finds what the test did not imagine."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: where C still rules and where the boundary moves"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [Linux kernel](https://en.wikipedia.org/wiki/Linux_kernel) is the largest C program in use, with tens of millions of lines and an ABI that cannot break. Git, SQLite, CPython, PostgreSQL, nginx and OpenSSL are also C, and all share the same feature: they are infrastructure other people call, and the interface must outlast the fashion."
+    },
+    {
+      "type": "paragraph",
+      "text": "The boundary moves where code is new and risk is high. Android has used [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) in system components since 2021; Microsoft writes parts of the Windows kernel in Rust; the Linux kernel has accepted Rust modules since version 6.1, in 2022. [Zig](https://en.wikipedia.org/wiki/Zig_(programming_language)) proposes an alternative with explicit allocators and direct C interoperability, still evolving."
+    },
+    {
+      "type": "paragraph",
+      "text": "None of those languages replaced C in what already exists, and the reason is economic before it is technical. Rewriting a kernel or a database takes years and introduces new bugs, while manual memory can be surrounded by tools. The realistic choice in 2026 is hybrid: keep the core in C, surround it with sanitizers and tests, and write the new component in the language that offers the guarantee it needs."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Memory safety](https://en.wikipedia.org/wiki/Memory_safety) became a purchase and contract criterion. Security agencies published roadmaps asking for safe languages in new software, and companies started measuring the share of new code written in Rust. That does not make C useless: it makes the cost of choosing C explicit, and forces whoever chooses it to pay the bill in tools and review."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four hasty conclusions about C"
+    },
+    {
+      "type": "paragraph",
+      "text": "The discussion about C in 2026 produces four sentences that sound true and get in the way of the decision. All have a grain of truth and an embedded mistake."
+    },
+    {
+      "type": "list",
+      "items": [
+        "\"C is dead\". The kernel, Git and SQLite are still C, and their ABI is why half of the new languages can call old code at all.",
+        "\"A sanitizer replaces tests\". The sanitizer only sees the path that ran. A function never called with the right input stays invisible to it.",
+        "\"AI reviews pointers for me\". A language model can suggest the pattern, but it gets addresses wrong, confuses standard versions and invents APIs; the referee is still the sanitizer and the test.",
+        "\"It compiles with no warning, so it is safe\". `-Wall -Wextra` catches a fraction of the cases. The one-byte overflow in this block passes with no warning and only shows up under ASan."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The useful conclusion is duller and truer: C is an implementation language with an explicit contract, and the cost of using it is the cost of verifying. Whoever accepts that cost in tools, tests and review gets control no runtime language offers. Whoever does not accept it should choose another language, not pretend the problem is not there."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: an auditor that links finding to tool"
+    },
+    {
+      "type": "paragraph",
+      "text": "The playground in this block implements `auditC`, an auditor that scans the code for known patterns and returns, for each finding, the sanitizer flag able to catch it at run time. It recognises `gets`, `strcpy`, `sprintf`, `malloc(strlen(s))` without the `+ 1`, division by zero, signed `int` overflow and pointer use after `free`."
+    },
+    {
+      "type": "paragraph",
+      "text": "Run `auditC('char *p = malloc(strlen(s));')` and the answer carries the `nul` rule, because the terminator byte is missing. Change it to `malloc(strlen(s) + 1)` and the list is empty. Run `auditC('int x = INT_MAX + 1;')` and the flags include `-fsanitize=undefined`, the checker able to complain about that overflow."
+    },
+    {
+      "type": "paragraph",
+      "text": "The model is not a compiler and does not promise to find everything: it finds what the rules describe. The value is in the habit it teaches: every dangerous pattern has a tool that catches it, and the review decision becomes concrete when you know which flag to run and which test to write before calling the code done."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "undefined behavior",
+          "text": "Situation the standard does not define, such as reading outside an array or overflowing a signed integer. The compiler may assume it never happens."
+        },
+        {
+          "term": "sanitizer",
+          "text": "Check inserted by the compiler into the binary, such as ASan and UBSan, which aborts with address and stack when the program breaks a rule."
+        },
+        {
+          "term": "fuzzing",
+          "text": "Technique that generates inputs automatically and watches for failures, using code coverage to pick the next cases."
+        },
+        {
+          "term": "static analysis",
+          "text": "Examination of the code without running it, done by clang-tidy, cppcheck or the compiler analyser, to find suspicious patterns."
+        },
+        {
+          "term": "memory safety",
+          "text": "Property of a language or tool that prevents out-of-bounds access and use after free, by checking at compile time or run time."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Creator of C",
+          "text": "Defined the language that still supports kernels, databases and interpreters, and made explicit the minimal contract that lets code move between machines."
+        },
+        {
+          "name": "Linus Torvalds",
+          "years": "1969-",
+          "role": "Creator and maintainer of the Linux kernel",
+          "text": "Kept the kernel in C for decades and, in 2022, accepted the Rust infrastructure as a way to allow new code with more guarantees."
+        },
+        {
+          "name": "Graydon Hoare",
+          "years": "1979-",
+          "role": "Creator of Rust",
+          "text": "Designed a language with ownership and borrowing that prevents much of memory misuse at compile time, without a garbage collector."
+        },
+        {
+          "name": "Andrew Kelley",
+          "years": "1989-",
+          "role": "Creator of Zig",
+          "text": "Proposed a language with explicit allocators and direct C interoperability, as an alternative for those who want control without C++ complexity."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Why Do We Still Use C in 2026 ?",
+      "youtubeId": "EvlIWIu8_zk"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "C in 2026 is not a contest between languages, it is a risk bill. Old code stays in C because the interface must last; new code picks the language that offers the guarantee the component needs. In between, the one thing that cannot be missing is verification: a sanitizer on every development build, a fuzzer on functions that read external input and a regression test for every failure found. Without that, the language choice is just a promise."
+    }
   ]
 }

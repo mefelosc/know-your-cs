@@ -340,6 +340,17 @@ ESCADA_TOPICS = {
     "mnemonicos-wilkes",
     "montador-por-dentro",
     "montador-projeto",
+    # B22–B23: c-e-unix fechado em doze blocos (do Unix ao C de 2026).
+    "biblioteca-padrao-c",
+    "c-arquivos-e-io",
+    "c-em-2026",
+    "c-processos-e-pipes",
+    "cat-wc-em-c",
+    "compilacao-separada",
+    "malloc-por-dentro",
+    "pre-processador-e-macros",
+    "tipos-e-undefined-behavior",
+    "unix-e-o-c",
 }
 
 

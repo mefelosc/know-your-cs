@@ -2579,23 +2579,230 @@
     }
   },
   "c-ponteiros-memoria": {
-    "layer": 4,
-    "kind": "ferramenta",
     "part": 2,
-    "era": "1972",
-    "asOf": "2026-11",
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
     "blackBoxesOpened": [
+      "pilha-de-chamadas",
       "compilador-c",
-      "linker-simbolos",
-      "pilha-de-chamadas"
-    ]
+      "linker-simbolos"
+    ],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do C, cada acesso à memória era uma linha de assembly: o programador escolhia o registrador, calculava o deslocamento e sabia de cabeça quantos bytes cada campo ocupava. Não existia a ideia de um valor que fosse um endereço manuseável pelo próprio programa.",
+        "en": "Before C, every memory access was an assembly line: the programmer picked the register, computed the displacement and knew by heart how many bytes each field took. There was no idea of a value that was an address handled by the program itself."
+      },
+      "pain": {
+        "pt": "A dor era o retrabalho por arquitetura. A mesma lista encadeada precisava ser reescrita para cada máquina, e o deslocamento mudava junto com o tamanho do ponteiro. Um erro de conta só aparecia em execução, como lixo na tela ou travamento.",
+        "en": "The pain was per-architecture rework. The same linked list had to be rewritten for every machine, and the displacement changed with the pointer size. An arithmetic mistake only showed at run time, as garbage on screen or a hang."
+      },
+      "invention": {
+        "pt": "O ponteiro tipado transformou o endereço em valor de primeira classe: `p + 1` anda `sizeof(*p)` bytes, e o compilador faz a conta. A linguagem passou a cobrar o tipo, e o mesmo texto passou a valer para qualquer máquina que tivesse um compilador de C.",
+        "en": "The typed pointer turned the address into a first-class value: `p + 1` walks `sizeof(*p)` bytes, and the compiler does the arithmetic. The language started to demand the type, and the same text began to hold for any machine with a C compiler."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "aritmetica-de-ponteiros-passo-do-tipo-sobre-bytes",
+      "goal": {
+        "pt": "Treinar a previsão do endereço antes de rodar: quanto `p + i` anda, por que `sizeof` muda a conta e onde o ponteiro deixa de ser seguro.",
+        "en": "Train predicting the address before running: how far `p + i` walks, why `sizeof` changes the arithmetic and where the pointer stops being safe."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a definição de ponteiro: me dê um vetor de `int` e um de `char` e peça que eu preveja o endereço de cada índice antes de conferir. Depois me pergunte o que muda se o mesmo código rodar numa máquina de 32 bits e por que `(char *)p + 3` não é `p + 3`.",
+        "en": "I have studied: {blocos}. Do not give me the definition of a pointer: give me an `int` array and a `char` array and ask me to predict each index address before checking. Then ask what changes if the same code runs on a 32-bit machine and why `(char *)p + 3` is not `p + 3`."
+      },
+      "pitfalls": {
+        "pt": [
+          "Somar 3 bytes em vez de 3 elementos e concluir que a aritmética de ponteiros é imprevisível.",
+          "Comparar ponteiros de vetores diferentes e achar que o resultado tem significado.",
+          "Confundir o `sizeof` do ponteiro (8 bytes) com o `sizeof` do objeto apontado."
+        ],
+        "en": [
+          "Adding 3 bytes instead of 3 elements and concluding pointer arithmetic is unpredictable.",
+          "Comparing pointers into different arrays and assuming the result means something.",
+          "Confusing the `sizeof` of the pointer (8 bytes) with the `sizeof` of the pointed object."
+        ]
+      },
+      "verifyCommand": "node -e \"const S={char:1,int:4,long:8,pointer:8};const avanca=(b,n,t)=>b+n*S[t];const andados=(a,b,t)=>(b-a)/S[t];const p=avanca(0x1000,3,'int');console.log('p+3='+p.toString(16),'bytes='+andados(0x1000,p,'char'),'ints='+andados(0x1000,p,'int'),'sizeof(pointer)='+S.pointer)\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Aritmética de ponteiros sobre bytes",
+        "en": "Pointer arithmetic over bytes"
+      },
+      "prompt": {
+        "pt": "Complete `bytesOf`, `avanca`, `andados` e `leInt`: o passo de `p + i` é `i × sizeof(tipo)`, a distância entre dois endereços é medida em elementos do tipo e a leitura monta o inteiro em little-endian a partir do endereço base `0x1000`.",
+        "en": "Complete `bytesOf`, `avanca`, `andados` and `leInt`: the step of `p + i` is `i × sizeof(type)`, the distance between two addresses is measured in elements of the type, and the read builds the integer in little-endian from base address `0x1000`."
+      },
+      "starterCode": "// ponteiro.js — aritmética de ponteiros sobre uma memória de bytes (modelo LP64)\nconst BASE = 0x1000;\nconst SIZES = { char: 1, short: 2, int: 4, long: 8, double: 8, pointer: 8 };\n\nfunction bytesOf(tipo) {\n  return SIZES[tipo];\n}\n\nfunction avanca(base, n, tipo) {\n  // TODO: base + n * bytesOf(tipo). O passo escala pelo tipo, não pelo byte.\n  return base;\n}\n\nfunction andados(a, b, tipo) {\n  // TODO: quantos elementos do tipo cabem entre a e b.\n  return 0;\n}\n\nfunction leInt(mem, addr) {\n  // TODO: leia os 4 bytes a partir de addr - BASE e monte o inteiro little-endian.\n  return 0;\n}\n\nfunction escreveInt(mem, addr, valor) {\n  const i = addr - BASE;\n  for (let k = 0; k < 4; k += 1) mem[i + k] = (valor >> (8 * k)) & 0xff;\n  return mem;\n}\n",
+      "solutionCheck": "`avanca(0x1000, 3, 'int')` devolve 4108 (`0x100c`) e `andados(0x1000, 0x100c, 'int')` devolve 3; o mesmo par em `char` devolve 12; `leInt` devolve `0x1234` depois de `escreveInt`.",
+      "tests": [
+        {
+          "name": "sizeof int",
+          "input": "bytesOf('int')",
+          "expected": "4"
+        },
+        {
+          "name": "sizeof long",
+          "input": "bytesOf('long')",
+          "expected": "8"
+        },
+        {
+          "name": "sizeof char",
+          "input": "bytesOf('char')",
+          "expected": "1"
+        },
+        {
+          "name": "sizeof ponteiro",
+          "input": "bytesOf('pointer')",
+          "expected": "8"
+        },
+        {
+          "name": "p+3 anda 12 bytes",
+          "input": "avanca(0x1000, 3, 'int')",
+          "expected": "4108"
+        },
+        {
+          "name": "char anda 1",
+          "input": "avanca(0x1000, 1, 'char')",
+          "expected": "4097"
+        },
+        {
+          "name": "distância em ints",
+          "input": "andados(0x1000, 0x100c, 'int')",
+          "expected": "3"
+        },
+        {
+          "name": "distância em bytes",
+          "input": "andados(0x1000, 0x100c, 'char')",
+          "expected": "12"
+        },
+        {
+          "name": "lê int little-endian",
+          "input": "(()=>{const m=new Array(16).fill(0);escreveInt(m,0x1000,0x1234);return leInt(m,0x1000);})()",
+          "expected": "4660"
+        },
+        {
+          "name": "escreve e lê 7",
+          "input": "(()=>{const m=new Array(16).fill(0);escreveInt(m,0x1004,7);return leInt(m,0x1004);})()",
+          "expected": "7"
+        }
+      ]
+    }
   },
   "c-structs-alocacao": {
-    "layer": 4,
-    "kind": "ferramenta",
     "part": 2,
-    "era": "1972",
-    "asOf": "2026-11"
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da struct, um registro era um conjunto de vetores paralelos: um para o nome, um para a idade, um para o salário. Quem escrevia o programa era o único que sabia que a posição 7 de cada vetor descrevia a mesma pessoa.",
+        "en": "Before the struct, a record was a set of parallel arrays: one for the name, one for the age, one for the salary. Only the person who wrote the program knew that position 7 of every array described the same person."
+      },
+      "pain": {
+        "pt": "A dor era a sincronia. Inserir ou remover um registro exigia mexer em todos os vetores ao mesmo tempo, e um deles desalinhado produzia um registro meio atualizado. Passar a estrutura para uma função significava passar três parâmetros e torcer para ninguém trocar a ordem.",
+        "en": "The pain was synchronisation. Inserting or removing a record meant touching every array at once, and one array left behind produced a half-updated record. Passing the structure to a function meant passing three parameters and hoping nobody swapped the order."
+      },
+      "invention": {
+        "pt": "A struct juntou os campos num layout único, com nome e deslocamento fixos, e o `malloc` deu a esse layout um tempo de vida controlado pelo programa: alocar, preencher e liberar. O padding passou a ser parte do contrato, e o `offsetof` virou a única forma honesta de falar sobre ele.",
+        "en": "The struct put the fields in a single layout with fixed names and displacements, and `malloc` gave that layout a lifetime the program controls: allocate, fill and free. Padding became part of the contract, and `offsetof` became the only honest way to talk about it."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "layout-de-struct-alinhamento-padding-e-tamanho",
+      "goal": {
+        "pt": "Fixar o layout como contrato: prever offsets, explicar o padding e reconhecer quando o tamanho da struct muda o protocolo binário.",
+        "en": "Anchor the layout as a contract: predict offsets, explain the padding and recognise when struct size changes a binary protocol."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a regra do alinhamento pronta: me peça para prever `sizeof` e os offsets de três structs antes de eu rodar. Depois aponte o campo que eu deveria reordenar para economizar memória e o que quebra num arquivo binário gravado com a ordem antiga.",
+        "en": "I have studied: {blocos}. Do not hand me the alignment rule: ask me to predict `sizeof` and the offsets of three structs before running. Then point out the field I should reorder to save memory and what breaks in a binary file written with the old order."
+      },
+      "pitfalls": {
+        "pt": [
+          "Reordenar os campos para economizar bytes e esquecer que o arquivo binário gravado com a ordem antiga deixa de ser legível.",
+          "Assumir que `sizeof(struct)` é a soma dos campos e usar esse número num `memcpy`.",
+          "Liberar o ponteiro de dentro da struct e depois liberar a struct, derrubando o heap duas vezes."
+        ],
+        "en": [
+          "Reordering fields to save bytes and forgetting that a binary file written with the old order stops being readable.",
+          "Assuming `sizeof(struct)` is the sum of the fields and using that number in a `memcpy`.",
+          "Freeing the pointer inside the struct and then the struct itself, crashing the heap twice."
+        ]
+      },
+      "verifyCommand": "node -e \"const T={char:1,short:2,int:4,double:8};const alinha=(n,a)=>Math.ceil(n/a)*a;const layout=cs=>{let o=0,m=1;const out=[];for(const c of cs){const s=T[c.t];o=alinha(o,s);out.push(c.n+'@'+o);o+=s;if(s>m)m=s}return {campos:out.join(' '),size:alinha(o,m)}};console.log(JSON.stringify(layout([{n:'a',t:'char'},{n:'b',t:'int'}])),JSON.stringify(layout([{n:'b',t:'int'},{n:'a',t:'char'},{n:'c',t:'char'}])))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Layout de struct: alinhamento e padding",
+        "en": "Struct layout: alignment and padding"
+      },
+      "prompt": {
+        "pt": "Complete `layout`: percorra os campos na ordem, alinhe cada offset pelo tamanho do próprio campo, some o tamanho e feche o total no maior alinhamento da struct. O `alinha(n, a)` sobe `n` até o próximo múltiplo de `a`.",
+        "en": "Complete `layout`: walk the fields in order, align each offset by the size of that field, add the size and close the total on the struct's largest alignment. `alinha(n, a)` rounds `n` up to the next multiple of `a`."
+      },
+      "starterCode": "// layout.js — layout de struct: alinhamento, padding e tamanho final\nconst TAM = { char: 1, short: 2, int: 4, long: 8, double: 8, pointer: 8 };\n\nfunction alinha(n, a) {\n  return Math.ceil(n / a) * a;\n}\n\nfunction layout(campos) {\n  // TODO: percorra os campos na ordem, alinhe cada offset pelo tamanho do\n  // próprio campo, some o tamanho e feche o total no maior alinhamento.\n  return { campos: [], size: 0 };\n}\n",
+      "solutionCheck": "`layout([{nome:'a',tipo:'char'},{nome:'b',tipo:'int'}])` devolve tamanho 8 com offsets `[0, 4]`; `{int, char, char}` devolve 8 pela cauda, e `{char, int, char}` devolve 12.",
+      "tests": [
+        {
+          "name": "alinha 5 para 4",
+          "input": "alinha(5, 4)",
+          "expected": "8"
+        },
+        {
+          "name": "alinha 4 para 4",
+          "input": "alinha(4, 4)",
+          "expected": "4"
+        },
+        {
+          "name": "char, int → 8 bytes",
+          "input": "layout([{nome:'a',tipo:'char'},{nome:'b',tipo:'int'}]).size",
+          "expected": "8"
+        },
+        {
+          "name": "offset do int depois do char",
+          "input": "JSON.stringify(layout([{nome:'a',tipo:'char'},{nome:'b',tipo:'int'}]).campos.map(c=>c.offset))",
+          "expected": "[0,4]"
+        },
+        {
+          "name": "dois chars → 2 bytes",
+          "input": "layout([{nome:'a',tipo:'char'},{nome:'b',tipo:'char'}]).size",
+          "expected": "2"
+        },
+        {
+          "name": "int, char, char → 8 pela cauda",
+          "input": "layout([{nome:'b',tipo:'int'},{nome:'a',tipo:'char'},{nome:'c',tipo:'char'}]).size",
+          "expected": "8"
+        },
+        {
+          "name": "double, char → 16",
+          "input": "layout([{nome:'d',tipo:'double'},{nome:'c',tipo:'char'}]).size",
+          "expected": "16"
+        },
+        {
+          "name": "char, short → 4",
+          "input": "layout([{nome:'a',tipo:'char'},{nome:'s',tipo:'short'}]).size",
+          "expected": "4"
+        },
+        {
+          "name": "char, int, char → 12",
+          "input": "layout([{nome:'a',tipo:'char'},{nome:'b',tipo:'int'},{nome:'c',tipo:'char'}]).size",
+          "expected": "12"
+        },
+        {
+          "name": "int, int → 8 sem padding",
+          "input": "JSON.stringify(layout([{nome:'a',tipo:'int'},{nome:'b',tipo:'int'}]))",
+          "expected": "{\"campos\":[{\"nome\":\"a\",\"offset\":0,\"size\":4},{\"nome\":\"b\",\"offset\":4,\"size\":4}],\"size\":8}"
+        }
+      ]
+    }
   },
   "linker-loader-elf": {
     "layer": 4,
@@ -9628,6 +9835,1152 @@
           "name": "divisão por zero vira erro",
           "input": "calc('1 / 0').error",
           "expected": "\"division by zero\""
+        }
+      ]
+    }
+  },
+  "unix-e-o-c": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "era": "1972",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do C, um sistema operacional era um bloco de assembly ligado à máquina. O Unix existia em versão PDP-7 e em versão PDP-11, mantidas em paralelo, e cada correção precisava ser feita duas vezes.",
+        "en": "Before C, an operating system was a block of machine-specific assembly. Unix existed in a PDP-7 version and a PDP-11 version, maintained in parallel, and every fix had to be made twice."
+      },
+      "pain": {
+        "pt": "A dor era o custo da terceira máquina. Havia um sistema, dois códigos e nenhuma garantia de que a próxima arquitetura não exigiria mais uma reescrita completa, com anos de trabalho e dois times que divergiam a cada semana.",
+        "en": "The pain was the cost of the third machine. There was one system, two codebases and no guarantee that the next architecture would not demand another full rewrite, with years of work and two teams drifting apart every week."
+      },
+      "invention": {
+        "pt": "O C trocou a reescrita por uma camada: o programa fica em texto portátil e o compilador absorve a máquina. A partir de 1973, mudar de arquitetura custou um compilador novo, e não um sistema novo.",
+        "en": "C traded the rewrite for a layer: the program stays in portable text and the compiler absorbs the machine. From 1973 on, changing architecture cost a new compiler instead of a new system."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "portabilidade-como-camada-compilador-absorve-a-maquina",
+      "goal": {
+        "pt": "Fixar a portabilidade como disciplina de isolar o que depende da máquina, treinar a leitura de tamanhos e mostrar por que o compilador é a peça que muda.",
+        "en": "Anchor portability as the discipline of isolating what depends on the machine, train the reading of sizes and show why the compiler is the part that changes."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê uma lista de diferenças entre C e assembly: quero que você me mostre uma função curta e me pergunte o que nela depende da máquina antes de responder. Depois me peça para portar essa função para um alvo de 16 bits e aponte onde eu errei.",
+        "en": "I have studied: {blocos}. Do not give me a list of differences between C and assembly: show me a short function and ask what in it depends on the machine before answering. Then ask me to port that function to a 16-bit target and point out where I was wrong."
+      },
+      "pitfalls": {
+        "pt": [
+          "Confundir portabilidade do texto com portabilidade do binário e achar que o mesmo executável roda em qualquer lugar.",
+          "Assumir que tipo tem tamanho fixo sem consultar o alvo, o que gera erro silencioso em protocolo binário.",
+          "Tratar comportamento indefinido como detalhe de compilador e não como contrato quebrado."
+        ],
+        "en": [
+          "Confusing portability of the text with portability of the binary and assuming the same executable runs anywhere.",
+          "Assuming a fixed type size without checking the target, which produces silent errors in binary protocols.",
+          "Treating undefined behaviour as a compiler detail instead of a broken contract."
+        ]
+      },
+      "verifyCommand": "node -e \"const B={pdp11:16,vax:32};const emit=(n,isa,reg=0)=>n.n!==undefined?[isa==='pdp11'?'MOV #'+n.n+',-(SP)':'MOVL #'+n.n+',R'+reg]:[...emit(n.l,isa,reg),...emit(n.r,isa,reg+1),isa==='pdp11'?'ADD (SP)+,(SP)':'ADDL2 R'+(reg+1)+',R'+reg];const ast={op:'+',l:{n:2},r:{n:3}};console.log(B.pdp11,B.vax,emit(ast,'pdp11').join(' | '),'|',emit(ast,'vax').join(' | '))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O mesmo programa em duas arquiteturas",
+        "en": "The same program on two architectures"
+      },
+      "prompt": {
+        "pt": "Complete `emitPdp11`, `emitVax`, `runPdp11`, `runVax`, `port` e `wordBits`: número vira `MOV #n,-(SP)` no PDP-11 e `MOVL #n,Rk` no VAX; a operação usa os dois valores já empilhados (ou os registradores alvo e alvo+1) e a divisão inteira trunca. `port` devolve as duas listagens e o valor de cada máquina, com `same` comparando os dois.",
+        "en": "Complete `emitPdp11`, `emitVax`, `runPdp11`, `runVax`, `port` and `wordBits`: a number becomes `MOV #n,-(SP)` on the PDP-11 and `MOVL #n,Rk` on the VAX; the operation uses the two stacked values (or the target and target+1 registers) and integer division truncates. `port` returns both listings and each machine's value, with `same` comparing them."
+      },
+      "starterCode": "// port.js: o mesmo programa, duas arquiteturas\n// O código-fonte é escrito uma vez; cada máquina recebe uma listagem diferente.\nconst BACKEND = {\n  pdp11: { bits: 16, name: 'PDP-11' },\n  vax: { bits: 32, name: 'VAX' }\n};\n\nconst MNEMONIC = { '+': 'ADD', '-': 'SUB', '*': 'MUL', '/': 'DIV' };\nconst VAX_MNEMONIC = { '+': 'ADDL2', '-': 'SUBL2', '*': 'MULL2', '/': 'DIVL2' };\n\nfunction tokenize(src) {\n  const tokens = [];\n  let i = 0;\n  while (i < src.length) {\n    const c = src[i];\n    if (c === ' ' || c === '\\t' || c === '\\n') { i += 1; continue; }\n    if ('+-*/()'.includes(c)) { tokens.push(c); i += 1; continue; }\n    if (/\\d/.test(c)) {\n      let j = i;\n      while (j < src.length && /\\d/.test(src[j])) j += 1;\n      tokens.push(src.slice(i, j));\n      i = j;\n      continue;\n    }\n    return { error: 'unexpected character: ' + c };\n  }\n  return tokens;\n}\n\nfunction parse(src) {\n  const tokens = tokenize(src);\n  if (tokens.error) return tokens;\n  if (!tokens.length) return { error: 'empty expression' };\n  let pos = 0;\n  const peek = () => (pos < tokens.length ? tokens[pos] : null);\n  function sum() {\n    let node = product();\n    if (node.error) return node;\n    while (peek() === '+' || peek() === '-') {\n      const op = tokens[pos];\n      pos += 1;\n      const right = product();\n      if (right.error) return right;\n      node = { op, left: node, right };\n    }\n    return node;\n  }\n  function product() {\n    let node = factor();\n    if (node.error) return node;\n    while (peek() === '*' || peek() === '/') {\n      const op = tokens[pos];\n      pos += 1;\n      const right = factor();\n      if (right.error) return right;\n      node = { op, left: node, right };\n    }\n    return node;\n  }\n  function factor() {\n    const token = peek();\n    if (token === null) return { error: 'unexpected end of input' };\n    if (token === '(') {\n      pos += 1;\n      const node = sum();\n      if (node.error) return node;\n      if (peek() !== ')') return { error: 'unbalanced parentheses' };\n      pos += 1;\n      return node;\n    }\n    if (token === ')') return { error: 'unexpected close parenthesis' };\n    if (/^\\d+$/.test(token)) { pos += 1; return { num: Number(token) }; }\n    return { error: 'unexpected token: ' + token };\n  }\n  const node = sum();\n  if (node.error) return node;\n  if (pos !== tokens.length) return { error: 'unexpected token: ' + tokens[pos] };\n  return node;\n}\n\nfunction emitPdp11(node) {\n  // TODO: número vira MOV #n,-(SP); operação emite esquerda, direita e o mnemônico\n  return [];\n}\n\nfunction emitVax(node, target = 0) {\n  // TODO: número carrega no registrador do alvo; operação usa o alvo + 1\n  return [];\n}\n\nfunction runPdp11(code) {\n  // TODO: empilhe no MOV, desempilhe dois no mnemônico e devolva o valor restante\n  return 0;\n}\n\nfunction runVax(code) {\n  // TODO: carregue registradores e aplique ADDL2/SUBL2/MULL2/DIVL2 no destino\n  return 0;\n}\n\nfunction port(src) {\n  // TODO: parse, emita as duas listagens, execute nas duas máquinas e compare\n  return { same: false };\n}\n\nfunction wordBits(isa) {\n  // TODO: devolva a largura da palavra da máquina, ou { error } se não existir\n  return 0;\n}\n",
+      "solutionCheck": "`port('2+3*4')` devolve `same: true` com 14 nas duas máquinas; a listagem do PDP-11 é `MOV #2,-(SP) ... ADD (SP)+,(SP)` e a do VAX é `MOVL #2,R0 ... ADDL2 R1,R0`; `wordBits('pdp11')` é 16 e `wordBits('vax')` é 32.",
+      "tests": [
+        {
+          "name": "mesma conta, mesma resposta nas duas máquinas",
+          "input": "port('2+3*4').same",
+          "expected": "true"
+        },
+        {
+          "name": "PDP-11 executa a listagem",
+          "input": "runPdp11(emitPdp11(parse('2+3*4')))",
+          "expected": "14"
+        },
+        {
+          "name": "VAX executa a listagem",
+          "input": "runVax(emitVax(parse('2+3*4')))",
+          "expected": "14"
+        },
+        {
+          "name": "listagem do PDP-11 usa a pilha",
+          "input": "emitPdp11(parse('2+3*4')).join(' ')",
+          "expected": "\"MOV #2,-(SP) MOV #3,-(SP) MOV #4,-(SP) MUL (SP)+,(SP) ADD (SP)+,(SP)\""
+        },
+        {
+          "name": "listagem do VAX usa registradores",
+          "input": "emitVax(parse('2+3*4')).join(' ')",
+          "expected": "\"MOVL #2,R0 MOVL #3,R1 MOVL #4,R2 MULL2 R2,R1 ADDL2 R1,R0\""
+        },
+        {
+          "name": "subtração associativa à esquerda",
+          "input": "runPdp11(emitPdp11(parse('7-2-3')))",
+          "expected": "2"
+        },
+        {
+          "name": "parênteses mudam o resultado",
+          "input": "runVax(emitVax(parse('(2+3)*4')))",
+          "expected": "20"
+        },
+        {
+          "name": "divisão inteira trunca nas duas",
+          "input": "port('6/4').vax.value",
+          "expected": "1"
+        },
+        {
+          "name": "largura da palavra por máquina",
+          "input": "wordBits('pdp11') + '/' + wordBits('vax')",
+          "expected": "\"16/32\""
+        },
+        {
+          "name": "divisão por zero vira erro",
+          "input": "runVax(['MOVL #1,R0','MOVL #0,R1','DIVL2 R1,R0']).error",
+          "expected": "\"division by zero\""
+        },
+        {
+          "name": "expressão incompleta vira erro",
+          "input": "parse('2+').error",
+          "expected": "\"unexpected end of input\""
+        }
+      ]
+    }
+  },
+  "pre-processador-e-macros": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do pré-processador, cada arquivo era copiado à mão para reaproveitar uma definição, e a compilação condicional era feita editando o texto antes de compilar. Constantes eram números soltos repetidos pelo programa.",
+        "en": "Before the preprocessor, every file was copied by hand to reuse a definition, and conditional compilation meant editing the text before compiling. Constants were loose numbers repeated across the program."
+      },
+      "pain": {
+        "pt": "A dor era a divergência. Uma constante repetida em vinte arquivos vira vinte valores diferentes, e um trecho copiado à mão deixa de acompanhar a origem. Nada disso era erro de compilador: era manutenção.",
+        "en": "The pain was divergence. A constant repeated in twenty files becomes twenty different values, and a snippet copied by hand stops following the original. None of that was a compiler error: it was maintenance."
+      },
+      "invention": {
+        "pt": "O pré-processador automatizou a cópia e a substituição com uma regra simples: linhas que começam com # são executadas antes da compilação. O ganho foi enorme e o preço foi aceitar que texto não tem tipo nem escopo.",
+        "en": "The preprocessor automated copying and substitution with a simple rule: lines starting with # run before compilation. The gain was huge and the price was accepting that text has no type and no scope."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "pre-processador-expansao-textual-sem-escopo",
+      "goal": {
+        "pt": "Desmontar a ideia de que macro é função e treinar a previsão da expansão antes de compilar, incluindo guarda de cabeçalho e compilação condicional.",
+        "en": "Dismantle the idea that a macro is a function and train predicting the expansion before compiling, including header guards and conditional compilation."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a definição de macro: me mostre um trecho com #define e #include e me peça para escrever o texto depois do pré-processador, linha por linha. Depois aponte onde eu esqueci parênteses ou onde a guarda faltou.",
+        "en": "I have studied: {blocos}. Do not give me the definition of a macro: show me a snippet with #define and #include and ask me to write the text after the preprocessor, line by line. Then point out where I forgot parentheses or where the guard was missing."
+      },
+      "pitfalls": {
+        "pt": [
+          "Tratar macro como função e esperar tipo, escopo e avaliação única do argumento.",
+          "Esquecer a guarda de cabeçalho e culpar o vinculador por um erro que nasceu no texto.",
+          "Usar #define para constante que deveria ser const ou enum, perdendo a checagem do compilador."
+        ],
+        "en": [
+          "Treating a macro as a function and expecting type, scope and single evaluation of the argument.",
+          "Forgetting the header guard and blaming the linker for an error born in the text.",
+          "Using #define for a constant that should be const or enum, losing the compiler check."
+        ]
+      },
+      "verifyCommand": "node -e \"const M={SQR:{p:'x',b:'(x)*(x)'},VERSION:{p:null,b:'3'}};const exp=s=>s.replace(/([A-Z][A-Z0-9_]*)\\(([^)]*)\\)/g,(all,n,a)=>M[n]&&M[n].p?M[n].b.replace(new RegExp('\\\\b'+M[n].p+'\\\\b','g'),a):all).replace(/\\b[A-Z][A-Z0-9_]*\\b/g,t=>M[t]&&!M[t].p?M[t].b:t);console.log(exp('SQR(3)'),exp('SQR(a+1)'),exp('int v = VERSION;'))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O pré-processador de brinquedo: texto antes do compilador",
+        "en": "The toy preprocessor: text before the compiler"
+      },
+      "prompt": {
+        "pt": "Complete `stripComments`, `collectArgs`, `expand` e `preprocess`: o comentário sai antes de tudo, o macro de função recebe o argumento como texto e o corpo entra sem parênteses extras, um macro nunca se reexpande dentro da própria expansão, e o `#include` copia o cabeçalho respeitando `#ifndef`, `#else` e `#endif`, contando os cabeçalhos abertos.",
+        "en": "Complete `stripComments`, `collectArgs`, `expand` and `preprocess`: comments go first, a function macro takes the argument as text and its body lands without extra parentheses, a macro never re-expands inside its own expansion, and `#include` copies the header honouring `#ifndef`, `#else` and `#endif`, counting the opened headers."
+      },
+      "starterCode": "// cpp.js: o pré-processador antes do compilador\n// Tudo aqui é texto. Não existe escopo, não existe tipo, não existe função.\nconst MACROS = {\n  MAX: { kind: 'object', body: '100' },\n  SQR: { kind: 'function', params: ['x'], body: '(x)*(x)' },\n  BAD_SQR: { kind: 'function', params: ['x'], body: 'x*x' }\n};\n\nconst FILES = {\n  'ops.h': '#ifndef OPS_H\\n#define OPS_H\\n#define SQR(x) (x)*(x)\\nint ops_version;\\n#endif\\n',\n  'max.h': '#ifndef MAX_H\\n#define MAX_H\\n#define MAX 100\\nint max_version;\\n#endif\\n',\n  'main.c': '#include \"ops.h\"\\nint a = SQR(3);\\n'\n};\n\nconst IDENT = /[A-Za-z_][A-Za-z0-9_]*/;\n\nfunction stripComments(src) {\n  // TODO: troque o bloco /* ... */ por espaço e corte // até o fim da linha\n  return src;\n}\n\nfunction collectArgs(src, open) {\n  // TODO: da posição do parêntese aberto, devolva o texto até o fechamento\n  return null;\n}\n\nfunction expand(src, macros, disabled = []) {\n  // TODO: varra o texto, troque identificadores pelo corpo do macro\n  // TODO: macro de função recebe argumentos; o corpo entra sem parênteses extras\n  // TODO: não reexpanda um macro dentro da própria expansão\n  return src;\n}\n\nfunction preprocess(src, files = FILES) {\n  // TODO: leia-linha por linha, registre #define, resolva #include\n  // TODO: honre #ifndef/#ifdef/#else/#endif e a guarda de cabeçalho\n  return { text: src, included: [], skipped: 0 };\n}\n",
+      "solutionCheck": "`preprocess('#include \"ops.h\"\\nint a = SQR(3);')` devolve `int a = (3)*(3);`; incluir o mesmo cabeçalho duas vezes emite `ops_version` uma só vez; `expand('BAD_SQR(a+1)', MACROS)` devolve `a+1*a+1`; `#ifdef` sem a macro descarta o bloco.",
+      "tests": [
+        {
+          "name": "include copia a definição e o macro expande",
+          "input": "preprocess('#include \"ops.h\"\\nint a = SQR(3);').text.match(/int a = .*/)[0]",
+          "expected": "\"int a = (3)*(3);\""
+        },
+        {
+          "name": "guarda de cabeçalho impede a segunda cópia",
+          "input": "preprocess('#include \"ops.h\"\\n#include \"ops.h\"\\n').text.match(/ops_version/g).length",
+          "expected": "1"
+        },
+        {
+          "name": "segundo include é aberto, mas não emite",
+          "input": "preprocess('#include \"ops.h\"\\n#include \"ops.h\"\\n').included.length",
+          "expected": "2"
+        },
+        {
+          "name": "macro com parênteses protege o argumento",
+          "input": "expand('SQR(a+1)', MACROS)",
+          "expected": "\"(a+1)*(a+1)\""
+        },
+        {
+          "name": "macro sem parênteses estraga a soma",
+          "input": "expand('BAD_SQR(a+1)', MACROS)",
+          "expected": "\"a+1*a+1\""
+        },
+        {
+          "name": "macro de objeto troca o nome pelo texto",
+          "input": "expand('MAX+1', MACROS)",
+          "expected": "\"100+1\""
+        },
+        {
+          "name": "macro não se reexpande dentro de si",
+          "input": "expand('X', { X: { kind: 'object', body: 'X+1' } })",
+          "expected": "\"X+1\""
+        },
+        {
+          "name": "compilação condicional descarta o bloco",
+          "input": "preprocess('#ifdef DEBUG\\nint d;\\n#endif\\nint x;').text.trim()",
+          "expected": "\"int x;\""
+        },
+        {
+          "name": "#else escolhe o outro ramo",
+          "input": "preprocess('#ifdef DEBUG\\nint d;\\n#else\\nint x;\\n#endif').text.trim()",
+          "expected": "\"int x;\""
+        },
+        {
+          "name": "cabeçalho ausente vira erro",
+          "input": "preprocess('#include \"nope.h\"').error",
+          "expected": "\"missing header: nope.h\""
+        },
+        {
+          "name": "macro ignora escopo de variável",
+          "input": "expand('int MAX = 1;', MACROS)",
+          "expected": "\"int 100 = 1;\""
+        },
+        {
+          "name": "comentário sai antes da expansão",
+          "input": "stripComments('int a; /* nada */ int b; // fim').replace(/\\s+/g, ' ').trim()",
+          "expected": "\"int a; int b;\""
+        }
+      ]
+    }
+  },
+  "tipos-e-undefined-behavior": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes de o padrão existir, cada compilador escolhia tamanho e comportamento para o que a máquina fazia. Portar código significava descobrir na marra que int tinha outro tamanho, e o estouro fazia o que o hardware fazia.",
+        "en": "Before the standard existed, each compiler chose size and behaviour according to what the machine did. Porting code meant discovering the hard way that int had another size, and overflow did whatever the hardware did."
+      },
+      "pain": {
+        "pt": "A dor era a imprevisibilidade. O mesmo cálculo dava resultados diferentes entre máquinas e entre níveis de otimização, sem que ninguém conseguisse dizer qual era o certo, porque a linguagem não dizia.",
+        "en": "The pain was unpredictability. The same computation gave different results across machines and optimisation levels, and nobody could say which was right, because the language did not say."
+      },
+      "invention": {
+        "pt": "O padrão separou três categorias: definido, não especificado e indefinido. A separação permitiu otimizar sem mentir, e deu ao programador um mapa do que pode e do que não pode ser assumido.",
+        "en": "The standard separated three categories: defined, unspecified and undefined. The split allowed optimising without lying, and gave the programmer a map of what may and may not be assumed."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "tipo-como-contrato-com-o-abi-e-indefinido-como-contrato-quebrado",
+      "goal": {
+        "pt": "Trocar a memória de tamanhos por medição e treinar a previsão da conversão usual, do estouro e do tempo de vida de um ponteiro.",
+        "en": "Replace memorised sizes with measurement and train predicting the usual conversion, the overflow and a pointer's lifetime."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a tabela de tamanhos: me dê um trecho com comparação entre com e sem sinal e me peça para dizer o tipo efetivo antes de responder. Depois me peça para reescrever o trecho sem comportamento indefinido e revise a minha versão.",
+        "en": "I have studied: {blocos}. Do not give me the size table: give me a snippet comparing signed and unsigned and ask me for the effective type before answering. Then ask me to rewrite the snippet without undefined behaviour and review my version."
+      },
+      "pitfalls": {
+        "pt": [
+          "Decorar que int tem quatro bytes em vez de medir com sizeof no alvo real.",
+          "Tratar estouro de sinal como volta para zero, quando ele é indefinido e pode ser otimizado embora.",
+          "Ignorar a conversão para sem sinal na comparação e concluir que -1 é menor que zero."
+        ],
+        "en": [
+          "Memorising that int is four bytes instead of measuring with sizeof on the real target.",
+          "Treating signed overflow as a wrap to zero, when it is undefined and may be optimised away.",
+          "Ignoring the conversion to unsigned in a comparison and concluding that -1 is below zero."
+        ]
+      },
+      "verifyCommand": "node -e \"const ABI={lp64:{long:8,pointer:8,int:4},ilp32:{long:4,pointer:4,int:4}};const arith=(t,a,b)=>{const w=t==='int'?32:8*ABI.lp64[t];const v=a+b;return v>=2**(w-1)?{ub:true}:v};console.log('sizeof long lp64='+ABI.lp64.long,'ilp32='+ABI.ilp32.long,'INT_MAX+1='+JSON.stringify(arith('int',2147483647,1)),'(unsigned char)255+1='+(255+1)%256)\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O medidor de tipos e o detector de comportamento indefinido",
+        "en": "The type gauge and the undefined-behaviour detector"
+      },
+      "prompt": {
+        "pt": "Complete `sizeof`, `width`, `promoteOne`, `promote`, `arith`, `compare`, `index` e `analyze`: consulte a tabela do ABI, promova `char` e `short` para `int`, aplique a conversão usual de tipos, dê a volta no sem sinal, denuncie o estouro do sinal e siga a vida de cada ponteiro para achar uso depois do `free`.",
+        "en": "Complete `sizeof`, `width`, `promoteOne`, `promote`, `arith`, `compare`, `index` and `analyze`: read the ABI table, promote `char` and `short` to `int`, apply the usual arithmetic conversions, wrap on unsigned, flag signed overflow and follow each pointer's lifetime to find use after `free`."
+      },
+      "starterCode": "// ub.js: tamanhos, conversões e o contrato que o C não assina\n// O compilador assume que comportamento indefinido nunca acontece. Aqui você vê por quê.\nconst ABI = {\n  ilp32: { char: 1, short: 2, int: 4, long: 4, 'long long': 8, pointer: 4, float: 4, double: 8 },\n  lp64: { char: 1, short: 2, int: 4, long: 8, 'long long': 8, pointer: 8, float: 4, double: 8 }\n};\n\nconst RANK = { char: 1, short: 2, int: 3, long: 4, 'long long': 5 };\nconst BITS = { char: 8, short: 16, int: 32, long: 0, 'long long': 64, pointer: 0, float: 0, double: 0 };\n\nfunction base(name) {\n  return name.replace(/^unsigned\\s+/, '').replace(/\\s+/g, ' ').trim();\n}\n\nfunction isUnsigned(name) {\n  return /^unsigned/.test(name.trim());\n}\n\nfunction sizeof(name, abi = 'lp64') {\n  // TODO: consulte a tabela do ABI pedido e devolva o tamanho em bytes\n  return 0;\n}\n\nfunction width(name, abi = 'lp64') {\n  // TODO: devolva a largura em bits (long e ponteiro dependem do ABI)\n  return 0;\n}\n\nfunction promoteOne(name) {\n  // TODO: char e short sobem para int nas contas\n  return name;\n}\n\nfunction promote(a, b) {\n  // TODO: aplique a promoção inteira e depois a conversão usual de tipos\n  return a;\n}\n\nfunction arith(type, a, b, op) {\n  // TODO: calcule no tipo efetivo; sinal estourando é UB, sem sinal dá a volta\n  return { value: 0, ub: false, wrapped: false };\n}\n\nfunction compare(type, a, b) {\n  // TODO: converta os dois valores para o tipo antes de comparar\n  return 'eq';\n}\n\nfunction index(len, i) {\n  // TODO: devolva true só para índice dentro do vetor\n  return false;\n}\n\nfunction analyze(events) {\n  // TODO: siga malloc/free/write/read/index e devolva a lista de achados\n  return [];\n}\n",
+      "solutionCheck": "`sizeof('long','lp64')` devolve 8 e `sizeof('long','ilp32')` devolve 4; `promote('char','short')` devolve `int`; estourar `int` devolve `ub: true` e estourar `unsigned int` devolve 0 com `wrapped: true`; `compare('unsigned int', -1, 0)` devolve `gt`.",
+      "tests": [
+        {
+          "name": "long tem oito bytes no LP64",
+          "input": "sizeof('long', 'lp64')",
+          "expected": "8"
+        },
+        {
+          "name": "long tem quatro bytes no ILP32",
+          "input": "sizeof('long', 'ilp32')",
+          "expected": "4"
+        },
+        {
+          "name": "ponteiro acompanha a palavra",
+          "input": "sizeof('pointer', 'lp64')",
+          "expected": "8"
+        },
+        {
+          "name": "char com short sobem para int",
+          "input": "promote('char', 'short')",
+          "expected": "\"int\""
+        },
+        {
+          "name": "sinal e sem sinal viram sem sinal",
+          "input": "promote('int', 'unsigned int')",
+          "expected": "\"unsigned int\""
+        },
+        {
+          "name": "estouro de sinal é indefinido",
+          "input": "arith('int', 2147483647, 1, '+').ub",
+          "expected": "true"
+        },
+        {
+          "name": "sem sinal dá a volta",
+          "input": "arith('unsigned int', 4294967295, 1, '+').value",
+          "expected": "0"
+        },
+        {
+          "name": "divisão inteira trunca para zero",
+          "input": "arith('int', -7, 2, '/').value",
+          "expected": "-3"
+        },
+        {
+          "name": "unsigned char promove antes de somar",
+          "input": "arith('unsigned char', 255, 1, '+').value",
+          "expected": "256"
+        },
+        {
+          "name": "-1 convertido em sem sinal fica enorme",
+          "input": "compare('unsigned int', -1, 0)",
+          "expected": "\"gt\""
+        },
+        {
+          "name": "índice igual ao tamanho está fora",
+          "input": "index(3, 3)",
+          "expected": "false"
+        },
+        {
+          "name": "uso depois do free é achado",
+          "input": "analyze([{op:'malloc',id:'p'},{op:'free',id:'p'},{op:'write',id:'p'}])[0].issue",
+          "expected": "\"use after free\""
+        }
+      ]
+    }
+  },
+  "compilacao-separada": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "mecanismo",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da compilação separada, um programa era um arquivo compilado de uma vez, e reutilizar código significava copiar o texto. Não havia contrato entre partes porque não havia partes.",
+        "en": "Before separate compilation, a program was one file compiled at once, and reusing code meant copying the text. There was no contract between parts because there were no parts."
+      },
+      "pain": {
+        "pt": "A dor era o tamanho. Um kernel grande não cabia em um arquivo, recompilar tudo a cada mudança custava horas e copiar funções entre arquivos fazia as versões divergirem sem ninguém perceber.",
+        "en": "The pain was size. A large kernel did not fit in one file, recompiling everything on every change cost hours and copying functions between files made versions drift apart unnoticed."
+      },
+      "invention": {
+        "pt": "Compilar por unidade e resolver nomes no fim separou contrato de implementação. O cabeçalho passou a ser a promessa, o .c a entrega, e o vinculador o único que vê o conjunto.",
+        "en": "Compiling per unit and resolving names at the end separated contract from implementation. The header became the promise, the .c the delivery, and the linker the only one that sees the whole."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "simbolo-contrato-entre-unidades-e-resolucao-no-vinculador",
+      "goal": {
+        "pt": "Treinar a leitura de símbolos e a distinção entre erro de compilação e erro de ligação, com static, extern e definição múltipla.",
+        "en": "Train reading symbols and the distinction between compile error and link error, with static, extern and multiple definition."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a explicação do vinculador: me dê dois ou três arquivos curtos e me peça para listar os símbolos definidos, os pendentes e os internos antes de dizer se liga. Depois mostre o erro que o vinculador daria e pergunte de quem é a culpa.",
+        "en": "I have studied: {blocos}. Do not explain the linker: give me two or three short files and ask me to list the defined, pending and internal symbols before saying whether it links. Then show the error the linker would give and ask whose fault it is."
+      },
+      "pitfalls": {
+        "pt": [
+          "Escrever o corpo da função no cabeçalho e provocar multiple definition em todo arquivo que o inclui.",
+          "Achar que static é só estilo e esperar que a função seja visível em outra unidade.",
+          "Colocar a biblioteca antes do objeto na linha de comando e concluir que a biblioteca está quebrada."
+        ],
+        "en": [
+          "Writing the function body in the header and causing multiple definition in every file that includes it.",
+          "Thinking static is only style and expecting the function to be visible in another unit.",
+          "Placing the library before the object on the command line and concluding the library is broken."
+        ]
+      },
+      "verifyCommand": "node -e \"const fonte={main:'int soma(int); int main(void){return 0;}',a:'int soma(int x){return x;}',b:'int soma(int x){return x+1;}'};const defs=s=>[...s.matchAll(/(?:^|;)\\s*(?:int|char|void)\\s+(\\w+)\\s*\\([^;{]*\\)\\s*\\{/g)].map(m=>m[1]);const link=ns=>{const all=ns.map(n=>defs(fonte[n])).flat();const dup=all.filter((n,i)=>all.indexOf(n)!==i);return dup.length?{erro:'multiple definition: '+dup[0]}:{simbolos:[...new Set(all)].sort().join(',')}};console.log(JSON.stringify(link(['main','a'])),JSON.stringify(link(['main','a','b'])))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O vinculador de brinquedo: quem define o quê",
+        "en": "The toy linker: who defines what"
+      },
+      "prompt": {
+        "pt": "Complete `isDefinition`, `callsIn`, `symbols`, `link` e `resolve`: separe definição de declaração, marque `static` como interno, registre quem é chamado, recuse nome exportado duas vezes e reclame de referência usada sem definição (a libc é dada).",
+        "en": "Complete `isDefinition`, `callsIn`, `symbols`, `link` and `resolve`: separate definition from declaration, mark `static` as internal, record who is called, refuse an exported name twice and complain about a used reference with no definition (libc is given)."
+      },
+      "starterCode": "// link.js: declaração, definição e o catálogo de nomes do vinculador\n// O cabeçalho promete; o arquivo .c entrega. O vinculador só vê símbolos.\nconst LIBC = ['printf', 'puts', 'putchar', 'malloc', 'free', 'exit', 'strlen', 'memcpy'];\n\nconst UNITS = {\n  helperA: { name: 'helper_a.c', src: 'int helper(void) { return 1; }' },\n  helperB: { name: 'helper_b.c', src: 'int helper(void) { return 2; }' },\n  mainDecl: { name: 'main.c', src: '#include \"helper.h\"\\nint helper(void);\\nint main(void) { return helper(); }' },\n  staticX: { name: 'x.c', src: 'static int helper(void) { return 1; }\\nint x(void) { return helper(); }' },\n  staticY: { name: 'y.c', src: 'static int helper(void) { return 2; }\\nint y(void) { return helper(); }' },\n  contadorDecl: { name: 'contador.c', src: 'extern int contador;' },\n  contadorDef: { name: 'contador_def.c', src: 'int contador = 0;' },\n  contadorAgain: { name: 'contador_outro.c', src: 'int contador = 1;' },\n  protoOnly: { name: 'proto.c', src: '#include \"helper.h\"\\nint g(void);' }\n};\n\nconst DECL = /^(?:static\\s+|extern\\s+)?(?:const\\s+)?(?:unsigned\\s+)?(?:long\\s+long|long|short|char|int|void|float|double)\\s+\\*?\\s*([A-Za-z_]\\w*)\\s*(\\([^;]*\\))?\\s*(=\\s*[^;]+)?;?\\s*$/;\nconst CALL = /([A-Za-z_]\\w*)\\s*\\(/g;\n\nfunction clean(src) {\n  return src\n    .replace(/\\/\\*[\\s\\S]*?\\*\\//g, ' ')\n    .replace(/\\/\\/[^\\n]*/g, ' ')\n    .split('\\n')\n    .filter((line) => !/^\\s*#/.test(line))\n    .map((line) => line.trim())\n    .filter(Boolean);\n}\n\nfunction isDefinition(line) {\n  // TODO: linha com corpo { ... } ou com inicializador = valor é definição\n  return false;\n}\n\nfunction callsIn(src) {\n  // TODO: devolva os nomes chamados, ignorando if/while/for/switch/return/sizeof\n  return [];\n}\n\nfunction symbols(unit) {\n  // TODO: separe definidos, declarados, internos (static), externos e usados\n  return { name: unit.name, defined: [], declared: [], internal: [], used: [] };\n}\n\nfunction link(units) {\n  // TODO: monte a tabela, recuse nome definido duas vezes\n  // TODO: reclame de referência usada e não definida (fora da libc)\n  return { ok: false, error: 'not implemented', symbols: {}, units: [] };\n}\n\nfunction uses(unit, name) {\n  return symbols(unit).used.includes(name);\n}\n\nfunction resolve(units, name) {\n  // TODO: vincule as unidades e devolva a unidade dona do símbolo\n  return { error: 'not implemented' };\n}\n",
+      "solutionCheck": "Duas definições de `helper` devolvem `multiple definition: helper`; declaração em `main.c` e definição em `helper_a.c` ligam; um `static` não resolve o `helper` de outra unidade; `extern int contador` encontra a definição e duas definições da variável colidem.",
+      "tests": [
+        {
+          "name": "duas definições do mesmo nome",
+          "input": "link([UNITS.helperA, UNITS.helperB]).error",
+          "expected": "\"multiple definition: helper\""
+        },
+        {
+          "name": "declaração em um, definição em outro",
+          "input": "link([UNITS.helperA, UNITS.mainDecl]).ok",
+          "expected": "true"
+        },
+        {
+          "name": "quem definiu o símbolo",
+          "input": "link([UNITS.helperA, UNITS.mainDecl]).symbols.helper",
+          "expected": "\"helper_a.c\""
+        },
+        {
+          "name": "declaração sem definição não liga",
+          "input": "link([UNITS.mainDecl]).error",
+          "expected": "\"undefined reference: helper\""
+        },
+        {
+          "name": "static em cada unidade não colide",
+          "input": "link([UNITS.staticX, UNITS.staticY]).ok",
+          "expected": "true"
+        },
+        {
+          "name": "static fica interno à unidade",
+          "input": "symbols(UNITS.staticX).internal.join(',')",
+          "expected": "\"helper\""
+        },
+        {
+          "name": "static de outra unidade não serve",
+          "input": "link([UNITS.staticX, UNITS.mainDecl]).error",
+          "expected": "\"undefined reference: helper\""
+        },
+        {
+          "name": "extern encontra a variável definida",
+          "input": "link([UNITS.contadorDecl, UNITS.contadorDef]).symbols.contador",
+          "expected": "\"contador_def.c\""
+        },
+        {
+          "name": "variável definida duas vezes",
+          "input": "link([UNITS.contadorDef, UNITS.contadorAgain]).error",
+          "expected": "\"multiple definition: contador\""
+        },
+        {
+          "name": "cabeçalho e protótipo não definem nada",
+          "input": "symbols(UNITS.protoOnly).defined.length",
+          "expected": "0"
+        },
+        {
+          "name": "símbolo inexistente",
+          "input": "resolve([UNITS.helperA], 'nada').error",
+          "expected": "\"unknown symbol: nada\""
+        }
+      ]
+    }
+  },
+  "c-arquivos-e-io": {
+    "part": 2,
+    "layer": 5,
+    "asOf": "2026-12",
+    "kind": "mecanismo",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do Unix, cada dispositivo tinha a sua chamada e o programa precisava saber com o que estava falando. Redirecionar era impossível, e trocar fita por disco exigia reescrever o código de entrada e saída.",
+        "en": "Before Unix, every device had its own call and the program had to know what it was talking to. Redirection was impossible, and swapping tape for disk meant rewriting the input and output code."
+      },
+      "pain": {
+        "pt": "A dor era a multiplicação de casos. Cada dispositivo novo criava uma família de funções, e o programa ficava preso ao hardware. Testar com arquivo em vez de terminal exigia outra versão do código.",
+        "en": "The pain was the multiplication of cases. Every new device created a family of functions, and the program stayed glued to the hardware. Testing with a file instead of a terminal required another version of the code."
+      },
+      "invention": {
+        "pt": "Um inteiro apontando para um fluxo de bytes unificou tudo. O programa passou a escrever no descritor 1 sem saber se ali havia terminal, arquivo ou pipe, e o shell ganhou o poder de trocar o destino.",
+        "en": "One integer pointing at a stream of bytes unified everything. The program writes to descriptor 1 without knowing whether a terminal, a file or a pipe is there, and the shell gained the power to swap the destination."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "descritor-como-indice-e-buffer-como-atraso",
+      "goal": {
+        "pt": "Treinar a previsão da ordem de saída com e sem flush, a numeração dos descritores e a leitura dos erros de arquivo.",
+        "en": "Train predicting output order with and without flush, descriptor numbering and reading file errors."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me explique o que é descritor: me dê uma sequência de printf, write, fflush e fclose e me peça a ordem exata da saída antes de responder. Depois me peça para explicar por que o log sumiu no crash e como corrigir sem trocar de biblioteca.",
+        "en": "I have studied: {blocos}. Do not explain what a descriptor is: give me a sequence of printf, write, fflush and fclose and ask for the exact output order before answering. Then ask me to explain why the log vanished in the crash and how to fix it without changing library."
+      },
+      "pitfalls": {
+        "pt": [
+          "Misturar printf e write no mesmo descritor e confiar na ordem do código.",
+          "Concluir que o dado está em disco só porque fwrite retornou.",
+          "Reutilizar um descritor já fechado sem perceber que o número foi reaproveitado."
+        ],
+        "en": [
+          "Mixing printf and write on the same descriptor and trusting the order in the code.",
+          "Concluding the data is on disk just because fwrite returned.",
+          "Reusing an already closed descriptor without noticing the number was recycled."
+        ]
+      },
+      "verifyCommand": "node -e \"const fds=[0,1,2];const abre=()=>{let i=3;while(fds.includes(i))i++;fds.push(i);return i};const fecha=i=>fds.splice(fds.indexOf(i),1);const a=abre(),b=abre();fecha(a);const c=abre();console.log('fd a='+a,'b='+b,'reusa='+c,'abertos='+fds.sort((x,y)=>x-y).join(','))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Descritores, buffers e a ordem que embaralha",
+        "en": "Descriptors, buffers and the order that scrambles"
+      },
+      "prompt": {
+        "pt": "Complete `nextFree`, `openFile`, `rawWrite`, `bufferedWrite`, `flush` e `simulate`: o descritor livre é o menor a partir de 3, `write` chega na saída na hora, `printf`/`fwrite` acumulam no buffer e só despejam no `fflush`, no `fclose` ou quando o buffer enche, e descritor inválido devolve erro.",
+        "en": "Complete `nextFree`, `openFile`, `rawWrite`, `bufferedWrite`, `flush` and `simulate`: the free descriptor is the lowest from 3, `write` reaches the output immediately, `printf`/`fwrite` pile up in the buffer and only dump on `fflush`, `fclose` or when the buffer fills, and an invalid descriptor returns an error."
+      },
+      "starterCode": "// stdio.js: descritores de arquivo, buffers e a ordem que embaralha\n// write() fala com o kernel agora; printf() fala com um buffer e espera.\nconst FILES = { 'a.txt': 'linha1\\nlinha2\\n', 'b.txt': 'beta\\n' };\nconst BUFFER = 256;\n\nfunction freshState() {\n  return {\n    fds: { 0: 'stdin', 1: 'stdout', 2: 'stderr' },\n    out: '',\n    reads: [],\n    files: Object.assign({}, FILES),\n    cursors: {},\n    buffers: { 1: '' },\n    events: []\n  };\n}\n\nfunction nextFree(state) {\n  // TODO: devolva o menor descritor livre a partir de 3\n  return 3;\n}\n\nfunction openFile(state, path) {\n  // TODO: recuse arquivo inexistente e reserve um descritor livre\n  return { error: 'not implemented' };\n}\n\nfunction rawWrite(state, fd, text) {\n  // TODO: stdout escreve na saída, arquivo escreve no arquivo, fd inválido é erro\n  return { error: 'not implemented' };\n}\n\nfunction bufferedWrite(state, fd, text) {\n  // TODO: acumule no buffer e descarregue sozinho quando encher\n  return { error: 'not implemented' };\n}\n\nfunction flush(state, fd) {\n  // TODO: mande o buffer para o descritor e zere o buffer\n  return 0;\n}\n\nfunction simulate(ops) {\n  // TODO: execute as operações na ordem e devolva o estado final\n  return freshState();\n}\n\nfunction order(state) {\n  return state.events.map((event) => event.op + ':' + event.text).join(' ');\n}\n",
+      "solutionCheck": "Com `fflush` a saída é `ABC` e sem ele é `ACB`; o primeiro arquivo aberto recebe o descritor 3 e o descritor fechado volta para a fila; buffer cheio descarrega sozinho; descritor inválido e arquivo ausente devolvem erro nomeado.",
+      "tests": [
+        {
+          "name": "flush antes do write preserva a ordem",
+          "input": "simulate([{op:'write',fd:1,text:'A'},{op:'printf',text:'B'},{op:'fflush'},{op:'write',fd:1,text:'C'}]).out",
+          "expected": "\"ABC\""
+        },
+        {
+          "name": "buffer sem flush embaralha a ordem",
+          "input": "simulate([{op:'write',fd:1,text:'A'},{op:'printf',text:'B'},{op:'write',fd:1,text:'C'},{op:'fclose'}]).out",
+          "expected": "\"ACB\""
+        },
+        {
+          "name": "primeiro arquivo aberto recebe o fd 3",
+          "input": "simulate([{op:'fopen',path:'a.txt'},{op:'fopen',path:'b.txt'}]).fds[4]",
+          "expected": "\"b.txt\""
+        },
+        {
+          "name": "descritor fechado volta para a fila",
+          "input": "simulate([{op:'fopen',path:'a.txt'},{op:'fclose',fd:3},{op:'open',path:'b.txt'}]).fds[3]",
+          "expected": "\"b.txt\""
+        },
+        {
+          "name": "escrever em descritor inválido vira erro",
+          "input": "simulate([{op:'write',fd:9,text:'X'}]).error",
+          "expected": "\"bad file descriptor: 9\""
+        },
+        {
+          "name": "arquivo que não existe vira erro",
+          "input": "simulate([{op:'fopen',path:'z.txt'}]).error",
+          "expected": "\"no such file: z.txt\""
+        },
+        {
+          "name": "buffer cheio descarrega sozinho",
+          "input": "simulate([{op:'printf',text:'x'.repeat(100)},{op:'printf',text:'y'.repeat(100)},{op:'printf',text:'z'.repeat(100)}]).out.length",
+          "expected": "300"
+        },
+        {
+          "name": "read devolve os bytes pedidos",
+          "input": "simulate([{op:'open',path:'a.txt'},{op:'read',fd:3,bytes:5}]).reads[0]",
+          "expected": "\"linha\""
+        },
+        {
+          "name": "zero, um e dois já estão ocupados",
+          "input": "simulate([]).fds[0] + simulate([]).fds[1] + simulate([]).fds[2]",
+          "expected": "\"stdinstdoutstderr\""
+        },
+        {
+          "name": "fwrite em arquivo só grava no flush",
+          "input": "simulate([{op:'fopen',path:'a.txt'},{op:'fwrite',fd:3,text:'QQ'},{op:'fclose',fd:3}]).files['a.txt'].slice(-2)",
+          "expected": "\"QQ\""
+        },
+        {
+          "name": "escrever em FILE* fechado vira erro",
+          "input": "simulate([{op:'fopen',path:'a.txt'},{op:'fclose',fd:3},{op:'fwrite',fd:3,text:'X'}]).error",
+          "expected": "\"not a buffered stream: 3\""
+        }
+      ]
+    }
+  },
+  "c-processos-e-pipes": {
+    "part": 2,
+    "layer": 5,
+    "asOf": "2026-12",
+    "kind": "mecanismo",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do pipe, ligar dois programas exigia um arquivo temporário: o primeiro escrevia nele, o segundo lia e o shell apagava o arquivo no fim. Cada par de programas precisava combinar o formato do arquivo.",
+        "en": "Before the pipe, joining two programs required a temporary file: the first wrote it, the second read it, and the shell deleted the file at the end. Every pair of programs had to agree on the file format."
+      },
+      "pain": {
+        "pt": "A dor era a explosão combinatória. Com poucos programas, cada ligação nova era um pequeno projeto, o texto passava pelo disco no meio do caminho e um comando simples como contar linhas de uma listagem virava três passos.",
+        "en": "The pain was combinatorial explosion. With only a handful of programs, every new link was a small project, the text crossed the disk on the way, and a simple command like counting the lines of a listing became three steps."
+      },
+      "invention": {
+        "pt": "O pipe trocou o arquivo por um cano de bytes no kernel: dois descritores, um buffer e a convenção de que a saída de um vira a entrada do outro. Com fork e execve, o shell monta a ligação sem que os programas saibam que ela existe.",
+        "en": "The pipe traded the file for a byte channel in the kernel: two descriptors, a buffer and the convention that one program's output becomes the other's input. With fork and execve, the shell assembles the link without either program knowing it exists."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "processo-como-filtro-e-pipe-como-contrato",
+      "goal": {
+        "pt": "Treinar a leitura de um pipeline como quatro chamadas em ordem e obrigar o aluno a prever onde cada descritor aponta antes de rodar o modelo.",
+        "en": "Train reading a pipeline as four calls in order and force the learner to predict where each descriptor points before running the model."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a resposta: desenhe comigo o pipeline `printf 'a b\\n' | cat | wc -w` como quatro chamadas de sistema e me pergunte, uma por vez, qual descritor cada processo tem aberto. Só depois confira contra o traço do playground e aponte onde eu errei.",
+        "en": "I have studied: {blocos}. Do not give me the answer: draw the pipeline `printf 'a b\\n' | cat | wc -w` with me as four system calls and ask me, one at a time, which descriptors each process has open. Only then check it against the playground trace and point out where I was wrong."
+      },
+      "pitfalls": {
+        "pt": [
+          "Achar que `execve` volta depois de dar certo e que o código seguinte roda no filho.",
+          "Esquecer de fechar a ponta de escrita e concluir que o leitor travou por lentidão.",
+          "Supor que os estágios rodam em sequência, quando o kernel os mantém ao mesmo tempo."
+        ],
+        "en": [
+          "Assuming `execve` returns after success and that the following code runs in the child.",
+          "Forgetting to close the write end and blaming the reader for being slow.",
+          "Assuming the stages run in sequence when the kernel keeps them running at once."
+        ]
+      },
+      "verifyCommand": "node -e \"const pipe=[];const echo=s=>pipe.push(...[...s,'\\n'].map(c=>c.charCodeAt(0)));echo('unix');console.log(pipe.length,'linha(s)='+pipe.filter(b=>b===10).length,'filho saiu com status 0')\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O pipeline como traço de execução",
+        "en": "The pipeline as an execution trace"
+      },
+      "prompt": {
+        "pt": "Complete `runPipeline`: cada estágio cria um pipe (descritores 3 e 4, depois 5 e 6), registra `fork()`, liga as pontas com `dup2`, registra `execve` e fecha com `waitpid`; o modelo roda `echo`, `cat` e `wc -l/-w/-c` sobre o texto que chega pelo pipe e devolve `{ output, trace, exit }`, com código 127 para comando inexistente.",
+        "en": "Complete `runPipeline`: each stage creates a pipe (descriptors 3 and 4, then 5 and 6), logs `fork()`, connects the ends with `dup2`, logs `execve`, and closes with `waitpid`; the model runs `echo`, `cat` and `wc -l/-w/-c` over the text that flows through the pipe and returns `{ output, trace, exit }`, with code 127 for a missing command."
+      },
+      "starterCode": "// pipeline.js: um modelo de fork, exec e pipe\n// O shell não executa \"echo a | wc -c\": ele cria um pipe, faz fork duas vezes,\n// liga cada extremidade no descritor certo e só então troca a imagem por execve.\n\nconst COMMANDS = {\n  echo: {\n    run: function (args, input) {\n      return { stdout: args.join(' ') + '\\n', exit: 0 };\n    }\n  },\n  cat: {\n    run: function (args, input) {\n      return { stdout: input, exit: 0 };\n    }\n  },\n  wc: {\n    run: function (args, input) {\n      var linhas = 0;\n      var palavras = 0;\n      var bytes = 0;\n      var dentro = false;\n      for (var i = 0; i < input.length; i++) {\n        var c = input.charAt(i);\n        bytes += 1;\n        if (c === '\\n') linhas += 1;\n        var espaco = c === ' ' || c === '\\t' || c === '\\n' || c === '\\r';\n        if (espaco) {\n          dentro = false;\n        } else if (!dentro) {\n          dentro = true;\n          palavras += 1;\n        }\n      }\n      var flags = args.join('');\n      var valores = [];\n      if (flags === '' || flags.indexOf('l') >= 0) valores.push(linhas);\n      if (flags === '' || flags.indexOf('w') >= 0) valores.push(palavras);\n      if (flags === '' || flags.indexOf('c') >= 0) valores.push(bytes);\n      return { stdout: valores.join(' ') + '\\n', exit: 0 };\n    }\n  }\n};\n\nfunction runPipeline(stages, options) {\n  // TODO: para cada estágio, crie o pipe (descritores 3 e 4, depois 5 e 6),\n  // registre o fork, ligue as pontas com dup2, registre o execve e o waitpid.\n  // Enquanto isso, devolva a saída do último estágio em output.\n  return { output: '', trace: [], exit: 0 };\n}\n",
+      "solutionCheck": "`runPipeline([{cmd:'echo',args:['unix']},{cmd:'wc',args:['-c']}])` devolve `5\\n`, o trace começa em `pipe() -> [3, 4]`, tem um `fork()` por estágio e um `waitpid` por filho; `{cmd:'ls'}` devolve `exit: 127`.",
+      "tests": [
+        {
+          "name": "echo unix | wc -c devolve 5 bytes",
+          "input": "runPipeline([{cmd:'echo',args:['unix']},{cmd:'wc',args:['-c']}]).output",
+          "expected": "\"5\\n\""
+        },
+        {
+          "name": "a contagem de palavras atravessa o pipe",
+          "input": "runPipeline([{cmd:'echo',args:['a b']},{cmd:'wc',args:['-w']}]).output",
+          "expected": "\"2\\n\""
+        },
+        {
+          "name": "cat sem argumentos copia a entrada",
+          "input": "runPipeline([{cmd:'cat'}],{stdin:'oi\\n'}).output",
+          "expected": "\"oi\\n\""
+        },
+        {
+          "name": "o primeiro pipe recebe os descritores 3 e 4",
+          "input": "runPipeline([{cmd:'echo',args:['x']},{cmd:'wc',args:['-c']}]).trace[0]",
+          "expected": "\"pipe() -> [3, 4]\""
+        },
+        {
+          "name": "cada estágio ganha um fork",
+          "input": "runPipeline([{cmd:'echo',args:['x']},{cmd:'cat'},{cmd:'wc',args:['-c']}]).trace.filter(l => l.indexOf('fork()') === 0).length",
+          "expected": "3"
+        },
+        {
+          "name": "três estágios pedem dois pipes",
+          "input": "runPipeline([{cmd:'echo',args:['x']},{cmd:'cat'},{cmd:'wc',args:['-c']}]).trace.filter(l => l.indexOf('pipe()') === 0).length",
+          "expected": "2"
+        },
+        {
+          "name": "dup2 liga a escrita do filho ao pipe",
+          "input": "runPipeline([{cmd:'echo',args:['x']},{cmd:'wc',args:['-c']}]).trace.indexOf('dup2(4, 1)') >= 0",
+          "expected": "true"
+        },
+        {
+          "name": "comando desconhecido encerra com 127",
+          "input": "runPipeline([{cmd:'ls'}]).exit",
+          "expected": "127"
+        },
+        {
+          "name": "wc sem flag imprime linhas, palavras e bytes",
+          "input": "runPipeline([{cmd:'cat'},{cmd:'wc'}],{stdin:'a b\\nc\\n'}).output",
+          "expected": "\"2 3 6\\n\""
+        },
+        {
+          "name": "echo separa os argumentos com espaço",
+          "input": "runPipeline([{cmd:'echo',args:['a','b']}]).output",
+          "expected": "\"a b\\n\""
+        }
+      ]
+    }
+  },
+  "malloc-por-dentro": {
+    "part": 2,
+    "layer": 5,
+    "asOf": "2026-12",
+    "kind": "mecanismo",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes dos alocadores genéricos, o programa reservava um bloco grande e distribuía pedaços com uma rotina própria, muitas vezes sem juntar vizinhos. Cada programa reimplementava a contabilidade e errava de um jeito diferente.",
+        "en": "Before general-purpose allocators, a program reserved a large block and handed out pieces with its own routine, often without merging neighbours. Every program reimplemented the bookkeeping and failed in a different way."
+      },
+      "pain": {
+        "pt": "A dor era a memória picada. O programa tinha espaço livre suficiente no total, mas nenhum bloco contíguo grande o bastante, e a única saída era reiniciar o processo ou reservar mais memória do sistema.",
+        "en": "The pain was chopped memory. The program had enough free space in total, but no contiguous block large enough, and the only way out was to restart the process or reserve more memory from the system."
+      },
+      "invention": {
+        "pt": "O alocador com cabeçalho e free list centralizou a contabilidade: cada bloco sabe o seu tamanho e o seu estado, e a liberação junta vizinhos. O programa deixou de gerenciar bytes e passou a chamar malloc e free.",
+        "en": "The allocator with headers and a free list centralised the bookkeeping: each block knows its size and state, and freeing merges neighbours. The program stopped managing bytes and started calling malloc and free."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "heap-como-registro-de-blocos-e-fronteiras",
+      "goal": {
+        "pt": "Fazer o aluno prever o mapa do heap antes de rodar o modelo e reconhecer a diferença entre espaço livre total e bloco contíguo.",
+        "en": "Make the learner predict the heap map before running the model and recognise the difference between total free space and a contiguous block."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê o mapa pronto: peça que eu desenhe o heap de 256 bytes depois de alocar 20, 24 e 32 e liberar o primeiro e o segundo. Depois compare com o meu desenho, aponte o erro e me faça calcular a fragmentação externa que sobrou.",
+        "en": "I have studied: {blocos}. Do not hand me the map: ask me to draw the 256-byte heap after allocating 20, 24 and 32 and freeing the first and the second. Then compare it with my drawing, point out the mistake and make me compute the external fragmentation that remains."
+      },
+      "pitfalls": {
+        "pt": [
+          "Confundir espaço livre total com um bloco contíguo grande o bastante.",
+          "Esquecer que o cabeçalho ocupa bytes e calcular os offsets sem ele.",
+          "Achar que free devolve a memória ao sistema operacional em toda chamada."
+        ],
+        "en": [
+          "Confusing total free space with a contiguous block large enough.",
+          "Forgetting that the header takes bytes and computing offsets without it.",
+          "Assuming free returns the memory to the operating system on every call."
+        ]
+      },
+      "verifyCommand": "node -e \"const heap=[{off:0,size:240,livre:true}];const aloca=n=>{const b=heap.find(x=>x.livre&&x.size>=n);if(!b)return -1;const off=b.off,i=heap.indexOf(b);if(b.size>n){heap.splice(i,1,{off,size:n,livre:false},{off:off+n,size:b.size-n,livre:true})}else b.livre=false;return off};const a=aloca(16),b=aloca(24);console.log('a='+a,'b='+b,heap.map(x=>(x.livre?'livre ':'usado ')+x.size).join(' | '))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O alocador como mapa do heap",
+        "en": "The allocator as a heap map"
+      },
+      "prompt": {
+        "pt": "Complete `myMalloc` e `myFree`: arredonde o pedido para múltiplo de 8, ache o primeiro bloco livre que caiba, divida o bloco quando sobrar espaço e devolva o offset do payload; no free, marque o bloco como livre e junte com os vizinhos livres dos dois lados, somando o cabeçalho a cada junção.",
+        "en": "Complete `myMalloc` and `myFree`: round the request up to a multiple of 8, find the first free block that fits, split it when there is room left, and return the payload offset; on free, mark the block as free and merge it with free neighbours on both sides, adding the header back at each merge."
+      },
+      "starterCode": "// heap.js: um alocador de brinquedo com cabeçalho, lista de livres e coalescência\n// Cada bloco guarda um cabeçalho de 16 bytes (tamanho + estado) imediatamente\n// antes do ponteiro devolvido. É por isso que 1 byte além do pedido encosta no\n// cabeçalho do próximo bloco.\n\nconst HEADER = 16;\nconst ALIGN = 8;\n\nfunction makeHeap(bytes) {\n  const total = bytes >= HEADER + ALIGN ? bytes : HEADER + ALIGN;\n  return { bytes: total, blocos: [{ offset: 0, tamanho: total - HEADER, livre: true }] };\n}\n\nfunction align8(n) {\n  return Math.ceil(n / ALIGN) * ALIGN;\n}\n\nfunction blocoDe(heap, ptr) {\n  for (let i = 0; i < heap.blocos.length; i++) {\n    if (heap.blocos[i].offset + HEADER === ptr) return heap.blocos[i];\n  }\n  return null;\n}\n\nfunction myMalloc(heap, bytes) {\n  // TODO: arredonde para múltiplo de 8, procure o primeiro bloco livre que\n  // caiba, divida o bloco quando sobrar espaço para cabeçalho + 8 bytes e\n  // devolva o offset do payload (offset do bloco + HEADER).\n  return null;\n}\n\nfunction myFree(heap, ptr) {\n  // TODO: encontre o bloco pelo payload, marque como livre e junte com os\n  // vizinhos livres (para frente e para trás), somando HEADER a cada junção.\n  return false;\n}\n\nfunction heapMap(heap) {\n  return heap.blocos\n    .map((b) => (b.livre ? 'L' : 'U') + b.tamanho + '@' + b.offset)\n    .join(' ');\n}\n\nfunction heapStats(heap) {\n  let livres = 0;\n  let usados = 0;\n  let maiorLivre = 0;\n  for (const b of heap.blocos) {\n    if (b.livre) {\n      livres += b.tamanho;\n      if (b.tamanho > maiorLivre) maiorLivre = b.tamanho;\n    } else {\n      usados += b.tamanho;\n    }\n  }\n  return { livres, usados, maiorLivre, blocosLivres: heap.blocos.filter((b) => b.livre).length };\n}\n",
+      "solutionCheck": "A primeira alocação de 32 bytes devolve 16; dois blocos ficam a 48 bytes de distância; liberar três blocos deixa `h.blocos.length === 1` com 240 bytes livres; pedido maior que o heap devolve `null`.",
+      "tests": [
+        {
+          "name": "o primeiro payload começa depois do cabeçalho",
+          "input": "(() => { const h = makeHeap(256); return myMalloc(h, 32); })()",
+          "expected": "16"
+        },
+        {
+          "name": "dois blocos ficam separados por um cabeçalho",
+          "input": "(() => { const h = makeHeap(256); const a = myMalloc(h, 32); const b = myMalloc(h, 32); return b - a; })()",
+          "expected": "48"
+        },
+        {
+          "name": "pedido de 20 bytes vira bloco de 24",
+          "input": "(() => { const h = makeHeap(256); const p = myMalloc(h, 20); return blocoDe(h, p).tamanho; })()",
+          "expected": "24"
+        },
+        {
+          "name": "free devolve o bloco para a lista e o reuso",
+          "input": "(() => { const h = makeHeap(256); const a = myMalloc(h, 32); myMalloc(h, 32); myFree(h, a); return myMalloc(h, 32); })()",
+          "expected": "16"
+        },
+        {
+          "name": "liberar tudo junta os vizinhos em um bloco",
+          "input": "(() => { const h = makeHeap(256); const a = myMalloc(h, 32); const b = myMalloc(h, 32); const c = myMalloc(h, 32); myFree(h, a); myFree(h, b); myFree(h, c); return h.blocos.length; })()",
+          "expected": "1"
+        },
+        {
+          "name": "a coalescência devolve o heap inteiro",
+          "input": "(() => { const h = makeHeap(256); const a = myMalloc(h, 32); const b = myMalloc(h, 32); const c = myMalloc(h, 32); myFree(h, b); myFree(h, a); myFree(h, c); return h.blocos[0].tamanho; })()",
+          "expected": "240"
+        },
+        {
+          "name": "pedido que cabe passa e pedido grande devolve null",
+          "input": "(() => { const h = makeHeap(64); return String(myMalloc(h, 40) !== null) + '/' + String(myMalloc(h, 100) === null); })()",
+          "expected": "\"true/true\""
+        },
+        {
+          "name": "free válido devolve true e ponteiro alheio devolve false",
+          "input": "(() => { const h = makeHeap(256); const a = myMalloc(h, 32); return String(myFree(h, a)) + '/' + String(myFree(h, 999)); })()",
+          "expected": "\"true/false\""
+        },
+        {
+          "name": "double free devolve false sem estragar a lista",
+          "input": "(() => { const h = makeHeap(256); const a = myMalloc(h, 32); myFree(h, a); return String(myFree(h, a)) + '/' + String(heapStats(h).blocosLivres); })()",
+          "expected": "\"false/1\""
+        },
+        {
+          "name": "mapa do heap recém-criado tem um bloco livre",
+          "input": "heapMap(makeHeap(64))",
+          "expected": "\"L48@0\""
+        }
+      ]
+    }
+  },
+  "biblioteca-padrao-c": {
+    "part": 2,
+    "layer": 5,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da biblioteca padrão, cada programa em C trazia as suas rotinas de string e de arquivo, e o Unix mantinha uma pasta de objetos em /usr/lib para quem quisesse reutilizar. Não havia contrato entre sistemas.",
+        "en": "Before the standard library, every C program carried its own string and file routines, and Unix kept a folder of objects in /usr/lib for whoever wanted to reuse them. There was no contract across systems."
+      },
+      "pain": {
+        "pt": "A dor era a incompatibilidade silenciosa. O mesmo programa compilava em outra máquina e se comportava diferente, porque printf, malloc e strlen vinham de implementações que ninguém tinha combinado.",
+        "en": "The pain was silent incompatibility. The same program compiled on another machine and behaved differently, because printf, malloc and strlen came from implementations nobody had agreed on."
+      },
+      "invention": {
+        "pt": "A norma separou interface de implementação: o cabeçalho declara, a libc entrega, e o vinculador resolve. O programador passou a programar contra um contrato, e cada sistema passou a dever uma implementação dele.",
+        "en": "The standard separated interface from implementation: the header declares, libc delivers, and the linker resolves. Programmers started coding against a contract, and each system owed an implementation of it."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "biblioteca-como-contrato-declarado-no-cabecalho",
+      "goal": {
+        "pt": "Treinar a leitura de uma assinatura de biblioteca e obrigar o aluno a decidir, antes de rodar, se a chamada trunca, falha em silêncio ou escreve fora do buffer.",
+        "en": "Train reading a library signature and force the learner to decide, before running, whether the call truncates, fails silently or writes outside the buffer."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me diga a resposta: me mostre a assinatura de `strlcpy` e de `snprintf` e me pergunte, uma por vez, o que cada retorno significa e o que acontece quando o destino tem 4 bytes. Só depois compare com o modelo e aponte onde eu confundi tamanho com quantidade copiada.",
+        "en": "I have studied: {blocos}. Do not tell me the answer: show me the `strlcpy` and `snprintf` signatures and ask me, one at a time, what each return means and what happens when the destination has 4 bytes. Only then compare with the model and point out where I confused size with copied amount."
+      },
+      "pitfalls": {
+        "pt": [
+          "Ler o retorno de snprintf como quantidade copiada, quando ele é o tamanho que seria escrito.",
+          "Checar errno sem zerar antes e concluir que a chamada atual falhou.",
+          "Usar strcpy em buffer de tamanho conhecido e achar que o compilador avisa."
+        ],
+        "en": [
+          "Reading the snprintf return as the copied amount when it is the length that would be written.",
+          "Checking errno without clearing it first and concluding the current call failed.",
+          "Using strcpy on a known-size buffer and assuming the compiler warns."
+        ]
+      },
+      "verifyCommand": "node -e \"const cstr=s=>[...s].map(c=>c.charCodeAt(0)).concat(0);const myStrlen=b=>{let n=0;while(b[n])n++;return n};const texto='know-your-cs'.slice(0,7);console.log('strlen='+myStrlen(cstr('know-your-cs')),'texto='+texto,'guardado='+texto.length)\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "As funções da libc como modelo executável",
+        "en": "The libc functions as an executable model"
+      },
+      "prompt": {
+        "pt": "Complete `myStrlen`, `myStrlcpy`, `snprintfSafe` e `parseIntSafe`: a contagem para no NUL (e devolve -1 sem terminador), a cópia nunca passa de tamanho-1 e sempre fecha com zero, o snprintf devolve o tamanho que seria escrito e o strtol separa valor, resto e ERANGE.",
+        "en": "Complete `myStrlen`, `myStrlcpy`, `snprintfSafe` and `parseIntSafe`: counting stops at the NUL (returning -1 when there is none), copying never exceeds size-1 and always terminates, snprintf returns the length that would have been written, and strtol separates value, remainder and ERANGE."
+      },
+      "starterCode": "// libc.js: strlen, strlcpy, snprintf e strtol sem susto\n// A biblioteca padrão não guarda o tamanho de uma string: ela anda até o NUL.\n// Todo o resto (truncar, validar, checar erro) é responsabilidade do chamador.\n\nfunction cstr(texto) {\n  const bytes = [];\n  for (let i = 0; i < texto.length; i++) bytes.push(texto.charCodeAt(i) & 0xff);\n  bytes.push(0);\n  return bytes;\n}\n\n// Devolve o número de bytes antes do NUL, ou -1 se o buffer não tem terminador.\nfunction myStrlen(buffer) {\n  // TODO: conte os bytes até o NUL e devolva -1 se o buffer acabar sem NUL.\n  return 0;\n}\n\nfunction myStrlcpy(destino, origem, tamanho) {\n  // TODO: copie no máximo tamanho-1 bytes, feche com 0 e informe precisa e truncado.\n  return { erro: '', copiado: 0, precisa: 0, truncado: false };\n}\n\nfunction snprintfSafe(tamanho, texto) {\n  // TODO: escreva no máximo tamanho-1 bytes e devolva o tamanho que seria escrito.\n  return { out: '', escrito: 0, truncado: false };\n}\n\nfunction parseIntSafe(texto, minimo, maximo) {\n  // TODO: aceite sinal, dígitos, aponte o resto e devolva ERANGE quando estourar.\n  return { ok: false, erro: 'não implementado', valor: 0, resto: texto };\n}\n",
+      "solutionCheck": "`myStrlen(cstr('unix'))` é 4 e um buffer sem NUL devolve -1; `myStrlcpy` com tamanho 4 copia 3 bytes e informa `precisa: 4`; `parseIntSafe('12abc')` devolve `lixo no fim` e `snprintfSafe(4,'unix')` devolve `uni` com `escrito: 4`.",
+      "tests": [
+        {
+          "name": "strlen para no terminador",
+          "input": "myStrlen(cstr('unix'))",
+          "expected": "4"
+        },
+        {
+          "name": "buffer sem NUL devolve erro",
+          "input": "myStrlen([117, 110, 105])",
+          "expected": "-1"
+        },
+        {
+          "name": "strlcpy truncado informa o tamanho que faltou",
+          "input": "(() => { const d = new Array(8).fill(0); const r = myStrlcpy(d, cstr('unix'), 4); return r.copiado + '/' + r.precisa + '/' + r.truncado; })()",
+          "expected": "\"3/4/true\""
+        },
+        {
+          "name": "strlcpy com espaço copia tudo",
+          "input": "(() => { const d = new Array(8).fill(0); const r = myStrlcpy(d, cstr('unix'), 8); return r.copiado + '/' + r.precisa + '/' + r.truncado; })()",
+          "expected": "\"4/4/false\""
+        },
+        {
+          "name": "strtol aceita o número inteiro",
+          "input": "parseIntSafe('42').valor",
+          "expected": "42"
+        },
+        {
+          "name": "strtol aponta o lixo no fim",
+          "input": "parseIntSafe('12abc').erro",
+          "expected": "\"lixo no fim\""
+        },
+        {
+          "name": "estouro de faixa vira ERANGE",
+          "input": "parseIntSafe('99999999999999999999').erro",
+          "expected": "\"ERANGE\""
+        },
+        {
+          "name": "snprintf corta no tamanho do destino",
+          "input": "snprintfSafe(4, 'unix').out",
+          "expected": "\"uni\""
+        },
+        {
+          "name": "snprintf informa o tamanho que seria escrito",
+          "input": "snprintfSafe(4, 'unix').escrito",
+          "expected": "4"
+        },
+        {
+          "name": "snprintf sem truncagem avisa false",
+          "input": "snprintfSafe(8, 'unix').truncado",
+          "expected": "false"
+        }
+      ]
+    }
+  },
+  "cat-wc-em-c": {
+    "part": 2,
+    "layer": 5,
+    "asOf": "2026-12",
+    "kind": "projeto",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes dos filtros, copiar um arquivo para a tela ou contar registros exigia um programa escrito para aquela tarefa, muitas vezes com o nome do arquivo fixo no código. Não havia como encadear duas operações sem criar um intermediário.",
+        "en": "Before filters, copying a file to the screen or counting records required a program written for that task, often with the file name hard-coded. There was no way to chain two operations without creating an intermediary."
+      },
+      "pain": {
+        "pt": "A dor era a repetição. Cada combinação de ler, contar e imprimir virava um programa novo, e cada programa tratava o fim do arquivo e o erro de escrita de um jeito diferente.",
+        "en": "The pain was repetition. Every combination of read, count and print became a new program, and each program handled end of file and write errors in a different way."
+      },
+      "invention": {
+        "pt": "cat e wc fixaram o contrato do filtro: ler do descritor 0, escrever no 1, parar no retorno zero e devolver status. Com o pipe, qualquer programa que obedeça a esse contrato entra em uma frase maior.",
+        "en": "cat and wc fixed the filter contract: read from descriptor 0, write to 1, stop on the zero return and return a status. With the pipe, any program that obeys that contract joins a larger sentence."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "filtro-como-laco-de-leitura-e-contrato-de-saida",
+      "goal": {
+        "pt": "Levar o aluno a prever a saída exata de wc, com alinhamento e linha total, antes de rodar o modelo, e a explicar por que um arquivo sem quebra final conta zero linhas.",
+        "en": "Lead the learner to predict wc's exact output, with alignment and total line, before running the model, and to explain why a file without a trailing newline counts zero lines."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê a saída: me peça para calcular as três colunas de `wc notas.txt duas.txt` com os arquivos que eu descrever, incluindo a linha total, e depois compare com o modelo. Se eu errar o alinhamento ou o total, explique de onde veio o número certo.",
+        "en": "I have studied: {blocos}. Do not give me the output: ask me to compute the three columns of `wc notas.txt duas.txt` with the files I describe, including the total line, and then compare with the model. If I get the alignment or the total wrong, explain where the right number came from."
+      },
+      "pitfalls": {
+        "pt": [
+          "Contar linhas visuais em vez de caracteres de nova linha.",
+          "Somar o total apenas dos arquivos que abriram, sem avisar da falha.",
+          "Esquecer o espaço entre as colunas e o nome do arquivo."
+        ],
+        "en": [
+          "Counting visual lines instead of newline characters.",
+          "Adding the total only for the files that opened, without reporting the failure.",
+          "Forgetting the space between the columns and the file name."
+        ]
+      },
+      "verifyCommand": "node -e \"const count=s=>({linhas:(s.match(/\\n/g)||[]).length,palavras:(s.match(/\\S+/g)||[]).length,bytes:s.length});const a=count('oi\\n'),b=count('a b\\nc\\n');const t={linhas:a.linhas+b.linhas,palavras:a.palavras+b.palavras,bytes:a.bytes+b.bytes};console.log(JSON.stringify(a),JSON.stringify(b),JSON.stringify(t))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "cat e wc sobre arquivos virtuais",
+        "en": "cat and wc over virtual files"
+      },
+      "prompt": {
+        "pt": "Complete `countText`, `runCat` e `runWc`: conte linhas, palavras e bytes em uma passada, concatene os arquivos virtuais (ou o stdin), leia `-l`, `-w` e `-c`, imprima colunas de 7 caracteres com o nome do arquivo e a linha `total` quando houver mais de um arquivo.",
+        "en": "Complete `countText`, `runCat` and `runWc`: count lines, words and bytes in one pass, concatenate the virtual files (or stdin), read `-l`, `-w` and `-c`, print 7-character columns with the file name, and add a `total` line when more than one file is given."
+      },
+      "starterCode": "// wc.js: cat e wc sobre um sistema de arquivos virtual\n// O programa lê bytes, conta em uma passada e escreve no stdout. Arquivo\n// ausente não derruba o processo: vira mensagem de erro e código de saída 1.\n\nconst VFS = {\n  'notas.txt': 'oi\\n',\n  'vazio.txt': '',\n  'acentos.txt': 'ação\\n',\n  'duas.txt': 'a b\\nc\\n'\n};\n\nfunction utf8Bytes(texto) {\n  let total = 0;\n  for (let i = 0; i < texto.length; i++) {\n    const cp = texto.codePointAt(i);\n    if (cp > 0xffff) i += 1;\n    if (cp < 0x80) total += 1;\n    else if (cp < 0x800) total += 2;\n    else if (cp < 0x10000) total += 3;\n    else total += 4;\n  }\n  return total;\n}\n\nfunction countText(texto) {\n  // TODO: conte linhas (cada \\n), palavras (transição de espaço para não espaço)\n  // e bytes UTF-8. Devolva { linhas, palavras, bytes }.\n  return { linhas: 0, palavras: 0, bytes: 0 };\n}\n\nfunction runCat(args, options) {\n  // TODO: concatene os arquivos do VFS (ou o stdin quando não há argumento);\n  // arquivo ausente vira mensagem em erros e código de saída 1.\n  return { output: '', exit: 0, erros: [] };\n}\n\nfunction runWc(args, options) {\n  // TODO: leia -l, -w e -c, produza colunas de 7 caracteres, o nome do arquivo\n  // e a linha total quando houver mais de um arquivo.\n  return { output: '', exit: 0, erros: [] };\n}\n\nfunction linhaWc(ordem, conta, nome) {\n  const valores = [];\n  for (let i = 0; i < ordem.length; i++) {\n    const f = ordem[i];\n    const n = f === 'l' ? conta.linhas : f === 'w' ? conta.palavras : conta.bytes;\n    valores.push(String(n).padStart(7, ' '));\n  }\n  const corpo = valores.join(' ');\n  return nome ? corpo + ' ' + nome : corpo;\n}\n",
+      "solutionCheck": "`countText('a b\\nc\\n')` devolve 2 linhas, 3 palavras e 6 bytes; `runWc(['-l','notas.txt'])` imprime `      1 notas.txt`; dois arquivos ganham a linha `      2 total`; `runCat` de arquivo ausente devolve `exit: 1`.",
+      "tests": [
+        {
+          "name": "a contagem de uma passada bate com o wc",
+          "input": "countText('a b\\nc\\n')",
+          "expected": "{\"linhas\":2,\"palavras\":3,\"bytes\":6}"
+        },
+        {
+          "name": "bytes contam UTF-8, não caracteres",
+          "input": "countText('ação\\n').bytes",
+          "expected": "7"
+        },
+        {
+          "name": "cat copia o arquivo virtual",
+          "input": "runCat(['notas.txt']).output",
+          "expected": "\"oi\\n\""
+        },
+        {
+          "name": "cat sem argumento lê o stdin",
+          "input": "runCat([], {stdin:'x\\n'}).output",
+          "expected": "\"x\\n\""
+        },
+        {
+          "name": "arquivo ausente termina com 1",
+          "input": "runCat(['nao.txt']).exit",
+          "expected": "1"
+        },
+        {
+          "name": "wc -l imprime a coluna de linhas",
+          "input": "runWc(['-l', 'notas.txt']).output",
+          "expected": "\"      1 notas.txt\\n\""
+        },
+        {
+          "name": "wc -c conta os bytes do arquivo",
+          "input": "runWc(['-c', 'notas.txt']).output",
+          "expected": "\"      3 notas.txt\\n\""
+        },
+        {
+          "name": "dois arquivos ganham a linha total",
+          "input": "runWc(['-l', 'notas.txt', 'acentos.txt']).output.split('\\n')[2]",
+          "expected": "\"      2 total\""
+        },
+        {
+          "name": "wc -w lê do stdin",
+          "input": "runWc(['-w'], {stdin:'a b c'}).output",
+          "expected": "\"      3\\n\""
+        },
+        {
+          "name": "flags podem vir juntas",
+          "input": "runWc(['-lw', 'notas.txt']).output",
+          "expected": "\"      1       1 notas.txt\\n\""
+        }
+      ]
+    }
+  },
+  "c-em-2026": {
+    "part": 2,
+    "layer": 5,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes dos sanitizers, a única defesa contra erro de memória era revisão manual e teste escolhido a dedo. O programa compilava sem aviso, rodava no caso feliz e falhava em produção com um endereço que ninguém sabia explicar.",
+        "en": "Before sanitizers, the only defence against memory errors was manual review and hand-picked tests. The program compiled with no warning, ran on the happy path and failed in production with an address nobody could explain."
+      },
+      "pain": {
+        "pt": "A dor era o custo da verificação. Encontrar um estouro de um byte exigia reproduzir a entrada exata, e a maior parte das falhas exploradas em C vinha justamente de memória fora do contrato.",
+        "en": "The pain was the cost of verification. Finding a one-byte overflow required reproducing the exact input, and most exploited C flaws came precisely from memory outside the contract."
+      },
+      "invention": {
+        "pt": "Sanitizer, fuzzing e análise estática baratearam a verificação: o compilador instrumenta o binário, o fuzzer gera a entrada e o analisador segue o caminho. A decisão de linguagem passou a considerar quanta garantia vem de graça.",
+        "en": "Sanitizers, fuzzing and static analysis made verification cheap: the compiler instruments the binary, the fuzzer generates the input and the analyser follows the path. The language decision started accounting for how much guarantee comes for free."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "risco-de-memoria-como-conta-de-verificacao",
+      "goal": {
+        "pt": "Levar o aluno a olhar um trecho de C e dizer, antes de compilar, qual sanitizer pega o erro e qual teste de regressão impede a volta dele.",
+        "en": "Lead the learner to look at a C snippet and say, before compiling, which sanitizer catches the error and which regression test prevents it from coming back."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me diga o veredito: me mostre três trechos curtos de C e me peça, para cada um, qual regra do auditor dispara, qual flag de sanitizer pega o erro e que entrada mínima reproduz. Depois confira comigo e me faça escrever o teste de regressão.",
+        "en": "I have studied: {blocos}. Do not give me the verdict: show me three short C snippets and ask me, for each one, which auditor rule fires, which sanitizer flag catches the error and which minimal input reproduces it. Then check with me and make me write the regression test."
+      },
+      "pitfalls": {
+        "pt": [
+          "Achar que compilar com -Wall -Wextra equivale a passar no sanitizer.",
+          "Tratar o relatório do ASan como ruído e não como a linha exata do defeito.",
+          "Concluir que trocar de linguagem elimina a necessidade de teste e revisão."
+        ],
+        "en": [
+          "Assuming that building with -Wall -Wextra is the same as passing a sanitizer.",
+          "Treating the ASan report as noise instead of the exact line of the defect.",
+          "Concluding that changing languages removes the need for tests and review."
+        ]
+      },
+      "verifyCommand": "node -e \"const regras=[[/malloc\\(strlen\\([^)]*\\)\\)/,'falta +1 para o NUL'],[/malloc\\([^)]*\\);\\s*\\w+\\[[^\\]]*\\]\\s*=/,'confere NULL antes de usar']];const audit=s=>regras.filter(r=>r[0].test(s)).map(r=>r[1]);console.log(audit('char *p = malloc(strlen(s));').join(' | '),'|',audit('char *q = malloc(4); q[0] = 1;').length)\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Auditor de armadilhas e flags de sanitizer",
+        "en": "Trap auditor and sanitizer flags"
+      },
+      "prompt": {
+        "pt": "Complete `auditC`: aplique cada regra de `REGRAS` sobre o texto, anote a linha e a regra de cada achado, detecte uso do ponteiro depois de `free()` e devolva a lista de flags de sanitizer sem repetição, com `veredito` bloqueando qualquer achado.",
+        "en": "Complete `auditC`: apply every rule in `REGRAS` to the source text, record the line and rule of each finding, detect pointer use after `free()`, and return the sanitizer flags without duplicates, with `veredito` blocking any finding."
+      },
+      "starterCode": "// audit.js: um auditor de armadilhas de C que combina cada achado com a flag\n// de sanitizer capaz de pegá-lo em execução. A regra é simples: achado sem\n// bandeira é achado que ninguém vai ver rodando.\n\nconst REGRAS = [\n  {\n    id: 'gets',\n    flag: '-fsanitize=address',\n    re: /\\bgets\\s*\\(/,\n    msg: 'gets() não recebe tamanho: qualquer linha maior que o buffer transborda.'\n  },\n  {\n    id: 'strcpy',\n    flag: '-fsanitize=address',\n    re: /\\bstrcpy\\s*\\(/,\n    msg: 'strcpy() copia até o NUL sem saber quanto cabe no destino.'\n  },\n  {\n    id: 'sprintf',\n    flag: '-fsanitize=address',\n    re: /\\bsprintf\\s*\\(/,\n    msg: 'sprintf() formata sem limite; snprintf recebe o tamanho.'\n  },\n  {\n    id: 'nul',\n    flag: '-fsanitize=address',\n    re: /malloc\\s*\\(\\s*strlen\\s*\\([^)]*\\)\\s*\\)/,\n    msg: 'malloc(strlen(s)) esquece o byte do terminador NUL.'\n  },\n  {\n    id: 'divzero',\n    flag: '-fsanitize=undefined',\n    re: /\\/\\s*0\\b/,\n    msg: 'Divisão por zero em inteiro é comportamento indefinido.'\n  },\n  {\n    id: 'estouro',\n    flag: '-fsanitize=undefined',\n    re: /\\bint\\s+\\w+\\s*=\\s*INT_MAX\\s*\\+\\s*1\\s*;/,\n    msg: 'Estouro de int com sinal é comportamento indefinido, não wrap-around.'\n  }\n];\n\nfunction linhaDe(codigo, indice) {\n  return codigo.slice(0, indice).split('\\n').length;\n}\n\nfunction usosDepoisDeFree(codigo) {\n  const achados = [];\n  const re = /free\\s*\\(\\s*([A-Za-z_]\\w*)\\s*\\)\\s*;/g;\n  let m = re.exec(codigo);\n  while (m !== null) {\n    const nome = m[1];\n    const resto = codigo.slice(m.index + m[0].length);\n    const uso = new RegExp('\\\\b' + nome + '\\\\b(?!\\\\s*=\\\\s*NULL)');\n    const achado = uso.exec(resto);\n    if (achado !== null) {\n      achados.push({\n        linha: linhaDe(codigo, m.index + m[0].length + achado.index),\n        regra: 'uso-depois-de-free',\n        msg: 'O ponteiro foi liberado e continua sendo usado; o bloco já pode ter outro dono.'\n      });\n    }\n    m = re.exec(codigo);\n  }\n  return achados;\n}\n\nfunction auditC(codigo) {\n  // TODO: aplique cada REGRAS[i].re sobre o código, anote a linha de cada\n  // achado, detecte uso depois de free() e monte a lista de flags sem repetir.\n  return { achados: [], flags: [] };\n}\n\nfunction veredito(achados) {\n  if (!achados || achados.length === 0) return 'limpo';\n  return 'bloqueado';\n}\n\nfunction relatorio(codigo) {\n  const resultado = auditC(codigo);\n  const linhas = [];\n  for (let i = 0; i < resultado.achados.length; i++) {\n    const a = resultado.achados[i];\n    linhas.push('linha ' + a.linha + ': ' + a.regra + ' -> ' + a.msg);\n  }\n  linhas.push('veredito: ' + veredito(resultado.achados));\n  linhas.push('flags: ' + (resultado.flags.length ? resultado.flags.join(' ') : 'nenhuma'));\n  return linhas.join('\\n');\n}\n",
+      "solutionCheck": "`auditC('char *p = malloc(strlen(s));')` acha a regra `nul`; `malloc(strlen(s) + 1)` não gera achado; `free(p); p->x = 1;` vira `uso-depois-de-free`; `INT_MAX + 1` pede `-fsanitize=undefined` e código limpo não pede flag.",
+      "tests": [
+        {
+          "name": "gets é achado na linha certa",
+          "input": "auditC('int main(void) { char buf[8]; gets(buf); return 0; }').achados[0].regra",
+          "expected": "\"gets\""
+        },
+        {
+          "name": "strcpy conta como achado",
+          "input": "auditC('strcpy(dst, src);').achados.length",
+          "expected": "1"
+        },
+        {
+          "name": "malloc(strlen(s)) esquece o NUL",
+          "input": "auditC('char *p = malloc(strlen(s));').achados[0].regra",
+          "expected": "\"nul\""
+        },
+        {
+          "name": "malloc(strlen(s) + 1) está correto",
+          "input": "auditC('char *p = malloc(strlen(s) + 1);').achados.length",
+          "expected": "0"
+        },
+        {
+          "name": "código sem armadilha não gera achado",
+          "input": "auditC('int x = a + b;\\nreturn x;').achados.length",
+          "expected": "0"
+        },
+        {
+          "name": "estouro com sinal pede UBSan",
+          "input": "auditC('int x = INT_MAX + 1;').flags.join(',')",
+          "expected": "\"-fsanitize=undefined\""
+        },
+        {
+          "name": "divisão por zero é UB",
+          "input": "auditC('int y = a / 0;').achados[0].regra",
+          "expected": "\"divzero\""
+        },
+        {
+          "name": "uso depois de free é achado",
+          "input": "auditC('free(p);\\np->x = 1;').achados[0].regra",
+          "expected": "\"uso-depois-de-free\""
+        },
+        {
+          "name": "sprintf pede ASan",
+          "input": "auditC('char buf[4]; sprintf(buf, s);').flags.indexOf('-fsanitize=address') >= 0",
+          "expected": "true"
+        },
+        {
+          "name": "código limpo não pede flag",
+          "input": "auditC('/* ok */\\nint main(void) { return 0; }').flags.length",
+          "expected": "0"
         }
       ]
     }
