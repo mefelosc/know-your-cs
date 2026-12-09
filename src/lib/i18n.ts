@@ -311,6 +311,144 @@ const dict = {
     pt: 'Visível só em desenvolvimento ou com ?dev=1. Desligue com ?dev=0.',
     en: 'Visible only in development or with ?dev=1. Turn it off with ?dev=0.'
   },
+  /* --- Metodologia v3 (Fase A-2): chips, promissórias, camadas, reconstrução e IA --- */
+  v3_chip_kind: { pt: 'Tipo de bloco', en: 'Block kind' },
+  v3_era: { pt: 'Era', en: 'Era' },
+  v3_asof: { pt: 'Carimbo', en: 'Stamped' },
+  v3_asof_fresh: { pt: 'em dia', en: 'current' },
+  v3_asof_stale: { pt: 'revisar', en: 'review' },
+  v3_asof_future: { pt: 'adiantado', en: 'ahead' },
+  v3_asof_invalid: { pt: 'inválido', en: 'invalid' },
+  v3_ledger_title: { pt: 'Caderno de promissórias', en: 'IOU ledger' },
+  v3_ledger_kicker: { pt: 'Movimento 0', en: 'Movement 0' },
+  v3_ledger_opens: { pt: 'Abre aqui', en: 'Opens here' },
+  v3_ledger_opens_hint: {
+    pt: 'Você usa sem entender; a dívida fica anotada e tem prazo.',
+    en: 'You use it without understanding; the debt is on record and has a due date.'
+  },
+  v3_ledger_pays: { pt: 'Quita aqui', en: 'Paid here' },
+  v3_ledger_pays_hint: {
+    pt: 'O mecanismo que estava fechado abre nesta página.',
+    en: 'The mechanism that was closed opens on this page.'
+  },
+  v3_ledger_open_n: { pt: 'abertas', en: 'open' },
+  v3_ledger_paid_n: { pt: 'quitadas', en: 'paid' },
+  v3_ledger_none: {
+    pt: 'Nenhuma promissória passa por este bloco.',
+    en: 'No IOU passes through this block.'
+  },
+  v3_ledger_pays_in: { pt: 'paga em', en: 'paid in' },
+  v3_ledger_opened_in: { pt: 'aberta em', en: 'opened in' },
+  v3_ledger_locked: { pt: 'ainda trancado', en: 'still locked' },
+  v3_ledger_floor: { pt: 'Piso declarado', en: 'Declared floor' },
+  v3_ledger_status_open: { pt: 'aberta', en: 'open' },
+  v3_ledger_status_paid: { pt: 'paga', en: 'paid' },
+  v3_ledger_status_planned: { pt: 'planejada', en: 'planned' },
+  v3_ledger_mine: { pt: 'Minha jornada', en: 'My journey' },
+  v3_layer_title: { pt: 'Onde este bloco vive', en: 'Where this block lives' },
+  v3_layer_kind: { pt: 'Tipo', en: 'Kind' },
+  v3_layer_down: { pt: '↓ Desça um nível', en: '↓ Go down one level' },
+  v3_layer_down_hint: {
+    pt: 'Os blocos da camada de baixo que este bloco usa de verdade.',
+    en: 'The blocks from the layer below that this block actually uses.'
+  },
+  v3_layer_down_none: {
+    pt: 'O andar de baixo é a física dos semicondutores: é o piso declarado do guia.',
+    en: 'The floor below is semiconductor physics: that is the guide’s declared floor.'
+  },
+  v3_layer_nearest: {
+    pt: 'Não há bloco exatamente um andar abaixo: estes são os mais próximos.',
+    en: 'No block sits exactly one layer below: these are the closest.'
+  },
+  v3_layer_same: {
+    pt: 'A base mais próxima está no mesmo andar: este bloco afina a ideia, não desce.',
+    en: 'The nearest base sits on the same layer: this block refines the idea, it does not go down.'
+  },
+  v3_layer_no_requires: {
+    pt: 'Sem pré-requisitos declarados: aqui a escada começa.',
+    en: 'No declared prerequisites: the ladder starts here.'
+  },
+  v3_layer_of: { pt: 'Camada', en: 'Layer' },
+  v3_rebuild_kicker: { pt: 'Movimento 5 · reconstrua', en: 'Movement 5 · rebuild' },
+  v3_rebuild_editor: { pt: 'Seu código', en: 'Your code' },
+  v3_rebuild_run: { pt: 'Executar e testar', en: 'Run and test' },
+  v3_rebuild_running: { pt: 'Executando…', en: 'Running…' },
+  v3_rebuild_reset: { pt: 'Restaurar inicial', en: 'Reset starter' },
+  v3_rebuild_console: { pt: 'Saída do console', en: 'Console output' },
+  v3_rebuild_no_output: {
+    pt: 'Nada impresso ainda. Use console.log para ver valores.',
+    en: 'Nothing printed yet. Use console.log to inspect values.'
+  },
+  v3_rebuild_tests: { pt: 'Testes', en: 'Tests' },
+  v3_rebuild_no_tests: {
+    pt: 'Este bloco não traz testes automáticos: prove no console e escreva a sua verificação.',
+    en: 'This block has no automatic tests: prove it in the console and write your own check.'
+  },
+  v3_rebuild_pass: { pt: 'passou', en: 'pass' },
+  v3_rebuild_fail: { pt: 'falhou', en: 'fail' },
+  v3_rebuild_manual: { pt: 'confira', en: 'check' },
+  v3_rebuild_error: { pt: 'erro', en: 'error' },
+  v3_rebuild_solution: { pt: 'Prova de que funciona', en: 'Proof it works' },
+  v3_rebuild_runtime_js: { pt: 'JavaScript no navegador', en: 'JavaScript in the browser' },
+  v3_rebuild_runtime_cpu: { pt: 'CPU didática de 8 bits', en: '8-bit teaching CPU' },
+  v3_rebuild_runtime_py: { pt: 'Python (Pyodide, sob demanda)', en: 'Python (Pyodide, on demand)' },
+  v3_rebuild_runtime_c: { pt: 'C no seu terminal', en: 'C in your terminal' },
+  v3_rebuild_runtime_sql: { pt: 'SQL em memória', en: 'In-memory SQL' },
+  v3_rebuild_runtime_regex: { pt: 'Expressão regular', en: 'Regular expression' },
+  v3_rebuild_runtime_none: { pt: 'Reconstrução no papel', en: 'Rebuild on paper' },
+  v3_rebuild_offline: {
+    pt: 'Sem rede: o runtime pesado não carregou. Leia o código, preveja a saída e conecte quando der.',
+    en: 'Offline: the heavy runtime did not load. Read the code, predict the output and connect when you can.'
+  },
+  v3_rebuild_loading: { pt: 'Carregando runtime…', en: 'Loading runtime…' },
+  v3_rebuild_expected: { pt: 'esperado', en: 'expected' },
+  v3_rebuild_got: { pt: 'obtido', en: 'got' },
+  v3_cpu_regs: { pt: 'Registradores', en: 'Registers' },
+  v3_cpu_mem: { pt: 'Memória M[0..15]', en: 'Memory M[0..15]' },
+  v3_cpu_flags: { pt: 'Flags', en: 'Flags' },
+  v3_cpu_pc: { pt: 'PC', en: 'PC' },
+  v3_cpu_steps: { pt: 'passos', en: 'steps' },
+  v3_cpu_prev: { pt: 'Passo anterior', en: 'Previous step' },
+  v3_cpu_next: { pt: 'Próximo passo', en: 'Next step' },
+  v3_cpu_halted: { pt: 'parou (HALT)', en: 'halted (HALT)' },
+  v3_cpu_running: { pt: 'rodando', en: 'running' },
+  v3_cpu_first: { pt: 'início', en: 'start' },
+  v3_ai_kicker: { pt: 'Movimento 7 · laboratório com IA', en: 'Movement 7 · AI lab' },
+  v3_ai_goal: { pt: 'Objetivo socrático', en: 'Socratic goal' },
+  v3_ai_prompt: { pt: 'Prompt com o meu contexto', en: 'Prompt with my context' },
+  v3_ai_prompt_show: { pt: 'Ver o prompt montado', en: 'Show the assembled prompt' },
+  v3_ai_prompt_hide: { pt: 'Recolher prompt', en: 'Collapse prompt' },
+  v3_ai_copy: { pt: 'Copiar prompt com meu contexto', en: 'Copy prompt with my context' },
+  v3_ai_copied: { pt: 'Copiado!', en: 'Copied!' },
+  v3_ai_copy_failed: { pt: 'Não deu para copiar: selecione o texto e copie na mão.', en: 'Copy failed: select the text and copy it by hand.' },
+  v3_ai_context: { pt: 'Contexto enviado', en: 'Context sent' },
+  v3_ai_context_blocks: { pt: 'blocos concluídos', en: 'completed blocks' },
+  v3_ai_context_open: { pt: 'promissórias abertas', en: 'open IOUs' },
+  v3_ai_context_none: { pt: 'nenhum bloco concluído ainda', en: 'no completed block yet' },
+  v3_ai_pitfalls: { pt: 'Armadilhas', en: 'Pitfalls' },
+  v3_ai_verify: { pt: 'Como verificar a IA', en: 'How to check the AI' },
+  v3_ai_verify_hint: {
+    pt: 'Rode isto e confira a saída antes de aceitar a resposta.',
+    en: 'Run this and check the output before accepting the answer.'
+  },
+  v3_ai_legacy: {
+    pt: 'Bloco ainda sem laboratório próprio: o prompt usa a pergunta antiga com o seu progresso.',
+    en: 'This block has no lab of its own yet: the prompt uses the old question plus your progress.'
+  },
+  v3_predecessor_title: { pt: 'Como era antes', en: 'How it was before' },
+  v3_predecessor_before: { pt: 'Antes', en: 'Before' },
+  v3_predecessor_pain: { pt: 'A dor', en: 'The pain' },
+  v3_predecessor_invention: { pt: 'A invenção', en: 'The invention' },
+  v3_jump_rebuild: { pt: 'Reconstrua', en: 'Rebuild' },
+  v3_jump_lab: { pt: 'Laboratório com IA', en: 'AI lab' },
+  v3_part_filter: { pt: 'Parte', en: 'Part' },
+  v3_part_all: { pt: 'Todas as partes', en: 'All parts' },
+  v3_part_empty: { pt: 'Nenhum campo nesta parte.', en: 'No field in this part.' },
+  v3_part_note: {
+    pt: 'Parte é a divisão narrativa da Jornada (0–6); o campo é a unidade de estudo.',
+    en: 'A part is the Journey’s narrative division (0–6); the field is the study unit.'
+  },
+  v3_show_legacy_prompt: { pt: 'Ver a pergunta original', en: 'See the original question' }
 } as const;
 
 export type DictKey = keyof typeof dict;

@@ -1,0 +1,361 @@
+<script lang="ts">
+  /**
+   * Movimento 5 — Reconstrua.
+   *
+   * Editor mínimo + "Executar e testar" + console + tabela de testes. Cada
+   * runtime carrega sob demanda: JS/CPU/Regex/SQL rodam na hora; Python
+   * (Pyodide) baixa do CDN no clique; C devolve o comando local em vez de
+   * fingir que compila. Verde/vermelho só aqui e no quiz, como manda a paleta.
+   */
+  import { tt } from '$lib/i18n';
+  import type { Locale } from '$lib/i18n';
+  import type { BlockRebuild, RebuildTest } from '$lib/types';
+  import { runJs } from '$lib/runtimes/jsRunner';
+  import {
+    CPU_EXAMPLE,
+    formatMemory,
+    runCpuTests,
+    type CpuRun
+  } from '$lib/runtimes/cpuSimRunner';
+  import { runRegexTests, type RegexResult } from '$lib/runtimes/regexRunner';
+  import { runCLocal, runPython, runSqlTests, type SqlResult } from '$lib/runtimes/lazyRunners';
+  import { manualResults, type RuntimeRun } from '$lib/runtimes/types';
+
+  export let rebuild: BlockRebuild;
+  export let blockId: string = '';
+  export let locale: Locale = 'pt';
+
+  const DEFAULTS: Record<string, string> = {
+    js: 'function brinquedo(entrada) {\n  // seu código aqui\n  return entrada;\n}\n',
+    'cpu-sim': CPU_EXAMPLE,
+    pyodide: 'def tokenize(src):\n    return src.split()\n',
+    'c-wasm': '#include <stdio.h>\n\nint main(void) {\n  printf("oi\\n");\n  return 0;\n}\n',
+    sql: "CREATE TABLE pessoa (nome, idade);\nINSERT INTO pessoa VALUES ('ada', 36);\nINSERT INTO pessoa VALUES ('alan', 41);\nSELECT nome FROM pessoa WHERE idade = 41;\n",
+    regex: '\\d+',
+    none: ''
+  };
+
+  $: starter = rebuild.starterCode ?? DEFAULTS[rebuild.runtime] ?? '';
+  let lastStarter = '';
+  let code = starter;
+  // Trocar de bloco reaproveita o componente: volta ao código inicial do novo.
+  $: if (starter !== lastStarter) {
+    lastStarter = starter;
+    code = starter;
+    run = null;
+    cpuRun = null;
+    stepIdx = 0;
+    sqlResult = null;
+    regexResult = null;
+  }
+
+  let running = false;
+  let run: RuntimeRun | null = null;
+  let cpuRun: CpuRun | null = null;
+  let stepIdx = 0;
+  let sqlResult: SqlResult | null = null;
+  let regexResult: RegexResult | null = null;
+
+  $: tests = rebuild.tests ?? [];
+  $: cpuState = cpuRun ? cpuRun.trace[Math.max(0, Math.min(stepIdx, cpuRun.trace.length - 1))] : null;
+  $: isCpu = rebuild.runtime === 'cpu-sim';
+  $: rows = (code.match(/\n/g)?.length ?? 0) > 14 ? 18 : 10;
+
+  const RUNTIME_LABEL: Record<string, 'v3_rebuild_runtime_js' | 'v3_rebuild_runtime_cpu' | 'v3_rebuild_runtime_py' | 'v3_rebuild_runtime_c' | 'v3_rebuild_runtime_sql' | 'v3_rebuild_runtime_regex' | 'v3_rebuild_runtime_none'> = {
+    js: 'v3_rebuild_runtime_js',
+    'cpu-sim': 'v3_rebuild_runtime_cpu',
+    pyodide: 'v3_rebuild_runtime_py',
+    'c-wasm': 'v3_rebuild_runtime_c',
+    sql: 'v3_rebuild_runtime_sql',
+    regex: 'v3_rebuild_runtime_regex',
+    none: 'v3_rebuild_runtime_none'
+  };
+
+  $: labels = {
+    kicker: tt(locale, 'v3_rebuild_kicker'),
+    editor: tt(locale, 'v3_rebuild_editor'),
+    run: tt(locale, 'v3_rebuild_run'),
+    running: tt(locale, 'v3_rebuild_running'),
+    reset: tt(locale, 'v3_rebuild_reset'),
+    console: tt(locale, 'v3_rebuild_console'),
+    noOutput: tt(locale, 'v3_rebuild_no_output'),
+    tests: tt(locale, 'v3_rebuild_tests'),
+    noTests: tt(locale, 'v3_rebuild_no_tests'),
+    pass: tt(locale, 'v3_rebuild_pass'),
+    fail: tt(locale, 'v3_rebuild_fail'),
+    manual: tt(locale, 'v3_rebuild_manual'),
+    error: tt(locale, 'v3_rebuild_error'),
+    solution: tt(locale, 'v3_rebuild_solution'),
+    expected: tt(locale, 'v3_rebuild_expected'),
+    got: tt(locale, 'v3_rebuild_got'),
+    regs: tt(locale, 'v3_cpu_regs'),
+    mem: tt(locale, 'v3_cpu_mem'),
+    flags: tt(locale, 'v3_cpu_flags'),
+    pc: tt(locale, 'v3_cpu_pc'),
+    steps: tt(locale, 'v3_cpu_steps'),
+    prev: tt(locale, 'v3_cpu_prev'),
+    next: tt(locale, 'v3_cpu_next'),
+    halted: tt(locale, 'v3_cpu_halted'),
+    cpuRunning: tt(locale, 'v3_cpu_running'),
+    first: tt(locale, 'v3_cpu_first'),
+    runtime: tt(locale, RUNTIME_LABEL[rebuild.runtime] ?? 'v3_rebuild_runtime_none')
+  };
+
+  function reset() {
+    code = starter;
+    run = null;
+    cpuRun = null;
+    stepIdx = 0;
+    sqlResult = null;
+    regexResult = null;
+  }
+
+  async function execute() {
+    if (running) return;
+    running = true;
+    cpuRun = null;
+    sqlResult = null;
+    regexResult = null;
+    try {
+      switch (rebuild.runtime) {
+        case 'cpu-sim': {
+          const result = runCpuTests(code, tests);
+          run = result;
+          cpuRun = result.run;
+          stepIdx = result.run.trace.length - 1;
+          break;
+        }
+        case 'regex': {
+          const result = runRegexTests(code, tests);
+          run = result;
+          regexResult = result.result;
+          break;
+        }
+        case 'sql': {
+          const result = runSqlTests(code, tests);
+          run = result;
+          sqlResult = result.result;
+          break;
+        }
+        case 'pyodide': {
+          run = await runPython(code, tests, locale);
+          break;
+        }
+        case 'c-wasm': {
+          run = runCLocal(code, tests, locale);
+          break;
+        }
+        case 'none': {
+          run = {
+            ok: false,
+            logs: [],
+            error: null,
+            tests: manualResults(tests, locale === 'pt' ? 'confira no papel' : 'check it on paper')
+          };
+          break;
+        }
+        default: {
+          run = runJs(code, { tests });
+        }
+      }
+    } finally {
+      running = false;
+    }
+  }
+
+  /** Rótulos e cores prontos por linha: o template não chama função que lê estado. */
+  $: rowsForTests = (run?.tests ?? []).map((test) => ({
+    ...test,
+    label:
+      test.status === 'pass'
+        ? labels.pass
+        : test.status === 'manual'
+          ? labels.manual
+          : test.status === 'error'
+            ? labels.error
+            : labels.fail,
+    box:
+      test.status === 'pass'
+        ? 'border-emerald-600/50 bg-emerald-50/70 dark:border-emerald-400/40 dark:bg-emerald-950/30'
+        : test.status === 'manual'
+          ? 'border-amber-500/50 bg-amber-50/60 dark:border-amber-400/30 dark:bg-amber-950/20'
+          : 'border-red-600/50 bg-red-50/70 dark:border-red-400/40 dark:bg-red-950/30',
+    badge:
+      test.status === 'pass'
+        ? 'text-emerald-700 dark:text-emerald-300'
+        : test.status === 'manual'
+          ? 'text-amber-700 dark:text-amber-200'
+          : 'text-red-700 dark:text-red-300'
+  }));
+</script>
+
+<section
+  id="rebuild"
+  class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6"
+  aria-labelledby="rebuild-title-{blockId}"
+>
+  <div class="flex items-start justify-between gap-3 flex-wrap">
+    <div class="min-w-0">
+      <p class="mono text-[10px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400">{labels.kicker}</p>
+      <h2 id="rebuild-title-{blockId}" class="serif text-xl font-bold mt-0.5">{rebuild.title[locale]}</h2>
+    </div>
+    <span class="mono shrink-0 rounded-full ring-1 ring-stone-300 dark:ring-stone-700 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-stone-600 dark:text-stone-400">
+      {labels.runtime}
+    </span>
+  </div>
+
+  <p class="mt-2 text-[14px] leading-relaxed text-stone-700 dark:text-stone-300">{rebuild.prompt[locale]}</p>
+
+  <label for="rebuild-code-{blockId}" class="mono mt-4 block text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">
+    {labels.editor}
+  </label>
+  <textarea
+    id="rebuild-code-{blockId}"
+    bind:value={code}
+    rows={rows}
+    spellcheck="false"
+    autocomplete="off"
+    autocapitalize="off"
+    class="mono mt-1 w-full resize-y rounded-2xl border border-stone-300 dark:border-stone-700 bg-white/80 dark:bg-stone-950/60 px-3 py-2.5 text-[13px] leading-relaxed tabular-nums focus:outline-none focus:ring-2 focus:ring-stone-500/60"
+  ></textarea>
+
+  <div class="mt-3 flex flex-wrap items-center gap-2">
+    <button
+      type="button"
+      on:click={execute}
+      disabled={running}
+      class="rounded-xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-sm px-4 py-2.5 hover:opacity-90 disabled:opacity-60 transition-opacity"
+    >
+      {running ? labels.running : `▶ ${labels.run}`}
+    </button>
+    <button
+      type="button"
+      on:click={reset}
+      class="rounded-xl ring-1 ring-stone-300 dark:ring-stone-700 font-semibold text-sm px-4 py-2.5 hover:ring-stone-500 transition-colors"
+    >
+      {labels.reset}
+    </button>
+  </div>
+
+  {#if run?.error}
+    <p class="mt-3 rounded-xl border border-amber-500/50 bg-amber-50/60 dark:border-amber-400/30 dark:bg-amber-950/20 px-3 py-2 text-[13px] leading-relaxed text-amber-800 dark:text-amber-200">
+      {run.error}
+    </p>
+  {/if}
+
+  {#if isCpu && cpuState}
+    <div class="mt-4 grid gap-3 sm:grid-cols-2">
+      <div class="rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2.5">
+        <p class="mono text-[10px] uppercase tracking-[0.16em] text-stone-600 dark:text-stone-400">{labels.regs}</p>
+        <div class="mono mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[12px] tabular-nums">
+          {#each cpuState.regs as value, index (index)}
+            <p><span class="text-stone-500 dark:text-stone-400">R{index}</span> {value.toString(2).padStart(8, '0')} <span class="opacity-60">({value})</span></p>
+          {/each}
+        </div>
+        <p class="mono mt-2 text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+          {labels.pc}={cpuState.pc} · {labels.steps}={cpuState.steps}
+        </p>
+        <p class="mono mt-0.5 text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+          {labels.flags}: Z={cpuState.zero ? 1 : 0} N={cpuState.negative ? 1 : 0} · {cpuState.halted ? labels.halted : labels.cpuRunning}
+        </p>
+        <div class="mt-2 flex items-center gap-1.5">
+          <button
+            type="button"
+            on:click={() => (stepIdx = Math.max(0, stepIdx - 1))}
+            disabled={stepIdx <= 0}
+            aria-label={labels.prev}
+            class="mono rounded-lg ring-1 ring-stone-300 dark:ring-stone-700 w-8 h-7 text-[12px] font-bold disabled:opacity-40 hover:ring-stone-500"
+          >‹</button>
+          <span class="mono text-[11px] tabular-nums text-stone-600 dark:text-stone-400">
+            {stepIdx === 0 ? labels.first : `${labels.steps} ${stepIdx}/${cpuRun ? cpuRun.trace.length - 1 : 0}`}
+          </span>
+          <button
+            type="button"
+            on:click={() => (stepIdx = cpuRun ? Math.min(cpuRun.trace.length - 1, stepIdx + 1) : 0)}
+            disabled={!cpuRun || stepIdx >= cpuRun.trace.length - 1}
+            aria-label={labels.next}
+            class="mono rounded-lg ring-1 ring-stone-300 dark:ring-stone-700 w-8 h-7 text-[12px] font-bold disabled:opacity-40 hover:ring-stone-500"
+          >›</button>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-stone-200 dark:border-stone-800 px-3 py-2.5">
+        <p class="mono text-[10px] uppercase tracking-[0.16em] text-stone-600 dark:text-stone-400">{labels.mem}</p>
+        <div class="mono mt-1.5 space-y-0.5 text-[11px] tabular-nums leading-snug">
+          {#each formatMemory(cpuState) as line, index (index)}
+            <p>{line}</p>
+          {/each}
+        </div>
+      </div>
+    </div>
+  {/if}
+
+  {#if sqlResult && sqlResult.ok && sqlResult.headers.length}
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-stone-200 dark:border-stone-800">
+      <table class="w-full text-left text-[13px]">
+        <caption class="sr-only">{labels.tests}</caption>
+        <thead class="bg-stone-100/70 dark:bg-white/[0.04]">
+          <tr>
+            {#each sqlResult.headers as header (header)}
+              <th scope="col" class="mono px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.1em]">{header}</th>
+            {/each}
+          </tr>
+        </thead>
+        <tbody>
+          {#each sqlResult.rows as row, rowIndex (rowIndex)}
+            <tr class="border-t border-stone-200 dark:border-stone-800">
+              {#each row as cell, cellIndex (cellIndex)}
+                <td class="mono px-3 py-1.5 tabular-nums">{cell === null ? 'NULL' : cell}</td>
+              {/each}
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </div>
+  {/if}
+
+  {#if regexResult && regexResult.matches.length}
+    <div class="mono mt-4 flex flex-wrap gap-1.5 text-[11px]">
+      {#each regexResult.matches.slice(0, 40) as match, index (index)}
+        <span class="rounded-md bg-stone-100 dark:bg-white/[0.06] px-2 py-1 tabular-nums">{match.text} <span class="opacity-60">@{match.index}</span></span>
+      {/each}
+    </div>
+  {/if}
+
+  <div class="mt-4">
+    <p class="mono text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">{labels.console}</p>
+    <pre class="mono mt-1 max-h-52 overflow-auto rounded-2xl bg-stone-950 text-stone-100 px-3 py-2.5 text-[12px] leading-relaxed whitespace-pre-wrap break-words">{#if run?.logs.length}{run.logs.join('\n')}{:else}<span class="text-stone-400">{labels.noOutput}</span>{/if}</pre>
+  </div>
+
+  <div class="mt-4">
+    <div class="flex items-baseline justify-between gap-2">
+      <p class="mono text-[10px] uppercase tracking-[0.18em] text-stone-600 dark:text-stone-400">{labels.tests}</p>
+      <span class="mono text-[10px] tabular-nums text-stone-500 dark:text-stone-400">{rowsForTests.filter((r) => r.status === 'pass').length}/{rowsForTests.length}</span>
+    </div>
+    {#if rowsForTests.length === 0}
+      <p class="mt-1 text-[13px] leading-relaxed text-stone-600 dark:text-stone-400">{labels.noTests}</p>
+    {:else}
+      <ul class="mt-1.5 space-y-1.5">
+        {#each rowsForTests as row, index (index)}
+          <li class="rounded-xl border px-3 py-2 {row.box}">
+            <div class="flex items-start justify-between gap-2">
+              <p class="min-w-0 text-[13px] font-semibold leading-snug">{row.name}</p>
+              <span class="mono shrink-0 text-[10px] font-bold uppercase tracking-[0.12em] {row.badge}">{row.label}</span>
+            </div>
+            <p class="mono mt-0.5 text-[11px] leading-snug text-stone-600 dark:text-stone-400 break-words">
+              {labels.expected}: {row.expected} · {labels.got}: {row.actual}
+            </p>
+            {#if row.note}
+              <p class="mono mt-0.5 text-[10px] leading-snug text-stone-500 dark:text-stone-400">{row.note}</p>
+            {/if}
+          </li>
+        {/each}
+      </ul>
+    {/if}
+  </div>
+
+  {#if rebuild.solutionCheck}
+    <p class="mt-4 rounded-xl border border-stone-200 dark:border-stone-800 px-3 py-2 text-[12px] leading-relaxed text-stone-600 dark:text-stone-400">
+      <span class="mono uppercase tracking-[0.14em] text-[10px]">{labels.solution}:</span> {rebuild.solutionCheck}
+    </p>
+  {/if}
+</section>

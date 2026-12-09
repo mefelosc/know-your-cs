@@ -6,7 +6,7 @@
   import { getBlock, getArea, getAreas, getOrderedBlocks, resourceCounts, LEVELS, payloadFor } from '$lib/curriculum';
   import { isYoutubeUrl } from '$lib/media';
   import type { TopicBundle } from '$lib/types';
-  import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors, unlockDependencies } from '$lib/fields';
+  import { FIELDS, blockField, isBlockOpen, isFieldDone, blockNeighbors, unlockDependencies, fieldOrder } from '$lib/fields';
   import type { FieldMeta } from '$lib/fields';
   import { trilhaOf } from '$lib/trilhas';
   import { blockChainLinks } from '$lib/ladder';
@@ -49,6 +49,12 @@
   import ResourceCards from '$lib/components/ResourceCards.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
   import { openLightbox } from '$lib/lightbox';
+  import { blockLedger, ledgerTotals } from '$lib/blackboxes';
+  import { asOfStatus, kindLabel, layerLabel, layerName } from '$lib/layers';
+  import LayerMap from '$lib/components/LayerMap.svelte';
+  import BlackBoxLedger from '$lib/components/BlackBoxLedger.svelte';
+  import RebuildHost from '$lib/components/RebuildHost.svelte';
+  import AiLab from '$lib/components/AiLab.svelte';
 
   let tab: 'learn' | 'quiz' = 'learn';
   let quizKey = 0;
@@ -116,6 +122,39 @@
   $: topic = payloadFor(bundle, $locale);
   $: fpos = blockField(id);
   $: tpos = trilhaOf(id);
+  /** Metadados v3 completos (predecessor/rebuild/aiLab) vêm no topo do payload.
+   *  O recorte estrutural (layer/kind/era/asOf) já está no índice leve. */
+  $: v3Full = bundle?.v3 ?? null;
+  $: v3Chips = (() => {
+    const chips: { label: string; title: string; amber: boolean }[] = [];
+    const b = found?.block;
+    if (!b) return chips;
+    if (b.kind) chips.push({ label: kindLabel(b.kind, $locale), title: tt($locale, 'v3_chip_kind'), amber: false });
+    if (b.layer !== undefined) {
+      chips.push({ label: layerLabel(b.layer, $locale), title: layerName(b.layer, $locale), amber: false });
+    }
+    if (b.era) chips.push({ label: b.era, title: tt($locale, 'v3_era'), amber: false });
+    if (b.asOf) {
+      const status = asOfStatus(b.asOf);
+      const note =
+        status === 'fresco'
+          ? tt($locale, 'v3_asof_fresh')
+          : status === 'vencido'
+            ? tt($locale, 'v3_asof_stale')
+            : status === 'futuro'
+              ? tt($locale, 'v3_asof_future')
+              : tt($locale, 'v3_asof_invalid');
+      chips.push({ label: `${b.asOf} · ${note}`, title: tt($locale, 'v3_asof'), amber: status !== 'fresco' });
+    }
+    return chips;
+  })();
+  /** Livro-razão do bloco + dívida viva da jornada (decide se o caderno aparece). */
+  $: ledgerDone = fieldOrder().filter((bid) => isBlockDone($progress, bid, counts[bid] ?? 0));
+  $: ledgerHere = found ? blockLedger(found.block.id, ledgerDone) : { openedHere: [], paidHere: [] };
+  $: ledgerTotalsNow = ledgerTotals(ledgerDone);
+  /** Caderno lateral: promissórias do bloco + dívida viva da jornada. */
+  $: showLedger =
+    ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0 || ledgerTotalsNow.open > 0;
   $: block = found?.block;
   $: area = found ? getArea($locale, found.area.id) : undefined;
   $: counts = resourceCounts($locale);
@@ -148,6 +187,8 @@
     // entram no índice para o leitor ver tudo o que a página tem.
     return [
       ...doVerbete,
+      ...(v3Full?.rebuild ? [{ id: 'rebuild', text: tt($locale, 'v3_jump_rebuild'), etapa: null as number | null }] : []),
+      { id: 'ai-lab', text: tt($locale, 'v3_jump_lab'), etapa: null as number | null },
       { id: 'go-deeper', text: tt($locale, 'go_deeper'), etapa: null as number | null },
       { id: 'explain-check', text: tt($locale, 'explain_check'), etapa: null as number | null }
     ];
@@ -507,6 +548,18 @@
             {/key}
           {/if}
         {/if}
+        {#if tab === 'learn' && v3Chips.length}
+          <div class="mono mt-3 flex flex-wrap items-center gap-1.5 text-[11px]" role="group" aria-label={$locale === 'pt' ? 'Metadados v3 do bloco' : 'Block v3 metadata'}>
+            {#each v3Chips as chip, i (i)}
+              <span
+                class="rounded-full px-2.5 py-1 ring-1 {chip.amber
+                  ? 'ring-amber-500/60 text-amber-700 dark:text-amber-200'
+                  : 'ring-stone-300 dark:ring-stone-700 text-stone-600 dark:text-stone-400'}"
+                title={chip.title}
+              >{chip.label}</span>
+            {/each}
+          </div>
+        {/if}
         <div class="mono mt-5 flex items-center gap-2 flex-wrap text-[11px]">
           {#if tab === 'learn'}
             {#if full}
@@ -630,6 +683,24 @@
             </div>
           {/if}
 
+          {#if block.layer !== undefined}
+            <LayerMap
+              blockId={block.id}
+              layer={block.layer}
+              kind={block.kind}
+              era={block.era}
+              asOf={block.asOf}
+              requires={block.requires ?? []}
+              locale={$locale}
+            />
+          {/if}
+
+          {#if ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0}
+            <div class="lg:hidden">
+              <BlackBoxLedger blockId={block.id} locale={$locale} variant="flow" />
+            </div>
+          {/if}
+
           {#if topic?.content?.length}
             {#key bodyKey}
               <ArticleBody blocks={orderedBlocks} locale={$locale} hideLede />
@@ -646,6 +717,19 @@
             </div>
           {/if}
 
+          {#if v3Full?.rebuild}
+            <RebuildHost rebuild={v3Full.rebuild} blockId={block.id} locale={$locale} />
+          {/if}
+
+          <AiLab
+            aiLab={v3Full?.aiLab ?? null}
+            explainPrompt={block.explainPrompt}
+            blockId={block.id}
+            blockTitle={block.title}
+            part={block.part}
+            locale={$locale}
+          />
+
           <div id="go-deeper" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
             <div class="flex items-baseline gap-2 mb-4">
               <p class="font-bold text-base">📚 {tt($locale, 'go_deeper')}</p>
@@ -659,7 +743,9 @@
 
           <div id="explain-check" class="scroll-mt-28 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5 sm:p-6">
             <p class="font-semibold text-[15px]">🪞 {tt($locale, 'explain_check')}</p>
-            <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1">{block.explainPrompt}</p>
+            <p class="text-[13px] text-stone-600 dark:text-stone-400 mt-1">
+              {v3Full?.aiLab ? v3Full.aiLab.goal[$locale] : block.explainPrompt}
+            </p>
             {#if quizOpen}
               <button on:click={() => { tab = 'quiz'; window.scrollTo({ top: 0, behavior: 'smooth' }); }} class="mt-4 w-full rounded-2xl bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold text-base py-4 shadow-lg hover:opacity-90 transition-opacity">
                 {tt($locale, 'start_exam')} ({block.nq} {tt($locale, 'fact_questions')})
@@ -727,6 +813,11 @@
               {/if}
             </dl>
           </div>
+          {#if showLedger}
+            <div class="hidden lg:block">
+              <BlackBoxLedger blockId={block.id} locale={$locale} />
+            </div>
+          {/if}
           {#if toc.length}
             <nav aria-label={tt($locale, 'toc_title')} class="lg:sticky lg:top-20 rounded-3xl bg-[#faf6ee] dark:bg-stone-900 ring-1 ring-stone-900/10 dark:ring-white/10 glass shadow-sm p-5">
               <p class="mono text-[11px] uppercase tracking-[0.2em] text-stone-600 dark:text-stone-400 mb-3">{tt($locale, 'toc_title')}</p>

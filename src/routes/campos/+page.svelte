@@ -1,7 +1,8 @@
 <script lang="ts">
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockDone, isBlockFull, isBlockPartial, fieldBreakdown } from '$lib/progress';
-  import { getBlock, resourceCounts } from '$lib/curriculum';
+  import { getBlock, getOrderedBlocks, resourceCounts } from '$lib/curriculum';
+  import { fieldIdsInPart, partLabel, partsInBlocks } from '$lib/layers';
   import {
     FIELDS,
     isFieldOpen,
@@ -38,8 +39,21 @@
   // Filtro de foco: quem chega vê 20 campos e não sabe por onde começar.
   // "Disponíveis agora" = abertos e ainda não concluídos; "Concluídos" = porta fechada.
   let filter: FieldFilter = 'all';
+  // Parte (0–6) é a divisão narrativa da v3: filtro leve, só quando o sidecar
+  // já marcou blocos. Sem `part` nos dados, a fileira de partes nem aparece.
+  let part: number | null = null;
+  $: allSlim = getOrderedBlocks($locale).map((entry) => entry.block);
+  $: partsPresent = partsInBlocks(allSlim);
+  $: partById = Object.fromEntries(allSlim.map((block) => [block.id, block.part]));
+  $: partFields = part === null ? null : new Set(fieldIdsInPart(FIELDS, partById, part));
+  $: partChips = partsPresent.map((p) => {
+    const full = partLabel(p, $locale);
+    return { p, full, name: full.split('· ')[1] ?? '' };
+  });
   $: filteredIds = new Set(
-    filterFieldsByStatus(FIELDS, filter, $progress, counts, $unlockAll).map((s) => s.id)
+    filterFieldsByStatus(FIELDS, filter, $progress, counts, $unlockAll)
+      .map((s) => s.id)
+      .filter((id) => partFields === null || partFields.has(id))
   );
   $: filterCounts = {
     all: FIELDS.length,
@@ -334,12 +348,40 @@
         </button>
       {/each}
     </div>
+    {#if partsPresent.length > 1}
+      <div class="mt-1.5 flex flex-wrap items-center gap-1.5 px-1" role="group" aria-label={$t('v3_part_filter')}>
+        <span class="mono text-[10px] uppercase tracking-[0.16em] text-stone-500 dark:text-stone-400">{$t('v3_part_filter')}</span>
+        <button
+          type="button"
+          aria-pressed={part === null}
+          on:click={() => (part = null)}
+          class="mono rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors {part === null
+            ? 'border-stone-900 bg-stone-900 text-stone-50 dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+            : 'border-stone-300 text-stone-700 hover:border-stone-500 dark:border-stone-700 dark:text-stone-300'}"
+        >{$t('v3_part_all')}</button>
+        {#each partChips as chip (chip.p)}
+          <button
+            type="button"
+            aria-pressed={part === chip.p}
+            title={chip.full}
+            on:click={() => (part = chip.p)}
+            class="mono rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition-colors {part === chip.p
+              ? 'border-stone-900 bg-stone-900 text-stone-50 dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+              : 'border-stone-300 text-stone-700 hover:border-stone-500 dark:border-stone-700 dark:text-stone-300'}"
+          >P{chip.p} <span class="hidden sm:inline opacity-70">{chip.name}</span></button>
+        {/each}
+      </div>
+      <p class="mono mt-1 px-1 text-[10px] leading-snug text-stone-500 dark:text-stone-400">{$t('v3_part_note')}</p>
+    {/if}
     {#if levelSegs.length === 0}
       <div class="mt-2 rounded-2xl border border-dashed border-stone-300 px-4 py-5 text-center dark:border-stone-700">
         <p class="text-sm text-stone-600 dark:text-stone-400">{$t('filter_empty')}</p>
         <button
           type="button"
-          on:click={() => (filter = 'all')}
+          on:click={() => {
+            filter = 'all';
+            part = null;
+          }}
           class="mt-2 rounded-full border border-stone-300 px-4 py-1.5 text-xs font-semibold hover:border-stone-500 dark:border-stone-700"
         >
           {$t('filter_clear')}
