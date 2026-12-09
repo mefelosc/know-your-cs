@@ -72343,5 +72343,1824 @@
       "title": "Take away",
       "text": "A complete assembler is not a term project: it is two passes, one table and a table of opcodes. What separates the toy from the tool is error handling. Your `assemble` returns bytes when the text is right and a message with the symbol name when it is not, and that second half is the one you will use every day."
     }
+  ],
+  "hopper-a0": [
+    {
+      "type": "lede",
+      "text": "In 1952, programming the UNIVAC I meant writing a sequence of numbers that only made sense to someone who knew the machine. Grace Hopper proposed something else: the programmer would write the numbers of a catalogue of ready routines, and a program would fetch each routine from magnetic tape, assign addresses and assemble the result. She called that program a compiler, in the literal sense of compiling: putting pieces together. The A-0 translated no formulas, and still founded the idea that the machine can write the program you described."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: every program started from zero",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: a catalogue of routines on tape",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a catalogue resolver",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: linker, packages and domain languages",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the woman who said the machine could be taught"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [UNIVAC I](https://en.wikipedia.org/wiki/UNIVAC_I), delivered in 1951, kept data in mercury delay lines and read programs from [magnetic tape](https://en.wikipedia.org/wiki/Magnetic_tape). Every instruction was a number, and every number needed the absolute address of a datum or another instruction. Writing a program meant building a table of positions, and any change at the top invalidated the rest. There was no library, no reuse and no name anywhere in the code."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Grace Hopper](https://en.wikipedia.org/wiki/Grace_Hopper) joined Eckert-Mauchly in 1949, after working on the [Harvard Mark I](https://en.wikipedia.org/wiki/Harvard_Mark_I). The observation that changed the direction was about repetition: calculation programs redid the same tasks, and every programmer rewrote the same square root, the same tape-reading routine. If routines were kept, numbered and documented, a programmer could ask for routine 12 instead of rewriting it."
+    },
+    {
+      "type": "paragraph",
+      "text": "The A-0, from 1952, was the first implementation of that idea. The programmer wrote a sequence of routine codes and arguments; the system located each routine in the tape catalogue, copied the body once, assigned addresses and replaced the request with a jump to the right address. It was at once an assembler of calls and a library linker, seventeen years before Unix split the two."
+    },
+    {
+      "type": "paragraph",
+      "text": "The reaction was the predictable one. They said computers only did arithmetic, that generated code would be slower, that this was work for people who could not program. Hopper answered with demonstrations: the A-0 assembled programs quickly, and the library guaranteed that the routine had already been tested. In 1955 came FLOW-MATIC, with English-like statements such as `INPUT` and `COMPARE`, aimed at business data processing."
+    },
+    {
+      "type": "paragraph",
+      "text": "FLOW-MATIC directly influenced [COBOL](https://en.wikipedia.org/wiki/COBOL), designed in 1959 by the CODASYL committee. Hopper did not write COBOL alone, and the legend that turns her into its sole author hides what actually happened: a business language born from two languages already in use, with her at the centre of the argument and the committee. The idea that survived is hers: a program can be written in readable notation, and the machine handles the rest."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/3/34/UNIVAC_I_Factronic.jpg",
+      "alt": "UNIVAC I cabinet with the Remington Rand logo and mercury delay columns visible behind the glass",
+      "caption": "The UNIVAC I at the Deutsches Museum: behind the glass, the mercury columns that held the data. From the tapes of this machine family the A-0 pulled its catalogue subroutines.",
+      "credit": "Matthias Kirschner, UNIVAC I do Deutsches Museum, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:UNIVAC_I_Factronic.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: compiling meant joining pieces from a tape"
+    },
+    {
+      "type": "paragraph",
+      "text": "The best way to understand the A-0 is to forget the modern idea of a compiler. In 1952, to compile meant to select: the programmer handed in the recipe, and the system chose the routines from the catalogue, placed each one at an absolute address and wrote the calls. There was no syntax tree and no code generation from formulas. There was a catalogue, an address counter and a tape that turned one way."
+    },
+    {
+      "type": "paragraph",
+      "text": "The catalogue was the new piece. Each routine had a number, a short name, an entry point and a size in words. Because tape is sequential, size matters: to copy a routine the system must know how many words to read and where the next one begins. The same holds for the calls, which take one word each, because the request `routine 3` becomes a jump to the address where the body of routine 3 was placed."
+    },
+    {
+      "type": "paragraph",
+      "text": "Building the output tape has two phases, and the result is surprisingly familiar. First come the calls, in the order the programmer wrote them, one word each. Then come the bodies, in the order of the first call to each routine, once each. If routine 1 appears three times in the program, the body appears once and the three calls point at the same address. That is exactly what a linker does with a library function today."
+    },
+    {
+      "type": "paragraph",
+      "text": "Notice what that organisation saves. Without the catalogue, the programmer copied the whole body at every point of use, and the program grew linearly with the number of calls. With the catalogue, a repeated call costs one jump word. Saving space was decisive on a machine with a thousand words of mercury memory, and it is the same reason shared libraries exist instead of code copied into every executable."
+    },
+    {
+      "type": "paragraph",
+      "text": "There were honest limits. The system had to know each routine size, so a new routine meant updating the catalogue. Arguments travelled to agreed positions, because the calling convention did not exist yet. And the generated program was tied to the machine: changing computers meant rebuilding the catalogue. None of that erases the achievement. The achievement is having separated what the programmer wants from what the machine needs, and having let a program handle the translation."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1949",
+          "title": "Hopper joins Eckert-Mauchly",
+          "text": "After the Mark I, she starts arguing for a library of tested, numbered and documented routines instead of copied code."
+        },
+        {
+          "year": "1952",
+          "title": "The A-0 compiles programs on the UNIVAC I",
+          "text": "The programmer requests routines by number, and the system fetches the bodies from tape, assigns addresses and assembles the calls."
+        },
+        {
+          "year": "1955",
+          "title": "FLOW-MATIC writes in business English",
+          "text": "Statements such as `INPUT` and `COMPARE` handle commercial data without mathematical notation, and the language becomes a reference for COBOL."
+        },
+        {
+          "year": "1959",
+          "title": "COBOL comes out of the CODASYL committee",
+          "text": "Two languages already in use, FLOW-MATIC and COMTRAN, are the design base; Hopper joins the effort and the public defence of the idea."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: a catalogue resolver in JavaScript"
+    },
+    {
+      "type": "paragraph",
+      "text": "The code below does what the A-0 did, without the tape: it takes a program as a list of routine numbers, queries the catalogue with each body size and returns where every call landed and where every body was placed. `link` first walks the program to find the first-call order and then distributes addresses: calls first, bodies after."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "function link(program, catalogue = CATALOG) {\n  const calls = [];\n  const bodies = {};\n  const order = [];\n  for (const routine of program) {\n    if (!catalogue[routine]) return { error: 'unknown routine: ' + routine };\n    if (!bodies[routine]) {\n      bodies[routine] = true;\n      order.push(routine);\n    }\n  }\n  const mainSize = program.length;\n  let cursor = mainSize;\n  const addresses = {};\n  for (const routine of order) {\n    addresses[routine] = cursor;\n    cursor += catalogue[routine].words;\n  }\n  program.forEach((routine, index) => {\n    calls.push({ at: index, routine, target: addresses[routine] });\n  });\n  return { calls, routines: addresses, size: cursor };\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "With the program `[1, 2, 1]` and a catalogue where routine 1 has three words and routine 2 has five, the result is: calls at 0, 1 and 2; body of routine 1 at 3, taking 3, 4 and 5; body of routine 2 at 6, taking 6 to 10. The third call points at 3, the same address as the first, because the body was copied once. Total size is 11 words."
+    },
+    {
+      "type": "paragraph",
+      "text": "Two things become visible in this exercise. The first is that the order of routines in the catalogue decides nothing: what decides is the order of first call in the program. The second is that the error has to be explicit. A call to routine 9, which is not in the catalogue, returns `unknown routine: 9` instead of a jump to address zero. It is the same choice as the assembler of the previous block, for the same reason: a program that jumps to the wrong place is worse than a program that does not assemble."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from catalogue to package registry"
+    },
+    {
+      "type": "paragraph",
+      "text": "The A-0 is the direct ancestor of the linker. When you compile two files and `ld` joins the references, it is doing what the UNIVAC tape did: placing bodies at addresses, reusing one body for several calls and refusing the symbol that does not exist. The difference is that the catalogue became a symbol file and the tape became a disk."
+    },
+    {
+      "type": "paragraph",
+      "text": "The catalogue idea reappears in places that look unrelated. A package registry is a catalogue of routines with name, version and size, and the dependency resolver runs exactly the addressing arithmetic `link` runs here, only with versions instead of words. A shared library is one body mapped into several processes. A container is a catalogue of layers with relative addresses."
+    },
+    {
+      "type": "paragraph",
+      "text": "And the most ambitious part of her idea survived intact. Writing in readable notation and letting the machine translate is what we do when we write SQL, a spreadsheet formula or a search query. Each of those notations is a domain language, and each has a program that translates it into something else. When someone says a spreadsheet is a programming language, they are repeating, without knowing it, the 1952 argument."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the sentences the legend glued on"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is saying Hopper invented COBOL. She was central to FLOW-MATIC, sat on the CODASYL committee and defended the idea in public, but COBOL was designed by a committee, with two languages already in use as a base. The exaggerated version is easier to tell and teaches less: what she invented was the argument that readable notation could be compiled."
+    },
+    {
+      "type": "list",
+      "items": [
+        "The A-0 translated no formula at all: it selected routines from a catalogue and resolved addresses.",
+        "`Compiler` in 1952 meant joining pieces; the sense of translating a high-level language came later, with FORTRAN.",
+        "The 1947 moth in the Mark II logbook became famous, but the word `bug` was already used for defects before it.",
+        "The term `compiler` did not start with the A-0: automatic coding programs were competing for that place in 1952."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is confusing compiler with interpreter. The A-0 did not run the user program step by step: it produced a new tape, with the calls resolved, which was then loaded and executed. The product of the compiler is another program, and that split between generating and running is what makes the result testable, storable and reusable."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is believing the resistance was stupidity. The critics had a real technical argument: generated code could be slower than code written by hand by someone who knew the drum, the memory and the access times. What Hopper proved, and three years later the FORTRAN team, was that the speed difference could be small and the productivity gain large. That argument continues in every discussion about generated code."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the tape of program `[1, 2, 1]`"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with an empty tape and the counter at zero. The three calls go in first, one word each: the call to routine 1 at address 0, the call to routine 2 at 1, the call to routine 1 again at 2. The counter is at 3, and the main program is finished. Notice that the second call to routine 1 does not know where it goes yet."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now the bodies, in first-call order. Routine 1 has three words, so it goes at 3, 4 and 5. Routine 2 has five, so it goes at 6, 7, 8, 9 and 10. The counter closes at 11, which is the tape size. The call at address 0 receives 3, the call at address 1 receives 6 and the call at address 2 receives 3 again."
+    },
+    {
+      "type": "paragraph",
+      "text": "Check the result with the inverse sum: 3 calls plus 3 words of routine 1 plus 5 words of routine 2 gives 11. Had you copied the body of routine 1 twice, the tape would have 14 words and the program would take more memory without gaining speed. That saving, repeated in every program on the machine, is what made the subroutine library the standard."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "compiler",
+          "text": "In 1952, the program that joined subroutines from a catalogue and resolved addresses. Today, the one that translates a high-level language into another."
+        },
+        {
+          "term": "subroutine",
+          "text": "Code with a known entry point and size, kept so it can be called many times without being copied at every use."
+        },
+        {
+          "term": "catalogue",
+          "text": "Numbered list of subroutines with name, entry and size, stored on tape. It is the ancestor of the symbol file and the package registry."
+        },
+        {
+          "term": "absolute address",
+          "text": "Physical memory position where a routine body was placed. The call stores that number, which is why placement order matters."
+        },
+        {
+          "term": "magnetic tape",
+          "text": "Sequential medium of the UNIVAC I. Because it turns one way only, each routine size must be known before the copy."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Grace Hopper",
+          "years": "1906-1992",
+          "role": "Mathematician and US Navy officer",
+          "text": "Argued for a subroutine library, built the A-0 and FLOW-MATIC and spent the next decade explaining that readable notation could be compiled."
+        },
+        {
+          "name": "UNIVAC I",
+          "years": "1951",
+          "role": "First commercial computer in the US",
+          "text": "Mercury delay-line memory and magnetic tapes. It is where the A-0 assembled programs from a catalogue of routines."
+        },
+        {
+          "name": "FLOW-MATIC",
+          "years": "1955",
+          "role": "Business language from Remington Rand",
+          "text": "The first data-processing language with English commands such as `INPUT` and `COMPARE`, written for people who were not mathematicians."
+        },
+        {
+          "name": "CODASYL",
+          "years": "1959",
+          "role": "Committee that designed COBOL",
+          "text": "Brought manufacturers and users together to specify a common business language, with FLOW-MATIC and COMTRAN as declared bases."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Grace Hopper & the Invention of the Information Age",
+      "youtubeId": "tld9C4o_qwQ"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "The A-0 translated no formula: it joined pieces. Even so it changed what people expected from a program, because it showed that the machine could pick routines, compute addresses and emit calls from a readable description. Everything that came later, from the linker to the package manager, is the same idea under another name."
+    }
+  ],
+  "fortran-1957": [
+    {
+      "type": "lede",
+      "text": "In 1954, John Backus wrote a proposal almost nobody took seriously: a language in which the programmer would write formulas, and a program would translate the formulas into machine code. The counter-argument was technical and looked solid, because code generated by a program could never be as fast as code written by hand by someone who knew the IBM 704. Three years later FORTRAN was ready, and the speed difference was small enough to end the discussion. This block opens the translator that turned the formula into a language."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: a scientific formula written as a sum of addresses",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: precedence, tree and accumulator code",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: an expression compiler",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: every line of code you run today",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the bet that the machine could write it better"
+    },
+    {
+      "type": "paragraph",
+      "text": "The [IBM 704](https://en.wikipedia.org/wiki/IBM_704), from 1954, was the right machine for the idea. It had hardware floating point, index registers and a core memory of a few thousand words. Scientific computing was written in [Assembly](https://en.wikipedia.org/wiki/Assembly_language) and in absolute code, with addresses computed by hand and instructions chosen by someone who knew the access time of each position. That craft is what Backus's proposal threatened."
+    },
+    {
+      "type": "paragraph",
+      "text": "The team of [John Backus](https://en.wikipedia.org/wiki/John_Backus) started in 1954 with a preliminary report and spent two years building the translator. Lois Haibt, fresh out of college, was put in charge of expression analysis; the whole group was no bigger than a dozen people. The target was narrow on purpose: arithmetic formulas, counted loops, conditional branches and input and output. No text, no records, no structures. The bet was that solving that slice well would pay for the language."
+    },
+    {
+      "type": "paragraph",
+      "text": "The name said what the thing did: [FORTRAN](https://en.wikipedia.org/wiki/Fortran), from FORmula TRANslation. The 1956 manual is a coding sheet with numbered columns: the first five for the label, the sixth for a continuation mark, column seven to seventy-two for the statement. Anyone who has seen an old FORTRAN sheet knows the shape: the program was written by hand in fixed fields and punched into cards afterwards."
+    },
+    {
+      "type": "paragraph",
+      "text": "FORTRAN shipped in April 1957 and the reception became the argument the team expected. Compiled programs ran close to what the best programmers wrote by hand, and writing time fell from weeks to days. The 1958 report on the system could state what nobody believed: the generated code was competitive. From then on the question stopped being whether compiling was worth it and became how much optimisation was worth it."
+    },
+    {
+      "type": "paragraph",
+      "text": "FORTRAN II, from 1958, brought subroutines and Assembly linkage, and the ANSI standard arrived in 1966. The language outlived four machine generations because it hit the target: whoever writes a formula wants to write a formula, not to choose a register. You will probably never write FORTRAN, and you use the result of that choice every day."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/07/Fortran_acs_cover.jpeg",
+      "alt": "Cover of the Fortran Automatic Coding System for the IBM 704 manual, with the title in large letters on a grey background",
+      "caption": "The cover of the 1956 manual: the system had a name, a version and an audience that had to be convinced compiling was worth it.",
+      "credit": "Capa do Programmer's Reference Manual do FORTRAN, 1956, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Fortran_acs_cover.jpeg"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: from formula to instruction, with precedence"
+    },
+    {
+      "type": "paragraph",
+      "text": "The central problem is the order of operations. `2 + 3 * 4` is 14, and `2 + 3` multiplied by 4 is 20. The language needs a precedence rule and parentheses to break it, and the compiler needs to turn that rule into a linear sequence of instructions. The technique FORTRAN used, and every compiler still uses, is to build an expression tree and walk it in evaluation order."
+    },
+    {
+      "type": "paragraph",
+      "text": "One way to do it without a tree is [reverse Polish notation](https://en.wikipedia.org/wiki/Reverse_Polish_notation), with the shunting-yard algorithm: numbers go straight out, operators wait on a stack and only leave when one of lower or equal precedence shows up. The result `2 3 4 * +` is a recipe for a stack machine: push 2, push 3, push 4, multiply, add. It is the same order the compiler needs to choose instructions."
+    },
+    {
+      "type": "paragraph",
+      "text": "The IBM 704 was not a stack machine: it had an accumulator and index registers. The FORTRAN compiler therefore had to decide when to use the accumulator, when to spill a temporary to memory and when to use an index register to walk an array. That decision is the first real optimisation in compiler history, and the gain came from reusing a register instead of reloading memory."
+    },
+    {
+      "type": "paragraph",
+      "text": "The DO loop was the other piece. `DO 10 I = 1, N` is not a `while`: the trip count is computed once, on entry, and the counter lives in a known position. The compiler emitted a comparison at the top, the body and the increment at the end. Anyone writing `for` today, in any language, is using the shape FORTRAN fixed, with the difference that many languages now re-evaluate the limit on every round."
+    },
+    {
+      "type": "paragraph",
+      "text": "The early optimisations were few and valuable: fold constants at compile time, reuse common subexpressions, replace multiplication by a shift when the factor was a power of two and keep the counter in a register. None of it is sophisticated by today's standards, and all of it existed in 1957, in the first compiler that had to prove it deserved to exist."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1954",
+          "title": "Backus proposes formula translation",
+          "text": "A preliminary report describes the language and the compiler for the IBM 704, promising code close to hand-written."
+        },
+        {
+          "year": "1956",
+          "title": "The reference manual is published",
+          "text": "The coding sheet with fixed columns defines how a program is written, and the system starts shipping for trial use."
+        },
+        {
+          "year": "1957",
+          "title": "FORTRAN ships to users",
+          "text": "Compiled programs run close to hand code, and the resistance to compilers loses its main technical argument."
+        },
+        {
+          "year": "1958",
+          "title": "FORTRAN II brings subroutines",
+          "text": "The language gains function calls and Assembly linkage, and starts serving large programs instead of isolated formulas."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: an expression compiler in JavaScript"
+    },
+    {
+      "type": "paragraph",
+      "text": "The code below does the minimal FORTRAN slice: it reads an infix expression with `+`, `-`, `*`, `/` and parentheses, turns it into reverse Polish notation and emits a stack-machine listing with `PUSH`, `ADD`, `SUB`, `MUL` and `DIV`. `tokenize` separates numbers from symbols, `toPostfix` uses the operator stack and `compile` turns each token into an instruction. `run` executes the listing and returns the number."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "function toPostfix(expr) {\n  const tokens = tokenize(expr);\n  if (tokens.error) return tokens;\n  const out = [];\n  const stack = [];\n  for (const token of tokens) {\n    if (/^\\d+$/.test(token)) {\n      out.push(token);\n    } else if (token === '(') {\n      stack.push(token);\n    } else if (token === ')') {\n      while (stack.length && stack[stack.length - 1] !== '(') out.push(stack.pop());\n      if (!stack.length) return { error: 'unbalanced parentheses' };\n      stack.pop();\n    } else {\n      while (stack.length && stack[stack.length - 1] !== '(' &&\n             PRECEDENCE[stack[stack.length - 1]] >= PRECEDENCE[token]) {\n        out.push(stack.pop());\n      }\n      stack.push(token);\n    }\n  }\n  while (stack.length) {\n    const top = stack.pop();\n    if (top === '(') return { error: 'unbalanced parentheses' };\n    out.push(top);\n  }\n  if (!out.length) return { error: 'empty expression' };\n  return out;\n}\n\nfunction compile(expr) {\n  const postfix = toPostfix(expr);\n  if (postfix.error) return postfix;\n  const code = [];\n  for (const token of postfix) {\n    if (/^\\d+$/.test(token)) code.push('PUSH ' + token);\n    else if (token === '+') code.push('ADD');\n    else if (token === '-') code.push('SUB');\n    else if (token === '*') code.push('MUL');\n    else code.push('DIV');\n  }\n  return code;\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "With `2 + 3 * 4` the Polish notation comes out `2 3 4 * +` and the listing comes out `PUSH 2, PUSH 3, PUSH 4, MUL, ADD`, which runs to 14. With `(2 + 3) * 4`, the operator stack holds the `+` until the parenthesis closes, the notation comes out `2 3 + 4 *` and the listing runs to 20. The difference between the two programs lies entirely in the position where the `+` left the stack."
+    },
+    {
+      "type": "paragraph",
+      "text": "The error cases are also the heart of the exercise. An open parenthesis with no close must return `unbalanced parentheses`, not a silently wrong result. An empty expression must error. A character outside the alphabet must error. A compiler that accepts everything and returns zero is the worst kind of compiler, because the mistake shows up far from its cause."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: the compiler you use without seeing"
+    },
+    {
+      "type": "paragraph",
+      "text": "The three-part structure FORTRAN started is still standing. The front end reads the text and builds the tree; the middle analyses and optimises; the back end chooses instructions and allocates registers. Every modern compiler is a variation of that, and the split explains why the same language runs on different architectures: the front end is the same, the back end changes."
+    },
+    {
+      "type": "paragraph",
+      "text": "The optimisation FORTRAN started became a switch. When you compile with `-O2`, the compiler folds constants, removes dead code, keeps values in registers and reorders instructions. The 1957 argument, that generated code could compete with hand code, has turned around: today it is hard to write Assembly better than the compiler in production code, and the discussion about machine-generated code is the same one with a different vocabulary."
+    },
+    {
+      "type": "paragraph",
+      "text": "The DO loop left direct heirs. C's `for`, modern Fortran's `do`, Python's `range` and the spreadsheet loop all count rounds the same way. The difference is that most languages re-evaluate the limit on each iteration while FORTRAN evaluated it once. That choice changes the result when the limit is a variable the body modifies, and it is the source of a bug class that still shows up in translated code."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: what the compiler does not guess"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is precedence with the exponent. In FORTRAN, the exponent operator binds tighter than multiplication and associates to the right, so two to the three to the two is two to the ninth. Whoever brings the habit from another language gets the arithmetic wrong without noticing, and the compiler has no way to know the intent was different. Explicit parentheses solve it, which is why old scientific code is full of them."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Integer division truncates: `7 / 2` is 3, and the order of factors changes the result when truncation happens in the middle.",
+        "FORTRAN was not the first high-level language, but the first that proved generated code could compete with hand code.",
+        "A DO loop whose counter the body modifies does not do what it looks like: the trip count was already computed on entry.",
+        "A compiler that accepts an unbalanced parenthesis and returns a number hides the mistake instead of reporting it."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is assuming the compiler always loses to the programmer. In 1957 the assumption was reasonable and it was demolished; today it is false in most cases, because the compiler sees the whole function, knows the processor cost model and tries transformations nobody would do by hand. What survives of the old intuition is the cost of over-optimising: compilation time, binary size and predictability."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is confusing the language with the compiler. FORTRAN in 1957 was one language and one program, made by the same team for a single machine. Today the language is a standard and there are several compilers, with different results. When a program behaves one way at home and another on the server, the difference is often in the compiler, not in the language."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: two formulas, two listings"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with `2 + 3 * 4`. `tokenize` returns five tokens. The `2` goes to the output; the `+` enters the stack; the `3` goes to the output; the `*` meets the `+` on the stack and does not pop it, because the `+` has lower precedence; the `4` goes to the output. At the end the `*` leaves and then the `+`, leaving `2 3 4 * +`."
+    },
+    {
+      "type": "paragraph",
+      "text": "The listing `PUSH 2, PUSH 3, PUSH 4, MUL, ADD` runs in five steps: push 2, push 3, push 4, multiply the top two and push 12, add with the 2 and push 14. The final result is the only number left on the stack, and the stack ends with exactly one item. If two remain, the listing is wrong; if none remain, an instruction is missing."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now `(2 + 3) * 4`. The `(` enters the stack, the `2` leaves, the `+` enters, the `3` leaves and the `)` forces the `+` out. The `*` enters and leaves at the end. The listing is `PUSH 2, PUSH 3, ADD, PUSH 4, MUL`, which runs to 20. Two formulas with the same numbers, five instructions each, different results: what changed was only the order in which the `+` left the stack."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "compiler",
+          "text": "Program that reads a high-level language and produces machine code, with analysis, optimisation and instruction selection."
+        },
+        {
+          "term": "precedence",
+          "text": "Rule that decides which operator acts first in an expression without parentheses, such as multiplication before addition."
+        },
+        {
+          "term": "reverse Polish notation",
+          "text": "Way of writing the expression with the operator after the operands, which removes parentheses and fits a stack machine."
+        },
+        {
+          "term": "DO loop",
+          "text": "Counted loop from FORTRAN, with the trip count computed on entry and the counter in a known position. It is the ancestor of `for`."
+        },
+        {
+          "term": "optimisation",
+          "text": "Transformation that makes a program smaller or faster without changing its result, such as folding a constant or keeping a value in a register."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "John Backus",
+          "years": "1924-2007",
+          "role": "Head of the FORTRAN team at IBM",
+          "text": "Proposed formula translation in 1954 and led the team that proved, in 1957, generated code could compete with hand code."
+        },
+        {
+          "name": "Lois Haibt",
+          "years": "1934-",
+          "role": "Programmer on the FORTRAN team",
+          "text": "Fresh from college, she was put in charge of expression analysis, the part that decides the order of operations in the compiler."
+        },
+        {
+          "name": "IBM 704",
+          "years": "1954",
+          "role": "Scientific computer with floating point",
+          "text": "The target machine for FORTRAN, with index registers and core memory. It is where the formula became code."
+        },
+        {
+          "name": "FORTRAN II",
+          "years": "1958",
+          "role": "Second version of the language",
+          "text": "Added subroutines and Assembly linkage, turning the language from isolated formulas into a tool for large programs."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "The IBM 1401 compiles and runs FORTRAN II",
+      "youtubeId": "uFQ3sajIdaM"
+    },
+    {
+      "type": "callout",
+      "title": "Take away",
+      "text": "FORTRAN won because it got the slice right: arithmetic formula, counted loop, branch and input and output. Inside that slice the compiler could be simple and the generated code could be good. Precedence, tree, stack and instruction choice are the four pieces you just wrote, and they are the same ones every language you use today puts between you and the processor."
+    }
+  ],
+  "cobol-lisp-algol": [
+    {
+      "type": "lede",
+      "text": "In 1959 nobody knew yet what a programming language was. Fortran was two years old and good at arithmetic. Three groups looked at the same gap and answered in incompatible ways: COBOL said a program is a procedure over business records, Lisp said a program is a list that can be evaluated, and ALGOL said a program is a text with blocks and a grammar. All three answers survived, and almost everything you write today carries pieces of them."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: every machine with its own dialect",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: three answers to what a program is",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: an S-expression evaluator",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: in the three trunks you use today",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: three committees, three answers"
+    },
+    {
+      "type": "paragraph",
+      "text": "The success of [Fortran](https://en.wikipedia.org/wiki/Fortran) in 1957 opened a door nobody knew how to walk through. It was clear that a high-level language could generate competitive code, but each group picked a different part of the problem. In 1958 there were two decisive meetings: in Zurich a joint committee proposed ALGOL 58; in Cambridge, [John McCarthy](https://en.wikipedia.org/wiki/John_McCarthy_(computer_scientist)) wrote a memo on symbolic expressions that became [Lisp](https://en.wikipedia.org/wiki/Lisp_(programming_language))."
+    },
+    {
+      "type": "paragraph",
+      "text": "[COBOL](https://en.wikipedia.org/wiki/COBOL) came from a third urgency, the American government's. In May 1959 the Pentagon gathered manufacturers and users in CODASYL, a committee on data systems languages. The goal was a language that ran on different machines and that an auditor could read. Two existing languages provided the base: Grace Hopper's FLOW-MATIC and IBM's COMTRAN."
+    },
+    {
+      "type": "paragraph",
+      "text": "The first version appeared in April 1960 as COBOL 60, and the ANSI standard arrived in 1968. The detail usually erased is the committee: Hopper was central in defending the idea and shaping the language, but the text was written by a group, with contributions from several companies. The single-author legend is easier to tell and explains less: COBOL won because it was negotiated between those who bought and those who sold computers."
+    },
+    {
+      "type": "paragraph",
+      "text": "Lisp took the opposite route and came from one person. McCarthy wanted a language for artificial intelligence research, and the mathematical model had been ready since the 1930s: Alonzo Church's [lambda calculus](https://en.wikipedia.org/wiki/Lambda_calculus). The 1958 memo and the 1960 paper describe a language where a list is both data and program. The name comes from list processing, and the implementation used the address and decrement registers of the IBM 704."
+    },
+    {
+      "type": "paragraph",
+      "text": "[ALGOL](https://en.wikipedia.org/wiki/ALGOL) was the bet on notation. The 1958 report already carried a formal syntax proposal by John Backus, and the Paris meeting in January 1960 closed ALGOL 60 with blocks, [lexical scope](https://en.wikipedia.org/wiki/Scope_(computer_science)) and recursion. The language had almost no commercial implementation, and still became the model technical report that every later committee copied: a grammar in [BNF](https://en.wikipedia.org/wiki/Backus%E2%80%93Naur_form) and a language described by it."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/4/46/InformationProcessingAndTechnology.jpg",
+      "alt": "Diagram of chained cons cells, with arrows pointing to the value and to the next cell",
+      "caption": "The cons cell is the memory unit of Lisp: two fields, one for the value and one for the rest of the list. The whole syntax of the language is made of these cells.",
+      "credit": "PeteX, diagrama de células cons, domínio público / public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:InformationProcessingAndTechnology.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: records, cells and grammar"
+    },
+    {
+      "type": "paragraph",
+      "text": "COBOL splits a program into four fixed divisions: identification, environment, data and procedure. The part that changed history is data, where every field gets a PICTURE clause describing its format: how many digits, where the decimal point sits, how many characters. It is a file layout contract written in the language itself, and that is why a 1970 COBOL program still reads a file produced by a 1995 COBOL program."
+    },
+    {
+      "type": "paragraph",
+      "text": "The procedure division is verbose on purpose: `MOVE`, `ADD`, `PERFORM`, `IF`, `DISPLAY`. There are no pointers, no recursion and no dynamic allocation. What looks like a limitation was a design decision: a payroll program must be auditable by someone who is not a programmer, and a graph of pointers is not auditable. The price is that any recursive structure, such as an account tree, has to be simulated with tables."
+    },
+    {
+      "type": "paragraph",
+      "text": "In Lisp the memory unit is the cons cell, with two fields: one holds a value and the other holds the rest of the list. `car` returns the first field and `cdr` returns the second, names that come from the IBM 704 registers. An S-expression is either an atom, such as `42` or `foo`, or a parenthesised list. The evaluator receives that structure, resolves the arguments and applies the first element."
+    },
+    {
+      "type": "paragraph",
+      "text": "ALGOL traded data structure for text structure. A block starts with `begin` and ends with `end`, and variables declared inside it exist only there: that is lexical scope, the rule you follow without thinking when you declare `let` inside a function. The BNF grammar describes the language with rules such as `(expression) ::= (term) | (expression) + (term)`, and the compiler follows that grammar literally."
+    },
+    {
+      "type": "paragraph",
+      "text": "The three decisions charged different prices. COBOL got stuck to file formats and was slow to accept new structures. Lisp got stuck to the cost of each cell and to garbage collection, which McCarthy invented precisely because nobody knew when to free memory. ALGOL got stuck to abstraction: the report defined no input and output, so every vendor invented its own, and an ALGOL program did not run on another machine without a rewrite."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1958",
+          "title": "Zurich and Cambridge",
+          "text": "The joint committee proposes ALGOL 58, Backus presents the syntax notation and McCarthy writes the Lisp memo."
+        },
+        {
+          "year": "1959",
+          "title": "CODASYL meets",
+          "text": "The Pentagon brings manufacturers and users together, and FLOW-MATIC and COMTRAN become the base of COBOL."
+        },
+        {
+          "year": "1960",
+          "title": "COBOL 60 and the ALGOL report",
+          "text": "The COBOL specification appears in April, and the ALGOL 60 report appears in Paris, with a BNF grammar and blocks."
+        },
+        {
+          "year": "1962",
+          "title": "Lisp 1.5",
+          "text": "The implementation rewrites the evaluator in itself and proves the language could build its own language."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: an S-expression evaluator in JavaScript"
+    },
+    {
+      "type": "paragraph",
+      "text": "The code below is the smallest Lisp that still deserves the name. `tokenize` breaks the text into parentheses, symbols and numbers. `parse` builds the list tree, and that is where the S-expression stops being text and becomes structure. `evaluate` walks that structure and returns a number or a list, and `evalSexpr` joins the three stages."
+    },
+    {
+      "type": "paragraph",
+      "text": "Two ideas do the heavy work. The first is that a number evaluates to itself, and a loose symbol is an error, because this slice has no variable environment. The second is `quote`: it returns the argument without evaluating it, and that is what lets you write a list of symbols without the evaluator trying to run it. Without `quote`, `(a b c)` would be a call to the function `a`."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "const ARITH = {\n  '+': (a, b) => a + b,\n  '-': (a, b) => a - b,\n  '*': (a, b) => a * b,\n  '/': (a, b) => Math.trunc(a / b)\n};\n\nfunction evaluate(form) {\n  if (typeof form === 'number') return form;\n  if (typeof form === 'string') return { error: 'unbound symbol: ' + form };\n  if (!Array.isArray(form)) return { error: 'bad form' };\n  if (form.length === 0) return [];\n  const head = form[0];\n  if (head === 'quote') return form[1];\n  if (head === 'list') {\n    const values = form.slice(1).map(evaluate);\n    const bad = values.find((value) => value && value.error);\n    return bad || values;\n  }\n  if (head === 'car' || head === 'cdr') {\n    const value = evaluate(form[1]);\n    if (value && value.error) return value;\n    if (!Array.isArray(value) || value.length === 0) return { error: head + ' needs a non-empty list' };\n    return head === 'car' ? value[0] : value.slice(1);\n  }\n  if (ARITH[head]) {\n    let acc = evaluate(form[1]);\n    for (const item of form.slice(2)) acc = ARITH[head](acc, evaluate(item));\n    return acc;\n  }\n  return { error: 'unknown operator: ' + head };\n}\n\nfunction evalSexpr(src) {\n  const form = parse(src);\n  if (form && form.error) return form;\n  return evaluate(form);\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "With `(+ 2 (* 3 4))`, the evaluator sees a list whose first element is the symbol `+`. It evaluates `2`, then evaluates the inner list `(* 3 4)`, which returns 12, and only then adds. The result is 14, the same as Fortran, but the order of work was decided at run time, by walking the tree."
+    },
+    {
+      "type": "paragraph",
+      "text": "Errors are part of the exercise. `(+ 2` does not close the parenthesis and returns `unbalanced parentheses`. `(foo 1)` reaches the end of the known operators and returns `unknown operator: foo`. A loose symbol such as `x` returns `unbound symbol: x`, because this slice has no environment. Every message names the missing piece instead of quietly returning a wrong number."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: the three trunks you use"
+    },
+    {
+      "type": "paragraph",
+      "text": "The COBOL lineage is the lineage of records. When you write a `CREATE TABLE` with column types, you are describing a record layout, exactly as the PICTURE clause did. When a payroll system runs the same routine for thirty years, the reason is the one that made COBOL win: the data contract outlived the program that created it."
+    },
+    {
+      "type": "paragraph",
+      "text": "The Lisp lineage is the lineage of functions as values. Closures, garbage collection, the REPL, macros and data evaluation all come from there. JSON is an S-expression in disguise, with braces instead of parentheses. The `map`, `filter` and function-taking-function style you use in JavaScript every day was invented to walk linked lists of cons cells."
+    },
+    {
+      "type": "paragraph",
+      "text": "The ALGOL lineage is the lineage of syntax. `if ... then ... else`, `begin` and `end`, blocks with scope, parameters by value and by name, and the idea of describing a language in a formal grammar: all of it appears in the 1960 report before any other language. C, Pascal, Java and TypeScript inherit that shape, and specification documents inherit BNF."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the legends of the three trunks"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is declaring COBOL dead every decade. The language stays in payroll, insurance and pensions because rewriting a working system costs more than keeping it. Saying nobody writes COBOL today confuses the market for new languages with the market for legacy systems, which is where the money is."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Saying Lisp is only parentheses confuses the syntax with the idea: the parentheses exist because the program is a data structure the evaluator walks.",
+        "Crediting COBOL to one person erases CODASYL, FLOW-MATIC and COMTRAN, and hides why the language was adopted by those who bought computers.",
+        "Calling ALGOL the first high-level language ignores Fortran in 1957 and Plankalkül in the 1940s, which never ran at scale.",
+        "Treating BNF as a programming language confuses the description with the thing described: BNF is a notation for writing grammars."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trap is assuming that the language that lost the market lost on technique. ALGOL had almost no commercial implementation and still defined the shape of every following language. Lisp spent decades in niches and delivered garbage collection, closures and the REPL to the rest of the industry. Commercial survival and technical influence are different measurements."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is reading history as a race. The three languages were not competing for the same problem: COBOL wanted to process files, Lisp wanted to manipulate symbols, ALGOL wanted to describe algorithms with mathematical precision. Whoever picks one of them for everything ends up using the wrong tool and blaming the tool."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: evaluating three expressions"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with `(+ 2 (* 3 4))`. `parse` returns the list `['+', 2, ['*', 3, 4]]`. `evaluate` sees `+`, evaluates `2`, finds the inner list and calls `evaluate` again. The inner list returns 12, and `+` receives 2 and 12. The result is 14, and the call stack was two levels deep, one for each nested list."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now `(car (cdr (quote (a b c))))`. `quote` returns the list `['a', 'b', 'c']` without evaluating anything. `cdr` returns `['b', 'c']`, and `car` returns the symbol `b`. Note that `b` is not a variable: it is a symbol, which is why the result is the string and not an unbound-symbol error."
+    },
+    {
+      "type": "paragraph",
+      "text": "Finally `(list 1 (+ 1 1) 3)`. `list` evaluates each argument and builds a new list with the values, so the result is `[1, 2, 3]`. If you replace `+` with an operator that does not exist, the `unknown operator` message appears before any addition, because the evaluator resolves the first element before touching the arguments."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "S-expression",
+          "text": "Way of writing data and programs with parentheses: either an atom, such as `42`, or a list of forms. It is the whole syntax of Lisp."
+        },
+        {
+          "term": "cons cell",
+          "text": "Pair of fields holding a value and the rest of the list. `car` reads the first field and `cdr` reads the second."
+        },
+        {
+          "term": "BNF",
+          "text": "Notation for describing the grammar of a language with production rules. Backus proposed it and Naur revised it in the ALGOL 60 report."
+        },
+        {
+          "term": "lexical scope",
+          "text": "Rule where a name applies in the stretch of text where it was declared, not where the call happens. ALGOL 60 fixed the idea inside `begin ... end` blocks."
+        },
+        {
+          "term": "recursion",
+          "text": "Calling the function itself to solve a smaller case. ALGOL 60 was the first reported language to allow it without a trick."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Grace Hopper",
+          "years": "1906-1992",
+          "role": "Mathematician and U.S. Navy officer",
+          "text": "Defended readable notation, created FLOW-MATIC and took part in CODASYL. Legend credits COBOL to her alone, and the record shows a committee."
+        },
+        {
+          "name": "John McCarthy",
+          "years": "1927-2011",
+          "role": "MIT professor",
+          "text": "Wrote the 1958 memo and the 1960 paper that defined Lisp, with S-expressions, `eval` and garbage collection."
+        },
+        {
+          "name": "CODASYL",
+          "years": "1959-1970s",
+          "role": "Committee on data systems languages",
+          "text": "Gathered manufacturers and users at the Pentagon and produced the COBOL specification, negotiating syntax between buyers and sellers."
+        },
+        {
+          "name": "Peter Naur",
+          "years": "1928-2016",
+          "role": "Danish computer scientist",
+          "text": "Edited the ALGOL 60 report and revised Backus's notation, which became known as Backus-Naur Form."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "LISP: The 1958 Programming Language That Refuses to Die",
+      "youtubeId": "lo6jmUWKDdA"
+    },
+    {
+      "type": "callout",
+      "title": "To take away",
+      "text": "The three languages answered the same 1959 question, and every answer chose what to sacrifice. COBOL traded freedom for record legibility, Lisp traded raw efficiency for symbol manipulation, ALGOL traded commercial adoption for precise notation. Recognising the trunk of a language means recognising the price it agreed to pay."
+    }
+  ],
+  "compilador-vs-interpretador": [
+    {
+      "type": "lede",
+      "text": "School teaches that there are compiled languages and interpreted languages. The sentence is convenient and false. Compiling and interpreting are decisions of the implementation, not of the syntax: the same language may have a compiler to machine code, a tree interpreter and a virtual machine with just-in-time compilation. Understanding the four routes, and what each one charges, is what separates using the tool from understanding it."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: the school sentence that dies at the first profiler",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: four routes between text and processor",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a tree evaluator and a stack machine",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: in every `pip install` and every `javac`",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: compiling once meant joining"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first program that translated programs was Hopper's A-0, in 1952. It did not translate formulas: it picked subroutines from a catalogue and resolved addresses. The modern sense arrived with [Fortran](https://en.wikipedia.org/wiki/Fortran) in 1957, when an IBM team spent two years proving that a formula could become competitive machine code."
+    },
+    {
+      "type": "paragraph",
+      "text": "In the same year Fortran shipped, [Lisp](https://en.wikipedia.org/wiki/Lisp_(programming_language)) took the opposite route. Instead of translating the list into instructions, the evaluator walked the data structure and executed it. That was interpretation in the most direct sense: the program is the data the evaluator reads, and the tree never leaves its place."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third route appeared in the 1970s, with the Pascal compiler from the University of California in San Diego. Instead of generating code for each machine, it generated a compact intermediate code, p-code, run by a small program installed on every machine. One compiler, many machines, and the same program running on all of them."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth route dominates today. In 1995 the Java [virtual machine](https://en.wikipedia.org/wiki/Java_virtual_machine) popularised portable bytecode, and in 2008 the V8 engine brought just-in-time compilation to the browser. The idea is simple: find the stretch of program that runs thousands of times and translate only that, with run-time information a static compiler would never have."
+    },
+    {
+      "type": "paragraph",
+      "text": "What the four routes share is that all of them turn text into some executable representation. The difference is when the translation happens and who pays the bill: the programmer, in static compilation; the machine, on every execution; or the execution profile, in the JIT case."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/f/f7/4.3_BSD_UWisc_VAX_Emulation_Lisp_Manual.png",
+      "alt": "Screenshot of a Unix manual page about the Lisp interpreter, with text in a monospaced font",
+      "caption": "The 4.3 BSD manual page for Lisp says, in 1986, that interpreted functions may be mixed with compiled code in the same program. Coexistence is old.",
+      "credit": "Huihermit, página de manual do interpretador Lisp do 4.3 BSD, CC0 / CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:4.3_BSD_UWisc_VAX_Emulation_Lisp_Manual.png"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: front, middle and back"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every serious translator has three parts. The front end reads the text, splits tokens and builds the [abstract syntax tree](https://en.wikipedia.org/wiki/Abstract_syntax_tree), which is the structure of the program without the punctuation. The middle works on an intermediate representation and tries to make the program smaller or faster. The back end picks instructions and allocates registers."
+    },
+    {
+      "type": "paragraph",
+      "text": "The tree interpreter is the shortest path: it walks the tree and executes each node. There is no intermediate translation, so the error appears on the exact line and the program starts at once. The price is that each node costs a decision about which code to run, and that decision repeats on every loop iteration."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [bytecode](https://en.wikipedia.org/wiki/Bytecode) route trades that repetition for a dispatch loop. The program becomes a sequence of fixed-size opcodes, and the virtual machine reads one opcode at a time in a central `switch`. It is faster than walking the tree because the format is flat and predictable, and it stays portable because the opcode is not any processor's instruction."
+    },
+    {
+      "type": "paragraph",
+      "text": "[JIT compilation](https://en.wikipedia.org/wiki/Just-in-time_compilation) enters when the dispatch loop is still too expensive. The engine counts how often each stretch runs, and past a threshold it translates that stretch to machine code, using types observed in practice. If the assumption breaks, the optimised code is discarded and execution falls back to the generic version, in a mechanism called deoptimisation."
+    },
+    {
+      "type": "paragraph",
+      "text": "No route is free. Static compilation pays build time and loses run-time information. Interpretation pays execution time and gains immediate diagnostics. Bytecode pays a layer of indirection and gains portability. The JIT pays memory, warm-up and complexity and gains near-static speed on the stretches that matter."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1957",
+          "title": "The Fortran compiler",
+          "text": "IBM proves that code generated from a formula competes with hand-written code, and ahead-of-time translation becomes the scientific default."
+        },
+        {
+          "year": "1958",
+          "title": "The Lisp evaluator",
+          "text": "McCarthy executes the list itself instead of translating it, and interpretation gets its first serious implementation."
+        },
+        {
+          "year": "1978",
+          "title": "UCSD Pascal p-code",
+          "text": "A portable intermediate code and a small virtual machine carry the same program to different machines."
+        },
+        {
+          "year": "1995",
+          "title": "The Java virtual machine",
+          "text": "Portable bytecode becomes a commercial product, and the split between compiling and executing becomes visible to ordinary programmers."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the same expression by two routes"
+    },
+    {
+      "type": "paragraph",
+      "text": "The code below implements the first two routes for an arithmetic expression. `parseExpr` builds the tree, `evalAst` walks the tree and returns the number, and `compile` translates the same tree into a list of stack opcodes. `runVm` executes that list with a stack and counts steps and maximum depth."
+    },
+    {
+      "type": "paragraph",
+      "text": "The comparison is the exercise. On the tree, the cost is proportional to the number of visited nodes, and each visit decides what to do. On the stack machine, the cost is the number of instructions, and each instruction is a case of a `switch`. For `2 + 3 * 4` the tree has five nodes and the listing has five instructions, but only the second can run without the original text."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "function compile(node) {\n  if (node.num !== undefined) return [{ op: 'PUSH', arg: node.num }];\n  const left = compile(node.left);\n  const right = compile(node.right);\n  return left.concat(right, [{ op: OPCODE[node.op] }]);\n}\n\nfunction runVmTrace(code) {\n  const stack = [];\n  let steps = 0;\n  let maxDepth = 0;\n  for (const instr of code) {\n    steps += 1;\n    if (instr.op === 'PUSH') {\n      stack.push(instr.arg);\n    } else {\n      if (stack.length < 2) return { error: 'stack underflow' };\n      const b = stack.pop();\n      const a = stack.pop();\n      if (instr.op === 'ADD') stack.push(a + b);\n      else if (instr.op === 'SUB') stack.push(a - b);\n      else if (instr.op === 'MUL') stack.push(a * b);\n      else stack.push(Math.trunc(a / b));\n    }\n    if (stack.length > maxDepth) maxDepth = stack.length;\n  }\n  if (stack.length !== 1) return { error: 'stack has ' + stack.length + ' values' };\n  return { value: stack[0], steps, maxDepth };\n}\n\nfunction runVm(code) {\n  const trace = runVmTrace(code);\n  return trace.error ? trace : trace.value;\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "With `2 + 3 * 4`, `compile` returns five instructions: `PUSH 2`, `PUSH 3`, `PUSH 4`, `MUL`, `ADD`. Execution pushes three values, multiplies the top two, adds the result to 2 and returns 14. Maximum stack depth is 3 and the number of steps is 5, the same five nodes of the tree."
+    },
+    {
+      "type": "paragraph",
+      "text": "The gain appears when the same listing runs many times. Compiling once and running a thousand times pays the translation on first use and then only executes opcodes. That is exactly what a loop does, and it is why the bytecode route won in scripting languages: analysis leaves the hot path."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: the route each tool chose"
+    },
+    {
+      "type": "paragraph",
+      "text": "[CPython](https://en.wikipedia.org/wiki/Python_(programming_language)), the thing you call `python`, compiles your file to bytecode before running it and stores the result in a `.pyc` file. When someone says Python is interpreted, they describe the second half of the process and forget the first. PyPy goes further and compiles the hottest loops at run time."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [JVM](https://en.wikipedia.org/wiki/Java_virtual_machine) does the same with a stricter contract: bytecode is the distribution format, and the same file runs on any machine with the virtual machine. C# follows the same design with the CLR, and WebAssembly carried the idea to the browser, with the difference that its target is practically any language."
+    },
+    {
+      "type": "paragraph",
+      "text": "The static compiler did not disappear either, and remains the choice when execution cost dominates: operating system, database, numeric library, firmware. The practical rule is economic, not ideological. If the program runs once and dies, interpreting is cheaper. If it runs billions of times, compiling pays off."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the sentences that sound right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is saying the language is compiled. A language is syntax and semantics; a compiler is a program. There are C compilers for the JVM, C interpreters, Python compilers to machine code. When someone uses the phrase, they mean a specific implementation and a common usage, not a property of the syntax."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Saying Java is compiled because it produces bytecode ignores that bytecode is not machine code and that the JVM interprets or compiles it at run time.",
+        "Assuming interpretation is always slower ignores that cost per operation depends on the stretch, and that a JIT matches or beats static compilation in hot loops.",
+        "Calling the `.pyc` machine code confuses portable bytecode with processor instructions, and sends the student looking for the translation in the wrong place.",
+        "Thinking a compiler has no run-time errors ignores that the translation may be right and the program wrong, and that a debugger needs the same information."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is confusing JIT with interpreter. A JIT is a compiler that runs inside the program, with a short deadline and profile information. It translates, runs the result and may roll back. An interpreter translates nothing: it reads the representation and acts. A modern engine usually has both in the same process, and that is what confuses people."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is measuring speed with a cold program. The first run of a loop in JavaScript or Java goes through the interpreter or the bytecode, and only after a few hundred iterations does the JIT enter. Measuring a function once and concluding the language is slow measures the warm-up, not the steady state."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: two formulas, two routes"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with `2 + 3 * 4`. `parseExpr` returns a tree with `+` at the root, `2` on the left and `*` on the right. `evalAst` visits 2, then the right subtree, which visits 3 and 4 and multiplies, and finally adds. There were five visits and no translation: the tree is the program."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now `compile` over the same tree. The left subtree becomes `PUSH 2`, the right one becomes `PUSH 3`, `PUSH 4`, `MUL`, and the root appends `ADD`. The final listing has five flat instructions, with no parentheses and no precedence: the order is already resolved in the sequence."
+    },
+    {
+      "type": "paragraph",
+      "text": "To see precedence change, switch to `(2 + 3) * 4`. The tree now has `*` at the root, and the listing becomes `PUSH 2`, `PUSH 3`, `ADD`, `PUSH 4`, `MUL`. The result is 20. Two formulas with the same numbers and the same operators produce different listings because the tree is different, and the tree is what carries precedence."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "abstract syntax tree",
+          "text": "Structure that represents the program without punctuation or spelling detail. Each node is an operation or a value, and walking that tree is interpreting."
+        },
+        {
+          "term": "bytecode",
+          "text": "Compact intermediate code, with fixed-size opcodes, executed by a virtual machine. It is not a processor instruction, which is why it travels between machines."
+        },
+        {
+          "term": "virtual machine",
+          "text": "Program that executes bytecode as if it were a processor. It may interpret each opcode or compile hot stretches to native code."
+        },
+        {
+          "term": "JIT compilation",
+          "text": "Translation to machine code performed during execution, guided by the profile of the most used stretches. It can undo the optimisation when the assumption fails."
+        },
+        {
+          "term": "dispatch",
+          "text": "Step where the virtual machine decides which routine to run for the opcode it read. A central dispatch loop is the heart of a bytecode interpreter."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Niklaus Wirth",
+          "years": "1934-2024",
+          "role": "Creator of Pascal and p-code",
+          "text": "Defended two-stage compilation with portable intermediate code, and influenced every didactic virtual machine since."
+        },
+        {
+          "name": "James Gosling",
+          "years": "1955-",
+          "role": "Creator of Java",
+          "text": "Brought portable bytecode to the market in 1995, finally separating the distribution format from machine code."
+        },
+        {
+          "name": "Lars Bak",
+          "years": "1965-",
+          "role": "Virtual machine engineer",
+          "text": "Worked on HotSpot and on the V8 engine, where just-in-time compilation became the browser default."
+        },
+        {
+          "name": "Guido van Rossum",
+          "years": "1956-",
+          "role": "Creator of Python",
+          "text": "Made CPython a compiler to bytecode with a stack virtual machine, which denies the fame of a purely interpreted language."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "How Real Projects Mix Compiled and Interpreted Languages",
+      "youtubeId": "RnBOOF502p0"
+    },
+    {
+      "type": "callout",
+      "title": "To take away",
+      "text": "Compiling and interpreting are implementation strategies, and the choice depends on how much translation costs and how many times the program runs. The tree is the readable program, bytecode is the portable program, the virtual machine is who executes, and the JIT is who bets on the future using the past. Confusing the language with the implementation leads to the wrong diagnosis and to optimising the wrong place."
+    }
+  ],
+  "arvore-das-linguagens": [
+    {
+      "type": "lede",
+      "text": "You learn C, then Java, then Python, and each one looks like an independent invention. They are not. Almost every language you use descends from three trunks that existed before 1970: the Fortran line, which became ALGOL and then C; the Lisp line, which became Scheme, ML and Haskell; and the Simula line, which became Smalltalk and then commercial object orientation. Knowing where each one comes from shortens the learning and explains the design choices."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: learning each language as if it were the first",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: inheritance of features, not of brand",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a queryable lineage graph",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: when you read a new language in an afternoon",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: three trunks in fifteen years"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trunk is the scientific one. [Fortran](https://en.wikipedia.org/wiki/Fortran) in 1957 proved that a formula could become code. [ALGOL](https://en.wikipedia.org/wiki/ALGOL) in 1960 took the idea and added blocks, scope and a formal grammar. CPL in 1963 tried to join both, BCPL in 1967 simplified, B in 1969 shortened, and [C](https://en.wikipedia.org/wiki/C_(programming_language)) in 1972 kept what was left: a language small enough to write an operating system."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trunk is the symbolic one. [Lisp](https://en.wikipedia.org/wiki/Lisp_(programming_language)) in 1958 treated functions as values and lists as structure. Scheme in 1975 cleaned the house and fixed lexical scope. ML in 1973 brought type inference and pattern matching, and [Haskell](https://en.wikipedia.org/wiki/Haskell) in 1990 put it all in a committee that wanted a lazy, pure language. Closures, garbage collection and algebraic types came out of this trunk."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third trunk is the simulation one. Simula 67, by Ole-Johan Dahl and Kristen Nygaard, created class, object and inheritance to simulate ships. [Smalltalk](https://en.wikipedia.org/wiki/Smalltalk) in 1972 turned everything into object and message, and the commercial line of the 1990s, with [Java](https://en.wikipedia.org/wiki/Java_virtual_machine) and C#, adopted C syntax to deliver objects."
+    },
+    {
+      "type": "paragraph",
+      "text": "There is a fourth trunk, the business one, which starts with [COBOL](https://en.wikipedia.org/wiki/COBOL) in 1959 and reaches SQL and report languages. It rarely appears in genealogy charts because it did not shape the syntax of general-purpose languages, but it shaped how data is described, and that is in every schema you write."
+    },
+    {
+      "type": "paragraph",
+      "text": "The tree is not a tree. A language may have two parents, like [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)), which pulls syntax from C++ and typing from ML. And it may have influence without descent, as Simula influenced Smalltalk without sharing a line of code. That is why the right model is a graph, with edges of parenthood and edges of influence."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Most_popular_programming_languages_on_GitHub.png/1280px-Most_popular_programming_languages_on_GitHub.png",
+      "alt": "Line chart with the ranking of the most used languages on GitHub between 2014 and 2024",
+      "caption": "The most used languages on GitHub over the last decade. Almost every line at the top descends from three trunks that existed before 1970.",
+      "credit": "Wikideas1, linguagens mais populares no GitHub, CC0 / CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Most_popular_programming_languages_on_GitHub.png"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: what is actually inherited"
+    },
+    {
+      "type": "paragraph",
+      "text": "Inheritance here is not a marketing word. It is a set of decisions a language copies from the previous one and that you recognise when you read the code. The first is the shape of the block: braces in C, `begin` and `end` in Pascal, indentation in Python. The second is the scope rule: where a name applies and when it stops applying."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is the type system. Static typing with declarations, as in C, static typing with inference, as in ML and Rust, and dynamic typing, as in Lisp and Python. Each choice changes what the compiler can prove before running, and changes the kind of error you see first."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth is the execution model of a function. In the Lisp trunk, a function is a value and carries the environment where it was born: that is a closure. In the C trunk, a function is a code address and carries nothing. The difference explains why JavaScript accepts a callback with a captured variable and C needs an extra pointer to the context."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fifth is memory. Garbage collection came from Lisp, reference counting came from Smalltalk, and single ownership with verified lifetime came from Rust. Each lineage chose a way to answer the same question: who frees the block nobody uses anymore? The answer defines the kind of program the language does well."
+    },
+    {
+      "type": "paragraph",
+      "text": "The graph stores several parents per node, and the closest common ancestor is the count that reveals where two languages split. Once you draw the graph with these five dimensions, languages stop looking random. Java inherited syntax from C, objects from Simula and garbage collection from Lisp. Python inherited indentation and simplicity from ABC and garbage collection from the Lisp trunk. JavaScript inherited functions from Scheme and prototypes from Self, with C syntax to look familiar."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1957",
+          "title": "Fortran opens the scientific trunk",
+          "text": "A formula translated into code starts the line that goes through ALGOL, CPL, BCPL, B, C and reaches C++, Java, Go and Rust."
+        },
+        {
+          "year": "1967",
+          "title": "Simula 67 creates class and inheritance",
+          "text": "Dahl and Nygaard invent the concepts of object for simulation, and Smalltalk takes them to the extreme five years later."
+        },
+        {
+          "year": "1972",
+          "title": "C and Smalltalk in the same year",
+          "text": "C fixes the syntax half of the following languages copy, and Smalltalk fixes the model of objects and messages."
+        },
+        {
+          "year": "1995",
+          "title": "Java and JavaScript",
+          "text": "Object orientation becomes a mass product and first-class functions return to the centre with JavaScript."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: a queryable lineage graph"
+    },
+    {
+      "type": "paragraph",
+      "text": "The code below builds the graph and answers three questions: what is the path of ancestors up to a language, what is its depth and what is the closest common ancestor of two languages. The graph is data, not algorithm, and that is why it fits on a screen and works as a mental map."
+    },
+    {
+      "type": "paragraph",
+      "text": "`lineage` climbs through the parents in alphabetical order and returns the list from the oldest ancestor to the language. Alphabetical order is not historical, it is just a deterministic rule so that two parents always produce the same answer. `depth` measures the longest path to a root, and `shared` compares two lineages and returns the last ancestor in common."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "const GRAPH = {\n  FORTRAN: { year: 1957, parents: [] },\n  LISP: { year: 1958, parents: [] },\n  ALGOL60: { year: 1960, parents: ['FORTRAN'] },\n  CPL: { year: 1963, parents: ['ALGOL60'] },\n  BCPL: { year: 1967, parents: ['CPL'] },\n  B: { year: 1969, parents: ['BCPL'] },\n  C: { year: 1972, parents: ['B'] },\n  SIMULA: { year: 1967, parents: ['ALGOL60'] },\n  PASCAL: { year: 1970, parents: ['ALGOL60'] },\n  SMALLTALK: { year: 1972, parents: ['SIMULA'] },\n  ML: { year: 1973, parents: ['LISP'] },\n  SCHEME: { year: 1975, parents: ['LISP'] },\n  CPP: { year: 1985, parents: ['C'] },\n  HASKELL: { year: 1990, parents: ['ML'] },\n  PYTHON: { year: 1991, parents: ['ABC'] },\n  JAVA: { year: 1995, parents: ['CPP'] },\n  JAVASCRIPT: { year: 1995, parents: ['SCHEME'] },\n  GO: { year: 2009, parents: ['C'] },\n  RUST: { year: 2010, parents: ['CPP', 'ML'] }\n};\n\nfunction lineage(lang) {\n  const node = GRAPH[lang];\n  if (!node) return { error: 'unknown language: ' + lang };\n  const out = [];\n  for (const parent of node.parents.slice().sort()) {\n    for (const item of lineage(parent)) {\n      if (!out.includes(item)) out.push(item);\n    }\n  }\n  out.push(lang);\n  return out;\n}\n\nfunction depth(lang) {\n  const node = GRAPH[lang];\n  if (!node.parents.length) return 0;\n  return 1 + Math.max.apply(null, node.parents.map(depth));\n}\n\nfunction shared(a, b) {\n  const left = lineage(a);\n  const inRight = new Set(lineage(b));\n  let found = null;\n  for (const item of left) if (inRight.has(item)) found = item;\n  return found;\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "`lineage('C')` returns `FORTRAN, ALGOL60, CPL, BCPL, B, C`. `depth('RUST')` returns 7, because the longest path to a root goes through C++ and the C trunk. `shared('C', 'PASCAL')` returns `ALGOL60`, the last ancestor the two share before they split."
+    },
+    {
+      "type": "paragraph",
+      "text": "The exercise teaches two things prose cannot. The first is that order matters: with two parents, the answer depends on the traversal rule, which is why a function must be deterministic. The second is that `shared` may return `null`, and it does for `JAVASCRIPT` and `JAVA`, which look related because of the name and have no common ancestor in the graph."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: the map that shortens learning"
+    },
+    {
+      "type": "paragraph",
+      "text": "When you must learn a new language in an afternoon, the graph is the map. If it descends from C, look for pointers, explicit types and separate compilation. If it descends from Lisp, look for functions as values, immutability and macros. If it descends from Simula, look for class hierarchies, interfaces and dynamic dispatch. The rest is library detail."
+    },
+    {
+      "type": "paragraph",
+      "text": "The graph also explains the name confusion. Java and JavaScript share four letters and nothing of function syntax. C++ and C share almost everything, and that is exactly why C++ carries the traps of C. Go and Rust were born from the same problem, writing concurrent servers, and chose different parents to solve it."
+    },
+    {
+      "type": "paragraph",
+      "text": "Genealogy does not decide which language is better. It explains why each one does certain things well. A language with garbage collection and closures pays for them in time predictability. A language without exceptions and without GC gains control and loses writing speed. Whoever knows the origin understands the price without discovering it in the first production bug."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the trees the internet draws"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is treating influence as descent. Python does not descend from C, despite syntax that resembles many languages in that family. It descends from ABC, with pieces of Modula-3, and what looks like C is just the block notation everyone copied. Confusing the two edges sends the student looking for answers in the wrong place."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Saying Java descends from C++ ignores that the real inheritance is syntactic, and that objects and garbage collection come from Simula and Lisp.",
+        "Calling JavaScript a child of Java is the most repeated mistake in the field: the name was marketing, and the semantics come from Scheme and Self.",
+        "Drawing genealogy as a binary tree hides the cases with two parents, such as Rust, and the cases of influence without shared code.",
+        "Concluding that the newest language is the best ignores that each lineage optimises a different resource, and that inheriting a problem is common."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is believing the tree predicts the future. It describes the past: why the language has this syntax and this library. Prediction requires measuring adoption, ecosystem and hiring cost, which are economic variables and not genealogical ones."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is ignoring the languages that left no descendants. ALGOL 68, PL/I and Ada have rich histories and little direct descent. A good tree also shows the branches that dried up, because they explain which design choices did not survive the market, and not always for technical reasons."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: from C to Rust in seven steps"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start at `lineage('C')`. The function climbs from C to B, from B to BCPL, from BCPL to CPL, from CPL to ALGOL60 and from ALGOL60 to FORTRAN. Because every node has a single parent, the list comes out as `FORTRAN, ALGOL60, CPL, BCPL, B, C`, with six elements and depth 5."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now `lineage('RUST')`. The node has two parents, `CPP` and `ML`, and the function resolves the first in alphabetical order. `CPP` brings the C chain, with six elements, and `ML` brings `LISP` and `ML`. The final list has ten elements, and `depth('RUST')` returns 7 because the longest path is the C++ one."
+    },
+    {
+      "type": "paragraph",
+      "text": "Finally `shared('C', 'PASCAL')`. Both lineages share `FORTRAN` and `ALGOL60`, and the function returns the last one that appears in the first: `ALGOL60`. That is the right answer and the useful answer: the two languages split in 1970, when Pascal decided to take types and blocks seriously and C decided to take pointers."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "lineage",
+          "text": "Chain of ancestors of a language, from the oldest trunk to itself. It predicts syntax, type model and library style."
+        },
+        {
+          "term": "graph",
+          "text": "Set of nodes linked by edges. It is the right model for language genealogy, because a language may have two parents and several influences."
+        },
+        {
+          "term": "common ancestor",
+          "text": "Language that appears in the lineage of two others. The closer it is, the more likely the two share syntax and semantics."
+        },
+        {
+          "term": "closure",
+          "text": "Function that carries the environment where it was created. An inheritance from the Lisp trunk, present in JavaScript, Python, Ruby and in Java and C++ lambdas."
+        },
+        {
+          "term": "typing",
+          "text": "Set of rules saying which values a variable accepts. It may be static or dynamic, explicit or inferred, and it changes what the compiler proves before running."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Creator of C and Unix",
+          "text": "Made a language small enough to rewrite Unix and strong enough to survive fifty years as the base of almost everything."
+        },
+        {
+          "name": "Bjarne Stroustrup",
+          "years": "1950-",
+          "role": "Creator of C++",
+          "text": "Added classes, templates and exceptions to C without giving up memory control, creating the line that leads to Java, C# and Rust."
+        },
+        {
+          "name": "Adele Goldberg",
+          "years": "1945-",
+          "role": "Xerox PARC researcher",
+          "text": "Carried Smalltalk to the world and helped turn object and message into the model the industry adopted in the 1990s."
+        },
+        {
+          "name": "Brendan Eich",
+          "years": "1961-",
+          "role": "Creator of JavaScript",
+          "text": "Joined C syntax, Scheme functions and Self prototypes in a language written in ten days and used by every browser."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "A brief history of programming...",
+      "youtubeId": "9uW6B9LPntY"
+    },
+    {
+      "type": "callout",
+      "title": "To take away",
+      "text": "Genealogy is a map of decisions, not a competition. Each trunk chose what to optimise: the C one chose control and predictability, the Lisp one chose composition and symbols, the Simula one chose modelling and reuse. When you read a new language, find the parent first; the rest of the design becomes predictable."
+    }
+  ],
+  "geracao-de-linguagens": [
+    {
+      "type": "lede",
+      "text": "The industry has numbered languages by generation since the 1970s, and the numbering is useful once you see what each rung takes out of the programmer's hands. In the first generation they chose every bit. In the second they chose a mnemonic. In the third they wrote an expression and let the compiler choose the instruction. In the fourth they declared the result and let the engine choose the algorithm. The fifth promised natural language and did not deliver. The question that matters in 2026 is what a language model changes on that ladder, and the honest answer is: it changes who types, not who answers."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: every rung hides a decision",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: declare the what, hand the how to the engine",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a declarative query engine",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: SQL, spreadsheets, regex and prompts",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from bit to declaration"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first generation is machine code, written in binary or octal on the front panel. Every instruction is a number, and the programmer loads the address by hand. The second generation arrives with the assembler in the 1950s: instead of a number, a mnemonic such as `LOAD` or `ADD`, and a program translates the mnemonic into the number. [Assembly](https://en.wikipedia.org/wiki/Assembly_language) does not remove the decision, it only swaps the symbol."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third generation starts with [Fortran](https://en.wikipedia.org/wiki/Fortran) in 1957 and [COBOL](https://en.wikipedia.org/wiki/COBOL) in 1959. The novelty is not the syntax: the programmer writes an expression, a control structure and a variable name, and the [compiler](https://en.wikipedia.org/wiki/Compiler) chooses register, address and instruction. The machine decision leaves the text and becomes the responsibility of a program."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth generation appears in the 1970s with a different promise: instead of describing the step by step, describe the result. [SQL](https://en.wikipedia.org/wiki/SQL), proposed by Donald Chamberlin and Raymond Boyce in 1974, is the perfect example: you say which rows and which sum, and the planner decides whether to scan the table or use an index. The spreadsheet, with VisiCalc in 1979, did the same for people who are not programmers."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fifth generation was a government project. In 1982 Japan launched the Fifth Generation Computer Systems, with ten years to build inference machines that would program in logic and converse in natural language. The project ended in 1992 with interesting prototypes and no product that replaced what already existed."
+    },
+    {
+      "type": "paragraph",
+      "text": "In 2021 the idea came back through the front door, with assistants that write code from an English description. The difference is that there is no new inference machine: there is a statistical model that generates third-generation text. The programmer remains responsible for reading the result, and that is where the ladder charges its price."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/06/Punch-card--fortran.jpg",
+      "alt": "Punched card with a FORTRAN statement printed along the top and the rows of holes below",
+      "caption": "A third-generation statement printed on a first-generation card. The generation belongs to the language, not to the medium that carries it.",
+      "credit": "Cartão perfurado com instrução FORTRAN, domínio público / punched FORTRAN card, public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Punch-card--fortran.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: what each rung hides"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first rung hides the address. [Machine code](https://en.wikipedia.org/wiki/Machine_code) forces the programmer to know where every value lives, and any change of size forces a recount of everything. The assembler hides the instruction number but keeps the symbolic address: the label becomes a number at assembly time, and the programmer still thinks in memory positions."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third rung hides the instruction. The expression `a * b + c` does not say which register receives what, and the compiler decides. In exchange the programmer gains three things the second generation lacked: portability across machines, automatic optimisation and type checking before running."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fourth rung hides the algorithm. A declarative query does not say how to scan, sort or group; the engine chooses between full scan, index and hash join. It is the same move as the compiler, one level up: the programmer describes the result and trusts the planner, and the price is that they must understand the plan to know why the query became slow."
+    },
+    {
+      "type": "paragraph",
+      "text": "That is the point 4GL marketing hid in the 1980s. It promised productivity without programmers, and what it delivered was productivity with a new specialist: the person who reads the execution plan. SQL did not eliminate machine knowledge, it moved the place where that knowledge is needed, from the program text to the reading of performance."
+    },
+    {
+      "type": "paragraph",
+      "text": "Here the notion of invariant enters. The higher the rung, the more the programmer depends on invariants the engine guarantees: sum is associative, a join preserves rows, an index returns the same set. When the invariant breaks, the program runs and the result is wrong, which is the worst kind of bug. That is why reading third-generation code remains the central skill, even when a model wrote it."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1957",
+          "title": "Fortran starts the third generation",
+          "text": "The formula becomes machine code and the choice of instruction leaves the programmer's hands."
+        },
+        {
+          "year": "1974",
+          "title": "Chamberlin and Boyce propose SQL",
+          "text": "The query describes the result set, and the planner chooses scan, index and join order."
+        },
+        {
+          "year": "1982",
+          "title": "Japan launches the fifth generation",
+          "text": "The ICOT project bets on inference and natural language, with a ten-year deadline and a promise to replace the third generation."
+        },
+        {
+          "year": "2021",
+          "title": "Commercial code assistants",
+          "text": "The language model generates third-generation code from a description, and critical reading of the result stays with the programmer."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: a declarative query engine"
+    },
+    {
+      "type": "paragraph",
+      "text": "The code below is the minimal slice of a 4GL engine. `runQuery` receives rows and a specification with `select`, `column` and `where`, filters the rows that match and applies the aggregate. `classify` tries to guess the generation of a snippet from syntax marks. `expand` shows the loop the engine would run for you."
+    },
+    {
+      "type": "paragraph",
+      "text": "The `expand` function is the didactic heart. It turns one declarative line into the equivalent imperative loop, with filter and accumulator. The text it produces is not what the database truly runs, but it is the shape of the hidden work: someone wrote that loop, and that someone was the engine, not you."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "const ROWS = [\n  { regiao: 'SUL', total: 40 },\n  { regiao: 'SUL', total: 60 },\n  { regiao: 'NORTE', total: 30 },\n  { regiao: 'SUDESTE', total: 70 }\n];\n\nfunction runQuery(rows, spec) {\n  const aggregates = ['sum', 'avg', 'count', 'min', 'max'];\n  if (!aggregates.includes(spec.select)) return { error: 'unknown aggregate: ' + spec.select };\n  const where = spec.where || {};\n  const keys = Object.keys(where);\n  const kept = rows.filter((row) => keys.every((key) => row[key] === where[key]));\n  if (spec.select === 'count') return kept.length;\n  const values = kept.map((row) => row[spec.column]);\n  if (spec.select === 'sum') return values.reduce((acc, value) => acc + value, 0);\n  if (spec.select === 'avg') return values.length ? values.reduce((acc, v) => acc + v, 0) / values.length : 0;\n  if (spec.select === 'min') return values.length ? Math.min.apply(null, values) : 0;\n  return values.length ? Math.max.apply(null, values) : 0;\n}\n\nfunction classify(text) {\n  const source = String(text).trim();\n  if (/^[01\\s]+$/.test(source)) return '1GL';\n  if (/\\b(SELECT|FROM|WHERE|GROUP\\s+BY)\\b/i.test(source)) return '4GL';\n  if (/\\b(MOV|ADD|SUB|MUL|JMP|LOAD|STORE|CMP)\\s+[A-Z0-9]/i.test(source)) return '2GL';\n  if (/(\\bfor\\s*\\(|\\bif\\s*\\(|\\bfunction\\b|\\blet\\b|\\bconst\\b|\\bint\\b|\\bdef\\b)/.test(source)) return '3GL';\n  return 'unknown';\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "With `runQuery(ROWS, { select: 'sum', column: 'total', where: { regiao: 'SUL' } })`, the filter keeps two rows and the sum returns 100. Swapping `sum` for `count` returns 2, and changing the filter to `NORTE` returns 30. None of those calls says how to scan the rows, and that is exactly the contract of the fourth rung."
+    },
+    {
+      "type": "paragraph",
+      "text": "`classify` shows the limit of automatic classification. `10110000` is 1GL, `MOV R1, 5` is 2GL, `for (let i = 0; i < 3; i += 1)` is 3GL and `SELECT SUM(total) FROM vendas` is 4GL. The rule is syntactic, so it fails on hybrid cases, such as a `SELECT` inside 3GL code, and it fails towards whichever mark comes first."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: where declarative work happens"
+    },
+    {
+      "type": "paragraph",
+      "text": "SQL is the most used fourth-generation language in the world, and it lives with the third generation instead of replacing it. A real system has SQL to query, a third-generation language to orchestrate and a second-generation layer in the driver. Each rung solves the part of the problem where it is best, and the engineer picks the rung per operation, not by taste."
+    },
+    {
+      "type": "paragraph",
+      "text": "The spreadsheet is the other mass example. When you type `=SUM(B2:B40)`, you declared the result and the engine decided when to recalculate, in which order and how to cache. It is the same trade as SQL, applied to an audience that never wrote a loop. That is why the spreadsheet is the most used programming environment on the planet."
+    },
+    {
+      "type": "paragraph",
+      "text": "The language model enters as a new rung, but it is not the 1980s fifth. It does not infer from facts: it generates probable text from a request, and the text it generates is third-generation. The practical consequence is that the skill rising in value is not writing the loop, it is reading the loop and knowing which invariant it must respect."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the ladder is not a quality ruler"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is treating generation as a synonym for better. Fourth generation is great for querying and bad for writing a driver. Second generation is great for the stretch that needs exact timing and bad for business rules. The choice is per task, and whoever climbs a rung without need pays in abstraction what they saved in typing."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Saying the fifth generation died because the idea was bad ignores that the project delivered research and failed at the product, and that today's model is another thing.",
+        "Thinking one line of SQL is simpler than twenty lines of code forgets that the planner runs an algorithm someone had to write and maintain.",
+        "Concluding that a language model removes the need to read code is the most expensive mistake of 2026: generated code compiles and can be wrong at the invariant.",
+        "Counting lines as a productivity measure rewards the densest language and punishes the most explicit one, with no relation to maintenance cost."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is confusing the medium with the generation. A third-generation program travelled on a punched card, which is a first-generation medium. A fourth-generation program travels in a `.sql` file inside a container. The generation is in the language, not in the carrier, and this confusion is common in computer museums."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is assuming declarative means costless. Every declarative query pays a translation into a plan, and the plan may be bad. The programmer who does not read the plan is like the C programmer who does not read the generated assembly: it works until the day performance matters, and on that day there is no excuse."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the same sum on four rungs"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start on the first rung. Summing the total column for southern rows requires loading an address, adding, comparing, branching and repeating. That is dozens of instructions, each with a number, and any change in row size moves every following address."
+    },
+    {
+      "type": "paragraph",
+      "text": "On the second rung the same work becomes a sequence of mnemonics with a label: `LOAD`, `ADD`, `CMP`, `JMP`. The assembler resolves the label, and the programmer gains names and loses time counting bytes. The loop structure stays explicit, and the programmer still decides when to stop."
+    },
+    {
+      "type": "paragraph",
+      "text": "On the third rung the loop becomes `for (const row of rows) { if (row.regiao === 'SUL') acc += row.total; }`. The compiler chooses instruction and register, and the programmer only declares intent. On the fourth rung all of it becomes `SELECT SUM(total) FROM vendas WHERE regiao = 'SUL'`, and the difference between the last two is who writes the loop: you or the engine."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "machine code",
+          "text": "Instructions encoded as numbers that the processor executes directly. It is the first rung, and every bit means an operation or an address."
+        },
+        {
+          "term": "assembly",
+          "text": "Notation with mnemonics that represents machine instructions. An assembler translates the mnemonic into the number, and the programmer still chooses address and register."
+        },
+        {
+          "term": "declarative",
+          "text": "Style where you describe the desired result and leave the algorithm to the engine. SQL and spreadsheets are the mass examples."
+        },
+        {
+          "term": "compiler",
+          "text": "Program that translates a high-level language into another representation before execution. It is who takes over machine decisions on the third rung."
+        },
+        {
+          "term": "invariant",
+          "text": "Property that must hold before and after an operation. The higher the rung, the more the programmer depends on invariants the engine promises to keep."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Donald Chamberlin",
+          "years": "1944-",
+          "role": "IBM researcher",
+          "text": "Proposed with Raymond Boyce, in 1974, the query language that became SQL and defined the fourth rung for data."
+        },
+        {
+          "name": "Dan Bricklin",
+          "years": "1951-",
+          "role": "Creator of VisiCalc",
+          "text": "Brought the spreadsheet to market in 1979 and delivered declarative querying to people who never wrote a loop."
+        },
+        {
+          "name": "Kazuhiro Fuchi",
+          "years": "1936-2006",
+          "role": "Director of the ICOT project",
+          "text": "Led the Japanese fifth-generation project, which bet on logic inference and ended without the promised product."
+        },
+        {
+          "name": "Copilot team",
+          "years": "2021-",
+          "role": "GitHub, Microsoft and OpenAI",
+          "text": "Put model-generated code in the editor and reopened the question of who answers for the generated code."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Every Programming Language Generation Explained Machine Code to AI",
+      "youtubeId": "E-3X1bC8yZc"
+    },
+    {
+      "type": "callout",
+      "title": "To take away",
+      "text": "Each rung trades an explicit decision for a promise from the engine. The price is always the same: you must know which promise was made and what happens when it breaks. The language model does not create a new rung of guaranteed abstraction; it speeds up the writing of third-generation code, and critical reading remains yours."
+    }
+  ],
+  "calculadora-maquina-de-pilha": [
+    {
+      "type": "lede",
+      "text": "A 1972 scientific calculator and a 2026 virtual machine solve the same problem with the same structure: a stack, a handful of operations and a rule of order. In this project you build the whole path, from the text `2 + 3 * 4` to the number 14, through a tokenizer, an expression compiler and a stack executor. It takes just under a hundred lines of JavaScript, and each one answers a question the calculator answered in hardware."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: parentheses cost hardware",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: stack instead of parenthesise",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a compiler and a stack machine",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: in every virtual machine you use",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: from notation without parentheses to the Enter key"
+    },
+    {
+      "type": "paragraph",
+      "text": "In 1924 the Polish logician Jan Łukasiewicz described a notation where the operator comes before the operands and parentheses disappear. `+ 2 * 3 4` needs no precedence rule because the position of the operator already says what it governs. The notation became known as Polish, and the version with the operator after the operands became reverse Polish notation, or RPN."
+    },
+    {
+      "type": "paragraph",
+      "text": "Through the 1950s and 1960s the [stack](https://en.wikipedia.org/wiki/Stack_(abstract_data_type)) became a machine mechanism. The Burroughs B5000, delivered in 1964, was a real stack machine: operands sat on the top, and the instruction consumed them there. In 1961 Edsger Dijkstra described the shunting-yard algorithm, which turns an infix expression into a postfix one with an operator stack and an output queue."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Hewlett-Packard](https://en.wikipedia.org/wiki/Hewlett-Packard) took the idea to the pocket in 1972 with the HP-35. The choice was not aesthetic: without parentheses, without an equals key and with four stack registers, the hardware was smaller and the calculation faster. Someone who used the calculator for a month did not go back, and the company kept RPN in models for decades."
+    },
+    {
+      "type": "paragraph",
+      "text": "The same structure reappeared in virtual machines. UCSD Pascal p-code, in 1978, was executed by a stack. The [JVM](https://en.wikipedia.org/wiki/Bytecode), in 1995, as well. CPython uses an evaluation stack, and WebAssembly too. Whenever someone needs to run portable code with a small interpreter, the stack appears as the simplest structure that works."
+    },
+    {
+      "type": "paragraph",
+      "text": "This project closes the field because it joins the three pieces you saw separately: the text that must be read, the intermediate code that must be generated and the machine that must execute. It is the same path as Fortran in 1957, reduced to the size of an afternoon."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/HP35_calculator_-_block_diagram_-_US_patent_4001569.png/1280px-HP35_calculator_-_block_diagram_-_US_patent_4001569.png",
+      "alt": "Block diagram from the HP-35 patent, with keyboard, control and timing circuit, arithmetic and register circuit, three ROM chips and display",
+      "caption": "The 1977 patent diagram shows the arithmetic and register circuit. That is where the four stack positions the calculator exposes as X, Y, Z and T live.",
+      "credit": "Dickinson et al., diagrama de blocos da HP-35, patente US 4.001.569, domínio público / public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:HP35_calculator_-_block_diagram_-_US_patent_4001569.png"
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: three stages and one stack"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first stage is the tokenizer. It reads the text from left to right and classifies each piece: number, variable name, operator or parenthesis. The tokenizer decides no order at all, which is why it is easy to test: the output is a list of pieces, with no interpretation."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second stage is the expression compiler, and it uses two structures. The operator stack holds what cannot leave yet, and the output list holds the final order. The rule is [precedence](https://en.wikipedia.org/wiki/Shunting-yard_algorithm): an operator only leaves when the top has greater or equal precedence, or when a closing parenthesis appears. The result is the postfix expression."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third stage is the executor. It walks the list of [opcodes](https://en.wikipedia.org/wiki/Bytecode) and keeps a value stack. `PUSH` pushes a number, `LOAD` pushes the value of a variable, and `ADD`, `SUB`, `MUL` and `DIV` pop two, operate and push the result. At the end the stack must hold exactly one value, and that value is the answer."
+    },
+    {
+      "type": "paragraph",
+      "text": "Variables enter as a separate case. The compiler does not know the value of `x`, so it emits `LOAD x`, and the executor resolves it in the environment it received. That split is the embryo of a linker: the generated code has pending names, and whoever executes needs a table to resolve them before use."
+    },
+    {
+      "type": "paragraph",
+      "text": "Errors are part of the contract. An unclosed parenthesis must be caught at compile time, a missing variable at run time, division by zero must be refused instead of returning infinity, and a stack with fewer than two values must report underflow. An executor that returns a number in every case hides the bug instead of reporting it."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1924",
+          "title": "Łukasiewicz describes notation without parentheses",
+          "text": "The position of the operator now carries the information parentheses carried, and logic gains a linear spelling."
+        },
+        {
+          "year": "1961",
+          "title": "Dijkstra describes shunting yard",
+          "text": "The algorithm turns infix into postfix with an operator stack, and becomes the base of every expression compiler."
+        },
+        {
+          "year": "1964",
+          "title": "The Burroughs B5000 ships with a hardware stack",
+          "text": "Operands live on the top of the stack and the instruction consumes them there, which simplifies both compiler and processor."
+        },
+        {
+          "year": "1972",
+          "title": "The HP-35 takes RPN to the pocket",
+          "text": "Four stack registers, no parentheses and no equals key prove the notation works for people who calculate every day."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the whole project in under a hundred lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "The code below is the entire project. `tokenize` separates numbers, names, operators and parentheses. `compile` walks the tokens with the operator stack and emits the opcode list. `execStackVm` runs that list with a value stack, and `calc` joins both ends so you can test with one call."
+    },
+    {
+      "type": "paragraph",
+      "text": "Note that `compile` evaluates nothing. It only reorders and translates, which is why the same listing can run a thousand times with different variables. That is the difference between compiling and interpreting discussed in the previous block, now with code you wrote."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "const PRECEDENCE = { '+': 1, '-': 1, '*': 2, '/': 2 };\nconst OPCODE = { '+': 'ADD', '-': 'SUB', '*': 'MUL', '/': 'DIV' };\n\nfunction tokenize(src) {\n  const tokens = [];\n  let i = 0;\n  while (i < src.length) {\n    const c = src[i];\n    if (c === ' ') { i += 1; continue; }\n    if ('+-*/()'.includes(c)) { tokens.push(c); i += 1; continue; }\n    if (/\\d/.test(c)) {\n      let j = i;\n      while (j < src.length && /\\d/.test(src[j])) j += 1;\n      tokens.push(src.slice(i, j)); i = j; continue;\n    }\n    if (/[A-Za-z_]/.test(c)) {\n      let j = i;\n      while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j += 1;\n      tokens.push(src.slice(i, j)); i = j; continue;\n    }\n    return { error: 'unexpected character: ' + c };\n  }\n  return tokens.length ? tokens : { error: 'empty expression' };\n}\n\nfunction compile(src) {\n  const tokens = tokenize(src);\n  if (tokens.error) return tokens;\n  const code = [];\n  const ops = [];\n  for (const token of tokens) {\n    if (/^\\d+$/.test(token)) code.push({ op: 'PUSH', arg: Number(token) });\n    else if (/^[A-Za-z_]/.test(token)) code.push({ op: 'LOAD', arg: token });\n    else if (token === '(') ops.push(token);\n    else if (token === ')') {\n      while (ops.length && ops[ops.length - 1] !== '(') code.push({ op: OPCODE[ops.pop()] });\n      if (!ops.length) return { error: 'unbalanced parentheses' };\n      ops.pop();\n    } else {\n      while (ops.length && ops[ops.length - 1] !== '(' &&\n             PRECEDENCE[ops[ops.length - 1]] >= PRECEDENCE[token]) {\n        code.push({ op: OPCODE[ops.pop()] });\n      }\n      ops.push(token);\n    }\n  }\n  while (ops.length) {\n    const top = ops.pop();\n    if (top === '(') return { error: 'unbalanced parentheses' };\n    code.push({ op: OPCODE[top] });\n  }\n  return code.length ? code : { error: 'empty expression' };\n}\n\nfunction execStackVm(code, vars = {}) {\n  if (code.error) return code;\n  const stack = [];\n  for (const instr of code) {\n    if (instr.op === 'PUSH') stack.push(instr.arg);\n    else if (instr.op === 'LOAD') {\n      if (!(instr.arg in vars)) return { error: 'unknown variable: ' + instr.arg };\n      stack.push(vars[instr.arg]);\n    } else {\n      if (stack.length < 2) return { error: 'stack underflow' };\n      const b = stack.pop();\n      const a = stack.pop();\n      if (instr.op === 'ADD') stack.push(a + b);\n      else if (instr.op === 'SUB') stack.push(a - b);\n      else if (instr.op === 'MUL') stack.push(a * b);\n      else if (b === 0) return { error: 'division by zero' };\n      else stack.push(Math.trunc(a / b));\n    }\n  }\n  return stack.length === 1 ? stack[0] : { error: 'stack has ' + stack.length + ' values' };\n}\n\nfunction calc(src, vars = {}) {\n  return execStackVm(compile(src), vars);\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "With `calc('2 + 3 * 4')`, the compiler emits `PUSH 2`, `PUSH 3`, `PUSH 4`, `MUL`, `ADD`, and the executor returns 14. With `calc('(2 + 3) * 4')`, the listing changes to `PUSH 2`, `PUSH 3`, `ADD`, `PUSH 4`, `MUL`, and the result is 20. The difference between the two listings is the position of `ADD`, and that position carries all the precedence."
+    },
+    {
+      "type": "paragraph",
+      "text": "With variables, `calc('x * (y + 1)', { x: 3, y: 4 })` emits `LOAD x`, `LOAD y`, `PUSH 1`, `ADD`, `MUL` and returns 15. The compiler did not know the value of `x` or `y`, and the executor resolved both names in the environment. It is the same design as a real [bytecode](https://en.wikipedia.org/wiki/Bytecode), only without optimisation and types."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: in every virtual machine"
+    },
+    {
+      "type": "paragraph",
+      "text": "The JVM executes bytecode with an operand stack and a separate call stack. CPython does the same with an evaluation stack and a dispatch loop in C. WebAssembly is a stack machine designed to be validated and compiled fast. When you open a `.class` or a `.wasm`, you are looking at the same kind of listing your `compile` generates, with many more opcodes."
+    },
+    {
+      "type": "paragraph",
+      "text": "The RPN calculator survives in niches because the interaction is good: people who calculate a lot prefer to stack without parentheses. The design lesson is that notation is not only for the machine. A notation that removes parentheses reduces human error and reduces hardware, and that combination rarely appears."
+    },
+    {
+      "type": "paragraph",
+      "text": "The project also explains why expression analysis is the first exercise of every compiler course. It has all the ingredients at small scale: tokenisation, precedence, an auxiliary data structure, code generation and execution. Whoever understands this path understands the skeleton of a real language compiler, and recognises the same design anywhere."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: where the stack lies"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is integer division. `7 / 2` returns 3 in this project because `Math.trunc` cuts the fractional part, and that changes the result when division appears in the middle of an expression. In a real language, the choice between integer and real division must be in the specification, not in the implementer's mood."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Treating `-` as a unary operator without its own rule breaks the compilation of `-3 + 4`, because the sign has no left operand to consume.",
+        "Ignoring the unbalanced parenthesis case makes the compiler return a plausible listing and the program fail silently.",
+        "Pushing in the wrong order reverses `SUB` and `DIV`, and the error only shows up in non-commutative expressions.",
+        "Trusting that the stack ends with one value lets through programs that push two numbers and no operator."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second is assuming a stack machine is slow by definition. The dispatch loop costs, but the listing is compact and the interpreter stays small. Serious measurements show competitive stack machines when dispatch is well done, which is why JVM and WebAssembly exist in production."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is confusing the order of the operands with the order of reading. In `7 - 2`, the compiler pushes 7 then 2, and the executor pops 2 into `b` and 7 into `a`, computing `a - b`. Swapping that order produces `-5`, an error that passes every test with addition and multiplication, because those two operations are commutative."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: `x * (y + 1)` with x equal to 3 and y equal to 4"
+    },
+    {
+      "type": "paragraph",
+      "text": "The tokenizer returns `['x', '*', '(', 'y', '+', '1', ')']`. The compiler sees `x`, which is a name, and emits `LOAD x`. It sees `*`, pushes the operator. It sees `(`, pushes the parenthesis. It sees `y`, emits `LOAD y`. It sees `+`, and because the top is `(`, it pushes `+` without flushing anything."
+    },
+    {
+      "type": "paragraph",
+      "text": "It sees `1`, emits `PUSH 1`. It sees `)`, and flushes operators down to the parenthesis: `ADD` comes out, and the parenthesis is discarded. At the end, it flushes the rest of the operator stack: `MUL` comes out. The final listing is `LOAD x`, `LOAD y`, `PUSH 1`, `ADD`, `MUL`, with five instructions and maximum depth 2."
+    },
+    {
+      "type": "paragraph",
+      "text": "The executor resolves `x` and `y` in the environment, pushes 3 and 4, pushes 1, adds 4 and 1 to get 5, multiplies 3 by 5 and returns 15. If you change the environment to `{ x: 2, y: 0 }`, the same listing returns 2, because compilation did not depend on the values. That split between compiling and executing is what makes the stack machine worth it."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "reverse Polish notation",
+          "text": "Way of writing the expression with the operator after the operands. It needs no parentheses and matches a stack machine, because the order is already in the sequence."
+        },
+        {
+          "term": "stack",
+          "text": "Structure where the last in is the first out. It holds operands, pending operators and the partial result of each operation."
+        },
+        {
+          "term": "bytecode",
+          "text": "Sequence of fixed-size opcodes that a virtual machine executes. It is the product of the compiler in this project, and the distribution format of the JVM and WebAssembly."
+        },
+        {
+          "term": "precedence",
+          "text": "Rule that decides which operator acts first. In compilation it becomes the comparison between the new operator and the top of the operator stack."
+        },
+        {
+          "term": "opcode",
+          "text": "Numeric or symbolic code of a virtual machine instruction. `PUSH`, `LOAD`, `ADD`, `SUB`, `MUL` and `DIV` are the six in this project."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Jan Łukasiewicz",
+          "years": "1878-1956",
+          "role": "Polish logician and philosopher",
+          "text": "Described in 1924 the prefix notation without parentheses that carries his name and underpins every stack machine."
+        },
+        {
+          "name": "Edsger Dijkstra",
+          "years": "1930-2002",
+          "role": "Dutch computer scientist",
+          "text": "Described the shunting-yard algorithm, which turns an infix expression into a postfix one with an operator stack."
+        },
+        {
+          "name": "Hewlett-Packard",
+          "years": "1939-",
+          "role": "Maker of the HP-35",
+          "text": "Took RPN to the pocket in 1972 and kept the notation in scientific calculators for decades, against the competitors' convention."
+        },
+        {
+          "name": "Burroughs Corporation",
+          "years": "1886-1986",
+          "role": "Maker of the B5000",
+          "text": "Delivered in 1964 a computer whose architecture was a hardware stack, with instructions that consumed operands from the top."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Reverse Polish Notation and The Stack - Computerphile",
+      "youtubeId": "7ha78yWRDlE"
+    },
+    {
+      "type": "callout",
+      "title": "To take away",
+      "text": "You built the whole path: text becomes tokens, tokens become a listing, the listing becomes a stack, the stack becomes a number. The same design sits in the JVM, in CPython and in WebAssembly, with thousands of opcodes and optimisations you will still study. The difference between this project and a production virtual machine is scale, not nature."
+    }
   ]
 }

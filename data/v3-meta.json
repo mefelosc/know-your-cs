@@ -8850,5 +8850,786 @@
         }
       ]
     }
+  },
+  "hopper-a0": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "era": "1952",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do A-0, cada programa era escrito do zero em código numérico. As mesmas rotinas de leitura, raiz quadrada e impressão eram reescritas por cada programador, e não havia nome nem catálogo para consultar quando o programa pulava para o lugar errado.",
+        "en": "Before the A-0, every program was written from scratch in numeric code. The same routines for reading, square root and printing were rewritten by every programmer, and there was no name or catalogue to consult when the program jumped to the wrong place."
+      },
+      "pain": {
+        "pt": "A dor era a repetição sem reaproveitamento. A memória de mercúrio era pequena, e copiar o corpo de uma rotina em cada ponto de uso consumia espaço que faltava. Cada projeto recomeçava a biblioteca do zero, e cada rotina nova precisava ser testada outra vez.",
+        "en": "The pain was repetition without reuse. Mercury memory was small, and copying a routine body at every point of use consumed space that was already short. Every project restarted the library from zero, and every new routine had to be tested again."
+      },
+      "invention": {
+        "pt": "O A-0 transformou rotinas em catálogo e chamadas em endereços. O programador escrevia números de rotina, o sistema buscava os corpos na fita, colocava cada um uma única vez e preenchia as chamadas com o endereço certo. Nascia ali a separação entre descrever a tarefa e gerar o programa.",
+        "en": "The A-0 turned routines into a catalogue and calls into addresses. The programmer wrote routine numbers, the system fetched the bodies from tape, placed each one only once and filled the calls with the right address. The split between describing the task and generating the program was born there."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "a0-catalogo-de-subrotinas-endereco-absoluto-e-chamada-por-salto",
+      "goal": {
+        "pt": "Explicar o A-0 como ligador de biblioteca e não como tradutor de fórmulas, mostrando como a ordem de primeira chamada decide os endereços e por que o erro precisa nomear a rotina ausente.",
+        "en": "Explain the A-0 as a library linker rather than a formula translator, showing how first-call order decides addresses and why the error must name the missing routine."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de COBOL, de linguagens de alto nível nem de otimização sem avisar. Quero entender o A-0 como catálogo: número de rotina, tamanho, ordem de primeira chamada e endereço absoluto. Depois me peça para calcular a fita de um programa de quatro chamadas com duas rotinas repetidas e para apontar o que muda se uma rotina nova entrar no meio.",
+        "en": "I have studied: {blocos}. Do not bring up COBOL, high-level languages or optimisation without warning. I want the A-0 as a catalogue: routine number, size, first-call order and absolute address. Then ask me to compute the tape of a four-call program with two repeated routines and to say what changes if a new routine enters the middle."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que o A-0 traduzia fórmulas, quando ele apenas juntava sub-rotinas e resolvia endereços.",
+          "Atribuir o COBOL sozinho a Hopper, apagando o comitê da CODASYL e as duas linguagens que serviram de base.",
+          "Copiar o corpo da rotina em cada chamada e concluir que a fita ficou igual, quando cresceu em palavras."
+        ],
+        "en": [
+          "Saying the A-0 translated formulas, when it only joined subroutines and resolved addresses.",
+          "Crediting COBOL to Hopper alone, erasing the CODASYL committee and the two base languages.",
+          "Copying the routine body at every call and concluding the tape is the same, when it grew in words."
+        ]
+      },
+      "verifyCommand": "node -e \"const tape=[1,2,1],first=[...new Set(tape)],body={};let a=0;for(const r of first){body[r]=a;a+=2}console.log(first.join(','),tape.map(r=>body[r]).join(','),a)\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O catálogo da fita: chamadas, corpos e endereços",
+        "en": "The tape catalogue: calls, bodies and addresses"
+      },
+      "prompt": {
+        "pt": "Complete `link(program, catalogue)`: o programa é uma lista de números de rotina, o catálogo diz quantas palavras cada corpo ocupa (rotina 1 tem 3, 2 tem 5, 3 tem 2, 4 tem 7). As chamadas entram primeiro, uma palavra cada; os corpos entram depois, uma única vez, na ordem da primeira chamada. Devolva `{ calls, routines, size }` ou `{ error }` para rotina fora do catálogo.",
+        "en": "Complete `link(program, catalogue)`: the program is a list of routine numbers, the catalogue says how many words each body takes (routine 1 has 3, 2 has 5, 3 has 2, 4 has 7). Calls go in first, one word each; bodies go after, only once, in first-call order. Return `{ calls, routines, size }` or `{ error }` for a routine outside the catalogue."
+      },
+      "starterCode": "// a0-linker.js: o catálogo de sub-rotinas da fita\nconst CATALOG = {\n  1: { name: 'read', words: 3 },\n  2: { name: 'sqrt', words: 5 },\n  3: { name: 'print', words: 2 },\n  4: { name: 'sine', words: 7 }\n};\n\nfunction link(program, catalogue = CATALOG) {\n  // TODO: cada chamada do programa principal ocupa uma palavra (um salto)\n  // TODO: os corpos entram depois, na ordem da primeira chamada, uma vez cada\n  // Devolva { calls, routines, size, tape } ou { error }\n  return { calls: [], routines: {}, size: 0, tape: [] };\n}\n",
+      "solutionCheck": "`link([1,2,1])` devolve chamadas em 0, 1 e 2 com alvos 3, 6 e 3, corpos `{1: 3, 2: 6}` e tamanho 11; `link([2,2])` tem tamanho 7; rotina 9 devolve `unknown routine: 9`; programa vazio tem tamanho 0.",
+      "tests": [
+        {
+          "name": "primeira chamada aponta para 3",
+          "input": "link([1, 2, 1]).calls[0].target",
+          "expected": "3"
+        },
+        {
+          "name": "segunda chamada aponta para 6",
+          "input": "link([1, 2, 1]).calls[1].target",
+          "expected": "6"
+        },
+        {
+          "name": "chamada repetida reusa o mesmo corpo",
+          "input": "link([1, 2, 1]).calls[2].target",
+          "expected": "3"
+        },
+        {
+          "name": "tamanho da fita montada",
+          "input": "link([1, 2, 1]).size",
+          "expected": "11"
+        },
+        {
+          "name": "rotina repetida entra uma vez só",
+          "input": "link([2, 2]).size",
+          "expected": "7"
+        },
+        {
+          "name": "corpo da rotina 2 em 6",
+          "input": "link([1, 2, 1]).routines[2]",
+          "expected": "6"
+        },
+        {
+          "name": "rotina fora do catálogo vira erro",
+          "input": "link([9]).error",
+          "expected": "\"unknown routine: 9\""
+        },
+        {
+          "name": "programa vazio não ocupa fita",
+          "input": "link([]).size",
+          "expected": "0"
+        },
+        {
+          "name": "chamada única mais corpo",
+          "input": "link([3]).size",
+          "expected": "3"
+        },
+        {
+          "name": "fita tem uma palavra por endereço",
+          "input": "link([1, 2, 1]).tape.length",
+          "expected": "11"
+        }
+      ]
+    }
+  },
+  "fortran-1957": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ferramenta",
+    "era": "1957",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes do FORTRAN, cálculo científico era escrito em Assembly ou em código absoluto. A fórmula existia no papel, e o programador a convertia à mão em carga, multiplicação e soma, escolhendo registrador e endereço a cada passo.",
+        "en": "Before FORTRAN, scientific computing was written in Assembly or absolute code. The formula existed on paper, and the programmer converted it by hand into load, multiply and add, choosing register and address at every step."
+      },
+      "pain": {
+        "pt": "A dor era o custo de reescrever a fórmula. Cada mudança de equação exigia refazer a sequência de instruções, e cada máquina nova exigia outra sequência. O código era caro de escrever, caro de ler e impossível de revisar por quem era da área, não da máquina.",
+        "en": "The pain was the cost of rewriting the formula. Every change of equation meant redoing the instruction sequence, and every new machine meant another sequence. Code was expensive to write, expensive to read and impossible to review by the domain expert rather than the machine expert."
+      },
+      "invention": {
+        "pt": "O FORTRAN mostrou que a tradução podia ser automática e boa. Precedência, árvore de expressão, laço contado e escolha de registrador viraram responsabilidade do compilador, e o programador passou a escrever a equação como ela aparece no papel. O ganho de produtividade veio junto com o argumento que faltava: o código gerado competia com o manual.",
+        "en": "FORTRAN showed the translation could be automatic and good. Precedence, expression tree, counted loop and register choice became the compiler's job, and the programmer started writing the equation as it appears on paper. The productivity gain came with the argument that was missing: generated code competed with hand code."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "fortran-precedencia-notacao-polonesa-e-codigo-de-pilha",
+      "goal": {
+        "pt": "Explicar como a precedência vira ordem de instruções, mostrando a pilha de operadores passo a passo, e por que o compilador de 1957 precisava escolher registrador onde a máquina de pilha não precisa.",
+        "en": "Explain how precedence becomes instruction order, showing the operator stack step by step, and why the 1957 compiler had to choose registers where a stack machine does not."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de tipagem, de orientação a objetos nem de compilação JIT sem avisar. Quero ver a expressão virar listagem: precedência, pilha de operadores, notação polonesa e emissão de PUSH e operador. Depois me peça para prever a listagem de uma expressão com três operadores e dois parênteses, e para explicar o que muda se o expoente entrar na gramática.",
+        "en": "I have studied: {blocos}. Do not bring up typing, object orientation or JIT compilation without warning. I want the expression becoming a listing: precedence, operator stack, Polish notation and emission of PUSH and operator. Then ask me to predict the listing of an expression with three operators and two parentheses, and to explain what changes if the exponent enters the grammar."
+      },
+      "pitfalls": {
+        "pt": [
+          "Confundir a pilha de operadores com a pilha de execução e concluir que a listagem está invertida.",
+          "Achar que o `+` sai da pilha assim que o próximo número chega, quando ele espera precedência menor ou igual.",
+          "Supor que o laço DO reavalia o limite a cada volta, como o `for` de linguagens modernas faz."
+        ],
+        "en": [
+          "Confusing the operator stack with the execution stack and concluding the listing is reversed.",
+          "Thinking the `+` leaves the stack as soon as the next number arrives, when it waits for lower or equal precedence.",
+          "Assuming the DO loop re-evaluates the limit on every round, as the modern `for` does."
+        ]
+      },
+      "verifyCommand": "node -e \"const rpn=s=>{const o=[],out=[],p={'+':1,'-':1,'*':2,'/':2};for(const t of s.match(/\\d+|[()+\\-*/]/g)){if(/\\d/.test(t))out.push(t);else if(t==='(')o.push(t);else if(t===')'){while(o[o.length-1]!=='(')out.push(o.pop());o.pop()}else{while(o.length&&p[o[o.length-1]]>=p[t])out.push(o.pop());o.push(t)}}while(o.length)out.push(o.pop());return out};const run=s=>{const st=[];for(const t of rpn(s)){if(/\\d/.test(t))st.push(+t);else{const b=st.pop(),a=st.pop();st.push(t==='+'?a+b:t==='-'?a-b:t==='*'?a*b:a/b)}}return st.pop()};console.log(rpn('2 + 3 * 4').join(' '),run('(2 + 3) * 4'),run('7 - 2 - 3'))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "A fórmula vira listagem: precedência e pilha",
+        "en": "The formula becomes a listing: precedence and stack"
+      },
+      "prompt": {
+        "pt": "Complete `toPostfix(expr)`, `compile(expr)` e `run(expr)`. Aceite `+`, `-`, `*`, `/`, parênteses e números inteiros; a precedência é a usual e a associatividade é à esquerda. `compile` devolve `['PUSH 2','PUSH 3','PUSH 4','MUL','ADD']`, `run` executa a listagem e devolve o número, e parêntese desbalanceado vira `{ error: 'unbalanced parentheses' }`.",
+        "en": "Complete `toPostfix(expr)`, `compile(expr)` and `run(expr)`. Accept `+`, `-`, `*`, `/`, parentheses and integers; precedence is the usual one and associativity is to the left. `compile` returns `['PUSH 2','PUSH 3','PUSH 4','MUL','ADD']`, `run` executes the listing and returns the number, and an unbalanced parenthesis becomes `{ error: 'unbalanced parentheses' }`."
+      },
+      "starterCode": "// expr.js: fórmulas viram instruções\nconst PRECEDENCE = { '+': 1, '-': 1, '*': 2, '/': 2 };\n\nfunction tokenize(expr) {\n  const tokens = [];\n  let number = '';\n  for (const ch of expr) {\n    if (ch >= '0' && ch <= '9') number += ch;\n    else if ('+-*/()'.includes(ch)) {\n      if (number) { tokens.push(number); number = ''; }\n      tokens.push(ch);\n    } else if (ch.trim()) return { error: 'bad character: ' + ch };\n  }\n  if (number) tokens.push(number);\n  return tokens;\n}\n\nfunction toPostfix(expr) {\n  // TODO: pilha de operadores com precedência; '(' só sai quando chega ')'\n  return [];\n}\n\nfunction compile(expr) {\n  // TODO: PUSH n para números, ADD/SUB/MUL/DIV para operadores\n  return [];\n}\n\nfunction run(expr) {\n  // TODO: execute a listagem numa pilha e devolva o número final\n  return 0;\n}\n",
+      "solutionCheck": "`run('2 + 3 * 4')` devolve 14; `run('(2 + 3) * 4')` devolve 20; `toPostfix('7 - 2 - 3')` devolve `['7','2','-','3','-']`; `compile('(1 + 2')` devolve erro de parêntese; `run('100 / 5 / 2')` devolve 10.",
+      "tests": [
+        {
+          "name": "multiplicação antes da soma",
+          "input": "run('2 + 3 * 4')",
+          "expected": "14"
+        },
+        {
+          "name": "parênteses mandam primeiro",
+          "input": "run('(2 + 3) * 4')",
+          "expected": "20"
+        },
+        {
+          "name": "subtração é associativa à esquerda",
+          "input": "run('7 - 2 - 3')",
+          "expected": "2"
+        },
+        {
+          "name": "divisão também",
+          "input": "run('100 / 5 / 2')",
+          "expected": "10"
+        },
+        {
+          "name": "divisão e multiplicação na ordem",
+          "input": "run('8 / 2 * 3')",
+          "expected": "12"
+        },
+        {
+          "name": "a listagem sai em notação de pilha",
+          "input": "compile('2 + 3 * 4')",
+          "expected": "[\"PUSH 2\",\"PUSH 3\",\"PUSH 4\",\"MUL\",\"ADD\"]"
+        },
+        {
+          "name": "notação polonesa da mesma fórmula",
+          "input": "toPostfix('2 + 3 * 4')",
+          "expected": "[\"2\",\"3\",\"4\",\"*\",\"+\"]"
+        },
+        {
+          "name": "parênteses mudam a listagem",
+          "input": "compile('(1 + 2) * 3')",
+          "expected": "[\"PUSH 1\",\"PUSH 2\",\"ADD\",\"PUSH 3\",\"MUL\"]"
+        },
+        {
+          "name": "parêntese aberto vira erro",
+          "input": "compile('(1 + 2').error",
+          "expected": "\"unbalanced parentheses\""
+        },
+        {
+          "name": "expressão com parênteses no meio",
+          "input": "run('2 * (3 + 4) - 5')",
+          "expected": "9"
+        }
+      ]
+    }
+  },
+  "cobol-lisp-algol": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "era": "1959",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes de 1959, cada programa era escrito para uma máquina e para um problema. Não havia vocabulário comum para dados, e quem trocava de computador reescrevia a leitura de arquivo, a impressão e a conta de endereço do zero, sem reaproveitar nem a estrutura.",
+        "en": "Before 1959, every program was written for one machine and one problem. There was no shared vocabulary for data, and whoever changed computers rewrote file reading, printing and address arithmetic from scratch, reusing not even the structure."
+      },
+      "pain": {
+        "pt": "A dor era a tradução humana. Um programa escrito para o UNIVAC não rodava no IBM, e a mesma regra de negócio era reescrita em cada fábrica. Do lado científico, a dor era outra: a fórmula precisava ser quebrada em instruções e o matemático dependia de um programador para publicar o resultado.",
+        "en": "The pain was human translation. A program written for the UNIVAC did not run on the IBM, and the same business rule was rewritten at every company. On the scientific side the pain was different: the formula had to be broken into instructions, and the mathematician depended on a programmer to publish the result."
+      },
+      "invention": {
+        "pt": "As três linguagens inventaram três contratos diferentes. O COBOL fixou o layout de registro e a legibilidade para auditor. O Lisp fixou a lista avaliável e a função como valor. O ALGOL fixou o bloco com escopo e a gramática formal. Os três contratos sobreviveram porque resolviam dores distintas.",
+        "en": "The three languages invented three different contracts. COBOL fixed the record layout and readability for auditors. Lisp fixed the evaluable list and the function as value. ALGOL fixed the block with scope and the formal grammar. All three contracts survived because they solved different pains."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "cobol-lisp-algol-tres-contratos-registro-lista-gramatica",
+      "goal": {
+        "pt": "Explicar as três apostas de 1959 como contratos técnicos, mostrar o que cada uma sacrificou e provar a compreensão avaliando três S-expressions à mão.",
+        "en": "Explain the three 1959 bets as technical contracts, show what each sacrificed and prove understanding by evaluating three S-expressions by hand."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de linguagens modernas antes de fechar as três de 1959. Quero que você compare os três contratos (registro, lista, gramática) e depois me peça para avaliar `(+ 2 (* 3 4))`, `(car (cdr (quote (a b c))))` e `(list 1 (+ 1 1) 3)` sem executar nada, apontando onde cada erro apareceria.",
+        "en": "I have studied: {blocos}. Do not bring up modern languages before closing the three from 1959. Compare the three contracts (record, list, grammar) and then ask me to evaluate `(+ 2 (* 3 4))`, `(car (cdr (quote (a b c))))` and `(list 1 (+ 1 1) 3)` without running anything, pointing out where each error would appear."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que o Lisp é só parênteses, quando os parênteses são a forma de uma estrutura de dados avaliável.",
+          "Atribuir o COBOL a uma pessoa e apagar a CODASYL, a FLOW-MATIC e a COMTRAN.",
+          "Chamar o ALGOL de primeira linguagem de alto nível e esquecer o FORTRAN de 1957."
+        ],
+        "en": [
+          "Saying Lisp is only parentheses, when the parentheses are the shape of an evaluable data structure.",
+          "Crediting COBOL to one person and erasing CODASYL, FLOW-MATIC and COMTRAN.",
+          "Calling ALGOL the first high-level language and forgetting Fortran in 1957."
+        ]
+      },
+      "verifyCommand": "node -e \"const rd=s=>{const t=s.replace(/\\(/g,' ( ').replace(/\\)/g,' ) ').trim().split(/\\s+/);let i=0;const x=()=>{const k=t[i++];if(k==='('){const l=[];while(t[i]!==')')l.push(x());i++;return l}return isNaN(+k)?k:+k};return x()};const ev=n=>!Array.isArray(n)?n:n[0]==='quote'?n[1]:n[0]==='car'?ev(n[1])[0]:n[0]==='cdr'?ev(n[1]).slice(1):n[0]==='+'?ev(n[1])+ev(n[2]):n[0]==='*'?ev(n[1])*ev(n[2]):n;console.log(ev(rd('(+ 2 (* 3 4))')),ev(rd('(car (cdr (quote (a b c))))')))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O avaliador de S-expressions: parênteses que viram valor",
+        "en": "The S-expression evaluator: parentheses that become values"
+      },
+      "prompt": {
+        "pt": "Complete `evaluate(form)`: número devolve a si mesmo, símbolo solto devolve `unbound symbol`, `quote` devolve o argumento sem avaliar, `list` avalia cada argumento, `car` e `cdr` exigem lista não vazia, e os operadores de `ARITH` reduzem da esquerda para a direita. Devolva `{ error }` com a mensagem certa em cada falha.",
+        "en": "Complete `evaluate(form)`: a number returns itself, a loose symbol returns `unbound symbol`, `quote` returns the argument without evaluating, `list` evaluates every argument, `car` and `cdr` require a non-empty list, and the `ARITH` operators fold from left to right. Return `{ error }` with the right message on every failure."
+      },
+      "starterCode": "// sexpr.js: leitor e avaliador de S-expressions mínimas\nconst ARITH = {\n  '+': (a, b) => a + b,\n  '-': (a, b) => a - b,\n  '*': (a, b) => a * b,\n  '/': (a, b) => Math.trunc(a / b)\n};\n\nfunction tokenize(src) {\n  const tokens = [];\n  let i = 0;\n  while (i < src.length) {\n    const c = src[i];\n    if (c === ' ' || c === '\\n' || c === '\\t') { i += 1; continue; }\n    if (c === '(' || c === ')') { tokens.push(c); i += 1; continue; }\n    let j = i;\n    while (j < src.length && !' ()\\n\\t'.includes(src[j])) j += 1;\n    tokens.push(src.slice(i, j));\n    i = j;\n  }\n  return tokens;\n}\n\nfunction parse(src) {\n  const tokens = tokenize(src);\n  let pos = 0;\n  function read() {\n    if (pos >= tokens.length) return { error: 'unexpected end of input' };\n    const token = tokens[pos];\n    pos += 1;\n    if (token === '(') {\n      const items = [];\n      while (pos < tokens.length && tokens[pos] !== ')') {\n        const item = read();\n        if (item && item.error) return item;\n        items.push(item);\n      }\n      if (pos >= tokens.length) return { error: 'unbalanced parentheses' };\n      pos += 1;\n      return items;\n    }\n    if (token === ')') return { error: 'unexpected close parenthesis' };\n    if (/^-?\\d+$/.test(token)) return Number(token);\n    return token;\n  }\n  return read();\n}\n\nfunction evaluate(form) {\n  // TODO: número devolve a si mesmo; símbolo solto é erro\n  // TODO: trate quote, list, car, cdr e os operadores de ARITH\n  return 0;\n}\n\nfunction evalSexpr(src) {\n  const form = parse(src);\n  if (form && form.error) return form;\n  return evaluate(form);\n}\n",
+      "solutionCheck": "`evalSexpr('(+ 2 (* 3 4))')` devolve 14; `evalSexpr('(list 1 (+ 1 1) 3)')` devolve `[1,2,3]`; `(car (cdr (quote (a b c))))` devolve `b`; `(+ 2` devolve `unbalanced parentheses` e `(foo 1)` devolve `unknown operator: foo`.",
+      "tests": [
+        {
+          "name": "multiplicação antes da soma",
+          "input": "evalSexpr('(+ 2 (* 3 4))')",
+          "expected": "14"
+        },
+        {
+          "name": "soma com mais de dois argumentos",
+          "input": "evalSexpr('(+ 1 2 3)')",
+          "expected": "6"
+        },
+        {
+          "name": "subtração associativa à esquerda",
+          "input": "evalSexpr('(- 10 3 2)')",
+          "expected": "5"
+        },
+        {
+          "name": "list avalia cada argumento",
+          "input": "evalSexpr('(list 1 (+ 1 1) 3)')",
+          "expected": "[1,2,3]"
+        },
+        {
+          "name": "car devolve o primeiro elemento",
+          "input": "evalSexpr('(car (list 7 8 9))')",
+          "expected": "7"
+        },
+        {
+          "name": "cdr devolve o resto da lista",
+          "input": "evalSexpr('(cdr (list 7 8 9))')",
+          "expected": "[8,9]"
+        },
+        {
+          "name": "quote devolve sem avaliar",
+          "input": "evalSexpr('(quote (a b))')",
+          "expected": "[\"a\",\"b\"]"
+        },
+        {
+          "name": "car de cdr de quote devolve b",
+          "input": "evalSexpr('(car (cdr (quote (a b c))))')",
+          "expected": "\"b\""
+        },
+        {
+          "name": "parse devolve três elementos",
+          "input": "parse('(+ 2 (* 3 4))').length",
+          "expected": "3"
+        },
+        {
+          "name": "parêntese aberto vira erro",
+          "input": "evalSexpr('(+ 2').error",
+          "expected": "\"unbalanced parentheses\""
+        }
+      ]
+    }
+  },
+  "compilador-vs-interpretador": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes de 1957, executar um programa era carregar números e torcer para o endereço estar certo. Não havia camada entre o texto do programador e o processador, e qualquer mudança de máquina obrigava a reescrever tudo, porque não existia representação intermediária.",
+        "en": "Before 1957, running a program meant loading numbers and hoping the address was right. There was no layer between the programmer's text and the processor, and any machine change forced a rewrite, because no intermediate representation existed."
+      },
+      "pain": {
+        "pt": "A dor era o retrabalho por máquina. Cada fabricante tinha o seu conjunto de instruções, e o mesmo algoritmo precisava ser reescrito com outros números. Do lado do desempenho, ninguém sabia se valia traduzir uma vez ou interpretar a cada execução, porque não havia as duas opções para comparar.",
+        "en": "The pain was rework per machine. Every vendor had its own instruction set, and the same algorithm had to be rewritten with other numbers. On the performance side, nobody knew whether it paid to translate once or interpret on every run, because the two options did not exist to compare."
+      },
+      "invention": {
+        "pt": "A tradução antecipada separou o texto do código e criou a figura do compilador. A interpretação manteve o texto como programa executável. O bytecode separou formato de distribuição de código de máquina, e o JIT juntou as duas rotas num mesmo processo, com o perfil decidindo o que traduzir.",
+        "en": "Ahead-of-time translation separated text from code and created the compiler. Interpretation kept the text as the executable program. Bytecode separated the distribution format from machine code, and the JIT joined both routes in one process, with the profile deciding what to translate."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "implementacao-quatro-rotas-arvore-bytecode-jit",
+      "goal": {
+        "pt": "Desmontar o mito da linguagem compilada, mostrar as quatro rotas com o mesmo exemplo e provar a compreensão comparando passos e profundidade de pilha.",
+        "en": "Dismantle the myth of the compiled language, show the four routes with the same example and prove understanding by comparing steps and stack depth."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não aceite a frase linguagem compilada. Quero as quatro rotas explicadas com o mesmo `2 + 3 * 4`, cada uma com o seu custo. Depois me peça para prever a listagem de `(2 + 3) * 4` e a profundidade máxima da pilha antes de eu rodar o código.",
+        "en": "I have studied: {blocos}. Do not accept the phrase compiled language. Give me the four routes explained with the same `2 + 3 * 4`, each with its cost. Then ask me to predict the listing of `(2 + 3) * 4` and the maximum stack depth before I run the code."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que a linguagem é compilada ou interpretada, quando a propriedade é da implementação.",
+          "Chamar o arquivo `.pyc` de código de máquina e procurar a tradução no lugar errado.",
+          "Medir velocidade com o programa frio e concluir que a linguagem é lenta, sem esperar o JIT aquecer."
+        ],
+        "en": [
+          "Saying the language is compiled or interpreted, when the property belongs to the implementation.",
+          "Calling the `.pyc` file machine code and looking for the translation in the wrong place.",
+          "Measuring speed with a cold program and concluding the language is slow, without waiting for the JIT to warm up."
+        ]
+      },
+      "verifyCommand": "node -e \"const ast={o:'+',l:{v:2},r:{o:'*',l:{v:3},r:{v:4}}};const ev=n=>n.v!==undefined?n.v:(n.o==='+'?ev(n.l)+ev(n.r):ev(n.l)*ev(n.r));const cp=n=>n.v!==undefined?['PUSH '+n.v]:[...cp(n.l),...cp(n.r),n.o==='+'?'ADD':'MUL'];const code=cp(ast),st=[];for(const i of code){const [op,arg]=i.split(' ');if(op==='PUSH')st.push(+arg);else{const b=st.pop(),a=st.pop();st.push(op==='ADD'?a+b:a*b)}}console.log(ev(ast),code.length,st.pop())\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "A mesma expressão por duas rotas: árvore e máquina de pilha",
+        "en": "The same expression by two routes: tree and stack machine"
+      },
+      "prompt": {
+        "pt": "Complete `evalAst`, `compile` e `runVmTrace`: a árvore é percorrida sem gerar código, a compilação emite `PUSH` para número e o opcode correspondente depois das duas subárvores, e a máquina executa a listagem com uma pilha, contando passos e profundidade máxima.",
+        "en": "Complete `evalAst`, `compile` and `runVmTrace`: the tree is walked without generating code, compilation emits `PUSH` for a number and the matching opcode after both subtrees, and the machine runs the listing with a stack, counting steps and maximum depth."
+      },
+      "starterCode": "// ast-vm.js: avaliar a árvore direto ou compilar para opcodes de pilha\nconst PRECEDENCE = { '+': 1, '-': 1, '*': 2, '/': 2 };\nconst OPCODE = { '+': 'ADD', '-': 'SUB', '*': 'MUL', '/': 'DIV' };\n\nfunction tokenize(src) {\n  const tokens = [];\n  let i = 0;\n  while (i < src.length) {\n    const c = src[i];\n    if (c === ' ') { i += 1; continue; }\n    if ('+-*/()'.includes(c)) { tokens.push(c); i += 1; continue; }\n    if (/\\d/.test(c)) {\n      let j = i;\n      while (j < src.length && /\\d/.test(src[j])) j += 1;\n      tokens.push(src.slice(i, j));\n      i = j;\n      continue;\n    }\n    return { error: 'unexpected character: ' + c };\n  }\n  return tokens;\n}\n\nfunction parseExpr(src) {\n  const tokens = tokenize(src);\n  if (tokens.error) return tokens;\n  let pos = 0;\n  const peek = () => (pos < tokens.length ? tokens[pos] : null);\n  function expression() {\n    let node = term();\n    if (node.error) return node;\n    while (peek() === '+' || peek() === '-') {\n      const op = tokens[pos];\n      pos += 1;\n      const right = term();\n      if (right.error) return right;\n      node = { op, left: node, right };\n    }\n    return node;\n  }\n  function term() {\n    let node = factor();\n    if (node.error) return node;\n    while (peek() === '*' || peek() === '/') {\n      const op = tokens[pos];\n      pos += 1;\n      const right = factor();\n      if (right.error) return right;\n      node = { op, left: node, right };\n    }\n    return node;\n  }\n  function factor() {\n    const token = peek();\n    if (token === null) return { error: 'unexpected end of input' };\n    if (token === '(') {\n      pos += 1;\n      const node = expression();\n      if (node.error) return node;\n      if (peek() !== ')') return { error: 'unbalanced parentheses' };\n      pos += 1;\n      return node;\n    }\n    if (token === ')') return { error: 'unexpected close parenthesis' };\n    if (/^\\d+$/.test(token)) { pos += 1; return { num: Number(token) }; }\n    return { error: 'unexpected token: ' + token };\n  }\n  if (!tokens.length) return { error: 'empty expression' };\n  const node = expression();\n  if (node.error) return node;\n  if (pos !== tokens.length) return { error: 'unexpected token: ' + tokens[pos] };\n  return node;\n}\n\nfunction evalAst(node) {\n  // TODO: percorra a árvore e devolva o número, sem compilar nada\n  return 0;\n}\n\nfunction compile(node) {\n  // TODO: nó numérico vira PUSH; nó de operação emite esquerda, direita e o opcode\n  return [];\n}\n\nfunction runVmTrace(code) {\n  // TODO: execute a listagem com uma pilha e conte passos e profundidade máxima\n  return { value: 0, steps: 0, maxDepth: 0 };\n}\n\nfunction runVm(code) {\n  const trace = runVmTrace(code);\n  return trace.error ? trace : trace.value;\n}\n",
+      "solutionCheck": "`evalAst(parseExpr('2+3*4'))` devolve 14; a listagem tem cinco opcodes `PUSH PUSH PUSH MUL ADD`; `runVmTrace` mede 5 passos e profundidade 3; `runVm([{op:'ADD'}])` devolve `stack underflow`.",
+      "tests": [
+        {
+          "name": "árvore avalia 2 + 3 * 4",
+          "input": "evalAst(parseExpr('2+3*4'))",
+          "expected": "14"
+        },
+        {
+          "name": "parênteses mudam a árvore",
+          "input": "evalAst(parseExpr('(2+3)*4'))",
+          "expected": "20"
+        },
+        {
+          "name": "listagem tem cinco opcodes",
+          "input": "compile(parseExpr('2+3*4')).length",
+          "expected": "5"
+        },
+        {
+          "name": "ordem dos opcodes da listagem",
+          "input": "compile(parseExpr('2+3*4')).map(i => i.op).join(' ')",
+          "expected": "\"PUSH PUSH PUSH MUL ADD\""
+        },
+        {
+          "name": "vm executa a listagem",
+          "input": "runVm(compile(parseExpr('(2+3)*4')))",
+          "expected": "20"
+        },
+        {
+          "name": "profundidade máxima da pilha",
+          "input": "runVmTrace(compile(parseExpr('2+3*4'))).maxDepth",
+          "expected": "3"
+        },
+        {
+          "name": "passos da execução",
+          "input": "runVmTrace(compile(parseExpr('2+3*4'))).steps",
+          "expected": "5"
+        },
+        {
+          "name": "divisão associativa à esquerda",
+          "input": "runVm(compile(parseExpr('100/5/2')))",
+          "expected": "10"
+        },
+        {
+          "name": "expressão incompleta vira erro",
+          "input": "compile(parseExpr('1+')).error",
+          "expected": "\"unexpected end of input\""
+        },
+        {
+          "name": "pilha vazia vira underflow",
+          "input": "runVm([{ op: 'ADD' }]).error",
+          "expected": "\"stack underflow\""
+        }
+      ]
+    }
+  },
+  "arvore-das-linguagens": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes de haver famílias, cada linguagem era apresentada como invenção isolada. O aluno aprendia C, depois Java, e não sabia que a sintaxe vinha do mesmo lugar nem por que a função se comportava diferente em cada uma, então tratava cada aprendizado como começo do zero.",
+        "en": "Before families existed, each language was presented as an isolated invention. The student learned C, then Java, and did not know that the syntax came from the same place or why functions behaved differently, so every learning started from zero."
+      },
+      "pain": {
+        "pt": "A dor era o custo de reaprender. Sem mapa, cada linguagem nova exigia decorar regras sem relação aparente, e as diferenças de semântica apareciam como bug. Quem vinha do C estranhava a closure, e quem vinha do Python estranhava o ponteiro, sem saber que os dois vinham de troncos distintos.",
+        "en": "The pain was the cost of relearning. Without a map, every new language demanded memorising rules with no apparent relation, and semantic differences appeared as bugs. Someone from C found closures strange, someone from Python found pointers strange, without knowing they came from distinct trunks."
+      },
+      "invention": {
+        "pt": "A genealogia transformou a lista de linguagens em grafo de decisões. Cada aresta indica um recurso herdado, e cada nó indica uma dor que a linguagem tentou resolver. Com o mapa, aprender uma linguagem nova vira reconhecer o pai e procurar o que mudou, em vez de decorar tudo outra vez.",
+        "en": "Genealogy turned the list of languages into a graph of decisions. Each edge indicates an inherited feature, and each node indicates a pain the language tried to solve. With the map, learning a new language becomes recognising the parent and looking for what changed, instead of memorising everything again."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "genealogia-heranca-de-recursos-grafo-nao-arvore",
+      "goal": {
+        "pt": "Mostrar a genealogia como herança de decisões técnicas, treinar a consulta do grafo e desmontar a confusão entre influência e descendência.",
+        "en": "Show genealogy as inheritance of technical decisions, train graph queries and dismantle the confusion between influence and descent."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê uma lista de nomes: quero arestas com o recurso herdado. Depois me peça para dizer o pai provável de uma linguagem que eu nunca vi, a partir de três características dela, e para corrigir uma árvore genealógica errada que você montar.",
+        "en": "I have studied: {blocos}. Do not give me a list of names: I want edges with the inherited feature. Then ask me to guess the likely parent of a language I have never seen from three of its features, and to correct a wrong family tree you assemble."
+      },
+      "pitfalls": {
+        "pt": [
+          "Tratar influência como descendência e procurar no C a origem de uma linguagem que veio do ABC.",
+          "Desenhar a genealogia como árvore binária e esconder os casos de dois pais, como o Rust.",
+          "Concluir que a linguagem mais nova é a melhor, ignorando que cada linhagem otimiza um recurso."
+        ],
+        "en": [
+          "Treating influence as descent and looking in C for the origin of a language that came from ABC.",
+          "Drawing genealogy as a binary tree and hiding cases with two parents, such as Rust.",
+          "Concluding that the newest language is the best, ignoring that each lineage optimises one resource."
+        ]
+      },
+      "verifyCommand": "node -e \"const g={ALGOL60:[],C:[],PASCAL:['ALGOL60'],CPP:['C'],JAVA:['CPP'],RUST:['C','CPP']};const anc=(n,s=new Set())=>{for(const p of g[n])if(!s.has(p)){s.add(p);anc(p,s)}return s};const d=n=>g[n].length?1+Math.max(...g[n].map(d)):0;console.log(anc('C').size,d('RUST'),[...anc('PASCAL')].filter(x=>anc('RUST').has(x)).join(','),[d('C'),d('JAVA'),d('RUST')].join(' '))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O grafo de linhagem: quem descende de quem",
+        "en": "The lineage graph: who descends from whom"
+      },
+      "prompt": {
+        "pt": "Complete `lineage`, `depth`, `shared` e `descendants` sobre o `GRAPH` dado: suba pelos pais em ordem alfabética sem repetir nós, meça o caminho mais longo até a raiz, devolva o último ancestral comum e ordene os descendentes por ano e depois por nome.",
+        "en": "Complete `lineage`, `depth`, `shared` and `descendants` over the given `GRAPH`: climb through parents in alphabetical order without repeating nodes, measure the longest path to a root, return the last common ancestor and sort descendants by year and then by name."
+      },
+      "starterCode": "// lineage.js: consultas sobre o grafo de herança das linguagens\nconst GRAPH = {\n  FLOWMATIC: { year: 1955, parents: [] },\n  FORTRAN: { year: 1957, parents: [] },\n  LISP: { year: 1958, parents: [] },\n  COBOL: { year: 1959, parents: ['FLOWMATIC'] },\n  ALGOL60: { year: 1960, parents: ['FORTRAN'] },\n  CPL: { year: 1963, parents: ['ALGOL60'] },\n  SIMULA: { year: 1967, parents: ['ALGOL60'] },\n  BCPL: { year: 1967, parents: ['CPL'] },\n  B: { year: 1969, parents: ['BCPL'] },\n  PASCAL: { year: 1970, parents: ['ALGOL60'] },\n  C: { year: 1972, parents: ['B'] },\n  SMALLTALK: { year: 1972, parents: ['SIMULA'] },\n  ML: { year: 1973, parents: ['LISP'] },\n  SCHEME: { year: 1975, parents: ['LISP'] },\n  ABC: { year: 1980, parents: [] },\n  CPP: { year: 1985, parents: ['C'] },\n  HASKELL: { year: 1990, parents: ['ML'] },\n  PYTHON: { year: 1991, parents: ['ABC'] },\n  JAVA: { year: 1995, parents: ['CPP'] },\n  JAVASCRIPT: { year: 1995, parents: ['SCHEME'] },\n  GO: { year: 2009, parents: ['C'] },\n  RUST: { year: 2010, parents: ['CPP', 'ML'] }\n};\n\nfunction lineage(lang) {\n  // TODO: suba pelos pais em ordem alfabética e devolva a lista sem repetir\n  return [];\n}\n\nfunction depth(lang) {\n  // TODO: raiz tem profundidade 0; os outros têm 1 + a maior profundidade dos pais\n  return 0;\n}\n\nfunction shared(a, b) {\n  // TODO: devolva o último ancestral de a que também aparece em b, ou null\n  return null;\n}\n\nfunction descendants(lang) {\n  // TODO: devolva as linguagens cuja linhagem inclui lang, ordenadas por ano e nome\n  return [];\n}\n",
+      "solutionCheck": "`lineage('C')` devolve seis nós de FORTRAN a C; `depth('RUST')` devolve 7; `shared('C','PASCAL')` devolve `ALGOL60`; `shared('JAVASCRIPT','JAVA')` devolve `null`.",
+      "tests": [
+        {
+          "name": "cadeia do C começa no FORTRAN",
+          "input": "lineage('C').join('>')",
+          "expected": "\"FORTRAN>ALGOL60>CPL>BCPL>B>C\""
+        },
+        {
+          "name": "Rust tem dez nós na linhagem",
+          "input": "lineage('RUST').length",
+          "expected": "10"
+        },
+        {
+          "name": "profundidade do Rust é sete",
+          "input": "depth('RUST')",
+          "expected": "7"
+        },
+        {
+          "name": "raiz tem profundidade zero",
+          "input": "depth('FORTRAN')",
+          "expected": "0"
+        },
+        {
+          "name": "ancestral comum de C e Pascal",
+          "input": "shared('C', 'PASCAL')",
+          "expected": "\"ALGOL60\""
+        },
+        {
+          "name": "onze descendentes do ALGOL 60",
+          "input": "descendants('ALGOL60').length",
+          "expected": "11"
+        },
+        {
+          "name": "descendentes do Lisp em ordem",
+          "input": "descendants('LISP').join(',')",
+          "expected": "\"ML,SCHEME,HASKELL,JAVASCRIPT,RUST\""
+        },
+        {
+          "name": "Python descende do ABC",
+          "input": "lineage('PYTHON').join('>')",
+          "expected": "\"ABC>PYTHON\""
+        },
+        {
+          "name": "JavaScript e Java sem ancestral",
+          "input": "shared('JAVASCRIPT', 'JAVA')",
+          "expected": "null"
+        },
+        {
+          "name": "linguagem desconhecida vira erro",
+          "input": "lineage('FORTRAN77').error",
+          "expected": "\"unknown language: FORTRAN77\""
+        }
+      ]
+    }
+  },
+  "geracao-de-linguagens": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "ideia",
+    "era": "1970",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes das gerações, toda linguagem era medida pelo mesmo critério: quantas instruções de máquina ela escondia. Não havia vocabulário para a diferença entre dizer como fazer e dizer o que se quer, e a planilha, que faria exatamente isso, ainda não existia.",
+        "en": "Before the generations, every language was measured by the same criterion: how many machine instructions it hid. There was no vocabulary for the difference between saying how to do it and saying what you want, and the spreadsheet, which would do exactly that, did not exist yet."
+      },
+      "pain": {
+        "pt": "A dor era a produtividade travada no detalhe. Escrever relatório exigia laço, comparação e acumulador, sempre iguais e sempre digitados à mão. Quem precisava de uma soma por região contratava programador, e o tempo entre a pergunta e a resposta era medido em semanas.",
+        "en": "The pain was productivity stuck in the detail. Writing a report required a loop, a comparison and an accumulator, always the same and always typed by hand. Whoever needed a sum per region hired a programmer, and the time between question and answer was measured in weeks."
+      },
+      "invention": {
+        "pt": "A quarta geração separou a declaração do resultado da escolha do algoritmo. O SQL fez isso para dados, a planilha fez para números e o gerador de relatório fez para impressão. A promessa era produtividade sem programador, e o que se entregou foi um novo especialista: quem lê o plano de execução.",
+        "en": "The fourth generation separated the declaration of the result from the choice of algorithm. SQL did it for data, the spreadsheet for numbers and the report generator for printing. The promise was productivity without programmers, and what shipped was a new specialist: the person who reads the execution plan."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "geracoes-degraus-de-abstracao-invariante-do-motor",
+      "goal": {
+        "pt": "Explicar a escada pelo que cada degrau esconde, mostrar por que o SQL não substituiu o C e separar o modelo de linguagem do projeto de quinta geração.",
+        "en": "Explain the ladder by what each rung hides, show why SQL did not replace C and separate the language model from the fifth-generation project."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não trate geração como qualidade. Quero a escada pelo que cada degrau esconde, com um exemplo de soma por região nos quatro níveis. Depois me peça para explicar qual invariante o motor promete em cada nível e o que acontece quando ela falha.",
+        "en": "I have studied: {blocos}. Do not treat generation as quality. I want the ladder by what each rung hides, with a sum-per-region example at the four levels. Then ask me to explain which invariant the engine promises at each level and what happens when it breaks."
+      },
+      "pitfalls": {
+        "pt": [
+          "Tratar geração como sinônimo de melhor, quando cada degrau otimiza uma tarefa diferente.",
+          "Achar que uma linha de SQL é simples, esquecendo que o planejador executa um algoritmo que alguém mantém.",
+          "Concluir que o modelo de linguagem elimina a leitura de código, quando o texto gerado compila e pode errar o invariante."
+        ],
+        "en": [
+          "Treating generation as a synonym for better, when each rung optimises a different task.",
+          "Thinking one line of SQL is simple, forgetting that the planner runs an algorithm someone maintains.",
+          "Concluding that the language model removes code reading, when the generated text compiles and may break the invariant."
+        ]
+      },
+      "verifyCommand": "node -e \"const rows=[{r:'SUL',t:40},{r:'NORTE',t:60},{r:'SUL',t:60}];const sum=c=>rows.filter(x=>x.r===c).reduce((a,b)=>a+b.t,0);const classify=s=>/^[01]+$/.test(s.trim())?'1GL':/^(MOV|ADD|SUB|JMP)\\b/.test(s.trim())?'2GL':/^select\\b/i.test(s.trim())?'4GL':/^(for|if|let)\\b/.test(s.trim())?'3GL':'?';console.log(sum('SUL'),classify('10110000'),classify('MOV R1, 5'),classify('SELECT * FROM t'))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O motor declarativo: uma linha que esconde um laço",
+        "en": "The declarative engine: one line that hides a loop"
+      },
+      "prompt": {
+        "pt": "Complete `runQuery`, `classify` e `expand`: o motor valida o agregado, filtra pelas chaves de `where`, aplica soma, média, contagem, mínimo ou máximo; o classificador reconhece binário, mnemônico, consulta e laço nesta ordem; e `expand` devolve o laço imperativo equivalente com o filtro montado.",
+        "en": "Complete `runQuery`, `classify` and `expand`: the engine validates the aggregate, filters by the keys of `where`, applies sum, average, count, minimum or maximum; the classifier recognises binary, mnemonic, query and loop in that order; and `expand` returns the equivalent imperative loop with the filter assembled."
+      },
+      "starterCode": "// query.js: uma consulta declarativa (4GL) com o motor que você escreve\nconst ROWS = [\n  { regiao: 'SUL', total: 40 },\n  { regiao: 'SUL', total: 60 },\n  { regiao: 'NORTE', total: 30 },\n  { regiao: 'SUDESTE', total: 70 }\n];\n\nconst AGGREGATES = ['sum', 'avg', 'count', 'min', 'max'];\n\nfunction runQuery(rows, spec) {\n  // TODO: valide o agregado, filtre pelas chaves de where e aplique o cálculo\n  return 0;\n}\n\nfunction classify(text) {\n  // TODO: reconheça binário, mnemônico, consulta e laço, nesta ordem de teste\n  return 'unknown';\n}\n\nfunction expand(spec) {\n  // TODO: devolva o laço imperativo equivalente, com filtro e acumulador\n  return '';\n}\n",
+      "solutionCheck": "`runQuery` devolve 100 para soma na região SUL, 2 para contagem e 50 para a média; `classify` devolve `1GL`, `2GL`, `3GL` e `4GL` nos quatro trechos; agregado desconhecido devolve `unknown aggregate: median`.",
+      "tests": [
+        {
+          "name": "soma filtrada devolve 100",
+          "input": "runQuery(ROWS, { select: 'sum', column: 'total', where: { regiao: 'SUL' } })",
+          "expected": "100"
+        },
+        {
+          "name": "contagem filtrada devolve 2",
+          "input": "runQuery(ROWS, { select: 'count', where: { regiao: 'SUL' } })",
+          "expected": "2"
+        },
+        {
+          "name": "média de todos os totais",
+          "input": "runQuery(ROWS, { select: 'avg', column: 'total' })",
+          "expected": "50"
+        },
+        {
+          "name": "máximo da coluna total",
+          "input": "runQuery(ROWS, { select: 'max', column: 'total' })",
+          "expected": "70"
+        },
+        {
+          "name": "soma de outra região",
+          "input": "runQuery(ROWS, { select: 'sum', column: 'total', where: { regiao: 'NORTE' } })",
+          "expected": "30"
+        },
+        {
+          "name": "binário é primeira geração",
+          "input": "classify('10110000 00100001')",
+          "expected": "\"1GL\""
+        },
+        {
+          "name": "mnemônico é segunda geração",
+          "input": "classify('MOV R1, 5')",
+          "expected": "\"2GL\""
+        },
+        {
+          "name": "consulta é quarta geração",
+          "input": "classify('SELECT SUM(total) FROM vendas')",
+          "expected": "\"4GL\""
+        },
+        {
+          "name": "laço é terceira geração",
+          "input": "classify('for (let i = 0; i < 3; i += 1)')",
+          "expected": "\"3GL\""
+        },
+        {
+          "name": "agregado desconhecido vira erro",
+          "input": "runQuery(ROWS, { select: 'median', column: 'total' }).error",
+          "expected": "\"unknown aggregate: median\""
+        }
+      ]
+    }
+  },
+  "calculadora-maquina-de-pilha": {
+    "part": 2,
+    "layer": 4,
+    "asOf": "2026-12",
+    "kind": "projeto",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes da pilha, calcular exigia escrever parênteses e respeitar precedência à mão. A máquina não tinha onde guardar resultado parcial sem um endereço, então cada calculadora precisava de registradores nomeados e de uma regra humana para escolher qual usar.",
+        "en": "Before the stack, calculating meant writing parentheses and respecting precedence by hand. The machine had nowhere to keep a partial result without an address, so every calculator needed named registers and a human rule to choose which one to use."
+      },
+      "pain": {
+        "pt": "A dor era o custo de hardware e de erro humano. Parênteses exigem memória para o aninhamento, e a tecla de igual exige uma árvore guardada. Em 1972, cada componente contava, e uma notação que dispensasse os dois resolvia o problema de engenharia e o de digitação ao mesmo tempo.",
+        "en": "The pain was hardware cost and human error. Parentheses require memory for nesting, and the equals key requires a stored tree. In 1972 every component counted, and a notation that removed both solved the engineering problem and the typing problem at once."
+      },
+      "invention": {
+        "pt": "A pilha transformou o aninhamento em posição. O operador consome os dois valores do topo e devolve um, e a ordem da expressão fica na própria sequência. A mesma estrutura serviu para a calculadora de bolso e, décadas depois, para as máquinas virtuais que executam bytecode portátil.",
+        "en": "The stack turned nesting into position. The operator consumes the top two values and returns one, and the order of the expression lives in the sequence itself. The same structure served the pocket calculator and, decades later, the virtual machines that run portable bytecode."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "pilha-rpn-compilador-de-expressao-bytecode",
+      "goal": {
+        "pt": "Construir o caminho completo de expressão a bytecode, com precedência, variáveis e erros nomeados, e provar a compreensão prevendo listagens antes de executar.",
+        "en": "Build the whole path from expression to bytecode, with precedence, variables and named errors, and prove understanding by predicting listings before running."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não me dê o código pronto: quero prever a listagem de `2 + 3 * 4`, de `(2 + 3) * 4` e de `x * (y + 1)` antes de rodar. Depois me peça para explicar por que `SUB` depende da ordem de desempilhar e o que acontece se eu trocar `a` e `b`.",
+        "en": "I have studied: {blocos}. Do not hand me the finished code: I want to predict the listing of `2 + 3 * 4`, `(2 + 3) * 4` and `x * (y + 1)` before running. Then ask me to explain why `SUB` depends on the pop order and what happens if I swap `a` and `b`."
+      },
+      "pitfalls": {
+        "pt": [
+          "Trocar a ordem de desempilhar em `SUB` e `DIV` e só descobrir o erro em expressão não comutativa.",
+          "Aceitar parêntese desbalanceado e devolver uma listagem plausível, escondendo o erro do programa.",
+          "Confundir a listagem de opcodes com código de máquina e concluir que ela roda sem máquina virtual."
+        ],
+        "en": [
+          "Swapping the pop order in `SUB` and `DIV` and only finding the error in a non-commutative expression.",
+          "Accepting an unbalanced parenthesis and returning a plausible listing, hiding the program error.",
+          "Confusing the opcode listing with machine code and concluding it runs without a virtual machine."
+        ]
+      },
+      "verifyCommand": "node -e \"const rpn=s=>{const o=[],out=[],p={'+':1,'-':1,'*':2,'/':2};for(const t of s.match(/\\d+|[a-z]+|[()+\\-*/]/gi)){if(/^[a-z]+$/i.test(t)||/\\d/.test(t))out.push(t);else if(t==='(')o.push(t);else if(t===')'){while(o[o.length-1]!=='(')out.push(o.pop());o.pop()}else{while(o.length&&p[o[o.length-1]]>=p[t])out.push(o.pop());o.push(t)}}while(o.length)out.push(o.pop());return out};const calc=(s,v={})=>{const st=[];for(const t of rpn(s)){if(!/^[()+\\-*/]$/.test(t))st.push(/^\\d+$/.test(t)?+t:v[t]);else{const b=st.pop(),a=st.pop();st.push(t==='+'?a+b:t==='-'?a-b:t==='*'?a*b:a/b)}}return st.pop()};console.log(calc('2 + 3 * 4'),calc('x * (y + 1)',{x:3,y:4}))\""
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Da expressão ao bytecode: compilador e máquina de pilha",
+        "en": "From expression to bytecode: compiler and stack machine"
+      },
+      "prompt": {
+        "pt": "Complete `compile`, `execStackVm` e `calc`: a compilação usa a pilha de operadores e a precedência para emitir `PUSH`, `LOAD` e os opcodes; o executor desempilha dois valores por operação (o segundo em `b`), recusa divisão por zero e exige exatamente um valor no fim.",
+        "en": "Complete `compile`, `execStackVm` and `calc`: compilation uses the operator stack and precedence to emit `PUSH`, `LOAD` and the opcodes; the executor pops two values per operation (the second into `b`), refuses division by zero and requires exactly one value at the end."
+      },
+      "starterCode": "// stack-calc.js: da expressão algébrica ao bytecode de pilha\nconst PRECEDENCE = { '+': 1, '-': 1, '*': 2, '/': 2 };\nconst OPCODE = { '+': 'ADD', '-': 'SUB', '*': 'MUL', '/': 'DIV' };\n\nfunction tokenize(src) {\n  const tokens = [];\n  let i = 0;\n  while (i < src.length) {\n    const c = src[i];\n    if (c === ' ') { i += 1; continue; }\n    if ('+-*/()'.includes(c)) { tokens.push(c); i += 1; continue; }\n    if (/\\d/.test(c)) {\n      let j = i;\n      while (j < src.length && /\\d/.test(src[j])) j += 1;\n      tokens.push(src.slice(i, j));\n      i = j;\n      continue;\n    }\n    if (/[A-Za-z_]/.test(c)) {\n      let j = i;\n      while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j += 1;\n      tokens.push(src.slice(i, j));\n      i = j;\n      continue;\n    }\n    return { error: 'unexpected character: ' + c };\n  }\n  return tokens.length ? tokens : { error: 'empty expression' };\n}\n\nfunction compile(src) {\n  // TODO: use a pilha de operadores e a precedência para emitir PUSH, LOAD e os opcodes\n  return [];\n}\n\nfunction execStackVm(code, vars = {}) {\n  // TODO: empilhe valores, desempilhe dois por operação e devolva o único valor restante\n  return 0;\n}\n\nfunction calc(src, vars = {}) {\n  return execStackVm(compile(src), vars);\n}\n",
+      "solutionCheck": "`calc('2 + 3 * 4')` devolve 14 e `calc('(2 + 3) * 4')` devolve 20; a listagem de `2 + 3 * 4` é `PUSH PUSH PUSH MUL ADD`; variável ausente, divisão por zero e parêntese aberto devolvem erro nomeado.",
+      "tests": [
+        {
+          "name": "precedência da multiplicação",
+          "input": "calc('2 + 3 * 4')",
+          "expected": "14"
+        },
+        {
+          "name": "parênteses mudam o resultado",
+          "input": "calc('(2 + 3) * 4')",
+          "expected": "20"
+        },
+        {
+          "name": "subtração associativa à esquerda",
+          "input": "calc('7 - 2 - 3')",
+          "expected": "2"
+        },
+        {
+          "name": "divisão associativa à esquerda",
+          "input": "calc('100 / 5 / 2')",
+          "expected": "10"
+        },
+        {
+          "name": "variáveis resolvidas no ambiente",
+          "input": "calc('x * (y + 1)', { x: 3, y: 4 })",
+          "expected": "15"
+        },
+        {
+          "name": "opcodes da expressão",
+          "input": "compile('2 + 3 * 4').map(i => i.op).join(' ')",
+          "expected": "\"PUSH PUSH PUSH MUL ADD\""
+        },
+        {
+          "name": "variável vira LOAD",
+          "input": "compile('a + 1').map(i => i.op).join(' ')",
+          "expected": "\"LOAD PUSH ADD\""
+        },
+        {
+          "name": "parêntese aberto vira erro",
+          "input": "calc('(1 + 2').error",
+          "expected": "\"unbalanced parentheses\""
+        },
+        {
+          "name": "variável ausente vira erro",
+          "input": "calc('x + 1', {}).error",
+          "expected": "\"unknown variable: x\""
+        },
+        {
+          "name": "divisão por zero vira erro",
+          "input": "calc('1 / 0').error",
+          "expected": "\"division by zero\""
+        }
+      ]
+    }
   }
 }

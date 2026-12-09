@@ -262,6 +262,35 @@ describe('curriculum integrity', () => {
     expect(f.blocks.find((b) => b.id === 'mnemonicos-wilkes')!.kind).toBe('ideia');
   });
 
+  it('primeira-geracao abre a Parte 2 em sete blocos (B20–B21)', () => {
+    const f = langs.pt.find((a) => a.id === 'primeira-geracao')!;
+    const ids = [
+      'hopper-a0', 'fortran-1957', 'cobol-lisp-algol', 'compilador-vs-interpretador',
+      'arvore-das-linguagens', 'geracao-de-linguagens', 'calculadora-maquina-de-pilha'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'primeira-geracao')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a fita do A-0 vem depois do montador; o projeto fecha a cadeia do campo
+    expect(pc('hopper-a0')).toContain('montador-projeto');
+    expect(pc('fortran-1957')).toContain('hopper-a0');
+    expect(pc('cobol-lisp-algol')).toContain('fortran-1957');
+    expect(pc('calculadora-maquina-de-pilha')).toContain('geracao-de-linguagens');
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBeTruthy();
+      expect(block.layer, id).toBe(4);
+      expect(block.part, id).toBe(2);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.rebuild?.runtime, id).toBe('js');
+      expect(block.aiLab?.verifyCommand, `${id}: verifyCommand`).toBeTruthy();
+    }
+    expect(f.blocks.find((b) => b.id === 'fortran-1957')!.era).toBe('1957');
+    expect(f.blocks.find((b) => b.id === 'calculadora-maquina-de-pilha')!.kind).toBe('projeto');
+    // o campo seguinte exige este: a cadeia não pula a primeira geração
+    expect(FIELDS.find((x) => x.id === 'c-e-unix')!.unlockAfter).toEqual(['primeira-geracao']);
+  });
+
   it('C7 is the 12-block database field, model before SQL (7A)', () => {
     const c7 = langs.pt.find((a) => a.id === 'c7')!;
     const ids = [

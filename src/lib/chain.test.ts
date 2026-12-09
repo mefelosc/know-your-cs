@@ -62,7 +62,17 @@ describe('chain', () => {
     expect(trilhas[3].blockIds).toEqual(['montador-por-dentro', 'montador-projeto']);
   });
 
-  it('os níveis costuram os 28 campos sem buraco nem repetição', () => {
+  it('primeira-geracao costura sete blocos em três estações', () => {
+    const field = FIELDS.find((f) => f.id === 'primeira-geracao')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([3, 2, 2]);
+    expect(trilhas.map((t) => t.to)).toEqual([3, 5, 7]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[0].blockIds).toEqual(['hopper-a0', 'fortran-1957', 'cobol-lisp-algol']);
+    expect(trilhas[2].blockIds).toEqual(['geracao-de-linguagens', 'calculadora-maquina-de-pilha']);
+  });
+
+  it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);
     expect(new Set(ids).size).toBe(FIELDS.length);

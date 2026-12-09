@@ -47,6 +47,9 @@ ACCENT_ALLOW_TOKENS = {
     "holmér",
     # Nomes proprios (pai de Pascal, cidade de Kepler) de contar-e-calcular.
     "étienne", "tübingen",
+    # Nome proprio alemao (a linguagem de Zuse, 1940s) citado no verbete EN de
+    # cobol-lisp-algol; a grafia canonica leva trema.
+    "plankalkül",
 }
 ACCENT_ALLOW_BLOCKS = {
     "ascii-unicode": "os acentos sao o proprio dado do verbete (é, ã, ç, José, JoÃ)",

@@ -87,6 +87,11 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'kernel', from: 5, to: 6, pt: { name: 'A porta do kernel', tagline: 'Vetor, máscara e retorno: o aviso que interrompe o fluxo sem perder o fio.' }, en: { name: 'The kernel door', tagline: 'Vector, mask and return: the notice that interrupts the flow without losing the thread.' } },
     { id: 'montador', from: 6, to: 8, pt: { name: 'O montador', tagline: 'Duas passadas, uma tabela de símbolos e cem linhas que traduzem texto em byte.' }, en: { name: 'The assembler', tagline: 'Two passes, one symbol table and a hundred lines that turn text into bytes.' } },
   ],
+  'primeira-geracao': [
+    { id: 'ensinar', from: 0, to: 3, pt: { name: 'A máquina aprende a ler', tagline: 'O A-0 na fita, a fórmula virando linguagem e as três apostas de 1959.' }, en: { name: 'The machine learns to read', tagline: 'The A-0 on tape, the formula becoming a language and the three bets of 1959.' } },
+    { id: 'tradutores', from: 3, to: 5, pt: { name: 'Compilar ou interpretar', tagline: 'A decisão de rota e a árvore que mostra de onde cada linguagem veio.' }, en: { name: 'Compile or interpret', tagline: 'The route decision and the tree that shows where each language came from.' } },
+    { id: 'projeto', from: 5, to: 7, pt: { name: 'Gerações e a máquina de pilha', tagline: 'De 1GL a 4GL e o projeto que compila uma expressão para uma pilha.' }, en: { name: 'Generations and the stack machine', tagline: 'From 1GL to 4GL and the project that compiles an expression onto a stack.' } },
+  ],
   'c-e-unix': [
     { id: 'c', from: 0, to: 2, pt: { name: 'C: o endereço como linguagem', tagline: 'Ponteiros e structs: o programa passa a ver a memória.' }, en: { name: 'C: the address as a language', tagline: 'Pointers and structs: the program starts to see memory.' } },
   ],

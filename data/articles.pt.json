@@ -72360,5 +72360,1824 @@
       "title": "Para levar",
       "text": "Um montador completo não é um projeto de fim de curso: são duas voltas, uma tabela e uma tabela de opcodes. O que separa o brinquedo da ferramenta é o tratamento de erro. O seu `assemble` devolve bytes quando o texto está certo e uma mensagem com o nome do símbolo quando não está, e essa segunda metade é a que você vai usar todos os dias."
     }
+  ],
+  "hopper-a0": [
+    {
+      "type": "lede",
+      "text": "Em 1952, programar o UNIVAC I significava escrever uma sequência de números que só fazia sentido para quem conhecia a máquina. Grace Hopper propôs outra coisa: o programador escreveria os números de um catálogo de sub-rotinas já prontas, e um programa buscaria cada rotina na fita magnética, daria endereços e montaria o resultado. Ela chamou esse programa de compilador, no sentido literal de compilar: juntar peças. O A-0 não traduzia fórmulas, e mesmo assim fundou a ideia de que a máquina pode escrever o programa que você descreveu."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: cada programa recomeçava do zero",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: um catálogo de sub-rotinas na fita",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um resolvedor de catálogo",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: ligador, pacotes e linguagens de domínio",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: a mulher que disse que dava para ensinar a máquina"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [UNIVAC I](https://pt.wikipedia.org/wiki/UNIVAC_I), entregue em 1951, guardava os dados em linhas de atraso de mercúrio e lia programas de [fita magnética](https://pt.wikipedia.org/wiki/Fita_magn%C3%A9tica). Cada instrução era um número, e cada número precisava do endereço absoluto de um dado ou de outra instrução. Escrever um programa era construir uma tabela de posições, e qualquer mudança no começo invalidava o resto. Não havia biblioteca, não havia reaproveitamento e não havia nome nenhum no código."
+    },
+    {
+      "type": "paragraph",
+      "text": "[Grace Hopper](https://pt.wikipedia.org/wiki/Grace_Hopper) chegou à Eckert-Mauchly em 1949, depois de trabalhar no [Harvard Mark I](https://pt.wikipedia.org/wiki/Harvard_Mark_I). A observação que mudou o rumo foi sobre repetição: os programas de cálculo refaziam sempre as mesmas tarefas, e cada programador reescrevia a mesma raiz quadrada, a mesma rotina de leitura de fita. Se as rotinas ficassem guardadas, numeradas e descritas, o programador poderia pedir a rotina 12 em vez de reescrevê-la."
+    },
+    {
+      "type": "paragraph",
+      "text": "O A-0, de 1952, foi a primeira implementação dessa ideia. O programador escrevia uma sequência de códigos de rotina e argumentos; o sistema localizava cada rotina no catálogo da fita, copiava o corpo uma única vez, atribuía endereços e substituía o pedido por um salto para o endereço certo. Era, ao mesmo tempo, um montador de chamadas e um ligador de biblioteca, dezessete anos antes de o Unix separar as duas coisas."
+    },
+    {
+      "type": "paragraph",
+      "text": "A reação foi a previsível. Diziam que computador só fazia aritmética, que programa gerado por programa seria mais lento, que aquilo era coisa de quem não sabia programar. Hopper respondeu com demonstrações: o A-0 montava programas rapidamente, e a biblioteca garantia que a rotina já tinha sido testada. Em 1955 veio o FLOW-MATIC, com instruções parecidas com inglês, como `INPUT` e `COMPARE`, voltado para processamento de dados de negócio."
+    },
+    {
+      "type": "paragraph",
+      "text": "O FLOW-MATIC influenciou diretamente o [COBOL](https://pt.wikipedia.org/wiki/COBOL), desenhado em 1959 pelo comitê da CODASYL. Hopper não escreveu o COBOL sozinha, e a lenda que a transforma em autora única esconde o que realmente aconteceu: uma linguagem de negócio nascendo de duas linguagens já em uso, com ela no centro do argumento e do comitê. A ideia que sobreviveu, essa sim, é dela: programa pode ser escrito em notação legível, e a máquina se encarrega do resto."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/3/34/UNIVAC_I_Factronic.jpg",
+      "alt": "Gabinete do UNIVAC I com o logotipo Remington Rand e as colunas de mercúrio visíveis atrás do vidro",
+      "caption": "O UNIVAC I do Deutsches Museum: atrás do vidro, as colunas de mercúrio que guardavam os dados. Das fitas desta família de máquinas o A-0 tirava as sub-rotinas do catálogo.",
+      "credit": "Matthias Kirschner, UNIVAC I do Deutsches Museum, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:UNIVAC_I_Factronic.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: compilar era juntar peças de uma fita"
+    },
+    {
+      "type": "paragraph",
+      "text": "O melhor jeito de entender o A-0 é esquecer a ideia moderna de compilador. Em 1952, compilar significava selecionar: o programador entregava a receita, e o sistema escolhia as sub-rotinas no catálogo, colocava cada uma num endereço absoluto e escrevia as chamadas. Não havia árvore sintática nem geração de código a partir de fórmula. Havia um catálogo, um contador de endereço e uma fita que girava em uma direção."
+    },
+    {
+      "type": "paragraph",
+      "text": "O catálogo era a peça nova. Cada sub-rotina tinha um número, um nome curto, um ponto de entrada e um tamanho em palavras. Como a fita é sequencial, o tamanho importa: para copiar uma rotina o sistema precisa saber quantas palavras ler e onde termina a próxima. O mesmo vale para as chamadas, que ocupam uma palavra cada, porque o pedido `rotina 3` vira um salto para o endereço onde o corpo da rotina 3 foi colocado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A montagem da fita de saída tem duas fases, e o resultado é surpreendentemente familiar. Primeiro entram as chamadas, na ordem em que o programador as escreveu, cada uma com uma palavra. Depois entram os corpos, na ordem da primeira chamada de cada rotina, uma vez cada. Se a rotina 1 aparece três vezes no programa, o corpo aparece uma vez e as três chamadas apontam para o mesmo endereço. É exatamente o que um ligador faz com uma função de biblioteca hoje."
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare no que essa organização economiza. Sem o catálogo, o programador copiava o corpo inteiro em cada ponto de uso, e o programa crescia linearmente com o número de chamadas. Com o catálogo, o custo de uma chamada repetida é uma palavra de salto. A economia de espaço era decisiva numa máquina com mil palavras de memória de mercúrio, e é a mesma razão pela qual existem bibliotecas compartilhadas em vez de código copiado em cada executável."
+    },
+    {
+      "type": "paragraph",
+      "text": "Havia limites honestos. O sistema precisava conhecer o tamanho de cada rotina, então uma rotina nova exigia atualizar o catálogo. Os argumentos viajavam para posições combinadas, porque a convenção de chamada ainda não existia. E o programa gerado era preso à máquina: mudar de computador significava refazer o catálogo. Nada disso apaga o feito. O feito é ter separado o que o programador quer do que a máquina precisa, e ter deixado um programa cuidar da tradução."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1949",
+          "title": "Hopper entra na Eckert-Mauchly",
+          "text": "Depois do Mark I, ela passa a defender uma biblioteca de sub-rotinas testadas, numeradas e documentadas em vez de código copiado."
+        },
+        {
+          "year": "1952",
+          "title": "O A-0 compila programas no UNIVAC I",
+          "text": "O programador pede rotinas por número, e o sistema busca os corpos na fita, atribui endereços e monta as chamadas."
+        },
+        {
+          "year": "1955",
+          "title": "FLOW-MATIC escreve em inglês de negócio",
+          "text": "Comandos como `INPUT` e `COMPARE` tratam dados comerciais sem notação matemática, e a linguagem vira referência para o COBOL."
+        },
+        {
+          "year": "1959",
+          "title": "COBOL nasce do comitê da CODASYL",
+          "text": "Duas linguagens já em uso, FLOW-MATIC e COMTRAN, são a base do desenho; Hopper participa do esforço e da defesa pública da ideia."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: um resolvedor de catálogo em JavaScript"
+    },
+    {
+      "type": "paragraph",
+      "text": "O código abaixo faz o que o A-0 fazia, sem a fita: recebe um programa como lista de números de rotina, consulta o catálogo com o tamanho de cada corpo e devolve onde cada chamada caiu e onde cada corpo foi colocado. `link` primeiro percorre o programa para descobrir a ordem de primeira chamada e depois distribui os endereços: primeiro as chamadas, depois os corpos."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "function link(program, catalogue = CATALOG) {\n  const calls = [];\n  const bodies = {};\n  const order = [];\n  for (const routine of program) {\n    if (!catalogue[routine]) return { error: 'unknown routine: ' + routine };\n    if (!bodies[routine]) {\n      bodies[routine] = true;\n      order.push(routine);\n    }\n  }\n  const mainSize = program.length;\n  let cursor = mainSize;\n  const addresses = {};\n  for (const routine of order) {\n    addresses[routine] = cursor;\n    cursor += catalogue[routine].words;\n  }\n  program.forEach((routine, index) => {\n    calls.push({ at: index, routine, target: addresses[routine] });\n  });\n  return { calls, routines: addresses, size: cursor };\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com o programa `[1, 2, 1]` e um catálogo em que a rotina 1 tem três palavras e a rotina 2 tem cinco, o resultado é: chamadas em 0, 1 e 2; corpo da rotina 1 em 3, ocupando 3, 4 e 5; corpo da rotina 2 em 6, ocupando 6 a 10. A terceira chamada aponta para 3, o mesmo endereço da primeira, porque o corpo foi copiado uma vez só. O tamanho total é 11 palavras."
+    },
+    {
+      "type": "paragraph",
+      "text": "Duas coisas ficam visíveis nesse exercício. A primeira é que a ordem das rotinas no catálogo não decide nada: quem decide é a ordem de primeira chamada no programa. A segunda é que o erro precisa ser explícito. Uma chamada à rotina 9, que não está no catálogo, devolve `unknown routine: 9` em vez de um salto para o endereço zero. É a mesma escolha do montador do campo anterior, e pela mesma razão: programa que pula para o lugar errado é pior que programa que não compila."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: do catálogo ao registro de pacotes"
+    },
+    {
+      "type": "paragraph",
+      "text": "O A-0 é o ancestral direto do ligador. Quando você compila dois arquivos e o `ld` junta as referências, ele está fazendo o que a fita do UNIVAC fazia: colocar corpos em endereços, reaproveitar um corpo para várias chamadas e recusar o símbolo que não existe. A diferença é que o catálogo virou arquivo de símbolos, e a fita virou disco."
+    },
+    {
+      "type": "paragraph",
+      "text": "A ideia de catálogo reaparece em lugares que não parecem ter nada a ver. Um registro de pacotes é um catálogo de rotinas com nome, versão e tamanho, e o resolvedor de dependências faz exatamente a conta de endereçamento que o `link` faz aqui, só que com versões em vez de palavras. Uma biblioteca compartilhada é um corpo único mapeado em vários processos. Um contêiner é um catálogo de camadas com endereços relativos."
+    },
+    {
+      "type": "paragraph",
+      "text": "E a parte mais ambiciosa da ideia dela sobreviveu inteira. Escrever em notação legível e deixar a máquina traduzir é o que fazemos ao escrever SQL, uma fórmula de planilha ou uma consulta de busca. Cada uma dessas notações é uma linguagem de domínio, e cada uma tem um programa que a traduz para outra coisa. Quando alguém diz que uma planilha é uma linguagem de programação, está repetindo, sem saber, o argumento de 1952."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: as frases que a lenda colou"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é dizer que Hopper inventou o COBOL. Ela foi central no FLOW-MATIC, participou do comitê da CODASYL e defendeu a ideia em público, mas o COBOL foi desenhado por um comitê, com duas linguagens já em uso como base. A versão exagerada é mais fácil de contar e ensina menos: o que ela inventou foi o argumento de que a notação legível podia ser compilada."
+    },
+    {
+      "type": "list",
+      "items": [
+        "O A-0 não traduzia fórmula alguma: ele selecionava sub-rotinas de um catálogo e resolvia endereços.",
+        "`Compiler` em 1952 significava juntar peças; o sentido de traduzir linguagem de alto nível veio depois, com o FORTRAN.",
+        "A mariposa de 1947 no diário do Mark II ficou famosa, mas a palavra `bug` já era usada antes para defeitos.",
+        "O termo `compilador` não nasceu com o A-0: havia programas de codificação automática disputando esse lugar em 1952."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é confundir compilador com interpretador. O A-0 não executava o programa do usuário passo a passo: ele produzia uma fita nova, com as chamadas resolvidas, que era depois carregada e executada. O produto do compilador é outro programa, e essa separação entre gerar e executar é o que permite testar, guardar e reutilizar o resultado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é achar que a resistência era burrice. Os críticos tinham um argumento técnico real: código gerado podia ser mais lento que código escrito à mão por alguém que conhecia o tambor, a memória e os tempos de acesso. O que Hopper e, três anos depois, a equipe do FORTRAN provaram foi que a diferença de velocidade podia ser pequena, e que o ganho de produtividade era grande. Essa disputa continua em cada discussão sobre código gerado."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: a fita do programa `[1, 2, 1]`"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece com a fita vazia e o contador em zero. As três chamadas entram primeiro, uma palavra cada: a chamada da rotina 1 no endereço 0, a da rotina 2 no 1, a da rotina 1 de novo no 2. O contador está em 3, e o programa principal terminou. Note que a segunda chamada da rotina 1 ainda não sabe para onde vai."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora os corpos, na ordem de primeira chamada. A rotina 1 tem três palavras, então entra em 3, 4 e 5. A rotina 2 tem cinco, então entra em 6, 7, 8, 9 e 10. O contador fecha em 11, que é o tamanho da fita. A chamada do endereço 0 recebe 3, a do endereço 1 recebe 6 e a do endereço 2 recebe 3 outra vez."
+    },
+    {
+      "type": "paragraph",
+      "text": "Confira o resultado com a conta inversa: 3 chamadas mais 3 palavras da rotina 1 mais 5 palavras da rotina 2 dão 11. Se você tivesse copiado o corpo da rotina 1 duas vezes, a fita teria 14 palavras e o programa ocuparia mais memória sem ganhar velocidade. É essa economia, repetida em cada programa da máquina, que fez a biblioteca de sub-rotinas virar padrão."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "compilador",
+          "text": "Em 1952, o programa que juntava sub-rotinas de um catálogo e resolvia endereços. Hoje, o que traduz uma linguagem de alto nível para outra."
+        },
+        {
+          "term": "sub-rotina",
+          "text": "Trecho de código com ponto de entrada e tamanho conhecidos, guardado para ser chamado várias vezes sem ser copiado em cada uso."
+        },
+        {
+          "term": "catálogo",
+          "text": "Lista numerada de sub-rotinas com nome, entrada e tamanho, gravada em fita. É o ancestral do arquivo de símbolos e do registro de pacotes."
+        },
+        {
+          "term": "endereço absoluto",
+          "text": "Posição física na memória onde o corpo da rotina foi colocado. A chamada guarda esse número, e é por isso que a ordem de colocação importa."
+        },
+        {
+          "term": "fita magnética",
+          "text": "Meio sequencial do UNIVAC I. Como só gira em uma direção, o tamanho de cada rotina precisa ser conhecido antes da cópia."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Grace Hopper",
+          "years": "1906-1992",
+          "role": "Matemática e oficial da Marinha dos EUA",
+          "text": "Defendeu a biblioteca de sub-rotinas, criou o A-0 e o FLOW-MATIC e passou a década seguinte explicando que notação legível podia ser compilada."
+        },
+        {
+          "name": "UNIVAC I",
+          "years": "1951",
+          "role": "Primeiro computador comercial dos EUA",
+          "text": "Memória de linhas de atraso de mercúrio e fitas magnéticas. Foi nele que o A-0 montou programas a partir de um catálogo de rotinas."
+        },
+        {
+          "name": "FLOW-MATIC",
+          "years": "1955",
+          "role": "Linguagem de negócio da Remington Rand",
+          "text": "Primeira linguagem de processamento de dados com comandos em inglês, como `INPUT` e `COMPARE`, feita para quem não era matemático."
+        },
+        {
+          "name": "CODASYL",
+          "years": "1959",
+          "role": "Comitê que desenhou o COBOL",
+          "text": "Reuniu fabricantes e usuários para especificar uma linguagem de negócio comum, com FLOW-MATIC e COMTRAN como bases declaradas."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "A história de Grace Hopper | Criadora do COBOL e COMPILADOR",
+      "youtubeId": "jA2xHSZhdSQ"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "O A-0 não traduzia fórmula: ele juntava peças. Mesmo assim mudou o que se esperava de um programa, porque mostrou que a máquina podia escolher rotinas, calcular endereços e emitir chamadas a partir de uma descrição legível. Tudo o que veio depois, do ligador ao gerenciador de pacotes, é a mesma ideia com outro nome."
+    }
+  ],
+  "fortran-1957": [
+    {
+      "type": "lede",
+      "text": "Em 1954, John Backus escreveu uma proposta que quase ninguém levou a sério: uma linguagem em que o programador escreveria fórmulas, e um programa traduziria as fórmulas em código de máquina. O argumento contrário era técnico e parecia sólido, porque código gerado por programa nunca seria tão rápido quanto código escrito à mão por quem conhecia o IBM 704. Três anos depois, o FORTRAN ficou pronto, e a diferença de velocidade era pequena o bastante para a discussão acabar. Este bloco abre o tradutor que fez a fórmula virar linguagem."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: fórmula científica escrita como soma de endereços",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: precedência, árvore e código de acumulador",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um compilador de expressão",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: todo código que você executa hoje",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: a aposta de que a máquina podia escrever melhor"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [IBM 704](https://pt.wikipedia.org/wiki/IBM_704), de 1954, era a máquina certa para a ideia. Tinha ponto flutuante em hardware, registradores de índice e uma memória de núcleos de ferrite com alguns milhares de palavras. Cálculo científico era escrito em [Assembly](https://pt.wikipedia.org/wiki/Assembly) e em código absoluto, com endereços calculados à mão e instruções escolhidas por quem conhecia o tempo de acesso de cada posição. Era essa arte que a proposta de Backus ameaçava."
+    },
+    {
+      "type": "paragraph",
+      "text": "A equipe de [John Backus](https://pt.wikipedia.org/wiki/John_Backus) começou em 1954 com um relatório preliminar e passou dois anos construindo o tradutor. Lois Haibt, recém-formada, ficou responsável pela análise das expressões; o grupo completo não passava de uma dúzia de pessoas. O alvo era estreito de propósito: fórmulas aritméticas, laço contado, desvio condicional e entrada e saída. Nada de texto, nada de registros, nada de estruturas. A aposta era que, resolvendo bem esse recorte, a linguagem se pagaria."
+    },
+    {
+      "type": "paragraph",
+      "text": "O nome dizia o que a coisa fazia: [FORTRAN](https://pt.wikipedia.org/wiki/Fortran), de FORmula TRANslation. O manual de 1956 é uma folha de codificação com colunas numeradas: as cinco primeiras para o rótulo, a sexta para marcar continuação, da sétima à septuagésima segunda para a instrução. Quem já viu uma folha de FORTRAN antiga conhece o formato: o programa era escrito à mão em campos fixos e passado para cartão depois."
+    },
+    {
+      "type": "paragraph",
+      "text": "O FORTRAN saiu em abril de 1957 e a recepção virou o argumento que a equipe esperava. Programas compilados rodavam perto do que os melhores programadores escreviam à mão, e o tempo de escrita caía de semanas para dias. O relatório de 1958 sobre o sistema pôde afirmar o que ninguém acreditava: o código gerado era competitivo. A partir dali, a pergunta deixou de ser se valia a pena compilar e passou a ser quanto de otimização valia a pena."
+    },
+    {
+      "type": "paragraph",
+      "text": "O FORTRAN II, de 1958, trouxe sub-rotinas e ligação com Assembly, e o padrão ANSI chegou em 1966. A linguagem sobreviveu a quatro gerações de máquina porque acertou o alvo: quem escreve fórmula quer escrever fórmula, não quer escolher registrador. Você provavelmente nunca vai escrever FORTRAN, e usa o resultado dessa escolha todos os dias."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/07/Fortran_acs_cover.jpeg",
+      "alt": "Capa do manual do Fortran Automatic Coding System for the IBM 704, com o título em letras grandes sobre fundo cinza",
+      "caption": "A capa do manual de 1956: o sistema tinha nome, versão e um público que precisava ser convencido de que compilar valia a pena.",
+      "credit": "Capa do Programmer's Reference Manual do FORTRAN, 1956, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Fortran_acs_cover.jpeg"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: da fórmula à instrução, com precedência"
+    },
+    {
+      "type": "paragraph",
+      "text": "O problema central é a ordem das operações. `2 + 3 * 4` vale 14, e `2 + 3` multiplicado por 4 vale 20. A linguagem precisa de uma regra de precedência e de parênteses para furá-la, e o compilador precisa transformar essa regra em uma sequência linear de instruções. A técnica que o FORTRAN usou e que todo compilador continua usando é construir uma árvore de expressão e percorrê-la em ordem de avaliação."
+    },
+    {
+      "type": "paragraph",
+      "text": "Uma forma de fazer isso sem árvore é a [notação polonesa inversa](https://pt.wikipedia.org/wiki/Nota%C3%A7%C3%A3o_polonesa_inversa), com o algoritmo de pátio de manobras: números saem direto, operadores esperam numa pilha e só saem quando aparece um de precedência menor ou igual. O resultado `2 3 4 * +` é uma receita para uma máquina de pilha: empilhe 2, empilhe 3, empilhe 4, multiplique, some. É a mesma ordem que o compilador precisa para escolher as instruções."
+    },
+    {
+      "type": "paragraph",
+      "text": "O IBM 704 não era uma máquina de pilha: era um acumulador com registradores de índice. O compilador do FORTRAN precisava, então, decidir quando usar o acumulador, quando guardar temporário na memória e quando usar um registrador de índice para varrer um vetor. Essa escolha é a primeira otimização de verdade da história dos compiladores, e o ganho vinha de reaproveitar registrador em vez de recarregar memória."
+    },
+    {
+      "type": "paragraph",
+      "text": "O laço DO era a outra peça. `DO 10 I = 1, N` não é um `while`: o número de voltas é calculado uma vez, na entrada, e o contador vive numa posição conhecida. O compilador gerava comparação no topo, corpo e incremento no fim. Quem escreve `for` hoje em qualquer linguagem está usando a forma que o FORTRAN fixou, com a diferença de que hoje o limite é reavaliado a cada volta em várias linguagens."
+    },
+    {
+      "type": "paragraph",
+      "text": "As otimizações iniciais eram poucas e valiosas: dobrar constante em tempo de compilação, reaproveitar subexpressão comum, trocar multiplicação por deslocamento quando o fator era potência de dois e manter o contador em registrador. Nada disso é sofisticado pelos padrões de hoje, e todas elas existiam em 1957, no primeiro compilador que precisou provar que valia a pena existir."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1954",
+          "title": "Backus propõe a tradução de fórmulas",
+          "text": "Um relatório preliminar descreve a linguagem e o compilador para o IBM 704, com a promessa de código próximo do escrito à mão."
+        },
+        {
+          "year": "1956",
+          "title": "O manual de referência é publicado",
+          "text": "A folha de codificação com colunas fixas define como o programa é escrito, e o sistema começa a ser distribuído para teste."
+        },
+        {
+          "year": "1957",
+          "title": "O FORTRAN sai para os usuários",
+          "text": "Programas compilados rodam perto do código manual, e a resistência ao compilador perde o argumento técnico principal."
+        },
+        {
+          "year": "1958",
+          "title": "FORTRAN II traz sub-rotinas",
+          "text": "A linguagem ganha chamada de função e ligação com Assembly, e passa a servir para programas grandes em vez de fórmulas soltas."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: um compilador de expressão em JavaScript"
+    },
+    {
+      "type": "paragraph",
+      "text": "O código abaixo faz o recorte mínimo do FORTRAN: lê uma expressão infixa com `+`, `-`, `*`, `/` e parênteses, transforma em notação polonesa inversa e emite uma listagem de máquina de pilha, com `PUSH`, `ADD`, `SUB`, `MUL` e `DIV`. `tokenize` separa números de símbolos, `toPostfix` usa a pilha de operadores e `compile` traduz cada token em instrução. `run` executa a listagem e devolve o número."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "function toPostfix(expr) {\n  const tokens = tokenize(expr);\n  if (tokens.error) return tokens;\n  const out = [];\n  const stack = [];\n  for (const token of tokens) {\n    if (/^\\d+$/.test(token)) {\n      out.push(token);\n    } else if (token === '(') {\n      stack.push(token);\n    } else if (token === ')') {\n      while (stack.length && stack[stack.length - 1] !== '(') out.push(stack.pop());\n      if (!stack.length) return { error: 'unbalanced parentheses' };\n      stack.pop();\n    } else {\n      while (stack.length && stack[stack.length - 1] !== '(' &&\n             PRECEDENCE[stack[stack.length - 1]] >= PRECEDENCE[token]) {\n        out.push(stack.pop());\n      }\n      stack.push(token);\n    }\n  }\n  while (stack.length) {\n    const top = stack.pop();\n    if (top === '(') return { error: 'unbalanced parentheses' };\n    out.push(top);\n  }\n  if (!out.length) return { error: 'empty expression' };\n  return out;\n}\n\nfunction compile(expr) {\n  const postfix = toPostfix(expr);\n  if (postfix.error) return postfix;\n  const code = [];\n  for (const token of postfix) {\n    if (/^\\d+$/.test(token)) code.push('PUSH ' + token);\n    else if (token === '+') code.push('ADD');\n    else if (token === '-') code.push('SUB');\n    else if (token === '*') code.push('MUL');\n    else code.push('DIV');\n  }\n  return code;\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com `2 + 3 * 4`, a notação polonesa sai `2 3 4 * +` e a listagem sai `PUSH 2, PUSH 3, PUSH 4, MUL, ADD`, que executa 14. Com `(2 + 3) * 4`, a pilha de operadores segura o `+` até o parêntese fechar, a notação sai `2 3 + 4 *` e a listagem executa 20. A diferença entre os dois programas está inteiramente na posição em que o `+` saiu da pilha."
+    },
+    {
+      "type": "paragraph",
+      "text": "Os casos de erro também são o coração do exercício. Um parêntese aberto sem fechar precisa devolver `unbalanced parentheses`, e não um resultado silenciosamente errado. Expressão vazia precisa de erro. Caractere fora do alfabeto precisa de erro. Compilador que aceita tudo e devolve zero é o pior tipo de compilador, porque o erro aparece longe da causa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o compilador que você usa sem ver"
+    },
+    {
+      "type": "paragraph",
+      "text": "A estrutura de três partes que o FORTRAN inaugurou continua de pé. A frente lê o texto e monta a árvore; o meio analisa e otimiza; o fundo escolhe instruções e aloca registrador. Todo compilador moderno é uma variação disso, e a divisão explica por que a mesma linguagem roda em arquiteturas diferentes: a frente é a mesma, o fundo muda."
+    },
+    {
+      "type": "paragraph",
+      "text": "A otimização que o FORTRAN começou virou um botão. Quando você compila com `-O2`, o compilador dobra constante, elimina código morto, mantém variável em registrador e reordena instrução. O argumento de 1957, de que o código gerado podia competir com o manual, virou o contrário: hoje é difícil escrever Assembly melhor que o compilador em código de produção, e a discussão sobre código gerado por máquina é a mesma, com outro vocabulário."
+    },
+    {
+      "type": "paragraph",
+      "text": "O laço DO deixou herdeiros diretos. O `for` de C, o `do` de Fortran moderno, o `range` de Python e o laço de planilha contam voltas do mesmo jeito. A diferença é que a maioria das linguagens reavalia o limite a cada iteração, e o FORTRAN avaliava uma vez. Essa escolha muda o resultado quando o limite é uma variável que o corpo modifica, e é a origem de uma classe de bug que ainda aparece em código traduzido."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: o que o compilador não adivinha"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é a precedência com expoente. Em FORTRAN, o operador de expoente tem precedência maior que a multiplicação e associa à direita, então dois elevado a três elevado a dois é dois elevado a nove. Quem traz o hábito de outra linguagem erra a conta sem perceber, e o compilador não tem como saber que a intenção era outra. Parêntese explícito resolve, e é por isso que código científico antigo é cheio deles."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Divisão inteira trunca: `7 / 2` vale 3, e a ordem dos fatores muda o resultado quando há truncamento no meio.",
+        "O FORTRAN não foi a primeira linguagem de alto nível, e sim a primeira que provou que o código gerado competia com o manual.",
+        "Um laço DO com contador que o corpo modifica não faz o que parece: o número de voltas já foi calculado na entrada.",
+        "Compilador que aceita parêntese desbalanceado e devolve número esconde o erro em vez de reportá-lo."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é supor que o compilador sempre perde para o programador. Em 1957 a suposição era razoável e foi derrubada; hoje ela é falsa na maioria dos casos, porque o compilador vê a função inteira, conhece o modelo de custo do processador e testa transformações que ninguém faria à mão. O que sobrevive da intuição antiga é o custo de otimizar demais: tempo de compilação, tamanho de binário e previsibilidade."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é confundir a linguagem com o compilador. O FORTRAN de 1957 era uma linguagem e um programa só, feitos pela mesma equipe para uma máquina só. Hoje a linguagem é um padrão e há vários compiladores, com resultados diferentes. Quando o programa se comporta de um jeito em casa e de outro no servidor, a diferença frequentemente está no compilador, não na linguagem."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: duas fórmulas, duas listagens"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece com `2 + 3 * 4`. `tokenize` devolve cinco tokens. O `2` vai para a saída; o `+` entra na pilha; o `3` vai para a saída; o `*` encontra o `+` na pilha e não o tira, porque a precedência do `+` é menor; o `4` vai para a saída. No fim, o `*` sai e depois o `+`, deixando `2 3 4 * +`."
+    },
+    {
+      "type": "paragraph",
+      "text": "A listagem `PUSH 2, PUSH 3, PUSH 4, MUL, ADD` executa em cinco passos: empilha 2, empilha 3, empilha 4, multiplica os dois do topo e empilha 12, soma com o 2 e empilha 14. O resultado final é o único número que sobra na pilha, e a pilha termina exatamente com um item. Se sobrarem dois, a listagem está errada; se sobrar nenhum, faltou instrução."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora `(2 + 3) * 4`. O `(` entra na pilha, o `2` sai, o `+` entra, o `3` sai e o `)` força a saída do `+`. O `*` entra e, no fim, sai. A listagem é `PUSH 2, PUSH 3, ADD, PUSH 4, MUL`, que executa 20. Duas fórmulas com os mesmos números, cinco instruções cada, resultados diferentes: o que mudou foi só a ordem em que o `+` deixou a pilha."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "compilador",
+          "text": "Programa que lê uma linguagem de alto nível e produz código de máquina, com análise, otimização e escolha de instruções."
+        },
+        {
+          "term": "precedência",
+          "text": "Regra que decide qual operador age primeiro em uma expressão sem parênteses, como a multiplicação antes da soma."
+        },
+        {
+          "term": "notação polonesa inversa",
+          "text": "Forma de escrever a expressão com o operador depois dos operandos, o que dispensa parênteses e casa com uma máquina de pilha."
+        },
+        {
+          "term": "laço DO",
+          "text": "Laço contado do FORTRAN, com número de voltas calculado na entrada e contador em posição conhecida. É o ancestral do `for`."
+        },
+        {
+          "term": "otimização",
+          "text": "Transformação que deixa o programa menor ou mais rápido sem mudar o resultado, como dobrar constante ou manter valor em registrador."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "John Backus",
+          "years": "1924-2007",
+          "role": "Chefe da equipe do FORTRAN na IBM",
+          "text": "Propôs em 1954 a tradução de fórmulas e liderou a equipe que provou, em 1957, que código gerado podia competir com o manual."
+        },
+        {
+          "name": "Lois Haibt",
+          "years": "1934-",
+          "role": "Programadora da equipe do FORTRAN",
+          "text": "Recém-formada, ficou responsável pela análise das expressões, a parte que decide a ordem das operações no compilador."
+        },
+        {
+          "name": "IBM 704",
+          "years": "1954",
+          "role": "Computador científico com ponto flutuante",
+          "text": "Máquina alvo do FORTRAN, com registradores de índice e memória de núcleos de ferrite. Foi nela que a fórmula virou código."
+        },
+        {
+          "name": "FORTRAN II",
+          "years": "1958",
+          "role": "Segunda versão da linguagem",
+          "text": "Trouxe sub-rotinas e ligação com Assembly, transformando a linguagem de fórmulas soltas em ferramenta de programa grande."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "01. História do Fortran",
+      "youtubeId": "johPcPBPyOI"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "O FORTRAN venceu porque acertou o recorte: fórmula aritmética, laço contado, desvio e entrada e saída. Dentro desse recorte, o compilador podia ser simples e o código gerado podia ser bom. Precedência, árvore, pilha e escolha de instrução são as quatro peças que você acabou de escrever, e são as mesmas que qualquer linguagem que você usa hoje coloca entre você e o processador."
+    }
+  ],
+  "cobol-lisp-algol": [
+    {
+      "type": "lede",
+      "text": "Em 1959 ninguém sabia ainda o que era uma linguagem de programação. O FORTRAN tinha dois anos e servia para calcular. Três grupos olharam para o mesmo vazio e responderam de formas incompatíveis: o COBOL disse que programa é um procedimento sobre registros de negócio, o Lisp disse que programa é uma lista que pode ser avaliada, e o ALGOL disse que programa é um texto com blocos e gramática. As três respostas sobreviveram, e quase tudo o que você escreve hoje carrega pedaços delas."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: cada máquina com o seu dialeto",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: três respostas para o que é um programa",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um avaliador de S-expressions",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: nos três troncos que você usa hoje",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: três comitês, três respostas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O sucesso do [FORTRAN](https://pt.wikipedia.org/wiki/Fortran) em 1957 abriu uma porta que ninguém sabia atravessar. Ficava claro que uma linguagem de alto nível podia gerar código competitivo, mas cada grupo escolheu um pedaço diferente do problema. Em 1958 houve duas reuniões decisivas: em Zurique, um comitê conjunto de academias propôs o ALGOL 58; em Cambridge, [John McCarthy](https://pt.wikipedia.org/wiki/John_McCarthy) escreveu um memorando sobre expressões simbólicas que viraria o [Lisp](https://pt.wikipedia.org/wiki/Lisp)."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [COBOL](https://pt.wikipedia.org/wiki/COBOL) nasceu de uma terceira urgência, a do governo americano. Em maio de 1959 o Pentágono reuniu fabricantes e usuários na CODASYL, sigla em inglês para comitê de linguagens de sistemas de dados. O objetivo era ter uma linguagem que rodasse em máquinas diferentes e que um auditor conseguisse ler. Duas linguagens já existentes serviram de base: a FLOW-MATIC, de [Grace Hopper](https://pt.wikipedia.org/wiki/Grace_Hopper), e a COMTRAN, da IBM."
+    },
+    {
+      "type": "paragraph",
+      "text": "A versão inicial saiu em abril de 1960 com o nome de COBOL 60, e o padrão ANSI chegaria em 1968. O detalhe que costuma ser apagado é o comitê: Hopper foi central na defesa da ideia e no desenho da linguagem, mas o texto foi escrito por um grupo, com contribuições de várias empresas. A lenda da autora única é mais fácil de contar e explica menos: o COBOL venceu porque foi negociado entre quem comprava e quem vendia computador."
+    },
+    {
+      "type": "paragraph",
+      "text": "O Lisp seguiu o caminho oposto e saiu de uma pessoa. McCarthy queria uma linguagem para pesquisa em inteligência artificial, e o modelo matemático estava pronto desde os anos 1930: o [cálculo lambda](https://pt.wikipedia.org/wiki/C%C3%A1lculo_lambda), de Alonzo Church. O memorando de 1958 e o artigo de 1960 descrevem uma linguagem em que a lista é ao mesmo tempo dado e programa. O nome vem de list processing, e a implementação usava os registradores de endereço e decremento do IBM 704."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [ALGOL](https://pt.wikipedia.org/wiki/ALGOL) foi a aposta na notação. O relatório de 1958 já trazia uma proposta de sintaxe formal feita por John Backus, e a reunião de Paris, em janeiro de 1960, fechou o ALGOL 60 com blocos, [escopo léxico](https://pt.wikipedia.org/wiki/Escopo_(computa%C3%A7%C3%A3o)) e recursão. A linguagem quase não teve implementação comercial, e mesmo assim virou o modelo de relatório técnico que todo comitê seguinte copiou: uma gramática em [BNF](https://pt.wikipedia.org/wiki/BNF) e uma linguagem descrita por ela."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/4/46/InformationProcessingAndTechnology.jpg",
+      "alt": "Diagrama de células cons encadeadas, com setas apontando para o valor e para a célula seguinte",
+      "caption": "A célula cons é a peça de memória do Lisp: dois campos, um para o valor e outro para o resto da lista. Toda a sintaxe da linguagem é feita dessas células.",
+      "credit": "PeteX, diagrama de células cons, domínio público / public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:InformationProcessingAndTechnology.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: registros, células e gramática"
+    },
+    {
+      "type": "paragraph",
+      "text": "O COBOL organiza o programa em quatro divisões fixas: identificação, ambiente, dados e procedimento. A parte que mudou a história é a de dados, onde cada campo ganha uma cláusula PICTURE descrevendo o formato: quantos dígitos, onde fica o ponto decimal, quantos caracteres. É um contrato de layout de arquivo escrito na própria linguagem, e é por isso que um programa COBOL de 1970 ainda lê um arquivo gerado por um programa COBOL de 1995."
+    },
+    {
+      "type": "paragraph",
+      "text": "O procedimento é Verboso de propósito: `MOVE`, `ADD`, `PERFORM`, `IF`, `DISPLAY`. Não há ponteiro, não há recursão e não há alocação dinâmica. O que parece limitação era decisão de projeto: um programa de folha de pagamento precisa ser auditável por quem não é programador, e um grafo de ponteiros não é auditável. O preço é que qualquer estrutura recursiva, como uma árvore de contas, precisa ser simulada com tabelas."
+    },
+    {
+      "type": "paragraph",
+      "text": "No Lisp, a peça de memória é a célula cons, com dois campos: um guarda o valor e o outro guarda o resto da lista. `car` devolve o primeiro campo e `cdr` devolve o segundo, nomes que vêm dos registradores do IBM 704. Uma S-expression é ou um átomo, como `42` ou `foo`, ou uma lista entre parênteses. O avaliador recebe essa estrutura, resolve os argumentos e aplica o primeiro elemento."
+    },
+    {
+      "type": "paragraph",
+      "text": "O ALGOL trocou a estrutura de dados pela estrutura do texto. Um bloco começa em `begin` e termina em `end`, e as variáveis declaradas dentro dele existem só ali: é o escopo léxico, a regra que você usa sem pensar quando declara `let` dentro de uma função. A gramática em BNF descreve a linguagem com regras do tipo `(expressão) ::= (termo) | (expressão) + (termo)`, e o compilador segue essa gramática ao pé da letra."
+    },
+    {
+      "type": "paragraph",
+      "text": "As três decisões cobraram preços diferentes. O COBOL ficou preso ao formato de arquivo e demorou a aceitar estruturas novas. O Lisp ficou preso ao custo de cada célula e à coleta de lixo, que McCarthy inventou justamente porque ninguém sabia quando liberar memória. O ALGOL ficou preso à abstração: o relatório não definia entrada e saída, então cada fabricante inventou a sua, e um programa ALGOL não rodava em outra máquina sem reescrita."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1958",
+          "title": "Zurique e Cambridge",
+          "text": "O comitê conjunto propõe o ALGOL 58, Backus apresenta a notação de sintaxe e McCarthy escreve o memorando do Lisp."
+        },
+        {
+          "year": "1959",
+          "title": "A CODASYL se reúne",
+          "text": "O Pentágono junta fabricantes e usuários, e a FLOW-MATIC e a COMTRAN entram como base do COBOL."
+        },
+        {
+          "year": "1960",
+          "title": "COBOL 60 e o relatório do ALGOL",
+          "text": "A especificação do COBOL sai em abril, e o relatório do ALGOL 60 sai em Paris, com gramática em BNF e blocos."
+        },
+        {
+          "year": "1962",
+          "title": "Lisp 1.5",
+          "text": "A implementação reescreve o avaliador em si mesma e prova que a linguagem servia para construir a própria linguagem."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: um avaliador de S-expressions em JavaScript"
+    },
+    {
+      "type": "paragraph",
+      "text": "O código abaixo é o menor Lisp que ainda merece o nome. `tokenize` quebra o texto em parênteses, símbolos e números. `parse` monta a árvore de listas, e é aí que a S-expression deixa de ser texto e vira estrutura. `evaluate` percorre essa estrutura e devolve um número ou uma lista, e `evalSexpr` junta as três etapas."
+    },
+    {
+      "type": "paragraph",
+      "text": "Duas ideias fazem o trabalho pesado. A primeira é que número se avalia para si mesmo, e símbolo solto é erro, porque não existe ambiente de variáveis neste recorte. A segunda é `quote`: ele devolve o argumento sem avaliar, e é o que permite escrever uma lista de símbolos sem que o avaliador tente executá-la. Sem `quote`, `(a b c)` seria uma chamada da função `a`."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "const ARITH = {\n  '+': (a, b) => a + b,\n  '-': (a, b) => a - b,\n  '*': (a, b) => a * b,\n  '/': (a, b) => Math.trunc(a / b)\n};\n\nfunction evaluate(form) {\n  if (typeof form === 'number') return form;\n  if (typeof form === 'string') return { error: 'unbound symbol: ' + form };\n  if (!Array.isArray(form)) return { error: 'bad form' };\n  if (form.length === 0) return [];\n  const head = form[0];\n  if (head === 'quote') return form[1];\n  if (head === 'list') {\n    const values = form.slice(1).map(evaluate);\n    const bad = values.find((value) => value && value.error);\n    return bad || values;\n  }\n  if (head === 'car' || head === 'cdr') {\n    const value = evaluate(form[1]);\n    if (value && value.error) return value;\n    if (!Array.isArray(value) || value.length === 0) return { error: head + ' needs a non-empty list' };\n    return head === 'car' ? value[0] : value.slice(1);\n  }\n  if (ARITH[head]) {\n    let acc = evaluate(form[1]);\n    for (const item of form.slice(2)) acc = ARITH[head](acc, evaluate(item));\n    return acc;\n  }\n  return { error: 'unknown operator: ' + head };\n}\n\nfunction evalSexpr(src) {\n  const form = parse(src);\n  if (form && form.error) return form;\n  return evaluate(form);\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com `(+ 2 (* 3 4))`, o avaliador vê uma lista cujo primeiro elemento é o símbolo `+`. Ele avalia o `2`, depois avalia a lista interna `(* 3 4)`, que devolve 12, e só então soma. O resultado é 14, o mesmo do FORTRAN, mas a ordem do trabalho foi decidida em tempo de execução, percorrendo a árvore."
+    },
+    {
+      "type": "paragraph",
+      "text": "Os erros são parte do exercício. `(+ 2` não fecha o parêntese e devolve `unbalanced parentheses`. `(foo 1)` chega ao fim da lista de operadores conhecidos e devolve `unknown operator: foo`. Um símbolo solto, como `x`, devolve `unbound symbol: x`, porque este recorte não tem ambiente. Cada mensagem aponta a peça que faltou, e não um número errado em silêncio."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: os três troncos que você usa"
+    },
+    {
+      "type": "paragraph",
+      "text": "A linhagem do COBOL é a dos registros. Quando você escreve um `CREATE TABLE` com tipos de coluna, está descrevendo um layout de registro, exatamente como a cláusula PICTURE fazia. Quando um sistema de folha de pagamento roda a mesma rotina há trinta anos, o motivo é o mesmo que fez o COBOL vencer: o contrato de dados sobreviveu ao programa que o criou."
+    },
+    {
+      "type": "paragraph",
+      "text": "A linhagem do Lisp é a das funções como valor. Closure, coleta de lixo, REPL, macros e avaliação de dados vêm todas dali. O JSON é uma S-expression disfarçada, com chaves no lugar de parênteses. O `map`, o `filter` e a função que recebe função, que você usa em JavaScript todo dia, foram inventados para percorrer listas encadeadas de células cons."
+    },
+    {
+      "type": "paragraph",
+      "text": "A linhagem do ALGOL é a da sintaxe. `if ... then ... else`, `begin` e `end`, blocos com escopo, parâmetros por valor e por nome, e a ideia de descrever a linguagem numa gramática formal: tudo isso aparece no relatório de 1960 antes de aparecer em qualquer outra linguagem. O C, o Pascal, o Java e o TypeScript herdam essa forma, e os documentos de especificação herdam o BNF."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: as lendas dos três troncos"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é decretar a morte do COBOL a cada década. A linguagem continua em folha de pagamento, seguros e previdência porque o custo de reescrever um sistema que funciona é maior que o de mantê-lo. Dizer que ninguém escreve COBOL hoje é confundir mercado de linguagem nova com mercado de sistema legado, que é onde o dinheiro está."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Dizer que o Lisp é só parênteses é confundir a sintaxe com a ideia: os parênteses existem porque o programa é uma estrutura de dados que o avaliador percorre.",
+        "Atribuir o COBOL a uma pessoa apaga a CODASYL, a FLOW-MATIC e a COMTRAN, e esconde por que a linguagem foi adotada por quem comprava computador.",
+        "Chamar o ALGOL de primeira linguagem de alto nível ignora o FORTRAN de 1957 e o Plankalkül dos anos 1940, que nunca chegou a rodar em escala.",
+        "Tratar o BNF como uma linguagem de programação confunde a descrição com a coisa descrita: BNF é uma notação para escrever gramáticas."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda armadilha é supor que a linguagem que perdeu no mercado perdeu na técnica. O ALGOL quase não teve implementação comercial e mesmo assim definiu a forma de todas as linguagens seguintes. O Lisp ficou décadas em nichos e entregou coleta de lixo, closures e REPL para o resto da indústria. Sobrevivência comercial e influência técnica são medidas diferentes."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é ler a história como corrida de velocidade. As três linguagens não competiam pelo mesmo problema: COBOL queria processar arquivos, Lisp queria manipular símbolos, ALGOL queria descrever algoritmos com precisão matemática. Quem escolhe uma delas para tudo acaba usando a ferramenta errada e culpando a ferramenta."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: avaliando três expressões"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece com `(+ 2 (* 3 4))`. `parse` devolve a lista `['+', 2, ['*', 3, 4]]`. `evaluate` vê o `+`, avalia o `2`, encontra a sublista e chama `evaluate` de novo. A sublista devolve 12, e o `+` recebe 2 e 12. O resultado é 14, e a pilha de chamadas teve profundidade dois, uma para cada lista aninhada."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora `(car (cdr (quote (a b c))))`. `quote` devolve a lista `['a', 'b', 'c']` sem avaliar nada. `cdr` devolve `['b', 'c']`, e `car` devolve o símbolo `b`. Note que `b` não é uma variável: é um símbolo, e por isso o resultado é a string, não um erro de símbolo livre."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por último `(list 1 (+ 1 1) 3)`. `list` avalia cada argumento e monta uma lista nova com os valores, então o resultado é `[1, 2, 3]`. Se você trocar o `+` por um operador inexistente, a mensagem `unknown operator` aparece antes de qualquer soma, porque o avaliador resolve o primeiro elemento antes de tocar nos argumentos."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "S-expression",
+          "text": "Forma de escrever dados e programas com parênteses: ou um átomo, como `42`, ou uma lista de formas. É a sintaxe inteira do Lisp."
+        },
+        {
+          "term": "célula cons",
+          "text": "Par de campos que guarda um valor e o resto da lista. `car` lê o primeiro campo e `cdr` lê o segundo."
+        },
+        {
+          "term": "BNF",
+          "text": "Notação para descrever a gramática de uma linguagem com regras de produção. Foi proposta por Backus e revisada por Naur no relatório do ALGOL 60."
+        },
+        {
+          "term": "escopo léxico",
+          "text": "Regra em que o nome vale no trecho de texto onde foi declarado, e não no momento da chamada. O ALGOL 60 fixou a ideia nos blocos `begin ... end`."
+        },
+        {
+          "term": "recursão",
+          "text": "Chamar a própria função para resolver um caso menor. O ALGOL 60 foi a primeira linguagem de relatório a permitir isso sem truque."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Grace Hopper",
+          "years": "1906-1992",
+          "role": "Matemática e oficial da Marinha dos EUA",
+          "text": "Defendeu a notação legível, criou a FLOW-MATIC e participou da CODASYL. A lenda atribui o COBOL a ela sozinha, e o registro mostra um comitê."
+        },
+        {
+          "name": "John McCarthy",
+          "years": "1927-2011",
+          "role": "Professor do MIT",
+          "text": "Escreveu o memorando de 1958 e o artigo de 1960 que definiram o Lisp, com S-expressions, `eval` e coleta de lixo."
+        },
+        {
+          "name": "CODASYL",
+          "years": "1959-1970s",
+          "role": "Comitê de linguagens de sistemas de dados",
+          "text": "Reuniu fabricantes e usuários no Pentágono e produziu a especificação do COBOL, negociando sintaxe entre quem comprava e quem vendia."
+        },
+        {
+          "name": "Peter Naur",
+          "years": "1928-2016",
+          "role": "Cientista da computação dinamarquês",
+          "text": "Editou o relatório do ALGOL 60 e revisou a notação de Backus, que passou a se chamar Backus-Naur Form."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "COBOL (A Linguagem das Finanças) // Dicionário do Programador",
+      "youtubeId": "oJ2-MyLSmNE"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "As três linguagens responderam à mesma pergunta de 1959, e cada resposta escolheu o que sacrificar. COBOL trocou liberdade por legibilidade de registro, Lisp trocou eficiência bruta por manipulação de símbolos, ALGOL trocou adoção comercial por precisão de notação. Reconhecer o tronco de uma linguagem é reconhecer o preço que ela aceitou pagar."
+    }
+  ],
+  "compilador-vs-interpretador": [
+    {
+      "type": "lede",
+      "text": "A escola ensina que existem linguagens compiladas e linguagens interpretadas. A frase é cômoda e falsa. Compilar e interpretar são decisões da implementação, não da sintaxe: a mesma linguagem pode ter um compilador para código de máquina, um interpretador de árvore e uma máquina virtual com compilação em tempo de execução. Entender as quatro rotas, e o que cada uma cobra, é o que separa quem usa a ferramenta de quem entende a ferramenta."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: a frase escolar que não sobrevive ao primeiro profiler",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: quatro rotas entre o texto e o processador",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: avaliador de árvore e máquina de pilha",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: em cada `pip install` e cada `javac`",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: compilar já significou juntar"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa que traduziu programa foi o A-0, de Grace Hopper, em 1952. Ele não traduzia fórmula: escolhia sub-rotinas num catálogo e resolvia endereços. O sentido moderno veio com o [FORTRAN](https://pt.wikipedia.org/wiki/Fortran), em 1957, quando uma equipe da IBM passou dois anos provando que uma fórmula podia virar código de máquina competitivo."
+    },
+    {
+      "type": "paragraph",
+      "text": "No mesmo ano em que o FORTRAN saía, o [Lisp](https://pt.wikipedia.org/wiki/Lisp) escolhia o caminho contrário. Em vez de traduzir a lista para instruções, o avaliador percorria a própria estrutura de dados e executava. Era interpretação no sentido mais direto: o programa é o dado que o avaliador lê, e a árvore não sai do lugar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira rota apareceu nos anos 1970, com o compilador de Pascal da Universidade da Califórnia em San Diego. Em vez de gerar código para cada máquina, ele gerava um código intermediário compacto, o p-code, executado por um programa pequeno instalado em cada máquina. Um compilador, muitas máquinas, e o mesmo programa rodando em todas."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta rota é a que domina hoje. Em 1995 a [máquina virtual](https://pt.wikipedia.org/wiki/M%C3%A1quina_virtual) Java popularizou o bytecode portátil, e em 2008 o motor V8 levou a compilação em tempo de execução para o navegador. A ideia é simples: descubra qual trecho do programa é executado milhares de vezes e traduza só ele, com informação de execução que um compilador estático nunca teria."
+    },
+    {
+      "type": "paragraph",
+      "text": "O ponto comum das quatro rotas é que todas transformam texto em alguma representação executável. A diferença está em quando a tradução acontece e em quem paga a conta: o programador, na compilação estática; a máquina, a cada execução; ou o perfil de execução, no caso do JIT."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/f/f7/4.3_BSD_UWisc_VAX_Emulation_Lisp_Manual.png",
+      "alt": "Captura de tela de uma página de manual do Unix sobre o interpretador Lisp, com o texto em fonte monoespaçada",
+      "caption": "A página de manual do Lisp no 4.3 BSD diz, em 1986, que funções interpretadas podem conviver com código compilado no mesmo programa. A coexistência é antiga.",
+      "credit": "Huihermit, página de manual do interpretador Lisp do 4.3 BSD, CC0 / CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:4.3_BSD_UWisc_VAX_Emulation_Lisp_Manual.png"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: frente, meio e fundo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Todo tradutor sério tem três partes. A frente lê o texto, separa tokens e monta a [árvore sintática abstrata](https://pt.wikipedia.org/wiki/%C3%81rvore_sint%C3%A1tica_abstrata), que é a estrutura do programa sem a pontuação. O meio trabalha sobre uma representação intermediária e tenta deixar o programa menor ou mais rápido. O fundo escolhe instruções e aloca registradores."
+    },
+    {
+      "type": "paragraph",
+      "text": "O interpretador de árvore é o caminho mais curto: ele percorre a árvore e executa cada nó. Não há tradução intermediária, então o erro aparece na linha exata e o programa começa a rodar imediatamente. O preço é que cada nó custa uma decisão de qual código executar, e essa decisão se repete a cada iteração de um laço."
+    },
+    {
+      "type": "paragraph",
+      "text": "A rota do [bytecode](https://pt.wikipedia.org/wiki/Bytecode) troca essa repetição por um laço de despacho. O programa vira uma sequência de opcodes de tamanho fixo, e a máquina virtual lê um opcode por vez num `switch` central. É mais rápido que percorrer a árvore porque o formato é plano e previsível, e continua portátil porque o opcode não é instrução de processador nenhum."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [compilação JIT](https://pt.wikipedia.org/wiki/JIT) entra quando o laço de despacho ainda é caro. O motor conta quantas vezes cada trecho roda, e ao passar de um limite traduz aquele trecho para código de máquina, com tipos observados na prática. Se a suposição cair, o código otimizado é descartado e a execução volta para a versão genérica, num mecanismo chamado desotimização."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nenhuma rota é gratuita. A compilação estática paga tempo de build e perde a informação de execução. A interpretação paga tempo de execução e ganha diagnóstico imediato. O bytecode paga uma camada de indireção e ganha portabilidade. O JIT paga memória, aquecimento e complexidade e ganha velocidade próxima da estática nos trechos que importam."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1957",
+          "title": "O compilador do FORTRAN",
+          "text": "A IBM prova que código gerado a partir de fórmula compete com código escrito à mão, e a tradução antecipada vira padrão científico."
+        },
+        {
+          "year": "1958",
+          "title": "O avaliador do Lisp",
+          "text": "McCarthy executa a própria lista em vez de traduzi-la, e a interpretação ganha a sua primeira implementação séria."
+        },
+        {
+          "year": "1978",
+          "title": "O p-code do UCSD Pascal",
+          "text": "Um código intermediário portátil e uma máquina virtual pequena levam o mesmo programa a máquinas diferentes."
+        },
+        {
+          "year": "1995",
+          "title": "A máquina virtual Java",
+          "text": "O bytecode portátil vira produto comercial, e a separação entre compilar e executar fica visível para o programador comum."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: a mesma expressão por dois caminhos"
+    },
+    {
+      "type": "paragraph",
+      "text": "O código abaixo implementa as duas primeiras rotas para uma expressão aritmética. `parseExpr` monta a árvore, `evalAst` percorre a árvore e devolve o número, e `compile` traduz a mesma árvore para uma lista de opcodes de pilha. `runVm` executa essa lista com uma pilha e conta passos e profundidade máxima."
+    },
+    {
+      "type": "paragraph",
+      "text": "A comparação é o exercício. Na árvore, o custo é proporcional ao número de nós visitados, e cada visita decide o que fazer. Na máquina de pilha, o custo é o número de instruções, e cada instrução é um caso de um `switch`. Para `2 + 3 * 4`, a árvore tem cinco nós e a listagem tem cinco instruções, mas só a segunda pode ser executada sem o texto original."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "function compile(node) {\n  if (node.num !== undefined) return [{ op: 'PUSH', arg: node.num }];\n  const left = compile(node.left);\n  const right = compile(node.right);\n  return left.concat(right, [{ op: OPCODE[node.op] }]);\n}\n\nfunction runVmTrace(code) {\n  const stack = [];\n  let steps = 0;\n  let maxDepth = 0;\n  for (const instr of code) {\n    steps += 1;\n    if (instr.op === 'PUSH') {\n      stack.push(instr.arg);\n    } else {\n      if (stack.length < 2) return { error: 'stack underflow' };\n      const b = stack.pop();\n      const a = stack.pop();\n      if (instr.op === 'ADD') stack.push(a + b);\n      else if (instr.op === 'SUB') stack.push(a - b);\n      else if (instr.op === 'MUL') stack.push(a * b);\n      else stack.push(Math.trunc(a / b));\n    }\n    if (stack.length > maxDepth) maxDepth = stack.length;\n  }\n  if (stack.length !== 1) return { error: 'stack has ' + stack.length + ' values' };\n  return { value: stack[0], steps, maxDepth };\n}\n\nfunction runVm(code) {\n  const trace = runVmTrace(code);\n  return trace.error ? trace : trace.value;\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com `2 + 3 * 4`, `compile` devolve cinco instruções: `PUSH 2`, `PUSH 3`, `PUSH 4`, `MUL`, `ADD`. A execução empilha três valores, multiplica os dois do topo, soma o resultado com o 2 e devolve 14. A profundidade máxima da pilha é 3, e o número de passos é 5, os mesmos cinco nós da árvore."
+    },
+    {
+      "type": "paragraph",
+      "text": "O ganho aparece quando a mesma listagem roda muitas vezes. Compilar uma vez e executar mil vezes paga a tradução no primeiro uso e depois só executa opcodes. É exatamente o que um laço faz, e é por isso que a rota do bytecode venceu em linguagens de script: o custo de análise sai do caminho quente."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: a rota que cada ferramenta escolheu"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [CPython](https://pt.wikipedia.org/wiki/Python), que você chama de `python`, compila o seu arquivo para bytecode antes de executar e guarda o resultado num arquivo `.pyc`. Quando alguém diz que Python é interpretado, está descrevendo a segunda metade do processo e esquecendo a primeira. O PyPy vai além e compila em tempo de execução os laços mais quentes."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [JVM](https://pt.wikipedia.org/wiki/Java_(linguagem_de_programa%C3%A7%C3%A3o)) faz o mesmo com um contrato mais rígido: o bytecode é o formato de distribuição, e o mesmo arquivo roda em qualquer máquina que tenha a máquina virtual. O C# segue o mesmo desenho com a CLR, e o WebAssembly levou a ideia para o navegador, com a diferença de que o alvo é praticamente qualquer linguagem."
+    },
+    {
+      "type": "paragraph",
+      "text": "O compilador estático também não desapareceu, e continua sendo a escolha quando o custo de execução domina: sistema operacional, banco de dados, biblioteca numérica, firmware. A regra prática é econômica, não ideológica. Se o programa roda uma vez e morre, interpretar é mais barato. Se roda bilhões de vezes, compilar compensa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: as frases que soam certas"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é dizer que a linguagem é compilada. Linguagem é sintaxe e semântica; compilador é programa. Existe compilador de C para JVM, existe interpretador de C, existe compilador de Python para código de máquina. Quando alguém usa a frase, está falando de uma implementação específica e de um uso comum."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Dizer que Java é compilado porque gera bytecode ignora que bytecode não é código de máquina e que a JVM o interpreta ou compila em tempo de execução.",
+        "Supor que interpretar é sempre mais lento desconsidera que o custo por operação depende do trecho, e que o JIT iguala ou supera a compilação estática em laços quentes.",
+        "Chamar o `.pyc` de código de máquina confunde bytecode portátil com instrução de processador, e faz o aluno procurar a tradução no lugar errado.",
+        "Achar que compilador não tem erro de execução ignora que a tradução pode estar certa e o programa errado, e que o depurador precisa da mesma informação."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é confundir JIT com interpretador. O JIT é um compilador que roda dentro do programa, com prazo curto e informação de perfil. Ele traduz, executa o resultado e pode voltar atrás. O interpretador não traduz nada: ele lê a representação e age. Um motor moderno costuma ter as duas coisas no mesmo processo, e é isso que confunde."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é medir velocidade com o programa frio. A primeira execução de um laço em JavaScript ou Java roda no interpretador ou no bytecode, e só depois de algumas centenas de iterações o JIT entra. Medir uma função uma vez e concluir que a linguagem é lenta é medir o aquecimento, não o regime."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: duas fórmulas, duas rotas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece com `2 + 3 * 4`. `parseExpr` devolve uma árvore com `+` na raiz, `2` à esquerda e `*` à direita. `evalAst` visita o 2, depois a subárvore da direita, que visita 3 e 4 e multiplica, e por fim soma. Foram cinco visitas e nenhuma tradução: a árvore é o programa."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora `compile` sobre a mesma árvore. A subárvore da esquerda vira `PUSH 2`, a da direita vira `PUSH 3`, `PUSH 4`, `MUL`, e a raiz acrescenta `ADD`. A listagem final tem cinco instruções planas, sem parênteses e sem precedência: a ordem já está resolvida na sequência."
+    },
+    {
+      "type": "paragraph",
+      "text": "Para ver a precedência mudar, troque por `(2 + 3) * 4`. A árvore passa a ter `*` na raiz, e a listagem vira `PUSH 2`, `PUSH 3`, `ADD`, `PUSH 4`, `MUL`. O resultado é 20. Duas fórmulas com os mesmos números e os mesmos operadores geram listagens diferentes porque a árvore é diferente, e é a árvore que carrega a precedência."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "árvore sintática abstrata",
+          "text": "Estrutura que representa o programa sem pontuação nem detalhe de escrita. Cada nó é uma operação ou um valor, e percorrer essa árvore é interpretar."
+        },
+        {
+          "term": "bytecode",
+          "text": "Código intermediário compacto, com opcodes de tamanho fixo, que uma máquina virtual executa. Não é instrução de processador, e por isso viaja entre máquinas."
+        },
+        {
+          "term": "máquina virtual",
+          "text": "Programa que executa bytecode como se fosse um processador. Pode interpretar cada opcode ou compilar trechos quentes para código nativo."
+        },
+        {
+          "term": "compilação JIT",
+          "text": "Tradução para código de máquina feita durante a execução, guiada pelo perfil dos trechos mais usados. Pode desfazer a otimização quando a suposição falha."
+        },
+        {
+          "term": "despacho",
+          "text": "Passo em que a máquina virtual decide qual rotina executar para o opcode lido. Um laço de despacho central é o coração de um interpretador de bytecode."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Niklaus Wirth",
+          "years": "1934-2024",
+          "role": "Criador do Pascal e do p-code",
+          "text": "Defendeu a compilação em duas etapas, com código intermediário portátil, e influenciou todas as máquinas virtuais didáticas."
+        },
+        {
+          "name": "James Gosling",
+          "years": "1955-",
+          "role": "Criador do Java",
+          "text": "Levou o bytecode portátil ao mercado em 1995, separando de vez o formato de distribuição do código de máquina."
+        },
+        {
+          "name": "Lars Bak",
+          "years": "1965-",
+          "role": "Engenheiro de máquinas virtuais",
+          "text": "Trabalhou no HotSpot e no motor V8, onde a compilação em tempo de execução virou padrão em navegador."
+        },
+        {
+          "name": "Guido van Rossum",
+          "years": "1956-",
+          "role": "Criador do Python",
+          "text": "Fez do CPython um compilador para bytecode com máquina virtual de pilha, o que desmente a fama de linguagem puramente interpretada."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "3.3. Linguagem compilada vs interpretada",
+      "youtubeId": "up6DhGzBlj0"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "Compilar e interpretar são estratégias de implementação, e a escolha depende de quanto custa traduzir e quantas vezes o programa roda. A árvore é o programa legível, o bytecode é o programa portátil, a máquina virtual é quem executa, e o JIT é quem aposta no futuro com base no passado. Quem confunde a linguagem com a implementação erra o diagnóstico e otimiza o lugar errado."
+    }
+  ],
+  "arvore-das-linguagens": [
+    {
+      "type": "lede",
+      "text": "Você aprende C, depois Java, depois Python, e cada uma parece invenção independente. Não são. Quase toda linguagem que você usa descende de três troncos que existiam antes de 1970: a linhagem do FORTRAN, que virou ALGOL e depois C; a linhagem do Lisp, que virou Scheme, ML e Haskell; e a linhagem do Simula, que virou Smalltalk e depois a orientação a objetos comercial. Saber de onde vem cada uma encurta o aprendizado e explica as escolhas de projeto."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: aprender linguagem como se fosse a primeira",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: herança de recursos, não de marca",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um grafo de linhagem consultável",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: ao ler uma linguagem nova em uma tarde",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: três troncos em quinze anos"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro tronco é o científico. O [FORTRAN](https://pt.wikipedia.org/wiki/Fortran) de 1957 provou que fórmula podia virar código. O [ALGOL](https://pt.wikipedia.org/wiki/ALGOL) de 1960 pegou a ideia e acrescentou blocos, escopo e gramática formal. O CPL de 1963 tentou juntar os dois, o BCPL de 1967 simplificou, o B de 1969 encurtou, e o [C](https://pt.wikipedia.org/wiki/C_(linguagem_de_programa%C3%A7%C3%A3o)) de 1972 ficou com o que sobrou: uma linguagem pequena o bastante para escrever um sistema operacional."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo tronco é o simbólico. O [Lisp](https://pt.wikipedia.org/wiki/Lisp) de 1958 tratou função como valor e lista como estrutura. O Scheme de 1975 limpou a casa e fixou o escopo léxico. O ML de 1973 trouxe inferência de tipos e casamento de padrões, e o [Haskell](https://pt.wikipedia.org/wiki/Haskell) de 1990 juntou tudo num comitê que queria uma linguagem preguiçosa e pura. Desse tronco saíram closures, coleta de lixo e tipos algébricos."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro tronco é o da simulação. O Simula 67, de Ole-Johan Dahl e Kristen Nygaard, criou classe, objeto e herança para simular navios. O [Smalltalk](https://pt.wikipedia.org/wiki/Smalltalk) de 1972 transformou tudo em objeto e mensagem, e a linha comercial dos anos 1990, com [Java](https://pt.wikipedia.org/wiki/Java_(linguagem_de_programa%C3%A7%C3%A3o)) e C#, adotou a sintaxe do C para entregar objetos."
+    },
+    {
+      "type": "paragraph",
+      "text": "Há ainda um quarto tronco, o de negócio, que começa no [COBOL](https://pt.wikipedia.org/wiki/COBOL) de 1959 e chega ao SQL e às linguagens de relatório. Ele raramente aparece nas árvores genealógicas porque não influenciou sintaxe de linguagem de propósito geral, mas influenciou a forma como dados são descritos, e isso está em todo schema que você escreve."
+    },
+    {
+      "type": "paragraph",
+      "text": "A árvore não é uma árvore. Uma linguagem pode ter dois pais, como o [Rust](https://pt.wikipedia.org/wiki/Rust_(linguagem_de_programa%C3%A7%C3%A3o)), que puxa a sintaxe do C++ e a tipagem do ML. E pode ter influência sem descendência, como o Simula influenciando o Smalltalk sem compartilhar uma linha de código. Por isso o modelo correto é um grafo, com arestas de paternidade e arestas de influência."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Most_popular_programming_languages_on_GitHub.png/1280px-Most_popular_programming_languages_on_GitHub.png",
+      "alt": "Gráfico de linhas com a posição das linguagens mais usadas no GitHub entre 2014 e 2024",
+      "caption": "As linguagens mais usadas no GitHub na última década. Quase todas as linhas do topo descem de três troncos que existiam antes de 1970.",
+      "credit": "Wikideas1, linguagens mais populares no GitHub, CC0 / CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Most_popular_programming_languages_on_GitHub.png"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o que se herda de fato"
+    },
+    {
+      "type": "paragraph",
+      "text": "Herança, aqui, não é palavra de marketing. É um conjunto de decisões que uma linguagem copia da anterior e que você reconhece ao ler o código. A primeira é a forma do bloco: chaves no C, `begin` e `end` no Pascal, indentação no Python. A segunda é a regra de escopo: onde um nome vale e quando ele deixa de valer."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é o sistema de tipos. Tipagem estática com declaração, como no C, tipagem estática com inferência, como no ML e no Rust, e tipagem dinâmica, como no Lisp e no Python. Cada escolha muda o que o compilador pode provar antes de rodar, e muda o tipo de erro que você vê primeiro."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é o modelo de execução da função. No tronco do Lisp, função é valor e carrega o ambiente onde nasceu: isso é uma closure. No tronco do C, função é endereço de código e não carrega nada. A diferença explica por que JavaScript aceita callback com variável capturada e C precisa de um ponteiro extra para o contexto."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quinta é a memória. Coleta de lixo veio do Lisp, referência contada veio do Smalltalk, e dono único com tempo de vida verificado veio do Rust. Cada linhagem escolheu um jeito de responder à mesma pergunta: quem libera o bloco que ninguém mais usa? A resposta define o tipo de programa que a linguagem faz bem."
+    },
+    {
+      "type": "paragraph",
+      "text": "O grafo guarda vários pais por nó, e o ancestral comum mais próximo é a conta que revela onde duas linguagens se separaram. Quando você desenha o grafo com essas cinco dimensões, as linguagens param de parecer aleatórias. Java herdou sintaxe do C, objetos do Simula e coleta de lixo do Lisp. Python herdou indentação e simplicidade do ABC e a coleta de lixo do tronco do Lisp. JavaScript herdou funções do Scheme e protótipos do Self, com sintaxe de C para parecer familiar."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1957",
+          "title": "O FORTRAN abre o tronco científico",
+          "text": "A fórmula traduzida em código inaugura a linhagem que passa por ALGOL, CPL, BCPL, B, C e chega a C++, Java, Go e Rust."
+        },
+        {
+          "year": "1967",
+          "title": "Simula 67 cria classe e herança",
+          "text": "Dahl e Nygaard inventam os conceitos de objeto para simulação, e o Smalltalk os leva ao extremo cinco anos depois."
+        },
+        {
+          "year": "1972",
+          "title": "C e Smalltalk no mesmo ano",
+          "text": "O C fixa a sintaxe que metade das linguagens seguintes copia, e o Smalltalk fixa o modelo de objetos e mensagens."
+        },
+        {
+          "year": "1995",
+          "title": "Java e JavaScript",
+          "text": "A orientação a objetos vira produto de massa e as funções de primeira classe voltam ao centro com o JavaScript."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: um grafo de linhagem consultável"
+    },
+    {
+      "type": "paragraph",
+      "text": "O código abaixo monta o grafo e responde três perguntas: qual é o caminho de ancestrais até uma linguagem, qual é a profundidade dela e qual é o ancestral comum mais próximo de duas linguagens. O grafo é dado, não algoritmo, e é por isso que ele cabe numa tela e serve de mapa mental."
+    },
+    {
+      "type": "paragraph",
+      "text": "`lineage` sobe pelos pais em ordem alfabética e devolve a lista do ancestral mais antigo até a linguagem. A ordem alfabética não é histórica, é só uma regra determinística para que dois pais produzam sempre a mesma resposta. `depth` mede o caminho mais longo até uma raiz, e `shared` compara duas linhagens e devolve o último ancestral em comum."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "const GRAPH = {\n  FORTRAN: { year: 1957, parents: [] },\n  LISP: { year: 1958, parents: [] },\n  ALGOL60: { year: 1960, parents: ['FORTRAN'] },\n  CPL: { year: 1963, parents: ['ALGOL60'] },\n  BCPL: { year: 1967, parents: ['CPL'] },\n  B: { year: 1969, parents: ['BCPL'] },\n  C: { year: 1972, parents: ['B'] },\n  SIMULA: { year: 1967, parents: ['ALGOL60'] },\n  PASCAL: { year: 1970, parents: ['ALGOL60'] },\n  SMALLTALK: { year: 1972, parents: ['SIMULA'] },\n  ML: { year: 1973, parents: ['LISP'] },\n  SCHEME: { year: 1975, parents: ['LISP'] },\n  CPP: { year: 1985, parents: ['C'] },\n  HASKELL: { year: 1990, parents: ['ML'] },\n  PYTHON: { year: 1991, parents: ['ABC'] },\n  JAVA: { year: 1995, parents: ['CPP'] },\n  JAVASCRIPT: { year: 1995, parents: ['SCHEME'] },\n  GO: { year: 2009, parents: ['C'] },\n  RUST: { year: 2010, parents: ['CPP', 'ML'] }\n};\n\nfunction lineage(lang) {\n  const node = GRAPH[lang];\n  if (!node) return { error: 'unknown language: ' + lang };\n  const out = [];\n  for (const parent of node.parents.slice().sort()) {\n    for (const item of lineage(parent)) {\n      if (!out.includes(item)) out.push(item);\n    }\n  }\n  out.push(lang);\n  return out;\n}\n\nfunction depth(lang) {\n  const node = GRAPH[lang];\n  if (!node.parents.length) return 0;\n  return 1 + Math.max.apply(null, node.parents.map(depth));\n}\n\nfunction shared(a, b) {\n  const left = lineage(a);\n  const inRight = new Set(lineage(b));\n  let found = null;\n  for (const item of left) if (inRight.has(item)) found = item;\n  return found;\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "`lineage('C')` devolve `FORTRAN, ALGOL60, CPL, BCPL, B, C`. `depth('RUST')` devolve 7, porque o caminho mais longo até uma raiz passa por C++ e pelo tronco do C. `shared('C', 'PASCAL')` devolve `ALGOL60`, o último ancestral que os dois compartilham antes de se separarem."
+    },
+    {
+      "type": "paragraph",
+      "text": "O exercício ensina duas coisas que a prosa não ensina. A primeira é que ordem importa: com dois pais, a resposta depende da regra de percurso, e é por isso que uma função precisa ser determinística. A segunda é que `shared` pode devolver `null`, e devolve mesmo para `JAVASCRIPT` e `JAVA`, que parecem parentes por causa do nome e não têm ancestral comum no grafo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o mapa que encurta o aprendizado"
+    },
+    {
+      "type": "paragraph",
+      "text": "Quando você precisa aprender uma linguagem nova em uma tarde, o grafo é o mapa. Se ela desce do C, procure ponteiros, tipos explícitos e compilação separada. Se desce do Lisp, procure funções como valor, imutabilidade e macros. Se desce do Simula, procure hierarquia de classes, interfaces e despacho dinâmico. O resto é detalhe de biblioteca."
+    },
+    {
+      "type": "paragraph",
+      "text": "O grafo também explica a confusão de nomes. Java e JavaScript compartilham quatro letras e nada de sintaxe de função. C++ e C compartilham quase tudo, e é justamente por isso que o C++ carrega as armadilhas do C. Go e Rust nasceram no mesmo problema, o de escrever servidor concorrente, e escolheram pais diferentes para resolver isso."
+    },
+    {
+      "type": "paragraph",
+      "text": "A genealogia não decide qual linguagem é melhor. Ela explica por que cada uma faz certas coisas bem. Uma linguagem com coleta de lixo e closure paga por isso em previsibilidade de tempo. Uma linguagem sem exceções e sem GC ganha controle e perde velocidade de escrita. Quem conhece a origem entende o preço sem precisar descobrir no primeiro bug de produção."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: as árvores que a internet desenha"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é tratar influência como descendência. O Python não descende do C, apesar da sintaxe parecida com a de muitas linguagens da família. Ele descende do ABC, com pedaços de Modula-3, e o que parece C é só a notação de bloco que todo mundo copiou. Confundir as duas arestas faz o aluno procurar respostas no lugar errado."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Dizer que Java descende do C++ ignora que a herança real é de sintaxe, e que objetos e coleta de lixo vêm do Simula e do Lisp.",
+        "Chamar JavaScript de filho do Java é o erro mais repetido da área: o nome foi marketing, e a semântica vem do Scheme e do Self.",
+        "Desenhar a genealogia como árvore binária esconde os casos de dois pais, como Rust, e os de influência sem código compartilhado.",
+        "Concluir que a linguagem mais nova é a melhor ignora que cada linhagem otimiza um recurso diferente, e que herdar um problema é comum."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é achar que a árvore serve para prever o futuro. Ela descreve o passado: por que a linguagem tem esta sintaxe e esta biblioteca. Previsão exige medir adoção, ecossistema e custo de contratação, que são variáveis econômicas e não genealógicas."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é ignorar as linguagens que não deixaram descendentes. O ALGOL 68, o PL/I e o Ada têm histórias riquíssimas e pouca descendência direta. Uma boa árvore mostra também os ramos que secaram, porque eles explicam quais escolhas de projeto não sobreviveram ao mercado, e nem sempre por razão técnica."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: de C a Rust em sete passos"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece em `lineage('C')`. A função sobe de C para B, de B para BCPL, de BCPL para CPL, de CPL para ALGOL60 e de ALGOL60 para FORTRAN. Como cada nó tem um pai só, a lista sai na ordem `FORTRAN, ALGOL60, CPL, BCPL, B, C`, com seis elementos e profundidade 5."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora `lineage('RUST')`. O nó tem dois pais, `CPP` e `ML`, e a função resolve o primeiro em ordem alfabética. `CPP` traz a cadeia do C, com seis elementos, e `ML` traz `LISP` e `ML`. A lista final tem dez elementos, e `depth('RUST')` devolve 7 porque o caminho mais longo é o do C++."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por último `shared('C', 'PASCAL')`. As duas linhagens compartilham `FORTRAN` e `ALGOL60`, e a função devolve o último que aparece na primeira: `ALGOL60`. É a resposta certa e a resposta útil: as duas linguagens se separaram em 1970, quando o Pascal decidiu levar tipos e blocos a sério e o C decidiu levar ponteiros."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "linhagem",
+          "text": "Cadeia de ancestrais de uma linguagem, do tronco mais antigo até ela. Serve para prever sintaxe, modelo de tipos e estilo de biblioteca."
+        },
+        {
+          "term": "grafo",
+          "text": "Conjunto de nós ligados por arestas. É o modelo certo para genealogia de linguagens, porque uma linguagem pode ter dois pais e varias influências."
+        },
+        {
+          "term": "ancestral comum",
+          "text": "Linguagem que aparece na linhagem de duas outras. Quanto mais próxima, mais provável que as duas compartilhem sintaxe e semântica."
+        },
+        {
+          "term": "closure",
+          "text": "Função que carrega o ambiente onde foi criada. Herança do tronco do Lisp, presente em JavaScript, Python, Ruby e nas lambdas de Java e C++."
+        },
+        {
+          "term": "tipagem",
+          "text": "Conjunto de regras que diz quais valores uma variável aceita. Pode ser estática ou dinâmica, explícita ou inferida, e muda o que o compilador prova antes de rodar."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Dennis Ritchie",
+          "years": "1941-2011",
+          "role": "Criador do C e do Unix",
+          "text": "Fez uma linguagem pequena o bastante para reescrever o Unix e forte o bastante para sobreviver cinquenta anos como base de quase tudo."
+        },
+        {
+          "name": "Bjarne Stroustrup",
+          "years": "1950-",
+          "role": "Criador do C++",
+          "text": "Acrescentou classes, templates e exceções ao C sem abrir mão do controle de memória, criando a linhagem que leva a Java, C# e Rust."
+        },
+        {
+          "name": "Adele Goldberg",
+          "years": "1945-",
+          "role": "Pesquisadora do Xerox PARC",
+          "text": "Levou o Smalltalk ao mundo e ajudou a transformar objeto e mensagem no modelo que a indústria adotaria nos anos 1990."
+        },
+        {
+          "name": "Brendan Eich",
+          "years": "1961-",
+          "role": "Criador do JavaScript",
+          "text": "Juntou a sintaxe do C, as funções do Scheme e os protótipos do Self numa linguagem escrita em dez dias e usada por todo navegador."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Linguagens de Programação :: História, Curiosidades e Mercado",
+      "youtubeId": "USSVm09Etyk"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "A genealogia é um mapa de decisões, não uma competição. Cada tronco escolheu o que otimizar: o do C escolheu controle e previsibilidade, o do Lisp escolheu composição e símbolos, o do Simula escolheu modelagem e reuso. Ao ler uma linguagem nova, procure o pai primeiro; o resto do desenho fica previsível."
+    }
+  ],
+  "geracao-de-linguagens": [
+    {
+      "type": "lede",
+      "text": "A indústria numera linguagens por geração desde os anos 1970, e a numeração é útil quando se entende o que cada degrau tira das mãos do programador. Na primeira geração, ele escolhia cada bit. Na segunda, escolhia mnemônico. Na terceira, escrevia expressão e deixava o compilador escolher instrução. Na quarta, declarava o resultado e deixava o motor escolher o algoritmo. A quinta prometia linguagem natural e não entregou. A pergunta que importa em 2026 é o que o modelo de linguagem muda nessa escada, e a resposta honesta é: muda quem digita, não quem responde."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: cada degrau esconde uma decisão",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: declarar o quê, entregar o como ao motor",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: um motor de consulta declarativa",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: SQL, planilha, regex e prompt",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: de bit a declaração"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira geração é o código de máquina, escrito em binário ou em octal no painel de chaves. Cada instrução é um número, e o programador carrega o endereço na mão. A segunda geração chega com o montador, nos anos 1950: em vez de número, um mnemônico como `LOAD` ou `ADD`, e um programa traduz o mnemônico para o número. O [assembly](https://pt.wikipedia.org/wiki/Assembly) não elimina a decisão, só troca o símbolo."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira geração começa com o [FORTRAN](https://pt.wikipedia.org/wiki/Fortran) em 1957 e o [COBOL](https://pt.wikipedia.org/wiki/COBOL) em 1959. A novidade não é a sintaxe: é que o programador escreve expressão, estrutura de controle e nome de variável, e o [compilador](https://pt.wikipedia.org/wiki/Compilador) escolhe registrador, endereço e instrução. A decisão de máquina sai do texto e vira responsabilidade de um programa."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta geração aparece nos anos 1970 com uma promessa diferente: em vez de descrever o passo a passo, descrever o resultado. O [SQL](https://pt.wikipedia.org/wiki/SQL), proposto por Donald Chamberlin e Raymond Boyce em 1974, é o exemplo perfeito: você diz quais linhas e qual soma, e o planejador decide se varre a tabela ou usa índice. A planilha eletrônica, com o VisiCalc de 1979, fez a mesma coisa para quem não é programador."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quinta geração foi um projeto de governo. Em 1982 o Japão lançou o Fifth Generation Computer Systems, com dez anos de prazo, para construir máquinas de inferência que programariam em lógica e conversariam em linguagem natural. O projeto terminou em 1992 com protótipos interessantes e nenhum produto que substituísse o que já existia."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 2021 a ideia voltou pela porta da frente, com assistentes que escrevem código a partir de descrição em inglês. A diferença é que agora não há uma máquina de inferência nova: há um modelo estatístico que gera texto de terceira geração. O programador continua responsável por ler o resultado, e é aí que a escada cobra o preço."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/0/06/Punch-card--fortran.jpg",
+      "alt": "Cartão perfurado com uma instrução FORTRAN impressa na parte superior e as linhas de furos abaixo",
+      "caption": "Uma instrução de terceira geração impressa num cartão de primeira geração. A geração é da linguagem, não do meio em que ela viaja.",
+      "credit": "Cartão perfurado com instrução FORTRAN, domínio público / punched FORTRAN card, public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Punch-card--fortran.jpg"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o que cada degrau esconde"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro degrau esconde o endereço. A [linguagem de máquina](https://pt.wikipedia.org/wiki/Linguagem_de_m%C3%A1quina) obriga o programador a saber onde cada dado mora, e qualquer mudança de tamanho obriga a recontar tudo. O montador esconde o número da instrução, mas mantém o endereço simbólico: o rótulo vira número na montagem, e o programador ainda pensa em posição de memória."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro degrau esconde a instrução. A expressão `a * b + c` não diz qual registrador recebe o quê, e o compilador decide. Em troca, o programador ganha três coisas que a segunda geração não tinha: portabilidade entre máquinas, otimização automática e verificação de tipo antes de rodar."
+    },
+    {
+      "type": "paragraph",
+      "text": "O quarto degrau é declarativo e esconde o algoritmo. A consulta não diz como varrer, ordenar ou agrupar; o motor escolhe entre varredura completa, índice e junção por hash. É o mesmo movimento do compilador, um nível acima: o programador descreve o resultado e confia no planejador, e o preço é que ele precisa entender o plano para saber por que a consulta ficou lenta."
+    },
+    {
+      "type": "paragraph",
+      "text": "Esse é o ponto que a propaganda de 4GL escondeu nos anos 1980. Prometeu-se produtividade sem programador, e o que se entregou foi produtividade com um novo especialista: quem lê o plano de execução. O SQL não eliminou o conhecimento de máquina, mudou o lugar onde ele é necessário, do texto do programa para a leitura do desempenho."
+    },
+    {
+      "type": "paragraph",
+      "text": "Aqui entra a noção de invariante. Quanto mais alto o degrau, mais o programador depende de invariantes que o motor garante: a soma é associativa, a junção preserva linhas, o índice devolve o mesmo conjunto. Quando a invariante cai, o programa funciona e o resultado está errado, que é o pior tipo de bug. Por isso ler código de terceira geração continua sendo a habilidade central, mesmo quando quem escreveu foi um modelo."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1957",
+          "title": "O FORTRAN começa a terceira geração",
+          "text": "A fórmula vira código de máquina e a escolha de instrução sai das mãos do programador."
+        },
+        {
+          "year": "1974",
+          "title": "Chamberlin e Boyce propõem o SQL",
+          "text": "A consulta descreve o conjunto resultado, e o planejador escolhe varredura, índice e ordem de junção."
+        },
+        {
+          "year": "1982",
+          "title": "O Japão lança a quinta geração",
+          "text": "O projeto ICOT aposta em inferência e linguagem natural, com prazo de dez anos e promessa de substituir a terceira geração."
+        },
+        {
+          "year": "2021",
+          "title": "Assistentes de código comerciais",
+          "text": "O modelo de linguagem gera código de terceira geração a partir de descrição, e a leitura crítica do resultado continua sendo do programador."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: um motor de consulta declarativa"
+    },
+    {
+      "type": "paragraph",
+      "text": "O código abaixo faz o recorte mínimo de um motor 4GL. `runQuery` recebe linhas e uma especificação com `select`, `column` e `where`, filtra as linhas que casam com o filtro e aplica o agregado. `classify` tenta adivinhar a geração de um trecho pelas marcas de sintaxe. `expand` mostra o laço que o motor executaria por você."
+    },
+    {
+      "type": "paragraph",
+      "text": "A função `expand` é o coração didático. Ela transforma uma linha declarativa no laço imperativo equivalente, com filtro e acumulador. O texto que sai não é o que o banco executa de verdade, mas é a forma do trabalho escondido: alguém escreveu esse laço, e esse alguém foi o motor, não você."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "const ROWS = [\n  { regiao: 'SUL', total: 40 },\n  { regiao: 'SUL', total: 60 },\n  { regiao: 'NORTE', total: 30 },\n  { regiao: 'SUDESTE', total: 70 }\n];\n\nfunction runQuery(rows, spec) {\n  const aggregates = ['sum', 'avg', 'count', 'min', 'max'];\n  if (!aggregates.includes(spec.select)) return { error: 'unknown aggregate: ' + spec.select };\n  const where = spec.where || {};\n  const keys = Object.keys(where);\n  const kept = rows.filter((row) => keys.every((key) => row[key] === where[key]));\n  if (spec.select === 'count') return kept.length;\n  const values = kept.map((row) => row[spec.column]);\n  if (spec.select === 'sum') return values.reduce((acc, value) => acc + value, 0);\n  if (spec.select === 'avg') return values.length ? values.reduce((acc, v) => acc + v, 0) / values.length : 0;\n  if (spec.select === 'min') return values.length ? Math.min.apply(null, values) : 0;\n  return values.length ? Math.max.apply(null, values) : 0;\n}\n\nfunction classify(text) {\n  const source = String(text).trim();\n  if (/^[01\\s]+$/.test(source)) return '1GL';\n  if (/\\b(SELECT|FROM|WHERE|GROUP\\s+BY)\\b/i.test(source)) return '4GL';\n  if (/\\b(MOV|ADD|SUB|MUL|JMP|LOAD|STORE|CMP)\\s+[A-Z0-9]/i.test(source)) return '2GL';\n  if (/(\\bfor\\s*\\(|\\bif\\s*\\(|\\bfunction\\b|\\blet\\b|\\bconst\\b|\\bint\\b|\\bdef\\b)/.test(source)) return '3GL';\n  return 'unknown';\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com `runQuery(ROWS, { select: 'sum', column: 'total', where: { regiao: 'SUL' } })`, o filtro mantém duas linhas e a soma devolve 100. Trocar `sum` por `count` devolve 2, e trocar o filtro para `NORTE` devolve 30. Nenhuma dessas chamadas diz como varrer as linhas, e é exatamente esse o contrato do quarto degrau."
+    },
+    {
+      "type": "paragraph",
+      "text": "`classify` mostra o limite da classificação automática. `10110000` é 1GL, `MOV R1, 5` é 2GL, `for (let i = 0; i < 3; i += 1)` é 3GL e `SELECT SUM(total) FROM vendas` é 4GL. A regra é sintática, então ela erra em casos híbridos, como um `SELECT` dentro de um código 3GL, e erra para o lado de quem escreveu primeiro."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde o declarativo trabalha"
+    },
+    {
+      "type": "paragraph",
+      "text": "O SQL é a quarta geração mais usada do mundo, e ele convive com a terceira em vez de substituí-la. Um sistema real tem SQL para consultar, uma linguagem de terceira geração para orquestrar e uma camada de segunda geração no driver. Cada degrau resolve o pedaço do problema em que é melhor, e o engenheiro escolhe o degrau por operação, não por gosto."
+    },
+    {
+      "type": "paragraph",
+      "text": "A planilha é o outro exemplo de massa. Quando você escreve `=SOMA(B2:B40)`, declarou o resultado e o motor decidiu quando recalcular, em que ordem e como guardar o cache. É a mesma troca do SQL, aplicada a um público que nunca escreveu um laço. E é por isso que a planilha é o ambiente de programação mais usado do planeta."
+    },
+    {
+      "type": "paragraph",
+      "text": "O modelo de linguagem entra como um degrau novo, mas não é o quinto dos anos 1980. Ele não infere a partir de fatos: ele gera texto provável a partir de um pedido, e o texto gerado é de terceira geração. A consequência prática é que a habilidade que sobe de valor não é escrever o laço, é ler o laço e saber qual invariante ele precisa respeitar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: a escada não é uma régua de qualidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é tratar geração como sinônimo de melhor. Quarta geração é ótima para consultar e ruim para escrever um driver. Segunda geração é ótima para o trecho que precisa de timing exato e péssima para regra de negócio. A escolha é por tarefa, e quem sobe um degrau sem necessidade paga em abstração o que economizou em digitação."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Dizer que a quinta geração morreu porque a ideia era ruim ignora que o projeto entregou pesquisa e falhou no produto, e que o modelo atual é outra coisa.",
+        "Achar que uma linha de SQL é mais simples que vinte linhas de código esquece que o planejador executa um algoritmo que alguém precisou escrever e manter.",
+        "Concluir que o modelo de linguagem elimina a leitura de código é o erro mais caro de 2026: o código gerado compila e pode estar errado no invariante.",
+        "Contar linhas como medida de produtividade premia a linguagem mais densa e pune a mais explícita, sem relação com o custo de manter o sistema."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é confundir o meio com a geração. Um programa de terceira geração viajava em cartão perfurado, que é um meio de primeira geração. Um programa de quarta geração viaja em arquivo `.sql` dentro de um contêiner. A geração está na linguagem, não no suporte, e essa confusão é comum em museu de computação."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é supor que declarativo significa sem custo. Toda consulta declarativa paga uma tradução para um plano, e o plano pode ser ruim. O programador que não lê o plano é como o programador de C que não lê o assembly gerado: funciona até o dia em que o desempenho importa, e nesse dia não há desculpa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: a mesma soma em quatro degraus"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece no primeiro degrau. Somar a coluna de total das linhas da região sul exige carregar um endereço, somar, comparar, desviar e repetir. São dezenas de instruções, cada uma com um número, e qualquer mudança no tamanho da linha muda todos os endereços seguintes."
+    },
+    {
+      "type": "paragraph",
+      "text": "No segundo degrau, o mesmo trabalho vira uma sequência de mnemônicos com rótulo: `LOAD`, `ADD`, `CMP`, `JMP`. O montador resolve o rótulo, e o programador ganha nomes e perde menos tempo contando byte. A estrutura do laço continua explícita, e o programador ainda decide quando parar."
+    },
+    {
+      "type": "paragraph",
+      "text": "No terceiro degrau, o laço vira `for (const row of rows) { if (row.regiao === 'SUL') acc += row.total; }`. O compilador escolhe instrução e registrador, e o programador só declara a intenção. No quarto degrau, tudo isso vira `SELECT SUM(total) FROM vendas WHERE regiao = 'SUL'`, e a diferença entre os dois últimos é quem escreve o laço: você ou o motor."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "linguagem de máquina",
+          "text": "Instruções codificadas em números que o processador executa diretamente. É o primeiro degrau, e cada bit tem significado de operação ou de endereço."
+        },
+        {
+          "term": "assembly",
+          "text": "Notação com mnemônicos que representa instruções de máquina. Um montador traduz o mnemônico para o número, e o programador ainda escolhe endereço e registrador."
+        },
+        {
+          "term": "declarativo",
+          "text": "Estilo em que se descreve o resultado desejado e se deixa o motor escolher o algoritmo. SQL e planilha são os exemplos de massa."
+        },
+        {
+          "term": "compilador",
+          "text": "Programa que traduz uma linguagem de alto nível para outra representação antes da execução. É quem assume as decisões de máquina no terceiro degrau."
+        },
+        {
+          "term": "invariante",
+          "text": "Propriedade que precisa valer antes e depois de uma operação. Quanto mais alto o degrau, mais o programador depende de invariantes que o motor promete manter."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Donald Chamberlin",
+          "years": "1944-",
+          "role": "Pesquisador da IBM",
+          "text": "Propôs com Raymond Boyce, em 1974, a linguagem de consulta que virou SQL e definiu o quarto degrau para dados."
+        },
+        {
+          "name": "Dan Bricklin",
+          "years": "1951-",
+          "role": "Criador do VisiCalc",
+          "text": "Levou a planilha eletrônica ao mercado em 1979 e entregou consulta declarativa a quem nunca escreveu um laço."
+        },
+        {
+          "name": "Kazuhiro Fuchi",
+          "years": "1936-2006",
+          "role": "Diretor do projeto ICOT",
+          "text": "Liderou o projeto japonês de quinta geração, que apostou em inferência lógica e terminou sem o produto prometido."
+        },
+        {
+          "name": "Equipe do Copilot",
+          "years": "2021-",
+          "role": "GitHub, Microsoft e OpenAI",
+          "text": "Colocou a geração de código por modelo de linguagem no editor e reabriu a pergunta sobre quem responde pelo código gerado."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Gerações das linguagens de programação",
+      "youtubeId": "0_vPDE6-CWE"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "Cada degrau troca uma decisão explícita por uma promessa do motor. O preço é sempre o mesmo: você precisa saber qual promessa foi feita e o que acontece quando ela falha. O modelo de linguagem não cria um degrau novo de abstração garantida; ele acelera a escrita de código de terceira geração, e a leitura crítica continua sendo sua."
+    }
+  ],
+  "calculadora-maquina-de-pilha": [
+    {
+      "type": "lede",
+      "text": "Uma calculadora científica de 1972 e uma máquina virtual de 2026 resolvem o mesmo problema com a mesma estrutura: uma pilha, um punhado de operações e uma regra de ordem. Neste projeto você constrói o caminho completo, do texto `2 + 3 * 4` até o número 14, passando por tokenizador, compilador de expressão e executor de pilha. São pouco menos de cem linhas de JavaScript, e cada uma responde a uma pergunta que a calculadora respondia em hardware."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: parênteses custam hardware",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "A ideia: empilhar em vez de parentizar",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "O que você constrói: compilador e máquina de pilha",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde decide: em toda máquina virtual que você usa",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: da notação sem parênteses à tecla Enter"
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 1924 o lógico polonês Jan Łukasiewicz descreveu uma notação em que o operador vem antes dos operandos e os parênteses desaparecem. `+ 2 * 3 4` não precisa de regra de precedência porque a posição do operador já diz o que ele governa. A notação ficou conhecida como polonesa, e a versão com o operador depois dos operandos virou notação polonesa inversa, ou RPN."
+    },
+    {
+      "type": "paragraph",
+      "text": "Durante os anos 1950 e 1960, a [pilha](https://pt.wikipedia.org/wiki/Pilha_(inform%C3%A1tica)) virou mecanismo de máquina. O Burroughs B5000, entregue em 1964, era uma máquina de pilha de verdade: os operandos ficavam no topo, e a instrução consumia dali. Em 1961, Edsger Dijkstra descreveu o algoritmo de pátio de manobras, que transforma expressão infixa em posfixa com uma pilha de operadores e uma fila de saída."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [Hewlett-Packard](https://pt.wikipedia.org/wiki/Hewlett-Packard) levou a ideia ao bolso em 1972 com a HP-35. A escolha não foi estética: sem parênteses, sem tecla de igual e com quatro registradores de pilha, o hardware ficava menor e o cálculo ficava mais rápido. Quem usou a calculadora por um mês não voltava atrás, e a empresa manteve RPN em modelos por décadas."
+    },
+    {
+      "type": "paragraph",
+      "text": "A mesma estrutura reapareceu nas máquinas virtuais. O p-code do UCSD Pascal, em 1978, era executado por uma pilha. A [JVM](https://pt.wikipedia.org/wiki/Bytecode), em 1995, também. O CPython usa uma pilha de avaliação, e o WebAssembly idem. Toda vez que alguém precisa executar código portátil com um interpretador pequeno, a pilha aparece como a estrutura mais simples que funciona."
+    },
+    {
+      "type": "paragraph",
+      "text": "Este projeto fecha o campo porque junta as três peças que você viu separadas: o texto que precisa ser lido, o código intermediário que precisa ser gerado e a máquina que precisa executar. É o mesmo caminho do FORTRAN de 1957, reduzido ao tamanho de uma tarde."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/HP35_calculator_-_block_diagram_-_US_patent_4001569.png/1280px-HP35_calculator_-_block_diagram_-_US_patent_4001569.png",
+      "alt": "Diagrama de blocos da patente da HP-35, com teclado, circuito de controle e temporização, circuito aritmético e de registradores, três memórias ROM e mostrador",
+      "caption": "O diagrama da patente de 1977 mostra o circuito aritmético e de registradores. É ali que vivem as quatro posições de pilha que a calculadora expõe como X, Y, Z e T.",
+      "credit": "Dickinson et al., diagrama de blocos da HP-35, patente US 4.001.569, domínio público / public domain, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:HP35_calculator_-_block_diagram_-_US_patent_4001569.png"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: três estágios e uma pilha"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro estágio é o tokenizador. Ele lê o texto da esquerda para a direita e classifica cada pedaço: número, nome de variável, operador ou parêntese. O tokenizador não decide ordem nenhuma, e é por isso que ele é fácil de testar: a saída é uma lista de pedaços, sem interpretação."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo estágio é o compilador de expressão, e ele usa duas estruturas. A pilha de operadores guarda o que ainda não pode sair, e a lista de saída guarda a ordem final. A regra é a [precedência](https://pt.wikipedia.org/wiki/Express%C3%A3o_(computa%C3%A7%C3%A3o)): um operador só sai quando o que está no topo tem precedência maior ou igual, ou quando aparece um parêntese de fechamento. O resultado é a expressão em posfixa."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro estágio é o executor. Ele percorre a lista de [opcodes](https://pt.wikipedia.org/wiki/Bytecode) e mantém uma pilha de valores. `PUSH` empilha número, `LOAD` empilha o valor de uma variável, e `ADD`, `SUB`, `MUL` e `DIV` desempilham dois, operam e empilham o resultado. No fim, a pilha precisa ter exatamente um valor, e esse valor é a resposta."
+    },
+    {
+      "type": "paragraph",
+      "text": "As variáveis entram como um caso à parte. O compilador não sabe o valor de `x`, então emite `LOAD x`, e o executor resolve no ambiente recebido. Essa separação é o embrião de um ligador: o código gerado tem nomes pendentes, e quem executa precisa de uma tabela que resolva esses nomes antes de usar."
+    },
+    {
+      "type": "paragraph",
+      "text": "Os erros são parte do contrato. Parêntese aberto sem fechar precisa ser detectado na compilação, variável ausente precisa ser detectada na execução, divisão por zero precisa ser recusada em vez de devolver infinito, e pilha com menos de dois valores precisa acusar underflow. Um executor que devolve número em qualquer caso esconde o bug em vez de reportá-lo."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1924",
+          "title": "Łukasiewicz descreve a notação sem parênteses",
+          "text": "A posição do operador passa a carregar a informação que os parênteses carregavam, e a lógica ganha uma escrita linear."
+        },
+        {
+          "year": "1961",
+          "title": "Dijkstra descreve o pátio de manobras",
+          "text": "O algoritmo transforma infixa em posfixa com uma pilha de operadores, e vira a base de todo compilador de expressão."
+        },
+        {
+          "year": "1964",
+          "title": "O Burroughs B5000 chega com pilha em hardware",
+          "text": "Os operandos vivem no topo da pilha, e a instrução consome dali, o que simplifica o compilador e o próprio processador."
+        },
+        {
+          "year": "1972",
+          "title": "A HP-35 leva RPN ao bolso",
+          "text": "Quatro registradores de pilha, sem parênteses e sem tecla de igual, provam que a notação funciona para quem calcula todo dia."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: o projeto completo em menos de cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O código abaixo é o projeto inteiro. `tokenize` separa números, nomes, operadores e parênteses. `compile` percorre os tokens com a pilha de operadores e emite a lista de opcodes. `execStackVm` executa a lista com uma pilha de valores, e `calc` junta as duas pontas para você testar com uma chamada."
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare que `compile` não avalia nada. Ele só reordena e traduz, e é por isso que a mesma listagem pode rodar mil vezes com variáveis diferentes. Essa é a diferença entre compilar e interpretar que o bloco anterior discutiu, agora com código que você escreveu."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "const PRECEDENCE = { '+': 1, '-': 1, '*': 2, '/': 2 };\nconst OPCODE = { '+': 'ADD', '-': 'SUB', '*': 'MUL', '/': 'DIV' };\n\nfunction tokenize(src) {\n  const tokens = [];\n  let i = 0;\n  while (i < src.length) {\n    const c = src[i];\n    if (c === ' ') { i += 1; continue; }\n    if ('+-*/()'.includes(c)) { tokens.push(c); i += 1; continue; }\n    if (/\\d/.test(c)) {\n      let j = i;\n      while (j < src.length && /\\d/.test(src[j])) j += 1;\n      tokens.push(src.slice(i, j)); i = j; continue;\n    }\n    if (/[A-Za-z_]/.test(c)) {\n      let j = i;\n      while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j += 1;\n      tokens.push(src.slice(i, j)); i = j; continue;\n    }\n    return { error: 'unexpected character: ' + c };\n  }\n  return tokens.length ? tokens : { error: 'empty expression' };\n}\n\nfunction compile(src) {\n  const tokens = tokenize(src);\n  if (tokens.error) return tokens;\n  const code = [];\n  const ops = [];\n  for (const token of tokens) {\n    if (/^\\d+$/.test(token)) code.push({ op: 'PUSH', arg: Number(token) });\n    else if (/^[A-Za-z_]/.test(token)) code.push({ op: 'LOAD', arg: token });\n    else if (token === '(') ops.push(token);\n    else if (token === ')') {\n      while (ops.length && ops[ops.length - 1] !== '(') code.push({ op: OPCODE[ops.pop()] });\n      if (!ops.length) return { error: 'unbalanced parentheses' };\n      ops.pop();\n    } else {\n      while (ops.length && ops[ops.length - 1] !== '(' &&\n             PRECEDENCE[ops[ops.length - 1]] >= PRECEDENCE[token]) {\n        code.push({ op: OPCODE[ops.pop()] });\n      }\n      ops.push(token);\n    }\n  }\n  while (ops.length) {\n    const top = ops.pop();\n    if (top === '(') return { error: 'unbalanced parentheses' };\n    code.push({ op: OPCODE[top] });\n  }\n  return code.length ? code : { error: 'empty expression' };\n}\n\nfunction execStackVm(code, vars = {}) {\n  if (code.error) return code;\n  const stack = [];\n  for (const instr of code) {\n    if (instr.op === 'PUSH') stack.push(instr.arg);\n    else if (instr.op === 'LOAD') {\n      if (!(instr.arg in vars)) return { error: 'unknown variable: ' + instr.arg };\n      stack.push(vars[instr.arg]);\n    } else {\n      if (stack.length < 2) return { error: 'stack underflow' };\n      const b = stack.pop();\n      const a = stack.pop();\n      if (instr.op === 'ADD') stack.push(a + b);\n      else if (instr.op === 'SUB') stack.push(a - b);\n      else if (instr.op === 'MUL') stack.push(a * b);\n      else if (b === 0) return { error: 'division by zero' };\n      else stack.push(Math.trunc(a / b));\n    }\n  }\n  return stack.length === 1 ? stack[0] : { error: 'stack has ' + stack.length + ' values' };\n}\n\nfunction calc(src, vars = {}) {\n  return execStackVm(compile(src), vars);\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Com `calc('2 + 3 * 4')`, o compilador emite `PUSH 2`, `PUSH 3`, `PUSH 4`, `MUL`, `ADD`, e o executor devolve 14. Com `calc('(2 + 3) * 4')`, a listagem muda para `PUSH 2`, `PUSH 3`, `ADD`, `PUSH 4`, `MUL`, e o resultado é 20. A diferença entre as duas listagens é a posição do `ADD`, e essa posição carrega toda a precedência."
+    },
+    {
+      "type": "paragraph",
+      "text": "Com variáveis, `calc('x * (y + 1)', { x: 3, y: 4 })` emite `LOAD x`, `LOAD y`, `PUSH 1`, `ADD`, `MUL` e devolve 15. O compilador não sabia o valor de `x` nem de `y`, e o executor resolveu os dois nomes no ambiente. É o mesmo desenho de um [bytecode](https://pt.wikipedia.org/wiki/Bytecode) real, só que sem otimização e sem tipos."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: em toda máquina virtual"
+    },
+    {
+      "type": "paragraph",
+      "text": "A JVM executa bytecode com uma pilha de operandos e uma pilha de chamadas separada. O CPython faz o mesmo com uma pilha de avaliação e um laço de despacho em C. O WebAssembly é uma máquina de pilha projetada para ser validada e compilada rápido. Quando você abre um `.class` ou um `.wasm`, está olhando para o mesmo tipo de listagem que o seu `compile` gera, com muito mais opcodes."
+    },
+    {
+      "type": "paragraph",
+      "text": "A calculadora RPN sobrevive em nichos porque a interação é boa: quem calcula muito prefere empilhar sem parênteses. A lição de projeto é que a notação não é só para a máquina. Uma notação que dispensa parênteses reduz erro humano e reduz hardware, e essa combinação raramente aparece."
+    },
+    {
+      "type": "paragraph",
+      "text": "O projeto também explica por que a análise de expressão é o primeiro exercício de todo curso de compiladores. Ela tem todos os ingredientes em escala pequena: tokenização, precedência, estrutura de dados auxiliar, geração de código e execução. Quem entende esse caminho entende o esqueleto de um compilador de linguagem real, e reconhece o mesmo desenho em qualquer lugar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: onde a pilha mente"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é a divisão inteira. `7 / 2` devolve 3 neste projeto porque `Math.trunc` corta a parte fracionária, e isso muda o resultado quando a divisão aparece no meio de uma expressão. Em uma linguagem real, a escolha entre divisão inteira e real precisa estar na especificação, e não no humor do implementador."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Tratar `-` como operador unário sem regra própria quebra a compilação de `-3 + 4`, porque o sinal não tem operando à esquerda para consumir.",
+        "Ignorar o caso de parêntese desbalanceado faz o compilador devolver uma listagem plausível e o programa errar em silêncio.",
+        "Somar com `push` no lugar errado inverte a ordem em `SUB` e `DIV`, e o resultado só aparece errado em expressões não comutativas.",
+        "Confiar que a pilha termina com um valor sem checar deixa passar programas que empilham dois números e nenhum operador."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda é supor que a máquina de pilha é lenta por definição. O laço de despacho custa, mas a listagem é compacta e o interpretador fica pequeno. Medições sérias mostram máquinas de pilha competitivas quando o despacho é bem feito, e é por isso que JVM e WebAssembly existem em produção."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é confundir a ordem dos operandos com a ordem de leitura. Em `7 - 2`, o compilador empilha 7 e depois 2, e o executor desempilha 2 em `b` e 7 em `a`, calculando `a - b`. Trocar essa ordem produz `-5`, um erro que passa em todo teste com soma e multiplicação, porque essas duas operações são comutativas."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: `x * (y + 1)` com x igual a 3 e y igual a 4"
+    },
+    {
+      "type": "paragraph",
+      "text": "O tokenizador devolve `['x', '*', '(', 'y', '+', '1', ')']`. O compilador vê `x`, que é nome, e emite `LOAD x`. Vê `*`, empilha o operador. Vê `(`, empilha o parêntese. Vê `y`, emite `LOAD y`. Vê `+`, e como o topo é `(`, empilha o `+` sem despejar nada."
+    },
+    {
+      "type": "paragraph",
+      "text": "Vê `1`, emite `PUSH 1`. Vê `)`, e despeja operadores até o parêntese: sai `ADD`, e o parêntese é descartado. No fim, despeja o resto da pilha de operadores: sai `MUL`. A listagem final é `LOAD x`, `LOAD y`, `PUSH 1`, `ADD`, `MUL`, com cinco instruções e profundidade máxima 2."
+    },
+    {
+      "type": "paragraph",
+      "text": "O executor resolve `x` e `y` no ambiente, empilha 3 e 4, empilha 1, soma 4 e 1 e obtém 5, multiplica 3 por 5 e devolve 15. Se você trocar o ambiente para `{ x: 2, y: 0 }`, a mesma listagem devolve 2, porque a compilação não dependeu dos valores. Essa separação entre compilar e executar é o que faz a máquina de pilha valer a pena."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "notação polonesa inversa",
+          "text": "Forma de escrever a expressão com o operador depois dos operandos. Dispensa parênteses e casa com uma máquina de pilha, porque a ordem já está na sequência."
+        },
+        {
+          "term": "pilha",
+          "text": "Estrutura em que o último a entrar é o primeiro a sair. Guarda operandos, operadores pendentes e o resultado parcial de cada operação."
+        },
+        {
+          "term": "bytecode",
+          "text": "Sequência de opcodes de tamanho fixo que uma máquina virtual executa. É o produto do compilador neste projeto, e o formato de distribuição da JVM e do WebAssembly."
+        },
+        {
+          "term": "precedência",
+          "text": "Regra que decide qual operador age primeiro. Na compilação, ela vira a comparação entre o operador novo e o topo da pilha de operadores."
+        },
+        {
+          "term": "opcode",
+          "text": "Código numérico ou simbólico de uma instrução da máquina virtual. `PUSH`, `LOAD`, `ADD`, `SUB`, `MUL` e `DIV` são os seis deste projeto."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores: pessoas e instituições",
+      "items": [
+        {
+          "name": "Jan Łukasiewicz",
+          "years": "1878-1956",
+          "role": "Lógico e filósofo polonês",
+          "text": "Descreveu em 1924 a notação prefixa sem parênteses que leva o seu nome e que sustenta toda máquina de pilha."
+        },
+        {
+          "name": "Edsger Dijkstra",
+          "years": "1930-2002",
+          "role": "Cientista da computação neerlandês",
+          "text": "Descreveu o algoritmo de pátio de manobras, que transforma expressão infixa em posfixa com uma pilha de operadores."
+        },
+        {
+          "name": "Hewlett-Packard",
+          "years": "1939-",
+          "role": "Fabricante da HP-35",
+          "text": "Levou RPN ao bolso em 1972 e manteve a notação em calculadoras científicas por décadas, contra a convenção das concorrentes."
+        },
+        {
+          "name": "Burroughs Corporation",
+          "years": "1886-1986",
+          "role": "Fabricante do B5000",
+          "text": "Entregou em 1964 um computador cuja arquitetura era uma pilha em hardware, com instruções que consumiam operandos do topo."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "LÓGICA RPN - NOTAÇÃO POLONESA REVERSA | PROF. LUIZ CLÁUDIO AMADO",
+      "youtubeId": "Vp4Pzn6mWs4"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "Você construiu o caminho inteiro: texto vira token, token vira listagem, listagem vira pilha, pilha vira número. O mesmo desenho está na JVM, no CPython e no WebAssembly, com milhares de opcodes e otimizações que você ainda vai estudar. A diferença entre este projeto e uma máquina virtual de produção é escala, não natureza."
+    }
   ]
 }

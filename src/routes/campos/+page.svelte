@@ -36,11 +36,11 @@
     FIELDS.map((s) => [s.id, fieldBreakdown($progress, counts, s.blockIds)] as const)
   );
 
-  // Filtro de foco: quem chega vê 28 campos e não sabe por onde começar.
+  // Filtro de foco: quem chega vê 29 campos e não sabe por onde começar.
   // "Disponíveis agora" = abertos e ainda não concluídos; "Concluídos" = porta fechada.
   let filter: FieldFilter = 'all';
   // Parte (0–6) é a divisão narrativa da v3 e mora no próprio campo (FieldMeta.part):
-  // assim o filtro cobre os 28 campos inteiros, mesmo os blocos que ainda não têm
+  // assim o filtro cobre os 29 campos inteiros, mesmo os blocos que ainda não têm
   // `part` no sidecar v3.
   let part: number | null = null;
   $: partsPresent = partsInBlocks(FIELDS);
