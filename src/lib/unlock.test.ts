@@ -67,7 +67,9 @@ describe('modo dev (destrave do dono)', () => {
 
     expect(get(unlockAll)).toBe(false);
     // primeiro campo/primeiro bloco continuam abertos de verdade; o fim, não.
-    expect(isFieldOpenWithUnlock(blank, counts, 'c0')).toBe(isFieldOpen(blank, counts, 'c0'));
+    expect(isFieldOpenWithUnlock(blank, counts, 'aprender-a-aprender')).toBe(
+      isFieldOpen(blank, counts, 'aprender-a-aprender')
+    );
     expect(isBlockOpenWithUnlock(blank, counts, 'por-que-computar')).toBe(
       isBlockOpen(blank, counts, 'por-que-computar')
     );

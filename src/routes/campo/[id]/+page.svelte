@@ -4,7 +4,7 @@
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockDone, fieldBreakdown } from '$lib/progress';
   import { getBlock, resourceCounts } from '$lib/curriculum';
-  import { FIELDS, getField, fieldScore, fieldLabel, isFieldOpen, isFieldDone, isBlockOpen, unlockDependencies } from '$lib/fields';
+  import { FIELDS, LEGACY_FIELD_REDIRECTS, getField, fieldScore, fieldLabel, isFieldOpen, isFieldDone, isBlockOpen, unlockDependencies } from '$lib/fields';
   import { unlockAll } from '$lib/unlock';
   import ProgressBar from '$lib/components/ProgressBar.svelte';
   import ReviewUnlock from '$lib/components/ReviewUnlock.svelte';
@@ -13,6 +13,9 @@
   import { fieldGraphLinks } from '$lib/ladder';
 
   $: fieldId = $page.params.id ?? '';
+  // Campo aposentado na v3 (c0/c4/c4b): página de redirect estático, não 404.
+  $: legacy = LEGACY_FIELD_REDIRECTS[fieldId];
+  $: legacyDest = legacy ? `/campo/${legacy.to}` : '';
   $: field = getField(fieldId);
   $: idx = FIELDS.findIndex((s) => s.id === fieldId);
   $: counts = resourceCounts($locale);
@@ -64,10 +67,23 @@
 </script>
 
 <svelte:head>
-  <title>{docTitle}</title>
+  <title>{legacy ? ($locale === 'pt' ? 'Mudamos de endereço · Know Your CS' : 'We moved · Know Your CS') : docTitle}</title>
+  {#if legacy}
+    <meta http-equiv="refresh" content="0;url={legacyDest}" />
+    <link rel="canonical" href={legacyDest} />
+  {/if}
 </svelte:head>
 
-{#if field}
+{#if legacy}
+  <div class="max-w-xl mx-auto px-4 py-16 text-center">
+    <p class="text-sm text-stone-500">301 · {$locale === 'pt' ? 'este campo mudou de endereço' : 'this field moved'}</p>
+    <h1 class="serif text-2xl sm:text-3xl mt-3 font-bold">{legacyDest}</h1>
+    <p class="mt-3 text-sm leading-relaxed text-stone-700 dark:text-stone-300">{legacy.why[$locale]}</p>
+    <p class="mt-5">
+      <a href={legacyDest} class="font-semibold underline underline-offset-4">{legacyDest} →</a>
+    </p>
+  </div>
+{:else if field}
 
   <div class="max-w-6xl 2xl:max-w-[1800px] mx-auto px-4">
     {#if !open}
@@ -251,3 +267,5 @@
     {/if}
   </div>
 {/if}
+
+<svelte:window on:load={() => legacyDest && location.replace(legacyDest)} />

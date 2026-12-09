@@ -1,8 +1,8 @@
 <script lang="ts">
   import { locale, t, tt } from '$lib/i18n';
   import { progress, isBlockDone, isBlockFull, isBlockPartial, fieldBreakdown } from '$lib/progress';
-  import { getBlock, getOrderedBlocks, resourceCounts } from '$lib/curriculum';
-  import { fieldIdsInPart, partLabel, partsInBlocks } from '$lib/layers';
+  import { getBlock, resourceCounts } from '$lib/curriculum';
+  import { partLabel, partsInBlocks } from '$lib/layers';
   import {
     FIELDS,
     isFieldOpen,
@@ -36,16 +36,15 @@
     FIELDS.map((s) => [s.id, fieldBreakdown($progress, counts, s.blockIds)] as const)
   );
 
-  // Filtro de foco: quem chega vê 20 campos e não sabe por onde começar.
+  // Filtro de foco: quem chega vê 27 campos e não sabe por onde começar.
   // "Disponíveis agora" = abertos e ainda não concluídos; "Concluídos" = porta fechada.
   let filter: FieldFilter = 'all';
-  // Parte (0–6) é a divisão narrativa da v3: filtro leve, só quando o sidecar
-  // já marcou blocos. Sem `part` nos dados, a fileira de partes nem aparece.
+  // Parte (0–6) é a divisão narrativa da v3 e mora no próprio campo (FieldMeta.part):
+  // assim o filtro cobre os 27 campos inteiros, mesmo os blocos que ainda não têm
+  // `part` no sidecar v3.
   let part: number | null = null;
-  $: allSlim = getOrderedBlocks($locale).map((entry) => entry.block);
-  $: partsPresent = partsInBlocks(allSlim);
-  $: partById = Object.fromEntries(allSlim.map((block) => [block.id, block.part]));
-  $: partFields = part === null ? null : new Set(fieldIdsInPart(FIELDS, partById, part));
+  $: partsPresent = partsInBlocks(FIELDS);
+  $: partFields = part === null ? null : new Set(FIELDS.filter((f) => f.part === part).map((f) => f.id));
   $: partChips = partsPresent.map((p) => {
     const full = partLabel(p, $locale);
     return { p, full, name: full.split('· ')[1] ?? '' };

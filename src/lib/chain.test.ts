@@ -8,7 +8,7 @@ import type { Trilha } from './trilhas';
 
 function seg(id: string, bids: string[]) {
   return {
-    trilha: { id, fieldId: 'c0', blockIds: bids, from: 0, to: bids.length } as Trilha,
+    trilha: { id, fieldId: 'aprender-a-aprender', blockIds: bids, from: 0, to: bids.length } as Trilha,
     done: 0,
     total: bids.length
   };
@@ -52,7 +52,7 @@ describe('chain', () => {
     }
   });
 
-  it('os níveis costuram os 20 campos sem buraco nem repetição', () => {
+  it('os níveis costuram os 27 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);
     expect(new Set(ids).size).toBe(FIELDS.length);

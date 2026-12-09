@@ -32,22 +32,19 @@ export interface Trilha extends TrilhaRange {
 }
 
 export const TRILHAS: Record<string, TrilhaRange[]> = {
-  c0: [
-    { id: 'prologo', from: 0, to: 1, pt: { name: 'O porquê', tagline: 'Por que a computação existe e por que ela importa.' }, en: { name: 'The why', tagline: 'Why computing exists and why it matters.' } },
-    { id: 'mapa', from: 1, to: 2, pt: { name: 'Mapa dos marcos', tagline: 'Os marcos da história antes de entrar em cada um.' }, en: { name: 'Landmark map', tagline: 'The history landmarks before entering each one.' } },
-    { id: 'metodo', from: 2, to: 4, pt: { name: 'Método e leitura', tagline: 'Ritual de estudo e o inglês técnico que abre a documentação antes da bancada.' }, en: { name: 'Method and reading', tagline: 'Study ritual and the technical English that opens the docs before the workbench.' } },
-    { id: 'computacao', from: 4, to: 5, pt: { name: 'Computação', tagline: 'Problema, regra, algoritmo e abstração: o que significa calcular.' }, en: { name: 'Computation', tagline: 'Problem, rule, algorithm and abstraction: what calculating means.' } },
-    { id: 'aritmetica', from: 5, to: 6, pt: { name: 'Aritmética mínima', tagline: 'Estimativa, operação e unidade antes de automatizar a conta.' }, en: { name: 'Minimum arithmetic', tagline: 'Estimate, operation and unit before automating a calculation.' } },
-    { id: 'representacao', from: 6, to: 7, pt: { name: 'Representação', tagline: 'Bits, bytes e convenções: como o mundo vira algo que a máquina guarda.' }, en: { name: 'Representation', tagline: 'Bits, bytes and conventions: how the world becomes something a machine can store.' } },
-    { id: 'maquina', from: 7, to: 8, pt: { name: 'Anatomia da máquina', tagline: 'CPU, memória e I/O: as peças mínimas e a conversa entre elas.' }, en: { name: 'Machine anatomy', tagline: 'CPU, memory and I/O: the minimum parts and the conversation between them.' } },
-    { id: 'programa', from: 8, to: 9, pt: { name: 'Programa', tagline: 'Do algoritmo ao código-fonte, do texto parado ao processo observável.' }, en: { name: 'Programs', tagline: 'From algorithm to source code, from still text to observable process.' } },
-    { id: 'logica', from: 9, to: 10, pt: { name: 'Lógica de decisões', tagline: 'Condições, conectivos e tabelas para ler o comportamento do código.' }, en: { name: 'Decision logic', tagline: 'Conditions, connectives and tables for reading code behaviour.' } },
-    { id: 'pensamento', from: 10, to: 11, pt: { name: 'Pensamento computacional', tagline: 'Decomposição e pseudocódigo antes da sintaxe.' }, en: { name: 'Computational thinking', tagline: 'Decomposition and pseudocode before syntax.' } },
-    { id: 'bancada', from: 11, to: 13, pt: { name: 'Bancada', tagline: 'Editor e terminal montados e verificados no mesmo dia.' }, en: { name: 'Workbench', tagline: 'Editor and terminal assembled and verified on the same day.' } },
-    { id: 'git', from: 13, to: 14, pt: { name: 'Git essencial', tagline: 'Fotos do estado do trabalho e o ciclo que protege tudo.' }, en: { name: 'Essential Git', tagline: 'Snapshots of the work and the loop that protects it.' } },
-    { id: 'pesquisa', from: 14, to: 15, pt: { name: 'Pesquisa eficaz', tagline: 'Dúvida reproduzível, fonte primária e a pergunta que economiza tempo.' }, en: { name: 'Effective research', tagline: 'Reproducible doubt, primary source and the question that saves time.' } },
-    { id: 'comunidade', from: 15, to: 16, pt: { name: 'Comunidade', tagline: 'Pedir ajuda com contexto e contribuir com uma mudança pequena.' }, en: { name: 'Community', tagline: 'Ask for help with context and contribute a small change.' } },
-    { id: 'capstone', from: 16, to: 17, pt: { name: 'Primeiro repositório', tagline: 'Suas notas virando um repositório com história.' }, en: { name: 'First repository', tagline: 'Your notes becoming a repository with history.' } },
+  'aprender-a-aprender': [
+    { id: 'metodo', from: 0, to: 2, pt: { name: 'Método', tagline: 'Por que computar existe e como estudar sem se enganar.' }, en: { name: 'Method', tagline: 'Why computing exists and how to study without fooling yourself.' } },
+    { id: 'leitura', from: 2, to: 4, pt: { name: 'Leitura e pesquisa', tagline: 'Inglês técnico e pesquisa eficaz: ler a fonte antes de perguntar.' }, en: { name: 'Reading and research', tagline: 'Technical English and effective research: read the source before asking.' } },
+  ],
+  'contar-e-calcular': [
+    { id: 'computacao', from: 0, to: 2, pt: { name: 'O que é computar', tagline: 'Problema, regra e símbolo: computar antes de existir computador.' }, en: { name: 'What computing is', tagline: 'Problem, rule and symbol: computing before computers existed.' } },
+    { id: 'aritmetica', from: 2, to: 3, pt: { name: 'Aritmética mínima', tagline: 'Estimar, operar e conferir a conta antes de automatizar.' }, en: { name: 'Minimum arithmetic', tagline: 'Estimate, operate and check the arithmetic before automating it.' } },
+  ],
+  'logica-e-informacao': [
+    { id: 'logica', from: 0, to: 2, pt: { name: 'Lógica', tagline: 'Proposições, conectivos e a álgebra que vira circuito.' }, en: { name: 'Logic', tagline: 'Propositions, connectives and the algebra that becomes a circuit.' } },
+    { id: 'representacao', from: 2, to: 5, pt: { name: 'Representação', tagline: 'Códigos, bits e compressão: como o mundo vira algo que a máquina guarda.' }, en: { name: 'Representation', tagline: 'Codes, bits and compression: how the world becomes something a machine stores.' } },
+    { id: 'integridade', from: 5, to: 6, pt: { name: 'Integridade', tagline: 'Paridade e checksum: o bit que denuncia o próprio erro.' }, en: { name: 'Integrity', tagline: 'Parity and checksum: the bit that reports its own error.' } },
+    { id: 'programa', from: 6, to: 8, pt: { name: 'Programa', tagline: 'Do código-fonte ao processo observável, e o pseudocódigo antes da sintaxe.' }, en: { name: 'Programs', tagline: 'From source code to observable process, and pseudocode before syntax.' } },
   ],
   c1: [
     { id: 'grandezas', from: 0, to: 3, pt: { name: 'Grandezas', tagline: 'Comparar, crescer e resolver: fração, potência e letra.' }, en: { name: 'Magnitudes', tagline: 'Compare, grow and solve: fraction, power and letter.' } },
@@ -60,17 +57,37 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'custo', from: 13, to: 15, pt: { name: 'Custo do algoritmo', tagline: 'Big-O e recorrências: precificar antes de programar.' }, en: { name: 'Algorithm cost', tagline: 'Big-O and recurrences: pricing before programming.' } },
     { id: 'ferramentas', from: 15, to: 17, pt: { name: 'Álgebra linear e cálculo', tagline: 'Vetores, matrizes e derivadas: as ferramentas do aprendizado de máquina.' }, en: { name: 'Linear algebra and calculus', tagline: 'Vectors, matrices and derivatives: the tools of machine learning.' } },
   ],
+  'mapa-do-predio': [
+    { id: 'mapa', from: 0, to: 1, pt: { name: 'O mapa', tagline: 'A máquina inteira numa passada: peças, caminho e vocabulário.' }, en: { name: 'The map', tagline: 'The whole machine in one pass: parts, path and vocabulary.' } },
+  ],
+  'logica-digital': [
+    { id: 'fisica', from: 0, to: 2, pt: { name: 'Transistor e sinal', tagline: 'O componente que torna a computação pequena e o contínuo que vira discreto.' }, en: { name: 'Transistor and signal', tagline: 'The component that makes computing small and the continuous that becomes discrete.' } },
+    { id: 'portas', from: 2, to: 4, pt: { name: 'Portas e bits', tagline: 'Verdadeiro, falso e a convenção que guarda o sinal.' }, en: { name: 'Gates and bits', tagline: 'True, false and the convention that stores the sign.' } },
+    { id: 'aritmetica', from: 4, to: 7, pt: { name: 'Aritmética em portas', tagline: 'Somar, selecionar e calcular: o caminho até a ULA.' }, en: { name: 'Arithmetic in gates', tagline: 'Add, select and compute: the road to the ALU.' } },
+    { id: 'sequenciais', from: 7, to: 11, pt: { name: 'Circuitos sequenciais', tagline: 'Relógio, memória de 1 bit, registradores e RAM.' }, en: { name: 'Sequential circuits', tagline: 'Clock, 1-bit memory, registers and RAM.' } },
+    { id: 'representacao', from: 11, to: 13, pt: { name: 'Estado e ponto flutuante', tagline: 'Máquinas de estado e o formato que representa o real.' }, en: { name: 'State and floating point', tagline: 'State machines and the format that represents the real.' } },
+  ],
+  'programa-armazenado': [
+    { id: 'arquitetura', from: 0, to: 5, pt: { name: 'A máquina e o contrato', tagline: 'Do modelo armazenado à ISA, ao código de máquina e ao boot.' }, en: { name: 'The machine and the contract', tagline: 'From the stored-program model to the ISA, machine code and boot.' } },
+    { id: 'micro', from: 5, to: 8, pt: { name: 'Microarquitetura', tagline: 'Datapath, pipeline e o desvio que o cano não pode esperar.' }, en: { name: 'Microarchitecture', tagline: 'Datapath, pipeline and the branch the pipe cannot wait for.' } },
+    { id: 'desempenho', from: 8, to: 11, pt: { name: 'Memória e desempenho', tagline: 'Cache, vetores e a batalha das ISAs no mundo real.' }, en: { name: 'Memory and performance', tagline: 'Cache, vectors and the ISA battle in the real world.' } },
+  ],
+  'assembly-montador': [
+    { id: 'isa', from: 0, to: 2, pt: { name: 'Do mnemônico ao endereço', tagline: 'Assembly e modos de endereçamento: o contrato em palavras.' }, en: { name: 'From mnemonic to address', tagline: 'Assembly and addressing modes: the contract in words.' } },
+    { id: 'chamadas', from: 2, to: 4, pt: { name: 'Chamadas e exceções', tagline: 'Quadro de ativação, pilha e a porta do kernel.' }, en: { name: 'Calls and exceptions', tagline: 'Activation frame, stack and the kernel door.' } },
+  ],
+  'c-e-unix': [
+    { id: 'c', from: 0, to: 2, pt: { name: 'C: o endereço como linguagem', tagline: 'Ponteiros e structs: o programa passa a ver a memória.' }, en: { name: 'C: the address as a language', tagline: 'Pointers and structs: the program starts to see memory.' } },
+  ],
+  bancada: [
+    { id: 'terminal', from: 0, to: 1, pt: { name: 'Terminal e shell', tagline: 'Teclado, comando e pipe: a bancada ligada e verificada.' }, en: { name: 'Terminal and shell', tagline: 'Keyboard, command and pipe: the workbench switched on and checked.' } },
+    { id: 'toolchain', from: 1, to: 4, pt: { name: 'Toolchain', tagline: 'Ligação, build e depuração: do objeto ao executável medido.' }, en: { name: 'Toolchain', tagline: 'Linking, build and debugging: from object to measured executable.' } },
+    { id: 'ambiente', from: 4, to: 5, pt: { name: 'Ambiente', tagline: 'Editor, PATH e ambiente prontos para o primeiro Python.' }, en: { name: 'Environment', tagline: 'Editor, PATH and environment ready for the first Python.' } },
+  ],
   c2: [
     { id: 'lingua', from: 0, to: 4, pt: { name: 'A língua', tagline: 'Do pseudocódigo ao Python de verdade: guardar, decidir, repetir e decompor.' }, en: { name: 'The language', tagline: 'From pseudocode to real Python: store, decide, repeat and decompose.' } },
-    { id: 'dados', from: 4, to: 9, pt: { name: 'Os dados e o que pode dar errado', tagline: 'Coleções, arquivos, erro tratado, ambiente e prova: o programa vira ferramenta.' }, en: { name: 'Data and what can go wrong', tagline: 'Collections, files, handled errors, environment and proof: the program becomes a tool.' } },
-    { id: 'modelo', from: 9, to: 14, pt: { name: 'O modelo e as ferramentas', tagline: 'Classe, memória, iteração, regex e o projeto que fecha o campo.' }, en: { name: 'The model and the tools', tagline: 'Class, memory, iteration, regex and the project that closes the field.' } },
-  ],
-  c14: [
-    { id: 'frontend', from: 0, to: 3, pt: { name: 'Frontend: HTML, CSS, JS e React', tagline: 'A página parada, a página viva e a página em componentes.' }, en: { name: 'Frontend: HTML, CSS, JS and React', tagline: 'The static page, the living page and the component page.' } },
-    { id: 'servidor', from: 3, to: 5, pt: { name: 'Servidor: contrato e identidade', tagline: 'A API que responde e a sessão que diz quem chamou.' }, en: { name: 'Server: contract and identity', tagline: 'The API that answers and the session that says who called.' } },
-    { id: 'acessibilidade', from: 5, to: 6, pt: { name: 'Acessibilidade', tagline: 'Teclado, contraste e leitor de tela: a interface que todo corpo usa.' }, en: { name: 'Accessibility', tagline: 'Keyboard, contrast and screen reader: an interface every body can use.' } },
-    { id: 'containers', from: 6, to: 7, pt: { name: 'Docker e Compose', tagline: 'Da imagem ao multi-container: rodar igual em qualquer lugar.' }, en: { name: 'Docker and Compose', tagline: 'From image to multi-container: running the same anywhere.' } },
-    { id: 'publicar', from: 7, to: 8, pt: { name: 'Publicar', tagline: 'Do repositório ao domínio: o que só quebra em produção.' }, en: { name: 'Publishing', tagline: 'From repository to domain: what only breaks in production.' } },
+    { id: 'dados', from: 4, to: 8, pt: { name: 'Dados, memória e objetos', tagline: 'Coleções, identidade, tipos e objetos: o programa ganha modelo.' }, en: { name: 'Data, memory and objects', tagline: 'Collections, identity, types and objects: the program gains a model.' } },
+    { id: 'modelo', from: 8, to: 14, pt: { name: 'Arquivos, erro e projeto', tagline: 'Arquivo, erro tratado, ambiente, prova, regex e o projeto que fecha o campo.' }, en: { name: 'Files, errors and project', tagline: 'Files, handled errors, environment, proof, regex and the project that closes the field.' } },
   ],
   c3: [
     { id: 'lineares', from: 0, to: 2, pt: { name: 'Estruturas lineares', tagline: 'Array, lista ligada, pilha e fila: o formato que decide o preço de cada gesto.' }, en: { name: 'Linear structures', tagline: 'Array, linked list, stack and queue: the shape that decides the price of every gesture.' } },
@@ -81,31 +98,31 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'grafos', from: 11, to: 14, pt: { name: 'Grafos', tagline: 'Travessia, conjuntos disjuntos e caminhos: conexão que vira distância e ordem.' }, en: { name: 'Graphs', tagline: 'Traversal, disjoint sets and paths: connection that becomes distance and order.' } },
     { id: 'dp-limites', from: 14, to: 16, pt: { name: 'DP e problemas difíceis', tagline: 'Guardar subresultados e reconhecer o NP-difícil: o que resolve e o que se ataca na prática.' }, en: { name: 'DP and hard problems', tagline: 'Storing subresults and recognising NP-hard: what solves and what is attacked in practice.' } },
   ],
-  c4: [
-    { id: 'transistor', from: 0, to: 1, pt: { name: 'Transistor', tagline: 'O componente que torna a computação pequena, confiável e barata.' }, en: { name: 'Transistor', tagline: 'The component that made computing small, reliable and cheap.' } },
-    { id: 'sinais', from: 1, to: 2, pt: { name: 'Sinais', tagline: 'Do mundo analógico à amostragem: como o contínuo vira discreto.' }, en: { name: 'Signals', tagline: 'From the analog world to sampling: how the continuous becomes discrete.' } },
-    { id: 'booleana', from: 2, to: 4, pt: { name: 'Álgebra e portas', tagline: 'Verdadeiro, falso e as regras que viram circuito.' }, en: { name: 'Algebra and gates', tagline: 'True, false and the rules that become circuits.' } },
-    { id: 'dados', from: 4, to: 6, pt: { name: 'Bits e inteiros', tagline: 'Bits, bytes e complemento de 2: o preço de guardar o sinal.' }, en: { name: 'Bits and integers', tagline: 'Bits, bytes and two’s complement: the price of storing the sign.' } },
-    { id: 'aritmetica', from: 6, to: 9, pt: { name: 'Aritmética em portas', tagline: 'Somar, selecionar e calcular: o caminho até a ULA.' }, en: { name: 'Arithmetic in gates', tagline: 'Add, select and compute: the road to the ALU.' } },
-    { id: 'representacao', from: 9, to: 12, pt: { name: 'Reais, integridade e compressão', tagline: 'Ponto flutuante, paridade e o bit que ocupa menos espaço.' }, en: { name: 'Reals, integrity and compression', tagline: 'Floating point, parity and the bit that takes less space.' } },
-    { id: 'sequenciais', from: 12, to: 16, pt: { name: 'Circuitos sequenciais', tagline: 'Relógio, memória de 1 bit, registradores e RAM.' }, en: { name: 'Sequential circuits', tagline: 'Clock, 1-bit memory, registers and RAM.' } },
-    { id: 'computador', from: 16, to: 18, pt: { name: 'Do circuito ao computador', tagline: 'Máquinas de estado, HDL e a primeira CPU completa.' }, en: { name: 'From circuit to computer', tagline: 'State machines, HDL and the first complete CPU.' } },
+  c10: [
+    { id: 'linguagens', from: 0, to: 3, pt: { name: 'Linguagens formais', tagline: 'Do estado finito à fita: o que cada máquina reconhece.' }, en: { name: 'Formal languages', tagline: 'From finite state to tape: what each machine recognises.' } },
+    { id: 'limites', from: 3, to: 5, pt: { name: 'Limites e reduções', tagline: 'Onde a máquina para e como a dureza viaja entre problemas.' }, en: { name: 'Limits and reductions', tagline: 'Where the machine stops and how hardness travels between problems.' } },
+    { id: 'complexidade', from: 5, to: 8, pt: { name: 'Complexidade', tagline: 'P, NP e o preço de decidir, aproximar e sortear.' }, en: { name: 'Complexity', tagline: 'P, NP and the price of deciding, approximating and sampling.' } },
+    { id: 'logica', from: 8, to: 9, pt: { name: 'Lógica computacional', tagline: 'SAT, SMT e prova assistida por máquina.' }, en: { name: 'Computational logic', tagline: 'SAT, SMT and machine-checked proof.' } },
+    { id: 'informacao', from: 9, to: 10, pt: { name: 'Teoria da informação', tagline: 'Entropia, redundância e o limite da compressão.' }, en: { name: 'Information theory', tagline: 'Entropy, redundancy and the compression limit.' } },
   ],
-  c4b: [
-    { id: 'origem', from: 0, to: 1, pt: { name: 'A máquina e o contrato', tagline: 'Do modelo armazenado à ISA que separa software de hardware.' }, en: { name: 'The machine and the contract', tagline: 'From the stored-program model to the ISA that separates software from hardware.' } },
-    { id: 'isa', from: 1, to: 5, pt: { name: 'Do mnemônico ao endereço', tagline: 'Bits, assembly, modos de endereçamento: o contrato em três dialetos.' }, en: { name: 'From mnemonic to address', tagline: 'Bits, assembly, addressing modes: the contract in three dialects.' } },
-    { id: 'chamadas', from: 5, to: 8, pt: { name: 'Chamadas, exceções e C', tagline: 'Quadro de ativação, porta do kernel e a ponte de C.' }, en: { name: 'Calls, exceptions and C', tagline: 'Activation frame, kernel door and the C bridge.' } },
-    { id: 'toolchain', from: 8, to: 13, pt: { name: 'Toolchain', tagline: 'Structs, ligação, build e depuração: do objeto ao executável medido.' }, en: { name: 'Toolchain', tagline: 'Structs, linking, build and debugging: from object to measured executable.' } },
-    { id: 'micro', from: 13, to: 16, pt: { name: 'Microarquitetura', tagline: 'Datapath, pipeline e o desvio que o cano não pode esperar.' }, en: { name: 'Microarchitecture', tagline: 'Datapath, pipeline and the branch the pipe cannot wait for.' } },
-    { id: 'desempenho', from: 16, to: 18, pt: { name: 'Memória e desempenho', tagline: 'Cache, vetores, energia e a batalha das ISAs no mundo real.' }, en: { name: 'Memory and performance', tagline: 'Cache, vectors, energy and the ISA battle in the real world.' } },
+  c8: [
+    { id: 'traducao', from: 0, to: 3, pt: { name: 'Sintaxe, árvore e bytecode', tagline: 'Reconhecer, interpretar e executar símbolos.' }, en: { name: 'Syntax, tree and bytecode', tagline: 'Recognise, interpret and execute symbols.' } },
+    { id: 'runtime', from: 3, to: 5, pt: { name: 'Memória e compilação', tagline: 'Coletor de lixo e a esteira que traduz o programa inteiro.' }, en: { name: 'Memory and compilation', tagline: 'Garbage collector and the pipeline that translates the whole program.' } },
+    { id: 'tipos', from: 5, to: 7, pt: { name: 'Tipos e genericidade', tagline: 'O contrato que antecede a execução e o reuso sem herança.' }, en: { name: 'Types and genericity', tagline: 'The contract before execution and reuse without inheritance.' } },
+    { id: 'paradigmas', from: 7, to: 11, pt: { name: 'Paradigmas', tagline: 'Funcional, lógico e o erro como parte do desenho.' }, en: { name: 'Paradigms', tagline: 'Functional, logic and errors as part of the design.' } },
+    { id: 'ferramentas', from: 11, to: 14, pt: { name: 'Concorrência e ferramentas', tagline: 'Async, macros e o campo virando linter, LSP e DSL.' }, en: { name: 'Concurrency and tools', tagline: 'Async, macros and the field becoming a linter, LSP and DSL.' } },
   ],
   c5: [
-    { id: 'boot', from: 0, to: 2, pt: { name: 'Boot e chamadas de sistema', tagline: 'Do botão ligado à porta do kernel: firmware, bootloader e syscalls.' }, en: { name: 'Boot and system calls', tagline: 'From power button to kernel door: firmware, bootloader and syscalls.' } },
-    { id: 'processos', from: 2, to: 6, pt: { name: 'Processos e escalonamento', tagline: 'Criar, copiar, escalar e conversar: o processo como unidade de trabalho.' }, en: { name: 'Processes and scheduling', tagline: 'Create, copy, schedule and talk: the process as the unit of work.' } },
-    { id: 'memoria', from: 6, to: 11, pt: { name: 'Memória virtual', tagline: 'Endereço, página, TLB, arquivo mapeado e malloc: a escada da tradução.' }, en: { name: 'Virtual memory', tagline: 'Address, page, TLB, mapped file and malloc: the translation ladder.' } },
-    { id: 'concorrencia', from: 11, to: 14, pt: { name: 'Concorrência', tagline: 'Threads, locks e deadlock: dividir a CPU sem embaralhar os dados.' }, en: { name: 'Concurrency', tagline: 'Threads, locks and deadlock: sharing the CPU without scrambling data.' } },
-    { id: 'dispositivos', from: 14, to: 16, pt: { name: 'Dispositivos e arquivos', tagline: 'Drivers, discos, journaling e permissões: o que sobrevive à queda.' }, en: { name: 'Devices and files', tagline: 'Drivers, disks, journaling and permissions: what survives a crash.' } },
-    { id: 'sistema', from: 16, to: 18, pt: { name: 'Containers e operação', tagline: 'Namespaces, cgroups e o plantão: empacotar, observar e diagnosticar.' }, en: { name: 'Containers and operations', tagline: 'Namespaces, cgroups and the on-call shift: package, observe, diagnose.' } },
+    { id: 'chamadas', from: 0, to: 1, pt: { name: 'Chamadas de sistema', tagline: 'A porta do kernel: pedir ao sistema o que o programa não faz sozinho.' }, en: { name: 'System calls', tagline: 'The kernel door: asking the system for what a program cannot do alone.' } },
+    { id: 'processos', from: 1, to: 5, pt: { name: 'Processos e escalonamento', tagline: 'Criar, copiar, escalar e conversar: o processo como unidade de trabalho.' }, en: { name: 'Processes and scheduling', tagline: 'Create, copy, schedule and talk: the process as the unit of work.' } },
+    { id: 'memoria', from: 5, to: 10, pt: { name: 'Memória virtual', tagline: 'Endereço, página, TLB, arquivo mapeado e malloc: a escada da tradução.' }, en: { name: 'Virtual memory', tagline: 'Address, page, TLB, mapped file and malloc: the translation ladder.' } },
+    { id: 'concorrencia', from: 10, to: 13, pt: { name: 'Concorrência', tagline: 'Threads, locks e deadlock: dividir a CPU sem embaralhar os dados.' }, en: { name: 'Concurrency', tagline: 'Threads, locks and deadlock: sharing the CPU without scrambling data.' } },
+    { id: 'dispositivos', from: 13, to: 15, pt: { name: 'Dispositivos e arquivos', tagline: 'Drivers, discos, journaling e permissões: o que sobrevive à queda.' }, en: { name: 'Devices and files', tagline: 'Drivers, disks, journaling and permissions: what survives a crash.' } },
+    { id: 'operacao', from: 15, to: 16, pt: { name: 'Operação', tagline: 'O plantão: observar, diagnosticar e administrar o Linux.' }, en: { name: 'Operations', tagline: 'The on-call shift: observe, diagnose and administer Linux.' } },
+  ],
+  'controle-versao': [
+    { id: 'git', from: 0, to: 2, pt: { name: 'Git essencial e em equipe', tagline: 'Do primeiro commit ao histórico como ferramenta de time.' }, en: { name: 'Essential and team Git', tagline: 'From the first commit to history as a team tool.' } },
+    { id: 'comunidade', from: 2, to: 4, pt: { name: 'Comunidade e repositório', tagline: 'Pedir ajuda com contexto e as notas virando repositório.' }, en: { name: 'Community and repository', tagline: 'Ask for help with context and turn notes into a repository.' } },
   ],
   c6: [
     { id: 'mapa', from: 0, to: 2, pt: { name: 'O mapa e o fio', tagline: 'Camadas, sinais, frames e o começo do caminho.' }, en: { name: 'The map and the wire', tagline: 'Layers, signals, frames and the start of the path.' } },
@@ -124,33 +141,6 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'replicacao', from: 10, to: 11, pt: { name: 'Replicação e backup', tagline: 'Cópia, atraso, failover e restauração no ponto certo do tempo.' }, en: { name: 'Replication and backup', tagline: 'Copies, lag, failover and restoring at the right point in time.' } },
     { id: 'dados', from: 11, to: 12, pt: { name: 'Engenharia de dados', tagline: 'OLAP, Parquet, ETL/ELT e warehouse: o dado saindo do operacional para a análise.' }, en: { name: 'Data engineering', tagline: 'OLAP, Parquet, ETL/ELT and warehouse: data leaving operations for analysis.' } },
   ],
-  c8: [
-    { id: 'traducao', from: 0, to: 3, pt: { name: 'Sintaxe, árvore e bytecode', tagline: 'Reconhecer, interpretar e executar símbolos.' }, en: { name: 'Syntax, tree and bytecode', tagline: 'Recognise, interpret and execute symbols.' } },
-    { id: 'runtime', from: 3, to: 5, pt: { name: 'Memória e compilação', tagline: 'Coletor de lixo e a esteira que traduz o programa inteiro.' }, en: { name: 'Memory and compilation', tagline: 'Garbage collector and the pipeline that translates the whole program.' } },
-    { id: 'tipos', from: 5, to: 7, pt: { name: 'Tipos e genericidade', tagline: 'O contrato que antecede a execução e o reuso sem herança.' }, en: { name: 'Types and genericity', tagline: 'The contract before execution and reuse without inheritance.' } },
-    { id: 'paradigmas', from: 7, to: 11, pt: { name: 'Paradigmas', tagline: 'Funcional, lógico e o erro como parte do desenho.' }, en: { name: 'Paradigms', tagline: 'Functional, logic and errors as part of the design.' } },
-    { id: 'ferramentas', from: 11, to: 14, pt: { name: 'Concorrência e ferramentas', tagline: 'Async, macros e o campo virando linter, LSP e DSL.' }, en: { name: 'Concurrency and tools', tagline: 'Async, macros and the field becoming a linter, LSP and DSL.' } },
-  ],
-  c9: [
-    { id: 'git', from: 0, to: 1, pt: { name: 'Git', tagline: 'O histórico como ferramenta de time: ramificar, reescrever com regra e achar a regressão.' }, en: { name: 'Git', tagline: 'History as a team tool: branch, rewrite by the rule and locate the regression.' } },
-    { id: 'qualidade', from: 1, to: 5, pt: { name: 'Qualidade', tagline: 'Código legível, refatoração segura, padrões com contexto e testes que pegam defeito.' }, en: { name: 'Quality', tagline: 'Readable code, safe refactoring, patterns with context and tests that catch defects.' } },
-    { id: 'arquitetura', from: 5, to: 10, pt: { name: 'Arquitetura e integração', tagline: 'Fronteiras, contratos de API, cache, eventos e desenho de sistema sob escala.' }, en: { name: 'Architecture and integration', tagline: 'Boundaries, API contracts, cache, events and system design under scale.' } },
-    { id: 'entrega', from: 10, to: 12, pt: { name: 'Entrega e operação', tagline: 'Pipeline, canário, flags e a operação que mede o que o usuário sente.' }, en: { name: 'Delivery and operations', tagline: 'Pipeline, canary, flags and the operation that measures what the user feels.' } },
-  ],
-  c10: [
-    { id: 'linguagens', from: 0, to: 3, pt: { name: 'Linguagens formais', tagline: 'Do estado finito à fita: o que cada máquina reconhece.' }, en: { name: 'Formal languages', tagline: 'From finite state to tape: what each machine recognises.' } },
-    { id: 'limites', from: 3, to: 5, pt: { name: 'Limites e reduções', tagline: 'Onde a máquina para e como a dureza viaja entre problemas.' }, en: { name: 'Limits and reductions', tagline: 'Where the machine stops and how hardness travels between problems.' } },
-    { id: 'complexidade', from: 5, to: 8, pt: { name: 'Complexidade', tagline: 'P, NP e o preço de decidir, aproximar e sortear.' }, en: { name: 'Complexity', tagline: 'P, NP and the price of deciding, approximating and sampling.' } },
-    { id: 'logica', from: 8, to: 9, pt: { name: 'Lógica computacional', tagline: 'SAT, SMT e prova assistida por máquina.' }, en: { name: 'Computational logic', tagline: 'SAT, SMT and machine-checked proof.' } },
-    { id: 'informacao', from: 9, to: 10, pt: { name: 'Teoria da informação', tagline: 'Entropia, redundância e o limite da compressão.' }, en: { name: 'Information theory', tagline: 'Entropy, redundancy and the compression limit.' } },
-  ],
-  c11: [
-    { id: 'fundamentos', from: 0, to: 2, pt: { name: 'Fundamentos distribuídos', tagline: 'Por que distribuir, falha parcial e o tempo que mente.' }, en: { name: 'Distributed foundations', tagline: 'Why distribute, partial failure and the clock that lies.' } },
-    { id: 'replicacao', from: 2, to: 5, pt: { name: 'Réplica, partição e consistência', tagline: 'Líder, quórum, anel e a escolha durante a partição.' }, en: { name: 'Replica, partition and consistency', tagline: 'Leader, quorum, ring and the choice during a partition.' } },
-    { id: 'consenso', from: 5, to: 7, pt: { name: 'Consenso e transações', tagline: 'Maioria, termo, 2PC, saga e compensação.' }, en: { name: 'Consensus and transactions', tagline: 'Majority, term, 2PC, saga and compensation.' } },
-    { id: 'dados', from: 7, to: 9, pt: { name: 'Armazenamento e fluxo', tagline: 'Chunks, objetos, partições e offsets do log.' }, en: { name: 'Storage and streaming', tagline: 'Chunks, objects, partitions and log offsets.' } },
-    { id: 'resiliencia', from: 9, to: 12, pt: { name: 'Resiliência e fechamento', tagline: 'Retry, caos, SLO e o key-value store do capstone.' }, en: { name: 'Resilience and closure', tagline: 'Retry, chaos, SLO and the capstone key-value store.' } },
-  ],
   c12: [
     { id: 'fundamentos', from: 0, to: 1, pt: { name: 'Fundamentos', tagline: 'O vocabulário da segurança: ameaça, risco e defesa em camadas.' }, en: { name: 'Foundations', tagline: 'The vocabulary of security: threat, risk and defence in layers.' } },
     { id: 'cripto', from: 1, to: 3, pt: { name: 'Criptografia', tagline: 'Simétrica, chave pública e TLS: cifrar, assinar e provar identidade.' }, en: { name: 'Cryptography', tagline: 'Symmetric, public key and TLS: encrypting, signing and proving identity.' } },
@@ -162,6 +152,30 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'pentest', from: 8, to: 9, pt: { name: 'Pentest e red team', tagline: 'Atacar por contrato, com metodologia e relatório.' }, en: { name: 'Pentest and red team', tagline: 'Attacking under contract, with method and report.' } },
     { id: 'privacidade', from: 9, to: 10, pt: { name: 'Privacidade e LGPD', tagline: 'Dado pessoal como decisão de produto, não rodapé jurídico.' }, en: { name: 'Privacy and LGPD', tagline: 'Personal data as a product decision, not a legal footnote.' } },
   ],
+  c9: [
+    { id: 'qualidade', from: 0, to: 4, pt: { name: 'Qualidade', tagline: 'Código legível, refatoração segura, padrões com contexto e testes que pegam defeito.' }, en: { name: 'Quality', tagline: 'Readable code, safe refactoring, patterns with context and tests that catch defects.' } },
+    { id: 'arquitetura', from: 4, to: 9, pt: { name: 'Arquitetura e integração', tagline: 'Fronteiras, contratos de API, cache, eventos e desenho de sistema sob escala.' }, en: { name: 'Architecture and integration', tagline: 'Boundaries, API contracts, cache, events and system design under scale.' } },
+    { id: 'entrega', from: 9, to: 11, pt: { name: 'Entrega e operação', tagline: 'Pipeline, canário, flags e a operação que mede o que o usuário sente.' }, en: { name: 'Delivery and operations', tagline: 'Pipeline, canary, flags and the operation that measures what the user feels.' } },
+  ],
+  c14: [
+    { id: 'frontend', from: 0, to: 3, pt: { name: 'Frontend: HTML, CSS, JS e React', tagline: 'A página parada, a página viva e a página em componentes.' }, en: { name: 'Frontend: HTML, CSS, JS and React', tagline: 'The static page, the living page and the component page.' } },
+    { id: 'servidor', from: 3, to: 5, pt: { name: 'Servidor: contrato e identidade', tagline: 'A API que responde e a sessão que diz quem chamou.' }, en: { name: 'Server: contract and identity', tagline: 'The API that answers and the session that says who called.' } },
+    { id: 'acessibilidade', from: 5, to: 6, pt: { name: 'Acessibilidade', tagline: 'Teclado, contraste e leitor de tela: a interface que todo corpo usa.' }, en: { name: 'Accessibility', tagline: 'Keyboard, contrast and screen reader: an interface every body can use.' } },
+    { id: 'publicar', from: 6, to: 7, pt: { name: 'Publicar', tagline: 'Do repositório ao domínio: o que só quebra em produção.' }, en: { name: 'Publishing', tagline: 'From repository to domain: what only breaks in production.' } },
+  ],
+  c11: [
+    { id: 'fundamentos', from: 0, to: 2, pt: { name: 'Fundamentos distribuídos', tagline: 'Por que distribuir, falha parcial e o tempo que mente.' }, en: { name: 'Distributed foundations', tagline: 'Why distribute, partial failure and the clock that lies.' } },
+    { id: 'replicacao', from: 2, to: 5, pt: { name: 'Réplica, partição e consistência', tagline: 'Líder, quórum, anel e a escolha durante a partição.' }, en: { name: 'Replica, partition and consistency', tagline: 'Leader, quorum, ring and the choice during a partition.' } },
+    { id: 'consenso', from: 5, to: 7, pt: { name: 'Consenso e transações', tagline: 'Maioria, termo, 2PC, saga e compensação.' }, en: { name: 'Consensus and transactions', tagline: 'Majority, term, 2PC, saga and compensation.' } },
+    { id: 'dados', from: 7, to: 9, pt: { name: 'Armazenamento e fluxo', tagline: 'Chunks, objetos, partições e offsets do log.' }, en: { name: 'Storage and streaming', tagline: 'Chunks, objects, partitions and log offsets.' } },
+    { id: 'resiliencia', from: 9, to: 12, pt: { name: 'Resiliência e fechamento', tagline: 'Retry, caos, SLO e o key-value store do capstone.' }, en: { name: 'Resilience and closure', tagline: 'Retry, chaos, SLO and the capstone key-value store.' } },
+  ],
+  c16: [
+    { id: 'containers', from: 0, to: 2, pt: { name: 'Virtualização e containers', tagline: 'Namespace, cgroup e imagem: da máquina inteira ao processo isolado.' }, en: { name: 'Virtualization and containers', tagline: 'Namespace, cgroup and image: from the whole machine to the isolated process.' } },
+    { id: 'devops', from: 2, to: 4, pt: { name: 'Containers em produção e Kubernetes', tagline: 'Imagem enxuta, runtime e o cluster que agenda o que o CI empacotou.' }, en: { name: 'Containers in production and Kubernetes', tagline: 'Lean image, runtime and the cluster that schedules what CI packed.' } },
+    { id: 'nuvem', from: 4, to: 7, pt: { name: 'Nuvem como código', tagline: 'Terraform, AWS e multi-região: infraestrutura declarada.' }, en: { name: 'Cloud as code', tagline: 'Terraform, AWS and multi-region: declared infrastructure.' } },
+    { id: 'producao', from: 7, to: 8, pt: { name: 'Plataforma de produção', tagline: 'GitOps, malha de serviço e orçamento de erro: a plataforma que fecha o campo.' }, en: { name: 'Production platform', tagline: 'GitOps, service mesh and error budget: the platform that closes the field.' } },
+  ],
   c13: [
     { id: 'mapa', from: 0, to: 1, pt: { name: 'IA: o mapa', tagline: 'O que é aprendizado de máquina e o que ele não é.' }, en: { name: 'AI: the map', tagline: 'What machine learning is and what it is not.' } },
     { id: 'fundamentos', from: 1, to: 5, pt: { name: 'Fundamentos', tagline: 'Features, regressão, árvores e probabilidade: medir antes de complicar.' }, en: { name: 'Foundations', tagline: 'Features, regression, trees and probability: measure before complicating.' } },
@@ -169,11 +183,6 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'linguagem', from: 8, to: 11, pt: { name: 'Linguagem', tagline: 'Do token ao Transformer: embeddings, atenção e pré-treino.' }, en: { name: 'Language', tagline: 'From token to Transformer: embeddings, attention and pretraining.' } },
     { id: 'llms', from: 11, to: 13, pt: { name: 'LLMs em prática', tagline: 'Ajuste fino, alinhamento e RAG com avaliação.' }, en: { name: 'LLMs in practice', tagline: 'Fine-tuning, alignment and RAG with evaluation.' } },
     { id: 'producao', from: 13, to: 14, pt: { name: 'Produção', tagline: 'Agentes, segurança e MLOps: a promessa que sobrevive ao lançamento.' }, en: { name: 'Production', tagline: 'Agents, security and MLOps: the promise that survives launch.' } },
-  ],
-  c16: [
-    { id: 'devops', from: 0, to: 2, pt: { name: 'Containers e Kubernetes', tagline: 'Imagem enxuta, runtime e o cluster que agenda o que o CI empacotou.' }, en: { name: 'Containers and Kubernetes', tagline: 'Lean image, runtime and the cluster that schedules what CI packed.' } },
-    { id: 'nuvem', from: 2, to: 5, pt: { name: 'Nuvem como código', tagline: 'Terraform, AWS e multi-região: infraestrutura declarada.' }, en: { name: 'Cloud as code', tagline: 'Terraform, AWS and multi-region: declared infrastructure.' } },
-    { id: 'producao', from: 5, to: 6, pt: { name: 'Plataforma de produção', tagline: 'GitOps, malha de serviço e orçamento de erro: a plataforma que fecha o campo.' }, en: { name: 'Production platform', tagline: 'GitOps, service mesh and error budget: the platform that closes the field.' } },
   ],
   c18: [
     { id: 'arquitetura', from: 0, to: 1, pt: { name: 'Arquitetura da GPU', tagline: 'SMs, warps e a hierarquia de memória antes de qualquer kernel.' }, en: { name: 'GPU architecture', tagline: 'SMs, warps and the memory hierarchy before any kernel.' } },

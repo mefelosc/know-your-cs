@@ -29,11 +29,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'O que é o Know Your CS?', en: 'What is Know Your CS?' },
     a: {
       pt: [
-        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **20 campos** e **250 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs e gráficos.',
+        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **27 campos** e **250 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs e gráficos.',
         'Cada bloco é um verbete de estudo (com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar) fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
       ],
       en: [
-        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **20 fields** and **250 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs and graphics.',
+        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **27 fields** and **250 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs and graphics.',
         'Each block is a study article (history, explanation, key terms, practice, one video and sources to go deeper) closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
       ]
     }
@@ -85,11 +85,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Preciso saber programar (ou matemática) antes de começar?', en: 'Do I need to know programming or math before starting?' },
     a: {
       pt: [
-        'Não. A jornada começa numa rampa pré-código: mapa, representação, aritmética, máquina, programa como conceito, terminal, lógica, Git básico e pesquisa. O primeiro bloco é [História da computação](/bloco/historia-da-computacao); Python, depuração e testes entram no [Campo 2](/campo/c2), depois da rampa.',
+        'Não. A jornada começa numa rampa pré-código: mapa, representação, aritmética, máquina, programa como conceito, terminal, lógica, Git básico e pesquisa. O primeiro bloco é [Por que computar](/bloco/por-que-computar); o C entra no [Campo 8](/campo/c-e-unix), a bancada no [Campo 9](/campo/bancada) e Python, depuração e testes no [Campo 10](/campo/c2).',
         'A matemática do Campo 1 pode correr em paralelo desde o início. Ela sustenta algoritmos e teoria, mas não é porteira para entender um primeiro programa.'
       ],
       en: [
-        'No. The journey starts with a pre-code ramp: map, representation, arithmetic, machine, program as a concept, terminal, logic, basic Git and research. The first block is [History of computing](/bloco/historia-da-computacao); Python, debugging and tests enter [Field 2](/campo/c2) after the ramp.',
+        'No. The journey starts with a pre-code ramp: map, representation, arithmetic, machine, program as a concept, terminal, logic, basic Git and research. The first block is [Why compute](/bloco/por-que-computar); C enters [Field 8](/campo/c-e-unix), the workbench [Field 9](/campo/bancada) and Python, debugging and tests [Field 10](/campo/c2).',
         'Field 1 mathematics may run in parallel from the start. It underpins algorithms and theory, but it is not the gate for understanding a first program.'
       ]
     }
@@ -99,11 +99,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Como o conteúdo está organizado?', en: 'How is the content organised?' },
     a: {
       pt: [
-        'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Matemática, Programação, Sistemas digitais, Arquitetura, Sistemas operacionais, Redes, Banco de dados, Linguagens e compiladores, Teoria da computação, Engenharia de software, Distribuídos, Segurança, Web, Cloud e infraestrutura, IA, GPUs, gráficos e outras). O bloco é a unidade de estudo.',
+        'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Aprender a aprender, Contar e calcular, Lógica e informação, Matemática, O mapa, Lógica digital, Programa armazenado, Assembly, C e Unix, A bancada, Programação, Algoritmos, Teoria, Linguagens, Sistemas operacionais, Controle de versão, Redes, Bancos de dados, Segurança, Engenharia, Web, Distribuídos, Cloud, IA, GPUs, Gráficos e Fechamento). O bloco é a unidade de estudo.',
         'Dentro de um bloco a ordem é sempre a mesma: o problema, a resposta, o conceito, os termos-chave, a prática e o aprofundamento, mais a auto-checagem e o quiz.'
       ],
       en: [
-        'In three levels: **Journey › field › block**. A field is an area of knowledge (Math, Programming, Digital systems, Architecture, Operating systems, Networking, Databases, Languages and compilers, Theory of computation, Software engineering, Distributed systems, Security, Web, Cloud and infrastructure, AI, GPUs, graphics and others). A block is the unit of study.',
+        'In three levels: **Journey › field › block**. A field is an area of knowledge (Learning how to learn, Counting and calculating, Logic and information, Mathematics, The map, Digital logic, Stored-program computer, Assembly, C and Unix, The workbench, Programming, Algorithms, Theory, Languages, Operating systems, Version control, Networks, Databases, Security, Engineering, Web, Distributed systems, Cloud, AI, GPUs, Graphics and Closing). A block is the unit of study.',
         'Inside a block the order never changes: the problem, the answer, the concept, the key terms, practice and going deeper, plus a self-check and the quiz.'
       ]
     }

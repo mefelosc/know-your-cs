@@ -1,5 +1,6 @@
 import { isBlockDone } from './progress';
 import type { ProgressState } from './types';
+import type { LevelId } from './curriculum';
 
 export interface FieldText {
   name: string;
@@ -20,6 +21,10 @@ export interface FieldCover {
 
 export interface FieldMeta {
   id: string;
+  /** Parte da Jornada (0–6): divisão narrativa v3. O filtro de Partes de /campos lê daqui. */
+  part: number;
+  /** Degrau do atlas: intro (alicerce) → core (obrigatório) → avancado (eletivas). */
+  level: LevelId;
   /** Papel na lei de pré-requisitos (docs/pre-requisitos.md): rampa = entrada,
    * final = fechamento. Campos sem papel participam da escada de faixas (P7). */
   papel?: 'rampa' | 'final';
@@ -28,6 +33,8 @@ export interface FieldMeta {
    * Ausente = fallback linear (campo anterior da lista). */
   unlockAfter?: string[];
   blockIds: string[];
+  /** Ícone do campo na vitrine e no catálogo (emoji, um por campo). */
+  icon: string;
   pt: FieldText;
   en: FieldText;
   /** Capa do briefing (paridade pt/en; só Commons domínio público). */
@@ -35,74 +42,119 @@ export interface FieldMeta {
 }
 
 /**
- * Trilho de CAMPOS: os blocos agrupados em 20 campos (C0 Pré-requisitos →
- * C15 Fluência) exibidos como identidade principal da jornada — sem numeração
- * global "20/250" como rótulo.
- * Campo abre com as dependências de `unlockAfter` 100% concluídas (cadeado
- * entre campos; dentro do campo e nos blocos, ordem segue sugestão, bloco com
- * cadeado no anterior). Matemática (C1) corre em paralelo desde o início:
- * Programação (C2) depende de C0, não de C1.
- * 2026-09-10: campos que não eram áreas viraram blocos das suas áreas (c16→c9/c12,
- * c17→c11/c14); blocos de lógica/sistemas que estavam em C1/C2 foram para C4, que
- * se dividiu em "Sistemas digitais" (C4) e "Arquitetura e organização" (C4b).
- * 2026-09-10 (2): C18–C21 (GPU, ML clássico, NLP/LLMs, IA em produção) viraram blocos
- * de C13 — a área de IA deixou de ser 5 campos. Ids seguem estáveis; a numeração
- * exibida é sequencial na ordem da jornada.
- * 2026-09-10 (3): "Aplicações web" sobe para depois de Programação (era o penúltimo
- * campo ensinando HTML/CSS/JS); nuvem/infra vai para Distribuídos, que já era o campo
- * de nuvem distribuída.
- * 2026-12-07 (bottom-up macro): Teoria sobe para antes de Engenharia (autômatos vêm
- * de Linguagens); Web volta a ser eletiva (depois de Segurança); nuvem/infra sai de
- * Distribuídos para o campo próprio C16 "Cloud e Infraestrutura"; GPU/CUDA saem de IA
- * para o campo próprio C18 "Computação Paralela e GPUs"; toolchain/ELF vai de
- * Linguagens para Arquitetura, e coleta de lixo de SO para Linguagens. As eletivas
- * (C14, C16, C13, C18, C17, C15) abrem todas ao fechar Segurança (C12).
- * 2026-12-08 (fase 5C): C17 "Gráficos e interação" entra entre GPU (C18) e
- * Fluência (C15); o antigo "Campo 18 — Fluência" passa a Campo 19.
- * 2026-12-08 (fase 7A, escada estrita bottom-up): Hardware antes de Algoritmos
- * (C4 = Campo 3, C4b = Campo 4, C3 = Campo 5); Teoria antes de Linguagens
- * (C10 = Campo 7, C8 = Campo 8); Redes e Bancos depois de Teoria (C6 = Campo 9,
- * C7 = Campo 10); Engenharia em Campo 11. A escada real de `unlockAfter`:
- * c4←c2, c4b←c4, c3←c2+c4b, c5←c4b+c3, c10←c3, c8←c5+c10, c6←c5,
- * c7←c3+c5+c6, c9←c7+c8, c11←c6+c7+c9, c12←c6+c11.
+ * Trilho de CAMPOS: os blocos agrupados em 27 campos ativos (B0 da v3) exibidos
+ * como identidade principal da jornada — sem numeração global "27/250" como rótulo.
+ * Campo abre com as dependências de `unlockAfter` 100% concluídas (cadeado entre
+ * campos; dentro do campo e nos blocos, ordem segue sugestão, bloco com cadeado no
+ * anterior). Matemática (c1) corre em paralelo desde o início.
+ *
+ * Histórico: C0 pré-requisitos, C4 sistemas digitais e C4b arquitetura dividiram-se
+ * nos campos 0–9 da v3 (`aprender-a-aprender`, `contar-e-calcular`,
+ * `logica-e-informacao`, `mapa-do-predio`, `logica-digital`, `programa-armazenado`,
+ * `assembly-montador`, `c-e-unix`, `bancada`), o Git ganhou campo próprio
+ * (`controle-versao`) e a Parte 2 começa em C, não em Python.
+ *
+ * B0 (esqueleto): 27 campos e os 250 blocos atuais, com id e corpo intactos.
+ * `eletricidade-ao-chip`, `primeira-geracao`, `embarcados-iot`, `mobile` e
+ * `computacao-quantica` nascem nos lotes seguintes; até lá `transistor-moore` e
+ * `sinais-analogico-digital` ficam no topo de `logica-digital` e `anatomia-do-computador`
+ * ocupa `mapa-do-predio` (vira `da-tecla-ao-pixel` em B10, com alias de progresso).
  */
 export const FIELDS: FieldMeta[] = [
   {
-    id: 'c0',
-    unlockAfter: [],
+    id: 'aprender-a-aprender',
+    part: 0,
+    level: 'intro',
     papel: 'rampa',
-    blockIds: ['por-que-computar', 'historia-da-computacao', 'como-estudar', 'ingles-tecnico', 'o-que-e-computacao', 'numeros-e-operacoes', 'numeros-codigos', 'anatomia-do-computador', 'o-que-e-um-programa', 'proposicoes-e-conectivos', 'pensamento-computacional', 'instalacao-ambiente', 'terminal-e-shell', 'git-essencial', 'pesquisa-eficaz', 'comunidade-oss', 'primeiro-repositorio'],
+    unlockAfter: [],
+    icon: '🧭',
+    blockIds: ['por-que-computar', 'como-estudar', 'ingles-tecnico', 'pesquisa-eficaz'],
     pt: {
-      name: 'Campo 0 — Pré-requisitos',
-      tagline: 'Mapa, representação, aritmética, máquina e método: a rampa antes do primeiro código.',
-      milestone: 'Hoje · chegar ao pseudocódigo verificável'
+      name: 'Campo 0 — Aprender a aprender',
+      tagline: 'Método, leitura e inglês técnico: como estudar antes de tocar na máquina.',
+      milestone: '1945 · Vannevar Bush: aumentar o intelecto, não substituí-lo'
     },
     en: {
-      name: 'Field 0 — Prerequisites',
-      tagline: 'Map, representation, arithmetic, machine and method: the ramp before the first code.',
-      milestone: 'Today · reach verifiable pseudocode'
+      name: 'Field 0 — Learning how to learn',
+      tagline: 'Method, reading and technical English: how to study before touching the machine.',
+      milestone: '1945 · Vannevar Bush: augment the intellect, do not replace it'
     },
     cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/TI-Silent-700-745-Keyboard-View.JPG/960px-TI-Silent-700-745-Keyboard-View.JPG',
-      alt: { pt: 'Teclado do terminal TI Silent 700, teclas bege e uma tecla vermelha', en: 'Keyboard of a TI Silent 700 terminal, beige keys and one red key' },
-      caption: { pt: 'O terminal TI Silent 700 (1971): a porta de entrada da máquina, teclado, linha de comando e paciência.', en: 'The TI Silent 700 terminal (1971): the door into the machine, keyboard, command line and patience.' },
-      credit: 'Foto: Engicoder, domínio público / Photo: Engicoder, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:TI-Silent-700-745-Keyboard-View.JPG'
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Miniature_Bible_with_Magnifying_Glass_Given_to_Charles_A._Lindbergh_-_DPLA_-_d74e6a67f18a50bb96ca688917e04c9c_%28page_4%29.jpg/1920px-Miniature_Bible_with_Magnifying_Glass_Given_to_Charles_A._Lindbergh_-_DPLA_-_d74e6a67f18a50bb96ca688917e04c9c_%28page_4%29.jpg',
+      alt: { pt: 'Bíblia em miniatura de 1901 com uma lupa ao lado', en: 'Miniature 1901 Bible with a magnifying glass beside it' },
+      caption: { pt: 'Ler de perto: a lupa do método antes de qualquer linha de código.', en: 'Reading up close: the magnifying glass of method before any line of code.' },
+      credit: 'David Bryce and Son (Glasgow, Scotland) / No restrictions, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Miniature_Bible_with_Magnifying_Glass_Given_to_Charles_A._Lindbergh_-_DPLA_-_d74e6a67f18a50bb96ca688917e04c9c_%28page_4%29.jpg'
+    }
+  },
+  {
+    id: 'contar-e-calcular',
+    part: 0,
+    level: 'intro',
+    papel: 'rampa',
+    unlockAfter: ['aprender-a-aprender'],
+    icon: '🧮',
+    blockIds: ['o-que-e-computacao', 'historia-da-computacao', 'numeros-e-operacoes'],
+    pt: {
+      name: 'Campo 1 — Contar e calcular',
+      tagline: 'Do ábaco ao cartão perfurado: a computação antes de existir computador.',
+      milestone: '1642 · Pascal: a conta vira engrenagem'
+    },
+    en: {
+      name: 'Field 1 — Counting and calculating',
+      tagline: 'From the abacus to the punched card: computing before there was a computer.',
+      milestone: '1642 · Pascal: arithmetic becomes gears'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Abacus_MET_cdi-st-g19.jpg/1920px-Abacus_MET_cdi-st-g19.jpg',
+      alt: { pt: 'Ábaco de madeira com contas do acervo do Metropolitan Museum', en: 'Wooden abacus with beads from the Metropolitan Museum collection' },
+      caption: { pt: 'O ábaco do Metropolitan: contar com as mãos foi o primeiro algoritmo executável.', en: 'The Metropolitan abacus: counting with your hands was the first executable algorithm.' },
+      credit: 'The Metropolitan Museum of Art / Wikimedia Commons, CC0',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Abacus_MET_cdi-st-g19.jpg'
+    }
+  },
+  {
+    id: 'logica-e-informacao',
+    part: 0,
+    level: 'intro',
+    papel: 'rampa',
+    unlockAfter: ['contar-e-calcular'],
+    icon: '🔀',
+    blockIds: ['proposicoes-e-conectivos', 'algebra-booleana', 'numeros-codigos', 'bits-bytes', 'compressao-intro', 'paridade-checksums', 'o-que-e-um-programa', 'pensamento-computacional'],
+    pt: {
+      name: 'Campo 2 — Lógica e informação',
+      tagline: 'Boole e os códigos: como o mundo vira bit, e o bit vira programa.',
+      milestone: '1847 · Boole: a lógica vira cálculo'
+    },
+    en: {
+      name: 'Field 2 — Logic and information',
+      tagline: 'Boole and the codes: how the world becomes a bit, and the bit becomes a program.',
+      milestone: '1847 · Boole: logic becomes calculation'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Huffman_tree_2.svg/960px-Huffman_tree_2.svg.png',
+      alt: { pt: 'Árvore de Huffman: folhas com símbolos e códigos binários nos ramos', en: 'Huffman tree: symbol leaves and binary codes on the branches' },
+      caption: { pt: 'Uma árvore de Huffman: informação vira código, e o código vira bit.', en: 'A Huffman tree: information becomes code, and code becomes a bit.' },
+      credit: 'Domínio público / Public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Huffman_tree_2.svg'
     }
   },
   {
     id: 'c1',
+    part: 0,
+    level: 'intro',
     unlockAfter: [],
+    icon: '🔢',
     blockIds: ['fracoes-razoes-porcentagem', 'potencias-raizes-logaritmos', 'algebra-basica', 'funcoes-e-graficos', 'somas-e-series', 'logica-e-quantificadores', 'provas-e-contraexemplos', 'conjuntos-relacoes-funcoes', 'inducao-e-recursao', 'contagem-e-combinatoria', 'teoria-numeros', 'grafos-intro', 'prob-estatistica', 'big-o', 'recorrencias-divide-conquer', 'algebra-linear', 'calculo-otimizacao'],
     pt: {
-      name: 'Campo 1 — Matemática',
-      tagline: 'A matemática que o código cobra. Pode correr em paralelo desde o início.',
+      name: 'Campo 3 — Matemática',
+      tagline: 'O trilho paralelo: a matemática que o código cobra, sem virar porteira.',
       milestone: '300 a.C. · Euclides: algoritmo antes do computador'
     },
     en: {
-      name: 'Field 1 — Mathematics',
-      tagline: 'The math code charges. May run in parallel from the start.',
-      milestone: '300 BC · Euclid: algorithms before computers'
+      name: 'Field 3 — Mathematics',
+      tagline: 'The parallel track: the math code charges, without becoming a gate.',
+      milestone: '300 BC · Euclid: an algorithm before computers'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Bentley_Snowflake_565.jpg/960px-Bentley_Snowflake_565.jpg',
@@ -113,17 +165,171 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c2',
-    unlockAfter: ['c0'],
-    blockIds: ['python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes', 'estruturas-essenciais', 'arquivos-e-io', 'debug-erros', 'pacotes-ambientes', 'testes-design', 'orientacao-objetos', 'tipos-memoria', 'iteradores-e-geradores', 'regex', 'projeto-python'],
+    id: 'mapa-do-predio',
+    part: 0,
+    level: 'intro',
+    papel: 'rampa',
+    unlockAfter: ['logica-e-informacao'],
+    icon: '🗺️',
+    blockIds: ['anatomia-do-computador'],
     pt: {
-      name: 'Campo 2 — Programação',
-      tagline: 'Do primeiro programa às estruturas, objetos, memória e ferramentas.',
+      name: 'Campo 4 — O mapa',
+      tagline: 'A máquina inteira numa passada: peças, caminho e vocabulário antes do porão.',
+      milestone: 'Do teclado ao pixel: o prédio inteiro numa passada'
+    },
+    en: {
+      name: 'Field 4 — The map',
+      tagline: 'The whole machine in one pass: parts, path and vocabulary before the basement.',
+      milestone: 'From keyboard to pixel: the whole building in one pass'
+    },
+    cover: {
+      src: 'https://upload.wikimedia.org/wikipedia/commons/6/6c/Apollo_Guidance_Computer_block_diagram.png',
+      alt: { pt: 'Diagrama de blocos do computador de bordo da Apollo', en: 'Block diagram of the Apollo Guidance Computer' },
+      caption: { pt: 'O diagrama do computador de bordo da Apollo: até a máquina que levou o homem à Lua é um desenho de blocos conversando.', en: 'The Apollo Guidance Computer block diagram: even the machine that took humans to the Moon is a drawing of blocks talking to each other.' },
+      credit: 'NASA / Wikimedia Commons, domínio público',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Apollo_Guidance_Computer_block_diagram.png'
+    }
+  },
+  {
+    id: 'logica-digital',
+    part: 1,
+    level: 'intro',
+    unlockAfter: ['mapa-do-predio'],
+    icon: '🔌',
+    blockIds: ['transistor-moore', 'sinais-analogico-digital', 'portas-logica', 'inteiros-complemento2', 'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos', 'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'ponto-flutuante-ieee'],
+    pt: {
+      name: 'Campo 5 — Lógica digital',
+      tagline: 'Portas, somadores, ULA, flip-flops, memória: a máquina ganha peças.',
+      milestone: '1947 · Bardeen, Brattain e Shockley: o transistor'
+    },
+    en: {
+      name: 'Field 5 — Digital logic',
+      tagline: 'Gates, adders, ALU, flip-flops, memory: the machine gets parts.',
+      milestone: '1947 · Bardeen, Brattain and Shockley: the transistor'
+    },
+    cover: {
+      src: 'https://upload.wikimedia.org/wikipedia/commons/b/bf/Replica-of-first-transistor.jpg',
+      alt: { pt: 'Réplica do primeiro transistor de 1947', en: 'Replica of the first 1947 transistor' },
+      caption: { pt: 'Réplica do contato pontual (1947): germânio e dois fios, a válvula virou grão sólido.', en: 'Point-contact replica (1947): germanium and two wires, the tube became a solid grain.' },
+      credit: 'Domínio público / Public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Replica-of-first-transistor.jpg'
+    }
+  },
+  {
+    id: 'programa-armazenado',
+    part: 1,
+    level: 'intro',
+    unlockAfter: ['logica-digital'],
+    icon: '💾',
+    blockIds: ['arquitetura', 'cpu-hack', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'boot-kernel', 'microarquitetura-intro', 'pipeline-paralelismo', 'predicao-desvios', 'memoria-cache', 'paralelismo-simd', 'risc-cisc-arm'],
+    pt: {
+      name: 'Campo 6 — O computador de programa armazenado',
+      tagline: 'von Neumann, ENIAC → EDSAC, busca-decodifica-executa: aqui roda o primeiro programa.',
+      milestone: '1949 · EDSAC: o programa mora na memória'
+    },
+    en: {
+      name: 'Field 6 — The stored-program computer',
+      tagline: 'von Neumann, ENIAC → EDSAC, fetch-decode-execute: here the first program runs.',
+      milestone: '1949 · EDSAC: the program lives in memory'
+    },
+    cover: {
+      src: 'https://upload.wikimedia.org/wikipedia/commons/e/e2/Intel_8080_Microprocessor.png',
+      alt: { pt: 'Microprocessador Intel 8080 em close', en: 'Intel 8080 microprocessor close-up' },
+      caption: { pt: 'Um processador inteiro num chip: a máquina de programa armazenado virou peça de catálogo.', en: 'A whole processor on one chip: the stored-program machine became a catalogue part.' },
+      credit: 'CC BY-SA 4.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Intel_8080_Microprocessor.png'
+    }
+  },
+  {
+    id: 'assembly-montador',
+    part: 2,
+    level: 'intro',
+    unlockAfter: ['programa-armazenado'],
+    icon: '🧾',
+    blockIds: ['assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes'],
+    pt: {
+      name: 'Campo 7 — Assembly e o montador',
+      tagline: 'Mnemônicos, RISC-V, pilha e chamadas: o contrato da CPU em palavras.',
+      milestone: '1949 · EDSAC: o número vira mnemônico'
+    },
+    en: {
+      name: 'Field 7 — Assembly and the assembler',
+      tagline: 'Mnemonics, RISC-V, stack and calls: the CPU contract in words.',
+      milestone: '1949 · EDSAC: the number becomes a mnemonic'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/X86_Disassembly.pdf/page1-960px-X86_Disassembly.pdf.jpg',
+      alt: { pt: 'Listagem de desmontagem x86 com endereços e mnemônicos', en: 'x86 disassembly listing with addresses and mnemonics' },
+      caption: { pt: 'Uma listagem de desmontagem: mnemônico de um lado, byte do outro, o montador no meio.', en: 'A disassembly listing: mnemonic on one side, byte on the other, the assembler in between.' },
+      credit: 'CC BY-SA 3.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:X86_Disassembly.pdf'
+    }
+  },
+  {
+    id: 'c-e-unix',
+    part: 2,
+    level: 'intro',
+    unlockAfter: ['assembly-montador'],
+    icon: '🧱',
+    blockIds: ['c-ponteiros-memoria', 'c-structs-alocacao'],
+    pt: {
+      name: 'Campo 8 — C e Unix',
+      tagline: 'Por que o C nasceu: ponteiros, structs e o endereço como linguagem.',
+      milestone: '1972 · Ritchie: C, a linguagem do endereço'
+    },
+    en: {
+      name: 'Field 8 — C and Unix',
+      tagline: 'Why C was born: pointers, structs and the address as a language.',
+      milestone: '1972 · Ritchie: C, the language of the address'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Samsung-1GB-DDR2-Laptop-RAM.jpg/960px-Samsung-1GB-DDR2-Laptop-RAM.jpg',
+      alt: { pt: 'Pente de memória RAM DDR2 de 1 GB', en: '1 GB DDR2 laptop RAM module' },
+      caption: { pt: 'Um pente de memória: no C, o programa vê o endereço, e o endereço é este hardware.', en: 'A memory module: in C the program sees the address, and the address is this hardware.' },
+      credit: 'Evan-Amos, domínio público / public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Samsung-1GB-DDR2-Laptop-RAM.jpg'
+    }
+  },
+  {
+    id: 'bancada',
+    part: 2,
+    level: 'intro',
+    unlockAfter: ['c-e-unix'],
+    icon: '🔧',
+    blockIds: ['terminal-e-shell', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'instalacao-ambiente'],
+    pt: {
+      name: 'Campo 9 — A bancada',
+      tagline: 'Terminal, shell, ligação, build e depuração: a ferramenta real, montada e medida.',
+      milestone: '1971 · Thompson: o shell como linguagem'
+    },
+    en: {
+      name: 'Field 9 — The workbench',
+      tagline: 'Terminal, shell, linking, build and debugging: the real tool, assembled and measured.',
+      milestone: '1971 · Thompson: the shell as a language'
+    },
+    cover: {
+      src: 'https://upload.wikimedia.org/wikipedia/commons/e/e6/Teletype_radio_plane_set%2C_used_by_Navy_Dept.%2C_to_receive_typewritten_radio_messages_from_Naval_airplanes_LCCN2002697173.jpg',
+      alt: { pt: 'Teletipo da Marinha recebendo mensagens de rádio datilografadas', en: 'Navy teletype machine receiving typed radio messages' },
+      caption: { pt: 'Teletipo da Marinha: o teclado já conversava com máquinas distantes antes de a tela existir.', en: 'Navy teletype: the keyboard already talked to distant machines before the screen existed.' },
+      credit: 'Biblioteca do Congresso dos EUA (Library of Congress), domínio público / public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Teletype_radio_plane_set,_used_by_Navy_Dept.,_to_receive_typewritten_radio_messages_from_Naval_airplanes_LCCN2002697173.jpg'
+    }
+  },
+  {
+    id: 'c2',
+    part: 2,
+    level: 'intro',
+    unlockAfter: ['bancada'],
+    icon: '💡',
+    blockIds: ['python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes', 'estruturas-essenciais', 'tipos-memoria', 'orientacao-objetos', 'iteradores-e-geradores', 'arquivos-e-io', 'debug-erros', 'pacotes-ambientes', 'testes-design', 'regex', 'projeto-python'],
+    pt: {
+      name: 'Campo 10 — Do C ao Python',
+      tagline: 'Python depois de C e da bancada: sintaxe, estruturas, memória e ferramentas.',
       milestone: '1991 · Python: legível como pseudocódigo'
     },
     en: {
-      name: 'Field 2 — Programming',
-      tagline: 'From the first program to structures, objects, memory and tools.',
+      name: 'Field 10 — From C to Python',
+      tagline: 'Python after C and the workbench: syntax, structures, memory and tools.',
       milestone: '1991 · Python: readable as pseudocode'
     },
     cover: {
@@ -136,62 +342,21 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c4',
-    unlockAfter: ['c2'],
-    blockIds: ['transistor-moore', 'sinais-analogico-digital', 'algebra-booleana', 'portas-logica', 'bits-bytes', 'inteiros-complemento2', 'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos', 'ponto-flutuante-ieee', 'paridade-checksums', 'compressao-intro', 'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'cpu-hack'],
-    pt: {
-      name: 'Campo 3 — Sistemas digitais',
-      tagline: 'Do transistor à máquina: representação, portas, memória e o que roda embaixo.',
-      milestone: '1947 · Bardeen, Brattain e Shockley: o transistor'
-    },
-    en: {
-      name: 'Field 3 — Digital Systems',
-      tagline: 'From transistor to machine: representation, gates, memory and what runs underneath.',
-      milestone: '1947 · Bardeen, Brattain and Shockley: the transistor'
-    },
-    cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg/960px-Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg',
-      alt: { pt: 'Glen Beck e Betty Snyder programando o ENIAC, sala cheia de painéis', en: 'Glen Beck and Betty Snyder programming the ENIAC, a hall of panels' },
-      caption: { pt: 'ENIAC (1946): válvulas, interruptores e cabos, o digital no osso.', en: 'ENIAC (1946): vacuum tubes, switches and cables, digital down to the bone.' },
-      credit: 'Foto do Exército dos EUA, domínio público / U.S. Army photo, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg'
-    }
-  },
-  {
-    id: 'c4b',
-    unlockAfter: ['c4'],
-    blockIds: ['arquitetura', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes', 'c-ponteiros-memoria', 'c-structs-alocacao', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'microarquitetura-intro', 'pipeline-paralelismo', 'predicao-desvios', 'memoria-cache', 'paralelismo-simd', 'risc-cisc-arm'],
-    pt: {
-      name: 'Campo 4 — Arquitetura, Assembly e C',
-      tagline: 'ISA, assembly, a ponte em C e a máquina que executa: do bit ao cache.',
-      milestone: '1964 · IBM System/360: a ISA que separou software de hardware'
-    },
-    en: {
-      name: 'Field 4 — Architecture, Assembly and C',
-      tagline: 'ISA, assembly, the C bridge and the machine that runs it: from bit to cache.',
-      milestone: '1964 · IBM System/360: the ISA that split software from hardware'
-    },
-    cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Cray-1_%281%29.jpg/960px-Cray-1_%281%29.jpg',
-      alt: { pt: 'Supercomputador Cray-1 com o banco circular ao redor', en: 'Cray-1 supercomputer with its circular bench around it' },
-      caption: { pt: 'Cray-1 (1975): arquitetura como escultura, a máquina mais bela já construída.', en: 'Cray-1 (1975): architecture as sculpture, the most beautiful machine ever built.' },
-      credit: 'Foto: NecroBones, domínio público / Photo: NecroBones, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Cray-1_(1).jpg'
-    }
-  },
-  {
     id: 'c3',
-    unlockAfter: ['c2', 'c4b'],
+    part: 3,
+    level: 'core',
+    unlockAfter: ['c2'],
+    icon: '🧩',
     blockIds: ['estruturas-lineares', 'pilhas-filas-deques', 'recursao', 'busca-binaria-divisao', 'two-pointers', 'hash-dinamica', 'ordenacao-algoritmos', 'arvores-binarias-bst', 'heaps-prioridade', 'arvores-avancadas', 'algoritmos-strings', 'grafos-travessia', 'union-find', 'grafos-avancados', 'dp-greedy', 'fluxo-np-pratica'],
     pt: {
-      name: 'Campo 5 — Algoritmos',
-      tagline: 'Medir, estruturar, dividir: o coração das entrevistas.',
+      name: 'Campo 11 — Algoritmos e estruturas',
+      tagline: 'Em C primeiro, depois em Python: hash, heap e grafo do zero.',
       milestone: '1968 · Dijkstra: caminhos mais curtos'
     },
     en: {
-      name: 'Field 5 — Algorithms',
-      tagline: 'Measure, structure, divide: the heart of interviews.',
-      milestone: '1968 · Dijkstra: shorter paths'
+      name: 'Field 11 — Algorithms and data structures',
+      tagline: 'In C first, then in Python: hash table, heap and graph from scratch.',
+      milestone: '1968 · Dijkstra: shortest paths'
     },
     cover: {
       src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg/960px-Columbus_highway_interchange_aerial_view_-_DPLA_-_e98780343fefc9d352a68054771bcf82.jpg',
@@ -202,39 +367,20 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c5',
-    unlockAfter: ['c4b', 'c3'],
-    blockIds: ['boot-kernel', 'chamadas-sistema', 'so-processos', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'drivers-modulos', 'sistemas-arquivos', 'virtualizacao-containers', 'linux-admin'],
-    pt: {
-      name: 'Campo 6 — Sistemas Operacionais',
-      tagline: 'Boot, processos, memória e arquivos: o SO como gerente.',
-      milestone: '1969 · Unix: quase tudo é arquivo'
-    },
-    en: {
-      name: 'Field 6 — Operating Systems',
-      tagline: 'Boot, processes, memory and files: the OS as manager.',
-      milestone: '1969 · Unix: almost everything is a file'
-    },
-    cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A_computer_operator_works_at_an_IBM_4381_four-window_work_station_in_a_computer_room_at_the_Arnold_Engineering_Development_Center%2C_where_numerous_mainframe_and_super_computers_are_u_-_DPLA_-_b8ef28c4e9b101b7ccc7f2e5ee1a68ed.jpeg/960px-thumbnail.jpeg',
-      alt: { pt: 'Operador em estação IBM 4381 numa sala de computadores iluminada de vermelho', en: 'Operator at an IBM 4381 workstation in a red-lit computer room' },
-      caption: { pt: 'Sala de computadores dos anos 1980: o SO é quem reparte a máquina entre todos.', en: 'A 1980s computer room: the OS is what shares the machine among everyone.' },
-      credit: 'Foto do Departamento de Defesa dos EUA (DPLA), domínio público / U.S. Department of Defense photo (DPLA), public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:A_computer_operator_works_at_an_IBM_4381_four-window_work_station_in_a_computer_room_at_the_Arnold_Engineering_Development_Center,_where_numerous_mainframe_and_super_computers_are_u_-_DPLA_-_b8ef28c4e9b101b7ccc7f2e5ee1a68ed.jpeg'
-    }
-  },
-  {
     id: 'c10',
+    part: 3,
+    level: 'core',
     unlockAfter: ['c3'],
+    icon: '♾️',
     blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade', 'reducoes-chomsky', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'teoria-da-informacao'],
     pt: {
-      name: 'Campo 7 — Teoria',
-      tagline: 'O limite do computável: reconhecer, decidir, reduzir, comprovar.',
+      name: 'Campo 12 — Teoria',
+      tagline: 'Autômatos, Turing, computabilidade, P vs NP: os limites da máquina.',
       milestone: '1936 · Turing: o que dá para decidir'
     },
     en: {
-      name: 'Field 7 — Theory',
-      tagline: 'The limits of computing: recognise, decide, reduce, prove.',
+      name: 'Field 12 — Theory',
+      tagline: 'Automata, Turing, computability, P vs NP: the limits of the machine.',
       milestone: '1936 · Turing: what can be decided'
     },
     cover: {
@@ -247,16 +393,19 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c8',
-    unlockAfter: ['c5', 'c10'],
+    part: 3,
+    level: 'core',
+    unlockAfter: ['c10'],
+    icon: '🔤',
     blockIds: ['sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'sistemas-tipos', 'genericidade-traits', 'paradigmas', 'funcional-avancado', 'programacao-logica', 'tratamento-erros', 'concorrencia-linguagens', 'metaprogramacao-macros', 'ferramentas-dsl'],
     pt: {
-      name: 'Campo 8 — Linguagens',
-      tagline: 'Reconhecer, traduzir, escolher: compiladores, memória e paradigmas.',
+      name: 'Campo 13 — Linguagens e compiladores',
+      tagline: 'Parsing, tipos, paradigmas e VM: um compilador de verdade, pequeno.',
       milestone: '1958 · Lisp: código é dado'
     },
     en: {
-      name: 'Field 8 — Languages',
-      tagline: 'Recognize, translate, choose: compilers, memory and paradigms.',
+      name: 'Field 13 — Languages and compilers',
+      tagline: 'Parsing, types, paradigms and VM: a real compiler, small.',
       milestone: '1958 · Lisp: code is data'
     },
     cover: {
@@ -268,17 +417,70 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c6',
+    id: 'c5',
+    part: 4,
+    level: 'core',
+    unlockAfter: ['c8'],
+    icon: '⚙️',
+    blockIds: ['so-processos', 'chamadas-sistema', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'drivers-modulos', 'sistemas-arquivos', 'linux-admin'],
+    pt: {
+      name: 'Campo 14 — Sistemas operacionais',
+      tagline: 'Lote, tempo compartilhado, Unix, Linux: processo, memória, arquivo.',
+      milestone: '1969 · Unix: quase tudo é arquivo'
+    },
+    en: {
+      name: 'Field 14 — Operating systems',
+      tagline: 'Batch, time-sharing, Unix, Linux: process, memory, file.',
+      milestone: '1969 · Unix: almost everything is a file'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A_computer_operator_works_at_an_IBM_4381_four-window_work_station_in_a_computer_room_at_the_Arnold_Engineering_Development_Center%2C_where_numerous_mainframe_and_super_computers_are_u_-_DPLA_-_b8ef28c4e9b101b7ccc7f2e5ee1a68ed.jpeg/960px-thumbnail.jpeg',
+      alt: { pt: 'Operador em estação IBM 4381 numa sala de computadores iluminada de vermelho', en: 'Operator at an IBM 4381 workstation in a red-lit computer room' },
+      caption: { pt: 'Sala de computadores dos anos 1980: o SO é quem reparte a máquina entre todos.', en: 'A 1980s computer room: the OS is what shares the machine among everyone.' },
+      credit: 'Foto do Departamento de Defesa dos EUA (DPLA), domínio público / U.S. Department of Defense photo (DPLA), public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:A_computer_operator_works_at_an_IBM_4381_four-window_work_station_in_a_computer_room_at_the_Arnold_Engineering_Development_Center,_where_numerous_mainframe_and_super_computers_are_u_-_DPLA_-_b8ef28c4e9b101b7ccc7f2e5ee1a68ed.jpeg'
+    }
+  },
+  {
+    id: 'controle-versao',
+    part: 4,
+    level: 'core',
     unlockAfter: ['c5'],
+    icon: '🌿',
+    blockIds: ['git-essencial', 'git-em-equipe', 'comunidade-oss', 'primeiro-repositorio'],
+    pt: {
+      name: 'Campo 15 — Controle de versão',
+      tagline: 'diff/patch → RCS → SVN → Git: o histórico como grafo, do comando ao time.',
+      milestone: '2005 · Git: o histórico vira grafo'
+    },
+    en: {
+      name: 'Field 15 — Version control',
+      tagline: 'diff/patch → RCS → SVN → Git: history as a graph, from command to team.',
+      milestone: '2005 · Git: history becomes a graph'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Writing_Book_%28Eine_Gute_Ordnung_und_kurtze_unterucht_sic%29_MET_DP-14575-001.jpg/1920px-Writing_Book_%28Eine_Gute_Ordnung_und_kurtze_unterucht_sic%29_MET_DP-14575-001.jpg',
+      alt: { pt: 'Livro de escrita aberto com caligrafia manuscrita', en: 'Open writing book with handwritten calligraphy' },
+      caption: { pt: 'Um caderno de 1600: antes do commit, a versão do trabalho era a cópia à mão.', en: 'A 17th-century writing book: before the commit, the version of the work was the hand-made copy.' },
+      credit: 'The Metropolitan Museum of Art (CC0), via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Writing_Book_(Eine_Gute_Ordnung_und_kurtze_unterucht_sic)_MET_DP-14575-001.jpg'
+    }
+  },
+  {
+    id: 'c6',
+    part: 4,
+    level: 'core',
+    unlockAfter: ['controle-versao'],
+    icon: '🌐',
     blockIds: ['modelos-osi', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'],
     pt: {
-      name: 'Campo 9 — Redes',
-      tagline: 'Da camada física ao diagnóstico: o caminho do bit ao HTTP.',
+      name: 'Campo 16 — Redes',
+      tagline: 'Telégrafo, ARPANET, TCP/IP, DNS, HTTP, TLS: o caminho do pacote.',
       milestone: '1983 · TCP/IP: a internet liga'
     },
     en: {
-      name: 'Field 9 — Networks',
-      tagline: 'From the physical layer to diagnosis: the path from bit to HTTP.',
+      name: 'Field 16 — Networks',
+      tagline: 'Telegraph, ARPANET, TCP/IP, DNS, HTTP, TLS: the packet’s path.',
       milestone: '1983 · TCP/IP: the internet switches on'
     },
     cover: {
@@ -292,16 +494,19 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c7',
-    unlockAfter: ['c3', 'c5', 'c6'],
+    part: 4,
+    level: 'core',
+    unlockAfter: ['c6'],
+    icon: '🗄️',
     blockIds: ['modelagem', 'normalizacao', 'sql-basico', 'sql-avancado', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'engenharia-dados'],
     pt: {
-      name: 'Campo 10 — Bancos de Dados',
-      tagline: 'Guardar bem e perguntar rápido: do SQL ao índice.',
+      name: 'Campo 17 — Bancos de dados',
+      tagline: 'Arquivo, Codd 1970, SQL, NoSQL: log, B-tree e transação.',
       milestone: '1970 · Codd: o modelo relacional'
     },
     en: {
-      name: 'Field 10 — Databases',
-      tagline: 'Store well, ask fast: from SQL to indexes.',
+      name: 'Field 17 — Databases',
+      tagline: 'File, Codd 1970, SQL, NoSQL: log, B-tree and transaction.',
       milestone: '1970 · Codd: the relational model'
     },
     cover: {
@@ -313,62 +518,20 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c9',
-    unlockAfter: ['c7', 'c8'],
-    blockIds: ['git-em-equipe', 'clean-code', 'refatoracao-legado', 'design-patterns', 'testes-avancados', 'arquitetura-software', 'apis-web', 'caching-estrategias', 'mensageria-eventos', 'system-design', 'cicd-deploy', 'observabilidade-sre'],
-    pt: {
-      name: 'Campo 11 — Engenharia',
-      tagline: 'Construir junto e publicar sempre: do monolito ao deploy.',
-      milestone: '2001 · Agile: software funcionando'
-    },
-    en: {
-      name: 'Field 11 — Engineering',
-      tagline: 'Build together, ship always: from monolith to deploy.',
-      milestone: '2001 · Agile: working software'
-    },
-    cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Margaret_Hamilton_-_restoration.jpg/960px-Margaret_Hamilton_-_restoration.jpg',
-      pos: '50% 30%',
-      alt: { pt: 'Margaret Hamilton ao lado das pilhas de listagens do Apollo', en: 'Margaret Hamilton beside the stacks of Apollo listings' },
-      caption: { pt: 'Margaret Hamilton e o código de voo do Apollo (1969): engenharia de software antes do nome existir.', en: 'Margaret Hamilton and the Apollo flight code (1969): software engineering before the name existed.' },
-      credit: 'NASA, restauração de Adam Cuerden, domínio público / NASA photo, restored by Adam Cuerden, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Margaret_Hamilton_-_restoration.jpg'
-    }
-  },
-  {
-    id: 'c11',
-    unlockAfter: ['c6', 'c7', 'c9'],
-    blockIds: ['distribuidos', 'relogios-distribuidos', 'replicacao-consistencia', 'sharding-particionamento', 'consistencia-cap', 'consenso-raft', 'transacoes-saga', 'armazenamento-distribuido', 'streaming-kafka', 'tolerancia-falhas', 'chaos-resiliencia', 'capstone-distribuido'],
-    pt: {
-      name: 'Campo 12 — Distribuídos',
-      tagline: 'Acordar sem centro: consistência sob partição.',
-      milestone: '2007 · Dynamo: disponibilidade extrema'
-    },
-    en: {
-      name: 'Field 12 — Distributed',
-      tagline: 'Agree with no center: consistency under partition.',
-      milestone: '2007 · Dynamo: extreme availability'
-    },
-    cover: {
-      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg/960px-Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg',
-      alt: { pt: 'Mapa-múndi com as luzes das cidades vistas à noite', en: 'World map of city lights seen at night' },
-      caption: { pt: 'A Terra à noite (DMSP, 1994-95): a malha de luzes que os sistemas distribuídos imitam.', en: 'Earth at night (DMSP, 1994-95): the mesh of lights that distributed systems imitate.' },
-      credit: 'NASA/DMSP, domínio público / NASA/DMSP, public domain, via Wikimedia Commons',
-      creditUrl: 'https://commons.wikimedia.org/wiki/File:Earth%27s_City_Lights_by_DMSP,_1994-1995_(large).jpg'
-    }
-  },
-  {
     id: 'c12',
-    unlockAfter: ['c6', 'c11'],
+    part: 4,
+    level: 'core',
+    unlockAfter: ['c7'],
+    icon: '🔒',
     blockIds: ['seguranca', 'cripto-simetrica', 'pki-tls', 'auth-oauth', 'owasp-top10', 'seguranca-software', 'seguranca-redes', 'resposta-incidentes', 'pentest-red-team', 'privacidade-lgpd'],
     pt: {
-      name: 'Campo 13 — Segurança',
-      tagline: 'Atacar para defender: do hash ao pentest.',
+      name: 'Campo 18 — Segurança e criptografia',
+      tagline: 'César, Enigma, RSA, TLS: o que se esconde e o que se prova.',
       milestone: '1976 · Diffie-Hellman: segredo em público'
     },
     en: {
-      name: 'Field 13 — Security',
-      tagline: 'Attack to defend: from hashes to pentests.',
+      name: 'Field 18 — Security and cryptography',
+      tagline: 'Caesar, Enigma, RSA, TLS: what is hidden and what is proven.',
       milestone: '1976 · Diffie-Hellman: secrets in public'
     },
     cover: {
@@ -381,17 +544,46 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c14',
+    id: 'c9',
+    part: 5,
+    level: 'avancado',
     unlockAfter: ['c12'],
-    blockIds: ['html-css', 'javascript-dom', 'react-spa', 'api-rest', 'autenticacao-web', 'acessibilidade-web', 'docker-compose', 'publicar-web'],
+    icon: '🧰',
+    blockIds: ['clean-code', 'refatoracao-legado', 'design-patterns', 'testes-avancados', 'arquitetura-software', 'apis-web', 'caching-estrategias', 'mensageria-eventos', 'system-design', 'cicd-deploy', 'observabilidade-sre'],
     pt: {
-      name: 'Campo 14 — Aplicações web',
-      tagline: 'Construir e publicar: da página ao serviço no ar.',
+      name: 'Campo 19 — Engenharia de software',
+      tagline: 'Crise de 1968, cascata, ágil, DevOps: software com gente e com agente.',
+      milestone: '2001 · Agile: software funcionando'
+    },
+    en: {
+      name: 'Field 19 — Software engineering',
+      tagline: '1968 crisis, waterfall, agile, DevOps: software with people and with agents.',
+      milestone: '2001 · Agile: working software'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Margaret_Hamilton_-_restoration.jpg/960px-Margaret_Hamilton_-_restoration.jpg',
+      pos: '50% 30%',
+      alt: { pt: 'Margaret Hamilton ao lado das pilhas de listagens do Apollo', en: 'Margaret Hamilton beside the stacks of Apollo listings' },
+      caption: { pt: 'Margaret Hamilton e o código de voo do Apollo (1969): engenharia de software antes do nome existir.', en: 'Margaret Hamilton and the Apollo flight code (1969): software engineering before the name existed.' },
+      credit: 'NASA, restauração de Adam Cuerden, domínio público / NASA photo, restored by Adam Cuerden, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Margaret_Hamilton_-_restoration.jpg'
+    }
+  },
+  {
+    id: 'c14',
+    part: 5,
+    level: 'avancado',
+    unlockAfter: ['c9'],
+    icon: '🚀',
+    blockIds: ['html-css', 'javascript-dom', 'react-spa', 'api-rest', 'autenticacao-web', 'acessibilidade-web', 'publicar-web'],
+    pt: {
+      name: 'Campo 20 — Web',
+      tagline: 'Hipertexto, Berners-Lee 1989, JS, AJAX, SPA, SSR: a camada que todo mundo vê.',
       milestone: '1991 · Web + Linux: publicar virou poder'
     },
     en: {
-      name: 'Field 14 — Web Applications',
-      tagline: 'Build and ship: from page to service in production.',
+      name: 'Field 20 — Web',
+      tagline: 'Hypertext, Berners-Lee 1989, JS, AJAX, SPA, SSR: the layer everyone sees.',
       milestone: '1991 · Web + Linux: shipping became power'
     },
     cover: {
@@ -403,17 +595,45 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'c16',
-    unlockAfter: ['c12'],
-    blockIds: ['containers-producao', 'kubernetes-basico', 'terraform-iac', 'cloud-aws', 'nuvem-multi-regiao', 'capstone-plataforma'],
+    id: 'c11',
+    part: 5,
+    level: 'avancado',
+    unlockAfter: ['c14'],
+    icon: '🕸️',
+    blockIds: ['distribuidos', 'relogios-distribuidos', 'replicacao-consistencia', 'sharding-particionamento', 'consistencia-cap', 'consenso-raft', 'transacoes-saga', 'armazenamento-distribuido', 'streaming-kafka', 'tolerancia-falhas', 'chaos-resiliencia', 'capstone-distribuido'],
     pt: {
-      name: 'Campo 15 — Cloud e Infraestrutura',
-      tagline: 'Operar o que foi empacotado: cluster, infraestrutura como código e a nuvem de verdade.',
+      name: 'Campo 21 — Distribuídos',
+      tagline: 'Relógios, replicação, consenso: quando a rede mente.',
+      milestone: '2007 · Dynamo: disponibilidade extrema'
+    },
+    en: {
+      name: 'Field 21 — Distributed systems',
+      tagline: 'Clocks, replication, consensus: when the network lies.',
+      milestone: '2007 · Dynamo: extreme availability'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg/960px-Earth%27s_City_Lights_by_DMSP%2C_1994-1995_%28large%29.jpg',
+      alt: { pt: 'Mapa-múndi com as luzes das cidades vistas à noite', en: 'World map of city lights seen at night' },
+      caption: { pt: 'A Terra à noite (DMSP, 1994-95): a malha de luzes que os sistemas distribuídos imitam.', en: 'Earth at night (DMSP, 1994-95): the mesh of lights that distributed systems imitate.' },
+      credit: 'NASA/DMSP, domínio público / NASA/DMSP, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Earth%27s_City_Lights_by_DMSP,_1994-1995_(large).jpg'
+    }
+  },
+  {
+    id: 'c16',
+    part: 5,
+    level: 'avancado',
+    unlockAfter: ['c11'],
+    icon: '☁️',
+    blockIds: ['virtualizacao-containers', 'docker-compose', 'containers-producao', 'kubernetes-basico', 'cloud-aws', 'terraform-iac', 'nuvem-multi-regiao', 'capstone-plataforma'],
+    pt: {
+      name: 'Campo 22 — Virtualização e cloud',
+      tagline: 'CP-40, chroot, cgroups, Docker, K8s: o container com unshare na mão.',
       milestone: '2006 · AWS EC2: a máquina virou aluguel'
     },
     en: {
-      name: 'Field 15 — Cloud and Infrastructure',
-      tagline: 'Operate what was packed: cluster, infrastructure as code and the real cloud.',
+      name: 'Field 22 — Virtualization and cloud',
+      tagline: 'CP-40, chroot, cgroups, Docker, K8s: the container built with unshare.',
       milestone: '2006 · AWS EC2: the machine became rent'
     },
     cover: {
@@ -426,16 +646,19 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c13',
-    unlockAfter: ['c12'],
+    part: 6,
+    level: 'avancado',
+    unlockAfter: ['c16'],
+    icon: '🧠',
     blockIds: ['ia-ml', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'deep-learning', 'otimizacao-ml', 'visao-cnn', 'nlp-embeddings', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-alinhamento', 'rag-avaliacao-llm', 'agentes-seguranca-mlops'],
     pt: {
-      name: 'Campo 16 — IA',
-      tagline: 'Do clássico ao agente: aprender, treinar e pôr em produção.',
+      name: 'Campo 23 — IA',
+      tagline: 'Perceptron, invernos, backprop, transformer, agentes: a rede do zero ao mini-GPT.',
       milestone: '2012 · AlexNet: o verão profundo'
     },
     en: {
-      name: 'Field 16 — AI',
-      tagline: 'From classic to agent: learn, train and ship.',
+      name: 'Field 23 — AI',
+      tagline: 'Perceptron, winters, backprop, transformer, agents: the net from scratch to mini-GPT.',
       milestone: '2012 · AlexNet: the deep summer'
     },
     cover: {
@@ -449,16 +672,19 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c18',
-    unlockAfter: ['c12'],
+    part: 6,
+    level: 'avancado',
+    unlockAfter: ['c16'],
+    icon: '⚡',
     blockIds: ['arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'inferencia-vllm'],
     pt: {
-      name: 'Campo 17 — Computação Paralela e GPUs',
-      tagline: 'Milhares de núcleos por kernel: GPUs, CUDA e treino em escala.',
+      name: 'Campo 24 — GPU e paralelismo',
+      tagline: 'SIMT, memória, kernels: por que a GPU é rápida e onde ela trava.',
       milestone: '2006 · CUDA: a GPU deixa de ser só vídeo'
     },
     en: {
-      name: 'Field 17 — Parallel Computing and GPUs',
-      tagline: 'Thousands of cores per kernel: GPUs, CUDA and training at scale.',
+      name: 'Field 24 — GPU and parallelism',
+      tagline: 'SIMT, memory, kernels: why the GPU is fast and where it stalls.',
       milestone: '2006 · CUDA: the GPU stops being just video'
     },
     cover: {
@@ -471,16 +697,19 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c17',
-    unlockAfter: ['c12'],
+    part: 6,
+    level: 'avancado',
+    unlockAfter: ['c18'],
+    icon: '🎨',
     blockIds: ['graficos-rasterizacao', 'graficos-pipeline-3d', 'iluminacao-texturas', 'ray-tracing', 'shaders-webgl', 'animacao-interpolacao'],
     pt: {
-      name: 'Campo 18 — Gráficos e interação',
-      tagline: 'Rasterizar, iluminar e animar: a imagem que a GPU desenha em paralelo.',
+      name: 'Campo 25 — Gráficos e interação',
+      tagline: 'Rasterização, pipeline, luz, ray tracing: o pixel final e quem o usa.',
       milestone: '1963 · Sketchpad: desenhar virou interação'
     },
     en: {
-      name: 'Field 18 — Graphics and Interaction',
-      tagline: 'Rasterize, light and animate: the image the GPU draws in parallel.',
+      name: 'Field 25 — Graphics and interaction',
+      tagline: 'Rasterization, pipeline, light, ray tracing: the final pixel and who uses it.',
       milestone: '1963 · Sketchpad: drawing became interaction'
     },
     cover: {
@@ -493,17 +722,20 @@ export const FIELDS: FieldMeta[] = [
   },
   {
     id: 'c15',
-    unlockAfter: ['c12'],
+    part: 6,
+    level: 'avancado',
     papel: 'final',
+    unlockAfter: ['c16'],
+    icon: '🎓',
     blockIds: ['projeto-final', 'portfolio-github', 'comunicacao-tecnica', 'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
-      name: 'Campo 19 — Fluência, carreira e ética',
-      tagline: 'Provar, comunicar e responder: da demo pública ao primeiro emprego.',
+      name: 'Campo 26 — Fechamento',
+      tagline: 'Projeto final, portfólio, entrevistas, ética: a jornada virando prova.',
       milestone: '2015 · Blind 75: padrões, não pânico'
     },
     en: {
-      name: 'Field 19 — Fluency, career and ethics',
-      tagline: 'Prove, communicate and answer: from public demo to first job.',
+      name: 'Field 26 — Closing',
+      tagline: 'Final project, portfolio, interviews, ethics: the journey becoming proof.',
       milestone: '2015 · Blind 75: patterns, not panic'
     },
     cover: {
@@ -515,6 +747,43 @@ export const FIELDS: FieldMeta[] = [
     }
   }
 ];
+
+/**
+ * Campos aposentados na v3 (B0): o id antigo vira redirect estático em `/campo/[id]`.
+ * `c4` aponta hoje para `logica-digital` porque `eletricidade-ao-chip` (o destino do
+ * blueprint) só nasce inteiro em B11; quando ele existir, o mapa muda para ele.
+ */
+export const LEGACY_FIELD_REDIRECTS: Record<
+  string,
+  { to: string; why: { pt: string; en: string } }
+> = {
+  c0: {
+    to: 'aprender-a-aprender',
+    why: {
+      pt: 'o Campo 0 se dividiu em Aprender a aprender, Contar e calcular, Lógica e informação, O mapa, A bancada e Controle de versão',
+      en: 'Field 0 split into Learning how to learn, Counting and calculating, Logic and information, The map, The workbench and Version control'
+    }
+  },
+  c4: {
+    to: 'logica-digital',
+    why: {
+      pt: 'o Campo 3 (Sistemas digitais) se dividiu em Lógica e informação, Lógica digital e O computador de programa armazenado',
+      en: 'Field 3 (Digital systems) split into Logic and information, Digital logic and The stored-program computer'
+    }
+  },
+  c4b: {
+    to: 'programa-armazenado',
+    why: {
+      pt: 'o Campo 4 (Arquitetura, Assembly e C) se dividiu em Programa armazenado, Assembly e o montador, C e Unix e A bancada',
+      en: 'Field 4 (Architecture, Assembly and C) split into Stored-program computer, Assembly and the assembler, C and Unix and The workbench'
+    }
+  }
+};
+
+/** Destino estático de um id de campo aposentado (undefined se o id é atual). */
+export function legacyFieldTarget(id: string): string | undefined {
+  return LEGACY_FIELD_REDIRECTS[id]?.to;
+}
 
 export function allFieldIds(): string[] {
   return FIELDS.map((s) => s.id);
@@ -549,7 +818,7 @@ export function fieldLabel(meta: FieldMeta, locale: 'pt' | 'en'): { num: string;
   return { num: String(FIELDS.indexOf(meta)), title: nome };
 }
 
-/** Ordem do trilho: C0 → C15 (20 campos estáveis; lista plana na ordem sugerida). */
+/** Ordem do trilho: campo a campo, na sequência da jornada. */
 export function fieldOrder(): string[] {
   return FIELDS.flatMap((s) => s.blockIds);
 }

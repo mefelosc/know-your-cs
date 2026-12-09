@@ -1,5 +1,6 @@
 import pt from './dados/index.pt.json';
 import en from './dados/index.en.json';
+import { FIELDS } from './fields';
 import type { SlimArea, SlimBlock, TopicBundle, TopicPayload } from './types';
 import type { Locale } from './i18n';
 
@@ -104,46 +105,51 @@ export interface LevelMeta {
   en: { name: string; tagline: string; prereq: string };
 }
 
+/** Campos de um degrau, na ordem da jornada (fonte: `level` declarado em FIELDS). */
+function fieldsOfLevel(id: LevelId): string[] {
+  return FIELDS.filter((f) => f.level === id).map((f) => f.id);
+}
+
 export const LEVELS: LevelMeta[] = [
   {
     id: 'intro',
-    fieldIds: ['c0', 'c1', 'c2'],
+    fieldIds: fieldsOfLevel('intro'),
     pt: {
       name: 'Intro: o alicerce',
-      tagline: 'A base antes do resto: pré-requisitos, matemática e programação, na ordem que sustenta tudo o que vem depois.',
-      prereq: 'Sem pré-requisito. Comece pelo Campo 0; a matemática pode correr em paralelo e o Campo 2 espera a rampa.'
+      tagline: 'A base antes do resto: método, contagem, lógica, a máquina por dentro, C e a bancada antes do primeiro Python.',
+      prereq: 'Sem pré-requisito. Comece pelo Campo 0; a matemática pode correr em paralelo e os campos seguintes esperam o anterior.'
     },
     en: {
       name: 'Intro: bedrock',
-      tagline: 'The base before the rest: prerequisites, mathematics and programming, in the order that holds up everything after.',
-      prereq: 'No prerequisites. Start at Field 0; mathematics can run in parallel and Field 2 waits for the ramp.'
+      tagline: 'The base before the rest: method, counting, logic, the machine inside, C and the workbench before the first Python.',
+      prereq: 'No prerequisites. Start at Field 0; mathematics can run in parallel and each following field waits for the previous one.'
     }
   },
   {
     id: 'core',
-    fieldIds: ['c4', 'c4b', 'c3', 'c5', 'c10', 'c8', 'c6', 'c7', 'c9', 'c11', 'c12'],
+    fieldIds: fieldsOfLevel('core'),
     pt: {
       name: 'Core: obrigatório',
-      tagline: 'O núcleo que todo graduando cursa: sistemas digitais, arquitetura e C, algoritmos, SO, teoria, linguagens, redes, dados, engenharia, distribuídos e segurança.',
+      tagline: 'O núcleo que todo graduando cursa: algoritmos, teoria, linguagens, SO, versionamento, redes, dados e segurança.',
       prereq: 'Intro concluído (ou equivalente).'
     },
     en: {
       name: 'Core: required',
-      tagline: 'The nucleus every major takes: digital systems, architecture and C, algorithms, OS, theory, languages, networks, data, engineering, distributed and security.',
+      tagline: 'The nucleus every major takes: algorithms, theory, languages, OS, version control, networks, data and security.',
       prereq: 'Intro done (or equivalent).'
     }
   },
   {
     id: 'avancado',
-    fieldIds: ['c14', 'c16', 'c13', 'c18', 'c17', 'c15'],
+    fieldIds: fieldsOfLevel('avancado'),
     pt: {
       name: 'Avançado: eletivas',
-      tagline: 'Aprofunde por interesse: aplicações web, cloud, IA, GPUs e gráficos abrem juntas ao fechar o núcleo.',
+      tagline: 'Aprofunde por interesse: engenharia, web, distribuídos, cloud, IA, GPUs, gráficos e o fechamento da jornada.',
       prereq: 'Core concluído (Segurança fecha o núcleo). Escolha pela curiosidade, ou pela vaga.'
     },
     en: {
       name: 'Advanced: electives',
-      tagline: 'Go deep by interest: web applications, cloud, AI, GPUs and graphics open together once the core closes.',
+      tagline: 'Go deep by interest: engineering, web, distributed systems, cloud, AI, GPUs, graphics and the closing of the journey.',
       prereq: 'Core done (Security closes the nucleus). Pick by curiosity, or by the job post.'
     }
   }

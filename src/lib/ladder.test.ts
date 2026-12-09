@@ -57,21 +57,26 @@ describe('fieldGraphLinks', () => {
     }
   });
 
-  it('c0 e c1 entram em paralelo; c12 destrava as eletivas; c15 fecha a jornada', () => {
-    expect(fieldGraphLinks('c0').prereqFields).toEqual([]);
-    expect(fieldGraphLinks('c0').parallelFromStart).toBe(true);
+  it('a rampa e a matemática entram em paralelo; a cadeia destrava campo a campo', () => {
+    expect(fieldGraphLinks('aprender-a-aprender').prereqFields).toEqual([]);
+    expect(fieldGraphLinks('aprender-a-aprender').parallelFromStart).toBe(true);
     expect(fieldGraphLinks('c1').prereqFields).toEqual([]);
     expect(fieldGraphLinks('c1').parallelFromStart).toBe(true);
+    expect(fieldGraphLinks('contar-e-calcular').parallelFromStart).toBe(false);
 
     const security = fieldGraphLinks('c12');
-    expect(security.unlocksFields.map((f) => f.id)).toEqual(
-      expect.arrayContaining(['c14', 'c16', 'c13', 'c18', 'c17', 'c15'])
+    expect(security.unlocksFields.map((f) => f.id)).toEqual(['c9']);
+    const engine = fieldGraphLinks('c9');
+    expect(engine.unlocksFields.map((f) => f.id)).toEqual(['c14']);
+    const cloud = fieldGraphLinks('c16');
+    expect(cloud.unlocksFields.map((f) => f.id)).toEqual(
+      expect.arrayContaining(['c13', 'c18', 'c15'])
     );
     // Eletivas não destravam umas às outras.
     expect(security.unlocksFields.some((f) => f.id === 'c12')).toBe(false);
 
-    const fluency = fieldGraphLinks('c15');
-    expect(fluency.unlocksFields).toEqual([]);
+    const closing = fieldGraphLinks('c15');
+    expect(closing.unlocksFields).toEqual([]);
     expect(getField('c15')?.papel).toBe('final');
   });
 
@@ -106,26 +111,29 @@ describe('filterFieldsByStatus', () => {
   it("progresso vazio: 'open' é só a base, o resto está 'locked' e nada 'done'", () => {
     const open = filterFieldsByStatus(FIELDS, 'open', blank, counts).map((f) => f.id);
     expect(open).toEqual(blankOpen.map((f) => f.id));
-    expect(open).toEqual(expect.arrayContaining(['c0', 'c1']));
+    expect(open).toEqual(expect.arrayContaining(['aprender-a-aprender', 'c1']));
+    expect(open).toEqual(['aprender-a-aprender', 'c1']);
     expect(open).not.toContain('c2');
     expect(filterFieldsByStatus(FIELDS, 'done', blank, counts)).toEqual([]);
 
     const locked = filterFieldsByStatus(FIELDS, 'locked', blank, counts).map((f) => f.id);
     expect(locked).toContain('c2');
-    expect(locked).not.toContain('c0');
+    expect(locked).not.toContain('aprender-a-aprender');
     // Todo campo está em exatamente um dos três estados (open/done/locked).
     expect(new Set([...open, ...locked]).size).toBe(FIELDS.length);
   });
 
   it('campo concluído sai de open e entra em done; o próximo abre', () => {
-    const c0 = doneState(getField('c0')!.blockIds);
-    const open = filterFieldsByStatus(FIELDS, 'open', c0, counts).map((f) => f.id);
-    const done = filterFieldsByStatus(FIELDS, 'done', c0, counts).map((f) => f.id);
-    expect(done).toContain('c0');
-    expect(open).not.toContain('c0');
-    expect(open).toContain('c2');
-    expect(open).not.toContain('c3'); // c2 ainda não fechou
-    expect(filterFieldsByStatus(FIELDS, 'locked', c0, counts).map((f) => f.id)).not.toContain('c2');
+    const aprender = doneState(getField('aprender-a-aprender')!.blockIds);
+    const open = filterFieldsByStatus(FIELDS, 'open', aprender, counts).map((f) => f.id);
+    const done = filterFieldsByStatus(FIELDS, 'done', aprender, counts).map((f) => f.id);
+    expect(done).toContain('aprender-a-aprender');
+    expect(open).not.toContain('aprender-a-aprender');
+    expect(open).toContain('contar-e-calcular');
+    expect(open).not.toContain('logica-e-informacao'); // contar ainda não fechou
+    expect(filterFieldsByStatus(FIELDS, 'locked', aprender, counts).map((f) => f.id)).not.toContain(
+      'contar-e-calcular'
+    );
   });
 
   it('modo Dev (unlockAll) abre todos e não tranca nenhum', () => {
@@ -133,10 +141,12 @@ describe('filterFieldsByStatus', () => {
     expect(open).toEqual(FIELDS.map((f) => f.id));
     expect(filterFieldsByStatus(FIELDS, 'locked', blank, counts, true)).toEqual([]);
 
-    const c0 = doneState(getField('c0')!.blockIds);
-    const openWithDone = filterFieldsByStatus(FIELDS, 'open', c0, counts, true).map((f) => f.id);
-    expect(openWithDone).not.toContain('c0');
-    expect(filterFieldsByStatus(FIELDS, 'done', c0, counts, true).map((f) => f.id)).toEqual(['c0']);
+    const aprender = doneState(getField('aprender-a-aprender')!.blockIds);
+    const openWithDone = filterFieldsByStatus(FIELDS, 'open', aprender, counts, true).map((f) => f.id);
+    expect(openWithDone).not.toContain('aprender-a-aprender');
+    expect(filterFieldsByStatus(FIELDS, 'done', aprender, counts, true).map((f) => f.id)).toEqual([
+      'aprender-a-aprender'
+    ]);
   });
 
   it('filtro desconhecido cai em all (defensivo)', () => {
@@ -182,7 +192,7 @@ describe('blockUnlockChildren / blockChainLinks', () => {
   });
 
   it('blockChainLinks completa com anterior/próximo do campo quando o requires não cobre', () => {
-    const field = getField('c4')!;
+    const field = getField('logica-digital')!;
     const middle = field.blockIds[1];
     const links = blockChainLinks(middle, ordered);
     expect(links.prev?.id).toBe(field.blockIds[0]);

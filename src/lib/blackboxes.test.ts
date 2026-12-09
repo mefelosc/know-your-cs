@@ -79,7 +79,7 @@ describe('livro-razão de caixas-pretas', () => {
     expect(emite.openedHere.map((e) => e.box.id).sort()).toEqual([
       'dns-nome-ip',
       'git-dag',
-      'hash-conteudo'
+      'mini-git-objeto'
     ]);
     expect(emite.paidHere).toEqual([]);
 

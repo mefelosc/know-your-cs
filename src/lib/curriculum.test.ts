@@ -27,29 +27,39 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('C0 is the 17-block pre-code ramp and C2 is the 14-block Python field (reformed 2026-09-26)', () => {
-    const c0 = langs.pt.find((a) => a.id === 'c0')!;
-    const c2 = langs.pt.find((a) => a.id === 'c2')!;
-    expect(c0.blocks.map((b) => b.id)).toEqual([
-      'por-que-computar', 'historia-da-computacao', 'como-estudar',
-      'ingles-tecnico', 'o-que-e-computacao', 'numeros-e-operacoes',
-      'numeros-codigos', 'anatomia-do-computador', 'o-que-e-um-programa',
-      'proposicoes-e-conectivos', 'pensamento-computacional',
-      'instalacao-ambiente', 'terminal-e-shell', 'git-essencial',
-      'pesquisa-eficaz', 'comunidade-oss', 'primeiro-repositorio'
+  it('a Parte 0 da v3 é rampa: aprender (4), contar (3), lógica (8) e o mapa (1)', () => {
+    const ids = (id: string) => langs.pt.find((a) => a.id === id)!.blocks.map((b) => b.id);
+    expect(ids('aprender-a-aprender')).toEqual([
+      'por-que-computar', 'como-estudar', 'ingles-tecnico', 'pesquisa-eficaz'
     ]);
-    expect(c2.blocks.map((b) => b.id)).toEqual([
-      'python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes',
-      'estruturas-essenciais', 'arquivos-e-io', 'debug-erros', 'pacotes-ambientes',
-      'testes-design', 'orientacao-objetos', 'tipos-memoria', 'iteradores-e-geradores',
-      'regex', 'projeto-python'
+    expect(ids('contar-e-calcular')).toEqual([
+      'o-que-e-computacao', 'historia-da-computacao', 'numeros-e-operacoes'
     ]);
+    expect(ids('logica-e-informacao')).toEqual([
+      'proposicoes-e-conectivos', 'algebra-booleana', 'numeros-codigos', 'bits-bytes',
+      'compressao-intro', 'paridade-checksums', 'o-que-e-um-programa', 'pensamento-computacional'
+    ]);
+    expect(ids('mapa-do-predio')).toEqual(['anatomia-do-computador']);
+    for (const id of ['c0', 'c4', 'c4b']) {
+      expect(langs.pt.some((a) => a.id === id), id).toBe(false);
+    }
   });
 
-  it('C9 is the 12-block engineering field (reformed 2026-12-07)', () => {
+  it('C2 é o campo de Python depois de C e da bancada (14 blocos, memória antes de arquivos)', () => {
+    const c2 = langs.pt.find((a) => a.id === 'c2')!;
+    expect(c2.blocks.map((b) => b.id)).toEqual([
+      'python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes',
+      'estruturas-essenciais', 'tipos-memoria', 'orientacao-objetos', 'iteradores-e-geradores',
+      'arquivos-e-io', 'debug-erros', 'pacotes-ambientes', 'testes-design', 'regex', 'projeto-python'
+    ]);
+    expect(langs.en.find((a) => a.id === 'c2')!.blocks.map((b) => b.id)).toEqual(
+      c2.blocks.map((b) => b.id)
+    );
+  });
+
+  it('C9 is the 11-block engineering field (git-em-equipe saiu para controle-versao)', () => {
     const c9 = langs.pt.find((a) => a.id === 'c9')!;
     expect(c9.blocks.map((b) => b.id)).toEqual([
-      'git-em-equipe',
       'clean-code',
       'refatoracao-legado',
       'design-patterns',
@@ -103,15 +113,16 @@ describe('curriculum integrity', () => {
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'seguranca-pratica')).toBe(false);
   });
 
-  it('C14 is the 8-block web field (reformed 2026-12-08)', () => {
+  it('C14 is the 7-block web field (docker-compose foi para cloud)', () => {
     const c14 = langs.pt.find((a) => a.id === 'c14')!;
     expect(c14.blocks.map((b) => b.id)).toEqual([
       'html-css', 'javascript-dom', 'react-spa', 'api-rest',
-      'autenticacao-web', 'acessibilidade-web', 'docker-compose', 'publicar-web'
+      'autenticacao-web', 'acessibilidade-web', 'publicar-web'
     ]);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'frontend-web')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'backend-rest')).toBe(false);
     expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'hci-ux')).toBe(false);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'docker-compose')).toBe(true);
   });
 
   it('C18 is the 8-block GPU field (reformed 2026-12-08)', () => {
@@ -147,11 +158,11 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('C16 is the 6-block cloud field (reformed 2026-12-08)', () => {
+  it('C16 is the 8-block virtualisation field (containers chegam de c5 e c14)', () => {
     const c16 = langs.pt.find((a) => a.id === 'c16')!;
     expect(c16.blocks.map((b) => b.id)).toEqual([
-      'containers-producao', 'kubernetes-basico', 'terraform-iac',
-      'cloud-aws', 'nuvem-multi-regiao', 'capstone-plataforma'
+      'virtualizacao-containers', 'docker-compose', 'containers-producao', 'kubernetes-basico',
+      'cloud-aws', 'terraform-iac', 'nuvem-multi-regiao', 'capstone-plataforma'
     ]);
     expect(langs.en.find((a) => a.id === 'c16')!.blocks.map((b) => b.id)).toEqual(
       c16.blocks.map((b) => b.id)
@@ -173,18 +184,30 @@ describe('curriculum integrity', () => {
     ]);
   });
 
-  it('C4 is the 18-block digital systems field, gates before arithmetic (7A)', () => {
-    const c4 = langs.pt.find((a) => a.id === 'c4')!;
+  it('logica-digital guarda 13 blocos; transistor e sinais no topo até B11', () => {
+    const f = langs.pt.find((a) => a.id === 'logica-digital')!;
     const ids = [
-      'transistor-moore', 'sinais-analogico-digital', 'algebra-booleana',
-      'portas-logica', 'bits-bytes', 'inteiros-complemento2',
+      'transistor-moore', 'sinais-analogico-digital', 'portas-logica', 'inteiros-complemento2',
       'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos',
-      'ponto-flutuante-ieee', 'paridade-checksums', 'compressao-intro',
       'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores',
-      'memorias-sram-dram', 'maquinas-estado', 'cpu-hack'
+      'memorias-sram-dram', 'maquinas-estado', 'ponto-flutuante-ieee'
     ];
-    expect(c4.blocks.map((b) => b.id)).toEqual(ids);
-    expect(langs.en.find((a) => a.id === 'c4')!.blocks.map((b) => b.id)).toEqual(ids);
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'logica-digital')!.blocks.map((b) => b.id)).toEqual(ids);
+  });
+
+  it('programa-armazenado recebe cpu-hack e boot-kernel (11 blocos)', () => {
+    const f = langs.pt.find((a) => a.id === 'programa-armazenado')!;
+    const ids = [
+      'arquitetura', 'cpu-hack', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding',
+      'boot-kernel', 'microarquitetura-intro', 'pipeline-paralelismo', 'predicao-desvios',
+      'memoria-cache', 'paralelismo-simd', 'risc-cisc-arm'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'programa-armazenado')!.blocks.map((b) => b.id)).toEqual(ids);
+    // os 250 blocos seguem todos no currículo: nenhum id antigo se perdeu
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'cpu-hack')).toBe(true);
+    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'boot-kernel')).toBe(true);
   });
 
   it('C7 is the 12-block database field, model before SQL (7A)', () => {

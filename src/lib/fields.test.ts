@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import {
   FIELDS,
+  LEGACY_FIELD_REDIRECTS,
   allFieldIds,
   getField,
+  legacyFieldTarget,
   blockField,
   fieldScore,
   isFieldDone,
@@ -30,10 +32,15 @@ function doneState(ids: string[]): ProgressState {
   return { quizBest, selfCheck: {}, viewed };
 }
 
-describe('field layer (fields C0-C21)', () => {
-  it('cada campo tem pelo menos 6 blocos', () => {
+describe('field layer (27 campos ativos, B0 da v3)', () => {
+  // B0 entrega o esqueleto: alguns campos nascem pequenos e crescem na Fase B.
+  // Exceções declaradas (blueprint §6): o campo-mapa é UM bloco por definição e
+  // `c-e-unix` nasce com os dois blocos de C que já existem no currículo.
+  const MIN_BLOCKS: Record<string, number> = { 'mapa-do-predio': 1, 'c-e-unix': 2 };
+  it('cada campo tem o mínimo declarado de blocos (campo-mapa é 1, o resto 3)', () => {
+    const min = (id: string) => MIN_BLOCKS[id] ?? 3;
     FIELDS.forEach((s) => {
-      expect(s.blockIds.length, s.id).toBeGreaterThanOrEqual(6);
+      expect(s.blockIds.length, s.id).toBeGreaterThanOrEqual(min(s.id));
     });
   });
 
@@ -41,128 +48,176 @@ describe('field layer (fields C0-C21)', () => {
     const flat = FIELDS.flatMap((s) => s.blockIds);
     expect(new Set(flat).size).toBe(flat.length);
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
+    expect(flat.length).toBe(250);
   });
 
   it('exposes stable field ids na ordem da jornada', () => {
     expect(allFieldIds()).toEqual([
-      'c0',
+      'aprender-a-aprender',
+      'contar-e-calcular',
+      'logica-e-informacao',
       'c1',
+      'mapa-do-predio',
+      'logica-digital',
+      'programa-armazenado',
+      'assembly-montador',
+      'c-e-unix',
+      'bancada',
       'c2',
-      'c4',
-      'c4b',
       'c3',
-      'c5',
       'c10',
       'c8',
+      'c5',
+      'controle-versao',
       'c6',
       'c7',
-      'c9',
-      'c11',
       'c12',
+      'c9',
       'c14',
+      'c11',
       'c16',
       'c13',
       'c18',
       'c17',
       'c15'
     ]);
-    expect(getField('c0')?.blockIds).toContain('historia-da-computacao');
+    expect(getField('aprender-a-aprender')?.blockIds).toContain('por-que-computar');
     expect(getField('c15')?.blockIds).toContain('etica-tecnologia');
     expect(getField('nope')).toBeUndefined();
+    expect(getField('c0')).toBeUndefined();
+    expect(getField('c4')).toBeUndefined();
+    expect(getField('c4b')).toBeUndefined();
+  });
+
+  it('declara part (0–6), level, papel e icon em todo campo', () => {
+    for (const f of FIELDS) {
+      expect(Number.isInteger(f.part), f.id).toBe(true);
+      expect(f.part, f.id).toBeGreaterThanOrEqual(0);
+      expect(f.part, f.id).toBeLessThanOrEqual(6);
+      expect(['intro', 'core', 'avancado'], f.id).toContain(f.level);
+      expect(f.icon.length, f.id).toBeGreaterThan(0);
+      if (f.papel !== undefined) expect(['rampa', 'final'], f.id).toContain(f.papel);
+    }
+    const rampa = FIELDS.filter((f) => f.papel === 'rampa').map((f) => f.id);
+    expect(rampa).toEqual([
+      'aprender-a-aprender',
+      'contar-e-calcular',
+      'logica-e-informacao',
+      'mapa-do-predio'
+    ]);
+    expect(FIELDS.filter((f) => f.papel === 'final').map((f) => f.id)).toEqual(['c15']);
+    // A Parte 0 é a rampa: nenhum campo dela pode ser `final`.
+    for (const f of FIELDS) if (f.part === 0) expect(f.papel, f.id).not.toBe('final');
   });
 
   it('field score counts done blocks', () => {
-    expect(fieldScore(blank, counts, 'c0')).toEqual({ done: 0, total: getField('c0')!.blockIds.length });
-    const one = doneState(['historia-da-computacao']);
-    expect(fieldScore(one, counts, 'c0').done).toBe(1);
-    expect(isFieldDone(one, counts, 'c0')).toBe(false);
+    expect(fieldScore(blank, counts, 'aprender-a-aprender')).toEqual({
+      done: 0,
+      total: getField('aprender-a-aprender')!.blockIds.length
+    });
+    const one = doneState(['por-que-computar']);
+    expect(fieldScore(one, counts, 'aprender-a-aprender').done).toBe(1);
+    expect(isFieldDone(one, counts, 'aprender-a-aprender')).toBe(false);
   });
 
-  it('paralelismo real: c0 e c1 abrem com progresso vazio', () => {
-    expect(isFieldOpen(blank, counts, 'c0')).toBe(true);
+  it('paralelismo real: aprendizagem e matemática abrem com progresso vazio', () => {
+    expect(isFieldOpen(blank, counts, 'aprender-a-aprender')).toBe(true);
     expect(isFieldOpen(blank, counts, 'c1')).toBe(true);
-    expect(isFieldOpen(blank, counts, 'c2')).toBe(false);
+    expect(isFieldOpen(blank, counts, 'contar-e-calcular')).toBe(false);
+    expect(isFieldOpen(blank, counts, 'bancada')).toBe(false);
   });
 
-  it('c2 abre só com c0 concluído (não espera Matemática)', () => {
-    const c0 = doneState(getField('c0')!.blockIds);
-    expect(isFieldOpen(c0, counts, 'c2')).toBe(true);
-    // Matemática 100% não abre Programação: a dependência é c0, não o vizinho linear.
+  it('a rampa anda em cadeia: contar espera aprender, lógica espera contar', () => {
+    const aprender = doneState(getField('aprender-a-aprender')!.blockIds);
+    expect(isFieldOpen(aprender, counts, 'contar-e-calcular')).toBe(true);
+    expect(isFieldOpen(aprender, counts, 'logica-e-informacao')).toBe(false);
+    const contar = doneState([
+      ...getField('aprender-a-aprender')!.blockIds,
+      ...getField('contar-e-calcular')!.blockIds
+    ]);
+    expect(isFieldOpen(contar, counts, 'logica-e-informacao')).toBe(true);
+    expect(isFieldOpen(contar, counts, 'mapa-do-predio')).toBe(false);
+  });
+
+  it('C vem antes de Python: a bancada abre o Campo 10, não a rampa', () => {
+    const aprender = doneState(getField('aprender-a-aprender')!.blockIds);
+    expect(isFieldOpen(aprender, counts, 'c2')).toBe(false);
     expect(isFieldOpen(doneState(getField('c1')!.blockIds), counts, 'c2')).toBe(false);
+    // bancada 100% abre Python (o campo anterior na cadeia é a bancada, não c-e-unix)
+    const bancada = doneState(getField('bancada')!.blockIds);
+    expect(isFieldOpen(bancada, counts, 'c2')).toBe(true);
+    // e a bancada só abre com C e Unix fechado.
+    expect(isFieldOpen(bancada, counts, 'c-e-unix')).toBe(false);
   });
 
-  it('c4 abre com c2 e c3 espera a arquitetura em C (escada 7A)', () => {
-    const c2 = doneState(getField('c2')!.blockIds);
-    expect(isFieldOpen(c2, counts, 'c4')).toBe(true);
-    expect(isFieldOpen(blank, counts, 'c4')).toBe(false);
-    expect(isFieldOpen(c2, counts, 'c3')).toBe(false);
-    expect(isFieldOpen(c2, counts, 'c5')).toBe(false);
-    expect(isFieldOpen(doneState(getField('c0')!.blockIds), counts, 'c4')).toBe(false);
-    // Aplicações web é eletiva: só abre ao fechar o núcleo (c12), não em c2.
-    expect(isFieldOpen(c2, counts, 'c14')).toBe(false);
-    expect(isFieldOpen(blank, counts, 'c14')).toBe(false);
-  });
-
-  it('a escada de unlockAfter é a escada real (fase 7A)', () => {
+  it('a escada de unlockAfter é a escada real (B0 da v3)', () => {
     const ladder: Record<string, string[]> = {
-      c0: [],
+      'aprender-a-aprender': [],
+      'contar-e-calcular': ['aprender-a-aprender'],
+      'logica-e-informacao': ['contar-e-calcular'],
       c1: [],
-      c2: ['c0'],
-      c4: ['c2'],
-      c4b: ['c4'],
-      c3: ['c2', 'c4b'],
-      c5: ['c4b', 'c3'],
+      'mapa-do-predio': ['logica-e-informacao'],
+      'logica-digital': ['mapa-do-predio'],
+      'programa-armazenado': ['logica-digital'],
+      'assembly-montador': ['programa-armazenado'],
+      'c-e-unix': ['assembly-montador'],
+      bancada: ['c-e-unix'],
+      c2: ['bancada'],
+      c3: ['c2'],
       c10: ['c3'],
-      c8: ['c5', 'c10'],
-      c6: ['c5'],
-      c7: ['c3', 'c5', 'c6'],
-      c9: ['c7', 'c8'],
-      c11: ['c6', 'c7', 'c9'],
-      c12: ['c6', 'c11'],
-      c14: ['c12'],
-      c16: ['c12'],
-      c13: ['c12'],
-      c18: ['c12'],
-      c17: ['c12'],
-      c15: ['c12']
+      c8: ['c10'],
+      c5: ['c8'],
+      'controle-versao': ['c5'],
+      c6: ['controle-versao'],
+      c7: ['c6'],
+      c12: ['c7'],
+      c9: ['c12'],
+      c14: ['c9'],
+      c11: ['c14'],
+      c16: ['c11'],
+      c13: ['c16'],
+      c18: ['c16'],
+      c17: ['c18'],
+      c15: ['c16']
     };
     for (const f of FIELDS) expect(f.unlockAfter, f.id).toEqual(ladder[f.id]);
   });
 
-  it('c14, c16, c13, c18, c17 e c15 abrem em paralelo ao fechar c12', () => {
+  it('as eletivas abrem em paralelo ao fechar o campo anterior da cadeia', () => {
     expect(isFieldOpen(blank, counts, 'c13')).toBe(false);
     expect(isFieldOpen(blank, counts, 'c15')).toBe(false);
-    expect(isFieldOpen(blank, counts, 'c16')).toBe(false);
-    expect(isFieldOpen(blank, counts, 'c18')).toBe(false);
-    expect(isFieldOpen(blank, counts, 'c17')).toBe(false);
-    const c12 = doneState(getField('c12')!.blockIds);
-    for (const id of ['c14', 'c16', 'c13', 'c18', 'c17', 'c15']) {
-      expect(isFieldOpen(c12, counts, id), id).toBe(true);
+    const c16 = doneState(getField('c16')!.blockIds);
+    for (const id of ['c13', 'c18', 'c15']) {
+      expect(isFieldOpen(c16, counts, id), id).toBe(true);
     }
-    // c11 sozinho não basta para as eletivas.
     const c11 = doneState(getField('c11')!.blockIds);
-    for (const id of ['c14', 'c16', 'c13', 'c18', 'c17', 'c15']) {
+    for (const id of ['c13', 'c18', 'c15']) {
       expect(isFieldOpen(c11, counts, id), id).toBe(false);
     }
-    // Paralelas não se destravam por vizinhança linear.
-    expect(isFieldOpen(c12, counts, 'c4')).toBe(false);
+    // A escada não destrava por vizinhança linear: c1 não abre programação.
+    expect(isFieldOpen(doneState(getField('c1')!.blockIds), counts, 'c2')).toBe(false);
   });
 
   it('unlockDependencies devolve os campos que abrem cada campo', () => {
-    expect(unlockDependencies('c0')).toEqual([]);
+    expect(unlockDependencies('aprender-a-aprender')).toEqual([]);
     expect(unlockDependencies('c1')).toEqual([]);
-    expect(unlockDependencies('c2').map((f) => f.id)).toEqual(['c0']);
-    expect(unlockDependencies('c4').map((f) => f.id)).toEqual(['c2']);
-    expect(unlockDependencies('c4b').map((f) => f.id)).toEqual(['c4']);
-    expect(unlockDependencies('c3').map((f) => f.id)).toEqual(['c2', 'c4b']);
-    expect(unlockDependencies('c14').map((f) => f.id)).toEqual(['c12']);
-    expect(unlockDependencies('c16').map((f) => f.id)).toEqual(['c12']);
-    expect(unlockDependencies('c13').map((f) => f.id)).toEqual(['c12']);
-    expect(unlockDependencies('c18').map((f) => f.id)).toEqual(['c12']);
-    expect(unlockDependencies('c17').map((f) => f.id)).toEqual(['c12']);
+    expect(unlockDependencies('contar-e-calcular').map((f) => f.id)).toEqual([
+      'aprender-a-aprender'
+    ]);
+    expect(unlockDependencies('logica-e-informacao').map((f) => f.id)).toEqual([
+      'contar-e-calcular'
+    ]);
+    expect(unlockDependencies('mapa-do-predio').map((f) => f.id)).toEqual(['logica-e-informacao']);
+    expect(unlockDependencies('logica-digital').map((f) => f.id)).toEqual(['mapa-do-predio']);
+    expect(unlockDependencies('programa-armazenado').map((f) => f.id)).toEqual(['logica-digital']);
+    expect(unlockDependencies('assembly-montador').map((f) => f.id)).toEqual([
+      'programa-armazenado'
+    ]);
+    expect(unlockDependencies('c-e-unix').map((f) => f.id)).toEqual(['assembly-montador']);
+    expect(unlockDependencies('bancada').map((f) => f.id)).toEqual(['c-e-unix']);
+    expect(unlockDependencies('c2').map((f) => f.id)).toEqual(['bancada']);
     expect(unlockDependencies('c10').map((f) => f.id)).toEqual(['c3']);
-    expect(unlockDependencies('c8').map((f) => f.id)).toEqual(['c5', 'c10']);
-    expect(unlockDependencies('c9').map((f) => f.id)).toEqual(['c7', 'c8']);
+    expect(unlockDependencies('c8').map((f) => f.id)).toEqual(['c10']);
     expect(unlockDependencies('nope')).toEqual([]);
     for (const f of FIELDS) {
       expect(f.unlockAfter, f.id).toBeDefined();
@@ -171,21 +226,29 @@ describe('field layer (fields C0-C21)', () => {
   });
 
   it('cadeado entre aulas: aula abre com 100% da anterior', () => {
-    const f0 = getField('c0')!;
-    const [first, second] = f0.blockIds;
+    const f0 = getField('aprender-a-aprender')!;
+    const [first, second, third] = f0.blockIds;
     expect(isBlockOpen(blank, counts, first)).toBe(true);
     expect(isBlockOpen(blank, counts, second)).toBe(false);
     const one = doneState([first]);
     expect(isBlockOpen(one, counts, second)).toBe(true);
+    expect(isBlockOpen(one, counts, third)).toBe(false);
     // aula da fase trancada segue trancada mesmo com anterior feita
     expect(isBlockOpen(one, counts, getField('c2')!.blockIds[0])).toBe(false);
     expect(isBlockOpen(blank, counts, 'nope')).toBe(false);
   });
 
   it('blockField localiza a aula', () => {
-    expect(blockField('bits-bytes')).toMatchObject({ fieldIdx: 3, blockIdx: getField('c4')!.blockIds.indexOf('bits-bytes') });
-    expect(blockField('sockets-pratica')).toMatchObject({ fieldIdx: 9, blockIdx: getField('c6')!.blockIds.indexOf('sockets-pratica') });
-    expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 17, blockIdx: 1 });
+    expect(blockField('bits-bytes')).toMatchObject({
+      fieldIdx: 2,
+      blockIdx: getField('logica-e-informacao')!.blockIds.indexOf('bits-bytes')
+    });
+    expect(blockField('sockets-pratica')).toMatchObject({
+      fieldIdx: 16,
+      blockIdx: getField('c6')!.blockIds.indexOf('sockets-pratica')
+    });
+    expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 24, blockIdx: 1 });
+    expect(blockField('c-ponteiros-memoria')).toMatchObject({ fieldIdx: 8, blockIdx: 0 });
     expect(blockField('nope')).toBeNull();
   });
 
@@ -194,17 +257,17 @@ describe('field layer (fields C0-C21)', () => {
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
     expect(blockNeighbors('por-que-computar')).toMatchObject({
       prevId: null,
-      nextId: 'historia-da-computacao',
+      nextId: 'como-estudar',
       index: 0,
       total: flat.length
     });
-    expect(blockNeighbors('historia-da-computacao')).toMatchObject({
+    expect(blockNeighbors('como-estudar')).toMatchObject({
       prevId: 'por-que-computar',
-      nextId: 'como-estudar',
+      nextId: 'ingles-tecnico',
       index: 1,
       total: flat.length
     });
-    expect([null, 'futuro-tendencias']).toContain(blockNeighbors('etica-tecnologia').nextId);
+    expect(blockNeighbors('etica-tecnologia').nextId).toBe('futuro-tendencias');
     expect(blockNeighbors('futuro-tendencias').nextId).toBeNull(); // último bloco da jornada
     expect(blockNeighbors(flat[flat.length - 1]).nextId).toBeNull();
     expect(blockNeighbors('nope')).toMatchObject({ prevId: null, nextId: null, index: -1 });
@@ -216,26 +279,23 @@ describe('field layer (fields C0-C21)', () => {
   });
 
   it('fieldLabel separa número e nome nos dois idiomas (número vem do nome, não do id)', () => {
-    const c14 = getField('c14')!; // id fora da ordem numérica: agora é o "Campo 14"
-    expect(fieldLabel(c14, 'pt')).toEqual({ num: '14', title: 'Aplicações web' });
-    expect(fieldLabel(c14, 'en')).toEqual({ num: '14', title: 'Web Applications' });
-    // fase 7A: hardware sobe, Teoria vem antes de Linguagens
-    expect(fieldLabel(getField('c4')!, 'pt')).toEqual({ num: '3', title: 'Sistemas digitais' });
-    expect(fieldLabel(getField('c4b')!, 'pt')).toEqual({ num: '4', title: 'Arquitetura, Assembly e C' });
-    expect(fieldLabel(getField('c3')!, 'pt')).toEqual({ num: '5', title: 'Algoritmos' });
-    expect(fieldLabel(getField('c10')!, 'pt')).toEqual({ num: '7', title: 'Teoria' });
-    expect(fieldLabel(getField('c8')!, 'pt')).toEqual({ num: '8', title: 'Linguagens' });
-    expect(fieldLabel(getField('c6')!, 'pt')).toEqual({ num: '9', title: 'Redes' });
-    expect(fieldLabel(getField('c7')!, 'pt')).toEqual({ num: '10', title: 'Bancos de Dados' });
-    const c18 = getField('c18')!; // Campo 17, entre IA (16) e Gráficos (18)
-    expect(fieldLabel(c18, 'pt')).toEqual({ num: '17', title: 'Computação Paralela e GPUs' });
-    expect(fieldLabel(c18, 'en').num).toBe('17');
-    const c17 = getField('c17')!; // Campo 18, entre GPU (17) e Fluência (19)
-    expect(fieldLabel(c17, 'pt')).toEqual({ num: '18', title: 'Gráficos e interação' });
-    expect(fieldLabel(c17, 'en')).toEqual({ num: '18', title: 'Graphics and Interaction' });
-    const c15 = getField('c15')!; // antigo Campo 18, agora Campo 19
-    expect(fieldLabel(c15, 'pt')).toEqual({ num: '19', title: 'Fluência, carreira e ética' });
-    expect(fieldLabel(c15, 'en')).toEqual({ num: '19', title: 'Fluency, career and ethics' });
+    expect(fieldLabel(getField('c1')!, 'pt')).toEqual({ num: '3', title: 'Matemática' });
+    expect(fieldLabel(getField('c2')!, 'pt')).toEqual({ num: '10', title: 'Do C ao Python' });
+    expect(fieldLabel(getField('programa-armazenado')!, 'pt')).toEqual({
+      num: '6',
+      title: 'O computador de programa armazenado'
+    });
+    expect(fieldLabel(getField('c3')!, 'pt')).toEqual({ num: '11', title: 'Algoritmos e estruturas' });
+    expect(fieldLabel(getField('c10')!, 'pt')).toEqual({ num: '12', title: 'Teoria' });
+    expect(fieldLabel(getField('c8')!, 'pt')).toEqual({ num: '13', title: 'Linguagens e compiladores' });
+    expect(fieldLabel(getField('c6')!, 'pt')).toEqual({ num: '16', title: 'Redes' });
+    expect(fieldLabel(getField('c7')!, 'pt')).toEqual({ num: '17', title: 'Bancos de dados' });
+    expect(fieldLabel(getField('c14')!, 'pt')).toEqual({ num: '20', title: 'Web' });
+    expect(fieldLabel(getField('c14')!, 'en')).toEqual({ num: '20', title: 'Web' });
+    expect(fieldLabel(getField('c18')!, 'pt')).toEqual({ num: '24', title: 'GPU e paralelismo' });
+    expect(fieldLabel(getField('c17')!, 'pt')).toEqual({ num: '25', title: 'Gráficos e interação' });
+    expect(fieldLabel(getField('c15')!, 'pt')).toEqual({ num: '26', title: 'Fechamento' });
+    expect(fieldLabel(getField('c15')!, 'en')).toEqual({ num: '26', title: 'Closing' });
 
     for (const f of FIELDS) {
       for (const l of ['pt', 'en'] as const) {
@@ -252,12 +312,30 @@ describe('field layer (fields C0-C21)', () => {
     expect(nums).toEqual(nums.map((_, i) => i));
   });
 
+  it('campos aposentados apontam para campos ativos (redirect estático)', () => {
+    expect(Object.keys(LEGACY_FIELD_REDIRECTS).sort()).toEqual(['c0', 'c4', 'c4b']);
+    expect(legacyFieldTarget('c0')).toBe('aprender-a-aprender');
+    expect(legacyFieldTarget('c4')).toBe('logica-digital');
+    expect(legacyFieldTarget('c4b')).toBe('programa-armazenado');
+    expect(legacyFieldTarget('c1')).toBeUndefined();
+    expect(legacyFieldTarget('nope')).toBeUndefined();
+    for (const [legacy, alvo] of Object.entries(LEGACY_FIELD_REDIRECTS)) {
+      expect(getField(alvo.to), legacy).toBeDefined();
+      expect(alvo.why.pt.length, legacy).toBeGreaterThan(20);
+      expect(alvo.why.en.length, legacy).toBeGreaterThan(20);
+    }
+  });
+
   it('cada campo tem capa do Commons (domínio público, com crédito e creditUrl)', () => {
+    const vistas = new Set<string>();
     for (const f of FIELDS) {
       const c = f.cover;
       expect(c.src, f.id).toMatch(/^https:\/\/(thumb|upload)\.wikimedia\.org\//);
       expect(c.creditUrl, f.id).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
       expect(c.credit.length, f.id).toBeGreaterThan(20);
+      // duas capas de campo iguais é descuido de curadoria, não decoração
+      expect(vistas.has(c.src), `${f.id} repete a capa de campo`).toBe(false);
+      vistas.add(c.src);
       for (const l of ['pt', 'en'] as const) {
         expect(c.alt[l].length, `${f.id}/alt/${l}`).toBeGreaterThan(8);
         expect(c.caption[l].length, `${f.id}/caption/${l}`).toBeGreaterThan(20);

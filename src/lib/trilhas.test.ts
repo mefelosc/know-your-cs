@@ -55,14 +55,14 @@ describe('trilhas', () => {
   it('campo e trilha desconhecidos devolvem vazio, não explodem', () => {
     expect(fieldTrilhas('c99')).toEqual([]);
     expect(trilhaOf('bloco-inexistente')).toBeNull();
-    const fake = { id: 'x', from: 0, to: 0, blockIds: [], pt: { name: '', tagline: '' }, en: { name: '', tagline: '' }, fieldId: 'c0' };
+    const fake = { id: 'x', from: 0, to: 0, blockIds: [], pt: { name: '', tagline: '' }, en: { name: '', tagline: '' }, fieldId: 'aprender-a-aprender' };
     expect(trilhaScore(EMPTY, {}, fake)).toEqual({ done: 0, total: 0 });
   });
 
   it('progresso da trilha acompanha o progresso do bloco', () => {
-    const field = FIELDS.find((f) => f.id === 'c0')!;
-    const trilhas = fieldTrilhas('c0');
-    const progress = fieldTrilhasProgress(EMPTY, {}, 'c0');
+    const field = FIELDS.find((f) => f.id === 'aprender-a-aprender')!;
+    const trilhas = fieldTrilhas('aprender-a-aprender');
+    const progress = fieldTrilhasProgress(EMPTY, {}, 'aprender-a-aprender');
     expect(progress.length).toBe(trilhas.length);
     for (const p of progress) {
       expect(p.done).toBe(0);

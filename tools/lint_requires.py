@@ -28,7 +28,10 @@ def carrega():
     req = json.loads((ROOT / "data" / "requires.json").read_text())
     papeis = {}
     src = (ROOT / "src" / "lib" / "fields.ts").read_text()
-    for m in re.finditer(r"id: '(c\d+\w*)',[^}]*?papel: '(\w+)'", src, re.S):
+    # Ids de campo deixaram de ser só `cNN` na v3 (aprender-a-aprender, bancada…):
+    # o papel tem de ser lido de qualquer slug, senão a Parte 0 deixa de ser rampa
+    # e o P7 acusa queda de faixa entre campos de entrada.
+    for m in re.finditer(r"id: '([a-z0-9-]+)',[^}]*?papel: '(\w+)'", src, re.S):
         papeis[m.group(1)] = m.group(2)
     return cur, req, papeis
 
