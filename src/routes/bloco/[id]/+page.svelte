@@ -52,6 +52,7 @@
   import { blockLedger, ledgerTotals } from '$lib/blackboxes';
   import { asOfStatus, kindLabel, layerLabel, layerName } from '$lib/layers';
   import LayerMap from '$lib/components/LayerMap.svelte';
+  import MathJustInTime from '$lib/components/MathJustInTime.svelte';
   import BlackBoxLedger from '$lib/components/BlackBoxLedger.svelte';
   import RebuildHost from '$lib/components/RebuildHost.svelte';
   import AiLab from '$lib/components/AiLab.svelte';
@@ -694,6 +695,10 @@
               locale={$locale}
             />
           {/if}
+
+          <!-- Trilho paralelo de matemática: quem chama (bloco comum) ou quem é
+               chamado (bloco de c1). O componente só aparece quando há vínculo. -->
+          <MathJustInTime blockId={block.id} locale={$locale} />
 
           {#if ledgerHere.openedHere.length > 0 || ledgerHere.paidHere.length > 0}
             <div class="lg:hidden">

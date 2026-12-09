@@ -94,7 +94,7 @@ def apply_v3_meta(curriculum: list) -> int:
     currículo. Chave desconhecida = erro (evita metadado órfão).
     """
     V3_KEYS = (
-        "layer", "part", "kind", "era", "asOf", "mathRole",
+        "layer", "part", "kind", "era", "asOf", "mathRole", "mathJustInTime",
         "blackBoxesOpened", "blackBoxesPaid",
         "predecessor", "rebuild", "aiLab",
     )

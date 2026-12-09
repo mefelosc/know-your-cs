@@ -138,12 +138,26 @@ export interface BlockV3Meta {
   asOf?: string;
   /** Chave do conceito matemático que o bloco cobra do trilho just-in-time. */
   mathRole?: string;
+  /**
+   * Blocos de `c1` (Matemática) que este bloco chama no momento do uso.
+   * Trilho paralelo: nunca vira `requires` — o cartão "Matemática usada aqui"
+   * é um atalho, não um cadeado.
+   */
+  mathJustInTime?: string[];
 }
 
 /** Recorte leve do v3 que entra no índice (sem predecessor/rebuild/aiLab). */
 export type BlockV3Index = Pick<
   BlockV3Meta,
-  'layer' | 'kind' | 'part' | 'era' | 'asOf' | 'mathRole' | 'blackBoxesOpened' | 'blackBoxesPaid'
+  | 'layer'
+  | 'kind'
+  | 'part'
+  | 'era'
+  | 'asOf'
+  | 'mathRole'
+  | 'mathJustInTime'
+  | 'blackBoxesOpened'
+  | 'blackBoxesPaid'
 >;
 
 /** Apelido do metadado por bloco (entrada de `data/v3-meta.json`). */

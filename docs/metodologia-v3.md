@@ -128,6 +128,14 @@ especialização como campo próprio.
 Algoritmos, aritmética modular antes de Cripto, probabilidade antes de IA, álgebra linear antes
 de Gráficos. O trilho fica aberto em paralelo, mas o aluno é **chamado** a ele no uso.
 
+O vínculo vive em **`mathJustInTime`**: a lista de blocos de `c1` que o bloco chama de fato
+(`["big-o"]` numa aula de ordenação, `["prob-estatistica"]` numa de compressão). Ele **não** é
+`requires` — nunca tranca o bloco, e por isso não entra na lei do degrau. O lado inverso
+(“onde você usa esta matemática”) é **derivado** do catálogo por `src/lib/mathjit.ts`, sem lista
+paralela: a página do bloco mostra “Matemática usada aqui” fora de `c1` e “Onde você usa esta
+matemática” dentro dele, com o estado de cada elo pela régua da porta (✓ pleno · ◐ parcial ·
+○ aberto · 🔒 trancado). O lint exige que todo id citado exista **e** more em `c1`.
+
 ### 5.1 Andares do prédio (`layer`)
 
 `layer` é o andar, não a dificuldade: um bloco de SO mora no 5 mesmo sendo mais fácil que um
@@ -180,7 +188,8 @@ Nada do que existe hoje quebra. O schema é **aditivo** e a migração é **por 
   `kyc-celebrated-v1`, `kyc-lang` e `kyc-theme` **nunca mudam de nome**. Ids de bloco são
   estáveis; ids de campo novos ganham mapa de migração silenciosa, como já foi feito com F→C.
 - **Campos v3 são todos opcionais.** `layer`, `part`, `kind`, `era`, `asOf`, `mathRole`,
-  `blackBoxesOpened`, `blackBoxesPaid`, `predecessor`, `rebuild`, `aiLab` podem faltar em um
+  `mathJustInTime`, `blackBoxesOpened`, `blackBoxesPaid`, `predecessor`, `rebuild`, `aiLab`
+  podem faltar em um
   bloco; ausência significa “ainda não migrado”, nunca “inválido”. Um bloco sem nenhum campo v3
   renderiza exatamente como hoje.
 - **`curriculum.{pt,en}.json` continua gerado.** A fonte nova é o sidecar

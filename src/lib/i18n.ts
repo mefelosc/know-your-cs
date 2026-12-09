@@ -448,7 +448,33 @@ const dict = {
     pt: 'Parte é a divisão narrativa da Jornada (0–6); o campo é a unidade de estudo.',
     en: 'A part is the Journey’s narrative division (0–6); the field is the study unit.'
   },
-  v3_show_legacy_prompt: { pt: 'Ver a pergunta original', en: 'See the original question' }
+  v3_show_legacy_prompt: { pt: 'Ver a pergunta original', en: 'See the original question' },
+  math_jit_kicker: {
+    pt: 'Trilho paralelo · chamada no momento do uso',
+    en: 'Parallel track · called at the moment of use'
+  },
+  math_jit_title: { pt: 'Matemática usada aqui', en: 'Mathematics used here' },
+  math_jit_body: {
+    pt: 'Isto não é pré-requisito: a base aparece quando o código a cobra. Cada link abre o bloco de Matemática que explica o mínimo.',
+    en: 'This is not a prerequisite: the base shows up when the code charges for it. Each link opens the Mathematics block that explains the minimum.'
+  },
+  math_jit_called_by_kicker: {
+    pt: 'Trilho paralelo · quem chama este bloco',
+    en: 'Parallel track · who calls this block'
+  },
+  math_jit_called_by_title: { pt: 'Onde você usa esta matemática', en: 'Where you use this mathematics' },
+  math_jit_called_by_body: {
+    pt: 'Este bloco não é porteira: ele é chamado quando o assunto aparece. Os blocos abaixo é que cobram a conta.',
+    en: 'This block is not a gate: it is called when the topic shows up. The blocks below are the ones charging for it.'
+  },
+  math_jit_progress: { pt: 'concluídas', en: 'done' },
+  math_jit_status_full: { pt: 'concluída (100%)', en: 'done (100%)' },
+  math_jit_status_partial: { pt: 'concluída como parcial (◐)', en: 'done as partial (◐)' },
+  math_jit_status_open: { pt: 'aberta, ainda não concluída', en: 'open, not done yet' },
+  math_jit_status_locked: {
+    pt: 'trancada: feche o degrau anterior de Matemática',
+    en: 'locked: close the previous Mathematics step'
+  }
 } as const;
 
 export type DictKey = keyof typeof dict;

@@ -36,9 +36,11 @@ DATA = ROOT / "data"
 KINDS = ("ideia", "mecanismo", "ferramenta", "teoria", "projeto")
 RUNTIMES = ("js", "cpu-sim", "c-wasm", "pyodide", "sql", "regex", "none")
 META_KEYS = (
-    "layer", "kind", "part", "era", "asOf", "mathRole",
+    "layer", "kind", "part", "era", "asOf", "mathRole", "mathJustInTime",
     "blackBoxesOpened", "blackBoxesPaid", "predecessor", "rebuild", "aiLab",
 )
+# Trilho paralelo de matemática: só c1 pode ser chamado, nunca o próprio bloco.
+MATH_FIELD = "c1"
 BOX_KEYS = ("id", "term", "openedIn", "paidIn", "description", "planned")
 ASOF_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 ERA_RE = re.compile(r"^\d{4}$")
@@ -216,7 +218,10 @@ def check_l10n(valor, nome: str, erros: list[str], permitir_lista: bool = False)
             erros.append(f"{nome}.{lang}: vazio")
 
 
-def check_meta(meta, ids: set[str], boxes: dict, grafo: Grafo, hoje: date, strict: bool):
+def check_meta(
+    meta, ids: set[str], boxes: dict, grafo: Grafo, hoje: date, strict: bool,
+    area_of: dict[str, str] | None = None,
+):
     erros: list[str] = []
     avisos: list[str] = []
     if not isinstance(meta, dict):
@@ -265,6 +270,26 @@ def check_meta(meta, ids: set[str], boxes: dict, grafo: Grafo, hoje: date, stric
             isinstance(entry["mathRole"], str) and entry["mathRole"].strip()
         ):
             erros.append(f"v3-meta[{bid}].mathRole vazio")
+
+        if "mathJustInTime" in entry:
+            trilho = entry["mathJustInTime"]
+            if not isinstance(trilho, list) or any(not isinstance(x, str) for x in trilho):
+                erros.append(f"v3-meta[{bid}].mathJustInTime deve ser lista de ids")
+            else:
+                if len(set(trilho)) != len(trilho):
+                    erros.append(f"v3-meta[{bid}].mathJustInTime tem id repetido")
+                if bid in trilho:
+                    erros.append(f"v3-meta[{bid}].mathJustInTime aponta para si mesmo")
+                for chamado in trilho:
+                    if chamado not in ids:
+                        erros.append(
+                            f"v3-meta[{bid}].mathJustInTime: bloco inexistente '{chamado}'"
+                        )
+                    elif area_of and area_of.get(chamado) != MATH_FIELD:
+                        erros.append(
+                            f"v3-meta[{bid}].mathJustInTime: '{chamado}' mora em "
+                            f"{area_of.get(chamado)!r}, não no trilho {MATH_FIELD}"
+                        )
 
         for chave, campo in (("blackBoxesOpened", "openedIn"), ("blackBoxesPaid", "paidIn")):
             if chave not in entry:
@@ -669,7 +694,8 @@ def main(argv: list[str]) -> int:
     e, a = check_caixas(ledger, idset, grafo)
     erros += e
     avisos += a
-    e, a = check_meta(meta, idset, boxes_por_id, grafo, hoje, strict)
+    area_of = {b["id"]: area["id"] for area in curriculum for b in area["blocks"]}
+    e, a = check_meta(meta, idset, boxes_por_id, grafo, hoje, strict, area_of)
     erros += e
     avisos += a
 

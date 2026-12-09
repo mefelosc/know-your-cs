@@ -14,7 +14,7 @@ para testes e ferramentas):
      {"pt": {content, quiz, videos, readings, books, v3?}, "en": {...}, "v3"?}
      O `v3` do topo traz os metadados v3 completos (predecessor, rebuild, aiLab),
      que são language-neutral; o `v3` de cada idioma traz só o recorte estrutural
-     (layer, kind, part, era, asOf, mathRole, livro-razão de caixas-pretas).
+     (layer, kind, part, era, asOf, mathRole, mathJustInTime, livro-razão de caixas-pretas).
 
 Assim o cliente baixa `~25 KB` ao abrir um bloco (não 8 MB), e trocar de idioma nesse
 bloco não custa requisição nova. Idempotente: pode rodar quantas vezes quiser.
@@ -30,7 +30,7 @@ OUT_TOPICS = ROOT / "static" / "dados" / "t"
 KEEP = ("id", "areaId", "title", "why", "explainPrompt", "depth", "cover", "requires", "buildsOn")
 # Metodologia v3 (docs/metodologia-v3.md): o índice leve leva o recorte estrutural;
 # o payload do bloco leva o recorte + os textos completos no topo.
-V3_INDEX = ("layer", "kind", "part", "era", "asOf", "mathRole", "blackBoxesOpened", "blackBoxesPaid")
+V3_INDEX = ("layer", "kind", "part", "era", "asOf", "mathRole", "mathJustInTime", "blackBoxesOpened", "blackBoxesPaid")
 V3_FULL = V3_INDEX + ("predecessor", "rebuild", "aiLab")
 
 
