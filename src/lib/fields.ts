@@ -42,23 +42,27 @@ export interface FieldMeta {
 }
 
 /**
- * Trilho de CAMPOS: os blocos agrupados em 27 campos ativos (B0 da v3) exibidos
- * como identidade principal da jornada — sem numeração global "27/250" como rótulo.
+ * Trilho de CAMPOS: os blocos agrupados em 28 campos ativos (B11 da v3) exibidos
+ * como identidade principal da jornada — sem numeração global "28/270" como rótulo.
  * Campo abre com as dependências de `unlockAfter` 100% concluídas (cadeado entre
  * campos; dentro do campo e nos blocos, ordem segue sugestão, bloco com cadeado no
  * anterior). Matemática (c1) corre em paralelo desde o início.
  *
  * Histórico: C0 pré-requisitos, C4 sistemas digitais e C4b arquitetura dividiram-se
  * nos campos 0–9 da v3 (`aprender-a-aprender`, `contar-e-calcular`,
- * `logica-e-informacao`, `mapa-do-predio`, `logica-digital`, `programa-armazenado`,
- * `assembly-montador`, `c-e-unix`, `bancada`), o Git ganhou campo próprio
- * (`controle-versao`) e a Parte 2 começa em C, não em Python.
+ * `logica-e-informacao`, `mapa-do-predio`, `eletricidade-ao-chip`, `logica-digital`,
+ * `programa-armazenado`, `assembly-montador`, `c-e-unix`, `bancada`), o Git ganhou
+ * campo próprio (`controle-versao`) e a Parte 2 começa em C, não em Python.
  *
- * B0 (esqueleto): 27 campos e os 250 blocos atuais, com id e corpo intactos.
- * `eletricidade-ao-chip`, `primeira-geracao`, `embarcados-iot`, `mobile` e
- * `computacao-quantica` nascem nos lotes seguintes; até lá `transistor-moore` e
- * `sinais-analogico-digital` ficam no topo de `logica-digital`; `da-tecla-ao-pixel`
- * ocupa `mapa-do-predio` desde B10 (o antigo `anatomia-do-computador`).
+ * B0 (esqueleto) entregou 27 campos e os 250 blocos de então, com id e corpo
+ * intactos. B11 fez nascer `eletricidade-ao-chip` com os nove blocos da Parte 1:
+ * `transistor-moore` e `sinais-analogico-digital` subiram de `logica-digital` para
+ * o campo novo (o chão físico vem antes da porta lógica), e `transistor-cmos`,
+ * `circuito-integrado`, `lei-de-moore`, `fabricacao-de-chips`, `semicondutor-fisica`,
+ * `eletricidade-e-circuito` e `rele-e-valvula` entraram com ele. `primeira-geracao`,
+ * `embarcados-iot`, `mobile` e `computacao-quantica` nascem nos lotes seguintes;
+ * `da-tecla-ao-pixel` ocupa `mapa-do-predio` desde B10 (o antigo
+ * `anatomia-do-computador`).
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -222,20 +226,30 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
-    id: 'logica-digital',
+    id: 'eletricidade-ao-chip',
     part: 1,
     level: 'intro',
     unlockAfter: ['mapa-do-predio'],
-    icon: '🔌',
-    blockIds: ['transistor-moore', 'sinais-analogico-digital', 'portas-logica', 'inteiros-complemento2', 'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos', 'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'ponto-flutuante-ieee'],
+    icon: '⚡',
+    blockIds: [
+      'semicondutor-fisica',
+      'eletricidade-e-circuito',
+      'rele-e-valvula',
+      'transistor-moore',
+      'transistor-cmos',
+      'sinais-analogico-digital',
+      'circuito-integrado',
+      'lei-de-moore',
+      'fabricacao-de-chips'
+    ],
     pt: {
-      name: 'Campo 5 — Lógica digital',
-      tagline: 'Portas, somadores, ULA, flip-flops, memória: a máquina ganha peças.',
+      name: 'Campo 5 — Da eletricidade ao chip',
+      tagline: 'Circuito, relé, válvula, transistor, CMOS: o chão que não se constrói no navegador.',
       milestone: '1947 · Bardeen, Brattain e Shockley: o transistor'
     },
     en: {
-      name: 'Field 5 — Digital logic',
-      tagline: 'Gates, adders, ALU, flip-flops, memory: the machine gets parts.',
+      name: 'Field 5 — From electricity to the chip',
+      tagline: 'Circuit, relay, tube, transistor, CMOS: the floor you do not build in a browser.',
       milestone: '1947 · Bardeen, Brattain and Shockley: the transistor'
     },
     cover: {
@@ -247,6 +261,31 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
+    id: 'logica-digital',
+    part: 1,
+    level: 'intro',
+    unlockAfter: ['eletricidade-ao-chip'],
+    icon: '🔌',
+    blockIds: ['portas-logica', 'inteiros-complemento2', 'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos', 'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram', 'maquinas-estado', 'ponto-flutuante-ieee'],
+    pt: {
+      name: 'Campo 6 — Lógica digital',
+      tagline: 'Portas, somadores, ULA, flip-flops, memória: a máquina ganha peças.',
+      milestone: '1937 · Shannon: a lógica vira circuito'
+    },
+    en: {
+      name: 'Field 6 — Digital logic',
+      tagline: 'Gates, adders, ALU, flip-flops, memory: the machine gets parts.',
+      milestone: '1937 · Shannon: logic becomes a circuit'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/SN7400N_2.jpg/1280px-SN7400N_2.jpg',
+      alt: { pt: 'Circuito integrado SN7400N: quatro portas NAND de duas entradas num pacote preto de 14 pinos', en: 'SN7400N integrated circuit: four two-input NAND gates in a black 14-pin package' },
+      caption: { pt: 'SN7400N (Texas Instruments, 1973): quatro NAND num pacote de 14 pinos. A porta lógica deixou de ser desenho e virou peça de catálogo que se solda na bancada.', en: 'SN7400N (Texas Instruments, 1973): four NAND gates in a 14-pin package. The logic gate stopped being a drawing and became a catalogue part you solder on the bench.' },
+      credit: 'Mister rf, CC BY-SA 4.0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:SN7400N_2.jpg'
+    }
+  },
+  {
     id: 'programa-armazenado',
     part: 1,
     level: 'intro',
@@ -254,12 +293,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '💾',
     blockIds: ['arquitetura', 'cpu-hack', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'boot-kernel', 'microarquitetura-intro', 'pipeline-paralelismo', 'predicao-desvios', 'memoria-cache', 'paralelismo-simd', 'risc-cisc-arm'],
     pt: {
-      name: 'Campo 6 — O computador de programa armazenado',
+      name: 'Campo 7 — O computador de programa armazenado',
       tagline: 'von Neumann, ENIAC → EDSAC, busca-decodifica-executa: aqui roda o primeiro programa.',
       milestone: '1949 · EDSAC: o programa mora na memória'
     },
     en: {
-      name: 'Field 6 — The stored-program computer',
+      name: 'Field 7 — The stored-program computer',
       tagline: 'von Neumann, ENIAC → EDSAC, fetch-decode-execute: here the first program runs.',
       milestone: '1949 · EDSAC: the program lives in memory'
     },
@@ -279,12 +318,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🧾',
     blockIds: ['assembly-riscv', 'modos-enderecamento', 'registradores-pilha-chamadas', 'interrupcoes-excecoes'],
     pt: {
-      name: 'Campo 7 — Assembly e o montador',
+      name: 'Campo 8 — Assembly e o montador',
       tagline: 'Mnemônicos, RISC-V, pilha e chamadas: o contrato da CPU em palavras.',
       milestone: '1949 · EDSAC: o número vira mnemônico'
     },
     en: {
-      name: 'Field 7 — Assembly and the assembler',
+      name: 'Field 8 — Assembly and the assembler',
       tagline: 'Mnemonics, RISC-V, stack and calls: the CPU contract in words.',
       milestone: '1949 · EDSAC: the number becomes a mnemonic'
     },
@@ -304,12 +343,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🧱',
     blockIds: ['c-ponteiros-memoria', 'c-structs-alocacao'],
     pt: {
-      name: 'Campo 8 — C e Unix',
+      name: 'Campo 9 — C e Unix',
       tagline: 'Por que o C nasceu: ponteiros, structs e o endereço como linguagem.',
       milestone: '1972 · Ritchie: C, a linguagem do endereço'
     },
     en: {
-      name: 'Field 8 — C and Unix',
+      name: 'Field 9 — C and Unix',
       tagline: 'Why C was born: pointers, structs and the address as a language.',
       milestone: '1972 · Ritchie: C, the language of the address'
     },
@@ -329,12 +368,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🔧',
     blockIds: ['terminal-e-shell', 'linker-loader-elf', 'build-make-cmake', 'debug-gdb-valgrind', 'instalacao-ambiente'],
     pt: {
-      name: 'Campo 9 — A bancada',
+      name: 'Campo 10 — A bancada',
       tagline: 'Terminal, shell, ligação, build e depuração: a ferramenta real, montada e medida.',
       milestone: '1971 · Thompson: o shell como linguagem'
     },
     en: {
-      name: 'Field 9 — The workbench',
+      name: 'Field 10 — The workbench',
       tagline: 'Terminal, shell, linking, build and debugging: the real tool, assembled and measured.',
       milestone: '1971 · Thompson: the shell as a language'
     },
@@ -354,12 +393,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '💡',
     blockIds: ['python-basico', 'controle-de-fluxo', 'strings-e-texto', 'funcoes', 'estruturas-essenciais', 'tipos-memoria', 'orientacao-objetos', 'iteradores-e-geradores', 'arquivos-e-io', 'debug-erros', 'pacotes-ambientes', 'testes-design', 'regex', 'projeto-python'],
     pt: {
-      name: 'Campo 10 — Do C ao Python',
+      name: 'Campo 11 — Do C ao Python',
       tagline: 'Python depois de C e da bancada: sintaxe, estruturas, memória e ferramentas.',
       milestone: '1991 · Python: legível como pseudocódigo'
     },
     en: {
-      name: 'Field 10 — From C to Python',
+      name: 'Field 11 — From C to Python',
       tagline: 'Python after C and the workbench: syntax, structures, memory and tools.',
       milestone: '1991 · Python: readable as pseudocode'
     },
@@ -380,12 +419,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🧩',
     blockIds: ['estruturas-lineares', 'pilhas-filas-deques', 'recursao', 'busca-binaria-divisao', 'two-pointers', 'hash-dinamica', 'ordenacao-algoritmos', 'arvores-binarias-bst', 'heaps-prioridade', 'arvores-avancadas', 'algoritmos-strings', 'grafos-travessia', 'union-find', 'grafos-avancados', 'dp-greedy', 'fluxo-np-pratica'],
     pt: {
-      name: 'Campo 11 — Algoritmos e estruturas',
+      name: 'Campo 12 — Algoritmos e estruturas',
       tagline: 'Em C primeiro, depois em Python: hash, heap e grafo do zero.',
       milestone: '1968 · Dijkstra: caminhos mais curtos'
     },
     en: {
-      name: 'Field 11 — Algorithms and data structures',
+      name: 'Field 12 — Algorithms and data structures',
       tagline: 'In C first, then in Python: hash table, heap and graph from scratch.',
       milestone: '1968 · Dijkstra: shortest paths'
     },
@@ -405,12 +444,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '♾️',
     blockIds: ['linguagens-regulares', 'gramaticas-livres', 'maquinas-turing', 'computabilidade', 'reducoes-chomsky', 'complexidade-pnp', 'np-completude', 'aleatoriedade-aproximacao', 'logica-computacional', 'teoria-da-informacao'],
     pt: {
-      name: 'Campo 12 — Teoria',
+      name: 'Campo 13 — Teoria',
       tagline: 'Autômatos, Turing, computabilidade, P vs NP: os limites da máquina.',
       milestone: '1936 · Turing: o que dá para decidir'
     },
     en: {
-      name: 'Field 12 — Theory',
+      name: 'Field 13 — Theory',
       tagline: 'Automata, Turing, computability, P vs NP: the limits of the machine.',
       milestone: '1936 · Turing: what can be decided'
     },
@@ -430,12 +469,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🔤',
     blockIds: ['sintaxe-gramaticas', 'interpretadores-ast', 'bytecode-vm', 'garbage-collection', 'compiladores', 'sistemas-tipos', 'genericidade-traits', 'paradigmas', 'funcional-avancado', 'programacao-logica', 'tratamento-erros', 'concorrencia-linguagens', 'metaprogramacao-macros', 'ferramentas-dsl'],
     pt: {
-      name: 'Campo 13 — Linguagens e compiladores',
+      name: 'Campo 14 — Linguagens e compiladores',
       tagline: 'Parsing, tipos, paradigmas e VM: um compilador de verdade, pequeno.',
       milestone: '1958 · Lisp: código é dado'
     },
     en: {
-      name: 'Field 13 — Languages and compilers',
+      name: 'Field 14 — Languages and compilers',
       tagline: 'Parsing, types, paradigms and VM: a real compiler, small.',
       milestone: '1958 · Lisp: code is data'
     },
@@ -455,12 +494,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '⚙️',
     blockIds: ['so-processos', 'chamadas-sistema', 'copy-on-write-fork', 'escalonamento', 'ipc-sinais', 'enderecos-fisicos-virtuais', 'paginacao-segmentacao', 'tlb-traducao', 'mmap-arquivos', 'alocadores-malloc', 'concorrencia', 'sincronizacao-locks', 'deadlock-livelock', 'drivers-modulos', 'sistemas-arquivos', 'linux-admin'],
     pt: {
-      name: 'Campo 14 — Sistemas operacionais',
+      name: 'Campo 15 — Sistemas operacionais',
       tagline: 'Lote, tempo compartilhado, Unix, Linux: processo, memória, arquivo.',
       milestone: '1969 · Unix: quase tudo é arquivo'
     },
     en: {
-      name: 'Field 14 — Operating systems',
+      name: 'Field 15 — Operating systems',
       tagline: 'Batch, time-sharing, Unix, Linux: process, memory, file.',
       milestone: '1969 · Unix: almost everything is a file'
     },
@@ -480,12 +519,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🌿',
     blockIds: ['git-essencial', 'git-em-equipe', 'comunidade-oss', 'primeiro-repositorio'],
     pt: {
-      name: 'Campo 15 — Controle de versão',
+      name: 'Campo 16 — Controle de versão',
       tagline: 'diff/patch → RCS → SVN → Git: o histórico como grafo, do comando ao time.',
       milestone: '2005 · Git: o histórico vira grafo'
     },
     en: {
-      name: 'Field 15 — Version control',
+      name: 'Field 16 — Version control',
       tagline: 'diff/patch → RCS → SVN → Git: history as a graph, from command to team.',
       milestone: '2005 · Git: history becomes a graph'
     },
@@ -505,12 +544,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🌐',
     blockIds: ['modelos-osi', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'],
     pt: {
-      name: 'Campo 16 — Redes',
+      name: 'Campo 17 — Redes',
       tagline: 'Telégrafo, ARPANET, TCP/IP, DNS, HTTP, TLS: o caminho do pacote.',
       milestone: '1983 · TCP/IP: a internet liga'
     },
     en: {
-      name: 'Field 16 — Networks',
+      name: 'Field 17 — Networks',
       tagline: 'Telegraph, ARPANET, TCP/IP, DNS, HTTP, TLS: the packet’s path.',
       milestone: '1983 · TCP/IP: the internet switches on'
     },
@@ -531,12 +570,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🗄️',
     blockIds: ['modelagem', 'normalizacao', 'sql-basico', 'sql-avancado', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'engenharia-dados'],
     pt: {
-      name: 'Campo 17 — Bancos de dados',
+      name: 'Campo 18 — Bancos de dados',
       tagline: 'Arquivo, Codd 1970, SQL, NoSQL: log, B-tree e transação.',
       milestone: '1970 · Codd: o modelo relacional'
     },
     en: {
-      name: 'Field 17 — Databases',
+      name: 'Field 18 — Databases',
       tagline: 'File, Codd 1970, SQL, NoSQL: log, B-tree and transaction.',
       milestone: '1970 · Codd: the relational model'
     },
@@ -556,12 +595,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🔒',
     blockIds: ['seguranca', 'cripto-simetrica', 'pki-tls', 'auth-oauth', 'owasp-top10', 'seguranca-software', 'seguranca-redes', 'resposta-incidentes', 'pentest-red-team', 'privacidade-lgpd'],
     pt: {
-      name: 'Campo 18 — Segurança e criptografia',
+      name: 'Campo 19 — Segurança e criptografia',
       tagline: 'César, Enigma, RSA, TLS: o que se esconde e o que se prova.',
       milestone: '1976 · Diffie-Hellman: segredo em público'
     },
     en: {
-      name: 'Field 18 — Security and cryptography',
+      name: 'Field 19 — Security and cryptography',
       tagline: 'Caesar, Enigma, RSA, TLS: what is hidden and what is proven.',
       milestone: '1976 · Diffie-Hellman: secrets in public'
     },
@@ -582,12 +621,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🧰',
     blockIds: ['clean-code', 'refatoracao-legado', 'design-patterns', 'testes-avancados', 'arquitetura-software', 'apis-web', 'caching-estrategias', 'mensageria-eventos', 'system-design', 'cicd-deploy', 'observabilidade-sre'],
     pt: {
-      name: 'Campo 19 — Engenharia de software',
+      name: 'Campo 20 — Engenharia de software',
       tagline: 'Crise de 1968, cascata, ágil, DevOps: software com gente e com agente.',
       milestone: '2001 · Agile: software funcionando'
     },
     en: {
-      name: 'Field 19 — Software engineering',
+      name: 'Field 20 — Software engineering',
       tagline: '1968 crisis, waterfall, agile, DevOps: software with people and with agents.',
       milestone: '2001 · Agile: working software'
     },
@@ -608,12 +647,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🚀',
     blockIds: ['html-css', 'javascript-dom', 'react-spa', 'api-rest', 'autenticacao-web', 'acessibilidade-web', 'publicar-web'],
     pt: {
-      name: 'Campo 20 — Web',
+      name: 'Campo 21 — Web',
       tagline: 'Hipertexto, Berners-Lee 1989, JS, AJAX, SPA, SSR: a camada que todo mundo vê.',
       milestone: '1991 · Web + Linux: publicar virou poder'
     },
     en: {
-      name: 'Field 20 — Web',
+      name: 'Field 21 — Web',
       tagline: 'Hypertext, Berners-Lee 1989, JS, AJAX, SPA, SSR: the layer everyone sees.',
       milestone: '1991 · Web + Linux: shipping became power'
     },
@@ -633,12 +672,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🕸️',
     blockIds: ['distribuidos', 'relogios-distribuidos', 'replicacao-consistencia', 'sharding-particionamento', 'consistencia-cap', 'consenso-raft', 'transacoes-saga', 'armazenamento-distribuido', 'streaming-kafka', 'tolerancia-falhas', 'chaos-resiliencia', 'capstone-distribuido'],
     pt: {
-      name: 'Campo 21 — Distribuídos',
+      name: 'Campo 22 — Distribuídos',
       tagline: 'Relógios, replicação, consenso: quando a rede mente.',
       milestone: '2007 · Dynamo: disponibilidade extrema'
     },
     en: {
-      name: 'Field 21 — Distributed systems',
+      name: 'Field 22 — Distributed systems',
       tagline: 'Clocks, replication, consensus: when the network lies.',
       milestone: '2007 · Dynamo: extreme availability'
     },
@@ -658,12 +697,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '☁️',
     blockIds: ['virtualizacao-containers', 'docker-compose', 'containers-producao', 'kubernetes-basico', 'cloud-aws', 'terraform-iac', 'nuvem-multi-regiao', 'capstone-plataforma'],
     pt: {
-      name: 'Campo 22 — Virtualização e cloud',
+      name: 'Campo 23 — Virtualização e cloud',
       tagline: 'CP-40, chroot, cgroups, Docker, K8s: o container com unshare na mão.',
       milestone: '2006 · AWS EC2: a máquina virou aluguel'
     },
     en: {
-      name: 'Field 22 — Virtualization and cloud',
+      name: 'Field 23 — Virtualization and cloud',
       tagline: 'CP-40, chroot, cgroups, Docker, K8s: the container built with unshare.',
       milestone: '2006 · AWS EC2: the machine became rent'
     },
@@ -683,12 +722,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🧠',
     blockIds: ['ia-ml', 'features-avaliacao', 'regressao-regularizacao', 'arvores-boosting', 'ml-probabilistico', 'deep-learning', 'otimizacao-ml', 'visao-cnn', 'nlp-embeddings', 'atencao-transformer', 'bert-gpt-pretraining', 'finetuning-alinhamento', 'rag-avaliacao-llm', 'agentes-seguranca-mlops'],
     pt: {
-      name: 'Campo 23 — IA',
+      name: 'Campo 24 — IA',
       tagline: 'Perceptron, invernos, backprop, transformer, agentes: a rede do zero ao mini-GPT.',
       milestone: '2012 · AlexNet: o verão profundo'
     },
     en: {
-      name: 'Field 23 — AI',
+      name: 'Field 24 — AI',
       tagline: 'Perceptron, winters, backprop, transformer, agents: the net from scratch to mini-GPT.',
       milestone: '2012 · AlexNet: the deep summer'
     },
@@ -709,12 +748,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '⚡',
     blockIds: ['arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'inferencia-vllm'],
     pt: {
-      name: 'Campo 24 — GPU e paralelismo',
+      name: 'Campo 25 — GPU e paralelismo',
       tagline: 'SIMT, memória, kernels: por que a GPU é rápida e onde ela trava.',
       milestone: '2006 · CUDA: a GPU deixa de ser só vídeo'
     },
     en: {
-      name: 'Field 24 — GPU and parallelism',
+      name: 'Field 25 — GPU and parallelism',
       tagline: 'SIMT, memory, kernels: why the GPU is fast and where it stalls.',
       milestone: '2006 · CUDA: the GPU stops being just video'
     },
@@ -734,12 +773,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🎨',
     blockIds: ['graficos-rasterizacao', 'graficos-pipeline-3d', 'iluminacao-texturas', 'ray-tracing', 'shaders-webgl', 'animacao-interpolacao'],
     pt: {
-      name: 'Campo 25 — Gráficos e interação',
+      name: 'Campo 26 — Gráficos e interação',
       tagline: 'Rasterização, pipeline, luz, ray tracing: o pixel final e quem o usa.',
       milestone: '1963 · Sketchpad: desenhar virou interação'
     },
     en: {
-      name: 'Field 25 — Graphics and interaction',
+      name: 'Field 26 — Graphics and interaction',
       tagline: 'Rasterization, pipeline, light, ray tracing: the final pixel and who uses it.',
       milestone: '1963 · Sketchpad: drawing became interaction'
     },
@@ -760,12 +799,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🎓',
     blockIds: ['projeto-final', 'portfolio-github', 'comunicacao-tecnica', 'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
-      name: 'Campo 26 — Fechamento',
+      name: 'Campo 27 — Fechamento',
       tagline: 'Projeto final, portfólio, entrevistas, ética: a jornada virando prova.',
       milestone: '2015 · Blind 75: padrões, não pânico'
     },
     en: {
-      name: 'Field 26 — Closing',
+      name: 'Field 27 — Closing',
       tagline: 'Final project, portfolio, interviews, ethics: the journey becoming proof.',
       milestone: '2015 · Blind 75: patterns, not panic'
     },
@@ -780,9 +819,10 @@ export const FIELDS: FieldMeta[] = [
 ];
 
 /**
- * Campos aposentados na v3 (B0): o id antigo vira redirect estático em `/campo/[id]`.
- * `c4` aponta hoje para `logica-digital` porque `eletricidade-ao-chip` (o destino do
- * blueprint) só nasce inteiro em B11; quando ele existir, o mapa muda para ele.
+ * Campos aposentados na v3: o id antigo vira redirect estático em `/campo/[id]`.
+ * `c4` aponta para `eletricidade-ao-chip` desde B11, quando o campo nasceu inteiro:
+ * o chão físico (eletricidade, relé, válvula, transistor, CMOS) vem antes da
+ * lógica digital, que era o destino provisório do esqueleto B0.
  */
 export const LEGACY_FIELD_REDIRECTS: Record<
   string,
@@ -796,10 +836,10 @@ export const LEGACY_FIELD_REDIRECTS: Record<
     }
   },
   c4: {
-    to: 'logica-digital',
+    to: 'eletricidade-ao-chip',
     why: {
-      pt: 'o Campo 3 (Sistemas digitais) se dividiu em Lógica e informação, Lógica digital e O computador de programa armazenado',
-      en: 'Field 3 (Digital systems) split into Logic and information, Digital logic and The stored-program computer'
+      pt: 'o Campo 3 (Sistemas digitais) se dividiu em Lógica e informação, Da eletricidade ao chip, Lógica digital e O computador de programa armazenado',
+      en: 'Field 3 (Digital systems) split into Logic and information, From electricity to the chip, Digital logic and The stored-program computer'
     }
   },
   c4b: {

@@ -64,12 +64,16 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
   'mapa-do-predio': [
     { id: 'mapa', from: 0, to: 1, pt: { name: 'O mapa', tagline: 'Da tecla ao pixel numa passada: dez estações, o dono de cada uma e a promissória que cada Parte paga.' }, en: { name: 'The map', tagline: 'From keypress to pixel in one pass: ten stations, their owners and the IOU each Part pays.' } },
   ],
+  'eletricidade-ao-chip': [
+    { id: 'circuito', from: 0, to: 3, pt: { name: 'Circuito e chave', tagline: 'Banda proibida, lei de Ohm e o interruptor que se comanda por eletricidade.' }, en: { name: 'Circuit and switch', tagline: 'Band gap, Ohm law and the switch commanded by electricity.' } },
+    { id: 'transistor', from: 3, to: 6, pt: { name: 'Transistor e sinal', tagline: 'A válvula vira grão sólido, o par CMOS economiza e o contínuo vira discreto.' }, en: { name: 'Transistor and signal', tagline: 'The tube becomes a solid grain, the CMOS pair saves power and the continuous becomes discrete.' } },
+    { id: 'chip', from: 6, to: 9, pt: { name: 'Do circuito ao chip', tagline: 'Tudo num cristal só, a dobra que virou profecia e a fábrica que desenha em silício.' }, en: { name: 'From circuit to chip', tagline: 'Everything on one crystal, the doubling that became a prophecy and the factory that draws on silicon.' } },
+  ],
   'logica-digital': [
-    { id: 'fisica', from: 0, to: 2, pt: { name: 'Transistor e sinal', tagline: 'O componente que torna a computação pequena e o contínuo que vira discreto.' }, en: { name: 'Transistor and signal', tagline: 'The component that makes computing small and the continuous that becomes discrete.' } },
-    { id: 'portas', from: 2, to: 4, pt: { name: 'Portas e bits', tagline: 'Verdadeiro, falso e a convenção que guarda o sinal.' }, en: { name: 'Gates and bits', tagline: 'True, false and the convention that stores the sign.' } },
-    { id: 'aritmetica', from: 4, to: 7, pt: { name: 'Aritmética em portas', tagline: 'Somar, selecionar e calcular: o caminho até a ULA.' }, en: { name: 'Arithmetic in gates', tagline: 'Add, select and compute: the road to the ALU.' } },
-    { id: 'sequenciais', from: 7, to: 11, pt: { name: 'Circuitos sequenciais', tagline: 'Relógio, memória de 1 bit, registradores e RAM.' }, en: { name: 'Sequential circuits', tagline: 'Clock, 1-bit memory, registers and RAM.' } },
-    { id: 'representacao', from: 11, to: 13, pt: { name: 'Estado e ponto flutuante', tagline: 'Máquinas de estado e o formato que representa o real.' }, en: { name: 'State and floating point', tagline: 'State machines and the format that represents the real.' } },
+    { id: 'portas', from: 0, to: 2, pt: { name: 'Portas e bits', tagline: 'Verdadeiro, falso e a convenção que guarda o sinal.' }, en: { name: 'Gates and bits', tagline: 'True, false and the convention that stores the sign.' } },
+    { id: 'aritmetica', from: 2, to: 5, pt: { name: 'Aritmética em portas', tagline: 'Somar, selecionar e calcular: o caminho até a ULA.' }, en: { name: 'Arithmetic in gates', tagline: 'Add, select and compute: the road to the ALU.' } },
+    { id: 'sequenciais', from: 5, to: 9, pt: { name: 'Circuitos sequenciais', tagline: 'Relógio, memória de 1 bit, registradores e RAM.' }, en: { name: 'Sequential circuits', tagline: 'Clock, 1-bit memory, registers and RAM.' } },
+    { id: 'representacao', from: 9, to: 11, pt: { name: 'Estado e ponto flutuante', tagline: 'Máquinas de estado e o formato que representa o real.' }, en: { name: 'State and floating point', tagline: 'State machines and the format that represents the real.' } },
   ],
   'programa-armazenado': [
     { id: 'arquitetura', from: 0, to: 5, pt: { name: 'A máquina e o contrato', tagline: 'Do modelo armazenado à ISA, ao código de máquina e ao boot.' }, en: { name: 'The machine and the contract', tagline: 'From the stored-program model to the ISA, machine code and boot.' } },

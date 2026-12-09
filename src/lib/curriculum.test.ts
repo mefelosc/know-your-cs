@@ -189,13 +189,26 @@ describe('curriculum integrity', () => {
     ]);
   });
 
-  it('logica-digital guarda 13 blocos; transistor e sinais no topo até B11', () => {
+  it('eletricidade-ao-chip nasce em B11 com os nove blocos do chão físico (Parte 1)', () => {
+    const f = langs.pt.find((a) => a.id === 'eletricidade-ao-chip')!;
+    const ids = [
+      'semicondutor-fisica', 'eletricidade-e-circuito', 'rele-e-valvula',
+      'transistor-moore', 'transistor-cmos', 'sinais-analogico-digital',
+      'circuito-integrado', 'lei-de-moore', 'fabricacao-de-chips'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'eletricidade-ao-chip')!.blocks.map((b) => b.id)).toEqual(ids);
+    // o chão físico vem antes da porta lógica: lógica digital perde transistor e sinais
+    expect(f.blocks.some((b) => b.id === 'portas-logica')).toBe(false);
+  });
+
+  it('logica-digital guarda 11 blocos depois de ceder o chão físico (B11)', () => {
     const f = langs.pt.find((a) => a.id === 'logica-digital')!;
     const ids = [
-      'transistor-moore', 'sinais-analogico-digital', 'portas-logica', 'inteiros-complemento2',
-      'somadores-subtratores', 'multiplexadores-decodificadores', 'ula-circuitos',
-      'relogio-clock-sincronismo', 'latches-flipflops', 'registradores-contadores',
-      'memorias-sram-dram', 'maquinas-estado', 'ponto-flutuante-ieee'
+      'portas-logica', 'inteiros-complemento2', 'somadores-subtratores',
+      'multiplexadores-decodificadores', 'ula-circuitos', 'relogio-clock-sincronismo',
+      'latches-flipflops', 'registradores-contadores', 'memorias-sram-dram',
+      'maquinas-estado', 'ponto-flutuante-ieee'
     ];
     expect(f.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.en.find((a) => a.id === 'logica-digital')!.blocks.map((b) => b.id)).toEqual(ids);

@@ -32,7 +32,7 @@ function doneState(ids: string[]): ProgressState {
   return { quizBest, selfCheck: {}, viewed };
 }
 
-describe('field layer (27 campos ativos, B0 da v3)', () => {
+describe('field layer (28 campos ativos, B11 da v3)', () => {
   // B0 entrega o esqueleto: alguns campos nascem pequenos e crescem na Fase B.
   // Exceções declaradas (blueprint §6): o campo-mapa é UM bloco por definição e
   // `c-e-unix` nasce com os dois blocos de C que já existem no currículo.
@@ -48,7 +48,7 @@ describe('field layer (27 campos ativos, B0 da v3)', () => {
     const flat = FIELDS.flatMap((s) => s.blockIds);
     expect(new Set(flat).size).toBe(flat.length);
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
-    expect(flat.length).toBe(263);
+    expect(flat.length).toBe(270);
   });
 
   it('exposes stable field ids na ordem da jornada', () => {
@@ -58,6 +58,7 @@ describe('field layer (27 campos ativos, B0 da v3)', () => {
       'logica-e-informacao',
       'c1',
       'mapa-do-predio',
+      'eletricidade-ao-chip',
       'logica-digital',
       'programa-armazenado',
       'assembly-montador',
@@ -157,7 +158,8 @@ describe('field layer (27 campos ativos, B0 da v3)', () => {
       'logica-e-informacao': ['contar-e-calcular'],
       c1: [],
       'mapa-do-predio': ['logica-e-informacao'],
-      'logica-digital': ['mapa-do-predio'],
+      'eletricidade-ao-chip': ['mapa-do-predio'],
+      'logica-digital': ['eletricidade-ao-chip'],
       'programa-armazenado': ['logica-digital'],
       'assembly-montador': ['programa-armazenado'],
       'c-e-unix': ['assembly-montador'],
@@ -208,7 +210,8 @@ describe('field layer (27 campos ativos, B0 da v3)', () => {
       'contar-e-calcular'
     ]);
     expect(unlockDependencies('mapa-do-predio').map((f) => f.id)).toEqual(['logica-e-informacao']);
-    expect(unlockDependencies('logica-digital').map((f) => f.id)).toEqual(['mapa-do-predio']);
+    expect(unlockDependencies('eletricidade-ao-chip').map((f) => f.id)).toEqual(['mapa-do-predio']);
+    expect(unlockDependencies('logica-digital').map((f) => f.id)).toEqual(['eletricidade-ao-chip']);
     expect(unlockDependencies('programa-armazenado').map((f) => f.id)).toEqual(['logica-digital']);
     expect(unlockDependencies('assembly-montador').map((f) => f.id)).toEqual([
       'programa-armazenado'
@@ -244,11 +247,11 @@ describe('field layer (27 campos ativos, B0 da v3)', () => {
       blockIdx: getField('logica-e-informacao')!.blockIds.indexOf('bits-bytes')
     });
     expect(blockField('sockets-pratica')).toMatchObject({
-      fieldIdx: 16,
+      fieldIdx: 17,
       blockIdx: getField('c6')!.blockIds.indexOf('sockets-pratica')
     });
-    expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 24, blockIdx: 1 });
-    expect(blockField('c-ponteiros-memoria')).toMatchObject({ fieldIdx: 8, blockIdx: 0 });
+    expect(blockField('cuda-fundamentos')).toMatchObject({ fieldIdx: 25, blockIdx: 1 });
+    expect(blockField('c-ponteiros-memoria')).toMatchObject({ fieldIdx: 9, blockIdx: 0 });
     expect(blockField('nope')).toBeNull();
   });
 
@@ -280,22 +283,22 @@ describe('field layer (27 campos ativos, B0 da v3)', () => {
 
   it('fieldLabel separa número e nome nos dois idiomas (número vem do nome, não do id)', () => {
     expect(fieldLabel(getField('c1')!, 'pt')).toEqual({ num: '3', title: 'Matemática' });
-    expect(fieldLabel(getField('c2')!, 'pt')).toEqual({ num: '10', title: 'Do C ao Python' });
+    expect(fieldLabel(getField('c2')!, 'pt')).toEqual({ num: '11', title: 'Do C ao Python' });
     expect(fieldLabel(getField('programa-armazenado')!, 'pt')).toEqual({
-      num: '6',
+      num: '7',
       title: 'O computador de programa armazenado'
     });
-    expect(fieldLabel(getField('c3')!, 'pt')).toEqual({ num: '11', title: 'Algoritmos e estruturas' });
-    expect(fieldLabel(getField('c10')!, 'pt')).toEqual({ num: '12', title: 'Teoria' });
-    expect(fieldLabel(getField('c8')!, 'pt')).toEqual({ num: '13', title: 'Linguagens e compiladores' });
-    expect(fieldLabel(getField('c6')!, 'pt')).toEqual({ num: '16', title: 'Redes' });
-    expect(fieldLabel(getField('c7')!, 'pt')).toEqual({ num: '17', title: 'Bancos de dados' });
-    expect(fieldLabel(getField('c14')!, 'pt')).toEqual({ num: '20', title: 'Web' });
-    expect(fieldLabel(getField('c14')!, 'en')).toEqual({ num: '20', title: 'Web' });
-    expect(fieldLabel(getField('c18')!, 'pt')).toEqual({ num: '24', title: 'GPU e paralelismo' });
-    expect(fieldLabel(getField('c17')!, 'pt')).toEqual({ num: '25', title: 'Gráficos e interação' });
-    expect(fieldLabel(getField('c15')!, 'pt')).toEqual({ num: '26', title: 'Fechamento' });
-    expect(fieldLabel(getField('c15')!, 'en')).toEqual({ num: '26', title: 'Closing' });
+    expect(fieldLabel(getField('c3')!, 'pt')).toEqual({ num: '12', title: 'Algoritmos e estruturas' });
+    expect(fieldLabel(getField('c10')!, 'pt')).toEqual({ num: '13', title: 'Teoria' });
+    expect(fieldLabel(getField('c8')!, 'pt')).toEqual({ num: '14', title: 'Linguagens e compiladores' });
+    expect(fieldLabel(getField('c6')!, 'pt')).toEqual({ num: '17', title: 'Redes' });
+    expect(fieldLabel(getField('c7')!, 'pt')).toEqual({ num: '18', title: 'Bancos de dados' });
+    expect(fieldLabel(getField('c14')!, 'pt')).toEqual({ num: '21', title: 'Web' });
+    expect(fieldLabel(getField('c14')!, 'en')).toEqual({ num: '21', title: 'Web' });
+    expect(fieldLabel(getField('c18')!, 'pt')).toEqual({ num: '25', title: 'GPU e paralelismo' });
+    expect(fieldLabel(getField('c17')!, 'pt')).toEqual({ num: '26', title: 'Gráficos e interação' });
+    expect(fieldLabel(getField('c15')!, 'pt')).toEqual({ num: '27', title: 'Fechamento' });
+    expect(fieldLabel(getField('c15')!, 'en')).toEqual({ num: '27', title: 'Closing' });
 
     for (const f of FIELDS) {
       for (const l of ['pt', 'en'] as const) {
@@ -315,7 +318,7 @@ describe('field layer (27 campos ativos, B0 da v3)', () => {
   it('campos aposentados apontam para campos ativos (redirect estático)', () => {
     expect(Object.keys(LEGACY_FIELD_REDIRECTS).sort()).toEqual(['c0', 'c4', 'c4b']);
     expect(legacyFieldTarget('c0')).toBe('aprender-a-aprender');
-    expect(legacyFieldTarget('c4')).toBe('logica-digital');
+    expect(legacyFieldTarget('c4')).toBe('eletricidade-ao-chip');
     expect(legacyFieldTarget('c4b')).toBe('programa-armazenado');
     expect(legacyFieldTarget('c1')).toBeUndefined();
     expect(legacyFieldTarget('nope')).toBeUndefined();
