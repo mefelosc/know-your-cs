@@ -630,37 +630,186 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c11')!.unlockAfter).toEqual(['c14']);
   });
 
-  it('C18 is the 8-block GPU field (reformed 2026-12-08)', () => {
+  it('C18 fecha em dez blocos: da arquitetura ao WebGPU, com a promissoria da memoria paga (v3 2026-12-09)', () => {
     const c18 = langs.pt.find((a) => a.id === 'c18')!;
-    expect(c18.blocks.map((b) => b.id)).toEqual([
-      'arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight',
-      'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'inferencia-vllm'
-    ]);
+    const ids = [
+      'arquitetura-gpu', 'gpu-vs-cpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight',
+      'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'inferencia-vllm', 'webgpu-kernels'
+    ];
+    expect(c18.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c18')!.blocks.map((b) => b.id)).toEqual(ids);
     for (const gone of ['bibliotecas-aceleradas', 'quantizacao-gguf', 'serving-gpu', 'tpu-xla']) {
       expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === gone), gone).toBe(false);
     }
+    const pc = (id: string) => c18.blocks.find((b) => b.id === id)!.requires ?? [];
+    expect(pc('arquitetura-gpu')).toEqual(['mini-gpt', 'paralelismo-simd']);
+    expect(pc('gpu-vs-cpu')).toEqual(['arquitetura-gpu']);
+    expect(pc('cuda-fundamentos')).toEqual(['gpu-vs-cpu', 'arquitetura-gpu']);
+    expect(pc('memoria-gpu-otimizacao')).toEqual(['cuda-fundamentos']);
+    expect(pc('profiling-nsight')).toEqual(['memoria-gpu-otimizacao', 'cuda-fundamentos']);
+    expect(pc('tensor-cores-precisao')).toEqual(['profiling-nsight', 'arquitetura-gpu']);
+    expect(pc('triton-kernels')).toEqual(['tensor-cores-precisao', 'cuda-fundamentos']);
+    expect(pc('treino-distribuido')).toEqual(['triton-kernels', 'otimizacao-ml', 'tensor-cores-precisao']);
+    expect(pc('inferencia-vllm')).toEqual(['treino-distribuido', 'rag-avaliacao-llm']);
+    expect(pc('webgpu-kernels')).toEqual(['inferencia-vllm']);
+    const kinds: Record<string, string> = {
+      'arquitetura-gpu': 'mecanismo', 'gpu-vs-cpu': 'ideia', 'cuda-fundamentos': 'ferramenta',
+      'memoria-gpu-otimizacao': 'mecanismo', 'profiling-nsight': 'ferramenta', 'tensor-cores-precisao': 'mecanismo',
+      'triton-kernels': 'ferramenta', 'treino-distribuido': 'ferramenta', 'inferencia-vllm': 'ferramenta',
+      'webgpu-kernels': 'ferramenta'
+    };
+    // sem rebuild: nenhum — gpu-vs-cpu nasce com reconstrucao JS (desvio declarado do P6b)
+    const semRebuild: string[] = [];
+    for (const id of ids) {
+      const block = c18.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(6);
+      expect(block.layer, id).toBe(7);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      if (!semRebuild.includes(id)) {
+        expect(block.rebuild?.runtime, id).toBe('js');
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+        expect(block.rebuild?.starterCode, id).toContain('TODO');
+      } else {
+        expect(block.rebuild, id).toBeUndefined();
+      }
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+    }
+    expect(c18.blocks.find((b) => b.id === 'arquitetura-gpu')!.era).toBe('1999');
+    expect(c18.blocks.find((b) => b.id === 'cuda-fundamentos')!.era).toBe('2007');
+    expect(c18.blocks.find((b) => b.id === 'arquitetura-gpu')!.blackBoxesOpened).toEqual(['gpu-memoria']);
+    expect(c18.blocks.find((b) => b.id === 'arquitetura-gpu')!.blackBoxesPaid).toEqual(['gpu-paralelismo']);
+    expect(c18.blocks.find((b) => b.id === 'memoria-gpu-otimizacao')!.blackBoxesPaid).toEqual(['gpu-memoria']);
+    expect(FIELDS.find((x) => x.id === 'c18')!.blockIds).toEqual(ids);
+    expect(FIELDS.find((x) => x.id === 'c18')!.unlockAfter).toEqual(['c16']);
   });
 
-  it('C17 is the 6-block graphics field (new 2026-12-08)', () => {
+  it('C17 fecha em oito blocos: do pixel ao visor, com a algebra sob demanda (v3 2026-12-09)', () => {
     const c17 = langs.pt.find((a) => a.id === 'c17')!;
     const ids = [
       'graficos-rasterizacao', 'graficos-pipeline-3d', 'iluminacao-texturas',
-      'ray-tracing', 'shaders-webgl', 'animacao-interpolacao'
+      'ray-tracing', 'shaders-webgl', 'animacao-interpolacao', 'hci-e-usabilidade', 'realidade-virtual-e-ar'
     ];
     expect(c17.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.en.find((a) => a.id === 'c17')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => c17.blocks.find((b) => b.id === id)!.requires ?? [];
+    expect(pc('graficos-rasterizacao')).toEqual(['inferencia-vllm', 'arquitetura-gpu']);
+    expect(pc('graficos-pipeline-3d')).toEqual(['graficos-rasterizacao']);
+    expect(pc('iluminacao-texturas')).toEqual(['graficos-pipeline-3d']);
+    expect(pc('ray-tracing')).toEqual(['iluminacao-texturas', 'graficos-pipeline-3d']);
+    expect(pc('shaders-webgl')).toEqual(['ray-tracing', 'iluminacao-texturas', 'graficos-pipeline-3d']);
+    expect(pc('animacao-interpolacao')).toEqual(['shaders-webgl', 'graficos-pipeline-3d']);
+    expect(pc('hci-e-usabilidade')).toEqual(['animacao-interpolacao']);
+    expect(pc('realidade-virtual-e-ar')).toEqual(['hci-e-usabilidade']);
+    const kinds: Record<string, string> = {
+      'graficos-rasterizacao': 'mecanismo', 'graficos-pipeline-3d': 'mecanismo', 'iluminacao-texturas': 'mecanismo',
+      'ray-tracing': 'mecanismo', 'shaders-webgl': 'ferramenta', 'animacao-interpolacao': 'mecanismo',
+      'hci-e-usabilidade': 'ideia', 'realidade-virtual-e-ar': 'ferramenta'
+    };
+    const semRebuild: string[] = [];
+    for (const id of ids) {
+      const block = c17.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(6);
+      expect(block.layer, id).toBe(7);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      if (!semRebuild.includes(id)) {
+        expect(block.rebuild?.runtime, id).toBe('js');
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+        expect(block.rebuild?.starterCode, id).toContain('TODO');
+      } else {
+        expect(block.rebuild, id).toBeUndefined();
+      }
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+    }
+    const mjit = (id: string) => c17.blocks.find((b) => b.id === id)!.mathJustInTime ?? [];
+    expect(mjit('graficos-rasterizacao')).toEqual(['algebra-linear']);
+    expect(c17.blocks.find((b) => b.id === 'graficos-rasterizacao')!.era).toBe('1963');
+    // o playground existente continua no verbete, ao lado do Reconstrua novo
+    expect((c17.blocks.find((b) => b.id === 'graficos-rasterizacao')!.content ?? []).some((b) => b.type === 'interactive' && b.id === 'triangle-rasterizer-3d')).toBe(true);
+    expect(FIELDS.find((x) => x.id === 'c17')!.blockIds).toEqual(ids);
+    expect(FIELDS.find((x) => x.id === 'c17')!.unlockAfter).toEqual(['c18']);
   });
 
-  it('C15 is the 8-block fluency field (reformed 2026-12-08)', () => {
+  it('C15 fecha em nove blocos: do projeto final ao futuro sem hype (v3 2026-12-09)', () => {
     const c15 = langs.pt.find((a) => a.id === 'c15')!;
-    expect(c15.blocks.map((b) => b.id)).toEqual([
+    const ids = [
       'projeto-final', 'portfolio-github', 'comunicacao-tecnica',
       'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior',
-      'etica-tecnologia', 'futuro-tendencias'
-    ]);
+      'open-source-e-carreira', 'etica-tecnologia', 'futuro-tendencias'
+    ];
+    expect(c15.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c15')!.blocks.map((b) => b.id)).toEqual(ids);
     for (const gone of ['entrevista-comportamental', 'contribuicao-oss']) {
       expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === gone), gone).toBe(false);
     }
+    const pc = (id: string) => c15.blocks.find((b) => b.id === id)!.requires ?? [];
+    // quantica-em-2026 do blueprint nao existe no acervo atual (campo computacao-quantica e planejado):
+    // projeto-final mantem o pai real privacidade-lgpd, sem pai inventado
+    expect(pc('projeto-final')).toEqual(['privacidade-lgpd']);
+    expect(pc('portfolio-github')).toEqual(['projeto-final']);
+    expect(pc('comunicacao-tecnica')).toEqual(['portfolio-github']);
+    expect(pc('entrevistas-tecnicas')).toEqual(['comunicacao-tecnica', 'projeto-final', 'hash-dinamica']);
+    expect(pc('system-design-entrevista')).toEqual(['entrevistas-tecnicas', 'system-design']);
+    expect(pc('carreira-junior')).toEqual(['system-design-entrevista', 'portfolio-github', 'entrevistas-tecnicas']);
+    expect(pc('open-source-e-carreira')).toEqual(['carreira-junior']);
+    expect(pc('etica-tecnologia')).toEqual(['open-source-e-carreira', 'carreira-junior', 'ia-ml']);
+    expect(pc('futuro-tendencias')).toEqual(['etica-tecnologia']);
+    const kinds: Record<string, string> = {
+      'projeto-final': 'projeto', 'portfolio-github': 'ideia', 'comunicacao-tecnica': 'ideia',
+      'entrevistas-tecnicas': 'ideia', 'system-design-entrevista': 'ideia', 'carreira-junior': 'ideia',
+      'open-source-e-carreira': 'ideia', 'etica-tecnologia': 'ideia', 'futuro-tendencias': 'ideia'
+    };
+    // sem rebuild: as ideias antigas do campo (blueprint: runtime none);
+    // projeto-final e open-source-e-carreira nascem com reconstrucao JS medida
+    const semRebuild = ['portfolio-github', 'comunicacao-tecnica', 'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior', 'etica-tecnologia', 'futuro-tendencias'];
+    for (const id of ids) {
+      const block = c15.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(6);
+      expect(block.layer, id).toBe(7);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      if (!semRebuild.includes(id)) {
+        expect(block.rebuild?.runtime, id).toBe('js');
+        expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+        expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+        expect(block.rebuild?.starterCode, id).toContain('TODO');
+      } else {
+        expect(block.rebuild, id).toBeUndefined();
+      }
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+    }
+    expect(FIELDS.find((x) => x.id === 'c15')!.blockIds).toEqual(ids);
+    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16']);
   });
 
   it('C16 fecha a Parte 5 em catorze blocos, do CP-40 à plataforma interna (reformed 2026-12-09)', () => {

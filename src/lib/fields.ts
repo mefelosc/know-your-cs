@@ -920,7 +920,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'avancado',
     unlockAfter: ['c16'],
     icon: '⚡',
-    blockIds: ['arquitetura-gpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'inferencia-vllm'],
+    blockIds: ['arquitetura-gpu', 'gpu-vs-cpu', 'cuda-fundamentos', 'memoria-gpu-otimizacao', 'profiling-nsight', 'tensor-cores-precisao', 'triton-kernels', 'treino-distribuido', 'inferencia-vllm', 'webgpu-kernels'],
     pt: {
       name: 'Campo 26 — GPU e paralelismo',
       tagline: 'SIMT, memória, kernels: por que a GPU é rápida e onde ela trava.',
@@ -945,7 +945,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'avancado',
     unlockAfter: ['c18'],
     icon: '🎨',
-    blockIds: ['graficos-rasterizacao', 'graficos-pipeline-3d', 'iluminacao-texturas', 'ray-tracing', 'shaders-webgl', 'animacao-interpolacao'],
+    blockIds: ['graficos-rasterizacao', 'graficos-pipeline-3d', 'iluminacao-texturas', 'ray-tracing', 'shaders-webgl', 'animacao-interpolacao', 'hci-e-usabilidade', 'realidade-virtual-e-ar'],
     pt: {
       name: 'Campo 27 — Gráficos e interação',
       tagline: 'Rasterização, pipeline, luz, ray tracing: o pixel final e quem o usa.',
@@ -971,7 +971,7 @@ export const FIELDS: FieldMeta[] = [
     papel: 'final',
     unlockAfter: ['c16'],
     icon: '🎓',
-    blockIds: ['projeto-final', 'portfolio-github', 'comunicacao-tecnica', 'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior', 'etica-tecnologia', 'futuro-tendencias'],
+    blockIds: ['projeto-final', 'portfolio-github', 'comunicacao-tecnica', 'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior', 'open-source-e-carreira', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
       name: 'Campo 28 — Fechamento',
       tagline: 'Projeto final, portfólio, entrevistas, ética: a jornada virando prova.',

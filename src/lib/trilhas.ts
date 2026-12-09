@@ -206,22 +206,23 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'projeto', from: 18, to: 20, pt: { name: 'Do deploy ao mini-GPT', tagline: 'MLOps versionando dado, modelo e eval — e o projeto que constrói um GPT mínimo do zero.' }, en: { name: 'From deploy to mini-GPT', tagline: 'MLOps versioning data, model and eval — and the project that builds a minimal GPT from scratch.' } },
   ],
   c18: [
-    { id: 'arquitetura', from: 0, to: 1, pt: { name: 'Arquitetura da GPU', tagline: 'SMs, warps e a hierarquia de memória antes de qualquer kernel.' }, en: { name: 'GPU architecture', tagline: 'SMs, warps and the memory hierarchy before any kernel.' } },
-    { id: 'cuda', from: 1, to: 4, pt: { name: 'Kernels e memória', tagline: 'Threads, blocos, grids e o caminho do dado: coalescência, shared e profiling.' }, en: { name: 'Kernels and memory', tagline: 'Threads, blocks, grids and the data path: coalescing, shared memory and profiling.' } },
-    { id: 'aceleracao', from: 4, to: 6, pt: { name: 'Aceleração e kernels customizados', tagline: 'Tensor Cores, precisão mista e Triton: o multiplicador e o kernel sob medida.' }, en: { name: 'Acceleration and custom kernels', tagline: 'Tensor Cores, mixed precision and Triton: the multiplier and the bespoke kernel.' } },
-    { id: 'escala', from: 6, to: 8, pt: { name: 'Escala e inferência', tagline: 'Treino distribuído e o custo por token em produção.' }, en: { name: 'Scale and inference', tagline: 'Distributed training and the cost per token in production.' } },
+    { id: 'arquitetura', from: 0, to: 2, pt: { name: 'Arquitetura da GPU', tagline: 'SMs, warps, a hierarquia de memória e o contraste latência contra vazão antes de qualquer kernel.' }, en: { name: 'GPU architecture', tagline: 'SMs, warps, the memory hierarchy and the latency-against-throughput contrast before any kernel.' } },
+    { id: 'cuda', from: 2, to: 5, pt: { name: 'Kernels e memória', tagline: 'Threads, blocos, grids e o caminho do dado: coalescência, shared e profiling.' }, en: { name: 'Kernels and memory', tagline: 'Threads, blocks, grids and the data path: coalescing, shared memory and profiling.' } },
+    { id: 'aceleracao', from: 5, to: 7, pt: { name: 'Aceleração e kernels customizados', tagline: 'Tensor Cores, precisão mista e Triton: o multiplicador e o kernel sob medida.' }, en: { name: 'Acceleration and custom kernels', tagline: 'Tensor Cores, mixed precision and Triton: the multiplier and the bespoke kernel.' } },
+    { id: 'escala', from: 7, to: 10, pt: { name: 'Escala e inferência', tagline: 'Treino distribuído, o custo por token em produção e o kernel de GPU rodando no navegador.' }, en: { name: 'Scale and inference', tagline: 'Distributed training, the cost per token in production and the GPU kernel running in the browser.' } },
   ],
   c17: [
     { id: 'pixels', from: 0, to: 2, pt: { name: 'Do pixel ao triângulo', tagline: 'A grade de amostras e o pipeline que transforma geometria em fragmentos.' }, en: { name: 'From pixel to triangle', tagline: 'The sample grid and the pipeline that turns geometry into fragments.' } },
     { id: 'luz', from: 2, to: 4, pt: { name: 'Luz e imagem', tagline: 'Materiais, texturas e o caminho do raio: a cor final de cada pixel.' }, en: { name: 'Light and image', tagline: 'Materials, textures and the ray path: the final colour of every pixel.' } },
     { id: 'movimento', from: 4, to: 6, pt: { name: 'Shader e movimento', tagline: 'A GPU programável e a animação que interpola entre quadros.' }, en: { name: 'Shader and motion', tagline: 'The programmable GPU and the animation that interpolates between frames.' } },
+    { id: 'interacao', from: 6, to: 8, pt: { name: 'Interação e corpo', tagline: 'HCI medida na tela plana e a latência que o visor cobra do corpo.' }, en: { name: 'Interaction and body', tagline: 'Measured HCI on the flat screen and the latency the headset charges the body.' } },
   ],
   c15: [
     { id: 'projeto', from: 0, to: 1, pt: { name: 'Projeto final', tagline: 'Escopo, arquitetura, MVP e demo pública: o curso virando prova.' }, en: { name: 'Final project', tagline: 'Scope, architecture, MVP and public demo: the course becoming proof.' } },
     { id: 'vitrine', from: 1, to: 3, pt: { name: 'Vitrine e comunicação', tagline: 'Repositório público e a escrita que transforma entrega em texto adotável.' }, en: { name: 'Showcase and communication', tagline: 'Public repository and the writing that turns delivery into adoptable text.' } },
     { id: 'entrevistas', from: 3, to: 5, pt: { name: 'Entrevistas', tagline: 'Coding sob tempo e trade-offs ao vivo: a prova sob pressão.' }, en: { name: 'Interviews', tagline: 'Timed coding and live trade-offs: the exam under pressure.' } },
-    { id: 'carreira', from: 5, to: 6, pt: { name: 'Carreira júnior', tagline: 'Da vaga aos primeiros 90 dias no time.' }, en: { name: 'Junior career', tagline: 'From the offer to the first 90 days on a team.' } },
-    { id: 'etica', from: 6, to: 8, pt: { name: 'Ética e futuro', tagline: 'Privacidade, viés e a bússola para separar fundamento de hype.' }, en: { name: 'Ethics and future', tagline: 'Privacy, bias and the compass that separates fundamentals from hype.' } },
+    { id: 'carreira', from: 5, to: 7, pt: { name: 'Carreira júnior e open source', tagline: 'Da vaga aos primeiros 90 dias no time e o histórico público como prova de carreira.' }, en: { name: 'Junior career and open source', tagline: 'From the offer to the first 90 days on a team and the public record as career proof.' } },
+    { id: 'etica', from: 7, to: 9, pt: { name: 'Ética e futuro', tagline: 'Privacidade, viés e a bússola para separar fundamento de hype.' }, en: { name: 'Ethics and future', tagline: 'Privacy, bias and the compass that separates fundamentals from hype.' } },
   ],
 };
 

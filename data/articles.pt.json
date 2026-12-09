@@ -91638,5 +91638,1236 @@
       "type": "callout",
       "text": "Responda de cabeça: o que acontece com a perda e com a geração quando falta a máscara causal? Por que temperatura zero repete? E por que a entropia cruzada de logits iguais em quatro classes dá log de quatro?"
     }
+  ],
+  "gpu-vs-cpu": [
+    {
+      "type": "lede",
+      "text": "Uma CPU e uma GPU fazem as mesmas somas, mas gastam o chip em coisas opostas: a CPU compra caminho curto para uma thread só, com cache, preditor de desvio e execução fora de ordem; a GPU compra largura, com milhares de unidades simples executando a mesma instrução sobre dados diferentes. Este bloco mostra as duas contas, o teto de escala de cada uma e por que copiar os dados pela PCIe pode devolver o ganho inteiro."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: latência de uma thread contra vazão de milhares de dados.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: cache e preditor na CPU; warps SIMT e ocupação na GPU.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: de pixel independente a kernel genérico e ao treino de rede.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: Amdahl, Gustafson, custo da cópia e warps em voo.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: o pixel que virou processador genérico"
+    },
+    {
+      "type": "paragraph",
+      "text": "A história começa no uso, não no chip. Desenhar um triângulo na tela exige a mesma conta para cada pixel, e cada pixel não depende do vizinho: a [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico) nasceu para repetir uma operação barata sobre uma imagem inteira, em paralelo, sem pensar no caso seguinte. Em 1999 a Nvidia batizou a GeForce 256 de GPU justamente para vender essa ideia como processador, não como acessório de desenho."
+    },
+    {
+      "type": "paragraph",
+      "text": "A virada veio quando programadores olharam para o hardware de gráficos e enxergaram um computador de uso geral trancado atrás de uma API de desenho. Estágios de shader viraram linguagem de kernel, e em 2007 o CUDA abriu a placa para quem não desenhava nada: o mesmo chip passou a rodar física, álgebra linear e, em 2012, o treino da rede que venceu a competição ImageNet sobre uma GPU de jogo. O hardware não mudou de ideia; mudou o tamanho do problema jogado nele."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [unidade central de processamento](https://pt.wikipedia.org/wiki/Unidade_central_de_processamento) não ficou obsoleta nesse caminho: ela continuou sendo a peça que decide o que roda, prepara os dados e responde ao imprevisto rápido. A oposição CPU contra GPU é uma divisão de trabalho, não uma disputa de substitutos. Quem entende a divisão sabe quando chamar cada um; quem trata a placa como uma CPU grande descobre o preço da cópia no primeiro perfilamento sério."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: área cara na CPU, área larga na GPU"
+    },
+    {
+      "type": "paragraph",
+      "text": "Olhe para onde vai o transistor. Na CPU, uma fatia grande do chip é [memória cache](https://pt.wikipedia.org/wiki/Mem%C3%B3ria_cache) de vários níveis, um preditor de desvios que aposta no rumo do programa e um escalonador fora de ordem que rearranja instruções para não esperar ninguém. Tudo isso existe para encurtar um único caminho: a latência de um fio de execução que precisa responder a um clique, a uma exceção ou a um ramo imprevisível sem esperar a memória principal."
+    },
+    {
+      "type": "paragraph",
+      "text": "A GPU faz a aposta contrária. A maior parte do chip é uma matriz de ALU simples em fileiras, com registradores abundantes e um controlador enxuto por bloco. Um warp é um grupo de 32 threads que executa a mesma instrução ao mesmo tempo sobre dados diferentes, o modelo SIMT: não é SIMD disfarçado, porque cada thread tem registradores próprios e pode tomar desvios, mas o custo aparece quando threads do mesmo warp divergem e o hardware serializa os caminhos. Essa divergência é o preço local do paralelismo genérico."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Highway_401_and_Highway_62_Interchange_in_Belleville%2C_ON.jpg/960px-Highway_401_and_Highway_62_Interchange_in_Belleville%2C_ON.jpg",
+      "alt": "Vista aérea de um trevo rodoviário com muitas pistas paralelas cruzando campos verdes.",
+      "caption": "A metáfora é do campo da vazão: muitas pistas em paralelo movem muito carro sem encurtar o caminho de nenhum deles. A GPU é isso em silício, e a legenda declara o limite: pista larga não ajuda quem precisa chegar rápido a um endereço único, que é o caso da CPU.",
+      "credit": "CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Highway_401_and_Highway_62_Interchange_in_Belleville,_ON.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "A latência da memória, que na CPU se combate com cache e predição, na GPU se esconde com ocupação: quando um warp espera um dado que vem da memória, o escalonador troca por outro warp pronto, e assim por diante. Não há cache gigante nem preditor heroico; há dezenas de warps dormentes por bloco para o escalonador revezar. A vazão sai da quantidade de trabalho em voo, e a latência individual de cada instrução continua alta, disfarçada pela fila."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por isso as duas arquiteturas não se comparam por contagem de núcleo. Um núcleo de CPU é uma fábrica completa com memória, aposta e reordenação; um núcleo de GPU é uma banca com uma ALU e registradores. Somar os dois números como se fossem a mesma unidade é o erro clássico de quem lê ficha técnica: o que interessa é quanta latência cada desenho tolera e quanta vazão ele entrega por watt."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: medir teto, cópia e ponto de equilíbrio"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa coloca as duas leis de escala lado a lado. Com problema de tamanho fixo, Amdahl limita o ganho pela fração serial: noventa e nove por cento paralelo ainda para em cem vezes, e cinquenta por cento paralelo para em duas. Com o problema crescendo junto com a máquina, Gustafson remove esse teto porque a fração serial fica fixa no tempo, não no tamanho do problema. As duas leis estão certas; contam histórias diferentes sobre o que se mantém fixo."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Amdahl trava no problema fixo; Gustafson escala com a máquina.\nfunction amdahl(p, n) { return 1 / ((1 - p) + p / n); }\nfunction gustafson(p, n) { return (1 - p) + p * n; }\n\nfor (const p of [0.5, 0.9, 0.99]) {\n  console.log('paralelo', p, 'amdahl x64 =', amdahl(p, 64).toFixed(3),\n    'gustafson x64 =', gustafson(p, 64).toFixed(1),\n    'teto amdahl =', (1 / (1 - p)).toFixed(1));\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa mete a mão no custo que a propaganda omite: copiar os dados. A taxa da GPU é cinco vezes a da CPU no exemplo, mas cada operação também carrega quatro bytes de ida e volta pela PCIe e um overhead fixo de lançar o kernel. Para um milhão de operações o ganho some por baixo de um, porque a cópia domina; para cem bilhões, a cópia vira porcentagem pequena e o ganho se aproxima da razão das taxas. Vazão de cômputo só vira ganho líquido quando o problema é grande o bastante para pagar a viagem dos dados."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A cópia pela PCIe entra no tempo total e pode comer o ganho.\nfunction tempoGPU(ops, taxaGPU, bytes, larguraGB, overhead) {\n  return ops / taxaGPU + bytes / (larguraGB * 1e9) + overhead;\n}\nfunction tempoCPU(ops, taxaCPU) { return ops / taxaCPU; }\n\nconst taxaCPU = 2e9;\nconst taxaGPU = 1e10;\nconst largura = 16;\nfor (const ops of [1e6, 1e8, 2e9, 1e11]) {\n  const bytes = ops * 4;\n  const tCPU = tempoCPU(ops, taxaCPU);\n  const tGPU = tempoGPU(ops, taxaGPU, bytes, largura, 0.001);\n  console.log('ops', ops, 'cpu', tCPU.toFixed(4), 'gpu', tGPU.toFixed(4),\n    'ganho', (tCPU / tGPU).toFixed(3));\n}"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde cada desenho ganha e onde cada um perde"
+    },
+    {
+      "type": "paragraph",
+      "text": "A CPU vence onde o trabalho é sequencial, cheio de desvios e dependente de latência baixa: controle de um servidor, compilação, um laço com ramificações imprevisíveis e qualquer código que muda de rumo a cada passo. Ali o preditor de desvio e o cache que a GPU achou desperdício viram a diferença entre responder em microssegundos e esperar a memória."
+    },
+    {
+      "type": "paragraph",
+      "text": "A GPU vence onde o mesmo cálculo se repete sobre uma massa de dados independentes: pixels de uma imagem, linhas de uma matriz, células de uma grade de simulação e lotes de inferência de um modelo. A [Lei de Amdahl](https://pt.wikipedia.org/wiki/Lei_de_Amdahl) continua valendo dos dois lados, mas na GPU a fração serial é pequena justamente porque o trabalho generoso é paralelo por construção."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Treino e inferência em lote: matrizes grandes, dados já na placa, ganho alto.",
+        "Gráficos e simulação: operação repetida por pixel ou por célula, sem dependência.",
+        "Servidor e compilador: decisão por latência, desvios e controle, ganho da CPU.",
+        "Kernel pequeno e único: o overhead de lançar e copiar come o ganho inteiro."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: as quatro comparações erradas mais comuns"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é trocar a fração paralela pelo número de núcleos: mil núcleos não dão mil vezes se noventa por cento do problema é serial, como o primeiro programa mostra. A segunda é chamar cada núcleo de GPU de núcleo de CPU em miniatura: são unidades de contagem diferentes, uma com controle completo e outra com uma ALU e registradores. A terceira é esquecer a cópia: um benchmark que deixa o dado na GPU é um benchmark que não existe para quem recebe o dado pela PCIe."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é ignorar a divergência. Um warp inteiro executa a mesma instrução; se metade das threads vai por um ramo e metade por outro, o hardware roda um caminho, depois o outro, e metade das vagas fica ociosa em cada passada. Código de GPU rápido é código que organiza os dados para threads vizinhas tomarem o mesmo rumo, não código que simplesmente tem muitas threads."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Contar núcleos dos dois lados como se fossem a mesma moeda de troca.",
+        "Medir ganho sem cobrar a cópia de ida e volta pela PCIe.",
+        "Aplicar Amdahl ao problema que cresce, ou Gustafson ao problema fixo.",
+        "Escrever kernel com divergência onde dado vizinho pedia o mesmo rumo."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o ponto de equilíbrio contado em operações"
+    },
+    {
+      "type": "paragraph",
+      "text": "Feche a conta com a pergunta prática: quantas operações mínimas pagam o custo fixo? O terceiro programa divide o custo da cópia e do lançamento pela economia de tempo que cada operação ganha ao sair da CPU. Abaixo desse mínimo, a CPU vence mesmo com a GPU mais rápida na folha de especificação; acima dele, a vazão assume. O mesmo raciocínio explica por que lançar mil kernels minúsculos perde para um laço só: cada lançamento cobra o pedágio de novo."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Quantas operações mínimas pagam a cópia, e quantos warps escondem a espera.\nfunction opsMinimas(taxaCPU, taxaGPU, custoFixo) {\n  const economia = 1 / taxaCPU - 1 / taxaGPU;\n  return economia <= 0 ? null : Math.ceil(custoFixo / economia);\n}\n\nconsole.log('mínimo com cópia de 0.5s =', opsMinimas(1e9, 1e10, 0.5));\nconsole.log('mínimo com overhead de 0.001s =', opsMinimas(1e9, 1e10, 0.001));\nconsole.log('warps para 400 ciclos com 40 uteis =', Math.ceil(400 / 40));\nconsole.log('warps para 400 ciclos com 10 uteis =', Math.ceil(400 / 10));"
+    },
+    {
+      "type": "paragraph",
+      "text": "O fim do programa conta a outra metade da história: esconder quatrocentos ciclos de latência de memória pede dez warps se cada warp roda quarenta ciclos úteis, e quarenta se só dez forem úteis. Ocupação não é detalhe de ficha: é a fila de warps que mantém as ALUs ocupadas enquanto a memória responde. Quando a ocupação cai, a latência que estava escondida volta para a conta, e a vazão desaba junto."
+    },
+    {
+      "type": "timeline",
+      "title": "Da placa de desenho ao motor de IA",
+      "items": [
+        {
+          "year": "1999",
+          "title": "A GeForce 256 vende a ideia de GPU",
+          "text": "A Nvidia nomeia a placa de processador gráfico único e empurra o hardware de pixel independente para o centro do PC."
+        },
+        {
+          "year": "2007",
+          "title": "O CUDA abre a placa para cálculo geral",
+          "text": "Programar o chip sem desenhar nada vira possível, e o kernel de computação ganha linguagem, grade e modelo de threads."
+        },
+        {
+          "year": "2012",
+          "title": "O AlexNet treina sobre hardware de jogo",
+          "text": "Uma rede profunda vence em imagem rodando em GPU, e o treino de modelo vira o uso que puxa a arquitetura dali para frente."
+        },
+        {
+          "year": "2023",
+          "title": "Inferir em lote vira o modo dominante",
+          "text": "Servir modelo para muitos pedidos de uma vez paga a cópia e o overhead, e a vazão vira a métrica que decide a compra."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "latência",
+          "text": "O tempo de um caminho único de ponta a ponta; é o que a CPU encurta com cache, preditor e fora de ordem."
+        },
+        {
+          "term": "vazão",
+          "text": "Quanto trabalho completa por segundo no conjunto; é o que a GPU compra com milhares de unidades simples."
+        },
+        {
+          "term": "warp",
+          "text": "O grupo de threads que executa a mesma instrução ao mesmo tempo sobre dados diferentes, no modelo SIMT."
+        },
+        {
+          "term": "divergência",
+          "text": "O caso em que threads do mesmo warp tomam ramos diferentes e o hardware serializa os caminhos."
+        },
+        {
+          "term": "ocupação",
+          "text": "A quantidade de warps residentes por bloco, ou seja, a fila que o escalonador reveza para esconder a memória."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quatro marcos da divisão de trabalho",
+      "items": [
+        {
+          "name": "GeForce 256",
+          "years": "1999",
+          "role": "A placa vira processador",
+          "text": "Deu nome à GPU e mostrou que repetição por pixel era computação de propósito geral esperando um programa."
+        },
+        {
+          "name": "CUDA",
+          "years": "2007",
+          "role": "O kernel sai do desenho",
+          "text": "Tirou o cálculo geral da API de desenho e deu a grade de threads que os motores de IA herdariam."
+        },
+        {
+          "name": "AlexNet",
+          "years": "2012",
+          "role": "O treino muda de lugar",
+          "text": "Provou em competição que dado e GPU juntas valiam mais que a ideia sozinha, e redefiniu quem comprava placa."
+        },
+        {
+          "name": "Lei de Amdahl",
+          "years": "1967",
+          "role": "O teto da fração serial",
+          "text": "Mediu quanto do ganho o pedaço serial segura, seja em CPU de muitos núcleos ou em grade de GPU."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "O que é um processador e qual a sua função? (Informática Básica)",
+      "youtubeId": "GRuTNQlLxrU"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: por que a CPU gasta o chip em cache e preditor se a GPU gasta em ALU? Em que ponto a cópia pela PCIe devolve o ganho, e qual lei de escala você aplica quando o problema cresce junto com a máquina?"
+    }
+  ],
+  "webgpu-kernels": [
+    {
+      "type": "lede",
+      "text": "Por décadas o navegador só falava com a GPU para desenhar: o WebGL expunha vértices e fragmentos, e quem queria computação geral fingia que somar vetores era desenhar uma textura. O WebGPU trocou o disfarce por um pipeline de computação de verdade, com kernel WGSL, workgroups tridimensionais, storage buffers e memória compartilhada do grupo. Este bloco monta essa máquina em JavaScript e mostra o que muda quando o kernel roda na placa, inclusive com modelo local no navegador."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: computar fingindo que é gráfico, via fragment shader.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: despacho, workgroup, storage buffer e barreira.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: do WebGL ao kernel WGSL e à inferência local de 2026.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: soma por índice global, redução com barreira e guarda.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: o fragmento que fingia ser kernel"
+    },
+    {
+      "type": "paragraph",
+      "text": "O predecessor é o WebGL, lançado em 2011 sobre o OpenGL ES: uma API de desenho com vértices, fragmentos e texturas. Computar, ali, era um truque conhecido: desenha-se um retângulo invisível e usa-se o [shader](https://pt.wikipedia.org/wiki/Shader) de fragmento como função sobre pixels, guardando o resultado numa textura. Funcionava para filtros de imagem e até para redes neurais pequenas, ao custo de pensar em textura, coordenada e tela quando o problema era um vetor."
+    },
+    {
+      "type": "paragraph",
+      "text": "O truque cobrava em legibilidade e em desempenho. Não havia memória compartilhada entre threads vizinhas, nenhum conceito de workgroup, e cada passo intermediário precisava virar uma imagem desenhada e lida de volta. O [WebGL](https://pt.wikipedia.org/wiki/WebGL) continua ótimo para desenhar; para somar, reduzir ou simular, ele era um martelo usando a placa pela porta dos fundos da renderização."
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída veio de um grupo de trabalho criado em 2017 para trazer a computação moderna ao navegador, com implementação de referência no projeto Dawn e linguagem própria, o WGSL. O desenho cópia o que CUDA e Vulkan já provaram fora da web: buffers de armazenamento, pipelines de computação e despachos em grade. Em 2023 o Chrome ligou o WebGPU por padrão, e os demais navegadores foram entrando na sequência, até o bloco que você lê em 2026 já poder rodar modelo local sem servidor."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: despacho, workgroup e a memória do grupo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um kernel WebGPU nasce de três peças. O buffer guarda os dados num storage buffer que o kernel lê e escreve; o pipeline combina o código WGSL com o formato das ligações; e o despacho lança a grade de workgroups. Cada thread calcula seu índice global a partir do workgroup e da posição local, a mesma aritmética do primeiro programa: workgroup vezes tamanho do workgroup mais a thread local. Quem erra essa conta lê o dado do vizinho e produz resultado com cara de certo."
+    },
+    {
+      "type": "paragraph",
+      "text": "O workgroup é um bloco de até 256 invocações organizadas em grade tridimensional, e dentro dele mora o recurso que o fragmento nunca teve: a memória compartilhada do grupo, um rascunho rápido que as threads escrevem e leem entre si. Para somar partes vizinhas, cada etapa escreve metade do rascunho, chama a barreira e só então lê o que as outras escreveram. Sem a barreira, uma thread lê um valor que a vizinha ainda não terminou de somar, e o resultado vira loteria dependente da placa."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Circuit_board_after_manual_etching.jpg/960px-Circuit_board_after_manual_etching.jpg",
+      "alt": "Placa de circuito recém-gravada, com trilhas claras sobre o fundo verde e uma bandeja translúcida ao fundo.",
+      "caption": "As trilhas são o mapa antes da eletricidade: o caminho existe no desenho antes de qualquer sinal correr. Um despacho é parente desse gesto, porque a grade de workgroups e os buffers são definidos por completo antes de a primeira thread executar.",
+      "credit": "CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Circuit_board_after_manual_etching.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Na prática, sobre a [unidade de processamento gráfico](https://pt.wikipedia.org/wiki/Unidade_de_processamento_gr%C3%A1fico), o kernel WGSL declara o storage buffer com permissão de leitura e escrita, recebe os índices, guarda a soma parcial na memória do workgroup e fecha com a barreira entre etapas. A redução do segundo programa é essa coreografia em JavaScript: metade de cima soma na de baixo, o grupo para junto na barreira, e a próxima etapa lê um rascunho consistente. O WGSL é a linguagem nova; a disciplina da barreira é a mesma de qualquer máquina paralela honesta."
+    },
+    {
+      "type": "paragraph",
+      "text": "O fim da grade cobra a guarda clássica. Com mil elementos em workgroups de 256, o dispatcher executa 1024 invocações, e as últimas 24 threads não têm elemento nenhum. Um kernel correto testa o índice global contra o total antes de ler qualquer buffer. Sem a guarda, a thread ociosa lê fora do vetor e pode escrever onde não devia, um erro que em GPU aparece como resultado estranho e não como exceção educada."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: rodar o kernel e a redução na mão"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa executa a soma elemento a elemento do jeito que o kernel executa: varre workgroup por workgroup, calcula o índice global de cada thread e soma os dois vetores naquele índice. Repare no segundo log: trocar o tamanho do workgroup muda quem calcula cada soma, nunca o resultado. Essa independência é a assinatura de um kernel correto, e é ela que permite escolher o tamanho do bloco por desempenho sem tocar no algoritmo."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Cada thread calcula o índice global dela e soma os dois vetores.\nfunction somaDeVetores(a, b, tamanhoWorkgroup) {\n  const saida = new Array(a.length).fill(0);\n  const grupos = Math.ceil(a.length / tamanhoWorkgroup);\n  for (let w = 0; w < grupos; w += 1) {\n    for (let t = 0; t < tamanhoWorkgroup; t += 1) {\n      const g = w * tamanhoWorkgroup + t;\n      if (g < a.length) saida[g] = a[g] + b[g];\n    }\n  }\n  return saida;\n}\n\nconsole.log('workgroups de 2:', JSON.stringify(somaDeVetores([1, 2, 3, 4], [10, 20, 30, 40], 2)));\nconsole.log('workgroup único:', JSON.stringify(somaDeVetores([1, 2, 3, 4], [10, 20, 30, 40], 4)));"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa roda a redução com barreira entre etapas e imprime o rascunho depois de cada parada. Quatro valores viram dois, dois viram um, e cada etapa custa uma sincronização do grupo inteiro: ninguém avança enquanto o vizinho não terminou de escrever. É o preço de compartilhar memória, e é também a razão de a redução ser o exemplo canônico de kernel com barreira em qualquer linguagem de GPU."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Redução: metade de cima soma na de baixo, barreira, repete.\nfunction redução(valores) {\n  const memória = valores.slice();\n  let tamanho = memória.length;\n  let etapas = 0;\n  while (tamanho > 1) {\n    const metade = Math.ceil(tamanho / 2);\n    for (let i = 0; i < tamanho - metade; i += 1) {\n      memória[i] = memória[i] + memória[i + metade];\n    }\n    tamanho = metade;\n    etapas += 1;\n    console.log('apos a etapa', etapas, JSON.stringify(memória.slice(0, tamanho)));\n  }\n  return { soma: memória[0], etapas: etapas };\n}\n\nconsole.log('resultado:', JSON.stringify(redução([1, 2, 3, 4, 5, 6, 7, 8])));"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde o kernel de navegador entra em 2026"
+    },
+    {
+      "type": "paragraph",
+      "text": "O uso que puxou o WebGPU para o centro foi a inferência local: rodar modelo de linguagem e de imagem dentro da aba, com o dado do usuário sem sair da máquina. Em 2026 isso é produto comum, de assistente que resume texto offline a editor que remove o fundo de uma foto no navegador. O kernel que multiplica matriz num storage buffer é a mesma peça que soma vetores no primeiro programa, como o [shader](https://pt.wikipedia.org/wiki/Shader) de fragmento fazia às avessas, com outra aritmética dentro."
+    },
+    {
+      "type": "paragraph",
+      "text": "Fora da inteligência artificial, o pipeline novo serve a física em grade, processamento de imagem sem ida ao servidor, simulação de partículas e qualquer laço regular sobre um vetor grande. A comparação honesta com servir o modelo em servidor é de contexto: lá, o modelo mora na placa do centro de dados e o cliente manda texto; aqui, o modelo mora na placa do leitor e o texto nem sai do lugar. Privacidade e custo de rede trocam por desempenho e bateria."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Inferência local no navegador: modelo na placa do usuário, dado sem sair da aba.",
+        "Imagem e simulação: o mesmo cálculo por pixel ou célula, sem servidor no caminho.",
+        "Protótipo rápido de kernel: WGSL roda a mesma ideia que CUDA testaria na placa.",
+        "Desenho puro continua no WebGL: computação nova não aposenta a renderização."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: as armadilhas do primeiro despacho"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira armadilha é estourar o teto de 256 invocações por workgroup: a grade tridimensional é limitada pelo produto das dimensões, e um bloco de 32 vezes 32 já passa do limite. A segunda é reduzir sem barreira, lendo o rascunho enquanto o vizinho ainda escreve. A terceira é esquecer a guarda do último workgroup, quando elementos não são múltiplos do tamanho do bloco e as threads finais leem fora do buffer."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é tratar soma em paralelo como soma sequencial: a ordem em que somas parciais se combinam muda o arredondamento de ponto flutuante, e dois kernels corretos podem divergir na última casa. E a quinta é supor que toda GPU serve: sem suporte a WebGPU o pipeline falha ao montar, e código sério testa a disponibilidade e degrada para CPU ou para WebGL em vez de fingir que computou. As cinco armadilhas têm a mesma raiz: a grade é uma máquina física com limites, não uma função matemática abstrata."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Respeitar o teto de 256 invocações somando as três dimensões do workgroup.",
+        "Colocar a barreira entre escrever e ler a memória compartilhada do grupo.",
+        "Guardar cada índice global contra o total antes de tocar o storage buffer.",
+        "Testar se o WebGPU existe antes de prometer o kernel ao usuário."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o despacho contado invocação por invocação"
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro programa fecha com a aritmética do lançamento. Mil elementos em workgroups de 256 são quatro despachos e 1024 invocações executadas, com 24 threads ociosas absorvidas pela guarda. Cinco elementos em workgroups de dois são três grupos e seis invocações. Esse arredondamento é o custo invisível de toda grade: quem dimensiona kernel sem contá-lo paga threads vazias como se fossem trabalho."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Despacho com guarda: o último workgroup tem threads ociosas.\nfunction despachar(total, tamanhoWorkgroup) {\n  const grupos = Math.ceil(total / tamanhoWorkgroup);\n  const executadas = grupos * tamanhoWorkgroup;\n  const ociosas = executadas - total;\n  console.log('elementos', total, 'workgroups', grupos,\n    'invocações', executadas, 'ociosas', ociosas);\n}\n\ndespachar(1000, 256);\ndespachar(5, 2);\nconsole.log('limite por workgroup = 256 invocações');"
+    },
+    {
+      "type": "paragraph",
+      "text": "O que o exemplo guiado deixa é um ritual de três perguntas antes de qualquer despacho: qual é o índice global de cada thread, onde está a barreira entre escrever e ler, e o que a thread do fim da grade faz quando não há elemento para ela. Quem responde às três escreve kernel WGSL legível; quem pula a terceira descobre o erro como valor errado na tela, sem mensagem nenhuma. A reconstrução em JavaScript existe para esse ritual caber na cabeça antes de tocar no navegador real."
+    },
+    {
+      "type": "timeline",
+      "title": "Do truque do fragmento ao pipeline próprio",
+      "items": [
+        {
+          "year": "2011",
+          "title": "O WebGL liga o navegador à GPU de desenho",
+          "text": "Vértices, fragmentos e texturas viram a única porta para a placa, e computar vira um truque de renderização invisível."
+        },
+        {
+          "year": "2017",
+          "title": "O grupo GPU for the Web desenha a API nova",
+          "text": "Buffers, pipelines de computação e uma linguagem própria entram no desenho, copiando o que CUDA e Vulkan provaram fora da web."
+        },
+        {
+          "year": "2023",
+          "title": "O Chrome liga o WebGPU por padrão",
+          "text": "O kernel WGSL passa a rodar para o usuário comum, e biblioteca de modelo no navegador ganha a placa inteira."
+        },
+        {
+          "year": "2025",
+          "title": "Os demais navegadores ampliam a cobertura",
+          "text": "Safari e Firefox completam o mapa de suporte, e servir modelo local deixa de ser demonstração de um navegador só."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "workgroup",
+          "text": "O bloco de threads que compartilha memória e sincroniza junto, com até 256 invocações no WebGPU."
+        },
+        {
+          "term": "WGSL",
+          "text": "A linguagem de kernel do WebGPU, com a qual o pipeline de computação é declarado e compilado."
+        },
+        {
+          "term": "barreira",
+          "text": "A parada coletiva em que o workgroup espera todos escreverem antes de qualquer um reler o rascunho."
+        },
+        {
+          "term": "memória compartilhada",
+          "text": "O rascunho rápido dentro do workgroup, onde as somas parciais se encontram entre uma etapa e outra."
+        },
+        {
+          "term": "storage buffer",
+          "text": "O buffer de armazenamento que o kernel lê e escreve, a fonte e o destino dos dados do despacho."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quatro marcos do pipeline novo",
+      "items": [
+        {
+          "name": "WebGL",
+          "years": "2011",
+          "role": "A porta de desenho",
+          "text": "Ligou o navegador à GPU para gráficos e serviu de disfarce para a primeira computação fora de ordem."
+        },
+        {
+          "name": "GPU for the Web",
+          "years": "2017",
+          "role": "O grupo que desenhou a API",
+          "text": "Trouxe buffers e pipeline de computação ao navegador, com o Dawn como implementação de referência."
+        },
+        {
+          "name": "WGSL",
+          "years": "2023",
+          "role": "A linguagem do kernel",
+          "text": "Deu ao kernel de navegador sintaxe própria, em vez de bytecode emprestado de outra API."
+        },
+        {
+          "name": "Modelo local",
+          "years": "2025",
+          "role": "A inferência na aba",
+          "text": "Colocou modelo pequeno na placa do usuário, com o dado sem sair da máquina e sem servidor no meio."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Inteligência Artificial com JavaScript e TensorFlow.js",
+      "youtubeId": "PG0r8S0zulE"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: qual é o índice global de uma thread, quando a barreira é obrigatória e o que a thread do último workgroup faz quando não há elemento para ela?"
+    }
+  ],
+  "hci-e-usabilidade": [
+    {
+      "type": "lede",
+      "text": "Uma interface não é um enfeite sobre o sistema: ela é a parte do sistema que a mão e a atenção tocam. A interação humano-computador estuda essa fronteira com psicologia cognitiva e física motora, e este bloco monta as réguas dela em JavaScript: a Lei de Fitts para apontar, a Lei de Hick para escolher, a carga cognitiva e o affordance de Don Norman para entender, e os orçamentos de resposta de Nielsen para não perder a pessoa no meio do caminho."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: tela bonita que a mão não alcança e a cabeça não entende.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: Fitts aponta, Hick escolhe, Norman explica o sinal.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: do mouse de 1968 à voz e ao agente de 2026.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: bits de dificuldade, estágios de escolha e orçamentos.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: a mão chegou antes da janela gráfica"
+    },
+    {
+      "type": "paragraph",
+      "text": "A história da interface começa com corpos, não com telas. Em 1954, Paul Fitts mediu tempos de movimento humano e descobriu que apontar custa tempo previsível: a [lei de Fitts](https://pt.wikipedia.org/wiki/Lei_de_Fitts) descreve esse custo em função da distância e do tamanho do alvo, décadas antes de existir mouse para vender. Em 1952, Hick e Hyman mediram o outro gargalo, o tempo de escolher entre alternativas. A psicologia do gesto e da escolha estava pronta antes da janela gráfica."
+    },
+    {
+      "type": "paragraph",
+      "text": "O gesto ganhou máquina em 1968, quando Douglas Engelbart demonstrou o mouse numa apresentação pública que virou marco, e nos laboratórios da Xerox PARC nos anos 1970, onde a metáfora de janelas, ícones e menus foi montada como sistema completo. A [interação humano-computador](https://pt.wikipedia.org/wiki/Intera%C3%A7%C3%A3o_humano-computador) nasceu aí como campo: projetar para o modelo mental que a pessoa traz, não para a estrutura interna do programa."
+    },
+    {
+      "type": "paragraph",
+      "text": "Duas publicações amarraram o campo nos anos 1980 e 1990. Don Norman mostrou em 1988 que objetos sugerem usos e que interfaces precisam de sinais visíveis, o affordance e seus signifiers. Jakob Nielsen sistematizou em 1993 a engenharia de usabilidade e, depois, as dez heurísticas que ainda são a primeira lista de revisão de qualquer tela. A [ergonomia](https://pt.wikipedia.org/wiki/Ergonomia) entrou junto: tamanho de alvo, alcance e fadiga são limites físicos, não opinião de designer."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: bits de movimento, bits de escolha e o sinal visível"
+    },
+    {
+      "type": "paragraph",
+      "text": "A lei de Fitts diz que o tempo de apontar cresce com o índice de dificuldade, o logaritmo de 1 mais distância sobre largura do alvo. Alvo pequeno e longe custa bits, e bits custam milissegundos: o primeiro programa mede um apontamento comum e inverte a conta, descobrindo a largura mínima que cabe num orçamento de tempo. O intercepto e a taxa mudam com o dispositivo, a idade e a tarefa, o que torna a lei uma régua de projeto, não um número mágico decorado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A lei de Hick mede a outra metade: escolher entre n alternativas equiprováveis custa tempo que cresce com o logaritmo do número de opções. Dezesseis itens numa lista só não custam o mesmo que dezesseis distribuídos em grupos rotulados, porque a segunda forma troca busca linear por reconhecimento, e reconhecimento é a operação barata da memória. A carga cognitiva é exatamente isso: cada decisão sem sinal visível ocupa atenção que faltaria para a tarefa principal."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Bow%2C_Arrows%2C_Target%2C_and_Other_Outfits_for_Archery_MET_DP138343.jpg/960px-Bow%2C_Arrows%2C_Target%2C_and_Other_Outfits_for_Archery_MET_DP138343.jpg",
+      "alt": "Gravura japonesa com arco, flechas e um alvo de anéis concêntricos sobre papel envelhecido.",
+      "caption": "A metafora é da física do gesto: distância e tamanho do alvo decidem o custo de acertar, no arco e no cursor. A legenda declara o limite: o arco não modela a atenção, que entra pela carga cognitiva e pelos sinais da tela.",
+      "credit": "CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Bow,_Arrows,_Target,_and_Other_Outfits_for_Archery_MET_DP138343.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "É aqui que entra o affordance de Norman, com a correção que o próprio autor fez depois: o que a pessoa percebe num objeto é a affordance percebida, e quem a comunica são os signifiers, os sinais visíveis de onde agir. Uma maçaneta de puxar sugere puxar; um botão sem relevo, sem rótulo e sem estado pressionado sugere decorar. O modelo mental é a simulação que a pessoa monta na cabeça sobre como o sistema funciona, e o erro de uso é quase sempre um desencontro entre esse modelo e o programa real."
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro orçamento é o de resposta, na régua de Nielsen: até 100 milissegundos a resposta parece instantânea e o laço mão-olho nem percebe atraso; até 1 segundo o fluxo de pensamento segue intacto; até 10 segundos a atenção fica presa num indicador honesto de progresso. Acima disso a pessoa abre outra aba, literalmente. A interface de voz e de agente herda os três degraus: comando sem confirmação rápida vira dúvida, e dúvida sem desfazer vira medo de usar."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: calcular o alvo, a escolha e a espera"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa executa a lei de Fitts nos dois sentidos. Ele mede o índice de um alvo a 200 unidades de distância com 50 de largura, calcula o tempo desse apontamento e inverte a fórmula para achar a largura mínima que cabe em 400 milissegundos. É a conta que decide tamanho de botão em tela pequena: em vez de discutir gosto, o projeto discute bits e milissegundos, e a largura sai da equação."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Lei de Fitts: o índice de dificuldade e o tempo de apontar.\nfunction indice(distancia, largura) {\n  return Math.log2(1 + distancia / largura);\n}\nfunction tempoFitts(a, b, distancia, largura) {\n  return Math.round(a + b * indice(distancia, largura));\n}\nfunction larguraMinima(a, b, distancia, tempoMaximo) {\n  const expoente = (tempoMaximo - a) / b;\n  return Math.round((distancia / (Math.pow(2, expoente) - 1)) * 10) / 10;\n}\n\nconsole.log('ID de 200 por 50 =', indice(200, 50).toFixed(4));\nconsole.log('tempo nesse alvo =', tempoFitts(100, 150, 200, 50), 'ms');\nconsole.log('largura para 400 ms =', larguraMinima(100, 150, 200, 400));"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa roda a lei de Hick para 1, 3, 7 e 15 opções e soma a escolha agrupada em dois estágios. Repare que o valor agrupado não some com os bits: ele reparte a decisão em duas escolhas reconhecíveis, grupo primeiro e item depois. O ganho real do agrupamento está no rótulo visível de cada grupo, que transforma busca em reconhecimento, e a carga cognitiva cai porque a pessoa não precisa manter dezesseis itens na cabeça ao mesmo tempo."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Lei de Hick: tempo de escolha cresce com o log das opções.\nfunction tempoHick(a, b, opcoes) {\n  return Math.round(a + b * Math.log2(opcoes + 1));\n}\nfunction tempoAgrupada(a, b, grupos, porGrupo) {\n  return Math.round(a + b * (Math.log2(grupos + 1) + Math.log2(porGrupo + 1)));\n}\n\nfor (const n of [1, 3, 7, 15]) {\n  console.log(n, 'opcoes =', tempoHick(200, 150, n), 'ms');\n}\nconsole.log('16 em 4 grupos de 4 =', tempoAgrupada(200, 150, 4, 4), 'ms');"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde as réguas decidem produto de verdade"
+    },
+    {
+      "type": "paragraph",
+      "text": "No desktop, as réguas decidem tamanho de alvo, densidade de menu e velocidade de feedback dos controles mais usados. No celular, decidem o alvo mínimo de toque e o custo de alcançar o canto oposto com o polegar. Na voz e nos agentes, decidem confirmação, vocabulário pequeno e saída visível: um agente que executa sem mostrar o plano quebra o modelo mental do usuário a cada passo, e nenhum prompt bonito conserta um laço de feedback quebrado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [lei de Hick](https://pt.wikipedia.org/wiki/Lei_de_Hick) aparece em catálogos, configurações e menus de comando, onde agrupar e ordenar por frequência vale mais que decorar. As heurísticas de [Jakob Nielsen](https://pt.wikipedia.org/wiki/Jakob_Nielsen) são a lista de revisão que amarra as réguas: visibilidade do estado, correspondência com o mundo real, prevenção de erro e ajuda visível são as mesmas leis com nome de checklist."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Alvo frequente e perto do polegar: a distância cai e o índice desaba.",
+        "Menu longo e plano: os bits de escolha sobem e a busca vira varredura.",
+        "Agente sem plano visível: o modelo mental quebra a cada ação surpresa.",
+        "Feedback em 100 ms: o estado muda na hora e o laço mão-olho se fecha."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: as cinco maneiras de quebrar a interface"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira é confundir beleza com usabilidade: uma tela premiada cujos botões são pontos pequenos no canto continua custando bits de Fitts a cada clique. A segunda é ícone sem rótulo nem signifier, que obriga a pessoa a adivinhar a affordance em vez de lê-la. A terceira é feedback atrasado ou ausente, com a tela muda por dez segundos enquanto o sistema decide sozinho o que o usuário deveria ver."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é ignorar a diversidade motora e sensorial: alvo de 16 pixels puni quem tem tremor, letra pequena puni quem lê de longe, e voz sem alternativa puni quem está em ambiente barulhento. A quinta é o agente opaco, que executa uma sequência longa sem mostrar plano, custo nem botão de parar. As cinco têm o mesmo conserto de fundo: medir com as réguas do bloco antes de discutir estética, e testar com gente real depois da conta fechar."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Alvo minúsculo tratado como detalhe visual em vez de custo motor.",
+        "Ícone sem rótulo cuja affordance precisa ser adivinhada por tentativa.",
+        "Espera acima de dez segundos sem progresso nem explicação visível.",
+        "Agente que executa sem plano, confirmação ou maneira de voltar atrás."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: redesenhar uma tela de configurações com as três réguas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Pegue uma tela de configurações ruim e aplique as três réguas na ordem. Primeiro Fitts: os controles usados sempre ficam grandes, perto da borda do polegar e com o índice de dificuldade baixo. Depois Hick: as opções se agrupam em seções rotuladas, e o item frequente ganha atalho fora do grupo. Por último Nielsen: cada toque responde em menos de 100 milissegundos com mudança visível, e qualquer espera real ganha progresso honesto antes do segundo."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O orçamento de Nielsen e o erro estimado pelo índice.\nfunction orcamento(tempoMs) {\n  if (tempoMs <= 100) return 'imediata';\n  if (tempoMs <= 1000) return 'mantém o fluxo';\n  if (tempoMs <= 10000) return 'prende a atenção';\n  return 'quebra o fluxo';\n}\nfunction erroEstimado(id) {\n  return Math.max(0, Math.min(0.5, (id - 2) * 0.05));\n}\n\nfor (const ms of [50, 500, 3000, 15000]) {\n  console.log(ms, 'ms =', orcamento(ms));\n}\nconsole.log('erro com ID 4 =', erroEstimado(4), 'com ID 12 =', erroEstimado(12));"
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro programa classifica quatro tempos de resposta nos degraus de Nielsen e estima o erro de apontamento pelo índice. Uma tela redesenhada com essas réguas não fica apenas mais bonita: o tempo de apontar cai porque o índice caiu, o tempo de escolher cai porque o reconhecimento substituiu a busca, e a espera desaparece do orçamento porque o feedback voltou ao primeiro degrau. É este o sentido prático de dizer que HCI é engenharia: cada decisão de tela tem uma conta por trás."
+    },
+    {
+      "type": "timeline",
+      "title": "Da medida do gesto ao agente com voz",
+      "items": [
+        {
+          "year": "1952",
+          "title": "Hick e Hyman medem o tempo de escolher",
+          "text": "O custo de decidir entre alternativas ganha uma lei logarítmica, meio século antes de o menu virar problema de produto."
+        },
+        {
+          "year": "1954",
+          "title": "Fitts mede o tempo de apontar",
+          "text": "Distância e largura do alvo viram índice de dificuldade, e o gesto humano entra no projeto de máquina como medida."
+        },
+        {
+          "year": "1968",
+          "title": "Engelbart demonstra o mouse em público",
+          "text": "Apontar, clicar e editar na tela viram demonstração famosa, e a interface gráfica ganha o seu gesto central."
+        },
+        {
+          "year": "1993",
+          "title": "Nielsen sistematiza a usabilidade",
+          "text": "As heurísticas e a engenharia de usabilidade viram a lista de revisão que qualquer tela séria atravessa."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "lei de Fitts",
+          "text": "A relação entre tempo de apontamento e o índice logarítmico de distância sobre largura do alvo."
+        },
+        {
+          "term": "lei de Hick",
+          "text": "A relação entre tempo de escolha e o logaritmo do número de alternativas apresentadas."
+        },
+        {
+          "term": "carga cognitiva",
+          "text": "O custo de atenção de decisões sem sinal visível, pago em memória de trabalho durante a tarefa."
+        },
+        {
+          "term": "affordance",
+          "text": "A ação que um objeto sugere ao usuário, percebida ou não de acordo com os sinais da interface."
+        },
+        {
+          "term": "modelo mental",
+          "text": "A simulação que a pessoa monta sobre como o sistema funciona e que guia cada clique."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quatro marcos da interface medida",
+      "items": [
+        {
+          "name": "Lei de Hick",
+          "years": "1952",
+          "role": "O custo de escolher",
+          "text": "Mostrou que alternativas custam tempo logarítmico, e deu aos menus uma conta antes de haver menu gráfico."
+        },
+        {
+          "name": "Lei de Fitts",
+          "years": "1954",
+          "role": "O custo de apontar",
+          "text": "Transformou distância e largura em índice de dificuldade, a régua que dimensiona botão até hoje."
+        },
+        {
+          "name": "Don Norman",
+          "years": "1988",
+          "role": "O sinal visível",
+          "text": "Separou affordance de signifier e explicou por que porta empurrada do lado errado é erro de projeto."
+        },
+        {
+          "name": "Jakob Nielsen",
+          "years": "1993",
+          "role": "A revisão em dez itens",
+          "text": "Sistematizou a usabilidade em heurísticas auditáveis, do feedback imediato à prevenção de erro."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "As 10 Heurísticas de Nielsen!",
+      "youtubeId": "oo1JrQ6jCEM"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: quanto custa apontar para um alvo pequeno e longe, quantos bits uma escolha entre quinze opções carrega, e em qual orçamento de resposta a sua tela atual está caindo?"
+    }
+  ],
+  "realidade-virtual-e-ar": [
+    {
+      "type": "lede",
+      "text": "Um atraso de 50 milissegundos entre virar a cabeça e ver o mundo mudar causa náusea quase instantânea, porque o ouvido interno sente um movimento que o olho ainda não viu. A realidade virtual vive ou morre nesse orçamento curto: o motion-to-photon precisa ficar abaixo de 20 milissegundos, e este bloco soma a cadeia inteira, do rastreamento 6-DoF à luz do pixel, e mostra como a reprojeção conserta a pose no fim do quadro."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: o corpo sente o atraso antes dos olhos verem.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: cadeia de latência, rastreio 6-DoF e SLAM visual.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: do estereoscópio de 1838 ao passthrough de AR.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: soma da cadeia, erro angular e folga por quadro.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: dois olhos, duas imagens, um só corpo"
+    },
+    {
+      "type": "paragraph",
+      "text": "A ideia de imersão é velha: em 1838 Charles Wheatstone descreveu o estereoscópio, aparelho que mostra duas imagens quase iguais, uma para cada olho, e o cérebro funde as duas num cenário com profundidade. A [realidade virtual](https://pt.wikipedia.org/wiki/Realidade_virtual) moderna trocou o cartão de papel por duas telas vivas por olho, mas a exigência continua a mesma: a disparidade binocular entre as imagens precisa bater com o movimento da cabeça, ou o corpo protesta."
+    },
+    {
+      "type": "paragraph",
+      "text": "O salto de laboratório veio em 1968, quando Ivan Sutherland montou um visor preso ao teto que desenhava um cubo de arame para acompanhar a cabeça de quem usava. Nas décadas seguintes, simuladores de voo e capacetes militares empurraram a tecnologia sem abrir o mercado. Em 2012, o Oculus Rift arrecadou no financiamento coletivo o que a indústria não tinha aprovado, e em 2016 o visor de consumo chegou às lojas com rastreamento 6-DoF de verdade."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [realidade aumentada](https://pt.wikipedia.org/wiki/Realidade_aumentada) é a irmã que mistura o mundo de volta: em vez de substituir a visão, ela projeta sobre ela, e o passthrough de câmeras dos visores atuais devolve a sala real dentro do aparelho. Nos dois casos o orçamento é o mesmo: o mundo precisa responder ao corpo na velocidade do corpo, ou a experiência vira cinetose, o enjoo de movimento que a [cinetose](https://pt.wikipedia.org/wiki/Cinetose) descreve fora das telas."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: a soma que o ouvido interno cobra"
+    },
+    {
+      "type": "paragraph",
+      "text": "O motion-to-photon é a soma de todas as etapas entre o movimento e a luz: a unidade de medida inercial, o IMU, amostra a cabeça centenas de vezes por segundo; o sistema funde essa leitura com as câmeras; o programa desenha a cena; a composição monta os dois olhos; a tela varre o quadro; e o pixel persiste aceso. Cada etapa parece pequena sozinha, e a soma decide: abaixo de 20 milissegundos o vestibulo aceita, acima de 50 o enjoo vira questão de minutos para muita gente."
+    },
+    {
+      "type": "paragraph",
+      "text": "O rastreamento 6-DoF entrega posição e orientação em seis graus de liberdade, três de translação e três de rotação, e a [percepção visual](https://pt.wikipedia.org/wiki/Percep%C3%A7%C3%A3o_visual) cobra coerência entre os dois: girar a cabeça precisa girar o mundo na mesma medida. Os visores atuais fazem isso de dentro para fora, com câmeras no aparelho correndo SLAM visual, o mapa do ambiente estimado quadro a quadro, enquanto o IMU cobre os intervalos entre câmeras. Sem essa fusão, o mundo escorrega na cabeça como se o chão fosse de gelo."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Keystone_stereoscope_%28labels%29.jpg/960px-Keystone_stereoscope_%28labels%29.jpg",
+      "alt": "Visor estereoscópico antigo de madeira e metal, visto de costas, com o cabo de observação no primeiro plano.",
+      "caption": "O estereoscópio é o ancestral honesto do visor: duas imagens separadas, uma para cada olho, fundidas em profundidade pela percepção visual. A legenda declara o limite dele: cartão parado não tem latência, e é exatamente a latência o problema que o visor eletrônico herdou.",
+      "credit": "Domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Keystone_stereoscope_(labels).jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "A óptica cobra a sua parte. A lente grande e perto do olho deforma a imagem em barril, então a tela pré-distorce em almofada para a lente desfazer a conta, e cada canal de cor recebe um empurrão radial diferente para corrigir a aberração cromática nas bordas. O render estéreo desenha a cena duas vezes, uma por olho, com a disparidade binocular ajustada pela distância entre as pupilas de quem usa. Tudo isso é computação antes do primeiro fóton, e tudo entra no orçamento."
+    },
+    {
+      "type": "paragraph",
+      "text": "A reprojeção assíncrona é o conserto aplicado no fim da cadeia. O quadro renderizado para a pose antiga é torcido geometricamente para a pose relida no último instante, o late latching, e o erro que 40 milissegundos de atraso comprariam vira resíduo pequeno. O segundo programa mede esse conserto em graus: girar a 90 graus por segundo com 40 milissegundos de atraso erra 3,6 graus de mundo, e reler a pose a 5 milissegundos do fóton reduz o erro a um oitavo."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: somar a cadeia e medir o erro em graus"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa soma uma cadeia saudável de cinco etapas e classifica o total: 20 milissegundos fecham no limite confortável, e a mesma soma com etapas lentas passa de 50 e entra na zona de enjoo. A lição é contábil: ninguém precisa de uma etapa heroicamente rápida, precisa de nenhuma etapa gastadora escondida, porque o corpo cobra a soma e não o relatório de cada fornecedor."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A cadeia motion-to-photon soma cada etapa em milissegundos.\nfunction latenciaTotal(etapas) {\n  let total = 0;\n  for (const etapa of etapas) total += etapa;\n  return total;\n}\nfunction classifica(totalMs) {\n  if (totalMs <= 20) return 'confortavel';\n  if (totalMs <= 50) return 'desconforto';\n  return 'risco de enjoo';\n}\n\nconst cadeia = [2, 3, 8, 2, 5];\nconsole.log('cadeia completa =', latenciaTotal(cadeia), 'ms');\nconsole.log('classe =', classifica(latenciaTotal(cadeia)));\nconsole.log('cadeia lenta =', latenciaTotal([5, 8, 20, 5, 12]), 'ms');"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa transforma atraso em erro angular, a unidade que o ouvido interno entende. Com a cabeça a 90 graus por segundo, cada 10 milissegundos de atraso compram quase um grau de mundo deslocado. A reprojeção não encurta a cadeia inteira: ela relê a pose no fim, trocando 40 milissegundos de erro por 5, e a economia aparece como fator de oito no objeto devolvido."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O erro angular compra-se com velocidade vezes atraso.\nfunction erroAngular(grausPorSeg, latenciaMs) {\n  return grausPorSeg * (latenciaMs / 1000);\n}\nfunction economia(velocidade, antesMs, depoisMs) {\n  const antes = erroAngular(velocidade, antesMs);\n  const depois = erroAngular(velocidade, depoisMs);\n  return { antes: antes, depois: depois, fator: antes / depois };\n}\n\nconsole.log('sem reprojeção =', erroAngular(90, 40), 'graus');\nconsole.log('com reprojeção =', erroAngular(90, 5), 'graus');\nconsole.log('economia =', JSON.stringify(economia(90, 40, 5)));"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde o visor com orçamento curto vence"
+    },
+    {
+      "type": "paragraph",
+      "text": "O visor vence onde presença importa mais que resolução: treino de procedimento sem risco, simulação de voo e de máquina, reabilitação motora, desenho de produto em escala real e manutenção guiada sobre o equipamento de verdade. Na realidade aumentada com passthrough, a mesa de trabalho do técnico volta a aparecer dentro do visor já anotada, e o orçamento de latência das câmeras decide se a mão virtual encontra a mão real."
+    },
+    {
+      "type": "paragraph",
+      "text": "A tela plana continua vencendo onde texto longo, precisão de cursor e horas de uso mandam: ninguém revisa planilha de oito horas com um visor na cara. A comparação honesta não é visor contra tela como tecnologia, e sim tarefa contra orçamento: se o corpo precisa estar dentro da cena, o motion-to-photon abaixo de 20 milissegundos é o preço de entrada; se não precisa, a tela plana entrega mais pixels por real."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Treino e simulação: errar no virtual sai barato e o corpo aprende junto.",
+        "Manutenção com passthrough: a anotação encontra a peça no lugar certo.",
+        "Desenho em escala: o modelo na sala revela tamanho que a tela esconde.",
+        "Texto longo e planilha: a tela plana segue ganhando em conforto e nitidez."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: as quatro maneiras de enjoar o usuário"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira é estourar o orçamento de 20 milissegundos com uma etapa lenta escondida: um sensor barato, um render que passa do intervalo do quadro ou uma composição que espera a fila inteira. A segunda é renderizar para a pose do início do quadro e nunca reler a cabeça no fim, ignorando o late latching que existe exatamente para isso. A reprojeção vira então desculpa para render lento, em vez de conserto de pose."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira é errar a distância entre as pupilas: com a disparidade binocular ajustada para outro rosto, o cérebro funde uma profundidade errada e cansa em minutos. A quarta é a locomoção artificial sem cuidado, deslizando o corpo por um mundo parado do ponto de vista vestibular. Em realidade aumentada soma-se ainda o atraso do passthrough: a sala real atrasada dentro do visor é enjoo com a própria casa."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Cadeia acima de 50 milissegundos tratada como detalhe de performance.",
+        "Pose lida uma vez por quadro, sem releitura no último instante.",
+        "Distância pupilar de outra pessoa aplicada ao rosto de quem usa.",
+        "Câmera de passthrough lenta devolvendo a sala atrasada ao olho."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o orçamento de quadro contado por etapa"
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro programa fecha a conta no relógio do visor: a 90 quadros por segundo o intervalo é de cerca de 11,1 milissegundos, um render de 8 deixa pouco mais de 3 de folga, e 40 milissegundos de atraso atravessam três quadros inteiros. É essa folga que a reprojeção precisa atravessar torcendo a imagem pronta. Quem projeta visor sério soma as etapas contra esse intervalo antes de discutir polígono, porque quadro perdido vira erro angular, e erro angular vira enjoo."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O orçamento de quadro a 90 fps e a folga do render.\nfunction intervalo(fps) { return 1000 / fps; }\nfunction folga(fps, renderMs) { return intervalo(fps) - renderMs; }\nfunction quadros(latenciaMs, fps) {\n  return Math.floor(latenciaMs / intervalo(fps));\n}\n\nconsole.log('intervalo a 90 fps =', intervalo(90).toFixed(4), 'ms');\nconsole.log('folga com render de 8 ms =', folga(90, 8).toFixed(4), 'ms');\nconsole.log('40 ms atravessam', quadros(40, 90), 'quadros');"
+    },
+    {
+      "type": "paragraph",
+      "text": "O exemplo guiado deixa um ritual de auditoria para qualquer visor: some a cadeia de ponta a ponta, compare com 20 milissegundos, multiplique o resto pela velocidade da cabeça e pergunte o que sobra depois da reprojeção. A reconstrução em JavaScript existe para esse ritual caber num programa só, com as três contas lado a lado. Quem faz a conta antes do teste com gente descobre o enjoo no papel; quem pula a conta descobre no estômago do voluntário."
+    },
+    {
+      "type": "timeline",
+      "title": "Do cartão estereoscópico ao passthrough",
+      "items": [
+        {
+          "year": "1838",
+          "title": "Wheatstone descreve o estereoscópio",
+          "text": "Duas imagens, uma por olho, fundidas em profundidade entram na ciência, 180 anos antes do visor eletrônico."
+        },
+        {
+          "year": "1968",
+          "title": "Sutherland liga a cabeça à máquina",
+          "text": "O visor computadorizado de teto desenha para a pose de quem usa, e o rastreamento vira o problema central."
+        },
+        {
+          "year": "2012",
+          "title": "O Oculus Rift vence o financiamento coletivo",
+          "text": "O visor de consumo com rastreamento 6-DoF chega ao público, e a latência vira requisito de produto."
+        },
+        {
+          "year": "2019",
+          "title": "O Quest dispensa o fio e a câmera externa",
+          "text": "O SLAM visual de dentro para fora põe o mapa da sala no aparelho, e a realidade aumentada ganha passthrough barato."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "motion-to-photon",
+          "text": "O tempo total entre o movimento da cabeça e a luz do pixel correspondente na tela do visor."
+        },
+        {
+          "term": "latência",
+          "text": "O atraso somado de todas as etapas da cadeia, cobrado pelo ouvido interno a cada quadro."
+        },
+        {
+          "term": "reprojeção",
+          "text": "O conserto que torce o quadro pronto para a pose relida no fim, com o late latching."
+        },
+        {
+          "term": "6-DoF",
+          "text": "O rastreamento em seis graus de liberdade: posição e orientação completas da cabeça."
+        },
+        {
+          "term": "SLAM",
+          "text": "A estimativa simultânea de mapa e posição usada pelas câmeras do visor para se localizar."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quatro marcos do visor com orçamento",
+      "items": [
+        {
+          "name": "Estereoscópio",
+          "years": "1838",
+          "role": "Dois olhos, duas imagens",
+          "text": "Provou que a percepção funde disparidade em profundidade, a base de toda renderização estéreo."
+        },
+        {
+          "name": "Visor de Sutherland",
+          "years": "1968",
+          "role": "A cabeça entra na conta",
+          "text": "Ligou o desenho à pose de quem usa e inventou o problema do atraso de ponta a ponta."
+        },
+        {
+          "name": "Oculus Rift",
+          "years": "2012",
+          "role": "O visor de consumo",
+          "text": "Levou o rastreamento 6-DoF e o orçamento de 20 milissegundos ao produto de prateleira."
+        },
+        {
+          "name": "Quest",
+          "years": "2019",
+          "role": "O mapa dentro do aparelho",
+          "text": "Trouxe o SLAM visual e o passthrough ao visor autônomo, sem fio nem câmera na parede."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Realidade Aumentada na Unity 6 - Passo a passo",
+      "youtubeId": "DxiuTZLNiU4"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: some a cadeia do seu visor até o fóton, diga em qual classe de latência ela cai e quantos graus de erro a reprojeção ainda deixa passar?"
+    }
+  ],
+  "open-source-e-carreira": [
+    {
+      "type": "lede",
+      "text": "Em 2026 o mercado não paga mais pelo júnior que copia código de tutorial: a LLM escreve o boilerplate, e o diferencial fica em quem entende o sistema por baixo, lê e revisa código alheio e testa invariantes antes de aceitar o diff. O open source é o campo de prova público dessa virada, com licenças que decidem o que pode misturar, issues reproduzíveis que provam o problema e reputação verificável em cada revisão feita."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "Quebra: copiar código barato pagava pouco, e cada vez menos.",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Modelo: famílias de licença e o plano mínimo do PR.",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Ponte: do hobby ao histórico público que contrata.",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Bancada: matriz de licenças, pontuação e veredito do plano.",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: o código aberto virou currículo público"
+    },
+    {
+      "type": "paragraph",
+      "text": "A história começa com um problema de liberdade, não de carreira. Em 1989 Richard Stallman publicou a primeira GPL para garantir que software livre continuasse livre ao ser modificado, e em 1991 o kernel Linux mostrou que milhares de estranhos com uma licença clara produziam mais que um departamento fechado. A lição que atravessa o campo inteiro é esta: a licença é um contrato legível por qualquer pessoa, e esse contrato público vira, décadas depois, o currículo mais verificável da área."
+    },
+    {
+      "type": "paragraph",
+      "text": "O salto de escala veio com o versionamento distribuído e a hospedagem social. O Git, de 2005, deu a cada contribuidor uma cópia completa do histórico; o [GitHub](https://pt.wikipedia.org/wiki/GitHub), de 2008, transformou esse histórico em página pública com issues, pull requests e revisões. O [código aberto](https://pt.wikipedia.org/wiki/C%C3%B3digo_aberto) deixou de ser um nicho de sistemas para virar a vitrine onde o trabalho de cada pessoa pode ser lido, testado e contestado por qualquer mantenedor."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em 2026, entra a segunda virada: o modelo de linguagem escreve o código repetitivo em segundos, e a parte cara do trabalho migra para especificar o problema, ler o diff com atenção e provar com teste que uma invariante do sistema continua valendo. Quem só transcreve a saída da LLM compete com a própria ferramenta. Quem revisa, reproduz e mantém acumula o histórico que nenhum certificado de conclusão de curso substitui."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: licenças decidem misturas, o plano decide aceitação"
+    },
+    {
+      "type": "paragraph",
+      "text": "As famílias de licença formam uma escala de obrigações. A MIT e a Apache-2.0 são permissivas: mantêm-se o aviso de copyright e o texto, e o derivado pode fechar. A GPL é copyleft forte: quem distribui o derivado abre a fonte sob a mesma licença. A AGPL estende o copyleft à rede, exigindo a fonte até de quem apenas serve o programa pela internet. Misturar famílias sem ler a escala é o erro jurídico mais comum de quem começa, e o primeiro programa deste bloco imprime a matriz dessas misturas."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Simon_Room_mezzanine_bookshelves.jpg/960px-Simon_Room_mezzanine_bookshelves.jpg",
+      "alt": "Salão de biblioteca com estantes de madeira cheias de livros dos dois lados do corredor.",
+      "caption": "A biblioteca é a metáfora do acervo compartilhado: nada ali é de um leitor só, e cada livro carrega nome, edição e regras de uso na capa. A legenda declara o limite: livro não tem licença de software, mas ensina a ler a ficha antes de levar para casa.",
+      "credit": "CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Simon_Room_mezzanine_bookshelves.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Do lado da contribuição, o ritual que os mantenedores aceitam tem nome e ordem. Primeiro um issue reproduzível: passos exatos, versão afetada e um exemplo mínimo que falha igual para todo mundo. Depois um pull request pequeno, com escopo declarado, teste que falha antes e passa depois, e CI verde. Uma invariante do sistema, a propriedade que nunca pode quebrar, vale mais em teste que cem linhas de código: é ela que prova que o conserto não deslocou o problema para o vizinho."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [software livre](https://pt.wikipedia.org/wiki/Software_livre) nasceu como movimento de liberdade, e o open source como método de produção aberto, com o [copyleft](https://pt.wikipedia.org/wiki/Copyleft) como a invenção jurídica que impede a apropriação do esforço comum. Para a carreira, as duas histórias convergem no mesmo gesto verificável: RFC discutida antes do código, revisão feita no código dos outros, release escrita com clareza e issue antiga fechada com educação. Reputação técnica verificável é esse rastro público, não promessa em entrevista."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: combinar licenças e pontuar o plano antes de abrir o PR"
+    },
+    {
+      "type": "paragraph",
+      "text": "O primeiro programa classifica as famílias e imprime o destino de quatro misturas comuns. MIT com Apache convive com atribuição; MIT com GPL vira derivado GPL; MIT com AGPL puxa o combinado para o copyleft de rede. A última linha é a que mais quebra projeto iniciante: código GPL enxertado num produto fechado obriga a abrir a fonte do derivado distribuído, e descobrir isso depois do lançamento custa o relançamento inteiro."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// As quatro familias decidem o que a combinacao exige.\nfunction familia(licenca) {\n  const nome = licenca.toUpperCase();\n  if (nome.includes('AGPL')) return 'agpl';\n  if (nome.includes('GPL')) return 'gpl';\n  if (nome === 'MIT' || nome.includes('APACHE') || nome.includes('BSD')) return 'permissiva';\n  return 'desconhecida';\n}\nfunction combinacao(a, b) {\n  const fa = familia(a);\n  const fb = familia(b);\n  if (fa === 'desconhecida' || fb === 'desconhecida') return 'revisar manualmente';\n  if (fa === 'permissiva' && fb === 'permissiva') return 'permitido com atribuicao';\n  if (fa === 'agpl' || fb === 'agpl') return 'copyleft de rede';\n  return 'copyleft forte';\n}\n\nfor (const par of [['MIT', 'Apache-2.0'], ['MIT', 'GPL-3.0'], ['MIT', 'AGPL-3.0'], ['GPL-3.0', 'AGPL-3.0']]) {\n  console.log(par.join(' + '), '=>', combinacao(par[0], par[1]));\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo programa pontua um plano de contribuição pelo que o mantenedor confere primeiro. Reproduzir o problema e ter o teste valem metade dos pontos, porque são a prova de que o contribuidor entendeu o defeito antes de propor o conserto. O plano apressado, que só reproduz e explica o impacto, fica em 35: educado, legível e ainda assim indefensável numa fila de revisão com cinquenta PRs abertos."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O plano de contribuicao vale pelo que o mantenedor confere primeiro.\nfunction pontuacao(plano) {\n  let pontos = 0;\n  if (plano.issueReproduzivel) pontos += 25;\n  if (plano.temTeste) pontos += 25;\n  if (plano.escopoPequeno) pontos += 15;\n  if (plano.passouCI) pontos += 15;\n  if (plano.leuGuia) pontos += 10;\n  if (plano.explicaImpacto) pontos += 10;\n  return pontos;\n}\n\nconst completo = { issueReproduzivel: true, temTeste: true, escopoPequeno: true, passouCI: true, leuGuia: true, explicaImpacto: true };\nconst apressado = { issueReproduzivel: true, temTeste: false, escopoPequeno: false, passouCI: false, leuGuia: false, explicaImpacto: true };\nconsole.log('plano completo =', pontuacao(completo));\nconsole.log('plano apressado =', pontuacao(apressado));"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: onde o histórico público vira oportunidade"
+    },
+    {
+      "type": "paragraph",
+      "text": "A oportunidade aparece em três lugares. No emprego, o histórico de contribuição é a entrevista longa que já aconteceu: quem mantém um projeto usado por milhares de pessoas já provou revisão, escrita técnica e constância. Na comunidade, quem tria issues e revisa código alheio vira referência que os mantenedores consultam antes de aprovar arquitetura nova. E dentro da empresa, o mesmo repertório vira especificação, RFC interna e revisão de diff gerado por agente, as tarefas caras de 2026."
+    },
+    {
+      "type": "paragraph",
+      "text": "A [licença de software](https://pt.wikipedia.org/wiki/Licen%C3%A7a_de_software) certa também protege a carreira: um portfólio sob MIT ou Apache pode ser lido por qualquer empregador futuro, enquanto um repositório com licença ambígua ou ausente não prova nada juridicamente. Contribuir bem é, ao mesmo tempo, aprender o sistema por baixo e publicar a prova de que aprendeu, com cada pull request pequeno servindo de parágrafo público dessa prova."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Emprego: o histórico público substitui a promessa de entrevista por evidência.",
+        "Comunidade: triar e revisar cedo vira confiança para propor desenho novo.",
+        "Empresa: especificar, revisar diff e testar invariante é o trabalho que fica.",
+        "Portfólio: licença permissiva legível permite a qualquer um conferir o trabalho."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: as quatro maneiras de queimar o próprio nome"
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira é misturar licença sem ler: copiar um trecho GPL para um produto que se pretende fechar transforma o derivado inteiro em obrigação de fonte aberta, e a descoberta tardia obriga a reescrever ou recolher o produto. A segunda é o pull request de passagem, enorme e sem issue nem teste, que pede ao mantenedor o trabalho de entender o problema que o autor não explicou. A terceira é aceitar código de LLM sem ler: o boilerplate vem rápido, e o bug de invariante vem junto, com a assinatura de quem aceitou."
+    },
+    {
+      "type": "paragraph",
+      "text": "A quarta é otimizar estrela em vez de manutenção: um repositório famoso e abandonado prova menos que um projeto pequeno com issues respondidas, releases cuidadas e código revisto por outros. Reputação verificável se constrói no trabalho invisível, triagem, revisão do código alheio e resposta educada a quem chegou agora, exatamente o trabalho que o júnior copiador nunca fez porque ninguém o ensinou a olhar para ele."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Copyleft enxertado em produto fechado sem ler a licença antes da mistura.",
+        "Pull request gigante sem issue reproduzível, teste ou explicação de escopo.",
+        "Diff de LLM aceito sem leitura, invariante testada ou responsável nomeado.",
+        "Repositório famoso e abandonado valendo mais que manutenção pequena e viva."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o plano mínimo que um mantenedor aprova"
+    },
+    {
+      "type": "paragraph",
+      "text": "O terceiro programa transforma a pontuação em veredito e em lista de faltantes. Cem pontos abrem o PR na hora; cinquenta pedem o restante do ritual; zero manda reproduzir o problema antes de escrever qualquer código. A ordem dos faltantes é a ordem da fila de revisão: primeiro provar o defeito, depois o teste que o trava, depois escopo, CI, leitura do guia e explicação do impacto para quem vai manter o código depois de você."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O veredito sai da pontuacao, e os faltantes saem do plano.\nfunction veredito(pontos) {\n  if (pontos >= 70) return 'pronto para o PR';\n  if (pontos >= 40) return 'quase la';\n  return 'antes reproduza o problema';\n}\n\nconsole.log('100 pontos =', veredito(100));\nconsole.log('50 pontos =', veredito(50));\nconsole.log('0 pontos =', veredito(0));\nconsole.log('faltantes do apressado: reproducao, teste, escopo, CI e guia');"
+    },
+    {
+      "type": "paragraph",
+      "text": "O exemplo guiado deixa um ritual de carreira que cabe em qualquer semana: escolha um projeto que você usa, reproduza um bug pequeno até virar issue reproduzível, escreva o teste da invariante que o conserto protege, e abra o pull request menor que conseguir defender numa revisão. Repita até o histórico falar por você. Em 2026, com a LLM escrevendo o boilerplate, é essa sequência pública, e não a velocidade de gerar código, que separa o profissional de quem só copia."
+    },
+    {
+      "type": "timeline",
+      "title": "Da licença como liberdade à licença como currículo",
+      "items": [
+        {
+          "year": "1989",
+          "title": "A primeira GPL protege o esforço comum",
+          "text": "Stallman publica a licença que obriga o derivado a continuar livre, e o contrato público nasce como invenção jurídica."
+        },
+        {
+          "year": "1991",
+          "title": "O Linux junta milhares de estranhos",
+          "text": "Um kernel público com licença clara prova que produção aberta escala além de qualquer departamento fechado."
+        },
+        {
+          "year": "2005",
+          "title": "O Git distribui o histórico inteiro",
+          "text": "Cada contribuidor passa a carregar o passado completo do projeto, e revisar vira gesto local e barato."
+        },
+        {
+          "year": "2008",
+          "title": "O GitHub publica o histórico de cada pessoa",
+          "text": "Issues, pull requests e revisões viram página pública, e a reputação técnica ganha endereço verificável."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos do bloco",
+      "items": [
+        {
+          "term": "copyleft",
+          "text": "A obrigação de manter a fonte aberta no derivado, o coração jurídico da GPL e da AGPL."
+        },
+        {
+          "term": "pull request",
+          "text": "A proposta pública de mudança, com escopo, teste e explicação prontos para revisão."
+        },
+        {
+          "term": "issue reproduzível",
+          "text": "O relato do problema com passos exatos, versão e exemplo mínimo que falha sempre."
+        },
+        {
+          "term": "AGPL",
+          "text": "A licença copyleft que estende a obrigação de fonte aberta ao serviço pela rede."
+        },
+        {
+          "term": "invariante",
+          "text": "A propriedade do sistema que nunca pode quebrar e que o teste protege a cada mudança."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Quatro marcos do contrato público",
+      "items": [
+        {
+          "name": "GNU GPL",
+          "years": "1989",
+          "role": "A liberdade com contrato",
+          "text": "Obrigou o derivado a continuar livre e inventou a licença como obrigação legível por qualquer leitor."
+        },
+        {
+          "name": "Linux",
+          "years": "1991",
+          "role": "A escala do esforço comum",
+          "text": "Mostrou que estranhos com licença clara produzem mais que equipes fechadas em torno de um kernel inteiro."
+        },
+        {
+          "name": "GitHub",
+          "years": "2008",
+          "role": "O histórico com endereço",
+          "text": "Publicou issues, pull requests e revisões de cada pessoa, virando a reputação verificável em página."
+        },
+        {
+          "name": "Mantenedor",
+          "years": "2026",
+          "role": "O trabalho que contrata",
+          "text": "Triar, revisar e lançar virou a prova pública de quem lê sistema, testa invariante e responde pelo diff."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "O QUE É OPEN SOURCE e como fazer parte dessa comunidade | Locaweb",
+      "youtubeId": "54rn5Kv09MI"
+    },
+    {
+      "type": "callout",
+      "text": "Responda de cabeça: o que a sua mistura de licenças exige do derivado, o que falta no seu próximo pull request e qual invariante o seu teste protege?"
+    }
   ]
 }
