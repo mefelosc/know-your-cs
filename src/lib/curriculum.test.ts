@@ -27,6 +27,33 @@ describe('curriculum integrity', () => {
     }
   });
 
+  it('qid é único no currículo inteiro (Fase E: 0 duplicados pt/en)', () => {
+    for (const [lang, areas] of Object.entries(langs)) {
+      const allIds = areas.flatMap((a) => a.blocks).flatMap((b) => b.quiz.map((q) => q.id));
+      expect(new Set(allIds).size, `${lang}: ${allIds.length} questões`).toBe(allIds.length);
+    }
+    const byId = (areas: Area[]) => new Map(areas.flatMap((a) => a.blocks).map((b) => [b.id, b] as const));
+    const ptById = byId(langs.pt);
+    const enById = byId(langs.en);
+    for (const [id, ptBlock] of ptById) {
+      const enBlock = enById.get(id)!;
+      expect(enBlock.quiz.map((q) => q.id), `${id} pt/en qids`).toEqual(ptBlock.quiz.map((q) => q.id));
+    }
+  });
+
+  it('contagem de recursos é simétrica pt/en em todo bloco (Fase E: 0/380)', () => {
+    const byId = (areas: Area[]) => new Map(areas.flatMap((a) => a.blocks).map((b) => [b.id, b] as const));
+    const ptById = byId(langs.pt);
+    const enById = byId(langs.en);
+    expect(ptById.size).toBe(380);
+    for (const [id, ptBlock] of ptById) {
+      const enBlock = enById.get(id)!;
+      expect(enBlock.videos.length, `${id} videos`).toBe(ptBlock.videos.length);
+      expect(enBlock.readings.length, `${id} readings`).toBe(ptBlock.readings.length);
+      expect(enBlock.books.length, `${id} books`).toBe(ptBlock.books.length);
+    }
+  });
+
   it('a Parte 0 da v3 é rampa: aprender (7), contar (10), lógica (11) e o mapa (1)', () => {
     const ids = (id: string) => langs.pt.find((a) => a.id === id)!.blocks.map((b) => b.id);
     expect(ids('aprender-a-aprender')).toEqual([

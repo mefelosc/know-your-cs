@@ -8,9 +8,16 @@
 Atlas da computação no espírito OSSU
 ([cs.ossu.dev](https://cs.ossu.dev/)): o usuário conhece a área inteira na
 ordem certa — do alicerce (história, hardware, bits) aos sistemas
-distribuídos — em 3 níveis — **Intro** (o alicerce), **Core**
-(obrigatório) e **Avançado** (eletivas por interesse). Ordem bottom-up, sem
-atalho: a sequência é sugestão forte, não prisão.
+distribuídos — em **32 campos**, **380 blocos** e **3.800 questões**,
+organizados em **Partes 0–6** (`part` em `src/lib/fields.ts`): Parte 0 é a
+rampa pré-código (`aprender-a-aprender`, `contar-e-calcular`,
+`logica-e-informacao`, `c1`, `mapa-do-predio`; bloco 1 da Jornada:
+`/bloco/por-que-computar`), Parte 1 sobe ao chip, Parte 2 à primeira
+geração (Assembly/C/bancada/Python), Parte 3 a algoritmos e teoria,
+Parte 4 a sistemas, Parte 5 a engenharia/web/distribuídos/cloud e
+Parte 6 fecha o atlas (IA, GPU, gráficos, embarcados, mobile, quântico,
+fechamento). Ordem bottom-up, sem atalho: a sequência é sugestão forte,
+não prisão (o cadeado é só o de dependências abaixo).
 
 ## Stack e arquitetura
 
@@ -29,25 +36,18 @@ atalho: a sequência é sugestão forte, não prisão.
   concluído marcado como **parcial** (◐; `isBlockPartial`, `passed_partial`);
   destrava o próximo, sem o carimbo de "dominado". Tentativas viajam em
   `kyc-progress-v2` como prop `tries` (runtime; formalizar em `types.ts` pós-handoff).
-- **Cadeado em dependências (Fase 0B, 2026-12-07)**: campo abre com 100% dos campos
-  listados em `unlockAfter` (`isFieldOpen`; C1 corre em paralelo desde o início, C2
-  depende de C0; cada campo do núcleo depende do anterior — C3→C2, C4→C3, C4b→C4,
-  C5→C4b, C6→C5, C7→C6, C8→C7, C10→C8, C9→C10, C11→C9, C12→C11; as eletivas C14,
-  C16, C13, C18, C17 e C15 abrem todas juntas ao fechar C12) e bloco
-  abre com 100% do anterior do campo (`isBlockOpen`, tudo em `src/lib/fields.ts` com
-  tela de bloqueio e volta). Dentro do bloco, ritual sem bloqueio
+- **Cadeado em dependências (Fase 0B, 2026-12-07; v3: 32 campos)**: campo abre com
+  100% dos campos listados em `unlockAfter` (`isFieldOpen`) e bloco abre com 100%
+  do anterior do campo (`isBlockOpen`, tudo em `src/lib/fields.ts` com tela de
+  bloqueio e volta). A cadeia campo-a-campo e a reorganização bottom-up da Fase 1
+  (toolchain/ELF para Arquitetura, `garbage-collection` para Linguagens,
+  `automatos` para Teoria) viraram história: a fonte viva da ordem é `FIELDS`
+  (32 campos, Partes 0–6) + `data/requires.json`, fiscalizada por
+  `tools/lint_requires.py --ladder` (P1–P8). Dentro do bloco, ritual sem bloqueio
   (quiz libera após marcar vistos; parcial conta como concluído para a porta).
-- **Reorganização macro bottom-up (Fase 1, 2026-12-07)**: a ordem dos campos virou
-  a escada CS de verdade — Teoria (C10) antes de Engenharia (C11), Web como eletiva
-  (C14, depois de Segurança), Cloud/Infra em campo próprio (C16, saiu de Distribuídos)
-  e GPU/CUDA em campo próprio (C18, saiu de IA). Movimentos: toolchain/ELF
-  (`linker-loader-elf`, `build-make-cmake`, `debug-gdb-valgrind`, `perfilamento-otimizacao`)
-  de Linguagens para Arquitetura; `garbage-collection` de SO para Linguagens;
-  `automatos` de Linguagens para Teoria. `requires` corrigido junto (6 arestas absurdas
-  da auditoria + P4/P7: `linker-loader-elf`←assembly-riscv/syscall-abi,
-  `interpretadores-ast`/`compiladores`←sintaxe-gramaticas, `docker-compose`←virtualizacao-containers).
-- Ordem sugerida (nunca bloqueio): Intro → Core → Avançado; matemática pode
-  correr em paralelo. Níveis em `LEVELS` (`src/lib/curriculum.ts`).
+- Ordem sugerida (nunca bloqueio): Partes 0 → 6; o campo `c1` (matemática) pode
+  correr em paralelo desde o início. Nível `intro`/`core`/`avancado` é selo do
+  campo em `LEVELS` (`src/lib/curriculum.ts`), não a ordem do atlas.
 - Progresso = `% de tópicos concluídos`, global e por nível. Sem ranks
   (removidos: `ranks.ts`, `RankBadge`).
 - Quiz abre após marcar os recursos como vistos (ritual de estudo, não cadeado).
@@ -55,17 +55,27 @@ atalho: a sequência é sugestão forte, não prisão.
 
 ## Conteúdo bilíngue (contratos rígidos)
 
-- `data/curriculum.{pt,en}.json` é GERADO — nunca edite à mão (20 campos
-  estáveis: c0, c1, c2, c3, c4, c4b, c5, c6, c7, c8, c10, c9, c11, c12,
-  c14, c16, c13, c18, c17, c15). Fontes + script:
-  `data/articles.*.json`, `data/quiz-v2.*.json`, `data/videos.*.json`,
-  `data/covers.json` (capas 16:9, mesmos `src` pt/en, `alt/caption` por idioma),
-  `tools/apply_curriculum.py` (idempotente; re-execução não muda nada).
+- `data/curriculum.{pt,en}.json` é GERADO — nunca edite campos gerados à mão
+  (**32 campos, 380 blocos, 3.800 questões** por idioma). Fontes + fluxo v3:
+  `data/articles.*.json` (verbete), `data/quiz-v2.*.json` (quiz),
+  `data/videos.*.json` (aprofundar), `data/covers.json` (capas 16:9, mesmos
+  `src` pt/en, `alt/caption` por idioma), `data/v3-meta.json` (metadados v3:
+  `layer`/`part`/`kind`/`rebuild`/`aiLab`/livro-razão), `data/caixas-pretas.json`
+  (36 promissórias quitadas) e `data/requires.json` (pré-requisitos).
+  `tools/apply_fields_order.py` é o orquestrador (ordem de `FIELDS` +
+  `tools/apply_curriculum.py` + `split_curriculum.py`; idempotente — rodar 2×
+  dá `md5sum` igual). `readings`/`books` moram no esqueleto do currículo e são
+  preservados pelo apply; `qid` é único no currículo inteiro e a contagem de
+  recursos (`videos`/`readings`/`books`) é simétrica pt/en em todo bloco
+  (travas em `src/lib/curriculum.test.ts`, Fase E).
 - **Links wiki nos verbetes**: sintaxe `[Rótulo](https://…)` nos textos (`richtext.ts`, com
   escape anti-XSS e parênteses balanceados); pt → `pt.wikipedia.org`, en → `en.wikipedia.org`,
   sem artigo → busca Google. Toda URL verificada (HTTP 200/API) antes de commitar.
 - **Paridade pt/en**: mesmos `topic.id`, mesmos `quiz[].id` na mesma ordem, mesmas contagens
   (o checklist de vistos usa índice). Textos traduzidos, não copiados.
+  `qid` é único no currículo inteiro (3.800/3.800 pt e en) e
+  `(videos.length, readings.length, books.length)` é idêntico entre idiomas em
+  todo bloco — quebrar qualquer um dos dois quebra o índice de vistos.
 - **Vídeos DIFEREM por idioma**: PT = conteúdo brasileiro bem produzido (Manual do Mundo,
   Ciência Todo Dia, UNIVESP/USP, Curso em Vídeo, Bóson, Matemática Rio, Código Fonte TV,
   Live de Python, Otávio Miranda, Gabriel Pato, IA Expert, TecMundo); EN = inglês (CS50,
@@ -105,17 +115,19 @@ atalho: a sequência é sugestão forte, não prisão.
 
 - Lógica de conclusão: funções puras em `src/lib/*`, sempre com teste em `*.test.ts`.
 - Componentes pequenos em `src/lib/components/` (QuizPlayer, ArticleBody, ResourceCards, ProgressBar).
-- Rotas: `/` (home + chamada da Jornada — o card “breve história” leva ao bloco 1,
-  `/bloco/historia-da-computacao`), `/campos` (holofote dos 20 campos com cadeado),
+- Rotas: `/` (home + chamada da Jornada — o bloco 1 é `/bloco/por-que-computar`),
+  `/campos` (holofote dos 32 campos com cadeado), `/faq`,
   `/campo/[id]`, `/bloco/[id]` (pré-renderizadas; `prerender = true` no layout).
-  Rotas antigas viram redirects estáticos (meta refresh + `location.replace` + link,
+  Blocos-âncora da Parte 0/1: `por-que-computar` (abre a Jornada) e
+  `da-tecla-ao-pixel` (a tecla vira pixel em 8 estações). Rotas antigas viram
+  redirects estáticos (meta refresh + `location.replace` + link,
   `adapter-static` não faz 301 de servidor): `/capitulos` → `/campos`,
-  `/semestre/:id` → `/campo/:id`, `/topic/:id` → `/bloco/:id` (este último pós-handoff).
+  `/semestre/:id` → `/campo/:id`, `/topic/:id` → `/bloco/:id`.
   Rotas mortas removidas em 2026-09-09 (opção B do dono: só Jornada): `/curriculo`, `/area/[id]`, `/quiz/[level]`.
-- Camada de campos: `src/lib/fields.ts` (20 campos C0–C18 + C4b, 250 blocos; funções puras
+- Camada de campos: `src/lib/fields.ts` (32 campos Partes 0–6, 380 blocos; funções puras
   cobertas por `fields.test.ts`, trilho via `fieldOrder`/`blockNeighbors`); palavra rotativa em
   `Typewriter.svelte` (respeita `prefers-reduced-motion`).
-- Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X", C0–C18 + C4b);
+- Termos: produto = **Jornada** (Journey); divisão = **campo** ("Campo N — X");
   unidade = **Bloco** (Block, não Aula/Etapa/Tópico); Quiz (não Prova); quiz 3 partes =
   Fundamentos → Aplicação → Armadilhas. "Roadmap"/"fase" não aparecem na UI. PT-BR e EN via `src/lib/i18n.ts` (paridade rígida).
 - Commits convencionais em PT-BR (`feat:`, `fix:` …), remote privado
@@ -127,6 +139,15 @@ atalho: a sequência é sugestão forte, não prisão.
 
 ## Fila de entregas (ordem sugerida)
 
+0. **v3 fechada + Fase E (2026-12-09)**: 32 campos, 380 blocos, 3.800 questões,
+   Partes 0–6, 36 caixas-pretas quitadas (`data/caixas-pretas.json`,
+   0 planejadas). Réguas finais verdes: `tools/lint_ladder.py --strict`
+   (380/380, 0 violações), `tools/lint_requires.py --ladder`,
+   `tools/lint_didatica.py --strict`, `tools/lint_articles_v3.py`,
+   `kyc_svg_check.py` (75/75 SVGs, 35/35 playgrounds), `kyc_dict_check.py --all`,
+   `kyc_code_exec.py --all` + sonda Chromium headless. Itens 1–3 abaixo são o
+   histórico que levou até aqui; o próximo da fila é a curadoria progressiva
+   (1 bloco = 1 commit) e os itens 4–6.
 1. **Reformulação didática dos Campos 0 e 1 (2026-09-25/26)** — premissa do dono:
    rampa bottom-up sem atalho, cada bloco um pré-requisito bem explicado, zero código
    real no início. C0 = 17 blocos pré-código (`62f6c14`); C1 = 17 blocos de matemática
@@ -197,11 +218,20 @@ atalho: a sequência é sugestão forte, não prisão.
 - Sem backend/auth por email agora; sem ranks; sem diagnóstico; cadeado SÓ em
   dependências explícitas (`unlockAfter` + bloco anterior, regra 2026-12-07; parcial destrava);
   cor só didática (âmbar no `why`, caixa O Problema e selo ◐ Parcial) + feedback de quiz;
-  sem URL não verificada; sem editar `curriculum.*.json` à mão; sem 301 de servidor (static: meta refresh).
+  sem URL não verificada; sem editar campos gerados de `curriculum.*.json` à mão
+  (fontes em `articles`/`quiz-v2`/`videos`/`covers`/`v3-meta`/`requires` +
+  `readings`/`books` do esqueleto; regenere com `tools/apply_fields_order.py`);
+  sem 301 de servidor (static: meta refresh).
 
-## Auditoria de mídia (2026-09-05, script `/tmp/opencode/media_audit.py`)
+## Auditoria de mídia (2026-09-05; Fase E 2026-12-09, `/tmp/kyc-fase-e/media_audit.py`)
 
-- 62 covers + 218 imgs/embeds + 190 retratos + ~180 vídeos YT + 434 questões: tudo vivo (auditoria 2026-09-05 cobria os 47; P0 2026-09-06 manteve HTTP 200 em tudo novo).
+- Fase E varreu **380 blocos**: 5.517 URLs HTTP únicas + 2.502 vídeos YouTube
+  (listados + embeds, pt/en). Resultado: **0 vídeos mortos** (oEmbed 2.502/2.502
+  = 200) e **0 links mortos a substituir** — todo não-200 foi throttle 429 do
+  Wikimedia (1002 URLs; rechecagem com extração de parênteses balanceados achou
+  0 404 verdadeiros) ou bloqueio anti-bot com UA simples (Bell Labs 301,
+  Britannica/Planalto 200 com UA de navegador). URLs `*.example` em
+  `seguranca-de-ia` são payloads ilustrativos dentro de código, não links.
 - Regra anti-repetição (2026-09-06, pedido do dono): ZERO retratos de gente (decisão do dono): `figures` só com nome + links +
   texto (5 homônimos errados provaram o risco: McCarthy/Brewer hóquei, juiz
   Sedgewick, boxeador Levin, Floyd-2026); imagens só de objetos/diagramas, capas
@@ -225,7 +255,7 @@ atalho: a sequência é sugestão forte, não prisão.
 
 ## Template Jornada›Campo›Bloco (2026-09-10, autorizado pelo dono)
 
-- Hierarquia: Jornada (produto/landing) › Campo (20, C0–C18 + C4b) › Bloco (250 unidades).
+- Hierarquia: Jornada (produto/landing) › Campo (32, Partes 0–6) › Bloco (380 unidades).
 - Página do bloco (`/bloco/[id]`): barra 3px fixa + breadcrumb `know-your-cs / {campo} /
   bloco N/M` + capa 16:9 + H1 + `why` 1.25rem âmbar + chips (✓ concluída · quiz % ·
   vistos N/M · ✦/◐) + abas [Estudar | Quiz] + coluna ~75ch (tipografia 1.05rem/1.7)
@@ -238,10 +268,11 @@ atalho: a sequência é sugestão forte, não prisão.
   disclosure (H3 puláveis pelo TOC); retrieval practice (🪞 + quiz do porquê);
   spaced repetition (+3d); mastery gate 100% com parcial 80%/3 tries; todo recurso
   com justificativa ou não entra.
-- Pendências pós-handoff (outra sessão commitar os 15 arquivos primeiro):
-  `/topic/:id` → stub redirect; formalizar `tries` em `types.ts`; schema pleno
-  problem/answer/concept/terms/practice/resources por bloco via curadoria progressiva
-  (1 bloco = 1 commit), mantendo `ContentBlock` como storage.
+- Pendências pós-handoff (concluídas na v3): `/topic/:id` virou redirect para
+  `/bloco/:id`; `tries` formalizado em `types.ts`; schema pleno
+  problem/answer/concept/terms/practice/resources realizado via `v3-meta.json`
+  (`layer`/`kind`/`part`/`rebuild`/`aiLab`) mantendo `ContentBlock` como storage.
+  Resta a curadoria progressiva (1 bloco = 1 commit).
 
 ## Gamificação, revisão e playgrounds (spec §1–4)
 
@@ -263,5 +294,12 @@ atalho: a sequência é sugestão forte, não prisão.
 - Blocos: `svg` (registry `svgRegistry.ts`, exceção Commons aprovada), `interactive`
   (registry `playgrounds/`, `PlaygroundHost`), `overview` (mapa mental, P2).
   Fallback gracioso p/ id desconhecido. 1 playground = 1 commit.
+- **Reconstrua (`RebuildHost.svelte`)**: 317 blocos com `rebuild` em
+  `data/v3-meta.json` (309 `js` via `jsRunner.ts`, 7 `cpu-sim` via
+  `cpuSimRunner.ts`, 1 `regex` via `regexRunner.ts`). Contrato auditado na
+  Fase E: todo `starterCode` carrega sem erro de sintaxe/crash e **falha**
+  no estado inicial (nada de solução vazada); 2 `cpu-sim` sem starter usam
+  o exemplo da CPU. `AiLab.svelte` e `MathJustInTime.svelte` (matemática
+  just-in-time) completam a prática guiada fora do quiz.
 - QuizPlayer emite `finish {score, correct, total, errors}`; caller calcula
   attempts/firstTime via stores.
