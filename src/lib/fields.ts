@@ -42,7 +42,7 @@ export interface FieldMeta {
 }
 
 /**
- * Trilho de CAMPOS: os blocos agrupados em 29 campos ativos (B20–B21 da v3)
+ * Trilho de CAMPOS: os blocos agrupados em 32 campos ativos (B20–B21 da v3)
  * exibidos como identidade principal da jornada — sem numeração global "29/287"
  * como rótulo.
  * Campo abre com as dependências de `unlockAfter` 100% concluídas (cadeado entre
@@ -133,6 +133,14 @@ export interface FieldMeta {
  * `primeiro-repositorio` passa a fechar o campo, depois de `comunidade-oss`.
  * Os quatro blocos antigos ganharam `predecessor`, `aiLab`, `asOf 2026-12` e
  * `rebuild` em JS, e o campo fecha a rodada com 320 blocos.
+ *
+ * P6 (2026-12-09) fecha a Parte 6 com 380 blocos em 32 campos: os três campos
+ * novos `embarcados-iot` (Campo 28, 8 blocos, abre com `c16`),
+ * `mobile` (Campo 29, 7 blocos, abre com `c14`) e `computacao-quantica`
+ * (Campo 30, 6 blocos, abre com `c16`) entram logo depois de `c17` e antes de
+ * `c15`, que vira Campo 31 — Fechamento. `embarcados-tempo-real` quita
+ * `tempo-real-escalonador` e `portas-quanticas` quita `porta-quantica`,
+ * zerando as promissórias planejadas do livro-razão.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -965,6 +973,81 @@ export const FIELDS: FieldMeta[] = [
     }
   },
   {
+    id: 'embarcados-iot',
+    part: 6,
+    level: 'avancado',
+    unlockAfter: ['c16'],
+    icon: '🤖',
+    blockIds: ['microcontrolador', 'gpio-e-sensores', 'embarcados-tempo-real', 'firmware-e-bootloader', 'protocolos-iot', 'energia-e-consumo', 'depuracao-embarcada', 'projeto-embarcado'],
+    pt: {
+      name: 'Campo 28 — Embarcados e IoT',
+      tagline: 'Microcontrolador, tempo real, GPIO: código que encontra o mundo físico.',
+      milestone: '1971 · TMS1000: a CPU que mora no chip'
+    },
+    en: {
+      name: 'Field 28 — Embedded and IoT',
+      tagline: 'Microcontroller, real time, GPIO: code that meets the physical world.',
+      milestone: '1971 · TMS1000: the CPU that lives on the chip'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Macro_photograph_of_the_RP2350_microcontroller_on_a_Raspberry_Pi_Pico_2_board.jpg/960px-Macro_photograph_of_the_RP2350_microcontroller_on_a_Raspberry_Pi_Pico_2_board.jpg',
+      alt: { pt: 'Macro do chip preto RP2350 soldado na placa verde de um Raspberry Pi Pico 2, com componentes ao redor e trilhas finas de cobre', en: 'Macro of the black RP2350 chip soldered on the green board of a Raspberry Pi Pico 2, with surrounding components and fine copper traces' },
+      caption: { pt: 'Um microcontrolador de verdade em macro: o chip preto concentra CPU, memória e periféricos sobre a placa, sem disco nem sistema operacional completo por baixo. É o ponto de partida do campo: código que mora no silício e encontra o mundo físico pelos pinos.', en: 'A real microcontroller in macro: the black chip concentrates CPU, memory and peripherals on the board, with no disk and no full operating system underneath. It is the starting point of the field: code that lives in silicon and meets the physical world through its pins.' },
+      credit: 'Imagem: Profpcde, CC0, via Wikimedia Commons / Image: Profpcde, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Macro_photograph_of_the_RP2350_microcontroller_on_a_Raspberry_Pi_Pico_2_board.jpg'
+    }
+  },
+  {
+    id: 'mobile',
+    part: 6,
+    level: 'avancado',
+    unlockAfter: ['c14'],
+    icon: '📱',
+    blockIds: ['mobile-plataformas', 'android-e-ios-por-dentro', 'ui-mobile-e-ciclo-de-vida', 'offline-e-sincronizacao', 'lojas-e-distribuicao', 'testes-em-mobile', 'projeto-mobile'],
+    pt: {
+      name: 'Campo 29 — Mobile',
+      tagline: 'Android e iOS por dentro, offline, ciclo de vida: software na mão.',
+      milestone: '2007 · iPhone: o software vai para o bolso'
+    },
+    en: {
+      name: 'Field 29 — Mobile',
+      tagline: 'Android and iOS inside, offline, lifecycle: software in the hand.',
+      milestone: '2007 · iPhone: software moves into the pocket'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Electronics_PCB_circuit_board_004_%2851131861131%29.jpg/960px-Electronics_PCB_circuit_board_004_%2851131861131%29.jpg',
+      alt: { pt: 'Microfotografia de uma placa de circuito eletrônico de smartphone vista ao microscópio, com trilhas e componentes minúsculos', en: 'Microphotograph of a smartphone electronic circuit board under a microscope, with tiny traces and components' },
+      caption: { pt: 'A placa de um smartphone ao microscópio: o aparelho que cabe na mão é uma placa densa com bateria, rádio e sensores disputando milímetros. A legenda declara o limite: a foto mostra o hardware, não o ciclo de vida nem o offline que o campo estuda por cima dela.', en: 'A smartphone board under the microscope: the device that fits in a hand is a dense board with battery, radio and sensors competing for millimeters. The caption states the limit: the photo shows the hardware, not the lifecycle or offline behavior the field studies on top of it.' },
+      credit: 'Imagem: Jan Helebrant, CC0, via Wikimedia Commons / Image: Jan Helebrant, CC0, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Electronics_PCB_circuit_board_004_(51131861131).jpg'
+    }
+  },
+  {
+    id: 'computacao-quantica',
+    part: 6,
+    level: 'avancado',
+    unlockAfter: ['c16'],
+    icon: '⚛️',
+    blockIds: ['qubit-e-superposicao', 'portas-quanticas', 'emaranhamento', 'algoritmos-quanticos', 'decoerencia-e-erros', 'quantica-em-2026'],
+    pt: {
+      name: 'Campo 30 — Computação quântica',
+      tagline: 'Qubit, portas, emaranhamento, ruído: o que muda e o que não muda.',
+      milestone: '1981 · Feynman: simular a natureza com a natureza'
+    },
+    en: {
+      name: 'Field 30 — Quantum computing',
+      tagline: 'Qubit, gates, entanglement, noise: what changes and what does not.',
+      milestone: '1981 · Feynman: simulate nature with nature'
+    },
+    cover: {
+      src: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Trapping_Erbium_%285884303347%29.jpg/960px-Trapping_Erbium_%285884303347%29.jpg',
+      alt: { pt: 'Feixe de laser roxo freando átomos de érbio que saem de um forno a 1300 graus, em preparação para armadilha e resfriamento', en: 'A purple laser beam slowing erbium atoms emerging from a 1300-degree oven, in preparation for trapping and cooling' },
+      caption: { pt: 'Átomos sendo freados por laser, a caminho da armadilha fria: uma das estradas físicas para qubits de átomos neutros. A legenda declara o limite: a foto mostra preparação e resfriamento, não um computador quântico pronto nem as portas que o campo constrói sobre esses átomos.', en: 'Atoms being slowed by a laser on their way to a cold trap: one of the physical roads to neutral-atom qubits. The caption states the limit: the photo shows preparation and cooling, not a ready quantum computer nor the gates the field builds on those atoms.' },
+      credit: 'Imagem: National Institute of Standards and Technology, domínio público, via Wikimedia Commons / Image: National Institute of Standards and Technology, public domain, via Wikimedia Commons',
+      creditUrl: 'https://commons.wikimedia.org/wiki/File:Trapping_Erbium_(5884303347).jpg'
+    }
+  },
+  {
     id: 'c15',
     part: 6,
     level: 'avancado',
@@ -973,12 +1056,12 @@ export const FIELDS: FieldMeta[] = [
     icon: '🎓',
     blockIds: ['projeto-final', 'portfolio-github', 'comunicacao-tecnica', 'entrevistas-tecnicas', 'system-design-entrevista', 'carreira-junior', 'open-source-e-carreira', 'etica-tecnologia', 'futuro-tendencias'],
     pt: {
-      name: 'Campo 28 — Fechamento',
+      name: 'Campo 31 — Fechamento',
       tagline: 'Projeto final, portfólio, entrevistas, ética: a jornada virando prova.',
       milestone: '2015 · Blind 75: padrões, não pânico'
     },
     en: {
-      name: 'Field 28 — Closing',
+      name: 'Field 31 — Closing',
       tagline: 'Final project, portfolio, interviews, ethics: the journey becoming proof.',
       milestone: '2015 · Blind 75: patterns, not panic'
     },

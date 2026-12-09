@@ -29,11 +29,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'O que é o Know Your CS?', en: 'What is Know Your CS?' },
     a: {
       pt: [
-        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **29 campos** e **359 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs e gráficos.',
+        'Um currículo aberto de Ciência da Computação em português, no espírito do OSSU (Open Source Society University). São **32 campos** e **380 blocos**: do ábaco ao agente de IA, passando por hardware, bits, matemática, algoritmos, sistemas operacionais, redes, banco de dados, compiladores, teoria, sistemas distribuídos, segurança, cloud, GPUs, gráficos, embarcados, mobile e computação quântica.',
         'Cada bloco é um verbete de estudo (com história, explicação, termos-chave, prática, um vídeo e fontes para aprofundar) fechado por um quiz de 10 questões. O caminho completo está na [Jornada](/campos).'
       ],
       en: [
-        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **29 fields** and **359 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs and graphics.',
+        'An open Computer Science curriculum in Portuguese, in the spirit of OSSU (Open Source Society University). It holds **32 fields** and **380 blocks**: from the abacus to AI agents, covering hardware, bits, math, algorithms, operating systems, networking, databases, compilers, theory, distributed systems, security, cloud, GPUs, graphics, embedded systems, mobile and quantum computing.',
         'Each block is a study article (history, explanation, key terms, practice, one video and sources to go deeper) closed by a 10-question quiz. The whole path lives in the [Journey](/campos).'
       ]
     }
@@ -99,11 +99,11 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Como o conteúdo está organizado?', en: 'How is the content organised?' },
     a: {
       pt: [
-        'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Aprender a aprender, Contar e calcular, Lógica e informação, Matemática, O mapa, Lógica digital, Programa armazenado, Assembly, C e Unix, A bancada, Programação, Algoritmos, Teoria, Linguagens, Sistemas operacionais, Controle de versão, Redes, Bancos de dados, Segurança, Engenharia, Web, Distribuídos, Cloud, IA, GPUs, Gráficos e Fechamento). O bloco é a unidade de estudo.',
+        'Em três níveis: **Jornada › campo › bloco**. O campo é a área do conhecimento (Aprender a aprender, Contar e calcular, Lógica e informação, Matemática, O mapa, Lógica digital, Programa armazenado, Assembly, C e Unix, A bancada, Programação, Algoritmos, Teoria, Linguagens, Sistemas operacionais, Controle de versão, Redes, Bancos de dados, Segurança, Engenharia, Web, Distribuídos, Cloud, IA, GPUs, Gráficos, Embarcados e IoT, Mobile, Computação quântica e Fechamento). O bloco é a unidade de estudo.',
         'Dentro de um bloco a ordem é sempre a mesma: o problema, a resposta, o conceito, os termos-chave, a prática e o aprofundamento, mais a auto-checagem e o quiz.'
       ],
       en: [
-        'In three levels: **Journey › field › block**. A field is an area of knowledge (Learning how to learn, Counting and calculating, Logic and information, Mathematics, The map, Digital logic, Stored-program computer, Assembly, C and Unix, The workbench, Programming, Algorithms, Theory, Languages, Operating systems, Version control, Networks, Databases, Security, Engineering, Web, Distributed systems, Cloud, AI, GPUs, Graphics and Closing). A block is the unit of study.',
+        'In three levels: **Journey › field › block**. A field is an area of knowledge (Learning how to learn, Counting and calculating, Logic and information, Mathematics, The map, Digital logic, Stored-program computer, Assembly, C and Unix, The workbench, Programming, Algorithms, Theory, Languages, Operating systems, Version control, Networks, Databases, Security, Engineering, Web, Distributed systems, Cloud, AI, GPUs, Graphics, Embedded and IoT, Mobile, Quantum computing and Closing). A block is the unit of study.',
         'Inside a block the order never changes: the problem, the answer, the concept, the key terms, practice and going deeper, plus a self-check and the quiz.'
       ]
     }
@@ -155,12 +155,12 @@ export const FAQ: FaqItem[] = [
     q: { pt: 'Quanto tempo leva para terminar?', en: 'How long does it take to finish?' },
     a: {
       pt: [
-        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **359 blocos**, cerca de **621 mil palavras** em português (≈ 52 horas só de leitura), **3.590 questões** de quiz e **2.105 recursos** recomendados (834 vídeos, 792 websites, 479 livros).',
-        'Traduzindo: no ritmo de um bloco por dia, dá uns dez meses. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
+        'Depende do quanto você já sabe e do tempo que tem por dia, mas a escala é mensurável: **380 blocos**, cerca de **651 mil palavras** em português (≈ 54 horas só de leitura), **3.800 questões** de quiz e **2.252 recursos** recomendados (897 vídeos, 834 websites, 521 livros).',
+        'Traduzindo: no ritmo de um bloco por dia, dá pouco mais de um ano. Não é curso de fim de semana, e nada aqui expira: parar não zera progresso nem te devolve para a estaca zero.'
       ],
       en: [
-        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **359 blocks**, roughly **621 thousand words** in Portuguese (≈ 52 hours of reading alone), **3,590 quiz questions** and **2,105 recommended resources** (834 videos, 792 websites, 479 books).',
-        'In plain terms: at one block per day, about ten months. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
+        'It depends on how much you already know and how much time you have per day, but the scale is measurable: **380 blocks**, roughly **651 thousand words** in Portuguese (≈ 54 hours of reading alone), **3,800 quiz questions** and **2,252 recommended resources** (897 videos, 834 websites, 521 books).',
+        'In plain terms: at one block per day, just over a year. This is no weekend course, and nothing here expires: stopping neither resets your progress nor sends you back to square one.'
       ]
     }
   },

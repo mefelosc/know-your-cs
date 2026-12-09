@@ -317,7 +317,46 @@ describe('chain', () => {
     expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16']);
   });
 
-  it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
+  it('embarcados-iot costura oito blocos em quatro estações, do chip ao projeto', () => {
+    const field = FIELDS.find((f) => f.id === 'embarcados-iot')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([2, 2, 2, 2]);
+    expect(trilhas.map((t) => t.to)).toEqual([2, 4, 6, 8]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[0].blockIds).toEqual(['microcontrolador', 'gpio-e-sensores']);
+    expect(trilhas[1].blockIds).toEqual(['embarcados-tempo-real', 'firmware-e-bootloader']);
+    expect(trilhas[3].blockIds).toEqual(['depuracao-embarcada', 'projeto-embarcado']);
+    // o campo continua atrás da nuvem, como as demais eletivas da Parte 6
+    expect(field.unlockAfter).toEqual(['c16']);
+  });
+
+  it('mobile costura sete blocos em quatro estações, do aparelho à entrega', () => {
+    const field = FIELDS.find((f) => f.id === 'mobile')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([2, 2, 1, 2]);
+    expect(trilhas.map((t) => t.to)).toEqual([2, 4, 5, 7]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[0].blockIds).toEqual(['mobile-plataformas', 'android-e-ios-por-dentro']);
+    expect(trilhas[2].blockIds).toEqual(['lojas-e-distribuicao']);
+    expect(trilhas[3].blockIds).toEqual(['testes-em-mobile', 'projeto-mobile']);
+    // mobile é a eletiva que abre com a Web, não com a nuvem
+    expect(field.unlockAfter).toEqual(['c14']);
+  });
+
+  it('computacao-quantica costura seis blocos em três estações, do qubit a 2026', () => {
+    const field = FIELDS.find((f) => f.id === 'computacao-quantica')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([2, 2, 2]);
+    expect(trilhas.map((t) => t.to)).toEqual([2, 4, 6]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[0].blockIds).toEqual(['qubit-e-superposicao', 'portas-quanticas']);
+    expect(trilhas[2].blockIds).toEqual(['decoerencia-e-erros', 'quantica-em-2026']);
+    // o Fechamento continua atrás da nuvem e depois da quântica no trilho
+    expect(field.unlockAfter).toEqual(['c16']);
+    expect(FIELDS.find((x) => x.id === 'c15')!.unlockAfter).toEqual(['c16']);
+  });
+
+  it('os níveis costuram os 32 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);
     expect(new Set(ids).size).toBe(FIELDS.length);

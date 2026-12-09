@@ -32,7 +32,7 @@ function doneState(ids: string[]): ProgressState {
   return { quizBest, selfCheck: {}, viewed };
 }
 
-describe('field layer (29 campos ativos, B25 da v3)', () => {
+describe('field layer (32 campos ativos, B25 da v3)', () => {
   // B0 entrega o esqueleto: alguns campos nascem pequenos e crescem na Fase B.
   // Exceção declarada (blueprint §6): o campo-mapa é UM bloco por definição.
   // `c-e-unix` saiu da lista em B22–B23, quando fechou os doze blocos de C.
@@ -48,7 +48,7 @@ describe('field layer (29 campos ativos, B25 da v3)', () => {
     const flat = FIELDS.flatMap((s) => s.blockIds);
     expect(new Set(flat).size).toBe(flat.length);
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
-    expect(flat.length).toBe(359);
+    expect(flat.length).toBe(380);
   });
 
   it('exposes stable field ids na ordem da jornada', () => {
@@ -81,6 +81,9 @@ describe('field layer (29 campos ativos, B25 da v3)', () => {
       'c13',
       'c18',
       'c17',
+      'embarcados-iot',
+      'mobile',
+      'computacao-quantica',
       'c15'
     ]);
     expect(getField('aprender-a-aprender')?.blockIds).toContain('por-que-computar');
@@ -193,6 +196,9 @@ describe('field layer (29 campos ativos, B25 da v3)', () => {
       c13: ['c16'],
       c18: ['c16'],
       c17: ['c18'],
+      'embarcados-iot': ['c16'],
+      mobile: ['c14'],
+      'computacao-quantica': ['c16'],
       c15: ['c16']
     };
     for (const f of FIELDS) expect(f.unlockAfter, f.id).toEqual(ladder[f.id]);
@@ -202,15 +208,58 @@ describe('field layer (29 campos ativos, B25 da v3)', () => {
     expect(isFieldOpen(blank, counts, 'c13')).toBe(false);
     expect(isFieldOpen(blank, counts, 'c15')).toBe(false);
     const c16 = doneState(getField('c16')!.blockIds);
-    for (const id of ['c13', 'c18', 'c15']) {
+    for (const id of ['c13', 'c18', 'c15', 'embarcados-iot', 'computacao-quantica']) {
       expect(isFieldOpen(c16, counts, id), id).toBe(true);
     }
+    // mobile é a exceção da Parte 6: abre com a Web (c14), não com a nuvem (c16)
+    expect(isFieldOpen(c16, counts, 'mobile')).toBe(false);
+    expect(
+      isFieldOpen(doneState(getField('c14')!.blockIds), counts, 'mobile')
+    ).toBe(true);
     const c11 = doneState(getField('c11')!.blockIds);
-    for (const id of ['c13', 'c18', 'c15']) {
+    for (const id of ['c13', 'c18', 'c15', 'embarcados-iot', 'mobile', 'computacao-quantica']) {
       expect(isFieldOpen(c11, counts, id), id).toBe(false);
     }
     // A escada não destrava por vizinhança linear: c1 não abre programação.
     expect(isFieldOpen(doneState(getField('c1')!.blockIds), counts, 'c2')).toBe(false);
+  });
+
+  it('Parte 6 ganha embarcados, mobile e quântica antes do Fechamento renumerado', () => {
+    expect(getField('embarcados-iot')!.blockIds).toEqual([
+      'microcontrolador', 'gpio-e-sensores', 'embarcados-tempo-real',
+      'firmware-e-bootloader', 'protocolos-iot', 'energia-e-consumo',
+      'depuracao-embarcada', 'projeto-embarcado'
+    ]);
+    expect(getField('mobile')!.blockIds).toEqual([
+      'mobile-plataformas', 'android-e-ios-por-dentro', 'ui-mobile-e-ciclo-de-vida',
+      'offline-e-sincronizacao', 'lojas-e-distribuicao', 'testes-em-mobile', 'projeto-mobile'
+    ]);
+    expect(getField('computacao-quantica')!.blockIds).toEqual([
+      'qubit-e-superposicao', 'portas-quanticas', 'emaranhamento',
+      'algoritmos-quanticos', 'decoerencia-e-erros', 'quantica-em-2026'
+    ]);
+    for (const f of FIELDS) {
+      expect(f.part, f.id).toBeGreaterThanOrEqual(0);
+      if (['embarcados-iot', 'mobile', 'computacao-quantica'].includes(f.id)) {
+        expect(f.part, f.id).toBe(6);
+        expect(f.level, f.id).toBe('avancado');
+      }
+    }
+    expect(fieldLabel(getField('embarcados-iot')!, 'pt')).toEqual({
+      num: '28',
+      title: 'Embarcados e IoT'
+    });
+    expect(fieldLabel(getField('mobile')!, 'en')).toEqual({ num: '29', title: 'Mobile' });
+    expect(fieldLabel(getField('computacao-quantica')!, 'pt')).toEqual({
+      num: '30',
+      title: 'Computação quântica'
+    });
+    // o trilho costura os três campos novos entre c17 e o Fechamento
+    expect(blockField('microcontrolador')?.field.id).toBe('embarcados-iot');
+    expect(blockField('projeto-mobile')?.field.id).toBe('mobile');
+    expect(blockField('quantica-em-2026')?.field.id).toBe('computacao-quantica');
+    expect(blockNeighbors('projeto-embarcado').nextId).toBe('mobile-plataformas');
+    expect(blockNeighbors('quantica-em-2026').nextId).toBe('projeto-final');
   });
 
   it('unlockDependencies devolve os campos que abrem cada campo', () => {
@@ -318,8 +367,8 @@ describe('field layer (29 campos ativos, B25 da v3)', () => {
     expect(fieldLabel(getField('c14')!, 'en')).toEqual({ num: '22', title: 'Web' });
     expect(fieldLabel(getField('c18')!, 'pt')).toEqual({ num: '26', title: 'GPU e paralelismo' });
     expect(fieldLabel(getField('c17')!, 'pt')).toEqual({ num: '27', title: 'Gráficos e interação' });
-    expect(fieldLabel(getField('c15')!, 'pt')).toEqual({ num: '28', title: 'Fechamento' });
-    expect(fieldLabel(getField('c15')!, 'en')).toEqual({ num: '28', title: 'Closing' });
+    expect(fieldLabel(getField('c15')!, 'pt')).toEqual({ num: '31', title: 'Fechamento' });
+    expect(fieldLabel(getField('c15')!, 'en')).toEqual({ num: '31', title: 'Closing' });
 
     for (const f of FIELDS) {
       for (const l of ['pt', 'en'] as const) {

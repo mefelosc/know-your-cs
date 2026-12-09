@@ -144,12 +144,12 @@ export const LEVELS: LevelMeta[] = [
     fieldIds: fieldsOfLevel('avancado'),
     pt: {
       name: 'Avançado: eletivas',
-      tagline: 'Aprofunde por interesse: engenharia, web, distribuídos, cloud, IA, GPUs, gráficos e o fechamento da jornada.',
+      tagline: 'Aprofunde por interesse: engenharia, web, distribuídos, cloud, IA, GPUs, gráficos, embarcados, mobile, computação quântica e o fechamento da jornada.',
       prereq: 'Core concluído (Segurança fecha o núcleo). Escolha pela curiosidade, ou pela vaga.'
     },
     en: {
       name: 'Advanced: electives',
-      tagline: 'Go deep by interest: engineering, web, distributed systems, cloud, AI, GPUs, graphics and the closing of the journey.',
+      tagline: 'Go deep by interest: engineering, web, distributed systems, cloud, AI, GPUs, graphics, embedded, mobile, quantum computing and the closing of the journey.',
       prereq: 'Core done (Security closes the nucleus). Pick by curiosity, or by the job post.'
     }
   }

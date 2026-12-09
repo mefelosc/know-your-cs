@@ -102,6 +102,31 @@ describe('livro-razão de caixas-pretas', () => {
     expect(tudo.open).toBe(0);
   });
 
+  it('a Parte 6 quita as duas promissórias restantes e zera as planejadas', () => {
+    const tempoReal = blackBoxById('tempo-real-escalonador')!;
+    expect(tempoReal).toBeDefined();
+    expect(tempoReal.planned).toBeUndefined();
+    expect(tempoReal.openedIn).toBe('escalonamento');
+    expect(tempoReal.paidIn).toBe('embarcados-tempo-real');
+    expect(blackBoxStatus(tempoReal, ['embarcados-tempo-real'])).toBe('paga');
+    expect(blockLedger('embarcados-tempo-real', []).paidHere.map((e) => e.box.id)).toEqual([
+      'tempo-real-escalonador'
+    ]);
+    const portaQuantica = blackBoxById('porta-quantica')!;
+    expect(portaQuantica).toBeDefined();
+    expect(portaQuantica.planned).toBeUndefined();
+    expect(portaQuantica.openedIn).toBe('transistor-moore');
+    expect(portaQuantica.paidIn).toBe('portas-quanticas');
+    expect(blackBoxStatus(portaQuantica, ['portas-quanticas'])).toBe('paga');
+    expect(blockLedger('portas-quanticas', []).paidHere.map((e) => e.box.id)).toEqual([
+      'porta-quantica'
+    ]);
+    // nenhuma promissória segue planejada no livro-razão inteiro
+    expect(boxes.filter((b) => b.planned)).toEqual([]);
+    expect(ledgerTotals(allBlockIds()).planned).toBe(0);
+    expect(ledgerTotals(allBlockIds()).open).toBe(0);
+  });
+
   it('a dívida viva só conta promissórias emitidas em blocos visitados', () => {
     const visitados = ['python-basico'];
     const dividas = outstandingBoxes(visitados, []);

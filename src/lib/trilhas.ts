@@ -217,6 +217,23 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'movimento', from: 4, to: 6, pt: { name: 'Shader e movimento', tagline: 'A GPU programável e a animação que interpola entre quadros.' }, en: { name: 'Shader and motion', tagline: 'The programmable GPU and the animation that interpolates between frames.' } },
     { id: 'interacao', from: 6, to: 8, pt: { name: 'Interação e corpo', tagline: 'HCI medida na tela plana e a latência que o visor cobra do corpo.' }, en: { name: 'Interaction and body', tagline: 'Measured HCI on the flat screen and the latency the headset charges the body.' } },
   ],
+  'embarcados-iot': [
+    { id: 'chip-e-pinos', from: 0, to: 2, pt: { name: 'O chip e os pinos', tagline: 'O microcontrolador inteiro num chip só e o GPIO que liga o programa ao mundo.' }, en: { name: 'The chip and the pins', tagline: 'The whole microcontroller on one chip and the GPIO that ties the program to the world.' } },
+    { id: 'prazo-e-arranque', from: 2, to: 4, pt: { name: 'Prazo e arranque', tagline: 'Tempo real com prazo determinístico e o firmware que acorda a máquina.' }, en: { name: 'Deadlines and boot', tagline: 'Real time with deterministic deadlines and the firmware that wakes the machine.' } },
+    { id: 'rede-e-energia', from: 4, to: 6, pt: { name: 'Rede e energia', tagline: 'Protocolos IoT no ar e a conta de consumo que decide anos de bateria.' }, en: { name: 'Network and energy', tagline: 'IoT protocols over the air and the power budget that decides years of battery.' } },
+    { id: 'bancada-e-projeto', from: 6, to: 8, pt: { name: 'Bancada e projeto', tagline: 'Depurar sem printf e o projeto embarcado que junta tudo num produto.' }, en: { name: 'Bench and project', tagline: 'Debugging without printf and the embedded project that joins it all into a product.' } },
+  ],
+  mobile: [
+    { id: 'aparelho-por-dentro', from: 0, to: 2, pt: { name: 'O aparelho por dentro', tagline: 'As restrições do smartphone e Android e iOS sob o capô.' }, en: { name: 'The device inside', tagline: 'Smartphone constraints and Android and iOS under the hood.' } },
+    { id: 'contrato-diario', from: 2, to: 4, pt: { name: 'Contrato diário', tagline: 'Ciclo de vida e UI no bolso, offline e sincronização sem rede.' }, en: { name: 'The daily contract', tagline: 'Lifecycle and pocket UI, offline work and synchronization without network.' } },
+    { id: 'porta-da-loja', from: 4, to: 5, pt: { name: 'Porta da loja', tagline: 'Assinatura, revisão e rollout: da build à loja.' }, en: { name: 'The store door', tagline: 'Signing, review and rollout: from build to store.' } },
+    { id: 'prova-e-entrega', from: 5, to: 7, pt: { name: 'Prova e entrega', tagline: 'Testes no aparelho real e o projeto mobile que junta tudo.' }, en: { name: 'Proof and delivery', tagline: 'On-device testing and the mobile project that joins it all.' } },
+  ],
+  'computacao-quantica': [
+    { id: 'objeto-minimo', from: 0, to: 2, pt: { name: 'O objeto mínimo', tagline: 'O qubit com amplitudes e as portas unitárias que o giram.' }, en: { name: 'The minimal object', tagline: 'The qubit with amplitudes and the unitary gates that rotate it.' } },
+    { id: 'emaranhamento-e-algoritmos', from: 2, to: 4, pt: { name: 'Emaranhamento e algoritmos', tagline: 'Correlação quântica e o ganho provado de Grover e Shor.' }, en: { name: 'Entanglement and algorithms', tagline: 'Quantum correlation and the proven gain of Grover and Shor.' } },
+    { id: 'ruido-e-2026', from: 4, to: 6, pt: { name: 'Ruído e 2026', tagline: 'Decoerência e correção de erros e o panorama honesto do hardware atual.' }, en: { name: 'Noise and 2026', tagline: 'Decoherence and error correction and an honest map of current hardware.' } },
+  ],
   c15: [
     { id: 'projeto', from: 0, to: 1, pt: { name: 'Projeto final', tagline: 'Escopo, arquitetura, MVP e demo pública: o curso virando prova.' }, en: { name: 'Final project', tagline: 'Scope, architecture, MVP and public demo: the course becoming proof.' } },
     { id: 'vitrine', from: 1, to: 3, pt: { name: 'Vitrine e comunicação', tagline: 'Repositório público e a escrita que transforma entrega em texto adotável.' }, en: { name: 'Showcase and communication', tagline: 'Public repository and the writing that turns delivery into adoptable text.' } },

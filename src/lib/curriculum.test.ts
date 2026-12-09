@@ -751,6 +751,172 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c17')!.unlockAfter).toEqual(['c18']);
   });
 
+  it('Embarcados e IoT abre em oito blocos: do chip unico ao projeto, com a promissoria do tempo real paga (Parte 6)', () => {
+    const f = langs.pt.find((a) => a.id === 'embarcados-iot')!;
+    const ids = [
+      'microcontrolador', 'gpio-e-sensores', 'embarcados-tempo-real',
+      'firmware-e-bootloader', 'protocolos-iot', 'energia-e-consumo',
+      'depuracao-embarcada', 'projeto-embarcado'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'embarcados-iot')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // o campo entra pelo sistema de arquivos e desce em cadeia ate o projeto
+    expect(pc('microcontrolador')).toEqual(['sistemas-arquivos']);
+    expect(pc('gpio-e-sensores')).toEqual(['microcontrolador']);
+    expect(pc('embarcados-tempo-real')).toEqual(['gpio-e-sensores']);
+    expect(pc('firmware-e-bootloader')).toEqual(['embarcados-tempo-real']);
+    expect(pc('protocolos-iot')).toEqual(['firmware-e-bootloader']);
+    expect(pc('energia-e-consumo')).toEqual(['protocolos-iot']);
+    expect(pc('depuracao-embarcada')).toEqual(['energia-e-consumo']);
+    expect(pc('projeto-embarcado')).toEqual(['depuracao-embarcada']);
+    const kinds: Record<string, string> = {
+      'microcontrolador': 'mecanismo', 'gpio-e-sensores': 'ferramenta',
+      'embarcados-tempo-real': 'mecanismo', 'firmware-e-bootloader': 'mecanismo',
+      'protocolos-iot': 'ferramenta', 'energia-e-consumo': 'ideia',
+      'depuracao-embarcada': 'ferramenta', 'projeto-embarcado': 'projeto'
+    };
+    const layers: Record<string, number> = {
+      'microcontrolador': 6, 'gpio-e-sensores': 6, 'embarcados-tempo-real': 6,
+      'firmware-e-bootloader': 6, 'protocolos-iot': 7, 'energia-e-consumo': 7,
+      'depuracao-embarcada': 7, 'projeto-embarcado': 7
+    };
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(6);
+      expect(block.layer, id).toBe(layers[id]);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      expect(block.rebuild?.runtime, id).toBe('js');
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+      expect(block.rebuild?.starterCode, id).toContain('TODO');
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+      expect(block.mathJustInTime ?? [], id).toEqual([]);
+    }
+    // a espinha cronologica abre no TMS1000 e o tempo real quita a promissoria do escalonador
+    expect(f.blocks.find((b) => b.id === 'microcontrolador')!.era).toBe('1971');
+    expect(f.blocks.find((b) => b.id === 'gpio-e-sensores')!.era).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'embarcados-tempo-real')!.blackBoxesPaid).toEqual([
+      'tempo-real-escalonador'
+    ]);
+    expect(FIELDS.find((x) => x.id === 'embarcados-iot')!.blockIds).toEqual(ids);
+    expect(FIELDS.find((x) => x.id === 'embarcados-iot')!.unlockAfter).toEqual(['c16']);
+  });
+
+  it('Mobile abre em sete blocos: do aparelho por dentro ao projeto offline-first (Parte 6)', () => {
+    const f = langs.pt.find((a) => a.id === 'mobile')!;
+    const ids = [
+      'mobile-plataformas', 'android-e-ios-por-dentro', 'ui-mobile-e-ciclo-de-vida',
+      'offline-e-sincronizacao', 'lojas-e-distribuicao', 'testes-em-mobile', 'projeto-mobile'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'mobile')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // o campo entra pela usabilidade (c17) e desce plataforma, ciclo, offline, loja e teste
+    expect(pc('mobile-plataformas')).toEqual(['hci-e-usabilidade']);
+    expect(pc('android-e-ios-por-dentro')).toEqual(['mobile-plataformas']);
+    expect(pc('ui-mobile-e-ciclo-de-vida')).toEqual(['android-e-ios-por-dentro']);
+    expect(pc('offline-e-sincronizacao')).toEqual(['ui-mobile-e-ciclo-de-vida']);
+    expect(pc('lojas-e-distribuicao')).toEqual(['offline-e-sincronizacao']);
+    expect(pc('testes-em-mobile')).toEqual(['lojas-e-distribuicao']);
+    expect(pc('projeto-mobile')).toEqual(['testes-em-mobile']);
+    const kinds: Record<string, string> = {
+      'mobile-plataformas': 'ideia', 'android-e-ios-por-dentro': 'mecanismo',
+      'ui-mobile-e-ciclo-de-vida': 'mecanismo', 'offline-e-sincronizacao': 'mecanismo',
+      'lojas-e-distribuicao': 'ferramenta', 'testes-em-mobile': 'ferramenta',
+      'projeto-mobile': 'projeto'
+    };
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(6);
+      expect(block.layer, id).toBe(7);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      expect(block.rebuild?.runtime, id).toBe('js');
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+      expect(block.rebuild?.starterCode, id).toContain('TODO');
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+      expect(block.mathJustInTime ?? [], id).toEqual([]);
+      expect(block.era, id).toBeUndefined();
+    }
+    expect(FIELDS.find((x) => x.id === 'mobile')!.blockIds).toEqual(ids);
+    expect(FIELDS.find((x) => x.id === 'mobile')!.unlockAfter).toEqual(['c14']);
+  });
+
+  it('Computacao quantica fecha em seis blocos: do qubit ao panorama de 2026, com a promissoria da porta paga (Parte 6)', () => {
+    const f = langs.pt.find((a) => a.id === 'computacao-quantica')!;
+    const ids = [
+      'qubit-e-superposicao', 'portas-quanticas', 'emaranhamento',
+      'algoritmos-quanticos', 'decoerencia-e-erros', 'quantica-em-2026'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'computacao-quantica')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // o campo entra pela GPU (arquitetura-gpu) e pede algebra linear sob demanda no qubit
+    expect(pc('qubit-e-superposicao')).toEqual(['arquitetura-gpu']);
+    expect(pc('portas-quanticas')).toEqual(['qubit-e-superposicao']);
+    expect(pc('emaranhamento')).toEqual(['portas-quanticas']);
+    expect(pc('algoritmos-quanticos')).toEqual(['emaranhamento']);
+    expect(pc('decoerencia-e-erros')).toEqual(['algoritmos-quanticos']);
+    expect(pc('quantica-em-2026')).toEqual(['decoerencia-e-erros']);
+    const kinds: Record<string, string> = {
+      'qubit-e-superposicao': 'ideia', 'portas-quanticas': 'mecanismo',
+      'emaranhamento': 'mecanismo', 'algoritmos-quanticos': 'teoria',
+      'decoerencia-e-erros': 'mecanismo', 'quantica-em-2026': 'ferramenta'
+    };
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBe(kinds[id]);
+      expect(block.part, id).toBe(6);
+      expect(block.layer, id).toBe(7);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.en.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+      expect(block.rebuild?.runtime, id).toBe('js');
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+      expect(block.rebuild?.starterCode, id).toContain('TODO');
+      expect(block.depth, id).toBeGreaterThanOrEqual(1);
+      expect(block.depth, id).toBeLessThanOrEqual(4);
+      expect(block.era, id).toBeUndefined();
+    }
+    const mjit = (id: string) => f.blocks.find((b) => b.id === id)!.mathJustInTime ?? [];
+    expect(mjit('qubit-e-superposicao')).toEqual(['algebra-linear']);
+    for (const id of ids.slice(1)) expect(mjit(id), id).toEqual([]);
+    // portas-quanticas quita a promissoria aberta na lei de Moore
+    expect(f.blocks.find((b) => b.id === 'portas-quanticas')!.blackBoxesPaid).toEqual([
+      'porta-quantica'
+    ]);
+    expect(FIELDS.find((x) => x.id === 'computacao-quantica')!.blockIds).toEqual(ids);
+    expect(FIELDS.find((x) => x.id === 'computacao-quantica')!.unlockAfter).toEqual(['c16']);
+  });
+
   it('C15 fecha em nove blocos: do projeto final ao futuro sem hype (v3 2026-12-09)', () => {
     const c15 = langs.pt.find((a) => a.id === 'c15')!;
     const ids = [
@@ -764,9 +930,9 @@ describe('curriculum integrity', () => {
       expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === gone), gone).toBe(false);
     }
     const pc = (id: string) => c15.blocks.find((b) => b.id === id)!.requires ?? [];
-    // quantica-em-2026 do blueprint nao existe no acervo atual (campo computacao-quantica e planejado):
-    // projeto-final mantem o pai real privacidade-lgpd, sem pai inventado
-    expect(pc('projeto-final')).toEqual(['privacidade-lgpd']);
+    // quantica-em-2026 existe desde a Parte 6 (campo computacao-quantica):
+    // projeto-final volta a exigir o bloco quantico junto da privacidade
+    expect(pc('projeto-final')).toEqual(['quantica-em-2026', 'privacidade-lgpd']);
     expect(pc('portfolio-github')).toEqual(['projeto-final']);
     expect(pc('comunicacao-tecnica')).toEqual(['portfolio-github']);
     expect(pc('entrevistas-tecnicas')).toEqual(['comunicacao-tecnica', 'projeto-final', 'hash-dinamica']);

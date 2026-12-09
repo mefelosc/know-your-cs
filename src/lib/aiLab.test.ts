@@ -130,13 +130,11 @@ describe('promissórias abertas não levam spoiler', () => {
     expect(ids).toContain('sistema-arquivos-vfs');
   });
 
-  it('promissória planejada nunca conta como paga', () => {
+  it('nenhuma promissória segue planejada: a Parte 6 quitou as últimas duas', () => {
+    // tempo-real-escalonador (embarcados-tempo-real) e porta-quantica
+    // (portas-quanticas) eram as únicas planned; hoje o livro-razão fecha em 0.
     const planned = allBlackBoxes().filter((box) => box.planned);
-    expect(planned.length).toBeGreaterThan(0);
-    const box = planned[0];
-    const state = doneState([box.paidIn]);
-    const ids = spoilerBoxes([box.openedIn], state, catalog).map((b) => b.id);
-    expect(ids).toContain(box.id);
+    expect(planned).toEqual([]);
   });
 
   it('o prompt avisa do muro e não copia a descrição da caixa', () => {
