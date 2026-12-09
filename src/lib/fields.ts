@@ -65,7 +65,12 @@ export interface FieldMeta {
  * `anatomia-do-computador`). B12–B14 fecharam `logica-digital` em quinze blocos:
  * `portas-universais` (NAND/NOR completas), `karnaugh-minimizacao`,
  * `memoria-associativa` (CAM/TCAM) e `barramentos-e-buffers` entraram entre as
- * peças que já existiam, e a trilha passou a cobrir [0, 15) sem buraco.
+ * peças que já existiam, e a trilha passou a cobrir [0, 15) sem buraco. B15–B17
+ * fecharam `programa-armazenado` em treze blocos, a Parte 1 inteira:
+ * `von-neumann-edsac` entrou depois de `arquitetura` e `primeiro-programa-binario`
+ * depois de `codigo-maquina-encoding`, para a escada passar pela ideia de 1945,
+ * pelo ciclo, pela ISA, pelo encoding e só então pelo primeiro programa que roda;
+ * a trilha cobre [0, 13) sem buraco.
  */
 export const FIELDS: FieldMeta[] = [
   {
@@ -294,7 +299,21 @@ export const FIELDS: FieldMeta[] = [
     level: 'intro',
     unlockAfter: ['logica-digital'],
     icon: '💾',
-    blockIds: ['arquitetura', 'cpu-hack', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding', 'boot-kernel', 'microarquitetura-intro', 'pipeline-paralelismo', 'predicao-desvios', 'memoria-cache', 'paralelismo-simd', 'risc-cisc-arm'],
+    blockIds: [
+      'arquitetura',
+      'von-neumann-edsac',
+      'cpu-hack',
+      'conjunto-instrucoes-isa',
+      'codigo-maquina-encoding',
+      'primeiro-programa-binario',
+      'boot-kernel',
+      'microarquitetura-intro',
+      'pipeline-paralelismo',
+      'predicao-desvios',
+      'memoria-cache',
+      'paralelismo-simd',
+      'risc-cisc-arm'
+    ],
     pt: {
       name: 'Campo 7 — O computador de programa armazenado',
       tagline: 'von Neumann, ENIAC → EDSAC, busca-decodifica-executa: aqui roda o primeiro programa.',

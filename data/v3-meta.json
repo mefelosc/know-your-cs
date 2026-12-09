@@ -1663,51 +1663,501 @@
     "layer": 3,
     "kind": "mecanismo",
     "part": 1,
-    "era": "1945",
+    "asOf": "2026-12",
     "blackBoxesOpened": [
       "pipeline-cpu"
     ],
     "blackBoxesPaid": [
       "mapa-do-predio"
-    ]
+    ],
+    "predecessor": {
+      "era": "1945",
+      "before": {
+        "pt": "Antes do ciclo, a máquina era uma calculadora especializada: um acumulador, um painel de chaves e uma sequência fixa de operações. Para mudar a conta, mudava-se a fiação.",
+        "en": "Before the cycle, the machine was a specialised calculator: an accumulator, a switch panel and a fixed sequence of operations. Changing the arithmetic meant changing the wiring."
+      },
+      "pain": {
+        "pt": "A instrução não existia como objeto, existia como posição de chave. Quem quisesse repetir um cálculo anotava a receita num caderno e remontava a configuração à mão, sem garantia de que a próxima execução sairia igual à anterior.",
+        "en": "The instruction did not exist as an object, it existed as a switch position. Whoever wanted to repeat a calculation wrote the recipe in a notebook and rebuilt the configuration by hand, with no guarantee the next run would match the previous one."
+      },
+      "invention": {
+        "pt": "O ciclo buscar, decodificar e executar transformou a receita em dado. Com um contador de programa apontando para a memória, a máquina repete o mesmo giro para qualquer programa, e a instrução vira o único vocabulário que o hardware precisa entender.",
+        "en": "The fetch, decode and execute cycle turned the recipe into data. With a program counter pointing into memory, the machine repeats the same turn for any program, and the instruction becomes the only vocabulary the hardware has to understand."
+      }
+    },
+    "rebuild": {
+      "runtime": "cpu-sim",
+      "title": {
+        "pt": "O giro na mão: um laço que conta de 3 até 0",
+        "en": "The turn by hand: a loop that counts from 3 to 0"
+      },
+      "prompt": {
+        "pt": "O programa já carrega 3 em R0. Complete o laço: subtraia 1, salte para o fim quando a flag Z ligar e volte para o rótulo enquanto ela não ligar. O objetivo é ver o contador de programa trabalhando: cada volta é um buscar-decodificar-executar completo, e a saída só acontece quando a subtração zera o registrador.",
+        "en": "The program already loads 3 into R0. Complete the loop: subtract 1, jump to the end when the Z flag is set and return to the label while it is not. The goal is to watch the program counter work: every turn is a full fetch-decode-execute, and the exit only happens when the subtraction zeroes the register."
+      },
+      "starterCode": "; o contador começa em 3 e o laço subtrai 1 até a flag Z ligar\nLOAD R0, #3\nloop:\n; TODO: SUB R0, #1; JZ fim; JMP loop\nfim:\nHALT\n",
+      "solutionCheck": "R0 termina em 0, a flag Z fica ligada e o programa para em 10 instruções: LOAD, e três voltas de SUB, JZ e JMP, mais o HALT. O PC termina em 4, o endereço do HALT.",
+      "tests": [
+        {
+          "name": "contador zerado no fim",
+          "expected": "R0 = 0"
+        },
+        {
+          "name": "flag zero ligada",
+          "expected": "Z = 1"
+        },
+        {
+          "name": "programa parado no HALT",
+          "expected": "halted"
+        },
+        {
+          "name": "PC parado no endereço do HALT",
+          "expected": "PC = 4"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "o-giro-fetch-decode-execute-e-o-contador-de-programa",
+      "goal": {
+        "pt": "Seguir o giro com o dedo: dizer o que o contador de programa faz em cada volta e por que o programa é dado como qualquer número.",
+        "en": "Follow the turn with a finger: say what the program counter does on every pass and why the program is data like any number."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de pipeline, de cache nem de sistema operacional sem avisar. Quero rodar um laço de contagem em uma CPU de 8 bits com quatro registradores e dezesseis palavras: mostre o estado de PC, R0 e da flag Z em cada passo, diga quantas voltas o desvio condicional faz e o que muda se eu trocar o imediato do LOAD.",
+        "en": "I have studied: {blocos}. Do not bring up pipelines, caches or operating systems without warning. I want to run a counting loop on an 8-bit CPU with four registers and sixteen words: show PC, R0 and the Z flag at every step, say how many turns the conditional jump makes and what changes if I replace the LOAD immediate."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que o contador de programa guarda o valor que está sendo somado, quando ele guarda o endereço da próxima instrução.",
+          "Contar as voltas do laço sem contar o salto incondicional, o que subestima os passos até o HALT.",
+          "Tratar a flag Z como resultado da soma, quando ela apenas registra se o último resultado deu zero."
+        ],
+        "en": [
+          "Saying the program counter holds the value being added, when it holds the address of the next instruction.",
+          "Counting loop turns without the unconditional jump, which underestimates the steps to HALT.",
+          "Treating the Z flag as the result of the addition, when it only records whether the last result was zero."
+        ]
+      },
+      "verifyCommand": "node -e \"let m=[['LOAD',3],['SUB',1],['JNZ',1],['HALT']],r=0,pc=0;while(true){const[o,x]=m[pc];if(o==='HALT')break;if(o==='LOAD')r=x;else if(o==='SUB')r-=x;else if(o==='JNZ'&&r!==0){pc=x;continue}pc++}console.log(r,pc)\""
+    }
   },
   "arquitetura": {
     "layer": 3,
     "kind": "mecanismo",
     "part": 1,
-    "era": "1945",
+    "asOf": "2026-12",
     "blackBoxesOpened": [
       "cache-memoria"
-    ]
+    ],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "era": "1967",
+      "before": {
+        "pt": "Até o fim dos anos 1960, comparar máquinas era comparar relógios. O anúncio trazia a frequência, a tabela trazia o tempo de uma soma e o comprador escolhia o número maior, sem perguntar quanto do programa era conta e quanto era espera pela memória.",
+        "en": "Until the late 1960s, comparing machines meant comparing clocks. The advertisement carried the frequency, the datasheet carried the time of one addition, and the buyer picked the larger number without asking how much of the program was arithmetic and how much was waiting on memory."
+      },
+      "pain": {
+        "pt": "A mesma rotina rodava em tempos que ninguém sabia explicar. O programador media o total e não conseguia apontar qual peça pagava a conta: se o acesso à memória, se a instrução, se a espera pelo disco. Sem separar as camadas, otimizar era trocar tudo e torcer.",
+        "en": "The same routine ran in times nobody could explain. The programmer measured the total and could not point at which part paid the bill: the memory access, the instruction or the wait for the disk. Without separating the layers, optimising meant changing everything and hoping."
+      },
+      "invention": {
+        "pt": "Amdahl publicou em 1967 a conta que separa promessa de plano, e o projeto do System/360 separou contrato de construção. Arquitetura virou o desenho do que o programa vê, com a hierarquia de memória tratada como parte do problema em vez de detalhe de implementação.",
+        "en": "Amdahl published in 1967 the arithmetic that separates a promise from a plan, and the System/360 project separated contract from construction. Architecture became the drawing of what the program sees, with the memory hierarchy treated as part of the problem rather than an implementation detail."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "A conta de Amdahl: o teto antes do ferro",
+        "en": "Amdahl's arithmetic: the ceiling before the hardware"
+      },
+      "prompt": {
+        "pt": "Implemente `amdahl(p, n)`, o ganho de um programa com fração paralelizável `p` em `n` núcleos, e `ceiling(p)`, o teto com núcleos infinitos. Complete `coresFor(p, alvo)`, que devolve o menor número de núcleos que atinge o alvo, e `totalTime(base, p, n)`, o tempo final a partir do tempo serial. O objetivo é sentir por que 64 vezes mais ferro não dobra o ganho quando sobram 5% de código serial.",
+        "en": "Implement `amdahl(p, n)`, the gain of a program with parallel fraction `p` on `n` cores, and `ceiling(p)`, the ceiling with infinite cores. Complete `coresFor(p, target)`, which returns the smallest number of cores that reaches the target, and `totalTime(base, p, n)`, the final time from the serial time. The goal is to feel why 64 times more hardware does not double the gain when 5% of the code stays serial."
+      },
+      "starterCode": "// amdahl.js: a fração que resiste manda no teto\nfunction amdahl(p, n) {\n  // 1 / ((1 - p) + p / n)\n}\n\nfunction ceiling(p) {\n  // com n tendendo ao infinito, o termo p / n some\n}\n\n// menor número inteiro de núcleos que alcança o alvo\nfunction coresFor(p, target) {\n  // suba um núcleo por vez até amdahl(p, n) >= target\n}\n\n// tempo final a partir do tempo serial base\nfunction totalTime(base, p, n) {\n  // base * ((1 - p) + p / n)\n}\n",
+      "solutionCheck": "`amdahl(0.95, 4)` dá 3,48 e `ceiling(0.95)` dá 20: o teto é 1 dividido pela fração serial. `coresFor(0.5, 1.9)` devolve 19, porque metade serial nunca chega a 2 vezes, e `totalTime(100, 0.5, 4)` devolve 62,5.",
+      "tests": [
+        {
+          "name": "quatro núcleos com 95% paralelo",
+          "input": "Math.round(amdahl(0.95, 4) * 100)",
+          "expected": "348"
+        },
+        {
+          "name": "teto com metade serial",
+          "input": "ceiling(0.5)",
+          "expected": "2"
+        },
+        {
+          "name": "teto com 5% serial",
+          "input": "Math.round(ceiling(0.95) * 10)",
+          "expected": "200"
+        },
+        {
+          "name": "núcleos para chegar a 1,9 vez",
+          "input": "coresFor(0.5, 1.9)",
+          "expected": "19"
+        },
+        {
+          "name": "tempo final com quatro núcleos",
+          "input": "totalTime(100, 0.5, 4)",
+          "expected": "62.5"
+        },
+        {
+          "name": "1024 núcleos ainda abaixo do teto",
+          "input": "amdahl(0.95, 1024) < ceiling(0.95)",
+          "expected": "true"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "lei-de-amdahl-e-hierarquia-de-memoria",
+      "goal": {
+        "pt": "Medir antes de opinar: dizer onde o tempo do programa vai e qual fração é serial, em vez de culpar o relógio.",
+        "en": "Measure before opining: say where the program's time goes and which fraction is serial, instead of blaming the clock."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de GPU, de cloud nem de linguagem de alto nível sem avisar. Quero aplicar a lei de Amdahl a um programa com 95% paralelizável: calcule o ganho com 2, 4, 16 e 1024 núcleos, diga o teto e explique por que 64 vezes mais ferro não dobra o ganho. Depois me peça para classificar uma lentidão real em falta de cache, hazard de pipeline ou fração serial.",
+        "en": "I have studied: {blocos}. Do not bring up GPUs, cloud or high-level languages without warning. I want to apply Amdahl's law to a program that is 95% parallelisable: work out the gain with 2, 4, 16 and 1024 cores, state the ceiling and explain why 64 times more hardware does not double the gain. Then ask me to classify a real slowdown as a cache miss, a pipeline hazard or a serial fraction."
+      },
+      "pitfalls": {
+        "pt": [
+          "Citar a lei de Amdahl de memória e errar o teto, esquecendo que ele é 1 dividido pela fração serial.",
+          "Comparar dois processadores pelo gigahertz e supor que o mesmo relógio entrega o mesmo trabalho por ciclo.",
+          "Tratar cache como otimização opcional, quando a hierarquia de memória é parte do desenho."
+        ],
+        "en": [
+          "Reciting Amdahl's law from memory and getting the ceiling wrong, forgetting it is 1 divided by the serial fraction.",
+          "Comparing two processors by gigahertz and assuming the same clock delivers the same work per cycle.",
+          "Treating cache as an optional optimisation, when the memory hierarchy is part of the design."
+        ]
+      },
+      "verifyCommand": "node -e \"const a=(p,n)=>1/((1-p)+p/n);console.log([2,4,16,1024].map(n=>a(0.95,n).toFixed(2)).join(' '),(1/0.05).toFixed(1))\""
+    }
   },
   "conjunto-instrucoes-isa": {
     "layer": 3,
     "kind": "teoria",
     "part": 1,
-    "era": "1964"
+    "era": "1964",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1960",
+      "before": {
+        "pt": "Cada computador tinha o seu próprio vocabulário. O programa escrito para um modelo era refeito quando a empresa trocava de máquina, e o cliente ficava preso ao fornecedor tanto pelo preço quanto pela biblioteca que já tinha.",
+        "en": "Every computer had its own vocabulary. A program written for one model was rewritten when the company changed machines, and the customer stayed tied to the vendor both by price and by the library already built."
+      },
+      "pain": {
+        "pt": "A migração custava o programa inteiro. O departamento de cálculo reescrevia rotinas, retreinava gente e descobria as diferenças no meio da conversão, quando uma instrução não tinha equivalente na máquina nova.",
+        "en": "Migration cost the whole program. The computing department rewrote routines, retrained people and discovered the differences halfway through the conversion, when an instruction had no equivalent on the new machine."
+      },
+      "invention": {
+        "pt": "O System/360, de 1964, separou uma família de máquinas por um conjunto de instruções comum, com modelos baratos e caros obedecendo ao mesmo contrato. A ISA virou o documento que o compilador lê e o hardware promete, e a compatibilidade passou a ser um produto.",
+        "en": "The System/360 of 1964 split a family of machines by a shared instruction set, with cheap and expensive models obeying the same contract. The ISA became the document the compiler reads and the hardware promises, and compatibility became a product."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "isa-e-contrato-entre-software-e-hardware",
+      "goal": {
+        "pt": "Ler a ISA como contrato: separar o que o software pede do que a construção faz para cumprir o pedido.",
+        "en": "Read the ISA as a contract: separate what the software asks from what the construction does to fulfil it."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de microarquitetura nem de pipeline sem avisar. Quero desmontar uma instrução de 32 bits nos seus campos e dizer, campo por campo, qual informação o compilador escreveu e qual o hardware apenas obedece. Depois me pergunte por que o mesmo programa roda em duas máquinas de preços diferentes e não roda em outra família.",
+        "en": "I have studied: {blocos}. Do not bring up microarchitecture or pipelines without warning. I want to take a 32-bit instruction apart into its fields and say, field by field, which information the compiler wrote and which the hardware merely obeys. Then ask me why the same program runs on two machines of different prices and does not run on another family."
+      },
+      "pitfalls": {
+        "pt": [
+          "Tratar ISA e microarquitetura como sinônimos, quando a primeira é contrato e a segunda é construção.",
+          "Contar as instruções de um programa sem verificar quantos campos a codificação gasta por operação.",
+          "Achar que compatibilidade binária garante o mesmo desempenho, quando ela garante apenas o mesmo comportamento."
+        ],
+        "en": [
+          "Treating ISA and microarchitecture as synonyms, when the first is contract and the second is construction.",
+          "Counting a program's instructions without checking how many fields the encoding spends per operation.",
+          "Believing binary compatibility guarantees the same performance, when it only guarantees the same behaviour."
+        ]
+      },
+      "verifyCommand": "node -e \"const i=0x00510093;console.log(i&0x7f,(i>>7)&31,(i>>15)&31,(i>>20)&4095)\""
+    }
   },
   "microarquitetura-intro": {
     "layer": 4,
     "kind": "mecanismo",
-    "part": 1
+    "part": 1,
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1951",
+      "before": {
+        "pt": "Nos primeiros computadores, contrato e construção eram a mesma coisa: mudar a ordem das etapas significava refazer o painel de controle. Não havia onde declarar a instrução sem já decidir como ela seria executada.",
+        "en": "In the first computers, contract and construction were the same thing: changing the order of the stages meant rebuilding the control panel. There was nowhere to declare the instruction without already deciding how it would be executed."
+      },
+      "pain": {
+        "pt": "Cada família exigia um projeto elétrico novo, e a mesma instrução custava tempos diferentes em modelos vizinhos. O cliente comprava o programa e a velocidade vinha junto, sem separação entre o que o software pedia e o que o hardware fazia.",
+        "en": "Every family demanded a new electrical design, and the same instruction cost different times on neighbouring models. The customer bought the program and the speed came with it, with no separation between what the software asked and what the hardware did."
+      },
+      "invention": {
+        "pt": "Wilkes propôs em 1951 a microprogramação: uma camada de microinstruções realiza a instrução visível, e a construção passa a ser um programa de baixo nível. A microarquitetura nasceu como o lugar onde o contrato é cumprido, e o mesmo conjunto de instruções pôde ter implementações caras e baratas.",
+        "en": "Wilkes proposed microprogramming in 1951: a layer of microinstructions carries out the visible instruction, and construction becomes a low-level program. Microarchitecture was born as the place where the contract is fulfilled, and the same instruction set could have expensive and cheap implementations."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Single-cycle contra pipeline: duas construções, a mesma ISA",
+        "en": "Single-cycle versus pipeline: two constructions, one ISA"
+      },
+      "prompt": {
+        "pt": "Implemente `singleCycle(n, nsPorInstrucao)`, o tempo de `n` instruções no desenho que atravessa o caminho inteiro, e `pipeline(n, etapas, nsPorEtapa)`, o tempo no desenho em que uma instrução nova entra a cada pulso. Complete `speedup(...)` e `ipc(n, ciclos)`. A conta mostra por que o mesmo contrato pode ter duas construções com tempos diferentes, e por que o ganho depende do tamanho do programa.",
+        "en": "Implement `singleCycle(n, nsPerInstruction)`, the time of `n` instructions in the design that crosses the whole path, and `pipeline(n, stages, nsPerStage)`, the time in the design where a new instruction enters on every pulse. Complete `speedup(...)` and `ipc(n, cycles)`. The arithmetic shows why the same contract can have two constructions with different times, and why the gain depends on the size of the program."
+      },
+      "starterCode": "// datapath.js: o mesmo caminho, dois desenhos\nfunction singleCycle(n, nsPorInstrucao) {\n  // n instruções, cada uma com o caminho inteiro\n}\n\nfunction pipeline(n, etapas, nsPorEtapa) {\n  // (etapas + n - 1) pulsos, um por etapa ocupada\n}\n\nfunction speedup(n, nsPorInstrucao, etapas, nsPorEtapa) {\n  // singleCycle dividido por pipeline\n}\n\nfunction ipc(n, ciclos) {\n  // instruções concluídas por ciclo\n}\n",
+      "solutionCheck": "`singleCycle(1000, 10)` dá 10.000 ns e `pipeline(1000, 5, 2)` dá 2.008 ns, ganho de 4,98 vezes. Com cinco instruções o pipeline gasta 18 ns contra 50 ns, ganho de 2,78, porque metade do tempo é enchimento. O IPC de mil instruções em 1.004 ciclos é 0,996.",
+      "tests": [
+        {
+          "name": "mil instruções no single-cycle",
+          "input": "singleCycle(1000, 10)",
+          "expected": "10000"
+        },
+        {
+          "name": "mil instruções no pipeline",
+          "input": "pipeline(1000, 5, 2)",
+          "expected": "2008"
+        },
+        {
+          "name": "ganho em mil instruções",
+          "input": "Math.round(speedup(1000, 10, 5, 2) * 100)",
+          "expected": "498"
+        },
+        {
+          "name": "cinco instruções pagam o enchimento",
+          "input": "Math.round(speedup(5, 10, 5, 2) * 100)",
+          "expected": "278"
+        },
+        {
+          "name": "IPC de mil instruções",
+          "input": "Math.round(ipc(1000, 1004) * 1000)",
+          "expected": "996"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "datapath-single-cycle-e-a-conta-do-pipeline",
+      "goal": {
+        "pt": "Separar contrato de construção e fazer a conta que mostra por que dividir o caminho em etapas vence sem mudar uma peça.",
+        "en": "Separate contract from construction and do the arithmetic that shows why splitting the path into stages wins without changing a single part."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de pipeline superescalar nem de predição de desvios sem avisar. Quero o datapath single-cycle e o de cinco estágios lado a lado: calcule o tempo de mil instruções nos dois, diga o ganho e explique o que acontece quando o programa tem só cinco instruções. Depois me peça o IPC de cada desenho.",
+        "en": "I have studied: {blocos}. Do not bring up superscalar pipelines or branch prediction without warning. I want the single-cycle datapath and the five-stage one side by side: work out the time of a thousand instructions in both, state the gain and explain what happens when the program has only five instructions. Then ask me for the IPC of each design."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que o pipeline de cinco estágios é cinco vezes mais rápido em qualquer programa, ignorando o enchimento.",
+          "Comparar desenhos pelo número de etapas sem olhar o tempo de cada etapa.",
+          "Calcular IPC como estágios por ciclo, quando IPC é instruções concluídas por ciclo."
+        ],
+        "en": [
+          "Saying a five-stage pipeline is five times faster on any program, ignoring the fill.",
+          "Comparing designs by the number of stages without looking at the time of each stage.",
+          "Computing IPC as stages per cycle, when IPC is instructions retired per cycle."
+        ]
+      },
+      "verifyCommand": "node -e \"const t1=1000*10,t2=(5+1000-1)*2;console.log(t1,t2,(t1/t2).toFixed(2))\""
+    }
   },
   "pipeline-paralelismo": {
     "layer": 4,
     "kind": "mecanismo",
     "part": 1,
-    "era": "1961",
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
     "blackBoxesPaid": [
       "pipeline-cpu"
-    ]
+    ],
+    "predecessor": {
+      "era": "1961",
+      "before": {
+        "pt": "Uma instrução por vez, do começo ao fim. O relógio tinha de caber no caminho mais longo, e as unidades ficavam paradas esperando a etapa anterior terminar: o somador ocioso enquanto a memória lia, a memória ociosa enquanto a ULA somava.",
+        "en": "One instruction at a time, start to finish. The clock had to fit the longest path, and the units sat idle waiting for the previous stage: the adder idle while memory read, memory idle while the ALU added."
+      },
+      "pain": {
+        "pt": "A máquina era pequena demais para o programa grande. Cada estágio esperava o anterior, o tempo total era a soma dos estágios e nenhum deles ficava ocupado o tempo inteiro.",
+        "en": "The machine was too small for the big program. Each stage waited for the previous one, total time was the sum of the stages and none of them stayed busy the whole time."
+      },
+      "invention": {
+        "pt": "O IBM Stretch, de 1961, e o CDC 6600, de 1964, sobrepuseram etapas e instruções, com o placar decidindo quem podia avançar. O pipeline trocou a soma dos estágios pela soma mais o enchimento, e a conta passou a depender de hazards em vez de só do relógio.",
+        "en": "The IBM Stretch of 1961 and the CDC 6600 of 1964 overlapped stages and instructions, with the scoreboard deciding who could advance. Pipelining replaced the sum of stages with the sum plus the fill, and the arithmetic started to depend on hazards instead of only on the clock."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Ciclos, stalls e o teto de Amdahl",
+        "en": "Cycles, stalls and Amdahl's ceiling"
+      },
+      "prompt": {
+        "pt": "Implemente `pipelineCycles(n, etapas, stalls)`, os ciclos de `n` instruções num pipeline com `stalls` ciclos extras, e `ipc(n, ciclos)`. Complete `stallsFor(n, dependenciaCada, penalidade)`, que conta os engasgos de uma dependência a cada `dependenciaCada` instruções, e `amdahl(fracao, nucleos)`. Com as quatro funções você separa o engasgo do cano do teto imposto pela fração serial.",
+        "en": "Implement `pipelineCycles(n, stages, stalls)`, the cycles of `n` instructions in a pipeline with `stalls` extra cycles, and `ipc(n, cycles)`. Complete `stallsFor(n, dependencyEvery, penalty)`, which counts the hiccups of a dependency every `dependencyEvery` instructions, and `amdahl(fraction, cores)`. With the four functions you separate the pipe hiccup from the ceiling imposed by the serial fraction."
+      },
+      "starterCode": "// pipe.js: o cano cheio, o engasgo e o teto\nfunction pipelineCycles(n, etapas, stalls) {\n  // (etapas + n - 1) + stalls\n}\n\nfunction ipc(n, ciclos) {\n  // instruções por ciclo\n}\n\nfunction stallsFor(n, dependenciaCada, penalidade) {\n  // quantas vezes a dependência aparece antes da última instrução\n}\n\nfunction amdahl(fracao, nucleos) {\n  // 1 / ((1 - fracao) + fracao / nucleos)\n}\n",
+      "solutionCheck": "`pipelineCycles(100, 5, 0)` dá 104 ciclos e com 20 stalls dá 124, IPC de 0,81. `stallsFor(100, 10, 2)` devolve 18, porque nove dependências aparecem antes da última instrução. A fração serial de 10% trava dezesseis núcleos em 6,4 vezes, e 50% trava em 1,88.",
+      "tests": [
+        {
+          "name": "cem instruções sem engasgo",
+          "input": "pipelineCycles(100, 5, 0)",
+          "expected": "104"
+        },
+        {
+          "name": "cem instruções com vinte ciclos perdidos",
+          "input": "pipelineCycles(100, 5, 20)",
+          "expected": "124"
+        },
+        {
+          "name": "IPC com o engasgo",
+          "input": "Math.round(ipc(100, 124) * 100)",
+          "expected": "81"
+        },
+        {
+          "name": "dependência a cada dez instruções",
+          "input": "stallsFor(100, 10, 2)",
+          "expected": "18"
+        },
+        {
+          "name": "dezesseis núcleos com 10% serial",
+          "input": "Math.round(amdahl(0.9, 16) * 100)",
+          "expected": "640"
+        },
+        {
+          "name": "dezesseis núcleos com metade serial",
+          "input": "Math.round(amdahl(0.5, 16) * 100)",
+          "expected": "188"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "pipeline-hazards-e-a-fracao-serial",
+      "goal": {
+        "pt": "Contar ciclos com hazard e com fração serial, para saber quando paralelizar paga e quando só aquece a máquina.",
+        "en": "Count cycles with hazards and with a serial fraction, to know when parallelising pays and when it only heats the machine."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de GPU nem de cluster sem avisar. Quero um pipeline de cinco estágios com e sem stalls: calcule os ciclos de cem instruções nos dois casos, o IPC e o ganho. Depois me faça a conta de Amdahl para a fração que não divide e diga qual dos dois remédios atacar primeiro.",
+        "en": "I have studied: {blocos}. Do not bring up GPUs or clusters without warning. I want a five-stage pipeline with and without stalls: work out the cycles for a hundred instructions in both cases, the IPC and the gain. Then have me do the Amdahl arithmetic for the fraction that will not divide and say which of the two remedies to attack first."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que cinco estágios cheios entregam cinco instruções por ciclo, esquecendo as dependências.",
+          "Medir speedup contra núcleos e chamar de ganho o que é apenas ocupação do ferro.",
+          "Ignorar a fração serial e prometer escala linear para qualquer programa."
+        ],
+        "en": [
+          "Claiming five full stages deliver five instructions per cycle, forgetting dependencies.",
+          "Measuring speedup against cores and calling it a gain when it is only hardware occupancy.",
+          "Ignoring the serial fraction and promising linear scaling for any program."
+        ]
+      },
+      "verifyCommand": "node -e \"const s=(n,f)=>1/(f+(1-f)/n);console.log([1,2,4,8,16].map(n=>s(n,0.1).toFixed(2)).join(' '))\""
+    }
   },
   "memoria-cache": {
     "layer": 4,
     "kind": "mecanismo",
     "part": 1,
-    "era": "1965",
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
     "blackBoxesPaid": [
       "cache-memoria"
-    ]
+    ],
+    "predecessor": {
+      "era": "1968",
+      "before": {
+        "pt": "A memória principal atendia um pedido por vez, com latência de dezenas de ciclos, e o processador esperava. A saída era comprar memória mais rápida, que custava mais por bit e aquecia mais.",
+        "en": "Main memory served one request at a time, with a latency of dozens of cycles, and the processor waited. The way out was to buy faster memory, which cost more per bit and ran hotter."
+      },
+      "pain": {
+        "pt": "O processador rápido ficava parado a maior parte do tempo. A conta não fechava: subir o relógio só aumentava o número de ciclos ociosos esperando a memória, e nenhum programa escapava da espera.",
+        "en": "The fast processor sat idle most of the time. The arithmetic did not close: raising the clock only increased the idle cycles spent waiting on memory, and no program escaped the wait."
+      },
+      "invention": {
+        "pt": "Wilkes propôs em 1965 a memória cache, e o System/360 Model 85 a levou ao produto em 1968: uma memória pequena e rápida entre o processador e a RAM, preenchida por linhas inteiras. O ganho veio da localidade, e a pergunta virou qual padrão de acesso cabe numa linha.",
+        "en": "Wilkes proposed the cache memory in 1965, and the System/360 Model 85 brought it to market in 1968: a small fast memory between the processor and RAM, filled by whole lines. The gain came from locality, and the question became which access pattern fits in a line."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Cache direto: linha, conflito e a conta das faltas",
+        "en": "Direct-mapped cache: line, conflict and the miss count"
+      },
+      "prompt": {
+        "pt": "Implemente `directMapped(acessos, linhas, palavrasPorLinha)`, uma cache direta que devolve `{ hits, misses }`, e os geradores `rowWalk(n)` e `columnWalk(n)`, que listam os endereços de uma matriz `n` por `n` percorrida por linha e por coluna. O objetivo é contar linhas, não elementos, e ver o conflito aparecer quando o passeio por coluna reaproveita o mesmo slot.",
+        "en": "Implement `directMapped(accesses, lines, wordsPerLine)`, a direct-mapped cache returning `{ hits, misses }`, and the generators `rowWalk(n)` and `columnWalk(n)`, which list the addresses of an `n` by `n` matrix walked by row and by column. The goal is to count lines, not elements, and to see the conflict appear when the column walk reuses the same slot."
+      },
+      "starterCode": "// cache.js: uma linha, um slot, uma conta de faltas\nfunction directMapped(acessos, linhas, palavrasPorLinha) {\n  const slots = new Array(linhas).fill(null);\n  let hits = 0;\n  let misses = 0;\n  // para cada endereço: linha = piso(endereço / palavrasPorLinha)\n  // slot = linha % linhas, etiqueta = piso(linha / linhas)\n  return { hits, misses };\n}\n\nfunction rowWalk(n) {\n  // endereços na ordem em que a memória guarda a matriz\n}\n\nfunction columnWalk(n) {\n  // os mesmos endereços, uma coluna por vez\n}\n",
+      "solutionCheck": "Com oito palavras por linha, oito acessos contíguos pagam uma falta só. Com quatro linhas de cache e dois endereços separados por 32, cada um cai no mesmo slot e expulsa o outro. Numa matriz 4 por 4 com duas palavras por linha e duas linhas de cache, o passeio por linha paga 8 faltas e o por coluna paga 16, com o mesmo trabalho.",
+      "tests": [
+        {
+          "name": "oito vizinhos cabem numa linha",
+          "input": "directMapped([0,1,2,3,4,5,6,7], 64, 8).misses",
+          "expected": "1"
+        },
+        {
+          "name": "dois endereços no mesmo slot",
+          "input": "directMapped([0,32,64,32], 4, 8).misses",
+          "expected": "4"
+        },
+        {
+          "name": "passeio por linha devolve os endereços em ordem",
+          "input": "rowWalk(2).join(',')",
+          "expected": "\"0,1,2,3\""
+        },
+        {
+          "name": "passeio por coluna pula de linha",
+          "input": "columnWalk(2).join(',')",
+          "expected": "\"0,2,1,3\""
+        },
+        {
+          "name": "faltas do passeio por linha",
+          "input": "directMapped(rowWalk(4), 2, 2).misses",
+          "expected": "8"
+        },
+        {
+          "name": "faltas do passeio por coluna",
+          "input": "directMapped(columnWalk(4), 2, 2).misses",
+          "expected": "16"
+        },
+        {
+          "name": "acertos do passeio por linha",
+          "input": "directMapped(rowWalk(4), 2, 2).hits",
+          "expected": "8"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "localidade-e-a-conta-das-linhas-de-cache",
+      "goal": {
+        "pt": "Contar linhas em vez de elementos e explicar por que o mesmo laço muda de tempo só pela ordem do acesso.",
+        "en": "Count lines instead of elements and explain why the same loop changes speed only through access order."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de memória virtual nem de TLB sem avisar. Quero uma matriz de 2000 por 2000 percorrida por linha e por coluna: conte as linhas de cache de 64 bytes em cada passeio, diga quantas faltas cada um paga e por que a razão aparece só quando a matriz não cabe no L3. Depois me pergunte o que muda num vetor de 200 elementos.",
+        "en": "I have studied: {blocos}. Do not bring up virtual memory or the TLB without warning. I want a 2000 by 2000 matrix walked by row and by column: count the 64-byte cache lines in each pass, say how many misses each pays and why the ratio only appears once the matrix does not fit in L3. Then ask me what changes for a 200-element vector."
+      },
+      "pitfalls": {
+        "pt": [
+          "Chamar o passeio por coluna de algoritmo pior, quando o trabalho é o mesmo e só o padrão de acesso muda.",
+          "Contar elementos em vez de linhas e concluir que uma linha de 64 bytes serve um único valor.",
+          "Medir com uma matriz pequena e concluir que cache não faz diferença."
+        ],
+        "en": [
+          "Calling the column walk a worse algorithm, when the work is the same and only the access pattern changes.",
+          "Counting elements instead of lines and concluding a 64-byte line serves a single value.",
+          "Measuring with a small matrix and concluding the cache makes no difference."
+        ]
+      },
+      "verifyCommand": "node -e \"const l=(4e6/8),c=4e6;console.log(l,c,c/l)\""
+    }
   },
   "assembly-riscv": {
     "layer": 4,
@@ -1932,7 +2382,82 @@
   "boot-kernel": {
     "layer": 3,
     "kind": "mecanismo",
-    "part": 1
+    "part": 1,
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1956",
+      "before": {
+        "pt": "Ligar a máquina era trabalho de operador. Ele montava o painel, carregava o primeiro cartão ou a fita com os dados e apertava o botão de carga; sem alguém ali, o computador não saía do lugar.",
+        "en": "Starting the machine was the operator's job. He set the panel, loaded the first card or the tape with the data and pressed the load button; without someone there, the computer did not move."
+      },
+      "pain": {
+        "pt": "Cada execução pagava o mesmo pedágio humano. O tempo de máquina era caro e a fila dependia de quem sabia carregar o programa, então a noite inteira podia render uma única conta.",
+        "en": "Every run paid the same human toll. Machine time was expensive and the queue depended on whoever knew how to load the program, so a whole night could produce a single calculation."
+      },
+      "invention": {
+        "pt": "O carregador de bootstrap do GM-NAA I/O, em 1956, colocou no hardware a primeira leitura e deixou o resto do carregamento por conta do software. Dali nasceram o monitor residente e, depois, o kernel: a máquina passou a acordar sozinha e a entregar o controle a um programa.",
+        "en": "The GM-NAA I/O bootstrap loader of 1956 put the first read into the hardware and left the rest of the loading to software. From there came the resident monitor and, later, the kernel: the machine began to wake up on its own and hand control to a program."
+      }
+    },
+    "rebuild": {
+      "runtime": "cpu-sim",
+      "title": {
+        "pt": "A cadeia do boot em três estágios",
+        "en": "The boot chain in three stages"
+      },
+      "prompt": {
+        "pt": "O firmware já confere o hardware e salta para o carregador. Complete o carregador, que deixa o número 2 em R1 e passa o controle ao kernel, e o kernel, que deixa 3 em R2 e para. O objetivo é ver que cada estágio entrega o controle ao seguinte por um salto, e que a máquina só chega ao login porque alguém carregou o próximo programa antes de sair de cena.",
+        "en": "The firmware already checks the hardware and jumps to the loader. Complete the loader, which leaves the number 2 in R1 and hands control to the kernel, and the kernel, which leaves 3 in R2 and stops. The goal is to see that each stage hands control to the next through a jump, and that the machine only reaches the login because someone loaded the next program before leaving the scene."
+      },
+      "starterCode": "; firmware: confere o hardware e chama o carregador\nLOAD R0, #1\nJMP boot\nboot:\n; TODO: deixe 2 em R1 e salte para o kernel\nHALT\nkernel:\n; TODO: deixe 3 em R2 e pare com HALT\nHALT\n",
+      "solutionCheck": "R0 fica em 1, R1 em 2 e R2 em 3, e o PC para em 5, o endereço do último HALT. O programa inteiro gasta seis instruções, e nenhuma delas existe no disco: o carregador já estava na memória quando o firmware saltou.",
+      "tests": [
+        {
+          "name": "firmware deixou o teste em R0",
+          "expected": "R0 = 1"
+        },
+        {
+          "name": "carregador deixou o kernel em R1",
+          "expected": "R1 = 2"
+        },
+        {
+          "name": "kernel acordou o primeiro processo em R2",
+          "expected": "R2 = 3"
+        },
+        {
+          "name": "máquina parada no último HALT",
+          "expected": "halted"
+        },
+        {
+          "name": "PC no endereço do HALT final",
+          "expected": "PC = 5"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "bootstrap-e-a-fronteira-do-kernel",
+      "goal": {
+        "pt": "Seguir a cadeia do botão ao login: firmware, carregador, kernel e o primeiro processo, cada um entregando o controle ao seguinte.",
+        "en": "Follow the chain from button to login: firmware, loader, kernel and the first process, each handing control to the next."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de contêiner, de cloud nem de systemd sem avisar. Quero a cadeia do boot em quatro estágios, com o que cada um confia no anterior, e a conta do systemd-analyze somando firmware, carregador, kernel e espaço de usuário. Depois me peça para diagnosticar uma máquina que não liga, degrau por degrau.",
+        "en": "I have studied: {blocos}. Do not bring up containers, cloud or systemd without warning. I want the boot chain in four stages, with what each one trusts from the previous, and the systemd-analyze arithmetic adding firmware, loader, kernel and user space. Then ask me to diagnose a machine that will not start, one step at a time."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que o kernel carrega o firmware, quando a ordem é firmware, carregador e só então kernel.",
+          "Chamar o menu do carregador de kernel, o que faz procurar o defeito no lugar errado.",
+          "Somar as parcelas do boot sem conferir o total, aceitando uma conta que não fecha."
+        ],
+        "en": [
+          "Saying the kernel loads the firmware, when the order is firmware, loader and only then kernel.",
+          "Calling the loader menu the kernel, which sends the search for the fault to the wrong place.",
+          "Adding the boot parcels without checking the total, accepting arithmetic that does not close."
+        ]
+      },
+      "verifyCommand": "node -e \"const p=[4.2,1.1,2.3,5.6];console.log(p.reduce((a,b)=>a+b,0).toFixed(1))\""
+    }
   },
   "chamadas-sistema": {
     "layer": 5,
@@ -6978,6 +7503,510 @@
         ]
       },
       "verifyCommand": "node -e \"eval(require('fs').readFileSync('float.js','utf8'));console.log(encode32(1),decode32('01000001001000000000000000000000'),classify('01111111110000000000000000000000'),nearlyEqual(0.1+0.2,0.3,1e-9))\""
+    }
+  },
+  "von-neumann-edsac": {
+    "layer": 3,
+    "kind": "ideia",
+    "part": 1,
+    "era": "1945",
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Até 1945, programar era montar uma máquina diferente a cada problema. No ENIAC, o programa vivia na posição de milhares de chaves e na rede de cabos que ligava os acumuladores, e cada novo cálculo exigia que alguém lesse uma tabela de ligações e refizesse o painel.",
+        "en": "Until 1945, programming meant assembling a different machine for every problem. On the ENIAC the program lived in the position of thousands of switches and in the patch cables that connected the accumulators, and every new calculation required someone to read a wiring table and rebuild the panel."
+      },
+      "pain": {
+        "pt": "A dor era de tempo e de pessoas. Trocar de problema podia levar dias, o painel só era confiável nas mãos de quem o havia montado e o conhecimento ficava preso àquela sala. A máquina era rápida em somar e lenta em mudar de assunto, que é o oposto do que um laboratório de cálculo precisa.",
+        "en": "The pain was time and people. Changing the problem could take days, the panel was reliable only in the hands of whoever had wired it and the knowledge stayed locked to that room. The machine was fast at adding and slow at changing the subject, the opposite of what a computing laboratory needs."
+      },
+      "invention": {
+        "pt": "O programa armazenado trocou o painel pela memória. Se as instruções são números como os dados, então programar é escrever uma fita, e a mesma máquina resolve problemas diferentes sem ser recabada. O relatório de 1945 descreveu essa máquina, o EDSAC a colocou em serviço em 1949 e o preço foi um caminho único entre processador e memória.",
+        "en": "The stored program traded the panel for memory. If instructions are numbers just like data, then programming means writing a tape, and the same machine solves different problems without being rewired. The 1945 report described that machine, EDSAC put it into service in 1949 and the price was a single path between processor and memory."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Uma máquina de 16 palavras: programa e dados no mesmo array",
+        "en": "A 16-word machine: program and data in the same array"
+      },
+      "prompt": {
+        "pt": "Complete `encode(op, arg)` e `decode(word)`, que gravam um opcode de 4 bits ao lado de um operando de 4 bits, e `build(program, data)`, que copia as duas coisas para o mesmo array de 16 posições. Depois feche o laço de `run(memory)`: buscar a palavra em `pc`, decodificar, executar e avançar. O programa `SUM` soma os dados que moram nos endereços 5 e 6 e grava o total em 7, sem nenhuma separação entre código e dados.",
+        "en": "Complete `encode(op, arg)` and `decode(word)`, which pack a 4-bit opcode next to a 4-bit operand, and `build(program, data)`, which copies both into the same 16-slot array. Then close the loop in `run(memory)`: fetch the word at `pc`, decode, execute and advance. The `SUM` program adds the data living at addresses 5 and 6 and stores the total at 7, with no separation between code and data."
+      },
+      "starterCode": "// vm.js: programa e dados dividem o mesmo array de 16 palavras\nconst OPS = { LOAD: 0, STORE: 1, ADD: 2, SUB: 3, JMP: 4, JZ: 5, LOADI: 6, HALT: 7 };\nconst NAMES = ['LOAD', 'STORE', 'ADD', 'SUB', 'JMP', 'JZ', 'LOADI', 'HALT'];\n\n// uma palavra = 4 bits de opcode + 4 bits de operando\nfunction encode(op, arg = 0) {\n  // desloque o opcode para a esquerda e encaixe o operando nos 4 bits baixos\n}\n\nfunction decode(word) {\n  // devolva { op, arg } a partir da mesma divisão de bits\n}\n\nfunction build(program, data = {}) {\n  const memory = new Array(16).fill(0);\n  // o programa entra a partir do endereço 0; os dados entram nos endereços pedidos\n  return memory;\n}\n\n// buscar, decodificar, executar: um passo por instrução\nfunction run(memory, limit = 64) {\n  const ram = memory.slice();\n  let pc = 0;\n  let acc = 0;\n  let steps = 0;\n  let halted = false;\n  const trace = [];\n  while (!halted && steps < limit) {\n    const { op, arg } = decode(ram[pc]);\n    trace.push(`PC=${pc} ${op} ${arg} ACC=${acc}`);\n    // LOAD, STORE, ADD, SUB, JMP, JZ, LOADI e HALT mudam acc, ram ou pc\n    pc += 1;\n    steps += 1;\n  }\n  return { acc, pc, steps, halted, memory: ram, trace };\n}\n\nconst SUM = build(\n  [encode('LOADI', 0), encode('ADD', 5), encode('ADD', 6), encode('STORE', 7), encode('HALT')],\n  { 5: 5, 6: 7 }\n);\n\n// 12 dividido por 3, por subtrações sucessivas: o quociente fica em M[12]\nconst DIVIDE = build(\n  [\n    encode('LOADI', 0),\n    encode('STORE', 12),\n    encode('LOAD', 13),\n    encode('JZ', 10),\n    encode('SUB', 14),\n    encode('STORE', 13),\n    encode('LOAD', 12),\n    encode('ADD', 15),\n    encode('STORE', 12),\n    encode('JMP', 2),\n    encode('LOAD', 12),\n    encode('HALT')\n  ],\n  { 12: 0, 13: 12, 14: 3, 15: 1 }\n);\n\nconst OVERWRITE = build([encode('LOADI', 7), encode('STORE', 3), encode('HALT'), encode('HALT')]);\n",
+      "solutionCheck": "`run(SUM).memory[7]` devolve 12 e `run(SUM).steps` devolve 5, porque cada linha é uma volta do ciclo. `run(DIVIDE)` chega ao quociente 4 com 38 passos e `run(OVERWRITE).memory[3]` mostra 7: a instrução que estava no endereço 3 foi sobrescrita por um STORE, que é exatamente o que a memória única permite e o que ela cobra.",
+      "tests": [
+        {
+          "name": "codificar um imediato",
+          "input": "encode('LOADI', 7)",
+          "expected": "103"
+        },
+        {
+          "name": "decodificar a mesma palavra",
+          "input": "decode(103)",
+          "expected": "{\"op\":\"LOADI\",\"arg\":7}"
+        },
+        {
+          "name": "soma dos dados na memória",
+          "input": "run(SUM).acc",
+          "expected": "12"
+        },
+        {
+          "name": "total gravado no endereço 7",
+          "input": "run(SUM).memory[7]",
+          "expected": "12"
+        },
+        {
+          "name": "cinco voltas do ciclo",
+          "input": "run(SUM).steps",
+          "expected": "5"
+        },
+        {
+          "name": "programa que parou",
+          "input": "run(SUM).halted",
+          "expected": "true"
+        },
+        {
+          "name": "quociente da divisão",
+          "input": "run(DIVIDE).memory[12]",
+          "expected": "4"
+        },
+        {
+          "name": "passos da divisão",
+          "input": "run(DIVIDE).steps",
+          "expected": "38"
+        },
+        {
+          "name": "instrução sobrescrita",
+          "input": "run(OVERWRITE).memory[3]",
+          "expected": "7"
+        },
+        {
+          "name": "dado no fim da memória",
+          "input": "build([encode('HALT')], { 5: 9 })[5]",
+          "expected": "9"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "programa-armazenado-e-ciclo-buscar-decodificar-executar",
+      "goal": {
+        "pt": "Explicar o programa armazenado pelo mecanismo, mostrando onde cada instrução está na memória e o que o contador de programa faz em cada volta, em vez de repetir o diagrama de caixinhas.",
+        "en": "Explain the stored program through the mechanism, showing where each instruction sits in memory and what the program counter does on every turn, instead of repeating the box diagram."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de cache, pipeline nem de sistemas operacionais sem avisar. Quero entender o programa armazenado em uma memória de 16 palavras: mostre o ciclo buscar-decodificar-executar passo a passo em um programa de cinco instruções, diga o que muda quando um STORE escreve em cima de uma instrução e explique o gargalo de von Neumann com a contagem de acessos por instrução.",
+        "en": "I have studied: {blocos}. Do not bring up caches, pipelines or operating systems without warning. I want to understand the stored program in a 16-word memory: walk through the fetch-decode-execute cycle on a five-instruction program, say what changes when a STORE writes over an instruction and explain the von Neumann bottleneck by counting memory accesses per instruction."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que von Neumann inventou sozinho o computador de programa armazenado, quando Eckert e Mauchly já tinham o projeto e o relatório nem os citou.",
+          "Tratar o gargalo como um defeito de projeto que o cache resolve, sem notar que o cache apenas esconde a fila, não cria um segundo caminho.",
+          "Confundir programa armazenado com programa em disco: o que define a arquitetura é a instrução ser um número endereçável na mesma memória dos dados."
+        ],
+        "en": [
+          "Saying von Neumann alone invented the stored-program computer, when Eckert and Mauchly already had the design and the report did not even cite them.",
+          "Treating the bottleneck as a design flaw that cache solves, without noticing that cache only hides the queue, it does not create a second path.",
+          "Confusing stored program with a program on disk: the architecture is defined by the instruction being an addressable number in the same memory as data."
+        ]
+      },
+      "verifyCommand": "node -e \"const enc=(op,arg)=>(op<<4)|arg;const m=new Array(16).fill(0);m[5]=5;m[6]=7;m[7]=m[5]+m[6];console.log('LOADI0='+enc(7,0),'M[7]='+m[7])\""
+    }
+  },
+  "codigo-maquina-encoding": {
+    "layer": 3,
+    "kind": "mecanismo",
+    "part": 1,
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1949",
+      "before": {
+        "pt": "Programar era perfurar fita e conferir à mão. A instrução existia como posição de furo, e o programador contava os endereços numa folha para saber para onde cada salto apontava.",
+        "en": "Programming meant punching tape and checking by hand. The instruction existed as a hole position, and the programmer counted addresses on a sheet to know where each jump pointed."
+      },
+      "pain": {
+        "pt": "Um furo a mais mudava a instrução inteira, e o erro só aparecia na execução. Inserir uma linha no meio obrigava a renumerar todos os saltos seguintes, e a conferência era olho contra papel.",
+        "en": "One extra hole changed the whole instruction, and the error only appeared at run time. Inserting a line in the middle forced every following jump to be renumbered, and checking was eye against paper."
+      },
+      "invention": {
+        "pt": "O formato de campos fixos deu posição a cada pedaço da instrução: opcode num lugar, registrador noutro, imediato no fim. Com isso um programa pôde ler outro programa, e o endereço passou a ser calculado por software em vez de contado à mão.",
+        "en": "The fixed-field format gave every piece of the instruction a position: opcode here, register there, immediate at the end. With that, one program could read another, and addresses could be computed by software instead of counted by hand."
+      }
+    },
+    "rebuild": {
+      "runtime": "cpu-sim",
+      "title": {
+        "pt": "O campo que não cabe: endereço de 4 bits e o 21",
+        "en": "The field that does not fit: a 4-bit address and the number 21"
+      },
+      "prompt": {
+        "pt": "O programa carrega 21 em R0 e grava no endereço 21. Complete a segunda metade: leia de volta do mesmo endereço, some 1 e grave em 6. O objetivo é sentir a largura do campo: o endereço tem 4 bits, então 21 volta como 5, e a leitura acontece onde você não pediu. É o mesmo truncamento que a codificação de máquina cobra em qualquer ISA.",
+        "en": "The program loads 21 into R0 and stores it at address 21. Complete the second half: read back from the same address, add 1 and store it at 6. The goal is to feel the field width: the address has 4 bits, so 21 comes back as 5 and the read happens where you did not ask. It is the same truncation machine encoding charges in any ISA."
+      },
+      "starterCode": "; carregue 21 e grave no endereço 21: veja o que a máquina faz com o campo\nLOAD R0, #21\nSTORE R0, 21\n; TODO: LOAD R1, 21; ADD R1, #1; STORE R1, 6\nHALT\n",
+      "solutionCheck": "M[5] recebe 21, porque 21 cabe em 5 bits mas não nos 4 bits do campo de endereço e volta como 5. R1 termina em 22 e M[6] guarda 22: a segunda metade leu do endereço truncado, e não do 21.",
+      "tests": [
+        {
+          "name": "gravação no endereço truncado",
+          "expected": "M[5] = 21"
+        },
+        {
+          "name": "leitura do mesmo endereço",
+          "expected": "R1 = 22"
+        },
+        {
+          "name": "soma gravada em 6",
+          "expected": "M[6] = 22"
+        },
+        {
+          "name": "programa parado",
+          "expected": "halted"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "campos-de-bits-opcode-e-operando",
+      "goal": {
+        "pt": "Ver a instrução como campos de bits e sentir o preço da largura: o que não cabe no campo volta truncado.",
+        "en": "See the instruction as bit fields and feel the price of width: whatever does not fit the field comes back truncated."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de montador nem de compilador sem avisar. Quero codificar à mão um programa de seis instruções em palavras de 8 bits, com opcode de 4 bits e operando de 4 bits, e mostrar o que acontece quando o endereço 21 não cabe no campo. Depois me peça para explicar por que a mesma sequência de bits pode ser código ou dado.",
+        "en": "I have studied: {blocos}. Do not bring up assemblers or compilers without warning. I want to hand-encode a six-instruction program into 8-bit words, with a 4-bit opcode and a 4-bit operand, and show what happens when address 21 does not fit the field. Then ask me to explain why the same bit sequence can be code or data."
+      },
+      "pitfalls": {
+        "pt": [
+          "Escrever o opcode no fim da palavra e o operando no começo, trocando a ordem dos campos que a máquina lê.",
+          "Esquecer que o campo de endereço tem largura fixa e supor que qualquer endereço cabe no operando.",
+          "Ler um dump na ordem dos bytes em vez da ordem da palavra e concluir que o opcode está errado."
+        ],
+        "en": [
+          "Writing the opcode at the end of the word and the operand at the start, swapping the order the machine reads.",
+          "Forgetting the address field has a fixed width and assuming any address fits the operand.",
+          "Reading a dump in byte order instead of word order and concluding the opcode is wrong."
+        ]
+      },
+      "verifyCommand": "node -e \"const w=(5<<4)|3;console.log(w,w>>4,w&15)\""
+    }
+  },
+  "primeiro-programa-binario": {
+    "layer": 3,
+    "kind": "projeto",
+    "part": 1,
+    "asOf": "2026-12",
+    "blackBoxesOpened": [],
+    "blackBoxesPaid": [],
+    "predecessor": {
+      "before": {
+        "pt": "Antes de existir montador, programar era traduzir à mão. O programador escrevia a lista de instruções em uma folha, consultava a tabela de códigos e convertia cada linha em um número, corrigindo os endereços dos saltos sempre que inseria uma instrução no meio.",
+        "en": "Before assemblers existed, programming meant translating by hand. The programmer wrote the instruction list on paper, looked up the code table and turned each line into a number, fixing jump addresses whenever an instruction was inserted in the middle."
+      },
+      "pain": {
+        "pt": "A dor era de conferência. Um dígito trocado no opcode virava outra instrução, um endereço desatualizado virava um salto para o lugar errado, e o programa só era verificável depois de rodar. Em máquinas de painel, o erro custava minutos de chaves; em fitas, custava uma nova perfuração e outra fila no leitor.",
+        "en": "The pain was checking. One wrong digit in the opcode became another instruction, an outdated address became a jump to the wrong place, and the program could only be verified after running. On panel machines an error cost minutes of switches; on tape it cost a new punch and another queue at the reader."
+      },
+      "invention": {
+        "pt": "A codificação de instruções em campos fixos permitiu que um programa lesse outro programa. O opcode e o operando viraram números com posição definida, e o endereço pôde ser calculado por software em vez de contado à mão. O código de máquina é a base sobre a qual o montador e o compilador vão construir.",
+        "en": "Encoding instructions into fixed fields let one program read another. Opcode and operand became numbers with defined positions, and addresses could be computed by software instead of counted by hand. Machine code is the foundation the assembler and the compiler will build on."
+      }
+    },
+    "rebuild": {
+      "runtime": "cpu-sim",
+      "title": {
+        "pt": "Somar um vetor e multiplicar por somas sucessivas na CPU de 8 bits",
+        "en": "Add a vector and multiply by repeated addition on the 8-bit CPU"
+      },
+      "prompt": {
+        "pt": "A primeira metade do programa já soma 5, 7 e 9 e grava o total em M[12]. Complete a segunda metade: zere R0, carregue o multiplicador em R1 e o multiplicando em R2, e escreva o laço que soma R2 em R0, desconta 1 de R1, salta para o fim quando a flag Z ligar e volta para o laço enquanto não ligar. Grave o produto em M[13] e pare com HALT.",
+        "en": "The first half of the program already adds 5, 7 and 9 and stores the total in M[12]. Complete the second half: clear R0, load the multiplier into R1 and the multiplicand into R2, and write the loop that adds R2 into R0, subtracts 1 from R1, jumps to the end when the Z flag is set and returns to the loop while it is not. Store the product in M[13] and stop with HALT."
+      },
+      "starterCode": "; some o vetor 5 + 7 + 9 e grave o total em M[12]\nLOAD R0, #0\nADD R0, #5\nADD R0, #7\nADD R0, #9\nSTORE R0, 12\n\n; TODO: multiplique 3 por 4 somando R2 em R0 três vezes\n; e grave o produto em M[13] antes do HALT\nLOAD R0, #0\nSTORE R0, 13\nHALT\n",
+      "solutionCheck": "M[12] termina em 21 e M[13] em 12, com R0 em 12 e R1 em 0. O laço roda três vezes, gasta 21 passos no total e para porque a subtração de 1 em R1 liga a flag Z na terceira volta.",
+      "tests": [
+        {
+          "name": "soma do vetor em M[12]",
+          "expected": "M[12] = 21"
+        },
+        {
+          "name": "produto em M[13]",
+          "expected": "M[13] = 12"
+        },
+        {
+          "name": "acumulador com o produto",
+          "expected": "R0 = 12"
+        },
+        {
+          "name": "contador zerado no fim",
+          "expected": "R1 = 0"
+        },
+        {
+          "name": "multiplicando preservado",
+          "expected": "R2 = 4"
+        },
+        {
+          "name": "programa parado",
+          "expected": "halted"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "codigo-de-maquina-opcode-operando-e-endereco-absoluto",
+      "goal": {
+        "pt": "Ler e escrever instruções como campos de bits, sabendo qual campo diz o quê e por que o endereço absoluto é a parte frágil do programa.",
+        "en": "Read and write instructions as bit fields, knowing which field says what and why the absolute address is the fragile part of the program."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de montador, de compilador nem de linguagem de alto nível sem avisar. Quero codificar à mão um programa de seis instruções em uma palavra de 8 bits com opcode e operando, mostrar o efeito de cada instrução na memória e contar os passos até o HALT. Depois me pergunte o que quebra quando eu insiro uma instrução no começo e não corrijo os saltos.",
+        "en": "I have studied: {blocos}. Do not bring up assemblers, compilers or high-level languages without warning. I want to hand-encode a six-instruction program into an 8-bit word with opcode and operand, show the effect of each instruction on memory and count the steps until HALT. Then ask me what breaks when I insert an instruction at the beginning and do not fix the jumps."
+      },
+      "pitfalls": {
+        "pt": [
+          "Achar que o nome `LOAD` existe na máquina, quando ele é só uma conveniência do simulador e do montador que ainda vai ser construído.",
+          "Contar os passos do laço sem incluir os saltos, o que subestima o custo e esconde o motivo de o teste estar antes ou depois da subtração.",
+          "Escrever `STORE R0, #13` e esperar que a máquina guarde no endereço 13, quando o `#` significa valor imediato, não endereço."
+        ],
+        "en": [
+          "Believing the name `LOAD` exists in the machine, when it is only a convenience of the simulator and of the assembler yet to be built.",
+          "Counting the loop steps without the jumps, which underestimates the cost and hides why the test goes before or after the subtraction.",
+          "Writing `STORE R0, #13` and expecting the machine to store at address 13, when `#` means immediate value, not address."
+        ]
+      },
+      "verifyCommand": "node -e \"let acc=0,m=3,passos=0;while(m>0){acc+=4;m-=1;passos+=1}console.log(acc,passos)\""
+    }
+  },
+  "predicao-desvios": {
+    "layer": 4,
+    "kind": "mecanismo",
+    "part": 1,
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1981",
+      "before": {
+        "pt": "Todo desvio condicional parava o cano. O processador esperava a condição resolver para saber qual instrução buscar, e o tempo perdido era o mesmo de uma falta de cache, várias vezes por laço.",
+        "en": "Every conditional branch stopped the pipe. The processor waited for the condition to resolve to know which instruction to fetch, and the lost time matched a cache miss, several times per loop."
+      },
+      "pain": {
+        "pt": "O código com mais comparações ficava mais lento que o mesmo trabalho sem ramificação, e o compilador tentava transformar desvio em conta para escapar do custo. A decisão dependia do dado, e o dado só era conhecido depois da conta.",
+        "en": "Code with more comparisons ran slower than the same work without branching, and the compiler tried to turn branches into arithmetic to escape the cost. The decision depended on the data, and the data was only known after the arithmetic."
+      },
+      "invention": {
+        "pt": "Smith descreveu em 1981 o preditor de dois bits, e a máquina passou a apostar no futuro: busca a instrução provável e confirma depois, desfazendo só quando o palpite erra. O custo deixou de ser o desvio e passou a ser o palpite errado.",
+        "en": "Smith described the two-bit predictor in 1981, and the machine began betting on the future: it fetches the likely instruction and confirms later, undoing only when the guess is wrong. The cost stopped being the branch and became the wrong guess."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "O contador de dois bits que aprende o desvio",
+        "en": "The two-bit counter that learns the branch"
+      },
+      "prompt": {
+        "pt": "Implemente `update(contador, tomado)`, o contador de dois bits que sobe quando o desvio é tomado e desce quando não é, sem sair de 0 a 3, e `predict(contador)`, que aposta no desvio quando o contador está em 2 ou 3. Complete `simulate(historico)`, que começa em 0 e devolve quantos palpites errou, e `mispredictCycles(erros, penalidade)`. É a diferença entre o laço ordenado e o embaralhado, com número.",
+        "en": "Implement `update(counter, taken)`, the two-bit counter that rises when the branch is taken and falls when it is not, never leaving 0 to 3, and `predict(counter)`, which bets on the branch when the counter is at 2 or 3. Complete `simulate(history)`, which starts at 0 and returns how many guesses it missed, and `mispredictCycles(misses, penalty)`. It is the difference between the sorted loop and the shuffled one, with numbers."
+      },
+      "starterCode": "// branch.js: dois bits de memória e uma aposta por desvio\nfunction update(contador, tomado) {\n  // sobe 1 quando tomado, desce 1 quando não, e nunca sai de 0..3\n}\n\nfunction predict(contador) {\n  // aposta que o desvio será tomado quando o contador estiver em 2 ou 3\n}\n\n// histórico = lista de 1 (tomado) e 0 (não tomado); começa frio no contador 0\nfunction simulate(historico) {\n  // devolva { erros, acertos, trace } com um palpite por item\n}\n\nfunction mispredictCycles(erros, penalidade) {\n  // cada palpite errado custa a penalidade inteira\n}\n",
+      "solutionCheck": "`simulate` com nove tomados seguidos de nove não tomados erra 4 palpites: dois no começo, aprendendo que o desvio é tomado, e dois na virada. Uma sequência alternada erra 5 de 10, e com penalidade de 20 ciclos isso custa 100 ciclos, contra 80 no caso ordenado.",
+      "tests": [
+        {
+          "name": "contador sobe no primeiro tomado",
+          "input": "update(0, 1)",
+          "expected": "1"
+        },
+        {
+          "name": "contador desce do topo",
+          "input": "update(3, 0)",
+          "expected": "2"
+        },
+        {
+          "name": "palpite falso abaixo do meio",
+          "input": "predict(1)",
+          "expected": "false"
+        },
+        {
+          "name": "palpite verdadeiro no meio",
+          "input": "predict(2)",
+          "expected": "true"
+        },
+        {
+          "name": "nove tomados e nove não tomados",
+          "input": "simulate([1,1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0]).erros",
+          "expected": "4"
+        },
+        {
+          "name": "sequência alternada engana o contador",
+          "input": "simulate([1,0,1,0,1,0,1,0,1,0]).erros",
+          "expected": "5"
+        },
+        {
+          "name": "custo dos cinco palpites errados",
+          "input": "mispredictCycles(5, 20)",
+          "expected": "100"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "preditor-de-dois-bits-e-o-custo-do-palpite",
+      "goal": {
+        "pt": "Ler um histórico de desvios e prever o custo do palpite, em vez de repetir que o preditor acerta 95%.",
+        "en": "Read a branch history and predict the cost of the guess, instead of repeating that the predictor is right 95% of the time."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de especulação transacional nem de Spectre sem avisar. Quero simular um contador de dois bits sobre uma sequência de desvios previsível e outra embaralhada, contar os erros e multiplicar pela penalidade de vinte ciclos. Depois me pergunte por que o mesmo laço fica mais rápido só por estar ordenado.",
+        "en": "I have studied: {blocos}. Do not bring up transactional speculation or Spectre without warning. I want to simulate a two-bit counter over a predictable branch sequence and a shuffled one, count the misses and multiply by a twenty-cycle penalty. Then ask me why the same loop gets faster just by being sorted."
+      },
+      "pitfalls": {
+        "pt": [
+          "Repetir que o preditor acerta 95% sem dizer em qual padrão de desvio esse número foi medido.",
+          "Contar só os desvios do laço e esquecer o custo do palpite errado no último passo.",
+          "Achar que ordenar o dado muda o número de comparações, quando muda apenas o histórico que o preditor vê."
+        ],
+        "en": [
+          "Repeating that the predictor is right 95% of the time without saying on which branch pattern that number was measured.",
+          "Counting only the loop branches and forgetting the cost of the wrong guess on the last step.",
+          "Thinking that sorting the data changes the number of comparisons, when it only changes the history the predictor sees."
+        ]
+      },
+      "verifyCommand": "node -e \"const e=(n,t)=>Math.round(n*t);console.log(e(1e6,0.01),e(1e6,0.5),(e(1e6,0.5)-e(1e6,0.01))*20)\""
+    }
+  },
+  "paralelismo-simd": {
+    "layer": 4,
+    "kind": "mecanismo",
+    "part": 1,
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1972",
+      "before": {
+        "pt": "Um número por instrução. Para somar um vetor de 8 milhões de floats, o processador repetia 8 milhões de cargas e 8 milhões de somas, e o relógio não podia acelerar além do calor que a máquina dissipava.",
+        "en": "One number per instruction. To add a vector of 8 million floats, the processor repeated 8 million loads and 8 million additions, and the clock could not speed up beyond the heat the machine dissipated."
+      },
+      "pain": {
+        "pt": "O laço numérico ficava preso no mesmo teto de um elemento por vez. O compilador tentava desenrolar o laço, mas as contas continuavam escalares e o dado já estava na memória esperando ser usado de outro jeito.",
+        "en": "The numeric loop stayed pinned at one element at a time. The compiler tried to unroll the loop, but the arithmetic stayed scalar and the data was already in memory waiting to be used another way."
+      },
+      "invention": {
+        "pt": "O ILLIAC IV, de 1972, e o Cray-1, de 1976, colocaram várias contas dentro de uma instrução, uma por via do vetor. O SIMD trocou a especialização por largura: o mesmo opcode somou 4, 8 ou 16 elementos, e o programa passou a contar instruções por vetor em vez de por elemento.",
+        "en": "The ILLIAC IV of 1972 and the Cray-1 of 1976 put several operations inside one instruction, one per vector lane. SIMD traded specialisation for width: the same opcode added 4, 8 or 16 elements, and the program began counting instructions per vector instead of per element."
+      }
+    },
+    "rebuild": {
+      "runtime": "js",
+      "title": {
+        "pt": "Uma instrução, oito somas: contar antes de vetorizar",
+        "en": "One instruction, eight sums: count before vectorising"
+      },
+      "prompt": {
+        "pt": "Implemente `scalarInstructions(n)`, que conta duas instruções por elemento, e `vectorInstructions(n, vias)`, que conta duas por vetor de `vias` elementos. Complete `speedup(n, vias)`, `cycles(instrucoes, ipc)` e `milliseconds(ciclos, ghz)`, e por fim `isVectorizable(passo)`. O objetivo é medir o ganho antes de prometer, e saber por que um passo diferente de 1 derruba a conta.",
+        "en": "Implement `scalarInstructions(n)`, which counts two instructions per element, and `vectorInstructions(n, lanes)`, which counts two per vector of `lanes` elements. Complete `speedup(n, lanes)`, `cycles(instructions, ipc)` and `milliseconds(cycles, ghz)`, and finally `isVectorizable(step)`. The goal is to measure the gain before promising it, and to know why a step other than 1 breaks the arithmetic."
+      },
+      "starterCode": "// simd.js: uma instrução, oito somas\nfunction scalarInstructions(n) {\n  // uma carga e uma soma por elemento\n}\n\nfunction vectorInstructions(n, vias) {\n  // uma carga e uma soma por vetor de vias elementos\n}\n\nfunction speedup(n, vias) {\n  // instruções escalares divididas pelas vetoriais\n}\n\nfunction cycles(instrucoes, ipc) {\n  // instruções divididas pelo trabalho por ciclo\n}\n\nfunction milliseconds(ciclos, ghz) {\n  // ciclos por segundo vezes mil\n}\n\nfunction isVectorizable(passo) {\n  // só o passo 1 é contíguo o bastante para o vetor\n}\n",
+      "solutionCheck": "Oito milhões de floats custam 16 milhões de instruções no escalar e 2 milhões com oito vias, ganho de 8. A 3 GHz e um IPC por ciclo, o vetorial gasta 0,67 ms. `isVectorizable(1)` é verdadeiro e `isVectorizable(2)` é falso, porque o dado entrelaçado não cai numa carga contígua.",
+      "tests": [
+        {
+          "name": "instruções escalares para oito milhões",
+          "input": "scalarInstructions(8e6)",
+          "expected": "16000000"
+        },
+        {
+          "name": "instruções vetoriais com oito vias",
+          "input": "vectorInstructions(8e6, 8)",
+          "expected": "2000000"
+        },
+        {
+          "name": "ganho de oito vias",
+          "input": "speedup(8e6, 8)",
+          "expected": "8"
+        },
+        {
+          "name": "tempo do vetor a 3 GHz",
+          "input": "Math.round(milliseconds(cycles(vectorInstructions(8e6, 8), 1), 3) * 100)",
+          "expected": "67"
+        },
+        {
+          "name": "passo 1 é vetorizável",
+          "input": "isVectorizable(1)",
+          "expected": "true"
+        },
+        {
+          "name": "passo 2 não é vetorizável",
+          "input": "isVectorizable(2)",
+          "expected": "false"
+        }
+      ]
+    },
+    "aiLab": {
+      "conceptKey": "simd-e-a-contagem-de-instrucoes-por-vetor",
+      "goal": {
+        "pt": "Contar instruções por vetor antes de prometer ganho, e saber por que stride diferente de 1 mata a conta.",
+        "en": "Count instructions per vector before promising a gain, and know why a stride other than 1 kills the arithmetic."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de GPU nem de Tensor Core sem avisar. Quero somar 8 milhões de floats em escalar e com oito vias SIMD: conte as instruções dos dois, converta em tempo a 3 GHz e diga o ganho. Depois me pergunte o que acontece se o dado estiver entrelaçado em vez de contíguo.",
+        "en": "I have studied: {blocos}. Do not bring up GPUs or Tensor Cores without warning. I want to add 8 million floats scalar and with eight SIMD lanes: count the instructions in both, convert to time at 3 GHz and state the gain. Then ask me what happens if the data is interleaved instead of contiguous."
+      },
+      "pitfalls": {
+        "pt": [
+          "Prometer oito vezes de ganho sem contar as cargas, que também são vetoriais mas custam largura de banda.",
+          "Vetorizar um laço com dependência entre iterações e esperar o mesmo resultado numérico.",
+          "Chamar de SIMD um laço desenrolado pelo compilador que continua executando uma conta por vez."
+        ],
+        "en": [
+          "Promising an eightfold gain without counting the loads, which are also vectorised but cost bandwidth.",
+          "Vectorising a loop with a cross-iteration dependency and expecting the same numeric result.",
+          "Calling SIMD a compiler-unrolled loop that still executes one operation at a time."
+        ]
+      },
+      "verifyCommand": "node -e \"const n=8e6;console.log(n*2,(n/8)*2,(n*2)/((n/8)*2))\""
+    }
+  },
+  "risc-cisc-arm": {
+    "layer": 4,
+    "kind": "ideia",
+    "part": 1,
+    "era": "1980",
+    "asOf": "2026-12",
+    "predecessor": {
+      "era": "1975",
+      "before": {
+        "pt": "A instrução era o produto. Cada família acrescentava instruções que faziam mais por linha de assembly, e o hardware crescia em microcódigo para decodificar o catálogo inteiro.",
+        "en": "The instruction was the product. Every family added instructions that did more per line of assembly, and the hardware grew in microcode to decode the whole catalogue."
+      },
+      "pain": {
+        "pt": "O compilador usava uma fração pequena do catálogo, e as instruções que ninguém executava ocupavam área e atrasavam o caminho crítico. Escrever à mão um assembly que o compilador não gerava era trabalho perdido.",
+        "en": "The compiler used a small fraction of the catalogue, and the instructions nobody executed took area and slowed the critical path. Hand-writing assembly the compiler would not generate was wasted work."
+      },
+      "invention": {
+        "pt": "O projeto IBM 801, de 1975, e o artigo de Patterson e Ditzel, de 1980, inverteram a conta: instruções simples, de tamanho fixo e com registradores explícitos, para o compilador combinar. O RISC nasceu como aposta no software, e o ARM provou no bolso que a aposta pagava.",
+        "en": "The IBM 801 project of 1975 and the Patterson and Ditzel paper of 1980 inverted the arithmetic: simple instructions, fixed size, explicit registers, for the compiler to combine. RISC was born as a bet on software, and ARM proved in people's pockets that the bet paid."
+      }
+    },
+    "aiLab": {
+      "conceptKey": "risc-cisc-e-o-contrato-da-isa",
+      "goal": {
+        "pt": "Distinguir contrato de construção e comparar ISAs pelo que o compilador consegue gerar, não pelo tamanho do catálogo.",
+        "en": "Distinguish contract from construction and compare ISAs by what the compiler can generate, not by catalogue size."
+      },
+      "promptTemplate": {
+        "pt": "Já estudei: {blocos}. Não fale de microarquitetura superescalar nem de emulação sem avisar. Quero a mesma soma em x86, ARM e RISC-V, com o número de instruções e o tamanho de cada campo, e a razão pela qual um binário não porta entre famílias. Depois me pergunte o que a largura do campo de registrador decide.",
+        "en": "I have studied: {blocos}. Do not bring up superscalar microarchitecture or emulation without warning. I want the same addition on x86, ARM and RISC-V, with the instruction count and the size of each field, and the reason a binary does not port between families. Then ask me what the width of the register field decides."
+      },
+      "pitfalls": {
+        "pt": [
+          "Dizer que RISC tem menos instruções e por isso é sempre mais rápido, ignorando o compilador e a memória.",
+          "Confundir a ISA com a microarquitetura e concluir que x86 não pode ter pipeline.",
+          "Achar que um binário ARM roda em x86 porque a conta é a mesma."
+        ],
+        "en": [
+          "Saying RISC has fewer instructions and is therefore always faster, ignoring the compiler and the memory.",
+          "Confusing the ISA with the microarchitecture and concluding x86 cannot be pipelined.",
+          "Thinking an ARM binary runs on x86 because the arithmetic is the same."
+        ]
+      },
+      "verifyCommand": "node -e \"console.log(Math.log2(32),Math.log2(16))\""
     }
   }
 }

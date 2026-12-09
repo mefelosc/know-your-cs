@@ -70816,5 +70816,518 @@
       "title": "To take away",
       "text": "A bus solves an electrical problem before a logical one: two drivers on the same wire only avoid burning because the enable really turns one of them off. The third state, arbitration and the handshake are the three parts that make it work, and each has a price. When the bill for wires and signal integrity stopped adding up, PCI Express traded the shared medium for links, and I²C kept open collector because its bill never changed."
     }
+  ],
+  "von-neumann-edsac": [
+    {
+      "type": "lede",
+      "text": "In 1945 the ENIAC filled a room, drew 150 kilowatts and was reprogrammed with cables and switches: changing the problem could cost days. The report distributed on 30 June of that year proposed something else, keeping instructions in the same memory as data. Four years later EDSAC ran the first service programs in Cambridge, and the design that took von Neumann's name never left computers again. The price came along too, and it has a name: the bottleneck."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: reprogramming meant rewiring",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: instructions as addressable numbers",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: a 16-word machine",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: the bottleneck that still limits",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: a report of 101 pages"
+    },
+    {
+      "type": "paragraph",
+      "text": "Try before reading. Picture two machines with the same addition speed, one with the program soldered into cables and one with the program in memory. Which one solves a new problem faster, and what exactly has to be rebuilt in each case? The 1945 answer was not about calculation speed, it was about changeover time."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [ENIAC](https://en.wikipedia.org/wiki/ENIAC) was fast and stubborn. It added in microseconds and kept its program in the state of thousands of switches and hundreds of patch cables. To change the calculation a team rebuilt the panel from a wiring table, and the panel only worked in the hands of whoever had built it. The program existed, but not as text you copy and store: it existed as a physical configuration."
+    },
+    {
+      "type": "paragraph",
+      "text": "On 30 June 1945 Herman Goldstine circulated the [First Draft of a Report on the EDVAC](https://en.wikipedia.org/wiki/First_Draft_of_a_Report_on_the_EDVAC), an incomplete 101-page document written by [John von Neumann](https://en.wikipedia.org/wiki/John_von_Neumann). It described a machine with an arithmetic unit, a control unit, memory, input and output, and with one decisive detail: instructions lived in memory, addressable like numbers. The text became the blueprint the industry copied, and the name stuck to it."
+    },
+    {
+      "type": "paragraph",
+      "text": "The name is unfair, and it is worth knowing why. [J. Presper Eckert and John Mauchly](https://en.wikipedia.org/wiki/EDVAC), who owned the ENIAC design, had already reached a stored-program computer before the conversations with von Neumann, and the report does not cite them. The idea did not come from nowhere either: Turing's universal machine of 1936 already said a program can be given as input. What the report did was turn that possibility into an engineering specification, and that is why the date matters."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [EDVAC](https://en.wikipedia.org/wiki/EDVAC), the computer meant to embody the document, was binary and serial, with 1,024 words of 44 bits and ultrasonic memory. It was delivered to the Ballistic Research Laboratory in 1949, but it was not the first to work. The first to run a stored program was the Manchester Baby in June 1948, and the first to operate as a computing service was the [EDSAC](https://en.wikipedia.org/wiki/EDSAC) in Cambridge, from 6 May 1949."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: where the program fits, and what it costs"
+    },
+    {
+      "type": "paragraph",
+      "text": "Stored program means something very concrete: memory is a queue of numbers, each number has an address, and some of those numbers are instructions. The processor keeps an address in the [program counter](https://en.wikipedia.org/wiki/Instruction_cycle), fetches the word at that address, splits operation code from operand and executes. At the end it adds one to the counter, or jumps to another address."
+    },
+    {
+      "type": "paragraph",
+      "text": "On EDSAC a word had 35 bits and held two 17-bit instructions: five bits of operation code, one spare bit, ten bits of address and one bit saying whether the operand was one word or two. Notice what that means. The program was not a separate file with its own extension; it was a sequence of numbers that could be added, copied or overwritten by mistake. Paper tape went into the reader and became memory."
+    },
+    {
+      "type": "paragraph",
+      "text": "EDSAC's memory was made of [mercury delay lines](https://en.wikipedia.org/wiki/Delay-line_memory): ultrasonic pulses travelled through a tube full of mercury, were read at one end and reinjected at the other so they would not vanish. The data was not resting anywhere, it was circulating. Cycle time was 1.5 ms for ordinary instructions and 6 ms for multiplication, and the whole machine drew 11 kilowatts."
+    },
+    {
+      "type": "paragraph",
+      "text": "The fetch-decode-execute cycle has three names you will meet everywhere: fetch, decode and execute. Fetch is reading memory at the counter's address. Decode is discovering which operation that number asks for. Execute is changing the accumulator, the memory or the counter. Every instruction spends at least one memory access just to be fetched, and many spend a second one to read the operand. The count looks small, but it is the origin of the next problem."
+    },
+    {
+      "type": "paragraph",
+      "text": "The problem has had a name since 1977. John Backus called the [von Neumann bottleneck](https://en.wikipedia.org/wiki/Von_Neumann_architecture) the fact that processor and memory are joined by a single path: while the instruction passes, the data waits, and the other way round. You can have a blazing arithmetic unit and still wait, because the missing part is a door, not calculation capacity. Keep that sentence, it returns in step 4."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/EDSAC_mercury_delay_line_memory_tank_TNMOC-CP.jpg/960px-EDSAC_mercury_delay_line_memory_tank_TNMOC-CP.jpg",
+      "alt": "Glass cylinder filled with mercury used as a delay-line memory, with connectors at both ends",
+      "caption": "One of the replica EDSAC mercury tanks, in the museum: data enters as a sound pulse, travels the tube and is reinjected to keep existing. The memory was the delay.",
+      "credit": "BadgersCP, EDSAC delay-line tank, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:EDSAC_mercury_delay_line_memory_tank_TNMOC-CP.jpg"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1936",
+          "title": "Turing describes the universal machine",
+          "text": "The paper shows that a machine can read the description of another and run it, the theoretical basis for treating a program as data."
+        },
+        {
+          "year": "1945",
+          "title": "The First Draft is circulated",
+          "text": "Goldstine sends the 101-page document around on 30 June, with instructions and data in one memory and no citation of Eckert and Mauchly."
+        },
+        {
+          "year": "1948",
+          "title": "The Manchester Baby runs the first stored program",
+          "text": "On 21 June the machine built by Williams and Kilburn executes a 17-instruction program held in 32 words of memory."
+        },
+        {
+          "year": "1949",
+          "title": "EDSAC enters service",
+          "text": "On 6 May Wilkes's machine calculates a table of squares and a list of primes, then starts serving Cambridge researchers."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: program and data in the same array"
+    },
+    {
+      "type": "paragraph",
+      "text": "The machine below is tiny on purpose. It has 16 words of memory, one accumulator and one program counter. Each word is 8 bits: four for the operation code and four for the operand. The program takes the beginning of memory and the data sits at the following addresses, in the same array. Nothing marks where one ends and the other begins."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// one word = 4 bits of opcode + 4 bits of operand\nconst OPS = { LOAD: 0, STORE: 1, ADD: 2, SUB: 3, JMP: 4, JZ: 5, LOADI: 6, HALT: 7 };\n\nfunction encode(op, arg = 0) {\n  return (OPS[op] << 4) | (arg & 0x0f);\n}\n\nfunction decode(word) {\n  return { op: NAMES[word >> 4], arg: word & 0x0f };\n}\n\nfunction run(memory, limit = 64) {\n  const ram = memory.slice();\n  let pc = 0, acc = 0, steps = 0, halted = false;\n  while (!halted && steps < limit) {\n    const { op, arg } = decode(ram[pc]);\n    if (op === 'LOAD') acc = ram[arg];\n    else if (op === 'STORE') ram[arg] = acc;\n    else if (op === 'ADD') acc = (acc + ram[arg]) & 0xff;\n    else if (op === 'SUB') acc = (acc - ram[arg]) & 0xff;\n    else if (op === 'JZ') pc = acc === 0 ? arg - 1 : pc;\n    else if (op === 'JMP') pc = arg - 1;\n    else if (op === 'LOADI') acc = arg;\n    else if (op === 'HALT') halted = true;\n    pc += 1;\n    steps += 1;\n  }\n  return { acc, pc, steps, halted, memory: ram };\n}\n\nconst SUM = build(\n  [encode('LOADI', 0), encode('ADD', 5), encode('ADD', 6), encode('STORE', 7), encode('HALT')],\n  { 5: 5, 6: 7 }\n);"
+    },
+    {
+      "type": "paragraph",
+      "text": "Running `SUM` costs five turns. The first loads zero into the accumulator. The second adds what sits at address 5, which is data. The third adds address 6. The fourth stores the accumulator at address 7. The fifth stops. The total is 12, and it lives in memory, not in a JavaScript variable."
+    },
+    {
+      "type": "paragraph",
+      "text": "The experiment that closes the idea is the `OVERWRITE` program: it stores the value 7 at address 3, where a `HALT` instruction lives. After that, word 3 is no longer a stop, it is just a number. There is no exception and no warning. That indifference between code and data is what lets a loader, an assembler and a compiler exist, and it is also what lets a bug overwrite the neighbouring instruction."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from mercury to cache"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every processor you use today is still von Neumann in the essentials: there is a program counter, there is one memory for instructions and data, and there is a loop that fetches, decodes and executes. What changed is the size of the bill and the number of shortcuts. Caches, pipelines and out-of-order execution exist to hide the bottleneck's queue, not to remove it."
+    },
+    {
+      "type": "paragraph",
+      "text": "The known exception is the Harvard architecture, used in microcontrollers, with separate buses for instruction and data. It solves the access conflict at the cost of duplicating paths, which is why it shows up where the chip is small and the behaviour must be predictable. In general-purpose computers the single memory won on flexibility: the same space can load a new program without changing the hardware."
+    },
+    {
+      "type": "paragraph",
+      "text": "The memory lineage tells the same story. EDSAC's mercury became ferrite core memory, then DRAM, then the several levels of cache. In every case the program and the data still travel the same bus to main memory, and the distance between processor speed and memory speed only grew. The 1977 bottleneck became a whole hierarchy built to postpone it."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the sentences that sound right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is authorship. Saying von Neumann invented the stored-program computer repeats a comfortable half truth. The 1945 report was decisive in spreading the idea and describing the machine, but Eckert and Mauchly already had the design, and the document itself does not name them. The architecture is the child of a laboratory, not of one person."
+    },
+    {
+      "type": "list",
+      "items": [
+        "Stored program is not the same as a program on disk: the architecture is defined by the instruction being an addressable number in the processor's memory.",
+        "Cache does not remove the bottleneck, it only reduces the average wait. On every cache miss the single path shows up in full.",
+        "Delay-line memory is not magnetic tape: the data circulates as a pulse and must be reinjected, otherwise it disappears."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trap is scale. Looking at a drawing of boxes with an arrow between memory and processor teaches nothing about cost. What teaches is counting accesses: a typical instruction spends one access to be fetched and another to read its operand, and a loop repeats that count on every turn. When you measure a program's time, you are measuring, among other things, how many times that queue was used."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is believing the single memory is free. It allows loading programs, but it also allows a wrong pointer to write over code, which is the basis of half the security failures you know. The separation between code and data that exists today is a software and hardware policy, not a property of the original architecture."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: divide 12 by 3 with subtraction"
+    },
+    {
+      "type": "paragraph",
+      "text": "Use the machine from step 3 to divide 12 by 3 without a division instruction. The idea is to subtract the divisor until the dividend reaches zero and count how many times that happened. The program occupies twelve words and the data occupies the last four, all in the same 16-slot array. That is not memory economy, it is the architecture showing up in front of you."
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "0  LOADI 0      ; accumulator = 0\n1  STORE 12     ; M[12] = quotient\n2  LOAD 13      ; accumulator = dividend\n3  JZ 10        ; if the dividend reached zero, leave the loop\n4  SUB 14       ; accumulator = accumulator - 3\n5  STORE 13     ; store the new dividend\n6  LOAD 12      ; accumulator = quotient\n7  ADD 15       ; add 1\n8  STORE 12     ; store the quotient\n9  JMP 2        ; back to the test\n10 LOAD 12      ; accumulator = quotient\n11 HALT         ; M[12] = 4, M[13] = 0"
+    },
+    {
+      "type": "paragraph",
+      "text": "Execution spends 38 steps and ends with 4 at address 12 and 0 at address 13. Notice the loop test comes before the subtraction, not after: with the test at the end the program would subtract once too often and the quotient would come out 5. Whoever writes it by hand learns that lesson on the first try, which is why the example is short."
+    },
+    {
+      "type": "paragraph",
+      "text": "Change the dividend to 13, keeping divisor 3, and the quotient stays 4 but address 13 ends with 1, the remainder. The machine does not know what a quotient or a remainder is: it only knows how to add, subtract and jump. Interpreting the numbers is your job, and that separation between what the machine does and what the number means returns in every following block."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "stored program",
+          "text": "Architecture in which instructions and data share one addressable memory, and the processor fetches the next instruction at the address held by the program counter."
+        },
+        {
+          "term": "First Draft",
+          "text": "The 101-page document circulated on 30 June 1945 that described the stored-program machine and gave rise to the name von Neumann architecture."
+        },
+        {
+          "term": "mercury delay line",
+          "text": "Serial memory made of a tube filled with mercury in which sound pulses circulate; data is read back and reinjected, so access depends on timing."
+        },
+        {
+          "term": "von Neumann bottleneck",
+          "text": "Performance limit caused by the single path between processor and memory: instruction and data compete for the same route on every cycle."
+        },
+        {
+          "term": "fetch-decode-execute cycle",
+          "text": "The machine's basic turn: read the word at the counter's address, split operation from operand, act, then advance the counter."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "John von Neumann",
+          "years": "1903-1957",
+          "role": "Hungarian-American mathematician",
+          "text": "Wrote the 1945 report that described the stored-program machine and signed the design industry adopted, although the project was also Eckert's and Mauchly's."
+        },
+        {
+          "name": "J. Presper Eckert and John Mauchly",
+          "years": "1919-1995 and 1907-1980",
+          "role": "ENIAC and EDVAC engineers",
+          "text": "Designed the ENIAC and were already working on a stored-program computer when the report was written, without credit in the document."
+        },
+        {
+          "name": "Maurice Wilkes",
+          "years": "1913-2010",
+          "role": "Head of the Cambridge Mathematical Laboratory",
+          "text": "Led the construction of EDSAC, the first stored-program machine to operate as a regular service, and received the 1967 Turing Award."
+        },
+        {
+          "name": "Jean Bartik and the ENIAC team",
+          "years": "1924-2011",
+          "role": "ENIAC programmers",
+          "text": "Set the panels and wrote the calculation sequences for the ENIAC, proving that programming was intellectual work rather than cable plugging."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "9.2.3 The von Neumann Model",
+      "youtubeId": "H0xGKKpKaRE"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "The stored program traded the panel for the tape and created the craft of programming. The machine became more flexible and gained a single path between processor and memory, the bottleneck industry has been hiding with cache ever since. When you write a program you are writing numbers that will live next to data, and that neighbourhood is what allows loading, compiling and also overwriting by mistake."
+    }
+  ],
+  "primeiro-programa-binario": [
+    {
+      "type": "lede",
+      "text": "Before Python, before the assembler and before any fancy name, there was a program written as a queue of numbers. On 21 June 1948 the Manchester machine ran 17 instructions keyed in one by one and proved a computer could hold its own program. In this block you do the same on an 8-bit CPU: add a vector, multiply by repeated addition and watch the result appear in memory, with opcode and operand in your hands."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: the program as a sequence of numbers",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "The idea: opcode plus operand in one word",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "What you build: sum and product on the 8-bit CPU",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where it decides: the first contact with the real machine",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: seventeen instructions keyed by hand"
+    },
+    {
+      "type": "paragraph",
+      "text": "Try before reading. Write the steps to add 5, 7 and 9 on a sheet, but with one rule: each step must fit in an 8-bit number, with no words. Where do you keep the total, how do you say the calculation is over and what happens if you get one digit wrong? The 1948 answer was exactly that sheet, and the sheet was the program."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [Manchester Baby](https://en.wikipedia.org/wiki/Manchester_Baby) had 32 words of 32 bits on a Williams tube, the first truly random-access memory. There was no keyboard, no tape and no assembler: the program was entered switch by switch, in binary, and then executed. On 21 June 1948 a 17-instruction program looked for the greatest proper divisor of 2 to the 18th and ran for about 52 minutes, with 3.5 million operations and an average of 1,100 instructions per second."
+    },
+    {
+      "type": "paragraph",
+      "text": "The contrast with the ENIAC belongs to the previous block, but it is worth repeating what changes here. On the ENIAC the program was the position of cables and switches. On the Baby the program was a set of numbers in the same memory as data, and so it could be erased, rewritten and replaced without touching a cable. The machine did not become faster because of that; it became easier to reprogram."
+    },
+    {
+      "type": "paragraph",
+      "text": "EDSAC took the next step and traded the switches for five-hole [punched tape](https://en.wikipedia.org/wiki/Punched_tape), read by an optical reader. Even so, what entered memory was a sequence of bits. The program you write today in Python goes through a compiler and an assembler until it becomes that same sequence, which is why understanding the lower level still pays."
+    },
+    {
+      "type": "paragraph",
+      "text": "The switch tradition did not die in 1948. The Altair 8800, from 1975, shipped a panel of toggle switches so the user could key in the bootstrap program by hand, instruction by instruction. Anyone who owned a personal computer then knew the ritual of flipping bits and pressing the deposit button. [Machine code](https://en.wikipedia.org/wiki/Machine_code) was the only language the machine spoke."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: one word, one opcode, one operand"
+    },
+    {
+      "type": "paragraph",
+      "text": "The didactic CPU in this block has four 8-bit [registers](https://en.wikipedia.org/wiki/Processor_register), named R0 to R3, a memory of 16 slots and a [program counter](https://en.wikipedia.org/wiki/Instruction_cycle) pointing at the next instruction. The accumulator is the register where the calculation happens; the others hold counters, limits and addresses. Flags Z and N report when a result became zero or negative."
+    },
+    {
+      "type": "paragraph",
+      "text": "Each instruction is an [opcode](https://en.wikipedia.org/wiki/Opcode) plus an [operand](https://en.wikipedia.org/wiki/Instruction_set_architecture). The opcode says what to do, the operand says what to do it with. On the toy machine the operand can be a memory address, a register or an immediate value marked with `#`. On a real machine both fields are bits inside a word, and the width of each field is a design decision."
+    },
+    {
+      "type": "paragraph",
+      "text": "To see the idea without memorising anything, imagine the simplest possible encoding: four bits of opcode and four bits of operand. `LOAD` is 0, `STORE` is 1, `ADD` is 2, `SUB` is 3, `JZ` is 4, `JMP` is 5, `LOADI` is 6 and `HALT` is 7. Then `LOADI R0, 5` becomes `0110 0101`, and `HALT` becomes `0111 0000`. It is a didactic example, not the encoding of a real processor, but the format is the same one you meet in any ISA."
+    },
+    {
+      "type": "paragraph",
+      "text": "The trouble with writing numbers is that addresses are absolute. Insert one instruction in the middle and every following address changes, and each `JMP` has to be fixed by hand. EDSAC partly solved this with a startup program that read the tape and adjusted addresses, the ancestor of the assembler. Without that help the programmer becomes a position counter, and the program becomes fragile."
+    },
+    {
+      "type": "image",
+      "src": "https://upload.wikimedia.org/wikipedia/commons/c/c1/Punched_tape.jpg",
+      "alt": "Section of five-hole punched paper tape with aligned holes and the feed holes",
+      "caption": "Five-hole tape, the medium through which EDSAC received programs. Each hole pattern is a number, and the tape does not know whether that number is an instruction or data.",
+      "credit": "Public domain, punched paper tape, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Punched_tape.jpg"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1948",
+          "title": "The Baby runs the first stored program",
+          "text": "On 21 June, 17 hand-keyed instructions look for the greatest divisor of 2 to the 18th, in 52 minutes of execution."
+        },
+        {
+          "year": "1949",
+          "title": "EDSAC trades switches for tape",
+          "text": "Input becomes five-hole paper tape read by a reader, and the program becomes a sequence of bits you can copy and store."
+        },
+        {
+          "year": "1951",
+          "title": "The first programming textbook",
+          "text": "Wilkes, Wheeler and Gill publish the EDSAC manual with the instruction set and the subroutine library, and programs gain vocabulary."
+        },
+        {
+          "year": "1975",
+          "title": "The Altair 8800 brings switches back",
+          "text": "The personal computer arrives with a toggle panel to key in the bootstrap program bit by bit, as in 1948."
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: adding a vector and multiplying by addition"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program has two parts. The first adds three fixed values, 5, 7 and 9, and stores the total in M[12]. The second multiplies 3 by 4 by adding 4 three times, with no multiplication instruction, and stores the product in M[13]. The values live inside the instruction stream as immediates, because this CPU has no separate data format."
+    },
+    {
+      "type": "code",
+      "language": "text",
+      "code": "; add a three-slot vector and multiply by repeated addition\nLOAD R0, #0      ; accumulator = 0\nADD R0, #5       ; add the first value\nADD R0, #7       ; add the second\nADD R0, #9       ; add the third\nSTORE R0, 12     ; M[12] = 21\n\nLOAD R0, #0      ; accumulator = 0 (the product)\nLOAD R1, #3      ; R1 = multiplier\nLOAD R2, #4      ; R2 = multiplicand\nloop:\nADD R0, R2       ; product = product + 4\nSUB R1, #1       ; multiplier = multiplier - 1\nJZ fim           ; if it reached zero, stop\nJMP loop         ; otherwise repeat\nfim:\nSTORE R0, 13     ; M[13] = 12\nHALT             ; stop the machine"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first half spends five instructions and ends with 21 in the accumulator. The second uses R0 as product, R1 as counter and R2 as the fixed parcel. The loop repeats three times and stops because the subtraction sets the Z flag when R1 reaches zero. Notice there is no `MUL`: multiplication is repeated addition, and that is the only form the machine offers."
+    },
+    {
+      "type": "paragraph",
+      "text": "The block's tests check the final state, not the programmer's intention. M[12] must hold 21, M[13] must hold 12, R0 must hold 12, R1 must hold 0 and the program must have stopped. Swap `ADD R0, R2` for `ADD R0, R1` and the loop still runs, but the product comes out wrong and the test says so. It is the first time a state test catches a logic error instead of a syntax error."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: from panel to firmware"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every real processor still executes that same structure: fetch a word, split opcode from operand, act and advance. The difference is that the repertoire has hundreds of instructions, the registers are wider, addressing modes exist and memory is measured in gigabytes. The format, however, is the one you just used across 16 slots."
+    },
+    {
+      "type": "paragraph",
+      "text": "Machine code survives where there is no room for anything else. The first program that runs when you power on a computer starts at a fixed address and is written in bytes, often generated by an assembler and burned into read-only memory. Eight-bit microcontrollers are still programmed that way, and the circuit that interprets those bytes is the same kind of machine as the Baby."
+    },
+    {
+      "type": "paragraph",
+      "text": "Writing it by hand, though, does not scale. A thousand-instruction program demands a thousand correct addresses and a thousand memorised opcodes, and any insertion tears down the rest. The next block attacks exactly that pain: give names to opcodes and symbols to addresses, and let a program translate names into numbers. The assembler is born from that arithmetic, not from a wish to invent a language."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: the sentences that sound right"
+    },
+    {
+      "type": "paragraph",
+      "text": "The first trap is saying binary is just zeros and ones. That describes the alphabet, not the language. What gives the bits meaning is the encoding agreed between whoever produces the program and whoever executes it, and that agreement is called an ISA. Without it, `0110 0101` can be an instruction, the number 101 or a character."
+    },
+    {
+      "type": "list",
+      "items": [
+        "The simulator accepts `LOAD`, but the machine does not: the name is an assembler convenience, and it is exactly what the next block builds.",
+        "The opcode has no universal width: four bits is a didactic choice, and real processors use fields of different sizes.",
+        "Eight bits of data do not mean eight bits of address: this CPU has 16 memory slots, so the address fits in four bits."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The second trap is confusing instruction and data by position. On this CPU the program starts at address 0 and the data enters as immediates inside instructions. Nothing stops a `STORE` from writing over a future instruction, and the result is the same as a wrong pointer in C: the machine keeps executing whatever is there, with no idea it should not be code."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third is treating the step count as a detail. The multiplication loop spends three iterations and stops; with the counter starting at zero it would run once and stop with the wrong product. With the test in the wrong place it would run forever. Counting steps on paper, before running, is what separates programming from hoping."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the same arithmetic, done by hand"
+    },
+    {
+      "type": "paragraph",
+      "text": "Take the first half of the program and execute it on paper. The program counter starts at 0. `LOAD R0, #0` leaves R0 at zero. `ADD R0, #5` leaves 5. `ADD R0, #7` leaves 12. `ADD R0, #9` leaves 21. `STORE R0, 12` writes 21. That is five instructions, five fetches and no jump, and the result does not depend on luck."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now the multiplication. R0 starts at 0, R1 at 3 and R2 at 4. The first turn leaves R0 at 4 and R1 at 2. The second leaves R0 at 8 and R1 at 1. The third leaves R0 at 12 and R1 at 0, and the Z flag lights up. `JZ` jumps to `fim`, `STORE` writes 12 and `HALT` stops the machine. That is 21 steps in total, counting the three jumps and the three comparisons."
+    },
+    {
+      "type": "paragraph",
+      "text": "If you want to feel the size of the problem the assembler solves, write the address of every jump on paper. `JZ` points at the thirteenth instruction and `JMP` at the ninth. Insert one instruction at the beginning and all those numbers move. That boring arithmetic is what the assembler does for you, and it is why it was invented before any high-level language."
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "machine code",
+          "text": "The sequence of numbers the processor executes directly, with each word split into opcode and operand fields and no translation step."
+        },
+        {
+          "term": "opcode",
+          "text": "Instruction field stating which operation to run. On the didactic machine it is four bits, and `LOAD`, `ADD` and `JMP` have different codes."
+        },
+        {
+          "term": "operand",
+          "text": "Field stating what the operation works on: a memory address, a register or an immediate value marked with `#`."
+        },
+        {
+          "term": "register",
+          "text": "Small memory inside the processor, reached by name rather than by address. R0 to R3 hold accumulator, counter and fixed parcel."
+        },
+        {
+          "term": "program counter",
+          "text": "Register holding the address of the next instruction to fetch. A jump is nothing more than writing another value into it."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Actors: people and institutions",
+      "items": [
+        {
+          "name": "Tom Kilburn",
+          "years": "1921-2001",
+          "role": "Manchester engineer",
+          "text": "Wrote the 17-instruction program that ran on the Baby on 21 June 1948 and took part in the Williams tube memory project."
+        },
+        {
+          "name": "Frederic C. Williams",
+          "years": "1911-1977",
+          "role": "Manchester engineer",
+          "text": "Designed the storage tube that gave the Baby the first practical random-access memory and led the group that built the machine."
+        },
+        {
+          "name": "Maurice Wilkes",
+          "years": "1913-2010",
+          "role": "Head of the Cambridge Mathematical Laboratory",
+          "text": "Traded switches for paper tape on EDSAC and turned program entry into office work instead of an electrical panel."
+        },
+        {
+          "name": "Manchester Baby (SSEM)",
+          "years": "1948",
+          "role": "First electronic stored-program computer",
+          "text": "With 32 words of 32 bits and only subtraction and negation in hardware, it proved a program could live in memory and run."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "How Machine Language Works",
+      "youtubeId": "HWpi9n2H3kE"
+    },
+    {
+      "type": "callout",
+      "title": "Para levar",
+      "text": "The Journey's first program has five instructions to add and nine to multiply, and none of them is multiplication. The machine only loads, stores, adds, subtracts and jumps; everything else is composition. Writing that in numbers is what we call machine code, and the pain of fixing addresses by hand is why the next block exists."
+    }
   ]
 }

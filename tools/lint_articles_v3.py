@@ -301,6 +301,9 @@ V3_TOPICS = {
     "karnaugh-minimizacao",
     "memoria-associativa",
     "portas-universais",
+    # B15–B17: programa-armazenado fechado em treze blocos (Parte 1 inteira).
+    "primeiro-programa-binario",
+    "von-neumann-edsac",
 }
 
 GENERIC_PT = {

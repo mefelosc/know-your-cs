@@ -215,18 +215,25 @@ describe('curriculum integrity', () => {
     expect(langs.en.find((a) => a.id === 'logica-digital')!.blocks.map((b) => b.id)).toEqual(ids);
   });
 
-  it('programa-armazenado recebe cpu-hack e boot-kernel (11 blocos)', () => {
+  it('programa-armazenado fecha a Parte 1 em treze blocos (B15–B17)', () => {
     const f = langs.pt.find((a) => a.id === 'programa-armazenado')!;
     const ids = [
-      'arquitetura', 'cpu-hack', 'conjunto-instrucoes-isa', 'codigo-maquina-encoding',
-      'boot-kernel', 'microarquitetura-intro', 'pipeline-paralelismo', 'predicao-desvios',
+      'arquitetura', 'von-neumann-edsac', 'cpu-hack', 'conjunto-instrucoes-isa',
+      'codigo-maquina-encoding', 'primeiro-programa-binario', 'boot-kernel',
+      'microarquitetura-intro', 'pipeline-paralelismo', 'predicao-desvios',
       'memoria-cache', 'paralelismo-simd', 'risc-cisc-arm'
     ];
     expect(f.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.en.find((a) => a.id === 'programa-armazenado')!.blocks.map((b) => b.id)).toEqual(ids);
-    // os 250 blocos seguem todos no currículo: nenhum id antigo se perdeu
-    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'cpu-hack')).toBe(true);
-    expect(langs.pt.flatMap((a) => a.blocks).some((b) => b.id === 'boot-kernel')).toBe(true);
+    // os dois blocos novos da Parte 1 não se perderam e o campo não tem buraco
+    expect(f.blocks.some((b) => b.id === 'von-neumann-edsac')).toBe(true);
+    expect(f.blocks.some((b) => b.id === 'primeiro-programa-binario')).toBe(true);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // a escada: a ideia de 1945 antes do ciclo, o primeiro programa depois do encoding
+    expect(pc('von-neumann-edsac')).toContain('arquitetura');
+    expect(pc('cpu-hack')).toContain('von-neumann-edsac');
+    expect(pc('primeiro-programa-binario')).toContain('codigo-maquina-encoding');
+    expect(pc('boot-kernel')).toContain('primeiro-programa-binario');
   });
 
   it('C7 is the 12-block database field, model before SQL (7A)', () => {

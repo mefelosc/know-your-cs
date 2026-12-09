@@ -309,11 +309,13 @@
     "depth": 3
   },
   "arquitetura": {
+    "requires": [
+      "maquinas-estado"
+    ],
     "buildsOn": {
       "pt": "Abre o Campo 4 juntando a história do hardware ao modelo de programa armazenado: CPU, memória e E/S num contrato só.",
       "en": "Opens Field 4 by joining hardware history to the stored-program model: CPU, memory and I/O under one contract."
     },
-    "requires": [],
     "depth": 2
   },
   "so-processos": {
@@ -667,13 +669,13 @@
   },
   "cpu-hack": {
     "requires": [
-      "arquitetura",
+      "von-neumann-edsac",
       "ula-circuitos",
       "registradores-contadores"
     ],
     "buildsOn": {
-      "pt": "Junta a ULA, os registradores e a memória: a instrução vira ação.",
-      "en": "Joins the ALU, registers and memory: the instruction becomes action."
+      "pt": "O bloco anterior mostrou por que o programa mora na memória. Aqui a ideia vira giro: o contador de programa aponta, a memória entrega a palavra, a ULA calcula e os registradores guardam o resultado, uma volta por instrução.",
+      "en": "The previous block showed why the program lives in memory. Here the idea becomes a turn: the program counter points, memory delivers the word, the ALU computes and the registers keep the result, one turn per instruction."
     },
     "depth": 2
   },
@@ -723,11 +725,11 @@
   },
   "boot-kernel": {
     "requires": [
-      "codigo-maquina-encoding"
+      "primeiro-programa-binario"
     ],
     "buildsOn": {
-      "pt": "O começo da C5: o gerente (so-processos) precisa existir antes de gerenciar.",
-      "en": "C5 start: the manager (so-processos) must exist before managing."
+      "pt": "O bloco anterior fez você escrever e executar o primeiro programa. Aqui a pergunta é como a máquina chega até ele: firmware, carregador e kernel entregando o controle em cadeia, cada um confiando no anterior.",
+      "en": "The previous block had you write and run the first program. Here the question is how the machine reaches it: firmware, loader and kernel handing control in a chain, each one trusting the previous."
     },
     "depth": 2
   },
@@ -1533,15 +1535,15 @@
     "depth": 2
   },
   "conjunto-instrucoes-isa": {
+    "requires": [
+      "cpu-hack",
+      "arquitetura"
+    ],
     "buildsOn": {
       "pt": "Transforma o modelo de von Neumann em contrato executável: instruções, registradores e formatos.",
       "en": "Turns the von Neumann model into an executable contract: instructions, registers and formats."
     },
-    "depth": 2,
-    "requires": [
-      "cpu-hack",
-      "arquitetura"
-    ]
+    "depth": 2
   },
   "registradores-pilha-chamadas": {
     "buildsOn": {
@@ -1576,46 +1578,46 @@
     ]
   },
   "codigo-maquina-encoding": {
+    "requires": [
+      "conjunto-instrucoes-isa"
+    ],
     "buildsOn": {
       "pt": "Pega a ISA e escreve os mnemônicos em bits: opcode, campos e endianness.",
       "en": "Takes the ISA and writes mnemonics into bits: opcode, fields and endianness."
     },
-    "depth": 2,
-    "requires": [
-      "conjunto-instrucoes-isa"
-    ]
+    "depth": 2
   },
   "microarquitetura-intro": {
+    "requires": [
+      "boot-kernel",
+      "conjunto-instrucoes-isa"
+    ],
     "buildsOn": {
       "pt": "Sai do contrato e entra na construção: o datapath que executa a ISA, ciclo único e multiciclo.",
       "en": "Leaves the contract and enters the construction: the datapath that executes the ISA, single-cycle and multicycle."
     },
-    "depth": 2,
-    "requires": [
-      "boot-kernel",
-      "conjunto-instrucoes-isa"
-    ]
+    "depth": 2
   },
   "predicao-desvios": {
+    "requires": [
+      "pipeline-paralelismo"
+    ],
     "buildsOn": {
       "pt": "Ataca o hazard de controle que o pipeline expôs: prever o desvio antes de conhecê-lo, com histórico e especulação.",
       "en": "Attacks the control hazard the pipeline exposed: predict the branch before knowing it, with history and speculation."
     },
-    "depth": 3,
-    "requires": [
-      "pipeline-paralelismo"
-    ]
+    "depth": 3
   },
   "paralelismo-simd": {
+    "requires": [
+      "memoria-cache",
+      "predicao-desvios"
+    ],
     "buildsOn": {
       "pt": "Fecha o arco de desempenho: medir com benchmark e perfil, otimizar com compilador e vetorizar dados com SIMD.",
       "en": "Closes the performance arc: measure with benchmarks and profiles, optimise with the compiler and vectorise data with SIMD."
     },
-    "depth": 3,
-    "requires": [
-      "memoria-cache",
-      "predicao-desvios"
-    ]
+    "depth": 3
   },
   "chamadas-sistema": {
     "buildsOn": {
@@ -2939,5 +2941,25 @@
       "en": "The previous block showed a memory that answers in one cycle, but never said how the processor talks to it. Here come the shared wires: who may speak, how the other asks for a turn and how the two agree that data arrived. Without that agreement, the fastest memory in the world is useless."
     },
     "depth": 3
+  },
+  "von-neumann-edsac": {
+    "requires": [
+      "arquitetura"
+    ],
+    "buildsOn": {
+      "pt": "O bloco anterior abriu o prédio por fora: memória, processador, entrada e saída como órgãos separados. Aqui a pergunta muda de lugar. Não é mais quais peças existem, e sim onde o programa fica guardado, quem o lê e por que essa decisão de 1945 organiza até o cache do processador que está no seu bolso.",
+      "en": "The previous block opened the building from the outside: memory, processor, input and output as separate organs. Here the question moves. It is no longer which parts exist, but where the program is stored, who reads it and why a 1945 decision still organises the cache of the processor in your pocket."
+    },
+    "depth": 2
+  },
+  "primeiro-programa-binario": {
+    "requires": [
+      "codigo-maquina-encoding"
+    ],
+    "buildsOn": {
+      "pt": "O bloco anterior mostrou como uma instrução vira número e por que o mesmo byte pode ser código ou dado. Aqui a codificação deixa de ser exemplo e vira programa: você escolhe os opcodes, monta os endereços e executa na CPU de brinquedo que o site oferece. É a primeira vez que o resultado da Jornada aparece na memória em vez de na tela.",
+      "en": "The previous block showed how an instruction becomes a number and why the same byte can be code or data. Here the encoding stops being an example and becomes a program: you choose the opcodes, build the addresses and run on the toy CPU the site provides. It is the first time the Journey's output appears in memory instead of on screen."
+    },
+    "depth": 2
   }
 }

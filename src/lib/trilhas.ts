@@ -77,9 +77,9 @@ export const TRILHAS: Record<string, TrilhaRange[]> = {
     { id: 'representacao', from: 13, to: 15, pt: { name: 'Estado e ponto flutuante', tagline: 'Máquinas de estado e o formato que representa o real.' }, en: { name: 'State and floating point', tagline: 'State machines and the format that represents the real.' } },
   ],
   'programa-armazenado': [
-    { id: 'arquitetura', from: 0, to: 5, pt: { name: 'A máquina e o contrato', tagline: 'Do modelo armazenado à ISA, ao código de máquina e ao boot.' }, en: { name: 'The machine and the contract', tagline: 'From the stored-program model to the ISA, machine code and boot.' } },
-    { id: 'micro', from: 5, to: 8, pt: { name: 'Microarquitetura', tagline: 'Datapath, pipeline e o desvio que o cano não pode esperar.' }, en: { name: 'Microarchitecture', tagline: 'Datapath, pipeline and the branch the pipe cannot wait for.' } },
-    { id: 'desempenho', from: 8, to: 11, pt: { name: 'Memória e desempenho', tagline: 'Cache, vetores e a batalha das ISAs no mundo real.' }, en: { name: 'Memory and performance', tagline: 'Cache, vectors and the ISA battle in the real world.' } },
+    { id: 'arquitetura', from: 0, to: 7, pt: { name: 'A máquina e o contrato', tagline: 'Do modelo armazenado à ISA, ao código de máquina, ao primeiro programa e ao boot.' }, en: { name: 'The machine and the contract', tagline: 'From the stored-program model to the ISA, machine code, the first program and boot.' } },
+    { id: 'micro', from: 7, to: 10, pt: { name: 'Microarquitetura', tagline: 'Datapath, pipeline e o desvio que o cano não pode esperar.' }, en: { name: 'Microarchitecture', tagline: 'Datapath, pipeline and the branch the pipe cannot wait for.' } },
+    { id: 'desempenho', from: 10, to: 13, pt: { name: 'Memória e desempenho', tagline: 'Cache, vetores e a batalha das ISAs no mundo real.' }, en: { name: 'Memory and performance', tagline: 'Cache, vectors and the ISA battle in the real world.' } },
   ],
   'assembly-montador': [
     { id: 'isa', from: 0, to: 2, pt: { name: 'Do mnemônico ao endereço', tagline: 'Assembly e modos de endereçamento: o contrato em palavras.' }, en: { name: 'From mnemonic to address', tagline: 'Assembly and addressing modes: the contract in words.' } },
