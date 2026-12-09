@@ -48,7 +48,7 @@ describe('field layer (27 campos ativos, B0 da v3)', () => {
     const flat = FIELDS.flatMap((s) => s.blockIds);
     expect(new Set(flat).size).toBe(flat.length);
     expect(new Set(flat)).toEqual(new Set(allBlockIds()));
-    expect(flat.length).toBe(250);
+    expect(flat.length).toBe(253);
   });
 
   it('exposes stable field ids na ordem da jornada', () => {
@@ -263,7 +263,7 @@ describe('field layer (27 campos ativos, B0 da v3)', () => {
     });
     expect(blockNeighbors('como-estudar')).toMatchObject({
       prevId: 'por-que-computar',
-      nextId: 'ingles-tecnico',
+      nextId: 'estudar-com-ia',
       index: 1,
       total: flat.length
     });

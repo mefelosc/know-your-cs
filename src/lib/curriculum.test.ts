@@ -27,10 +27,11 @@ describe('curriculum integrity', () => {
     }
   });
 
-  it('a Parte 0 da v3 é rampa: aprender (4), contar (3), lógica (8) e o mapa (1)', () => {
+  it('a Parte 0 da v3 é rampa: aprender (7), contar (3), lógica (8) e o mapa (1)', () => {
     const ids = (id: string) => langs.pt.find((a) => a.id === id)!.blocks.map((b) => b.id);
     expect(ids('aprender-a-aprender')).toEqual([
-      'por-que-computar', 'como-estudar', 'ingles-tecnico', 'pesquisa-eficaz'
+      'por-que-computar', 'como-estudar', 'estudar-com-ia', 'ingles-tecnico',
+      'como-uma-ia-funciona', 'contrato-com-ia', 'pesquisa-eficaz'
     ]);
     expect(ids('contar-e-calcular')).toEqual([
       'o-que-e-computacao', 'historia-da-computacao', 'numeros-e-operacoes'

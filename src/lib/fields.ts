@@ -68,15 +68,23 @@ export const FIELDS: FieldMeta[] = [
     papel: 'rampa',
     unlockAfter: [],
     icon: '🧭',
-    blockIds: ['por-que-computar', 'como-estudar', 'ingles-tecnico', 'pesquisa-eficaz'],
+    blockIds: [
+      'por-que-computar',
+      'como-estudar',
+      'estudar-com-ia',
+      'ingles-tecnico',
+      'como-uma-ia-funciona',
+      'contrato-com-ia',
+      'pesquisa-eficaz'
+    ],
     pt: {
       name: 'Campo 0 — Aprender a aprender',
-      tagline: 'Método, leitura e inglês técnico: como estudar antes de tocar na máquina.',
+      tagline: 'Método, inglês técnico e a IA por dentro: como estudar antes de tocar na máquina.',
       milestone: '1945 · Vannevar Bush: aumentar o intelecto, não substituí-lo'
     },
     en: {
       name: 'Field 0 — Learning how to learn',
-      tagline: 'Method, reading and technical English: how to study before touching the machine.',
+      tagline: 'Method, technical English and AI from the inside: how to study before touching the machine.',
       milestone: '1945 · Vannevar Bush: augment the intellect, do not replace it'
     },
     cover: {

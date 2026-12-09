@@ -33,8 +33,9 @@ export interface Trilha extends TrilhaRange {
 
 export const TRILHAS: Record<string, TrilhaRange[]> = {
   'aprender-a-aprender': [
-    { id: 'metodo', from: 0, to: 2, pt: { name: 'Método', tagline: 'Por que computar existe e como estudar sem se enganar.' }, en: { name: 'Method', tagline: 'Why computing exists and how to study without fooling yourself.' } },
-    { id: 'leitura', from: 2, to: 4, pt: { name: 'Leitura e pesquisa', tagline: 'Inglês técnico e pesquisa eficaz: ler a fonte antes de perguntar.' }, en: { name: 'Reading and research', tagline: 'Technical English and effective research: read the source before asking.' } },
+    { id: 'metodo', from: 0, to: 3, pt: { name: 'Método', tagline: 'Por que computar existe, como estudar e como pedir à IA que pergunte.' }, en: { name: 'Method', tagline: 'Why computing exists, how to study and how to ask AI to question you.' } },
+    { id: 'ia', from: 3, to: 6, pt: { name: 'Inglês e IA por dentro', tagline: 'Ler docs sem tradutor, abrir a máquina que gera texto e escrever o contrato.' }, en: { name: 'English and AI inside', tagline: 'Read docs without a translator, open the text machine and write the contract.' } },
+    { id: 'pesquisa', from: 6, to: 7, pt: { name: 'Pesquisa e verificação', tagline: 'A bancada que fecha a rampa: fonte primária, RFC e experimento que decide.' }, en: { name: 'Research and verification', tagline: 'The workbench that closes the ramp: primary source, RFC and the deciding experiment.' } },
   ],
   'contar-e-calcular': [
     { id: 'computacao', from: 0, to: 2, pt: { name: 'O que é computar', tagline: 'Problema, regra e símbolo: computar antes de existir computador.' }, en: { name: 'What computing is', tagline: 'Problem, rule and symbol: computing before computers existed.' } },
