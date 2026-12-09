@@ -716,7 +716,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'core',
     unlockAfter: ['controle-versao'],
     icon: '🌐',
-    blockIds: ['modelos-osi', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'],
+    blockIds: ['modelos-osi', 'telegrafo-arpanet', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'quic-e-http3', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'],
     pt: {
       name: 'Campo 18 — Redes',
       tagline: 'Telégrafo, ARPANET, TCP/IP, DNS, HTTP, TLS: o caminho do pacote.',
@@ -742,7 +742,7 @@ export const FIELDS: FieldMeta[] = [
     level: 'core',
     unlockAfter: ['c6'],
     icon: '🗄️',
-    blockIds: ['modelagem', 'normalizacao', 'sql-basico', 'sql-avancado', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'engenharia-dados'],
+    blockIds: ['arquivos-e-registros', 'modelagem', 'normalizacao', 'sql-basico', 'sql-avancado', 'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid', 'mvcc-e-isolamento', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup', 'new-sql-distribuido', 'engenharia-dados', 'consultas-em-sql'],
     pt: {
       name: 'Campo 19 — Bancos de dados',
       tagline: 'Arquivo, Codd 1970, SQL, NoSQL: log, B-tree e transação.',

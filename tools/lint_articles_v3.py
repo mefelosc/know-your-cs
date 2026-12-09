@@ -47,6 +47,7 @@ V3_TOPICS = {
     "arquitetura-gpu",
     "arquitetura-software",
     "arquivos-e-io",
+    "arquivos-e-registros",
     "arvore-das-linguagens",
     "arvores-avancadas",
     "arvores-binarias-bst",
@@ -109,6 +110,7 @@ V3_TOPICS = {
     "conjuntos-relacoes-funcoes",
     "consenso-raft",
     "consistencia-cap",
+    "consultas-em-sql",
     "contagem-e-combinatoria",
     "containers-producao",
     "contrato-com-ia",
@@ -221,6 +223,8 @@ V3_TOPICS = {
     "montador-por-dentro",
     "montador-projeto",
     "multiplexadores-decodificadores",
+    "mvcc-e-isolamento",
+    "new-sql-distribuido",
     "nlp-embeddings",
     "normalizacao",
     "nosql-modelos",
@@ -271,6 +275,7 @@ V3_TOPICS = {
     "provas-e-contraexemplos",
     "publicar-web",
     "python-basico",
+    "quic-e-http3",
     "rag-avaliacao-llm",
     "ray-tracing",
     "rcs-cvs-svn",
@@ -315,6 +320,7 @@ V3_TOPICS = {
     "system-design",
     "system-design-entrevista",
     "tcp-udp",
+    "telegrafo-arpanet",
     "tensor-cores-precisao",
     "teoria-da-informacao",
     "teoria-numeros",
@@ -345,8 +351,7 @@ V3_TOPICS = {
     "visao-cnn",
     "von-neumann-edsac",
     "wal-recuperacao",
-    "websocket-grpc",
-}
+    "websocket-grpc",}
 
 GENERIC_PT = {
     "história",

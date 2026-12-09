@@ -82589,5 +82589,1502 @@
       "title": "What stays",
       "text": "Next time a bug shows up in a recent release, do not read the whole diff: mark a good commit, mark the bad one and let the search work. History is the only witness of the project that can still be questioned, and bisect is the cheap way to ask the right question."
     }
+  ],
+  "telegrafo-arpanet": [
+    {
+      "type": "lede",
+      "text": "On 29 October 1969, two computers 560 kilometres apart exchanged two letters and crashed. The message was LOGIN, typed in Los Angeles and addressed to Stanford, and the system died after the G and the O. None of it would have worked if each piece of text had been a separate envelope instead of a slice of a reserved line: this block explains why the network stopped reserving wires, and rebuilds that decision in a routing simulator written in JavaScript."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: the dedicated line that sits silent and dies whole",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: the envelope with an address and the queue at the node",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: a circuit that dies against a packet that detours",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: why the network ended up in layers",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the line that sat silent"
+    },
+    {
+      "type": "paragraph",
+      "text": "A phone call used to be a physical agreement. When you dialled, the exchange closed a path of wires and relays between two handsets and kept that path held until someone hung up. The name of the design is [circuit switching](https://en.wikipedia.org/wiki/Circuit_switching), and it carries a harsh economic consequence: while the conversation lasts, every segment of the path is reserved, including the silences, the pauses and the minutes when nobody says anything."
+    },
+    {
+      "type": "paragraph",
+      "text": "The phone bill was sized for the worst case. Operators provisioned trunks for the peak hour, and those wires sat idle for the rest of the day. In 1961 a doctoral student at MIT named [Leonard Kleinrock](https://en.wikipedia.org/wiki/Leonard_Kleinrock) wrote the thesis on queues in message networks that pointed to another way out: if messages were short and shared the same wires, waiting would appear, but the cost per user would fall. The idea stayed in a drawer for lack of a computer cheap enough to try it on."
+    },
+    {
+      "type": "paragraph",
+      "text": "At another end of the problem, the goal was military. In 1960 the RAND Corporation asked Paul Baran for a voice network that would keep working after a bombing raid. The telephone network was a tree with a few central nodes, and taking one down took down everything below it. In the reports he published between 1960 and 1964, Baran proposed a mesh with no centre, the message sliced into blocks and each node choosing the next hop on its own. AT&T refused: the company argued that the design could not sustain a voice call, and that nobody would want a telephone that dropped pieces."
+    },
+    {
+      "type": "paragraph",
+      "text": "Almost at the same time, unaware of Baran's work, [Donald Davies](https://en.wikipedia.org/wiki/Donald_Davies) reached the same conclusion from a different direction. At the National Physical Laboratory in London he watched terminals talking in short bursts and concluded that reserving a line for them was waste. In 1965 he named the unit a packet, and the word stuck. The British laboratory built its packet network in 1969, smaller and far less famous than the American one."
+    },
+    {
+      "type": "paragraph",
+      "text": "The money that turned the idea into routine came from ARPA, the research arm of the US Department of Defence. The agency wanted to share the time of very expensive computers across universities, and packet switching solved that problem better than circuit switching. In 1968 the contract went to BBN, which built a computer dedicated to switching packets and called it an [IMP](https://en.wikipedia.org/wiki/Interface_Message_Processor). In September 1969 the first IMP went live in Los Angeles, and by December the [ARPANET](https://en.wikipedia.org/wiki/ARPANET) had four nodes."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: the envelope with an address"
+    },
+    {
+      "type": "paragraph",
+      "text": "A packet is a piece of a message with a header in front. The header says where it came from, where it is going, which conversation it belongs to and where it sat in the original text. The body is just a run of bytes, as long as the link can carry. The node that receives it keeps no path: it reads the destination, checks the table and pushes it on."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/First_electromagnetic_selector_of_Almon_B_Strowger.jpg/1280px-First_electromagnetic_selector_of_Almon_B_Strowger.jpg",
+      "alt": "Strowger electromagnetic selector, with contact arms over a row of metal terminals",
+      "caption": "The selector Almon Strowger patented in 1891 chose one of ten paths and held the call on that wire until it ended. Circuit switching was born from that mechanical gesture: choose once, reserve the whole path and leave it alone.",
+      "credit": "Imagem: Rama, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:First_electromagnetic_selector_of_Almon_B_Strowger.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Because flows share the same wire, network behaviour becomes statistical. If a hundred people talk for ten per cent of the time on average, their speech fits in ten lines, not a hundred. That arithmetic is statistical [multiplexing](https://en.wikipedia.org/wiki/Statistical_multiplexing), and it has an explicit price: in the minute when everyone talks at once, the queue at the node grows, delay rises and some packets do not fit. Statistical multiplexing is the name of that bet: share on average and accept a queue at the peak. The network promises nothing beyond trying."
+    },
+    {
+      "type": "paragraph",
+      "text": "The trade leaves three debts for whoever uses it. Pieces may arrive out of order, may vanish and may show up twice, because each node only knows its own corner of the problem. Rebuilding the order, asking again for what is missing and discarding the duplicate is work for the ends, the two computers actually talking. That division, known as the end to end argument, is what allowed the network in the middle to stay dumb, cheap and replaceable."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: a circuit that dies, a packet that detours"
+    },
+    {
+      "type": "paragraph",
+      "text": "The simulator has twelve functions and a five node network that mimics December 1969, with a second path between Los Angeles and Utah so that losing a node has somewhere to push traffic. criarRede builds the neighbour list from the links, caminho finds the lowest cost and breaks ties by the alphabetically smaller path, abrirCircuito reserves the route and refuses when a link is already taken."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The call reserves the whole path; the packet carries only the destination.\nconst circuito = ['UCLA', 'SRI', 'UTAH'];\nconst presos = new Set();\nfor (let i = 1; i < circuito.length; i += 1) {\n  presos.add([circuito[i - 1], circuito[i]].sort().join('--'));\n}\nconsole.log('links held by the call:', [...presos].join(', '));\n\n// SRI falls. The call loses the line; the packet just picks another route.\npresos.delete('SRI--UTAH');\nconsole.log('after the fall, held:', [...presos].join(', '));\nconsole.log('packets that still know the destination: 3');\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The program prints the difference the whole block argues for. The circuit returns true when it opens and starts returning false once SRI falls, because the reservation was made once and nobody remakes it. The three packets are all delivered, now along the path through RAND, and the cost rises from two to six. The network did not get faster: it got cheaper to run and harder to take down as a whole."
+    },
+    {
+      "type": "paragraph",
+      "text": "The multiplexing arithmetic holds on paper and is easy to repeat in the terminal. The circuit reserves one line per flow, whether the flow is silent or not. The packet pays for the sum of active fractions, rounded up, and accepts a queue when the instant sum goes past capacity."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# A hundred flows of 1 kbit/s, each talking ten per cent of the time.\nfluxos=100; ativo=0.1\nreservado=$(awk \"BEGIN{printf \\\"%.0f\\\", $fluxos}\")\nmedia=$(awk \"BEGIN{printf \\\"%.0f\\\", $fluxos * $ativo}\")\necho \"circuit: $reservado kbit/s reserved all the time\"\necho \"packet:  $media kbit/s on average, with a queue when everyone talks\"\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The factor of ten is the argument that sold the idea, and it hides the hard part. The average only holds if the conversations do not line up. When one event makes everyone open the same page at once, the queue blows up, delay spikes and the network needs congestion control to avoid collapse. Packet switching did not remove the capacity problem: it turned it into a queueing problem."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: why the network ended up in layers"
+    },
+    {
+      "type": "paragraph",
+      "text": "Packets force the network to separate responsibilities, and that is where the layered design comes from. The link carries bits between two neighbouring points. The network layer carries a packet end to end and decides the route, without knowing what it carries. The [transport](https://en.wikipedia.org/wiki/Transport_layer) layer restores order and asks again for what went missing. The application keeps the meaning. Each layer can be replaced without rewriting the others, which is why the same network carries voice, video and text."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [Internet Protocol](https://en.wikipedia.org/wiki/Internet_Protocol) is the piece that makes this possible: it keeps no state per call. Every packet carries a source and a destination address and is handled as if it were the first. A [router](https://en.wikipedia.org/wiki/Router_(computing)) does not know a conversation exists, only a table of where to send the next block. That amnesia is what allows a route to change mid flight without telling anyone."
+    },
+    {
+      "type": "paragraph",
+      "text": "For anyone coming from the previous block, the layer map stops being a memorised list. The physical and link layers exist because someone has to turn voltage into a frame. The network layer exists because packets need an address. The transport layer exists because the network in the middle promises nothing. Every floor of the building was born from a concrete failure of the floor below, not from a bureaucratic division."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences about networks"
+    },
+    {
+      "type": "paragraph",
+      "text": "The traps in this block show up in every introductory class and survive because they sound plausible. All of them come from confusing history with advertising."
+    },
+    {
+      "type": "list",
+      "items": [
+        "packets are faster. Packets are cheaper: they share the wire and accept a queue. On an empty network, a dedicated circuit usually has lower and more predictable delay.",
+        "the internet was built to survive the bomb. Baran designed his mesh thinking about survival, but the project that became ARPANET wanted to share computer time across universities. The two stories crossed; they are not the same.",
+        "circuit switching is dead. Fixed telephony still uses it in many places, and leased lines are still sold as a product. What changed was the share of traffic, not the disappearance of the technique.",
+        "packets guarantee delivery. They guarantee best effort. Order, acknowledgement and retry are work for the transport layer at the ends, and that separation is exactly what keeps the network simple."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The conclusion is about where the guarantee lives. In circuit switching it lives in the reserved wire, which is why the design is rigid: any cut drops the call. In packet switching it lives in the agreement between the ends, which is why the design is flexible: the middle can change route as long as the ends agree on how to rebuild the conversation."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the routing simulator"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with the central comparison. Open the circuit between UCLA and UTAH, drop SRI and ask again whether the call survives. Then send three packets with the same node down and count how many arrive. The answer is the thesis of the block in two lines of code: the call dies, the packets detour, and the price of the detour shows up in custoDoCaminho."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second step is to understand the cost of the reservation. Open two circuits that cross the same link and watch the second be refused with the reason linha ocupada. Then do the capacity arithmetic with eight flows at ten per cent: the reservation asks for eight lines, statistics ask for one, and the eightfold gain is the same number the press repeated in the 1990s without explaining the queue."
+    },
+    {
+      "type": "paragraph",
+      "text": "The closing question is about what the simulator does not show. It delivers every packet because the network has an alternate path and nobody contends for the link. On a full network, the detour lengthens the path and the queue at once, and the delivery rate falls. The next block goes one floor down and shows how bits cross a single wire, with frames, physical addresses and collisions."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1961",
+          "title": "Queues in message networks",
+          "text": "Kleinrock writes his MIT thesis treating message traffic as a queue rather than a call: delay becomes a variable to compute, not a defect to avoid."
+        },
+        {
+          "year": "1964",
+          "title": "Baran's mesh",
+          "text": "RAND publishes Paul Baran's eleven reports on a distributed network with no centre, built to stay up after an attack. AT&T refuses the proposal."
+        },
+        {
+          "year": "1965",
+          "title": "The word packet",
+          "text": "Donald Davies, at the National Physical Laboratory, names the data unit a packet and proposes a British national packet network, smaller and less famous than the American one."
+        },
+        {
+          "year": "1969",
+          "title": "The two letters",
+          "text": "UCLA and SRI exchange the first two letters of LOGIN on 29 October and the system crashes. By December ARPANET has four nodes and starts to grow."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "circuit switching",
+          "text": "The path is chosen when the call opens and stays reserved until it ends, even when nobody is talking. Taking down a node on the path drops the whole call."
+        },
+        {
+          "term": "packet switching",
+          "text": "The message is sliced into independent blocks that share the links. Each node decides the next hop on the spot, and the path may change along the way."
+        },
+        {
+          "term": "packet",
+          "text": "A run of bytes with a header: source, destination, which conversation it belongs to and where it sat in the original text. The body is as long as the link can carry."
+        },
+        {
+          "term": "statistical multiplexing",
+          "text": "Sharing the wire on average instead of reserving the peak. A hundred flows at ten per cent fit in ten lines, as long as the conversations do not line up."
+        },
+        {
+          "term": "best effort",
+          "text": "The network's promise: try to deliver each packet, without promising order, delivery or delay. Reliability belongs to the ends, not to the middle."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Cast",
+      "items": [
+        {
+          "name": "Paul Baran",
+          "years": "1926-2011",
+          "role": "the distributed mesh",
+          "text": "Designed the centreless network at RAND that survives losing a node. AT&T refused the idea, and the design was only tested on another network, years later."
+        },
+        {
+          "name": "Donald Davies",
+          "years": "1924-2000",
+          "role": "the name packet",
+          "text": "Reached packet switching from another direction, at the British laboratory, and named the unit. The NPL network ran in 1969, the same year as ARPANET."
+        },
+        {
+          "name": "Leonard Kleinrock",
+          "years": "1934-",
+          "role": "the queueing theory",
+          "text": "Proved that the delay of a message network could be computed. The first ARPANET IMP was installed in his laboratory in Los Angeles."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Why Internet Slows Down When it's Busy - Computerphile",
+      "youtubeId": "TSJw_oQklz8"
+    },
+    {
+      "type": "callout",
+      "title": "What stays",
+      "text": "Open the simulator and drop SRI with the circuit held: the call dies. Send the same three packets and all of them arrive through RAND, at a cost of six instead of two. The difference between those two answers is why the world's network traded reservation for queueing, and the price of that trade is the queue the simulator does not show."
+    }
+  ],
+  "quic-e-http3": [
+    {
+      "type": "lede",
+      "text": "In 2015, HTTP/2 solved the wrong half of the problem. It multiplexed dozens of requests inside one connection, but it stayed on top of TCP, which delivers bytes in order and has no idea what a stream is. One lost packet was enough for every request to wait together. [QUIC](https://en.wikipedia.org/wiki/QUIC) goes one floor down, rebuilds the transport over UDP and restores the independence HTTP/2 had promised. This block simulates the difference and rebuilds the transport in JavaScript."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: one lost packet stalling every stream",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: stream, Connection ID and a one round handshake",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: the same hole in TCP and in QUIC",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: transport in user space",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the bottleneck HTTP/2 missed"
+    },
+    {
+      "type": "paragraph",
+      "text": "[HTTP/3](https://en.wikipedia.org/wiki/HTTP/3) was born from a measurable frustration. In the 2010s a normal page asked for dozens of files, and HTTP/1.1 opened one TCP connection per file, with a handshake and a slow start for each. HTTP/2, standardised in 2015, put everything in one connection and created streams: several requests travelling at once, each with its own identifier, inside the same pipe."
+    },
+    {
+      "type": "paragraph",
+      "text": "The gain stopped at the edge of TCP. TCP delivers one continuous stream of bytes in order, and for TCP there are no streams at all: there is a queue. If the packet carrying a piece of CSS is lost, TCP holds every following byte, including the JavaScript and the image, until the retransmission arrives. HTTP/2 solved head-of-line blocking at the application layer and ran into the same blocking at the transport layer."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second count was round trips. Opening a TCP connection costs one round trip. Then comes [TLS](https://en.wikipedia.org/wiki/Transport_Layer_Security), which cost two in version 1.2 and one in 1.3. Added up, the first byte of a page took two round trips on a good network, and each of them is a full return journey to the server. On mobile, that is hundreds of milliseconds before the first pixel."
+    },
+    {
+      "type": "paragraph",
+      "text": "Google started experimenting in 2012 with its own protocol over UDP, and the line reached the IETF in 2016. RFC 9000 came out in May 2021 and RFC 9114, which defines HTTP/3, in June 2022. The name changed on the way: what was HTTP-over-QUIC became HTTP/3 in 2018, once it was clear the new transport was not a detail of HTTP but a whole floor of the stack."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: streams, Connection ID and one round trip"
+    },
+    {
+      "type": "paragraph",
+      "text": "QUIC is a transport built in user space, over UDP, with reliability implemented on top. It numbers packets, acknowledges what arrived, retransmits what is missing and delivers each stream in order. The difference is that the queue is per stream: a hole in stream 4 does not stop stream 6 from reaching the application."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/HOL_blocking.png/330px-HOL_blocking.png",
+      "alt": "Head-of-line blocking diagram: three queues of packets, one of them stuck behind a lost packet",
+      "caption": "Head-of-line blocking in one picture: the missing packet holds back everything that came after it, even from another conversation. That is the shape QUIC undoes by giving each stream its own queue.",
+      "credit": "Imagem: domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:HOL_blocking.png"
+    },
+    {
+      "type": "paragraph",
+      "text": "The second piece is the connection identifier. In TCP a connection is defined by four values: source, destination, source port and destination port. If the phone switches from [4G](https://en.wikipedia.org/wiki/4G) to [Wi-Fi](https://en.wikipedia.org/wiki/Wi-Fi), the address changes, TCP no longer recognises the connection and everything restarts. In QUIC the client picks a Connection ID and the server echoes it in every packet. When the address changes, the packet arrives with the same identifier and the connection continues, with no handshake and nothing in flight lost."
+    },
+    {
+      "type": "paragraph",
+      "text": "The third piece is the embedded handshake. QUIC does not run TLS on top: it uses TLS 1.3 inside its own handshake, so the key and the transport parameters are negotiated in the same trip. The result is one round trip to open, and zero on resumption, when the client keeps a session secret and sends data with the first packet. The price of zero shows up in the last step: without confirmation the server cannot know the client is who it claims to be, and an attacker can replay that request."
+    },
+    {
+      "type": "paragraph",
+      "text": "Why UDP and not a new TCP? Because the internet has middleboxes: boxes along the path that rewrite, block and assume things about TCP. Changing TCP would require updating every one of them. UDP crosses almost everything uninspected, so QUIC builds the transport inside what already gets through. The side effect is that it must encrypt its own headers, or the boxes start having opinions about them."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the same hole in two transports"
+    },
+    {
+      "type": "paragraph",
+      "text": "The simulator builds a connection with three streams: HTML in two packets, CSS in one, JS in two. Frames leave in rounds, one per stream at a time, and the test loses one frame on purpose. entregarTcp walks the whole queue and, from the hole onwards, marks everything as blocked. entregarQuic blocks only the stream that was hit and delivers the others to the end."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Frames leave in rounds: one from each stream at a time.\nconst streams = [{ id: 'html', pacotes: 2 }, { id: 'css', pacotes: 1 }, { id: 'js', pacotes: 2 }];\nconst fila = [];\nfor (let rodada = 1; rodada <= 2; rodada += 1) {\n  for (const s of streams) if (s.pacotes >= rodada) fila.push(s.id + '#' + rodada);\n}\nconsole.log('queue:', fila.join(' '));\n\n// In TCP the hole at css#1 holds everything that comes after it.\nconst buraco = fila.indexOf('css#1');\nconst travados = new Set(fila.slice(buraco).map((q) => q.split('#')[0]));\nconsole.log('TCP holds:', fila.slice(buraco).length, 'frames from', travados.size, 'streams');\n\n// In QUIC only the stream that was hit waits for the retransmission.\nconsole.log('QUIC holds:', fila.slice(buraco).filter((q) => q.startsWith('css')).length, 'frame');\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output is the thesis of the block in four lines. TCP delivers a single HTML packet and blocks all three streams. QUIC delivers both HTML packets, the CSS that went missing does not come back, the whole JS arrives and only CSS stays stuck. The hole is the same, the retransmission time is the same, and the difference is how much sits waiting."
+    },
+    {
+      "type": "paragraph",
+      "text": "The handshake arithmetic is simple and worth repeating in the terminal. Each round trip costs the latency of the network, so the number of trips is the number that matters. On a network with fifty milliseconds of latency, two trips are a hundred milliseconds before the first byte, and one trip is half of that."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# How many round trips before the first useful byte?\nlatencia=50   # milliseconds of round trip time\ntcp_tls12=$((latencia * 3))\ntcp_tls13=$((latencia * 2))\nquic=$((latencia * 1))\necho \"TCP + TLS 1.2: ${tcp_tls12} ms before the first byte\"\necho \"TCP + TLS 1.3: ${tcp_tls13} ms before the first byte\"\necho \"QUIC:          ${quic} ms before the first byte\"\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The simulator also keeps the Connection ID after migration. migrar swaps the address, keeps the identifier, resets the round trip count and adds one to the migration list. It is the difference between a connection that belongs to an address, as in TCP, and a connection that belongs to a name, as in QUIC."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: transport moved back to user space"
+    },
+    {
+      "type": "paragraph",
+      "text": "For forty years the transport lived inside the operating system. That had advantages: the kernel is fast, the stack is shared and TCP is already everywhere. It also had a cost: changing TCP meant updating the kernel of millions of machines and convincing the boxes in the middle to accept the novelty. QUIC moved the transport back into the application library, and with that it can evolve in months, together with the browser."
+    },
+    {
+      "type": "paragraph",
+      "text": "That move repositions the layers the previous block introduced. The [transport layer](https://en.wikipedia.org/wiki/Transport_layer) stops being a black box of the system and becomes a library that speaks UDP. TLS stops being a separate layer and becomes part of the handshake. HTTP stops being a protocol over a byte stream and becomes a set of streams inside an encrypted connection."
+    },
+    {
+      "type": "paragraph",
+      "text": "The design has a political consequence, not only a technical one. Whoever controls UDP controls what crosses the network, which is why many providers block or throttle UDP on unusual ports. QUIC answers on port 443, disguised as web traffic, and depends on encryption so that nobody in the middle decides what it may do. Network neutrality became a working requirement, not just a principle."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences about a new transport"
+    },
+    {
+      "type": "paragraph",
+      "text": "The traps in this block show up in every discussion about HTTP/3 and almost always confuse cause with effect. Each one deserves a short correction."
+    },
+    {
+      "type": "list",
+      "items": [
+        "QUIC is faster because it uses UDP. UDP is not faster: it does nothing. The speed comes from fewer round trips and independent queues, and the price is implementing reliability and congestion control yourself.",
+        "HTTP/3 dropped TLS. It embedded TLS 1.3 inside the handshake, and every packet is still encrypted. The difference is packaging, not security.",
+        "QUIC ends all head-of-line blocking. It ends blocking between streams. A lost packet still delays the stream it belongs to, and loss still costs a retransmission.",
+        "0-RTT is free. It saves the round trip but opens room for request replay, which is why it should only carry operations that can be repeated without damage."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The conclusion is about where independence lives. In TCP, stream independence is a convention of the application that the transport does not know, which is why the transport can block everything. In QUIC, independence lives in the transport, which knows which stream each byte belongs to. Changing the right layer is what made the HTTP/2 promise hold."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the transport in a hundred lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with the function that teaches the most: entregarTcp. It walks the frame queue in send order and, on finding the lost frame, marks everything after it as blocked, regardless of stream. Then implement entregarQuic and compare both outputs for the same loss: the difference in the count is the whole block."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second step is the handshake arithmetic. The table has four modes and three numbers: three round trips for TCP with TLS 1.2, two with TLS 1.3, one for QUIC and zero for resumption. Do the sum with your own network latency and compare it with the time the page takes to start showing up."
+    },
+    {
+      "type": "paragraph",
+      "text": "The closing question is about what the simulator does not show. It does not model congestion, it does not lose control packets and it does not simulate retransmission. On a real network QUIC also competes for bandwidth with the rest of the traffic and needs its own congestion control. The next block goes one floor up and shows what gets built on a transport that already knows how to talk in streams."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "2015",
+          "title": "HTTP/2 standardised",
+          "text": "RFC 7540 puts requests in one connection and creates streams in the application. TCP still delivers a single flow, and blocking between streams survives."
+        },
+        {
+          "year": "2018",
+          "title": "HTTP-over-QUIC becomes HTTP/3",
+          "text": "The IETF renames the protocol once it is clear the new transport was not a detail of HTTP: it was a whole floor, with its own loss and congestion rules."
+        },
+        {
+          "year": "2021",
+          "title": "RFC 9000",
+          "text": "QUIC becomes a standard in May, with embedded TLS, Connection ID and independent streams. Browsers and servers had been running experimental versions for years."
+        },
+        {
+          "year": "2022",
+          "title": "RFC 9114",
+          "text": "HTTP/3 is published in June, closing the stack: HTTP over QUIC over UDP, with a one round trip handshake and connection migration."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "stream",
+          "text": "A numbered conversation inside a connection. In QUIC every stream has its own queue and its own order, and a hole in one does not hold the others."
+        },
+        {
+          "term": "Connection ID",
+          "text": "The name of the connection, chosen by the client and echoed by the server in every packet. It survives an address change, which is what allows migrating from 4G to Wi-Fi."
+        },
+        {
+          "term": "0-RTT",
+          "text": "Resumption with no round trip: the client keeps a secret and sends data with the first packet. It saves latency and opens room for request replay."
+        },
+        {
+          "term": "UDP",
+          "text": "The minimal transport of the internet: datagrams with no order, no acknowledgement and no retransmission. QUIC uses that transport and builds reliability on top."
+        },
+        {
+          "term": "head-of-line blocking",
+          "text": "The effect of a single queue: the missing item holds everything that came after it. In TCP it happens between streams; in QUIC, only inside the stream that was hit."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Cast",
+      "items": [
+        {
+          "name": "Jim Roskind",
+          "years": "2012-",
+          "role": "the first QUIC",
+          "text": "Took Google's experimentation in 2012 into a transport over UDP with its own handshake. The version the IETF standardised is another one, but the road started there."
+        },
+        {
+          "name": "Jana Iyengar",
+          "years": "2016-",
+          "role": "the text of RFC 9000",
+          "text": "Co-edited the QUIC specification at the IETF and worked on loss recovery. The document is long because every decision had to survive public review."
+        },
+        {
+          "name": "Daniel Stenberg",
+          "years": "1996-",
+          "role": "HTTP/3 explained",
+          "text": "Maintains curl and wrote the open book that translates the RFCs for anyone who just wants to know why the page opens faster."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "HTTP 1 Vs HTTP 2 Vs HTTP 3!",
+      "youtubeId": "UMwQjFzTQXw"
+    },
+    {
+      "type": "callout",
+      "title": "What stays",
+      "text": "Run the simulator with the loss on CSS: TCP delivers one packet and blocks three streams, QUIC delivers four packets and blocks one. Then swap the address with migrar and watch the Connection ID stay the same. Two lines of output explain why HTTP/3 had to go one floor down to keep the promise HTTP/2 made."
+    }
+  ],
+  "arquivos-e-registros": [
+    {
+      "type": "lede",
+      "text": "In 1970, a payroll program read the salary at byte 60 of a 100 byte record. When someone added a field in the middle of the layout, the program kept running and started paying the wrong amount, with no error on screen. That pain is what led Edgar Codd to propose that a program ask for a name instead of an offset. This block rebuilds the reader tied to the file and the catalogue that survives the change."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: every program knew the byte of every field",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: fixed record, pointer and catalogue",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: the reader that breaks and the name that holds",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: data independence",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the file was the database"
+    },
+    {
+      "type": "paragraph",
+      "text": "In the first twenty years of commercial computing, storing data meant copying records to a [magnetic tape](https://en.wikipedia.org/wiki/Magnetic_tape). [Punched cards](https://en.wikipedia.org/wiki/Punched_card) went in, tape came out, and processing was batch: sort, match two files, print. The file was not a detail of the system, it was the system. Anyone who wanted a new question answered wrote another program, read the same tapes and printed again."
+    },
+    {
+      "type": "paragraph",
+      "text": "Data lived in a record of fixed width. Every field had a position and a size agreed in the layout, and the program carried those numbers inside its code. A customer file with a 30 byte name, a 2 byte age and a 2 byte state took 34 bytes per person, and the thousandth record always started at byte 33,966. That regularity was the advantage: you could jump straight to the right record without reading the previous ones."
+    },
+    {
+      "type": "paragraph",
+      "text": "The price showed up on any change. Adding a field in the middle of the record shifted every following field, and every program that read that file had to be recompiled with the new numbers. Worse: if nobody recompiled, the program read rubbish, turned rubbish into a number and carried on. The error did not blow up on the spot, it appeared in next month's report."
+    },
+    {
+      "type": "paragraph",
+      "text": "The first attempt to fix this was the [hierarchical model](https://en.wikipedia.org/wiki/Hierarchical_database_model), which organises data as a tree of segments. IBM's IMS, created for the Apollo programme in the mid 1960s, is the classic example: the customer is the parent segment, orders are children, and the program walks the tree with calls that mean get the next one, get the child. The path is physical, and the application must know the shape of the tree."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second was [CODASYL](https://en.wikipedia.org/wiki/CODASYL), whose 1969 report defined the network model: records linked by sets and pointers, with the program walking from pointer to pointer. It was more flexible than the tree and equally coupled: whoever wrote the query said how to get there, not what they wanted. In 1970 Edgar F. Codd published the paper in CACM that would change the ruler, proposing that data be described by relations and that programs ask by name."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: the record, the offset and the catalogue"
+    },
+    {
+      "type": "paragraph",
+      "text": "A fixed width record is a ribbon of bytes with fields at agreed positions. Reading a field means cutting the ribbon from a known offset. The offset can be written into the program code, and that is where the coupling is born: the program keeps a photograph of the layout from the day it was compiled, and nothing warns it when the layout changes."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Nashua_diskpack.jpg/1280px-Nashua_diskpack.jpg",
+      "alt": "A removable disk pack, with four platters stacked on the spindle and the protective cover beside it",
+      "caption": "The removable disk arrived to break the sequential reading of tape: instead of walking everything until the record, the arm went straight to the address. The gain only paid off if the program knew exactly where the record started.",
+      "credit": "Imagem: Domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Nashua_diskpack.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "The catalogue is the other way out. Instead of the program carrying numbers, the system keeps a data dictionary with the name, type and offset of every column, and the program asks by name. When the layout changes, the catalogue is rewritten with it and old programs stay correct, because they never knew where the field was. That separation between what the program asks for and where the data lives is called data independence."
+    },
+    {
+      "type": "paragraph",
+      "text": "The idea looks small and is not. If the program does not know the offset, the system can move the file around: add a column, reorder, create an index, swap tape for disk. The optimiser starts choosing how to read, and the programmer starts describing the result. The whole database layer that exists today, with [SQL](https://en.wikipedia.org/wiki/SQL) and indexes, only makes sense because that separation was accepted."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the reader that breaks and the name that holds"
+    },
+    {
+      "type": "paragraph",
+      "text": "The simulator builds fixed width text records with name, age and state. registro pads each field with spaces, campo cuts the ribbon, deslocamento returns the byte where the column starts. programa freezes those offsets the way a compiled program would, and catalogo computes the same numbers from the current schema."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The 14 byte record: name at 0, age at 10, state at 12.\nconst antigo = 'Ana       30SP';\n// A 6 byte enrolment number enters after the name: everything after it shifts.\nconst novo = 'Ana       00012330SP';\n\nconsole.log('old size:', antigo.length, '| new size:', novo.length);\nconsole.log('age read by the old program:', novo.slice(10, 12));\nconsole.log('age read by the new catalogue:', novo.slice(16, 18));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output is the whole demonstration in two lines. The old program reads 00, because byte ten is now the start of the enrolment number and it cuts two characters there. The new catalogue reads 30, because it asks the schema in force where the age starts. Nobody recompiled anything, and the old program had no way to notice it was wrong."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second half of the problem is the record address inside the file. If every record has 14 bytes, the third one starts at byte 28. Add a 6 byte column and the same third record now starts at byte 40. A program that kept the old position reads the middle of the previous record, and the result is worse than an error: it is a plausible value in the wrong place."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Two million records of 14 bytes: file size and start of the last one.\nregistros=2000000; tamanho=14\ntotal=$((registros * tamanho))\necho \"file: $total bytes, or $((total / 1000000)) MB\"\necho \"last record starts at byte $(((registros - 1) * tamanho))\"\necho \"with a 6 byte column, the same record moves to $(((registros - 1) * (tamanho + 6)))\"\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Notice what the arithmetic reveals: changing the layout changes not only the program, it changes the whole file. Converting two million records to the new format is an operation of hours, done with the tape in hand and a conversion program that has to be written exactly when the old layout is still in someone's head."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: the independence that founded the database"
+    },
+    {
+      "type": "paragraph",
+      "text": "Codd's paper proposed three things that sounded radical. First, data is presented as relations, with no order and no visible pointer. Second, the program describes the result it wants, not the path to it. Third, and most important, the logical level is separated from the physical one: the same request can be answered by a scan or by an index, and whoever asked need not know which happened."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [relational model](https://en.wikipedia.org/wiki/Relational_model) did not win for mathematical elegance, it won on maintenance. When the layout changes, the optimiser recompiles the plan and the program stays the same. When volume grows, you create an [index](https://en.wikipedia.org/wiki/Database_index) and the same SELECT takes another path. The promise is the one the simulator's catalogue makes at toy scale: the name survives the reorganisation."
+    },
+    {
+      "type": "paragraph",
+      "text": "The [database management system](https://en.wikipedia.org/wiki/Database_management_system) is what sits in between. It keeps the catalogue, translates the request into a plan, executes it and returns rows. The program stopped knowing where the data lives, and in exchange gained the possibility of the system changing its mind about how to fetch it. It is the same trade packet switching made with the route: whoever asks does not choose the path."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences about files and databases"
+    },
+    {
+      "type": "paragraph",
+      "text": "The traps in this block show up whenever someone compares a file with a database without looking at what sits in between. Each one deserves a short correction."
+    },
+    {
+      "type": "list",
+      "items": [
+        "a CSV is a database. A CSV is a file with an agreed layout. What is missing is the catalogue, which is exactly the piece that lets a program survive a layout change.",
+        "the catalogue is documentation. The catalogue is executable: the system reads it on every request to find each column. Documentation does not break programs; a wrong catalogue does.",
+        "relational means a table on disk. Relational is the logical model of relations. The disk may hold a tree, a hash or a compressed column, and the request stays the same.",
+        "old systems are dumb systems. IMS is still in production in banks and insurers decades later, because it solves its problem. What changed was the demand to alter the layout without rewriting everything."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The conclusion is about who pays for the change. With a coupled file, the bill goes to whoever wrote each program: all of them must be recompiled together, and the error that escapes shows up far away. With a catalogue, the bill goes to the system, which rewrites the dictionary and the plan. That transfer of cost is what turned the database into a piece separate from the program."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the fourteen byte record"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with the simplest function: tamanho. It sums the widths and returns the number that explains why the third record starts at byte 28. Then write registro, which pads each field with spaces up to the agreed width, and campo, which cuts and strips the right padding."
+    },
+    {
+      "type": "paragraph",
+      "text": "The next step is the one that teaches: build the old program with programa, read the age, then add the enrolment number in the middle of the schema. The old read returns 00, and the catalogue read returns 30. Repeat with reorganizar and watch the state swap places with the age, with no mistake from the catalogue."
+    },
+    {
+      "type": "paragraph",
+      "text": "The closing question is about the cost the catalogue does not solve. It avoids recompiling, but it does not avoid converting the file: someone still has to rewrite two million records into the new format. The next block goes one level up and shows how the schema is designed before any file exists, so that change costs less."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1952",
+          "title": "Tape as memory",
+          "text": "IBM ships the 729 tape unit with the 701: sequential reading at seventy five inches per second, and no way to jump straight into the middle of the file."
+        },
+        {
+          "year": "1966",
+          "title": "IMS and the tree",
+          "text": "IBM creates the Information Management System for the Apollo programme, with hierarchical segments and calls that force the program to know the physical path."
+        },
+        {
+          "year": "1969",
+          "title": "The CODASYL report",
+          "text": "The group defines the network model, with sets and pointers, and COBOL gains the data manipulation language that goes with that design."
+        },
+        {
+          "year": "1970",
+          "title": "Codd's paper",
+          "text": "CACM publishes the relational model and the split between logical and physical levels. Data independence stops being a wish and becomes a specification."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "fixed width record",
+          "text": "A ribbon of bytes with fields at agreed positions. The program cuts from the known offset, and nothing warns it when the layout changes."
+        },
+        {
+          "term": "offset",
+          "text": "The byte where a field starts. Frozen into code, it becomes coupling: any new column in the middle invalidates every program that read from there onwards."
+        },
+        {
+          "term": "catalogue",
+          "text": "The data dictionary of the system: name, type and position of every column, rewritten with the layout. It is the piece that allows asking by name instead of by byte."
+        },
+        {
+          "term": "data independence",
+          "text": "The separation between what the program asks for and where the data lives. The system can change file, index and order without the query being rewritten."
+        },
+        {
+          "term": "hierarchical model",
+          "text": "Data as a tree of segments, with the program walking from parent to child through calls. IMS is the classic example, and the path is part of the code."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Cast",
+      "items": [
+        {
+          "name": "Edgar F. Codd",
+          "years": "1923-2003",
+          "role": "the relational model",
+          "text": "Published in 1970 the paper that separated logical from physical and proposed asking by name. He worked at IBM and spent years defending the idea inside the company itself."
+        },
+        {
+          "name": "Charles Bachman",
+          "years": "1924-2017",
+          "role": "the network model",
+          "text": "Designed CODASYL and the idea of navigating by pointers. He received the Turing Award in 1973 for work on databases, before the relational model took hold."
+        },
+        {
+          "name": "Donald Chamberlin",
+          "years": "1944-",
+          "role": "SQL",
+          "text": "With Raymond Boyce, created SEQUEL in 1974 to query Codd's model. The syntax survived almost intact and became a standard in 1986."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "What is an IMS Database? | IMS Database tutorial | IBM IMS DB | IMS Database vs Relational Databases",
+      "youtubeId": "bPeeq2ZvEZk"
+    },
+    {
+      "type": "callout",
+      "title": "What stays",
+      "text": "Build the three column schema, freeze the old program and add the enrolment number in the middle. The old read returns 00, the catalogue read returns 30, and no error shows up. The difference between those two numbers is why the database stopped being a file and became a layer with its own catalogue."
+    }
+  ],
+  "mvcc-e-isolamento": [
+    {
+      "type": "lede",
+      "text": "In a database with classic locking, a month end report held the data for forty minutes and everyone trying to write queued behind it. MVCC fixed that by keeping versions: readers see the picture from the instant they started, writers create a new version, and neither waits for the other. This block rebuilds the engine with xmin and xmax and shows the price of the idea, which is write skew."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: reader and writer fighting over the same row",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: versions, xmin, xmax and snapshot",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: an MVCC engine in a hundred lines",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: the isolation levels that exist",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the month end report queue"
+    },
+    {
+      "type": "paragraph",
+      "text": "Two phase locking, known as 2PL, was the 1970s answer to two transactions touching the same data at once. The rule is simple: readers take a shared lock, writers take an exclusive one, and nobody releases before the transaction ends. [Concurrency control](https://en.wikipedia.org/wiki/Concurrency_control) and [isolation](https://en.wikipedia.org/wiki/Isolation_(database_systems)) become correct, and waiting becomes guaranteed."
+    },
+    {
+      "type": "paragraph",
+      "text": "Waiting is the problem. A report that scans the whole table takes a shared lock on every page it touches, and while it runs nobody can write to those pages. In a payroll system, that means the monthly close blocks the corrections for that month. Increasing the timeout only turns the queue into a failure."
+    },
+    {
+      "type": "paragraph",
+      "text": "The way out came from another question: what if the reader did not need the current value? If every write created a new version instead of overwriting the old one, the reader could work on the version that existed when it started, and the writer could move on without waiting. Nobody blocks anybody because nobody fights over the same byte."
+    },
+    {
+      "type": "paragraph",
+      "text": "The idea appeared in different products under different names. InterBase adopted a multi-generational architecture in the 1980s. Oracle kept old versions in rollback segments. [PostgreSQL](https://en.wikipedia.org/wiki/PostgreSQL) keeps versions inside the table itself since the 1990s, which is why it needs a cleanup process, vacuum. Each project reached the same design by its own road."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: versions with a transaction stamp"
+    },
+    {
+      "type": "paragraph",
+      "text": "Each row keeps a list of versions, and each version has two stamps. The xmin says which transaction created that version. The xmax says which transaction closed it, and stays empty while the version is alive. When you update a row, the database does not delete the old value: it closes the version with your identifier and appends a new one with the same number in xmin."
+    },
+    {
+      "type": "paragraph",
+      "text": "The snapshot is the ruler for reading. When a transaction starts, the database records which transactions had already committed at that instant, and a read only accepts a version created by one of them and not yet closed by another. A transaction that started later is out of the count, even if it committed in the meantime. That is why the read is consistent without locking: it does not see the present, it sees the photograph."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/1921_-_Savings_Account_Passbook_-_Allentown_National_Bank_-_Allentown_PA.jpg/1280px-1921_-_Savings_Account_Passbook_-_Allentown_National_Bank_-_Allentown_PA.jpg",
+      "alt": "An open 1921 savings passbook, with deposit entries and balance in columns",
+      "caption": "A passbook keeps versions of the balance: each line is the value after one entry, and a reader can look at yesterday's line without stopping the clerk from writing today's. That idea, with a transaction stamp, is what MVCC industrialises.",
+      "credit": "Imagem: Domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:1921_-_Savings_Account_Passbook_-_Allentown_National_Bank_-_Allentown_PA.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "The side effect is space. Old versions keep occupying pages while any transaction may still need them, and vacuum can only remove them when no live snapshot can see them. In a system with long transactions, the table grows. In InnoDB old versions live in a separate undo log, and the cost shows up as a growing history rather than a growing table."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second side effect is the write conflict. Two transactions updating the same row from the same snapshot cannot both win: the first closes the version, and the second, trying to close the same version, finds it already closed. The database aborts the second with a conflict error, and that is what prevents the lost update."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the engine in a hundred lines"
+    },
+    {
+      "type": "paragraph",
+      "text": "The simulator has twelve functions and an in-memory database. criarBanco keeps tuples and the list of committed transactions. begin takes an identifier and copies the snapshot. write only records the write in the transaction. commit checks for conflict, closes the old version with xmax and appends the new one. read walks the version list backwards and returns the first one the snapshot can see."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The visibility rule: a version enters when its creator had already\n// committed in the snapshot and its closer does not appear there.\nconst snapshot = [1];\nconst versoes = [\n  { valor: 1, xmin: 1, xmax: 2 },\n  { valor: 0, xmin: 2, xmax: null },\n];\nconst visivel = (v) => snapshot.includes(v.xmin) && (v.xmax === null || !snapshot.includes(v.xmax));\n\nconsole.log('visible values:', versoes.filter(visivel).map((v) => v.valor).join(','));\nconsole.log('version still alive:', versoes.find((v) => v.xmax === null).valor);\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The output is the phenomenon that names the trap. Both transactions commit without error, because they wrote different rows, and the on-call roster ends up empty: each one decided from a read the other invalidated. Snapshot isolation guarantees consistent reads and does not guarantee serialisation, and that distance has a name, write skew."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second half of the simulator shows the way back. conflitoPerigoso compares the read and write sets of the two transactions and answers true when each read what the other wrote. commitSerializavel uses that answer to abort the second, and the roster ends with one person, as the business rule demanded."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# How much space old versions take while nobody runs vacuum.\nlinhas=1000000; versoes=3; tamanho=120   # bytes per version\ntotal=$((linhas * versoes * tamanho))\necho \"table with $versoes versions per row: $((total / 1000000)) MB\"\necho \"after vacuum, one version per row: $((linhas * tamanho / 1000000)) MB\"\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "The space arithmetic explains why vacuum is not optional. A table of a million rows with three versions each takes three times what it needs, and in a system with constant writes the ratio grows. The engine must know which versions are still visible to someone, and that is what the map of active transactions is for."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: the levels that actually exist"
+    },
+    {
+      "type": "paragraph",
+      "text": "The SQL standard describes four levels, and databases implement roughly three. Under Read Committed every statement takes a fresh snapshot inside the same [transaction](https://en.wikipedia.org/wiki/Database_transaction): a repeated query may return different values. Under Repeatable Read the snapshot is the one from the start of the transaction, and in PostgreSQL that level is snapshot isolation in practice."
+    },
+    {
+      "type": "paragraph",
+      "text": "The Serializable level promises the result of some [serial](https://en.wikipedia.org/wiki/Serializability) execution, and here the story gets interesting. The old way was to lock everything, which brought back the report queue. The new way is SSI, serializable snapshot isolation: the engine detects dangerous conflicts between concurrent transactions and aborts one of them instead of blocking. PostgreSQL has used this design since version 9.1, in 2011."
+    },
+    {
+      "type": "paragraph",
+      "text": "The trade is explicit. With more isolation, more transactions abort and the program must know how to retry. With less isolation, fewer aborts and more possible anomalies. There is no setting that gives both for free, which is why choosing the level belongs to application design, not to server configuration."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: four sentences about concurrency"
+    },
+    {
+      "type": "paragraph",
+      "text": "The traps in this block show up in every database discussion and almost always confuse the mechanism with the guarantee. Each one deserves a short correction."
+    },
+    {
+      "type": "list",
+      "items": [
+        "MVCC ended locks. It ended blocking between reader and writer. Writer against writer still conflicts, and vacuum still needs space and time to clean up.",
+        "Repeatable Read is Serializable. In PostgreSQL, Repeatable Read is snapshot isolation, which allows write skew. Serializable costs aborts and is another level.",
+        "the snapshot is a copy of the database. The snapshot is a visibility rule over versions that already exist. Copying the database would be expensive and is not what happens.",
+        "readers never block. A table alteration takes an exclusive lock and waits for everyone. The promise holds for reading data, not for changing the schema."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The conclusion is about where consistency lives. With locking it lives in the wait: nobody sees what has not finished because nobody can read it. With MVCC it lives in the ruler: each transaction sees a coherent cut of the past, and serialisation becomes detection after the fact."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the roster in two transactions"
+    },
+    {
+      "type": "paragraph",
+      "text": "Start with the on-call case. Seed alice and bob with one, open two transactions before any commit, and have each read the whole set. Both see two people on call. Then each zeroes its own row and commits: both succeed, and the final total is zero."
+    },
+    {
+      "type": "paragraph",
+      "text": "The second step is to switch detection on. Call conflitoPerigoso with the two transactions and watch it return true. Repeat the scenario with commitSerializavel instead of commit: the second transaction is refused and the roster keeps one person. The difference between the two endings is exactly what SSI buys."
+    },
+    {
+      "type": "paragraph",
+      "text": "The closing question is about the cost the simulator hides. It keeps every version forever and never has to decide what to delete. In a real engine that decision consumes CPU, disk and patience, and a long report can block cleanup for hours. The next block goes down to the disk and shows the log that guarantees none of this is lost when the power goes out."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1976",
+          "title": "System R and 2PL",
+          "text": "IBM's prototype consolidates two phase locking and SQL. Correctness is guaranteed and waiting between reader and writer becomes part of the price."
+        },
+        {
+          "year": "1985",
+          "title": "InterBase goes multi-generational",
+          "text": "Borland's database keeps versions instead of overwriting and shows that reading without locking is possible. The idea reaches commercial products before it becomes standard."
+        },
+        {
+          "year": "1994",
+          "title": "PostgreSQL and versions in the table",
+          "text": "Postgres95 keeps versions inside the table itself, with xmin and xmax, and creates vacuum to clean what no snapshot can see."
+        },
+        {
+          "year": "2011",
+          "title": "SSI in PostgreSQL 9.1",
+          "text": "The database adopts serializable snapshot isolation: it detects a dangerous conflict and aborts instead of blocking, bringing back serializable without the queue."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "version",
+          "text": "A stamped copy of a row. Updating does not overwrite: it closes the old version and appends another, and both coexist while someone needs the old one."
+        },
+        {
+          "term": "xmin",
+          "text": "The stamp of the transaction that created the version. A read only accepts it if that transaction had already committed in the reader's snapshot."
+        },
+        {
+          "term": "xmax",
+          "text": "The stamp of the transaction that closed the version, empty while it is alive. If the reader did not see that commit, the old version still counts."
+        },
+        {
+          "term": "snapshot",
+          "text": "The list of transactions committed at the instant the read started. It is the ruler that decides which versions enter the answer, not a copy of the data."
+        },
+        {
+          "term": "write skew",
+          "text": "The anomaly where two transactions read the same set, write different rows and both commit, leaving an invalid result. Snapshot isolation allows it; serializable does not."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Cast",
+      "items": [
+        {
+          "name": "Jim Gray",
+          "years": "1944-2007",
+          "role": "transactions",
+          "text": "Organised the vocabulary of locking, commit and recovery that databases use today. His work is the ruler against which MVCC was measured."
+        },
+        {
+          "name": "Michael Stonebraker",
+          "years": "1943-",
+          "role": "Postgres",
+          "text": "Took the relational model into open research and then into products. Postgres was born in his project at Berkeley and has kept versions in the table ever since."
+        },
+        {
+          "name": "Hal Berenson",
+          "years": "1995-",
+          "role": "write skew",
+          "text": "In the 1995 paper that criticised the isolation level standard, he named the phenomenon snapshot isolation lets through and SSI has to catch."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Write Skew and Phantom Writes | Systems Design Interview: 0 to 1 with Google Software Engineer",
+      "youtubeId": "eym48yrObhY"
+    },
+    {
+      "type": "callout",
+      "title": "What stays",
+      "text": "Run the roster with two transactions: both read two, both commit, and the total ends at zero. Switch conflitoPerigoso on and repeat with commitSerializavel: the second is refused and the roster keeps one person. The difference between the two endings is what snapshot isolation promises and does not deliver."
+    }
+  ],
+  "new-sql-distribuido": [
+    {
+      "type": "lede",
+      "text": "In 2008, a retailer's order table passed two billion rows and the server needed twelve hours to rebuild one index. The answer was to shard the table by customer hash inside the application. The first transfer between customers of different shards exposed the hole: debiting in one place and crediting in the other are two operations, and when the second failed somebody undid the first by hand. Bigtable and Dynamo answered by giving up the cross-row transaction in order to scale. The Spanner paper, at OSDI in 2012, showed you can have both, and the bill arrives as a synchronised clock and a round trip between data centres."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: the table that does not fit and the shard in the application",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Inside: range, quorum and the TrueTime stamp",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: the cluster with two participants in JavaScript",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: writing far away costs physics",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the shard that became two systems"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sharding by hash divides work, not responsibility. The application decides which server holds each customer, and every query that crosses customers becomes application code. Worse, no transaction crosses servers, so the team writes its own, with an intent record and a recovery job. [NoSQL](https://en.wikipedia.org/wiki/NoSQL) in the 2000s turned that into a design rule: if joins and transactions do not survive the split, cut both and gain scale."
+    },
+    {
+      "type": "paragraph",
+      "text": "The two papers of the decade are explicit. Bigtable, from Google, published at OSDI in 2006, is a sparse table ordered by key, split into tablets and replicated: atomicity holds for a single row, and no transaction crosses tablets. Dynamo, from Amazon, published at SOSP in 2007, is a key-value store with configurable quorum and reconciliation on read, which chose availability and eventual consistency. The [CAP theorem](https://en.wikipedia.org/wiki/CAP_theorem) became the poster that justified the choice."
+    },
+    {
+      "type": "paragraph",
+      "text": "The Spanner paper, presented at OSDI in 2012, starts from the question CAP left aside: what if the system knew the time? Not the time of each machine, which drifts, but a guaranteed interval with a known maximum error, backed by [GPS](https://en.wikipedia.org/wiki/Global_Positioning_System) and atomic clocks in every data centre. With that guarantee two commits can be ordered in real time: whoever started later sees whoever finished earlier."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: range, quorum and the stamp that comes from the clock"
+    },
+    {
+      "type": "paragraph",
+      "text": "Data is split by key range, not by hash. Each range is a contiguous interval, from `alice` up to `m`, and the split happens when a range grows. The advantage over hashing: range scans stay sequential. Each range is replicated on three or five nodes by an agreement protocol, Paxos in Spanner, Raft in CockroachDB: one node is the leader, and only it accepts writes. A write becomes durable with [Paxos](https://en.wikipedia.org/wiki/Paxos_(computer_science)): three replicas, two acknowledgements; five, three. Quorum is majority."
+    },
+    {
+      "type": "paragraph",
+      "text": "A transaction that touches a single range needs no distributed protocol at all. The leader of that range is coordinator and participant at once: it proposes the write to the group, waits for quorum, applies and answers. One that touches N ranges uses two-phase commit with the leaders as participants: the coordinator sends prepare to all of them in parallel, each leader records the intent in its group and votes, and only after the last answer does it decide to commit. The cost is one round to the farthest one, not N rounds."
+    },
+    {
+      "type": "paragraph",
+      "text": "The commit timestamp comes from the [atomic clock](https://en.wikipedia.org/wiki/Atomic_clock), not from a local counter. TrueTime returns an interval, `earliest` and `latest`, with the difference bounded by epsilon, typically between one and seven milliseconds. Spanner picks the timestamp `s` ahead and only answers the client when `earliest` reaches `s`: that wait is the commit-wait, and it is worth two epsilons. If nobody reads below `s` before the clock reaches `s`, whoever starts after the ack sees the commit: external consistency. A read asks for a timestamp `t` and sees the state at that instant, without touching the leader."
+    },
+    {
+      "type": "paragraph",
+      "text": "Not everyone has a GPS antenna in every rack. CockroachDB swaps TrueTime for a hybrid logical clock, which adds a logical counter to the physical clock and keeps an uncertainty interval with a configurable bound, five hundred milliseconds by default; on meeting a timestamp inside it, the transaction does not guess, it restarts. TiDB, from PingCAP, uses a central timestamp service and a two-phase commit in the Percolator style. Three paths, the same price: somebody has to know the order."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Atomic_Clock012.jpg/1280px-Atomic_Clock012.jpg",
+      "alt": "A caesium atomic clock on a laboratory bench, with instrumentation panels behind it",
+      "caption": "The atomic clock is what gives TrueTime an uncertainty of a few milliseconds. Every Spanner data centre has an atomic clock and a GPS receiver, and the API returns an interval, not an instant: the commit timestamp comes out of that interval.",
+      "credit": "Imagem: National Institute of Standards and Technology, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Atomic_Clock012.jpg"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// TrueTime does not return an instant: it returns an interval with uncertainty.\nconst epsilonMs = 7;\nconst now = { earliest: 1000, latest: 1000 + 2 * epsilonMs };\nconst commitTs = now.latest;\nconst waitMs = 2 * epsilonMs;\n\nconsole.log('interval read:', now.earliest, 'to', now.latest);\nconsole.log('commit timestamp:', commitTs);\nconsole.log('wait before the ack:', waitMs, 'ms');\nconsole.log('clock reached the stamp:', now.earliest + waitMs >= commitTs);\n"
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the cluster in JavaScript, with one and with two ranges"
+    },
+    {
+      "type": "paragraph",
+      "text": "The reconstruction fits in seventeen functions. `createCluster` builds the ranges and the replicas. `leaderOf` returns the live leader, and that is where failure enters the model. `quorum` is majority, `commitWait` is twice the epsilon and `crossRegionRtt` is the physical floor of the trip. `beginTxn` stores the start timestamp, `write` records key and value, and `commitTxn` counts participants, checks leader and quorum, picks the timestamp, waits and applies."
+    },
+    {
+      "type": "paragraph",
+      "text": "The number of participants is not the number of writes, it is the number of distinct leaders. Two accounts in the same range cost one participant; in different ranges they cost two, and that is where prepare enters. `waits` has three fields: `prepareRttMs`, zero with one participant and the inter-region round trip with more than one, `commitWaitMs`, always two epsilons, and `totalMs`, the sum. `readAt` returns the last version whose timestamp is not after the request."
+    },
+    {
+      "type": "paragraph",
+      "text": "The output is the price list of the design. A single-range transaction answers in fourteen milliseconds, which is only the commit-wait. The same transaction crossing São Paulo and Frankfurt pays ninety-nine of round trip plus the fourteen: one hundred and thirteen before the ack. Nine thousand eight hundred kilometres at two hundred thousand per second give forty-nine each way, and real fibre bends. No optimisation moves that floor: it is the speed of light in glass."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// One range against two: the cost shows up in the participants and the wait.\nfunction quorum(n) { return Math.floor(n / 2) + 1; }\nfunction crossRegionRtt(km) { return Math.round((2 * km / 200000) * 1000 + 1); }\nconst epsilonMs = 7;\nconst rttMs = crossRegionRtt(9800); // São Paulo to Frankfurt, on fibre\n\nfunction commit(ranges) {\n  const majority = ranges.every((r) => r.alive >= quorum(r.replicas));\n  const participants = ranges.length;\n  return {\n    participants,\n    prepareRttMs: participants > 1 ? rttMs : 0,\n    commitWaitMs: 2 * epsilonMs,\n    majority,\n  };\n}\n\nconst local = commit([{ id: 'r1', replicas: 3, alive: 3 }]);\nconst cross = commit([{ id: 'r1', replicas: 3, alive: 3 }, { id: 'r2', replicas: 5, alive: 3 }]);\nconst lost = commit([{ id: 'r1', replicas: 3, alive: 1 }, { id: 'r2', replicas: 5, alive: 3 }]);\n\nconsole.log('one range:', local.participants, 'participant, prepare', local.prepareRttMs, 'ms');\nconsole.log('two ranges:', cross.participants, 'participants, prepare', cross.prepareRttMs, 'ms');\nconsole.log('commit-wait in both:', local.commitWaitMs, 'ms');\nconsole.log('total before the ack:', local.prepareRttMs + local.commitWaitMs, 'ms and', cross.prepareRttMs + cross.commitWaitMs, 'ms');\nconsole.log('majority in the second case:', cross.majority, 'and in the third:', lost.majority);\n"
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: the end of the Databases field"
+    },
+    {
+      "type": "paragraph",
+      "text": "The replication block showed the leader-follower replica: the primary accepts writes, the followers replay the log, serve reads and take over on failover. NewSQL keeps the idea and changes the unit: one leader per range, elected by consensus. Failover becomes local: if the leader of a range dies, that range elects another in seconds, and the others do not notice. The gain is granularity: the cluster grows in number of ranges, and none of them has to fit on one machine."
+    },
+    {
+      "type": "paragraph",
+      "text": "The product consequence is where the leader lives. Spanner lets you choose the leader region of each range, and the right choice is the region where the write is born: a transaction that starts in São Paulo and whose leader is there pays one local round trip on prepare, with no ocean crossing. Reads can go to the local replica, at the timestamp asked for. Whoever puts the leader in the wrong place finds out the problem was never the database: it was geography."
+    },
+    {
+      "type": "paragraph",
+      "text": "This is also where you decide not to use it. If the data is a view counter, a feed or an event log, external consistency buys nothing and charges a lot: every write waits for the commit-wait and every transaction that crosses ranges pays network. The [distributed database](https://en.wikipedia.org/wiki/Distributed_database) field closes with that ruler in hand: for every table, you can say whether it needs a global transaction or whether a replica with lag was enough."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: five sentences that cost money"
+    },
+    {
+      "type": "paragraph",
+      "text": "Every trap in this subject comes from the same place: confusing the guarantee with the mechanism that produces it. NewSQL is not consistency magic, it is an arrangement of clock, quorum and wait, and each piece has a limit that shows up when you measure. The five sentences below are the ones I heard most in reviews, each with the price it hides."
+    },
+    {
+      "type": "paragraph",
+      "text": "The first and the last are the expensive ones because they promise what does not exist. There is no global transaction without global latency: the commit-wait is short, the round trip between continents is not. And no quorum survives the loss of the majority: two out of three is one failure, not two, and whoever sizes for two finds that out during the incident."
+    },
+    {
+      "type": "list",
+      "items": [
+        "NewSQL removed latency. It removed incoherence: a write that crosses the Atlantic still pays the round trip on fibre plus the commit-wait of two epsilons before it answers.",
+        "External consistency is serializability. The first is the order of commits in real time; the second is equivalence to some serial execution. Spanner delivers both, and the paper treats them as distinct properties.",
+        "Two-phase commit does not scale because of the protocol. The cost is the round trip to the farthest participant, and the real problem is the coordinator that dies holding the decision; replicating each participant in Paxos fixes the second and not the first.",
+        "TrueTime is an exact clock. It is an interval with epsilons of one to seven milliseconds, and the commit-wait is exactly the price of turning an interval into an order.",
+        "A quorum of two out of three survives two failures. It survives one: with two replicas down one is left, and one replica is no majority at all."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: the transfer between two ranges, step by step"
+    },
+    {
+      "type": "paragraph",
+      "text": "Build the cluster with two ranges, `a` up to `m` and `m` up to `z~`, three replicas each, an epsilon of seven milliseconds and a round trip of ninety-nine milliseconds between the regions. Seed `alice` with one hundred and `zeca` with zero. `alice` falls in the first range and `zeca` in the second, and no single leader sees both accounts."
+    },
+    {
+      "type": "paragraph",
+      "text": "Open the transaction at timestamp one hundred, write ninety to `alice` and ten to `zeca`, and call commit. The coordinator finds two ranges, so two participants. It checks leader and quorum: three live replicas each, majority of two. It sends prepare to both leaders in parallel, and the round costs ninety-nine. It picks the timestamp: the larger of the start and the last commit plus one, one hundred, plus two epsilons, one hundred and fourteen. It waits fourteen and answers."
+    },
+    {
+      "type": "paragraph",
+      "text": "Now kill the leader of the first range before the ack. The prepare on the second already voted yes, and the intent is recorded in its Paxos group. In the simulator the commit returns `ok: false` and nothing is applied, because the model has no election. In Spanner the first range's group elects a new leader in seconds, finds the intent in the log and finishes the transaction: either both sides appear or neither does, and the client learns it from the timeout. That difference separates failing fast from losing money."
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "2006",
+          "title": "Bigtable and the split by key",
+          "text": "The OSDI paper of 2006 describes the sparse table ordered by key, split into tablets and replicated. Atomicity stays inside a row, and joins across tablets stay out."
+        },
+        {
+          "year": "2007",
+          "title": "Dynamo and eventual consistency",
+          "text": "Amazon publishes the key-value store that trades transactions for availability: configurable quorum, vector clocks and reconciliation on read."
+        },
+        {
+          "year": "2012",
+          "title": "Spanner and TrueTime",
+          "text": "The OSDI 2012 paper brings Google's global database with TrueTime, Paxos per range and commit-wait: the order of commits starts to reflect real time."
+        },
+        {
+          "year": "2015",
+          "title": "CockroachDB and the hybrid clock",
+          "text": "Cockroach Labs, founded by Spencer Kimball and Peter Mattis, takes the design into open source and swaps TrueTime for a hybrid logical clock with an uncertainty interval."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "range",
+          "text": "A contiguous interval of keys, replicated and led by one node. It is the unit of division: the cluster grows by adding ranges, not by buying a bigger machine."
+        },
+        {
+          "term": "quorum",
+          "text": "The majority of replicas that must confirm a write: two of three or three of five. Without quorum there is no commit, even with the leader alive."
+        },
+        {
+          "term": "TrueTime",
+          "text": "Spanner's time API: every reading returns an interval with one to seven milliseconds of uncertainty, backed by GPS and an atomic clock in each data centre."
+        },
+        {
+          "term": "commit-wait",
+          "text": "The wait of two epsilons after the commit timestamp is chosen. It is what turns an uncertainty interval into a global order that real time respects."
+        },
+        {
+          "term": "external consistency",
+          "text": "The guarantee that the order of commits respects real time: if transaction A finished before B started, A's timestamp is lower than B's."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Cast",
+      "items": [
+        {
+          "name": "Leslie Lamport",
+          "years": "1941-",
+          "role": "Paxos",
+          "text": "Described agreement between machines that do not trust the clock. Every Spanner range is a Paxos group, and that is why the leader can die without taking the decision with it."
+        },
+        {
+          "name": "Barbara Liskov",
+          "years": "1939-",
+          "role": "replication by agreement",
+          "text": "With Brian Oki she published viewstamped replication in 1988, the first practical protocol with a replaceable primary. It is the direct lineage of the Paxos and Raft that hold each range."
+        },
+        {
+          "name": "Spencer Kimball",
+          "years": "2015-",
+          "role": "CockroachDB",
+          "text": "After working at Google he co-founded Cockroach Labs and took the Spanner design into open source, with a hybrid clock and an uncertainty interval instead of TrueTime."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Distributed Systems 8.2: Google's Spanner",
+      "youtubeId": "oeycOVX70aE"
+    },
+    {
+      "type": "callout",
+      "title": "What stays",
+      "text": "Run the transfer from `alice` to `zeca` and read the three numbers: participants, `prepareRttMs` and `commitWaitMs`. Then move both accounts into the same range and repeat: participants drop to one and prepare disappears, but the commit-wait stays the same. The difference between the two runs is the price of distance, and what does not change is the price of the clock."
+    }
+  ],
+  "consultas-em-sql": [
+    {
+      "type": "lede",
+      "text": "Every Monday someone asked how many orders each state had taken last month, and the answer cost a new program. The master file lived on magnetic tape, sorted by customer code, so counting by state meant copying the tape in another order, running the pass and checking the total by hand, because a wrong filter did not raise an error, it produced a number. In 1970 Edgar Codd published the idea that dropped the path: describe the table you want and let the machine choose how to reach it. This block is the project that closes the database field: you build the engine that takes that description, runs selection, join, grouping and order, and measures every step in rows touched. At the end, the Monday question becomes four lines of SQL and a plan you can explain out loud."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "The pain: every new question demanded a new program",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "How it works: five operations, an iterator and a bill",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "In practice: the engine in JavaScript, with plan and cost",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Where this fits: the whole field on one page",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Step 1 — History first: the report nobody could repeat"
+    },
+    {
+      "type": "paragraph",
+      "text": "The master file was a tape. A tape is read from beginning to end, and the recorded order was the only one that existed: customer, then order. Asking how many orders each state had placed in a month meant sorting a copy by state in one pass and sweeping everything again in the next. Every new question became a new program in [COBOL](https://en.wikipedia.org/wiki/COBOL), with the date filter typed by hand inside the loop, and the program did not know it was wrong: it printed a beautiful, false total."
+    },
+    {
+      "type": "paragraph",
+      "text": "In June 1970 Edgar Codd published in the Communications of the ACM the paper that changed the question. He described data as relations, sets of tuples with no order and no pointer, and a query as an expression over those sets: select the rows that satisfy a predicate, choose columns, combine two relations by a shared value. [Relational algebra](https://en.wikipedia.org/wiki/Relational_algebra) does not say where the row lives, and that is exactly why it survived five decades of hardware."
+    },
+    {
+      "type": "paragraph",
+      "text": "The language came later. In 1974 Donald Chamberlin and Raymond Boyce wrote SEQUEL for the System R prototype in San Jose, and [SQL](https://en.wikipedia.org/wiki/SQL) became the surface of that algebra: you declare the set you want and do not write the path. System R ran between 1974 and 1979 and produced the missing piece, a planner that compared access paths and picked the cheapest. In 1979 Oracle shipped the first commercial version with SQL, and the Monday question stopped being a program."
+    },
+    {
+      "type": "paragraph",
+      "text": "The inversion is what matters. Before, the program contained the path and the result appeared at the end; after, the query contains the result and the path became the engine's job. That did not remove the cost, it moved it: out of the programmer's hours and into the rows the machine touches. Whoever cannot read that number goes back to writing a new program every week, now in SQL and without noticing."
+    },
+    {
+      "type": "heading",
+      "text": "Step 2 — How it works: five operations, an iterator and a bill"
+    },
+    {
+      "type": "paragraph",
+      "text": "Selection is a filter: for each row a function returns true or false, and the result is the subset that passed. Projection is a cut: you choose the columns that stay, and the row order does not change. Grouping separates rows by a key and summarises each group, with one bucket per distinct value and, inside it, an accumulator: how many rows, how much they sum, what the average is. None of these operations knows where the data lives, and that ignorance is what lets the planner swap their order without swapping the answer. In the [relational model](https://en.wikipedia.org/wiki/Relational_model), the result of any of them is a table like any other."
+    },
+    {
+      "type": "paragraph",
+      "text": "A join is the meeting of two tables on a shared value. The naive way compares every left row with every right row: six orders against four clients give twenty-four comparisons, and five pairs survive. A hash join does it in two phases: first it builds a table of buckets on one side, then probes that table with the other side. Building costs one read of the right side, probing costs one pass over the left. The inner join does not invent a partner: a row without a match stays out, and that drop is a decision of the model, not a bug in the code."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Database_Engine_Rankings.webp/1280px-Database_Engine_Rankings.webp",
+      "alt": "Bar chart of database engine popularity, ordered from highest to lowest",
+      "caption": "The engine ranking changes places every year. What does not change is what all of them must deliver: select, join, group and sort the same tables, with the same result and a similar cost bill.",
+      "credit": "Imagem: Wikideas1, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Database_Engine_Rankings.webp"
+    },
+    {
+      "type": "paragraph",
+      "text": "Sorting is the only operation that looks at the whole set before emitting the first row, which is why it usually comes last in the plan. The model behind these operations is the iterator, described by Goetz Graefe in the Volcano system in the early 1990s: every operator exposes three calls, open, ask for the next tuple and close. The one above asks for a row, the one below produces a row, and the pipeline moves one step at a time. The engine in this block materialises each stage in memory, which is simpler and more expensive, but keeps the same interface."
+    },
+    {
+      "type": "paragraph",
+      "text": "Cost is the ruler that compares plans without a stopwatch. Each operator charges the rows it read and the rows it emitted, with two exceptions: projection charges nothing, because it only cuts a column already in memory, and the join charges only the pairs it emitted, because both sides were already read and charged in the scans. The same question, revenue by state for paid orders, has two plans with the same result and different costs: in one the filter goes inside the scan and the join emits four rows; in the other the filter sits above the join, which emits five and then throws one away. Twenty-four against thirty, and the difference is not in the result, it is in the order."
+    },
+    {
+      "type": "heading",
+      "text": "Step 3 — In practice: the engine in an afternoon"
+    },
+    {
+      "type": "paragraph",
+      "text": "The design is deliberately as dumb as possible: a table is a name and an array of objects, and a row is just an object with columns. There is no page, no type, no schema. `table` copies the array, `scan` applies the predicate, `project` builds a new object with the requested columns. No function changes what it received, and that is what lets you test each operator alone and recombine them later without fear."
+    },
+    {
+      "type": "paragraph",
+      "text": "`hashJoin` builds the index on the right side and probes with the left, so the order of the arguments changes the cost and not the result. `buildHashIndex` returns the buckets and also how many rows it read to build them, a number that enters the bill: building costs one pass, probing costs one bucket, and the index only pays off when the same query happens many times. `groupBy` takes the list of aggregates with name, function and column, and returns one row per key, in the order the key appeared."
+    },
+    {
+      "type": "paragraph",
+      "text": "The plan is data, not code: an object with `op` and the children inside. `run` walks down to the leaf, executes bottom up and returns the rows together with a trace of steps, each with rows in, rows out and rows touched. `query` returns only the rows, `explain` returns the trace and `cost` adds the cost column. Returning the trace as data, and not as text, is what lets you test the plan with the same assertion that tests the result."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The four operators, with the project fixture. Rows are plain objects.\nconst pedidos = [\n  { id: 1, cliente: 1, valor: 100, status: 'pago' },\n  { id: 2, cliente: 2, valor: 50, status: 'pago' },\n  { id: 3, cliente: 1, valor: 25, status: 'cancelado' },\n  { id: 4, cliente: 3, valor: 40, status: 'pago' },\n  { id: 5, cliente: 9, valor: 10, status: 'pago' },\n  { id: 6, cliente: 4, valor: 60, status: 'pago' },\n];\nconst clientes = [\n  { cliente: 1, estado: 'SP' },\n  { cliente: 2, estado: 'RJ' },\n  { cliente: 3, estado: 'SP' },\n  { cliente: 4, estado: 'MG' },\n];\n\nconst scan = (rows, pred) => rows.filter((row) => !pred || pred(row));\nconst build = (rows, key) => rows.reduce((index, row) => {\n  const bucket = String(row[key]);\n  index[bucket] = (index[bucket] || []).concat([row]);\n  return index;\n}, {});\nconst hashJoin = (left, right, keyLeft, keyRight) => {\n  const index = build(right, keyRight);\n  return left.flatMap((row) => (index[String(row[keyLeft])] || []).map((match) => ({ ...row, ...match })));\n};\nconst groupBy = (rows, key) => {\n  const groups = {};\n  for (const row of rows) {\n    const bucket = String(row[key]);\n    groups[bucket] = groups[bucket] || { [key]: row[key], total: 0, pedidos: 0 };\n    groups[bucket].total += row.valor;\n    groups[bucket].pedidos += 1;\n  }\n  return Object.values(groups);\n};\n\nconst pagos = scan(pedidos, (row) => row.status === 'pago');\nconst juntos = hashJoin(pagos, clientes, 'cliente', 'cliente');\nconst receita = groupBy(juntos, 'estado').sort((a, b) => b.total - a.total);\n\nconsole.log('pares:', juntos.length);\nconsole.log('receita:', receita.map((row) => row.estado + ':' + row.total).join(','));\nconsole.log('top 3:', receita.slice(0, 3).map((row) => row.estado).join(','));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "What the code prints is the answer and its size: four pairs, because order five has no matching client and the inner join drops it; the revenue per state; and the top of the list. Note that the SP total, one hundred and forty, comes from two paid orders, not three: the third one is cancelled. Every line of output has one line of input that justifies it."
+    },
+    {
+      "type": "heading",
+      "text": "Step 4 — Where this fits and what it is for: the whole field on one page"
+    },
+    {
+      "type": "paragraph",
+      "text": "The database field fits in a stack of six layers, and this project is where they touch. Modelling decided which tables exist and which column identifies each row. Normalisation made sure each fact lives in one place. SQL became the declarative surface. The index provided the shortcut. The planner chose the shortcut and paid the bill. The transaction guaranteed the data survives a failure halfway. Remove one layer and the one above it starts lying."
+    },
+    {
+      "type": "paragraph",
+      "text": "The engine in this block has no transaction, no buffer pool and no idea what a disk is. It keeps everything in memory, reads the whole table when there is no index and never aborts anything. In a real database each of those absences becomes a component: the tree [index](https://en.wikipedia.org/wiki/Database_index) answers a read without a scan, the buffer pool decides what stays in memory, the log writes before it confirms, and concurrency control stops two sessions from stepping on each other. The plan you wrote stays the same; what changes is the price of each step."
+    },
+    {
+      "type": "paragraph",
+      "text": "For [data engineering](https://en.wikipedia.org/wiki/Data_engineering), what leaves this engine is the answer that shows up on the dashboard on Monday. The same SELECT you debugged here is the one the scheduled pipeline runs at five in the morning, and a wrong grouping does not raise a syntax error: it produces a plausible number on a chart, which someone uses to decide stock. The distance between a toy engine and a reliable pipeline is the same as the tests in this step: every operator has a property, and the property is checked."
+    },
+    {
+      "type": "heading",
+      "text": "Step 5 — Classic traps: six errors that change the result"
+    },
+    {
+      "type": "paragraph",
+      "text": "The traps below show up in the first week of anyone writing SQL, and all of them share a shape: the engine accepts, the result looks right and the number is wrong. Each one comes with the bill that exposes the error."
+    },
+    {
+      "type": "list",
+      "items": [
+        "A JOIN without an equality predicate becomes a Cartesian product. Forget the `ON` and six orders against four clients turn into twenty-four rows, with revenue six times too large. The inner join does not guess your intent: without a key, every combination is a pair.",
+        "GROUP BY without all the non aggregated columns. Group by state and project the client name and that name has no single value per group; the engine returns an arbitrary one or refuses the query. The rule is simple: outside the key, only aggregates.",
+        "Counting rows instead of summing values. `count(*)` answers how many orders, `sum(valor)` answers how much. Swapping one for the other gives a number of the same order of magnitude and a completely different meaning, and the chart does not warn you.",
+        "Believing an index always helps. On a column that matches eighty percent of the table, the probe saves twenty percent of the rows and trades an ordered read for scattered fetches; when the plan reads the whole table, the index still charges the bucket plus the rows and costs more than the scan.",
+        "Treating NULL as zero. `sum` skips it, `count(column)` does not count it, `count(*)` counts the row, and comparing with null using `=` returns unknown, not true. A group made only of nulls sums to null, and null plus anything is still null.",
+        "Measuring cost in time instead of rows touched. The clock depends on cache, disk and a noisy neighbour; rows touched is deterministic and lets you compare two plans for the same query. Whoever optimises by the stopwatch optimises the noise."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The thread that links all six is the same: the engine runs what you wrote, not what you meant. Reading the plan is the only way to know which of the two happened, and the plan is cheap: one `explain` call shows the real order of the operations and how many rows each one touched."
+    },
+    {
+      "type": "heading",
+      "text": "Step 6 — Guided example: revenue by state, paid only, top 3"
+    },
+    {
+      "type": "paragraph",
+      "text": "The question is a business one: how much each state billed this month, counting paid orders only, and which three come first. Start with the project base, six orders and four clients, because there you can check every row by hand. The plan has five steps, and the trace below is what `explain` returns."
+    },
+    {
+      "type": "list",
+      "items": [
+        "scan on orders with the status filter: reads six rows, emits five, touches six.",
+        "scan on clients: reads four rows, emits four, touches four.",
+        "hash join on the client column: reads nine, emits four pairs, touches four.",
+        "grouping by state: reads four, emits three groups, touches seven.",
+        "sorting by total: reads three, emits three, touches three."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "The result is São Paulo with one hundred and forty, Minas with sixty and Rio with fifty, in that order, and the top three are all of them because the base only has three states. The five steps add up to twenty-four rows touched, and that number is the only thing that changes when you change the plan."
+    },
+    {
+      "type": "paragraph",
+      "text": "Change one thing: take the filter out of the scan and put it above the join. The join now emits five pairs instead of four and the filter reads five rows to keep four. The result is identical and the cost rises to thirty. On the production table, sixty thousand orders and one thousand clients, forty-eight thousand of them paid, the same swap takes one hundred and fifty-seven thousand and twelve rows to two hundred and twenty-nine thousand and twelve, because the join now emits sixty thousand pairs instead of forty-eight thousand, and every emitted pair is a row touched. The shape of the plan did not change, only the size of the table."
+    },
+    {
+      "type": "paragraph",
+      "text": "And the index? For this query, an index on status trades sixty thousand rows read in order for forty-eight thousand and one fetched by pointer: it saves twelve thousand rows on the bill and loses on read order, which is what the disk charges for. For the question of all orders for one client, the reasoning flips: the scan touches sixty thousand rows and the probe touches one plus sixty. An index is neither good nor bad; it is good for one question and expensive for another, and the plan is what decides."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The trace explain() returns for 60,000 orders, 1,000 clients, 48,000 paid.\n// Each line is one operator: rows in, rows out, rows touched.\nconst filtered = [\n  { op: 'scan', rowsIn: 60000, rowsOut: 48000, touched: 60000 },\n  { op: 'scan', rowsIn: 1000, rowsOut: 1000, touched: 1000 },\n  { op: 'hashJoin', rowsIn: 49000, rowsOut: 48000, touched: 48000 },\n  { op: 'groupBy', rowsIn: 48000, rowsOut: 6, touched: 48006 },\n  { op: 'orderBy', rowsIn: 6, rowsOut: 6, touched: 6 },\n];\nconst late = [\n  { op: 'scan', rowsIn: 60000, rowsOut: 60000, touched: 60000 },\n  { op: 'scan', rowsIn: 1000, rowsOut: 1000, touched: 1000 },\n  { op: 'hashJoin', rowsIn: 61000, rowsOut: 60000, touched: 60000 },\n  { op: 'filter', rowsIn: 60000, rowsOut: 48000, touched: 60000 },\n  { op: 'groupBy', rowsIn: 48000, rowsOut: 6, touched: 48006 },\n  { op: 'orderBy', rowsIn: 6, rowsOut: 6, touched: 6 },\n];\n\nconst cost = (trace) => trace.reduce((total, step) => total + step.touched, 0);\nconsole.log('filter in scan:', cost(filtered));\nconsole.log('filter after join:', cost(late));\nconsole.log('difference:', cost(late) - cost(filtered));\nconsole.log('client 7 with index:', 1 + 60, 'without index:', 60000);\n"
+    },
+    {
+      "type": "timeline",
+      "title": "Timeline",
+      "items": [
+        {
+          "year": "1960",
+          "title": "The report as a program",
+          "text": "In COBOL every business question became its own program, written by hand, that sorted the tape and swept everything again whenever the filter changed."
+        },
+        {
+          "year": "1970",
+          "title": "Codd publishes the relational model",
+          "text": "In the June paper in the Communications of the ACM, data becomes relations and a query becomes an algebra expression, with no path written by the programmer."
+        },
+        {
+          "year": "1974",
+          "title": "SEQUEL, the language of the algebra",
+          "text": "Chamberlin and Boyce write SEQUEL for System R, and the algebra gains a syntax an analyst can type without knowing about pointers."
+        },
+        {
+          "year": "1979",
+          "title": "System R picks the path",
+          "text": "IBM's prototype compares access paths and chooses the cheapest; Oracle ships the first commercial version with SQL in the same year."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Key terms",
+      "items": [
+        {
+          "term": "relational algebra",
+          "text": "The set of operations the query describes: selection, projection, join, grouping and order. SQL is the syntax; the algebra is what the engine runs."
+        },
+        {
+          "term": "iterator",
+          "text": "The three call interface that links one operator to the one above: open, ask for the next tuple, close. Each call pulls one row, and the pipeline moves one step at a time."
+        },
+        {
+          "term": "hash join",
+          "text": "The two phase join: build a table of buckets on one side and probe it with the other. It trades all against all comparison for one pass over each side."
+        },
+        {
+          "term": "bucket",
+          "text": "The set of rows that share the same key value inside a hash index. Probing a bucket costs one read, which is why the probe beats the scan when the value is rare."
+        },
+        {
+          "term": "rows touched",
+          "text": "The unit of cost in this project: every row an operator read or emitted. It is deterministic, unlike the clock, and lets you compare two plans for the same query."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Cast",
+      "items": [
+        {
+          "name": "[Edgar F. Codd](https://en.wikipedia.org/wiki/Edgar_F._Codd)",
+          "years": "1923-2003",
+          "role": "the model",
+          "text": "Published in 1970 the idea of describing the result without describing the path. Every query you write today is still an expression of the algebra he proposed."
+        },
+        {
+          "name": "[Donald Chamberlin](https://en.wikipedia.org/wiki/Donald_Chamberlin)",
+          "years": "1944-",
+          "role": "the language",
+          "text": "Wrote SEQUEL with Raymond Boyce in 1974 to prove that Codd's algebra fit a syntax an analyst could type without help."
+        },
+        {
+          "name": "[Larry Ellison](https://en.wikipedia.org/wiki/Larry_Ellison)",
+          "years": "1944-",
+          "role": "the product",
+          "text": "Took SQL to market in 1979 with Oracle V2. From then on, the Monday question stopped being a program and became a query."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Secret To Optimizing SQL Queries - Understand The SQL Execution Order",
+      "youtubeId": "BHwzDmr6d7s"
+    },
+    {
+      "type": "callout",
+      "title": "What stays",
+      "text": "Run both plans from step 6 and compare: twenty-four against thirty on the small example, one hundred and fifty-seven thousand against two hundred and twenty-nine thousand on the big one. The result is identical, and the difference is the order of the operations. Then swap the clients scan for an index probe: cost falls from six to three, and you have just seen, with numbers, why the plan is the decision the database makes for you."
+    }
   ]
 }

@@ -190,6 +190,45 @@ describe('chain', () => {
     expect(trilhas[2].blockIds).toEqual(['comunidade-oss', 'primeiro-repositorio']);
   });
 
+  it('c6 costura quatorze blocos em cinco estações, do mapa ao plantão', () => {
+    const field = FIELDS.find((f) => f.id === 'c6')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([3, 2, 2, 4, 3]);
+    expect(trilhas.map((t) => t.to)).toEqual([3, 5, 7, 11, 14]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    expect(trilhas[0].blockIds).toEqual(['modelos-osi', 'telegrafo-arpanet', 'camada-fisica-enlace']);
+    // a estação nova junta DNS, HTTP, TLS e o QUIC que reescreveu o transporte
+    expect(trilhas[3].blockIds).toEqual([
+      'dns-resolucao',
+      'redes-http',
+      'tls-certificados',
+      'quic-e-http3'
+    ]);
+    expect(trilhas[4].blockIds).toEqual(['websocket-grpc', 'cdn-edge', 'diagnostico-rede']);
+  });
+
+  it('c7 costura dezesseis blocos em seis estações, do arquivo ao motor de consultas', () => {
+    const field = FIELDS.find((f) => f.id === 'c7')!;
+    const trilhas = fieldTrilhas(field.id);
+    expect(trilhas.map((t) => t.blockIds.length)).toEqual([3, 2, 3, 3, 3, 2]);
+    expect(trilhas.map((t) => t.to)).toEqual([3, 5, 8, 11, 14, 16]);
+    expect(trilhas.flatMap((t) => t.blockIds)).toEqual(field.blockIds);
+    // a estação de abertura começa no arquivo de largura fixa
+    expect(trilhas[0].blockIds).toEqual(['arquivos-e-registros', 'modelagem', 'normalizacao']);
+    // o otimizador entra na estação de armazenamento: é lá que o plano é decidido
+    expect(trilhas[2].blockIds).toEqual([
+      'armazenamento-indices',
+      'indices-otimizacao',
+      'otimizador-consultas'
+    ]);
+    expect(trilhas[4].blockIds).toEqual([
+      'nosql-modelos',
+      'replicacao-backup',
+      'new-sql-distribuido'
+    ]);
+    expect(trilhas[5].blockIds).toEqual(['engenharia-dados', 'consultas-em-sql']);
+  });
+
   it('os níveis costuram os 29 campos sem buraco nem repetição', () => {
     const ids = LEVELS.flatMap((l) => l.fieldIds);
     expect(ids.length).toBe(FIELDS.length);

@@ -730,16 +730,160 @@ describe('curriculum integrity', () => {
     expect(FIELDS.find((x) => x.id === 'c10')!.unlockAfter).toEqual(['c3']);
   });
 
-  it('C7 is the 12-block database field, model before SQL (7A)', () => {
-    const c7 = langs.pt.find((a) => a.id === 'c7')!;
+  it('c6 cresce de doze para quatorze blocos, do telégrafo ao plantão da rede (P4c)', () => {
+    const f = langs.pt.find((a) => a.id === 'c6')!;
     const ids = [
-      'modelagem', 'normalizacao', 'sql-basico', 'sql-avancado',
-      'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas',
-      'transacoes-acid', 'wal-recuperacao', 'nosql-modelos',
-      'replicacao-backup', 'engenharia-dados'
+      'modelos-osi', 'telegrafo-arpanet', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp',
+      'tcp-udp', 'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados',
+      'quic-e-http3', 'websocket-grpc', 'cdn-edge', 'diagnostico-rede'
     ];
-    expect(c7.blocks.map((b) => b.id)).toEqual(ids);
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
+    expect(langs.en.find((a) => a.id === 'c6')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // o campo entra pelo mapa, ganha a dor do circuito e só então desce a pilha
+    expect(pc('modelos-osi')).toEqual(['primeiro-repositorio', 'sistemas-arquivos']);
+    expect(pc('telegrafo-arpanet')).toEqual(['modelos-osi']);
+    expect(pc('camada-fisica-enlace')).toEqual(['telegrafo-arpanet', 'modelos-osi']);
+    expect(pc('tcp-udp')).toEqual(['roteamento-bgp']);
+    expect(pc('quic-e-http3')).toEqual(['tls-certificados']);
+    expect(pc('websocket-grpc')).toEqual(['quic-e-http3', 'tls-certificados']);
+    expect(pc('cdn-edge')).toEqual(['websocket-grpc']);
+    expect(pc('diagnostico-rede')).toEqual(['cdn-edge']);
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBeTruthy();
+      expect(block.part, id).toBe(4);
+      expect([6, 7], id).toContain(block.layer);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.pain.en.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.pt.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+    }
+    // mecanismo, ferramenta e o simulador de pacotes reconstroem em JS, com teste medido
+    for (const id of [
+      'telegrafo-arpanet', 'camada-fisica-enlace', 'ip-subredes', 'roteamento-bgp', 'tcp-udp',
+      'sockets-pratica', 'dns-resolucao', 'redes-http', 'tls-certificados', 'quic-e-http3',
+      'websocket-grpc', 'diagnostico-rede'
+    ]) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.rebuild?.runtime, id).toBe('js');
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+      expect(block.rebuild?.starterCode, id).toContain('TODO');
+    }
+    // ...menos as duas ideias que não têm o que executar
+    expect(f.blocks.find((b) => b.id === 'modelos-osi')!.rebuild).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'cdn-edge')!.rebuild).toBeUndefined();
+    expect(f.blocks.find((b) => b.id === 'modelos-osi')!.kind).toBe('ideia');
+    expect(f.blocks.find((b) => b.id === 'cdn-edge')!.kind).toBe('ideia');
+    expect(f.blocks.find((b) => b.id === 'telegrafo-arpanet')!.kind).toBe('ideia');
+    expect(f.blocks.find((b) => b.id === 'quic-e-http3')!.kind).toBe('mecanismo');
+    expect(f.blocks.find((b) => b.id === 'quic-e-http3')!.layer).toBe(7);
+    expect(f.blocks.find((b) => b.id === 'sockets-pratica')!.kind).toBe('ferramenta');
+    // a espinha cronológica do campo: 1984, 1969, 1983, 1991 e 1999
+    expect(f.blocks.find((b) => b.id === 'modelos-osi')!.era).toBe('1984');
+    expect(f.blocks.find((b) => b.id === 'telegrafo-arpanet')!.era).toBe('1969');
+    expect(f.blocks.find((b) => b.id === 'tcp-udp')!.era).toBe('1983');
+    expect(f.blocks.find((b) => b.id === 'redes-http')!.era).toBe('1991');
+    expect(f.blocks.find((b) => b.id === 'tls-certificados')!.era).toBe('1999');
+    expect(f.blocks.find((b) => b.id === 'quic-e-http3')!.era).toBeUndefined();
+    // as promissórias do campo: três abrem antes e são quitadas aqui
+    expect(f.blocks.find((b) => b.id === 'tcp-udp')!.blackBoxesPaid).toEqual(['rede-tcp-ip']);
+    expect(f.blocks.find((b) => b.id === 'dns-resolucao')!.blackBoxesPaid).toEqual(['dns-nome-ip']);
+    expect(f.blocks.find((b) => b.id === 'redes-http')!.blackBoxesPaid).toEqual(['navegador-http']);
+    expect(f.blocks.find((b) => b.id === 'tls-certificados')!.blackBoxesPaid).toEqual(['tls-handshake']);
+    // a ordem plana do campo é a mesma dos dados: cobriu [0, 14) sem buraco
+    expect(FIELDS.find((x) => x.id === 'c6')!.blockIds).toEqual(ids);
+    // bancos continua atrás da rede inteira
+    expect(FIELDS.find((x) => x.id === 'c7')!.unlockAfter).toEqual(['c6']);
+  });
+
+  it('c7 cresce de doze para dezesseis blocos, do arquivo ao motor de consultas (P4c/P4d)', () => {
+    const f = langs.pt.find((a) => a.id === 'c7')!;
+    const ids = [
+      'arquivos-e-registros', 'modelagem', 'normalizacao', 'sql-basico', 'sql-avancado',
+      'armazenamento-indices', 'indices-otimizacao', 'otimizador-consultas', 'transacoes-acid',
+      'mvcc-e-isolamento', 'wal-recuperacao', 'nosql-modelos', 'replicacao-backup',
+      'new-sql-distribuido', 'engenharia-dados', 'consultas-em-sql'
+    ];
+    expect(f.blocks.map((b) => b.id)).toEqual(ids);
     expect(langs.en.find((a) => a.id === 'c7')!.blocks.map((b) => b.id)).toEqual(ids);
+    const pc = (id: string) => f.blocks.find((b) => b.id === id)!.requires ?? [];
+    // o campo abre no arquivo de largura fixa e fecha no motor que executa o SELECT
+    expect(pc('arquivos-e-registros')).toEqual(['modelos-osi']);
+    expect(pc('modelagem')).toEqual(['arquivos-e-registros', 'estruturas-essenciais', 'sistemas-arquivos']);
+    expect(pc('indices-otimizacao')).toEqual(['armazenamento-indices']);
+    expect(pc('mvcc-e-isolamento')).toEqual(['transacoes-acid']);
+    expect(pc('wal-recuperacao')).toEqual(['mvcc-e-isolamento', 'transacoes-acid']);
+    expect(pc('new-sql-distribuido')).toEqual(['replicacao-backup']);
+    expect(pc('engenharia-dados')).toEqual(['new-sql-distribuido', 'replicacao-backup']);
+    expect(pc('consultas-em-sql')).toEqual(['engenharia-dados']);
+    for (const id of ids) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.kind, id).toBeTruthy();
+      expect(block.part, id).toBe(4);
+      expect(block.layer, id).toBe(6);
+      expect(block.asOf, id).toBe('2026-12');
+      expect(block.predecessor?.before.pt.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.pain.en.length, id).toBeGreaterThan(80);
+      expect(block.predecessor?.invention.pt.length, id).toBeGreaterThan(80);
+      expect(block.aiLab?.pitfalls.pt.length, id).toBe(3);
+      expect(block.aiLab?.pitfalls.en.length, id).toBe(3);
+      expect(block.aiLab?.promptTemplate.pt, id).toContain('{blocos}');
+      const cmd = block.aiLab?.verifyCommand ?? '';
+      expect(cmd.startsWith('node -e'), `${id}: verifyCommand`).toBe(true);
+      expect(cmd.includes("require('./"), `${id}: require`).toBe(false);
+    }
+    // mecanismo, ferramenta e projeto reconstroem em JS, com teste medido
+    for (const id of [
+      'arquivos-e-registros', 'sql-basico', 'sql-avancado', 'armazenamento-indices',
+      'indices-otimizacao', 'otimizador-consultas', 'mvcc-e-isolamento', 'wal-recuperacao',
+      'replicacao-backup', 'new-sql-distribuido', 'engenharia-dados', 'consultas-em-sql'
+    ]) {
+      const block = f.blocks.find((b) => b.id === id)!;
+      expect(block.rebuild?.runtime, id).toBe('js');
+      expect(block.rebuild?.tests?.length, id).toBeGreaterThanOrEqual(10);
+      expect(block.rebuild?.solutionCheck?.length, id).toBeGreaterThan(40);
+      expect(block.rebuild?.starterCode, id).toContain('TODO');
+    }
+    // as ideias de modelagem, normalização, ACID e NoSQL pagam em prosa
+    for (const id of ['modelagem', 'normalizacao', 'transacoes-acid', 'nosql-modelos']) {
+      expect(f.blocks.find((b) => b.id === id)!.rebuild, id).toBeUndefined();
+      expect(f.blocks.find((b) => b.id === id)!.kind, id).toBe('ideia');
+    }
+    expect(f.blocks.find((b) => b.id === 'arquivos-e-registros')!.kind).toBe('ideia');
+    expect(f.blocks.find((b) => b.id === 'consultas-em-sql')!.kind).toBe('projeto');
+    expect(f.blocks.find((b) => b.id === 'mvcc-e-isolamento')!.kind).toBe('mecanismo');
+    // a espinha cronológica do campo: 1960, 1970, 1974, 1972 e 1983
+    expect(f.blocks.find((b) => b.id === 'arquivos-e-registros')!.era).toBe('1960');
+    expect(f.blocks.find((b) => b.id === 'modelagem')!.era).toBe('1970');
+    expect(f.blocks.find((b) => b.id === 'sql-basico')!.era).toBe('1974');
+    expect(f.blocks.find((b) => b.id === 'armazenamento-indices')!.era).toBe('1972');
+    expect(f.blocks.find((b) => b.id === 'transacoes-acid')!.era).toBe('1983');
+    for (const id of ['mvcc-e-isolamento', 'new-sql-distribuido', 'consultas-em-sql']) {
+      expect(f.blocks.find((b) => b.id === id)!.era, id).toBeUndefined();
+    }
+    // promissórias: o índice abre no SQL e quita no armazenamento; replicação abre o consenso
+    expect(f.blocks.find((b) => b.id === 'sql-basico')!.blackBoxesOpened).toEqual(['indice-btree']);
+    expect(f.blocks.find((b) => b.id === 'armazenamento-indices')!.blackBoxesPaid).toEqual(['indice-btree']);
+    expect(f.blocks.find((b) => b.id === 'replicacao-backup')!.blackBoxesOpened).toEqual(['consenso-distribuido']);
+    // a matemática do c1 nunca entra em requires: o índice é mathJustInTime
+    const c1ids = new Set(langs.pt.find((a) => a.id === 'c1')!.blocks.map((b) => b.id));
+    for (const b of f.blocks) {
+      for (const r of b.requires ?? []) expect(c1ids.has(r), `${b.id} requires ${r}`).toBe(false);
+      for (const m of b.mathJustInTime ?? []) expect(c1ids.has(m), `${b.id}: ${m}`).toBe(true);
+    }
+    expect(f.blocks.find((b) => b.id === 'indices-otimizacao')!.mathJustInTime).toEqual(['big-o']);
+    // a ordem plana do campo é a mesma dos dados: cobriu [0, 16) sem buraco
+    expect(FIELDS.find((x) => x.id === 'c7')!.blockIds).toEqual(ids);
+    // segurança continua atrás do banco inteiro
+    expect(FIELDS.find((x) => x.id === 'c12')!.unlockAfter).toEqual(['c7']);
   });
 
   it('keyTerms blocks have the documented schema and are not empty', () => {

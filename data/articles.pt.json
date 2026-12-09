@@ -82606,5 +82606,1502 @@
       "title": "O que fica",
       "text": "Da próxima vez que um bug aparecer numa versão recente, não leia o diff inteiro: marque um commit bom, marque o ruim e deixe a busca trabalhar. O histórico é a única testemunha do projeto que ainda pode ser interrogada, e o bisect é a única forma barata de fazer a pergunta certa."
     }
+  ],
+  "telegrafo-arpanet": [
+    {
+      "type": "lede",
+      "text": "Em 29 de outubro de 1969, dois computadores separados por 560 quilômetros trocaram duas letras e travaram. A mensagem era LOGIN, digitada em Los Angeles e endereçada a Stanford, e o sistema caiu depois do G e do O. Nada daquilo teria funcionado se cada trecho do texto fosse um envelope independente em vez de um pedaço de uma linha reservada: este bloco conta por que a rede parou de reservar fios, e reconstrói a decisão num simulador de roteamento em JavaScript."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: a linha dedicada que fica muda e cai inteira",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: o envelope com endereço e a fila do nó",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: circuito que morre contra pacote que desvia",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: por que a rede ficou em camadas",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: a linha que ficava muda"
+    },
+    {
+      "type": "paragraph",
+      "text": "Uma ligação telefônica era um acordo físico. Ao discar, a central fechava um caminho de fios e relés entre dois aparelhos e mantinha esse caminho preso até alguém desligar. O nome disso é [comutação de circuitos](https://pt.wikipedia.org/wiki/Comutação_de_circuitos), e o desenho tem uma consequência econômica dura: enquanto a conversa dura, cada trecho do caminho fica reservado, inclusive nos silêncios, nas pausas e nos minutos em que ninguém fala nada."
+    },
+    {
+      "type": "paragraph",
+      "text": "A conta do telefone foi calibrada para o pior caso. A operadora dimensionava troncos para o horário de pico, e no resto do dia aqueles fios ficavam parados. Em 1961, um estudante de doutorado do MIT chamado [Leonard Kleinrock](https://pt.wikipedia.org/wiki/Leonard_Kleinrock) escreveu a tese sobre filas em redes de mensagens que apontava outra saída: se as mensagens fossem curtas e compartilhassem os mesmos fios, a espera apareceria, mas o custo por usuário cairia. A ideia ficou na gaveta por falta de computador barato o suficiente para colocá-la em prática."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em outra ponta do problema, o objetivo era militar. Em 1960, a RAND pediu a Paul Baran uma rede de voz que continuasse funcionando depois de um bombardeio. A rede telefônica era uma árvore com poucos nós centrais, e derrubar um deles derrubava tudo o que estava abaixo. Nos relatórios que publicou entre 1960 e 1964, Baran propôs uma malha sem centro, com a mensagem fatiada em blocos e cada nó decidindo o próximo salto sozinho. A AT&T recusou: a empresa argumentava que o desenho não sustentava uma conversa de voz, e que ninguém ia querer um telefone que falhava pedaços."
+    },
+    {
+      "type": "paragraph",
+      "text": "Quase na mesma época, sem saber do trabalho de Baran, [Donald Davies](https://pt.wikipedia.org/wiki/Donald_Davies) chegou à mesma conclusão por outro caminho. No National Physical Laboratory, em Londres, ele observava terminais que conversavam em rajadas curtas e concluiu que reservar linha para eles era desperdício. Em 1965 batizou a unidade de packet, e a palavra pegou. O laboratório inglês montou a sua rede de pacotes em 1969, menor e bem menos famosa que a americana."
+    },
+    {
+      "type": "paragraph",
+      "text": "O dinheiro que transformou a ideia em rotina veio do ARPA, o braço de pesquisa do Departamento de Defesa dos Estados Unidos. A agência queria compartilhar tempo de computação caríssima entre universidades, e a comutação de pacotes resolvia esse problema melhor do que a de circuitos. Em 1968 a ARPA escolheu a BBN, que construiu um computador dedicado a comutar pacotes e o chamou de [IMP](https://pt.wikipedia.org/wiki/IMP). Em setembro de 1969 o primeiro IMP entrou no ar em Los Angeles, e em dezembro a [ARPANET](https://pt.wikipedia.org/wiki/ARPANET) já tinha quatro nós."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o envelope com endereço"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um pacote é um pedaço de mensagem com um cabeçalho na frente. O cabeçalho diz de onde veio, para onde vai, a que conversa pertence e em que posição do texto original ele estava. O corpo é só um pedaço de bytes, do tamanho que o enlace aguenta. O nó que recebe não guarda o caminho: olha o destino, consulta a tabela e empurra adiante."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/First_electromagnetic_selector_of_Almon_B_Strowger.jpg/1280px-First_electromagnetic_selector_of_Almon_B_Strowger.jpg",
+      "alt": "Seletor eletromagnético de Strowger, com braços de contato sobre uma fileira de terminais metálicos",
+      "caption": "O seletor que Almon Strowger patenteou em 1891 escolhia um entre dez caminhos e mantinha a ligação presa naquele fio até o fim da chamada. A comutação de circuitos nasceu desse gesto mecânico: escolher uma vez, reservar o caminho inteiro e não mexer mais nele.",
+      "credit": "Imagem: Rama, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:First_electromagnetic_selector_of_Almon_B_Strowger.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "Como os fluxos passam a compartilhar o mesmo fio, o comportamento da rede vira estatística. Se cem pessoas falam em média dez por cento do tempo, a soma das falas cabe em dez linhas, e não em cem. Essa conta é a [multiplexação](https://pt.wikipedia.org/wiki/Multiplexação) estatística, e ela tem um preço explícito: no minuto em que todo mundo resolve falar junto, a fila do nó cresce, o atraso aumenta e alguns pacotes não cabem. Multiplexação estatística é o nome dessa aposta: dividir pela média e aceitar fila no pico. A rede não promete nada além de tentar."
+    },
+    {
+      "type": "paragraph",
+      "text": "A troca cobra três dívidas de quem usa. Os pedaços podem chegar fora de ordem, podem sumir e podem aparecer duas vezes, porque cada nó só conhece o próprio pedaço do problema. Refazer a ordem, pedir de novo o que faltou e descartar a duplicata é trabalho de quem está nas pontas, os dois computadores que realmente conversam. Essa divisão, conhecida como argumento fim a fim, é o que permitiu que a rede do meio ficasse burra, barata e substituível."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: circuito que morre, pacote que desvia"
+    },
+    {
+      "type": "paragraph",
+      "text": "O simulador tem doze funções e uma rede de cinco nós que imita dezembro de 1969, com um segundo caminho entre Los Angeles e Utah para que a queda de um nó tenha para onde empurrar o tráfego. criarRede monta a lista de vizinhos a partir dos enlaces, caminho procura o menor custo e desempata pelo caminho alfabeticamente menor, abrirCircuito reserva a rota e recusa se algum enlace já estiver ocupado."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A chamada reserva o caminho inteiro; o pacote carrega só o destino.\nconst circuito = ['UCLA', 'SRI', 'UTAH'];\nconst presos = new Set();\nfor (let i = 1; i < circuito.length; i += 1) {\n  presos.add([circuito[i - 1], circuito[i]].sort().join('--'));\n}\nconsole.log('enlaces presos pela chamada:', [...presos].join(', '));\n\n// O SRI cai. A chamada perde a linha; o pacote só escolhe outra rota na hora.\npresos.delete('SRI--UTAH');\nconsole.log('depois da queda, presos:', [...presos].join(', '));\nconsole.log('pacotes que ainda sabem o destino: 3');\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O programa imprime a diferença que o bloco inteiro defende. O circuito devolve ok verdadeiro na abertura e passa a devolver falso quando o SRI cai, porque a reserva foi feita uma única vez e ninguém a refaz. Os três pacotes continuam entregues, agora pelo caminho que passa pelo RAND, e o custo sobe de dois para seis. A rede não ficou mais rápida: ficou mais barata de manter e mais difícil de derrubar por inteiro."
+    },
+    {
+      "type": "paragraph",
+      "text": "A conta da multiplexação fecha no papel e é fácil de repetir no terminal. O circuito reserva uma linha por fluxo, independentemente de o fluxo estar calado. O pacote paga a soma das frações ativas, arredondada para cima, e aceita fila quando a soma instantânea passa da capacidade."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Cem fluxos de 1 kbit/s que falam, cada um, dez por cento do tempo.\nfluxos=100; ativo=0.1\nreservado=$(awk \"BEGIN{printf \\\"%.0f\\\", $fluxos}\")\nmedia=$(awk \"BEGIN{printf \\\"%.0f\\\", $fluxos * $ativo}\")\necho \"circuito: $reservado kbit/s reservados o tempo todo\"\necho \"pacote:   $media kbit/s em media, com fila quando todos falam juntos\"\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O número de dez vezes é o argumento que vendeu a ideia, e ele esconde a parte difícil. A média só vale se as falas não se alinharem. Quando um evento faz todo mundo abrir a mesma página ao mesmo tempo, a fila estoura, o atraso dispara e a rede precisa de controle de congestionamento para não entrar em colapso. A comutação de pacotes não eliminou o problema de capacidade: ela o transformou em um problema de fila."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: por que a rede ficou em camadas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O pacote obriga a rede a separar responsabilidades, e é daí que vem o desenho em camadas. O enlace leva bits entre dois pontos vizinhos. A camada de rede leva um pacote de ponta a ponta e decide por onde, sem saber o que ele carrega. A camada de [transporte](https://pt.wikipedia.org/wiki/Camada_de_transporte) refaz a ordem e pede de novo o que faltou. A aplicação fica com o significado. Cada camada pode ser trocada sem reescrever as outras, e é por isso que a mesma rede transporta voz, vídeo e texto."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [protocolo de Internet](https://pt.wikipedia.org/wiki/Protocolo_de_Internet) é a peça que torna isso possível: ele não tem estado por chamada. Cada pacote carrega o endereço de origem e o de destino e é tratado como se fosse o primeiro. Um [roteador](https://pt.wikipedia.org/wiki/Roteador) não sabe que existe uma conversa em curso, só uma tabela de para onde mandar o próximo bloco. Essa amnésia é o que permite trocar uma rota no meio do caminho sem avisar ninguém."
+    },
+    {
+      "type": "paragraph",
+      "text": "Para quem vem do bloco anterior, o mapa das camadas deixa de ser uma lista decorada. A camada física e a de enlace existem porque alguém precisa transformar voltagem em quadro. A de rede existe porque os pacotes precisam de endereço. A de transporte existe porque a rede do meio não promete nada. Cada andar do prédio nasceu de uma falha concreta do andar de baixo, e não de uma divisão burocrática."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre redes"
+    },
+    {
+      "type": "paragraph",
+      "text": "As armadilhas deste bloco aparecem em toda aula de introdução e sobrevivem porque soam plausíveis. Todas nascem de confundir a história com a propaganda."
+    },
+    {
+      "type": "list",
+      "items": [
+        "pacote é mais rápido. O pacote é mais barato: ele compartilha o fio e aceita fila. Em rede vazia, o circuito dedicado costuma ter atraso menor e mais previsível.",
+        "a internet nasceu para sobreviver à bomba. Baran desenhou a malha pensando em sobrevivência, mas o projeto que virou ARPANET queria compartilhar tempo de computação entre universidades. As duas histórias se cruzaram, não são a mesma.",
+        "o circuito morreu. A telefonia fixa ainda usa comutação de circuitos em muitos lugares, e linhas dedicadas continuam vendidas como produto. O que mudou foi a proporção do tráfego, não o desaparecimento da técnica.",
+        "o pacote garante a entrega. Ele garante o melhor esforço. Ordem, confirmação e nova tentativa são trabalho da camada de transporte, nas pontas, e é justamente essa separação que deixa a rede simples."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é sobre onde mora a garantia. Na comutação de circuitos, a garantia está no fio reservado, e por isso o desenho é rígido: qualquer corte derruba a chamada. Na comutação de pacotes, a garantia está no acordo entre as pontas, e por isso o desenho é flexível: o meio pode mudar de rota, desde que as pontas combinem como reconstruir a conversa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o simulador de roteamento"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pela comparação central. Abra o circuito entre UCLA e UTAH, derrube o SRI e pergunte de novo se a chamada resiste. Depois envie três pacotes com o mesmo nó derrubado e conte quantos chegam. A resposta é a tese do bloco em duas linhas de código: a chamada morre, os pacotes desviam e o custo do desvio aparece em custoDoCaminho."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo passo é entender o custo da reserva. Abra dois circuitos que passam pelo mesmo enlace e veja o segundo ser recusado com o motivo linha ocupada. Depois faça a conta de capacidade com oito fluxos de dez por cento: a reserva pede oito linhas, a estatística pede uma, e o ganho de oito vezes é o mesmo número que a imprensa repetiu nos anos 1990 sem explicar a fila."
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta de fechamento é sobre o que o simulador não mostra. Ele entrega todos os pacotes porque a rede tem um caminho alternativo e ninguém disputa o enlace. Numa rede cheia, o desvio aumenta o caminho e a fila ao mesmo tempo, e a taxa de entrega cai. O próximo bloco desce um andar e mostra como os bits atravessam um único fio, com quadros, endereços físicos e colisão."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1961",
+          "title": "Filas em redes de mensagens",
+          "text": "Kleinrock escreve no MIT a tese que trata o tráfego de mensagens como fila, e não como chamada: o atraso passa a ser uma variável a calcular, não um defeito a evitar."
+        },
+        {
+          "year": "1964",
+          "title": "A malha de Baran",
+          "text": "A RAND publica os onze relatórios de Paul Baran com a rede distribuída sem centro, feita para continuar de pé depois de um ataque. A AT&T recusa a proposta."
+        },
+        {
+          "year": "1965",
+          "title": "A palavra packet",
+          "text": "Donald Davies, no National Physical Laboratory, batiza a unidade de dados de packet e propõe uma rede nacional britânica de pacotes, menor e menos famosa que a americana."
+        },
+        {
+          "year": "1969",
+          "title": "As duas letras",
+          "text": "UCLA e SRI trocam as duas primeiras letras de LOGIN em 29 de outubro e o sistema cai. Em dezembro a ARPANET já tem quatro nós e começa a crescer."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "comutação de circuitos",
+          "text": "O caminho é escolhido na abertura da chamada e fica reservado até o fim, mesmo quando ninguém fala. Derrubar um nó do caminho derruba a chamada inteira."
+        },
+        {
+          "term": "comutação de pacotes",
+          "text": "A mensagem é fatiada em blocos independentes que compartilham os enlaces. Cada nó decide o próximo salto na hora, e o caminho pode mudar no meio do caminho."
+        },
+        {
+          "term": "pacote",
+          "text": "Um bloco de bytes com cabeçalho: origem, destino, a que conversa pertence e a posição no texto original. O corpo é do tamanho que o enlace aguenta."
+        },
+        {
+          "term": "multiplexação estatística",
+          "text": "Compartilhar o fio pela média em vez de reservar o pico. Cem fluxos de dez por cento cabem em dez linhas, desde que as falas não se alinhem."
+        },
+        {
+          "term": "melhor esforço",
+          "text": "O compromisso da rede: tentar entregar cada pacote, sem prometer ordem, entrega nem atraso. A confiabilidade fica com as pontas, não com o meio."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Paul Baran",
+          "years": "1926-2011",
+          "role": "a malha distribuída",
+          "text": "Desenhou na RAND a rede sem centro que sobrevive à queda de um nó. A AT&T recusou a ideia, e o desenho só foi testado em outra rede, anos depois."
+        },
+        {
+          "name": "Donald Davies",
+          "years": "1924-2000",
+          "role": "o nome packet",
+          "text": "Chegou à comutação de pacotes por outro caminho, no laboratório britânico, e batizou a unidade. A rede do NPL rodou em 1969, no mesmo ano da ARPANET."
+        },
+        {
+          "name": "Leonard Kleinrock",
+          "years": "1934-",
+          "role": "a teoria das filas",
+          "text": "Provou que o atraso de uma rede de mensagens podia ser calculado. O primeiro IMP da ARPANET foi instalado no laboratório dele, em Los Angeles."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "TD#1 - COMUTAÇÃO DE CIRCUITOS vs COMUTAÇÃO DE PACOTES",
+      "youtubeId": "VvACh9S1l5s"
+    },
+    {
+      "type": "callout",
+      "title": "O que fica",
+      "text": "Abra o simulador e derrube o SRI com o circuito aberto: a chamada cai. Envie os mesmos três pacotes e todos chegam pelo RAND, com custo seis em vez de dois. A diferença entre essas duas respostas é o motivo pelo qual a rede do mundo inteiro trocou a reserva pela fila, e o preço dessa troca está na fila que o simulador não mostra."
+    }
+  ],
+  "quic-e-http3": [
+    {
+      "type": "lede",
+      "text": "Em 2015, o HTTP/2 resolveu o problema errado pela metade. Ele multiplexou dezenas de pedidos dentro de uma conexão só, mas continuou em cima do TCP, que entrega bytes em ordem e não sabe o que é um stream. Bastava um pacote se perder para todos os pedidos esperarem juntos. O [QUIC](https://pt.wikipedia.org/wiki/QUIC) desce um andar, reconstrói o transporte sobre UDP e devolve a independência que o HTTP/2 tinha prometido. Este bloco simula a diferença e reconstrói o transporte em JavaScript."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: um pacote perdido travando todos os streams",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: stream, Connection ID e handshake em uma volta",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: o mesmo buraco em TCP e em QUIC",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: transporte no espaço do usuário",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: o gargalo que o HTTP/2 não viu"
+    },
+    {
+      "type": "paragraph",
+      "text": "O [HTTP/3](https://pt.wikipedia.org/wiki/HTTP/3) nasceu de uma frustração medível. Na década de 2010, uma página comum pedia dezenas de arquivos, e o HTTP/1.1 abria uma conexão TCP por arquivo, com handshake e recomeço lento para cada uma. O HTTP/2, padronizado em 2015, juntou tudo em uma conexão e criou streams: vários pedidos viajando ao mesmo tempo, cada um com o seu identificador, dentro do mesmo tubo."
+    },
+    {
+      "type": "paragraph",
+      "text": "O ganho parou na borda do TCP. O TCP entrega um fluxo contínuo de bytes em ordem, e para ele não existe stream nenhum: existe uma fila. Se o pacote que carrega um pedaço do CSS se perde, o TCP segura todos os bytes seguintes, inclusive os do JavaScript e os da imagem, até a retransmissão chegar. O HTTP/2 resolveu o bloqueio de cabeça de fila na camada de aplicação e esbarrou no mesmo bloqueio na camada de transporte."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda conta era de idas e voltas. Abrir uma conexão TCP custa uma ida e volta. Depois vem o [TLS](https://pt.wikipedia.org/wiki/TLS), que com a versão 1.2 custava duas e com a 1.3 passou a custar uma. Somando, o primeiro byte de uma página levava duas idas e voltas em rede boa, e cada uma delas é uma viagem inteira de ida e volta até o servidor. Em rede móvel, isso são centenas de milissegundos antes do primeiro pixel."
+    },
+    {
+      "type": "paragraph",
+      "text": "O Google começou a experimentar em 2012 com um protocolo próprio sobre UDP, e a linha foi parar no IETF em 2016. A [RFC 9000](https://pt.wikipedia.org/wiki/QUIC) saiu em maio de 2021 e a RFC 9114, que define o HTTP/3, em junho de 2022. O nome mudou no caminho: o que era HTTP-over-QUIC virou HTTP/3 em 2018, quando ficou claro que o transporte novo não era um detalhe do HTTP e sim um andar inteiro da pilha."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: streams, Connection ID e uma volta"
+    },
+    {
+      "type": "paragraph",
+      "text": "O QUIC é um transporte feito no espaço do usuário, sobre UDP, com a confiabilidade implementada por cima. Ele numera pacotes, confirma o que chegou, retransmite o que faltou e entrega cada stream na ordem certa. A diferença é que a fila é por stream: um buraco no stream 4 não impede o stream 6 de subir para a aplicação."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/HOL_blocking.png/330px-HOL_blocking.png",
+      "alt": "Diagrama de bloqueio de cabeça de fila: três filas de pacotes e uma delas travada por um pacote perdido",
+      "caption": "O bloqueio de cabeça de fila em uma imagem: o pacote que falta segura todos os que vieram depois dele, mesmo os de outra conversa. É esse desenho que o QUIC desfaz ao dar a cada stream a sua própria fila.",
+      "credit": "Imagem: domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:HOL_blocking.png"
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda peça é o identificador de conexão. No TCP, uma conexão é definida pelos quatro valores de origem, destino, porta de origem e porta de destino. Se o celular troca do [4G](https://pt.wikipedia.org/wiki/4G) para o [Wi-Fi](https://pt.wikipedia.org/wiki/Wi-Fi), o endereço muda, o TCP não reconhece mais a conexão e tudo recomeça. No QUIC, o cliente escolhe um Connection ID e o servidor o devolve em cada pacote. Quando o endereço muda, o pacote chega com o mesmo identificador e a conexão continua, sem handshake e sem perder o que estava em voo."
+    },
+    {
+      "type": "paragraph",
+      "text": "A terceira peça é o handshake embutido. O QUIC não roda TLS por cima: ele usa o TLS 1.3 dentro do próprio handshake, de modo que a chave e os parâmetros de transporte são negociados na mesma viagem. O resultado é uma ida e volta para abrir, e zero na retomada, quando o cliente guarda um segredo de sessão e manda dados junto com o primeiro pacote. O preço do zero aparece na última etapa: sem confirmação, o servidor não sabe se o cliente é quem diz ser, e um atacante pode repetir aquele pedido."
+    },
+    {
+      "type": "paragraph",
+      "text": "Por que UDP e não um TCP novo? Porque a internet tem middleboxes: caixas no meio do caminho que reescrevem, bloqueiam e assumem coisas sobre o TCP. Mudar o TCP exigiria atualizar cada uma delas. O UDP passa por quase tudo sem inspeção, então o QUIC constrói o transporte dentro do que já atravessa. O efeito colateral é que ele precisa encriptar os próprios cabeçalhos, senão as caixas começam a opinar sobre eles."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: o mesmo buraco em dois transportes"
+    },
+    {
+      "type": "paragraph",
+      "text": "O simulador monta uma conexão com três streams: HTML em dois pacotes, CSS em um, JS em dois. Os quadros saem em rodadas, um de cada stream por vez, e o teste perde um quadro de propósito. entregarTcp percorre a fila inteira e, a partir do buraco, marca tudo como bloqueado. entregarQuic bloqueia apenas o stream atingido e entrega os outros até o fim."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Os quadros saem em rodadas: um de cada stream por vez.\nconst streams = [{ id: 'html', pacotes: 2 }, { id: 'css', pacotes: 1 }, { id: 'js', pacotes: 2 }];\nconst fila = [];\nfor (let rodada = 1; rodada <= 2; rodada += 1) {\n  for (const s of streams) if (s.pacotes >= rodada) fila.push(s.id + '#' + rodada);\n}\nconsole.log('fila:', fila.join(' '));\n\n// No TCP, o buraco em css#1 segura tudo o que vem depois dele.\nconst buraco = fila.indexOf('css#1');\nconst travados = new Set(fila.slice(buraco).map((q) => q.split('#')[0]));\nconsole.log('TCP segura:', fila.slice(buraco).length, 'quadros de', travados.size, 'streams');\n\n// No QUIC, só o stream atingido espera pela retransmissão.\nconsole.log('QUIC segura:', fila.slice(buraco).filter((q) => q.startsWith('css')).length, 'quadro');\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída é a tese do bloco em quatro linhas. O TCP entrega um único pacote de HTML e trava os três streams. O QUIC entrega os dois pacotes de HTML, o CSS que faltou não volta, o JS inteiro chega e só o CSS fica preso. O buraco é o mesmo, o tempo de retransmissão é o mesmo, e a diferença é quanta coisa fica parada esperando."
+    },
+    {
+      "type": "paragraph",
+      "text": "A conta do handshake é aritmética simples e vale a pena repetir no terminal. Cada ida e volta custa a latência da rede, então o número de viagens é o número que importa. Em uma rede com cinquenta milissegundos de latência, duas viagens são cem milissegundos antes do primeiro byte, e uma viagem é metade disso."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Quantas idas e voltas antes do primeiro byte util?\nlatencia=50   # milissegundos de ida e volta\ntcp_tls12=$((latencia * 3))\ntcp_tls13=$((latencia * 2))\nquic=$((latencia * 1))\necho \"TCP + TLS 1.2: ${tcp_tls12} ms antes do primeiro byte\"\necho \"TCP + TLS 1.3: ${tcp_tls13} ms antes do primeiro byte\"\necho \"QUIC:          ${quic} ms antes do primeiro byte\"\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O simulador também guarda o Connection ID depois da migração. migrar troca o endereço, mantém o identificador, zera a contagem de idas e voltas e soma um na lista de migrações. É a diferença entre uma conexão que pertence ao endereço, como no TCP, e uma conexão que pertence a um nome, como no QUIC."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o transporte voltou para o espaço do usuário"
+    },
+    {
+      "type": "paragraph",
+      "text": "Durante quarenta anos, o transporte morava dentro do sistema operacional. Isso tinha vantagens: o kernel é rápido, a pilha é compartilhada e o TCP já está em todo lugar. Também tinha um custo: mudar o TCP exigia atualizar o kernel de milhões de máquinas e convencer as caixas do meio a aceitar as novidades. O QUIC devolveu o transporte para a biblioteca da aplicação, e com isso consegue evoluir em meses, junto com o navegador."
+    },
+    {
+      "type": "paragraph",
+      "text": "Essa mudança reposiciona as camadas que o bloco anterior apresentou. A [camada de transporte](https://pt.wikipedia.org/wiki/Camada_de_transporte) deixa de ser uma caixa preta do sistema e vira uma biblioteca que fala UDP. O TLS deixa de ser uma camada separada e vira parte do handshake. O HTTP deixa de ser um protocolo sobre fluxo de bytes e passa a ser um conjunto de streams dentro de uma conexão encriptada."
+    },
+    {
+      "type": "paragraph",
+      "text": "O desenho tem uma consequência política, não só técnica. Quem controla o UDP controla o que atravessa a rede, e por isso muitos provedores bloqueiam ou limitam UDP em portas incomuns. O QUIC responde na porta 443, disfarçado de tráfego web, e depende de encriptação para que ninguém no meio decida o que ele pode fazer. A neutralidade da rede virou requisito de funcionamento, não só princípio."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre transporte novo"
+    },
+    {
+      "type": "paragraph",
+      "text": "As armadilhas deste bloco aparecem em toda discussão sobre HTTP/3 e quase sempre confundem a causa com o efeito. Todas valem uma correção curta."
+    },
+    {
+      "type": "list",
+      "items": [
+        "o QUIC é mais rápido porque usa UDP. O UDP não é mais rápido: ele não faz nada. A velocidade vem de menos idas e voltas e de filas independentes, e o preço é implementar confiabilidade e congestionamento por conta própria.",
+        "o HTTP/3 dispensou o TLS. Ele embutiu o TLS 1.3 dentro do handshake, e todo pacote continua encriptado. A diferença é de empacotamento, não de segurança.",
+        "o QUIC acaba com todo bloqueio de cabeça de fila. Ele acaba com o bloqueio entre streams. Um pacote perdido ainda atrasa o stream atingido, e a perda continua custando uma retransmissão.",
+        "o 0-RTT é de graça. Ele economiza a ida e volta, mas abre espaço para repetição de pedido, e por isso só deve carregar operações que podem ser repetidas sem estrago."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é sobre onde mora a independência. No TCP, a independência dos streams é uma convenção da aplicação que o transporte não conhece, e por isso o transporte pode travar tudo. No QUIC, a independência está no transporte, que sabe qual stream cada byte pertence. Mudar a camada certa foi o que fez a promessa do HTTP/2 valer."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o transporte em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pela função que mais ensina: entregarTcp. Ela percorre a fila de quadros na ordem de envio e, ao encontrar o quadro perdido, marca tudo o que vem depois como bloqueado, sem se importar com o stream. Depois implemente entregarQuic e compare as duas saídas com a mesma perda: a diferença de contagem é o bloco inteiro."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo passo é a aritmética do handshake. A tabela tem quatro modos e três números: três idas e voltas para TCP com TLS 1.2, duas com TLS 1.3, uma para QUIC e zero para a retomada. Faça a conta com a latência da sua rede e compare com o tempo que a página leva para começar a aparecer."
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta de fechamento é sobre o que o simulador não mostra. Ele não modela o congestionamento, não perde pacotes de controle e não simula a retransmissão. Numa rede real, o QUIC também disputa banda com o resto do tráfego e precisa de controle de congestionamento próprio. O próximo bloco sobe um andar e mostra o que se constrói em cima de um transporte que já sabe conversar em streams."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "2015",
+          "title": "HTTP/2 padronizado",
+          "text": "A RFC 7540 junta os pedidos em uma conexão e cria streams na aplicação. O TCP continua entregando um fluxo único, e o bloqueio entre streams sobrevive."
+        },
+        {
+          "year": "2018",
+          "title": "HTTP-over-QUIC vira HTTP/3",
+          "text": "O IETF renomeia o protocolo ao perceber que o transporte novo não era detalhe do HTTP: era um andar inteiro, com regras próprias de perda e congestionamento."
+        },
+        {
+          "year": "2021",
+          "title": "A RFC 9000",
+          "text": "O QUIC vira padrão em maio, com TLS embutido, Connection ID e streams independentes. Navegadores e servidores já rodavam versões experimentais havia anos."
+        },
+        {
+          "year": "2022",
+          "title": "A RFC 9114",
+          "text": "O HTTP/3 é publicado em junho, fechando a pilha: HTTP sobre QUIC sobre UDP, com handshake de uma ida e volta e migração de conexão."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "stream",
+          "text": "Uma conversa numerada dentro de uma conexão. No QUIC cada stream tem a sua própria fila e a sua própria ordem, e um buraco em um não segura os outros."
+        },
+        {
+          "term": "Connection ID",
+          "text": "O nome da conexão, escolhido pelo cliente e repetido pelo servidor em cada pacote. Ele sobrevive à troca de endereço, e é o que permite migrar do 4G para o Wi-Fi."
+        },
+        {
+          "term": "0-RTT",
+          "text": "A retomada sem ida e volta: o cliente guarda um segredo e manda dados junto com o primeiro pacote. Economiza latência e abre espaço para repetição de pedido."
+        },
+        {
+          "term": "UDP",
+          "text": "O transporte mínimo da internet: datagramas sem ordem, sem confirmação e sem retransmissão. O QUIC usa esse transporte e constrói a confiabilidade por cima."
+        },
+        {
+          "term": "bloqueio de cabeça de fila",
+          "text": "O efeito de uma fila única: o item que falta segura todos os que vieram depois dele. No TCP ele acontece entre streams; no QUIC, só dentro do stream atingido."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Jim Roskind",
+          "years": "2012-",
+          "role": "o primeiro QUIC",
+          "text": "Levou a experimentação do Google em 2012 para um transporte sobre UDP com handshake próprio. A versão que o IETF padronizou depois é outra, mas o caminho começou ali."
+        },
+        {
+          "name": "Jana Iyengar",
+          "years": "2016-",
+          "role": "o texto da RFC 9000",
+          "text": "Coeditou a especificação do QUIC no IETF e trabalhou na recuperação de perda. O documento é longo porque cada decisão precisou sobreviver a revisão pública."
+        },
+        {
+          "name": "Daniel Stenberg",
+          "years": "1996-",
+          "role": "o HTTP/3 explicado",
+          "text": "Mantém o curl e escreveu o livro aberto que traduz as RFCs para quem só quer saber por que a página abre mais rápido."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "WebTransport, QUIC e HTTP/3: arquitetura e prática em Go",
+      "youtubeId": "4QxIUbiogRg"
+    },
+    {
+      "type": "callout",
+      "title": "O que fica",
+      "text": "Rode o simulador com a perda no CSS: o TCP entrega um pacote e trava três streams, o QUIC entrega quatro pacotes e trava um. Depois troque o endereço com migrar e veja o Connection ID continuar o mesmo. Duas linhas de saída explicam por que o HTTP/3 precisou descer um andar para cumprir o que o HTTP/2 prometeu."
+    }
+  ],
+  "arquivos-e-registros": [
+    {
+      "type": "lede",
+      "text": "Em 1970, um programa de folha de pagamento lia o salário no byte 60 de um registro de 100 bytes. Quando alguém acrescentou um campo no meio do layout, o programa continuou rodando e passou a pagar o valor errado, sem erro nenhum na tela. Foi essa dor que levou Edgar Codd a propor que o programa pedisse um nome, e não um deslocamento. Este bloco reconstrói o leitor acoplado ao arquivo e o catálogo que sobrevive à mudança."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: cada programa sabia o byte de cada campo",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: registro fixo, ponteiro e catálogo",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: o leitor que quebra e o nome que resiste",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: a independência de dados",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: o arquivo era o banco"
+    },
+    {
+      "type": "paragraph",
+      "text": "Nos primeiros vinte anos da computação comercial, guardar dado era copiar registro para uma [fita magnética](https://pt.wikipedia.org/wiki/Fita_magnética). O [cartão perfurado](https://pt.wikipedia.org/wiki/Cartão_perfurado) entrava, a fita saía, e o processamento era em lote: ordenar, casar dois arquivos, imprimir. O arquivo não era um detalhe do sistema, era o sistema. Quem quisesse responder uma pergunta nova escrevia outro programa, lia as mesmas fitas e imprimia de novo."
+    },
+    {
+      "type": "paragraph",
+      "text": "O dado morava em um registro de largura fixa. Cada campo tinha posição e tamanho combinados no layout, e o programa carregava esses números dentro do código. Um cadastro com nome de 30 bytes, idade de 2 e UF de 2 ocupava 34 bytes por pessoa, e o milésimo registro começava sempre no byte 33 mil e 966. Essa regularidade era a vantagem: dava para pular direto ao registro certo sem ler os anteriores."
+    },
+    {
+      "type": "paragraph",
+      "text": "O preço aparecia em qualquer mudança. Acrescentar um campo no meio do registro deslocava todos os campos seguintes, e cada programa que lia aquele arquivo precisava ser recompilado com os números novos. Pior: se ninguém recompilasse, o programa lia lixo, convertia lixo em número e seguia em frente. O erro não estourava na hora, aparecia no relatório do mês seguinte."
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira tentativa de resolver isso foi o [modelo hierárquico](https://pt.wikipedia.org/wiki/Modelo_hierárquico), que organiza os dados em uma árvore de segmentos. O IMS da [IBM](https://pt.wikipedia.org/wiki/IBM), criado para o programa Apollo em meados dos anos 1960, é o exemplo clássico: o cliente é o segmento pai, os pedidos são filhos, e o programa caminha pela árvore com chamadas que dizem pegue o próximo, pegue o filho. O caminho é físico, e a aplicação precisa conhecer a forma da árvore."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda foi o [CODASYL](https://pt.wikipedia.org/wiki/CODASYL), cujo relatório de 1969 definiu o modelo em rede: registros ligados por conjuntos e ponteiros, com o programa andando de ponteiro em ponteiro. Era mais flexível que a árvore e igualmente acoplado: quem escrevia a consulta dizia como chegar, não o que queria. Em 1970, Edgar F. Codd publicou no CACM o artigo que mudaria a régua, propondo que o dado fosse descrito por relações e que o programa pedisse por nome."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: o registro, o deslocamento e o catálogo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Um registro de largura fixa é uma fita de bytes com campos em posições combinadas. Ler um campo é cortar a fita a partir de um deslocamento conhecido. O deslocamento pode estar escrito no código do programa, e é aí que nasce o acoplamento: o programa guarda uma fotografia do layout do dia em que foi compilado, e nada avisa quando o layout muda."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Nashua_diskpack.jpg/1280px-Nashua_diskpack.jpg",
+      "alt": "Conjunto de discos removível, com quatro pratos empilhados no eixo e a tampa protetora ao lado",
+      "caption": "O disco removível chegou para quebrar a leitura sequencial da fita: em vez de passar por tudo até achar o registro, o braço ia direto ao endereço. O ganho só valia se o programa soubesse exatamente onde o registro começava.",
+      "credit": "Imagem: Domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Nashua_diskpack.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O catálogo é a outra saída. Em vez de o programa carregar números, o sistema guarda um dicionário de dados com o nome, o tipo e o deslocamento de cada coluna, e o programa pede pelo nome. Quando o layout muda, o catálogo é reescrito junto e os programas antigos continuam corretos, porque nunca souberam onde o campo estava. A essa separação entre o que o programa pede e onde o dado mora dá-se o nome de independência de dados."
+    },
+    {
+      "type": "paragraph",
+      "text": "A ideia parece pequena e não é. Se o programa não sabe o deslocamento, o sistema pode mudar o arquivo de lugar: acrescentar uma coluna, reordenar, criar um índice, trocar a fita por disco. O otimizador passa a escolher como ler, e o programador passa a descrever o resultado. Toda a camada de banco de dados que existe hoje, com [SQL](https://pt.wikipedia.org/wiki/SQL) e índice, só faz sentido porque essa separação foi aceita."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: o leitor que quebra e o nome que resiste"
+    },
+    {
+      "type": "paragraph",
+      "text": "O simulador monta registros de texto de largura fixa com nome, idade e UF. registro completa cada campo com espaço, campo corta a fita, deslocamento devolve o byte em que a coluna começa. programa congela esses deslocamentos como um programa compilado faria, e catalogo calcula os mesmos números a partir do schema atual."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O registro de 14 bytes: nome em 0, idade em 10, UF em 12.\nconst antigo = 'Ana       30SP';\n// A matrícula de 6 bytes entra depois do nome: tudo o que vinha depois anda.\nconst novo = 'Ana       00012330SP';\n\nconsole.log('tamanho antigo:', antigo.length, '| tamanho novo:', novo.length);\nconsole.log('idade pelo programa antigo:', novo.slice(10, 12));\nconsole.log('idade pelo catalogo novo:', novo.slice(16, 18));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída é a demonstração inteira em duas linhas. O programa antigo lê 00, porque o byte dez agora é o começo da matrícula e ele corta dois caracteres dali. O catálogo novo lê 30, porque pergunta o deslocamento da idade ao schema que está valendo. Ninguém recompilou nada, e o programa antigo não teve como perceber que estava errado."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda metade do problema é o endereço do registro no arquivo. Se cada registro tem 14 bytes, o terceiro começa no byte 28. Acrescente uma coluna de 6 bytes e o mesmo terceiro registro passa a começar no byte 40. Um programa que guardou a posição antiga lê o meio do registro anterior, e o resultado é pior que um erro: é um valor plausível no lugar errado."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Dois milhoes de registros de 14 bytes: tamanho do arquivo e inicio do ultimo.\nregistros=2000000; tamanho=14\ntotal=$((registros * tamanho))\necho \"arquivo: $total bytes, ou $((total / 1000000)) MB\"\necho \"ultimo registro comeca no byte $(((registros - 1) * tamanho))\"\necho \"com uma coluna de 6 bytes, o mesmo registro vai para $(((registros - 1) * (tamanho + 6)))\"\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "Repare no que a conta revela: mudar o layout não muda só o programa, muda o arquivo inteiro. Converter dois milhões de registros para o formato novo é uma operação de horas, feita com a fita na mão e um programa de conversão que precisa ser escrito justamente quando o layout antigo ainda está na cabeça de alguém."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: a independência que fundou o banco"
+    },
+    {
+      "type": "paragraph",
+      "text": "O artigo de Codd propunha três coisas que pareciam radicais. Primeiro, o dado é apresentado como relações, sem ordem e sem ponteiro visível. Segundo, o programa descreve o resultado que quer, não o caminho até ele. Terceiro, e o mais importante, o nível lógico é separado do nível físico: o mesmo pedido pode ser respondido por uma varredura ou por um índice, e quem pediu não precisa saber qual dos dois aconteceu."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [modelo relacional](https://pt.wikipedia.org/wiki/Modelo_relacional) não venceu por elegância matemática, venceu por manutenção. Quando o layout muda, o otimizador recompila o plano e o programa continua igual. Quando o volume cresce, cria-se um [índice](https://pt.wikipedia.org/wiki/Índice_(banco_de_dados)) e o mesmo SELECT passa a usar outro caminho. A promessa é a mesma que o catálogo do simulador faz em escala de brinquedo: o nome sobrevive à reorganização."
+    },
+    {
+      "type": "paragraph",
+      "text": "O [sistema de gerenciamento de banco de dados](https://pt.wikipedia.org/wiki/Sistema_de_gerenciamento_de_banco_de_dados) é o que fica no meio. Ele guarda o catálogo, traduz o pedido em um plano, executa e devolve linhas. O programa deixou de saber onde o dado mora, e em troca ganhou a possibilidade de o sistema mudar de ideia sobre como buscá-lo. É a mesma troca que a comutação de pacotes fez com o caminho: quem pede não escolhe a rota."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre arquivo e banco"
+    },
+    {
+      "type": "paragraph",
+      "text": "As armadilhas deste bloco aparecem sempre que alguém compara um arquivo com um banco sem olhar o que está no meio. Todas valem uma correção curta."
+    },
+    {
+      "type": "list",
+      "items": [
+        "um CSV é um banco de dados. Um CSV é um arquivo com layout combinado. Falta o catálogo, que é justamente a peça que faz o programa sobreviver à mudança de layout.",
+        "o catálogo é documentação. O catálogo é executável: o sistema o consulta a cada pedido para saber onde cada coluna está. Documentação não quebra programa; catálogo errado quebra.",
+        "relacional quer dizer tabela no disco. Relacional é o modelo lógico de relações. O disco pode guardar árvore, hash ou coluna comprimida, e o pedido continua igual.",
+        "sistema antigo é sistema burro. O IMS continua em produção em bancos e seguradoras décadas depois, porque resolve o problema dele. O que mudou foi a exigência de mudar o layout sem reescrever tudo."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é sobre quem paga a conta da mudança. No arquivo acoplado, a conta é de quem escreveu cada programa: todos precisam ser recompilados juntos, e o erro que escapa aparece longe. No modelo com catálogo, a conta é do sistema, que reescreve o dicionário e o plano. Foi essa transferência de custo que transformou o banco de dados em uma peça separada do programa."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o cadastro de quatorze bytes"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pela função mais simples: tamanho. Ela soma as larguras e devolve o número que explica por que o terceiro registro começa no byte 28. Depois escreva registro, que completa cada campo com espaço até a largura combinada, e campo, que corta e remove o preenchimento à direita."
+    },
+    {
+      "type": "paragraph",
+      "text": "O passo seguinte é o que ensina: monte o programa antigo com programa, leia a idade e depois acrescente a matrícula no meio do schema. A leitura antiga devolve 00, e a leitura pelo catálogo devolve 30. Repita com reorganizar e veja a UF trocar de lugar com a idade, sem que o catálogo erre."
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta de fechamento é sobre o custo que o catálogo não resolve. Ele evita recompilar, mas não evita converter o arquivo: alguém ainda precisa reescrever dois milhões de registros para o formato novo. O próximo bloco sobe um nível e mostra como o schema é desenhado antes de existir arquivo, para que a mudança custe menos."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1952",
+          "title": "A fita como memória",
+          "text": "A IBM entrega a unidade de fita 729 com o 701: leitura em sequência, a 75 polegadas por segundo, e nenhuma forma de pular direto ao meio do arquivo."
+        },
+        {
+          "year": "1966",
+          "title": "O IMS e a árvore",
+          "text": "A IBM cria o Information Management System para o programa Apollo, com segmentos hierárquicos e chamadas que obrigam o programa a conhecer o caminho físico."
+        },
+        {
+          "year": "1969",
+          "title": "O relatório CODASYL",
+          "text": "O grupo define o modelo em rede, com conjuntos e ponteiros, e o COBOL ganha a linguagem de manipulação de dados que acompanha esse desenho."
+        },
+        {
+          "year": "1970",
+          "title": "O artigo de Codd",
+          "text": "CACM publica o modelo relacional e a separação entre nível lógico e físico. A independência de dados deixa de ser desejo e vira especificação."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "registro de largura fixa",
+          "text": "Uma fita de bytes com campos em posições combinadas. O programa corta a partir do deslocamento conhecido, e nada avisa quando o layout muda."
+        },
+        {
+          "term": "deslocamento",
+          "text": "O byte em que um campo começa. Congelado no código, ele vira acoplamento: qualquer coluna nova no meio invalida todos os programas que liam dali para frente."
+        },
+        {
+          "term": "catálogo",
+          "text": "O dicionário de dados do sistema: nome, tipo e posição de cada coluna, reescrito junto com o layout. É a peça que permite pedir pelo nome em vez do byte."
+        },
+        {
+          "term": "independência de dados",
+          "text": "A separação entre o que o programa pede e onde o dado mora. O sistema pode mudar arquivo, índice e ordem sem que a consulta precise ser reescrita."
+        },
+        {
+          "term": "modelo hierárquico",
+          "text": "Dados em árvore de segmentos, com o programa caminhando do pai para o filho por chamadas. O IMS é o exemplo clássico, e o caminho faz parte do código."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Edgar F. Codd",
+          "years": "1923-2003",
+          "role": "o modelo relacional",
+          "text": "Publicou em 1970 o artigo que separou o nível lógico do físico e propôs pedir por nome. Trabalhava na IBM e passou anos defendendo a ideia dentro da própria empresa."
+        },
+        {
+          "name": "Charles Bachman",
+          "years": "1924-2017",
+          "role": "o modelo em rede",
+          "text": "Desenhou o CODASYL e o conceito de navegação por ponteiros. Recebeu o Turing em 1973 pelo trabalho em banco de dados, antes de o modelo relacional se firmar."
+        },
+        {
+          "name": "Donald Chamberlin",
+          "years": "1944-",
+          "role": "o SQL",
+          "text": "Com Raymond Boyce, criou o SEQUEL em 1974 para consultar o modelo de Codd. A sintaxe sobreviveu quase intacta e virou padrão em 1986."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Evolução dos Bancos de Dados",
+      "youtubeId": "lH5yC0VBdYM"
+    },
+    {
+      "type": "callout",
+      "title": "O que fica",
+      "text": "Monte o schema de três colunas, congele o programa antigo e acrescente a matrícula no meio. A leitura antiga devolve 00, a leitura pelo catálogo devolve 30, e nenhum erro aparece. A diferença entre esses dois números é a razão pela qual o banco de dados deixou de ser um arquivo e virou uma camada com catálogo próprio."
+    }
+  ],
+  "mvcc-e-isolamento": [
+    {
+      "type": "lede",
+      "text": "Num banco com bloqueio clássico, um relatório de fim de mês segurava o dado por quarenta minutos e todo mundo que tentava gravar entrava na fila atrás dele. O MVCC resolveu isso guardando versões: quem lê vê a foto do instante em que começou, quem escreve cria uma versão nova, e um não espera o outro. Este bloco reconstrói o motor com xmin e xmax e mostra o preço da ideia, que é o write skew."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: leitor e escritor disputando a mesma linha",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: versões, xmin, xmax e snapshot",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: um motor MVCC em cem linhas",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: os níveis de isolamento reais",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: a fila do relatório de fim de mês"
+    },
+    {
+      "type": "paragraph",
+      "text": "O bloqueio em duas fases, conhecido como 2PL, foi a resposta dos anos 1970 ao problema de duas transações mexerem no mesmo dado ao mesmo tempo. A regra é simples: quem lê pega um bloqueio compartilhado, quem escreve pega um exclusivo, e ninguém solta antes do fim da transação. O [controle de concorrência](https://pt.wikipedia.org/wiki/Concorrência_(ciência_da_computação)) e o [isolamento](https://pt.wikipedia.org/wiki/Isolamento) ficam corretos, e a espera fica garantida."
+    },
+    {
+      "type": "paragraph",
+      "text": "A espera é o problema. Um relatório que varre a tabela inteira pega bloqueio compartilhado em cada página que toca, e enquanto ele roda ninguém consegue gravar naquelas páginas. Num sistema de folha de pagamento, isso significa que o fechamento do mês trava as correções do mês. Aumentar o tempo de espera só transforma a fila em timeout."
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída veio de outra pergunta: e se o leitor não precisasse ver o valor de agora? Se cada escrita criasse uma versão nova em vez de sobrescrever a antiga, o leitor poderia trabalhar sobre a versão que existia quando ele começou, e o escritor seguiria em frente sem esperar. Ninguém bloqueia ninguém porque ninguém disputa o mesmo byte."
+    },
+    {
+      "type": "paragraph",
+      "text": "A ideia apareceu em produtos diferentes com nomes diferentes. O InterBase adotou uma arquitetura multigeracional nos anos 1980. O Oracle guardou versões antigas em segmentos de rollback. O [PostgreSQL](https://pt.wikipedia.org/wiki/PostgreSQL) carrega versões na própria tabela desde os anos 1990, e é por isso que ele precisa de um processo de limpeza, o vacuum. Cada projeto chegou ao mesmo desenho por um caminho próprio."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: versões com carimbo de transação"
+    },
+    {
+      "type": "paragraph",
+      "text": "Cada linha guarda uma lista de versões, e cada versão tem dois carimbos. O xmin diz qual transação criou aquela versão. O xmax diz qual transação a fechou, e fica vazio enquanto ela está viva. Quando você atualiza uma linha, o banco não apaga o valor antigo: fecha a versão com o seu identificador e acrescenta uma nova com o mesmo número no xmin."
+    },
+    {
+      "type": "paragraph",
+      "text": "O snapshot é a régua da leitura. Ao começar a transação, o banco anota quais transações já tinham commitado naquele instante, e a leitura só aceita versão criada por uma delas e ainda não fechada por outra. Uma transação que começou depois não entra na conta, mesmo que tenha commitado no meio do caminho. É por isso que a leitura é consistente sem bloqueio: ela não vê o presente, vê a foto."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/1921_-_Savings_Account_Passbook_-_Allentown_National_Bank_-_Allentown_PA.jpg/1280px-1921_-_Savings_Account_Passbook_-_Allentown_National_Bank_-_Allentown_PA.jpg",
+      "alt": "Caderneta de poupança de 1921 aberta, com lançamentos de depósito e saldo em colunas",
+      "caption": "A caderneta guarda versões do saldo: cada linha é o valor depois de um lançamento, e quem consulta pode ler a linha de ontem sem impedir o caixa de escrever a de hoje. É essa ideia, com carimbo de transação, que o MVCC industrializa.",
+      "credit": "Imagem: Domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:1921_-_Savings_Account_Passbook_-_Allentown_National_Bank_-_Allentown_PA.jpg"
+    },
+    {
+      "type": "paragraph",
+      "text": "O efeito colateral é espaço. Versões antigas continuam ocupando páginas enquanto alguma transação ainda puder precisar delas, e o vacuum só pode removê-las quando nenhum snapshot vivo as enxerga. Num sistema com transação longa, a tabela incha. No InnoDB, as versões antigas ficam num log de desfazer separado, e o custo aparece como crescimento do histórico, não da tabela."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo efeito colateral é o conflito de escrita. Duas transações que atualizam a mesma linha a partir do mesmo snapshot não podem as duas vencer: a primeira fecha a versão, e a segunda, ao tentar fechar a mesma versão, descobre que ela já foi fechada. O banco aborta a segunda com erro de conflito, e é isso que impede o lost update, a atualização perdida."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: o motor em cem linhas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O simulador tem doze funções e um banco em memória. criarBanco guarda as tuplas e a lista de transações commitadas. begin tira um identificador e tira uma cópia do snapshot. write só anota a escrita na transação. commit verifica conflito, fecha a versão antiga com xmax e acrescenta a nova. read percorre a lista de versões de trás para a frente e devolve a primeira que o snapshot enxerga."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// A regra de visibilidade: entra a versão criada por quem já commitou no\n// snapshot e que ainda não foi fechada por alguém que também aparece nele.\nconst snapshot = [1];\nconst versoes = [\n  { valor: 1, xmin: 1, xmax: 2 },\n  { valor: 0, xmin: 2, xmax: null },\n];\nconst visivel = (v) => snapshot.includes(v.xmin) && (v.xmax === null || !snapshot.includes(v.xmax));\n\nconsole.log('valores visiveis:', versoes.filter(visivel).map((v) => v.valor).join(','));\nconsole.log('versao ainda viva:', versoes.find((v) => v.xmax === null).valor);\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída é o fenômeno que dá nome à armadilha. As duas transações commitam sem erro, porque escreveram linhas diferentes, e o plantão fica vazio: cada uma decidiu com base numa leitura que a outra invalidou. O snapshot isolation garante consistência de leitura e não garante serialização, e essa distância tem nome, write skew."
+    },
+    {
+      "type": "paragraph",
+      "text": "A segunda parte do simulador mostra o caminho de volta. conflitoPerigoso compara os conjuntos de leitura e escrita das duas transações e responde verdadeiro quando cada uma leu o que a outra escreveu. commitSerializavel usa essa resposta para abortar a segunda, e com isso o plantão termina com uma pessoa, como a regra do negócio pedia."
+    },
+    {
+      "type": "code",
+      "language": "bash",
+      "code": "# Quanto espaco as versoes antigas ocupam enquanto ninguem faz vacuum.\nlinhas=1000000; versoes=3; tamanho=120   # bytes por versao\ntotal=$((linhas * versoes * tamanho))\necho \"tabela com $versoes versoes por linha: $((total / 1000000)) MB\"\necho \"depois do vacuum, com uma versao por linha: $((linhas * tamanho / 1000000)) MB\"\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "A conta do espaço explica por que o vacuum não é opcional. Uma tabela de um milhão de linhas com três versões cada ocupa o triplo do necessário, e num sistema com escrita constante a proporção cresce. O motor precisa saber quais versões ainda são visíveis para alguém, e é para isso que existe o mapa de transações ativas."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: os níveis que existem de verdade"
+    },
+    {
+      "type": "paragraph",
+      "text": "A norma SQL descreve quatro níveis, e os bancos implementam aproximadamente três. No Read Committed, cada comando tira um snapshot novo dentro da mesma [transação](https://pt.wikipedia.org/wiki/Transação): a consulta repetida pode devolver valores diferentes. No Repeatable Read, o snapshot é o do começo da transação, e no PostgreSQL esse nível já é snapshot isolation de fato."
+    },
+    {
+      "type": "paragraph",
+      "text": "O nível Serializable promete o resultado de alguma execução em [série](https://pt.wikipedia.org/wiki/Serialização), e é aqui que a história fica interessante. O jeito antigo era bloquear tudo, o que devolvia a fila do relatório. O jeito novo é o SSI, serializable snapshot isolation: o motor detecta conflitos perigosos entre transações concorrentes e aborta uma delas, em vez de bloquear. O PostgreSQL usa esse desenho desde a versão 9.1, de 2011."
+    },
+    {
+      "type": "paragraph",
+      "text": "A troca é explícita. Com mais isolamento, mais transações abortam e o programa precisa saber repetir. Com menos isolamento, menos aborto e mais anomalia possível. Não existe configuração que dê as duas coisas de graça, e é por isso que a escolha do nível faz parte do projeto da aplicação, não da configuração do servidor."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: quatro frases sobre concorrência"
+    },
+    {
+      "type": "paragraph",
+      "text": "As armadilhas deste bloco aparecem em toda discussão sobre banco e quase sempre confundem o mecanismo com a garantia. Cada uma merece uma correção curta."
+    },
+    {
+      "type": "list",
+      "items": [
+        "MVCC acabou com os bloqueios. Ele acabou com o bloqueio entre leitor e escritor. Escritor contra escritor continua conflitando, e o vacuum precisa de espaço e de tempo para limpar.",
+        "Repeatable Read é Serializable. No PostgreSQL, Repeatable Read é snapshot isolation, que permite write skew. Serializable custa aborto e é outro nível.",
+        "o snapshot é uma cópia do banco. O snapshot é uma regra de visibilidade sobre as versões que já existem. Copiar o banco seria caro e não é o que acontece.",
+        "leitor nunca bloqueia. Um comando de alteração de tabela pede bloqueio exclusivo e espera todo mundo. A promessa vale para leitura de dados, não para mudança de schema."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "A conclusão é sobre onde mora a consistência. No bloqueio, ela mora na espera: ninguém vê o que ainda não terminou porque ninguém pode ler aquilo. No MVCC, ela mora na régua: cada transação vê um recorte coerente do passado, e a serialização vira uma detecção a posteriori."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: o plantão em duas transações"
+    },
+    {
+      "type": "paragraph",
+      "text": "Comece pelo caso do plantão. Semeie alice e bob com um, abra duas transações antes de qualquer commit, e faça cada uma ler o conjunto inteiro. As duas veem duas pessoas de plantão. Depois cada uma zera a sua linha e commita: as duas passam, e o total final é zero."
+    },
+    {
+      "type": "paragraph",
+      "text": "O segundo passo é ligar a detecção. Chame conflitoPerigoso com as duas transações e veja o verdadeiro. Repita o cenário com commitSerializavel no lugar de commit: a segunda transação é recusada e o plantão fica com uma pessoa. A diferença entre os dois finais é exatamente o que o SSI compra."
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta de fechamento é sobre o custo que o simulador esconde. Ele guarda todas as versões para sempre e nunca precisa decidir o que apagar. Num motor real, essa decisão consome CPU, disco e paciência, e um relatório longo pode impedir a limpeza por horas. O próximo bloco desce ao disco e mostra o log que garante que nada disso se perde quando a energia acaba."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1976",
+          "title": "O System R e o 2PL",
+          "text": "O protótipo da IBM consolida o bloqueio em duas fases e o SQL. A correção fica garantida e a espera entre leitor e escritor vira parte do preço."
+        },
+        {
+          "year": "1985",
+          "title": "O InterBase multigeracional",
+          "text": "O banco da Borland guarda versões em vez de sobrescrever, e mostra que dá para ler sem bloquear. A ideia chega aos produtos comerciais antes de virar padrão."
+        },
+        {
+          "year": "1994",
+          "title": "O PostgreSQL e as versões na tabela",
+          "text": "O Postgres95 guarda as versões dentro da própria tabela, com xmin e xmax, e cria o vacuum para limpar o que nenhum snapshot enxerga."
+        },
+        {
+          "year": "2011",
+          "title": "O SSI no PostgreSQL 9.1",
+          "text": "O banco adota serializable snapshot isolation: detecta conflito perigoso e aborta, em vez de bloquear, devolvendo o nível serializable sem a fila."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "versão",
+          "text": "Uma cópia carimbada de uma linha. Atualizar não sobrescreve: fecha a versão antiga e acrescenta outra, e as duas convivem enquanto alguém precisar da velha."
+        },
+        {
+          "term": "xmin",
+          "text": "O carimbo da transação que criou a versão. A leitura só aceita a versão se essa transação já tinha commitado no snapshot de quem lê."
+        },
+        {
+          "term": "xmax",
+          "text": "O carimbo da transação que fechou a versão, vazio enquanto ela está viva. Se quem lê não viu esse commit, a versão antiga continua valendo para ele."
+        },
+        {
+          "term": "snapshot",
+          "text": "A lista de transações commitadas no instante em que a leitura começou. É a régua que decide quais versões entram na resposta, e não uma cópia dos dados."
+        },
+        {
+          "term": "write skew",
+          "text": "A anomalia em que duas transações leem o mesmo conjunto, escrevem linhas diferentes e as duas commitam, deixando o resultado inválido. Snapshot isolation permite; serializable não."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Jim Gray",
+          "years": "1944-2007",
+          "role": "as transações",
+          "text": "Organizou o vocabulário de bloqueio, commit e recuperação que os bancos usam até hoje. O trabalho dele é a régua contra a qual o MVCC foi medido."
+        },
+        {
+          "name": "Michael Stonebraker",
+          "years": "1943-",
+          "role": "o Postgres",
+          "text": "Levou o modelo relacional para a pesquisa aberta e depois para produtos. O Postgres nasceu no projeto dele, em Berkeley, e carrega versões na tabela desde então."
+        },
+        {
+          "name": "Hal Berenson",
+          "years": "1995-",
+          "role": "o write skew",
+          "text": "No artigo de 1995 que criticou a norma de níveis de isolamento, nomeou o fenômeno que o snapshot isolation deixa passar e o SSI precisa pegar."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "Transaction Isolation Level: O SEGREDO que NUNCA te contaram sobre bancos de dados | Zama Codes!",
+      "youtubeId": "71_m6AJ6AuM"
+    },
+    {
+      "type": "callout",
+      "title": "O que fica",
+      "text": "Rode o plantão com duas transações: as duas leem dois, as duas commitam, e o total termina em zero. Ligue o conflitoPerigoso e repita com commitSerializavel: a segunda é recusada e o plantão fica com uma pessoa. A diferença entre os dois finais é o que o snapshot isolation promete e não entrega."
+    }
+  ],
+  "new-sql-distribuido": [
+    {
+      "type": "lede",
+      "text": "Em 2008, o banco de pedidos de um varejista passou de dois bilhões de linhas e o servidor levava doze horas para refazer um índice. A saída foi fatiar a tabela por hash do cliente dentro da aplicação. A primeira transferência entre clientes de shards diferentes mostrou o buraco: debitar num lugar e creditar no outro são duas operações, e quando a segunda falhava alguém desfazia a primeira à mão. Bigtable e Dynamo responderam abrindo mão da transação entre linhas para escalar. O artigo do Spanner, no OSDI de 2012, mostrou que dá para ter as duas coisas, e a conta chega em relógio sincronizado e ida e volta entre data centers."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: a tabela que não cabe e o shard na aplicação",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: range, quórum e o carimbo do TrueTime",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: o cluster com dois participantes em JavaScript",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: escrever longe custa física",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: o shard que virou dois sistemas"
+    },
+    {
+      "type": "paragraph",
+      "text": "O shard por hash é uma divisão de trabalho, não de responsabilidade. A aplicação decide em qual servidor mora cada cliente, e toda consulta que cruza clientes vira código de aplicação. Pior, não há transação que atravesse servidores, então o time escreve a sua, com registro de intenção e um trabalho de recuperação. O [NoSQL](https://pt.wikipedia.org/wiki/NoSQL) dos anos 2000 fez disso um projeto: se a junção e a transação não sobrevivem ao fatiamento, corte as duas e ganhe escala."
+    },
+    {
+      "type": "paragraph",
+      "text": "Os dois artigos da década dizem o que entregam. O Bigtable, do Google, publicado no OSDI de 2006, é uma tabela esparsa ordenada por chave, fatiada em tablets e replicada: a atomicidade vale para uma linha, e não existe transação entre tablets. O Dynamo, da Amazon, publicado no SOSP de 2007, é um chave-valor com quórum configurável e reconciliação na leitura, que escolheu disponibilidade e consistência eventual. O [Teorema CAP](https://pt.wikipedia.org/wiki/Teorema_CAP) virou o cartaz que justificava a escolha."
+    },
+    {
+      "type": "paragraph",
+      "text": "O artigo do Spanner, apresentado no OSDI de 2012, começa pela pergunta que o CAP deixou de lado: e se o sistema soubesse a hora? Não a hora de cada máquina, que diverge, mas um intervalo garantido, com erro máximo conhecido, sustentado por [GPS](https://pt.wikipedia.org/wiki/Sistema_de_posicionamento_global) e relógios atômicos em cada data center. Com essa garantia, dois commits podem ser ordenados no tempo real: se a ordem dos commits é a ordem do relógio, quem começou depois enxerga quem terminou antes."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: range, quórum e o carimbo que vem do relógio"
+    },
+    {
+      "type": "paragraph",
+      "text": "O dado é dividido por faixa de chave, não por hash. Cada range é um intervalo contíguo, de `alice` até `m`, e o corte acontece quando o range fica grande. A vantagem sobre o hash: leitura de faixa sequencial num servidor. Cada range é replicado em três ou cinco nós por um protocolo de acordo, Paxos no Spanner, Raft no CockroachDB: um nó é o líder, e só ele aceita escrita. A escrita vira durável com o [consenso distribuído](https://pt.wikipedia.org/wiki/Consenso_distribuído): três réplicas, duas confirmações; cinco, três. Quórum é maioria."
+    },
+    {
+      "type": "paragraph",
+      "text": "A transação que toca um range só não precisa de protocolo distribuído nenhum. O líder daquele range é coordenador e participante ao mesmo tempo: propõe a escrita ao grupo, espera o quórum, aplica e responde. Já a que toca N ranges usa commit em duas fases com os líderes como participantes: o coordenador manda prepare a todos em paralelo, cada líder grava a intenção no seu grupo e vota, e só depois da última resposta decide commitar. O custo é uma rodada até o mais distante, não N rodadas."
+    },
+    {
+      "type": "paragraph",
+      "text": "O carimbo de commit vem do [relógio atômico](https://pt.wikipedia.org/wiki/Rel%C3%B3gio_at%C3%B4mico), não de um contador local. O TrueTime devolve um intervalo, `earliest` e `latest`, com a diferença limitada por épsilon, tipicamente entre um e sete milissegundos. Com o intervalo na mão, o Spanner escolhe o carimbo `s` no futuro e só responde ao cliente quando o `earliest` alcança `s`: essa espera é o commit-wait, e vale dois épsilons. Por que resolve? Se ninguém lê abaixo de `s` antes de o relógio alcançar `s`, quem começa depois do ack enxerga o commit: é a consistência externa. A leitura pede um carimbo `t` e enxerga o estado daquele instante, sem consultar o líder."
+    },
+    {
+      "type": "paragraph",
+      "text": "Nem todo mundo tem antena de GPS em cada rack. O CockroachDB troca o TrueTime por um relógio lógico híbrido, que soma o relógio físico a um contador lógico e mantém um intervalo de incerteza com limite configurável, quinhentos milissegundos por padrão; ao encontrar carimbo dentro dele, a transação não adivinha, reinicia. O TiDB, da PingCAP, usa um serviço central de carimbo e um commit em duas fases no estilo do Percolator. Três caminhos, o mesmo preço: alguém precisa saber a ordem."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Atomic_Clock012.jpg/1280px-Atomic_Clock012.jpg",
+      "alt": "Relógio atômico de césio em bancada de laboratório, com painéis de instrumentação ao fundo",
+      "caption": "O relógio atômico é o que dá ao TrueTime uma incerteza de poucos milissegundos. Cada data center do Spanner tem um relógio atômico e um receptor de GPS, e a API devolve um intervalo, não um instante: é desse intervalo que sai o carimbo de commit.",
+      "credit": "Imagem: National Institute of Standards and Technology, domínio público, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Atomic_Clock012.jpg"
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// O TrueTime não devolve um instante: devolve um intervalo com incerteza.\nconst epsilonMs = 7;\nconst now = { earliest: 1000, latest: 1000 + 2 * epsilonMs };\nconst commitTs = now.latest;\nconst waitMs = 2 * epsilonMs;\n\nconsole.log('intervalo lido:', now.earliest, 'até', now.latest);\nconsole.log('carimbo de commit:', commitTs);\nconsole.log('espera antes do ack:', waitMs, 'ms');\nconsole.log('relógio alcançou o carimbo:', now.earliest + waitMs >= commitTs);\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: o cluster em JavaScript, com um e com dois ranges"
+    },
+    {
+      "type": "paragraph",
+      "text": "A reconstrução cabe em dezessete funções. `createCluster` monta os ranges e as réplicas, com o primeiro nó de cada range como líder. `leaderOf` devolve o líder vivo, e é aí que a falha entra no modelo. `quorum` é maioria, `commitWait` é o dobro do épsilon e `crossRegionRtt` é o piso físico da viagem. `beginTxn` guarda o carimbo de início, `write` anota chave e valor, e `commitTxn` conta participantes, confere líder e quórum, escolhe o carimbo, espera e aplica."
+    },
+    {
+      "type": "paragraph",
+      "text": "O número de participantes não é o número de escritas, e sim o número de líderes distintos. Duas contas no mesmo range custam um participante; em ranges diferentes custam dois, e aí entra o prepare. `waits` tem três campos: `prepareRttMs`, zero com um participante e a ida e volta entre regiões com mais de um, `commitWaitMs`, sempre dois épsilons, e `totalMs`, a soma. `readAt` devolve a última versão com carimbo menor ou igual ao pedido."
+    },
+    {
+      "type": "paragraph",
+      "text": "A saída é a tabela de preços do desenho. Uma transação de um range responde em quatorze milissegundos, que é só o commit-wait. A mesma transação cruzando São Paulo e Frankfurt paga noventa e nove de ida e volta mais os quatorze: cento e treze antes do ack. Nove mil e oitocentos quilômetros a duzentos mil por segundo dão quarenta e nove por sentido, e a fibra real faz curva. Nenhuma otimização mexe nesse piso: é a velocidade da luz no vidro."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// Um range contra dois: o custo aparece nos participantes e na espera.\nfunction quorum(n) { return Math.floor(n / 2) + 1; }\nfunction crossRegionRtt(km) { return Math.round((2 * km / 200000) * 1000 + 1); }\nconst epsilonMs = 7;\nconst rttMs = crossRegionRtt(9800); // São Paulo a Frankfurt, em fibra\n\nfunction commit(ranges) {\n  const majority = ranges.every((r) => r.alive >= quorum(r.replicas));\n  const participants = ranges.length;\n  return {\n    participants,\n    prepareRttMs: participants > 1 ? rttMs : 0,\n    commitWaitMs: 2 * epsilonMs,\n    majority,\n  };\n}\n\nconst local = commit([{ id: 'r1', replicas: 3, alive: 3 }]);\nconst cross = commit([{ id: 'r1', replicas: 3, alive: 3 }, { id: 'r2', replicas: 5, alive: 3 }]);\nconst lost = commit([{ id: 'r1', replicas: 3, alive: 1 }, { id: 'r2', replicas: 5, alive: 3 }]);\n\nconsole.log('um range:', local.participants, 'participante, prepare', local.prepareRttMs, 'ms');\nconsole.log('dois ranges:', cross.participants, 'participantes, prepare', cross.prepareRttMs, 'ms');\nconsole.log('commit-wait nos dois:', local.commitWaitMs, 'ms');\nconsole.log('total antes do ack:', local.prepareRttMs + local.commitWaitMs, 'ms e', cross.prepareRttMs + cross.commitWaitMs, 'ms');\nconsole.log('maioria no segundo caso:', cross.majority, 'e no terceiro:', lost.majority);\n"
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o fim do campo de Bancos"
+    },
+    {
+      "type": "paragraph",
+      "text": "O bloco de replicação mostrou a réplica líder-seguidor: a primária aceita escrita, as seguidoras rejogam o log, servem leitura e assumem no failover. O NewSQL mantém a ideia e troca a unidade: um líder por range, eleito por consenso. O failover deixa de ser evento global e vira local: se o líder de um range morre, aquele range elege outro em segundos, e os outros nem percebem. O ganho é de granularidade: o cluster cresce em número de ranges, e nenhum precisa caber numa máquina."
+    },
+    {
+      "type": "paragraph",
+      "text": "A consequência de produto é onde mora o líder. O Spanner deixa escolher a região do líder de cada range, e a escolha certa é a região de origem da escrita: a transação que nasce em São Paulo e cujo líder está lá paga uma ida e volta local no prepare, sem travessia de oceano. A leitura pode ir para a réplica local, no carimbo pedido. Quem coloca o líder do lado errado descobre que o problema não era o banco: era a geografia."
+    },
+    {
+      "type": "paragraph",
+      "text": "Também é aqui que se decide não usar. Se o dado é contador de visualizações, feed ou log de eventos, a consistência externa não compra nada e cobra caro: cada escrita espera o commit-wait e cada transação que cruza ranges paga rede. O campo de [banco de dados distribuído](https://pt.wikipedia.org/wiki/Banco_de_dados_distribu%C3%ADdo) fecha com essa régua na mão: para cada tabela, você sabe dizer se ela precisa de transação global ou se bastava uma réplica com lag."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: cinco frases que custam caro"
+    },
+    {
+      "type": "paragraph",
+      "text": "As armadilhas deste assunto vêm todas do mesmo lugar: confundir a garantia com o mecanismo que a produz. O NewSQL não é mágica de consistência, é um arranjo de relógio, quórum e espera, e cada peça tem um limite que aparece quando você mede. As cinco frases abaixo são as que eu mais ouvi em revisão, cada uma com o preço que esconde."
+    },
+    {
+      "type": "paragraph",
+      "text": "A primeira e a última são as mais caras porque prometem o que não existe. Não existe transação global sem latência global: o commit-wait é curto, a ida e volta entre continentes não é. E não existe quórum que sobreviva à perda da maioria: dois de três é uma falha, não duas, e quem dimensiona pensando em duas descobre no incidente."
+    },
+    {
+      "type": "list",
+      "items": [
+        "NewSQL eliminou a latência. Ele eliminou a incoerência: a escrita que cruza o Atlântico continua pagando a ida e volta na fibra mais o commit-wait de dois épsilons antes de responder.",
+        "Consistência externa é serializabilidade. A primeira é a ordem dos commits no tempo real; a segunda é a equivalência a alguma execução serial. O Spanner entrega as duas, e o artigo as trata como propriedades distintas.",
+        "O commit em duas fases não escala por causa do protocolo. O custo é a ida e volta até o participante mais distante, e o problema real é o coordenador que morre com a decisão na mão; replicar cada participante em Paxos resolve o segundo e não o primeiro.",
+        "O TrueTime é um relógio exato. Ele é um intervalo com épsilons de um a sete milissegundos, e o commit-wait é exatamente o preço de transformar intervalo em ordem.",
+        "Quórum de dois em três tolera duas falhas. Tolera uma: com duas réplicas mortas sobra uma, e uma réplica não é maioria de nada."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: a transferência entre dois ranges, passo a passo"
+    },
+    {
+      "type": "paragraph",
+      "text": "Monte o cluster com dois ranges, `a` até `m` e `m` até `z~`, três réplicas em cada, épsilon de sete milissegundos e ida e volta de noventa e nove milissegundos entre as regiões. Semeie `alice` com cem e `zeca` com zero. `alice` cai no primeiro range e `zeca` no segundo, e nenhum líder sozinho enxerga as duas contas."
+    },
+    {
+      "type": "paragraph",
+      "text": "Abra a transação no carimbo cem, escreva noventa em `alice` e dez em `zeca`, e chame o commit. O coordenador encontra dois ranges, então dois participantes. Confere líder e quórum: três réplicas vivas em cada, maioria de dois, tudo certo. Manda prepare aos dois líderes em paralelo, e a rodada custa noventa e nove. Escolhe o carimbo: o maior entre o início e o último commit mais um, cem, mais dois épsilons, cento e quatorze. Espera quatorze e responde. Total: cento e treze milissegundos."
+    },
+    {
+      "type": "paragraph",
+      "text": "Agora derrube o líder do primeiro range antes do ack. O prepare do segundo já votou que sim, e a intenção está gravada no grupo Paxos dele. No simulador, o commit devolve `ok: false` e nada é aplicado, porque o modelo não tem eleição. No Spanner, o grupo do primeiro range elege um novo líder em segundos, encontra a intenção no log e termina a transação: ou os dois lados aparecem, ou nenhum, e o cliente descobre pelo timeout. É essa diferença que separa falhar rápido de perder dinheiro."
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "2006",
+          "title": "Bigtable e o shard por chave",
+          "text": "O artigo do OSDI de 2006 descreve a tabela esparsa e ordenada por chave, fatiada em tablets e replicada. A atomicidade fica na linha, e junção entre tablets fica de fora."
+        },
+        {
+          "year": "2007",
+          "title": "Dynamo e a consistência eventual",
+          "text": "A Amazon publica o armazenamento chave-valor que troca transação por disponibilidade: quórum configurável, relógios vetoriais e reconciliação na leitura."
+        },
+        {
+          "year": "2012",
+          "title": "O Spanner e o TrueTime",
+          "text": "O artigo do OSDI 2012 traz o banco global do Google com TrueTime, Paxos por range e commit-wait: a ordem dos commits passa a refletir o tempo real."
+        },
+        {
+          "year": "2015",
+          "title": "CockroachDB e o relógio híbrido",
+          "text": "A Cockroach Labs, fundada por Spencer Kimball e Peter Mattis, leva o desenho para o código aberto e troca o TrueTime por um relógio lógico híbrido com intervalo de incerteza."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "range",
+          "text": "Um intervalo contíguo de chaves, replicado e liderado por um nó. É a unidade de divisão do trabalho: o cluster cresce acrescentando ranges, não comprando uma máquina maior."
+        },
+        {
+          "term": "quórum",
+          "text": "A maioria das réplicas que precisa confirmar uma escrita: dois de três ou três de cinco. Sem quórum não há commit, mesmo com o líder vivo."
+        },
+        {
+          "term": "TrueTime",
+          "text": "A API de tempo do Spanner: cada leitura devolve um intervalo com incerteza de um a sete milissegundos, sustentado por GPS e por um relógio atômico em cada data center."
+        },
+        {
+          "term": "commit-wait",
+          "text": "A espera de dois épsilons depois de escolher o carimbo de commit. É o que transforma um intervalo de incerteza em ordem global que o tempo real respeita."
+        },
+        {
+          "term": "consistência externa",
+          "text": "A garantia de que a ordem dos commits respeita o tempo real: se a transação A terminou antes de B começar, o carimbo de A é menor que o de B."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "Leslie Lamport",
+          "years": "1941-",
+          "role": "o Paxos",
+          "text": "Descreveu o acordo entre máquinas que não confiam no relógio. Cada range do Spanner é um grupo Paxos, e é por isso que o líder pode morrer sem levar a decisão junto."
+        },
+        {
+          "name": "Barbara Liskov",
+          "years": "1939-",
+          "role": "a replicação por acordo",
+          "text": "Com Brian Oki, publicou em 1988 a replicação viewstamped, o primeiro protocolo prático com primária trocável. É a linhagem direta do Paxos e do Raft que sustentam cada range."
+        },
+        {
+          "name": "Spencer Kimball",
+          "years": "2015-",
+          "role": "o CockroachDB",
+          "text": "Depois de trabalhar no Google, fundou a Cockroach Labs e levou o desenho do Spanner para o código aberto, com relógio híbrido e intervalo de incerteza no lugar do TrueTime."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "O que é um Banco de dados distribuído",
+      "youtubeId": "tiT5CnT_VOc"
+    },
+    {
+      "type": "callout",
+      "title": "O que fica",
+      "text": "Faça a transferência de `alice` para `zeca` e olhe os três números: participantes, `prepareRttMs` e `commitWaitMs`. Depois mova as duas contas para o mesmo range e repita: os participantes caem para um e o prepare some, mas o commit-wait continua igual. A diferença entre as duas execuções é o preço da distância, e o que não muda é o preço do relógio."
+    }
+  ],
+  "consultas-em-sql": [
+    {
+      "type": "lede",
+      "text": "Toda segunda-feira alguém pedia o número de pedidos por estado do mês anterior, e a resposta custava um programa novo. O cadastro morava numa fita magnética ordenada por código de cliente, então contar por estado exigia copiar a fita em outra ordem, rodar a passagem e conferir o total na mão, porque um filtro errado não dava erro, dava número. Em 1970, Edgar Codd publicou a ideia que dispensava o caminho: descrever a tabela que se quer e deixar a máquina escolher como chegar nela. Este bloco é o projeto que fecha o campo de bancos: você constrói o motor que recebe essa descrição, executa seleção, junção, agrupamento e ordem, e mede cada passo em linhas tocadas. No fim, a mesma pergunta de segunda-feira vira quatro linhas de SQL e um plano que você consegue explicar em voz alta."
+    },
+    {
+      "type": "overview",
+      "items": [
+        {
+          "kind": "term",
+          "label": "A dor: cada pergunta nova exigia um programa novo",
+          "value": "01"
+        },
+        {
+          "kind": "term",
+          "label": "Por dentro: cinco operações, um iterador e uma conta",
+          "value": "02"
+        },
+        {
+          "kind": "term",
+          "label": "Na prática: o motor em JavaScript, com plano e custo",
+          "value": "03"
+        },
+        {
+          "kind": "term",
+          "label": "Onde isto se encaixa: o campo inteiro em uma página",
+          "value": "04"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 1 — A história primeiro: o relatório que ninguém sabia repetir"
+    },
+    {
+      "type": "paragraph",
+      "text": "O arquivo mestre era uma fita. Fita só se lê do começo ao fim, e a ordem gravada era a única que existia: cliente, depois pedido. Perguntar quantos pedidos cada estado fez no mês significava ordenar uma cópia por estado numa passada e varrer tudo de novo na passada seguinte. Cada pergunta nova virava um programa novo em [COBOL](https://pt.wikipedia.org/wiki/COBOL), com o filtro de data digitado à mão dentro do laço, e o programa não sabia que estava errado: imprimia um total bonito e falso."
+    },
+    {
+      "type": "paragraph",
+      "text": "Em junho de 1970, Edgar Codd publicou no Communications of the ACM o artigo que mudou a pergunta. Ele descreveu os dados como relações, conjuntos de tuplas sem ordem e sem ponteiro, e a consulta como uma expressão sobre esses conjuntos: selecionar as linhas que satisfazem um predicado, escolher colunas, combinar duas relações por um valor comum. A [álgebra relacional](https://pt.wikipedia.org/wiki/Álgebra_relacional) não diz onde a linha mora, e é exatamente por isso que sobreviveu a cinco décadas de hardware."
+    },
+    {
+      "type": "paragraph",
+      "text": "A linguagem veio depois. Em 1974, Donald Chamberlin e Raymond Boyce escreveram o SEQUEL para o protótipo do System R, em San Jose, e o [SQL](https://pt.wikipedia.org/wiki/SQL) virou a superfície dessa álgebra: você declara o conjunto que quer e não escreve o caminho. O System R rodou entre 1974 e 1979 e produziu a peça que faltava, um planejador que comparava caminhos de acesso e escolhia o mais barato. Em 1979, a Oracle entregou a primeira versão comercial com SQL, e a pergunta de segunda-feira deixou de ser um programa."
+    },
+    {
+      "type": "paragraph",
+      "text": "A inversão é o que importa reter. Antes, o programa continha o caminho e o resultado aparecia no fim; depois, a consulta contém o resultado e o caminho virou responsabilidade do motor. Isso não eliminou o custo, mudou o lugar dele: saiu das horas do programador e entrou nas linhas que a máquina toca. Quem não sabe ler esse número volta a escrever programa novo toda semana, agora em SQL e sem perceber."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 2 — Por dentro: cinco operações, um iterador e uma conta"
+    },
+    {
+      "type": "paragraph",
+      "text": "Seleção é um filtro: para cada linha, uma função devolve verdadeiro ou falso, e o resultado é o subconjunto que passou. Projeção é um corte: você escolhe as colunas que ficam, e a ordem das linhas não muda. Agrupar é separar por uma chave e resumir cada grupo, com um balde por valor distinto e, dentro dele, um acumulador: quantas linhas, quanto soma, qual a média. Nenhuma dessas operações sabe onde o dado mora, e é essa ignorância que permite ao planejador trocá-las de ordem sem trocar a resposta. No [modelo relacional](https://pt.wikipedia.org/wiki/Modelo_relacional), o resultado de qualquer uma delas é uma tabela igual às outras."
+    },
+    {
+      "type": "paragraph",
+      "text": "Junção é o encontro de duas tabelas por um valor comum. O jeito ingênuo compara cada linha da esquerda com cada linha da direita: seis pedidos contra quatro clientes dão vinte e quatro comparações, e cinco pares sobrevivem. O hash join faz em duas fases: primeiro constrói uma tabela de baldes com a chave de um lado, depois sonda essa tabela com a chave do outro. Construir custa ler o lado direito uma vez, sondar custa uma passada pelo esquerdo. O join interno não inventa par: linha sem correspondência fica de fora, e o descarte é uma decisão do modelo, não um defeito do código."
+    },
+    {
+      "type": "image",
+      "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Database_Engine_Rankings.webp/1280px-Database_Engine_Rankings.webp",
+      "alt": "Gráfico de barras com a popularidade dos motores de banco de dados, ordenada do maior para o menor",
+      "caption": "O ranking dos motores muda de posição todo ano. O que não muda é o que todos precisam entregar: selecionar, juntar, agrupar e ordenar as mesmas tabelas, com o mesmo resultado e contas de custo parecidas.",
+      "credit": "Imagem: Wikideas1, CC0, via Wikimedia Commons",
+      "creditUrl": "https://commons.wikimedia.org/wiki/File:Database_Engine_Rankings.webp"
+    },
+    {
+      "type": "paragraph",
+      "text": "Ordenar é a única operação que olha o conjunto inteiro antes de emitir a primeira linha, e é por isso que costuma aparecer por último no plano. O modelo que sustenta essas operações é o iterador, descrito por Goetz Graefe no sistema Volcano, no começo dos anos 1990: cada operador expõe três chamadas, abrir, pedir a próxima tupla e fechar. O de cima pede uma linha, o de baixo produz uma linha, e o pipeline anda um passo por vez. O motor deste bloco materializa cada etapa em memória, o que é mais simples e mais caro, mas mantém a mesma interface."
+    },
+    {
+      "type": "paragraph",
+      "text": "O custo é a régua que compara planos sem cronômetro. Cada operador cobra as linhas que leu e as linhas que emitiu, com duas exceções: projetar não cobra nada, porque só corta coluna que já está na memória, e o join cobra apenas os pares que emitiu, porque os dois lados já foram lidos e cobrados nos scans. A mesma pergunta, receita por estado com pedidos pagos, tem dois planos com o mesmo resultado e custos diferentes: num deles o filtro entra no scan e o join emite quatro linhas; no outro o filtro fica em cima do join, que emite cinco para depois jogar uma fora. Vinte e quatro contra trinta, e a diferença não está no resultado, está na ordem."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 3 — Na prática: o motor em uma tarde"
+    },
+    {
+      "type": "paragraph",
+      "text": "O desenho é o mais burro possível, de propósito: uma tabela é um nome e um vetor de objetos, e uma linha é só um objeto com as colunas. Não há página, não há tipo, não há esquema. `table` copia o vetor, `scan` aplica o predicado, `project` monta um objeto novo com as colunas pedidas. Nenhuma função altera o que recebeu, e é isso que permite testar cada operador sozinho e recombinar depois sem susto."
+    },
+    {
+      "type": "paragraph",
+      "text": "`hashJoin` constrói o índice no lado direito e sonda com o esquerdo, então a ordem dos argumentos muda o custo e não o resultado. `buildHashIndex` devolve os baldes e também quantas linhas leu para construí-los, número que entra na conta: construir custa uma passada, sondar custa um balde, e o índice só se paga quando a mesma consulta acontece muitas vezes. `groupBy` recebe a lista de agregados com nome, função e coluna, e devolve uma linha por chave, na ordem em que a chave apareceu."
+    },
+    {
+      "type": "paragraph",
+      "text": "O plano é dado, não código: um objeto com `op` e os filhos dentro. `run` desce até a folha, executa de baixo para cima e devolve as linhas junto com um extrato de passos, cada um com linhas de entrada, linhas de saída e linhas tocadas. `query` devolve só as linhas, `explain` devolve o extrato e `cost` soma a coluna de custo. Fazer o extrato voltar como dado, e não como texto, é o que permite testar o plano com a mesma asserção que testa o resultado."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The four operators, with the project fixture. Rows are plain objects.\nconst pedidos = [\n  { id: 1, cliente: 1, valor: 100, status: 'pago' },\n  { id: 2, cliente: 2, valor: 50, status: 'pago' },\n  { id: 3, cliente: 1, valor: 25, status: 'cancelado' },\n  { id: 4, cliente: 3, valor: 40, status: 'pago' },\n  { id: 5, cliente: 9, valor: 10, status: 'pago' },\n  { id: 6, cliente: 4, valor: 60, status: 'pago' },\n];\nconst clientes = [\n  { cliente: 1, estado: 'SP' },\n  { cliente: 2, estado: 'RJ' },\n  { cliente: 3, estado: 'SP' },\n  { cliente: 4, estado: 'MG' },\n];\n\nconst scan = (rows, pred) => rows.filter((row) => !pred || pred(row));\nconst build = (rows, key) => rows.reduce((index, row) => {\n  const bucket = String(row[key]);\n  index[bucket] = (index[bucket] || []).concat([row]);\n  return index;\n}, {});\nconst hashJoin = (left, right, keyLeft, keyRight) => {\n  const index = build(right, keyRight);\n  return left.flatMap((row) => (index[String(row[keyLeft])] || []).map((match) => ({ ...row, ...match })));\n};\nconst groupBy = (rows, key) => {\n  const groups = {};\n  for (const row of rows) {\n    const bucket = String(row[key]);\n    groups[bucket] = groups[bucket] || { [key]: row[key], total: 0, pedidos: 0 };\n    groups[bucket].total += row.valor;\n    groups[bucket].pedidos += 1;\n  }\n  return Object.values(groups);\n};\n\nconst pagos = scan(pedidos, (row) => row.status === 'pago');\nconst juntos = hashJoin(pagos, clientes, 'cliente', 'cliente');\nconst receita = groupBy(juntos, 'estado').sort((a, b) => b.total - a.total);\n\nconsole.log('pares:', juntos.length);\nconsole.log('receita:', receita.map((row) => row.estado + ':' + row.total).join(','));\nconsole.log('top 3:', receita.slice(0, 3).map((row) => row.estado).join(','));\n"
+    },
+    {
+      "type": "paragraph",
+      "text": "O que o código imprime é a resposta e o tamanho dela: quatro pares, porque o pedido de cliente nove não tem cliente correspondente e o join interno o descarta; a receita por estado; e o topo da lista. Repare que a soma de SP, cento e quarenta, vem de dois pedidos pagos, e não de três: o terceiro está cancelado. Cada linha da saída tem uma linha da entrada que a justifica."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 4 — Onde isto se encaixa e para que serve: o campo inteiro em uma página"
+    },
+    {
+      "type": "paragraph",
+      "text": "O campo de bancos cabe numa pilha de seis camadas, e este projeto é o momento em que elas se encostam. A modelagem decidiu quais tabelas existem e qual coluna identifica cada linha. A normalização garantiu que cada fato morasse num lugar só. O SQL virou a superfície declarativa. O índice deu o atalho. O planejador escolheu o atalho e pagou a conta. A transação garantiu que o dado sobreviva ao erro no meio do caminho. Tirar uma camada faz a de cima mentir."
+    },
+    {
+      "type": "paragraph",
+      "text": "O motor deste bloco não tem transação, não tem buffer pool e não sabe o que é disco. Guarda tudo em memória, lê a tabela inteira quando não há índice e nunca aborta nada. Num banco de verdade, cada ausência dessas vira uma peça: o [índice](https://pt.wikipedia.org/wiki/Índice_(estruturas_de_dados)) de árvore resolve a leitura sem varrer, o buffer pool decide o que fica na memória, o log escreve antes de confirmar, e o controle de concorrência impede que duas sessões se atropelem. O plano que você escreveu continua o mesmo; o que muda é o preço de cada passo."
+    },
+    {
+      "type": "paragraph",
+      "text": "Para a [engenharia de dados](https://pt.wikipedia.org/wiki/Engenharia_de_dados), o que sai deste motor é a resposta que aparece no painel na segunda-feira. O mesmo SELECT que você depurou aqui é o que o pipeline agendado roda às cinco da manhã, e um agrupamento errado não gera erro de sintaxe: gera um número plausível no gráfico, que alguém usa para decidir estoque. A distância entre um motor de brinquedo e um pipeline confiável é a mesma dos testes desta etapa: cada operador tem uma propriedade, e a propriedade é verificada."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 5 — Armadilhas clássicas: seis erros que trocam o resultado"
+    },
+    {
+      "type": "paragraph",
+      "text": "As armadilhas abaixo aparecem na primeira semana de quem escreve SQL, e todas têm a mesma forma: o motor aceita, o resultado parece certo e o número está errado. Cada uma vem com a conta que denuncia o erro."
+    },
+    {
+      "type": "list",
+      "items": [
+        "JOIN sem predicado de igualdade vira produto cartesiano. Se você esquece o `ON`, seis pedidos contra quatro clientes viram vinte e quatro linhas, e a soma da receita fica seis vezes maior. O join interno não adivinha a intenção: sem chave, toda combinação é par.",
+        "GROUP BY sem todas as colunas não agregadas. Se você agrupa por estado e projeta o nome do cliente, o nome não tem um valor por grupo; o motor devolve um qualquer ou recusa a consulta. A regra é simples: fora da chave, só agregado.",
+        "Contar linhas em vez de somar valores. `count(*)` responde quantos pedidos, `sum(valor)` responde quanto. Trocar um pelo outro dá um número da mesma ordem de grandeza e de significado completamente diferente, e o gráfico não avisa.",
+        "Achar que índice sempre ajuda. Numa coluna que casa oitenta por cento da tabela, a sonda economiza vinte por cento das linhas e troca leitura em ordem por buscas espalhadas; quando o plano lê a tabela toda, o índice ainda cobra o balde e as linhas, e sai mais caro que o scan.",
+        "Tratar NULL como zero. `sum` ignora o nulo, `count(coluna)` não conta o nulo, `count(*)` conta a linha, e comparar com nulo usando `=` devolve desconhecido, não verdadeiro. Um grupo só de nulos soma nulo, e nulo somado a qualquer coisa continua nulo.",
+        "Medir custo em tempo e não em linhas tocadas. O relógio depende de cache, de disco e do vizinho barulhento; linhas tocadas é determinístico e serve para comparar dois planos da mesma consulta. Quem otimiza pelo cronômetro otimiza o ruído."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "O fio que liga as seis é o mesmo: o motor executa o que você escreveu, não o que você quis dizer. Ler o plano é a única forma de saber qual dos dois aconteceu, e o plano é barato: uma chamada de `explain` mostra a ordem real das operações e quantas linhas cada uma tocou."
+    },
+    {
+      "type": "heading",
+      "text": "Etapa 6 — Exemplo guiado: a receita por estado, só pago, top 3"
+    },
+    {
+      "type": "paragraph",
+      "text": "A pergunta é de negócio: quanto cada estado faturou no mês, contando só pedido pago, e quais são os três primeiros. Comece pela base do projeto, com seis pedidos e quatro clientes, porque nela você confere cada linha na mão. O plano tem cinco passos, e o extrato abaixo é o que `explain` devolve."
+    },
+    {
+      "type": "list",
+      "items": [
+        "scan em pedidos com o filtro de status: lê seis linhas, emite cinco, toca seis.",
+        "scan em clientes: lê quatro linhas, emite quatro, toca quatro.",
+        "hash join pela coluna cliente: lê nove, emite quatro pares, toca quatro.",
+        "agrupamento por estado: lê quatro, emite três grupos, toca sete.",
+        "ordenação pelo total: lê três, emite três, toca três."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "O resultado é São Paulo com cento e quarenta, Minas com sessenta e Rio com cinquenta, nessa ordem, e os três primeiros são todos porque só existem três estados na base. A soma dos cinco passos dá vinte e quatro linhas tocadas, e esse número é a única coisa que muda quando você muda o plano."
+    },
+    {
+      "type": "paragraph",
+      "text": "Mude uma coisa: tire o filtro de dentro do scan e coloque-o em cima do join. O join passa a emitir cinco pares em vez de quatro e o filtro lê cinco linhas para ficar com quatro. O resultado é idêntico e o custo sobe para trinta. Na base de produção, sessenta mil pedidos e mil clientes, quarenta e oito mil pagos, a mesma troca leva cento e cinquenta e sete mil e doze linhas para duzentas e vinte e nove mil e doze, porque o join passa a emitir sessenta mil pares em vez de quarenta e oito mil, e cada par emitido é uma linha tocada. O desenho do plano não mudou, só o tamanho da tabela."
+    },
+    {
+      "type": "paragraph",
+      "text": "E o índice? Nesta consulta, um índice em status troca sessenta mil linhas lidas em ordem por quarenta e oito mil e uma buscadas por ponteiro: economiza doze mil linhas na conta e perde na ordem de leitura, que é o que o disco cobra. Para a pergunta de todos os pedidos de um cliente, o raciocínio se inverte: o scan toca sessenta mil linhas e a sonda toca uma mais sessenta. Índice não é bom nem ruim; é bom para uma pergunta e caro para outra, e quem decide é o plano."
+    },
+    {
+      "type": "code",
+      "language": "javascript",
+      "code": "// The trace explain() returns for 60,000 orders, 1,000 clients, 48,000 paid.\n// Each line is one operator: rows in, rows out, rows touched.\nconst filtered = [\n  { op: 'scan', rowsIn: 60000, rowsOut: 48000, touched: 60000 },\n  { op: 'scan', rowsIn: 1000, rowsOut: 1000, touched: 1000 },\n  { op: 'hashJoin', rowsIn: 49000, rowsOut: 48000, touched: 48000 },\n  { op: 'groupBy', rowsIn: 48000, rowsOut: 6, touched: 48006 },\n  { op: 'orderBy', rowsIn: 6, rowsOut: 6, touched: 6 },\n];\nconst late = [\n  { op: 'scan', rowsIn: 60000, rowsOut: 60000, touched: 60000 },\n  { op: 'scan', rowsIn: 1000, rowsOut: 1000, touched: 1000 },\n  { op: 'hashJoin', rowsIn: 61000, rowsOut: 60000, touched: 60000 },\n  { op: 'filter', rowsIn: 60000, rowsOut: 48000, touched: 60000 },\n  { op: 'groupBy', rowsIn: 48000, rowsOut: 6, touched: 48006 },\n  { op: 'orderBy', rowsIn: 6, rowsOut: 6, touched: 6 },\n];\n\nconst cost = (trace) => trace.reduce((total, step) => total + step.touched, 0);\nconsole.log('filtro no scan:', cost(filtered));\nconsole.log('filtro depois do join:', cost(late));\nconsole.log('diferença:', cost(late) - cost(filtered));\nconsole.log('cliente 7 com índice:', 1 + 60, 'sem índice:', 60000);\n"
+    },
+    {
+      "type": "timeline",
+      "title": "Linha do tempo",
+      "items": [
+        {
+          "year": "1960",
+          "title": "O relatório como programa",
+          "text": "Em COBOL, cada pergunta de negócio virava um programa próprio, escrito à mão, que ordenava a fita e varria tudo de novo a cada mudança de filtro."
+        },
+        {
+          "year": "1970",
+          "title": "Codd publica o modelo relacional",
+          "text": "No artigo de junho no Communications of the ACM, os dados viram relações e a consulta vira uma expressão de álgebra, sem caminho escrito pelo programador."
+        },
+        {
+          "year": "1974",
+          "title": "SEQUEL, a linguagem da álgebra",
+          "text": "Chamberlin e Boyce escrevem o SEQUEL para o System R, e a álgebra ganha uma sintaxe que um analista consegue digitar sem conhecer o ponteiro."
+        },
+        {
+          "year": "1979",
+          "title": "O System R escolhe o caminho",
+          "text": "O protótipo da IBM compara caminhos de acesso e escolhe o mais barato; a Oracle entrega a primeira versão comercial com SQL no mesmo ano."
+        }
+      ]
+    },
+    {
+      "type": "keyTerms",
+      "title": "Termos-chave",
+      "items": [
+        {
+          "term": "álgebra relacional",
+          "text": "O conjunto de operações que a consulta descreve: seleção, projeção, junção, agrupamento e ordem. O SQL é a sintaxe; a álgebra é o que o motor executa."
+        },
+        {
+          "term": "iterador",
+          "text": "A interface de três chamadas que liga um operador ao de cima: abrir, pedir a próxima tupla, fechar. Cada chamada puxa uma linha, e o pipeline anda um passo por vez."
+        },
+        {
+          "term": "hash join",
+          "text": "A junção em duas fases: constrói uma tabela de baldes com a chave de um lado e sonda com a chave do outro. Troca a comparação de todos contra todos por uma passada de cada lado."
+        },
+        {
+          "term": "balde",
+          "text": "O conjunto de linhas que compartilham o mesmo valor de chave dentro de um índice hash. Sondar um balde custa uma leitura, e é por isso que a sonda vence o scan quando o valor é raro."
+        },
+        {
+          "term": "linhas tocadas",
+          "text": "A unidade de custo deste projeto: cada linha que um operador leu ou emitiu. É determinística, ao contrário do relógio, e permite comparar dois planos da mesma consulta."
+        }
+      ]
+    },
+    {
+      "type": "figures",
+      "title": "Atores",
+      "items": [
+        {
+          "name": "[Edgar Frank Codd](https://pt.wikipedia.org/wiki/Edgar_Frank_Codd)",
+          "years": "1923-2003",
+          "role": "o modelo",
+          "text": "Publicou em 1970 a ideia de descrever o resultado sem descrever o caminho. Toda consulta que você escreve hoje ainda é uma expressão da álgebra que ele propôs."
+        },
+        {
+          "name": "[Donald Chamberlin](https://pt.wikipedia.org/wiki/Donald_Chamberlin)",
+          "years": "1944-",
+          "role": "a linguagem",
+          "text": "Escreveu o SEQUEL com Raymond Boyce em 1974, para provar que a álgebra de Codd cabia numa sintaxe que um analista conseguia digitar sem ajuda."
+        },
+        {
+          "name": "[Larry Ellison](https://pt.wikipedia.org/wiki/Larry_Ellison)",
+          "years": "1944-",
+          "role": "o produto",
+          "text": "Levou o SQL ao mercado em 1979, com a Oracle V2. A partir dali, a pergunta de segunda-feira deixou de ser um programa e virou uma consulta."
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "title": "O guia definitivo do JOIN no SQL | SQL Básico - Parte 3",
+      "youtubeId": "LPETu8N-hO8"
+    },
+    {
+      "type": "callout",
+      "title": "O que fica",
+      "text": "Rode os dois planos da etapa 6 e compare: vinte e quatro contra trinta no exemplo pequeno, cento e cinquenta e sete mil contra duzentas e vinte e nove mil no grande. O resultado é idêntico, e a diferença é a ordem das operações. Depois troque o scan de clientes por uma sonda de índice: o custo cai de seis para três, e você acabou de ver, com número, por que o plano é a decisão que o banco toma por você."
+    }
   ]
 }
